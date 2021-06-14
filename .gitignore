@@ -25,3 +25,8 @@ hs_err_pid*
 target
 tomcat
 makeGos
+.classpath
+.project
+.settings/
+
+
