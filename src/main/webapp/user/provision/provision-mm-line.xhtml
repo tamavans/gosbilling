@@ -1,0 +1,120 @@
+<ui:composition template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core" 
+    xmlns:sec="http://www.springframework.org/security/tags">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+        <div class="contenido_principal">
+
+            <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
+            
+            <h1>${msg['es.gossan.provision.mm.update.line.title']}</h1>
+            <hr />
+            
+            <h:form id="formNewLine">
+                <h:panelGroup layout="block" styleClass="ui-fluid">
+                       <p:panelGrid columns="2" layout="grid" columnClasses="ui-g-2, ui-g-10" id="cliOriginal" style="border:0px">
+                           
+                           <p:outputLabel value="${msg['es.gossan.provision.mm.update.line.fecha']}" />
+                           <p:calendar  value="#{masMovilUpdateLineBean.fechaCambio}"  locale="#{localeManager.language}"  showOn="button" pattern="dd/MM/yyyy" styleClass="ancho_fecha_100"  />
+                           
+                           <p:outputLabel value="${msg['es.gossan.provision.mm.newline.tarifa']}" styleClass="campo_obligatorio" />
+                           <p:selectOneMenu id="console" value="#{masMovilUpdateLineBean.codTarifa}" style="width:125px">
+                                <f:selectItems value="#{masMovilUpdateLineBean.listaTarifas}"/>
+                                <p:ajax  update="gestionBonos" listener="#{masMovilUpdateLineBean.handleBonos()}"/>
+                            </p:selectOneMenu>
+                            
+                            <p:outputLabel value="${msg['es.gossan.provision.mm.newline.bonos']}" />
+                            <p:panelGrid id="gestionBonos" columns="2" layout="grid" columnClasses="ui-g-3, ui-g-9" styleClass="noBorder">
+                               <p:outputLabel value="${msg['es.gossan.provision.mm.newline.bonos.defecto']}:" />
+                               <h:panelGroup rendered="#{not empty masMovilUpdateLineBean.listaBonos}" >
+                                   <p:repeat value="#{masMovilUpdateLineBean.listaBonos}" var="item">
+                                        <h:outputText value="#{item.label} " />
+                                        <br />
+                                   </p:repeat>
+                               </h:panelGroup>
+                               <h:outputText rendered="#{empty masMovilUpdateLineBean.listaBonos}" 
+                                                value="${msg['es.gossan.core.generic.no.disponible']}" />
+                               
+                               <p:outputLabel value="${msg['es.gossan.provision.mm.newline.bonos.opc']}:" />
+                               <p:selectManyCheckbox id="bonoOpc" value="#{masMovilUpdateLineBean.bonosOPC}" layout="responsive" columns="3"
+                                    rendered="#{not empty masMovilUpdateLineBean.listaBonosOpc}">
+                                    <f:selectItems value="#{masMovilUpdateLineBean.listaBonosOpc}" />
+                               </p:selectManyCheckbox>
+                               <h:outputText rendered="#{empty masMovilUpdateLineBean.listaBonosOpc}" 
+                                                value="${msg['es.gossan.core.generic.no.disponible']}" />
+                               
+                               <p:outputLabel value="${msg['es.gossan.provision.mm.newline.bonos.voz']}:" />
+                               <p:selectManyCheckbox id="bonoVoz" value="#{masMovilUpdateLineBean.bonosVOZ}" layout="responsive" columns="3"
+                                    rendered="#{not empty masMovilUpdateLineBean.listaBonosVoz}">
+                                    <f:selectItems value="#{masMovilUpdateLineBean.listaBonosVoz}" />
+                               </p:selectManyCheckbox>
+                               <h:outputText rendered="#{empty masMovilUpdateLineBean.listaBonosVoz}" 
+                                                value="${msg['es.gossan.core.generic.no.disponible']}" />
+                               
+                               <p:outputLabel value="${msg['es.gossan.provision.mm.newline.bonos.datos']}:"  />
+                               <p:selectManyCheckbox id="bonoDatos" value="#{masMovilUpdateLineBean.bonosDAT}" layout="responsive" columns="3"
+                                    rendered="#{not empty masMovilUpdateLineBean.listaBonosDatos}">
+                                    <f:selectItems value="#{masMovilUpdateLineBean.listaBonosDatos}" />
+                               </p:selectManyCheckbox>
+                               <h:outputText rendered="#{empty masMovilUpdateLineBean.listaBonosDatos}" 
+                                                value="${msg['es.gossan.core.generic.no.disponible']}" />
+                               
+                               <p:outputLabel value="${msg['es.gossan.provision.mm.newline.bonos.sms']}:"  />
+                               <p:selectManyCheckbox id="bonoSMS" value="#{masMovilUpdateLineBean.bonosSMS}" layout="responsive" columns="3"
+                                    rendered="#{not empty masMovilUpdateLineBean.listaBonosSMS}">
+                                    <f:selectItems value="#{masMovilUpdateLineBean.listaBonosSMS}" />
+                               </p:selectManyCheckbox>
+                               <h:outputText rendered="#{empty masMovilUpdateLineBean.listaBonosSMS}" 
+                                                value="${msg['es.gossan.core.generic.no.disponible']}" />
+                               
+                               <p:outputLabel value="${msg['es.gossan.provision.mm.newline.bonos.comp']}:"  />
+                               <p:selectManyCheckbox id="bonoComp" value="#{masMovilUpdateLineBean.bonosComp}" layout="responsive" columns="3"
+                                    rendered="#{not empty masMovilUpdateLineBean.listaBonosComp}">
+                                    <f:selectItems value="#{masMovilUpdateLineBean.listaBonosComp}" />
+                               </p:selectManyCheckbox>
+                               <h:outputText rendered="#{empty masMovilUpdateLineBean.listaBonosComp}" 
+                                                value="${msg['es.gossan.core.generic.no.disponible']}" />
+                           </p:panelGrid>
+                       </p:panelGrid>
+                       
+                       
+                </h:panelGroup>
+                <h:panelGroup id="botonera" styleClass="separartor_10" layout="block">
+                    <div style="float:left;">
+                        <p:commandButton value="#{msg['es.gossan.core.generic.button.cancel']}" styleClass="separartor_10" 
+                                                    process="@this"
+                                                    action="#{masMovilUpdateLineBean.volver}"
+                                                    immediate="true"
+                                                    icon="ui-icon-close"   />
+                                                    
+                        <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" 
+                                        action="#{masMovilUpdateLineBean.update()}" styleClass="separartor_10"
+                                        icon="ui-icon-check" update=":messages, :growl" 
+                                        type="submit" process="@form" 
+                                        widgetVar="mmNewLine"
+                                        onstart="PF('mmNewLine').disable();"
+                                        oncomplete="PF('mmNewLine').enable();" />
+                    </div>
+                    <div style="float: left;">
+                        <p:ajaxStatus style="width:16px;height:16px; margin-top: 10px; margin-left: 5px" id="ajaxStatusPanel">
+                            <f:facet name="start">
+                                <h:graphicImage value="/img/ajax-loader.gif" />
+                            </f:facet>
+                                    
+                            <f:facet name="complete">
+                                <h:outputText value="" />
+                            </f:facet>
+                        </p:ajaxStatus>
+                    </div>
+                 </h:panelGroup>
+            </h:form>
+
+        </div>
+    </ui:define>
+</ui:composition>

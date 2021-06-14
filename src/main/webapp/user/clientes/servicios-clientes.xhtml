@@ -1,0 +1,1124 @@
+<ui:composition template="../../layout/template-view.xhtml" xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core" 
+    xmlns:sec="http://www.springframework.org/security/tags"
+    xmlns:gos="http://java.sun.com/jsf/composite/components/clientes">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+        <f:subview id="txtWelcomeClienteServicio" rendered="#{not empty serviciosClientes.clienteDTO}">
+    
+        <div class="contenido_principal" style="min-height: 750px">
+            <h2><h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.title']}" /></h2>
+                
+            <div style="float: left; width: 100%; clear: both;">
+               <p>${msg['es.gossan.gosbilling.cc.clientes.servicios.description']}</p>
+            </div>
+            
+            <p:growl id="growl" showDetail="true" life="3000" showSummary="false" />
+            
+            <div style="width: 100%; clear: both;">
+                <h:form id="fverCli">
+                    <h3>${msg['es.gossan.gosbilling.cc.clientes.servicios.cliente']}</h3>
+                     
+                    <gos:vercliente bean="#{serviciosClientes.clienteDTO}"
+                            hijos="#{serviciosClientes.clientesHijos}"  
+                            actionListener="#{serviciosClientes.prepararRedireccionCliente}" action="#{serviciosClientes.doAction}" 
+                            updateSection=":txtWelcomeClienteServicio:blkEliminarCliente, :txtWelcomeClienteServicio:growl"
+                            updateDelRefSEPA=":txtWelcomeClienteServicio:blkEliminarRefSEPACliente"
+                            updateCliente=":txtWelcomeClienteServicio:fverCli, :txtWelcomeClienteServicio:growl"
+                            updateDesbloquear=":txtWelcomeClienteServicio:fverCli, :txtWelcomeClienteServicio:listadoAbonadoSerivicios"
+                            updateBloqueo=":txtWelcomeClienteServicio:blckbloqueo"
+                            updatePArticulo=":txtWelcomeClienteServicio:blkShowArticulos"
+                            menucliente="#{serviciosClientes.menucliente}"
+                            centinelaActivo="#{not empty serviciosClientes.urlCentinela}"
+                            showObservaciones="#{serviciosClientes.showObs}"
+                            centinelaUpdate=":txtWelcomeClienteServicio:growl, :txtWelcomeClienteServicio:accesoCentinela"
+                            fieldNameCalsificacion="#{serviciosClientes.fieldNameCalsificacion}"
+                            styleObservacionesCliente="#{serviciosClientes.showStyleObsCliente}"
+                            imgCliente="#{serviciosClientes.imgCliente}"
+                            sageActivo="#{serviciosClientes.sageActivo}"
+                            sageExisteUsuario="#{serviciosClientes.serviciosClienteSage.estaEnSage}"
+                            updateSageConfirm=":txtWelcomeClienteServicio:blkConfirmDeleteClienteSage"
+                            felixActive="#{serviciosClientes.clienteVinculadoEnFelix}"
+                            felixConnection="#{serviciosClientes.txtFelixConnection}"
+                            aireActive="#{serviciosClientes.aireActive}"
+                            existAire="#{serviciosClientes.existAire}"
+                            costetotal="#{serviciosClientes.costeTotalCliente}"
+                            updateAire=":messages"
+                            calixActivo="#{serviciosClientes.calixActivo}"
+                            krillActivo="#{serviciosClientes.krillActivo}"
+                            mmActive="#{serviciosClientes.mmActive}"
+                            mmExist="#{serviciosClientes.mmExists}" 
+                            mmDeleteAction="PF('wveliminarMM').show()"
+                            mmLineasNoAsignadas="#{serviciosClientes.mmLineasNoAsignadas}"
+                            updateOcultar=":txtWelcomeClienteServicio:fverCli"
+                            updateMostrar=":txtWelcomeClienteServicio:fverCli"
+                            integration="#{serviciosClientes.integrationInfo}"
+                            
+                            />
+                            
+                    <h:panelGroup layout="block" style="float: right; margin-top: 10px;">
+                        <p:commandButton action="#{serviciosClientes.anteriorCliente}" icon="ui-icon-seek-prev" disabled="#{empty serviciosClientes.prevCliente}" 
+                                title="${msg['es.gossan.core.generic.button.anterior']}" />
+                        <p:commandButton action="#{serviciosClientes.siguienteCliente}" icon="ui-icon-seek-next" disabled="#{empty serviciosClientes.nextCliente}"
+                                title="${msg['es.gossan.core.generic.button.siguiente']}" />
+                    </h:panelGroup>
+                </h:form>
+            </div>
+            
+            <div>
+                <h:form id="listadoAbonadoSerivicios">
+                    <h3>${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados']}</h3>
+                    
+                    <h:panelGroup layout="block" style="clear:both;">
+                        <h:panelGroup layout="block" style="float: left;">
+                            <h:panelGrid columns="2">
+                                <p:inputText value="#{serviciosClientes.filtro}" styleClass="ancho_250"  maxlength="100"/>
+                                <p:commandButton icon="ui-icon-search" title="${msg['es.gossan.core.generic.search.command']}" 
+                                                 actionListener="#{serviciosClientes.filtrarAbonados}" update="@form" />
+                            </h:panelGrid>
+                        </h:panelGroup>
+                        <h:panelGroup layout="block" style="float: right;" rendered="#{serviciosClientes.activarSincronizacionManual}">
+                            <p:commandButton icon="ui-icon-refresh" title="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.sinc.terceros']}" 
+                                        update=":txtWelcomeClienteServicio:growl, :txtWelcomeClienteServicio:fverCli, :txtWelcomeClienteServicio:listadoAbonadoSerivicios:abonadosList, :txtWelcomeClienteServicio:listadoAbonadoSerivicios:statusAjax"
+                                        actionListener="#{serviciosClientes.loadServices}"
+                                        value="${msg['es.gossan.core.generic.button.sinc']}" />
+                        </h:panelGroup>
+                        <h:panelGroup layout="block" style="float: right;" id="statusAjax">
+                            <p:ajaxStatus style="height:16px; margin-top: 3px; margin-left: 5px" id="ajaxStatusPanel">
+                                <f:facet name="start">
+                                    <h:panelGrid columns="2">
+                                        <h:outputText value="#{serviciosClientes.ajaxMessage}" />
+                                        <h:graphicImage value="/img/ajax-loader.gif" />
+                                    </h:panelGrid>
+                                </f:facet>
+        
+                                <f:facet name="complete">
+                                    <h:outputText value="" />
+                                </f:facet>
+                            </p:ajaxStatus>
+                        </h:panelGroup>
+                        
+                    </h:panelGroup>
+                    
+                    <h:panelGroup layout="block" style="clear:both;" id="abonadosListPanel">
+                        <p:accordionPanel multiple="true" style="width: 100%" id="abonadosList" var="item" value="#{serviciosClientes.servicios}" activeIndex="#{serviciosClientes.activeIndex}">
+                            <p:tab title="#{item.description}" titleStyleClass="#{item.txtStyleClassBaja}">
+                                        <gos:verabonado bean="#{item}" actionListener="#{serviciosClientes.prepararRedireccionAbonado}" action="#{serviciosClientes.doAction}"
+                                                radiusActivo="#{serviciosClientes.radiusActivo}"
+                                                clearpassActionListener="#{serviciosClientes.clearpassLazzyLoad}" 
+                                                clearpass="#{serviciosClientes.clearpass}"
+                                                updateclearpass=":txtWelcomeClienteServicio:blkclearpass" 
+                                                updateBajaCliente=":txtWelcomeClienteServicio:blkBajaAbonado"
+                                                updateRehabilitar=":txtWelcomeClienteServicio:blkRehabilitarAbonado"
+                                                updateGeneral=":txtWelcomeClienteServicio:listadoAbonadoSerivicios:abonadosListPanel, :messages, :txtWelcomeClienteServicio:growl"
+                                                updateObservaciones=":txtWelcomeClienteServicio:blkAbonadoObs"
+                                                txtAnularBaja="#{serviciosClientes.txtAnularBaja}" 
+                                                updateCambioAbonado=":txtWelcomeClienteServicio:blkCambiarAbonadoCliente"
+                                                updateEliminarAbonado=":txtWelcomeClienteServicio:blkEliminarAbonado"
+                                                updateSFVAbonado=":txtWelcomeClienteServicio:blkconSfvID"
+                                                felixActive="#{serviciosClientes.clienteVinculadoEnFelix}"
+                                                montillaMikrotik="#{serviciosClientes.montillaMikrotik}" />
+                            </p:tab>
+                                
+                        </p:accordionPanel>
+                    </h:panelGroup>
+                </h:form>
+                <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.no_servicios']}" rendered="#{empty serviciosClientes.list}"/>
+            </div>
+            
+      <!-- popup baja --> 
+            <h:panelGroup layout="block" id="blkBajaAbonado">
+                <p:dialog  id="bajaABonadoDialog" visible="#{serviciosClientes.mostrarBajaAbonado}"
+                    widgetVar="wDialogBajaAbonado" modal="true" resizable="false" closable="false" draggable="false"
+                    rendered="#{serviciosClientes.mostrarBajaAbonado}" 
+                    header="${msg['es.gossan.gosbilling.cc.clientes.servicios.baja.header']}">
+                    <h:form>
+                        <h:panelGrid columns="1"  styleClass="ui-g">
+                            <p:messages id="messagesBajaAbonado" showDetail="true" autoUpdate="true"  severity="info, warn, error" styleClass="ui-g-12" style="max-width: 600px"/>
+                            
+                            <p:panelGrid columns="2" styleClass="ui-g-12">
+                                <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.baja.field.fecha_baja']}"  styleClass="campo_obligatorio" />
+                                <p:calendar locale="#{localeManager.language}" value="#{serviciosClientes.fecBaja}" 
+                                    showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100"
+                                    label="${msg['es.gossan.gosbilling.cc.clientes.servicios.baja.field.fecha_baja']}" />
+                                
+                                <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.baja.field.motivo']}"  styleClass="campo_obligatorio" />
+                                <p:selectOneMenu id="ccOrdDest" value="#{serviciosClientes.codMotivo}" styleClass="width_300_combo_force">
+                                    <f:selectItems value="#{serviciosClientes.motivos}" />
+                                </p:selectOneMenu>
+                                
+                                <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.baja.field.observaciones']}" />
+                                <p:inputTextarea  value="#{serviciosClientes.observaciones}" maxlength="400" style="width: 290px" autoResize="false"/>
+                            </p:panelGrid>
+                            
+                            <h:panelGroup styleClass="float_right separartor_10" layout="block">
+                                    <p:commandButton
+                                        actionListener="#{serviciosClientes.bajaAbonado}"
+                                        update="messagesBajaAbonado, :messages, :txtWelcomeClienteServicio:blkAvisoEliminarAbonado, :txtWelcomeClienteServicio:blkAvisoPenalizacion, :txtWelcomeClienteServicio:listadoAbonadoSerivicios:abonadosList, :txtWelcomeClienteServicio:growl"
+                                        oncomplete="handleRequestBaja(xhr, status, args);"
+                                        value="${msg['es.gossan.gosbilling.cc.clientes.servicios.baja.btn_continuar']}"/>
+                                    <p:commandButton 
+                                        actionListener="#{serviciosClientes.cancelarElimianrCliente}"
+                                        update=":txtWelcomeClienteServicio:blkBajaAbonado, messagesBajaAbonado"
+                                        oncomplete="PF('wDialogBajaAbonado').hide()"
+                                        value="${msg['es.gossan.gosbilling.cc.clientes.servicios.baja.btn_cancelar']}"/>
+                            </h:panelGroup>
+                                    
+                        </h:panelGrid>
+                        
+                     </h:form>
+                </p:dialog>
+                
+            </h:panelGroup>
+            
+            
+            <!-- aviso baja sobre un histórico -->
+            <h:panelGroup layout="block" id="blkAvisoEliminarAbonado">
+                <p:dialog id="cfmEliminarCliente" 
+                        visible="#{serviciosClientes.mostrarAvisoBajaAbonado}" 
+                        rendered="#{serviciosClientes.mostrarAvisoBajaAbonado}" 
+                        widgetVar="avisoCli" modal="true" width="400" resizable="false" closable="false" draggable="false"
+                        appendTo="@(body)"
+                        header="${msg['es.gossan.core.generic.messages.aviso']}">
+                        <h:form>
+                           <h:outputText value="#{serviciosClientes.message}" />
+                           <h:panelGroup styleClass="float_right separartor_10" layout="block">
+                                    <p:commandButton
+                                        actionListener="#{serviciosClientes.bajaDirecta}" 
+                                        update=":txtWelcomeClienteServicio:listadoAbonadoSerivicios, :txtWelcomeClienteServicio:growl, :txtWelcomeClienteServicio:blkAvisoPenalizacion"
+                                        oncomplete="handleRequestAviso(xhr, status, args)"
+                                        value="${msg['es.gossan.gosbilling.cc.clientes.servicios.eliminar.btn_continuar']}"/>
+                                    <p:commandButton 
+                                        actionListener="#{serviciosClientes.cancelarBajaDirecta}"
+                                        update=":txtWelcomeClienteServicio:blkAvisoEliminarAbonado"
+                                        oncomplete="PF('avisoCli').hide();"
+                                        value="${msg['es.gossan.gosbilling.cc.clientes.servicios.eliminar.btn_cancelar']}"/>
+                           </h:panelGroup>
+                        </h:form>
+                </p:dialog>
+            </h:panelGroup>
+            
+            <!--  aviso penalización -->
+            <h:panelGroup layout="block" id="blkAvisoPenalizacion">
+                <p:dialog  
+                        visible="#{serviciosClientes.mostrarAvisoPenalizacion}" 
+                        rendered="#{serviciosClientes.mostrarAvisoPenalizacion}" 
+                        widgetVar="avisoPenalizacion" modal="true" resizable="false" closable="false" draggable="false"
+                        width="700"
+                        appendTo="@(body)"
+                        header="#{msg['es.gossan.core.generic.messages.aviso']} #{msg['es.gossan.gosbilling.mk.comercial.manager.penalizaciones.field.fecha.penalizacion']}">
+                        <h:form>
+	                        <p>
+	                           <h:outputText value="#{serviciosClientes.avisoPenalizacion}" />
+	                           <br /><br />
+	                           <h:outputText value="#{serviciosClientes.avisoAfuturo}" styleClass="alertTxt cursiva" />
+	                        </p>
+	                        <h:panelGroup styleClass="float_right separartor_10" layout="block">
+                                    <p:commandButton
+                                    	widgetVar="btnPenCE"
+                                        actionListener="#{serviciosClientes.bajaAbonadoPenalizacionCargos}"
+                                        onclick="PF('btnPenFI').disable();PF('btnPenCE').disable();PF('btnPenCancelar').disable();" 
+                                        update=":txtWelcomeClienteServicio:listadoAbonadoSerivicios, :txtWelcomeClienteServicio:growl"
+                                        oncomplete="handleRequestAvisoPenalizacion(xhr, status, args)"
+                                        value="${msg['es.gossan.gosbilling.mk.comercial.manager.penalizaciones.aviso.btn.cargos']}"/>
+                                    
+                                    <p:commandButton
+                                    	widgetVar="btnPenFI"
+                                        actionListener="#{serviciosClientes.bajaAbonadoPenalizacionFI}" 
+                                        update=":txtWelcomeClienteServicio:fverCli, :txtWelcomeClienteServicio:listadoAbonadoSerivicios, :txtWelcomeClienteServicio:growl"
+                                        onclick="PF('btnPenFI').disable();PF('btnPenCE').disable();PF('btnPenCancelar').disable();" 
+                                        oncomplete="handleRequestAvisoPenalizacion(xhr, status, args)"
+                                        value="${msg['es.gossan.gosbilling.mk.comercial.manager.penalizaciones.aviso.btn.factura']}"/>
+                                        
+                                    <p:commandButton 
+                                    	widgetVar="btnPenCancelar"
+                                    	onclick="PF('btnPenFI').disable();PF('btnPenCE').disable();PF('btnPenCancelar').disable();" 
+                                        actionListener="#{serviciosClientes.cancelarAabonadoPenalizacion}"
+                                        update=":txtWelcomeClienteServicio:blkAvisoPenalizacion"
+                                        oncomplete="PF('avisoPenalizacion').hide()"
+                                        value="${msg['es.gossan.gosbilling.cc.clientes.servicios.eliminar.btn_cancelar']}"/>
+                           </h:panelGroup>
+                        </h:form>
+                </p:dialog>
+            </h:panelGroup>
+            
+            
+      <!-- popup rehabilitar -->
+           <h:panelGroup layout="block" id="blkRehabilitarAbonado">
+                <p:dialog   id="rehabilitarAbonadoDialog" widgetVar="wvarRehabilitar"
+                            modal="true" width="470" resizable="false" closable="false" draggable="false"
+                            visible="#{serviciosClientes.mostrarRehabilitar}"
+                            rendered="#{serviciosClientes.mostrarRehabilitar}"
+                            header="${msg['es.gossan.gosbilling.cc.clientes.servicios.rehabilitar.header']}">
+                            <h:panelGroup layout="block">
+                                <h:form>
+                                    <p:messages id="messagesRehabiltiarAb" showDetail="true" autoUpdate="true" globalOnly="true" severity="info, warn, error" />
+                                    
+                                    <p:panelGrid columns="2">
+                                        <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.baja.field.fecha_operacion']}"  styleClass="campo_obligatorio" />
+                                        <p:calendar locale="#{localeManager.language}" value="#{serviciosClientes.fecBaja}" 
+                                            showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100"
+                                            label="${msg['es.gossan.gosbilling.cc.clientes.servicios.baja.field.fecha_baja']}" />
+                                        
+                                        <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.baja.field.facturar.alta']}"  styleClass="campo_obligatorio" />
+                                        <p:selectBooleanButton value="#{serviciosClientes.facturarAlta}" onLabel="${msg['es.gossan.core.generic.si']}"
+                                            offLabel="${msg['es.gossan.core.generic.no']}" onIcon="ui-icon-check" offIcon="ui-icon-close"/> 
+                                        
+                                        <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.baja.field.motivo']}"  styleClass="campo_obligatorio" />
+                                        <p:selectOneMenu id="ccOrdDest" value="#{serviciosClientes.codMotivo}" styleClass="width_300_combo_force">
+                                            <f:selectItems value="#{serviciosClientes.motivos}" />
+                                        </p:selectOneMenu>
+                                        
+                                        <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.baja.field.observaciones']}" />
+                                        <p:inputTextarea  value="#{serviciosClientes.observaciones}" maxlength="100" style="width: 290px" autoResize="false"/>
+                                   </p:panelGrid>
+                                   
+                                    <h:panelGroup styleClass="float_right separartor_10" layout="block">
+                                        <p:commandButton
+                                            actionListener="#{serviciosClientes.rehabilitarAbonado}" 
+                                            update=":txtWelcomeClienteServicio:listadoAbonadoSerivicios, messagesRehabiltiarAb, :messages, :txtWelcomeClienteServicio:growl"
+                                            oncomplete="handleRequestRehabilitar(xhr, status, args);"
+                                            value="${msg['es.gossan.core.generic.button.continuar']}"
+                                            />
+                                        <p:commandButton 
+                                            actionListener="#{serviciosClientes.cancelarRehabilitarAbonado}"
+                                            update=":txtWelcomeClienteServicio:blkRehabilitarAbonado"
+                                            onsuccess="PF('wvarRehabilitar').hide();"
+                                            value="${msg['es.gossan.gosbilling.cc.clientes.servicios.eliminar.btn_cancelar']}"/>
+                                    </h:panelGroup>
+                                </h:form>
+                            </h:panelGroup>
+                </p:dialog>
+           </h:panelGroup>
+        
+      <!-- popup dialog passwd -->
+            <h:panelGroup layout="block" id="blkEliminarCliente">
+            
+                <p:dialog id="confirmarEliminarCliente" visible="#{serviciosClientes.mostrarConfirmacionEliminar}" 
+                        widgetVar="confElimCli" modal="true" width="450" resizable="false" closable="false" draggable="false"
+                        rendered="#{serviciosClientes.mostrarConfirmacionEliminar}" 
+                        header="${msg['es.gossan.gosbilling.cc.clientes.servicios.eliminar.header']}"
+                        appendTo="@(body)" >
+                        
+                        <h:panelGroup layout="block">
+                            <h:form>
+                                <h:panelGrid columns="1">
+                                    <p:messages id="messagesEliminar" showDetail="true" autoUpdate="true" globalOnly="true" severity="info, warn, error" />
+                                    
+                                    <h:outputFormat  value="#{msg['es.gossan.gosbilling.cc.clientes.servicios.eliminar.aviso']}"
+                                        rendered="#{not empty serviciosClientes.clienteDTO.txtNombre and not empty serviciosClientes.clienteDTO.txtApellido and not empty serviciosClientes.clienteDTO.txtLastApellido}">
+                                        <f:param value="#{serviciosClientes.clienteDTO.txtNombre}" />
+                                        <f:param value="#{serviciosClientes.clienteDTO.txtApellido}" />
+                                        <f:param value="#{serviciosClientes.clienteDTO.txtLastApellido}" />
+                                    </h:outputFormat>
+                                    
+                                    <h:outputFormat  value="#{msg['es.gossan.gosbilling.cc.clientes.servicios.eliminar.aviso']}"
+                                        rendered="#{not empty serviciosClientes.clienteDTO.txtNombre and empty serviciosClientes.clienteDTO.txtApellido and not empty serviciosClientes.clienteDTO.txtLastApellido}">
+                                        <f:param value="#{serviciosClientes.clienteDTO.txtNombre}" />
+                                        <f:param value="" />
+                                        <f:param value="#{serviciosClientes.clienteDTO.txtLastApellido}" />
+                                    </h:outputFormat>
+                                    
+                                    <h:outputFormat  value="#{msg['es.gossan.gosbilling.cc.clientes.servicios.eliminar.aviso']}"
+                                        rendered="#{not empty serviciosClientes.clienteDTO.txtNombre and not empty serviciosClientes.clienteDTO.txtApellido and empty serviciosClientes.clienteDTO.txtLastApellido}">
+                                        <f:param value="#{serviciosClientes.clienteDTO.txtNombre}" />
+                                        <f:param value="#{serviciosClientes.clienteDTO.txtApellido}" />
+                                        <f:param value="" />
+                                    </h:outputFormat>
+                                    
+                                    <h:outputFormat  value="#{msg['es.gossan.gosbilling.cc.clientes.servicios.eliminar.aviso']}"
+                                        rendered="#{not empty serviciosClientes.clienteDTO.txtNombre and empty serviciosClientes.clienteDTO.txtApellido and empty serviciosClientes.clienteDTO.txtLastApellido}">
+                                        <f:param value="#{serviciosClientes.clienteDTO.txtNombre}" />
+                                        <f:param value="" />
+                                        <f:param value="" />
+                                    </h:outputFormat>
+                                    
+                                    <h:panelGroup layout="block">
+                                        <center>
+                                            <p:password value="#{serviciosClientes.passwdConfirmacion}" styleClass="ancho_300 separartor_10" />
+                                        </center>
+                                    </h:panelGroup>
+                                    
+                                    <h:panelGroup styleClass="float_right separartor_10" layout="block">
+                                        <p:commandButton
+                                            actionListener="#{serviciosClientes.eliminarCliente}" 
+                                            action="#{serviciosClientes.doAction}"
+                                            oncomplete="handleRequestEliminarCliente(xhr, status, args)"
+                                            update=":txtWelcomeClienteServicio:blkEliminarCliente, messagesEliminar, :messages, :txtWelcomeClienteServicio:growl"
+                                            value="${msg['es.gossan.gosbilling.cc.clientes.servicios.eliminar.btn_continuar']}"
+                                            />
+                                        <p:commandButton 
+                                            actionListener="#{serviciosClientes.cancelarElimianrCliente}"
+                                            update=":txtWelcomeClienteServicio:blkEliminarCliente, messagesEliminar"
+                                            oncomplete="PF('confElimCli').hide()"
+                                            value="${msg['es.gossan.gosbilling.cc.clientes.servicios.eliminar.btn_cancelar']}"/>
+                                    </h:panelGroup>
+                                </h:panelGrid>
+                            </h:form>
+                        </h:panelGroup>
+                        
+                        
+                        
+                </p:dialog>
+                
+            </h:panelGroup>
+            
+             <h:panelGroup layout="block" id="blkEliminarRefSEPACliente">
+            
+                <p:dialog id="confirmarEliminarRefSEPACliente" visible="#{serviciosClientes.mostrarAvisoEliminarRefSepa}" 
+                        widgetVar="confElimRefSEPACli" modal="true" width="450" resizable="false" closable="false" draggable="false"
+                        rendered="#{serviciosClientes.mostrarAvisoEliminarRefSepa}" 
+                        header="${msg['es.gossan.gosbilling.cc.clientes.servicios.eliminar.referencias.sepa.header']}"
+                        >
+                        
+                        <h:panelGroup layout="block">
+                            <h:form>
+                                <h:panelGrid columns="1">
+                                    <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.eliminar.referencias.sepa.descrip']}" />
+                                    <h:panelGroup styleClass="float_right separartor_10" layout="block">
+                                        <p:commandButton
+                                            actionListener="#{serviciosClientes.eliminarReferenciasSEPACliente}" 
+                                            action="#{serviciosClientes.doAction}"
+                                            update=":messages, :txtWelcomeClienteServicio:growl"
+                                            oncomplete="PF('confElimRefSEPACli').hide()"
+                                            value="${msg['es.gossan.gosbilling.cc.clientes.servicios.eliminar.btn_continuar']}"
+                                            />
+                                        <p:commandButton 
+                                            actionListener="#{serviciosClientes.cancelarElimianrCliente}"
+                                            oncomplete="PF('confElimRefSEPACli').hide()"
+                                            value="${msg['es.gossan.gosbilling.cc.clientes.servicios.eliminar.btn_cancelar']}"/>
+                                    </h:panelGroup>
+                                </h:panelGrid>
+                            </h:form>
+                        </h:panelGroup>
+                        
+                        
+                        
+                </p:dialog>
+                
+            </h:panelGroup>
+            
+      <!-- popup dialog passwd -->
+            <h:panelGroup layout="block" id="blkEliminarAbonado">
+            
+                <p:dialog id="confirmarEliminarAbonado" visible="#{serviciosClientes.mostrarConfirmacionEliminarAbonado}" 
+                        widgetVar="confElimAbo" modal="true" width="450" resizable="false" closable="false" draggable="false"
+                        rendered="#{serviciosClientes.mostrarConfirmacionEliminarAbonado}" 
+                        header="${msg['es.gossan.gosbilling.cc.clientes.servicios.eliminar.abonado.header']}"
+                        appendTo="@(body)" >
+                        
+                        <h:panelGroup layout="block">
+                            <h:form>
+                                <h:panelGrid columns="1">
+                                    <p:messages id="messagesEliminarAbonado" showDetail="true" autoUpdate="true" globalOnly="true" severity="info, warn, error" />
+                                    
+                                    <h:outputFormat  value="#{msg['es.gossan.gosbilling.cc.clientes.servicios.eliminar.abonado.aviso']}">
+                                        <f:param value="#{serviciosClientes.abonado.txtTerminal}" />
+                                    </h:outputFormat>
+                                    
+                                    <h:panelGroup layout="block">
+                                        <center>
+                                            <p:password value="#{serviciosClientes.passwdConfirmacion}" styleClass="ancho_300 separartor_10" />
+                                        </center>
+                                    </h:panelGroup>
+                                    
+                                    <h:panelGroup styleClass="float_right separartor_10" layout="block">
+                                        <p:commandButton
+                                            actionListener="#{serviciosClientes.eliminarAbonado}" 
+                                            oncomplete="handleRequestEliminarAbonado(xhr, status, args);"
+                                            update=":txtWelcomeClienteServicio:listadoAbonadoSerivicios,  :txtWelcomeClienteServicio:blkAvisoPenalizacion, messagesEliminarAbonado, :messages, :txtWelcomeClienteServicio:growl"
+                                            value="${msg['es.gossan.gosbilling.cc.clientes.servicios.eliminar.btn_continuar']}"
+                                            />
+                                        <p:commandButton 
+                                            actionListener="#{serviciosClientes.cancelarEliminarAbonado}"
+                                            update=":txtWelcomeClienteServicio:blkEliminarAbonado, messagesEliminarAbonado"
+                                            oncomplete="PF('confElimAbo').hide()"
+                                            value="${msg['es.gossan.gosbilling.cc.clientes.servicios.eliminar.btn_cancelar']}"/>
+                                    </h:panelGroup>
+                                </h:panelGrid>
+                            </h:form>
+                        </h:panelGroup>
+                        
+                        
+                        
+                </p:dialog>
+                
+            </h:panelGroup>
+            
+            
+            <h:panelGroup layout="block" id="blckbloqueo">
+                <p:dialog  
+                        dynamic="true"
+                        visible="#{serviciosClientes.mostrarBloqueo}" 
+                        widgetVar="bloqueoCliente" modal="true" width="460" resizable="false" closable="false" draggable="false"
+                        header="${msg['es.gossan.gosbilling.cliente.bloqueo.cc.popup.title']}">
+
+                        <h:form>
+                            <h:panelGroup layout="block" style="min-height: 100px; max-height: 300px; overflow-y: auto;">
+                            
+                                <p:panelGrid columns="2">
+                                <h:outputText value="${msg['es.gossan.gosbilling.cliente.bloqueo.cc.popup.tipo']}" styleClass="separartor_20 resaltar"/>
+                                <p:selectOneMenu value="#{serviciosClientes.clienteBloqueado.codTipoBloqueo}"  effect="fade"
+                                    styleClass="width_270_combo_force">
+                                    <f:selectItems value="#{serviciosClientes.tiposBloqueos}" var="item" itemLabel="#{item.label}" itemValue="#{item.value}" />
+                                </p:selectOneMenu>
+                                </p:panelGrid>
+                                
+                                <h:panelGroup layout="block" styleClass="float_right separartor_10">
+                                        <p:commandButton  value="${msg['es.gossan.core.generic.button.cancel']}"
+                                                          onclick="PF('bloqueoCliente').hide()" />
+                                        <p:commandButton  value="${msg['es.gossan.gosbilling.cliente.bloqueo.cc.popup.btn.bloquear']}"
+                                                            update=":txtWelcomeClienteServicio:fverCli, :txtWelcomeClienteServicio:listadoAbonadoSerivicios, :txtWelcomeClienteServicio:blckbloqueo"
+                                                            oncomplete="handleRequestBloqueCliente(xhr, status, args);"
+                                                            actionListener="#{serviciosClientes.activarBloqueo}" 
+                                                          />
+                                </h:panelGroup>
+                            </h:panelGroup>
+                        </h:form>
+                </p:dialog>
+            </h:panelGroup>
+            
+            
+      <!-- scripts para cerrar los popups -->
+            
+            <script type="text/javascript">
+               function handleRequestBaja(xhr, status, args) {
+                  if (args.success) {
+                      PF('wDialogBajaAbonado').hide();
+                  }
+               }
+                
+               function handleRequestAviso(xhr, status, args) {
+                  PF('avisoCli').hide();
+                  if (args.success) {
+                      PF('wDialogBajaAbonado').hide();
+                  }
+               }
+                
+
+               function handleRequestAvisoPenalizacion(xhr, status, args) {
+            	   PF('avisoPenalizacion').hide();
+            		   
+                  if (args.success) {
+                	  if (!!PF('wDialogBajaAbonado')){
+                      	PF('wDialogBajaAbonado').hide();
+                	  }
+                  }
+               }
+               
+               
+               function handleRequestRehabilitar(xhr, status, args) {
+                  if (args.success) {
+                      PF('wvarRehabilitar').hide();
+                  }
+               }
+
+               function handleRequestCambioCliente(xhr, status, args) {
+                   if (args.success) {
+                       PF('dialogCambioAbonadoCli').hide();
+                       PF('cbClienteConfirm').hide();
+                   }else {
+                       if (args.confirmacion) {
+                           PF('cbClienteConfirm').show();
+                       }
+                   }
+                }
+               
+
+               function handleRequestBloqueCliente(xhr, status, args) {
+                   if (args.success) {
+                       PF('bloqueoCliente').hide();
+                   }
+                }
+
+               function handleRequestEliminarAbonado(xhr, status, args) {
+                   if (args.success) {
+                       PF('confElimAbo').hide();
+                   }
+                }
+
+               function handleRequestAbrirCentinela(xhr, status, args) {
+                   if (args.success) {
+                       window.open(args.urlOpen, "_blank", "directories=no, location=no, menubar=no, scrollbars=yes, statusbar=no, tittlebar=no, width=800, height=600");
+                       PF('dMostrarFormCentinela').hide();
+                   }
+                }
+
+               function handleRequestaClearPass(xhr, status, args) {
+                   if (args.success) {
+                       PF('dialogClearpass').hide();
+                   }
+                }
+
+
+               function handleRequestEliminarCliente(xhr, status, args) {
+                  if (args.success) {
+                      PF('confElimCli').hide();
+                  }
+               }
+               
+            </script>
+      
+      <!-- popup observaciones del abonado --> 
+            <h:panelGroup layout="block" id="blkAbonadoObs">
+                <p:dialog  
+                        dynamic="true"
+                        visible="#{serviciosClientes.mostrarObservacionesAboandos}" 
+                        rendered="#{serviciosClientes.mostrarObservacionesAboandos}" 
+                        widgetVar="observacionAbonado" modal="true" width="700" resizable="false" closable="false" draggable="false"
+                        header="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.obseravaciones.dialog.title']}">
+                        <h:form>
+                            <h:panelGroup layout="block" style="min-height: 150px; max-height: 300px; overflow-y: auto;">
+                                <h:outputText value="#{serviciosClientes.abonado.txtTerminal}" styleClass="separartor_20 resaltar"/>
+                                
+                                <p:dataTable value="#{serviciosClientes.abonado.observaciones}" var="item" styleClass="separartor_10"
+                                                emptyMessage="${msg['es.gossan.core.generic.search.noResult']}"
+                                                paginator="true" rows="10" paginatorPosition="bottom" currentPageReportTemplate="{currentPage}/{totalPages}" 
+                                                paginatorAlwaysVisible="false"
+                                                paginatorTemplate="{PreviousPageLink} {PageLinks} {NextPageLink}">
+                                                
+                                    <p:column headerText="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.obseravaciones.dialog.f.fecha']}">
+                                        <h:outputText value="#{item.fecOperacion}">
+                                            <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                        </h:outputText>
+                                    </p:column>
+                                    
+                                    <p:column headerText="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.obseravaciones.dialog.f.operacion']}">
+                                        <h:outputText value="#{item.txtOperacion}" />
+                                    </p:column>
+                                    
+                                    <p:column headerText="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.obseravaciones.dialog.f.motivo']}" style="width: 50px; white-space: normal" >
+                                        <h:outputText value="#{item.motivo.name}" />
+                                    </p:column>
+                                    
+                                    <p:column headerText="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.obseravaciones.dialog.f.observaciones']}" style="width: 150px; white-space: normal" >
+                                        <h:outputText value="#{item.txtObservacion}" />
+                                    </p:column>
+                                </p:dataTable>
+                                
+                                <h:panelGroup layout="block" styleClass="float_right separartor_10">
+                                        <p:commandButton  value="${msg['es.gossan.core.generic.button.cerrar']}"
+                                                            actionListener="#{serviciosClientes.cerrarObservacionesAbonado}" 
+                                                          onclick="PF('observacionAbonado').hide();"/>
+                                </h:panelGroup>
+                            </h:panelGroup>
+                        </h:form>
+                </p:dialog>
+            </h:panelGroup>
+      
+      <!-- cambiar abonado cliente -->
+            <h:panelGroup layout="block" id="blkCambiarAbonadoCliente">
+                <p:dialog 
+                        dynamic="true"
+                        visible="#{cambiarAbonadoClienteBean.mostrar}" 
+                        rendered="#{cambiarAbonadoClienteBean.mostrar}" 
+                        widgetVar="dialogCambioAbonadoCli" 
+                        modal="true" resizable="false" closable="false" draggable="false"
+                        width="500" 
+                        header="${msg['es.gossan.gosbilling.cambiar.abonado.cliente.popup.title']}">
+                        <h:form>
+                            <p:messages id="messagesCambiar" showDetail="true" autoUpdate="true" globalOnly="true" severity="info, warn, error" />
+                            <h:panelGrid columns="2" columnClasses="ancho_150, ">
+                                <h:outputText value="${msg['es.gossan.gosbilling.cambiar.abonado.cliente.popup.field.cliente']}"  styleClass="campo_obligatorio"  />
+                                <p:autoComplete value="#{cambiarAbonadoClienteBean.selected}"
+                                                completeMethod="#{cambiarAbonadoClienteBean.complete}"
+                                                forceSelection="true" 
+                                                maxResults="15"
+                                                minQueryLength="2"
+                                                var="item"
+                                                itemLabel="#{item.cliente.id} #{item.cliente.txtNombre} #{item.cliente.txtApellido} #{item.cliente.txtLastApellido}"
+                                                itemValue="#{item}"
+                                                converter="es.gossan.converter.goslucen"
+                                                styleClass="width_auto_300"
+                                                />
+                            </h:panelGrid>
+                            
+                            <h:panelGroup layout="block" styleClass="float_right separartor_10">
+                                <p:commandButton
+                                            actionListener="#{cambiarAbonadoClienteBean.realizarAccion}" 
+                                            update="messagesCambiar,  :messages, :txtWelcomeClienteServicio:growl, :txtWelcomeClienteServicio:listadoAbonadoSerivicios,
+                                                    :txtWelcomeClienteServicio:blkConfirmCambioCliente"
+                                            oncomplete="handleRequestCambioCliente(xhr, status, args);"
+                                            value="${msg['es.gossan.core.generic.button.continuar']}"
+                                            />
+                                <p:commandButton  value="${msg['es.gossan.core.generic.button.cerrar']}"
+                                                  actionListener="#{cambiarAbonadoClienteBean.cerrar()}" 
+                                                  onclick="PF('dialogCambioAbonadoCli').hide();"/>
+                            </h:panelGroup>
+                        </h:form>
+                </p:dialog>
+            </h:panelGroup>
+
+            <h:panelGroup layout="block" id="accesoCentinela">
+                <p:dialog 
+                        dynamic="true"
+                        visible="#{serviciosClientes.mostrarFormularioCentinela}" 
+                        rendered="#{serviciosClientes.mostrarFormularioCentinela}" 
+                        widgetVar="dMostrarFormCentinela" 
+                        modal="true" resizable="false" closable="false" draggable="false"
+                        width="500" 
+                        header="${msg['es.gossan.gosbilling.cc.clientes.servicios.centinela.title']}">
+                        <h:form>
+                            <p:messages id="messagesCentinela" showDetail="true" autoUpdate="true" globalOnly="true" severity="info, warn, error" />
+                            
+                            <h:panelGrid columns="2" columnClasses="ancho_150, ">
+                                <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.centinela.mac']}"  styleClass="campo_obligatorio "  />
+                                <p:selectOneMenu value="#{serviciosClientes.centinelaMAC}" effect="fade" styleClass="width_270_combo_force">
+                                    <f:selectItems value="#{serviciosClientes.clienteMacs}" />
+                                </p:selectOneMenu>
+                            </h:panelGrid>
+                            
+                            <h:panelGroup layout="block" styleClass="float_right separartor_10">
+                                <p:commandButton
+                                            actionListener="#{serviciosClientes.obtenerURLCentinela}" 
+                                            update="messagesCentinela,  :messages, :txtWelcomeClienteServicio:growl"
+                                            oncomplete="handleRequestAbrirCentinela(xhr, status, args)"
+                                            value="${msg['es.gossan.core.generic.button.continuar']}"
+                                            />
+                                            
+                                <p:commandButton  value="${msg['es.gossan.core.generic.button.cerrar']}"
+                                                  actionListener="#{serviciosClientes.cerrarFormularioCentinela()}" 
+                                                  onclick="PF('dMostrarFormCentinela').hide();"/>
+                            </h:panelGroup>
+                        </h:form>
+                </p:dialog>
+            </h:panelGroup>
+            
+            <h:panelGroup layout="block" id="blkclearpass" rendered="#{serviciosClientes.clearpass}">
+                <p:dialog 
+                        dynamic="true"
+                        visible="#{serviciosClientes.clearPassBean.visible}" 
+                        rendered="#{serviciosClientes.clearPassBean.visible}" 
+                        widgetVar="dialogClearpass" 
+                        modal="true" resizable="false" closable="false" draggable="false"
+                        width="650" 
+                        header="${msg['es.gossan.gosbilling.cc.clientes.servicios.clearpass.title']}">
+                        <h:form onkeypress="return checkEnter(event)" id="manageClearpassForm">
+                            <p:messages id="messagesClearpass" showDetail="true" autoUpdate="true" globalOnly="true" severity="info, warn, error" />
+                            
+                             <p:accordionPanel rendered="#{serviciosClientes.clearPassBean.alta}" dynamic="true" multiple="false">
+                                <p:tab title="${msg['es.gossan.gosbilling.cc.clientes.servicios.clearpass.alta']}">
+                                    <h:panelGrid columns="1">
+                                        <h:panelGrid columns="2" columnClasses="ancho_150, ancho_350 ">
+                                            <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.clearpass.usuario']}"  styleClass="campo_obligatorio "  />
+                                            <p:inputText value="#{serviciosClientes.clearPassBean.dto.userName}" maxlength="300" styleClass="ancho_350" />
+                                            
+                                            <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.clearpass.contrasenya']}"  styleClass="campo_obligatorio "  />
+                                            <p:inputText value="#{serviciosClientes.clearPassBean.dto.password}" maxlength="300"  styleClass="ancho_350" />
+                                            
+                                            <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.clearpass.mail']}"  styleClass="campo_obligatorio "  />
+                                            <p:inputText value="#{serviciosClientes.clearPassBean.dto.userid}" maxlength="200" styleClass="ancho_350"  />
+                                            
+                                            <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.clearpass.mac']}"  styleClass="campo_obligatorio "  />
+                                            <p:inputText value="#{serviciosClientes.clearPassBean.dto.mac}" maxlength="17" styleClass="ancho_350"  />
+                                        </h:panelGrid>
+                                        <h:panelGroup layout="block" styleClass="float_right separartor_10">
+                                            <p:commandButton
+                                                        widgetVar="btnAltaClearpass"
+                                                        update=":txtWelcomeClienteServicio:manageClearpassForm:messagesClearpass,  :messages, :txtWelcomeClienteServicio:growl"
+                                                        onclick="PF('btnAltaClearpass').disable();"
+                                                        actionListener="#{serviciosClientes.clearPassBean.guardar}" 
+                                                        oncomplete="PF('btnAltaClearpass').enable();handleRequestaClearPass(xhr, status, args)"
+                                                        value="${msg['es.gossan.core.generic.button.save']}" />
+                                        </h:panelGroup>
+                                    </h:panelGrid>
+                                </p:tab>
+                                <p:tab title="${msg['es.gossan.gosbilling.cc.clientes.servicios.clearpass.busqueda']}">
+                                    <h:panelGroup layout="block">
+                                        <h:panelGrid columns="3" columnClasses="ancho_150, ancho_250, ancho_100">
+                                            <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.clearpass.mail']}"  styleClass="campo_obligatorio "  />
+                                            <p:inputText value="#{serviciosClientes.clearPassBean.userId}" maxlength="200" styleClass="ancho_250" />
+                                            <p:commandButton
+                                                        actionListener="#{serviciosClientes.clearPassBean.buscarVinculables}" 
+                                                        update="@form"
+                                                        value="${msg['es.gossan.core.generic.search.command']}"
+                                                        />
+                                        </h:panelGrid>
+                                        <p:dataTable value="#{serviciosClientes.clearPassBean.vinculables}" 
+                                                    var="item"  rowKey="#{item.userid}"
+                                                    paginator="true" rows="3" paginatorPosition="bottom" currentPageReportTemplate="{currentPage}/{totalPages}" 
+                                                    paginatorTemplate=" {FirstPageLink} {PreviousPageLink} {NextPageLink} {LastPageLink}"
+                                                    selection="#{serviciosClientes.clearPassBean.selected}" selectionMode="single" 
+                                                    paginatorAlwaysVisible="false"
+                                                    styleClass="separartor_10" emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}">
+                           
+                                            <p:column headerText="${msg['es.gossan.gosbilling.cc.clientes.servicios.clearpass.usuario']}">
+                                                <h:outputText value="#{item.userName}" />
+                                            </p:column>
+                                            <p:column headerText="${msg['es.gossan.gosbilling.cc.clientes.servicios.clearpass.mail']}">
+                                                <h:outputText value="#{item.userid}" />
+                                            </p:column>
+                                            <p:column headerText="${msg['es.gossan.gosbilling.cc.clientes.servicios.clearpass.mac']}">
+                                                <h:outputText value="#{item.mac}" />
+                                            </p:column>
+                                        </p:dataTable>
+                                        <h:panelGroup layout="block" styleClass="float_right separartor_10">
+                                            <p:commandButton
+                                                        update=":txtWelcomeClienteServicio:manageClearpassForm:messagesClearpass,  :messages, :txtWelcomeClienteServicio:growl"
+                                                        actionListener="#{serviciosClientes.clearPassBean.vincular}" 
+                                                        oncomplete="handleRequestaClearPass(xhr, status, args)"
+                                                        value="${msg['es.gossan.core.generic.button.vincular']}"
+                                                        />
+                                        </h:panelGroup>
+                                    </h:panelGroup>
+                                </p:tab>
+                            </p:accordionPanel>
+                            
+                            <h:panelGroup layout="block" styleClass="float_right separartor_10"
+                                rendered="#{serviciosClientes.clearPassBean.alta}">
+                                <p:commandButton  value="${msg['es.gossan.core.generic.button.cerrar']}"
+                                                          actionListener="#{serviciosClientes.clearPassBean.cerrar}" 
+                                                          onclick="PF('dialogClearpass').hide();"/>
+                            </h:panelGroup>
+                            
+                            <!-- edicion -->
+                            <h:panelGroup layout="block" rendered="#{not serviciosClientes.clearPassBean.alta}">
+                                    <h3>${msg['es.gossan.gosbilling.cc.clientes.servicios.clearpass.modificacion']}</h3>
+                                    <h:panelGrid columns="2" columnClasses="ancho_150, ">
+                                        <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.clearpass.usuario']}"  styleClass="campo_obligatorio "  />
+                                        <h:outputText value="#{serviciosClientes.clearPassBean.dto.userName}" maxlength="300" />
+                                        
+                                        <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.clearpass.contrasenya']}"  styleClass="campo_obligatorio "  />
+                                        <h:outputText value="#{serviciosClientes.clearPassBean.dto.password}" maxlength="300" />
+                                        
+                                        <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.clearpass.mail']}"  styleClass="campo_obligatorio "  />
+                                        <h:outputText value="#{serviciosClientes.clearPassBean.dto.userid}" maxlength="200" />
+                                        
+                                        <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.clearpass.mac']}"  styleClass="campo_obligatorio "  />
+                                        <p:inputText value="#{serviciosClientes.clearPassBean.dto.mac}" maxlength="17" />
+                                    </h:panelGrid>
+                                    <h:panelGroup layout="block" styleClass="float_right separartor_10">
+                                        <p:commandButton
+                                                    widgetVar="BTNeditClearpass"
+                                                    actionListener="#{serviciosClientes.clearPassBean.guardar}" 
+                                                    update="messagesClearpass,  :messages, :txtWelcomeClienteServicio:growl"
+                                                    oncomplete="PF('BTNeditClearpass').enable();handleRequestaClearPass(xhr, status, args)"
+                                                    onclick="PF('BTNeditClearpass').disable();"
+                                                    value="${msg['es.gossan.core.generic.button.save']}" />
+                                         <p:commandButton  value="${msg['es.gossan.core.generic.button.cerrar']}"
+                                                          actionListener="#{serviciosClientes.clearPassBean.cerrar}" 
+                                                          onclick="PF('dialogClearpass').hide();"/>
+                                    </h:panelGroup>
+                            </h:panelGroup>
+                            
+                        </h:form>
+                </p:dialog>
+            </h:panelGroup>
+            
+             <h:panelGroup layout="block" id="blkShowArticulos">
+                <p:dialog id="IDshowArticulosWVar" 
+                        widgetVar="showArticulosWVar" 
+                        modal="true" resizable="false" closable="false" draggable="false"
+                        visible="#{serviciosClientes.mostrarArticulos}" 
+                        rendered="#{serviciosClientes.mostrarArticulos}" 
+                        header="${msg['es.gossan.gosbilling.cc.clientes.servicios.mostrar.articulos']}">
+                        
+                        <h:panelGroup layout="block">
+                            <h:form id="frtblAticulos">
+                                <p:messages showDetail="true" autoUpdate="true" globalOnly="true" severity="info, warn, error" />
+                                
+                                <h:panelGrid columns="1" styleClass="ui-grid ui-grid-fixed ">
+                                    
+									<!--
+									He modificado el tipo de tabla a paginator para que las columnas se puedan adaptar atomáticamente
+									al ancho dispobile y así las que necesiten más espacio dado el dato que muestra se pueda ajustar.
+									--> 
+                                    <p:dataTable
+                                             id="tblAbArticulos" 
+                                             var="item" 
+                                             value="#{serviciosClientes.listArticulos}"
+                                             emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}" 
+                                             paginator="true"
+											 rows="7"
+											 tableStyle="table-layout: auto;"
+											 paginatorPosition="bottom">
+                                             
+                                            <p:column headerText="#{msg['es.gossan.gosbilling.cc.abonados.articulo.field.abonado']}">
+                                                <h:outputText value="#{item.dto.abonado.txtTerminal}" 
+                                                        styleClass="resaltar rojo_#{not empty item.dto.fecDesinst}"/>
+                                            </p:column>
+                                            
+                                            <p:column headerText="#{msg['es.gossan.gosbilling.cc.abonados.articulo.field.descripcion']}">
+                                                <h:outputText value="#{item.dto.articulo}" converter="es.gossan.gosbilling.converter.articulo.nombre"
+                                                        styleClass="rojo_#{not empty item.dto.fecDesinst}" />
+                                            </p:column>
+                                            
+                                            <p:column headerText="#{msg['es.gossan.gosbilling.cc.abonados.articulo.field.referencia']}">  
+                                                <h:outputText value="#{item.dto.refArticulo}" styleClass="rojo_#{not empty item.dto.fecDesinst}" /> 
+                                            </p:column>
+                                            
+                                            <p:column headerText="#{msg['es.gossan.gosbilling.cc.abonados.articulo.field.nserie']}">  
+                                                <h:outputText value="#{item.dto.numSerie}" styleClass="rojo_#{not empty item.dto.fecDesinst}" /> 
+                                            </p:column>
+                                            
+                                            <p:column headerText="#{msg['es.gossan.gosbilling.cc.abonados.articulo.field.alias']}">  
+                                                <h:outputText value="#{item.dto.txtAlias}" styleClass="rojo_#{not empty item.dto.fecDesinst}" /> 
+                                            </p:column>
+                                           
+                                            <p:column headerText="#{msg['es.gossan.gosbilling.cc.abonados.articulo.field.fecha.inst.abrev']}">
+                                                <h:outputText value="#{item.dto.fecInst}" styleClass="rojo_#{not empty item.dto.fecDesinst}">
+                                                    <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                                </h:outputText>
+                                            </p:column>
+                                            
+                                            <p:column headerText="#{msg['es.gossan.gosbilling.cc.abonados.articulo.field.fecha.des.abrev']}">
+                                                <h:outputText value="#{item.dto.fecDesinst}" styleClass="rojo_#{not empty item.dto.fecDesinst}">
+                                                    <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                                </h:outputText>
+                                                <h:panelGroup layout="block" rendered="#{empty item.dto.fecDesinst}">
+                                                    <p:commandButton alt="${msg['es.gossan.gosbilling.manager.command.uninstall']}" 
+                                                            icon="ui-icon-trash" 
+                                                            disabled="#{empty item.dto.fecInst}"
+                                                            actionListener="#{serviciosClientes.preparaDesinstalarArticulos}"
+                                                            update=":txtWelcomeClienteServicio:uninstallForm"
+                                                            oncomplete="PF('uninstallItem').show();">
+                                                       <f:attribute name="ele" value="#{item.dto}"/>
+                                                    </p:commandButton>
+                                                </h:panelGroup>
+                                            </p:column>
+                                            
+                                            <p:column headerText="#{msg['es.gossan.gosbilling.cc.abonados.articulo.field.facturar']}">
+                                                <p:selectBooleanCheckbox value="#{item.value}" />
+                                            </p:column>
+                                            
+                                     </p:dataTable>
+            
+                                    
+                                </h:panelGrid>
+                                <h:panelGroup layout="block" styleClass="float_right">
+                                    <p:commandButton  value="${msg['es.gossan.core.generic.button.cerrar']}"
+                                                      actionListener="#{serviciosClientes.cerarPopupArticulos}" 
+                                                      onclick="PF('showArticulosWVar').hide();"/>
+                                    <p:commandButton  value="${msg['es.gossan.gosbilling.cc.abonados.articulo.action.facturar']}"
+                                                      action="#{serviciosClientes.crearFacturaArticulos}"
+                                                      rendered="#{not empty serviciosClientes.listArticulos}" 
+                                                      />
+                                </h:panelGroup>
+                            </h:form>
+                        </h:panelGroup>
+                        
+                </p:dialog>
+                
+                <p:dialog widgetVar="uninstallItem" 
+                        modal="true" width="400" resizable="false" closable="true" draggable="false"
+                        visible="false" 
+                        header="${msg['es.gossan.gosbilling.manager.command.uninstall']}">
+                        <h:form id="uninstallForm">
+                            <p:messages id="mdesins" showDetail="true" autoUpdate="true" />
+                            <h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.articulo.aviso.deinstalar.con.cargo.extra']}" rendered="#{serviciosClientes.articuloADesinstalar.cargosExtra != null 
+                                                                  and serviciosClientes.articuloADesinstalar.cargosExtra.id != null
+                                                                  and (empty serviciosClientes.articuloADesinstalar.cargosExtra.numFactinterno or serviciosClientes.articuloADesinstalar.cargosExtra.numFactinterno == 0 )}" />
+                            <h:panelGrid columns="2">
+                                <h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.articulo.field.fecha.des.abrev']}" />
+                                <p:calendar locale="#{localeManager.language}" value="#{serviciosClientes.fecDesInstalarArticulo}" 
+                                    showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100"/>
+                            </h:panelGrid>
+                            <h:panelGroup layout="block" styleClass="float_right">
+                                <p:commandButton  value="${msg['es.gossan.gosbilling.manager.command.uninstall']}"
+                                            actionListener="#{serviciosClientes.desinstalarArticulos}"
+                                            update="mdesins, :txtWelcomeClienteServicio:frtblAticulos:tblAbArticulos"
+                                            />
+                            </h:panelGroup>
+                        </h:form>
+                </p:dialog>
+            </h:panelGroup>
+            
+            
+            <h:panelGroup layout="block" id="blkconSfvID">
+                <p:dialog id="conSfvID" 
+                        widgetVar="conSfvIDVar" 
+                        modal="true" width="750" resizable="false" closable="false" draggable="false"
+                        visible="#{serviciosClientes.mostrarSFW}" 
+                        rendered="#{serviciosClientes.mostrarSFW}" 
+                        header="${msg['es.gossan.gosbilling.cc.clientes.servicios.mostrar.conn.sfw']}">
+                        
+                        <h:panelGroup layout="block">
+                            <h:form>
+                                <pre>#{serviciosClientes.dataConnSafeView}</pre>
+                                <!-- 
+                                <h:panelGrid columns="1">
+                                    <h:outputFormat value="#{serviciosClientes.dataConnSafeView}" />
+                                </h:panelGrid>
+                                 -->
+                                <h:panelGroup layout="block" styleClass="float_right">
+                                    <p:commandButton  value="${msg['es.gossan.core.generic.button.cerrar']}"
+                                                      actionListener="#{serviciosClientes.cerarConnSafeView}" 
+                                                      onclick="PF('conSfvIDVar').hide();"/>
+                                </h:panelGroup>
+                            </h:form>
+                        </h:panelGroup>
+                        
+                </p:dialog>
+            </h:panelGroup>
+            
+            <h:panelGroup layout="block" id="blkConfirmCambioCliente">
+                <p:dialog 
+                        widgetVar="cbClienteConfirm" 
+                        modal="true" width="750" resizable="false" closable="false" draggable="false"
+                        header="${msg['es.gossan.core.generic.messages.aviso']}">
+                        
+                        <h:panelGroup layout="block">
+                            <h:form>
+                                <h:panelGroup styleClass="text_zone">
+                                    <h:outputText value="#{cambiarAbonadoClienteBean.messageConfirmacion}" />
+                                </h:panelGroup> 
+                               
+                                <h:panelGroup layout="block" styleClass="float_right">
+                                    <p:commandButton value="${msg['es.gossan.core.generic.si']}" widgetVar="btnaltaradius"
+                                        update=":messages, :txtWelcomeClienteServicio:growl, :txtWelcomeClienteServicio:listadoAbonadoSerivicios" 
+                                        oncomplete="handleRequestCambioCliente(xhr, status, args);"
+                                        actionListener="#{cambiarAbonadoClienteBean.realizarAccion}"/>
+                                    <p:commandButton value="${msg['es.gossan.core.generic.no']}" 
+                                                        actionListener="#{cambiarAbonadoClienteBean.cancelarCambioAbonado}" 
+                                                        oncomplete="PF('cbClienteConfirm').hide();PF('dialogCambioAbonadoCli').hide();" />
+                                </h:panelGroup>
+                            </h:form>
+                        </h:panelGroup>
+                        
+                </p:dialog>
+            </h:panelGroup>
+            
+            <h:panelGroup layout="block" id="blkConfirmDeleteClienteSage">
+                <p:dialog 
+                        widgetVar="dialogCliDelSage" 
+                        modal="true" width="750" resizable="false" closable="false" draggable="false"
+                        header="${msg['es.gossan.core.generic.messages.aviso']}"
+                        visible="#{serviciosClientes.confirmarBajaSage}">
+                        
+                        <h:panelGroup layout="block">
+                            <h:form>
+                                <h:panelGroup styleClass="text_zone">
+                                    <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.sage.baja.cliente']}" />
+                                </h:panelGroup> 
+                               
+                                <h:panelGroup layout="block" styleClass="float_right">
+                                    <p:commandButton value="${msg['es.gossan.core.generic.si']}"
+                                        update=":messages, :txtWelcomeClienteServicio:fverCli, :txtWelcomeClienteServicio:growl" 
+                                        oncomplete="PF('dialogCliDelSage').hide();"
+                                        actionListener="#{serviciosClientes.eliminarSage}"/>
+                                    <p:commandButton value="${msg['es.gossan.core.generic.no']}" 
+                                                        actionListener="#{serviciosClientes.cancelarEliminarSage}" 
+                                                        oncomplete="PF('dialogCliDelSage').hide();" />
+                                </h:panelGroup>
+                            </h:form>
+                        </h:panelGroup>
+                        
+                </p:dialog>
+            </h:panelGroup>
+            
+            <h:form>
+                <p:confirmDialog  
+                            header="${msg['es.gossan.gosbilling.cc.clientes.radius.aviso.baja.title']}" 
+                            message="${msg['es.gossan.gosbilling.cc.clientes.radius.aviso.baja.desc']}"
+                            severity="alert" widgetVar="bajaRadius">
+                            <p:commandButton value="${msg['es.gossan.core.generic.si']}" widgetVar="btnbajaradius"  
+                                update=":txtWelcomeClienteServicio:growl, :messages, :txtWelcomeClienteServicio:listadoAbonadoSerivicios"
+                                onstart="PF('btnbajaradius').disable();"
+                                oncomplete="PF('btnbajaradius').enable();PF('bajaRadius').hide();" 
+                                actionListener="#{serviciosClientes.radiusBaja}" />
+                            <p:commandButton value="${msg['es.gossan.core.generic.no']}" onclick="PF('bajaRadius').hide()" type="button" />
+                </p:confirmDialog>
+                
+                <p:confirmDialog  
+                            header="${msg['es.gossan.gosbilling.cc.clientes.radius.aviso.enable.title']}" 
+                            message="${msg['es.gossan.gosbilling.cc.clientes.radius.aviso.enable.desc']}"
+                            severity="alert" widgetVar="enableRadius">
+                            <p:commandButton value="${msg['es.gossan.core.generic.si']}" widgetVar="btnenableRadius"  
+                                update=":txtWelcomeClienteServicio:growl, :messages, :txtWelcomeClienteServicio:listadoAbonadoSerivicios"
+                                onstart="PF('btnenableRadius').disable();"
+                                oncomplete="PF('btnenableRadius').enable();PF('enableRadius').hide();" 
+                                actionListener="#{serviciosClientes.enableRadius}" />
+                            <p:commandButton value="${msg['es.gossan.core.generic.no']}" onclick="PF('enableRadius').hide()" type="button" />
+                </p:confirmDialog>
+                
+                <p:confirmDialog  
+                            header="${msg['es.gossan.gosbilling.cc.clientes.radius.aviso.disable.title']}" 
+                            message="${msg['es.gossan.gosbilling.cc.clientes.radius.aviso.disable.desc']}"
+                            severity="alert" widgetVar="disableRadius">
+                            <p:commandButton value="${msg['es.gossan.core.generic.si']}" widgetVar="btndisableRadius"  
+                                update=":txtWelcomeClienteServicio:growl, :messages, :txtWelcomeClienteServicio:listadoAbonadoSerivicios"
+                                onstart="PF('btndisableRadius').disable();"
+                                oncomplete="PF('btndisableRadius').enable();PF('disableRadius').hide();" 
+                                actionListener="#{serviciosClientes.disableRadius}" />
+                            <p:commandButton value="${msg['es.gossan.core.generic.no']}" onclick="PF('disableRadius').hide()" type="button" />
+                </p:confirmDialog>
+                
+                <p:confirmDialog  
+                            header="${msg['es.gossan.gosbilling.cc.clientes.clearpass.aviso.enable.title']}" 
+                            message="${msg['es.gossan.gosbilling.cc.clientes.clearpass.aviso.enable.desc']}"
+                            severity="alert" widgetVar="enableClearpass">
+                            <p:commandButton value="${msg['es.gossan.core.generic.si']}" widgetVar="btnenableClearpass"  
+                                update=":txtWelcomeClienteServicio:growl, :messages, :txtWelcomeClienteServicio:listadoAbonadoSerivicios"
+                                onstart="PF('btnenableClearpass').disable();"
+                                oncomplete="PF('btnenableClearpass').enable();PF('enableClearpass').hide();" 
+                                actionListener="#{serviciosClientes.habilitarClearPass}" />
+                            <p:commandButton value="${msg['es.gossan.core.generic.no']}" onclick="PF('enableClearpass').hide()" type="button" />
+                </p:confirmDialog>
+                
+                <p:confirmDialog  
+                            header="${msg['es.gossan.gosbilling.cc.clientes.clearpass.aviso.disable.title']}" 
+                            message="${msg['es.gossan.gosbilling.cc.clientes.clearpass.aviso.disable.desc']}"
+                            severity="alert" widgetVar="disableClearpass">
+                            <p:commandButton value="${msg['es.gossan.core.generic.si']}" widgetVar="btndisableClearpass"  
+                                update=":txtWelcomeClienteServicio:growl, :messages, :txtWelcomeClienteServicio:listadoAbonadoSerivicios"
+                                onstart="PF('btndisableClearpass').disable();"
+                                oncomplete="PF('btndisableClearpass').enable();PF('disableClearpass').hide();" 
+                                actionListener="#{serviciosClientes.deshabilitarClearPass}" />
+                            <p:commandButton value="${msg['es.gossan.core.generic.no']}" onclick="PF('disableClearpass').hide()" type="button" />
+                </p:confirmDialog>
+                
+                <p:confirmDialog  
+                            header="${msg['es.gossan.gosbilling.cc.clientes.clearpass.aviso.delete.endpoint.title']}" 
+                            message="${msg['es.gossan.gosbilling.cc.clientes.clearpass.aviso.delete.endpoint.desc']}"
+                            severity="alert" widgetVar="eliminarEndPointClearpass">
+                            <p:commandButton value="${msg['es.gossan.core.generic.si']}" widgetVar="btnEliminarEndPointClearpass"  
+                                update=":txtWelcomeClienteServicio:growl, :messages, :txtWelcomeClienteServicio:listadoAbonadoSerivicios"
+                                onstart="PF('btnEliminarEndPointClearpass').disable();"
+                                oncomplete="PF('btnEliminarEndPointClearpass').enable();PF('eliminarEndPointClearpass').hide();" 
+                                actionListener="#{serviciosClientes.eliminarEndPoint}" />
+                            <p:commandButton value="${msg['es.gossan.core.generic.no']}" onclick="PF('eliminarEndPointClearpass').hide()" type="button" />
+                </p:confirmDialog>
+                
+                <p:confirmDialog  
+                            header="${msg['es.gossan.gosbilling.cc.clientes.seafile.aviso.eliminar.title']}" 
+                            message="${msg['es.gossan.gosbilling.cc.clientes.seafile.aviso.eliminar.desc']}"
+                            severity="alert" widgetVar="wveliminarSeafile">
+                            <p:commandButton value="${msg['es.gossan.core.generic.si']}" 
+                                update=":txtWelcomeClienteServicio:growl, :txtWelcomeClienteServicio:listadoAbonadoSerivicios:abonadosListPanel"
+                                partialSubmit="true"
+                                process="@this"
+                                onclick="PF('wveliminarSeafile').hide()"
+                                actionListener="#{serviciosClientes.eliminarSeafile}" />
+                            <p:commandButton value="${msg['es.gossan.core.generic.no']}" onclick="PF('wveliminarSeafile').hide()" type="button" />
+                </p:confirmDialog>
+                
+                
+                <p:confirmDialog  
+                            header="${msg['es.gossan.gosbilling.cc.clientes.mm.aviso.eliminar.title']}" 
+                            message="${msg['es.gossan.gosbilling.cc.clientes.mm.aviso.eliminar.desc']}"
+                            severity="alert" widgetVar="wveliminarMM"
+                            rendered="#{sec:areAllGranted('MASMOVIL')}">
+                            <p:commandButton value="${msg['es.gossan.core.generic.si']}" 
+                                update=":messages, :txtWelcomeClienteServicio:fverCli, :txtWelcomeClienteServicio:growl, :txtWelcomeClienteServicio:listadoAbonadoSerivicios:abonadosListPanel"
+                                partialSubmit="true"
+                                process="@this"
+                                onclick="PF('wveliminarMM').hide()"
+                                actionListener="#{serviciosClientes.mmEliminarCliente()}" />
+                            <p:commandButton value="${msg['es.gossan.core.generic.no']}" onclick="PF('wveliminarMM').hide()" type="button" />
+                </p:confirmDialog>
+            </h:form> 
+            <h:form>
+                    <p:remoteCommand    name="loadServices" 
+                                        async="true"
+                                        rendered="#{serviciosClientes.llamarServiciosSegundoPlano}"
+                                        update=":txtWelcomeClienteServicio:growl, :txtWelcomeClienteServicio:fverCli, :txtWelcomeClienteServicio:listadoAbonadoSerivicios:abonadosList, :txtWelcomeClienteServicio:listadoAbonadoSerivicios:statusAjax"
+                                        actionListener="#{serviciosClientes.loadServices}" autoRun="true" />
+            </h:form>
+        </div>
+        
+        </f:subview>
+    </ui:define>
+</ui:composition>

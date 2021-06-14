@@ -1,0 +1,367 @@
+@CHARSET "UTF-8";
+
+body {
+    margin: 0px;
+    padding: 0px;
+}
+
+img {
+    border: none;
+    vertical-align: middle;
+}
+
+p {
+    text-align: justify;
+}
+
+.float_left{
+    float: left;
+    display: block;
+}
+
+.float_right{
+    float: right;
+    display: block;
+}
+
+
+
+/* ######################## TABLAS ######################## */
+
+.alto_minimo table {
+    min-height: 425px;
+}
+
+.table_style_no_border td {
+    border: 0px none !important;
+    vertical-align: bottom;
+    padding-left: 0px;
+    margin-left: 0px;
+}
+
+.table_style_no_border tr {
+    border: 0px none;
+}
+
+.table_style_no_border td input {
+    height:  22px;
+}
+.table_border table{
+    border: 1px solid;
+}
+
+table.noBorder {
+    border: none;
+}
+
+table.noBorder tr td {
+    border: 0px none !important;
+}
+
+
+table.noBorder tr {
+    border: 0px none !important;
+}
+
+.tabla_gossan {
+    width: 100%;
+    margin-bottom: 10px;
+}
+
+/* ######################## ESPECIFICOS ######################## */
+.mostrarArticulos {
+	margin-top: 15px;
+	display: block;
+}
+
+
+/* ######################## PANELS ######################## */
+
+div.noBorder {
+    border: none;
+}
+
+div.noBorder div {
+    border: none;
+}
+
+.tab_uno{
+    padding-left: 10px;
+}
+
+.tab_dos{
+    padding-left: 20px;
+}
+
+/*end*/
+
+
+/**Anchos para tablas**/
+.ancho_25 {
+    width: 25px;
+}
+
+.ancho_35 {
+    width: 35px;
+}
+
+
+.ancho_20 {
+    width: 20px;
+}
+
+
+.ancho_50 {
+    width: 50px;
+}
+
+.ancho_60 {
+    width: 60px;
+}
+
+.ancho_65 {
+    width: 65px;
+}
+
+.ancho_75 {
+    width: 75px;
+}
+
+.ancho_80 {
+    width: 80px;
+}
+
+.ancho_100p {
+    width: 100%;
+}
+
+.ancho_100 {
+    width: 100px;
+}
+
+.ancho_135 {
+    width: 135px;
+}
+
+.ancho_150 {
+    width: 150px;
+}
+
+
+.ancho_180 {
+    width: 180px;
+}
+
+.ancho_190 {
+    width: 190px;
+}
+
+.ancho_200 {
+    width: 200px;
+}
+
+.ancho_250 {
+    width: 250px;
+}
+
+.ancho_270 {
+    width: 270px;
+}
+
+.ancho_270 input {
+    width: 270px;
+}
+
+.ancho_300 {
+    width: 300px;
+}
+
+.ancho_325 {
+    width: 325px;
+}
+
+.ancho_350 {
+    width: 350px;
+}
+
+.ancho_400 {
+    width: 400px;
+}
+
+.ancho_470 {
+    width: 470px;
+}
+
+.ancho_500 {
+    width: 500px;
+}
+
+.ancho_550 {
+    width: 550px;
+}
+
+.ancho_570{
+    width: 570px;
+}
+
+.ancho_630 {
+    width: 630px;
+}
+
+.ancho_720 {
+    width: 720px;
+}
+
+.width_num_filter {
+    width: 30px !important;
+}
+
+.width_txt_filter {
+    width: 50px !important;
+}
+
+.max_columna {
+    width: 700px;
+    overflow-x: auto;
+    display: block;
+    border: none;
+}
+/** ########################  FECHAS ########################  **/
+.ancho_fecha_100 input {
+    width: 90px;
+}
+
+.ancho_fecha_75 input {
+    width: 75px;
+}
+
+/* ######################## SELECTORES ######################## */
+.width_combo {
+    width: 200px;
+}
+
+.width_combo_force {
+    width: 200px !important;
+}
+
+.width_50_combo_force {
+    width: 50px !important;
+}
+
+.width_270_combo_force {
+    width: 270px !important;
+}
+
+.width_260_combo_force {
+    width: 260px !important;
+}
+
+.width_300_combo_force {
+    width: 300px !important;
+}
+
+.width_400_combo_force {
+    width: 400px !important;
+}
+
+.width_450_combo_force {
+    width: 450px !important;
+}
+
+.width_700_combo_force {
+    width: 700px !important;
+}
+
+
+.width_max_combo {
+    max-width: 200px !important;
+}
+
+
+.width_max_170_combo {
+    max-width: 170px !important;
+    min-width: 50px !important;
+}
+
+
+/* ######################### INPUTS ############################ **/
+.width_input_350 {
+    width: 350px;
+}
+
+.width_max_150 {
+    max-width: 150px;
+}
+
+/* ######################### AUTOCOMPLETAR ############################ **/
+.width_auto_300 input {
+    width: 300px;
+}
+
+
+/* ######################### PANEL MENU ############################ **/
+.pmenucliente {
+    width: 200px;
+}
+
+.pmenucliente h3 {
+    font-size: 1em;
+}
+
+/* ######################### NUMERICO ############################  */
+.texto_numerico {
+    text-align: right;
+}
+
+.hideStyle{
+    display: none;
+}
+
+/* ######################### SPAN input - autocomplete ############################  */
+.comboAutoComplete input {
+    width: 205px;
+    height: 17px;
+}
+
+/* ######################### CALENDAR FESTIVE DAYS ############################ */
+.calendario_festivo {
+   font-style: italic;
+   border: 1px solid #9c9c9c;
+   background-color: #9c9c9c;
+   color: #fff;
+}
+.calendario_festivo > a {
+   background-color: #e7e7e7;  
+}
+
+h2.tituloInformativo {
+    background-color: #5bc0de;
+    color: white;
+    padding: 10px 20px;
+    display: block;
+    margin-top: 40px;
+}
+
+
+/* ######################### AVISO SERVICIO ############################ */
+.servicio_visible_false{
+    background-color:  orange;
+    opacity: 0.4;
+} 
+.servicio_visible_false input{
+    opacity: 1;
+} 
+.servicio_visible_false button{
+    opacity: 1;
+} 
+
+.servicio_vigente_false{
+    background-color:  red;
+    opacity: 0.4;
+}
+.servicio_vigente_false input{
+    opacity: 1;
+}
+.servicio_vigente_false button{
+    opacity: 1;
+}

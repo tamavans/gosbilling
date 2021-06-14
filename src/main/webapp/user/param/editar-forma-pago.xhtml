@@ -1,0 +1,194 @@
+<ui:composition 
+    template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+
+        <p:growl id="growl" showDetail="true" life="3000" showSummary="false" />
+
+        <div class="contenido_principal">
+            <h2>
+                <h:outputText value="${msg['es.gossan.gosbilling.edicion.forma.pago.title.alta']}" 
+                              rendered="#{not formaPagoCRUDBean.edicion}"/>
+                <h:outputText value="${msg['es.gossan.gosbilling.edicion.forma.pago.title.edicion']}" 
+                              rendered="#{formaPagoCRUDBean.edicion}"/>
+            </h2>
+
+            <h:form id="formFP">
+            	<p:panelGrid columns="2" style="width: 100%" columnClasses="ancho_250,">
+            		<h:outputText value="${msg['es.gossan.gosbilling.edicion.forma.pago.field.nombre']}" styleClass="campo_obligatorio" />
+                    <p:inputText value="#{formaPagoCRUDBean.dto.name}" styleClass="ancho_250" maxlength="255"/>
+                    
+                    <h:outputText value="${msg['es.gossan.gosbilling.edicion.forma.pago.field.visible']}" styleClass="campo_obligatorio" />
+                    <p:selectBooleanButton value="#{formaPagoCRUDBean.dto.bindVisible}" 
+										   onLabel="${msg['es.gossan.core.generic.si']}"
+										   offLabel="${msg['es.gossan.core.generic.no']}"
+										   onIcon="ui-icon-check"
+										   offIcon="ui-icon-close" />
+                    
+                    <h:outputText value="${msg['es.gossan.gosbilling.edicion.forma.pago.field.indTipo']}" styleClass="campo_obligatorio" />
+                    <p:selectOneMenu value="#{formaPagoCRUDBean.dto.indTipo}" styleClass="width_260_combo_force">
+                        <f:selectItems value="#{formaPagoCRUDBean.listIndTipo}"/>
+						<p:ajax update=":formFP:config :formFP:configPresentador :formFP:tituloConfigPresentador :formFP:tituloConfig" />
+                    </p:selectOneMenu>
+                    
+                    <h:outputText value="${msg['es.gossan.gosbilling.edicion.forma.pago.field.orden']}" />
+                    <p:inputText value="#{formaPagoCRUDBean.dto.indOrden}" styleClass="ancho_250" maxlength="2"/>
+            	</p:panelGrid>
+            	
+				<p:outputPanel deferred="true" id="tituloConfig" >
+					<p:outputPanel deferred="true" rendered="#{(formaPagoCRUDBean.dto.indTipo eq 0 or formaPagoCRUDBean.dto.indTipo eq 1 or formaPagoCRUDBean.dto.indTipo eq 2)}">
+						<h3><i>${msg['es.gossan.gosbilling.edicion.forma.pago.title.configuracion']}</i></h3>
+					</p:outputPanel>	
+                </p:outputPanel>
+				
+                <p:panelGrid id="config"
+							 columns="2"
+                		     style="width: 100%"
+                		     columnClasses="ancho_250,">
+                    
+                    <h:outputText value="${msg['es.gossan.gosbilling.edicion.forma.pago.field.codN19']}"
+								  styleClass="campo_obligatorio"
+								  rendered="#{(formaPagoCRUDBean.dto.indTipo eq 0 or formaPagoCRUDBean.dto.indTipo eq 1)}" />
+                    <p:selectOneMenu value="#{formaPagoCRUDBean.dto.codN19}"
+									 styleClass="width_260_combo_force"
+									 rendered="#{(formaPagoCRUDBean.dto.indTipo eq 0 or formaPagoCRUDBean.dto.indTipo eq 1)}" >
+                        <f:selectItems value="#{formaPagoCRUDBean.comboN19}"/>
+                    </p:selectOneMenu>
+                    
+                    <h:outputText value="${msg['es.gossan.gosbilling.edicion.forma.pago.field.ccc']}"
+								  rendered="#{(formaPagoCRUDBean.dto.indTipo eq 0 or formaPagoCRUDBean.dto.indTipo eq 1)}" />
+					<h:outputText value="${msg['es.gossan.gosbilling.edicion.forma.pago.field.transferencia.iban']}"
+								  rendered="#{(formaPagoCRUDBean.dto.indTipo eq 2)}"
+								  styleClass="campo_obligatorio" />
+                    <p:inputText value="#{formaPagoCRUDBean.dto.codCCCCobro}"
+								 maxlength="40"
+								 styleClass="ancho_250"
+								 rendered="#{(formaPagoCRUDBean.dto.indTipo eq 0 or formaPagoCRUDBean.dto.indTipo eq 1 or formaPagoCRUDBean.dto.indTipo eq 2)}" />
+
+                    <h:outputText value="${msg['es.gossan.gosbilling.edicion.forma.pago.field.indFiscal']}"
+								  rendered="#{(formaPagoCRUDBean.dto.indTipo eq 0 or formaPagoCRUDBean.dto.indTipo eq 1)}" />
+                    <p:inputText value="#{formaPagoCRUDBean.dto.indFiscal}"
+								 maxlength="20"
+								 styleClass="ancho_250"
+								 rendered="#{(formaPagoCRUDBean.dto.indTipo eq 0 or formaPagoCRUDBean.dto.indTipo eq 1)}" />
+                    
+                    <h:outputText value="${msg['es.gossan.gosbilling.edicion.forma.pago.field.indSufijo']}"
+								  rendered="#{(formaPagoCRUDBean.dto.indTipo eq 0 or formaPagoCRUDBean.dto.indTipo eq 1)}" />
+                    <p:inputText value="#{formaPagoCRUDBean.dto.indSufijoEnvio}"
+								 maxlength="3"
+								 styleClass="ancho_250"
+								 rendered="#{(formaPagoCRUDBean.dto.indTipo eq 0 or formaPagoCRUDBean.dto.indTipo eq 1)}" />
+                    
+                    <h:outputText value="${msg['es.gossan.gosbilling.edicion.forma.pago.field.nombreSocial']}"
+								  rendered="#{(formaPagoCRUDBean.dto.indTipo eq 0 or formaPagoCRUDBean.dto.indTipo eq 1)}" />
+                    <p:inputText value="#{formaPagoCRUDBean.dto.txtPresentador}"
+								 maxlength="40"
+								 styleClass="ancho_250"
+								 rendered="#{(formaPagoCRUDBean.dto.indTipo eq 0 or formaPagoCRUDBean.dto.indTipo eq 1)}" />
+
+                    <h:outputText value="${msg['es.gossan.gosbilling.edicion.forma.pago.field.descripcion']}"
+								  rendered="#{(formaPagoCRUDBean.dto.indTipo eq 0 or formaPagoCRUDBean.dto.indTipo eq 1)}" />
+                    <p:inputText value="#{formaPagoCRUDBean.dto.txtDescripcionDefecto}"
+								 maxlength="40"
+								 styleClass="ancho_250"
+								 rendered="#{(formaPagoCRUDBean.dto.indTipo eq 0 or formaPagoCRUDBean.dto.indTipo eq 1)}" />
+
+                    <h:outputText value="${msg['es.gossan.gosbilling.edicion.forma.pago.field.oficina']}"
+								  rendered="#{(formaPagoCRUDBean.dto.indTipo eq 0 or formaPagoCRUDBean.dto.indTipo eq 1)}" />
+                    <p:inputText value="#{formaPagoCRUDBean.dto.codOficinaN19}"
+								 maxlength="4"
+								 styleClass="ancho_250"
+								 rendered="#{(formaPagoCRUDBean.dto.indTipo eq 0 or formaPagoCRUDBean.dto.indTipo eq 1)}" />
+
+                    <h:outputText value="${msg['es.gossan.gosbilling.edicion.forma.pago.field.banco']}"
+								  rendered="#{(formaPagoCRUDBean.dto.indTipo eq 0 or formaPagoCRUDBean.dto.indTipo eq 1)}" />
+                    <p:inputText value="#{formaPagoCRUDBean.dto.codBancoN19}"
+								 maxlength="4"
+								 styleClass="ancho_250"
+								 rendered="#{(formaPagoCRUDBean.dto.indTipo eq 0 or formaPagoCRUDBean.dto.indTipo eq 1)}" />
+                    
+                    <h:outputText value="${msg['es.gossan.gosbilling.edicion.forma.pago.field.indpagoCobro']}"
+								  rendered="#{(formaPagoCRUDBean.dto.indTipo eq 0 or formaPagoCRUDBean.dto.indTipo eq 1)}" />
+                    <p:inputText value="#{formaPagoCRUDBean.dto.indPagoCobrado}"
+								 maxlength="1"
+								 styleClass="ancho_250"
+								 rendered="#{(formaPagoCRUDBean.dto.indTipo eq 0 or formaPagoCRUDBean.dto.indTipo eq 1)}" />
+                    
+                    <h:outputText value="BIC" rendered="#{(formaPagoCRUDBean.dto.indTipo eq 0 or formaPagoCRUDBean.dto.indTipo eq 1)}" />
+                    <p:inputText value="#{formaPagoCRUDBean.dto.bic}" maxlength="11"
+								 styleClass="ancho_250"
+								 rendered="#{(formaPagoCRUDBean.dto.indTipo eq 0 or formaPagoCRUDBean.dto.indTipo eq 1)}" />
+                    
+                    <h:outputText value="${msg['es.gossan.gosbilling.edicion.forma.pago.field.proposito']}"
+								  rendered="#{(formaPagoCRUDBean.dto.indTipo eq 0 or formaPagoCRUDBean.dto.indTipo eq 1)}" />
+                    <p:inputText value="#{formaPagoCRUDBean.dto.propositoPago}"
+								 maxlength="10"
+								 styleClass="ancho_250"
+								 rendered="#{(formaPagoCRUDBean.dto.indTipo eq 0 or formaPagoCRUDBean.dto.indTipo eq 1)}" />
+                </p:panelGrid>
+                
+                <p:outputPanel deferred="true" id="tituloConfigPresentador" >
+					<p:outputPanel deferred="true" rendered="#{(formaPagoCRUDBean.dto.indTipo eq 0 or formaPagoCRUDBean.dto.indTipo eq 1)}">
+						<h3><i>${msg['es.gossan.gosbilling.edicion.forma.pago.field.nombreSocialAlter']}</i></h3>
+					</p:outputPanel>	
+                </p:outputPanel>
+                
+                <p:panelGrid id="configPresentador"
+							 columns="2"
+                			 style="width: 100%"
+                			 columnClasses="ancho_250,">
+                			 
+                    <h:outputText value="${msg['es.gossan.gosbilling.edicion.forma.pago.field.nombre']}"
+								  rendered="#{(formaPagoCRUDBean.dto.indTipo eq 0 or formaPagoCRUDBean.dto.indTipo eq 1)}" />
+                    <p:inputText value="#{formaPagoCRUDBean.dto.txtPresentadorAlter}"
+								 maxlength="40"
+								 styleClass="ancho_250"
+								 rendered="#{(formaPagoCRUDBean.dto.indTipo eq 0 or formaPagoCRUDBean.dto.indTipo eq 1)}" />
+                    
+                    <h:outputText value="${msg['es.gossan.gosbilling.edicion.forma.pago.field.indFiscalAlter']}"
+								  rendered="#{(formaPagoCRUDBean.dto.indTipo eq 0 or formaPagoCRUDBean.dto.indTipo eq 1)}" />
+                    <p:inputText value="#{formaPagoCRUDBean.dto.indFiscalAlter}"
+								 maxlength="10"
+								 styleClass="ancho_250"
+								 rendered="#{(formaPagoCRUDBean.dto.indTipo eq 0 or formaPagoCRUDBean.dto.indTipo eq 1)}" />
+                    
+                    <h:outputText value="${msg['es.gossan.gosbilling.edicion.forma.pago.field.indSufijo']}"
+								  rendered="#{(formaPagoCRUDBean.dto.indTipo eq 0 or formaPagoCRUDBean.dto.indTipo eq 1)}" />
+                    <p:inputText value="#{formaPagoCRUDBean.dto.indSufijoAlter}"
+								 maxlength="3"
+								 styleClass="ancho_250"
+								 rendered="#{(formaPagoCRUDBean.dto.indTipo eq 0 or formaPagoCRUDBean.dto.indTipo eq 1)}" />
+                    
+                    <h:outputText value="${msg['es.gossan.gosbilling.edicion.forma.pago.field.indPersonaAlter']}"
+								  rendered="#{(formaPagoCRUDBean.dto.indTipo eq 0 or formaPagoCRUDBean.dto.indTipo eq 1)}" />
+                    <p:selectBooleanButton value="#{formaPagoCRUDBean.dto.bindPersonaAlter}" 
+                                           onLabel="${msg['es.gossan.gosbilling.edicion.forma.pago.field.indPersona_p']}" 
+                                           offLabel="${msg['es.gossan.gosbilling.edicion.forma.pago.field.indPersona_e']}" 
+                                           onIcon="ui-icon-check"
+										   offIcon="ui-icon-close"
+										   rendered="#{(formaPagoCRUDBean.dto.indTipo eq 0 or formaPagoCRUDBean.dto.indTipo eq 1)}" />
+                </p:panelGrid>
+    
+                <h:panelGroup layout="block" styleClass="botonera separartor_10 separartor_bajo_10">
+                    <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" 
+                                     action="#{formaPagoCRUDBean.navigateTo}" 
+                                     actionListener="#{formaPagoCRUDBean.saveOrUpdate()}"
+                                     icon="ui-icon-check" update=":messages, :growl"/>
+                                     
+                    <p:commandButton value="${msg['es.gossan.core.generic.button.back']}" 
+                            action="#{formaPagoCRUDBean.volver}"
+                            rendered="#{formaPagoCRUDBean.edicion}"  
+                            icon="ui-icon-arrow-1-w"  />
+                </h:panelGroup>
+            </h:form>
+        </div>
+
+    </ui:define>
+
+</ui:composition>

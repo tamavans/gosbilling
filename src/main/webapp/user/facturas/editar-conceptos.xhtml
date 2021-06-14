@@ -1,0 +1,260 @@
+<ui:composition template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html"
+    xmlns:sec="http://www.springframework.org/security/tags" 
+    xmlns:p="http://primefaces.org/ui">
+    
+      <!-- Contenido principal -->
+    <ui:define name="centro">
+        <div class="contenido_principal">
+            
+            <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
+            
+            <h:panelGroup layout="block" rendered="#{not editarConceptos.editar}">
+                <h2>${msg['es.gossan.gosbilling.editar.conceptos.facturacion.title.alta']}</h2>
+            </h:panelGroup>
+            
+            <h:panelGroup layout="block" rendered="#{editarConceptos.editar}">
+                <h2>${msg['es.gossan.gosbilling.editar.conceptos.facturacion.title.editar']}</h2>
+            </h:panelGroup>
+
+            <!-- Filtros -->
+            <h:panelGroup layout="block" style="display: block;">
+
+                <h:form id="filterform">
+
+                    <p:panelGrid columns="2" cellpadding="5" width="100%" columnClasses="ancho_150, " styleClass="tabla_100">
+
+                        <h:outputText value="${msg['es.gossan.gosbilling.editar.conceptos.facturacion.field.nombre']}"  styleClass="campo_obligatorio"/>
+                        <h:panelGroup layout="block">
+                            <p:inputText value="#{editarConceptos.dto.name}" maxlength="100" styleClass="ancho_350" />
+                            <br/>
+                            <h:outputLabel value="${msg['es.gossan.gosbilling.servicios.alta.field.mostrar.abonado']}: " 
+                                    rendered="#{not editarConceptos.editar}"/>
+                            <p:selectBooleanButton  value="#{editarConceptos.anadirEtiquetaAbonado}" 
+                                                        rendered="#{not editarConceptos.editar}" 
+                                                        onLabel="${msg['es.gossan.core.generic.si']}" 
+                                                        offLabel="${msg['es.gossan.core.generic.no']}"
+                                                        onIcon="ui-icon-check" offIcon="ui-icon-close" />
+                        </h:panelGroup>
+                        
+                        <h:outputText value="${msg['es.gossan.gosbilling.editar.conceptos.facturacion.field.producto']}" styleClass="campo_obligatorio"/>
+                        <p:selectOneMenu value="#{editarConceptos.dto.producto.id}" styleClass="width_270_combo_force">
+                            <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
+                            <f:selectItems value="#{editarConceptos.productos}" />
+                        </p:selectOneMenu>
+                        
+                        <h:outputText value="${msg['es.gossan.gosbilling.editar.conceptos.facturacion.field.tipo']}" styleClass="campo_obligatorio" />
+                        <p:selectOneMenu value="#{editarConceptos.dto.tipConcepto}" styleClass="width_270_combo_force">
+                            <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
+                            <f:selectItems value="#{editarConceptos.tipo}" />
+                        </p:selectOneMenu>
+                        
+                        <h:outputText value="${msg['es.gossan.gosbilling.editar.conceptos.facturacion.field.concepto.cargo']}" />
+                        <p:selectOneMenu id="conceptoPadre" value="#{editarConceptos.dto.codConceptoOrig}" styleClass="width_270_combo_force">
+                            <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
+                            <f:selectItems value="#{editarConceptos.conceptos}" />
+                        </p:selectOneMenu>
+                        
+                        <!-- 
+                         -->
+                        <h:outputText value="${msg['es.gossan.gosbilling.editar.conceptos.facturacion.field.cargoAbono']}" />
+                        <p:selectBooleanButton value="#{editarConceptos.dto.cargoAbono}" 
+                                                onLabel="${msg['es.gossan.gosbilling.buscar.conceptos.facturacion.abonoCargo_1']}" 
+                                                offLabel="${msg['es.gossan.gosbilling.buscar.conceptos.facturacion.abonoCargo_0']}" /> 
+                        
+                        <h:outputText value="${msg['es.gossan.gosbilling.editar.conceptos.facturacion.field.cta.contable']}" />
+                        <p:selectOneMenu value="#{editarConceptos.dto.codCtacontable}" styleClass="width_270_combo_force" editable="true" maxlength="15">
+                            <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
+                            <f:selectItems value="#{editarConceptos.cuentaContable}" />
+                        </p:selectOneMenu>
+                        
+                        <h:outputText value="${msg['es.gossan.gosbilling.editar.conceptos.facturacion.field.moduloOrigen']}" />
+                        <h:outputText value="#{editarConceptos.moduloOrigen}"  />
+                        
+                        <h:outputText value="${msg['es.gossan.gosbilling.editar.conceptos.facturacion.field.modoCargo']}" />
+                        <!--  -->
+                        <p:selectBooleanButton value="#{editarConceptos.dto.bindAdelantado}" 
+                                                onLabel="${msg['es.gossan.gosbilling.buscar.conceptos.facturacion.modo_cargo_1']}" 
+                                                offLabel="${msg['es.gossan.gosbilling.buscar.conceptos.facturacion.modo_cargo_0']}" /> 
+
+                        
+                        <h:outputText value="${msg['es.gossan.gosbilling.editar.conceptos.facturacion.field.conceptoCobro']}" styleClass="campo_obligatorio" />
+                        <p:selectOneMenu value="#{editarConceptos.dto.conceptoCobros.id}" styleClass="width_270_combo_force">
+                            <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
+                            <f:selectItems value="#{editarConceptos.cobros}" />
+                        </p:selectOneMenu>
+                        
+                        <h:outputText value="${msg['es.gossan.gosbilling.editar.conceptos.facturacion.field.importe']}" />
+                        <p:inputText value="#{editarConceptos.dto.importe}" maxlength="100" styleClass="ancho_350" />
+                   </p:panelGrid>
+                   <p:panelGrid id="conceptoActivo" columns="2" cellpadding="5" width="100%" columnClasses="ancho_150, " styleClass="tabla_100 separartor_10">
+                        
+                        <h:outputText value="${msg['es.gossan.gosbilling.editar.conceptos.facturacion.info.concepto.inactivo']}" 
+                                     styleClass="campo_obligatorio" rendered="#{empty editarConceptos.dto.grpservicios}" /> 
+                        <h:outputText value="${msg['es.gossan.gosbilling.editar.conceptos.facturacion.info.concepto.inactivo.desc']}" 
+                                     rendered="#{empty editarConceptos.dto.grpservicios}" />
+                                    
+                                    
+                        <h:outputText value="${msg['es.gossan.gosbilling.editar.conceptos.facturacion.info.concepto.activo']}" 
+                                     styleClass="campo_obligatorio" rendered="#{editarConceptos.editar and editarConceptos.dto.indActivo == 1 and not empty editarConceptos.dto.grpservicios}" />
+                        <p:commandButton value="${msg['es.gossan.gosbilling.editar.conceptos.facturacion.info.concepto.activo.btn.Desactivar']}" 
+                                         update="@form"
+                                         actionListener="#{editarConceptos.desactivar}"   
+                                         rendered="#{editarConceptos.editar and editarConceptos.dto.indActivo == 1  and not empty editarConceptos.dto.grpservicios }" /> 
+                                    
+                        <h:outputText value="${msg['es.gossan.gosbilling.editar.conceptos.facturacion.info.concepto.inactivo']}" 
+                                     styleClass="campo_obligatorio" rendered="#{editarConceptos.editar and editarConceptos.dto.indActivo == 0  and not empty editarConceptos.dto.grpservicios}" />
+                        <p:commandButton value="${msg['es.gossan.gosbilling.editar.conceptos.facturacion.info.concepto.activo.btn.Activar']}" 
+                                         update="@form"
+                                         actionListener="#{editarConceptos.activar}"   
+                                         rendered="#{editarConceptos.editar and editarConceptos.dto.indActivo == 0  and not empty editarConceptos.dto.grpservicios}" />
+                                    
+                    </p:panelGrid>
+                    
+                    <h:panelGroup  layout="block" styleClass="separartor_20">
+                        <h:panelGrid columns="2">
+                            <h:outputText value="${msg['es.gossan.gosbilling.editar.conceptos.facturacion.field.grp.servicio']} " styleClass="resaltar"/>
+                            
+                            <p:commandButton value="${msg['es.gossan.gosbilling.manager.command.anadir']}" icon="ui-icon-plus" style="margin-left: 15px"
+                                            update=":pdGrpServicio" actionListener="#{editarConceptos.mostrarPopup}"
+                                            oncomplete="PF('grpServDialog').show();" />
+                        </h:panelGrid>
+                        
+                        <p:confirmDialog id="confirmDialog" message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
+                            header="${msg['es.gossan.core.generic.panel.confirmation.title']}" severity="alert" widgetVar="confirmation">
+                                <p:commandButton  value="${msg['es.gossan.core.generic.si']}" 
+                                                 update=":filterform:listAgrupacion, :filterform:confirmacionEliminarGrupo, :filterform:conceptoActivo" 
+                                                 oncomplete="handleRequestDelete(xhr, status, args)"
+                                                 actionListener="#{editarConceptos.eliminarGrupo}"  />
+                                <p:commandButton value="${msg['es.gossan.core.generic.no']}" onclick="PF('confirmation').hide()" type="button" />
+                        </p:confirmDialog>
+
+                        <p:confirmDialog id="confirmacionEliminarGrupo" message="#{editarConceptos.confirmacionEliminar}"
+                            width="500"
+                            header="${msg['es.gossan.core.generic.panel.confirmation.title']}" severity="alert" widgetVar="confirmationGrupo">
+                                <p:commandButton value="${msg['es.gossan.core.generic.si']}" 
+                                                 update=":filterform:listAgrupacion, :filterform:conceptoActivo" 
+                                                 oncomplete="PF('confirmationGrupo').hide();"
+                                                 actionListener="#{editarConceptos.eliminarElementosConfirmados}"  />
+                                <p:commandButton value="${msg['es.gossan.core.generic.no']}" onclick="PF('confirmationGrupo').hide()" type="button" />
+                        </p:confirmDialog>
+                                
+                                
+                        <p:dataTable
+                                id="listAgrupacion" var="item" value="#{editarConceptos.dto.grpservicios}" rowKey="#{item.dtoID}"
+                                paginator="true" rows="15" paginatorPosition="bottom" currentPageReportTemplate="{currentPage}/{totalPages}"
+                                paginatorAlwaysVisible="false" 
+                                paginatorTemplate="{PreviousPageLink} {PageLinks} {NextPageLink}"
+                                styleClass="separartor_10" 
+                                emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}">
+                                
+                                <p:column headerText="${msg['es.gossan.gosbilling.editar.conceptos.facturacion.field.grp.servicio.nobmre']}">
+                                    <h:outputText value="#{item.grupoServicio.name}" />
+                                </p:column>
+                                
+                                <p:column headerText="${msg['es.gossan.gosbilling.editar.conceptos.facturacion.field.vigencia']}">
+                                    <center>
+                                        <h:panelGroup rendered="#{item.activo}">
+                                            <h:outputText value="#{item.fecDesde}" styleClass="resaltar">
+                                                    <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                            </h:outputText>
+                                               <span class="resaltar"> - </span>
+                                            <h:outputText value="#{item.fecHasta}" rendered="#{ not empty item.fecHasta}" styleClass="resaltar">
+                                                    <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                            </h:outputText>
+                                            <h:outputText value="..." rendered="#{ empty item.fecHasta}" styleClass="resaltar" />
+                                        </h:panelGroup>
+                                        <h:panelGroup rendered="#{not item.activo}">
+                                            <h:outputText value="#{item.fecDesde}">
+                                                    <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                            </h:outputText>
+                                                - 
+                                            <h:outputText value="#{item.fecHasta}" rendered="#{ not empty item.fecHasta}">
+                                                    <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                            </h:outputText>
+                                            <h:outputText value="..." rendered="#{ empty item.fecHasta}"/>
+                                        </h:panelGroup>
+                                    </center>
+                                </p:column>
+                                
+                                <p:column headerText="${msg['es.gossan.core.generic.button.delete']}">
+                                    <center>
+                                        <p:commandLink
+                                                actionListener="#{editarConceptos.prepareDelete}" onclick="PF('confirmation').show()">
+                                                <span class="ui-icon ui-icon-trash"></span>
+                                                <f:attribute name="ele" value="#{item}"/>
+                                        </p:commandLink>
+                                    </center>
+                                </p:column>
+                        </p:dataTable>
+                        
+                    </h:panelGroup>
+
+                    <h:panelGroup layout="block" styleClass="separartor_10 separartor_bajo_10 botonera">
+                        <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" 
+                                         action="#{editarConceptos.guardar}" icon="ui-icon-check" 
+                                         update=":growl, :messages" />
+                        <p:commandButton value="#{msg['es.gossan.core.generic.button.back']}" action="#{editarConceptos.volver}" icon="ui-icon-arrow-1-w"
+                            rendered="#{editarConceptos.editar}" />
+                    </h:panelGroup>
+                </h:form>
+
+                <h:panelGroup id="pdGrpServicio" layout="block">
+                    <p:dialog header="${msg['es.gossan.gosbilling.editar.conceptos.facturacion.title.asociar.grp.servicio']}" 
+                                widgetVar="grpServDialog" closable="false"
+                                visible="#{editarConceptos.popupImpuesto}"
+                                draggable="true" modal="true" resizable="false" width="600">
+                        <h:form>
+                            <p:messages id="messagesGRPServicio" showDetail="true" autoUpdate="true" globalOnly="true" severity="info, warn, error" />
+                            <p:panelGrid columns="2">
+                                <h:outputText value="${msg['es.gossan.gosbilling.editar.conceptos.facturacion.field.grp.servicio']}" />
+                                <p:selectOneMenu value="#{editarConceptos.elemento.grupoServicio.id}" styleClass="width_270_combo_force">
+                                    <f:selectItems value="#{editarConceptos.agrupacionServicios}" />
+                                </p:selectOneMenu>
+                                
+                                <h:outputText value="${msg['es.gossan.gosbilling.editar.conceptos.facturacion.field.fini']}" />
+                                <p:calendar locale="#{localeManager.language}" value="#{editarConceptos.elemento.fecDesde}" 
+                                            showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100" />
+                                <!-- 
+                                <h:outputText value="${msg['es.gossan.gosbilling.editar.conceptos.facturacion.field.ffin']}" />
+                                <p:calendar locale="#{localeManager.language}" value="#{editarConceptos.elemento.fecHasta}" 
+                                            showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100" />
+                                -->
+                            </p:panelGrid>
+    
+                            
+                            <p:commandButton value="#{msg['es.gossan.core.generic.button.cerrar']}" 
+                                                    actionListener="#{editarConceptos.cerrarPopup}" icon="ui-icon-check" 
+                                                    oncomplete="PF('grpServDialog').hide();"/>
+                                                    
+                            <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" 
+                                             actionListener="#{editarConceptos.guardarVigencia}" icon="ui-icon-check" 
+                                             update=":growl, :messages, :pdGrpServicio, :filterform:listAgrupacion, :filterform:conceptoActivo" 
+                                             oncomplete="handleRequest(xhr, status, args)"/>
+                        </h:form>
+                    </p:dialog>
+
+
+                    <script type="text/javascript">
+                       function handleRequest(xhr, status, args) {
+                          if (args.success) {
+                        	  PF('grpServDialog').hide();
+                          }
+                       }
+
+                       function handleRequestDelete(xhr, status, args) {
+                    	   PF('confirmation').hide();
+                           if (args.confirmacion) {
+                        	   PF('confirmationGrupo').show();
+                           }
+                        }
+                    </script>
+                    
+                </h:panelGroup>
+            </h:panelGroup>
+        </div>
+    </ui:define>
+</ui:composition>

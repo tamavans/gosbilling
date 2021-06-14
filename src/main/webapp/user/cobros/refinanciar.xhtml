@@ -1,0 +1,96 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets" xmlns:f="http://java.sun.com/jsf/core"
+    xmlns:h="http://java.sun.com/jsf/html" xmlns:p="http://primefaces.org/ui" xmlns:c="http://java.sun.com/jsp/jstl/core">
+
+    <p:dialog id="popupRefinanciar" header="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.refinanciar.title']}" 
+        widgetVar="popupRefinanciarDlg" modal="true" 
+        height="400" width="500" visible="#{gestionCobrosBean.popupRefinanciar}" draggable="false" resizable="false">
+        
+             
+             <p>
+                <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.refinanciar.aviso']}" />
+             </p>
+             <h:form id="formularioRefinanciar">
+                <p:dataTable id="multipleAjusteInterno" var="item" value="#{gestionCobrosBean.carteraRefinanciacion}"  styleClass="separartor_20"
+                     selection="#{gestionCobrosBean.selectedRefinanciacion}" rowKey="#{item.id}" selectionMode="multiple"
+                     emptyMessage="${msg['es.gossan.core.generic.search.noResult']}">  
+                    <p:ajax immediate="true" event="rowSelect" update="@this" />
+                    <p:ajax immediate="true" event="rowUnselect" update="@this" />
+                    
+                    <p:column headerText="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.refinanciar.list.field.tipo.documento']}">  
+                        <h:outputText value="#{item.sTipoDocumento}" />  
+                    </p:column>  
+                    
+                    <p:column headerText="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.refinanciar.list.field.importe']}">  
+                       <h:outputText value="#{item.impDebe}">
+                            <f:converter converterId="es.gossan.converter.dos.decimales" />
+                       </h:outputText>
+                    </p:column>  
+                            
+                    <p:column headerText="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.refinanciar.list.field.fecha']}" >  
+                        <h:outputText value="#{item.fecAntiguedad}">
+                            <f:convertDateTime pattern="dd/MM/yyyy" />
+                        </h:outputText> 
+                    </p:column>  
+                        
+                    <p:column headerText="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.refinanciar.list.field.factura']}">  
+                        <h:outputText value="#{item.factura.numFactura}" />
+                    </p:column>
+                    
+                    <f:facet name="footer">  
+              
+          
+                    <p:summaryRow >
+                        <p:column colspan="3" style="text-align:right">
+                            <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.refinanciar.field.total']}" />  
+                        </p:column>
+                        <p:column styleClass="texto_numerico">
+                            <h:outputText value="#{gestionCobrosBean.dtoCO.impSegur}" label="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.refinanciar.field.total']}">  
+                                <f:converter converterId="es.gossan.converter.dos.decimales" />
+                            </h:outputText>
+                        </p:column>
+                    </p:summaryRow>
+                    </f:facet>
+                </p:dataTable>
+                
+                <p:messages id="messagesRefinanciar" showDetail="true" autoUpdate="true" />
+                
+                <p:panelGrid columns="2" styleClass="separartor_20 tabla_100" id="totalesConcretos">  
+                    <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.cambiar.sistema.pago.field.forma.pago']}" styleClass="campo_obligatorio" />
+                    <p:selectOneMenu value="#{gestionCobrosBean.dtoCO.codFormaPago}"  styleClass="width_combo_force">
+                        <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
+                        <f:selectItems value="#{gestionCobrosBean.formaPago}" var="item" itemLabel="#{item.name}" itemValue="#{item.id}" />
+                        <f:ajax render=":viewGestionCobros:formularioRefinanciar:totalesConcretos" listener="#{gestionCobrosBean.handleFormaPagoSelectDTOCO}" />  
+                    </p:selectOneMenu>
+                        
+                    <h:outputText rendered="#{gestionCobrosBean.indTipoFormaPago ne 5}" value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.cambiar.sistema.pago.field.literal']}" />
+                    <h:panelGroup rendered="#{gestionCobrosBean.indTipoFormaPago ne 5}" >
+                        <p:inputMask id="formaPagoIn" value="#{gestionCobrosBean.dtoCO.txtFormaPago}" maxlength="40" rendered="#{gestionCobrosBean.indTipoFormaPago eq 1}" />
+                        <p:inputText value="#{gestionCobrosBean.dtoCO.txtFormaPago}" maxlength="400" rendered="#{gestionCobrosBean.indTipoFormaPago ne 1}" />
+                    </h:panelGroup>
+                    
+                    <h:outputText rendered="#{gestionCobrosBean.indTipoFormaPago eq 5}" value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.cambiar.sistema.pago.field.fecha.validez.tarjeta']}" />
+	                <h:outputText rendered="#{gestionCobrosBean.indTipoFormaPago eq 5}" value="${gestionCobrosBean.cliente.fecHastaNumFormatoPago}">
+	                	<f:convertDateTime pattern="dd/MM/yyyy"/>
+	                </h:outputText>
+	                
+	                <h:outputLabel for="fechaVencimiento" value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.refinanciar.field.fecha.vencimiento']}"  styleClass="campo_obligatorio" />  
+                    <p:calendar  id="fechaVencimiento" locale="#{localeManager.language}"  value="#{gestionCobrosBean.dtoCO.fecIni}" showOn="button" pattern="dd/MM/yyyy"  label="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.refinanciar.field.fecha.vencimiento']}" />
+                    
+                    <h:outputLabel for="numMeses" value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.refinanciar.field.num.meses']}"  styleClass="campo_obligatorio" />  
+                    <p:inputText id="numMeses" value="#{gestionCobrosBean.dtoCO.numMeses}" label="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.refinanciar.field.num.meses']}" maxlength="9">
+                        <f:validateLongRange minimum="0" maximum="100"/>
+                    </p:inputText>  
+                </p:panelGrid> 
+                
+                <h:panelGrid columns="2" styleClass="separartor_10">
+                    <p:commandButton actionListener="#{gestionCobrosBean.realizarRefinanciacion}" 
+                                     value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.refinanciar.title']}"
+                                     widgetVar="wvrefinanBtn"
+                                     onclick="PF('wvrefinanBtn').disable();" 
+                                     update=":growl,:viewGestionCobros:formularioRefinanciar:messagesRefinanciar,:viewGestionCobros:refinanciarPanel, :viewGestionCobros:gestCobrosForm" />
+                    <p:commandButton actionListener="#{gestionCobrosBean.cancelar}" value="${msg['es.gossan.core.generic.button.cancel']}" update=":viewGestionCobros:formularioRefinanciar:messagesRefinanciar,:viewGestionCobros:refinanciarPanel" />
+                </h:panelGrid>
+            </h:form>
+    </p:dialog>
+
+</ui:composition>

@@ -1,0 +1,158 @@
+<ui:composition template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html"
+    xmlns:sec="http://www.springframework.org/security/tags" 
+    xmlns:p="http://primefaces.org/ui">
+    
+      <!-- Contenido principal -->
+    <ui:define name="centro">
+        <div class="contenido_principal">
+            
+            <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
+            
+            <h:panelGroup layout="block">
+                <h2>${msg['es.gossan.gosbilling.cc.vi.asignador_aticulos_clientes.title']}</h2>
+            </h:panelGroup>
+            
+            <h:panelGroup layout="block" style="display: block;">
+                <h:form id="form">
+                    <p:panelGrid columns="2" cellpadding="5" width="100%" columnClasses="ancho_150, " styleClass="tabla_100">
+                        <h:outputLabel for="cliente" 
+                                       value="${msg['es.gossan.gosbilling.cc.vi.asignador_aticulos_clientes.form.cliente']}"
+                                       styleClass="campo_obligatorio" />
+                        <p:autoComplete id="cliente"
+                                        forceSelection="true"
+                                        value="#{AsignadorArticulosClientesBean.clienteGosLucene}"
+                                        completeMethod="#{AsignadorArticulosClientesBean.completeCliente}"
+                                        var="item"
+                                        itemLabel="#{item.cliente.id} #{item.cliente.txtNombre} #{item.cliente.txtApellido} #{item.cliente.txtLastApellido}"
+                                        itemValue="#{item}"
+                                        converter="es.gossan.converter.goslucen"
+                                        styleClass="width_auto_300"
+                                        maxResults="15"
+                                        tabindex="1">
+                            <p:ajax event="itemSelect" listener="#{AsignadorArticulosClientesBean.cargaAbonados}" process="@form" update="abonado" />
+                            <!-- <p:ajax event="itemUnselect" listener="#{AsignadorArticulosClientesBean.cargaAbonados}" process="@form" update="abonado" /> -->
+                            <!-- <p:ajax event="change" listener="#{AsignadorArticulosClientesBean.cargaAbonados}" update="abonado" /> -->
+                        </p:autoComplete>
+                                      
+                        <p:outputLabel for="abonado"
+                                       value="${msg['es.gossan.gosbilling.cc.vi.asignador_aticulos_clientes.form.abonado']}"
+                                       styleClass="campo_obligatorio" />
+                        <p:selectOneMenu id="abonado"
+                                         value="#{AsignadorArticulosClientesBean.abonado.id}"
+                                         effect="fade"
+                                         styleClass="width_270_combo_force"
+                                         tabindex="2">
+                           <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
+                           <f:selectItems value="#{AsignadorArticulosClientesBean.abonados}" var="item" itemLabel="#{item.txtTerminal}" itemValue="#{item.id}" />
+                        </p:selectOneMenu>
+                        
+                        <h:outputLabel for="almacen"
+                                       value="${msg['es.gossan.gosbilling.cc.vi.asignador_aticulos_clientes.form.almacen']}"
+                                       styleClass="campo_obligatorio" />
+                        <p:selectOneMenu id="almacen"
+                                         value="#{AsignadorArticulosClientesBean.almacen.id}"
+                                         effect="fade"
+                                         styleClass="width_270_combo_force"
+                                         valueChangeListener="#{AsignadorArticulosClientesBean.almacenChanged}"
+                                         tabindex="3">
+                           <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
+                           <f:selectItems value="#{AsignadorArticulosClientesBean.almacenes}" var="item" itemLabel="#{item.name}" itemValue="#{item.id}" />
+                           <p:ajax update="codigoArticulo unidades referencia articulo" />
+                        </p:selectOneMenu>
+                        
+                        <h:outputLabel value="${msg['es.gossan.gosbilling.cc.vi.asignador_aticulos_clientes.form.articulo']}"
+                                       styleClass="campo_obligatorio" />
+                        <h:panelGrid columns="1" cellpadding="0" cellspacing="0">
+                            <h:panelGroup layout="block">
+                                <h:outputLabel for="codigoArticulo"
+                                               value="${msg['es.gossan.gosbilling.cc.vi.asignador_aticulos_clientes.form.articulo.codigo']}" />
+                                <p:inputText id="codigoArticulo"
+                                             value="#{AsignadorArticulosClientesBean.codigoArticulo}"
+                                             style="margin-left: 5px;"
+                                             disabled="#{AsignadorArticulosClientesBean.almacen.id eq null}"
+                                             tabindex="4">
+                                    <p:ajax event="blur"
+                                            listener="#{AsignadorArticulosClientesBean.buscarArticulo}"
+                                            process="@form"
+                                            update="articulo unidadesReferencia" />
+                                </p:inputText>
+                                <h:outputLabel style="margin-left: 5px;"
+                                               for="articulo"
+                                               value="${msg['es.gossan.gosbilling.cc.vi.asignador_aticulos_clientes.form.articulo.nombre_marca_modelo']}" />
+                                <p:autoComplete id="articulo"
+                                                forceSelection="true"
+                                                value="#{AsignadorArticulosClientesBean.articulo}"
+                                                completeMethod="#{AsignadorArticulosClientesBean.completeArticulo}"
+                                                var="item"
+                                                itemLabel="#{item.name} #{item.txtMarca} #{item.txtModelo}"
+                                                itemValue="#{item}"
+                                                converter="es.gossan.converter.IVArticulosConverter"
+                                                styleClass="width_auto_300"
+                                                style="margin-top: 5px; margin-left: 5px;"
+                                                disabled="#{AsignadorArticulosClientesBean.almacen.id eq null}"
+                                                tabindex="5">
+                                    <p:ajax event="itemSelect"
+                                            listener="#{AsignadorArticulosClientesBean.cargaCodigoArticulo}"
+                                            process="@form"
+                                            update="codigoArticulo unidades referencia" />
+                                    <!-- <p:ajax event="change" listener="#{AsignadorArticulosClientesBean.cargaAbonados}" process="@form" update="abonado" /> -->
+                                </p:autoComplete>
+                            </h:panelGroup>
+                            
+                            <h:panelGroup id="unidadesReferencia" layout="block">
+                                <h:outputLabel for="unidades"
+                                               value="${msg['es.gossan.gosbilling.cc.vi.asignador_aticulos_clientes.form.articulo.unidades']}" />
+                                <p:inputText id="unidades"
+                                             value="#{AsignadorArticulosClientesBean.unidades}"
+                                             style="margin-top: 5px; margin-left: 5px; margin-right: 5px;"
+                                             disabled="#{empty AsignadorArticulosClientesBean.articulo.numAtributos or AsignadorArticulosClientesBean.articulo.numAtributos ne 0}"
+                                             tabindex="6" />
+                                
+                                <h:outputLabel for="referencia"
+                                               value="${msg['es.gossan.gosbilling.cc.vi.asignador_aticulos_clientes.form.articulo.referencia']}" />
+                                <p:autoComplete id="referencia"
+                                                forceSelection="true"
+                                                value="#{AsignadorArticulosClientesBean.stocksAtributos}"
+                                                completeMethod="#{AsignadorArticulosClientesBean.completeReferencia}"
+                                                var="item"
+                                                itemLabel="#{item.txtAtributo}"
+                                                itemValue="#{item}"
+                                                converter="es.gossan.converter.IVStocksAtributosCCDTO"
+                                                styleClass="width_auto_300"
+                                                style="margin-top: 5px; margin-left: 5px;"
+                                                disabled="#{empty AsignadorArticulosClientesBean.articulo.numAtributos || AsignadorArticulosClientesBean.articulo.numAtributos eq 0}"
+                                                dropdown="true"
+                                                tabindex="7">
+                                    <!-- <p:ajax event="itemSelect" listener="#{AsignadorArticulosClientesBean.cargaAbonados}" process="@form" update="abonado" /> -->
+                                    <!-- <p:ajax event="change" listener="#{AsignadorArticulosClientesBean.cargaAbonados}" process="@form" update="abonado" /> -->
+                                </p:autoComplete>
+                            </h:panelGroup>
+                        </h:panelGrid>
+                        
+                        <p:outputLabel for="fechaInstalacion"
+                                       value="${msg['es.gossan.gosbilling.cc.vi.asignador_aticulos_clientes.form.fecha_instalacion']}"
+                                       styleClass="campo_obligatorio" />
+                        <p:calendar id="fechaInstalacion"
+                                    locale="#{localeManager.language}"
+                                    navigator="true"
+                                    value="#{AsignadorArticulosClientesBean.fechaInstalacion}"
+                                    showOn="button"
+                                    pattern="dd/MM/yyyy"
+                                    styleClass="ancho_fecha_100"
+                                    tabindex="8" />
+                    </p:panelGrid>
+                    <h:panelGroup layout="block" styleClass="separartor_10 separartor_bajo_10">
+                        <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" 
+                                         action="#{AsignadorArticulosClientesBean.guardar}"
+                                         icon="ui-icon-check" 
+                                         update=":growl, :messages form" />
+                    </h:panelGroup>
+                </h:form>
+            </h:panelGroup>
+        </div>
+    </ui:define>
+</ui:composition>

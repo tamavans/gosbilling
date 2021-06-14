@@ -1,0 +1,492 @@
+<ui:composition template="../../layout/template-view.xhtml" xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core" 
+    xmlns:sec="http://www.springframework.org/security/tags"
+    xmlns:gos="http://java.sun.com/jsf/composite/components/clientes">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+        <p:growl id="growl" showDetail="true" life="10000" showSummary="false" />
+        
+        <f:subview id="viewFacturasClientesNodoRaiz" rendered="#{not empty viewFacturasClienteBean.cliente}">
+            
+            <div class="contenido_principal" style="min-height: 750px">
+                
+                <h2><h:outputText value="${msg['es.gossan.gosbilling.bi.factura.cliente.title']}" /></h2>
+                
+                <div style="float: left; width: 100%; clear: both;">
+                    <p>${msg['es.gossan.gosbilling.bi.factura.cliente.description']}</p>
+                </div>
+            
+                <div style="width: 100%; clear: both;">
+                    <h:form>
+                        <gos:vercliente bean="#{viewFacturasClienteBean.cliente}"  
+                                    actionListener="#{viewFacturasClienteBean.redireccionCliente}" 
+                                    action="#{viewFacturasClienteBean.redireccion}"
+                                    showActions="false" />
+                    </h:form>
+                </div>
+                
+                <div>
+                    <h:form id="listFormAbono">
+                    
+                        <h:panelGroup id="script_open">
+                         <script type="text/javascript">
+                             function abrirFactura(){
+                                    window.open('#{request.contextPath}#{viewFacturasClienteBean.urlFile}',"_blank","",false);
+                             }
+                             
+                             function handleRequest(xhr, status, args) {
+                                 if(args.success) {
+                                    jQuery('.btnOcultoDwload').click()
+                                 }
+                             }
+                         </script>
+                     </h:panelGroup>
+                      
+                        
+
+                        <p:confirmDialog id="confirmDialog" message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
+                            header="${msg['es.gossan.core.generic.panel.confirmation.title']}" severity="alert" widgetVar="confirmation">
+                            <p:commandButton id="confirm" value="${msg['es.gossan.core.generic.si']}" update=":messages, :growl, :viewFacturasClientesNodoRaiz:listFormAbono:datatableAbonado"
+                                oncomplete="PF('confirmation').hide()" actionListener="#{viewFacturasClienteBean.eliminar}" />
+                            <p:commandButton id="decline" value="${msg['es.gossan.core.generic.no']}" onclick="PF('confirmation').hide()" type="button" />
+                        </p:confirmDialog>
+
+
+                        <p:dataTable id="datatableAbonado" var="item" value="#{viewFacturasClienteBean.list}"
+                            widgetVar="dtaResultFacturas"
+                            rowIndexVar="rindex"
+                            styleClass="separartor_10" selection="#{viewFacturasClienteBean.selected}"
+                            paginator="true" rows="10" paginatorPosition="bottom" currentPageReportTemplate="{currentPage}/{totalPages}" 
+                            paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                            emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}" paginatorAlwaysVisible="true"
+                            selectionMode="single" rowKey="#{item.id}">
+                            
+                            <!-- No es necesario de momento
+                            <p:ajax event="rowSelect" listener="#{viewFacturasClienteBean.actualizarURL}" update=":viewFacturasClientesNodoRaiz:listFormAbono:contextMenu" />
+                             -->
+                             
+                            <p:column headerText="" width="10">
+                                <h:outputText value="S" styleClass="resaltar" rendered="#{item.tipoFactura eq 0}"/>
+                                <h:outputText value="#{item.sinpleTag}" styleClass="resaltar"  rendered="#{item.tipoFactura ne 0}"/>
+                            </p:column>
+                            
+                            <p:column headerText="${msg['es.gossan.gosbilling.bi.factura.listado.codigo']}" width="90">
+                                <h:outputText value="#{item.numFactura}" />
+                            </p:column>
+
+                            <p:column style="text-align: right;" headerText="${msg['es.gossan.gosbilling.bi.factura.listado.total']}" width="70">
+                                <h:outputText value="#{(item.tipDocum eq 6) ? item.totFactura * -1 : item.totFactura}" />
+                            </p:column>
+
+                            <p:column headerText="${msg['es.gossan.gosbilling.bi.factura.listado.fecha.emision']}" width="90">
+                                <h:outputText value="#{item.fecEmision}">
+                                    <f:convertDateTime pattern="dd/MM/yyyy" />
+                                </h:outputText>
+                            </p:column>
+                            
+                            <p:column headerText="${msg['es.gossan.gosbilling.bi.factura.inmediata.field.observaciones']}">
+                                <h:outputText value="#{item.txtObsFactura}" >
+                                    <f:converter converterId="es.gossan.converter.descripciones" />
+                                </h:outputText>
+                            </p:column>
+                            
+							<p:column headerText="${msg['es.gossan.gosbilling.bi.factura.listado.sii']}" width="40">
+                                <center>
+                                	<h:panelGroup layout="block" style="margin-top: 2px" rendered="#{not empty item.indM340 and item.indM340 ne 0}">
+                                            <span class="fa fa-check text-muted" style="font-size:15px"> </span>
+                                    </h:panelGroup>
+									<h:panelGroup layout="block" style="margin-top: 2px" rendered="#{not empty item.indM340 and item.indM340 eq 0}">
+                                            <span class="fa fa-exclamation-circle text-danger" style="font-size:15px"> </span>
+                                    </h:panelGroup>
+                                </center>
+                            </p:column>
+							
+                            <p:column headerText="${msg['es.gossan.gosbilling.bi.factura.listado.contabilidad']}" width="90">
+                                <center>
+                                	<h:panelGroup layout="block" style="margin-top: 2px" rendered="#{not empty item.indPacontable and item.indPacontable ne 0}">
+                                            <span class="fa fa-check text-muted" style="font-size:15px"> </span>
+                                    </h:panelGroup>
+                                </center>
+                            </p:column>
+                            
+                            <p:column headerText="${msg['es.gossan.gosbilling.bi.factura.listado.estado.cobro']}"
+                            		  width="60">
+                                <center>
+                                	<h:panelGroup layout="block"
+												  style="margin-top: 2px;padding: 4px;"
+												  class="rounded bg-success"
+												  rendered="#{not empty item.indPacobros and item.indPacobros ne 0 and item.importeEnCartera eq 0}">
+                                    	<span class="fa fa-check-circle text-white"
+                                    	      style="font-size:20px"
+                                    	      title="${msg['es.gossan.gosbilling.bi.factura.listado.pagada']}"> </span>
+                                    </h:panelGroup>
+									
+									<h:panelGroup layout="block"
+												  style="margin-top: 2px;padding: 4px;"
+												  class="rounded bg-info"
+												  rendered="#{not empty item.indPacobros and item.indPacobros ne 0 and item.importeEnCartera ne 0 and item.importeEnCartera ne item.totPagar}">
+                                    	<span class="fa fa-briefcase text-white"
+                                    		  style="font-size:20px"
+                                    		  title="${msg['es.gossan.gosbilling.bi.factura.listado.parcialmente.pagada']}"> </span>
+                                    </h:panelGroup>
+									
+									<h:panelGroup layout="block"
+												  style="margin-top: 2px;padding: 4px;"
+												  class="rounded bg-warning"
+												  rendered="#{not empty item.indPacobros and item.indPacobros ne 0 and item.importeEnCartera eq item.totPagar}">
+                                    	<span class="fa fa-briefcase text-white"
+                                    		  style="font-size:20px"
+                                    		  title="${msg['es.gossan.gosbilling.bi.factura.listado.encobro']}"> </span>
+                                    </h:panelGroup>
+									
+									<h:panelGroup layout="block"
+												  style="margin-top: 2px;padding: 4px;"
+												  class="rounded bg-danger"
+												  rendered="#{empty item.indPacobros or item.indPacobros eq 0}">
+                                    	<span class="fa fa-exclamation-circle text-white"
+                                    	  	  style="font-size:20px"
+                                    	  	  title="${msg['es.gossan.gosbilling.bi.factura.listado.no.encobro']}"> </span>
+                                    </h:panelGroup>
+                                </center>
+                            </p:column>
+
+                            <p:column headerText="${msg['es.gossan.core.generic.message.Descargar']}" width="90">
+                                <center>
+                                    <a href="#{request.contextPath}/user/facturas/descarga-factura.xhtml?id=#{item.numFactinterno}&amp;name=factura_#{item.numFactura}.pdf" target="_blank"
+                                        style="text-decoration: none !important;"
+                                    onmousedown="PF('dtaResultFacturas').unselectAllRows();PF('dtaResultFacturas').selectRow(#{rindex},true);">
+                                            <p:graphicImage id="imgSimple" value="/img/informes/pdf_simple.png"  width="32px" />  
+                                    </a>
+                                    <h:panelGroup rendered="#{viewFacturasClienteBean.imprFacturae and not empty item.tipoFactura and item.tipoFactura eq 1 and not empty item.tipDocum and (item.tipDocum eq 2 or  item.tipDocum eq 5  or  item.tipDocum eq 6)}">
+                                        <a href="#{request.contextPath}/user/facturas/descarga-efactura.xhtml?id=#{item.numFactinterno}&amp;name=factura_#{item.numFactura}.xml" target="_blank"
+                                        onmousedown="PF('dtaResultFacturas').unselectAllRows();PF('dtaResultFacturas').selectRow(#{rindex},true);" style="margin-left: 5px; text-decoration: none !important;">
+                                                <p:graphicImage id="imgSimpleXML" value="/img/informes/logo-facturae.png"  width="32px" />  
+                                        </a>
+                                    </h:panelGroup>
+                                </center> 
+                            </p:column>
+                        </p:dataTable>
+                        
+                        <p:contextMenu id="contextMenu" for="datatableAbonado" style="width: 320px;" >
+                            
+                            <p:menuitem value="${msg['es.gossan.gosbilling.bi.factura.cliente.acciones.mostrar.factura']}" icon="ui-icon-document"
+                                actionListener="#{viewFacturasClienteBean.mostrarFactura}"  update=":growl, script_open" oncomplete="abrirFactura();" />
+                            
+                            
+                            <p:menuitem value="${msg['es.gossan.gosbilling.bi.factura.cliente.acciones.mostrar.factura.html']}" icon="ui-icon-bookmark"
+                                actionListener="#{viewFacturasClienteBean.mostrarFacturaHTML}"  update=":growl, script_open" oncomplete="abrirFactura();" />
+                                
+                            <p:menuitem value="${msg['es.gossan.gosbilling.bi.factura.imprimir.recibo']}"
+                                             actionListener="#{viewFacturasClienteBean.prepararRecibo}" 
+                                             update=":growl, :messages"
+                                             icon="ui-icon-note" oncomplete="handleRequest(xhr, status, args)" />
+                            
+                            <p:menuitem value="${msg['es.gossan.gosbilling.bi.factura.cliente.acciones.enviar.mail']}" icon="ui-icon-mail-closed"
+                                actionListener="#{viewFacturasClienteBean.prepararMail}" oncomplete="PF('dialogEnvioCorreo').show()"  update=":growl, :viewFacturasClientesNodoRaiz:popupEnvio" />
+                            
+                            <p:menuitem value="${msg['es.gossan.gosbilling.bi.factura.cliente.acciones.gen.factura']}" icon="ui-icon-grip-dotted-horizontal"
+                                rendered="#{sec:areAnyGranted('GENERAR_ABONO') and ( not viewFacturasClienteBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO'))}"
+                                actionListener="#{viewFacturasClienteBean.generarFacturaAbonado}" 
+                                action="#{viewFacturasClienteBean.redireccion}"  update=":growl, :viewFacturasClientesNodoRaiz:popupAbonoFactCobro, :viewFacturasClientesNodoRaiz:popupAbonoFactCartera" />
+                            
+                            <p:menuitem value="${msg['es.gossan.gosbilling.bi.factura.cliente.acciones.modif.datos']}" icon="ui-icon-refresh"
+                                rendered="#{sec:areAnyGranted('EDITAR_FACTURA') and ( not viewFacturasClienteBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO'))}"
+                                actionListener="#{viewFacturasClienteBean.modificarDatosPorActuales}" action="#{viewFacturasClienteBean.redireccion}"  update=":growl" />
+                            
+                            
+                            <p:menuitem value="${msg['es.gossan.gosbilling.bi.factura.cliente.acciones.cambio.cliente']}" icon="ui-icon-shuffle"
+                                rendered="#{sec:areAnyGranted('EDITAR_FACTURA') and ( not viewFacturasClienteBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO'))}"
+                                actionListener="#{viewFacturasClienteBean.cambioFacturaDeCliente}" action="#{viewFacturasClienteBean.redireccion}"  update=":growl, :viewFacturasClientesNodoRaiz:blkCambiarCliente" />
+                           
+                            <p:menuitem value="${msg['es.gossan.gosbilling.bi.factura.cliente.acciones.paso.cobros']}" icon="ui-icon-transfer-e-w"
+                                rendered="#{sec:areAnyGranted('PASO_COBROS_FACTURA') and ( not viewFacturasClienteBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO'))}"
+                                actionListener="#{viewFacturasClienteBean.pasoACobros}"   update=":messages, :growl, :viewFacturasClientesNodoRaiz:listFormAbono:datatableAbonado" />
+                            
+                            <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.modify']}" icon="ui-icon-pencil"
+                                rendered="#{sec:areAnyGranted('EDITAR_FACTURA') and ( not viewFacturasClienteBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO'))}"
+                                actionListener="#{viewFacturasClienteBean.modificar}" 
+                                action="#{viewFacturasClienteBean.redireccion}"  
+                                update=":messages, :growl, :viewFacturasClientesNodoRaiz:popupFactContabildad" />
+                            
+                            <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.copy']}" icon="ui-icon-pencil"
+                                rendered="#{sec:areAnyGranted('ALTA_FACTURA_INMEDIATA') and ( not viewFacturasClienteBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO'))}"
+                                actionListener="#{viewFacturasClienteBean.copiar}" 
+                                action="#{viewFacturasClienteBean.redireccion}"  
+                                update=":messages, :growl, :viewFacturasClientesNodoRaiz:popupFactContabildad" />
+                            
+                            <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.delete']}" icon="ui-icon-trash"
+                                rendered="#{ not viewFacturasClienteBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO')}"
+                                onclick="PF('confirmation').show()" />
+                            
+                            <p:menuitem value="${msg['es.gossan.gosbilling.bi.factura.cliente.acciones.pasar.inmediata']}" icon="ui-icon-transfer-e-w"
+                                rendered="#{( not viewFacturasClienteBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO'))}"
+                                actionListener="#{viewFacturasClienteBean.generarProforma2Factura}"   update=":messages, :growl, :viewFacturasClientesNodoRaiz:listFormAbono:datatableAbonado" />
+                        </p:contextMenu>
+                        
+                        <!-- descarga de factura como recibo -->
+                        <p:commandButton styleClass="btnOcultoDwload" value="none" style="display: none;" ajax="false">
+                            <p:fileDownload value="#{viewFacturasClienteBean.recibo}" />
+                        </p:commandButton>
+                        
+                        <h:panelGrid columns="10" style="margin-left: -5px">
+                        <p:commandButton value="${msg['es.gossan.core.generic.button.back']}" 
+                            action="#{viewFacturasClienteBean.volver}" 
+                            icon="ui-icon-arrow-1-w" styleClass="separartor_10" />
+                            
+                        <p:commandButton value="${msg['es.gossan.gosbilling.bi.factura.cliente.acciones.gestion.cobro']}" 
+                            action="#{viewFacturasClienteBean.redireccionCobros}" 
+                            rendered="#{sec:areAnyGranted('CONSULTA_GESTION_COBROS')}"
+                            icon="ui-icon-suitcase" styleClass="separartor_10" />
+                            
+                        <p:commandButton value="${msg['es.gossan.gosbilling.bi.factura.cliente.acciones.factura.inmedita']}" 
+                            action="#{viewFacturasClienteBean.redireccionFacturaInmediata}" 
+                            rendered="#{sec:areAnyGranted('ALTA_FACTURA_INMEDIATA')  and (not viewFacturasClienteBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO')  or sec:areAllGranted('COBRO_EN_BLOQUEO') ) }"
+                            icon="ui-icon-note" styleClass="separartor_10" />
+                            
+                        <p:commandButton value="${msg['es.gossan.gosbilling.bi.factura.cliente.acciones.simular.factura.ciclica']}"
+                            actionListener="#{viewFacturasClienteBean.simularFactura}" 
+                            disabled="#{empty viewFacturasClienteBean.codPeriodo}"
+                            rendered="#{sec:areAnyGranted('FACTURA_SIMULADA, EDITAR_FACTURA') 
+                                            and  (not viewFacturasClienteBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') )
+                                            and empty viewFacturasClienteBean.periodos}"
+                            icon="ui-icon-suitcase" styleClass="separartor_10" 
+                            update=":messages, :growl, @form" />
+                            
+                        <p:commandButton value="${msg['es.gossan.gosbilling.bi.factura.cliente.acciones.simular.factura.ciclica']}"
+                            onclick="PF('dialogSelectPeriodo').show();" 
+                            rendered="#{sec:areAnyGranted('FACTURA_SIMULADA, EDITAR_FACTURA') 
+                                            and  (not viewFacturasClienteBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') )
+                                            and not empty viewFacturasClienteBean.periodos}"
+                            icon="ui-icon-suitcase" styleClass="separartor_10" 
+                            update=":messages, :growl" />
+                        
+                        <p:ajaxStatus style="width:16px;height:16px; margin-right: 15px; margin-top: -10px">
+                                        <f:facet name="start">
+                                            <h:graphicImage value="/img/ajax-loader.gif" />
+                                        </f:facet>
+                                        
+                                        <f:facet name="complete">
+                                            <h:outputText value="" />
+                                        </f:facet>
+                        </p:ajaxStatus>
+                       </h:panelGrid>
+                    </h:form>
+                </div>
+            
+            <h:panelGroup layout="block" id="popupSimularFactura">
+                <p:dialog header="${msg['es.gossan.gosbilling.bi.factura.cliente.acciones.simular.factura.ciclica']}" dynamic="true" 
+                            maximizable="false" draggable="false" widgetVar="dialogSelectPeriodo" closable="true" resizable="false"
+                            width="375" modal="true">
+                            <h:form>
+                                <h:panelGrid  columns="2">
+                                    <h:outputText  value="${msg['es.gossan.gosbilling.bi.factura.cliente.seleccionar.periodo']}" />
+                                    <p:selectOneMenu  value="#{viewFacturasClienteBean.codPeriodo}"
+                                        styleClass="width_270_combo_force"
+                                        label="${msg['es.gossan.gosbilling.bi.factura.cliente.seleccionar.periodo']}">
+                                        <f:selectItems value="#{viewFacturasClienteBean.periodos}" />
+                                    </p:selectOneMenu>
+                                </h:panelGrid>
+                                
+                                <h:panelGrid columns="2">
+                                    <p:commandButton value="${msg['es.gossan.gosbilling.bi.factura.cliente.acciones.simular.factura.ciclica']}"
+                                        actionListener="#{viewFacturasClienteBean.simularFactura}"
+                                        oncomplete="handleSimularRequest(xhr, status, args)" 
+                                        update=":messages, :growl, :viewFacturasClientesNodoRaiz:listFormAbono" />
+                                        
+                                    <p:ajaxStatus style="width:16px;height:16px; margin-right: 15px; margin-top: -10px">
+                                        <f:facet name="start">
+                                            <h:graphicImage value="/img/ajax-loader.gif" />
+                                        </f:facet>
+                                        
+                                        <f:facet name="complete">
+                                            <h:outputText value="" />
+                                        </f:facet>
+                                    </p:ajaxStatus>
+                                </h:panelGrid>
+                                
+                                <script type="text/javascript">
+                                        function handleSimularRequest(xhr, status, args) {
+                                            if (args.success) {
+                                                PF('dialogSelectPeriodo').hide();
+                                            }
+                                        }
+                                </script>
+                            </h:form>
+                </p:dialog>
+            </h:panelGroup>
+            
+            <h:panelGroup layout="block" id="popupEnvio">
+                <p:dialog header="${msg['es.gossan.gosbilling.buscar.facturas.dialog.title']}" dynamic="true" 
+                            maximizable="false" draggable="false" widgetVar="dialogEnvioCorreo" closable="true" resizable="false"
+                            width="375" modal="true">
+                    <h:form>
+                        <p:panelGrid  columns="2">
+                                <h:outputText value="${msg['es.gossan.gosbilling.buscar.facturas.dialog.mail']}" />
+                                <p:inputText id="mailCliente" value="#{viewFacturasClienteBean.email}"
+                                        label="${msg['es.gossan.gosbilling.buscar.facturas.dialog.mail']}" 
+                                        styleClass="ancho_250" validator="es.gossan.validator.email" />
+                        </p:panelGrid>
+                        <h:panelGroup layout="block" styleClass="float_right">
+                            <p:commandButton value="${msg['es.gossan.core.generic.button.send']}" 
+                                            actionListener="#{viewFacturasClienteBean.enviarPorMail}" 
+                                            update=":messages, :growl"
+                                            oncomplete="handleEnvioFacturaRequest(xhr, status, args)"/>
+                            <script type="text/javascript">
+                                function handleEnvioFacturaRequest(xhr, status, args) {
+                                    if (args.success) {
+                                        PF('dialogEnvioCorreo').hide();
+                                    }
+                                }
+                            </script>
+                        </h:panelGroup>
+                    </h:form>
+                </p:dialog>
+            </h:panelGroup>
+            
+            
+            <!-- validación abono sobre factura que no está en cobros -->
+            <h:panelGroup layout="block" id="popupAbonoFactCobro">
+                <p:dialog header="${msg['es.gossan.core.generic.messages.aviso']}" dynamic="true" 
+                            maximizable="false" draggable="false" widgetVar="wvfcobros" closable="false" resizable="false"
+                            width="375" modal="true"
+                            visible="#{viewFacturasClienteBean.mostrarAvisoCobros}"
+                            rendered="#{viewFacturasClienteBean.mostrarAvisoCobros}">
+                    <h:form>
+                        <h:outputText value="${msg['es.gossan.gosbilling.buscar.facturas.dialog.aviso.abono.cobros.title']}" />
+                        <h:panelGroup styleClass="float_right separartor_10" layout="block">
+                            <p:commandButton
+                                            action="#{viewFacturasClienteBean.redireccion}"
+                                            actionListener="#{viewFacturasClienteBean.generarFacturaAbonado}"
+                                            update=":growl, :messages, :viewFacturasClientesNodoRaiz:popupAbonoFactCartera"
+                                            value="${msg['es.gossan.gosbilling.buscar.facturas.dialog.aviso.factura.contabilidad.btn.continuar']}" />
+                            <p:commandButton 
+                                            actionListener="#{viewFacturasClienteBean.cancelarPACobros}"
+                                            update=":growl, :messages"
+                                            oncomplete="PF('wvfcobros').hide()"
+                                            value="${msg['es.gossan.gosbilling.cc.clientes.servicios.eliminar.btn_cancelar']}"/>
+                        </h:panelGroup>
+                    </h:form>
+                </p:dialog>
+            </h:panelGroup>
+            
+            <!-- validación abono sobre factura que no está en cartera -->
+            <h:panelGroup layout="block" id="popupAbonoFactCartera">
+                <p:dialog header="${msg['es.gossan.core.generic.messages.aviso']}" dynamic="true" 
+                            maximizable="false" draggable="false" widgetVar="wvfcartera" closable="false" resizable="false"
+                            width="375" modal="true"
+                            visible="#{viewFacturasClienteBean.mostrarAvisoCartera}"
+                            rendered="#{viewFacturasClienteBean.mostrarAvisoCartera}">
+                    <h:form>
+                        <h:outputText value="${msg['es.gossan.gosbilling.buscar.facturas.dialog.aviso.abono.cartera.title']}" />
+                        <h:panelGroup styleClass="float_right separartor_10" layout="block">
+                            <p:commandButton
+                                            action="#{viewFacturasClienteBean.redireccion}"
+                                            actionListener="#{viewFacturasClienteBean.generarFacturaAbonado}"
+                                            update=":growl, :messages"
+                                            value="${msg['es.gossan.gosbilling.buscar.facturas.dialog.aviso.factura.contabilidad.btn.continuar']}" />
+                            <p:commandButton 
+                                            actionListener="#{viewFacturasClienteBean.cancelarPACartera}"
+                                            update=":growl, :messages"
+                                            oncomplete="if (PF('wvfcobros') ) PF('wvfcobros').hide(); PF('wvfcartera').hide()"
+                                            value="${msg['es.gossan.gosbilling.cc.clientes.servicios.eliminar.btn_cancelar']}"/>
+                        </h:panelGroup>
+                    </h:form>
+                </p:dialog>
+            </h:panelGroup>
+            
+            <!-- validación abono sobre factura que esta en contabilidad -->
+            <h:panelGroup layout="block" id="popupFactContabildad">
+                <p:dialog header="${msg['es.gossan.core.generic.messages.aviso']}" dynamic="true" 
+                            maximizable="false" draggable="false" widgetVar="wvfcontabilidad" 
+                            closable="false" resizable="false"
+                            width="375" modal="true"
+                            visible="#{viewFacturasClienteBean.mostrarAvisoContable}"
+                            rendered="#{viewFacturasClienteBean.mostrarAvisoContable}">
+                    <h:form>
+                        <h:panelGroup layout="block">
+                            <h:outputText value="${msg['es.gossan.gosbilling.buscar.facturas.dialog.aviso.factura.contabilidad.title']}" />
+                            <br />
+                            <br />
+                            <h:outputText value="${msg['es.gossan.gosbilling.buscar.facturas.dialog.aviso.factura.contabilidad.info']}" />
+                            
+                        </h:panelGroup>
+                        <h:panelGroup layout="block">
+                        
+                            <center>
+                                <p:password value="#{viewFacturasClienteBean.passwdConfirmacion}" styleClass="ancho_300 separartor_10" />
+                            </center>
+                        </h:panelGroup>
+                        <h:panelGroup styleClass="float_right separartor_10" layout="block">
+                            <p:commandButton
+                                            action="#{viewFacturasClienteBean.modificarEnContabilidad}"
+                                            update=":growl, :messages"
+                                            value="${msg['es.gossan.gosbilling.buscar.facturas.dialog.aviso.factura.contabilidad.btn.continuar']}"
+                                            />
+                            <p:commandButton 
+                                            actionListener="#{viewFacturasClienteBean.cancelarPAContable}"
+                                            update=":growl, :messages"
+                                            oncomplete="PF('wvfcontabilidad').hide()"
+                                            value="${msg['es.gossan.gosbilling.cc.clientes.servicios.eliminar.btn_cancelar']}"/>
+                        </h:panelGroup>
+                    </h:form>
+                </p:dialog>
+            </h:panelGroup>
+            
+            
+            <h:panelGroup layout="block" id="blkCambiarCliente">
+                <p:dialog 
+                        dynamic="true"
+                        visible="#{cambiarClienteFacturaBean.mostrar}" 
+                        rendered="#{cambiarClienteFacturaBean.mostrar}" 
+                        widgetVar="dialogCambioCli" 
+                        modal="true" resizable="false" closable="false" draggable="false"
+                        width="500" 
+                        header="${msg['es.gossan.gosbilling.cambiar.abonado.cliente.popup.title']}">
+                        <h:form>
+                            <p:messages id="messagesCambiar" showDetail="true" autoUpdate="true" globalOnly="true" severity="info, warn, error" />
+                            <h:panelGrid columns="2" columnClasses="ancho_150, ">
+                                <h:outputText value="${msg['es.gossan.gosbilling.cambiar.abonado.cliente.popup.field.cliente']}"  styleClass="campo_obligatorio"  />
+                                <p:autoComplete value="#{cambiarClienteFacturaBean.selected}"
+                                                completeMethod="#{cambiarClienteFacturaBean.complete}"
+                                                forceSelection="true" 
+                                                maxResults="15"
+                                                minQueryLength="2"
+                                                var="item"
+                                                itemLabel="#{item.cliente.id} #{item.cliente.txtNombre} #{item.cliente.txtApellido} #{item.cliente.txtLastApellido}"
+                                                itemValue="#{item}"
+                                                converter="es.gossan.converter.goslucen"
+                                                styleClass="width_auto_300"
+                                                />
+                            </h:panelGrid>
+                            
+                            <h:panelGroup layout="block" styleClass="float_right separartor_10">
+                                <p:commandButton
+                                            actionListener="#{cambiarClienteFacturaBean.realizarAccionGenerica}" 
+                                            update="messagesCambiar,  :messages, :growl, :viewFacturasClientesNodoRaiz:listFormAbono"
+                                            oncomplete="handleRequestCambioCliente(xhr, status, args);"
+                                            value="${msg['es.gossan.core.generic.button.continuar']}"
+                                            />
+                                <p:commandButton  value="${msg['es.gossan.core.generic.button.cerrar']}"
+                                                  actionListener="#{cambiarClienteFacturaBean.cerrar()}" 
+                                                  onclick="PF('dialogCambioCli').hide();"/>
+                            </h:panelGroup>
+                        </h:form>
+                </p:dialog>
+            </h:panelGroup>
+            
+            <script type="text/javascript">
+                function handleRequestCambioCliente(xhr, status, args) {
+                    if (args.success) {
+                        PF('dialogCambioCli').hide();
+                    }
+                }
+            </script>
+            
+            </div>
+        
+        </f:subview>
+    </ui:define>
+</ui:composition>

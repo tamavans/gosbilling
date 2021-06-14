@@ -1,0 +1,119 @@
+<ui:composition template="../../layout/template-view.xhtml" xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:gos="http://java.sun.com/jsf/composite/components/direcciones">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+        <div class="contenido_principal">
+            <f:subview rendered="#{managerComercialesMKBean.mode}">
+                <h2>${msg['es.gossan.gosbilling.mk.comercial.title.create']}</h2>
+                
+                <div style="float: left; width: 400px;">
+                    <p>${msg['es.gossan.gosbilling.mk.comercial.description.create']}</p>
+                </div>
+            </f:subview>
+
+            <f:subview rendered="#{not managerComercialesMKBean.mode}">
+                <h2>${msg['es.gossan.gosbilling.mk.comercial.title.modify']}</h2>
+                
+                <div style="float: left; width: 400px;">
+                    <p>${msg['es.gossan.gosbilling.mk.comercial.description.modify']}</p>
+                </div>
+            </f:subview>
+            
+            <p:growl id="growl" showDetail="true" life="3000" showSummary="false" />
+            
+            <div style="float: right; width: 500px;">
+                <h:form id="formCU">
+                    <!-- formulraio de alta -->
+                    <p:panelGrid columns="2" style="float: left; width: 100%;" id="panelFormCU">
+                        <f:facet name="header">
+                            <f:subview rendered="#{managerComercialesMKBean.mode}">
+                                #{msg['es.gossan.core.generic.form.create']} 
+                            </f:subview>
+                            <f:subview rendered="#{not managerComercialesMKBean.mode}">
+                                #{msg['es.gossan.core.generic.form.update']} 
+                            </f:subview>
+                        </f:facet>
+
+                        <h:outputLabel for="ccIVProvName" value="#{msg['es.gossan.gosbilling.mk.comercial.field.name']}"  styleClass="campo_obligatorio"  />
+                        <p:inputText id="ccIVProvName" value="#{managerComercialesMKBean.dto.name}" 
+                            label="#{msg['es.gossan.gosbilling.mk.comercial.field.name']}" maxlength="255" />
+
+                        <h:outputLabel value="#{msg['es.gossan.gosbilling.mk.comercial.field.plan']}"  styleClass="campo_obligatorio"  />
+                        <p:selectOneMenu value="#{managerComercialesMKBean.dto.plan.id}" style="width: 300px;">
+                            <f:selectItems value="#{managerComercialesMKBean.planesComisiones}" var="item" itemLabel="#{item.name}" itemValue="#{item.id}"/>
+                        </p:selectOneMenu>
+
+                        <h:outputLabel for="ccIVProvContact" value="#{msg['es.gossan.gosbilling.mk.comercial.field.contact']}" />
+                        <p:inputText id="ccIVProvContact" value="#{managerComercialesMKBean.dto.txtContacto}" 
+                            label="#{msg['es.gossan.gosbilling.mk.comercial.field.contact']}" maxlength="255" />
+
+                        <h:outputLabel for="ccIVProvDpto" value="#{msg['es.gossan.gosbilling.mk.comercial.field.dpt']}" />
+                        <p:inputText id="ccIVProvDpto" value="#{managerComercialesMKBean.dto.txtDepto}" 
+                            label="#{msg['es.gossan.gosbilling.mk.comercial.field.dpt']}" maxlength="255" />
+
+                        <h:outputLabel for="viewDir" value="#{msg['es.gossan.gosbilling.mk.comercial.field.dir']}" />
+                        <h:panelGroup>
+                            <pre><h:outputText id="toolDirId" value="#{managerComercialesMKBean.direccion}" converter="es.gossan.converter.DireccionCC" /></pre>
+                            <p:commandButton id="viewDir" icon="ui-icon-plus" value="#{msg['es.gossan.gosbilling.mk.comercial.button.dir']}"  ajax="true"
+                                        actionListener="#{managerComercialesMKBean.abrirGestorDirecciones}" update=":pdireccion">
+                            </p:commandButton>
+                        </h:panelGroup>
+                        
+                        <h:outputLabel for="ccIVProvTelf" value="#{msg['es.gossan.gosbilling.mk.comercial.field.phone']}" />
+                        <p:inputText id="ccIVProvTelf" value="#{managerComercialesMKBean.dto.txtTelefono}" 
+                            label="#{msg['es.gossan.gosbilling.mk.comercial.field.phone']}" maxlength="255">
+                            <f:validator validatorId="es.gossan.validator.phone" />
+                         </p:inputText>
+
+                        <h:outputLabel for="ccIVProvFax" value="#{msg['es.gossan.gosbilling.mk.comercial.field.fax']}" />
+                        <p:inputText id="ccIVProvFax" value="#{managerComercialesMKBean.dto.txtFax}" 
+                            label="#{msg['es.gossan.gosbilling.mk.comercial.field.fax']}" maxlength="255">
+                            <f:attribute name="FAX" value="YES" />
+                            <f:validator validatorId="es.gossan.validator.phone" />
+                        </p:inputText>
+
+                        <h:outputLabel for="ccIVProvMail" value="#{msg['es.gossan.gosbilling.mk.comercial.field.mail']}" />
+                        <p:inputText id="ccIVProvMail" value="#{managerComercialesMKBean.dto.txtEmail}" 
+                            label="#{msg['es.gossan.gosbilling.mk.comercial.field.mail']}" maxlength="255">
+                            <f:validator validatorId="es.gossan.validator.email"/>
+                        </p:inputText>
+
+                        <h:outputLabel for="ccIVProvCCC" value="#{msg['es.gossan.gosbilling.mk.comercial.field.ccc']}" />
+                        <p:inputMask id="ccIVProvCCC" maxlength="40"
+                            value="#{managerComercialesMKBean.dto.txtCcc}" 
+                            label="#{msg['es.gossan.gosbilling.mk.comercial.field.ccc']}" />
+
+                        <h:outputLabel for="ccIVProvNotes" value="#{msg['es.gossan.gosbilling.mk.comercial.field.notes']}" />
+                        <p:inputText id="ccIVProvNotes" value="#{managerComercialesMKBean.dto.txtNotas}" 
+                            label="#{msg['es.gossan.gosbilling.mk.comercial.field.notes']}" maxlength="255" />
+
+                        <f:facet name="footer">
+                            <p:commandButton value="#{msg['es.gossan.core.generic.search.clean']}" actionListener="#{managerComercialesMKBean.clean}"  ajax="true"
+                                icon="ui-icon-check" process="@this" immediate="true" update="panelFormCU" />
+                            <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" actionListener="#{managerComercialesMKBean.saveOrUpdate}" action="#{managerComercialesMKBean.navigateTo}"  ajax="true"
+                                icon="ui-icon-check" update=":growl, :formCU" type="submit" process="@form" />
+                        </f:facet>
+                    </p:panelGrid>
+
+                </h:form>
+                
+               <h:panelGroup id="pdireccion">
+                    <gos:popupdirecciones bean="#{managerDireccionCC}" update=":formCU:toolDirId" height="370"/>
+               </h:panelGroup>
+            </div>
+            <h:form>
+            <h:panelGroup styleClass="botonera">
+                <p:commandButton value="#{msg['es.gossan.core.generic.button.back']}" icon="ui-icon-arrow-1-w" styleClass="separartor_10" 
+                                    action="#{managerComercialesMKBean.volverEditar}"/>
+            </h:panelGroup>
+            </h:form>
+        </div>
+        
+    </ui:define>
+
+</ui:composition>
+
+

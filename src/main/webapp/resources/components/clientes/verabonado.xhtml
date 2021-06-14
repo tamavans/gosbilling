@@ -1,0 +1,959 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+   "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" 
+      xmlns:h="http://java.sun.com/jsf/html" 
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:ui="http://java.sun.com/jsf/facelets" 
+      xmlns:p="http://primefaces.org/ui" 
+      xmlns:sec="http://www.springframework.org/security/tags"
+      xmlns:composite="http://java.sun.com/jsf/composite">
+      
+<h:head>
+    <title>Componente Ver Cliente</title>
+</h:head>
+
+<h:body>
+    <composite:interface displayName="Interfaz para mostrar clientes">
+        <composite:attribute name="bean" required="true" />
+        <composite:attribute name="updateBajaCliente" required="false" default=""  />
+        <composite:attribute name="updateGeneral" required="false" default=""  />
+        <composite:attribute name="updateRehabilitar" required="false" default=""  />
+        <composite:attribute name="updateObservaciones" required="false" default=""  />
+        <composite:attribute name="updateCambioAbonado" required="false" default=""  />
+        <composite:attribute name="updateEliminarAbonado" required="false" default=""  />
+        <composite:attribute name="updateSFVAbonado" required="false" default=""  />
+        <composite:attribute name="radiusActivo" required="false" default="false"  />
+        <composite:attribute name="clearpass" required="false" default="false"  />
+        <composite:attribute name="felixActive" required="false" default="false"  />
+        <composite:attribute name="updateclearpass" required="false" default=""  />
+        <composite:attribute name="txtAnularBaja" required="false" default=""  />
+        <composite:attribute name="montillaMikrotik" required="false" default="false"  />
+        <composite:attribute name="clearpassActionListener" method-signature="void actionlistener(javax.faces.event.ActionEvent)" required="false"/>
+        <composite:attribute name="actionListener" method-signature="void actionlistener(javax.faces.event.ActionEvent)" required="true"/>
+        <composite:attribute name="action" method-signature="java.lang.String action()" required="true"/>
+    </composite:interface>
+
+    <composite:implementation>
+        <h:panelGroup layout="block" class="float_left"
+                rendered="#{ ( 
+                                ( sec:areAllGranted('CONSULTA_ABONADO') and sec:areAnyGranted('EDITAR_ABONADO,EDITAR_ABONADO_SIN_INSTALAR') and empty cc.attrs.bean.fecBaja ) 
+                                or ( not empty cc.attrs.bean.fecBaja and sec:areAllGranted('EDITAR_BAJA_ABONADO') ) 
+                             ) 
+                             and not cc.attrs.bean.cliente.bloqueado  }">
+            <p:link 
+                            href="/user/abonados/edicion-abonados.xhtml?id=#{cc.attrs.bean.id}"
+                            disabled="#{not sec:areAllGranted('CONSULTA_ABONADO')}"
+                            rendered="#{ cc.attrs.bean.codProvision == null or cc.attrs.bean.codProvision ne 8   }">
+                    <p:graphicImage value="/img/abonado.png" />  
+            </p:link>
+            
+            <p:link 
+                            href="/user/abonados/atenea/editar-linea-movil.xhtml?cod_abonado=#{cc.attrs.bean.id}"
+                            disabled="#{not sec:areAllGranted('CONSULTA_ABONADO')}"
+                            rendered="#{ cc.attrs.bean.codProvision != null and cc.attrs.bean.codProvision eq 8   }">
+                    <p:graphicImage value="/img/abonado.png" />  
+            </p:link>
+                    
+        </h:panelGroup>
+        
+         <h:panelGroup layout="block" class="float_left"
+                rendered="#{ not ( ( 
+                                ( sec:areAllGranted('CONSULTA_ABONADO') and sec:areAnyGranted('EDITAR_ABONADO,EDITAR_ABONADO_SIN_INSTALAR') and empty cc.attrs.bean.fecBaja ) 
+                                or ( not empty cc.attrs.bean.fecBaja and sec:areAllGranted('EDITAR_BAJA_ABONADO') ) 
+                             ) 
+                             and not cc.attrs.bean.cliente.bloqueado 
+                             ) }">
+                    <p:graphicImage value="/img/abonado.png" />  
+           </h:panelGroup>
+        
+        <div class="float_left separador_izq_10">
+            <h:panelGrid style="max-width: 625px">
+                
+
+                <p:row>
+                   <p:column colspan="2">
+                        <h:outputText value="#{cc.attrs.bean.txtTerminal}" />
+                   </p:column>
+                </p:row>
+                
+                <p:row>
+                   <p:column colspan="2" rendered="#{not empty cc.attrs.bean.txtAlias}">
+                        <h:outputText value="#{cc.attrs.bean.txtAlias}" />
+                   </p:column>
+                </p:row>
+                
+                <p:row>
+                   <p:column colspan="2" rendered="#{not empty cc.attrs.bean.txtObservaciones}">
+                        <h:outputText value="#{msg['es.gossan.gosbilling.cc.abonado.edit.instal.field.observaciones']}: #{cc.attrs.bean.txtObservaciones}"  />
+                   </p:column>
+                </p:row>
+                
+                 <p:row>
+                   <p:column colspan="2">
+                        <pre><h:outputText value="#{cc.attrs.bean.direccion}" converter="es.gossan.converter.DireccionCC" /></pre>
+                   </p:column>
+                </p:row>
+                <p:row rendered="#{not empty cc.attrs.bean.fecDesde}">
+                
+                   <p:column>
+                        <h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.fecha']}: " />
+                   </p:column>
+                   <p:column>
+                        <h:outputText value="#{cc.attrs.bean.fecDesde}">
+                            <f:convertDateTime pattern="dd/MM/yyyy" />
+                        </h:outputText>
+                        <h:outputText value=" - " rendered="#{not empty cc.attrs.bean.fecHasta}" />
+                        <h:outputText value="#{cc.attrs.bean.fecHasta}" rendered="#{not empty cc.attrs.bean.fecHasta}">
+                            <f:convertDateTime pattern="dd/MM/yyyy" />
+                        </h:outputText>
+                   </p:column>
+                </p:row>
+                
+                <p:row rendered="#{not empty cc.attrs.bean.fecInstalacion}">
+                   <p:column>
+                        <h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.instalacion']}: " />
+                   </p:column>
+                   <p:column>
+                        <h:outputText value="#{cc.attrs.bean.fecInstalacion}">
+                            <f:convertDateTime pattern="dd/MM/yyyy" />
+                        </h:outputText>
+                   </p:column>
+                </p:row>
+                
+                <p:row rendered="#{not empty cc.attrs.bean.fecInstalacion}">
+                   <p:column>
+                        <h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.paquete']}: " />
+                   </p:column>
+                   <p:column>
+                        <h:outputText value="#{cc.attrs.bean.paquete.name}" />
+                   </p:column>
+                </p:row>
+                
+                
+                <p:row rendered="#{not empty cc.attrs.bean.servicios}">
+                   <p:column>
+                        <h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.servicios']}: " />
+                   </p:column>
+                   <p:column>
+                        <ui:repeat var="serv" value="#{cc.attrs.bean.servicios}" varStatus="status">
+                            <h:outputText value="#{serv.txtConcepto}" rendered="#{status.index == 0  and not empty serv.txtConcepto}" />    
+                            <h:outputText value="#{serv.servicio.name}" rendered="#{status.index == 0  and empty serv.txtConcepto}" />    
+                            <h:outputText value=", #{serv.txtConcepto}" rendered="#{status.index != 0  and not empty serv.txtConcepto}" />    
+                            <h:outputText value=", #{serv.servicio.name}" rendered="#{status.index != 0  and empty serv.txtConcepto}" />    
+                        </ui:repeat>
+                   </p:column>
+                </p:row>
+                
+                
+                <p:row rendered="#{not empty cc.attrs.bean.descuentosTarifarios}">
+                   <p:column>
+                        <h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.descuentosTarif']}: " />
+                   </p:column>
+                   <p:column>
+                        <ui:repeat var="desc" value="#{cc.attrs.bean.descuentosTarifarios}" varStatus="status">
+                            <h:outputText value="#{desc}" rendered="#{status.index == 0 }" />    
+                            <h:outputText value=", #{desc}" rendered="#{status.index != 0 }" />    
+                        </ui:repeat>
+                   </p:column>
+                </p:row>
+                
+                
+                <p:row rendered="#{empty cc.attrs.bean.fecInstalacion}">
+                   <p:column colspan="2">
+                        <h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.sin.instalacion']}"  styleClass="alertTxt"/>
+                   </p:column>
+                </p:row>
+                
+                <p:row rendered="#{cc.attrs.bean.lockStatus != null and cc.attrs.bean.lockStatus == 3}">
+                   <p:column colspan="2">
+                        <h:outputText value="En Proceso de migración a Atenea"  styleClass="alertTxt"/>
+                   </p:column>
+                </p:row>
+                
+                <p:row rendered="#{not empty cc.attrs.bean.fecBaja}">
+                   <p:column>
+                        <h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.fecha.baja']}: " styleClass="alertTxt" />
+                   </p:column>
+                   <p:column>
+                        <h:outputText value="#{cc.attrs.bean.fecBaja}" styleClass="alertTxt">
+                            <f:convertDateTime pattern="dd/MM/yyyy" />
+                        </h:outputText>
+                        <h:outputText rendered="#{not empty cc.attrs.bean.abonadoObs and not empty cc.attrs.bean.abonadoObs.motivo}" 
+                            value=" - #{cc.attrs.bean.abonadoObs.motivo.name}" styleClass="alertTxt"/>
+                        <h:outputText rendered="#{not empty cc.attrs.bean.abonadoObs and not empty cc.attrs.bean.abonadoObs.txtObservacion}" 
+                            value=" ( #{cc.attrs.bean.abonadoObs.txtObservacion} )" styleClass="alertTxt nota_descriptiva"/>
+                   </p:column>
+                </p:row>
+                
+                <p:row rendered="#{cc.attrs.bean.suspendido and empty cc.attrs.bean.fechaSuspension}">
+                   <p:column colspan="2">
+                        <h:outputText value="${msg['es.gossan.gosbilling.abonado.suspensiones.servicios.suspension.encurso']}"  styleClass="alertTxt"/>
+                   </p:column>
+                </p:row>
+                
+                <p:row rendered="#{cc.attrs.bean.suspendido and not empty cc.attrs.bean.fechaSuspension}">
+                   <p:column colspan="2">
+                        <h:outputText value="${msg['es.gossan.gosbilling.abonado.suspensiones.servicios.suspension.afuturo']}"  />
+                        <h:outputText value="#{cc.attrs.bean.fechaSuspension}">
+                            <f:convertDateTime pattern="dd/MM/yyyy" />
+                        </h:outputText>
+                   </p:column>
+                </p:row>
+                
+                
+                <p:row rendered="#{not empty cc.attrs.bean.penalizacion}">
+                   <p:column colspan="2">
+                        <h:outputText value="#{cc.attrs.bean.penalizacion}"  styleClass="resaltar" escape="false">
+                            <f:converter converterId="es.gossan.converter.abonado.penalizacion" />
+                        </h:outputText>
+                   </p:column>
+                </p:row>
+                
+                
+                <p:row rendered="#{sec:areAllGranted('PROVISION_ATENEA') and not empty cc.attrs.bean.lockStatus}">
+                   <p:column colspan="2">
+                        <h:outputText value="${msg['es.gossan.gosbilling.cc.abonado.locked.nopayment']}"
+                            rendered="#{ not empty cc.attrs.bean.lockStatus and cc.attrs.bean.lockStatus eq 1}"
+                            styleClass="resaltar text-danger" />
+                        <h:outputText value="${msg['es.gossan.gosbilling.cc.abonado.locked.lostphone']}"
+                            rendered="#{ not empty cc.attrs.bean.lockStatus and cc.attrs.bean.lockStatus eq 2}"
+                            styleClass="resaltar text-danger"/>
+                   </p:column>
+                </p:row>
+                
+                    
+                <p:row rendered="#{not empty cc.attrs.bean.atributos}">
+                   <p:column colspan="2">
+                        <ui:repeat var="ele" value="#{cc.attrs.bean.atributos}" varStatus="status">
+                            <h:outputText value=" ~ " rendered="#{status.index ne 0}" />
+                            <h:outputText value="#{ele.atributo.name}: " style="#{ele.styleTitle}" />
+                            <h:outputText value="#{ele.name}"  style="#{ele.styleValue}" />
+                        </ui:repeat>
+                   </p:column>
+                </p:row>
+                
+                <p:row rendered="#{not empty cc.attrs.bean.aleaXemaServiceName}">
+                   <p:column>
+                        <h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.alea.service']}: " />
+                   </p:column>
+                   <p:column>
+                        <h:outputText value="#{cc.attrs.bean.aleaXemaServiceName}" />
+                   </p:column>
+                </p:row>
+                
+                <p:row rendered="#{cc.attrs.bean.activeAire and cc.attrs.bean.enAire}">
+                       <p:column colspan="2">
+                           <h:panelGroup layout="block" style="float: left; margin-top: 2px">
+                                    <span class="ui-icon ui-icon-transfer-e-w" title="On"> </span>
+                            </h:panelGroup>
+                            <h:outputText value="AIRE NETWORK "/>
+                            <h:outputText value=" - #{cc.attrs.bean.tarifaAire}" rendered="#{not empty cc.attrs.bean.tarifaAire}" />
+                       </p:column>
+                       <p:column colspan="2">
+                           <h:panelGroup layout="block" style="margin-left: 25px;">
+                                <h:outputText value="#{msg['es.gossan.gosbilling.cc.abonado.ver.aire.linea.estado']}  #{msg['es.gossan.gosbilling.cc.abonado.ver.aire.linea.ensolicitud']}  - " rendered="#{cc.attrs.bean.solicitud}"/>
+                                <h:outputText value=" #{cc.attrs.bean.estadoLinea}"/>
+                           </h:panelGroup>
+                       </p:column>
+                </p:row>
+                
+                <p:row rendered="#{cc.attrs.bean.activeAire and not cc.attrs.bean.enAire}">
+                       <p:column colspan="2">
+                           <h:panelGroup layout="block" style="float: left; margin-top: 2px">
+                                    <span class="ui-icon ui-icon-cancel" title="Off"> </span>
+                            </h:panelGroup>
+                            <h:outputText value="AIRE NETWORK"/>
+                       </p:column>
+                </p:row>
+                                
+                <p:row rendered="#{cc.attrs.bean.activeMasMovil and cc.attrs.bean.enMasMovil}">
+                       <p:column colspan="2">
+                           <h:panelGroup layout="block" style="float: left; margin-top: 2px">
+                                    <span class="ui-icon ui-icon-transfer-e-w" title="On"> </span>
+                            </h:panelGroup>
+                            <h:outputText value="M&Aacute;SM&Oacute;V!L"/>
+                            <h:outputText value=" - #{cc.attrs.bean.tarifaAire}" rendered="#{not empty cc.attrs.bean.tarifaAire}" />
+                       </p:column>
+                       <p:column colspan="2">
+                           <h:panelGroup layout="block" style="margin-left: 25px;">
+                                <h:outputText value="  #{msg['es.gossan.gosbilling.cc.abonado.ver.aire.linea.estado']} #{cc.attrs.bean.estadoLinea}"/>
+                           </h:panelGroup>
+                       </p:column>
+                </p:row>
+                
+                <p:row rendered="#{cc.attrs.bean.activeMasMovil and not cc.attrs.bean.enMasMovil}">
+                       <p:column colspan="2">
+                           <h:panelGroup layout="block" style="float: left; margin-top: 2px">
+                                    <span class="ui-icon ui-icon-cancel" title="Off"> </span>
+                            </h:panelGroup>
+                            <h:outputText value="M&Aacute;SM&Oacute;V!L"/>
+                       </p:column>
+                </p:row>
+                
+                <p:row rendered="#{not empty cc.attrs.bean.pppoeUsu}">
+                   <p:column colspan="2">
+                        <h:outputText value="PPPoE User: #{cc.attrs.bean.pppoeUsu} " />
+                        <h:outputText value=" - " />
+                        <h:outputText value=" PPPoE Pass: #{cc.attrs.bean.pppoePass}" />
+                   </p:column>
+                </p:row>
+                
+                <p:row rendered="#{not empty cc.attrs.bean.radius and cc.attrs.bean.radius and ( cc.attrs.bean.radiusActive or not cc.attrs.radiusActivo)}">
+                   <p:column colspan="2">
+                       <h:panelGroup layout="block" style="float: left; margin-top: 2px">
+                                <span class="ui-icon ui-icon-transfer-e-w" title="Radius"> </span>
+                        </h:panelGroup>
+                        <h:outputText value="Radius"/>
+                   </p:column>
+                </p:row>
+                
+                <p:row rendered="#{not empty cc.attrs.bean.radius and cc.attrs.bean.radius and not cc.attrs.bean.radiusActive and cc.attrs.radiusActivo}">
+                   <p:column colspan="2">
+                       <h:panelGroup layout="block" style="float: left; margin-top: 2px">
+                                <span class="ui-icon ui-icon-notice" title="Deshabilitar"> </span>
+                        </h:panelGroup>
+                        <h:outputText value="Radius"/>
+                   </p:column>
+                </p:row>
+                
+                <p:row rendered="#{cc.attrs.felixActive and not empty cc.attrs.bean.felixActive and cc.attrs.bean.felixActive}">
+                    <p:column colspan="2">
+                            <h:panelGroup layout="block" style="float: left; margin-top: 2px">
+                                    <span class="ui-icon ui-icon-transfer-e-w" title="On"> </span>
+                            </h:panelGroup>
+                            <h:outputText value=" FELIX " /> 
+                            <h:outputText value=" #{cc.attrs.bean.felixTemplate}"/>
+                            <h:outputText value=" - #{msg['es.gossan.core.generic.messages.state']}: #{msg['es.gossan.core.generic.messages.activo']}" rendered="#{cc.attrs.bean.ontActiva}"/>
+                            <h:outputText value=" - #{msg['es.gossan.core.generic.messages.state']}: #{msg['es.gossan.core.generic.messages.baja']}" rendered="#{not cc.attrs.bean.ontActiva}"/>
+                    </p:column>
+                </p:row>
+                
+                <p:row rendered="#{cc.attrs.bean.iptvActivo}">
+                        &nbsp;IPTV&nbsp;
+                    <p:column colspan="2">
+                        <h:panelGroup layout="block" style="float: left; margin-left: 5px;" 
+                                    rendered="#{cc.attrs.bean.iptvExiste}" >
+                                 <span class="ui-icon ui-icon-circle-check" title=""> </span>
+                        </h:panelGroup> 
+                        <h:panelGroup layout="block" style="float: left; margin-left: 5px;" 
+                                rendered="#{not cc.attrs.bean.iptvExiste}" >
+                                 <span class="ui-icon ui-icon-circle-close" title=""> </span>
+                        </h:panelGroup> 
+                    </p:column>
+                </p:row>
+                
+                <p:row rendered="#{cc.attrs.bean.activoTVPlus}">
+                    <p:column colspan="2">
+                        <h:panelGroup layout="block" style="float: left; margin-top: 2px" rendered="#{cc.attrs.bean.existeTVPlus}" >
+                            <i class="ui-icon ui-icon-circle-check" title=""></i>
+                        </h:panelGroup>
+                        <h:panelGroup layout="block" style="float: left; margin-top: 2px" rendered="#{not cc.attrs.bean.existeTVPlus}" >
+                            <i class="ui-icon ui-icon-circle-close" title=""></i>
+                        </h:panelGroup> 
+                        <h:panelGroup layout="block" style="float: left; margin-left: 5px;" >
+                            <h:outputText value=" TVUp " /> 
+                        </h:panelGroup>
+                        <h:panelGroup layout="block" style="float: left; margin-left: 5px;" rendered="#{cc.attrs.bean.existeTVPlus}" >
+                                 <h:outputText value=" #{cc.attrs.bean.tvPlus}"/>
+                                 <h:outputText value=" - #{cc.attrs.bean.tvPlusStatus}" rendered="#{not empty cc.attrs.bean.tvPlusStatus}"/>
+                        </h:panelGroup> 
+                    </p:column>
+                </p:row>
+                
+                <p:row rendered="#{cc.attrs.bean.tipeseafile}">
+                        &nbsp;SEAFILE&nbsp;
+                    <p:column colspan="2">
+                        <h:panelGroup layout="block" style="float: left; margin-left: 5px;" 
+                                    rendered="#{not cc.attrs.bean.existseafile}" >
+                                 <span class="ui-icon ui-icon-circle-close" title=""> </span>
+                        </h:panelGroup> 
+                        <h:panelGroup layout="block" style="float: left; margin-left: 5px;" 
+                                    rendered="#{cc.attrs.bean.existseafile and cc.attrs.bean.activeSeafile}" >
+                                 <span class="ui-icon ui-icon-circle-check" title=""> </span>
+                        </h:panelGroup> 
+                        <h:panelGroup layout="block" style="float: left; margin-left: 5px;" 
+                                rendered="#{cc.attrs.bean.existseafile  and not cc.attrs.bean.activeSeafile}" >
+                                 <span class="ui-icon ui-icon-cancel" title=""> </span>
+                        </h:panelGroup> 
+                    </p:column>
+                </p:row>
+                
+                <p:row rendered="#{not empty cc.attrs.bean.ontCalix}">
+                    <p:column colspan="2">
+                            <h:panelGroup layout="block" style="float: left; margin-top: 2px">
+                                    <span class="ui-icon ui-icon-transfer-e-w" title="On"> </span>
+                            </h:panelGroup>
+                            <h:outputText value=" CALIX " /> 
+                            <h:outputText value=" #{cc.attrs.bean.ontCalix.estado} - SN ( #{cc.attrs.bean.ontCalix.serial}  )"/>
+                    </p:column>
+                </p:row>
+                
+                <p:row rendered="#{not empty cc.attrs.bean.ontKrill}">
+                    <p:column colspan="2">
+                            <h:panelGroup layout="block" style="float: left; margin-top: 2px">
+                                    <span class="ui-icon ui-icon-transfer-e-w" title="On"> </span>
+                            </h:panelGroup>
+                            <h:outputText value=" KRILL " /> 
+                            <h:outputText value=" #{cc.attrs.bean.ontKrill.cpe.model} - MAC ( #{cc.attrs.bean.ontKrill.cpe.mac}  )" 
+                                        rendered="#{not empty cc.attrs.bean.ontKrill.cpe.mac}" />
+                            <h:outputText value=" #{cc.attrs.bean.ontKrill.cpe.model} - SN( #{cc.attrs.bean.ontKrill.cpe.sn}  )" 
+                                        rendered="#{not empty cc.attrs.bean.ontKrill.cpe.sn}" />
+                            <h:outputText value=" #{cc.attrs.bean.ontKrill.cpe.model}" 
+                                    rendered="#{empty cc.attrs.bean.ontKrill.cpe.sn and empty cc.attrs.bean.ontKrill.cpe.mac}" />
+                    </p:column>
+                </p:row>
+                
+                <p:row rendered="#{cc.attrs.bean.zapi}">
+                    <p:column colspan="2">
+                            <h:panelGroup layout="block" style="float: left; margin-top: 2px">
+                                    <span class="ui-icon ui-icon-transfer-e-w" title="On"> </span>
+                            </h:panelGroup>
+                            <h:outputText value=" ZAPI " /> 
+                    </p:column>
+                </p:row>
+                
+            </h:panelGrid>
+         </div>
+         <div class="float_right" style="margin-right: -10px;">
+         
+            
+                <h:panelGrid columns="3">
+                        <p:ajaxStatus style="width:16px;height:16px; margin-right: 15px; margin-top: -10px" 
+                            rendered="#{cc.attrs.clearpass}"  id="ajaxStatusPanel">
+                            <f:facet name="start">
+                                <h:graphicImage value="/img/ajax-loader.gif" />
+                            </f:facet>
+                            
+                            <f:facet name="complete">
+                                <h:outputText value="" />
+                            </f:facet>
+                        </p:ajaxStatus>
+                        
+                        <h:panelGroup rendered="#{cc.attrs.clearpass}" style="margin-right: 20px">
+                               <h:panelGroup layout="block" id="clearpassIcon">
+                                   
+                                    <p:commandButton id="clearpassBTN" value="ClearPass"
+                                        icon="ui-icon-signal-diag"
+                                        update="infoPanelClpOverlay"
+                                        actionListener="#{cc.attrs.clearpassActionListener}" />
+                                
+                                <p:overlayPanel id="clearPassPanelInfo" for="clearpassBTN"
+                                        dynamic="true" 
+                                        my="right"
+                                        showEffect="blind" hideEffect="explode" hideEvent="mousedown"
+                                        dismissable="true" showCloseIcon="true">
+                                        
+                                        <h:panelGrid columns="1" id="infoPanelClpOverlay" style="width: 350px; height: 80px">
+                                        
+                                        
+                                            <h:panelGrid columns="1" id="panelGAbonado" styleClass="hideme" >
+                                                    
+                                                        <h:outputText value="${msg['es.gossan.gosbilling.clear.pass.no.abonado']}" rendered="#{empty cc.attrs.bean.clpExiste or not cc.attrs.bean.clpExiste}"/>
+                                                        <h:outputText value="${msg['es.gossan.gosbilling.clear.pass.abonado']}" rendered="#{not empty cc.attrs.bean.clpExiste and cc.attrs.bean.clpExiste}"/>
+                                                        <h:outputText value="${msg['es.gossan.gosbilling.clear.pass.abonado.enable']}" rendered="#{not empty cc.attrs.bean.clpExiste and cc.attrs.bean.clpExiste and cc.attrs.bean.clpEnable}" />
+                                                        <h:outputText value="${msg['es.gossan.gosbilling.clear.pass.abonado.disable']}" rendered="#{not empty cc.attrs.bean.clpExiste and cc.attrs.bean.clpExiste and not cc.attrs.bean.clpEnable}" />
+                                                        
+                                                        <h:panelGroup layout="block">
+                                                            <!-- CLEARPASS -->
+                                                            <p:commandButton value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.clearpass.alta']}"
+                                                                actionListener="#{cc.attrs.actionListener}"
+                                                                update="#{cc.attrs.updateclearpass}" 
+                                                                rendered="#{cc.attrs.clearpass and not cc.attrs.bean.clpExiste and sec:areAllGranted('CLEAR_PASS')}">
+                                                                <f:attribute name="doAction" value="CLEARPASS_ALTA" />
+                                                            </p:commandButton>
+                                                            
+                                                            <p:commandButton value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.clearpass.edicion']}"
+                                                                actionListener="#{cc.attrs.actionListener}"
+                                                                update="#{cc.attrs.updateclearpass}" 
+                                                                rendered="#{cc.attrs.clearpass and cc.attrs.bean.clpExiste and sec:areAllGranted('CLEAR_PASS')}">
+                                                                <f:attribute name="doAction" value="CLEARPASS_EDICION" />
+                                                            </p:commandButton>
+                                                            
+                                                            <p:commandButton value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.clearpass.habilitar']}"
+                                                                actionListener="#{cc.attrs.actionListener}"
+                                                                oncomplete="PF('enableClearpass').show()"
+                                                                rendered="#{cc.attrs.clearpass and cc.attrs.bean.clpExiste and not cc.attrs.bean.clpEnable and sec:areAllGranted('CLEAR_PASS')}">
+                                                                <f:attribute name="doAction" value="GUARDAR_ABONADO" />
+                                                            </p:commandButton>
+                                                            
+                                                            <p:commandButton value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.clearpass.deshabilitar']}"
+                                                                actionListener="#{cc.attrs.actionListener}"
+                                                                oncomplete="PF('disableClearpass').show()"
+                                                                rendered="#{cc.attrs.clearpass  and cc.attrs.bean.clpExiste and cc.attrs.bean.clpEnable and sec:areAllGranted('CLEAR_PASS')}">
+                                                                <f:attribute name="doAction" value="GUARDAR_ABONADO" />
+                                                            </p:commandButton>
+                                                            
+                                                            <p:commandButton value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.clearpass.eliminarEndPoint']}"
+                                                                actionListener="#{cc.attrs.actionListener}"
+                                                                oncomplete="PF('eliminarEndPointClearpass').show()"
+                                                                rendered="#{cc.attrs.clearpass  and cc.attrs.bean.clpExiste and cc.attrs.bean.mostrarEliminarEndPoint and sec:areAllGranted('CLEAR_PASS')}">
+                                                                <f:attribute name="doAction" value="GUARDAR_ABONADO" />
+                                                            </p:commandButton>
+                                                        </h:panelGroup>
+                                           </h:panelGrid>
+                                           
+                                            <p:ajaxStatus style="width:16px;height:16px;" onstart="jQuery('.hideme').hide()" oncomplete="jQuery('.hideme').show()">
+                                                <f:facet name="start">
+                                                    <h:graphicImage value="/img/ajax-loader.gif" />
+                                                </f:facet>
+                                                
+                                                <f:facet name="complete">
+                                                    
+                                                </f:facet>
+                                            </p:ajaxStatus>
+                                        </h:panelGrid>
+                              </p:overlayPanel>
+                        </h:panelGroup>
+                
+                </h:panelGroup>
+                
+                
+                <f:subview id="mcliImpresion" rendered="#{not empty cc.attrs.bean.menu}">
+                        <p:menuButton  model="#{cc.attrs.bean.menu}" 
+                                   value="${msg['es.gossan.gosbilling.cc.vi.ordenes.command.opciones.impresion']}" 
+                                   style="float: right; margin-left: 10px" />
+                </f:subview>
+                
+                <p:menuButton value="Atenea"
+                    rendered="#{sec:areAllGranted('PROVISION_ATENEA') and cc.attrs.bean.codProvision != null 
+                        and cc.attrs.bean.codProvision eq 8
+                         and not cc.attrs.bean.cliente.bloqueado 
+                         and (cc.attrs.bean.fecBaja == null or cc.attrs.bean.fecBaja != null and cc.attrs.bean.fecInstalacion == null) }">
+                         
+                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.editar']}"
+                        url="/user/abonados/atenea/editar-linea-movil.xhtml?cod_abonado=#{cc.attrs.bean.id}"
+                        rendered="#{ (( sec:areAllGranted('CONSULTA_ABONADO') and sec:areAnyGranted('EDITAR_ABONADO,EDITAR_ABONADO_SIN_INSTALAR') and empty cc.attrs.bean.fecBaja ) or ( not empty cc.attrs.bean.fecBaja and sec:areAllGranted('EDITAR_BAJA_ABONADO') ) ) 
+                                         and ateneaLineMobileAction.isActiveLock()
+                                         and cc.attrs.bean.fecBaja == null}">
+                    </p:menuitem>
+                    
+<!--                     <p:menuitem value="#{msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.retry']}"  -->
+<!--                         actionListener="#{ateneaLineMobileAction.retry()}"  -->
+<!--                         rendered="#{sec:areAllGranted('PROVISION_ATENEA') and ateneaLineMobileAction.isActiveRetry()  -->
+<!--                                         and cc.attrs.bean.fecBaja == null}" -->
+<!--                         update="#{cc.attrs.updateGeneral}"> -->
+<!--                     </p:menuitem> -->
+                    
+                    <p:menuitem value="#{msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.atenea.sync']}" 
+                        actionListener="#{ateneaLineMobileAction.retry()}" 
+                        rendered="#{sec:areAllGranted('PROVISION_ATENEA') and ateneaLineMobileAction.isActiveCreateFromConfigurator() 
+                                        and cc.attrs.bean.fecBaja == null}"
+                        update="#{cc.attrs.updateGeneral}">
+                    </p:menuitem>
+                    
+                    
+                    <p:menuitem value="#{msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.cancelPortabilityLine']}" 
+                        actionListener="#{ateneaLineMobileAction.cancelPortabilityLine()}" 
+                        rendered="#{sec:areAllGranted('PROVISION_ATENEA') and ateneaLineMobileAction.isActivePortLineCancellable() and sec:areAllGranted('BAJA_ABONADO') 
+                                        and cc.attrs.bean.fecBaja == null}"
+                        update="#{cc.attrs.updateGeneral}">
+                    </p:menuitem>
+                    
+                    <p:menuitem value="#{msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.cancelNewLine']}" 
+                        actionListener="#{ateneaLineMobileAction.cancelNewLine()}" 
+                        rendered="#{sec:areAllGranted('PROVISION_ATENEA') and ateneaLineMobileAction.isActiveNewLineCancellable() and sec:areAllGranted('BAJA_ABONADO') 
+                                        and cc.attrs.bean.fecBaja == null}"
+                        update="#{cc.attrs.updateGeneral}">
+                    </p:menuitem>
+                    
+                    <p:menuitem value="#{msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.change_sim']}" 
+                        url="/user/abonados/atenea/linea-cambio-sim.xhtml?cod_abonado=#{cc.attrs.bean.id}&amp;cod_cliente=#{cc.attrs.bean.cliente.id}"
+                        rendered="#{sec:areAllGranted('PROVISION_ATENEA') and ateneaLineMobileAction.isAteneaActiveSubscriber()  and ateneaLineMobileAction.isActiveLock() 
+                                        and cc.attrs.bean.fecBaja == null}"
+                        update="#{cc.attrs.updateGeneral}">
+                    </p:menuitem>
+                    
+                    <p:menuitem value="#{msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.additonal.bonus']}" 
+                        url="/user/abonados/atenea/additional-bonus.xhtml?cod_abonado=#{cc.attrs.bean.id}&amp;cod_cliente=#{cc.attrs.bean.cliente.id}"
+                        rendered="#{sec:areAllGranted('PROVISION_ATENEA') and ateneaLineMobileAction.isAteneaActiveSubscriber() 
+                                        and cc.attrs.bean.fecBaja == null}">
+                    </p:menuitem>
+                    
+                    <p:menuitem value="#{msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.lock_nopayment']}" 
+                        actionListener="#{ateneaLineMobileAction.lockNoPayment()}" 
+                        rendered="#{sec:areAllGranted('PROVISION_ATENEA') and ateneaLineMobileAction.isActiveLock() and cc.attrs.bean.fecBaja == null }"
+                        update="#{cc.attrs.updateGeneral}">
+                    </p:menuitem>
+                    
+                     <p:menuitem value="#{msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.lock_lost']}" 
+                        actionListener="#{ateneaLineMobileAction.lockLost()}" 
+                        rendered="#{sec:areAllGranted('PROVISION_ATENEA') and ateneaLineMobileAction.isActiveLock() and cc.attrs.bean.fecBaja == null }"
+                        update="#{cc.attrs.updateGeneral}">
+                    </p:menuitem>
+                    
+                     <p:menuitem value="#{msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.unlock']}" 
+                        actionListener="#{ateneaLineMobileAction.unLock()}" 
+                        rendered="#{sec:areAllGranted('PROVISION_ATENEA') and ateneaLineMobileAction.isActiveUnLock() and cc.attrs.bean.fecBaja == null }"
+                        update="#{cc.attrs.updateGeneral}">
+                    </p:menuitem>
+                    
+                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.baja']}" action="#{cc.attrs.action}"
+                        actionListener="#{cc.attrs.actionListener}" 
+                        rendered="#{sec:areAllGranted('BAJA_ABONADO') and empty cc.attrs.bean.fecBaja and cc.attrs.bean.fecInstalacion != null}"
+                        update="#{cc.attrs.updateBajaCliente}">
+                        <f:attribute name="doAction" value="BAJA_ABONADO" />
+                    </p:menuitem>
+                    
+                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.eliminar']} Atenea" action="#{cc.attrs.action}"
+                        actionListener="#{cc.attrs.actionListener}"
+                        update="#{cc.attrs.updateEliminarAbonado}" 
+                        rendered="#{sec:areAllGranted('PROVISION_ATENEA') and ateneaLineMobileAction.isActiveDeleteSubscriber()  }">
+                        <f:attribute name="doAction" value="ELIMINAR_ABONADO_ATENEA" />
+                    </p:menuitem>
+                </p:menuButton>
+                
+                <p:menuButton value="${msg['es.gossan.gosbilling.cc.vi.ordenes.command.opciones']}"
+                    rendered="#{sec:areAnyGranted('CONSULTA_ABONADO,CONSULTA_LLAMADAS') or sec:areAllGranted('CONSULTA_INCIDENCIAS, ALTA_INCIDENCIAS')}">
+                    <!-- outcome /user/abonados/edicion-abonados?faces-redirect=true&amp;  -->
+                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.editar']}"
+                        url="/user/abonados/edicion-abonados.xhtml?id=#{cc.attrs.bean.id}"
+                        rendered="#{ (( sec:areAllGranted('CONSULTA_ABONADO') and sec:areAnyGranted('EDITAR_ABONADO,EDITAR_ABONADO_SIN_INSTALAR') and empty cc.attrs.bean.fecBaja ) or ( not empty cc.attrs.bean.fecBaja and sec:areAllGranted('EDITAR_BAJA_ABONADO') ) ) 
+                                
+                                and not cc.attrs.bean.cliente.bloqueado
+                                
+                                 and (cc.attrs.bean.codProvision == null or cc.attrs.bean.codProvision ne 8 )  }">
+                    </p:menuitem>
+                    
+                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.ver']}" 
+                        url="/user/abonados/edicion-abonados.xhtml?id=#{cc.attrs.bean.id}"
+                        rendered="#{ ( ( sec:areAllGranted('CONSULTA_ABONADO') and not sec:areAnyGranted('EDITAR_ABONADO,EDITAR_ABONADO_SIN_INSTALAR') ) or ( sec:areAllGranted('CONSULTA_ABONADO') and sec:areAnyGranted('EDITAR_ABONADO,EDITAR_ABONADO_SIN_INSTALAR') and not sec:areAllGranted('EDITAR_BAJA_ABONADO')  and not empty cc.attrs.bean.fecBaja ) )  }">
+                    </p:menuitem>
+                    
+                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.historico']}" 
+                        url="/user/abonados/historico-abonados.xhtml?id=#{cc.attrs.bean.id}"
+                        rendered="#{sec:areAllGranted('CONSULTA_ABONADO')}">
+                    </p:menuitem>
+                    
+                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.observaciones']}" action="#{cc.attrs.action}"
+                        actionListener="#{cc.attrs.actionListener}" update="#{cc.attrs.updateObservaciones}">
+                        <f:attribute name="doAction" value="OBSERVACIONES" />
+                    </p:menuitem>
+                    
+                    <p:menuitem value="Migrar Atenea"
+                                url="/user/abonados/atenea/linea-movil.xhtml?cod_cliente=#{cc.attrs.bean.cliente.id}&amp;migrar=#{cc.attrs.bean.id}"
+                                rendered="#{sec:areAllGranted('PROVISION_ATENEA') and ateneaLineMobileAction.isMigrable()}">
+                    </p:menuitem>  
+                    <p:menuitem value="Cancelar Migrar Atenea"
+                                actionListener="#{ateneaLineMobileAction.cancelMigration()}"
+                                update="#{cc.attrs.updateGeneral}"
+                                rendered="#{sec:areAllGranted('PROVISION_ATENEA') and ateneaLineMobileAction.isCancelableMigration()}">
+                    </p:menuitem>  
+                                 
+                                 
+                                 
+                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.baja']}" action="#{cc.attrs.action}"
+                        actionListener="#{cc.attrs.actionListener}" 
+                        rendered="#{sec:areAllGranted('BAJA_ABONADO') and (  cc.attrs.bean.codProvision == null ||  cc.attrs.bean.codProvision ne 8 )
+                         and empty cc.attrs.bean.fecBaja  and not cc.attrs.bean.cliente.bloqueado}"
+                        update="#{cc.attrs.updateBajaCliente}">
+                        <f:attribute name="doAction" value="BAJA_ABONADO" />
+                    </p:menuitem>
+                    
+                    <p:menuitem value="#{cc.attrs.txtAnularBaja}" action="#{cc.attrs.action}"
+                        actionListener="#{cc.attrs.actionListener}" 
+                        rendered="#{sec:areAllGranted('BAJA_ABONADO') and not empty cc.attrs.bean.fecBaja  and not cc.attrs.bean.cliente.bloqueado }"
+                        process="@this"
+                        update="#{cc.attrs.updateGeneral}">
+                        <f:attribute name="doAction" value="ANULAR_BAJA" />
+                    </p:menuitem>
+    
+                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.rehabilitar']}" action="#{cc.attrs.action}"
+                        actionListener="#{cc.attrs.actionListener}" 
+                        rendered="#{sec:areAllGranted('BAJA_ABONADO') and not empty cc.attrs.bean.fecBaja  and not cc.attrs.bean.cliente.bloqueado }"
+                        update="#{cc.attrs.updateRehabilitar}">
+                        <f:attribute name="doAction" value="REHABILITAR_ABONADO" />
+                    </p:menuitem>
+                    
+                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.desinstalar']}" 
+                        action="#{cc.attrs.action}"
+                        actionListener="#{cc.attrs.actionListener}" 
+                        rendered="#{sec:areAllGranted('DESINSTALAR_ABONADO') and not empty cc.attrs.bean.fecInstalacion}"
+                        update="#{cc.attrs.updateGeneral}">
+                        <f:attribute name="doAction" value="DESINSTALAR_ABONADO" />
+                    </p:menuitem>
+                    
+                    <!-- eliminar -->
+                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.eliminar']}" action="#{cc.attrs.action}"
+                        actionListener="#{cc.attrs.actionListener}"
+                        update="#{cc.attrs.updateEliminarAbonado}" 
+                        rendered="#{sec:areAllGranted('ELIMINAR_ABONADO')  and not cc.attrs.bean.cliente.bloqueado 
+                                     and ( cc.attrs.bean.codProvision == null or cc.attrs.bean.codProvision ne 8 or cc.attrs.bean.fecBaja != null) }">
+                        <f:attribute name="doAction" value="ELIMINAR_ABONADO" />
+                    </p:menuitem>
+    
+    
+                    <!-- TODO
+                        <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.historico']}" actionListener="#{cc.attrs.actionListener}"  />
+                    -->
+    
+                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.cambio.cliente']}" action="#{cc.attrs.action}"
+                        actionListener="#{cc.attrs.actionListener}" 
+                        rendered="#{sec:areAnyGranted('EDITAR_ABONADO,EDITAR_ABONADO_SIN_INSTALAR')  and sec:areAllGranted('CAMBIAR_ABONADO_CLIENTE')  and not cc.attrs.bean.cliente.bloqueado }"
+                        update="#{cc.attrs.updateCambioAbonado}">
+                        <f:attribute name="doAction" value="CAMBIAR_CLIENTE" />
+                    </p:menuitem>
+    
+                    <p:separator rendered="#{sec:areAllGranted('CONSULTA_ABONADO')}" />
+    
+                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.suspensiones']}" action="#{cc.attrs.action}"
+                        actionListener="#{cc.attrs.actionListener}" 
+                        rendered="#{sec:areAllGranted('CONSULTA_SUSPENSION') and 
+                                    ( not empty cc.attrs.bean.fecInstalacion  and  (not empty cc.attrs.bean.paquete and not empty cc.attrs.bean.paquete.id 
+                                                        or not empty cc.attrs.bean.planTarifario and not empty cc.attrs.bean.planTarifario.codPlantarif) )}">
+                        <f:attribute name="doAction" value="SUSPENSION_ABONADO" />
+                    </p:menuitem>
+                    
+                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.cargos']}"  action="#{cc.attrs.action}"
+                        actionListener="#{cc.attrs.actionListener}"
+                                        rendered="#{sec:areAllGranted('CONSULTA_CARGOS_EXTRA') }">
+                        <f:attribute name="doAction" value="CARGOS_EXTRAS"/>
+                    </p:menuitem>
+                                    
+                    <!-- p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.atributos']}" actionListener="#{cc.attrs.actionListener}"  / -->
+                    <!-- TODO
+                                <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.mostrar']}" actionListener="#{cc.attrs.actionListener}"  />
+                                 -->
+                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.consulta']}" action="#{cc.attrs.action}"
+                        actionListener="#{cc.attrs.actionListener}" rendered="#{sec:areAllGranted('CONSULTA_LLAMADAS') }">
+                        <f:attribute name="doAction" value="CONSULTA_LLAMADAS" />
+                    </p:menuitem>
+                    
+                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.alta.incidencias']}" action="#{cc.attrs.action}"
+                        actionListener="#{cc.attrs.actionListener}" 
+                        rendered="#{sec:areAllGranted('CONSULTA_INCIDENCIAS, ALTA_INCIDENCIAS')  and ( not cc.attrs.bean.cliente.bloqueado  or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) }">
+                        <f:attribute name="doAction" value="ALTA_INCIDENCIA" />
+                    </p:menuitem>
+                    
+                    <p:menuitem  value="${msg['es.gossan.gosbilling.cc.clientes.servicios.incidencias.ver']} ${msg['es.gossan.gosbilling.cc.clientes.servicios.incidencias']} "
+                                 action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"
+                                 rendered="#{sec:areAllGranted('CONSULTA_INCIDENCIAS')  and ( not cc.attrs.bean.cliente.bloqueado  or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) }">
+                                            <f:attribute name="doAction" value="VER_INCIDENCIA"/>
+                    </p:menuitem >
+                    
+                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.gdocumental']}" action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"
+                                        rendered="#{sec:areAllGranted('CONSULTA_GESTOR_DOCUMENTAL')}">
+                                        <f:attribute name="doAction" value="GESTION_DOCUMENTAL"/>
+                    </p:menuitem> 
+                    
+                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.sms']}" action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"
+                                        rendered="#{sec:areAllGranted('ENVIO_SMS') and cc.attrs.bean.envioSMS}">
+                                        <f:attribute name="doAction" value="ENVIO_SMS"/>
+                    </p:menuitem>  
+    
+                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.confirmar_venta']} AireNetwork" action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"
+                                        rendered="#{sec:areAllGranted('CONFIRMAR_VENTA')}">
+                                        <f:attribute name="doAction" value="CONFIRMAR_VENTA"/>
+                    </p:menuitem>
+    
+                    <p:menuitem
+                        value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.radius.alta']}"
+                        action="#{cc.attrs.action}"
+                        actionListener="#{cc.attrs.actionListener}" 
+                        rendered="#{not empty cc.attrs.bean.radius and not cc.attrs.bean.radius and not cc.attrs.bean.cliente.bloqueado}">
+                        
+                        <f:attribute name="doAction" value="ALTA_RADIUS" />
+                    </p:menuitem>
+                    
+                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.radius.baja']}" action="#{cc.attrs.action}"
+                        actionListener="#{cc.attrs.actionListener}" 
+                        oncomplete="PF('bajaRadius').show()"
+                        rendered="#{not empty cc.attrs.bean.radius and cc.attrs.bean.radius and not cc.attrs.bean.cliente.bloqueado}">
+                        <f:attribute name="doAction" value="GUARDAR_ABONADO" />
+                    </p:menuitem>
+                    
+                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.radius.habilitar']}" action="#{cc.attrs.action}"
+                        actionListener="#{cc.attrs.actionListener}" 
+                        oncomplete="PF('enableRadius').show()"
+                        rendered="#{not empty cc.attrs.bean.radius and cc.attrs.bean.radius and cc.attrs.radiusActivo and not cc.attrs.bean.radiusActive and not cc.attrs.bean.cliente.bloqueado}">
+                        <f:attribute name="doAction" value="GUARDAR_ABONADO" />
+                
+                    </p:menuitem>
+                    
+                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.radius.deshabilitar']}" action="#{cc.attrs.action}"
+                        actionListener="#{cc.attrs.actionListener}" 
+                        oncomplete="PF('disableRadius').show()"
+                        rendered="#{not empty cc.attrs.bean.radius and cc.attrs.bean.radius and cc.attrs.radiusActivo and cc.attrs.bean.radiusActive and not cc.attrs.bean.cliente.bloqueado}">
+                        <f:attribute name="doAction" value="GUARDAR_ABONADO" />
+                    </p:menuitem>
+                    
+                    
+                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.xema.integracion']}"
+                        url="#{cc.attrs.bean.xemaVincular}"
+                                target="_blank"
+                        rendered="#{not empty cc.attrs.bean.xemaVincular and not cc.attrs.bean.cliente.bloqueado}">
+                    </p:menuitem>
+                    
+                    
+                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.xema.eliminar']}"
+                            url="#{cc.attrs.bean.xemaDesvincular}"
+                            target="_blank"
+                        rendered="#{not empty cc.attrs.bean.xemaDesvincular  and not cc.attrs.bean.cliente.bloqueado}">
+                    </p:menuitem>
+                    
+                    <p:menuitem value="FELIX" action="#{cc.attrs.action}"
+                        actionListener="#{cc.attrs.actionListener}" 
+                        rendered="#{cc.attrs.felixActive}">
+                        <f:attribute name="doAction" value="FELIX" />
+                    </p:menuitem>
+                    
+                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.felix.estadoCpe']}"
+                                action="#{cc.attrs.action}"
+                                actionListener="#{cc.attrs.actionListener}"
+                                rendered="#{cc.attrs.felixActive and !(cc.attrs.bean.numeroSerieOnt eq null)}">
+                        <f:attribute name="doAction" value="ESTADO_CPE_ALEA_FELIX" />
+                    </p:menuitem>
+                    
+                    <p:menuitem value="#{msg['es.gossan.core.generic.button.desactivar']} ONT FELIX" action="#{cc.attrs.action}"
+                        actionListener="#{cc.attrs.actionListener}" 
+                        update="#{cc.attrs.updateGeneral}"
+                        rendered="#{cc.attrs.felixActive and not empty cc.attrs.bean.felixActive and cc.attrs.bean.felixActive and cc.attrs.bean.ontActiva}">
+                        <f:attribute name="doAction" value="DESACTIVAR_FELIX" />
+                    </p:menuitem>
+                    
+                    
+                    <p:menuitem value="#{msg['es.gossan.core.generic.button.activar']} ONT FELIX" action="#{cc.attrs.action}"
+                        actionListener="#{cc.attrs.actionListener}"
+                        update="#{cc.attrs.updateGeneral}" 
+                        rendered="#{cc.attrs.felixActive and not empty cc.attrs.bean.felixActive and cc.attrs.bean.felixActive and not cc.attrs.bean.ontActiva}">
+                        <f:attribute name="doAction" value="ACTIVAR_FELIX" />
+                    </p:menuitem>
+                    
+                    
+                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.provision']}" action="#{cc.attrs.action}"
+                        actionListener="#{cc.attrs.actionListener}" 
+                        rendered="#{sec:areAllGranted('PROVISION_SFVIEW') and not cc.attrs.bean.cliente.bloqueado}">
+                        <f:attribute name="doAction" value="PROVISION_SFV" />
+                    </p:menuitem>
+                    
+                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.con.provision']}" 
+                        action="#{cc.attrs.action}"
+                        actionListener="#{cc.attrs.actionListener}"
+                        update="#{cc.attrs.updateSFVAbonado}" 
+                        rendered="#{sec:areAllGranted('PROVISION_SFVIEW') and not cc.attrs.bean.cliente.bloqueado}">
+                        <f:attribute name="doAction" value="CONN_SFV" />
+                    </p:menuitem>
+                    
+                    
+                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.iptv.alta']}" action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"
+                        rendered="#{sec:areAllGranted('IPTV_ALTA')  and cc.attrs.bean.iptvActivo and  not cc.attrs.bean.iptvExiste}"
+                        update="#{cc.attrs.updateGeneral}">
+                        <f:attribute name="doAction" value="IPTV_ALTA"/>
+                    </p:menuitem>  
+                                    
+                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.iptv.actualiar']}" action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"
+                        rendered="#{sec:areAllGranted('IPTV_ACTUALIZAR')  and cc.attrs.bean.iptvActivo and  cc.attrs.bean.iptvExiste}"
+                        update="#{cc.attrs.updateGeneral}">
+                        <f:attribute name="doAction" value="IPTV_ACTUALIZAR"/>
+                    </p:menuitem>  
+                                    
+                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.iptv.eliminar']}" action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"
+                        rendered="#{sec:areAllGranted('IPTV_ELIMINAR')  and cc.attrs.bean.iptvActivo and  cc.attrs.bean.iptvExiste }"
+                        update="#{cc.attrs.updateGeneral}">
+                        <f:attribute name="doAction" value="IPTV_ELIMINAR"/>
+                    </p:menuitem>  
+                                                        
+                    <p:menuitem value="Mikrotik Router"  action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"
+                        rendered="#{sec:areAllGranted('MIKROTIK')}" >
+                        <f:attribute name="doAction" value="MIKROTIK"/>
+                    </p:menuitem>  
+                                         
+                    <p:menuitem value="WIntNOVA2"  action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"
+                        rendered="#{montillaMikrotik and sec:areAllGranted('MIKROTIK_WL')}" >
+                        <f:attribute name="doAction" value="MIKROTIK_WL"/>
+                    </p:menuitem>
+                    
+                    <p:menuitem value="Mikrotik Wireless"  action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"
+                        rendered="#{not montillaMikrotik and sec:areAllGranted('MIKROTIK_WL')}" >
+                        <f:attribute name="doAction" value="MIKROTIK_WL"/>
+                    </p:menuitem>    
+                    
+                    <p:menuitem value="Mikrotik Hotspot"  action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"
+                        rendered="#{sec:areAllGranted('MIKROTIK_HOTSPOT')}" >
+                        <f:attribute name="doAction" value="MIKROTIK_HOTSPOT"/>
+                    </p:menuitem>
+                                     
+                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.seafile.alta']}"  action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"
+                        rendered="#{sec:areAllGranted('SEAFILE') and cc.attrs.bean.tipeseafile and not cc.attrs.bean.existseafile }" >
+                        <f:attribute name="doAction" value="ALTA_SEAFILE"/>
+                    </p:menuitem>  
+                                                     
+                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.seafile.editar']}"  action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"
+                        rendered="#{sec:areAllGranted('SEAFILE') and cc.attrs.bean.tipeseafile and cc.attrs.bean.existseafile }" >
+                        <f:attribute name="doAction" value="EDITAR_SEAFILE"/>
+                    </p:menuitem>  
+                                                     
+                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.seafile.eliminar']}"   actionListener="#{cc.attrs.actionListener}"
+                        rendered="#{sec:areAllGranted('SEAFILE') and cc.attrs.bean.tipeseafile and cc.attrs.bean.existseafile }" 
+                        oncomplete="PF('wveliminarSeafile').show();">
+                        <f:attribute name="doAction" value="ELIMINAR_SEAFILE" />
+                    </p:menuitem>  
+                    
+                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.aire.alta.portabilidad']}"  action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"
+                        rendered="#{sec:areAllGranted('AIRENETWORK') and cc.attrs.bean.activeAire and not cc.attrs.bean.enAire }" >
+                        <f:attribute name="doAction" value="ALTA_AIRE"/>
+                    </p:menuitem>  
+                    
+                     <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.aire_alta_fijo']}"  action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"
+                        rendered="#{sec:areAllGranted('AIRE_FIJO')}" >
+                        <f:attribute name="doAction" value="AIRE_FIJO"/>
+                    </p:menuitem>  
+                    
+                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.aire.cancelar_sol']}"  action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"
+                        rendered="#{sec:areAllGranted('AIRENETWORK') and cc.attrs.bean.activeAire and cc.attrs.bean.enAire and cc.attrs.bean.solicitud }"
+                        update="#{cc.attrs.updateGeneral}" >
+                        <f:attribute name="doAction" value="CANCELAR_SOLICITUD_AIRE"/>
+                    </p:menuitem>  
+                    
+                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.aire.gestion_documental']}"  action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"
+                        rendered="#{sec:areAllGranted('AIRENETWORK') and cc.attrs.bean.activeAire and cc.attrs.bean.enAire and cc.attrs.bean.solicitud }"
+                        update="#{cc.attrs.updateGeneral}" >
+                        <f:attribute name="doAction" value="GEST_DOC_AIRE"/>
+                    </p:menuitem>  
+                    
+                    
+                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.mm.modificar.producto']}"  action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"
+                        rendered="#{sec:areAllGranted('MASMOVIL') and cc.attrs.bean.activeMasMovil and cc.attrs.bean.enMasMovil and empty cc.attrs.bean.contratoPortabilidad }"
+                        update="#{cc.attrs.updateGeneral}" >
+                        <f:attribute name="doAction" value="MM_MODIFICAR_PLAN"/>
+                    </p:menuitem>  
+                    
+                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.mm.portabilidad.detalle']}"  action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"
+                        rendered="#{sec:areAllGranted('MASMOVIL') and cc.attrs.bean.activeMasMovil and cc.attrs.bean.enMasMovil and not empty cc.attrs.bean.contratoPortabilidad }"
+                        update="#{cc.attrs.updateGeneral}" >
+                        <f:attribute name="doAction" value="MM_DETALLE_PORTABILIDAD"/>
+                    </p:menuitem>  
+                    
+                    <p:menuitem value="CALIX"  action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"
+                        rendered="#{sec:areAllGranted('CALIX') and not empty cc.attrs.bean.ontCalix }"
+                        update="#{cc.attrs.updateGeneral}" >
+                        <f:attribute name="doAction" value="CALIX"/>
+                    </p:menuitem>
+                    
+                    <p:menuitem value="KRILL"  action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"
+                        rendered="#{sec:areAllGranted('KRILL') and not empty cc.attrs.bean.ontKrill }"
+                        update="#{cc.attrs.updateGeneral}" >
+                        <f:attribute name="doAction" value="KRILL"/>
+                    </p:menuitem>
+                    
+                    <p:menuitem value="${msg['es.gossan.provision.krill.info.out']}"  action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"
+                        rendered="#{sec:areAllGranted('KRILL') and not empty cc.attrs.bean.ontKrill }"
+                         oncomplete="openNewTab(xhr, status, args)" >
+                        <f:attribute name="doAction" value="OUT_KRILL"/>
+                    </p:menuitem>
+                    
+                    <p:menuitem value="TVUp"  action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"
+                        rendered="#{sec:areAllGranted('TVUP') and cc.attrs.bean.activoTVPlus }"
+                        update="#{cc.attrs.updateGeneral}" >
+                        <f:attribute name="doAction" value="PROVISION_TVPLUS"/>
+                    </p:menuitem>
+
+                </p:menuButton>
+                
+                
+            </h:panelGrid>
+            
+        </div>
+    </composite:implementation>
+</h:body>
+
+</html>

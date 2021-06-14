@@ -1,0 +1,147 @@
+<ui:composition template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core" 
+    xmlns:sec="http://www.springframework.org/security/tags"
+    xmlns:gos="http://java.sun.com/jsf/composite/components/facturacion">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+        <p:growl id="growl" showDetail="true" life="10000" showSummary="false" />
+        
+        <f:subview id="viewDescTotal" rendered="#{not empty clienteDescuentoTotalBean.codCliente}">
+            
+            <h2>${msg['es.gossan.gosbilling.descuentos.totales.clientes.title']}</h2>
+            
+            <h:form id="ffDescuentosTotales">
+                <h:panelGroup layout="block">
+                    <p:dataTable id="dataList" 
+                        var="item" value="#{clienteDescuentoTotalBean.list}"
+                        paginator="false" emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}" paginatorAlwaysVisible="false">
+                        
+                        <p:column headerText="${msg['es.gossan.gosbilling.descuentos.totales.clientes.field.concepto']}">
+                            <h:outputText value="#{item.txtConcepto}" rendered="#{not empty item.txtConcepto}"/>
+                            <h:outputText value="#{item.txtConceptoOrig}" rendered="#{empty item.txtConcepto}"/>
+                        </p:column>
+                        
+                        <p:column headerText="${msg['es.gossan.gosbilling.descuentos.totales.clientes.field.tipo']}">
+                            <h:outputText value="${msg['es.gossan.gosbilling.descuentos.totales.clientes.tipo.porcentaje']}" rendered="#{item.indTipo eq 1}"/>
+                            <h:outputText value="${msg['es.gossan.gosbilling.descuentos.totales.clientes.tipo.importe']}" rendered="#{item.indTipo eq 0}"/>
+                        </p:column>
+                        
+                        <p:column headerText="${msg['es.gossan.gosbilling.descuentos.totales.clientes.field.cantidad']}">
+                            <h:outputText value="#{item.numCantidad}">
+                                <f:converter converterId="es.gossan.converter.dos.decimales" />
+                            </h:outputText>
+                        </p:column>
+                        
+                        <p:column headerText="${msg['es.gossan.gosbilling.descuentos.totales.clientes.field.fecDesde']}">
+                            <h:outputText value="#{item.fecDesde}">
+                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                            </h:outputText>
+                        </p:column>
+                        
+                        <p:column headerText="${msg['es.gossan.gosbilling.descuentos.totales.clientes.field.fecHasta']}">
+                            <h:outputText value="#{item.fecHasta}" >
+                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                            </h:outputText>
+                        </p:column>
+                        
+                        <p:column var="${msg['es.gossan.gosbilling.descuentos.totales.clientes.field.operaciones']}" styleClass="ancho_60">
+                            <h:panelGrid columns="2" styleClass="noBorder">
+                                <p:commandLink
+                                        actionListener="#{clienteDescuentoTotalBean.prepareDelete}" onclick="PF('confirmation').show()">
+                                        <span class="ui-icon ui-icon-trash"></span>
+                                        <f:attribute name="ele" value="#{item}"/>
+                                </p:commandLink>
+                                <p:commandLink
+                                        actionListener="#{clienteDescuentoTotalBean.prepareModify}"
+                                        update=":viewDescTotal:ffDescuentosTotales">
+                                        <span class="ui-icon ui-icon-pencil"></span>
+                                        <f:attribute name="ele" value="#{item}"/>
+                                </p:commandLink>
+                            </h:panelGrid>
+                        </p:column>
+                        
+                    </p:dataTable>
+                    
+                    <p:confirmDialog id="confirmDialog" message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
+                            header="${msg['es.gossan.core.generic.panel.confirmation.title']}" severity="alert" 
+                            widgetVar="confirmation">
+                            <p:commandButton id="confirm" value="${msg['es.gossan.core.generic.si']}" update=":messages, :growl, :viewDescTotal:ffDescuentosTotales:dataList"
+                                oncomplete="PF('confirmation').hide()" actionListener="#{clienteDescuentoTotalBean.eliminarDescuento}" />
+                                
+                            <p:commandButton id="decline" value="${msg['es.gossan.core.generic.no']}" onclick="PF('confirmation').hide()" type="button" />
+                    </p:confirmDialog>
+                </h:panelGroup>
+                
+                <h:panelGroup layout="block" styleClass="separartor_20">
+                    <p:panelGrid  columns="2" layout="grid">
+                        <h:outputText value="${msg['es.gossan.gosbilling.descuentos.totales.clientes.field.concepto']}" />
+                        
+                        <h:panelGrid columns="2" id="altaModificacionConcepto">
+                            <p:commandButton icon="ui-icon-search"
+                                    actionListener="#{clienteDescuentoTotalBean.abrirBuscadorConceptos}"
+                                    update=":growl,:viewDescTotal:popupConceptos"
+                                    ajax="true"
+                                    type="submit">
+                                    <f:attribute name="ele"
+                                        value="#{item}" />
+                            </p:commandButton>
+                            <p:inputText value="#{clienteDescuentoTotalBean.dto.txtConcepto}"
+                                    styleClass="separador_izq_10 ancho_350"
+                                    maxlength="1000"
+                                    disabled="#{empty clienteDescuentoTotalBean.dto.codConcepto}" />
+                        </h:panelGrid>
+                                                
+                        <h:outputText value="${msg['es.gossan.gosbilling.descuentos.totales.clientes.field.tipo']}" />
+                        <p:selectOneMenu value="#{clienteDescuentoTotalBean.dto.indTipo}">
+                            <f:selectItem itemValue="1"
+                                          itemLabel="${msg['es.gossan.gosbilling.descuentos.totales.clientes.tipo.porcentaje']}" />
+                            <f:selectItem itemValue="0"
+                                          itemLabel="${msg['es.gossan.gosbilling.descuentos.totales.clientes.tipo.importe']}" />
+                        </p:selectOneMenu>
+                        
+                        <h:outputText value="${msg['es.gossan.gosbilling.descuentos.totales.clientes.field.cantidad']}" />
+                        <p:inputText value="#{clienteDescuentoTotalBean.dto.numCantidad}" />
+                        
+                        <h:outputText value="${msg['es.gossan.gosbilling.descuentos.totales.clientes.field.fecDesde']}" />
+                        <p:calendar locale="#{localeManager.language}" value="#{clienteDescuentoTotalBean.dto.fecDesde}" 
+                                    showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100" />
+                                    
+                        <h:outputText value="${msg['es.gossan.gosbilling.descuentos.totales.clientes.field.fecHasta']}" />
+                        <p:calendar locale="#{localeManager.language}" value="#{clienteDescuentoTotalBean.dto.fecHasta}" 
+                                    showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100" />
+                                    
+                    </p:panelGrid>
+                    
+                    <h:panelGroup layout="block"  styleClass="botonera separartor_20">
+                             
+                        <p:commandButton value="${msg['es.gossan.core.generic.button.save']}" 
+                            actionListener="#{clienteDescuentoTotalBean.guardar}"
+                            update=":messages, :growl, :viewDescTotal:ffDescuentosTotales"/>
+                            
+                        <p:commandButton value="${msg['es.gossan.core.generic.button.cancel']}" 
+                            actionListener="#{clienteDescuentoTotalBean.cancelar()}"
+                            rendered="#{not empty clienteDescuentoTotalBean.dto.id}"
+                            update=":messages, :growl, :viewDescTotal:ffDescuentosTotales"/>
+                        
+                        <p:commandButton  value="#{msg['es.gossan.core.generic.button.back']}" icon="ui-icon-arrow-1-w"
+                            action="#{clienteDescuentoTotalBean.volver()}" />
+                            
+                    </h:panelGroup>
+                    
+                </h:panelGroup>
+                
+            </h:form>
+            
+            <h:panelGroup id="popupConceptos">
+                        <gos:popupconcepto
+                            update=":viewDescTotal:ffDescuentosTotales:altaModificacionConcepto" />
+            </h:panelGroup>
+
+        
+        </f:subview>
+    </ui:define>
+</ui:composition>

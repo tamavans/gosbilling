@@ -1,0 +1,100 @@
+<ui:composition template="../../layout/template-view.xhtml" xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core" 
+    xmlns:sec="http://www.springframework.org/security/tags"
+    xmlns:gos="http://java.sun.com/jsf/composite/components/clientes">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+        <p:growl id="growl" showDetail="true" life="10000" showSummary="false" />
+        
+        <f:subview id="verFactura" rendered="#{not empty verFacturaBean.factura}">
+            
+            <h:panelGroup layout="block" class="contenido_principal" >
+                <h2><h:outputText value="${msg['es.gossan.gosbilling.ver.factura.title']}" /></h2>
+                
+                <div class="ui-fluid">
+                    <p:panelGrid columns="4" columnClasses="ui-grid-col-2,ui-grid-col-4,ui-grid-col-2,ui-grid-col-4" layout="grid">
+                        <h:outputText value="${msg['es.gossan.gosbilling.ver.factura.name']}" styleClass="resaltar" />
+                        <h:outputText value="#{verFacturaBean.factura.numFactura}"/>
+                        
+                        <h:outputText value=""/>
+                        <h:outputText value=""/>
+                        
+                        
+                        <h:outputText value="${msg['es.gossan.gosbilling.ver.factura.titular']}" styleClass="resaltar" />
+                        <h:outputText value="#{verFacturaBean.factura.txtNombre} #{verFacturaBean.factura.txtApellido} #{verFacturaBean.factura.txtLastApellido}"/>
+                        
+                        <h:outputText value="${msg['es.gossan.gosbilling.ver.factura.fecha']}" styleClass="resaltar" />
+                        <h:outputText value="#{verFacturaBean.factura.fecEmision}">
+                            <f:convertDateTime pattern="dd/MM/yyyy" />
+                        </h:outputText>
+                        
+                        <h:outputText value="${msg['es.gossan.gosbilling.ver.factura.dni']}" styleClass="resaltar" />
+                        <h:outputText value="#{verFacturaBean.factura.txtIndfiscal} "/>
+                        
+                        <h:outputText value="${msg['es.gossan.gosbilling.ver.factura.tipo']}" styleClass="resaltar" />
+                        <h:outputText value="#{verFacturaBean.factura.name}"/>
+                        
+                        <h:outputText value="${msg['es.gossan.gosbilling.ver.factura.direccion']}" styleClass="resaltar" />
+                        <h:panelGroup layout="block">
+                            <h:outputText value="#{verFacturaBean.factura.txtCalle}"/> <br />
+                            <h:outputText value="( #{verFacturaBean.factura.codPostal} )  #{verFacturaBean.factura.txtLocalidad}"/> <br />
+                            <h:outputText value="#{verFacturaBean.factura.txtPais}"/> 
+                        </h:panelGroup>
+                        
+                        <h:outputText value="${msg['es.gossan.gosbilling.ver.factura.fpago']}" styleClass="resaltar" />
+                        <h:panelGroup layout="block"> 
+                            <h:outputText value="#{verFacturaBean.factura.txtFormapago}"/>
+                            <br />
+                            <h:outputText value="IBAN: #{verFacturaBean.factura.txtNumformatopago}" rendered="#{not empty verFacturaBean.factura.txtNumformatopago}"/>
+                        </h:panelGroup>
+                        
+                    </p:panelGrid>
+                    
+                     <p:panelGrid columns="2" columnClasses="ui-grid-col-2,ui-grid-col-10" layout="grid" style="margin-top: 10px" rendered="#{not empty verFacturaBean.factura.txtObsFactura}">
+                         <h:outputText value="${msg['es.gossan.gosbilling.bi.factura.inmediata.field.observaciones']}"  styleClass="resaltar"/>
+                         <h:outputText value="#{verFacturaBean.factura.txtObsFactura}" />
+                     </p:panelGrid>
+                
+                    <p:dataTable var="item"
+                        value="#{verFacturaBean.conceptos}"
+                        styleClass="separartor_10" 
+                        emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}">
+    
+                        <p:column
+                            headerText="${msg['es.gossan.gosbilling.ver.factura.concepto']}">
+                            <h:outputText value="#{item.desConcepto}" />
+                        </p:column>
+                        <p:column
+                            headerText="${msg['es.gossan.gosbilling.ver.factura.unidades']}" styleClass="texto_derecha">
+                            <h:outputText value="#{item.numUnidades}"
+                            rendered="#{item.tipConcepto eq 3}" >
+                                <f:converter converterId="es.gossan.converter.dos.decimales" />
+                            </h:outputText>
+                        </p:column>
+                        <p:column
+                            headerText="${msg['es.gossan.gosbilling.ver.factura.importes']}" styleClass="texto_derecha">
+                            <h:outputText value=" - " rendered="#{(verFacturaBean.factura.tipDocum ne 6 and ( item.tipConcepto eq 2 or item.indDebe ne 1)) or (verFacturaBean.factura.tipDocum eq 6 and  item.tipConcepto ne 2 and item.indDebe eq 1)}"/>
+                            <h:outputText value="#{item.impConcepto}">
+                                <f:converter converterId="es.gossan.converter.dos.decimales" />
+                            </h:outputText>
+                        </p:column>
+                    </p:dataTable>
+                    
+                    <div class="float_right">
+                            <h3>
+                                <small><h:outputText value="${msg['es.gossan.gosbilling.ver.factura.total']}: "/></small>
+                                <h:outputText value=" - " rendered="#{verFacturaBean.factura.tipDocum eq 6}" />
+                                <h:outputText value="#{verFacturaBean.factura.totFactura}">
+                                    <f:converter converterId="es.gossan.converter.dos.decimales" />
+                                </h:outputText>
+                            </h3>
+                    </div>
+                </div>
+            </h:panelGroup>
+
+        </f:subview>
+    </ui:define>
+</ui:composition>

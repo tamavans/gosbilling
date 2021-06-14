@@ -1,0 +1,78 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets" xmlns:f="http://java.sun.com/jsf/core"
+    xmlns:h="http://java.sun.com/jsf/html" xmlns:p="http://primefaces.org/ui" xmlns:c="http://java.sun.com/jsp/jstl/core">
+
+    <p:dialog id="popupCSPago" header="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.cambiar.sistema.pago.title']}" 
+        widgetVar="popupCSPagoDlg" modal="true" 
+        height="375" width="400" visible="#{gestionCobrosBean.popupSistemaPago}"
+        draggable="false" resizable="false">
+        
+        
+        <p:messages id="messagesSistemaPago" showDetail="true" autoUpdate="true" />
+        
+        <h:form id="dialogFormCSP">
+            <p:panelGrid columns="2" styleClass="separartor_20" style="width: 100%" id="gridCSP">
+                <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.cambiar.sistema.pago.field.cliente']}" />
+                <h:outputText
+                    value=" #{gestionCobrosBean.cliente.txtNombre}  #{gestionCobrosBean.cliente.txtApellido}  #{gestionCobrosBean.cliente.txtLastApellido} " />
+                
+                <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.cambiar.sistema.pago.field.nif']}" />
+                <h:outputText value="#{gestionCobrosBean.cliente.txtIndfiscal}" />
+                
+                <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.cambiar.sistema.pago.field.factura']}" />
+                <h:outputText value="#{gestionCobrosBean.selectedCartera.factura.numFactura}" />
+                
+                <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.cambiar.sistema.pago.field.importe']}" />
+                <h:outputText value="#{gestionCobrosBean.selectedCartera.impDebe}">
+                    <f:converter converterId="es.gossan.converter.dos.decimales" />
+                </h:outputText>
+                
+                <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.cambiar.sistema.pago.field.forma.pago']}" styleClass="campo_obligatorio" />
+                <p:selectOneMenu value="#{gestionCobrosBean.selectedCartera.indFormapago}"  styleClass="width_combo_force">
+                    <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
+                    <f:selectItems value="#{gestionCobrosBean.formaPago}" var="item" itemLabel="#{item.name}" itemValue="#{item.id}" />
+                    <f:ajax render=":viewGestionCobros:dialogFormCSP:gridCSP" listener="#{gestionCobrosBean.handleFormaPagoSelect}" />  
+                </p:selectOneMenu>
+                
+                <h:outputText rendered="#{gestionCobrosBean.indTipoFormaPago ne 5}" value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.cambiar.sistema.pago.field.literal']}" />
+                <h:panelGroup rendered="#{gestionCobrosBean.indTipoFormaPago ne 5}" >
+                    <p:inputMask value="#{gestionCobrosBean.selectedCartera.txtNumformatopago}" maxlength="40" rendered="#{gestionCobrosBean.indTipoFormaPago eq 1}" style="text-transform: uppercase;" />
+                    <p:inputText value="#{gestionCobrosBean.selectedCartera.txtNumformatopago}" maxlength="400" rendered="#{gestionCobrosBean.indTipoFormaPago ne 1}" />
+                </h:panelGroup>
+                
+                <h:outputText rendered="#{gestionCobrosBean.indTipoFormaPago eq 5}" value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.cambiar.sistema.pago.field.fecha.validez.tarjeta']}" />
+                <h:outputText rendered="#{gestionCobrosBean.indTipoFormaPago eq 5}" value="${gestionCobrosBean.cliente.fecHastaNumFormatoPago}" >
+                	<f:convertDateTime pattern="dd/MM/yyyy"/>
+                </h:outputText>
+                
+                <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.cambiar.sistema.pago.field.fecha.factura']}" />
+                <h:outputText value="#{gestionCobrosBean.selectedCartera.fecAntiguedad}">
+                    <f:convertDateTime pattern="dd/MM/yyyy" />
+                </h:outputText>
+
+                <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.cambiar.sistema.pago.field.fecha.generacion']}"  styleClass="campo_obligatorio"  />
+                <p:calendar  locale="#{localeManager.language}"  value="#{gestionCobrosBean.selectedCartera.fecGeneracion}" 
+                                showOn="button" pattern="dd/MM/yyyy"  label="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.cambiar.sistema.pago.field.fecha.generacion']}" />
+                
+            </p:panelGrid>
+            
+            <h:panelGrid columns="2" styleClass="separartor_10">
+                <p:commandButton actionListener="#{gestionCobrosBean.realizarCambioSPagoElemento}"
+                        widgetVar="wvcmbioSistemaPago"
+                        onclick="PF('wvcmbioSistemaPago').disable();" 
+                        value="${msg['es.gossan.core.generic.button.send']}"
+                        oncomplete="handleRequestPCSP(xhr, status, args);" 
+                        update=":growl, :viewGestionCobros:messagesSistemaPago, :viewGestionCobros:cambiarsistpagoPanel, :viewGestionCobros:gestCobrosForm" />
+                <p:commandButton actionListener="#{gestionCobrosBean.cancelarCambioSPagoElemento}" value="${msg['es.gossan.core.generic.button.cancel']}" update=":viewGestionCobros:messagesSistemaPago, :viewGestionCobros:cambiarsistpagoPanel" />
+                <script type="text/javascript">
+                    function handleRequestPCSP(xhr, status, args) {
+                        if (args.success) {
+                            PF('popupCSPagoDlg').hide();
+                        }
+                     }
+                </script>
+            </h:panelGrid>
+        </h:form>
+         
+    </p:dialog>
+
+</ui:composition>

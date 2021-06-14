@@ -1,0 +1,188 @@
+<ui:composition template="../../layout/template-view.xhtml" xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" xmlns:h="http://java.sun.com/jsf/html" xmlns:p="http://primefaces.org/ui">
+    
+    <!-- Contenido principal -->
+    <ui:define name="listado">
+        <div class="contenido_principal">
+            <h2>${msg['es.gossan.gosbilling.re.informes.title']}</h2>
+            <p:growl id="growl" showDetail="true" life="3000" showSummary="false" />
+
+            <div>
+                <p>${msg['es.gossan.gosbilling.re.informes.description']} ${msg['es.gossan.gosbilling.re.informes.description.create']}
+                    ${msg['es.gossan.gosbilling.re.informes.description.modify']}</p>
+            </div>
+            <div>
+                <h:form id="formCU" enctype="multipart/form-data">
+                    <!-- formulraio de alta -->
+                    <p:panelGrid columns="2" style="width: 100%;" id="panelFormCU">
+                        <f:facet name="header">
+                            <f:subview rendered="#{managerInformeRE.mode}">
+                                #{msg['es.gossan.core.generic.form.create']} 
+                            </f:subview>
+                            <f:subview rendered="#{not managerInformeRE.mode}">
+                                #{msg['es.gossan.core.generic.form.update']} 
+                            </f:subview>
+                        </f:facet>
+
+                        <h:outputLabel for="reInfoName" value="#{msg['es.gossan.gosbilling.re.informes.field.name']}"  styleClass="campo_obligatorio" />
+                        <p:inputText id="reInfoName" value="#{managerInformeRE.dto.description}" rendered="#{managerInformeRE.mode}"
+                            label="#{msg['es.gossan.gosbilling.re.informes.field.name']}" maxlength="255" />
+                        <h:outputText value="#{managerInformeRE.dto.description}" rendered="#{not managerInformeRE.mode}" />
+
+                        <h:outputLabel for="reInfoUpload" value="#{msg['es.gossan.gosbilling.re.informes.field.file']}"  styleClass="campo_obligatorio" />
+                        <p:fileUpload id="reInfoUpload" value="#{managerInformeRE.file}" mode="simple"
+                            label="#{msg['es.gossan.gosbilling.re.informes.field.file']}" rendered="#{managerInformeRE.mode}" />
+                        <p:commandLink id="downloadLink" value="#{managerInformeRE.dto.fichero}" ajax="false" rendered="#{not managerInformeRE.mode}" >  
+                            <p:fileDownload value="#{managerInformeRE.fileDownload}" />
+                         </p:commandLink>
+
+                        <h:outputLabel for="reInfoDesc" value="#{msg['es.gossan.gosbilling.re.informes.field.desc']}" />
+                        <p:selectBooleanButton id="reInfoDesc" value="#{managerInformeRE.dto.boolDescatalogado}" onLabel="#{msg['es.gossan.core.generic.si']}"
+                            offLabel="#{msg['es.gossan.core.generic.no']}" onIcon="ui-icon-check" offIcon="ui-icon-close" />
+
+                        <h:outputLabel for="reInfoTipo" value="#{msg['es.gossan.gosbilling.re.informes.field.type']}" />
+                        <p:selectOneMenu id="reInfoTipo" value="#{managerInformeRE.dto.tipo.id}" disabled="#{not managerInformeRE.mode}"
+                            label="${msg['es.gossan.gosbilling.re.informes.field.type']}">
+                            <f:selectItems value="#{managerInformeRE.reInformes}" />
+                        </p:selectOneMenu>
+
+                        <f:facet name="footer">
+                            <!-- 
+                            <h:inputHidden value="#{managerInformeRE.dto.description}" rendered="#{not managerInformeRE.mode}" />
+                            <h:inputHidden value="#{managerInformeRE.dto.fichero}" rendered="#{not managerInformeRE.mode}" />
+                            <h:inputHidden id="userid" value="#{managerInformeRE.dto.fichero}" />
+                             -->
+
+                            <p:commandButton value="#{msg['es.gossan.core.generic.search.clean']}" actionListener="#{managerInformeRE.clean}"
+                                icon="ui-icon-check" process="@this" update="panelFormCU" immediate="true"/>
+                            <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" actionListener="#{managerInformeRE.saveOrUpdate}"
+                                icon="ui-icon-check" update=":messages, :growl, :formList:dataTable, :formCU" type="submit" ajax="false" />
+                        </f:facet>
+                    </p:panelGrid>
+
+                </h:form>
+            </div>
+
+            <div style="clear: both;  width: 100%;" class="separartor_20">
+                <h:form id="formList" onkeypress="return checkEnter(event)" >
+                    
+                    
+                    <p:confirmDialog id="confirmDialog" message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
+                            header="${msg['es.gossan.core.generic.panel.confirmation.title']}" severity="alert" widgetVar="confirmation">
+                                <p:commandButton  value="${msg['es.gossan.core.generic.si']}" 
+                                                 update=":growl, :messages, :formList:dataTable" 
+                                                 actionListener="#{managerInformeRE.borrarInforme}" 
+                                                 oncomplete="PF('listItem').filter(); PF('confirmation').hide()" />
+                                <p:commandButton value="${msg['es.gossan.core.generic.no']}" onclick="PF('confirmation').hide()" type="button" />
+                     </p:confirmDialog>
+                        
+                    <p:dataTable id="dataTable" var="item" value="#{managerInformeRE.list}" widgetVar="listItem"
+                        emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}" paginator="true" rows="10" paginatorPosition="bottom"
+                        paginatorTemplate="{CurrentPageReport}  {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                        currentPageReportTemplate="{currentPage}/{totalPages}" rowsPerPageTemplate="5,10,15" selection="#{managerInformeRE.selected}" selectionMode="single"
+                        rowKey="#{item.fichero}"
+                        filteredValue="#{managerInformeRE.filterValue}">
+
+                        <p:column id="fileItem" filterBy="#{item.fichero}" headerText="#{msg['es.gossan.gosbilling.re.informes.field.file']}"
+                            filterMatchMode="contains">
+                            <h:outputText value="#{item.fichero}" />
+                        </p:column>
+
+                        <p:column id="nameItem" filterBy="#{item.description}" headerText="#{msg['es.gossan.gosbilling.re.informes.field.name']}"
+                            filterMatchMode="contains">
+                            <h:outputText value="#{item.description}" />
+                        </p:column>
+
+                        <p:column id="tipoItem" filterBy="#{item.tipo.name}" headerText="#{msg['es.gossan.gosbilling.re.informes.field.type']}"
+                            filterMatchMode="contains">
+                            <h:outputText value="#{item.tipo.name}" />
+                        </p:column>
+                        
+                        <p:column id="permisoItem" filterBy="#{item.txtPermiso}" headerText="#{msg['es.gossan.gosbilling.re.informes.campo.permiso']}"
+                            filterMatchMode="contains">
+                            <h:outputText value="#{item.txtPermiso}" />
+                        </p:column>
+                        
+
+                        <p:column id="descatItem" headerText="#{msg['es.gossan.gosbilling.re.informes.field.desc']}"
+                            filterBy="#{item.indDescatalogado}" filterOptions="#{managerInformeRE.filterDescatalogado}" filterMatchMode="exact">
+                            <h:outputText value="#{msg['es.gossan.core.generic.si']}" rendered="#{item.indDescatalogado == 1}"
+                                style="vertical-align: top" />
+                            <h:outputText value="#{msg['es.gossan.core.generic.no']}" rendered="#{item.indDescatalogado != 1}"
+                                style="vertical-align: top" />
+                        </p:column>
+                        
+                        
+
+                    </p:dataTable>
+                    
+                    <p:contextMenu for="dataTable">
+                        <!-- p:menuitem value="${msg['es.gossan.gosbilling.manager.command.delete']}" icon="ui-icon-trash" onclick="PF('confirmation').show()" / -->
+                        <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.modify']}" icon="ui-icon-pencil"
+                            actionListener="#{managerInformeRE.prepareModify}" update=":formCU:panelFormCU" />
+                        
+                        <p:menuitem value="${msg['es.gossan.gosbilling.re.informes.anadir.permisos.title']}" icon="ui-icon-locked"
+                            actionListener="#{managerInformeRE.prepareAnadirPermisos}" update=":anadirPermisosPOPUP" />
+                        
+                        <p:menuitem value="${msg['es.gossan.gosbilling.re.informes.quitar.permisos.title']}" icon="ui-icon-unlocked"
+                            actionListener="#{managerInformeRE.prepareQuitarPermisos}" update=":growl, :messages, :formList:dataTable" oncomplete="PF('listItem').filter();" />
+                        
+                        <p:menuitem value="${msg['es.gossan.core.generic.button.delete']}" icon="ui-icon-trash"
+                            actionListener="#{managerInformeRE.prepareDel}" onclick="PF('confirmation').show()"/>
+                    </p:contextMenu>
+                </h:form>
+            </div>
+            
+            
+            <h:panelGroup layout="block" id="anadirPermisosPOPUP">
+                    <p:dialog 
+                        dynamic="true"
+                        visible="#{managerInformeRE.mostrarAnadirPermiso}" 
+                        rendered="#{managerInformeRE.mostrarAnadirPermiso}" 
+                        widgetVar="mostrarAnadirPermiso" 
+                        modal="true" resizable="false" closable="false" draggable="false"
+                        width="550" 
+                        height="150"
+                        header="${msg['es.gossan.gosbilling.re.informes.anadir.permisos.popup.title']}">
+                        
+                        <h:form>
+                            <h:outputText value="${msg['es.gossan.gosbilling.re.informes.anadir.permisos.title']}" style="display:block" styleClass="resaltar"/>
+                            
+                            <p:panelGrid styleClass="separartor_10" columns="2" style="width: 100%;" columnClasses="ancho_180, ">
+                                <h:outputText value="${msg['es.gossan.gosbilling.re.informes.campo.permiso']}" />
+                                <p:selectOneMenu value="#{managerInformeRE.selected.txtPermiso}" effect="fold" 
+                                    editable="true" styleClass="width_300_combo_force">
+                                    <f:selectItems value="#{managerInformeRE.permisosDisponibles}" />
+                                </p:selectOneMenu>
+                            </p:panelGrid>
+                            
+                            <h:panelGroup layout="block" styleClass="float_right separartor_10">
+                                <p:commandButton
+                                            actionListener="#{managerInformeRE.confirmarPermiso}"
+                                            value="${msg['es.gossan.core.generic.button.save']}"
+                                            update=":messages, :growl, :formList:dataTable"
+                                            oncomplete="handleRequestAnadirPermisos(xhr, status, args)"
+                                            />
+                                <p:commandButton  value="${msg['es.gossan.core.generic.button.cerrar']}"
+                                                  actionListener="#{managerInformeRE.cancelarPermiso}" 
+                                                  onclick="PF('mostrarAnadirPermiso').hide();"/>
+                            </h:panelGroup>
+                        </h:form>
+                    </p:dialog>
+                    
+            </h:panelGroup>
+            
+                <script type="text/javascript">
+                   function handleRequestAnadirPermisos(xhr, status, args) {
+                      if (args.success) {
+                          PF('mostrarAnadirPermiso').hide();
+                      }
+                   }
+                </script>
+        </div>
+
+    </ui:define>
+
+</ui:composition>
+
+

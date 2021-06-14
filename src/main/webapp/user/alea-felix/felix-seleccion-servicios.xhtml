@@ -1,0 +1,64 @@
+<ui:composition 
+    template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core" 
+    xmlns:sec="http://www.springframework.org/security/tags"
+    xmlns:alea="http://java.sun.com/jsf/composite/components/alea">
+    
+      <!-- Contenido principal -->
+    <ui:define name="centro">
+        <div class="contenido_principal">
+            
+            <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
+            
+            
+            <h2>${msg['es.gossan.gosbilling.alea.felix.seleccion.servicios.title']}</h2>
+                
+            <h:form id="manageForm">
+                <p:dataTable id="listadoItem" var="item" value="#{managerFelixTemplateBean.list}" 
+                                widgetVar="wlist"
+                                paginator="false" 
+                                emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}">
+                            <p:column headerText="Felix" >
+                                <h:outputText value="#{item.dto.felixName}" styleClass="resaltar" />
+                            </p:column>
+                                                            
+                            <p:column headerText="${msg['es.gossan.gosbilling.alea.felix.seleccion.servicios.name']}">
+                                <p:inputText value="#{item.dto.gossanName}" maxlength="150"/>
+                            </p:column>
+                                                 
+                            <p:column headerText="${msg['es.gossan.gosbilling.alea.felix.seleccion.servicios.visible']}"
+                                width="50">
+                                <p:selectBooleanCheckbox value="#{item.value}" />
+                            </p:column>
+                </p:dataTable>
+                <h:panelGroup id="botonera" styleClass="separartor_10" layout="block">
+                    <div style="float:left;">
+                        <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" 
+                                        action="#{managerFelixTemplateBean.save}" styleClass="separartor_10"
+                                        icon="ui-icon-check" update=":messages, :growl, :manageForm" type="submit" process="@form" 
+                                        widgetVar="bttnsave"
+                                        oncomplete="PF('bttnsave').enable();"
+                                        onstart="PF('bttnsave').disable();" />
+                    </div>
+                    <div style="float: left;">
+                        <p:ajaxStatus style="width:16px;height:16px; margin-top: 10px; margin-left: 5px" id="ajaxStatusPanel">
+                            <f:facet name="start">
+                                <h:graphicImage value="/img/ajax-loader.gif" />
+                            </f:facet>
+                                    
+                            <f:facet name="complete">
+                                <h:outputText value="" />
+                            </f:facet>
+                        </p:ajaxStatus>
+                    </div>
+                </h:panelGroup>
+            </h:form>
+                
+        </div>
+    </ui:define>
+</ui:composition>

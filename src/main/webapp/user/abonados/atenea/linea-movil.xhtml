@@ -1,0 +1,91 @@
+<ui:composition template="../../../layout/template-view.xhtml" xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core" 
+    xmlns:sec="http://www.springframework.org/security/tags"
+    xmlns:gos="http://java.sun.com/jsf/composite/components/abonados">
+
+
+<ui:define name="centro">
+        <h:panelGroup layout="block" class="contenido_principal">
+            
+            <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
+            
+            <h2>${msg['es.gossan.gosbilling.cc.abonado.create.mobile.title']}</h2>
+            
+            <h:form id="formCreateMobileSubscriber" onkeypress="return checkEnter(event)"> 
+            
+                <h:panelGroup layout="block" styleClass="ui-g" rendered="#{abonadoCrearLineaMovil.fatherList != null and not abonadoCrearLineaMovil.fatherList.isEmpty()}">
+                    <p:outputLabel value="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.paquete_principal']}" styleClass="ui-g-2"></p:outputLabel>
+                    <div class="ui-g-10">
+                         <p:selectOneMenu value="#{abonadoCrearLineaMovil.fatherId}" style="width:90%">
+                           <f:selectItem itemLabel=""/> 
+                           <f:selectItems value="#{abonadoCrearLineaMovil.fatherList}" var="father" itemValue="#{father.codAbonado}" itemLabel="#{father.txtTerminal}" />
+                           <p:ajax update="@form" event="itemSelect" listener="#{abonadoCrearLineaMovil.onSelectFatherPackage()}"/>
+                         </p:selectOneMenu>
+                    </div>
+                </h:panelGroup>
+                
+                
+                <gos:line-component lineController="#{abonadoCrearLineaMovil.linePrincipal}" 
+                    updateOnSelectPackage="@form:additionalLineSection, optServices" />
+                
+                <h:panelGroup id="additionalLineSection" >
+                    <h:panelGroup rendered="#{abonadoCrearLineaMovil.showBttnAdditonalLine}" layout="block" styleClass="separartor_20 ui-g">
+                        <h:panelGroup styleClass="separartor_10, botonera" layout="block">
+      
+                            <p:commandButton  value="#{msg['es.gossan.gosbilling.cc.abonado.create.mobile.btn.addAddtionalLine']}" 
+                                        icon="ui-icon-plus" 
+                                        rendered="#{not abonadoCrearLineaMovil.showAdditonalLine}"
+                                        actionListener="#{abonadoCrearLineaMovil.addAdditionalLine()}"
+                                        update="additionalLineSection" />
+                            <p:commandButton value="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.btn.cancelAdditionalLine']}" 
+                                        icon="ui-icon-minus"   
+                                        rendered="#{abonadoCrearLineaMovil.showAdditonalLine}"
+                                        actionListener="#{abonadoCrearLineaMovil.removeAdditionalLine()}"
+                                        update="additionalLineSection"/>
+                        </h:panelGroup>
+                        
+                        <h:panelGroup styleClass="separartor_10" layout="block" rendered="#{abonadoCrearLineaMovil.showAdditonalLine}">
+                           <h3>${msg['es.gossan.gosbilling.cc.abonado.create.mobile.adicional.title']}</h3>
+                           <gos:line-component lineController="#{abonadoCrearLineaMovil.lineAdditional}"  />
+                        </h:panelGroup>
+                        
+                    </h:panelGroup>
+                </h:panelGroup>
+                
+                <h:panelGroup styleClass="separartor_10, botonera" layout="block">
+                    <p:commandButton    id="saveBtn"
+                                        value="${msg['es.gossan.core.generic.button.crear']}" 
+                                        icon="ui-icon-check"
+                                        action="#{abonadoCrearLineaMovil.save()}"
+                                        process="@form"  
+                                        update=":messages,:growl"
+                                        widgetVar="wSaveBtn"
+                                        onclick="PF('wSaveBtn').disable()"
+                                        oncomplete="if (!args.success) PF('wSaveBtn').enable()"/>
+                  
+                    <p:commandButton value="${msg['es.gossan.core.generic.button.cancel']}" process="@this"
+                                                    action="#{abonadoCrearLineaMovil.cancel()}"
+                                                    immediate="true"
+                                                    icon="ui-icon-close"   />
+                                                    
+                    <div>
+                        <p:ajaxStatus style="width:16px;height:16px; margin-right: 5px" id="ajaxStatusPanel">
+                            <f:facet name="start">
+                                <h:graphicImage value="/img/ajax-loader.gif" />
+                            </f:facet>
+                                    
+                            <f:facet name="complete">
+                                <h:outputText value="" />
+                            </f:facet>
+                        </p:ajaxStatus>
+                    </div>
+                                        
+                </h:panelGroup>
+                
+                <p:blockUI block="formCreateMobileSubscriber" trigger="saveBtn"/>
+            </h:form>
+         </h:panelGroup>
+    </ui:define>
+</ui:composition> 

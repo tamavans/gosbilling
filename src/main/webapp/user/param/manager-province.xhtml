@@ -1,0 +1,105 @@
+<ui:composition template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+        <div class="contenido_principal">
+            <h2>${msg['es.gossan.gosbilling.province.title']}</h2>
+            <p>${msg['es.gossan.gosbilling.province.description']} ${msg['es.gossan.gosbilling.province.description.create']}
+                ${msg['es.gossan.gosbilling.province.description.modify']}</p>
+            <p:growl id="growl" showDetail="true" life="3000" showSummary="false" />
+
+            <div style="float: left; width: 400px;">
+                <h:form id="formCU">
+                    <!-- formulraio de alta -->
+                    <p:panelGrid columns="2" style="float: left;" id="formCUProvince">
+                        <f:facet name="header">
+                            <f:subview rendered="#{managerProvince.mode}">
+                                #{msg['es.gossan.core.generic.form.create']} 
+                            </f:subview>
+                            <f:subview rendered="#{not managerProvince.mode}">
+                                #{msg['es.gossan.core.generic.form.update']} 
+                            </f:subview>
+                        </f:facet>
+
+                        <h:outputLabel for="provinceName" value="#{msg['es.gossan.gosbilling.province.field.name']}"  styleClass="campo_obligatorio" />
+                        <p:inputText id="provinceName" value="#{managerProvince.dto.name}" required="true"
+                            label="#{msg['es.gossan.gosbilling.province.field.name']}" maxlength="100" />
+
+                        <h:outputLabel for="orderField" value="#{msg['es.gossan.gosbilling.province.field.default']}" />
+                        <p:inputText id="orderField" value="#{managerProvince.dto.order}" maxlength="2" 
+                            label="#{msg['es.gossan.gosbilling.province.field.default']}">
+                            <f:validateLongRange minimum="1" maximum="99" for="orderField" />
+                        </p:inputText>
+                        
+                        <h:outputLabel for="countryName" value="#{msg['es.gossan.gosbilling.province.field.country']}"  styleClass="campo_obligatorio" />
+                        <p:selectOneMenu id="countryName" value="#{managerProvince.dto.paisGEDTO.id}" effect="fade" required="true"
+                                styleClass="width_270_combo_force">
+                            <f:selectItems value="#{managerProvince.countries}" var="country" itemLabel="#{country.name}" itemValue="#{country.id}" />
+                        </p:selectOneMenu>
+    
+                        <h:outputLabel for="zonaImpositiva" value="#{msg['es.gossan.gosbilling.province.field.zona_impositiva']}"  styleClass="campo_obligatorio" />
+                            <p:selectOneMenu id="zonaImpositiva" value="#{managerProvince.dto.zonaImpositiva.id}" effect="fade" required="true"
+                                styleClass="width_270_combo_force">
+                            <f:selectItems value="#{managerProvince.zonasImpositivas}" var="zonaImpositiva" itemLabel="#{zonaImpositiva.name}" itemValue="#{zonaImpositiva.id}" />
+                        </p:selectOneMenu>
+    
+                        <f:facet name="footer">
+                            <p:commandButton value="#{msg['es.gossan.core.generic.search.clean']}" actionListener="#{managerProvince.clean}"
+                                icon="ui-icon-check" process="@this" update="formCU" immediate="true"/>
+                            <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" actionListener="#{managerProvince.saveOrUpdate}"
+                                icon="ui-icon-check" update=":growl, :formList:dataTable, :formCU" type="submit" />
+                        </f:facet>
+                    </p:panelGrid>
+
+                </h:form>
+            </div>
+            <div style="float: right; width: 540px;">
+                <h:form id="formList">
+
+                    <p:confirmDialog id="confirmDialog" message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
+                        header="${msg['es.gossan.core.generic.panel.confirmation.title']}" severity="alert" widgetVar="confirmation">
+                        <p:commandButton id="confirm" value="${msg['es.gossan.core.generic.si']}" update="dataTable, :growl, :messages" oncomplete="PF('listItem').filter(); PF('confirmation').hide()"
+                            actionListener="#{managerProvince.delete}" />
+                        <p:commandButton id="decline" value="${msg['es.gossan.core.generic.no']}" onclick="PF('confirmation').hide()" type="button" />
+                    </p:confirmDialog>
+
+                    <p:dataTable id="dataTable" var="item" value="#{managerProvince.list}" widgetVar="listItem"
+                        emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}" paginator="true" rows="10" paginatorPosition="bottom"
+                        paginatorTemplate="{CurrentPageReport}  {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                        currentPageReportTemplate="{currentPage}/{totalPages}" rowsPerPageTemplate="5,10,15" selection="#{managerProvince.selected}" selectionMode="single"
+                        rowKey="#{item.id}"
+                        filteredValue="#{managerProvince.filterValue}">
+
+                        <p:column id="nameItem" filterBy="#{item.name}" headerText="#{msg['es.gossan.gosbilling.province.field.name']}"
+                            filterMatchMode="contains">
+                            <h:outputText value="#{item.name}" />
+                        </p:column>
+
+                        <p:column id="orderItem" filterBy="#{item.order}" headerText="#{msg['es.gossan.gosbilling.province.field.default']}">
+                            <h:outputText value="#{item.order}" />
+                        </p:column>
+                        
+                        <p:column id="country" filterBy="#{item.paisGEDTO.name}" headerText="#{msg['es.gossan.gosbilling.province.field.country']}"
+                                    filterMatchMode="contains">
+                            <h:outputText value="#{item.paisGEDTO.name}" />
+                        </p:column>
+                    </p:dataTable>
+                    
+                    <p:contextMenu for="dataTable">
+                        <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.modify']}" icon="ui-icon-pencil"
+                            actionListener="#{managerProvince.prepareModify}" update=":formCU:formCUProvince" />
+                        <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.delete']}" icon="ui-icon-trash" onclick="PF('confirmation').show()" />
+                    </p:contextMenu>
+                </h:form>
+            </div>
+        </div>
+    </ui:define>
+
+</ui:composition>
+
+

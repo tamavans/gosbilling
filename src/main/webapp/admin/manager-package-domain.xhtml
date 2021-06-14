@@ -1,0 +1,63 @@
+<ui:composition template="../layout/template-view.xhtml" xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" xmlns:h="http://java.sun.com/jsf/html" xmlns:p="http://primefaces.org/ui">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+        <div class="contenido_principal">
+            <h2>${msg['es.gossan.gosbilling.domain.package.title']}</h2>
+            <p:growl id="growl" showDetail="true" life="9000" showSummary="false" />
+
+            <h:form>
+                <p:panelGrid columns="1" style="width: 100%">
+					<p:row>
+						<h:outputText value="${msg['es.gossan.gosbilling.domain.package.field.selectedDomain']}" />: <h:outputText value="#{managerPackageDomainBean.selectedDomain.name}" />
+					</p:row>
+                </p:panelGrid>
+                
+                <h:panelGrid columns="3" style="margin-left:10px; margin-top: 15px;">
+                    <h:panelGrid columns="1">
+                        <h:outputText value="${msg['es.gossan.gosbilling.domain.package.field.assignedPackagesList']}" styleClass="campo_obligatorio"/>
+                        <p:selectManyMenu value="#{managerPackageDomainBean.selectedAssignedPackagesList}" style="width: 400px;" scrollHeight="400">
+                            <f:selectItems
+                            	value="#{managerPackageDomainBean.assignedPackagesList}"
+                            	var="item"
+                            	itemLabel="#{item.name}"
+                            	itemValue="#{item.id}"/>
+                        </p:selectManyMenu>
+                    </h:panelGrid>
+                    
+                    <h:panelGrid columns="1">
+                        <p:commandButton
+                        	actionListener="#{managerPackageDomainBean.addPackage}"
+							icon="ui-icon-carat-1-w"
+							update="@form"
+							value="${msg['es.gossan.gosbilling.manager.command.anadir']}"/>
+                                         
+                        <p:commandButton
+                        	actionListener="#{managerPackageDomainBean.removePackage}"
+							icon="ui-icon-carat-1-e"
+							update="@form"
+							value="${msg['es.gossan.gosbilling.manager.command.quitar']}"/>
+                    </h:panelGrid>
+                    
+                    <h:panelGrid columns="1">
+                        <h:outputText value="${msg['es.gossan.gosbilling.domain.package.field.unassignedPackagesList']}" styleClass="campo_obligatorio"/>
+                        <p:selectManyMenu value="#{managerPackageDomainBean.selectedUnassignedPackagesList}" style="width: 400px;" scrollHeight="400">
+                            <f:selectItems
+                            	value="#{managerPackageDomainBean.unassignedPackagesList}"
+                            	var="item"
+                            	itemLabel="#{item.name}"
+                            	itemValue="#{item.id}"/>
+                        </p:selectManyMenu>
+                    </h:panelGrid>
+                </h:panelGrid>
+                
+                <h:panelGroup layout="block"  styleClass="botonera">
+                    <p:commandButton
+                    	action="#{managerPackageDomainBean.save}"
+						value="${msg['es.gossan.core.generic.button.save']}"/>
+                </h:panelGroup>
+            </h:form>
+        </div>
+    </ui:define>
+</ui:composition>

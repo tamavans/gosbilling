@@ -1,0 +1,90 @@
+<ui:composition template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+
+        <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
+
+        <f:subview id="sbviewAsociarUsuariosCajas">
+            
+            <div class="contenido_principal" style="min-height: 750px">
+                <h2><h:outputText value="${msg['es.gossan.gosbilling.asociar.usuarios.cajas.title']}" /></h2>
+                
+                <h:form id="fAsoUser">
+                <h:panelGrid columns="2" styleClass="noBorder" style="width: 100%">
+                    
+                    <h:panelGroup layout="block">
+                        <p:panelGrid columns="1">
+                            <f:facet name="header">
+                                <h:outputText value="${msg['es.gossan.gosbilling.asociar.usuarios.cajas.arbol.title']}" />
+                                
+                                
+                                <p:confirmDialog id="confirmDialog" message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
+                                    header="${msg['es.gossan.core.generic.panel.confirmation.title']}" severity="alert" widgetVar="confirmation">
+                                    <p:commandButton id="confirm" value="${msg['es.gossan.core.generic.si']}" 
+                                            update=":sbviewAsociarUsuariosCajas:fAsoUser:cajaUsuTree, :sbviewAsociarUsuariosCajas:fAsoUser:pselecUser, :messages, :growl" 
+                                            oncomplete="PF('confirmation').hide()"
+                                            actionListener="#{asociarUsuariosCajasBean.eliminarUsuario}" />
+                                    <p:commandButton id="decline" value="${msg['es.gossan.core.generic.no']}" onclick="PF('confirmation').hide()" type="button" />
+                                </p:confirmDialog>
+                            </f:facet>
+                            
+                            <h:panelGroup layout="block" style="height: 150px; ">
+                                <p:tree id="cajaUsuTree" value="#{asociarUsuariosCajasBean.root}" var="item" 
+                                        style="width:400px; max-height: 140px; overflow-y:auto;"
+                                        selectionMode="single"  
+                                        selection="#{asociarUsuariosCajasBean.selectedNode}"  
+                                        dynamic="true">
+                                        
+                                    <p:treeNode type="caja" icon="ui-icon-suitcase">
+                                        <h:outputText value="#{item.name}" />
+                                    </p:treeNode>
+    
+                                    <p:treeNode type="usr" icon="ui-icon-person">
+                                        <h:outputText value="#{item.txtUsuario}" />
+                                    </p:treeNode>
+                                </p:tree>
+                                <p:contextMenu for="cajaUsuTree">
+                                     <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.delete']}" icon="ui-icon-trash" onclick="PF('confirmation').show()" />
+                                </p:contextMenu>  
+                            </h:panelGroup>
+                        </p:panelGrid>
+                    </h:panelGroup>
+                    
+                    <h:panelGroup layout="block">
+                       
+                            <p:panelGrid id="pselecUser" columns="2" style="height: 190px;  width: 480px;">
+                                <f:facet name="header">
+                                    <h:outputText value="${msg['es.gossan.core.generic.form.create']}" />
+                                </f:facet>
+                                
+                                <h:outputText value="${msg['es.gossan.gosbilling.asociar.usuarios.cajas.field.usuarios']}" />
+                                <p:selectOneMenu id="suburbs" value="#{asociarUsuariosCajasBean.usrSel}" styleClass="width_combo_force">
+                                    <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
+                                    <f:selectItems value="#{asociarUsuariosCajasBean.usuarios}" />  
+                                </p:selectOneMenu> 
+                                
+                                <f:facet name="footer">
+                                    <p:commandButton value="${msg['es.gossan.gosbilling.asociar.usuarios.cajas.button.asociar']}"
+                                            icon="ui-icon-check" 
+                                            update=":sbviewAsociarUsuariosCajas:fAsoUser:cajaUsuTree, :sbviewAsociarUsuariosCajas:fAsoUser:pselecUser, :messages, :growl"
+                                            actionListener="#{asociarUsuariosCajasBean.asociarUsuario}"/>
+                                </f:facet>
+                            </p:panelGrid>
+                        
+                    </h:panelGroup>
+                    
+                </h:panelGrid>
+                </h:form>
+            </div>
+            
+        </f:subview>
+        
+    </ui:define>
+</ui:composition>
+

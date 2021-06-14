@@ -1,0 +1,167 @@
+<ui:composition template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html"
+    xmlns:sec="http://www.springframework.org/security/tags" 
+    xmlns:p="http://primefaces.org/ui">
+    
+      <!-- Contenido principal -->
+    <ui:define name="listado">
+        <div class="contenido_principal">
+            
+            <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
+            
+            <h2>${msg['es.gossan.gosbilling.buscar.plan.tarifarios.title']}</h2>
+            <p>${msg['es.gossan.gosbilling.buscar.plan.tarifarios.description']}</p>
+            
+            <!-- Filtros -->
+            <h:panelGroup layout="block" style="display: block;"  rendered="#{not buscarPlanTarifario.carrier}"> 
+            
+            <h:form id="filterform" > 
+                <p:accordionPanel multiple="true">  
+                    <p:tab title="${msg['es.gossan.gosbilling.buscar.facturas.filtro.factura']}">  
+                        <h:panelGrid columns="2" cellpadding="5"  width="100%" columnClasses="ancho_150, ">
+                            
+                            <!-- 
+                            <h:outputText value="${msg['es.gossan.gosbilling.buscar.plan.tarifarios.field.producto']}"/>
+                            <p:selectOneMenu value="#{buscarPlanTarifario.filtro.producto.id}" effect="fade"  styleClass="width_270_combo_force">
+                                <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
+                                <f:selectItems value="#{buscarPlanTarifario.productos}"  />
+                            </p:selectOneMenu>
+                             -->
+                            
+                            <h:outputText value="${msg['es.gossan.gosbilling.buscar.plan.tarifarios.field.codigo']}" />
+                            <h:inputText value="#{buscarPlanTarifario.filtro.codPlantarif}" maxlength="3" />
+                            
+                            <h:outputText value="${msg['es.gossan.gosbilling.buscar.plan.tarifarios.field.descripcion']}" />
+                            <h:inputText value="#{buscarPlanTarifario.filtro.name}"  maxlength="30"/>
+                            
+                            <h:outputText value="${msg['es.gossan.gosbilling.buscar.plan.tarifarios.field.tipo.plan']}" />
+                            <p:selectOneMenu value="#{buscarPlanTarifario.filtro.tipPlanTarifRADTO.tipPlanTarif}" effect="fade"  styleClass="width_270_combo_force">
+                                <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
+                                <f:selectItems value="#{buscarPlanTarifario.tipoPlan}"  />
+                            </p:selectOneMenu>
+                            <!-- 
+                            <h:outputText value="${msg['es.gossan.gosbilling.buscar.plan.tarifarios.field.coste']}" />
+                            -->
+                            
+                            <h:outputText value="${msg['es.gossan.gosbilling.buscar.plan.tarifarios.field.fec.desde']}" />
+                            <h:panelGrid columns="4" columnClasses="ancho_50, ancho_200, ancho_50, " styleClass="noBorder">
+                                <h:outputText value="${msg['es.gossan.gosbilling.buscar.plan.tarifarios.field.fecha.entre']}" />
+                                <p:calendar locale="#{localeManager.language}" value="#{searchClienteBean.filter.fecDesde}" showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100"/>
+                                
+                                <h:outputText value="${msg['es.gossan.gosbilling.buscar.plan.tarifarios.field.fecha.y']}" />
+                                <p:calendar locale="#{localeManager.language}" value="#{buscarPlanTarifario.filtro.fecDesdeHasta}"   showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100"/>
+                            </h:panelGrid>
+                            
+                            <h:outputText value="${msg['es.gossan.gosbilling.buscar.plan.tarifarios.field.fec.hasta']}" />
+                            <h:panelGrid columns="4" columnClasses="ancho_50, ancho_200, ancho_50, " styleClass="noBorder">
+                                <h:outputText value="${msg['es.gossan.gosbilling.buscar.plan.tarifarios.field.fecha.entre']}" />
+                                <p:calendar locale="#{localeManager.language}" value="#{searchClienteBean.filter.fecHasta}" showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100"/>
+                                
+                                <h:outputText value="${msg['es.gossan.gosbilling.buscar.plan.tarifarios.field.fecha.y']}" />
+                                <p:calendar locale="#{localeManager.language}" value="#{buscarPlanTarifario.filtro.fecHastaHasta}"   showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100"/>
+                            </h:panelGrid>
+                        </h:panelGrid>  
+                    </p:tab>  
+                </p:accordionPanel>
+                
+                <h:panelGroup id="botonera" styleClass="separartor_10" layout="block">
+                    <h:panelGrid columns="2">
+                        <p:commandButton value="#{msg['es.gossan.core.generic.search.command']}" actionListener="#{buscarPlanTarifario.buscar}"
+                                    icon="ui-icon-search"  update=":estadoQuery,  :panelResultados:listadoItem, :growl" />
+
+                        <p:ajaxStatus style="width:16px;height:16px; margin-top: -10px; margin-left: 5px" id="ajaxStatusPanel">
+                            <f:facet name="start">
+                                <h:graphicImage value="/img/ajax-loader.gif" />
+                            </f:facet>
+                                    
+                            <f:facet name="complete">
+                                <h:outputText value="" />
+                            </f:facet>
+                        </p:ajaxStatus>
+                    </h:panelGrid>
+                </h:panelGroup>
+            </h:form>
+            
+            </h:panelGroup>
+            
+            <h:panelGroup id="estadoQuery" style="clear: both; padding-top: 20px; display: block;" rendered="#{not buscarPlanTarifario.carrier}">
+                    <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.search.numero.resultados']}" rendered="#{not empty buscarPlanTarifario.list}" />
+                    <h:outputText value="#{buscarPlanTarifario.size}" rendered="#{not empty buscarPlanTarifario.list}" />
+                    <h:panelGroup layout="block" styleClass="ui-messages ui-widget" rendered="#{buscarPlanTarifario.size eq 299 }">
+                        <div class="ui-messages-warn ui-corner-all">
+                            <span class="ui-messages-warn-icon"></span>
+                            <ul>
+                                <li>
+                                    <span class="ui-messages-warn-detail">
+                                        ${msg['es.gossan.core.generic.messages.num.resultados.elevado']}
+                                    </span>
+                                </li>
+                            </ul>
+                        </div>
+                    </h:panelGroup>
+            </h:panelGroup>
+                
+            <h:panelGroup layout="block" styleClass="separartor_10" style="clear:both;">
+                <!-- Listado -->
+                <h:form  id="panelResultados">
+                    
+                    <p:dataTable id="listadoItem" var="item" value="#{buscarPlanTarifario.list}" 
+                                selection="#{buscarPlanTarifario.selected}"
+                                paginator="true" rows="100" paginatorPosition="bottom" currentPageReportTemplate="{currentPage}/{totalPages}" 
+                                paginatorTemplate="{PreviousPageLink} {PageLinks} {NextPageLink}"
+                                emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}" paginatorAlwaysVisible="false"
+                                selectionMode="single" rowKey="#{item.dtoID}">
+
+                            <p:column headerText="${msg['es.gossan.gosbilling.buscar.plan.tarifarios.list.field.codigo']}">
+                                <h:outputText value="#{item.codPlantarif}" />
+                            </p:column>
+                            
+                            <p:column headerText="${msg['es.gossan.gosbilling.buscar.plan.tarifarios.list.field.descripcion']}">
+                                <h:outputText value="#{item.name}" />
+                            </p:column>
+
+                            <p:column headerText="${msg['es.gossan.gosbilling.buscar.plan.tarifarios.list.field.vigencia']}">
+                                 <h:outputText value="#{item.fecDesde}">
+                                    <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                </h:outputText>
+                                - 
+                                <h:outputText value="#{item.fecHasta}" rendered="#{ not empty item.fecHasta}">
+                                    <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                </h:outputText>
+                                <h:outputText value="..." rendered="#{ empty item.fecHasta}"/>
+                            </p:column>
+                            
+                            <p:column headerText="${msg['es.gossan.gosbilling.buscar.plan.tarifarios.list.field.tipo']}">
+                                <h:outputText value="#{item.tipPlanTarifRADTO.name}" />
+                            </p:column>
+                            <!-- 
+                            <p:column headerText="${msg['es.gossan.gosbilling.buscar.plan.tarifarios.list.field.productos']}">
+                                <h:outputText value="#{item.producto.name}" />
+                            </p:column>
+                             -->
+                            
+                    </p:dataTable>
+                    
+                    <p:contextMenu for="listadoItem" style="width: 320px;"  rendered="#{sec:areAnyGranted('EDITAR_PLAN_TARIFARIO') or ( sec:areAnyGranted('EXPORTAR_PLAN_TARIFARIO') and not buscarPlanTarifario.carrier) }">
+                        <p:menuitem value="${msg['es.gossan.gosbilling.buscar.plan.tarifarios.menu.editar.plan']}" icon="ui-icon-pencil" 
+                                action="#{buscarPlanTarifario.editarPlanTarifario}" rendered="#{sec:areAnyGranted('EDITAR_PLAN_TARIFARIO')}">
+                        </p:menuitem>
+                        <p:menuitem value="${msg['es.gossan.gosbilling.buscar.plan.tarifarios.menu.descargar.plan']}" ajax="false" icon="ui-icon-arrowthickstop-1-s"
+                                actionListener="#{buscarPlanTarifario.exportarFichero}" rendered="#{sec:areAnyGranted('EXPORTAR_PLAN_TARIFARIO') and not buscarPlanTarifario.carrier }">
+                                <p:fileDownload value="#{buscarPlanTarifario.file}" />
+                        </p:menuitem>
+                        <p:menuitem value="${msg['es.gossan.gosbilling.buscar.plan.tarifarios.menu.descargar.plan.excel']}" ajax="false" icon="ui-icon-arrowthickstop-1-s"
+                                actionListener="#{buscarPlanTarifario.exportarFicheroEXCEL}" rendered="#{sec:areAnyGranted('EXPORTAR_PLAN_TARIFARIO') and not buscarPlanTarifario.carrier }">
+                                <p:fileDownload value="#{buscarPlanTarifario.file}" />
+                        </p:menuitem>
+                    </p:contextMenu>
+                    <div class="separartor_10">   </div>
+                </h:form> 
+            </h:panelGroup>
+            
+        </div>
+    </ui:define>
+</ui:composition>

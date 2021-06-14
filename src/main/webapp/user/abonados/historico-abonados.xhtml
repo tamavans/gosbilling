@@ -1,0 +1,255 @@
+<ui:composition template="../../layout/template-view.xhtml" xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" xmlns:h="http://java.sun.com/jsf/html" xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core" xmlns:sec="http://www.springframework.org/security/tags"
+    xmlns:gos="http://java.sun.com/jsf/composite/components/direcciones">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+        <div class="contenido_principal">
+
+            <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
+
+            <f:subview rendered="#{not empty historicoAbonado.dto}">
+                <h2>${msg['es.gossan.gosbilling.abonado.historico.title']}</h2>
+                <p>${msg['es.gossan.gosbilling.abonado.historico.description']}</p>
+            </f:subview>
+
+            <h:form rendered="#{not empty historicoAbonado.dto}">
+                <h:panelGrid columns="3">
+                    <h:outputText value="${msg['es.gossan.gosbilling.cc.abonado.edit.field.cliente']}:" />
+                    <p:commandLink action="#{historicoAbonado.redireccionEditarCliente}" immediate="true"
+                        rendered="#{sec:areAnyGranted('CONSULTA_CLIENTE')}">
+                        <h:outputText
+                            value="#{historicoAbonado.cliente.id} - #{historicoAbonado.cliente.txtNombre} #{historicoAbonado.cliente.txtApellido} #{historicoAbonado.cliente.txtLastApellido} " />
+                    </p:commandLink>
+                    <h:panelGroup layout="block" rendered="#{not sec:areAnyGranted('CONSULTA_CLIENTE')}">
+                        <h:outputText
+                            value="#{historicoAbonado.cliente.id} - #{historicoAbonado.cliente.txtNombre} #{historicoAbonado.cliente.txtApellido} #{historicoAbonado.cliente.txtLastApellido} " />
+                    </h:panelGroup>
+                </h:panelGrid>
+                
+                <h:panelGrid styleClass="noBorder separartor_bajo_10 separartor_10" columns="4">
+                    <h:outputText value="${msg['es.gossan.gosbilling.abonado.historico.field.combo']}" />
+
+                    <p:selectOneMenu value="#{historicoAbonado.select}" styleClass="width_700_combo_force">
+                        <f:selectItems value="#{historicoAbonado.historico}" />
+                        <p:ajax update=":formCU" listener="#{historicoAbonado.handleCombo}" />
+                    </p:selectOneMenu>
+
+                    <p:ajaxStatus style="margin-left: 15px" id="ajaxStatusPanel">
+                        <f:facet name="start">
+                            <h:graphicImage value="/img/ajax-loader.gif" />
+                        </f:facet>
+
+                        <f:facet name="complete">
+                            <h:outputText value="" />
+                        </f:facet>
+                    </p:ajaxStatus>
+                    
+                    <!-- 
+                    <h:panelGroup layout="block" id="fecBajaHist">
+                        <h:panelGrid  rendered="#{not empty historicoAbonado.dto.fecBaja}" columns="2" styleClass="noBorder">
+                            <h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.fecha.baja']}: " styleClass="alertTxt" />
+                            <h:outputText value="#{historicoAbonado.dto.fecBaja}" styleClass="alertTxt">
+                                <f:convertDateTime pattern="dd/MM/yyyy" />
+                            </h:outputText>
+                        </h:panelGrid>
+                    </h:panelGroup>
+                     -->
+
+                </h:panelGrid>
+                
+                
+            </h:form>
+
+            <h:form id="formCU" rendered="#{not empty historicoAbonado.dto}">
+
+                <!--  combo con las fechas del historico -->
+
+                <p:accordionPanel multiple="true" id="tabAbonado" activeIndex="0,1,2,3">
+                    <p:tab id="pabonado" title="${msg['es.gossan.gosbilling.cc.abonado.edit.pestana.abono']}">
+                        <p:panelGrid style="width: 100%;" columns="2">
+
+                            <h:outputText for="txtTerminal" value="${msg['es.gossan.gosbilling.cc.abonado.edit.abono.field.identificador']}"
+                                styleClass="campo_obligatorio" />
+                            <h:outputText id="txtTerminal" value="#{historicoAbonado.dto.txtTerminal}" />
+
+                            <p:outputLabel for="txtAlias" value="${msg['es.gossan.gosbilling.cc.abonado.edit.abono.field.alias']}" />
+                            <h:outputText id="txtAlias" value="#{historicoAbonado.dto.txtAlias}" />
+
+                            <p:outputLabel for="cfciclo" value="${msg['es.gossan.gosbilling.cc.abonado.edit.abono.field.ciclo']}" />
+                            <h:outputText id="cfciclo" value="#{historicoAbonado.dto.ciclo.name}" />
+
+                            <p:outputLabel for="cfacturas" value="${msg['es.gossan.gosbilling.cc.abonado.edit.abono.field.factura']}" />
+                            <p:selectOneMenu id="cfacturas" value="#{historicoAbonado.dto.indCtafacturable}" styleClass="width_combo_force"
+                                disabled="true">
+                                <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
+                                <f:selectItems value="#{historicoAbonado.facturas}" />
+                            </p:selectOneMenu>
+
+                        </p:panelGrid>
+                    </p:tab>
+
+                    <p:tab id="pinstalacion" title="${msg['es.gossan.gosbilling.cc.abonado.edit.pestana.instalacion']}">
+
+                        <p:panelGrid style="width: 100%;" columns="2" styleClass="separartor_10" id="paneldeInstalcion">
+
+                            <h:outputText for="fchInstalacion" value="${msg['es.gossan.gosbilling.cc.abonado.edit.instal.field.fechaInstalacion']}" />
+                            <h:outputText id="fchInstalacion" value="#{historicoAbonado.dto.fecInstalacion}">
+                                <f:convertDateTime pattern="dd/MM/yyyy" />
+                            </h:outputText>
+
+
+                            <h:outputText value="${msg['es.gossan.gosbilling.cc.abonado.edit.instal.field.direccion']}" />
+                            <h:panelGroup id="registroDeInstalacion">
+                                <div class="float_left">
+                                    <pre>
+                                        <h:outputText value="#{historicoAbonado.dto.direccion}" converter="es.gossan.converter.DireccionCC" />
+                                    </pre>
+                                </div>
+                            </h:panelGroup>
+
+                            <p:outputLabel for="txtObsFactura" value="${msg['es.gossan.gosbilling.cc.abonado.edit.instal.field.observaciones']}" />
+                            <p:inputTextarea id="txtObsFactura" value="#{historicoAbonado.dto.txtObservaciones}" style="width: 90%;" autoResize="false"
+                                cols="200" maxlength="250" readonly="true" />
+                        </p:panelGrid>
+
+                    </p:tab>
+
+                    <p:tab id="pfacturacion" title="${msg['es.gossan.gosbilling.cc.abonado.edit.pestana.facturas']}">
+                        <h:panelGroup id="bloqueDeFacturacion">
+
+                            <h:panelGroup layout="block" styleClass="separartor_bajo_10">
+                                <h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.pselserv.paquete.contratado']}" styleClass="resaltar" />
+                                <br />
+                                <h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.facturacion.empty']}"
+                                    rendered="#{empty historicoAbonado.dto.paquete.id}" />
+                            </h:panelGroup>
+
+                            <p:panelGrid columns="2" styleClass="tabla_100" columnClasses="column_25, column_75"
+                                rendered="#{not empty historicoAbonado.dto.paquete.id}">
+                                <h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.pselserv.paquete']}" />
+                                <h:outputText value="#{historicoAbonado.dto.paquete.name}" />
+
+                                <h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.pselserv.agrupacion']}" />
+                                <h:outputText value="#{historicoAbonado.dto.agrupaciones.name}" />
+                            </p:panelGrid>
+                            
+                            <!--  serivicios opcionales: por la fecha de vigencia los servicios asociados al abonado / codsec -->
+                            <p:dataTable id="datatableAbonado" var="item" value="#{historicoAbonado.serviciosOpcionales}" 
+                                            rendered="#{not empty historicoAbonado.serviciosOpcionales}" styleClass="separartor_10">  
+                                        
+                                    <p:column headerText="${msg['es.gossan.gosbilling.cc.abonados.pselserv.sop.nombre']}">  
+                                        <h:outputText value="#{item.txtConcepto}" rendered="#{not empty item.txtConcepto}" /> 
+                                        <h:outputText value="#{item.servicio.name}" rendered="#{empty item.txtConcepto}" /> 
+                                    </p:column>    
+                              
+                                    <p:column headerText="${msg['es.gossan.gosbilling.cc.abonados.pselserv.sop.fecDesde']}" style="width: 90px">
+                                        <h:outputText value="#{item.fecDesde}">
+                                            <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                        </h:outputText>  
+                                    </p:column>  
+                              
+                                    <p:column headerText="${msg['es.gossan.gosbilling.cc.abonados.pselserv.sop.fecHasta']}" style="width: 90px">
+                                        <h:outputText value="#{item.fecHasta}">
+                                            <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                        </h:outputText>  
+                                    </p:column>  
+                                    
+                                    <p:column headerText="${msg['es.gossan.gosbilling.cc.abonados.pselserv.sop.unidades']}" style="width: 40px"
+                                               rendered="#{historicoAbonado.indicarUnidades}">  
+                                         <h:outputText value="#{item.numUnidades}" />
+                                    </p:column>  
+                                    
+                                    <p:column headerText="${msg['es.gossan.gosbilling.cc.abonados.pselserv.sop.precio']}" style="width: 60px">  
+                                        <h:outputText value="#{item.impPrecio}" />
+                                    </p:column>  
+                                    
+                                    <p:column
+										headerText="${msg['es.gossan.gosbilling.cc.abonados.pselserv.sop.descuento']}"
+										style="width: 60px"
+										rendered="#{historicoAbonado.mostrarDescuento}">  
+										
+										<h:outputText value="#{item.numDescuento}" />
+										<h:outputText value=" %" rendered="#{item.indTipoDescuento eq 2}" />
+									</p:column>
+                                    
+                                    <p:column headerText="${msg['es.gossan.gosbilling.cc.abonados.pselserv.sop.ciclos']}" style="width: 40px">
+                                        <h:outputText value="#{item.numCiclosFact}" />  
+                                    </p:column>  
+                                    
+                                    <p:column headerText="${msg['es.gossan.gosbilling.cc.abonados.pselserv.sop.nCiclos']}" style="width: 40px"> 
+                                        <h:outputText value="#{item.numCiclosAplicar}" /> 
+                                    </p:column>  
+                                    
+                                    <p:column headerText="${msg['es.gossan.gosbilling.cc.abonados.pselserv.sop.facturable']}" style="width: 40px">  
+                                        <h:outputText rendered="#{item.bIndFacturable}" value="${msg['es.gossan.core.generic.si']}" /> 
+                                        <h:outputText rendered="#{not item.bIndFacturable}" value="${msg['es.gossan.core.generic.no']}" /> 
+                                    </p:column>  
+                                </p:dataTable> 
+                        </h:panelGroup>
+                    </p:tab>
+
+                    <p:tab id="ptarificacion" title="${msg['es.gossan.gosbilling.cc.abonado.edit.pestana.tarificaion']}">
+
+                        <h:outputText value="${msg['es.gossan.gosbilling.cc.abonado.edit.tarif.field.planTarif']}" styleClass="resaltar" />
+                        <p:panelGrid style="width: 100%;" columns="2" styleClass="separartor_10" columnClasses="ancho_150,">
+
+                            <p:outputLabel for="planTarif" value="${msg['es.gossan.gosbilling.cc.abonado.edit.tarif.field.planTarif']}" />
+                            <h:outputText id="planTarif" value="#{historicoAbonado.dto.planTarifario.name}" />
+
+                            <p:outputLabel for="descTarif" value="${msg['es.gossan.gosbilling.cc.abonado.edit.tarif.field.descTarif']}" />
+                            <p:selectManyCheckbox id="descTarif" value="#{historicoAbonado.descuentosSelect}" layout="pageDirection"
+                                styleClass="noBorder"
+                                disabled="true">
+                                <f:selectItems value="#{historicoAbonado.descuentos}" var="ele" itemLabel="#{ele.name}" itemValue="#{ele.id}" />
+                            </p:selectManyCheckbox>
+
+                            <p:outputLabel for="checkPrepago" value="${msg['es.gossan.gosbilling.cc.abonado.edit.tarif.field.prepago']}" />
+                            <p:selectBooleanButton id="checkPrepago" value="#{historicoAbonado.dto.bcodPrepago}"
+                                onLabel="${msg['es.gossan.core.generic.si']}" offLabel="${msg['es.gossan.core.generic.no']}" onIcon="ui-icon-check"
+                                offIcon="ui-icon-close" disabled="true" />
+                        </p:panelGrid>
+
+
+                        <!--  id: formCU:tabAbonado:consumoMinAb -->
+                        <h:panelGroup id="consumoMinAb" layout="block" styleClass="separartor_20">
+                            <h:outputText value="${msg['es.gossan.gosbilling.abonado.consumo.minimo.titulo']}" styleClass="resaltar" />
+                            <br />
+                            <h:outputText value="${msg['es.gossan.gosbilling.abonado.consumo.minimo.sin.cm']}"
+                                rendered="#{empty historicoAbonado.consumoMinimo}" />
+
+                            <p:panelGrid columns="2" styleClass="tabla_100 " columnClasses="column_25, column_75"
+                                rendered="#{not empty historicoAbonado.consumoMinimo}">
+                                <h:outputText value="${msg['es.gossan.gosbilling.abonado.consumo.minimo.campos.importe.vigente']}: " />
+                                <h:outputText value="#{historicoAbonado.consumoMinimo.impMinimo}" converter="es.gossan.converter.dos.decimales" />
+
+                                <h:outputText value="${msg['es.gossan.gosbilling.abonado.consumo.minimo.campos.vigencia']}: " />
+                                <h:panelGroup layout="block">
+                                    <h:outputText value="#{historicoAbonado.consumoMinimo.fecDesde}">
+                                        <f:convertDateTime pattern="dd/MM/yyyy" />
+                                    </h:outputText>
+                                                    - 
+                                                    <h:outputText value="#{historicoAbonado.consumoMinimo.fecHasta}"
+                                        rendered="#{ not empty historicoAbonado.consumoMinimo.fecHasta}">
+                                        <f:convertDateTime pattern="dd/MM/yyyy" />
+                                    </h:outputText>
+                                    <h:outputText value="..." rendered="#{ empty historicoAbonado.consumoMinimo.fecHasta}" />
+                                </h:panelGroup>
+
+                            </p:panelGrid>
+                        </h:panelGroup>
+                    </p:tab>
+
+                </p:accordionPanel>
+                <h:panelGroup id="botonera" styleClass="separartor_10" layout="block">
+                    <div style="float: left;">
+                        <p:commandButton value="${msg['es.gossan.core.generic.button.back']}" styleClass="separartor_10" process="@this"
+                            action="#{historicoAbonado.volver}" immediate="true" icon="ui-icon-arrow-1-w" />
+                    </div>
+                </h:panelGroup>
+            </h:form>
+
+        </div>
+    </ui:define>
+</ui:composition>

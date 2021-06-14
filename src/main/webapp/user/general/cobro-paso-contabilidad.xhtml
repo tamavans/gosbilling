@@ -1,0 +1,99 @@
+<ui:fragment xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets" 
+    xmlns:f="http://java.sun.com/jsf/core"
+    xmlns:h="http://java.sun.com/jsf/html"
+    xmlns:c="http://java.sun.com/jsp/jstl/core"  
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:sec="http://www.springframework.org/security/tags">
+
+    <p:dialog id="pasoCobroContabilidadDialog" header="${msg['es.gossan.gosbilling.cobro.paso.contabilidad.title']}" 
+        modal="true" visible="#{cobroPasoContabilidadBean.visible}" draggable="false" resizable="false" closable="false">
+
+        <h:outputText value="${msg['es.gossan.gosbilling.cobro.paso.contabilidad.title']}" />
+        
+        <p:messages id="messagesCobrosContabilidadDialog" showDetail="true" autoUpdate="true" globalOnly="true" severity="info, warn, error"  />
+        
+        <h:form rendered="#{not cobroPasoContabilidadBean.mostrarFicheros}">
+
+    
+            <p:panelGrid columns="2" styleClass="separartor_20">
+                <h:outputLabel for="codPeriodo" value="${msg['es.gossan.gosbilling.cobro.paso.contabilidad.validacion.periodo']}" />
+                <p:selectOneMenu id="codPeriodo" value="#{cobroPasoContabilidadBean.codPeriodo}"
+                    styleClass="width_270_combo_force"
+                    label="${msg['es.gossan.gosbilling.cobro.paso.contabilidad.validacion.periodo']}">
+                    <f:selectItems value="#{cobroPasoContabilidadBean.periodos}" />
+                </p:selectOneMenu>
+
+                <h:outputText value="${msg['es.gossan.gosbilling.cobro.paso.contabilidad.field.fichero']}" />
+                <p:inputText value="#{cobroPasoContabilidadBean.fichero}"  maxlength="100"/>
+
+                <h:outputText value="${msg['es.gossan.gosbilling.cobro.paso.contabilidad.field.simulacion']}" />
+                <p:selectBooleanCheckbox value="#{cobroPasoContabilidadBean.simulacion}" 
+                    disabled="#{sec:areAnyGranted('PASO_CONTABILIDAD_SIM') and not sec:areAnyGranted('PASO_CONTABILIDAD')}" />
+            </p:panelGrid>
+
+                <div style="float: left; position: absolute; bottom: 15px; " class="botonera">
+                    <p:commandButton actionListener="#{cobroPasoContabilidadBean.lanzarAccion}" value="${msg['es.gossan.core.generic.button.send']}" update=":viewProcesosSistema:messagesCobrosContabilidadDialog,:viewProcesosSistema:procesoSistema, :viewProcesosSistema:pasoCobroContabilidadDialog" />
+                    <p:commandButton actionListener="#{cobroPasoContabilidadBean.cerrar()}" immediate="true" value="${msg['es.gossan.core.generic.button.cancel']}" update=":viewProcesosSistema:pasoCobroContabilidadDialog" />
+                </div>
+        </h:form>
+
+        <h:panelGroup layout="block" rendered="#{cobroPasoContabilidadBean.mostrarFicheros}" styleClass="separartor_10 separartor_bajo_10">
+            <h:form>
+                
+                <h:panelGroup layout="block" styleClass="separartor_20">
+                    <h:outputText value="${msg['es.gossan.gosbilling.cobro.paso.contabilidad.field.ficheros.hoy']}" />
+
+                    <p:dataTable var="item" value="#{cobroPasoContabilidadBean.ficheros}" styleClass="separartor_10"
+                        paginator="true" rows="5" paginatorPosition="bottom" currentPageReportTemplate="{currentPage}/{totalPages}" 
+                        paginatorTemplate="{PreviousPageLink} {PageLinks} {NextPageLink}"
+                        emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"
+                        paginatorAlwaysVisible="false">
+                        
+                        <p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.mostrar.csb.list.field.fichero']}">
+                            <h:outputText value="#{item.label}" />
+                        </p:column>
+                        
+                        <p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.mostrar.csb.list.field.descargar']}" styleClass="ancho_100">
+                            <center>
+                                <p:commandButton icon="ui-icon-arrowthickstop-1-s" actionListener="#{cobroPasoContabilidadBean.descargar}" ajax="false">
+                                        <f:attribute value="#{item}" name="ele"/>  
+                                        <p:fileDownload value="#{cobroPasoContabilidadBean.file}" />  
+                                </p:commandButton>
+                            </center>
+                        </p:column>
+                    </p:dataTable>
+                </h:panelGroup>
+                
+                <h:panelGroup layout="block" styleClass="separartor_20">
+                    <h:outputText value="${msg['es.gossan.gosbilling.cobro.paso.contabilidad.field.ficheros.posteriores']}" />
+                    <p:dataTable var="item" value="#{cobroPasoContabilidadBean.ficherosViejos}" styleClass="separartor_10"
+                        paginator="true" rows="5" paginatorPosition="bottom" currentPageReportTemplate="{currentPage}/{totalPages}" 
+                        paginatorTemplate="{PreviousPageLink} {PageLinks} {NextPageLink}"
+                        emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"
+                        paginatorAlwaysVisible="false">
+                        
+                        <p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.mostrar.csb.list.field.fichero']}">
+                            <h:outputText value="#{item.label}" />
+                        </p:column>
+                        
+                        <p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.mostrar.csb.list.field.descargar']}" styleClass="ancho_100">
+                            <center>
+                                <p:commandButton icon="ui-icon-arrowthickstop-1-s" actionListener="#{cobroPasoContabilidadBean.descargar}" ajax="false">
+                                        <f:attribute value="#{item}" name="ele"/>  
+                                        <p:fileDownload value="#{cobroPasoContabilidadBean.file}" />  
+                                </p:commandButton>
+                            </center>
+                        </p:column>
+                    </p:dataTable>
+                </h:panelGroup>
+                
+                
+                <div style="float: left;" class="separartor_10">
+                    <p:commandButton actionListener="#{cobroPasoContabilidadBean.cerrar()}" value="${msg['es.gossan.core.generic.button.cerrar']}" update=":viewProcesosSistema:pasoCobroContabilidadDialog" />
+                </div>
+            </h:form>
+        </h:panelGroup>
+    </p:dialog>
+
+</ui:fragment>

@@ -1,0 +1,40 @@
+<ui:composition template="wizard-ocomercial.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core"
+    xmlns:gos="http://java.sun.com/jsf/composite/components/comercial">
+
+    <ui:define name="wizardLoad">
+        <f:event listener="#{modificarServicioBean.onload}" type="preRenderView" />
+    </ui:define>
+
+    <!-- Contenido principal -->
+    <ui:define name="wizardBody">
+        
+        <p:accordionPanel value="#{modificarServicioBean.list}" var="item">
+          
+            <p:tab title="#{item.name}">
+                <h:panelGroup layout="block" styleClass="ui-messages ui-widget" rendered="#{not empty item.description}">
+                    <div class="ui-messages-warn ui-corner-all">
+                        <span class="ui-messages-warn-icon"></span>
+                        <ul>
+                            <li>
+                                <span class="ui-messages-warn-detail">
+                                    #{item.description}
+                                </span>
+                            </li>
+                        </ul>
+                    </div>
+                </h:panelGroup>
+                <gos:componenteModificarServicios bean="#{modificarServicioBean}" dto="#{item}"/>
+            </p:tab>
+        </p:accordionPanel>
+        
+    </ui:define>
+
+</ui:composition>
+
+

@@ -1,0 +1,71 @@
+<ui:composition template="wizard-ocomercial.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core"
+    xmlns:gos="http://java.sun.com/jsf/composite/components/comercial">
+
+
+    <ui:define name="wizardLoad">
+        <f:event listener="#{mostrarAgrupacionesBean.onload}" type="preRenderView" />
+    </ui:define>
+
+    <!-- Contenido principal -->
+    <ui:define name="wizardBody">
+    
+        <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.agrp.mssge']}" />
+
+        <h:panelGrid columns="2" styleClass="tabla_100" columnClasses="column_50, column_50">
+
+            <h:panelGroup layout="block" id="paquete">
+                <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.paquete.datos']}" style="font-weight: bold" />
+                <p:panelGrid columns="2" styleClass="table_style_no_border" style=" margin-left: 35px">
+                    <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.paquete.nombre']}" />
+                    <h:outputText value="#{ofertaComercialWorkFlow.paquete.name}" />
+    
+                    <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.paquete.vigencia']}" />
+                    <h:panelGroup layout="block">
+                        <h:outputText value="#{ofertaComercialWorkFlow.paquete.fecDesde}">
+                            <f:convertDateTime pattern="dd/MM/yyyy" />
+                        </h:outputText>
+                            -
+                            <h:outputText value="#{ofertaComercialWorkFlow.paquete.fecHasta}"
+                            rendered="#{not empty ofertaComercialWorkFlow.paquete.fecHasta}">
+                            <f:convertDateTime pattern="dd/MM/yyyy" />
+                        </h:outputText>
+                        <h:outputText value="..." rendered="#{empty ofertaComercialWorkFlow.paquete.fecHasta}" />
+                    </h:panelGroup>
+                </p:panelGrid>
+            </h:panelGroup>
+
+            <h:panelGroup layout="block" id="descuento">
+                <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.mostrar.oferta.titulo.datos.oferta']}" style="font-weight: bold" />
+                <p:panelGrid columns="2" styleClass="table_style_no_border" style=" margin-left: 35px">
+                    <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.paquete.nombre']}" />
+                    <h:outputText value="#{mostrarAgrupacionesBean.oferta.name}" />
+    
+                    <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.paquete.vigencia']}" />
+                    <h:panelGroup layout="block">
+                        <h:outputText value="#{mostrarAgrupacionesBean.oferta.descuentos[0].fecDesde}">
+                            <f:convertDateTime pattern="dd/MM/yyyy" />
+                        </h:outputText>
+                            -
+                            <h:outputText value="#{mostrarAgrupacionesBean.oferta.descuentos[0].fecHasta}"
+                                            rendered="#{not empty mostrarAgrupacionesBean.oferta.descuentos[0].fecHasta}">
+                            <f:convertDateTime pattern="dd/MM/yyyy" />
+                        </h:outputText>
+                        <h:outputText value="..." rendered="#{empty mostrarAgrupacionesBean.oferta.descuentos[0].fecHasta}" />
+                    </h:panelGroup>
+                </p:panelGrid>
+            </h:panelGroup>
+            
+        </h:panelGrid>
+
+        <gos:componenteOferta bean="#{mostrarAgrupacionesBean.oferta}" />
+    </ui:define>
+
+</ui:composition>
+
+

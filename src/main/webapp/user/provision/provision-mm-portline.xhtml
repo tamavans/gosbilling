@@ -1,0 +1,215 @@
+<ui:composition template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core" 
+    xmlns:sec="http://www.springframework.org/security/tags">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+        <div class="contenido_principal">
+
+            <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
+            
+            <h1>${msg['es.gossan.provision.mm.portline.title']}</h1>
+            <hr />
+            
+            <h:form id="formNewLine" rendered="#{not empty masMovilPortLineaBean.cliente}" >
+                <h:panelGroup layout="block" styleClass="ui-fluid">
+                       <br />
+                       <h2> ${msg['es.gossan.provision.mm.portline.datos.telefonia']} </h2>
+                       <p:panelGrid columns="2" layout="grid" columnClasses="ui-g-2, ui-g-10" id="cliOriginal" style="border:0px">
+                           
+                           <p:outputLabel value="${msg['es.gossan.provision.mm.portline.operador.donante']}" styleClass="campo_obligatorio" />
+                           <p:selectOneMenu value="#{masMovilPortLineaBean.dto.operadorDonante}" style="width:125px">
+                                <f:selectItems value="#{masMovilPortLineaBean.operadores}"/>
+                           </p:selectOneMenu>
+                           
+                           <p:outputLabel value="${msg['es.gossan.provision.mm.portline.telefono.donante']}"/>
+                           <p:inputText value="#{masMovilPortLineaBean.dto.telefono}" styleClass="campo_obligatorio" maxlength="12" type="number"/>
+                           
+                           <p:outputLabel value="${msg['es.gossan.provision.mm.portline.contrato.prepago.donante']}" styleClass="campo_obligatorio" />
+                           <p:selectBooleanButton  value="#{masMovilPortLineaBean.dto.prepago}" 
+                                onLabel="${msg['es.gossan.core.generic.si']}" offLabel="${msg['es.gossan.core.generic.no']}" style="width:60px" >
+                                <p:ajax update="inputIccidDonante" immediate="true" oncomplete="$('iccidDonante').val('');"></p:ajax>
+                                </p:selectBooleanButton>
+                           
+                           <p:outputLabel value="${msg['es.gossan.provision.mm.portline.iccid.donate']}" styleClass="campo_obligatorio" />
+                           <p:inputText value="#{masMovilPortLineaBean.dto.iccidDonante}" maxlength="40" disabled="#{not masMovilPortLineaBean.dto.prepago}"
+                                        styleClass="inputIccidDonante" id="inputIccidDonante"/>
+                           
+                           <p:outputLabel value="${msg['es.gossan.provision.mm.portline.iccid.new']}" styleClass="campo_obligatorio" />
+                           <p:inputText value="#{masMovilPortLineaBean.dto.iccid}" maxlength="40"/>
+                           
+                           <p:outputLabel value="${msg['es.gossan.provision.mm.newline.tarifa']}" styleClass="campo_obligatorio" />
+                           <p:selectOneMenu id="console" value="#{masMovilPortLineaBean.dto.codTarifa}" style="width:125px">
+                                <f:selectItems value="#{masMovilPortLineaBean.listaTarifas}"/>
+                                <p:ajax  update="gestionBonos" listener="#{masMovilPortLineaBean.handleBonos()}"/>
+                           </p:selectOneMenu>
+                            
+                           <p:outputLabel value="${msg['es.gossan.provision.mm.newline.bonos']}" />
+                           <p:panelGrid id="gestionBonos" columns="2" layout="grid" columnClasses="ui-g-3, ui-g-9" styleClass="noBorder">
+                               <p:outputLabel value="${msg['es.gossan.provision.mm.newline.bonos.defecto']}:" />
+                               <h:panelGroup rendered="#{not empty masMovilPortLineaBean.listaBonos}" >
+                                   <p:repeat value="#{masMovilPortLineaBean.listaBonos}" var="item">
+                                        <h:outputText value="#{item.value} " />
+                                   </p:repeat>
+                               </h:panelGroup>
+                               <h:outputText rendered="#{empty masMovilPortLineaBean.listaBonos}" 
+                                                value="${msg['es.gossan.core.generic.no.disponible']}" />
+                               
+                               <p:outputLabel value="${msg['es.gossan.provision.mm.newline.bonos.opc']}:" />
+                               <p:selectManyCheckbox id="bonoOpc" value="#{masMovilPortLineaBean.dto.bonosOPC}" layout="responsive" columns="3"
+                                    rendered="#{not empty masMovilPortLineaBean.listaBonosOpc}">
+                                    <f:selectItems value="#{masMovilPortLineaBean.listaBonosOpc}" />
+                               </p:selectManyCheckbox>
+                               <h:outputText rendered="#{empty masMovilPortLineaBean.listaBonosOpc}" 
+                                                value="${msg['es.gossan.core.generic.no.disponible']}" />
+                               
+                               <p:outputLabel value="${msg['es.gossan.provision.mm.newline.bonos.voz']}:" />
+                               <p:selectManyCheckbox id="bonoVoz" value="#{masMovilPortLineaBean.dto.bonosVOZ}" layout="responsive" columns="3"
+                                    rendered="#{not empty masMovilPortLineaBean.listaBonosVoz}">
+                                    <f:selectItems value="#{masMovilPortLineaBean.listaBonosVoz}" />
+                               </p:selectManyCheckbox>
+                               <h:outputText rendered="#{empty masMovilPortLineaBean.listaBonosVoz}" 
+                                                value="${msg['es.gossan.core.generic.no.disponible']}" />
+                               
+                               <p:outputLabel value="${msg['es.gossan.provision.mm.newline.bonos.datos']}:"  />
+                               <p:selectManyCheckbox id="bonoDatos" value="#{masMovilPortLineaBean.dto.bonosDAT}" layout="responsive" columns="3"
+                                    rendered="#{not empty masMovilPortLineaBean.listaBonosDatos}">
+                                    <f:selectItems value="#{masMovilPortLineaBean.listaBonosDatos}" />
+                               </p:selectManyCheckbox>
+                               <h:outputText rendered="#{empty masMovilPortLineaBean.listaBonosDatos}" 
+                                                value="${msg['es.gossan.core.generic.no.disponible']}" />
+                               
+                               <p:outputLabel value="${msg['es.gossan.provision.mm.newline.bonos.sms']}:"  />
+                               <p:selectManyCheckbox id="bonoSMS" value="#{masMovilPortLineaBean.dto.bonosSMS}" layout="responsive" columns="3"
+                                    rendered="#{not empty masMovilPortLineaBean.listaBonosSMS}">
+                                    <f:selectItems value="#{masMovilPortLineaBean.listaBonosSMS}" />
+                               </p:selectManyCheckbox>
+                               <h:outputText rendered="#{empty masMovilPortLineaBean.listaBonosSMS}" 
+                                                value="${msg['es.gossan.core.generic.no.disponible']}" />
+                                                
+                               <p:outputLabel value="${msg['es.gossan.provision.mm.newline.bonos.comp']}:"  />
+                               <p:selectManyCheckbox id="bonoComp" value="#{masMovilPortLineaBean.bonosComp}" layout="responsive" columns="3"
+                                    rendered="#{not empty masMovilPortLineaBean.listaBonosComp}">
+                                    <f:selectItems value="#{masMovilPortLineaBean.listaBonosComp}" />
+                               </p:selectManyCheckbox>
+                               <h:outputText rendered="#{empty masMovilPortLineaBean.listaBonosComp}" 
+                                                value="${msg['es.gossan.core.generic.no.disponible']}" />
+                           </p:panelGrid>
+                           
+                           <p:outputLabel value="${msg['es.gossan.provision.mm.portline.fecha']}" />
+                           <p:calendar  value="#{masMovilPortLineaBean.dto.fechaPortabilidad}"  locale="#{localeManager.language}"  showOn="button" pattern="dd/MM/yyyy" styleClass="ancho_fecha_100"  />
+                           
+                       </p:panelGrid>
+                       <br />
+                       <h2>${msg['es.gossan.provision.mm.portline.titular.datos_id_titular']}</h2>
+                       <p:panelGrid id="datos_titular" columns="2" layout="grid" columnClasses="ui-g-2, ui-g-10"  style="border:0px">
+                           
+                           <p:outputLabel value="${msg['es.gossan.provision.mm.portline.titular.tipo_id_fiscal']}" styleClass="campo_obligatorio" />
+                           <p:selectOneMenu id="tipfiscal" value="#{masMovilPortLineaBean.dto.tipoIdentificador}" style="width:125px">
+                                <f:selectItems value="#{masMovilPortLineaBean.tiposIdFiscal}"/>
+                                <p:ajax  update="datos_titular"/>
+                           </p:selectOneMenu>
+                           
+                           <p:outputLabel value="${msg['es.gossan.provision.mm.portline.titular.id_fiscal']}" styleClass="campo_obligatorio" />
+                           <p:inputText value="#{masMovilPortLineaBean.dto.identificadorFiscal}" maxlength="100" />
+                           
+                           <p:outputLabel value="${msg['es.gossan.provision.mm.portline.titular.nombre']}" styleClass="campo_obligatorio" 
+                                    rendered="#{masMovilPortLineaBean.dto.tipoIdentificador ne 'CIF'}"/>
+                           <p:inputText value="#{masMovilPortLineaBean.dto.name}" maxlength="50"
+                                     rendered="#{masMovilPortLineaBean.dto.tipoIdentificador ne 'CIF'}"/>
+                           
+                           <p:outputLabel value="${msg['es.gossan.provision.mm.portline.titular.apellido1']}" styleClass="campo_obligatorio" 
+                                    rendered="#{masMovilPortLineaBean.dto.tipoIdentificador ne 'CIF'}"/>
+                           <p:inputText value="#{masMovilPortLineaBean.dto.lastName1}" maxlength="50"
+                                     rendered="#{masMovilPortLineaBean.dto.tipoIdentificador ne 'CIF'}"/>
+                           
+                           
+                           <p:outputLabel value="${msg['es.gossan.provision.mm.portline.titular.apellido2']}" styleClass="campo_obligatorio" 
+                                    rendered="#{masMovilPortLineaBean.dto.tipoIdentificador ne 'CIF'}"/>
+                           <p:inputText value="#{masMovilPortLineaBean.dto.lastName2}" maxlength="50"
+                                    rendered="#{masMovilPortLineaBean.dto.tipoIdentificador ne 'CIF'}"/>
+                           
+                           <p:outputLabel value="${msg['es.gossan.provision.mm.portline.titular.empresa']}" styleClass="campo_obligatorio" 
+                                 rendered="#{masMovilPortLineaBean.dto.tipoIdentificador eq 'CIF'}" />
+                           <p:inputText value="#{masMovilPortLineaBean.dto.name}" maxlength="100"
+                                 rendered="#{masMovilPortLineaBean.dto.tipoIdentificador eq 'CIF'}"/>
+                           
+                           <p:outputLabel value="${msg['es.gossan.provision.mm.portline.titular.nacionalidad']}" styleClass="campo_obligatorio" />
+                           <p:selectOneMenu id="nacionalidad" value="#{masMovilPortLineaBean.dto.nacionalidad}" style="width:125px">
+                                <f:selectItems value="#{masMovilPortLineaBean.paises}" var="ele" itemLabel="#{ele.name}" itemValue="#{ele.id}"/>
+                           </p:selectOneMenu>
+                           
+                       </p:panelGrid>
+                       
+                       <br />
+                       <h2>${msg['es.gossan.provision.mm.portline.titular.datos_direccion_tit']}</h2>
+                       <p:panelGrid id="datos_direccion_titular" columns="2" layout="grid" columnClasses="ui-g-2, ui-g-10"  style="border:0px">
+                           <p:outputLabel value="${msg['es.gossan.provision.mm.portline.titular.direccion.pais']}" styleClass="campo_obligatorio" />
+                           <p:selectOneMenu id="pais" value="#{masMovilPortLineaBean.dto.addressCountry}" style="width:125px">
+                                <f:selectItems value="#{masMovilPortLineaBean.paises}"  var="ele" itemLabel="#{ele.name}" itemValue="#{ele.id}"/>
+                                <p:ajax listener="#{masMovilPortLineaBean.handleProvincia()}" update="dirProv, dirLoc"  />
+                           </p:selectOneMenu>
+                           
+                           <p:outputLabel value="${msg['es.gossan.provision.mm.portline.titular.direccion.provincia']}" styleClass="campo_obligatorio" />
+                           <p:selectOneMenu id="dirProv" value="#{masMovilPortLineaBean.dto.addressPostalTown}" style="width:125px">
+                                <f:selectItems value="#{masMovilPortLineaBean.provincias}"  var="ele" itemLabel="#{ele.name}" itemValue="#{ele.id}"/>
+                                <p:ajax listener="#{masMovilPortLineaBean.handleLocalidad()}" update="dirLoc"  />
+                           </p:selectOneMenu>
+                           
+                           <p:outputLabel value="${msg['es.gossan.provision.mm.portline.titular.direccion.localidad']}" styleClass="campo_obligatorio" />
+                           <p:selectOneMenu id="dirLoc" value="#{masMovilPortLineaBean.dto.addressTown}" style="width:125px">
+                                <f:selectItems value="#{masMovilPortLineaBean.localidades}"  var="ele" itemLabel="#{ele.name}" itemValue="#{ele.id}"/>
+                           </p:selectOneMenu>
+                           
+                           <h:outputLabel value="${msg['es.gossan.provision.mm.portline.titular.direccion.postalcode']}" />
+                           <p:inputText value="#{masMovilPortLineaBean.dto.addressPostalCode}" maxlength="5" />
+                           
+                           <h:outputLabel value="${msg['es.gossan.provision.mm.portline.titular.direccion.street']}" />
+                           <p:inputText value="#{masMovilPortLineaBean.dto.addressStreet}" maxlength="50" />
+                           
+                           <h:outputLabel value="${msg['es.gossan.provision.mm.portline.titular.direccion.num']}" />
+                           <p:inputText value="#{masMovilPortLineaBean.dto.addressNum}" maxlength="2" />
+                           
+                           
+                           <h:outputLabel value="${msg['es.gossan.provision.mm.portline.titular.direccion.piso']}" />
+                           <p:inputText value="#{masMovilPortLineaBean.dto.addressPiso}" maxlength="2" />
+                       </p:panelGrid>
+                       
+                </h:panelGroup>
+                <h:panelGroup id="botonera" styleClass="separartor_10" layout="block">
+                    <div style="float:left;">
+                        <p:commandButton value="#{msg['es.gossan.core.generic.button.cancel']}" styleClass="separartor_10" 
+                                                    process="@this"
+                                                    action="#{masMovilPortLineaBean.volver}"
+                                                    immediate="true"
+                                                    icon="ui-icon-close"   />
+                                                    
+                        <p:commandButton value="#{msg['es.gossan.provision.mm.portline.btn.portabilidad']}" 
+                                        action="#{masMovilPortLineaBean.altaPortabilidad()}" styleClass="separartor_10"
+                                        icon="ui-icon-check" update=":messages, :growl" 
+                                        type="submit" process="@form" 
+                                        widgetVar="mmNewLine"
+                                        onstart="PF('mmNewLine').disable();"
+                                        oncomplete="PF('mmNewLine').enable();" />
+                    </div>
+                    <div style="float: left;">
+                        <p:ajaxStatus style="width:16px;height:16px; margin-top: 10px; margin-left: 5px" id="ajaxStatusPanel">
+                            <f:facet name="start">
+                                <h:graphicImage value="/img/ajax-loader.gif" />
+                            </f:facet>
+                                    
+                            <f:facet name="complete">
+                                <h:outputText value="" />
+                            </f:facet>
+                        </p:ajaxStatus>
+                    </div>
+                 </h:panelGroup>
+            </h:form>
+        </div>
+    </ui:define>
+</ui:composition>

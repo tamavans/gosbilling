@@ -1,0 +1,142 @@
+<ui:composition template="../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html"
+    xmlns:sec="http://www.springframework.org/security/tags" 
+    xmlns:p="http://primefaces.org/ui">
+    
+      <!-- Contenido principal -->
+    <ui:define name="listado">
+        <div class="contenido_principal">
+            <h2>${msg['es.gossan.gosbilling.manager.user.title']}</h2>
+            <p>${msg['es.gossan.gosbilling.manager.user.description']}</p>
+            <h:form>
+            
+              <p:panelGrid columns="6" style="margin-bottom: 15px; width: 100%;" id="filterfield" >
+                        <f:facet name="header">
+                            <h:outputLabel value="${msg['es.gossan.core.generic.search.filter.field.title']}" />
+                        </f:facet>
+
+                        <h:outputLabel for="username" value="${msg['es.gossan.gosbilling.manager.user.filter.username']}" />
+                        <p:inputText id="username" value="#{userManager.filter.name}"
+                            label="${msg['es.gossan.gosbilling.manager.user.filter.username']}" />
+                        
+                        <h:outputLabel for="datasource" value="${msg['es.gossan.gosbilling.manager.user.filter.datasource']}"  rendered="#{userManager.userGossan}" />
+                        <p:inputText id="datasource" value="#{userManager.filter.access}"
+                            rendered="#{userManager.userGossan}" 
+                            label="${msg['es.gossan.gosbilling.manager.user.filter.datasource']}" />
+
+                        <h:outputLabel for="userEnable" value="${msg['es.gossan.gosbilling.manager.user.filter.enable']}" />
+                        <!--
+                        <p:selectBooleanButton id="userEnable" value="#{userManager.filter.enable}"
+                            label="${msg['es.gossan.gosbilling.manager.user.filter.enable']}" onLabel="${msg['es.gossan.core.generic.si']}"
+                            offLabel="${msg['es.gossan.core.generic.no']}" onIcon="ui-icon-check" offIcon="ui-icon-close" />
+                        -->
+                        <p:selectOneMenu id="userEnable" value="#{userManager.filter.enteroEnable}"
+                                label="${msg['es.gossan.gosbilling.manager.user.filter.enable']}">
+                            <f:selectItem itemLabel="${msg['es.gossan.gosbilling.manager.user.filter.select.todos']}" itemValue="-1" />
+                            <f:selectItem itemLabel="${msg['es.gossan.gosbilling.manager.user.filter.select.activos']}" itemValue="1" />
+                            <f:selectItem itemLabel="${msg['es.gossan.gosbilling.manager.user.filter.select.no.activos']}" itemValue="0" />
+                        </p:selectOneMenu>
+                 </p:panelGrid>
+                 
+                 <h:panelGroup layout="block" style="margin-bottom: 15px;">  
+                            <p:commandButton value="${msg['es.gossan.core.generic.search.command']}" actionListener="#{userManager.search}"
+                                icon="ui-icon-search" update="list" />
+                            <p:commandButton value="${msg['es.gossan.core.generic.search.clean']}" actionListener="#{userManager.clean}"
+                                icon="ui-icon-bookmark" update="filterfield, list" />
+                 </h:panelGroup>
+
+                   
+
+                    <h:panelGroup id="list" layout="block">
+                         
+                        
+                        <p:confirmDialog id="confirmDialog" message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
+                            style="top:200px !important;"
+                            header="${msg['es.gossan.core.generic.panel.confirmation.title']}" severity="alert" widgetVar="confirmation">
+                            <p:commandButton id="confirm" value="${msg['es.gossan.core.generic.si']}" update="list" oncomplete="PF('confirmation').hide()"
+                                actionListener="#{userManager.delete}" />
+                            <p:commandButton id="decline" value="${msg['es.gossan.core.generic.no']}" onclick="PF('confirmation').hide()" type="button" />
+                        </p:confirmDialog>
+                    
+                        <p:treeTable id="tableTree" 
+                                    emptyMessage="${msg['es.gossan.core.generic.search.noResult']}"
+                                    value="#{userManager.root}" var="item" selectionMode="single" 
+                                    selection="#{userManager.element}" 
+                                    rowKey="#{item.id}">
+
+                            <!-- f:facet name="header">
+                                <h:outputLabel value="${msg['es.gossan.gosbilling.manager.user.table.title']}"  rendered="#{not userManager.emptyList}" />
+                            </f:facet -->
+                            <!-- p:ajax event="rowDblselect" listener="#{userManager.onRowDblselect}" / --> 
+
+                            <p:column style="width:200px" rendered="#{not userManager.emptyList}">
+                                <f:facet name="header">
+                                    <h:outputLabel value="${msg['es.gossan.gosbilling.manager.user.table.column.name']}" />
+                                </f:facet>
+                                <h:outputText value="#{item.data.name}" rendered="#{item.user}" />
+                                <h:outputText value="#{item.data.groupName}" rendered="#{item.group}" />
+                                <h:outputText value="-" rendered="#{item.authority}" />
+                            </p:column>
+
+                            <p:column style="width:250px" rendered="#{not userManager.emptyList}">
+                                <f:facet name="header">
+                                    <h:outputLabel value="${msg['es.gossan.gosbilling.manager.user.table.column.permissions']}" />
+                                </f:facet>
+                                <h:outputText value="#{item.sumary}" rendered="#{item.user}" />
+                                <h:outputText value="" rendered="#{item.group}" />
+                                <h:outputText value="#{item.data.perm}" rendered="#{item.authority}" />
+                            </p:column>
+
+                             <p:column>
+                                <f:facet name="header">
+                                    <h:outputLabel value="${msg['es.gossan.gosbilling.create.form.field.personalName']}" />
+                                </f:facet>
+                                <h:outputText value="#{item.data.personalName}" />
+                            </p:column>
+                            
+                            <p:column style="width:100px" rendered="#{not userManager.emptyList}">
+                                <f:facet name="header">
+                                    <h:outputLabel value="${msg['es.gossan.gosbilling.manager.user.table.column.enable']}" />
+                                </f:facet>
+                                <h:outputText value="${msg['es.gossan.core.generic.si']}" rendered="#{item.user and item.data.enable}" />
+                                <h:outputText value="${msg['es.gossan.core.generic.no']}" rendered="#{item.user and not item.data.enable}" />
+                                <h:outputText value="" rendered="#{item.group}" />
+                                <h:outputText value="" rendered="#{item.authority}" />
+                            </p:column>
+
+                            <p:column style="width:150px" rendered="#{not userManager.emptyList}">
+                                <f:facet name="header">
+                                    <h:outputLabel value="${msg['es.gossan.gosbilling.manager.user.table.column.access']}" />
+                                </f:facet>
+                                <h:outputText value="#{item.data.access}" rendered="#{item.user}" />
+                                <h:outputText value="" rendered="#{item.group}" />
+                                <h:outputText value="" rendered="#{item.authority}" />
+                            </p:column>
+                        </p:treeTable>
+                        
+                        <p:contextMenu for="tableTree">
+                            <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.add']}" icon="ui-icon-plus" action="/admin/cu-user?faces-redirect=true&amp;alta=true" ajax="false" />
+                            <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.modify']}" icon="ui-icon-pencil" action="#{userManager.editElement}" ajax="false" />
+                            <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.delete']}" icon="ui-icon-trash" onclick="PF('confirmation').show()" />
+                            <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.enable']}" icon="ui-icon-unlocked"
+                                actionListener="#{userManager.enable}" update="list" />
+                            <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.disable']}" icon="ui-icon-locked"
+                                actionListener="#{userManager.disable}" update="list" />
+                                
+                            <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.rules']}" icon="ui-icon-wrench" action="#{userManager.modifyProfile}" ajax="false"  />
+                            <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.domain']}" icon="ui-icon-flag"  action="#{userManager.modifyDomains}" ajax="false"  />
+    
+                            <!-- Acceder a los permisos -->
+                        </p:contextMenu>
+                    </h:panelGroup>
+                    
+            </h:form>
+        </div>
+    </ui:define>
+
+</ui:composition>
+
+

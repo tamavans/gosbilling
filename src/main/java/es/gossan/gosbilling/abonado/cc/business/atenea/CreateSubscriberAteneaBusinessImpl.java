@@ -1,0 +1,118 @@
+package es.gossan.gosbilling.abonado.cc.business.atenea;
+
+import java.util.Optional;
+
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.transaction.annotation.Transactional;
+
+import es.gossan.core.business.exception.BusinessException;
+import es.gossan.core.business.exception.BusinessInternalException;
+import es.gossan.core.business.exception.RuleException;
+import es.gossan.core.user.bean.DomainDTO;
+import es.gossan.core.utils.FinalKeyPropertiesEnum;
+import es.gossan.core.utils.UtilsMessagesEnum;
+import es.gossan.gosbilling.abonado.cc.business.IAbonadoAtributoCCBusiness;
+import es.gossan.gosbilling.abonado.cc.business.IAbonadosCCBusiness;
+import es.gossan.gosbilling.abonado.cc.dto.AbonadoAtributoCCDTO;
+import es.gossan.gosbilling.abonado.cc.dto.AbonadoLockStatus;
+import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
+import es.gossan.gosbilling.clientes.cc.business.IClienteCCBusiness;
+import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
+import es.gossan.gosbilling.integration.atenea.CreateAteneaFactory;
+import es.gossan.gosbilling.param.cc.business.Constantes;
+import es.gossan.it.atenea.AteneaDataException;
+import es.gossan.it.atenea.AteneaServiceFactory;
+import es.gossan.it.atenea.model.ResponseTransaction;
+import es.gossan.it.atenea.model.line.create.CreateAdditionalLine;
+import es.gossan.it.atenea.model.line.create.CreateLine;
+import es.gossan.it.atenea.model.line.create.CreateSubscriberLine;
+import es.gossan.it.atenea.service.line.CreateLineService;
+
+@Transactional(rollbackFor = BusinessInternalException.class)
+public class CreateSubscriberAteneaBusinessImpl implements CreateSubscriberAteneaBusiness {
+
+    /**
+     * 
+     */
+    private static final long serialVersionUID = 1115790693625371939L;
+
+    private CreateAteneaFactory createAteneaFactory;
+    private IClienteCCBusiness clienteCCBusiness;
+    private IAbonadosCCBusiness abonadosCCBusiness;
+    private IAbonadoAtributoCCBusiness abonadoAtributoCCBusiness;
+
+    @Transactional(rollbackFor = BusinessInternalException.class)
+    public void create(AbonadosCCDTO subscriber, CreateSubscriberLine ateneaLine) throws RuleException, BusinessException {
+
+        Optional<DomainDTO> domain = clienteCCBusiness.obtenerDominio(new ClienteCCDTO(subscriber.getCliente().getId()));
+
+        Optional<AteneaServiceFactory> service = createAteneaFactory.getInstance(domain);
+
+        if (!service.isPresent())
+            throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGES_ATENEA_NOT_CONFIG));
+
+        AbonadosCCDTO createSubscriber = null;
+        if (subscriber.getId() == null) {
+            createSubscriber = abonadosCCBusiness.create(subscriber);
+        } else {
+            createSubscriber = abonadosCCBusiness.findById(new AbonadosCCDTO(subscriber.getId()));
+            createSubscriber.setAtributos(subscriber.getAtributos());
+            createSubscriber.addAttribute(Constantes.ATRIBUTO_MOVIL_MIGRATED_OFFER_ID, subscriber.getPaquete().getId().toString());
+            createSubscriber.setLockStatus(AbonadoLockStatus.MIGRATING.value());
+
+            abonadosCCBusiness.modify(createSubscriber);
+        }
+        ResponseTransaction transaction = sendAteneaLine(service.get().createCreateLineService(), ateneaLine);
+
+        updateTransactionInfo(createSubscriber, transaction);
+
+    }
+
+    private ResponseTransaction sendAteneaLine(CreateLineService ateneaCreateServiceLine, CreateSubscriberLine ateneaLine) throws RuleException {
+        ResponseTransaction transaction = null;
+        try {
+            if (ateneaLine instanceof CreateLine) {
+                transaction = ateneaCreateServiceLine.create((CreateLine) ateneaLine);
+            } else {
+                transaction = ateneaCreateServiceLine.createAdditionalLine((CreateAdditionalLine) ateneaLine);
+            }
+        } catch (AteneaDataException e) {
+            throw new RuleException(e.getMessage(), e);
+        }
+        if (transaction == null || StringUtils.isBlank(transaction.getTransactionId())) {
+            throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGES_ATENEA_NOT_AVAILABLE));
+        }
+        return transaction;
+    }
+
+    private void updateTransactionInfo(AbonadosCCDTO subscriber, ResponseTransaction transaction) throws BusinessException, RuleException {
+
+        abonadoAtributoCCBusiness
+                .persistir(new AbonadoAtributoCCDTO(subscriber.getId(), Constantes.ATRIBUTO_MOVIL_ORDEN_ID, transaction.getTransactionId()));
+
+        if (subscriber.getSubscribersChild() != null && !subscriber.getSubscribersChild().isEmpty()) {
+            for (AbonadosCCDTO child : subscriber.getSubscribersChild()) {
+                child.addAttribute(Constantes.ATRIBUTO_MOVIL_ORDEN_ID, transaction.getTransactionId());
+                abonadoAtributoCCBusiness
+                        .persistir(new AbonadoAtributoCCDTO(child.getId(), Constantes.ATRIBUTO_MOVIL_ORDEN_ID, transaction.getTransactionId()));
+            }
+        }
+    }
+
+    public void setCreateAteneaFactory(CreateAteneaFactory createAteneaFactory) {
+        this.createAteneaFactory = createAteneaFactory;
+    }
+
+    public void setClienteCCBusiness(IClienteCCBusiness clienteCCBusiness) {
+        this.clienteCCBusiness = clienteCCBusiness;
+    }
+
+    public void setAbonadosCCBusiness(IAbonadosCCBusiness abonadosCCBusiness) {
+        this.abonadosCCBusiness = abonadosCCBusiness;
+    }
+
+    public void setAbonadoAtributoCCBusiness(IAbonadoAtributoCCBusiness abonadoAtributoCCBusiness) {
+        this.abonadoAtributoCCBusiness = abonadoAtributoCCBusiness;
+    }
+
+}

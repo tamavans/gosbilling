@@ -1,0 +1,104 @@
+<ui:composition template="../user/home.xhtml" xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" xmlns:h="http://java.sun.com/jsf/html" xmlns:p="http://primefaces.org/ui">
+
+    <!-- Contenido principal -->
+    <ui:define name="contenido_principal">
+        <h2>#{msg['es.gossan.gosbilling.group.manager.title']}</h2>
+        <p>#{msg['es.gossan.gosbilling.group.manager.description']}</p>
+
+        <p:growl id="growl" showDetail="true" life="3000" showSummary="false" />
+        <h:panelGroup layout="block">
+            <div style="float: left; width: 50%;">
+                <br />
+                <h:form>
+                    <p:panelGrid id="formCreateGroup" columns="2" style="float: left; width: 80%;">
+                        <f:facet name="header"> #{msg['es.gossan.gosbilling.group.manager.field.group.title']} </f:facet>
+    
+                        <h:outputLabel for="fgroup" value="#{msg['es.gossan.gosbilling.group.manager.field.group']}" />
+                        <p:inputText value="#{groupManager.nameGroup}" id="fgroup" required="true"
+                            label="${msg['es.gossan.gosbilling.group.manager.field.group']}" maxlength="50"/>
+    
+                        <f:facet name="footer">
+                            <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" actionListener="#{groupManager.save}"
+                                icon="ui-icon-check" update="formCreateGroup, :growl, :ftree:tree" />
+                        </f:facet>
+                    </p:panelGrid>
+                </h:form>
+            </div>
+            <div style="float: right; width: 50%;">
+                <h:form id="ftree" onkeypress="return checkEnter(event)">
+                    
+                    <p:confirmDialog id="confirmDialog" message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
+                        style="top: 200px !important;"
+                        header="${msg['es.gossan.core.generic.panel.confirmation.title']}" severity="alert" widgetVar="confirmation">
+                        <p:commandButton id="confirm" value="${msg['es.gossan.core.generic.si']}" update="tree" oncomplete="PF('confirmation').hide()"
+                            actionListener="#{groupManager.delete}" immediate="true" />
+                        <p:commandButton id="decline" value="${msg['es.gossan.core.generic.no']}" onclick="PF('confirmation').hide()" type="button" />
+                    </p:confirmDialog>
+                    
+                    <h:panelGroup layout="block" style="max-height: 300px; overflow-y: scroll; overflow-x: hidden;">
+                        <p:tree value="#{groupManager.root}" 
+                                var="node" id="tree" 
+                                selectionMode="single" selection="#{groupManager.element}"
+                            
+                            style="width: 100%;" styleClass="ui-state-active">
+        
+                            <p:treeNode type="group" icon="ui-icon-wrench">
+                                <h:outputText value="#{node.group}" />
+                            </p:treeNode>
+        
+                            <p:treeNode type="perm" icon="ui-icon-gear">
+                                <h:outputText value="#{node.authority}" />
+                            </p:treeNode>
+                        </p:tree>
+                        <p:contextMenu for="tree">
+                            <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.add']}" 
+                                update="tree,:ftree:fgroup" icon="ui-icon-plus"
+                                actionListener="#{groupManager.loadCombo}"
+                                onsuccess="PF('pAltaAutorizacion').show()" />
+                            <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.delete']}" icon="ui-icon-trash"
+                                onclick="PF('confirmation').show()" />
+                        </p:contextMenu>
+                    </h:panelGroup>
+    
+                    <p:dialog id="dialog" header="${msg['es.gossan.gosbilling.group.manager.popup.title']}" 
+                        widgetVar="pAltaAutorizacion" modal="true" draggable="false"
+                        width="500" height="300" resizable="false">
+                            
+                            <h:panelGrid columns="1" width="100%">
+                               <h:outputText  value="#{msg['es.gossan.core.generic.search.select']}" styleClass="resaltar" />
+                               <!-- 
+                                    <h:outputText  value="#{msg['es.gossan.gosbilling.group.manager.field.auth']}" styleClass="resaltar" />
+                                    <h:outputText value="#{msg['es.gossan.gosbilling.group.manager.field.auth.title']}" styleClass="resaltar" />
+                                -->
+                               
+                               <h:panelGroup layout="block">
+                                    <p:selectManyCheckbox id="fgroup"  
+                                         layout="pageDirection" 
+                                         value="#{groupManager.selectedAutorization}" 
+                                         style="width: 100%">
+                                        <f:selectItems value="#{groupManager.authorization}" />
+                                    </p:selectManyCheckbox>
+                               </h:panelGroup>
+                               
+                            </h:panelGrid>
+                            
+                            <h:panelGrid columns="1" width="100%" style="margin-top: 15px;">
+                               <h:outputText  value="#{msg['es.gossan.core.generic.button.crear']}" styleClass="resaltar" />
+                               <p:inputText value="#{groupManager.nameAuthority}" maxlength="40"/>
+                               
+                               <p:commandButton value="#{msg['es.gossan.core.generic.button.assign']}" actionListener="#{groupManager.addAuthority}"
+                                    style="margin-top: 15px;"
+                                    icon="ui-icon-check" update=":growl, :ftree:dialog, :ftree:tree" oncomplete="PF('pAltaAutorizacion').hide()" />
+                            </h:panelGrid>
+                    </p:dialog>
+                </h:form>
+            </div>
+        </h:panelGroup>
+
+
+
+    </ui:define>
+
+</ui:composition>
+

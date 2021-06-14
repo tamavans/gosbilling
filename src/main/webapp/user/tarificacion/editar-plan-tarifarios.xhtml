@@ -1,0 +1,143 @@
+<ui:composition template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html"
+    xmlns:sec="http://www.springframework.org/security/tags" 
+    xmlns:p="http://primefaces.org/ui">
+    
+      <!-- Contenido principal -->
+    <ui:define name="listado">
+        <div class="contenido_principal">
+            
+            <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
+                        
+            <f:subview rendered="#{editarPlanTarifBean.sales}">
+                <h2>${msg['es.gossan.gosbilling.tarificacion.editar.plan.tarifario.title']}</h2>
+            </f:subview>
+            <f:subview rendered="#{not editarPlanTarifBean.sales}">
+                <h2>${msg['es.gossan.gosbilling.tarificacion.editar.plan.tarifario.title.coste']}</h2>
+            </f:subview>
+            
+            <p>${msg['es.gossan.gosbilling.tarificacion.editar.plan.tarifario.nota']}</p>
+            <p>${msg['es.gossan.gosbilling.tarificacion.editar.plan.tarifario.nota2']}</p>
+            
+            
+            <!-- Filtros -->
+            <h:panelGroup layout="block" style="display: block;">
+                
+                <h:form  id="panelResultados" onkeypress="return checkEnter(event)">
+                    
+                    <h:panelGrid columns="2" styleClass="separartor_bajo_15">
+                        <h:outputText value="#{msg['es.gossan.gosbilling.tarificacion.editar.plan.tarifario.field.plan']}: "  styleClass="resaltar" />
+                        <h:outputText value="#{editarPlanTarifBean.plan.name}" />
+
+                        <h:outputText value="#{msg['es.gossan.gosbilling.tarificacion.editar.plan.tarifario.field.producto']}: " styleClass="resaltar" />
+                        <h:outputText value="#{editarPlanTarifBean.plan.producto.name}" />
+                        
+                        <h:outputText value="${msg['es.gossan.gosbilling.tarificacion.editar.plan.tarifario.estado']}:" />
+                        <p:ajaxStatus style="width:16px;height:16px; margin-top: 3px; margin-left: 5px" id="ajaxStatusPanel">
+                            <f:facet name="start">
+                                <h:graphicImage value="/img/ajax-loader.gif" />
+                            </f:facet>
+                                    
+                            <f:facet name="complete">
+                                <h:outputText value=" " />
+                            </f:facet>
+                        </p:ajaxStatus>
+                        
+                    </h:panelGrid>
+                    
+                    <h:panelGroup layout="block" styleClass="ui-messages ui-widget" rendered="#{editarPlanTarifBean.error}">
+                        <div class="ui-messages-warn ui-corner-all">
+                            <span class="ui-messages-warn-icon"></span>
+                            <ul>
+                                <li>
+                                    <span class="ui-messages-warn-detail">
+                                        ${msg['es.gossan.gosbilling.tarificacion.editar.plan.tarifario.msg.falta.tip.llamada']}
+                                    </span>
+                                </li>
+                            </ul>
+                        </div>
+                    </h:panelGroup>
+                    
+                    <p:dataTable id="listadoImportes" var="item" value="#{editarPlanTarifBean.list}" 
+                                paginator="false" 
+                                editable="true"
+                                emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}" 
+                                sortMode="multiple"
+                                filteredValue="#{editarPlanTarifBean.filteredItems}"
+                                rendered="#{not editarPlanTarifBean.error}">
+                                
+                                
+                            <p:column headerText="" >
+                                <h:outputText value="#{item.id}" />
+                            </p:column>
+
+                            <p:column headerText="${msg['es.gossan.gosbilling.tarificacion.editar.plan.tarifario.field.tipllamada']}"
+                                sortBy="#{item.tipollamada.name}" filterBy="#{item.tipollamada.name}" filterMatchMode="contains">
+                                <h:outputText value="#{item.tipollamada.name}" />
+                            </p:column>
+                            
+                            <p:column headerText="${msg['es.gossan.gosbilling.tarificacion.editar.plan.tarifario.field.tarifa']}"
+                                sortBy="#{item.tarifa.name}" filterBy="#{item.tarifa.name}" filterMatchMode="contains">
+                                <h:outputText value="#{item.tarifa.name}" />
+                            </p:column>
+                            
+                            <p:column headerText="${msg['es.gossan.gosbilling.tarificacion.editar.plan.tarifario.field.franhora']}"
+                                sortBy="#{item.franHorariaAsociada.name}" filterBy="#{item.franHorariaAsociada.name}" filterMatchMode="contains">
+                                <h:outputText value="#{item.franHorariaAsociada.name}" />
+                            </p:column>
+                            
+                            <!-- 
+                            <p:column headerText="${msg['es.gossan.gosbilling.tarificacion.editar.plan.tarifario.field.francons']}"
+                                sortBy="#{item.consumo.name}" filterBy="#{item.consumo.name}" filterMatchMode="contains">
+                                <h:outputText value="#{item.consumo.name}" />
+                            </p:column>
+                             -->
+                            
+                            <p:column headerText="${msg['es.gossan.gosbilling.tarificacion.editar.plan.tarifario.field.importe']}">
+                                <p:inputText value="#{item.impFraccion}" styleClass="ancho_75"
+                                             label="${msg['es.gossan.gosbilling.tarificacion.editar.plan.tarifario.field.importe']}">
+                                    <f:converter converterId="es.gossan.converter.cinco.decimales" />
+                                </p:inputText>
+                            </p:column>
+                            
+                            <p:column headerText="${msg['es.gossan.gosbilling.tarificacion.editar.plan.tarifario.field.establecimiento']}">
+                                <p:inputText value="#{item.redondeo.dto.impEstablecimiento}" styleClass="ancho_75"
+                                            label="${msg['es.gossan.gosbilling.tarificacion.editar.plan.tarifario.field.establecimiento']}">
+                                    <f:converter converterId="es.gossan.converter.cinco.decimales" />
+                                </p:inputText>
+                                
+                                <!-- 
+                                <h:outputText value=" ${msg['es.gossan.gosbilling.tarificacion.editar.plan.tarifario.field.establecimiento.generico']}" rendered="#{not empty item.redondeo.dto.impGenerico}" />
+                                <h:outputText value=" (" rendered="#{not empty item.redondeo.dto.impGenerico}" />
+                                <h:outputText value="#{item.redondeo.dto.impGenerico}" rendered="#{not empty item.redondeo.dto.impGenerico}"
+                                        converter="es.gossan.converter.cinco.decimales"  />
+                                <h:outputText value=")" rendered="#{not empty item.redondeo.dto.impGenerico}" />
+                                -->
+                            </p:column>
+                            
+                    </p:dataTable>
+                    
+                <h:panelGroup layout="block" styleClass="separartor_10 separartor_bajo_10 botonera">
+
+                    <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" 
+                            action="#{editarPlanTarifBean.guardar}" 
+                            rendered="#{not editarPlanTarifBean.error and not empty editarPlanTarifBean.list}"
+                            icon="ui-icon-check" update=":messages, :growl" />
+                    
+                    <p:commandButton value="#{msg['es.gossan.core.generic.button.back']}"
+                            ajax="false"
+                            action="/user/tarificacion/buscar-plan-tarifarios?faces-redirect=true" icon="ui-icon-arrow-1-w"    />
+                </h:panelGroup>
+                    
+                    <div class="separartor_10">   </div>
+                    
+                    
+                </h:form> 
+            </h:panelGroup>
+            
+        </div>
+    </ui:define>
+</ui:composition>

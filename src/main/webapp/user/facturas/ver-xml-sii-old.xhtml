@@ -1,0 +1,95 @@
+<ui:composition template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core" 
+    xmlns:sec="http://www.springframework.org/security/tags"
+    xmlns:gos="http://java.sun.com/jsf/composite/components/clientes">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+        
+        <p:growl id="growl" showDetail="true" life="10000" showSummary="false" />
+        
+        <h1>${msg['es.gossan.gosbilling.sii.manual.ver.xml.title']}</h1>
+        
+        <h:form id="formGenerarSII">
+        
+             <p:panelGrid columns="5" layout="grid">
+            
+                <h:outputText value="${msg['es.gossan.gosbilling.sii.manual.data.fechaDesde']}:" />
+                <p:calendar locale="#{localeManager.language}" value="#{verSIIBean.minFecha}" 
+                            showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100" />
+                
+                <h:outputText value="${msg['es.gossan.gosbilling.sii.manual.data.fechaHasta']}:" />
+                <p:calendar locale="#{localeManager.language}" value="#{verSIIBean.maxFecha}" 
+                			showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100" />
+        
+                <h:outputText value="#{msg['es.gossan.gosbilling.sii.manual.generar']} / #{msg['es.gossan.gosbilling.sii.manual.recibir']}:" />
+                <p:selectOneMenu value="#{verSIIBean.tipo}">
+	                <f:selectItem itemLabel="${msg['es.gossan.gosbilling.sii.manual.generar']}" itemValue="0"/>
+	                <f:selectItem itemLabel="${msg['es.gossan.gosbilling.sii.manual.recibir']}" itemValue="1"/>
+                </p:selectOneMenu>
+                
+                <p:commandButton value="${msg['es.gossan.core.generic.search.command']}" 
+                                actionListener="#{verSIIBean.buscarRegistros()}"
+                                update=":messages, :growl, daTaFile" />            
+             </p:panelGrid>
+             
+             
+             <p:dataTable var="item"  id="daTaFile"
+             			value="#{aeatManualSIIBean.ficheros}" 
+             			styleClass="separartor_10" 
+                        paginator="false"  
+                        emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}">
+                        
+                        <p:column headerText="#">
+                            <h:outputText value="#{item.id}" />
+                        </p:column>
+                        
+                        <p:column headerText="${msg['es.gossan.gosbilling.sii.manual.data.fichero']}">
+                            <h:outputText value="#{item.fichero}" />
+                        </p:column>
+                        
+                        <p:column headerText="${msg['es.gossan.gosbilling.sii.manual.data.fecha']}">
+                            <h:outputText value="#{item.fecIntro}">
+                            	<f:convertDateTime pattern="dd/MM/yyyy"/>
+                            </h:outputText>
+                        </p:column>
+                        
+             </p:dataTable>
+             
+             <h:panelGrid id="datosDelFichero">
+             	<p:dataTable var="item"  
+             			value="#{verSIIBean.generados}" 
+             			styleClass="separartor_10" 
+                        paginator="false"
+                        rendered="#{not empty verSIIBean.generados}"  
+                        emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}">
+                        
+                        <p:column headerText="#">
+                            <h:outputText value="#{item.id}" />
+                        </p:column>
+                        
+             	</p:dataTable>
+             	
+             	<p:dataTable var="item"  
+             			value="#{verSIIBean.recibidos}" 
+             			styleClass="separartor_10" 
+                        paginator="false"
+                        rendered="#{not empty verSIIBean.recibidos}"  
+                        emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}">
+                        
+                        <p:column headerText="#">
+                            <h:outputText value="#{item.id}" />
+                        </p:column>
+                        
+             	</p:dataTable>
+             </h:panelGrid>
+            
+        </h:form>
+            
+    </ui:define>
+</ui:composition>

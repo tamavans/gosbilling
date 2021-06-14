@@ -1,0 +1,230 @@
+<ui:composition template="../../layout/template-view.xhtml" xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core" 
+    xmlns:gos="http://java.sun.com/jsf/composite/components/facturacion"
+    xmlns:sec="http://www.springframework.org/security/tags"
+    xmlns:goscli="http://java.sun.com/jsf/composite/components/clientes"
+    xmlns:gosalm="http://java.sun.com/jsf/composite/components/almacen">
+
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+        <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
+            
+        <f:subview id="viewCargosExtras" rendered="#{not empty cargosManagerBean.cliente}">
+            
+            <div class="contenido_principal" style="min-height: 750px">
+                <h2><h:outputText value="${msg['es.gossan.gosbilling.cargos.extra.title']}" /></h2>
+                
+                <div style="width: 100%; clear: both;" class="separartor_bajo_10">
+                    <h:form>
+                        <goscli:vercliente bean="#{cargosManagerBean.cliente}"  
+                                    actionListener="#{cargosManagerBean.redireccionCliente}" 
+                                    action="#{cargosManagerBean.redireccion}"
+                                    showActions="false" />
+                    </h:form>
+                </div>
+                
+                <h:outputText value="${msg['es.gossan.gosbilling.cargos.extra.subtitle']}" styleClass="resaltar separador_izq_15 separartor_bajo_10" style="display: block;" />
+                
+                <h:form id="fdeshacer">
+                    <p:commandLink rendered="#{cargosManagerBean.showDeshacer}" 
+                            update=":viewCargosExtras:fdeshacer,  :viewCargosExtras:cuForm"  
+                            styleClass="separador_izq_15 separartor_bajo_10"
+                            style="display:block"
+                            value="${msg['es.gossan.core.generic.link.deshacer']}" 
+                            actionListener="#{cargosManagerBean.deshacer}" />
+                </h:form>
+                
+                <div style="width: 100%; clear: both;">
+                    <h:form id="cuForm" onkeypress="return checkEnter(event)">
+                        
+                        <p:confirmDialog id="confirmDialog" message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
+                            header="${msg['es.gossan.core.generic.panel.confirmation.title']}" severity="alert" widgetVar="confirmation">
+                            <p:commandButton id="confirm" value="${msg['es.gossan.core.generic.si']}" 
+                                update=":viewCargosExtras:cuForm:list, :viewCargosExtras:fdeshacer, :growl, :messages" 
+                                oncomplete="PF('confirmation').hide()"
+                                actionListener="#{cargosManagerBean.eliminar}" />
+                            <p:commandButton id="decline" value="${msg['es.gossan.core.generic.no']}" onclick="PF('confirmation').hide()" type="button" />
+                        </p:confirmDialog>
+                        
+                       
+                        
+                        <p:dataTable id="list" var="item" value="#{cargosManagerBean.cargos}" styleClass="separartor_bajo_10"
+                                emptyMessage="${msg['es.gossan.core.generic.search.sinDatos']}">
+                               
+                            <p:column headerText="${msg['es.gossan.gosbilling.cargos.extra.field.periodo']}" width="280">
+                                <p:selectOneMenu value="#{item.periodo.id}" styleClass="width_270_combo_force"
+                                    rendered="#{sec:areAnyGranted('GESTIONAR_CARGOS_EXTRA') and (empty item.numFactinterno or item.numFactinterno == 0)
+                                                and ( not cargosManagerBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) 
+                                                }">  
+                                    <f:selectItems value="#{cargosManagerBean.comboPeriodos}" />
+                                </p:selectOneMenu>    
+                                <h:panelGroup rendered="#{not sec:areAnyGranted('GESTIONAR_CARGOS_EXTRA') 
+                                                            or (not empty item.numFactinterno and item.numFactinterno != 0) 
+                                                            or ( cargosManagerBean.bloqueado and not sec:areAllGranted('EDITAR_EN_BLOQUEO') )}">
+                                    <h:outputText value="#{item.periodo}" converter="es.gossan.gosbilling.converter.periodo.nombre" />
+                                    <!-- 
+                                    <ui:repeat var="ele" value="#{cargosManagerBean.comboPeriodos}">
+                                        <h:outputText value="#{ele.label}" rendered="#{item.periodo.id == ele.value}" />
+                                    </ui:repeat>
+                                     -->
+                                </h:panelGroup>
+                            </p:column>  
+                            
+                            <p:column headerText="${msg['es.gossan.gosbilling.cargos.extra.field.fechas']}" width="120">
+                                 <p:calendar locale="#{localeManager.language}" value="#{item.fecCargos}" showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_75" 
+                                            rendered="#{sec:areAnyGranted('GESTIONAR_CARGOS_EXTRA') 
+                                                        and (empty item.numFactinterno or item.numFactinterno == 0)
+                                                        and ( not cargosManagerBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) 
+                                                        }" />
+                            
+                                 <h:outputText value="#{item.fecCargos}"  
+                                                rendered="#{not sec:areAnyGranted('GESTIONAR_CARGOS_EXTRA')  
+                                                                or (not empty item.numFactinterno and item.numFactinterno != 0)
+                                                                or ( cargosManagerBean.bloqueado and not sec:areAllGranted('EDITAR_EN_BLOQUEO') )}">
+                                    <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                 </h:outputText>
+                            </p:column>  
+                            
+                            <p:column headerText="${msg['es.gossan.gosbilling.cargos.extra.field.concepto']}" width="250">
+                                <h:panelGroup layout="block" id="bconceptos"
+                                    rendered="#{sec:areAnyGranted('GESTIONAR_CARGOS_EXTRA')  and (empty item.numFactinterno or item.numFactinterno == 0)
+                                                and ( not cargosManagerBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') )
+                                             }">
+                                    <p:commandButton icon="ui-icon-search"  actionListener="#{cargosManagerBean.abrirBuscadorConceptos}" 
+                                            update=":growl,:viewCargosExtras:popupConceptos, :viewCargosExtras:fdeshacer" 
+                                            ajax="true"
+                                            process=":viewCargosExtras:cuForm"
+                                            type="submit">
+                                                <f:attribute name="ele" value="#{item}"/>
+                                    </p:commandButton>
+                                    <p:commandButton icon="ui-icon-circle-zoomout"  actionListener="#{cargosManagerBean.abrirBuscadorAticulos}"
+                                            id="btnSearchArtilCE" 
+                                            update=":growl,:viewCargosExtras:particulo, :viewCargosExtras:fdeshacer" 
+                                            ajax="true"
+                                            alt="${msg['es.gossan.gosbilling.cc.vi.listado.ordenes.search.field.art']}"
+                                            label="${msg['es.gossan.gosbilling.cc.vi.listado.ordenes.search.field.art']}"
+                                            process=":viewCargosExtras:cuForm"
+                                            type="submit"
+                                            rendered="#{cargosManagerBean.activoBuscadorArticulo}">
+                                                <f:attribute name="ele" value="#{item}"/>
+                                    </p:commandButton>
+                                    <p:tooltip  for="btnSearchArtilCE" value="${msg['es.gossan.gosbilling.cc.vi.listado.ordenes.search.field.art']}" />
+                                    
+                                    <p:inputText value="#{item.txtConcepto}" maxlength="100"  styleClass="ancho_200" rendered="#{not cargosManagerBean.activoBuscadorArticulo}"/>  
+                                    <p:inputText value="#{item.txtConcepto}" maxlength="100"  styleClass="ancho_150" rendered="#{cargosManagerBean.activoBuscadorArticulo}"/>  
+                                </h:panelGroup>
+                                <h:outputText value="#{item.txtConcepto}"  
+                                              rendered="#{not sec:areAnyGranted('GESTIONAR_CARGOS_EXTRA') 
+                                                            or (not empty item.numFactinterno and item.numFactinterno != 0)
+                                                            or ( cargosManagerBean.bloqueado and not sec:areAllGranted('EDITAR_EN_BLOQUEO') )
+                                                         }" />
+                            </p:column>  
+                            
+                            <p:column headerText="${msg['es.gossan.gosbilling.cargos.extra.field.precio']}" width="90">
+                                <p:inputText value="#{item.impCargo}" styleClass="ancho_75 texto_numerico" maxlength="15" label="${msg['es.gossan.gosbilling.cargos.extra.field.precio']}"
+                                    rendered="#{sec:areAnyGranted('GESTIONAR_CARGOS_EXTRA') and (empty item.numFactinterno or item.numFactinterno == 0) 
+                                        and (not cargosManagerBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') )}" 
+                                    onkeyup="cambiarPuntosPorComa(this);">
+                                    <f:converter converterId="es.gossan.converter.dos.decimales"/>
+                                    <p:ajax event="blur" listener="#{cargosManagerBean.reviewImp(item)}" update=":growl" />
+                                </p:inputText> 
+                                <h:panelGroup layout="block"  styleClass="centrarTexto"
+                                    rendered="#{not sec:areAnyGranted('GESTIONAR_CARGOS_EXTRA')  or (not empty item.numFactinterno and item.numFactinterno != 0)
+                                                or ( cargosManagerBean.bloqueado and not sec:areAllGranted('EDITAR_EN_BLOQUEO') ) 
+                                                }">
+                                    <h:outputText value="#{item.impCargo}"  />
+                                </h:panelGroup>
+                            </p:column>  
+                            
+                            <p:column headerText="${msg['es.gossan.gosbilling.cargos.extra.field.unid']}" width="45">  
+                                <p:inputText value="#{item.numUnidades}"  styleClass="ancho_35 texto_numerico" maxlength="10" label="${msg['es.gossan.gosbilling.cargos.extra.field.unid']}"
+                                    rendered="#{sec:areAnyGranted('GESTIONAR_CARGOS_EXTRA') and (empty item.numFactinterno or item.numFactinterno == 0)
+                                     and (not cargosManagerBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') )  }">
+                                    <f:validateDoubleRange  minimum="0" maximum="9999999999" />
+                                </p:inputText>
+                                
+                                <h:panelGroup layout="block"  styleClass="centrarTexto"
+                                              rendered="#{not sec:areAnyGranted('GESTIONAR_CARGOS_EXTRA') 
+                                                            or (not empty item.numFactinterno and item.numFactinterno != 0)
+                                                            or (cargosManagerBean.bloqueado and not  sec:areAllGranted('EDITAR_EN_BLOQUEO') ) }" >
+                                    <h:outputText value="#{item.numUnidades}" />
+                                </h:panelGroup>
+                            </p:column>  
+                            
+                            <p:column headerText="${msg['es.gossan.gosbilling.cargos.extra.action.elim']}"
+                                rendered="#{sec:areAnyGranted('GESTIONAR_CARGOS_EXTRA')}" 
+                                width="45">
+                                <center>
+                                <p:commandButton icon="ui-icon-trash"  
+                                        actionListener="#{cargosManagerBean.preparaEliminar}"
+                                        onclick="PF('confirmation').show()" 
+                                        ajax="true"
+                                        process="@this"
+                                        type="submit"
+                                        rendered="#{empty item.numFactinterno or item.numFactinterno == 0  and (not cargosManagerBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) }">
+                                            <f:attribute name="ele" value="#{item}"/>
+                                </p:commandButton>
+                                <h:panelGroup rendered="#{not empty item.numFactinterno and item.numFactinterno != 0}">
+                                    <span class="ui-icon ui-icon-locked" title="${msg['es.gossan.gosbilling.cargos.extra.facturado']}"></span>
+                                </h:panelGroup>
+                                </center>
+                            </p:column>  
+                            
+                        </p:dataTable>
+                        
+                        
+                        <h:panelGroup id="botonera" class="separartor_10" style="clear:both; display: block;">
+                            <!-- 
+                            <h:panelGroup styleClass="ui-messages-warn ui-corner-all" layout="block">
+                                <span class="ui-messages-warn-icon"></span>
+                                <ul>
+                                    <li><span class="ui-messages-warn-detail">${msg['es.gossan.gosbilling.cargos.extra.confirmar']}</span></li>
+                                </ul>
+                            </h:panelGroup>
+                             -->
+                            <div style="float:left;">
+                                <p:commandButton value="#{msg['es.gossan.core.generic.button.back']}" actionListener="#{cargosManagerBean.volver}" 
+                                            action="#{cargosManagerBean.redireccion}"
+                                            icon="ui-icon-arrow-1-w"   />
+                                            
+                                <p:commandButton value="#{msg['es.gossan.core.generic.button.anidir']}" actionListener="#{cargosManagerBean.anadir}"
+                                            rendered="#{sec:areAnyGranted('GESTIONAR_CARGOS_EXTRA')  and (not cargosManagerBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) }"
+                                            icon="ui-icon-plus"  update=":viewCargosExtras:cuForm, :viewCargosExtras:fdeshacer" />
+                                            
+                                <p:commandButton value="#{msg['es.gossan.core.generic.button.send']}" actionListener="#{cargosManagerBean.enviar}"
+                                            action="#{cargosManagerBean.redireccion}"
+                                            rendered="#{sec:areAnyGranted('GESTIONAR_CARGOS_EXTRA') and (not cargosManagerBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) }"
+                                            icon="ui-icon-check"  update=":viewCargosExtras:cuForm, :viewCargosExtras:fdeshacer, :growl, :messages" />
+                            </div>
+                            <div style="float: left;">
+                                <p:ajaxStatus style="width:16px;height:16px; margin-top: 3px; margin-left: 5px" id="ajaxStatusPanel">
+                                    <f:facet name="start">
+                                        <h:graphicImage value="/img/ajax-loader.gif" />
+                                    </f:facet>
+                                            
+                                    <f:facet name="complete">
+                                        <h:outputText value="" />
+                                    </f:facet>
+                                </p:ajaxStatus>
+                            </div>
+                        </h:panelGroup>
+                    </h:form>
+                </div>
+                
+                <h:panelGroup id="popupConceptos">
+                    <gos:popupconcepto update=":viewCargosExtras:cuForm" />
+                </h:panelGroup>
+                
+                
+                <h:panelGroup id="particulo">
+                       <gosalm:popuparticulos update=":viewCargosExtras:cuForm"/>
+                </h:panelGroup>
+            </div>
+        
+        </f:subview>
+    </ui:define>
+</ui:composition>
+

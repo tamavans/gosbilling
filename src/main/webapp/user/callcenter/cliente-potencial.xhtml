@@ -1,0 +1,404 @@
+<ui:composition template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core"
+    xmlns:gos="http://java.sun.com/jsf/composite/components/direcciones">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+        <div class="contenido_principal">
+        
+            <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
+            
+            <f:subview id="cliPotencialView">
+                <h:form id="formCP">
+                    <h:panelGroup layout="block" id="bodyAssistant">
+                        <H2>
+                            <h:outputText value="${msg['es.gossan.gosbilling.cliente.potencial.formulario.alta.title']}"  escape="false" rendered="#{clientePotencialBean.pantalla eq 0}" />
+                            <h:outputText value="${msg['es.gossan.gosbilling.cliente.potencial.formulario.paq.title']}"  escape="false" rendered="#{clientePotencialBean.pantalla eq 1}" />
+                            <h:outputText value="${msg['es.gossan.gosbilling.cliente.potencial.resumen.op.title']}"  escape="false" rendered="#{clientePotencialBean.pantalla eq 2}" />
+                        </H2>
+                        <f:subview id="viewAlta" rendered="#{clientePotencialBean.pantalla eq 0}" >
+                            <p:panelGrid columns="4" layout="grid" columnClasses="ancho_135, ,ancho_135,">
+                                <h:outputText value="${msg['es.gossan.gosbilling.cliente.potencial.formulario.alta.name']}" />
+                                <h:inputText  value="#{clientePotencialBean.dto.txtNombre}" maxlength="200"
+                                               label="${msg['es.gossan.gosbilling.cliente.potencial.formulario.alta.name']}"/>
+                                
+                                <h:outputText value="${msg['es.gossan.gosbilling.cliente.potencial.formulario.alta.email']}" />
+                                <h:inputText  value="#{clientePotencialBean.dto.txtEmail}" maxlength="200"
+                                              validator="es.gossan.validator.email"
+                                              label="${msg['es.gossan.gosbilling.cliente.potencial.formulario.alta.email']}"/>
+                                                        
+                                <h:outputText value="${msg['es.gossan.gosbilling.cliente.potencial.formulario.alta.apellido1']}" />
+                                <h:inputText  value="#{clientePotencialBean.dto.txtApellido}" maxlength="200" />
+                                                    
+                                <h:outputText value="${msg['es.gossan.gosbilling.cliente.potencial.formulario.alta.telef1']}" />
+                                <h:inputText  value="#{clientePotencialBean.dto.txtNumtelf1}" maxlength="20" 
+                                              validator="es.gossan.validator.phone"
+                                              label="${msg['es.gossan.gosbilling.cliente.potencial.formulario.alta.telef1']}" />
+                                
+                                <h:outputText value="${msg['es.gossan.gosbilling.cliente.potencial.formulario.alta.apellido2']}" />
+                                <h:inputText  value="#{clientePotencialBean.dto.txtLastApellido}" maxlength="200" />
+                                
+                                <h:outputText value="${msg['es.gossan.gosbilling.cliente.potencial.formulario.alta.telef2']}" />
+                                <h:inputText  value="#{clientePotencialBean.dto.txtNumtelf2}" maxlength="20" 
+                                            validator="es.gossan.validator.phone" />
+                                
+                                <h:outputText value="${msg['es.gossan.gosbilling.cliente.potencial.formulario.alta.dni']}" />
+                                <h:panelGrid>
+                                    <p:selectOneMenu value="#{clientePotencialBean.dto.tipoIdentificador.id}">
+                                        <f:selectItems value="#{clientePotencialBean.identificadorFiscal}"/>
+                                    </p:selectOneMenu>
+                                    <h:inputText  value="#{clientePotencialBean.dto.txtIndfiscal}" maxlength="20"
+                                                    label="${msg['es.gossan.gosbilling.cliente.potencial.formulario.alta.dni']}" />
+                                </h:panelGrid>
+                                    
+                                <h:outputText value="${msg['es.gossan.gosbilling.cliente.potencial.formulario.alta.direccion']}" />
+                                <h:panelGroup layout="block">
+                                    <p:commandButton actionListener="#{clientePotencialBean.editarDireccion}" 
+                                                    icon="ui-icon-pencil" 
+                                                    immediate="true"
+                                                    process="@this"
+                                                    update=":ccdireccion" />
+                                    <h:panelGroup layout="block" id="direccioncliente">
+                                        <pre><h:outputText value="#{clientePotencialBean.dto.direccion}" converter="es.gossan.converter.DireccionCC" /></pre>
+                                        <pre><h:outputText value="${msg['es.gossan.gosbilling.cliente.potencial.formulario.alta.serviciabilidad']}" rendered="#{!(clientePotencialBean.serviciabilidad eq null)}" /><h:outputText value="#{clientePotencialBean.serviciabilidad}" rendered="#{!(clientePotencialBean.serviciabilidad eq null)}" /></pre>
+                                    </h:panelGroup>
+                                </h:panelGroup>
+                                
+                                <h:outputText value="${msg['es.gossan.gosbilling.cliente.potencial.formulario.alta.obsr']}" />
+                                <p:inputTextarea value="#{clientePotencialBean.dto.txtObservaciones}"
+                                                 maxlength="500"
+                                                 autoResize="false"
+                                                 rows="10"
+                                                 cols="32" />
+                                 
+                                <h:panelGrid columns="2" id="checkIncidencia">
+                                    <h:outputText value="${msg['es.gossan.gosbilling.cliente.potencial.formulario.alta.notificarIncidencia']}" />
+                                    <p:selectBooleanCheckbox value="#{clientePotencialBean.crearIncidencia}">
+                                       <p:ajax update="descripcionIncidencia" />
+                                    </p:selectBooleanCheckbox>
+                                </h:panelGrid>
+                                
+                                <h:panelGrid id="descripcionIncidencia">
+                                    <p:inputTextarea value="#{clientePotencialBean.descripcionIncidencia}"
+                                                     maxlength="500"
+                                                     autoResize="false"
+                                                     style="width: 400px; height: 170px"
+                                                     disabled="#{!clientePotencialBean.crearIncidencia}" />
+                                </h:panelGrid>
+                                
+                            </p:panelGrid>
+                        </f:subview>
+                        
+                        <f:subview id="viewPaq" rendered="#{clientePotencialBean.pantalla eq 1}">
+                            <p:panelGrid columns="2" layout="grid">
+                                
+                                <h:panelGrid columns="1" id="parbol" styleClass="separartor_20">
+                                    <h:outputText value="Contrato" styleClass="resaltar" />
+                                    <p:tree value="#{clientePotencialBean.configuracion}" var="node" dynamic="true"
+                                        selectionMode="single" 
+                                        style="height:200px;width:460px;">
+                                        <p:ajax event="select" listener="#{clientePotencialBean.paqueteSeleccionado}" update=":cliPotencialView:formCP:viewPaq:peditor" />
+                                        <p:treeNode type="p" icon="ui-icon-note">
+                                            <h:outputText value="#{node.paquete.name} " />
+                                            <h:outputText value=" #{msg['es.gossan.gosbilling.cliente.potencial.conf.paquetes.costeMensual']}: " />
+                                            <h:outputText value="#{node.impPrecio}" converter="es.gossan.converter.dos.decimales" />
+                                            <h:outputText value=" - #{msg['es.gossan.gosbilling.cliente.potencial.conf.paquetes.costeAlta']}: "/>
+                                            <h:outputText value="#{node.impPrecioServicioAlta}" converter="es.gossan.converter.dos.decimales" />
+                                            
+                                        </p:treeNode>
+                                        <p:treeNode type="s" icon="ui-icon-document">
+                                            <h:outputText value="#{node}" />
+                                        </p:treeNode>
+                                    </p:tree>
+                                    <h:panelGrid columns="2"  width="100%">
+                                        <h:outputText value="${msg['es.gossan.gosbilling.cliente.potencial.conf.paquetes.total.costeMensual']}" />
+                                        <h:outputText value="#{clientePotencialBean.costeMensual}" converter="es.gossan.converter.dos.decimales"/>
+                                        <h:outputText value="${msg['es.gossan.gosbilling.cliente.potencial.conf.paquetes.total.costeAlta']}" />
+                                        <h:outputText value="#{clientePotencialBean.costeAlta}" converter="es.gossan.converter.dos.decimales"/>
+                                    </h:panelGrid>
+                                </h:panelGrid>
+                                
+                                <h:panelGrid columns="1" id="peditor" styleClass="separartor_20">
+                                    <h:panelGrid columns="2">
+                                        <h:outputText value="${msg['es.gossan.gosbilling.cliente.potencial.conf.paquetes.paquete']}"
+                                                    styleClass="resaltar" />
+                                        <p:selectOneMenu value="#{clientePotencialBean.abonado.paquete.id}"
+                                            styleClass="width_300_combo_force">
+                                            <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue=""/>
+                                            <f:selectItems value="#{clientePotencialBean.paquetes}" var="p" itemLabel="#{p.name}" itemValue="#{p.id}"/>
+                                            <p:ajax process="@this" listener="#{clientePotencialBean.manejadorPaquete}"
+                                                    update=":cliPotencialView:formCP:viewPaq:peditor"/>
+                                        </p:selectOneMenu>
+                                    </h:panelGrid>
+                                    
+                                    <h:outputText value="${msg['es.gossan.gosbilling.cliente.potencial.conf.paquetes.servicios.obligatorios']}" styleClass="resaltar separartor_20"  style="display: block" />
+                                    <p:dataTable value="#{clientePotencialBean.obligatorios}" var="item"
+                                        emptyMessage="">
+                                        <p:column headerText="${msg['es.gossan.gosbilling.cliente.potencial.conf.paquetes.servicios.nombre']}">
+                                            <h:outputText value="#{item.servicio.name}" />
+                                        </p:column>
+                                        <p:column headerText="${msg['es.gossan.gosbilling.cliente.potencial.conf.paquetes.servicios.precio']}">
+                                            <h:outputText value="#{item.impPrecio}" converter="es.gossan.converter.dos.decimales"/>
+                                        </p:column>
+                                        <p:column headerText="${msg['es.gossan.gosbilling.cliente.potencial.conf.paquetes.servicios.facturable']}">
+                                            <h:outputText value="${msg['es.gossan.core.generic.no']}" rendered="#{empty item.indFacturable or item.indFacturable ne 1}" />
+                                            <h:outputText value="${msg['es.gossan.core.generic.si']}" rendered="#{not empty item.indFacturable and item.indFacturable eq 1}" />
+                                        </p:column>
+                                    </p:dataTable>
+                                    
+                                    <h:outputText value="${msg['es.gossan.gosbilling.cliente.potencial.conf.paquetes.servicios.opcionales']}" styleClass="resaltar separartor_20" style="display: block" />
+                                    <p:dataTable value="#{clientePotencialBean.opcionales}" var="item"
+                                        emptyMessage="">
+                                        <p:column headerText=""  width="20">
+                                            <p:selectBooleanCheckbox value="#{item.seleccionado}" /> 
+                                        </p:column>  
+                                        <p:column headerText="${msg['es.gossan.gosbilling.cliente.potencial.conf.paquetes.servicios.nombre']}">
+                                            <h:outputText value="#{item.servicio.name}" />
+                                        </p:column>
+                                        <p:column headerText="${msg['es.gossan.gosbilling.cliente.potencial.conf.paquetes.servicios.precio']}">
+                                            <h:outputText value="#{item.impPrecio}" converter="es.gossan.converter.dos.decimales"/>
+                                        </p:column>
+                                        <!--
+                                        <p:column headerText="${msg['es.gossan.gosbilling.cliente.potencial.conf.paquetes.servicios.ciclos']}" width="50">
+                                            <p:inputText value="#{item.numCiclosFact}" styleClass="ancho_35"  />
+                                        </p:column>  
+                                        <p:column headerText="${msg['es.gossan.gosbilling.cliente.potencial.conf.paquetes.servicios.nCiclos']}" width="50"> 
+                                            <p:inputText value="#{item.numCiclosAplicar}"  styleClass="ancho_35" rendered="#{not empty item.servicio.indFacturacion and item.servicio.indFacturacion eq 0}" /> 
+                                        </p:column>  
+                                        <p:column headerText="${msg['es.gossan.gosbilling.cliente.potencial.conf.paquetes.servicios.facturable']}">
+                                            <p:selectBooleanCheckbox value="#{item.bIndFacturable}" />
+                                        </p:column>
+                                        -->
+                                    </p:dataTable>
+                                    
+                                </h:panelGrid>
+                                
+                                <h:outputText value="" />
+                                <h:panelGroup layout="block" style="width: 100%;">
+                                    <h:panelGroup layout="block" styleClass="botonera">
+                                        <p:commandButton actionListener="#{clientePotencialBean.eliminarPaquete}" 
+                                                         value="${msg['es.gossan.core.generic.button.delete']}" 
+                                                         process="@this" 
+                                                         update=":growl, :cliPotencialView:formCP:viewPaq:parbol, :cliPotencialView:formCP:viewPaq:peditor"/>
+                                        <p:commandButton actionListener="#{clientePotencialBean.nuevoPaquete}" 
+                                                         value="${msg['es.gossan.core.generic.button.nuevo']}"
+                                                         process="@this"
+                                                         update=":growl, :cliPotencialView:formCP:viewPaq:peditor" />
+                                        <p:commandButton actionListener="#{clientePotencialBean.guardarPaquete}" 
+                                                         value="${msg['es.gossan.core.generic.button.save']}"
+                                                         update=":growl, :cliPotencialView:formCP:viewPaq:parbol, :cliPotencialView:formCP:viewPaq:peditor" />
+                                    </h:panelGroup>
+                                </h:panelGroup>
+                            </p:panelGrid>
+                        </f:subview>
+                        <f:subview id="viewFinal" rendered="#{clientePotencialBean.pantalla eq 2}">
+                            <div class="ui-messages-info ui-corner-all">
+                                <span class="ui-messages-info-icon"></span>
+                                <span class="ui-messages-info-detail">
+                                    ${msg['es.gossan.core.generic.messages.operacion']}
+                                </span>
+                            </div>
+                            
+                            <h:outputFormat  value="${msg['es.gossan.gosbilling.cliente.potencial.finalizar']}" >
+                                <f:param value="#{clientePotencialBean.dto.id}" />
+                            </h:outputFormat>
+                        </f:subview>
+                    </h:panelGroup>
+                    
+                    <h:panelGroup id="botoneraWizard" layout="block" style="width: 100%; margin-top: 25px;">
+                        <hr />
+                        <h:panelGroup layout="block" style="float: left;">
+                            <p:commandButton value="${msg['es.gossan.gosbilling.cliente.potencial.btn.cancelar']}" 
+                                        action="#{clientePotencialBean.cancelar}"
+                                        immediate="true"
+                                        process="@this"
+                                        rendered="#{clientePotencialBean.pantalla ne 2}"/>
+                        </h:panelGroup>
+                        <h:panelGroup layout="block" style="float: right;">
+                        
+                            <h:panelGroup layout="block">
+                                <p:ajaxStatus style="width:16px;height:16px; margin-right: 25px; display:block; float: left;" id="ajaxStatusPanel">
+                                    <f:facet name="start">
+                                        <h:graphicImage value="/img/ajax-loader.gif" />
+                                    </f:facet>
+                                            
+                                    <f:facet name="complete">
+                                        <h:outputText value="" />
+                                    </f:facet>
+                                </p:ajaxStatus>
+                            </h:panelGroup>
+                            
+                            <p:commandButton value="${msg['es.gossan.gosbilling.cliente.potencial.btn.atras']}" 
+                                             actionListener="#{clientePotencialBean.atras}"
+                                             disabled="#{clientePotencialBean.pantalla le 0}"
+                                             rendered="#{clientePotencialBean.pantalla le 1}" 
+                                             update=":cliPotencialView:formCP:bodyAssistant, :cliPotencialView:formCP:botoneraWizard" />
+                            <p:commandButton value="${msg['es.gossan.gosbilling.cliente.potencial.btn.sgte']}"
+                                             widgetVar="wbSiguiente" 
+                                             actionListener="#{clientePotencialBean.siguiente}"
+                                             update=":growl, :messages, :cliPotencialView:formCP:bodyAssistant, :cliPotencialView:formCP:botoneraWizard, :panelAvisos" 
+                                             rendered="#{clientePotencialBean.pantalla eq 0}" 
+                                             onclick="PF('wbSiguiente').disable()" />
+                            <p:commandButton value="${msg['es.gossan.gosbilling.cliente.potencial.btn.finalizar']}" 
+                                             actionListener="#{clientePotencialBean.finalizar}"
+                                             rendered="#{clientePotencialBean.pantalla eq 0 or clientePotencialBean.pantalla eq 1}" 
+                                             update=":cliPotencialView:formCP:bodyAssistant, :cliPotencialView:formCP:botoneraWizard, :panelNotifComercial, :panelAvisos" />
+                            <p:commandButton value="${msg['es.gossan.gosbilling.cliente.potencial.btn.cerrar']}" 
+                                             action="#{clientePotencialBean.cerrar}"
+                                             rendered="#{clientePotencialBean.pantalla eq 2}"  />
+                        </h:panelGroup>
+                    </h:panelGroup>
+                </h:form>
+            </f:subview>
+            
+            <h:panelGroup id="panelAvisos">
+                <p:dialog
+                        id="dialogAvisos" widgetVar="dAvisos"
+                        header="${msg['es.gossan.core.generic.panel.advertencia.title']}"
+                        closable="false" modal="true" draggable="false" maximizable="false" resizable="false"
+                        visible="#{clientePotencialBean.avisoCliente}"
+                        width="900">
+                        
+                        <h:panelGrid style="max-height: 430px; display: block; overflow-y: scroll;">
+                            <h:panelGroup layout="block" styleClass="ui-messages ui-widget" rendered="#{not empty clientePotencialBean.blist}">
+                               <div class="ui-messages-error ui-corner-all">
+                                    <span class="ui-messages-error-icon"></span>
+                                    <ul>
+                                        <li>
+                                            <span class="ui-messages-error-detail">
+                                                ${msg['es.gossan.gosbilling.cliente.potencial.aviso.blacklist']}
+                                            </span>
+                                        </li>
+                                    </ul>
+                                </div>
+                                <p:dataTable value="#{clientePotencialBean.blist}" var="item"
+                                            paginator="false">
+                                    <p:column headerText="${msg['es.gossan.gosbilling.cliente.potencial.formulario.alta.name']}">
+                                        <h:outputText value="#{item.txtNombre} #{item.txtApellidos}" />
+                                    </p:column>
+                                    <p:column headerText="${msg['es.gossan.gosbilling.cliente.potencial.formulario.alta.dni']}">
+                                        <h:outputText value="#{item.txtIdentificadorFiscal}" />
+                                    </p:column>
+                                    <p:column headerText="${msg['es.gossan.gosbilling.cliente.potencial.formulario.alta.datosDeContacto']}">
+                                        <h:outputText value="#{item.txtTelefono} ; #{item.txtMail}" rendered="#{not empty item.txtTelefono}"/>
+                                        <h:outputText value="#{item.txtMail}" rendered="#{empty item.txtTelefono}"/>
+                                    </p:column>
+                                </p:dataTable>
+                            </h:panelGroup>
+                            
+                            <h:panelGroup layout="block" styleClass="ui-messages ui-widget" rendered="#{not empty clientePotencialBean.clist}">
+                                 <div class="ui-messages-warn ui-corner-all">
+                                    <span class="ui-messages-warn-icon"></span>
+                                    <ul>
+                                        <li>
+                                            <span class="ui-messages-warn-detail">
+                                                ${msg['es.gossan.gosbilling.cliente.potencial.aviso.clientes']}
+                                            </span>
+                                        </li>
+                                    </ul>
+                                </div>
+                                <p:dataTable value="#{clientePotencialBean.clist}" var="item"
+                                            paginator="false">
+                                    <p:column headerText="${msg['es.gossan.gosbilling.cliente.potencial.formulario.alta.name']}">
+                                        <h:outputText value="#{item.txtNombre} #{item.txtApellido} #{item.txtLastApellido}" />
+                                    </p:column>
+                                    <p:column headerText="${msg['es.gossan.gosbilling.cliente.potencial.formulario.alta.dni']}">
+                                        <h:outputText value="#{item.txtIndfiscal}" />
+                                    </p:column>
+                                    <p:column headerText="${msg['es.gossan.gosbilling.cliente.potencial.formulario.alta.datosDeContacto']}">
+                                        <h:outputText value="#{item.txtNumtelf1}; "    rendered="#{not empty item.txtNumtelf1}"/>
+                                        <h:outputText value=" #{item.txtNumtelf2}; "     rendered="#{not empty item.txtNumtelf2}"/>
+                                        <h:outputText value=" #{item.txtEmail}"          rendered="#{not empty item.txtEmail}"/>
+                                    </p:column>
+                                </p:dataTable>
+                            </h:panelGroup>
+                            
+                            <h:panelGroup layout="block" styleClass="ui-messages ui-widget" rendered="#{not empty clientePotencialBean.dlist}">
+                                <div class="ui-messages-warn ui-corner-all">
+                                    <span class="ui-messages-warn-icon"></span>
+                                    <ul>
+                                        <li>
+                                            <span class="ui-messages-warn-detail">
+                                                ${msg['es.gossan.gosbilling.cliente.potencial.aviso.clientes.direcciones']}
+                                            </span>
+                                        </li>
+                                    </ul>
+                                </div>
+                                <p:dataTable value="#{clientePotencialBean.dlist}" var="item"
+                                            paginator="false">
+                                    <p:column headerText="${msg['es.gossan.gosbilling.cliente.potencial.formulario.alta.name']}">
+                                        <h:outputText value="#{item.txtNombre} #{item.txtApellido} #{item.txtLastApellido}" />
+                                    </p:column>
+                                    <p:column headerText="${msg['es.gossan.gosbilling.cliente.potencial.formulario.alta.dni']}">
+                                        <h:outputText value="#{item.txtIndfiscal}" />
+                                    </p:column>
+                                    <p:column headerText="${msg['es.gossan.gosbilling.cliente.potencial.formulario.alta.datosDeContacto']}">
+                                        <h:outputText value="#{item.txtNumtelf1}; "    rendered="#{not empty item.txtNumtelf1}"/>
+                                        <h:outputText value=" #{item.txtNumtelf2}; "     rendered="#{not empty item.txtNumtelf2}"/>
+                                        <h:outputText value=" #{item.txtEmail}"          rendered="#{not empty item.txtEmail}"/>
+                                    </p:column>
+                                </p:dataTable>
+                            </h:panelGroup>
+                        </h:panelGrid>
+                        
+                        <h:panelGroup layout="block" styleClass="botonera" style="display: block;">
+                            <h:form>
+                                <p:commandButton value="${msg['es.gossan.core.generic.button.cancel']}"
+                                                 actionListener="#{clientePotencialBean.cerrarAvisos}"
+                                                 onclick="PF('dAvisos').hide();PF('wbSiguiente').enable();"/>
+                                <p:commandButton value="${msg['es.gossan.core.generic.button.continuar']}"
+                                                 actionListener="#{clientePotencialBean.siguienteAvisos}"
+                                                 onclick="PF('dAvisos').hide();"
+                                                 update=":cliPotencialView:formCP:bodyAssistant, :cliPotencialView:formCP:botoneraWizard"/>
+                            </h:form>
+                        </h:panelGroup>
+                        
+                </p:dialog>
+            </h:panelGroup>
+            
+                
+            
+            <h:panelGroup id="panelNotifComercial">
+                <p:dialog widgetVar="dnotifcom"
+                        header="${msg['es.gossan.core.generic.panel.advertencia.nc.title']}"
+                        closable="false" modal="true" draggable="false" maximizable="false" resizable="false"
+                        visible="#{clientePotencialBean.mostrarAvisoNotificacionComercial}"
+                        width="500">
+                        <h:form>
+                            <p:messages showDetail="true" autoUpdate="true" globalOnly="true" severity="info, warn, error" />
+                            <br />
+                            <h:outputText value="${msg['es.gossan.core.generic.panel.advertencia.nc.pregunta']} "/>
+                            <br />
+                            <br />
+                            <h:inputText value="#{clientePotencialBean.comercialANotificar.email}" 
+                                             maxlength="200"
+                                            styleClass="ancho_470" />
+                            
+                            <h:panelGroup layout="block" styleClass="botonera" style="display: block;">
+                                    <p:commandButton value="${msg['es.gossan.core.generic.no']}"
+                                                     actionListener="#{clientePotencialBean.noYFiniliza}"
+                                                     update=":cliPotencialView:formCP:bodyAssistant, :cliPotencialView:formCP:botoneraWizard, :panelAvisos"
+                                                     onclick="PF('dnotifcom').hide();" />
+                                    <p:commandButton value="${msg['es.gossan.core.generic.si']}"
+                                                     actionListener="#{clientePotencialBean.siYFiniliza}"
+                                                     update=":cliPotencialView:formCP:bodyAssistant, :cliPotencialView:formCP:botoneraWizard, :panelAvisos"
+                                                     onclick="PF('dnotifcom').hide();" />
+                            </h:panelGroup>
+                        </h:form>
+                </p:dialog>
+            </h:panelGroup>
+            
+            
+            <h:panelGroup id="ccdireccion">
+                    <gos:popupdirecciones bean="#{managerDireccionCC}" update="cliPotencialView:formCP:viewAlta:direccioncliente cliPotencialView:formCP:viewAlta:checkIncidencia cliPotencialView:formCP:viewAlta:descripcionIncidencia"
+                                          mostrarTipoDireccion="false" height="400"/>
+            </h:panelGroup>
+        </div>
+    </ui:define>
+</ui:composition>
+

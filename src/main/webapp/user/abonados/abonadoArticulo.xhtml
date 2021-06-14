@@ -1,0 +1,176 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets" xmlns:f="http://java.sun.com/jsf/core"
+    xmlns:h="http://java.sun.com/jsf/html" xmlns:p="http://primefaces.org/ui" xmlns:c="http://java.sun.com/jsp/jstl/core"
+    xmlns:gos="http://java.sun.com/jsf/composite/components/almacen">
+
+    <p:dialog id="popupArticuloAbonado" header="${msg['es.gossan.gosbilling.cc.abonados.popupArticulo.title']}" 
+        widgetVar="popupArtAbonadoDlg" modal="true" closable="false"
+        fitViewport="true"
+        height="500" width="1150" visible="#{managerArticuloAbonado.editarArticulos}" draggable="false" resizable="false">
+        
+        <p:messages id="growlpopupArti" showDetail="true" shautoUpdate="true" showSummary="false"/>
+
+        <h:form id="fdeshacer">
+            <p:commandLink rendered="#{managerArticuloAbonado.showDeshacer}" update=":fdeshacer, :growlpopupArti, :formAbonadoArticulo"  styleClass="separador_izq_15"
+            value="${msg['es.gossan.core.generic.link.deshacer']}" actionListener="#{managerArticuloAbonado.deshacer}" />
+        </h:form>        
+
+        <h:form id="formAbonadoArticulo" onkeypress="return checkEnter(event)">
+                            
+            <h:panelGrid columns="4" rendered="#{not empty editarAbonado.dto.fecInstalacion}">
+                <h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.pselserv.fechaOperacion']}:" />
+    
+                <div id="pabarfoperacion"></div>
+     
+                <h:outputText value=" - " styleClass="separador_izq_15"/>
+                <h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.pselserv.noHistorico']}" rendered="#{ not editarAbonado.dto.historico}" styleClass="separador_izq_15"/>
+                <h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.pselserv.siHistorico']}" rendered="#{editarAbonado.dto.historico}" styleClass="separador_izq_15"/>
+            </h:panelGrid>
+            <script type="text/javascript">
+                var ele = document.getElementById('formCU:dateAbonadoUpdate_input');
+                if (ele){
+                    document.getElementById('pabarfoperacion').innerHTML = ele.value;
+                }
+            </script>
+            
+            <p:dataTable id="articulosAbonados" var="item" value="#{managerArticuloAbonado.list}"
+                         emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}" paginator="true" rows="5" paginatorPosition="bottom"
+                         paginatorTemplate="{CurrentPageReport}  {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                         currentPageReportTemplate="{currentPage}/{totalPages}"  paginatorAlwaysVisible="false">  
+                                     
+                         <p:column width="25">
+                            <p:commandButton icon="ui-icon-search" actionListener="#{managerArticuloAbonado.buscarArticulo}" 
+                                            update=":particulo" ajax="true"  process="@this" disabled="#{ not empty item.id }">
+                                                <f:attribute name="item" value="#{item}"/>
+                            </p:commandButton>
+                         </p:column>
+                                        
+                         <p:column headerText="#{msg['es.gossan.gosbilling.cc.abonados.articulo.field.descripcion']}">
+                            <h:outputText value="#{item.articulo}"  converter="es.gossan.gosbilling.converter.articulo.nombre" rendered="#{not empty item.articulo}" />
+                            
+                            <h:panelGroup  layout="block" rendered="#{managerArticuloAbonado.genCargoExtra and not empty item.articulo and not empty item.articulo.impVenta  and  not empty item.articulo.indGenCargoExtra and item.articulo.indGenCargoExtra eq 1 }">
+                                <h:outputText  value=" - ${msg['es.gossan.core.generic.messages.info']}" style="font-style:italic" />
+                                <h:panelGroup id="infoPagoTooltip" class="ui-icon-info ui-icon" style="display: inline-block; vertical-align: sub;" />
+                            </h:panelGroup>
+                            <p:tooltip for="infoPagoTooltip"
+                                        style="width: 300px;" >
+                                <h:panelGroup layout="block">
+                                    <h:outputFormat value="#{msg['es.gossan.gosbilling.cc.abonados.articulo.info.cargo.extra']}">
+                                        <f:param value="#{item.articulo.impVenta}" >
+                                        </f:param>
+                                        <!-- 
+                                    <h:outputText value="#{item.articulo.impVenta}" converter="es.gossan.converter.dos.decimales"  />
+                                        <f:param >
+                                            <h:outputText value="#{item.articulo.impVenta}" converter="es.gossan.converter.dos.decimales"  />
+                                        </f:param>
+                                        -->
+                                    </h:outputFormat>
+                                </h:panelGroup>
+                            </p:tooltip>
+                         </p:column>
+                                        
+                         <p:column headerText="#{msg['es.gossan.gosbilling.cc.abonados.articulo.field.referencia']}" width="200">
+
+							<p:autoComplete
+								dropdown="true"
+								value="#{item.refArticulo}"
+                                scrollHeight="200"
+                                maxlength="100"
+                                completeMethod="#{managerArticuloAbonado.completeRefArticulo}"
+								rendered="#{    (empty item.id or not item.enstock)
+                                            and (not empty item.articulo.numAtributos and item.articulo.numAtributos ge 1 )}">
+                                
+                                <f:attribute name="item" value="#{item}" />
+                                
+                                <p:ajax event="change" listener="#{managerArticuloAbonado.comprobarAviso}" global="false"/> 
+                            </p:autoComplete>
+                             
+                            <p:selectOneMenu value="#{item.codAlmacen}" effect="fold"  styleClass="width_max_170_combo"
+                                             rendered="#{ (empty item.id or not item.enstock)
+                                                and (empty item.articulo.numAtributos or item.articulo.numAtributos eq 0 )}">
+                                <f:selectItem itemValue="" itemLabel="NO STOCK"/>  
+                                <f:selectItems value="#{item.valuesRefs}" />  
+                            </p:selectOneMenu>  
+                            <p:inputText  value="#{item.refArticulo}" styleClass="ancho_180"  maxlength="100" 
+                                            rendered="#{(empty item.articulo.numAtributos or item.articulo.numAtributos eq 0 )}" />
+                                                
+                            <h:outputText value="#{item.refArticulo}"  rendered="#{not empty item.id  and item.enstock
+                                                                            and not (empty item.articulo.numAtributos or item.articulo.numAtributos eq 0 )}"/> 
+                         </p:column>
+                                    
+                                       
+                         <p:column headerText="#{msg['es.gossan.gosbilling.cc.abonados.articulo.field.unidades']}" width="35">
+                            
+                            <p:inputText  value="#{item.numUnidades}" styleClass="ancho_25"  maxlength="100" 
+                                            disabled="#{(item.deshabilitado or empty item.articulo.impVenta 
+                                                        or empty item.articulo.bindGenCargoExtra or not item.articulo.bindGenCargoExtra
+                                                        or not empty item.cargosExtra.id 
+                                                        )}"
+                                            rendered="#{ not empty item.articulo.numAtributos and item.articulo.numAtributos ge 1 }">
+                                 <p:ajax event="blur" listener="#{managerArticuloAbonado.reviewAll(item)}" update=":growlpopupArti" >
+                                   <!-- <f:param  name="ele" value="#{item}"/>  --> 
+                                 </p:ajax>
+                             </p:inputText>
+                             <p:inputText  value="#{item.numUnidades}" styleClass="ancho_35"  maxlength="100" 
+                                            disabled="#{not empty item.id  and item.enstock}"
+                                            rendered="#{ empty item.articulo.numAtributos or item.articulo.numAtributos eq 0 }">
+                             </p:inputText>
+                         </p:column>
+                         
+                         <p:column headerText="#{msg['es.gossan.gosbilling.cc.abonados.articulo.field.nserie']}" width="60">
+                            <p:inputText  value="#{item.numSerie}" styleClass="ancho_50"  maxlength="100" disabled="#{item.deshabilitado}" />
+                         </p:column>
+                                        
+                         <p:column headerText="#{msg['es.gossan.gosbilling.cc.abonados.articulo.field.alias']}" width="90">
+                            <p:inputText  value="#{item.txtAlias}"  styleClass="ancho_80" maxlength="200" disabled="#{item.deshabilitado}" />
+                         </p:column>
+                                        
+                         <p:column headerText="#{msg['es.gossan.gosbilling.cc.abonados.articulo.field.fecha.instalacion']}"
+                                    width="135">
+                            <p:calendar locale="#{localeManager.language}" value="#{item.fecInst}" showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100" disabled="#{item.deshabilitado}" 
+                                label="${msg['es.gossan.gosbilling.cc.abonados.articulo.field.fecha.instalacion']}" /> 
+                         </p:column>
+                                        
+                         <p:column headerText="#{msg['es.gossan.gosbilling.cc.abonados.articulo.field.fecha.desinstalacion']}" width="135">
+                            <p:calendar locale="#{localeManager.language}" value="#{item.fecDesinst}" showOn="button" pattern="dd/MM/yyyy" styleClass="ancho_fecha_100" disabled="#{item.deshabilitado}"
+                                label="${msg['es.gossan.gosbilling.cc.abonados.articulo.field.fecha.desinstalacion']}">
+                                <p:ajax event="blur" listener="#{managerArticuloAbonado.reviewFecDesinst(item)}" update=":growlpopupArti" />
+                            </p:calendar> 
+                         </p:column>
+                                        
+                         <p:column width="30">
+                            <p:commandButton icon="ui-icon-trash" actionListener="#{managerArticuloAbonado.eliminar}" 
+                                            update=":growlpopupArti, :formAbonadoArticulo, :fdeshacer" ajax="true">
+                                <f:attribute name="item" value="#{item}"/>
+                            </p:commandButton>
+                            <p:commandButton  id="recuperarBTN"
+                                            icon="ui-icon-lightbulb" actionListener="#{managerArticuloAbonado.recuperarArticulo}"
+                                            rendered="#{item.erasable and not empty item.fecDesinst and item.recuperable}" 
+                                            label="${msg['es.gossan.gosbilling.cc.abonados.articulo.btn.recuperar']}"
+                                            update=":growlpopupArti, :formAbonadoArticulo" ajax="true">
+                                <f:attribute name="item" value="#{item}"/>
+                            </p:commandButton>
+                            <p:tooltip id="toolTipFadeRecuperarBTN" for="recuperarBTN" value="${msg['es.gossan.gosbilling.cc.abonados.articulo.btn.recuperar']}" />
+                         </p:column>
+            </p:dataTable>
+            <h:panelGroup layout="block" styleClass="float_left">
+                <p:commandButton value="#{msg['es.gossan.gosbilling.manager.command.anadir']}" actionListener="#{managerArticuloAbonado.anadirFila}" styleClass="separartor_10 separartor_bajo_10"
+                                icon="ui-icon-plus" update=":growlpopupArti, :particulo, :formAbonadoArticulo" process="@form" />
+                                    
+                <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" actionListener="#{managerArticuloAbonado.guardar}" styleClass="separartor_10 separartor_bajo_10"
+                                style="margin-left: 5px;"
+                                icon="ui-icon-check" update=":formCU:tabAbonado:articulosAbonados, :growlpopupArti,  :aboandoArticuloPopup" type="submit" process="@form" />
+            </h:panelGroup>
+            <h:panelGroup layout="block" styleClass="float_right">
+                <p:commandButton value="#{msg['es.gossan.core.generic.button.cancel']}" styleClass="separartor_10 separartor_bajo_10" style="margin-left: 10px;"
+                                actionListener="#{managerArticuloAbonado.cerrar}"
+                                icon="ui-icon-close" update=":formCU:tabAbonado:articulosAbonados, :growlpopupArti, :aboandoArticuloPopup" type="submit" process="@this" />
+            </h:panelGroup>
+        </h:form>
+        
+        
+    </p:dialog>
+    
+    <h:panelGroup id="particulo">
+           <gos:popuparticulos update=":formAbonadoArticulo,:growlpopupArti"/>
+    </h:panelGroup>
+</ui:composition>

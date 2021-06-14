@@ -1,0 +1,31 @@
+package es.gossan.gosbilling.llamadas.ra.business;
+
+import java.util.List;
+
+import es.gossan.core.business.AdapterBasicBusiness;
+import es.gossan.core.business.exception.BusinessException;
+import es.gossan.core.business.exception.RuleException;
+import es.gossan.gosbilling.llamadas.ra.dto.BolsasMinutosRADTO;
+import es.gossan.gosbilling.llamadas.ra.mapper.BolsasMinutosRAMapper;
+
+public class BolsasMinutosRABusiness extends AdapterBasicBusiness<BolsasMinutosRADTO, BolsasMinutosRAMapper> implements IBolsasMinutosRABusiness {
+    /**
+     * 
+     */
+    private static final long serialVersionUID = -2667253069833636161L;
+
+    @Override
+    public void init() {
+    }
+
+    @Override
+    protected void afterFind(List<BolsasMinutosRADTO> dto) throws RuleException, BusinessException {
+        super.afterFind(dto);
+        if (dto != null && !dto.isEmpty()) {
+            for (BolsasMinutosRADTO b : dto) {
+                b.setIndTipo(b.getNumMinutoslibresInicial() != null && b.getNumMinutoslibresInicial().longValue() > 100000 ? 1 : 0);
+                // condicion compartida en LlamadasAccion - area cliente.
+            }
+        }
+    }
+}

@@ -1,0 +1,73 @@
+<ui:fragment xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets" 
+    xmlns:f="http://java.sun.com/jsf/core"
+    xmlns:h="http://java.sun.com/jsf/html"
+    xmlns:c="http://java.sun.com/jsp/jstl/core"  
+    xmlns:p="http://primefaces.org/ui">
+
+    <p:dialog 
+            header="${msg['es.gossan.gosbilling.comunicaciones.procesos.avanzar.incidencia.title']}" 
+            modal="true" height="230" width="450" 
+            widgetVar="wProcAvanzarIncidencias"
+            visible="#{procesoAvanazarIncidencia.visible}" 
+            draggable="false" resizable="false" closable="false">
+            
+        <h:form id="fpaibloque">
+            <p:messages id="messagesNotif" showDetail="true"  showSummary="false" autoUpdate="true" severity="info, warn, error" />
+            <p:panelGrid columns="2" rendered="#{not procesoAvanazarIncidencia.resultado}">
+                <h:outputText value="${msg['es.gossan.gosbilling.comunicaciones.procesos.avanzar.incidencia.field.trabajo.actual']}" />
+                <p:selectOneMenu value="#{procesoAvanazarIncidencia.dto.codTrabajoActual}" 
+                        effect="fold" 
+                      styleClass="width_270_combo_force">
+                    <f:selectItems value="#{procesoAvanazarIncidencia.trabajos}" var="ele" itemLabel="#{ele.label}" itemValue="#{ele.value}" />
+                </p:selectOneMenu>
+
+                <h:outputText value="${msg['es.gossan.gosbilling.comunicaciones.procesos.avanzar.incidencia.field.trabajo.siguiente']}" />
+                <p:selectOneMenu value="#{procesoAvanazarIncidencia.dto.codTrabajoSiguiente}" 
+                        effect="fold" 
+                      styleClass="width_270_combo_force">
+                    <f:selectItems value="#{procesoAvanazarIncidencia.trabajos}" var="ele" itemLabel="#{ele.label}" itemValue="#{ele.value}"/>
+                </p:selectOneMenu>
+
+                <h:outputText value="${msg['es.gossan.gosbilling.comunicaciones.procesos.avanzar.incidencia.field.num.dias']}" />
+                <h:inputText value="#{procesoAvanazarIncidencia.dto.numdias}" />
+                
+                <h:outputText value="${msg['es.gossan.gosbilling.comunicaciones.procesos.avanzar.incidencia.field.bloquear']}" />
+                <p:selectBooleanButton  value="#{procesoAvanazarIncidencia.dto.bloquear}" 
+                                                onLabel="${msg['es.gossan.core.generic.si']}" 
+                                                offLabel="${msg['es.gossan.core.generic.no']}" 
+                                                onIcon="ui-icon-check" offIcon="ui-icon-close" /> 
+                
+            </p:panelGrid>
+            
+            <h:panelGroup rendered="#{procesoAvanazarIncidencia.resultado}" layout="block" style="height: 150px">
+                <h:outputText value="#{procesoAvanazarIncidencia.info}" />
+            </h:panelGroup>
+            
+            <div style="float: left; margin-top: 5px">
+                        <p:ajaxStatus style="width:16px;height:16px; margin-top: 3px; margin-left: 5px" id="ajaxStatusPanel">
+                            <f:facet name="start">
+                                <h:graphicImage value="/img/ajax-loader.gif" />
+                            </f:facet>
+                                    
+                            <f:facet name="complete">
+                                <h:outputText value="" />
+                            </f:facet>
+                        </p:ajaxStatus>
+            </div>
+            
+            <div style="float: right;" class="separartor_10">
+                
+                <p:commandButton actionListener="#{procesoAvanazarIncidencia.cerrar}" 
+                                value="${msg['es.gossan.core.generic.button.cerrar']}" 
+                                onclick="PF('wProcAvanzarIncidencias').hide()" />
+                                
+                <p:commandButton actionListener="#{procesoAvanazarIncidencia.ejecutar}"
+                                rendered="#{not procesoAvanazarIncidencia.resultado}" 
+                                value="${msg['es.gossan.core.generic.button.run']}" 
+                                update="@form" />
+            </div>
+        </h:form>
+    </p:dialog>
+
+</ui:fragment>

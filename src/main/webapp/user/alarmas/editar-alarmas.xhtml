@@ -1,0 +1,24 @@
+<ui:composition template="../../layout/template-view.xhtml" xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core"
+    xmlns:sec="http://www.springframework.org/security/tags" 
+    xmlns:alarma="http://java.sun.com/jsf/composite/components/alarma">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+        <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
+        
+            <div class="contenido_principal" style="min-height: 750px">
+                <h:panelGroup layout="block" style="width: 100%; clear: both;">
+                    <h:form>
+                        <alarma:editar-alarma 
+                                    bean="#{editarAlarmaBean}"  
+                                    actionListener="#{editarAlarmaBean.guardar}" 
+                                    action="#{editarAlarmaBean.redireccion}"
+                                    update="@form, :messages, :growl" />
+                    </h:form>
+                </h:panelGroup>
+            </div>
+    </ui:define>
+</ui:composition>

@@ -1,0 +1,80 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+   "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" 
+      xmlns:h="http://java.sun.com/jsf/html" 
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:ui="http://java.sun.com/jsf/facelets" 
+      xmlns:p="http://primefaces.org/ui" 
+      xmlns:composite="http://java.sun.com/jsf/composite">
+      
+<h:head>
+    <title>Componente Descuento</title>
+</h:head>
+
+<h:body>
+    <composite:interface displayName="Interfaz para mostrar descuentos">
+        <composite:attribute name="bean" required="true" />
+    </composite:interface>
+
+    <composite:implementation>
+
+        <h:panelGrid columns="2">
+
+            <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.agrp.descuento.name']}:" />
+            <h:outputText value="#{cc.attrs.bean.name}" />
+
+            <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.agrp.servicio']}:" />
+            <h:outputText value="#{cc.attrs.bean.servicio.name}" />
+
+            <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.agrp.vigencia']}:" />
+            <h:panelGroup layout="block">
+                <h:outputText value="#{cc.attrs.bean.fecDesde}">
+                    <f:convertDateTime pattern="dd/MM/yyyy" />
+                </h:outputText> - 
+                            <h:outputText value="#{cc.attrs.bean.fecHasta}" rendered="#{not empty cc.attrs.bean.fecHasta}">
+                    <f:convertDateTime pattern="dd/MM/yyyy" />
+                </h:outputText>
+                <h:outputText value="..." rendered="#{empty cc.attrs.bean.fecHasta}" />
+            </h:panelGroup>
+
+            <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.agrp.valor']}:" />
+            <h:panelGroup rendered="#{cc.attrs.bean.size == 1}">
+                <ui:repeat var="ele" value="#{cc.attrs.bean.regCuadrantes}">
+                    <h:outputText value="#{ele.impDescuento}" converter="es.gossan.converter.cuatro.decimales" />
+                    <h:outputText value=" ${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.agrp.lista.cantidad']}"
+                            rendered="#{ele.indTipoDescuento == 'M'}" />
+                    <h:outputText value=" ${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.agrp.lista.porcentaje']}"
+                            rendered="#{ele.indTipoDescuento != 'M'}" />
+                </ui:repeat>
+            </h:panelGroup>
+
+            <h:panelGroup rendered="#{not empty cc.attrs.bean.regCuadrantes and cc.attrs.bean.size != 1}">
+                <p:dataTable var="ele" value="#{cc.attrs.bean.regCuadrantes}">
+                    <p:column headerText="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.agrp.lista.desde']}"
+                        styleClass="texto_numerico">
+                        <h:outputText value="#{ele.numDesde}" converter="es.gossan.converter.dos.decimales" />
+                    </p:column>
+                    <p:column headerText="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.agrp.lista.hasta']}"
+                        styleClass="texto_numerico">
+                        <h:outputText value="#{ele.numHasta}" converter="es.gossan.converter.dos.decimales" />
+                    </p:column>
+                    <p:column headerText="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.agrp.lista.valor']}"
+                        styleClass="texto_numerico">
+                        <h:outputText value="#{ele.impDescuento}" converter="es.gossan.converter.cuatro.decimales" />
+                    </p:column>
+                    <p:column headerText="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.agrp.lista.tipo']}"
+                        styleClass="texto_numerico">
+                        <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.agrp.lista.cantidad']}"
+                            rendered="#{ele.indTipoDescuento == 'M'}" />
+                        <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.agrp.lista.porcentaje']}"
+                            rendered="#{ele.indTipoDescuento != 'M'}" />
+                    </p:column>
+                </p:dataTable>
+            </h:panelGroup>
+
+        </h:panelGrid>
+
+    </composite:implementation>
+</h:body>
+
+</html>

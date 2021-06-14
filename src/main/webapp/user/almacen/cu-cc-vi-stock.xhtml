@@ -1,0 +1,163 @@
+
+<ui:composition template="../../layout/template-view.xhtml" xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core" 
+    xmlns:gos="http://java.sun.com/jsf/composite/components/almacen">
+
+    <!-- Contenido principal -->
+    <ui:define name="listado">
+        <div class="contenido_principal">
+
+            <p:growl id="growl" showDetail="true" life="3000" showSummary="false" />
+
+            <h2><h:outputText value="${msg['es.gossan.gosbilling.cc.vi.stock.team.title']}" /></h2>
+                
+            <div>
+               <p>${msg['es.gossan.gosbilling.cc.vi.stock.team.description']}</p>
+            </div>
+            
+                  
+            <div>
+                <h:form>
+                    <!-- formulraio de alta -->
+                    <p:panelGrid columns="2" style="width: 100%;" id="panelFormCU">
+                        <f:facet name="header">
+                                #{msg['es.gossan.gosbilling.cc.vi.stock.team.title_sub']} 
+                        </f:facet>
+                        
+                        <h:outputLabel value="#{msg['es.gossan.gosbilling.cc.vi.stock.field.search.almacen']}" />
+                        <h:outputText value="#{managerIVStockAtribCC.dto.almacen.name}" /> 
+                        
+                        <h:outputLabel value="#{msg['es.gossan.gosbilling.cc.vi.stock.field.search.art']}" />
+                        <h:outputText value="#{managerIVStockAtribCC.dto.articulo.name}" /> 
+                        
+                        <h:outputLabel value="#{msg['es.gossan.gosbilling.cc.vi.stock.field.search.marca']}" />
+                        <h:outputText value="#{managerIVStockAtribCC.dto.articulo.txtMarca}" /> 
+                        
+                        <h:outputLabel value="#{msg['es.gossan.gosbilling.cc.vi.stock.field.search.modelo']}" />
+                        <h:outputText value="#{managerIVStockAtribCC.dto.articulo.txtModelo}" /> 
+                        
+                        <h:outputLabel value="#{msg['es.gossan.gosbilling.cc.vi.stock.field.team']}" />
+                        <h:panelGroup layout="block">
+                            <p:panelGrid>  
+                                <f:facet name="header">  
+                                    <p:row>  
+                                        <p:column colspan="2">#{msg['es.gossan.gosbilling.cc.vi.stock.op.team.disp']}: 
+                                        <h:outputText value="#{managerIVStockAtribCC.dto.total}" converter="es.gossan.converter.dos.decimales" />
+                                        </p:column>
+                                        <p:column>#{msg['es.gossan.gosbilling.cc.vi.stock.op.team.lock']}</p:column>  
+                                    </p:row>  
+                                </f:facet>  
+                              
+                                <p:row>  
+                                    <p:column>
+                                        #{msg['es.gossan.gosbilling.cc.vi.stock.op.team.free']}: #{managerIVStockAtribCC.dto.sinRef}
+                                    </p:column>
+                                    
+                                    <p:column>
+                                        #{msg['es.gossan.gosbilling.cc.vi.stock.op.team.unlock']}: #{managerIVStockAtribCC.dto.libre}
+                                    </p:column>
+                                    
+                                    <p:column style="text-align:center">
+                                        <h:outputText value="#{managerIVStockAtribCC.dto.asignados}" converter="es.gossan.converter.dos.decimales" />
+                                    </p:column>
+                                </p:row> 
+                            </p:panelGrid>
+                        </h:panelGroup>
+                        
+                        <h:outputLabel value="#{msg['es.gossan.gosbilling.cc.vi.stock.field.situacion']}" />
+                        <h:outputText value="#{managerIVStockAtribCC.dto.situacion}" /> 
+                        
+                        <h:outputLabel value="#{msg['es.gossan.gosbilling.cc.vi.stock.field.team.filtros']}" />
+                        <p:selectOneMenu value="#{managerIVStockAtribCC.filter}" valueChangeListener="#{managerIVStockAtribCC.filtrarElementos}">
+                             <p:ajax update=":ffprincipalStock"/> 
+                            <f:selectItem itemLabel="${msg['es.gossan.gosbilling.cc.vi.stock.op.team.all']}" itemValue="1" />
+                            <f:selectItem itemLabel="${msg['es.gossan.gosbilling.cc.vi.stock.op.team.free']}" itemValue="2" />  
+                            <f:selectItem itemLabel="${msg['es.gossan.gosbilling.cc.vi.stock.op.team.unlock']}" itemValue="3" />  
+                            <f:selectItem itemLabel="${msg['es.gossan.gosbilling.cc.vi.stock.op.team.lock']}" itemValue="4" />  
+                        </p:selectOneMenu>
+
+                    </p:panelGrid>
+                </h:form>
+            </div>
+            
+            <div style="clear: both;width: 100%;" class="separartor_20">
+             <h:form>  
+                    <p:fileUpload 
+                                    mode="advanced" dragDropSupport="false"
+                                    fileUploadListener="#{managerIVStockAtribCC.importar}"
+                                    update="@form, :ffprincipalStock, :growl"
+                                    process="@form, :ffprincipalStock"
+                                    label="${msg['es.gossan.gosbilling.cc.vi.stock.team.bttn.importar']}" 
+                                    auto="true">
+                    </p:fileUpload>
+             </h:form>
+             </div>
+
+            <h:form id="ffprincipalStock">
+
+            <div style="clear: both;width: 100%;" class="separartor_20">
+                <h:outputText value="${msg['es.gossan.gosbilling.cc.vi.stock.field.list.empty']}" rendered="#{empty managerIVStockAtribCC.list}"/>
+
+
+                <p:confirmDialog id="confirmDialog" message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
+                    header="${msg['es.gossan.core.generic.panel.confirmation.title']}" severity="alert" widgetVar="confirmation">
+                        <p:commandButton id="confirm" value="${msg['es.gossan.core.generic.si']}" update="pStockList" oncomplete="PF('confirmation').hide()"
+                                actionListener="#{managerIVStockAtribCC.delRow}"  process="@form" />
+                        <p:commandButton id="decline" value="${msg['es.gossan.core.generic.no']}" onclick="PF('confirmation').hide()" type="button" />
+                </p:confirmDialog>
+                        
+                <p:panelGrid id="pStockList" style="width: 100%;" rendered="#{not empty managerIVStockAtribCC.list}">
+                    <f:facet name="header">  
+                        <p:row>  
+                            <p:column>${msg['es.gossan.gosbilling.cc.vi.stock.field.list.team']}</p:column>  
+                            <p:column>${msg['es.gossan.gosbilling.cc.vi.stock.field.abon']}</p:column>
+                            
+                            <c:forEach var="ele" items="#{managerIVStockAtribCC.header}" varStatus="status">
+                                <p:column rendered="#{status.index == 0}">${msg['es.gossan.gosbilling.cc.vi.stock.field.ref']}</p:column>   
+                                <p:column rendered="#{status.index != 0}">#{ele}</p:column>  
+                            </c:forEach>
+                            <p:column>${msg['es.gossan.gosbilling.cc.vi.stock.field.eliminar']} </p:column>
+                        </p:row>  
+                    </f:facet>  
+                    <c:forEach var="item" items="#{managerIVStockAtribCC.list}" varStatus="status">
+                        <p:row>
+                            <p:column>
+                                <!-- h:outputLabel value="#{item.codSeq}" / -->
+                                <h:outputLabel value="#{msg['es.gossan.gosbilling.cc.vi.stock.field.list.team']} #{status.index +1}" />
+                            </p:column>
+                            <p:column>
+                                <h:outputText value="#{item.codAbonado}" rendered="#{empty item.txtTerminal}" />
+                                <h:outputText value="#{item.txtTerminal}" rendered="#{not empty item.txtTerminal}" />
+                            </p:column>
+                            <c:forEach var="ele" items="#{item.atributo}">
+                                <p:column>
+                                   <h:outputText value="#{ele.nombreAtributo}" rendered="#{not empty item.codAbonado}"/>
+                                   <p:inputText value="#{ele.nombreAtributo}" maxlength="255" rendered="#{empty item.codAbonado}"/>
+                                </p:column>
+                            </c:forEach>
+                            <p:column>
+                                <p:commandLink
+                                            rendered="#{empty item.codAbonado}" 
+                                            actionListener="#{managerIVStockAtribCC.prepareDelRow}" onclick="PF('confirmation').show()">
+                                            <span class="ui-icon ui-icon-trash"></span>
+                                            <f:attribute name="itemEditStockList" value="#{item}"/>
+                                </p:commandLink>
+                            </p:column>
+                        </p:row>
+                    </c:forEach>
+                </p:panelGrid>
+            </div>
+            
+            <div style="clear: both;float: left; width: 100%;" class="separartor_10">
+                <p:commandButton value="#{msg['es.gossan.core.generic.button.back']}" action="#{managerIVStockAtribCC.volver}" icon="ui-icon-arrow-1-w" immediate="true" styleClass="separartor_10"/>
+                <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}"  action="#{managerIVStockAtribCC.update}" styleClass="separartor_10"
+                                icon="ui-icon-check" update=":growl" type="submit" process="@parent, @form"/>
+            </div>
+            
+            </h:form>
+        </div>
+    </ui:define>
+
+</ui:composition>

@@ -1,0 +1,42 @@
+<ui:fragment xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets" xmlns:f="http://java.sun.com/jsf/core"
+    xmlns:h="http://java.sun.com/jsf/html"
+    xmlns:c="http://java.sun.com/jsp/jstl/core"  
+    xmlns:p="http://primefaces.org/ui">
+
+    <p:dialog id="pasoCobrosDialog" header="${msg['es.gossan.gosbilling.proc.sistema.paso.cobros.title']}"
+        modal="true" visible="#{pasoCobrosBean.visible}" draggable="false" resizable="false" closable="false">
+
+        <h:outputText value="${msg['es.gossan.gosbilling.proc.sistema.paso.cobros.title']}" />
+        
+        <p:messages id="messagesCobrosDialog" showDetail="true" autoUpdate="true" globalOnly="true" severity="info, warn, error"  />
+        
+        <h:form>
+            <p:panelGrid columns="2" style="width: 100%;" styleClass="separartor_10 separartor_bajo_10">
+                <h:outputLabel for="codPeriodo" value="${msg['es.gossan.gosbilling.proc.sistema.paso.cobros.field.periodo']}" />
+                <p:selectOneMenu id="codPeriodo" value="#{pasoCobrosBean.codPeriodo}"
+                    styleClass="width_270_combo_force"
+                    label="${msg['es.gossan.gosbilling.proc.sistema.paso.cobros.field.periodo']}">
+                    <f:selectItems value="#{pasoCobrosBean.periodos}" />
+                </p:selectOneMenu>
+            </p:panelGrid>
+
+            <div style="float: left;" class="botonera">
+                <p:commandButton
+                	actionListener="#{pasoCobrosBean.lanzarAccion}"
+                	value="${msg['es.gossan.core.generic.button.send']}"
+                	update=":messages, :viewProcesosSistema:messagesCobrosDialog, :viewProcesosSistema:pasoCobrosDialog,:viewProcesosSistema:procesoSistema, :viewProcesosSistema:pasoContabilidadDialog"
+                	widgetVar="bntLanzarAccionPc"
+                	onclick="PF('bntLanzarAccionPc').disable();"
+                    oncomplete="PF('bntLanzarAccionPc').enable();" />
+                <p:commandButton
+                	actionListener="#{pasoCobrosBean.cerrar()}"
+                	value="${msg['es.gossan.core.generic.button.cancel']}"
+                	update=":viewProcesosSistema:pasoCobrosDialog"
+                	widgetVar="bntCerrarPc"
+                	onclick="PF('bntCerrarPc').disable();" />
+            </div>
+        </h:form>
+
+    </p:dialog>
+
+</ui:fragment>

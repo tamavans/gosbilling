@@ -1,0 +1,286 @@
+<ui:composition template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:sec="http://www.springframework.org/security/tags"
+    xmlns:c="http://java.sun.com/jsp/jstl/core">
+    
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+    <!-- 
+es.gossan.gosbilling.integracion.aire.fijo.alta.portabilidad.dni=Adjuntar DNI
+es.gossan.gosbilling.integracion.aire.fijo.alta.portabilidad.otro=Adjuntar Otro documento
+     -->
+
+        <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
+        <h2>${msg['es.gossan.gosbilling.integracion.aire.fijo.alta.portabilidad.title']}</h2>
+        <h:panelGroup layout="block" styleClass="separartor_20" >
+            <h:form id="formPortabilidad">
+            
+                <p:fieldset legend="${msg['es.gossan.gosbilling.integracion.aire.fijo.alta.portabilidad.datos']}" style="margin-bottom:20px">
+                    <p:panelGrid columns="4" styleClass="ui-g-12 noBorder" columnClasses="ui-g-2, ui-g-4,ui-g-2, ui-g-4">
+                        <h:outputText value="${msg['es.gossan.gosbilling.integracion.aire.fijo.alta.portabilidad.tipo_cliente']}" 
+                            styleClass="resaltar" />
+                        <p:selectOneMenu value="#{altaPortabilidadAIREBean.dto.tipoCliente}">
+                            <f:selectItems value="#{altaPortabilidadAIREBean.tipoCliente}" var="item"
+                                itemLabel="#{item.desc}" itemValue="#{item.id}"/>
+                        </p:selectOneMenu>
+                        
+                        <h:outputText value="${msg['es.gossan.gosbilling.integracion.aire.fijo.alta.portabilidad.titular']}" styleClass="resaltar" />
+                        <p:inputText value="#{altaPortabilidadAIREBean.dto.titular}" maxlength="300"/>
+                        
+                        <h:outputText value="${msg['es.gossan.gosbilling.integracion.aire.fijo.alta.portabilidad.tipo_doc']}" styleClass="resaltar" />
+                        <p:selectOneMenu value="#{altaPortabilidadAIREBean.dto.tipoDocumento}">
+                            <f:selectItems value="#{altaPortabilidadAIREBean.tipoDocumento}" var="item"
+                                itemLabel="#{item.desc}" itemValue="#{item.id}"/>
+                        </p:selectOneMenu>
+                        
+                        <h:outputText value="${msg['es.gossan.gosbilling.integracion.aire.fijo.alta.portabilidad.dni']}" styleClass="resaltar" />
+                        <p:inputText value="#{altaPortabilidadAIREBean.dto.dni}" maxlength="300"/>
+                        
+                        <h:outputText value="${msg['es.gossan.gosbilling.integracion.aire.fijo.alta.portabilidad.prov']}" styleClass="resaltar" />
+                        <p:inputText value="#{altaPortabilidadAIREBean.dto.provincia}" maxlength="300"/>
+                        
+                        <h:outputText value="${msg['es.gossan.gosbilling.integracion.aire.fijo.alta.portabilidad.poblacion']}" styleClass="resaltar" />
+                        <p:inputText value="#{altaPortabilidadAIREBean.dto.poblacion}" maxlength="300"/>
+                        
+                        <h:outputText value="${msg['es.gossan.gosbilling.integracion.aire.fijo.alta.portabilidad.cp']}" styleClass="resaltar" />
+                        <p:inputText value="#{altaPortabilidadAIREBean.dto.cp}" maxlength="5"/>
+                        
+                        <h:outputText value="${msg['es.gossan.gosbilling.integracion.aire.fijo.alta.portabilidad.dir']}" styleClass="resaltar" />
+                        <p:inputTextarea value="#{altaPortabilidadAIREBean.dto.direccion}" maxlength="400" rows="3"/>
+                        
+                        <h:outputText value="${msg['es.gossan.gosbilling.integracion.aire.fijo.alta.portabilidad.tipo_portabilidad']}" styleClass="resaltar" />
+                        <p:selectOneMenu value="#{altaPortabilidadAIREBean.dto.tipoPortabilidad}">
+                            <f:selectItems value="#{altaPortabilidadAIREBean.tipoPortabilidad}" var="item"
+                                itemLabel="#{item.desc}" itemValue="#{item.id}"/>
+                        </p:selectOneMenu>
+                        
+                        <!-- 
+                        <h:outputText value="${msg['es.gossan.gosbilling.integracion.aire.fijo.alta.portabilidad.tarifa']}" styleClass="resaltar" />
+                        <p:selectOneMenu value="#{altaPortabilidadAIREBean.dto.tarifa}">
+                            <f:selectItems value="#{altaPortabilidadAIREBean.tarifas}" var="item"
+                                itemLabel="#{item.desc}" itemValue="#{item.id}"/>
+                        </p:selectOneMenu>
+                         -->
+                        
+                        <h:outputText value="${msg['es.gossan.gosbilling.integracion.aire.fijo.alta.portabilidad.telefono']}" styleClass="resaltar" />
+                        <p:inputText value="#{altaPortabilidadAIREBean.dto.telefono}" maxlength="20"/>
+                        
+                        <h:outputText value="${msg['es.gossan.gosbilling.integracion.aire.fijo.alta.portabilidad.pbx']}" styleClass="resaltar" />
+                        <p:inputText value="#{altaPortabilidadAIREBean.dto.pbx}" maxlength="300" />
+                        
+                        <h:outputText value="${msg['es.gossan.gosbilling.integracion.aire.fijo.alta.portabilidad.operadorDonante']}" styleClass="resaltar" />
+                        <p:inputText value="#{altaPortabilidadAIREBean.dto.operadorDonante}" maxlength="200"/>
+                    </p:panelGrid>
+                </p:fieldset>
+                <p:fieldset legend="${msg['es.gossan.gosbilling.integracion.aire.fijo.alta.portabilidad.documentacion']}" styleClass="separartor_20 ">
+                    <p:panelGrid columns="3" id="facturaSelect" styleClass="ui-g-12 separartor_20 noBorder" columnClasses="ui-g-3,ui-g-7,ui-g-2">
+                        <h:outputText value="${msg['es.gossan.gosbilling.integracion.aire.fijo.alta.portabilidad.factura']}: " />
+                        <h:outputText value="#{altaPortabilidadAIREBean.factura.name}"  rendered="#{not empty altaPortabilidadAIREBean.factura}"/>
+                        <h:outputText value="-"  rendered="#{empty altaPortabilidadAIREBean.factura}"/>
+                        <h:panelGroup layout="block">
+                            <p:commandButton actionListener="#{altaPortabilidadAIREBean.deleteFactura()}" 
+                                            icon="ui-icon-minus" update=":growl, :formPortabilidad:facturaSelect" 
+                                            rendered="#{not empty altaPortabilidadAIREBean.factura}"/>
+                            <p:commandButton actionListener="#{altaPortabilidadAIREBean.openFactura}" 
+                                            icon="ui-icon-plus" update=":growl, :formPortabilidad:listadoFactura" />
+                        </h:panelGroup>
+                    </p:panelGrid>
+                    <h:panelGroup layout="block" id="listadoFactura">
+                        <h:panelGrid columns="3" id="documentoSeleccionado">
+                                        <p:commandButton value="${msg['es.gossan.core.generic.button.refrescar']}"
+                                                icon="ui-icon-refresh"
+                                                update=":formPortabilidad:listadoFactura"
+                                                actionListener="#{altaPortabilidadAIREBean.loadDocumentos}" 
+                                                rendered="#{altaPortabilidadAIREBean.showFactura}" />
+                                        <p:button  value="${msg['es.gossan.gosbilling.integracion.alta.telefonia.gestordocumental']}"
+                                                icon="ui-icon-extlink"
+                                                target="_blank"
+                                                href="/user/clientes/gestion-documental.xhtml?cod_cliente=#{altaPortabilidadAIREBean.cliente.id}"
+                                                rendered="#{altaPortabilidadAIREBean.showFactura}" 
+                                                />
+                                        <p:commandButton value="${msg['es.gossan.core.generic.button.cerrar']}"
+                                                icon="ui-icon-close"
+                                                update=":formPortabilidad:facturaSelect,:formPortabilidad:listadoFactura"
+                                                actionListener="#{altaPortabilidadAIREBean.closeFactura()}" 
+                                                rendered="#{altaPortabilidadAIREBean.showFactura}" />
+                        </h:panelGrid>
+                        <p:dataTable value="#{altaPortabilidadAIREBean.documentos}" var="item"
+                                         styleClass="separartor_20"
+                                         emptyMessage="${msg['es.gossan.core.generic.search.sinDatos']}"
+                                         sortMode="multiple"
+                                         selectionMode="single"
+                                         selection="#{altaPortabilidadAIREBean.selectedFactura}" 
+                                          rowKey="#{item.id}"
+                                          rendered="#{altaPortabilidadAIREBean.showFactura}">
+                                    
+                                        <p:ajax  listener="#{altaPortabilidadAIREBean.closeFactura()}"  event="rowSelect" update=":formPortabilidad:facturaSelect,:formPortabilidad:listadoFactura" />
+                                        
+                                        <p:column headerText="${msg['es.gossan.gosbilling.gestion.documental.field.nombre']}"
+                                                    sortBy="#{item.name}"
+                                                    priority="1">
+                                             <h:outputText value="#{item.name}" />
+                                        </p:column>  
+                                        
+                                        <p:column headerText="${msg['es.gossan.gosbilling.gestion.documental.field.descripcion']}"
+                                            sortBy="#{item.description}"
+                                            priority="4">
+                                              <h:outputText value="#{item.description}" />
+                                        </p:column> 
+                                        
+                                        <p:column headerText="${msg['es.gossan.gosbilling.gestion.documental.field.tipo']}"
+                                            sortBy="#{item.tipo}"
+                                            priority="4">
+                                              <h:outputText value="#{item.tipo}" />
+                                        </p:column> 
+                                       
+                        </p:dataTable>
+                    </h:panelGroup>
+                    
+                    <p:panelGrid columns="3" id="dniSelect" styleClass="ui-g-12 separartor_20 noBorder"  columnClasses="ui-g-3,ui-g-7,ui-g-2">
+                        <h:outputText value="${msg['es.gossan.gosbilling.integracion.aire.fijo.alta.portabilidad.dnifichero']}: " />
+                        <h:outputText value="#{altaPortabilidadAIREBean.dni.name}"  rendered="#{not empty altaPortabilidadAIREBean.dni}"/>
+                        <h:outputText value="-"  rendered="#{empty altaPortabilidadAIREBean.dni}"/>
+                        <h:panelGroup layout="block">
+                            <p:commandButton actionListener="#{altaPortabilidadAIREBean.deleteDNI()}" 
+                                            icon="ui-icon-minus" update=":growl, :formPortabilidad:dniSelect" 
+                                            rendered="#{not empty altaPortabilidadAIREBean.dni}"/>
+                            <p:commandButton actionListener="#{altaPortabilidadAIREBean.openDNI}" 
+                                            icon="ui-icon-plus" update=":growl, :formPortabilidad:listadoDNI" />
+                       </h:panelGroup>
+                    </p:panelGrid>
+                    <h:panelGroup layout="block" id="listadoDNI">
+                        <h:panelGrid columns="3">
+                                        <p:commandButton value="${msg['es.gossan.core.generic.button.refrescar']}"
+                                                icon="ui-icon-refresh"
+                                                update=":formPortabilidad:listadoDNI"
+                                                actionListener="#{altaPortabilidadAIREBean.loadDocumentos}" 
+                                                rendered="#{altaPortabilidadAIREBean.showDNI}" />
+                                        <p:button  value="${msg['es.gossan.gosbilling.integracion.alta.telefonia.gestordocumental']}"
+                                                icon="ui-icon-extlink"
+                                                target="_blank"
+                                                href="/user/clientes/gestion-documental.xhtml?cod_cliente=#{altaPortabilidadAIREBean.cliente.id}"
+                                                rendered="#{altaPortabilidadAIREBean.showDNI}" 
+                                                />
+                                        <p:commandButton value="${msg['es.gossan.core.generic.button.cerrar']}"
+                                                icon="ui-icon-close"
+                                                update=":formPortabilidad:dniSelect,:formPortabilidad:listadoDNI"
+                                                actionListener="#{altaPortabilidadAIREBean.closeDNI()}" 
+                                                rendered="#{altaPortabilidadAIREBean.showDNI}" />
+                        </h:panelGrid>
+                        <p:dataTable value="#{altaPortabilidadAIREBean.documentos}" var="item"
+                                         styleClass="separartor_20"
+                                         emptyMessage="${msg['es.gossan.core.generic.search.sinDatos']}"
+                                         sortMode="multiple"
+                                         selectionMode="single"
+                                         selection="#{altaPortabilidadAIREBean.selectedDni}" 
+                                         rowKey="#{item.id}"
+                                         rendered="#{altaPortabilidadAIREBean.showDNI}">
+                                    
+                                        <p:ajax  listener="#{altaPortabilidadAIREBean.closeDNI()}"  event="rowSelect" update=":formPortabilidad:dniSelect,:formPortabilidad:listadoDNI" />
+                                        
+                                        <p:column headerText="${msg['es.gossan.gosbilling.gestion.documental.field.nombre']}"
+                                                    sortBy="#{item.name}"
+                                                    priority="1">
+                                             <h:outputText value="#{item.name}" />
+                                        </p:column>  
+                                        
+                                        <p:column headerText="${msg['es.gossan.gosbilling.gestion.documental.field.descripcion']}"
+                                            sortBy="#{item.description}"
+                                            priority="4">
+                                              <h:outputText value="#{item.description}" />
+                                        </p:column> 
+                                        
+                                        <p:column headerText="${msg['es.gossan.gosbilling.gestion.documental.field.tipo']}"
+                                            sortBy="#{item.tipo}"
+                                            priority="4">
+                                              <h:outputText value="#{item.tipo}" />
+                                        </p:column> 
+                                       
+                        </p:dataTable>
+                    </h:panelGroup>
+                    
+                    <p:panelGrid columns="3" id="otroSelect" styleClass="ui-g-12 separartor_20 noBorder" columnClasses="ui-g-3,ui-g-7,ui-g-2">
+                        <h:outputText value="${msg['es.gossan.gosbilling.integracion.aire.fijo.alta.portabilidad.otro']}: " />
+                        <h:outputText value="#{altaPortabilidadAIREBean.otro.name}"  rendered="#{not empty altaPortabilidadAIREBean.otro}"/>
+                        <h:outputText value="-"  rendered="#{empty altaPortabilidadAIREBean.otro}"/>
+                        <h:panelGroup layout="block">
+                            <p:commandButton actionListener="#{altaPortabilidadAIREBean.deleteOther()}" 
+                                            icon="ui-icon-minus" update=":growl, :formPortabilidad:otroSelect" 
+                                            rendered="#{not empty altaPortabilidadAIREBean.otro}"/>
+                            <p:commandButton actionListener="#{altaPortabilidadAIREBean.openOther}" 
+                                            icon="ui-icon-plus" update=":growl, :formPortabilidad:listadoOtro" />
+                        </h:panelGroup>
+                    </p:panelGrid>
+                    <h:panelGroup layout="block" id="listadoOtro">
+                        <h:panelGrid columns="3">
+                                        <p:commandButton value="${msg['es.gossan.core.generic.button.refrescar']}"
+                                                icon="ui-icon-refresh"
+                                                update=":formPortabilidad:listadoOtro"
+                                                actionListener="#{altaPortabilidadAIREBean.loadDocumentos}" 
+                                                rendered="#{altaPortabilidadAIREBean.showOther}" />
+                                        <p:button  value="${msg['es.gossan.gosbilling.integracion.alta.telefonia.gestordocumental']}"
+                                                icon="ui-icon-extlink"
+                                                target="_blank"
+                                                href="/user/clientes/gestion-documental.xhtml?cod_cliente=#{altaPortabilidadAIREBean.cliente.id}"
+                                                rendered="#{altaPortabilidadAIREBean.showOther}" 
+                                                />
+                                        <p:commandButton value="${msg['es.gossan.core.generic.button.cerrar']}"
+                                                icon="ui-icon-close"
+                                                update=":formPortabilidad:otroSelect,:formPortabilidad:listadoOtro"
+                                                actionListener="#{altaPortabilidadAIREBean.closeOther()}" 
+                                                rendered="#{altaPortabilidadAIREBean.showOther}" />
+                                        
+                        </h:panelGrid>
+                        <p:dataTable value="#{altaPortabilidadAIREBean.documentos}" var="item"
+                                         styleClass="separartor_20"
+                                         emptyMessage="${msg['es.gossan.core.generic.search.sinDatos']}"
+                                         sortMode="multiple"
+                                         selectionMode="single"
+                                         selection="#{altaPortabilidadAIREBean.selectedOtro}" 
+                                         rowKey="#{item.id}"
+                                         rendered="#{altaPortabilidadAIREBean.showOther}">
+                                    
+                                        <p:ajax  listener="#{altaPortabilidadAIREBean.closeOther()}"  event="rowSelect" update=":formPortabilidad:otroSelect,:formPortabilidad:listadoOtro" />
+                                        
+                                        <p:column headerText="${msg['es.gossan.gosbilling.gestion.documental.field.nombre']}"
+                                                    sortBy="#{item.name}"
+                                                    priority="1">
+                                             <h:outputText value="#{item.name}" />
+                                        </p:column>  
+                                        
+                                        <p:column headerText="${msg['es.gossan.gosbilling.gestion.documental.field.descripcion']}"
+                                            sortBy="#{item.description}"
+                                            priority="4">
+                                              <h:outputText value="#{item.description}" />
+                                        </p:column> 
+                                        
+                                        <p:column headerText="${msg['es.gossan.gosbilling.gestion.documental.field.tipo']}"
+                                            sortBy="#{item.tipo}"
+                                            priority="4">
+                                              <h:outputText value="#{item.tipo}" />
+                                        </p:column> 
+                                       
+                        </p:dataTable>
+                    </h:panelGroup>
+                    
+                    
+                </p:fieldset>
+                <h:panelGroup layout="block" styleClass="botonera">
+                    <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}"
+                                    action="#{altaPortabilidadAIREBean.guardar}"
+                                    process="@form" 
+                                    update=":growl"
+                                    icon="ui-icon-check" styleClass="separartor_10"  />
+                    <p:commandButton value="#{msg['es.gossan.core.generic.button.back']}" icon="ui-icon-arrow-1-w" styleClass="separartor_10" 
+                                        action="#{altaPortabilidadAIREBean.volver}"/>
+                </h:panelGroup>
+            </h:form>
+        </h:panelGroup>
+        
+    </ui:define>
+</ui:composition>
+

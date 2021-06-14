@@ -1,0 +1,25 @@
+<ui:composition template="wizard-ocomercial.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core">
+
+    <ui:define name="wizardLoad">
+        <f:event listener="#{eleccionServicioPaqueteBean.onload}" type="preRenderView" />
+    </ui:define>
+
+    <!-- Contenido principal -->
+    <ui:define name="wizardBody">
+        <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.eleccion.servicio.paquete.txt']}" />
+        <p:selectOneRadio value="#{eleccionServicioPaqueteBean.valor}" layout="pageDirection">
+            <f:selectItem itemLabel="${msg['es.gossan.gosbilling.oferta.comercial.eleccion.servicio.paquete.txt.resp0']}" itemValue="0" />
+            <f:selectItem itemLabel="${msg['es.gossan.gosbilling.oferta.comercial.eleccion.servicio.paquete.txt.resp1']}" itemValue="1" />
+            <f:selectItem itemLabel="${msg['es.gossan.gosbilling.oferta.comercial.eleccion.servicio.paquete.txt.resp2']}" itemValue="2" itemDisabled="#{eleccionServicioPaqueteBean.disabledValor2}" />
+        </p:selectOneRadio>
+    </ui:define>
+    
+</ui:composition>
+
+

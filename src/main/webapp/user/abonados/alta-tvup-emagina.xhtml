@@ -1,0 +1,44 @@
+<ui:composition template="../../layout/template-view.xhtml" xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core" 
+    xmlns:sec="http://www.springframework.org/security/tags"
+    xmlns:gos="http://java.sun.com/jsf/composite/components/clientes">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+    
+        <div class="contenido_principal" style="min-height: 750px">
+            <h2><h:outputText value="${msg['es.gossan.gosbilling.alta.tvup.emagina.title']}" /></h2>
+            <h:panelGrid columns="2">
+               <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.cliente']} : " styleClass="resaltar"/>
+               <h:outputText value="#{emaginaAltaTVUPBean.cliente.name}" />
+            </h:panelGrid>
+            <br />
+            <img src="/static/emagina_tv_up.png" style="width: 100%"/>
+            <h:panelGroup layout="block">
+                <h:form>
+                    <h:panelGroup layout="block" styleClass="botonera">
+                        <p:commandButton value="${msg['es.gossan.core.generic.button.aceptaycontrata']}"  update=":messages" 
+                                         action="#{emaginaAltaTVUPBean.aceptarContratar()}"
+                                         widgetVar="btonAltaCli" 
+                                         onclick="PF('btonAltaCli').disable();"
+                                         oncomplete="PF('btonAltaCli').enable();"/>
+                                      
+                        <p:ajaxStatus style="height:16px;  margin-left: 5px" id="ajaxStatusPanel">
+                                      <f:facet name="start">
+                                          <h:panelGrid columns="2">
+                                              <h:graphicImage value="/img/ajax-loader.gif" />
+                                          </h:panelGrid>
+                                      </f:facet>
+                                      <f:facet name="complete">
+                                          <h:outputText value="" />
+                                      </f:facet>
+                        </p:ajaxStatus>
+                    </h:panelGroup>
+                </h:form>
+            </h:panelGroup>
+       </div>
+   </ui:define>
+      
+</ui:composition>

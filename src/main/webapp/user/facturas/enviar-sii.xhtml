@@ -1,0 +1,119 @@
+<ui:composition template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core" 
+    xmlns:sec="http://www.springframework.org/security/tags"
+    xmlns:gos="http://java.sun.com/jsf/composite/components/clientes">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+        
+        
+        <p:growl id="growl" showDetail="true" life="10000" showSummary="false" />
+        
+        <h1>${msg['es.gossan.gosbilling.sii.title']}</h1>
+        
+        <h:panelGroup layout="block" id="envioSii">
+        
+            <h:form id="AEATForm" rendered="#{aeatEnvioSIIBean.aeatResponse == null || aeatEnvioSIIBean.aeatResponse.responseFile == null}">
+                <p:panelGrid columns="2" layout="grid">
+                    <h:outputText value="${msg['es.gossan.gosbilling.sii.formulario.ejercicio']}" />
+                    <h:outputText value="#{aeatEnvioSIIBean.file.indEjercicio}" />
+                    
+                    <h:outputText value="${msg['es.gossan.gosbilling.sii.formulario.ciclo']}" />
+                    <h:outputText value="#{aeatEnvioSIIBean.periodo}" />
+                    
+                    <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.facturacion.numserie']}" />
+                    <h:outputText value="#{aeatEnvioSIIBean.serie}" />
+                    
+                    <h:outputText value="${msg['es.gossan.gosbilling.sii.comunicacion']}"/>
+                    <h:outputText value="#{aeatEnvioSIIBean.comunicationType}" />
+                   
+                    <h:outputText value="${msg['es.gossan.gosbilling.sii.titular']}"/>
+                    <h:outputText value="#{aeatEnvioSIIBean.titular}" />
+                   
+                    <h:outputText value="${msg['es.gossan.gosbilling.sii.fiscalid']}"/>
+                    <h:outputText value="#{aeatEnvioSIIBean.fiscalId}" />
+                                
+                    <h:outputText value="Contraseña Certificado"/>
+                    <p:password id="passwdCert" value="#{aeatEnvioSIIBean.passwdCert}" required="true"
+                         label="Contraseña Certificado" />
+                </p:panelGrid>
+                
+                
+                <h:panelGroup id="botonera" styleClass="separartor_10" layout="block">
+                    <div style="float:left;">
+                            <p:commandButton value="#{msg['es.gossan.core.generic.button.send']}" 
+                                        icon="ui-icon-check"  type="submit" 
+                                        process="@form" 
+                                        update=":messages, :growl, :envioSii"
+                                        actionListener="#{aeatEnvioSIIBean.sendFile()}"
+                                        widgetVar="btnEnvioAEAT"
+                                        oncomplete=" if (!!PF('btnEnvioAEAT'))  PF('btnEnvioAEAT').enable();"
+                                        onstart="PF('btnEnvioAEAT').disable();" />
+                    </div>
+                    <div style="float: left;">
+                            <p:ajaxStatus style="width:16px;height:16px; margin-top: 10px; margin-left: 5px" id="ajaxStatusPanel">
+                                <f:facet name="start">
+                                    <h:graphicImage value="/img/ajax-loader.gif" />
+                                </f:facet>
+                                        
+                                <f:facet name="complete">
+                                    <h:outputText value="" />
+                                </f:facet>
+                            </p:ajaxStatus>
+                    </div>
+                </h:panelGroup>
+            </h:form>
+            
+            <h:panelGroup id="fileResponse" rendered="#{aeatEnvioSIIBean.aeatResponse != null and aeatEnvioSIIBean.aeatResponse.responseFile != null}">
+                <h:panelGroup>
+                    <h3 style="display: block; clear:both;">${msg['es.gossan.gosbilling.sii.manual.ficheros.recibidos']}</h3>
+                </h:panelGroup>
+                <h:panelGroup>
+                    <p:panelGrid columns="2" layout="grid" styleClass="showcase-text-align-center" columnClasses="p-col-3 p-col-9">
+                        
+                        <h:outputText value="${msg['es.gossan.gosbilling.sii.manual.data.nombreFichero']}" />
+                        <h:outputText value="#{aeatEnvioSIIBean.aeatResponse.responseFile.nombreFichero}" />
+                        
+                        <h:outputText value="${msg['es.gossan.gosbilling.sii.manual.data.fecha']}" />
+                        <h:outputText value="#{aeatEnvioSIIBean.aeatResponse.responseFile.fecIntro}">
+                              <f:convertDateTime pattern="dd/MM/yyyy"/>
+                        </h:outputText>
+                        
+                        <h:outputText value="${msg['es.gossan.gosbilling.sii.manual.data.fichero']}" />
+                        <h:panelGroup layout="block">
+                        <a href="/gosbilling/user/facturas/ver-xml-sii.xhtml?id=#{aeatEnvioSIIBean.aeatResponse.responseFile.id}" target="_blank">
+                            <h:outputText value="#{aeatEnvioSIIBean.aeatResponse.responseFile.fichero}" />
+                        </a>
+                        </h:panelGroup>
+                        
+                        <h:outputText value="${msg['es.gossan.core.generic.button.descargar']}" />
+                        <h:panelGroup layout="block">
+                            <h:form>
+                                    <p:commandButton icon="ui-icon-arrowthickstop-1-s"  ajax="false"
+                                                actionListener="#{aeatEnvioSIIBean.descargar()}"
+                                                value="${msg['es.gossan.core.generic.message.Descargar']}">
+                                            <p:fileDownload value="#{aeatEnvioSIIBean.downloadfile}" />  
+                                    </p:commandButton>
+                            </h:form>
+                        </h:panelGroup>
+                        
+                    </p:panelGrid>
+                </h:panelGroup>
+            </h:panelGroup>
+            
+            <h:panelGroup id="erroresDiv" layout="block" style="clear:both;" rendered="#{aeatEnvioSIIBean.aeatResponse != null and not empty aeatEnvioSIIBean.aeatResponse.messages}">
+                <br />
+                <h:outputText value="#{msg['es.gossan.gosbilling.sii.manual.respuesta.errores']}:" styleClass="resaltar" />
+                <p:dataScroller value="#{aeatEnvioSIIBean.aeatResponse.messages}" var="item" chunkSize="10"
+                            styleClass="separartor_10">
+                    <h:outputText value="#{item}"/>
+                </p:dataScroller>
+            </h:panelGroup>
+        </h:panelGroup>
+    </ui:define>
+</ui:composition>

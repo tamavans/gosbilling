@@ -1,0 +1,69 @@
+<ui:composition template="../user/home.xhtml" xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" xmlns:h="http://java.sun.com/jsf/html" xmlns:p="http://primefaces.org/ui">
+
+    <!-- Contenido principal -->
+    <ui:define name="contenido_principal">
+        <h2>${msg['es.gossan.gosbilling.mi.perfil.title']}</h2>
+        <p>${msg['es.gossan.gosbilling.mi.perfil.description']}</p>
+        <p:growl id="growl" showDetail="true" life="9000" showSummary="false" />
+        
+        <p:tabView id="tabView">
+
+            <p:tab id="tab1" title="${msg['es.gossan.gosbilling.mi.perfil.data.user']}">
+                <h:form>
+                    <p:panelGrid columns="2" style="width: 100%">
+
+                        <h:outputLabel for="username" value="${msg['es.gossan.gosbilling.create.form.field.username']}" />
+                        <h:outputText id="username" value="#{profileUser.user.name}" />
+
+                        <h:outputLabel for="datasource" value="${msg['es.gossan.gosbilling.create.form.field.dataSource']}" />
+                        <h:outputText id="datasource" value="#{profileUser.user.access}" />
+
+                        <h:outputLabel for="personalName" value="${msg['es.gossan.gosbilling.mi.perfil.field.personalName']}" />
+                        <p:inputText id="personalName" value="#{profileUser.user.personalName}" required="true" maxlength="80" style="width: 300px"
+                            label="${msg['es.gossan.gosbilling.mi.perfil.field.personalName']}" />
+
+                        <f:facet name="footer">
+                            <p:commandButton value="${msg['es.gossan.core.generic.button.save']}" action="#{profileUser.update}" icon="ui-icon-disk"
+                                update=":growl" />
+                        </f:facet>
+                    </p:panelGrid>
+                </h:form>
+            </p:tab>
+
+            <p:tab id="tab2" title="${msg['es.gossan.gosbilling.mi.perfil.data.pass']}">
+                <h:form>
+                    <p:panelGrid columns="2" style="width: 100%">
+
+                        <h:outputLabel for="oldpasswd" value="${msg['es.gossan.gosbilling.mi.perfil.field.pass.old']}" />
+                        <p:password id="oldpasswd" value="#{profileUser.user.oldPasswd}" maxlength="50"
+                            label="${msg['es.gossan.gosbilling.mi.perfil.field.pass.old']}" required="true" />
+
+
+                        <h:outputLabel for="passwd" value="${msg['es.gossan.gosbilling.mi.perfil.field.pass.new']}" />
+                        <p:password id="passwd" value="#{profileUser.user.passwd}" maxlength="50" feedback="true"
+                            label="${msg['es.gossan.gosbilling.mi.perfil.field.pass.new']}" required="true" 
+                            weakLabel="${msg['es.gossan.gosbilling.passwd.weak']}"
+                            goodLabel="${msg['es.gossan.gosbilling.passwd.good']}"
+                            strongLabel="${msg['es.gossan.gosbilling.passwd.strong']}"
+                            promptLabel="${msg['es.gossan.gosbilling.passwd.pront']}"
+                            />
+
+                        <h:outputLabel for="repasswd" value="${msg['es.gossan.gosbilling.mi.perfil.field.pass.repeat']}" />
+                        <p:password id="repasswd" value="#{profileUser.user.repasswd}" maxlength="50"
+                            label="${msg['es.gossan.gosbilling.mi.perfil.field.pass.repeat']}" required="true" />
+
+                        <f:facet name="footer">
+                            <p:commandButton value="${msg['es.gossan.core.generic.button.save']}" action="#{profileUser.updatePass}"
+                                icon="ui-icon-disk" update=":growl" />
+                        </f:facet>
+                    </p:panelGrid>
+                </h:form>
+            </p:tab>
+
+        </p:tabView>
+    </ui:define>
+
+</ui:composition>
+
+

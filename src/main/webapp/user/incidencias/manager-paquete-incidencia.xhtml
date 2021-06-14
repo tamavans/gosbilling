@@ -1,0 +1,144 @@
+<ui:composition template="../../layout/template-view.xhtml" xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core"
+    xmlns:sec="http://www.springframework.org/security/tags" 
+    xmlns:gos="http://java.sun.com/jsf/composite/components/clientes"
+    xmlns:alarma="http://java.sun.com/jsf/composite/components/alarma">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+        <div class="contenido_principal">
+
+            <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
+            
+            <h1>${msg['es.gossan.gosbilling.sp.manager.paquete.incidencia.title']}</h1>
+            <hr />
+        
+            <h:form id="formReglas">
+                <h:panelGroup layout="block" styleClass="ui-fluid">
+                    <h2>${msg['es.gossan.gosbilling.sp.manager.paquete.incidencia.listado.regla']}</h2>
+                    <p:dataTable
+                            id="listadoReglas" 
+                            var="item" value="#{managerPaqueteIncidencia.list}" 
+                            emptyMessage="${msg['es.gossan.core.generic.search.sinDatos']}" 
+                            styleClass="separartor_10">
+                            <p:column headerText="${msg['es.gossan.gosbilling.sp.manager.paquete.incidencia.item.paquete']}" style="word-wrap: break-word;">
+                                <ui:repeat var="ele" value="#{managerPaqueteIncidencia.paquetestodos}">
+                                    <h:outputText value="#{ele.name}" rendered="#{item.id eq ele.id}"/>
+                                </ui:repeat>
+                            </p:column>
+                            <p:column headerText="${msg['es.gossan.gosbilling.sp.manager.paquete.incidencia.item.accion']}" style="word-wrap: break-word;">
+                                <ui:repeat var="ele" value="#{managerPaqueteIncidencia.acciones}">
+                                    <h:outputText value="#{ele.label}" rendered="#{item.indAccion eq ele.value}"/>
+                                </ui:repeat>
+                            </p:column>
+                            <p:column headerText="${msg['es.gossan.gosbilling.sp.manager.paquete.incidencia.item.prioridades']}" style="word-wrap: break-word;">
+                                <ui:repeat var="ele" value="#{managerPaqueteIncidencia.prioridades}">
+                                    <h:outputText value="#{ele.name}" rendered="#{item.codPrioridad eq ele.id}"/>
+                                </ui:repeat>
+                            </p:column>
+                            <p:column headerText="${msg['es.gossan.gosbilling.sp.manager.paquete.incidencia.item.tipos']}" style="word-wrap: break-word;">
+                                <ui:repeat var="ele" value="#{managerPaqueteIncidencia.tipos}">
+                                    <h:outputText value="#{ele.name}" rendered="#{item.codTipo eq ele.id}"/>
+                                </ui:repeat>
+                            </p:column>
+                            <p:column headerText="${msg['es.gossan.gosbilling.sp.manager.paquete.incidencia.item.estados']}" style="word-wrap: break-word;">
+                                <ui:repeat var="ele" value="#{managerPaqueteIncidencia.estados}">
+                                    <h:outputText value="#{ele.name}" rendered="#{item.codEstado eq ele.id}"/>
+                                </ui:repeat>
+                            </p:column>
+                            <p:column headerText="${msg['es.gossan.gosbilling.sp.manager.paquete.incidencia.item.trabajos']}" style="word-wrap: break-word;">
+                                <ui:repeat var="ele" value="#{managerPaqueteIncidencia.trabajos}">
+                                    <h:outputText value="#{ele.name}" rendered="#{item.codTrabajo eq ele.id}"/>
+                                </ui:repeat>
+                            </p:column>
+                            <p:column headerText="${msg['es.gossan.gosbilling.sp.manager.paquete.incidencia.item.resultados']}" style="word-wrap: break-word;">
+                                <ui:repeat var="ele" value="#{managerPaqueteIncidencia.resultados}">
+                                    <h:outputText value="#{ele.name}" rendered="#{item.codResultado eq ele.id}"/>
+                                </ui:repeat>
+                            </p:column>
+                            <p:column headerText="${msg['es.gossan.gosbilling.sp.manager.paquete.incidencia.item.asiganciones']}" style="word-wrap: break-word;">
+                                <h:outputText value="#{item.asignaciones}"/>
+                            </p:column>
+                            
+                            <p:column headerText="${msg['es.gossan.core.generic.button.delete']}" style="width: 60px;">
+                                 <center>
+                                    <p:commandLink
+                                        actionListener="#{managerPaqueteIncidencia.prepararEliminar}" onclick="PF('confirmation').show()">
+                                        <span class="ui-icon ui-icon-trash"></span>
+                                        <f:attribute name="ele" value="#{item}"/>
+                                    </p:commandLink>
+                                 </center>
+                            </p:column>
+                    </p:dataTable>
+                </h:panelGroup>
+                <h:panelGroup layout="block" styleClass="ui-fluid">
+                    <h2>${msg['es.gossan.gosbilling.sp.manager.paquete.incidencia.edicion.regla']}</h2>
+                    <p:panelGrid columns="2" layout="grid" columnClasses="ui-g-2, ui-g-8" id="cliOriginal">
+                            <h:outputText  value="${msg['es.gossan.gosbilling.sp.manager.paquete.incidencia.item.paquete']}"   styleClass="resaltar"/>
+                            <p:selectOneMenu value="#{managerPaqueteIncidencia.dto.id}">
+<!--                                 <f:selectItem itemLabel="" itemValue=""/> -->
+                                <f:selectItems value="#{managerPaqueteIncidencia.paquetes}"  var="i" itemLabel="#{i.name}" itemValue="#{i.id}"/>
+                            </p:selectOneMenu>
+                            
+                            <h:outputText  value="${msg['es.gossan.gosbilling.sp.manager.paquete.incidencia.item.accion']}"   styleClass="resaltar"/>
+                            <p:selectOneMenu value="#{managerPaqueteIncidencia.dto.indAccion}">
+                                <f:selectItems value="#{managerPaqueteIncidencia.acciones}"  />
+                            </p:selectOneMenu>
+                            
+                            <h:outputText  value="${msg['es.gossan.gosbilling.sp.manager.paquete.incidencia.item.prioridades']}" />
+                            <p:selectOneMenu value="#{managerPaqueteIncidencia.dto.codPrioridad}">
+                                <f:selectItems value="#{managerPaqueteIncidencia.prioridades}"  var="i" itemLabel="#{i.name}" itemValue="#{i.id}"/>
+                            </p:selectOneMenu>
+                            
+                            <h:outputText  value="${msg['es.gossan.gosbilling.sp.manager.paquete.incidencia.item.tipos']}"  styleClass="resaltar"/>
+                            <p:selectOneMenu value="#{managerPaqueteIncidencia.dto.codTipo}">
+                                <f:selectItems value="#{managerPaqueteIncidencia.tipos}"  var="i" itemLabel="#{i.name}" itemValue="#{i.id}"/>
+                            </p:selectOneMenu>
+                            
+                            <h:outputText  value="${msg['es.gossan.gosbilling.sp.manager.paquete.incidencia.item.estados']}" />
+                            <p:selectOneMenu value="#{managerPaqueteIncidencia.dto.codEstado}">
+                                <f:selectItems value="#{managerPaqueteIncidencia.estados}"  var="i" itemLabel="#{i.name}" itemValue="#{i.id}"/>
+                            </p:selectOneMenu>
+                            
+                            <h:outputText  value="${msg['es.gossan.gosbilling.sp.manager.paquete.incidencia.item.trabajos']}"  styleClass="resaltar"/>
+                            <p:selectOneMenu value="#{managerPaqueteIncidencia.dto.codTrabajo}" >
+                                <f:selectItems value="#{managerPaqueteIncidencia.trabajos}"  var="i" itemLabel="#{i.name}" itemValue="#{i.id}"/>
+                            </p:selectOneMenu>
+                            
+                            <h:outputText  value="${msg['es.gossan.gosbilling.sp.manager.paquete.incidencia.item.resultados']}" />
+                            <p:selectOneMenu value="#{managerPaqueteIncidencia.dto.codResultado}">
+                                <f:selectItems value="#{managerPaqueteIncidencia.resultados}"  var="i" itemLabel="#{i.name}" itemValue="#{i.id}"/>
+                            </p:selectOneMenu>
+                            
+                            <h:outputText  value="${msg['es.gossan.gosbilling.sp.manager.paquete.incidencia.item.asiganciones']}" />
+                            <p:selectManyMenu value="#{managerPaqueteIncidencia.asignacionesSelected}">
+                                <f:selectItems value="#{managerPaqueteIncidencia.asignaciones}"  var="i" itemLabel="#{i.name}" itemValue="#{i.id}"/>
+                            </p:selectManyMenu>
+                            
+                            
+                    </p:panelGrid>
+                    
+                    <h:panelGroup layout="block" styleClass="botonera">
+                        <p:commandButton 
+                                value="${msg['es.gossan.core.generic.button.save']}"
+                                actionListener="#{managerPaqueteIncidencia.crear}" 
+                                update=":messages, :growl, :formReglas:listadoReglas"
+                                style="width: 85px"
+                            />
+                    </h:panelGroup>
+                </h:panelGroup>
+                
+                
+                <p:confirmDialog id="confirmDialog" message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
+                                    header="${msg['es.gossan.core.generic.panel.confirmation.title']}" severity="alert" widgetVar="confirmation">
+                        <p:commandButton id="confirm" value="${msg['es.gossan.core.generic.si']}" oncomplete="PF('confirmation').hide()"
+                                    actionListener="#{managerPaqueteIncidencia.eliminar}" 
+                                        update=":messages, :growl, :formReglas:listadoReglas"/>
+                        <p:commandButton value="${msg['es.gossan.core.generic.no']}" onclick="PF('confirmation').hide()" type="button" />
+                </p:confirmDialog>
+           </h:form>
+        </div>
+    </ui:define>
+</ui:composition>

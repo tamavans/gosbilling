@@ -1,0 +1,121 @@
+<ui:composition template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:sec="http://www.springframework.org/security/tags"
+    xmlns:c="http://java.sun.com/jsp/jstl/core">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+
+        <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
+
+        <f:subview id="viewConfiguracionFactura">
+            
+            <div class="contenido_principal" style="min-height: 750px">
+                
+                <h2><h:outputText value="${msg['es.gossan.gosbilling.configuracion.factura.title']}" /></h2>
+                
+                <div style="width: 100%; clear: both;">
+                    <h:form id="formListaConfigFactura">
+                        
+                        <p:confirmDialog id="confirmDialog" message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
+                            header="${msg['es.gossan.core.generic.panel.confirmation.title']}" severity="alert" widgetVar="confirmation">
+                            <p:commandButton id="confirm" value="${msg['es.gossan.core.generic.si']}" 
+                                update=":viewConfiguracionFactura:formListaConfigFactura:facturaconfiglist, :growl, :messages" 
+                                oncomplete="PF('confirmation').hide()"
+                                actionListener="#{configuracionFactura.eliminar}" />
+                            <p:commandButton id="decline" value="${msg['es.gossan.core.generic.no']}" onclick="PF('confirmation').hide()" type="button" />
+                        </p:confirmDialog>
+                        
+                        <p:dataTable id="facturaconfiglist" var="item" value="#{configuracionFactura.list}"
+                            emptyMessage="${msg['es.gossan.core.generic.search.noResult']}"
+                            rowKey="#{item.contador}" selection="#{configuracionFactura.selected}" selectionMode="single">
+                            
+                            <p:column headerText="${msg['es.gossan.gosbilling.configuracion.factura.descripcion']}">
+                                <h:outputText value="#{item.name}" />
+                            </p:column>
+                            
+                            <p:column headerText="${msg['es.gossan.gosbilling.configuracion.factura.formapago']}">
+                                <h:outputText value="#{item.formapago.name}" />
+                            </p:column>
+                            
+                            <p:column headerText="${msg['es.gossan.gosbilling.configuracion.factura.numformatopago']}">
+                                <h:outputText value="#{item.txtNumformatopago}" />
+                            </p:column>
+                            
+                            <p:column headerText="${msg['es.gossan.gosbilling.configuracion.factura.numSerie']}">
+                                <h:outputText value="#{item.numSerie.name}" />
+                            </p:column>
+                            
+                        </p:dataTable>
+                        <p:contextMenu for="facturaconfiglist" styleClass="ancho_200">
+                            <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.modify']}" icon="ui-icon-pencil"
+                                actionListener="#{configuracionFactura.prepareUpdate}" update=":viewConfiguracionFactura:formConfigFactura" />
+                            <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.delete']}" icon="ui-icon-trash" onclick="PF('confirmation').show()" />
+                        </p:contextMenu>
+                    </h:form>
+                    
+                    <h:form id="formConfigFactura" style="margin-top: 15px;">
+                    
+                        <p:panelGrid columns="2" style="width: 100%">
+                            <h:outputText value="${msg['es.gossan.gosbilling.configuracion.factura.descripcion']}" />
+                            <p:inputText value="#{configuracionFactura.dto.name}"  maxlength="100"/>
+                            
+                            <h:outputText value="${msg['es.gossan.gosbilling.configuracion.factura.formapago']}" />
+                            <p:selectOneMenu value="#{configuracionFactura.dto.formapago.id}">
+                                <f:selectItems value="#{configuracionFactura.formasPago}" var="ele" itemLabel="#{ele.name}"  itemValue="#{ele.id}"/>
+                            </p:selectOneMenu>
+                            
+                            <h:outputText value="${msg['es.gossan.gosbilling.configuracion.factura.numformatopago']}" />
+                            <p:inputText value="#{configuracionFactura.dto.txtNumformatopago}" maxlength="400" style="text-transform: uppercase;" />
+                            
+                            <h:outputText value="${msg['es.gossan.gosbilling.configuracion.factura.numSerie']}" />
+                            <p:selectOneMenu id="numSerie" required="false" value="#{configuracionFactura.dto.numSerie.id}"  styleClass="width_combo_force">
+                                <f:selectItems value="#{configuracionFactura.series}" var="item" itemLabel="#{item.name}" itemValue="#{item.id}" />  
+                            </p:selectOneMenu>
+                            
+                        </p:panelGrid>
+                        
+                        
+                        <h:panelGroup id="botonera" styleClass="separartor_10" layout="block">
+                            <div style="float:left;">
+
+                                <p:commandButton value="#{msg['es.gossan.core.generic.button.back']}" styleClass="separartor_10" process="@this"
+                                                            action="#{configuracionFactura.volver}"
+                                                            immediate="true"
+                                                            icon="ui-icon-arrow-1-w"   />
+                                                            
+                                <p:commandButton value="#{msg['es.gossan.core.generic.search.clean']}" actionListener="#{configuracionFactura.limpiar}"
+                                                icon="ui-icon-check" process="@this" update=":viewConfiguracionFactura:formConfigFactura"  immediate="true"/>
+                                                            
+                                <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" 
+                                                actionListener="#{configuracionFactura.guardar}" styleClass="separartor_10"
+                                                icon="ui-icon-check" 
+                                                update=":messages, :growl, :viewConfiguracionFactura:formConfigFactura, :viewConfiguracionFactura:formListaConfigFactura:facturaconfiglist" 
+                                                type="submit" process="@form" />
+                            </div>
+                            <div style="float: left;">
+                                <p:ajaxStatus style="width:16px;height:16px; margin-top: 10px; margin-left: 5px" id="ajaxStatusPanel">
+                                    <f:facet name="start">
+                                        <h:graphicImage value="/img/ajax-loader.gif" />
+                                    </f:facet>
+                                            
+                                    <f:facet name="complete">
+                                        <h:outputText value="" />
+                                    </f:facet>
+                                </p:ajaxStatus>
+                            </div>
+                        </h:panelGroup>
+                    </h:form>
+                    
+                </div>
+                
+            </div>
+        
+        </f:subview>
+    </ui:define>
+</ui:composition>
+

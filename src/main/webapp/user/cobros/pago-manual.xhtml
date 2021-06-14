@@ -1,0 +1,125 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets" xmlns:f="http://java.sun.com/jsf/core"
+    xmlns:h="http://java.sun.com/jsf/html" xmlns:p="http://primefaces.org/ui" xmlns:c="http://java.sun.com/jsp/jstl/core">
+
+    <p:dialog id="popupPagoManual" header="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.pago.manual.title']}" 
+        widgetVar="popupPagoManualDlg" modal="true" 
+        height="400" width="450" visible="#{gestionCobrosBean.popupPagoManual}" draggable="false" resizable="false">
+        
+        <p:messages id="messagesPagoManual" showDetail="true" autoUpdate="true" />
+        
+        <h:form>
+            <p:panelGrid columns="2" styleClass="separartor_20" style="width: 100%">
+                <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.pago.manual.field.cliente']}" />
+                <h:outputText
+                    value=" #{gestionCobrosBean.cliente.txtNombre}  #{gestionCobrosBean.cliente.txtApellido}  #{gestionCobrosBean.cliente.txtLastApellido} " />
+                
+                <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.pago.manual.field.dni']}" />
+                <h:outputText value="#{gestionCobrosBean.cliente.txtIndfiscal}" />
+                
+                <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.pago.manual.field.factura']}"  />
+                <h:outputText value="#{gestionCobrosBean.dtoCO.numFact}" />
+                
+                <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.pago.manual.field.importe']}"  styleClass="campo_obligatorio"  />
+                <p:inputText value="#{gestionCobrosBean.dtoCO.importe}" maxlength="15" onkeyup="cambiarPuntosPorComa(this);">
+                    <f:converter converterId="es.gossan.converter.dos.decimales" />
+                </p:inputText>
+                
+                <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.pago.manual.field.cargo']}"  styleClass="campo_obligatorio" />
+                <p:calendar  locale="#{localeManager.language}"  value="#{gestionCobrosBean.dtoCO.fecCargo}" showOn="button" pattern="dd/MM/yyyy"  label="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.pago.manual.field.cargo']}" 
+                            disabled="#{gestionCobrosBean.bloqueoFechaPagoManual}"/>
+                
+                <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.pago.manual.field.tipo']}"  styleClass="campo_obligatorio" />
+                <p:selectOneMenu value="#{gestionCobrosBean.tipoSelect}" styleClass="width_combo_force">
+                    <f:selectItems value="#{gestionCobrosBean.tipoPago}"/>
+                </p:selectOneMenu>
+                
+                <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.pago.manual.field.cta.destino']}"  styleClass="campo_obligatorio" 
+                    rendered="#{not empty gestionCobrosBean.listadoCuentas}"/>
+                <p:selectOneMenu value="#{gestionCobrosBean.dtoCO.codCtaPago}" styleClass="width_combo_force"
+                    rendered="#{not empty gestionCobrosBean.listadoCuentas}">
+                    <f:selectItem itemLabel="" itemValue=""/>
+                    <f:selectItems value="#{gestionCobrosBean.listadoCuentas}"/>
+                </p:selectOneMenu>
+                
+                <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.pago.manual.field.obs']}"  styleClass="campo_obligatorio"  />
+                <p:inputText value="#{gestionCobrosBean.dtoCO.txtObservaciones}" maxlength="200" />
+                
+                <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.pago.manual.field.devolucion']}" 
+                    rendered="#{gestionCobrosBean.mostrarCargoDevolucionPagoManual}" />
+                <h:panelGroup rendered="#{gestionCobrosBean.mostrarCargoDevolucionPagoManual}" >
+                    <p:selectBooleanButton value="#{gestionCobrosBean.dtoCO.checkCargoDevolucion}" 
+                        onLabel="${msg['es.gossan.core.generic.si']}" offLabel="${msg['es.gossan.core.generic.no']}" 
+                        onIcon="ui-icon-check" offIcon="ui-icon-close" style="width:60px">
+                        <p:ajax  update="impDevolucion"  listener="#{gestionCobrosBean.handleCargoDevolucion()}" />
+                    </p:selectBooleanButton>
+                    <p:inputText value="#{gestionCobrosBean.dtoCO.importeDevolucion}"
+                                 disabled="#{not gestionCobrosBean.dtoCO.checkCargoDevolucion}" 
+                                 maxlength="15" onkeyup="cambiarPuntosPorComa(this);"
+                                 style="margin-left: 10px"
+                                 id="impDevolucion">
+                        <f:converter converterId="es.gossan.converter.dos.decimales" />
+                    </p:inputText>
+                </h:panelGroup>
+                
+            </p:panelGrid>
+            
+            <h:panelGroup layout="block" style="float: left;">
+                <h:panelGrid columns="3" styleClass="separartor_10">
+                    <p:commandButton actionListener="#{gestionCobrosBean.realizarPagoManual}"
+                                     widgetVar="rpmanualbtn"
+                                     onclick="PF('rpmanualbtn').disable();" 
+                                     value="${msg['es.gossan.core.generic.button.send']}"
+                                     oncomplete="handleRequestPagoManual(xhr, status, args)" 
+                                     update=":growl, :viewGestionCobros:messagesPagoManual, :viewGestionCobros:pagoManualPanel, :viewGestionCobros:gestCobrosForm" />
+                                     
+                    <p:commandButton actionListener="#{gestionCobrosBean.cancelar}" value="${msg['es.gossan.core.generic.button.cancel']}" update=":viewGestionCobros:messagesPagoManual, :viewGestionCobros:pagoManualPanel" />
+                </h:panelGrid>
+            </h:panelGroup>
+            <h:panelGroup layout="block" style="float: right;" rendered="#{not empty gestionCobrosBean.dtoCO.numfactinterno}">
+                <h:panelGrid columns="3" styleClass="separartor_10">
+                    <p:button   value="${msg['es.gossan.gosbilling.bi.factura.cliente.acciones.mostrar.factura']}" 
+                                icon="ui-icon-note"
+                                href="/user/facturas/descarga-factura.xhtml?id=#{gestionCobrosBean.dtoCO.numfactinterno}&amp;name=#{gestionCobrosBean.dtoCO.numFact}.pdf" 
+                                target="_blank">
+                    </p:button>
+                </h:panelGrid>
+            </h:panelGroup>
+            
+            <!-- 
+            <p:splitButton 
+                    value="${msg['es.gossan.core.generic.button.send']}" 
+                    actionListener="#{gestionCobrosBean.realizarPagoManual}" 
+                    update=":growl, :viewGestionCobros:messagesPagoManual, :viewGestionCobros:pagoManualPanel, :viewGestionCobros:gestCobrosForm"
+                    widgetVar="splitBttn"
+                    onclick="PF('splitBttn').disable();"  
+                    icon="ui-icon-arrowrefresh-1-s" styleClass="ancho_300">  
+                    <p:menuitem 
+                        value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cartera.op.cambiar.spago']}" 
+                        actionListener="#{gestionCobrosBean.cambioSPago}" 
+                        update=":growl, :viewGestionCobros:cambiarsistemaPagoGeneralPanel" icon="ui-icon-transfer-e-w" />  
+            </p:splitButton>
+            -->
+
+            <script type="text/javascript">
+                function handleRequestPagoManual(xhr, status, args) {
+                    if(args.success ){
+                        if( args.tipoImpresion) {
+                            if (args.tipoImpresion == 'factura'){
+                                window.open('#{request.contextPath}/user/facturas/descarga-factura.xhtml?id=#{gestionCobrosBean.dtoCO.numfactinterno}&amp;name=#{gestionCobrosBean.dtoCO.numFact}.pdf',"_blank","",false);
+                            }else {
+                                   jQuery('.btnOcultoDwload').click();
+                            }
+                           
+                        }
+                    }
+                }
+            </script>
+            
+            <!-- descarga de factura como recibo -->
+            <p:commandButton styleClass="btnOcultoDwload" value="none" style="display: none;" ajax="false">
+                <p:fileDownload value="#{gestionCobrosBean.recibo}" />
+            </p:commandButton>
+        </h:form>
+    </p:dialog>
+
+</ui:composition>

@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+
+    <bean id="contextoValidacion" class="es.gossan.gosbilling.validaciones.cc.ContextoValidacion"
+            lazy-init="true"  scope="prototype" >
+
+        <property name="factoriesCliente">
+            <map>
+                <entry key="generico">
+                    <ref bean="genericoValidarCliente" />
+                </entry>
+                <entry key="Almansa">
+                    <ref bean="validarClienteAlmansa" />
+                </entry>
+                <entry key="Polaris">
+                    <ref bean="validarClientePolaris" />
+                </entry>
+                <entry key="OnlyCable">
+                    <ref bean="validarClienteOnly" />
+                </entry>
+                <entry key="Wikiker">
+                    <ref bean="validarClienteWikiker" />
+                </entry>
+                <entry key="Massmedia">
+                    <ref bean="validarClienteWikiker" />
+                </entry>
+                <entry key="cadi_telecom">
+                    <ref bean="validarClienteElCadi" />
+                </entry>
+                <entry key="Solana">
+                    <ref bean="validarClienteSolana" />
+                </entry>
+                <entry key="Palenciana">
+                    <ref bean="validarClientePalenciana" />
+                </entry>
+                <entry key="Pilas">
+                    <ref bean="validarClientePilas" />
+                </entry>
+                <entry key="TeleRute">
+                    <ref bean="validarClienteRute" />
+                </entry>
+                <entry key="fiberplus">
+                    <ref bean="validarClienteFiberPlus" />
+                </entry>
+                <entry key="Granollers">
+                    <ref bean="validarClienteGranollers" />
+                </entry>
+                <entry key="Onsicom">
+                    <ref bean="validarClienteMagtel" />
+                </entry>
+                <entry key="CanalPozuelo">
+                    <ref bean="validarClienteCanalPozuelo" />
+                </entry>
+            </map>
+        </property>
+        
+        <property name="factoriesAbonado">
+            <map>
+                <entry key="OnlyCable">
+                    <ref bean="validarAbonadoOnly" />
+                </entry>
+                <entry key="Wikiker">
+                    <ref bean="validarAbonadoWikiker" />
+                </entry>
+                <entry key="Almansa">
+                    <ref bean="validarAbonadoAlmansa" />
+                </entry>
+                <!-- pdte de hablar con el cliente
+                <entry key="parlem">
+                    <ref bean="validarAbonadoParlem" />
+                </entry>
+                 -->
+            </map>
+        </property>
+        
+    </bean>
+
+    <!-- estrategias cliente -->
+    <bean lazy-init="true" id="genericoValidarCliente" 
+                class="es.gossan.gosbilling.validaciones.cc.clientes.ValidarClienteImpl"
+                 scope="prototype" >
+                <property name="dao" ref="clienteCCDAO" />
+                <property name="paramGSBusiness" ref="paramGSBusiness" />
+    </bean>
+    
+    <bean lazy-init="true" id="validarClienteAlmansa" 
+                class="es.gossan.gosbilling.validaciones.cc.clientes.ValidarClienteAlmansa" parent="genericoValidarCliente"
+                 scope="prototype" >
+    </bean>
+    <bean lazy-init="true" id="validarClientePolaris" 
+                class="es.gossan.gosbilling.validaciones.cc.clientes.ValidarClientePolaris" parent="genericoValidarCliente"
+                 scope="prototype" >
+    </bean>
+    <bean lazy-init="true" id="validarClienteOnly" 
+                class="es.gossan.gosbilling.validaciones.cc.clientes.ValidarClienteOnly" parent="genericoValidarCliente"
+                 scope="prototype" >
+    </bean>
+    <bean lazy-init="true" id="validarClienteFiberPlus" 
+                class="es.gossan.gosbilling.validaciones.cc.clientes.ValidarClienteFiberPlus" parent="genericoValidarCliente"
+                 scope="prototype" >
+    </bean>
+    <bean lazy-init="true" id="validarClienteWikiker" 
+                class="es.gossan.gosbilling.validaciones.cc.clientes.ValidarClienteWikiker" parent="genericoValidarCliente"
+                 scope="prototype" >
+    </bean>
+    <bean lazy-init="true" id="validarClienteElCadi" 
+                class="es.gossan.gosbilling.validaciones.cc.clientes.ValidarClienteElCadi" parent="genericoValidarCliente"
+                 scope="prototype" >
+    </bean>
+    <bean lazy-init="true" id="validarClienteGranollers" 
+                class="es.gossan.gosbilling.validaciones.cc.clientes.ValidarClienteGranollers" parent="genericoValidarCliente"
+                 scope="prototype" >
+                 <property name="formaPagoCOBusiness" ref="formaPagoCOBusiness" />
+    </bean>
+    <bean lazy-init="true" id="validarClienteSolana" 
+                class="es.gossan.gosbilling.validaciones.cc.clientes.ValidarClienteSolana" parent="genericoValidarCliente"
+                 scope="prototype" >
+    </bean>
+    <bean lazy-init="true" id="validarClientePalenciana" 
+                class="es.gossan.gosbilling.validaciones.cc.clientes.ValidarClientePalenciana" parent="genericoValidarCliente"
+                 scope="prototype" >
+    </bean>
+    <bean lazy-init="true" id="validarClientePilas" 
+                class="es.gossan.gosbilling.validaciones.cc.clientes.ValidarClientePilas" parent="genericoValidarCliente"
+                 scope="prototype" >
+    </bean>
+    <bean lazy-init="true" id="validarClienteRute" 
+                class="es.gossan.gosbilling.validaciones.cc.clientes.ValidarClienteRute" parent="genericoValidarCliente"
+                 scope="prototype" >
+    </bean>
+    <bean lazy-init="true" id="validarClienteMagtel" 
+                class="es.gossan.gosbilling.validaciones.cc.clientes.ValidarClienteMagtel" parent="genericoValidarCliente"
+                 scope="prototype" >
+    </bean>
+    <bean lazy-init="true" id="validarClienteCanalPozuelo" 
+                class="es.gossan.gosbilling.validaciones.cc.clientes.ValidarClienteCanalPozuelo" parent="genericoValidarCliente"
+                 scope="prototype" >
+    </bean>
+    
+    
+    <!-- estrategias abonados -->
+    
+    <bean lazy-init="true" id="validarAbonadoOnly" 
+                class="es.gossan.gosbilling.validaciones.cc.abonado.ValidarAbonadoOnly"
+                 scope="prototype" >
+    </bean>
+    <bean lazy-init="true" id="validarAbonadoWikiker" 
+                class="es.gossan.gosbilling.validaciones.cc.abonado.ValidarAbonadoWikiker"
+                 scope="prototype" >
+    </bean>
+    <!-- 
+	    <bean lazy-init="true" id="validarAbonadoParlem" 
+	                class="es.gossan.gosbilling.validaciones.cc.abonado.ValidarAbonadoParlem"
+	                 scope="prototype" >
+	    </bean>
+     -->
+    <bean lazy-init="true" id="validarAbonadoAlmansa" 
+                class="es.gossan.gosbilling.validaciones.cc.abonado.ValidarAbonadoAlmansa"
+                 scope="prototype" >
+    </bean>
+    
+    
+    <!-- acciones especificas por clientes-->
+    
+    <bean id="contextoAccion" class="es.gossan.gosbilling.instalacion.acciones.ContextoAccion"
+            lazy-init="true"  scope="prototype" >
+
+        <property name="factoriesAltaAbonado">
+            <map>
+                <entry key="generico">
+                    <ref bean="accionGenerica" />
+                </entry>
+                <entry key="promecom">
+                    <ref bean="promecomAccionAltaAbonado" />
+                </entry>
+                <entry key="Granollers">
+                    <ref bean="granollersAccionAltaAbonado" />
+                </entry>
+            </map>
+        </property>
+        
+        <property name="factoriesBajaAbonado">
+            <map>
+                <entry key="generico">
+                    <ref bean="accionGenerica" />
+                </entry>
+                <entry key="promecom">
+                    <ref bean="promecomAccionBajaAbonado" />
+                </entry>
+                <entry key="Granollers">
+                    <ref bean="granollersAccionBajaAbonado" />
+                </entry>
+            </map>
+        </property>
+        
+    </bean>
+    
+    <bean lazy-init="true" id="accionGenerica" 
+          class="es.gossan.gosbilling.instalacion.acciones.AccionGenerica"  scope="prototype" >
+    </bean>
+    
+    <bean lazy-init="true" id="promecomAccionAltaAbonado" 
+          class="es.gossan.gosbilling.instalacion.acciones.clientes.PromecomAccionAltaAbonado"
+           scope="prototype" >
+          <property name="paqueteIncidenciaMKBusiness"    ref="paqueteIncidenciaMKBusiness" />
+          <property name="incidenciasPasosSPBusiness"     ref="incidenciasPasosSPBusiness" />
+          <property name="asignacionesSPBusiness"         ref="asignacionesSPBusiness" />
+    </bean>
+    
+    
+    <bean lazy-init="true" id="granollersAccionAltaAbonado" 
+          class="es.gossan.gosbilling.instalacion.acciones.clientes.GranollersAccionAltaAbonado"
+           scope="prototype" >
+          <property name="paqueteIncidenciaMKBusiness"    ref="paqueteIncidenciaMKBusiness" />
+          <property name="incidenciasPasosSPBusiness"     ref="incidenciasPasosSPBusiness" />
+          <property name="asignacionesSPBusiness"         ref="asignacionesSPBusiness" />
+    </bean>
+    
+    
+    <bean lazy-init="true" id="promecomAccionBajaAbonado" 
+          class="es.gossan.gosbilling.instalacion.acciones.clientes.PromecomAccionBajaAbonado"
+           scope="prototype" >
+          <property name="paqueteIncidenciaMKBusiness"    ref="paqueteIncidenciaMKBusiness" />
+          <property name="incidenciasPasosSPBusiness"     ref="incidenciasPasosSPBusiness" />
+          <property name="carteraCOBusiness"              ref="carteraCOBusiness" />
+          <property name="asignacionesSPBusiness"         ref="asignacionesSPBusiness" />
+    </bean>
+    
+    <bean lazy-init="true" id="granollersAccionBajaAbonado" 
+          class="es.gossan.gosbilling.instalacion.acciones.clientes.GranollersAccionBajaAbonado"
+           scope="prototype" >
+          <property name="paqueteIncidenciaMKBusiness"    ref="paqueteIncidenciaMKBusiness" />
+          <property name="incidenciasPasosSPBusiness"     ref="incidenciasPasosSPBusiness" />
+          <property name="asignacionesSPBusiness"         ref="asignacionesSPBusiness" />
+    </bean>
+</beans>
+    

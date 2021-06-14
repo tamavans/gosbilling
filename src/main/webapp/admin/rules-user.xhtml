@@ -1,0 +1,90 @@
+<ui:composition template="../user/home.xhtml" xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" xmlns:h="http://java.sun.com/jsf/html" xmlns:p="http://primefaces.org/ui">
+
+    <!-- Contenido principal -->
+    <ui:define name="contenido_principal">
+
+        <h2>${msg['es.gossan.gosbilling.perm.user.title']}: #{authorityUser.gosUser.personalName}</h2>
+        <p>${msg['es.gossan.gosbilling.perm.user.description']}</p>
+        <p:growl id="growl" showDetail="true" life="3000" showSummary="false" />
+        <h:form onkeypress="return checkEnter(event)" id="formRuleUser">
+            <h:panelGroup layout="block" styleClass="separartor_10">
+                <div style="float: left; width: 50%;">
+                <br />
+                    <p:panelGrid columns="2" style="float: left; width: 80%;" id="gridGRPPERM">
+                        <f:facet name="header"> #{msg['es.gossan.gosbilling.perm.user.field.title']} </f:facet>
+    
+                        <h:outputLabel for="groupsfield" value="#{msg['es.gossan.gosbilling.perm.user.field.group']}" />
+                        <h:panelGrid columns="1" styleClass="noBorder">
+                            <p:selectOneMenu id="groupsfield" value="#{authorityUser.groupSelected}" effect="fade" styleClass="width_270_combo_force">
+                                <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
+                                <f:selectItems value="#{authorityUser.groupsUser}" />
+                            </p:selectOneMenu>
+                        </h:panelGrid>
+
+                        <h:outputLabel for="authofield" value="#{msg['es.gossan.gosbilling.perm.user.field.perm']}" />
+                        <h:panelGrid id="authorityPanel" columns="2" styleClass="noBorder">
+                            <p:selectOneMenu id="authofield" value="#{authorityUser.authoSelected}" effect="fold" editable="true" styleClass="width_270_combo_force">
+                                <!-- f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" / -->
+                                <f:selectItems value="#{authorityUser.authorizationUser}" />
+                                 <p:ajax update="authorityPanel"  listener="#{authorityUser.handleAuthority}" />  
+                            </p:selectOneMenu>
+                            <h:panelGroup id="ayuda" styleClass="ui-icon ui-icon-help"
+                                            rendered="#{not empty authorityUser.descripcion}">
+                            </h:panelGroup>
+                            <p:tooltip for="ayuda">
+                                <h:panelGroup layout="block" style="max-width: 300px">
+                                    <h:outputText value="#{authorityUser.descripcion}" />
+                                </h:panelGroup>
+                            </p:tooltip>
+                        </h:panelGrid>
+
+                        <f:facet name="footer">
+                            <p:commandButton value="#{msg['es.gossan.core.generic.button.assign']}" actionListener="#{authorityUser.save}"
+                                icon="ui-icon-check" update=":growl, tree, authofield, groupsfield, authorityPanel" />
+                            
+                        </f:facet>
+                    </p:panelGrid>
+                </div>
+                
+                <div style="float: right; width: 50%;">
+                    
+    
+                    <p:confirmDialog id="confirmDialog" message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
+                        style="top: 200px !important;"
+                        header="${msg['es.gossan.core.generic.panel.confirmation.title']}" severity="alert" widgetVar="confirmation">
+                        <p:commandButton id="confirm" value="${msg['es.gossan.core.generic.si']}" update="tree, :formRuleUser:gridGRPPERM" oncomplete="PF('confirmation').hide()"
+                            actionListener="#{authorityUser.delete}" />
+                        <p:commandButton id="decline" value="${msg['es.gossan.core.generic.no']}" onclick="PF('confirmation').hide()" type="button"
+                            update=":growl" />
+                    </p:confirmDialog>
+    
+                    <h:panelGroup layout="block" style="max-height: 300px; overflow-y: scroll; overflow-x: hidden;">
+                        <p:tree value="#{authorityUser.root}" var="node" id="tree" selectionMode="single" selection="#{authorityUser.element}"
+                            style="width: 100%;" styleClass="ui-state-active">
+                            <p:treeNode type="user" icon="ui-icon-person">
+                                <h:outputText value="#{node}" />
+                            </p:treeNode>
+        
+                            <p:treeNode type="group" icon="ui-icon-wrench">
+                                <h:outputText value="#{node}" />
+                            </p:treeNode>
+        
+                            <p:treeNode type="perm" icon="ui-icon-gear">
+                                <h:outputText value="#{node}" />
+                            </p:treeNode>
+                        </p:tree>
+                        <p:contextMenu for="tree">
+                            <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.delete']}" update="tree" icon="ui-icon-trash" onclick="PF('confirmation').show()" />
+                        </p:contextMenu>
+                    </h:panelGroup>
+                </div>
+            </h:panelGroup>
+            <h:panelGroup layout="block" style="padding-top: 10px; clear: both;">
+                <p:commandButton value="#{msg['es.gossan.core.generic.button.back']}" action="#{authorityUser.back}" icon="ui-icon-arrow-1-w" />
+            </h:panelGroup>
+                        
+        </h:form>
+    </ui:define>
+
+</ui:composition>

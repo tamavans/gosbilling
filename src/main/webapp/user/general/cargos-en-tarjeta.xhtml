@@ -1,0 +1,61 @@
+<ui:composition template="../../layout/template-view.xhtml" xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core" 
+    xmlns:sec="http://www.springframework.org/security/tags"
+    xmlns:gos="http://java.sun.com/jsf/composite/components/direcciones"
+    xmlns:goscli="http://java.sun.com/jsf/composite/components/clientes">
+    
+      <!-- Contenido principal -->
+    <ui:define name="centro">
+        <div class="contenido_principal">
+	        <h:panelGroup id="cargosEnTarjeta" layout="block">
+	            <h:form  enctype="multipart/form-data" id="rcpFormDialog">
+	            	<h2>${msg['es.gossan.gosbilling.proc.sistema.general.cargos.en.tarjeta.title']}</h2>
+	            	
+	            	<h:panelGrid columns="2"
+	                             styleClass="separartor_10"
+								 columnClasses="ancho_180, "
+								 cellspacing="5" 
+	                             width="100%">
+		                <h:outputLabel for="formaPago"
+		                			   value="${msg['es.gossan.gosbilling.proc.sistema.general.cargos.en.tarjeta.field.forma.pago']}" />
+		                <p:selectOneMenu id="formaPago" value="#{cargosEnTarjetaBean.codFormaPago}" styleClass="width_combo_force">  
+		                    <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue=""/>
+		                    <f:selectItems value="#{cargosEnTarjetaBean.listSelectItemFormaPago}" />  
+		                </p:selectOneMenu>  
+                	</h:panelGrid>
+                
+	                <h:panelGrid columns="2"
+	                             styleClass="separartor_10"
+								 columnClasses="ancho_180, "
+								 cellspacing="5" 
+	                             width="100%">
+	                    <p:outputLabel value="${msg['es.gossan.core.generic.mail']} " styleClass="campo_obligatorio" />
+	                    <p:inputText type="email" value="#{cargosEnTarjetaBean.emailNotificacion}" maxlength="300"></p:inputText>
+	                </h:panelGrid>
+	                
+	                <h:panelGroup id="botoneraEnvio" layout="block" style="float: left;" styleClass="separartor_10 botonera">
+	                    <p:ajaxStatus  id="ajaxStatusPanel">
+	                            <f:facet name="start">
+	                                <h:graphicImage value="/img/ajax-loader.gif" />
+	                            </f:facet>
+	                                    
+	                            <f:facet name="complete">
+	                                <h:outputText value="" />
+	                            </f:facet>
+	                    </p:ajaxStatus>
+	                    <p:commandButton
+	                        actionListener="#{cargosEnTarjetaBean.lanzarAccion}"
+	                        value="${msg['es.gossan.core.generic.button.send']}"
+	                        disabled="#{not cargosEnTarjetaBean.enabledSubmit}"
+	                        update=":messages, cargosEnTarjeta "
+	                        widgetVar="bntLanzarAccionRcsb"
+	                        onclick="PF('bntLanzarAccionRcsb').disable();" />
+	                </h:panelGroup>
+	            </h:form>
+	        </h:panelGroup>
+        </div>
+    </ui:define>
+</ui:composition>
+

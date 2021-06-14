@@ -1,0 +1,283 @@
+<ui:composition template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core" 
+    xmlns:sec="http://www.springframework.org/security/tags">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+        <div class="contenido_principal">
+
+            <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
+            
+            <h1>${msg['es.gossan.provision.krill.ont.title']}</h1>
+            <h:panelGroup layout="block" rendered="#{not empty provisionOntKrill.dto}">
+               <h:form> 
+                    <h:panelGroup id="cpeFields" layout="block" style="padding: 5px">
+                        
+                        <h3>${msg['es.gossan.provision.krill.ont.address.install']}</h3>
+                        <p:panelGrid columns="2" layout="grid" styleClass="separartor_20" >
+                            <p:panelGrid columns="2" layout="grid" styleClass="noBorder" style="padding: 0px 5px 0px 5px">
+                                <h:outputText value="${msg['es.gossan.provision.krill.ont.address.country']}" />
+                                <p:inputText value="#{provisionOntKrill.dto.cpe.country}"/>
+                                
+                                <h:outputText value="${msg['es.gossan.provision.krill.ont.address.city']}" />
+                                <p:inputText value="#{provisionOntKrill.dto.cpe.city}"/>
+                                
+                                <h:outputText value="${msg['es.gossan.provision.krill.ont.address.postal_code']}" />
+                                <p:inputText value="#{provisionOntKrill.dto.cpe.postalcode}"/>
+                            </p:panelGrid>
+                            
+                            <h:panelGroup layout="block" styleClass="ui-fluid" style="padding: 0px 5px 0px 5px">
+                                <h:outputText value="${msg['es.gossan.provision.krill.ont.address.street']}" />
+                                <p:inputTextarea rows="6" cols="30"  value="#{provisionOntKrill.dto.cpe.address}"/>
+                            </h:panelGroup>
+                        </p:panelGrid>
+                        
+                        <h3>${msg['es.gossan.provision.krill.ont.device']}</h3>
+                        <p:panelGrid columns="2" layout="grid">
+                            
+                            <h:outputText value="${msg['es.gossan.provision.krill.ont.model']}" styleClass="resaltar"/>
+                            <p:selectOneMenu value="#{provisionOntKrill.dto.cpe.model}"
+                                disabled="#{not provisionOntKrill.alta}">
+                                <f:selectItems
+                                        value="#{provisionOntKrill.models}" 
+                                        var="item" itemValue="#{item.id}" itemLabel="#{item.label}"/>
+                                <p:ajax update="techModel, routerconfig, lineas, formPrincipal" listener="#{provisionOntKrill.handleModel}" />
+                            </p:selectOneMenu>
+                        </p:panelGrid>
+                        
+                        <p:panelGrid columns="2" layout="grid" id="formPrincipal" styleClass="separartor_20" >
+                            <h:outputText value="${msg['es.gossan.provision.krill.ont.tech']}"  styleClass="resaltar" />
+                            <h:outputText id="techModel" value="#{provisionOntKrill.dto.cpe.tech}"  styleClass="resaltar" />
+                        
+                            <h:outputText value="MAC" rendered="#{provisionOntKrill.modelSelected.tech ne 'gpon' }"  styleClass="resaltar" />
+                            <p:inputText value="#{provisionOntKrill.dto.cpe.mac}" rendered="#{provisionOntKrill.modelSelected.tech ne 'gpon' }" />
+                            
+                            <h:outputText value="MTA MAC" rendered="#{provisionOntKrill.modelSelected.tech ne 'gpon' }" />
+                            <p:inputText value="#{provisionOntKrill.dto.cpe.mtamac}" rendered="#{provisionOntKrill.modelSelected.tech ne 'gpon' }" />
+                            
+                            <h:outputText value="${msg['es.gossan.provision.krill.ont.sn']}" rendered="#{provisionOntKrill.modelSelected.tech eq 'gpon' }"  styleClass="resaltar" />
+                            <p:inputText value="#{provisionOntKrill.dto.cpe.sn}" rendered="#{provisionOntKrill.modelSelected.tech eq 'gpon' }" />
+                            
+                            <h:outputText value="DSN" rendered="#{provisionOntKrill.modelSelected.tech eq 'gpon' }" />
+                            <p:inputText value="#{provisionOntKrill.dto.cpe.dsn}" rendered="#{provisionOntKrill.modelSelected.tech eq 'gpon' }" />
+                            
+                            <h:outputText value="${msg['es.gossan.provision.krill.ont.profile']}"  styleClass="resaltar" />
+                            <p:selectOneMenu value="#{provisionOntKrill.dto.cpe.profile}">
+                                <f:selectItems value="#{provisionOntKrill.profiles}" 
+                                        var="item" itemValue="#{item.id}" itemLabel="#{item.name} D[#{item.downstream}] - U[#{item.upstream}]"/>
+                            </p:selectOneMenu>
+                                    
+                            <h:outputText value="${msg['es.gossan.provision.krill.ont.tvProfile']}"/>
+                            <p:selectOneMenu value="#{provisionOntKrill.dto.cpe.tv_profile}">
+                                <f:selectItem itemLabel="" itemValue=""/>
+                                <f:selectItems value="#{provisionOntKrill.tvProfiles}" 
+                                        var="item" itemValue="#{item.string}" itemLabel="#{item.label}"/>
+                            </p:selectOneMenu>
+                                    
+                            <h:outputText value="${msg['es.gossan.provision.krill.ont.lineProfile']}"/>
+                            <p:selectOneMenu value="#{provisionOntKrill.dto.cpe.line_profile}">
+                                <f:selectItem itemLabel="" itemValue=""/>
+                                <f:selectItems value="#{provisionOntKrill.lineaProfiles}" 
+                                        var="item" itemValue="#{item.string}" itemLabel="#{item.label}"/>
+                            </p:selectOneMenu>
+                                    
+                            
+                            <h:outputText value="${msg['es.gossan.provision.krill.ont.addressProfile']}"/>
+                            <p:selectOneMenu value="#{provisionOntKrill.dto.cpe.address_profile}">
+                                <f:selectItem itemLabel="" itemValue=""/>
+                                <f:selectItems value="#{provisionOntKrill.addressProfiles}" 
+                                        var="item" itemValue="#{item.string}" itemLabel="#{item.label}"/>
+                                <p:ajax update="fieldFixesIP" />
+                            </p:selectOneMenu>
+                            
+                            
+                            <h:outputText value="${msg['es.gossan.provision.krill.ont.fixes.address']}"/>
+                            <h:panelGroup id="fieldFixesIP">
+                                <p:inputText value="#{provisionOntKrill.dto.cpe.fixed_address}" rendered="#{provisionOntKrill.dto.cpe.address_profile eq 'fixed'}" />
+                                <h:outputText value="-" rendered="#{provisionOntKrill.dto.cpe.address_profile ne 'fixed'}" />
+                            </h:panelGroup>
+                            
+                            <h:outputText value="${msg['es.gossan.provision.krill.ont.active']}" />
+                            <p:selectBooleanButton value="#{provisionOntKrill.dto.cpe.active}" 
+                                    onLabel="${msg['es.gossan.core.generic.si']}" 
+                                    offLabel="${msg['es.gossan.core.generic.no']}" 
+                                    onIcon="ui-icon-check" offIcon="ui-icon-close" />
+                                    
+                                
+                            <h:outputText value="${msg['es.gossan.provision.krill.ont.access']}"/>
+                            <p:selectBooleanButton value="#{provisionOntKrill.dto.cpe.access}" 
+                                    onLabel="${msg['es.gossan.core.generic.si']}" 
+                                    offLabel="${msg['es.gossan.core.generic.no']}" 
+                                    onIcon="ui-icon-check" offIcon="ui-icon-close" />
+                                    
+                            <h:outputText value="${msg['es.gossan.provision.krill.ont.latitude']}"/>
+                            <p:inputText value="#{provisionOntKrill.dto.cpe.latitude}"/>
+                            
+                            <h:outputText value="${msg['es.gossan.provision.krill.ont.longitude']}"/>
+                            <p:inputText value="#{provisionOntKrill.dto.cpe.longitude}"/>
+                            
+                            <h:outputText value="${msg['es.gossan.provision.krill.ont.notes']}"/>
+                            <p:inputText value="#{provisionOntKrill.dto.cpe.notes}"/>
+                            
+                            <h:outputText value="${msg['es.gossan.provision.krill.ont.topology']}"/>
+                            <p:inputText value="#{provisionOntKrill.dto.cpe.topology}"/>
+                            
+                            <h:outputText value="${msg['es.gossan.provision.krill.ont.externalVoip']}"/>
+                            <p:selectBooleanButton value="#{provisionOntKrill.dto.cpe.external_voip}" 
+                                    onLabel="${msg['es.gossan.core.generic.si']}" 
+                                    offLabel="${msg['es.gossan.core.generic.no']}" 
+                                    onIcon="ui-icon-check" offIcon="ui-icon-close" />
+                           
+                            <h:outputText value="${msg['es.gossan.provision.krill.ont.probe']}"/>
+                            <p:selectBooleanButton value="#{provisionOntKrill.dto.cpe.probe}" 
+                                    onLabel="${msg['es.gossan.core.generic.si']}" 
+                                    offLabel="${msg['es.gossan.core.generic.no']}" 
+                                    onIcon="ui-icon-check" offIcon="ui-icon-close" />
+                           
+                            <h:outputText value="${msg['es.gossan.provision.krill.ont.enable.notifications']}"/>
+                            <p:selectBooleanButton value="#{provisionOntKrill.dto.cpe.enable_notifications}" 
+                                    onLabel="${msg['es.gossan.core.generic.si']}" 
+                                    offLabel="${msg['es.gossan.core.generic.no']}" 
+                                    onIcon="ui-icon-check" offIcon="ui-icon-close" />
+                            
+                            <h:outputText value="${msg['es.gossan.provision.krill.ont.expired.date']}"/>
+                            <p:calendar locale="#{localeManager.language}" value="#{provisionOntKrill.dto.cpe.expiration_date}" 
+                                showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100"
+                                label="${msg['es.gossan.provision.krill.ont.expired.date']}" />
+                    
+                         </p:panelGrid>
+                     </h:panelGroup>
+                     
+                     <h:panelGroup id="routerconfig" layout="block" styleClass="separartor_20" >
+                         <h:panelGroup 
+                                layout="block" 
+                                rendered="#{not empty provisionOntKrill.modelSelected and provisionOntKrill.modelSelected.is_router}">
+                            <h3>${msg['es.gossan.provision.krill.ont.router.config']}</h3>
+                            <p:panelGrid columns="2" layout="grid" style="padding: 5px">
+                                
+                                <h:outputText value="${msg['es.gossan.provision.krill.ont.pppoe.user']}" rendered="#{provisionOntKrill.modelSelected.tech ne 'docsis' and 
+                                                                                                                      provisionOntKrill.modelSelected.tech ne 'gpon' }"/>
+                                <p:inputText value="#{provisionOntKrill.dto.cpe.pppoe_username}" rendered="#{provisionOntKrill.modelSelected.tech ne 'docsis' and 
+                                                                                                                      provisionOntKrill.modelSelected.tech ne 'gpon' }"
+                                                                                                 readonly="#{provisionOntKrill.pppoeUserBloqueado}" />
+                                
+                                <h:outputText value="${msg['es.gossan.provision.krill.ont.pppoe.passwd']}" rendered="#{provisionOntKrill.modelSelected.tech ne 'docsis' and 
+                                                                                                                      provisionOntKrill.modelSelected.tech ne 'gpon' }"/>
+                                <p:inputText value="#{provisionOntKrill.dto.cpe.pppoe_password}"  rendered="#{provisionOntKrill.modelSelected.tech ne 'docsis' and 
+                                                                                                                      provisionOntKrill.modelSelected.tech ne 'gpon' }"/>
+                                
+                                <h:outputText value="WIFI SSID"/>
+                                <p:inputText value="#{provisionOntKrill.dto.cpe.wifi_ssid}"/>
+                                
+                                <h:outputText value="${msg['es.gossan.provision.krill.ont.wifi.passwd']}"/>
+                                <p:inputText value="#{provisionOntKrill.dto.cpe.wifi_password}"/>
+                            </p:panelGrid>
+                         </h:panelGroup>
+                     </h:panelGroup>
+                     
+                     <h:panelGroup layout="block" id="lineas" styleClass="separartor_20">
+                     
+                        <p:accordionPanel multiple="true" var="pots" value="#{provisionOntKrill.lineas}" rendered="#{not empty provisionOntKrill.lineas}">
+                                <p:tab title="#{msg['es.gossan.provision.krill.ont.linea']} #{pots.dto.order}">
+                                    <h:panelGrid columns="2">
+                                        <h:outputText value="${msg['es.gossan.provision.krill.ont.habilitar_linea']}" />
+                                        <p:selectBooleanButton value="#{pots.value}" 
+                                                onLabel="${msg['es.gossan.core.generic.si']}" 
+                                                offLabel="${msg['es.gossan.core.generic.no']}" 
+                                                onIcon="ui-icon-check" offIcon="ui-icon-close" />
+                                        
+                                        
+                                        <h:outputText value="${msg['es.gossan.provision.krill.ont.order']}"/>
+                                        <h:outputText value="#{pots.dto.order}" />
+                                        
+                                        <h:outputText value="${msg['es.gossan.provision.krill.ont.cli']}"/>
+                                        <p:inputText value="#{pots.dto.cli}" />
+                                        
+                                        <h:outputText value="${msg['es.gossan.provision.krill.ont.username']}"/>
+                                        <p:inputText value="#{pots.dto.username}" />
+                                        
+                                        <h:outputText value="${msg['es.gossan.provision.krill.ont.passwd']}"/>
+                                        <p:inputText value="#{pots.dto.password}" />
+                                        
+                                        <h:outputText value="${msg['es.gossan.provision.krill.ont.context']}"/>
+                                        <p:selectOneMenu value="#{pots.dto.context}">
+                                            <f:selectItem itemValue="" itemLabel="" />
+                                            <f:selectItems value="#{provisionOntKrill.contexts}" 
+                                                    var="item" itemValue="#{item.id}" itemLabel="#{item.name}"/>
+                                        </p:selectOneMenu>
+                                        
+                                        <h:outputText value="PBX"/>
+                                        <p:selectOneMenu value="#{pots.dto.pbx}">
+                                            <f:selectItem itemValue="" itemLabel="" />
+                                            <f:selectItems value="#{provisionOntKrill.pbxs}" 
+                                                    var="item" itemValue="#{item.id}" itemLabel="#{item.name}"/>
+                                        </p:selectOneMenu>
+                                                
+                                        <h:outputText value="${msg['es.gossan.provision.krill.ont.voicemail']}"/>
+                                        <p:selectBooleanButton value="#{pots.dto.voicemail}" 
+                                                onLabel="${msg['es.gossan.core.generic.si']}" 
+                                                offLabel="${msg['es.gossan.core.generic.no']}" 
+                                                onIcon="ui-icon-check" offIcon="ui-icon-close" />
+                                                
+                                        <h:outputText value="${msg['es.gossan.provision.krill.ont.pbxextension']}"/>
+                                        <p:selectBooleanButton value="#{pots.dto.pbx_extension}" 
+                                                onLabel="${msg['es.gossan.core.generic.si']}" 
+                                                offLabel="${msg['es.gossan.core.generic.no']}" 
+                                                onIcon="ui-icon-check" offIcon="ui-icon-close" />
+                                                
+                                        <h:outputText value="${msg['es.gossan.provision.krill.ont.custom_digitmap']}"/>
+                                        <p:inputText value="#{pots.dto.custom_digitmap}" />
+                                        
+                                        <!-- 
+                                        <h:outputText value="DTMF"/>
+                                        <h:inputText value="#{pots.dto.dtmf}" />
+                                         -->
+                                        
+                                        <h:outputText value="${msg['es.gossan.provision.krill.ont.active']}"/>
+                                        <p:selectBooleanButton value="#{pots.dto.active}" 
+                                                onLabel="${msg['es.gossan.core.generic.si']}" 
+                                                offLabel="${msg['es.gossan.core.generic.no']}" 
+                                                onIcon="ui-icon-check" offIcon="ui-icon-close" />
+                             
+                                    </h:panelGrid>
+                                </p:tab>
+                         </p:accordionPanel>
+                     </h:panelGroup>
+                     
+                     <h:panelGroup layout="block" styleClass="botonera separartor_20">
+                     
+                        <p:commandButton action="#{provisionOntKrill.guardar}"  icon="ui-icon-disk"
+                            update=":growl, :messages" 
+                            value="${msg['es.gossan.core.generic.button.save']}" />
+                            
+                        <p:commandButton  icon="ui-icon-close"
+                            value="${msg['es.gossan.core.generic.button.delete']}" 
+                            rendered="#{not provisionOntKrill.alta}" 
+                            onclick="PF('confirmation').show()" />
+                            
+                        <p:commandButton action="#{provisionOntKrill.volver}"  icon="ui-icon-arrow-1-w"
+                            value="${msg['es.gossan.core.generic.button.back']}" />
+                     </h:panelGroup>
+                     
+                     <p:confirmDialog    id="confirmDialog" 
+                                    message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
+                                    header="${msg['es.gossan.core.generic.panel.confirmation.title']}" 
+                                    severity="alert" widgetVar="confirmation">
+                                    
+                        <p:commandButton id="confirm" value="${msg['es.gossan.core.generic.si']}" 
+                                    oncomplete="PF('confirmation').hide()"
+                                    action="#{provisionOntKrill.deleteCPE}"  />
+                        <p:commandButton value="${msg['es.gossan.core.generic.no']}" 
+                                            onclick="PF('confirmation').hide()" type="button" />
+                </p:confirmDialog>
+               </h:form>
+            </h:panelGroup>
+        </div>
+    </ui:define>
+</ui:composition>
+

@@ -1,0 +1,161 @@
+<ui:composition template="../../layout/template-view.xhtml" xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" xmlns:h="http://java.sun.com/jsf/html" xmlns:p="http://primefaces.org/ui">
+
+    <!-- Contenido principal -->
+    <ui:define name="listado">
+        <div class="contenido_principal">
+            <h2>${msg['es.gossan.gosbilling.atributos.title']}</h2>
+            <p>${msg['es.gossan.gosbilling.atributos.description']} ${msg['es.gossan.gosbilling.atributos.description.create']}
+                ${msg['es.gossan.gosbilling.atributos.description.modify']}</p>
+            <p:growl id="growl" showDetail="true" life="9000" showSummary="false" />
+
+            <h:panelGroup layout="block" style="display: block; max-width: 600px">
+                <h:form id="formCU">
+                    <!-- formulraio de alta -->
+                    <p:panelGrid columns="2" id="panelFormCU" layout="grid">
+                        <f:facet name="header">
+                            <f:subview rendered="#{managerAtributosCC.mode}">
+                                #{msg['es.gossan.core.generic.form.create']} 
+                            </f:subview>
+                            <f:subview rendered="#{not managerAtributosCC.mode}">
+                                #{msg['es.gossan.core.generic.form.update']} 
+                            </f:subview>
+                        </f:facet>
+
+                        <h:outputLabel for="atribName" value="#{msg['es.gossan.gosbilling.atributos.field.name']}"  styleClass="campo_obligatorio" />
+                        <p:inputText id="atribName" value="#{managerAtributosCC.dto.name}"
+                            label="#{msg['es.gossan.gosbilling.atributos.field.name']}" maxlength="100" />
+                        
+                        <h:outputLabel for="atribHist" value="#{msg['es.gossan.gosbilling.atributos.field.hist']}" />
+                        <p:selectOneMenu id="atribHist" value="#{managerAtributosCC.dto.historico}" effect="fade" 
+                            label="#{msg['es.gossan.gosbilling.atributos.field.hist']}">
+                            <f:selectItems value="#{combosBean.sino}" />
+                        </p:selectOneMenu>
+
+                        <h:outputLabel for="atribType" value="#{msg['es.gossan.gosbilling.atributos.field.type']}"  styleClass="campo_obligatorio" />
+                        <p:selectOneMenu id="atribType" value="#{managerAtributosCC.dto.tipo}" effect="fade" 
+                            label="#{msg['es.gossan.gosbilling.atributos.field.type']}">
+                            <f:selectItems value="#{combosBean.tiposAtributos}" var="item" itemLabel="#{item.label}" itemValue="#{item.value}" />
+                            <p:ajax update="atribZoneField" listener="#{managerAtributosCC.handleAtributoCliAb()}"/>
+                        </p:selectOneMenu>
+
+                        
+                        <h:outputLabel for="atribZoneField" value="#{msg['es.gossan.gosbilling.atributos.field.zona']}"  styleClass="campo_obligatorio" />
+                        <p:selectOneMenu id="atribZoneField" value="#{managerAtributosCC.dto.indZona}" effect="fade">
+                            <f:selectItem itemLabel="#{msg['es.gossan.gosbilling.atributos.field.zona.item.sinzona']}" />
+                            <f:selectItems value="#{managerAtributosCC.zona}"/>
+                        </p:selectOneMenu>
+                        
+                        <h:outputLabel for="atribTypeField" value="#{msg['es.gossan.gosbilling.atributos.field.type_field']}"  styleClass="campo_obligatorio" />
+                        <p:selectOneMenu id="atribTypeField" value="#{managerAtributosCC.dto.indTipoCampo}" effect="fade" 
+                            label="#{msg['es.gossan.gosbilling.atributos.field.type_field']}">
+                            <f:selectItem itemLabel="#{msg['es.gossan.gosbilling.atributos.field.type_field_0']}" itemValue="0"/>
+                            <f:selectItem itemLabel="#{msg['es.gossan.gosbilling.atributos.field.type_field_1']}" itemValue="1"/>
+                            <f:selectItem itemLabel="#{msg['es.gossan.gosbilling.atributos.field.type_field_2']}" itemValue="2"/>
+                            <p:ajax update="atribValCombo"/>
+                        </p:selectOneMenu>
+                        
+                        <h:outputLabel for="atribValCombo" value="#{msg['es.gossan.gosbilling.atributos.field.val.combo']}"  styleClass="campo_obligatorio" />
+                        <h:panelGroup id="atribValCombo"  layout="block">
+	                        <p:inputText value="#{managerAtributosCC.dto.txtValores}"  maxlength="1750" rendered="#{not empty managerAtributosCC.dto.indTipoCampo and managerAtributosCC.dto.indTipoCampo eq 1}"/>
+	                        <h:outputText value="-" rendered="#{empty managerAtributosCC.dto.indTipoCampo or managerAtributosCC.dto.indTipoCampo ne 1}"/>
+                        </h:panelGroup>
+                        
+                        
+                        <h:outputLabel for="atribVisible" value="#{msg['es.gossan.gosbilling.atributos.field.visible']}"  styleClass="campo_obligatorio" />
+                        <p:selectBooleanButton id="atribVisible" 
+                            value="#{managerAtributosCC.dto.bindVisible}" 
+                            onLabel="${msg['es.gossan.core.generic.si']}" offLabel="${msg['es.gossan.core.generic.no']}" 
+                            onIcon="ui-icon-check" offIcon="ui-icon-close">
+                            <p:ajax update="atribObligatorio" listener="#{managerAtributosCC.checkIndObligatorio}" />
+                        </p:selectBooleanButton>
+                        
+                        <h:outputLabel for="atribObligatorio" value="#{msg['es.gossan.gosbilling.atributos.field.obligatorio']}"  styleClass="campo_obligatorio" />
+                        <p:selectBooleanButton id="atribObligatorio" 
+                            value="#{managerAtributosCC.dto.bindObligatorio}" 
+                            disabled="#{not managerAtributosCC.dto.bindVisible}" 
+                            onLabel="${msg['es.gossan.core.generic.si']}" offLabel="${msg['es.gossan.core.generic.no']}" 
+                            onIcon="ui-icon-check" offIcon="ui-icon-close">
+                        </p:selectBooleanButton>
+                        
+                        <h:outputLabel for="atribSoloLect" value="#{msg['es.gossan.gosbilling.atributos.field.solo_lectura']}"  styleClass="campo_obligatorio" />
+                        <p:selectBooleanButton id="atribSoloLect" 
+                            value="#{managerAtributosCC.dto.bindLectura}"  
+                            onLabel="${msg['es.gossan.core.generic.si']}" offLabel="${msg['es.gossan.core.generic.no']}" 
+                            onIcon="ui-icon-check" offIcon="ui-icon-close">
+                        </p:selectBooleanButton>
+                        
+                        <h:outputLabel for="atribDefecto"
+                                       value="#{msg['es.gossan.gosbilling.atributos.field.defecto']}" />
+                        <p:inputText id="atribDefecto"
+                                     value="#{managerAtributosCC.dto.defecto}"
+                                     label="#{msg['es.gossan.gosbilling.atributos.field.name']}"
+                                     maxlength="100" />
+                         
+                        
+                        <f:facet name="footer">
+                            <p:commandButton value="#{msg['es.gossan.core.generic.search.clean']}" actionListener="#{managerAtributosCC.clean}"
+                                icon="ui-icon-check" process="@this" update="@form" immediate="true"/>
+                            <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" actionListener="#{managerAtributosCC.saveOrUpdate}"
+                                icon="ui-icon-check" update=":growl, :formList:dataTable, :formCU" type="submit" oncomplete="PF('listItem').filter();"/>
+                        </f:facet>
+                    </p:panelGrid>
+
+                </h:form>
+            </h:panelGroup>
+            <h:panelGroup layout="block" style="clear: both; margin-top: 10px; margin-bottom: 20px;float: right;">
+                <h:form id="formList">
+                    
+
+                    <p:confirmDialog id="confirmDialog" message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
+                        header="${msg['es.gossan.core.generic.panel.confirmation.title']}" severity="alert" widgetVar="confirmation">
+                        <p:commandButton id="confirm" value="${msg['es.gossan.core.generic.si']}" update=":growl,:messages, dataTable, :formCU" oncomplete="PF('listItem').filter();  PF('confirmation').hide()"
+                            actionListener="#{managerAtributosCC.delete}" />
+                        <p:commandButton id="decline" value="${msg['es.gossan.core.generic.no']}" onclick="PF('confirmation').hide()" type="button" />
+                    </p:confirmDialog>
+
+                    <p:dataTable id="dataTable" var="item" value="#{managerAtributosCC.list}" widgetVar="listItem"
+                        emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}" paginator="true" rows="10" paginatorPosition="bottom"
+                        paginatorTemplate="{CurrentPageReport}  {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                        currentPageReportTemplate="{currentPage}/{totalPages}"  rowsPerPageTemplate="5,10,15" selection="#{managerAtributosCC.selected}" selectionMode="single"
+                        rowKey="#{item.id}"
+                        filteredValue="#{managerAtributosCC.filteredValue}">
+
+                        <p:column id="nameItem" filterBy="#{item.name}" headerText="#{msg['es.gossan.gosbilling.atributos.field.name']}"
+                            filterMatchMode="contains">
+                            <h:outputText value="#{item.name}" />
+                        </p:column>
+
+                        <p:column id="histItem" filterBy="#{item.sHistorico}" headerText="#{msg['es.gossan.gosbilling.atributos.field.hist']}"
+                            filterMatchMode="contains">
+                            <h:outputText value="#{item.sHistorico}" />
+                        </p:column>
+
+                        <p:column id="tipoItem" filterBy="#{item.sTipo}" headerText="#{msg['es.gossan.gosbilling.atributos.field.type']}"
+                            filterMatchMode="contains">
+                            <h:outputText value="#{item.sTipo}" />
+                        </p:column>
+                        
+                        <p:column id="visibleItem" headerText="#{msg['es.gossan.gosbilling.atributos.field.visible']}">
+                            <h:outputText value="${msg['es.gossan.core.generic.si']}" rendered="#{item.bindVisible}" />
+                            <h:outputText value="${msg['es.gossan.core.generic.no']}" rendered="#{not item.bindVisible}" />
+                        </p:column>
+                        
+                        <p:column id="obligatorioItem" headerText="#{msg['es.gossan.gosbilling.atributos.field.obligatorio']}">
+                            <h:outputText value="${msg['es.gossan.core.generic.si']}" rendered="#{item.bindObligatorio}" />
+                            <h:outputText value="${msg['es.gossan.core.generic.no']}" rendered="#{not item.bindObligatorio}" />
+                        </p:column>
+
+                    </p:dataTable>
+                    <p:contextMenu for="dataTable">
+                        <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.modify']}" icon="ui-icon-pencil"
+                            actionListener="#{managerAtributosCC.prepareModify}" update=":formCU:panelFormCU" />
+                        <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.delete']}" icon="ui-icon-trash" onclick="PF('confirmation').show()" />
+                        
+                    </p:contextMenu>
+                </h:form>
+            </h:panelGroup>
+        </div>
+    </ui:define>
+
+</ui:composition>

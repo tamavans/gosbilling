@@ -1,0 +1,355 @@
+<ui:composition 
+    template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:c="http://java.sun.com/jsp/jstl/core" 
+    xmlns:p="http://primefaces.org/ui">
+
+    <!-- Contenido principal -->
+    <ui:define name="listado">
+
+        <p:growl id="growl" showDetail="true" life="3000" showSummary="false" />
+
+        <div class="contenido_principal">
+            <h2>
+                <h:outputText value="${msg['es.gossan.gosbilling.informes.consultas.title']}" />
+            </h2>
+
+            <h:form id="infoQuery">
+                <p:panelGrid columns="1" style="width: 100%" columnClasses="ancho_250,">
+                    <h:panelGrid columns="2" styleClass="noBorder" columnClasses="ancho_150, ">
+                        <h:outputText value="${msg['es.gossan.gosbilling.informes.consultas']}" />
+                        <p:selectOneMenu value="#{informesConsultasBean.selectedQuery}" styleClass="width_300_combo_force">
+                            <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"/>
+                            <f:selectItems value="#{informesConsultasBean.consultas}" />
+                            <p:ajax listener="#{informesConsultasBean.mostrarQuery}" update="infoQuery:mostrarInfo, infoQuery:tablaQuery" />
+                        </p:selectOneMenu>
+                    </h:panelGrid>
+                </p:panelGrid>
+                
+                <h:panelGroup layout="block" id="mostrarInfo" styleClass="separartor_20 separartor_bajo_10">
+                    <p:panelGrid columns="2"  rendered="#{not empty informesConsultasBean.dto}" styleClass="tabla_100" columnClasses="ancho_100, ">
+                        <h:outputText value="${msg['es.gossan.gosbilling.informes.consultas.field.title']}" />
+                        <h:outputText value="#{informesConsultasBean.dto.name}" />
+                        
+                        <h:outputText value="${msg['es.gossan.gosbilling.informes.consultas.field.descripcion']}" />
+                        <h:outputText value="#{informesConsultasBean.dto.description}" />
+                    </p:panelGrid>
+                        
+                    <h:panelGroup layout="block" styleClass="separartor_20 separartor_bajo_10">
+                        <h:panelGrid columns="10" id="pbtnera">
+                            <p:commandButton actionListener="#{informesConsultasBean.ejecutarConsulta}" 
+                                             value="${msg['es.gossan.gosbilling.informes.consultas.cmd.obtener.datos']}" 
+                                             rendered="#{not empty informesConsultasBean.dto and not informesConsultasBean.tieneParametros}"
+                                             update="infoQuery:tablaQuery, :notificationDivForm, pbtnera"/>
+                                                 
+                            <p:commandButton actionListener="#{informesConsultasBean.mostrarFormulario}" 
+                                             value="${msg['es.gossan.gosbilling.informes.consultas.cmd.obtener.datos']}" 
+                                             rendered="#{not empty informesConsultasBean.dto and informesConsultasBean.tieneParametros}"
+                                             onsuccess=""
+                                             update="pbtnera, :queryPanelForm"/>
+                                                 
+                            <p:commandButton  
+                                icon="ui-icon-arrowthickstop-1-s" 
+                                onclick="PrimeFaces.monitorDownload(start, stop)"
+                                rendered="#{not empty informesConsultasBean.datos}" 
+                                value="Excel"> 
+                                <p:fileDownload value="#{informesConsultasBean.file}" />  
+                            </p:commandButton>  
+                            
+                            <p:commandButton 
+                                    actionListener="#{informesConsultasBean.notificarSMS}"
+                                	oncomplete="PF('notificationFormDialog').show()"
+                                    value="${msg['es.gossan.core.generic.button.send']} SMS"
+                                    icon="fa fa-mobile"
+                                    rendered="#{informesConsultasBean.notificarSMS}"
+                                    update=":notificationDivForm" />
+                            
+                            <p:commandButton 
+                            		actionListener="#{informesConsultasBean.notificarMail}"
+                                	oncomplete="PF('notificationFormDialog').show()"
+                                    value="${msg['es.gossan.core.generic.button.send']} Mail"
+                                    icon="fa fa-envelope"
+                                    rendered="#{informesConsultasBean.notificarMail}"
+                                    update=":notificationDivForm" />
+							
+							<p:commandButton
+                                	oncomplete="PF('accionFormDialog').show()"
+                                    value="${msg['es.gossan.gosbilling.informes.consultas.accion']}"
+                                    icon="fa fa-play"
+                                    rendered="#{not empty informesConsultasBean.datos and not empty informesConsultasBean.acciones}"
+                                    update=":accionDivForm" />
+                                     
+                            <p:ajaxStatus style="width:16px;height:16px; margin-top: -10px; margin-left: 5px" id="ajaxStatusPanel">
+                                <f:facet name="start">
+                                    <h:graphicImage value="/img/ajax-loader.gif" />
+                                </f:facet>
+                                        
+                                <f:facet name="complete">
+                                    <h:outputText value="" />
+                                </f:facet>
+                            </p:ajaxStatus>
+                        </h:panelGrid>
+                    </h:panelGroup>
+                </h:panelGroup>
+                
+                <h:panelGroup id="tablaQuery" layout="block" >
+                    <p:dataTable
+                    	id="tblExport"
+						var="map"
+						value="#{informesConsultasBean.datos}"
+						rendered="#{not empty informesConsultasBean.datos}"
+						selection="#{informesConsultasBean.selected}"
+						rowKey="#{map['_id_']}">
+                        
+                        <p:column selectionMode="multiple" width="18" rendered="#{not empty informesConsultasBean.acciones}" />
+                        
+                        <p:columns value="#{informesConsultasBean.columns}" var="column" columnIndexVar="colIndex">
+                            <f:facet name="header">  
+                                #{column.header}  
+                            </f:facet>
+                            <h:outputText value="#{map[column.property]}" converter="es.gossan.converter.informe.converter" />
+                        </p:columns>
+                        
+                    </p:dataTable>
+                </h:panelGroup>
+            </h:form>
+                
+                
+            <!-- popups -->
+                
+            <h:panelGroup layout="block" id="queryPanelForm">
+                <p:dialog header="${msg['es.gossan.gosbilling.editar.query.param.title']}" modal="true" width="525"
+                    widgetVar="queryFormDialog"
+                    visible="#{informesConsultasBean.visibleQueryForm}" draggable="false" resizable="false" closable="true">
+                    <h:form id="formPDialog">
+
+                        <p:messages id="messagesParamDialog" showDetail="true" globalOnly="true" severity="info, warn, error" />
+
+                        <p:panelGrid columns="2" style="width: 100%">
+                            <c:forEach var="ele" items="#{informesConsultasBean.listParam}">
+                                <!-- 0= texto, 1 = Entero, 2= Decimal, 3 = Fecha, 4 = bool 5 = combo -->
+                                <h:outputText value="#{ele.label}" />
+
+                                <h:panelGroup layout="block" rendered="#{ele.mode == 0 or ele.mode == 1}">
+                                    <p:inputText label="#{ele.label}" value="#{ele.value}" maxlength="100" />
+                                </h:panelGroup>
+
+                                <h:panelGroup layout="block" rendered="#{ele.mode == 2}">
+                                    <p:inputText label="#{ele.label}" value="#{ele.value}" validator="es.gossan.validator.decimal" maxlength="10" />
+                                </h:panelGroup>
+
+                                <h:panelGroup layout="block" rendered="#{ele.mode == 3}">
+                                    <p:calendar locale="#{localeManager.language}" value="#{ele.dvalue}" showOn="button" pattern="dd/MM/yyyy"
+                                        label="#{ele.label}" styleClass="ancho_fecha_100" />
+                                </h:panelGroup>
+
+                                <h:panelGroup layout="block" rendered="#{ele.mode == 4}">
+                                    <p:selectOneMenu value="#{ele.value}" styleClass="width_270_combo_force" label="#{ele.label}">
+                                        <f:selectItem itemValue="1" itemLabel="${msg['es.gossan.core.generic.si']}" />
+                                        <f:selectItem itemValue="0" itemLabel="${msg['es.gossan.core.generic.no']}" />
+                                    </p:selectOneMenu>
+                                </h:panelGroup>
+
+                                <h:panelGroup layout="block" rendered="#{ele.mode == 5}">
+                                    <p:selectOneMenu value="#{ele.value}" styleClass="width_270_combo_force" label="#{ele.label}">
+                                        <f:selectItems value="#{ele.list}" />
+                                    </p:selectOneMenu>
+                                </h:panelGroup>
+                            </c:forEach>
+
+                        </p:panelGrid>
+
+                        <h:panelGroup layout="block" styleClass="separartor_10 separartor_bajo_10">
+                            <h:panelGrid columns="2">
+                                <p:commandButton 
+                                    actionListener="#{informesConsultasBean.cerrarFormulario}"
+                                    oncomplete="PF('queryFormDialog').hide()"
+                                    value="${msg['es.gossan.core.generic.button.cerrar']}">
+                                </p:commandButton>
+                            
+                                <p:commandButton 
+                                    actionListener="#{informesConsultasBean.ejecutarConsultaParametrizada}"
+                                    value="${msg['es.gossan.gosbilling.informes.consultas.cmd.obtener.datos']}"
+                                    update=":infoQuery:pbtnera, :queryPanelForm, :infoQuery:tablaQuery, :notificationDivForm">
+                                </p:commandButton>
+
+                                <p:ajaxStatus style="width:16px;height:16px; margin-top: -10px; margin-left: 5px" id="ajaxStatusPanel">
+                                    <f:facet name="start">
+                                        <h:graphicImage value="/img/ajax-loader.gif" />
+                                    </f:facet>
+
+                                    <f:facet name="complete">
+                                        <h:outputText value="" />
+                                    </f:facet>
+                                </p:ajaxStatus>
+                            </h:panelGrid>
+                        </h:panelGroup>
+                    </h:form>
+                </p:dialog>
+            </h:panelGroup>
+            
+            
+            <h:panelGroup layout="block" id="notificationDivForm">
+                <p:dialog 
+                	header="${msg['es.gossan.gosbilling.informes.consultas.notif.header']}"
+                	modal="true"
+                	width="1024"
+                    widgetVar="notificationFormDialog"
+					draggable="false"
+					resizable="false"
+					closable="true">
+                    <h:form id="formNotifDialog">
+                        <p:messages id="messagesNotifDialog" showDetail="true" globalOnly="true" severity="info, warn, error" />
+						<h:panelGroup class="ui-fluid">
+							<h:panelGroup class="ui-g">
+							    <h:panelGroup class="ui-g-4" rendered="#{informesConsultasBean.tipoNotificacion eq 2}">
+	                        		<h:outputText value="${msg['es.gossan.gosbilling.informes.consultas.notif.asunto']}: " />
+							    </h:panelGroup>
+							    <h:panelGroup class="ui-g-8" rendered="#{informesConsultasBean.tipoNotificacion eq 2}">
+	                        		<p:inputText value="#{informesConsultasBean.asunto}"/>
+							    </h:panelGroup>
+							    <h:panelGroup class="ui-g-4">
+		                        	<h:outputText value="${msg['es.gossan.gosbilling.informes.consultas.notif.mensaje']}:" />
+							    </h:panelGroup>
+							    <h:panelGroup class="ui-g-8">
+		                        	<p:inputTextarea  value="#{informesConsultasBean.mensaje}" />
+							    </h:panelGroup>
+							    <h:panelGroup class="ui-g-12">
+							    	<hr />
+							    </h:panelGroup>
+							    <h:panelGroup class="ui-g-4">
+		                            <h:outputText value="${msg['es.gossan.gosbilling.informes.consultas.notif.correo.inf']}: " styleClass="cursiva"/>
+							    </h:panelGroup>
+							    <h:panelGroup class="ui-g-8">
+		                        	<p:inputText  value="#{informesConsultasBean.notificacionCorreo}"/>
+							    </h:panelGroup>
+							    <h:panelGroup class="ui-g-12" rendered="#{informesConsultasBean.tipoNotificacion eq 2}">
+									<h:outputText
+										value="${msg['es.gossan.gosbilling.proceso.envio.correo.buscador.field.adjuntos']}"
+										styleClass="resaltar" />
+							    </h:panelGroup>
+							    <h:panelGroup class="ui-g-12" rendered="#{informesConsultasBean.tipoNotificacion eq 2}">
+							    	<p:fileUpload
+							    		fileUploadListener="#{informesConsultasBean.handleFileUpload}"
+							    		mode="advanced"
+										update=":messages, :growl, listAdjuntos,@this"
+										auto="false"
+										multiple="true"
+										sizeLimit="5242880"
+										label="${msg['es.gossan.core.generic.button.seleccionar']}"
+										uploadLabel="${msg['es.gossan.gosbilling.proceso.envio.correo.buscador.field.add.ficheros']}"
+										cancelLabel="${msg['es.gossan.core.generic.button.cancel']}" />
+							    </h:panelGroup>
+							    <h:panelGroup class="ui-g-12" rendered="#{informesConsultasBean.tipoNotificacion eq 2}">
+							    	<h:outputText
+										value="${msg['es.gossan.gosbilling.proceso.envio.correo.buscador.field.files.adjuntos']}"
+										styleClass="resaltar" />
+							    </h:panelGroup>
+							    <h:panelGroup class="ui-g-12" rendered="#{informesConsultasBean.tipoNotificacion eq 2}">
+							    	<h:panelGroup id="listAdjuntos" layout="block">
+										<p:dataList
+											value="#{informesConsultasBean.adjuntos}"
+											var="item"
+											type="unordered"
+											paginator="true"
+											emptyMessage=""
+											paginatorAlwaysVisible="true"
+											rows="2" 
+											paginatorPosition="bottom">
+											
+											<h:outputText value="#{item.name}" />
+										</p:dataList>
+									</h:panelGroup>
+							    </h:panelGroup>
+							</h:panelGroup>
+                        </h:panelGroup>
+                        <h:panelGroup layout="block" styleClass="botonera">
+                        	<p:commandButton 
+                                    onclick="PF('notificationFormDialog').hide()"
+                                    value="${msg['es.gossan.core.generic.button.cerrar']}" />
+                            <p:commandButton 
+                            		value="${msg['es.gossan.core.generic.button.send']}"
+                            		actionListener="#{informesConsultasBean.notificacionEnvio}"
+                            		update="messagesNotifDialog"
+                            		oncomplete="handleRequestNotificacion(xhr, status, args)"/>
+                        </h:panelGroup>
+                    </h:form>
+                </p:dialog>
+            </h:panelGroup>
+            
+			<h:panelGroup layout="block" id="accionDivForm">
+				<p:dialog
+					header="${msg['es.gossan.gosbilling.informes.consultas.accion.header']}"
+					modal="true" 
+					width="525"
+					widgetVar="accionFormDialog"
+					draggable="false"
+					resizable="false"
+					closable="true">
+					<h:form id="formAccionDialog">
+						<p:messages id="messagesAccionDialog" showDetail="true" globalOnly="true" severity="info, warn, error" />
+						<div class="ui-fluid">
+							<div class="ui-g">
+								<div class="ui-g-4">
+									<h:outputText
+                            			value="${msg['es.gossan.gosbilling.informes.consultas.accion']}" />
+								</div>
+								<div class="ui-g-8">
+									<p:selectOneMenu
+		                        		value="#{informesConsultasBean.selectedAccion}"
+		                        		styleClass="width_300_combo_force" >
+		                        		
+		                            	<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"/>
+		                            	<f:selectItems value="#{informesConsultasBean.acciones}" />
+		                            	
+		                            	<p:ajax update=":formAccionDialog" />
+		                        	</p:selectOneMenu>
+								</div>
+								<div class="ui-g-12">
+							    	<hr style="width: 75%; float: right;" />
+							    </div>
+								<div class="ui-g-4">
+		                            <h:outputText value="${msg['es.gossan.gosbilling.informes.consultas.notif.correo.inf']}: " styleClass="cursiva"/>
+							    </div>
+							    <div class="ui-g-8">
+		                        	<p:inputText  value="#{informesConsultasBean.notificacionCorreo}"/>
+							    </div>
+							</div>
+						</div>
+						<h:panelGroup layout="block" styleClass="botonera">
+							<p:commandButton 
+								onclick="PF('accionFormDialog').hide()"
+								value="${msg['es.gossan.core.generic.button.cerrar']}" />
+							<p:commandButton 
+								disabled="#{informesConsultasBean.selectedAccion eq null}"
+								value="${msg['es.gossan.gosbilling.informes.consultas.accion.ejecutar']}"
+								actionListener="#{informesConsultasBean.runAction}"
+								update="messagesAccionDialog"
+								oncomplete="handleRequestAccion(xhr, status, args)"/>
+						</h:panelGroup>
+					</h:form>
+				</p:dialog>
+			</h:panelGroup>
+            
+            <SCRIPT type="text/javascript">
+	            function handleRequestNotificacion(xhr, status, args) {
+	                if (args.success) {
+	                    PF('notificationFormDialog').hide();
+	                }
+	            }
+	            
+	            function handleRequestAccion(xhr, status, args) {
+	            	if (args.success) {
+	                    PF('accionFormDialog').hide();
+	                }
+	            }
+            </SCRIPT>
+        </div>
+
+    </ui:define>
+
+</ui:composition>
+

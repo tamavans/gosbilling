@@ -1,0 +1,188 @@
+<ui:composition template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:sec="http://www.springframework.org/security/tags">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+
+        <f:event listener="#{procesosSistemaBean.iniAccionesEstado}" type="preRenderView" />
+        
+        <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
+
+        <f:subview id="viewProcesosSistema">
+            
+            <div class="contenido_principal" style="margin-bottom: 50px;">
+                <h2><h:outputText value="${msg['es.gossan.gosbilling.procesos.sistema.title']}" /></h2>
+                
+                <h:panelGroup id="procesoSistema" layout="block" style="width: 100%; clear: both;">
+                    <h:form  rendered="#{sec:areAnyGranted('APROC_FACTURACION, PPROC_FACTURACION, APROC_FACTURACION_CLIENTE, APROC_FACTURACION_CLIENTE_SIM, PROC_CONTABILIDAD_FACT, PROC_CONTABILIDAD_FACT_SIM, PROC_GEN_IMPRESION')}">
+                        <ui:repeat var="item" value="#{procesosSistemaBean.facturas}">
+                            <p:panelGrid columns="4" styleClass="separartor_10" style="width: 100%" columnClasses="ancho_300, ancho_35,,">
+                            
+                                    <!-- Facturacion -->
+                                    <h:outputText value="#{msg['es.gossan.gosbilling.procesos.sistema.field.facturacion']} - #{item.maquina} - #{item.pid} "  rendered="#{item.enabled}" />
+                                    <h:outputText value="${msg['es.gossan.gosbilling.procesos.sistema.field.facturacion']}"  rendered="#{not item.enabled}" />
+                                    
+                                    <h:graphicImage value="../../img/procesos/semaforo_verde.png" rendered="#{item.enabled}" />
+                                    <h:graphicImage value="../../img/procesos/semaforo_rojo.png" rendered="#{not item.enabled}" />
+                                    
+                                    <p:selectOneMenu value="#{item.valor}" styleClass="width_300_combo_force">
+                                        <f:selectItems value="#{item.operaciones}" />
+                                    </p:selectOneMenu>
+                                    
+                                    <p:commandButton
+                                    	value="${msg['es.gossan.core.generic.button.execute']}" 
+                                        update=":growl, :messages, @form, :viewProcesosSistema:procesoClientePanel, :viewProcesosSistema:pasoContabilidad, :viewProcesosSistema:mostrarLogMail, :viewProcesosSistema:mostrarPasoContabilidad, :viewProcesosSistema:genImpresion, :viewProcesosSistema:mostrarImpresionesProceso, :viewProcesosSistema:deshacerAcciones"
+                                        actionListener="#{procesosSistemaBean.accionFacturacion}" 
+                                        action="#{procesosSistemaBean.doAction}"
+                                        widgetVar="bntEjecutarProcesoFacturacion"
+                						onclick="PF('bntEjecutarProcesoFacturacion').disable();"
+                    					oncomplete="PF('bntEjecutarProcesoFacturacion').enable();" >
+                    
+                                        <f:attribute value="#{item}" name="ele" />
+                                    </p:commandButton>
+                            </p:panelGrid>
+                        </ui:repeat>  
+                    </h:form>
+                    
+                    <h:form rendered="#{sec:areAnyGranted('PROC_TARIFICACION')}">
+                        <ui:repeat var="item" value="#{procesosSistemaBean.tarificacion}">
+                            <p:panelGrid columns="4" styleClass="separartor_10" style="width: 100%" columnClasses="ancho_300, ancho_35,,">
+                            
+                                    <!-- Facturacion -->
+                                    <h:outputText value="#{msg['es.gossan.gosbilling.procesos.sistema.field.tarificacion']} - #{item.maquina}"  rendered="#{item.enabled}" />
+                                    <h:outputText value="${msg['es.gossan.gosbilling.procesos.sistema.field.tarificacion']}" rendered="#{not item.enabled}"  />
+                                    
+                                    <h:graphicImage value="../../img/procesos/semaforo_verde.png" rendered="#{item.enabled}" />
+                                    <h:graphicImage value="../../img/procesos/semaforo_rojo.png" rendered="#{not item.enabled}" />
+                                    
+                                    <p:selectOneMenu value="#{item.valor}" styleClass="width_300_combo_force">
+                                        <f:selectItems value="#{item.operaciones}" />
+                                    </p:selectOneMenu>
+                                    
+                                    <p:commandButton
+                                    	value="${msg['es.gossan.core.generic.button.execute']}"
+                                    	update=":growl, :messages, @form, :viewProcesosSistema:ratingCliente, :viewProcesosSistema:recClienteAno"
+                                        actionListener="#{procesosSistemaBean.accionTarificacion}" 
+                                        action="#{procesosSistemaBean.doAction}"
+                                        widgetVar="bntEjecutarProcesoTarificacion"
+                						onclick="PF('bntEjecutarProcesoTarificacion').disable();"
+                    					oncomplete="PF('bntEjecutarProcesoTarificacion').enable();" >
+                                        
+                                        <f:attribute value="#{item}" name="ele" />
+                                    </p:commandButton>
+                            </p:panelGrid>
+                        </ui:repeat> 
+                    </h:form>
+                    
+                    <h:form rendered="#{sec:areAnyGranted('PASO_COBRO, GENERAR_CSB_N19, GENERAR_CSB_N19_SIM, GENERAR_CSB_N19_EXTRA, GENERAR_CSB_N19_EXTRA_SIM, RECEPCION_CSB_N19, PASO_CONTABILIDAD, PASO_CONTABILIDAD_SIM, CONSULTA_REMESA')}">
+                        <ui:repeat var="item" value="#{procesosSistemaBean.cobros}">
+                            <p:panelGrid columns="4" styleClass="separartor_10" style="width: 100%" columnClasses="ancho_300, ancho_35,,">
+                            
+                                    <!-- Facturacion -->
+                                    <h:outputText value="${msg['es.gossan.gosbilling.procesos.sistema.field.cobros']}" />
+                                    
+                                    <h:graphicImage value="../../img/procesos/cobros.png"/>
+                                    
+                                    <p:selectOneMenu value="#{item.valor}" styleClass="width_300_combo_force">
+                                        <f:selectItems value="#{item.operaciones}" />
+                                    </p:selectOneMenu>
+                                    
+                                    <p:commandButton
+                                    	value="${msg['es.gossan.core.generic.button.execute']}" 
+                                        update=":growl, :messages, @form, :viewProcesosSistema:pasoCobrosCo, :viewProcesosSistema:generarCSBN19, :viewProcesosSistema:generarCSBN19Extra, :viewProcesosSistema:cobroPasoContabilidad,  :viewProcesosSistema:pasoContabilidad, :viewProcesosSistema:mostrarPasoContabilidad, :viewProcesosSistema:mostrarCSBN19Panel, :viewProcesosSistema:deshacerAcciones"
+                                        actionListener="#{procesosSistemaBean.accionCobros}" 
+                                        action="#{procesosSistemaBean.doActionCobros}"
+                                        widgetVar="bntEjecutarProcesoCobros"
+                						onclick="PF('bntEjecutarProcesoCobros').disable();"
+                    					oncomplete="PF('bntEjecutarProcesoCobros').enable();" >
+                                        
+                                        <f:attribute value="#{item}" name="ele" />
+                                    </p:commandButton>
+                            </p:panelGrid>
+                        </ui:repeat> 
+                    </h:form>
+                </h:panelGroup>
+                
+                
+                <h:panelGroup layout="block" id="procesoClientePanel">
+                    <ui:include src="lanzar-procesos-clientes.xhtml" />
+                </h:panelGroup>
+                
+                <h:panelGroup layout="block" id="pasoContabilidad">
+                    <ui:include src="paso-contabilidad.xhtml" />
+                </h:panelGroup>
+                    
+                <h:panelGroup layout="block" id="mostrarPasoContabilidad">
+                    <ui:include src="mostrar-paso-contable.xhtml" />
+                </h:panelGroup>
+                
+                    
+                <h:panelGroup layout="block" id="mostrarLogMail">
+                    <ui:include src="mostrar-log-mail.xhtml" />
+                </h:panelGroup>
+                
+                
+                    
+                <h:panelGroup layout="block" id="genImpresion">
+                    <ui:include src="gen-impresion.xhtml" />
+                </h:panelGroup> 
+                
+                <h:panelGroup layout="block" id="ratingCliente">
+                    <ui:include src="cliente-rating-tarif.xhtml" />
+                </h:panelGroup>
+                
+                <h:panelGroup layout="block" id="recClienteAno">
+                    <ui:include src="recuperador-anomalias.xhtml" />
+                </h:panelGroup>
+                
+                <h:panelGroup layout="block" id="pasoCobrosCo">
+                    <ui:include src="paso-cobros.xhtml" />
+                </h:panelGroup>
+                
+                <h:panelGroup layout="block" id="generarCSBN19">
+                    <ui:include src="generar-csb-n19.xhtml" />
+                </h:panelGroup>
+                
+                <h:panelGroup layout="block" id="generarCSBN19Extra">
+                    <ui:include src="generar-csb-n19-extra.xhtml" />
+                </h:panelGroup>
+                
+                <h:panelGroup layout="block" id="cobroPasoContabilidad">
+                    <ui:include src="cobro-paso-contabilidad.xhtml" />
+                </h:panelGroup>
+                
+                <h:panelGroup layout="block" id="mostrarCSBN19Panel">
+                    <ui:include src="mostrar-csb-n19.xhtml" />
+                </h:panelGroup>
+                
+                <h:panelGroup layout="block" id="mostrarImpresionesProceso">
+                    <ui:include src="mostrar-impresiones.xhtml" />
+                </h:panelGroup>
+                
+                <h:panelGroup layout="block" id="deshacerAcciones">
+                    <ui:include src="deshacer-acciones.xhtml" />
+                </h:panelGroup>
+                
+                <h:form>
+                   <div style="float: left;">
+                        <p:ajaxStatus style="width:16px;height:16px; margin-top: 3px; margin-left: 5px" id="ajaxStatusPanel">
+                            <f:facet name="start">
+                                <h:graphicImage value="/img/ajax-loader.gif" />
+                            </f:facet>
+    
+                            <f:facet name="complete">
+                                <h:outputText value="" />
+                            </f:facet>
+                        </p:ajaxStatus>
+                    </div>
+                </h:form>
+            </div>
+        </f:subview>
+    </ui:define>
+</ui:composition>
+

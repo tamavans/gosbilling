@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="es.gossan.gosbilling.cobros.co.mapper.PayLogCOMapper">
+    
+    
+    <select id="estado" parameterType="PayLogCODTO" resultType="Long">
+        SELECT count(1) as TOTAL 
+        FROM CO_PAY_LOG
+        <where>
+                COD_CARTERA = #{codCartera}
+                AND IND_EJECUTADO = 1 
+                <![CDATA[
+                    AND FEC_INTRO >sysdate -1
+                ]]>
+        </where>
+    </select>
+    
+    <resultMap type="CarteraCODTO" id="carteraMapper">
+        <result column="COD_CARTERA"        property="codCartera"       javaType="Long" />
+        <result column="FEC_INTRO"          property="fecIntro"         javaType="Date" />
+        <result column="IND_EJECUTADO"      property="indEjecutado"     javaType="Integer" />
+        <result column="TXT_ENVIO"          property="txtEnvio"         javaType="String" />
+        <result column="TXT_ORDER"          property="txtOrder"         javaType="String" />
+        <result column="TXT_RESPUESTA"      property="txtRespuesta"     javaType="String" />
+    </resultMap>
+    
+</mapper>

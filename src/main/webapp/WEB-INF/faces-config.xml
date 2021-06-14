@@ -1,0 +1,416 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<faces-config xmlns="http://java.sun.com/xml/ns/javaee" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://java.sun.com/xml/ns/javaee http://java.sun.com/xml/ns/javaee/web-facesconfig_2_0.xsd"
+    version="2.0">
+
+
+    <application>
+        <el-resolver>org.springframework.web.jsf.el.SpringBeanFacesELResolver</el-resolver>
+        
+        <locale-config>
+            <default-locale>${gossan.default.locale}</default-locale>
+            <supported-locale>es_ES</supported-locale>
+            <supported-locale>en</supported-locale>
+        </locale-config>
+
+        <resource-bundle>
+            <base-name>es.gossan.gosbilling.language.messages</base-name>
+            <var>msg</var>
+        </resource-bundle>
+        <resource-bundle>
+            <base-name>es.gossan.core.system.goss_app_context</base-name>
+            <var>system</var>
+        </resource-bundle>
+    </application>
+    
+    
+    <!-- 
+    -->
+    <lifecycle>
+
+    </lifecycle>
+    
+<!--     <factory> -->
+<!--       <exception-handler-factory> -->
+<!--         org.primefaces.extensions.component.ajaxerrorhandler.AjaxExceptionHandlerFactory -->
+<!--       </exception-handler-factory> -->
+<!--     </factory> -->
+    
+    <!--  VALIDADORES 
+
+    <validator>
+        <validator-id>gos.validator.mail</validator-id>
+        <validator-class>
+            es.gossan.core.jsf.validator.EmailValidator
+        </validator-class>
+    </validator>
+
+    <validator>
+        <validator-id>gos.validator.phone</validator-id>
+        <validator-class>
+            es.gossan.core.jsf.validator.PhoneValidator
+        </validator-class>
+    </validator>
+    -->
+    
+    
+    <!-- NAVEGACION -->
+    
+    <navigation-rule>
+        <from-view-id>*</from-view-id>
+        <navigation-case>
+            <from-outcome>INDEX</from-outcome>
+            <to-view-id>/index.xhtml</to-view-id>
+            <redirect />
+        </navigation-case>
+        <navigation-case>
+            <from-outcome>LOGOUT</from-outcome>
+            <to-view-id>/logout</to-view-id>
+            <redirect />
+        </navigation-case>
+   
+   <!-- PARAMETRIZACIÓN -->
+        <navigation-case>
+            <from-outcome>MENU_COUNTRY_MANAGER</from-outcome>
+            <to-view-id>/user/param/manager-country.xhtml</to-view-id>
+            <redirect />
+        </navigation-case>
+        <navigation-case>
+            <from-outcome>MENU_PROVINCE_MANAGER</from-outcome>
+            <to-view-id>/user/param/manager-province.xhtml</to-view-id>
+            <redirect />
+        </navigation-case>
+        <navigation-case>
+            <from-outcome>MENU_TOWN_MANAGER</from-outcome>
+            <to-view-id>/user/param/manager-town.xhtml</to-view-id>
+            <redirect />
+        </navigation-case>
+        
+        <navigation-case>
+            <from-outcome>MENU_GRP_IMPRESS_MANAGER</from-outcome>
+            <to-view-id>/user/param/manager-grp-impress.xhtml</to-view-id>
+            <redirect />
+        </navigation-case>
+        <navigation-case>
+            <from-outcome>MENU_CAT_CLIENT_MANAGER</from-outcome>
+            <to-view-id>/user/param/manager-cat-customer.xhtml</to-view-id>
+            <redirect />
+        </navigation-case>
+        <navigation-case>
+            <from-outcome>MENU_ATRIB_CC_MANAGER</from-outcome>
+            <to-view-id>/user/param/manager-cc-atrib.xhtml</to-view-id>
+            <redirect />
+        </navigation-case>
+        <navigation-case>
+            <from-outcome>MENU_STATE_SP_MANAGER</from-outcome>
+            <to-view-id>/user/param/manager-sp-state.xhtml</to-view-id>
+            <redirect />
+        </navigation-case>
+        <navigation-case>
+            <from-outcome>MENU_TYPE_SP_MANAGER</from-outcome>
+            <to-view-id>/user/param/manager-sp-type.xhtml</to-view-id>
+            <redirect />
+        </navigation-case>
+        <navigation-case>
+            <from-outcome>MENU_JOBS_SP_MANAGER</from-outcome>
+            <to-view-id>/user/param/manager-sp-jobs.xhtml</to-view-id>
+            <redirect />
+        </navigation-case>
+        <navigation-case>
+            <from-outcome>MENU_PRIORITY_SP_MANAGER</from-outcome>
+            <to-view-id>/user/param/manager-sp-priority.xhtml</to-view-id>
+            <redirect />
+        </navigation-case>
+        <navigation-case>
+            <from-outcome>MENU_ASSIGN_SP_MANAGER</from-outcome>
+            <to-view-id>/user/param/manager-sp-allocation.xhtml</to-view-id>
+            <redirect />
+        </navigation-case>
+        <navigation-case>
+            <from-outcome>MENU_NOTIF_SP_MANAGER</from-outcome>
+            <to-view-id>/user/param/manager-sp-notif.xhtml</to-view-id>
+            <redirect />
+        </navigation-case>
+        <navigation-case>
+            <from-outcome>MENU_TIPO_INF_RE_MANAGER</from-outcome>
+            <to-view-id>/user/param/manager-re-report-type.xhtml</to-view-id>
+            <redirect />
+        </navigation-case>
+        <navigation-case>
+            <from-outcome>MENU_INF_RE_MANAGER</from-outcome>
+            <to-view-id>/user/param/manager-re-report.xhtml</to-view-id>
+            <redirect />
+        </navigation-case>
+        <navigation-case>
+            <from-outcome>MENU_SP_MENSAJES_MANAGER</from-outcome>
+            <to-view-id>/user/param/manager-sp-mensajes.xhtml</to-view-id>
+            <redirect />
+        </navigation-case>
+        <navigation-case>
+            <from-outcome>MENU_CC_VI_ALMACEN_MANAGER</from-outcome>
+            <to-view-id>/user/almacen/manager-cc-vi-almacen.xhtml</to-view-id>
+            <redirect />
+        </navigation-case>
+        <navigation-case>
+            <from-outcome>MENU_CC_VI_ARTICULO_MANAGER</from-outcome>
+            <to-view-id>/user/almacen/manager-cc-vi-articulo.xhtml</to-view-id>
+            <redirect />
+        </navigation-case>
+        <navigation-case>
+            <from-outcome>MENU_CC_VI_PROVEEDOR_MANAGER</from-outcome>
+            <to-view-id>/user/almacen/manager-cc-vi-proveedor.xhtml</to-view-id>
+            <redirect />
+        </navigation-case>
+        <navigation-case>
+            <from-outcome>MENU_CC_VI_ORDENES_MANAGER</from-outcome>
+            <to-view-id>/user/almacen/manager-cc-vi-orden.xhtml</to-view-id>
+            <redirect />
+        </navigation-case>
+        <navigation-case>
+            <from-outcome>MENU_CC_VI_STOCK_MANAGER</from-outcome>
+            <to-view-id>/user/almacen/manager-cc-vi-stock.xhtml</to-view-id>
+            <redirect />
+        </navigation-case>
+        <navigation-case>
+            <from-outcome>MENU_ASIGNADOR_ARTICULOS_CLIENTES</from-outcome>
+            <to-view-id>/user/almacen/asignador-articulos-cliente.xhtml</to-view-id>
+            <redirect />
+        </navigation-case>
+     <!-- FIN PARAMETRIZACION -->
+     
+        <navigation-case>
+            <from-outcome>MENU_USER_CREATE</from-outcome>
+            <to-view-id>/admin/cu-user.xhtml</to-view-id>
+            <redirect />
+        </navigation-case>
+        <navigation-case>
+            <from-outcome>MENU_USER_MANAGER</from-outcome>
+            <to-view-id>/admin/manager-user.xhtml</to-view-id>
+            <redirect />
+        </navigation-case>
+        <navigation-case>
+            <from-outcome>MENU_GROUP_MANAGER</from-outcome>
+            <to-view-id>/admin/manager-groups.xhtml</to-view-id>
+            <redirect />
+        </navigation-case>
+        <navigation-case>
+            <from-outcome>MENU_PERFIL</from-outcome>
+            <to-view-id>/user/profile-user.xhtml</to-view-id>
+            <redirect />
+        </navigation-case>
+        
+    </navigation-rule>
+
+    <!-- Index
+    <navigation-rule>
+        <from-view-id>/index.xhtml</from-view-id>
+        <navigation-case>
+            <from-outcome>user</from-outcome>
+            <to-view-id>/user/home.xhtml</to-view-id>
+            <redirect />
+        </navigation-case>
+        <navigation-case>
+            <from-outcome>admin</from-outcome>
+            <to-view-id>/admin/home.xhtml</to-view-id>
+        </navigation-case>
+    </navigation-rule>
+     -->
+
+    <!-- login 
+    <navigation-rule>
+        <from-view-id>/login.xhtml</from-view-id>
+        <navigation-case>
+            <from-outcome>user</from-outcome>
+            <to-view-id>/user/home.xhtml</to-view-id>
+            <redirect />
+        </navigation-case>
+        <navigation-case>
+            <from-outcome>admin</from-outcome>
+            <to-view-id>/admin/home.xhtml</to-view-id>
+            <redirect />
+        </navigation-case>
+    </navigation-rule>
+    -->
+    
+    <!-- USUARIO -->
+
+    <!-- Gestión de proveedores -->
+    <navigation-rule>
+        <from-view-id>/user/almacen/manager-cc-vi-proveedor.xhtml</from-view-id>
+        <navigation-case>
+            <from-outcome>CREATE</from-outcome>
+            <to-view-id>/user/almacen/cu-cc-vi-proveedor.xhtml</to-view-id>
+            <redirect />
+        </navigation-case>
+        <navigation-case>
+            <from-outcome>MODIFY</from-outcome>
+            <to-view-id>/user/almacen/cu-cc-vi-proveedor.xhtml</to-view-id>
+            <redirect />
+        </navigation-case>
+        <navigation-case>
+            <from-outcome>ADD_ORDEN</from-outcome>
+            <to-view-id>/user/almacen/cu-cc-vi-ordenes.xhtml</to-view-id>
+            <redirect />
+        </navigation-case>
+        <navigation-case>
+            <from-outcome>SEARCH_ORDEN</from-outcome>
+            <to-view-id>/user/almacen/manager-cc-vi-orden.xhtml</to-view-id>
+            <redirect />
+        </navigation-case>
+    </navigation-rule>
+    
+    <!-- Gestión de ordenes -->
+    <navigation-rule>
+        <from-view-id>/user/almacen/manager-cc-vi-orden.xhtml</from-view-id>
+        <navigation-case>
+            <from-outcome>MODIFY</from-outcome>
+            <to-view-id>/user/almacen/cu-cc-vi-ordenes.xhtml</to-view-id>
+            <redirect />
+        </navigation-case>
+    </navigation-rule>
+    
+    
+    <!-- Gestión de Almacenes -->
+    <navigation-rule>
+        <from-view-id>/user/almacen/manager-cc-vi-almacen.xhtml</from-view-id>
+        <navigation-case>
+            <from-outcome>ADD_ORDEN</from-outcome>
+            <to-view-id>/user/almacen/cu-cc-vi-ordenes.xhtml</to-view-id>
+            <redirect />
+        </navigation-case>
+        <navigation-case>
+            <from-outcome>SEARCH_ORDEN</from-outcome>
+            <to-view-id>/user/almacen/manager-cc-vi-orden.xhtml</to-view-id>
+            <redirect />
+        </navigation-case>
+    </navigation-rule>
+    
+    <navigation-rule>
+        <from-view-id>/user/almacen/manager-cc-vi-stock.xhtml</from-view-id>
+        <navigation-case>
+            <from-outcome>VIEW_CC_VI_STOCK_MANAGER</from-outcome>
+            <to-view-id>/user/almacen/cu-cc-vi-stock.xhtml</to-view-id>
+            <redirect />
+        </navigation-case>
+        
+        <navigation-case>
+            <from-outcome>EDIT_CC_VI_STOCK_MANAGER</from-outcome>
+            <to-view-id>/user/almacen/edit-cc-vi-stock.xhtml</to-view-id>
+            <redirect />
+        </navigation-case>
+        
+    </navigation-rule>
+
+    <navigation-rule>
+        <from-view-id>/user/almacen/cu-cc-vi-proveedor.xhtml</from-view-id>
+        <navigation-case>
+            <from-outcome>SUCCESS</from-outcome>
+            <to-view-id>/user/almacen/manager-cc-vi-proveedor.xhtml</to-view-id>
+            <redirect />
+        </navigation-case>
+    </navigation-rule>
+
+    <navigation-rule>
+        <from-view-id>/user/clientes/edicion-clientes.xhtml</from-view-id>
+        <navigation-case>
+            <from-outcome>SERVICIOS</from-outcome>
+            <to-view-id>/user/clientes/servicios-clientes.xhtml</to-view-id>
+            <redirect />
+        </navigation-case>
+    </navigation-rule>
+
+    <navigation-rule>
+        <from-view-id>/user/clientes/servicios-clientes.xhtml</from-view-id>
+        <navigation-case>
+            <from-outcome>EDITAR_CLIENTE</from-outcome>
+            <to-view-id>/user/clientes/edicion-clientes.xhtml</to-view-id>
+            <redirect />
+        </navigation-case>
+        
+        <navigation-case>
+            <from-outcome>EDITAR_ABONO</from-outcome>
+            <to-view-id>/user/abonados/edicion-abonados.xhtml</to-view-id>
+            <redirect />
+        </navigation-case>
+    </navigation-rule>
+    
+    <navigation-rule>
+        <from-view-id>/user/abonados/edicion-abonados.xhtml</from-view-id>
+        <navigation-case>
+            <from-outcome>SERVICIOS</from-outcome>
+            <to-view-id>/user/clientes/servicios-clientes.xhtml</to-view-id>
+            <redirect />
+        </navigation-case>
+    </navigation-rule>
+    
+
+    <!-- FIN CLIENTES -->
+    
+    <!-- COBROS -->
+    <navigation-rule>
+        <from-view-id>/user/cajas/alta-cajas.xhtml</from-view-id>
+        <navigation-case>
+            <from-outcome>SUCCESS</from-outcome>
+            <to-view-id>/user/cajas/buscar-cajas.xhtml</to-view-id>
+            <redirect />
+        </navigation-case>
+    </navigation-rule>
+    <navigation-rule>
+        <from-view-id>/user/cajas/alta-conceptos.xhtml</from-view-id>
+        <navigation-case>
+            <from-outcome>SUCCESS</from-outcome>
+            <to-view-id>/user/cajas/buscar-conceptos-cajas.xhtml</to-view-id>
+            <redirect />
+        </navigation-case>
+    </navigation-rule>
+    <!-- FIN COBROS -->
+    
+    
+<!-- ADMINISTARCION -->
+
+    <!-- Gestión de usuarios -->
+    <navigation-rule>
+        <from-view-id>/admin/manager-user.xhtml</from-view-id>
+        <navigation-case>
+            <from-outcome>CREATE</from-outcome>
+            <to-view-id>/admin/cu-user.xhtml</to-view-id>
+            <redirect />
+        </navigation-case>
+        <navigation-case>
+            <from-outcome>MODIFY</from-outcome>
+            <to-view-id>/admin/cu-user.xhtml</to-view-id>
+            <redirect />
+        </navigation-case>
+        <navigation-case>
+            <from-outcome>RULES</from-outcome>
+            <to-view-id>/admin/rules-user.xhtml</to-view-id>
+            <redirect />
+        </navigation-case>
+    </navigation-rule>
+
+    <!-- Alta/Modificacion de usuario -->
+    <navigation-rule>
+        <from-view-id>/admin/cu-user.xhtml</from-view-id>
+        <navigation-case>
+            <from-outcome>MANAGER</from-outcome>
+            <to-view-id>/admin/manager-user.xhtml</to-view-id>
+            <redirect />
+        </navigation-case>
+        <navigation-case>
+            <from-outcome>HOME</from-outcome>
+            <to-view-id>/user/home.xhtml</to-view-id>
+            <redirect />
+        </navigation-case>
+    </navigation-rule>
+
+    <!-- Asignando roles y grupos a usuario -->
+    <navigation-rule>
+        <from-view-id>/admin/rules-user.xhtml</from-view-id>
+        <navigation-case>
+            <from-outcome>MANAGER</from-outcome>
+            <to-view-id>/admin/manager-user.xhtml</to-view-id>
+            <redirect />
+        </navigation-case>
+    </navigation-rule>
+</faces-config>

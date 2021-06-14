@@ -1,0 +1,159 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets" xmlns:f="http://java.sun.com/jsf/core"
+    xmlns:h="http://java.sun.com/jsf/html" xmlns:p="http://primefaces.org/ui" xmlns:c="http://java.sun.com/jsp/jstl/core">
+
+    <p:dialog id="popupAbonadoCM" 
+        header="${msg['es.gossan.gosbilling.abonado.consumo.minimo.alta.titulo']}" 
+        widgetVar="popupAbonadoCMWV" 
+        visible="#{cmAbonadoBean.visibleAlta}" 
+        modal="true" 
+        closable="false"
+        width="450" 
+        fitViewport="true"
+        draggable="false" resizable="false">
+        
+        <h:form id="formAltaACM">
+            <p:messages id="messagesACM" showDetail="true" autoUpdate="true" globalOnly="true" severity="info, warn, error" />
+            <p:panelGrid columns="2" styleClass="tabla_100">
+                <h:outputText value="${msg['es.gossan.gosbilling.abonado.consumo.minimo.campos.fdesde']}:" />
+                <p:calendar locale="#{localeManager.language}" 
+                                value="#{cmAbonadoBean.dto.fecDesde}" 
+                                showOn="button" pattern="dd/MM/yyyy"  
+                                styleClass="ancho_fecha_100" />
+                                
+                <h:outputText value="${msg['es.gossan.gosbilling.abonado.consumo.minimo.campos.fhasta']}:" />
+                <p:calendar locale="#{localeManager.language}" 
+                                value="#{cmAbonadoBean.dto.fecHasta}" 
+                                showOn="button" pattern="dd/MM/yyyy"  
+                                styleClass="ancho_fecha_100" />
+                    
+                <h:outputText value="${msg['es.gossan.gosbilling.abonado.consumo.minimo.campos.importe']}:" />
+                <h:panelGroup layout="block">
+                    <p:inputText id="impMinimo" value="#{cmAbonadoBean.dto.impMinimo}" converter="es.gossan.converter.dos.decimales"
+                            onkeyup="cambiarPuntosPorComa(this);" 
+                            label="${msg['es.gossan.gosbilling.abonado.consumo.minimo.campos.importe']}"/>
+                    <p:message for="impMinimo"/>
+                </h:panelGroup>
+                
+            </p:panelGrid>
+            
+            <h:panelGroup layout="block" rendered="#{not empty cmAbonadoBean.list}" styleClass="separartor_10">
+                <h:panelGrid columns="2">
+                    <span class="ui-icon-info ui-icon" style="display: inline-block; vertical-align: sub;"></span>
+                    <h:outputText id="histOver" value="${msg['es.gossan.gosbilling.abonado.consumo.minimo.campos.consulta.historico']}" />
+                </h:panelGrid>
+                <p:tooltip for="histOver">
+                    <p:dataTable var="item" value="#{cmAbonadoBean.list}"
+                        rendered="#{not empty cmAbonadoBean.list}"
+                         emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}" 
+                         paginator="true" rows="10" paginatorPosition="bottom"
+                         paginatorTemplate="{PreviousPageLink} {PageLinks} {NextPageLink}"
+                         currentPageReportTemplate="{currentPage}/{totalPages}" paginatorAlwaysVisible="false"> 
+                                     
+                         <p:column headerText="#{msg['es.gossan.gosbilling.abonado.consumo.minimo.campos.importe']}">
+                            <h:outputText value="#{item.impMinimo}" converter="es.gossan.converter.dos.decimales" />
+                         </p:column> 
+                            
+                         <p:column headerText="#{msg['es.gossan.gosbilling.abonado.consumo.minimo.campos.vigencia']}">
+                            <h:outputText value="#{item.fecDesde}">
+                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                            </h:outputText>
+                            - 
+                            <h:outputText value="#{item.fecHasta}" rendered="#{not empty item.fecHasta}">
+                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                            </h:outputText>
+                            <h:outputText value="..." rendered="#{ empty item.fecHasta}"/>
+                         </p:column> 
+                    </p:dataTable>
+                </p:tooltip>
+            </h:panelGroup>
+            
+            <p:commandButton value="#{msg['es.gossan.core.generic.button.cerrar']}" 
+                            actionListener="#{cmAbonadoBean.cerrarAlta}" 
+                            styleClass="separartor_10 separartor_bajo_10"
+                            icon="ui-icon-close" 
+                            update=":popupAbonadoCM"
+                            onsuccess="PF('popupAbonadoCMWV').hide()" />
+                            
+            <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" 
+                            actionListener="#{cmAbonadoBean.guardar}" 
+                            styleClass="separartor_10 separartor_bajo_10"
+                            icon="ui-icon-check"
+                            update="messagesACM, :popupAbonadoCM, :formCU:tabAbonado:consumoMinAb" 
+                            process="@form" />
+        </h:form>
+        
+    </p:dialog>
+    
+    
+    <p:dialog id="popupHistAbonadoCM" 
+        header="${msg['es.gossan.gosbilling.abonado.consumo.minimo.campos.consulta.historico']}" 
+        widgetVar="popupHistAbonadoCMWV" 
+        visible="#{cmAbonadoBean.visibleHistorico}" 
+        modal="true" 
+        width="450" 
+        closable="false"
+        draggable="false" resizable="false">
+        
+        <h:form id="formHistoricoACM">
+            
+            <h:panelGroup  layout="block" rendered="#{empty cmAbonadoBean.list}">
+                <h:outputText value="${msg['es.gossan.gosbilling.abonado.consumo.minimo.info.historico']}" />
+            </h:panelGroup>
+            
+            <p:dataTable id="historicoConsumo"
+                         var="item" value="#{cmAbonadoBean.list}"
+                         rendered="#{not empty cmAbonadoBean.list}"
+                         emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}" 
+                         paginator="true" rows="10" paginatorPosition="bottom"
+                         paginatorTemplate="{PreviousPageLink} {PageLinks} {NextPageLink}"
+                         currentPageReportTemplate="{currentPage}/{totalPages}" paginatorAlwaysVisible="false"> 
+                                     
+                            
+                         <p:column headerText="#{msg['es.gossan.gosbilling.abonado.consumo.minimo.campos.importe']}">
+                            <h:outputText value="#{item.impMinimo}" converter="es.gossan.converter.dos.decimales" />
+                         </p:column> 
+                            
+                         <p:column headerText="#{msg['es.gossan.gosbilling.abonado.consumo.minimo.campos.vigencia']}">
+                            <h:outputText value="#{item.fecDesde}">
+                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                            </h:outputText>
+                            - 
+                            <h:outputText value="#{item.fecHasta}" rendered="#{not empty item.fecHasta}">
+                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                            </h:outputText>
+                            <h:outputText value="..." rendered="#{ empty item.fecHasta}"/>
+                         </p:column> 
+                         
+                         <p:column headerText="${msg['es.gossan.core.generic.button.delete']}">
+                             <center>
+                                <p:commandLink
+                                    actionListener="#{cmAbonadoBean.prepareDelete}" onclick="PF('confirmation').show()">
+                                    <span class="ui-icon ui-icon-trash"></span>
+                                    <f:attribute name="ele" value="#{item}"/>
+                                </p:commandLink>
+                             </center>
+                         </p:column>
+            </p:dataTable>
+            
+            
+            <p:commandButton value="#{msg['es.gossan.core.generic.button.cerrar']}" 
+                            actionListener="#{cmAbonadoBean.cerrarHistorico}" 
+                            styleClass="separartor_10 separartor_bajo_10"
+                            icon="ui-icon-close" 
+                            update=":formCU:tabAbonado:consumoMinAb"
+                            onsuccess="PF('popupHistAbonadoCMWV').hide()" />
+            
+        </h:form>
+        
+    </p:dialog>
+    
+    <h:form>
+            <p:confirmDialog id="confirmDialog" message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
+                            header="${msg['es.gossan.core.generic.panel.confirmation.title']}" severity="alert" widgetVar="confirmation">
+                <p:commandButton id="confirm" value="${msg['es.gossan.core.generic.si']}" oncomplete="PF('confirmation').hide()"
+                            update=":formHistoricoACM"
+                            actionListener="#{cmAbonadoBean.eliminar}" />
+                <p:commandButton value="${msg['es.gossan.core.generic.no']}" onclick="PF('confirmation').hide()" type="button" />
+            </p:confirmDialog>
+    </h:form>
+</ui:composition>

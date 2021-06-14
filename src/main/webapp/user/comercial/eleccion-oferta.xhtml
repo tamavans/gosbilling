@@ -1,0 +1,24 @@
+<ui:composition template="wizard-ocomercial.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core">
+
+    <ui:define name="wizardLoad">
+        <f:event listener="#{eleccionAgrupacionDescuentoBean.onload}" type="preRenderView" />
+    </ui:define>
+
+    <!-- Contenido principal -->
+    <ui:define name="wizardBody">
+        <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.eleccion.agrp.txt']}" />
+        <p:selectOneRadio value="#{eleccionAgrupacionDescuentoBean.valor}" layout="pageDirection">
+            <f:selectItem itemLabel="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.eleccion.agrp.crear']}" itemValue="0" />
+            <f:selectItem itemLabel="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.eleccion.agrp.buscar']}" itemValue="1" />
+        </p:selectOneRadio>
+    </ui:define>
+    
+</ui:composition>
+
+

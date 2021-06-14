@@ -1,0 +1,31 @@
+<ui:composition template="wizard-ocomercial.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core">
+
+    <ui:define name="wizardLoad">
+        <f:event listener="#{confirmarPaqueteBean.onload}" type="preRenderView" />
+    </ui:define>
+
+    <!-- Contenido principal -->
+    <ui:define name="wizardBody">
+        <h:panelGroup layout="block" style="clear:both;height: 70px">
+            <h:panelGroup layout="block" styleClass="float_left" style="margin-left: 15px;">
+                <h:graphicImage value="/img/maleta.png" />
+            </h:panelGroup>
+            <h:panelGroup layout="block" styleClass="float_left" style="margin-left: 30px;">
+                <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.confirmar.paquete.txt']}" />
+                <p:selectOneRadio value="#{confirmarPaqueteBean.valor}" layout="pageDirection">
+                    <f:selectItem itemLabel="${msg['es.gossan.gosbilling.oferta.comercial.confirmar.paquete.txt.resp0']}" itemValue="0" />
+                    <f:selectItem itemLabel="${msg['es.gossan.gosbilling.oferta.comercial.confirmar.paquete.txt.resp1']}" itemValue="1" />
+                </p:selectOneRadio>
+            </h:panelGroup>
+        </h:panelGroup>
+    </ui:define>
+    
+</ui:composition>
+
+

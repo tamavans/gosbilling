@@ -1,0 +1,382 @@
+package es.gossan.gosbilling.clientes.cc.bean;
+
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+import javax.faces.application.FacesMessage;
+import javax.faces.context.FacesContext;
+import javax.faces.model.SelectItem;
+
+import org.apache.axis.encoding.Base64;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.log4j.Logger;
+import org.primefaces.event.FileUploadEvent;
+import org.primefaces.model.DefaultStreamedContent;
+import org.primefaces.model.StreamedContent;
+import org.primefaces.model.UploadedFile;
+
+import es.gossan.core.bean.BasicBean;
+import es.gossan.core.business.exception.BusinessException;
+import es.gossan.core.business.exception.RuleException;
+import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.StreamDTO;
+import es.gossan.core.jsf.utils.AttributeEnum;
+import es.gossan.core.jsf.utils.JSFUtils;
+import es.gossan.core.utils.FinalKeyPropertiesEnum;
+import es.gossan.core.utils.UtilsMessagesEnum;
+import es.gossan.gosbilling.clientes.cc.business.IClienteCCBusiness;
+import es.gossan.gosbilling.clientes.cc.business.IClienteCheckDomainBusiness;
+import es.gossan.gosbilling.clientes.cc.business.IContratoREBusiness;
+import es.gossan.gosbilling.clientes.cc.business.ISignatureREBusiness;
+import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
+import es.gossan.gosbilling.integration.lleidaNet.dto.ConfigDTO;
+import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
+import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
+
+public class ContratoBean extends BasicBean {
+
+    private static final long serialVersionUID = 4414900885546166790L;
+
+    private static final Logger logger = Logger.getLogger(ContratoBean.class);
+
+    private IParamGSBusiness paramGSBusiness;
+    private IClienteCCBusiness clienteCCBusiness;
+    private IClienteCheckDomainBusiness clienteCheckDomainBusiness;
+    private IContratoREBusiness contratoREBusiness;
+    private ISignatureREBusiness signatureREBusiness;
+
+    private String frameSrc;
+    private StreamedContent fileDownload;
+    private UploadedFile fileUpload;
+    private ClienteCCDTO cliente;
+    private StreamDTO streamContrato;
+    private ContratoREDTO contrato;
+    private GosUser user;
+
+    // Wacom
+    private Boolean wacomIsActive = false;
+    private String motivoFirma = "Firma contrato";
+    private Boolean almacenarEnGestionDocumental;
+    private Boolean enviarPorMailAlCliente;
+
+    // LleidaNet
+    private Boolean lleidaNetConfigIsActive = false;
+    private List<SelectItem> lleidaNetConfigListSelectItem;
+    private Integer lleidaNetConfigId;
+    private static final String STATUS_ENABLED = "enabled";
+
+    @Override
+    public void init() {
+        try {
+            user = JSFUtils.instance.getUser();
+
+            cliente = new ClienteCCDTO();
+
+            cliente.setCodCliente(Long.parseLong(JSFUtils.instance.getParameter(AttributeEnum.ID.name().toLowerCase())));
+            cliente.setCodSec(Long.parseLong(JSFUtils.instance.getParameter(AttributeEnum.COD_SEC.name().toLowerCase())));
+
+            clienteCheckDomainBusiness.comprobarDominio(cliente);
+
+            contrato = new ContratoREDTO();
+
+            if (!StringUtils.isBlank(user.getPersonalName())) {
+                contrato.setUser(user.getPersonalName());
+            }
+
+            contrato.setCodCliente(cliente.getCodCliente());
+            contrato.setCodSecCliente(cliente.getCodSec());
+
+            if (!StringUtils.isBlank(JSFUtils.instance.getParameter("abId"))) {
+                contrato.setCodAbonado(Long.parseLong(JSFUtils.instance.getParameter("abId")));
+            }
+
+            if (!StringUtils.isBlank(JSFUtils.instance.getParameter("abSeq"))) {
+                contrato.setCodSecAbonado(Long.parseLong(JSFUtils.instance.getParameter("abSeq")));
+            }
+
+            contrato.setContrato(JSFUtils.instance.getParameter(AttributeEnum.KEY.name().toLowerCase()));
+            contrato.setName(JSFUtils.instance.getParameter(AttributeEnum.NAME.name().toLowerCase()));
+
+            if (StringUtils.isBlank(contrato.getName())) {
+                contrato.setName("contrato.pdf");
+            }
+
+            wacomIsActive = (paramGSBusiness.obtenerParametro(FinalParamGSEnum.FIRMAR_CONTRATO_WACOM) != null);
+
+            if (lleidaNetConfigIsActive = signatureREBusiness.lleidaNetIsActive()) {
+                List<ConfigDTO> listConfig = signatureREBusiness.lleidaNetGetConfigList();
+
+                lleidaNetConfigListSelectItem = new ArrayList<>();
+
+                if (listConfig != null) {
+                    for (ConfigDTO it : listConfig) {
+                        if (it.getStatus().equals(STATUS_ENABLED)) {
+                            lleidaNetConfigListSelectItem.add(new SelectItem(it.getConfigId(), it.getName()));
+                        }
+                    }
+
+                    if (lleidaNetConfigListSelectItem.size() == 1) {
+                        lleidaNetConfigId = (Integer) lleidaNetConfigListSelectItem.get(0).getValue();
+                    }
+                }
+            }
+
+            cliente = clienteCCBusiness.findById(cliente);
+
+            enviarPorMailAlCliente = (paramGSBusiness.obtenerParametro(FinalParamGSEnum.FIRMAR_CONTRATO_ENVIAR_POR_MAIL_POR_DEFECTO) != null);
+            almacenarEnGestionDocumental = (paramGSBusiness.obtenerParametro(FinalParamGSEnum.FIRMAR_CONTRATO_ALMACENAR_POR_DEFECTO) != null);
+
+            streamContrato = contratoREBusiness.imprimeContrato(contrato);
+
+            fileDownload = new DefaultStreamedContent(new ByteArrayInputStream(streamContrato.getStream()), streamContrato.getContentType(),
+                    streamContrato.getName());
+
+            frameSrc = "data:" + streamContrato.getContentType() + ";base64," + Base64.encode(streamContrato.getStream());
+
+        } catch (BusinessException e) {
+            logger.error(e.getMessage(), e);
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
+        } catch (Exception e) {
+            logger.debug(e.getMessage(), e);
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+        }
+    }
+
+    public void firmarLleidaNet() {
+        try {
+            if (lleidaNetConfigId == null) {
+                throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_FALTAN_PARAMETROS));
+            }
+
+            if (contrato.getCodAbonado() == null) {
+                signatureREBusiness.lleidaNetSign(lleidaNetConfigId, streamContrato, contrato.getCodCliente());
+            } else {
+                signatureREBusiness.lleidaNetSign(lleidaNetConfigId, streamContrato, contrato.getCodCliente(), contrato.getCodAbonado());
+            }
+
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_SUCCESS)));
+        } catch (BusinessException e) {
+            logger.error(e.getMessage(), e);
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
+        } catch (RuleException e) {
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+        } catch (Exception e) {
+            logger.debug(e.getMessage(), e);
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, e.getMessage()));
+        }
+    }
+
+    public void firmarWacom() {
+        try {
+            StreamDTO streamContrato;
+            SignatureDTO signature = new SignatureDTO();
+            Map<String, String> params = FacesContext.getCurrentInstance().getExternalContext().getRequestParameterMap();
+
+            signature.setBase64(params.get("signatureBase64"));
+            signature.setContentType(params.get("contentType"));
+            signature.setText(params.get("signatureText"));
+
+            contrato.setSignature(signature);
+            contrato.setAlmacenar(almacenarEnGestionDocumental);
+
+            if (enviarPorMailAlCliente) {
+                contrato.setEmail(cliente.getTxtEmail());
+            } else {
+                contrato.setEmail(null);
+            }
+
+            if (fileUpload == null) {
+                streamContrato = contratoREBusiness.imprimeContrato(contrato);
+            } else {
+                streamContrato = contratoREBusiness.firmarContratoDisco(fileUpload, contrato);
+            }
+
+            fileDownload = new DefaultStreamedContent(new ByteArrayInputStream(streamContrato.getStream()), streamContrato.getContentType(),
+                    streamContrato.getName());
+
+            frameSrc = "data:" + streamContrato.getContentType() + ";base64," + Base64.encode(streamContrato.getStream());
+        } catch (BusinessException e) {
+            logger.error(e.getMessage(), e);
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
+        } catch (Exception e) {
+            logger.debug(e.getMessage(), e);
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, e.getMessage()));
+        }
+    }
+
+    public void handleFileUpload(FileUploadEvent event) {
+        fileUpload = event.getFile();
+
+        if (almacenarEnGestionDocumental == false) {
+            enviarPorMailAlCliente = false;
+        }
+
+        if (fileUpload.getContentType().equalsIgnoreCase("application/pdf")) {
+            streamContrato = new StreamDTO(fileUpload.getContents(), fileUpload.getContentType(), fileUpload.getFileName());
+
+            fileDownload = new DefaultStreamedContent(new ByteArrayInputStream(streamContrato.getStream()), streamContrato.getContentType(),
+                    streamContrato.getName());
+
+            frameSrc = "data:" + fileUpload.getContentType() + ";base64," + Base64.encode(fileUpload.getContents());
+        } else {
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_FAIL)));
+        }
+    }
+
+    public void almacenarCheckboxChange() {
+        if (fileUpload != null && !almacenarEnGestionDocumental) {
+            enviarPorMailAlCliente = false;
+        }
+    }
+
+    public void enviarCheckboxChange() {
+        if (fileUpload != null && !almacenarEnGestionDocumental && enviarPorMailAlCliente) {
+            almacenarEnGestionDocumental = true;
+        }
+    }
+
+    public IClienteCCBusiness getClienteCCBusiness() {
+        return clienteCCBusiness;
+    }
+
+    public void setClienteCCBusiness(IClienteCCBusiness clienteCCBusiness) {
+        this.clienteCCBusiness = clienteCCBusiness;
+    }
+
+    public ClienteCCDTO getCliente() {
+        return cliente;
+    }
+
+    public void setCliente(ClienteCCDTO cliente) {
+        this.cliente = cliente;
+    }
+
+    public String getFrameSrc() {
+        return frameSrc;
+    }
+
+    public void setFrameSrc(String frameSrc) {
+        this.frameSrc = frameSrc;
+    }
+
+    public IParamGSBusiness getParamGSBusiness() {
+        return paramGSBusiness;
+    }
+
+    public void setParamGSBusiness(IParamGSBusiness paramGSBusiness) {
+        this.paramGSBusiness = paramGSBusiness;
+    }
+
+    public String getMotivoFirma() {
+        return motivoFirma;
+    }
+
+    public void setMotivoFirma(String motivoFirma) {
+        this.motivoFirma = motivoFirma;
+    }
+
+    public ContratoREDTO getContrato() {
+        return contrato;
+    }
+
+    public void setContrato(ContratoREDTO contrato) {
+        this.contrato = contrato;
+    }
+
+    public Boolean getAlmacenarEnGestionDocumental() {
+        return almacenarEnGestionDocumental;
+    }
+
+    public void setAlmacenarEnGestionDocumental(Boolean almacenarEnGestionDocumental) {
+        this.almacenarEnGestionDocumental = almacenarEnGestionDocumental;
+    }
+
+    public Boolean getEnviarPorMailAlCliente() {
+        return enviarPorMailAlCliente;
+    }
+
+    public void setEnviarPorMailAlCliente(Boolean enviarPorMailAlCliente) {
+        this.enviarPorMailAlCliente = enviarPorMailAlCliente;
+    }
+
+    public StreamedContent getFileDownload() {
+        try {
+            fileDownload.getStream().reset();
+        } catch (IOException e) {
+            logger.error(e.getMessage(), e);
+        }
+        return fileDownload;
+    }
+
+    public void setFileDownload(StreamedContent fileDownload) {
+        this.fileDownload = fileDownload;
+    }
+
+    public UploadedFile getFileUpload() {
+        return fileUpload;
+    }
+
+    public void setFileUpload(UploadedFile fileUpload) {
+        this.fileUpload = fileUpload;
+    }
+
+    public IContratoREBusiness getContratoREBusiness() {
+        return contratoREBusiness;
+    }
+
+    public void setContratoREBusiness(IContratoREBusiness contratoREBusiness) {
+        this.contratoREBusiness = contratoREBusiness;
+    }
+
+    public Boolean getLleidaNetConfigIsActive() {
+        return lleidaNetConfigIsActive;
+    }
+
+    public void setLleidaNetConfigIsActive(Boolean lleidaNetConfigIsActive) {
+        this.lleidaNetConfigIsActive = lleidaNetConfigIsActive;
+    }
+
+    public List<SelectItem> getLleidaNetConfigListSelectItem() {
+        return lleidaNetConfigListSelectItem;
+    }
+
+    public void setLleidaNetConfigListSelectItem(List<SelectItem> lleidaNetConfigListSelectItem) {
+        this.lleidaNetConfigListSelectItem = lleidaNetConfigListSelectItem;
+    }
+
+    public Integer getLleidaNetConfigId() {
+        return lleidaNetConfigId;
+    }
+
+    public void setLleidaNetConfigId(Integer lleidaNetConfigId) {
+        this.lleidaNetConfigId = lleidaNetConfigId;
+    }
+
+    public ISignatureREBusiness getSignatureREBusiness() {
+        return signatureREBusiness;
+    }
+
+    public void setSignatureREBusiness(ISignatureREBusiness signatureREBusiness) {
+        this.signatureREBusiness = signatureREBusiness;
+    }
+
+    public Boolean getWacomIsActive() {
+        return wacomIsActive;
+    }
+
+    public void setWacomIsActive(Boolean wacomIsActive) {
+        this.wacomIsActive = wacomIsActive;
+    }
+
+    public void setClienteCheckDomainBusiness(IClienteCheckDomainBusiness clienteCheckDomainBusiness) {
+        this.clienteCheckDomainBusiness = clienteCheckDomainBusiness;
+    }
+}

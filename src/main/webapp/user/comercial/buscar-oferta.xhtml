@@ -1,0 +1,86 @@
+<ui:composition template="wizard-ocomercial.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core"
+    xmlns:gos="http://java.sun.com/jsf/composite/components/comercial">
+
+
+    <ui:define name="wizardLoad">
+        <f:event listener="#{buscarAgrupacionesBean.onload}" type="preRenderView" />
+    </ui:define>
+
+    <!-- Contenido principal -->
+    <ui:define name="wizardBody">
+        <p>
+            <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.agrp.info.busqueda']}" />
+            <br />
+            <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.seleccione.elemento']}" />
+        </p>
+        
+        <p:panelGrid columns="2" columnClasses="ancho_150, " styleClass="tabla_100">
+            <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.agrp.buscar.field.name']}" />
+            <h:panelGrid columns="1" styleClass="noBorder">
+                <p:inputText value="#{buscarAgrupacionesBean.filtro.name}" />
+            </h:panelGrid>
+        </p:panelGrid>
+        
+        <h:panelGroup id="botonera" class="separartor_10 separartor_bajo_10" layout="block" style="height: 40px;">
+            <div style="float: left;">
+                <p:commandButton value="#{msg['es.gossan.core.generic.search.command']}" 
+                    actionListener="#{buscarAgrupacionesBean.buscar}"
+                    update=":wizardForm:list, :growl"
+                    icon="ui-icon-search" />
+            </div>
+            <div style="float: left;">
+                <p:ajaxStatus style="width:16px;height:16px; margin-top: 3px; margin-left: 5px" id="ajaxStatusPanel">
+                    <f:facet name="start">
+                        <h:graphicImage value="/img/ajax-loader.gif" />
+                    </f:facet>
+                    <f:facet name="complete">
+                        <h:outputText value="" />
+                    </f:facet>
+                </p:ajaxStatus>
+            </div>
+        </h:panelGroup>
+        
+        <h:panelGroup id="panellist" class="separartor_10" layout="block">
+            
+            <p:dataTable id="list" var="item" value="#{buscarAgrupacionesBean.list}" 
+                    emptyMessage="${msg['es.gossan.core.generic.search.noResult']}"
+                    paginator="true" rows="5" paginatorPosition="bottom" currentPageReportTemplate="{currentPage}/{totalPages}" 
+                    paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                    rowKey="#{item.id}" selection="#{buscarAgrupacionesBean.selected}" selectionMode="single">
+            
+                <p:column headerText="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.agrp.buscar.field.oferta']}">
+                    <h:outputText value="#{item.name}" />
+                </p:column>
+
+                <p:column headerText="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.agrp.buscar.field.servicios']}">
+                    <ui:repeat var="ele" value="#{item.descuentos}" varStatus="status">
+                        <h:outputText value="#{ele.cuadrante.servicio.name}, " rendered="#{not status.last}"/>
+                        <h:outputText value="#{ele.cuadrante.servicio.name}" rendered="#{status.last}"/>
+                    </ui:repeat>
+                </p:column>
+
+                <p:ajax event="rowSelect"  update=":wizardForm:detalle" oncomplete="PF('dlg1').show()"/>
+                <p:ajax event="rowUnselect"  update=":wizardForm:detalle"/>
+            </p:dataTable>
+            
+            <p:dialog id="detalle"  header="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.agrp.buscar.field.oferta']}" 
+                    widgetVar="dlg1" closable="true" resizable="false" width="450" modal="true" appendTo="@(body)" draggable="false">
+                
+                <h:panelGroup layout="block"  rendered="#{not empty buscarAgrupacionesBean.selected}">
+                    <gos:componenteOferta bean="#{buscarAgrupacionesBean.selected}" />
+                </h:panelGroup>
+            </p:dialog>
+        </h:panelGroup>
+        
+    </ui:define>
+    
+
+</ui:composition>
+
+

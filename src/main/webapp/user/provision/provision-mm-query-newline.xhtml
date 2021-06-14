@@ -1,0 +1,64 @@
+<ui:composition template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core" 
+    xmlns:sec="http://www.springframework.org/security/tags">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+        <div class="contenido_principal">
+
+            <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
+            
+            <br />
+            <br />
+            <h:form id="formNewLine" rendered="#{not empty masMovilNewLineBean.cliente}" >
+                <p:panel id="basic" header="${msg['es.gossan.provision.mm.newline.query.title']}" style="margin-bottom:20px">
+                    <h:panelGrid columns="1" cellpadding="10">
+                        <h:outputText value="${msg['es.gossan.provision.mm.newline.query.texto']}"
+                            rendered="#{masMovilQueryNewLineBean.linea == null}" />
+                        <h:outputFormat value="${msg['es.gossan.provision.mm.newline.query.texto.respuesta']}" 
+                            rendered="#{masMovilQueryNewLineBean.linea != null}">
+                            <f:param value="#{masMovilQueryNewLineBean.linea.cod}" />
+                        </h:outputFormat>
+                            
+                <h:panelGroup id="botonera" styleClass="separartor_10" layout="block">
+                    <div style="float:left;">
+                        <p:commandButton value="#{msg['es.gossan.provision.mm.newline.query.btn.consultar']}"
+                                        rendered="#{masMovilQueryNewLineBean.linea == null}" 
+                                        actionListener="#{masMovilQueryNewLineBean.consulta()}" 
+                                        styleClass="separartor_10"
+                                        icon="ui-icon-refresh" update=":messages, :growl, @form" 
+                                        widgetVar="consultaBtn"
+                                        onstart="PF('consultaBtn').disable();"
+                                        oncomplete="PF('consultaBtn').enable();" />
+                                        
+                        <p:commandButton value="#{msg['es.gossan.provision.mm.newline.query.btn.abonado']}" 
+                                        action="#{masMovilQueryNewLineBean.verAbonado()}" styleClass="separartor_10"
+                                        icon="ui-icon-pencil"  />
+                                        
+                        <p:commandButton value="#{msg['es.gossan.provision.mm.newline.query.btn.cliente']}" 
+                                        action="#{masMovilQueryNewLineBean.verCliente()}" styleClass="separartor_10"
+                                        icon="ui-icon-person" />
+                    </div>
+                    <div style="float: left;">
+                        <p:ajaxStatus style="width:16px;height:16px; margin-top: 10px; margin-left: 5px" id="ajaxStatusPanel">
+                            <f:facet name="start">
+                                <h:graphicImage value="/img/ajax-loader.gif" />
+                            </f:facet>
+                                    
+                            <f:facet name="complete">
+                                <h:outputText value="" />
+                            </f:facet>
+                        </p:ajaxStatus>
+                    </div>
+                 </h:panelGroup>
+                    </h:panelGrid>
+                </p:panel>
+            </h:form>
+        </div>
+    </ui:define>
+</ui:composition>

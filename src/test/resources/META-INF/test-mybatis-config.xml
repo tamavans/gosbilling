@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+ <!DOCTYPE configuration
+ PUBLIC "-//mybatis.org//DTD Config 3.0//EN"
+ "http://mybatis.org/dtd/mybatis-3-config.dtd">
+<configuration>
+
+    <settings>
+        <setting name="cacheEnabled" value="true" />
+        <setting name="lazyLoadingEnabled" value="true" />
+        <setting name="multipleResultSetsEnabled" value="true" />
+        <setting name="useColumnLabel" value="true" />
+        <setting name="useGeneratedKeys" value="false" />
+        <setting name="defaultExecutorType" value="SIMPLE" />
+        <setting name="defaultStatementTimeout" value="100" />
+        <setting name="safeRowBoundsEnabled" value="false" />
+        <setting name="mapUnderscoreToCamelCase" value="false" />
+        <setting name="localCacheScope" value="SESSION" />
+        <setting name="jdbcTypeForNull" value="OTHER" />
+        <setting name="lazyLoadTriggerMethods" value="equals,clone,hashCode,toString" />
+    </settings>
+  
+    
+    
+   <typeAliases>
+        
+        <typeAlias type="es.gossan.gosbilling.log.cc.dto.LogCCDTO"                  alias="LogCCDTO" />
+        
+        <typeAlias type="es.gossan.gosbilling.direccion.ge.dto.PaisGEDTO"           alias="PaisGEDTO" />
+        <typeAlias type="es.gossan.gosbilling.direccion.ge.dto.ProvinciaGEDTO"      alias="ProvinciaGEDTO" />
+        <typeAlias type="es.gossan.gosbilling.direccion.ge.dto.LocalidadGEDTO"      alias="LocalidadGEDTO" />
+        
+        <typeAlias type="es.gossan.gosbilling.direccion.cc.dto.DireccionCCDTO"      alias="DireccionCCDTO" />
+        
+        <typeAlias type="es.gossan.gosbilling.param.cc.dto.AtributosDTO"            alias="AtributosDTO" />
+        <typeAlias type="es.gossan.gosbilling.param.cc.dto.CATClienteDTO"           alias="CATClienteDTO" />
+        <typeAlias type="es.gossan.gosbilling.param.cc.dto.GRPImpresionDTO"         alias="GRPImpresionDTO" />
+        <typeAlias type="es.gossan.gosbilling.param.sp.dto.EstadosSPDTO"            alias="EstadosSPDTO" />
+        <typeAlias type="es.gossan.gosbilling.param.sp.dto.TiposSPDTO"              alias="TiposSPDTO" />
+        <typeAlias type="es.gossan.gosbilling.param.sp.dto.TrabajosSPDTO"           alias="TrabajosSPDTO" />
+        <typeAlias type="es.gossan.gosbilling.param.sp.dto.PrioridadesSPDTO"        alias="PrioridadesSPDTO" />
+        <typeAlias type="es.gossan.gosbilling.param.sp.dto.NotificacionesSPDTO"     alias="NotificacionesSPDTO" />
+        <typeAlias type="es.gossan.gosbilling.param.sp.dto.AsignacionesSPDTO"       alias="AsignacionesSPDTO" />
+        <typeAlias type="es.gossan.gosbilling.param.sp.dto.AsignacionesUsuariosSPDTO"       alias="AsignacionesUsuariosSPDTO" />
+        <typeAlias type="es.gossan.gosbilling.param.re.dto.TipoInformeREDTO"        alias="TipoInformeREDTO" />
+        <typeAlias type="es.gossan.gosbilling.param.re.dto.InformesREDTO"           alias="InformesREDTO" />
+        <typeAlias type="es.gossan.gosbilling.param.re.dto.BKInformesREDTO"         alias="BKInformesREDTO" />
+        <typeAlias type="es.gossan.gosbilling.param.sp.dto.MensajesSPDTO"           alias="MensajesSPDTO" />
+        
+        <typeAlias type="es.gossan.gosbilling.almacen.cc.dto.IVAlmacenCCDTO"            alias="IVAlmacenCCDTO" />
+        <typeAlias type="es.gossan.gosbilling.almacen.cc.dto.IVArticulosCCDTO"          alias="IVArticulosCCDTO" />
+        <typeAlias type="es.gossan.gosbilling.almacen.cc.dto.IVProveedorCCDTO"          alias="IVProveedorCCDTO" />
+        <typeAlias type="es.gossan.gosbilling.almacen.cc.dto.IVOrdenListaCCDTO"         alias="IVOrdenListaCCDTO" />
+        <typeAlias type="es.gossan.gosbilling.almacen.cc.dto.IVOrdenesCCDTO"            alias="IVOrdenesCCDTO" />
+        <typeAlias type="es.gossan.gosbilling.almacen.cc.dto.IVStocksCCDTO"             alias="IVStocksCCDTO" />
+        <typeAlias type="es.gossan.gosbilling.almacen.cc.dto.IVStocksAtributosCCDTO"    alias="IVStocksAtributosCCDTO" />
+        
+        <typeAlias type="es.gossan.gosbilling.direccion.cc.dto.CallCallesCCDTO"         alias="CallCallesCCDTO" /> 
+        <typeAlias type="es.gossan.gosbilling.direccion.cc.dto.CallejeroCCDTO"          alias="CallejeroCCDTO" />
+        <typeAlias type="es.gossan.gosbilling.direccion.cc.dto.TipoCalleCCDTO"          alias="TipoCalleCCDTO" />
+        <typeAlias type="es.gossan.gosbilling.direccion.cc.dto.TipoDireccionCCDTO"      alias="TipoDireccionCCDTO" />
+ 
+        <typeAlias type="es.gossan.gosbilling.clientes.cc.dto.AlarmasUsuariosCCDTO"     alias="AlarmasUsuariosCCDTO" />
+        <typeAlias type="es.gossan.gosbilling.clientes.cc.dto.ClienteAtributoCCDTO"     alias="ClienteAtributoCCDTO" />
+        <typeAlias type="es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO"             alias="ClienteCCDTO" />
+        <typeAlias type="es.gossan.gosbilling.clientes.cc.dto.ClienteFacturasCCDTO"     alias="ClienteFacturasCCDTO" />
+        <typeAlias type="es.gossan.gosbilling.clientes.cc.dto.DireccionClienteCCDTO"    alias="DireccionClienteCCDTO" />
+        <typeAlias type="es.gossan.gosbilling.clientes.cc.dto.TipoIdentificadorCCDTO"   alias="TipoIdentificadorCCDTO" />
+        <typeAlias type="es.gossan.gosbilling.clientes.cc.dto.GestionDocumentalCCDTO"   alias="GestionDocumentalCCDTO" />
+        <typeAlias type="es.gossan.gosbilling.clientes.cc.dto.ClienteBloqueoCCDTO"      alias="ClienteBloqueoCCDTO" />
+        
+        <typeAlias type="es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO"                 alias="AbonadosCCDTO" />
+        <typeAlias type="es.gossan.gosbilling.abonado.cc.dto.AbonadoObsCCDTO"               alias="AbonadoObsCCDTO" />
+        <typeAlias type="es.gossan.gosbilling.abonado.cc.dto.AbonadosDescTarifCCDTO"        alias="AbonadosDescTarifCCDTO" />
+        <typeAlias type="es.gossan.gosbilling.abonado.cc.dto.AbonadoConsumoMinimoCCDTO"     alias="AbonadoConsumoMinimoCCDTO" />
+        
+        <typeAlias type="es.gossan.gosbilling.ge.dto.TecnologiaGEDTO"                   alias="TecnologiaGEDTO" />
+        <typeAlias type="es.gossan.gosbilling.ge.dto.TipoImpresionGEDTO"                alias="TipoImpresionGEDTO" />
+        <typeAlias type="es.gossan.gosbilling.comercial.mk.dto.AgrupacionesMKDTO"       alias="AgrupacionesMKDTO" />
+        <typeAlias type="es.gossan.gosbilling.ge.dto.ProductoGEDTO"                     alias="ProductoGEDTO" />
+        <typeAlias type="es.gossan.gosbilling.ge.dto.MotivosOperGEDTO"                  alias="MotivosOperGEDTO" />
+        <typeAlias type="es.gossan.gosbilling.abonado.cc.dto.AbonadoAtributoCCDTO"      alias="AbonadoAtributoCCDTO" />
+        
+        <typeAlias type="es.gossan.gosbilling.comercial.mk.dto.AgrupacionesDescuentosMKDTO"     alias="AgrupacionesDescuentosMKDTO" />
+        <typeAlias type="es.gossan.gosbilling.comercial.mk.dto.AgrupacionesMKDTO"               alias="AgrupacionesMKDTO" />
+        <typeAlias type="es.gossan.gosbilling.comercial.mk.dto.CuadrantesDescuentoMKDTO"        alias="CuadrantesDescuentoMKDTO" />
+        <typeAlias type="es.gossan.gosbilling.comercial.mk.dto.PaqueteAgrupacionesMKDTO"        alias="PaqueteAgrupacionesMKDTO" />
+        <typeAlias type="es.gossan.gosbilling.comercial.mk.dto.PaqueteServicioMKDTO"            alias="PaqueteServicioMKDTO" />
+        <typeAlias type="es.gossan.gosbilling.comercial.mk.dto.PaquetesMKDTO"                   alias="PaquetesMKDTO" />
+        <typeAlias type="es.gossan.gosbilling.comercial.mk.dto.PenalizacionesMKDTO"             alias="PenalizacionesMKDTO" />
+        <typeAlias type="es.gossan.gosbilling.comercial.mk.dto.RegCuadranteDescuentoMKDTO"      alias="RegCuadranteDescuentoMKDTO" />
+        <typeAlias type="es.gossan.gosbilling.comercial.mk.dto.ServiciosMKDTO"                  alias="ServiciosMKDTO" />
+
+        <typeAlias type="es.gossan.gosbilling.abonado.cc.dto.AbonadoServicioCCDTO"  alias="AbonadoServicioCCDTO" />
+        <typeAlias type="es.gossan.gosbilling.abonado.cc.dto.AbonadoArticuloCCDTO"  alias="AbonadoArticuloCCDTO" />
+        
+        <typeAlias type="es.gossan.gosbilling.facturas.bi.dto.ViewFacturaBIDTO"             alias="ViewFacturaBIDTO" />
+        <typeAlias type="es.gossan.gosbilling.facturas.bi.dto.FacturaBIDTO"                 alias="FacturaBIDTO" />
+        <typeAlias type="es.gossan.gosbilling.facturas.bi.dto.FacturaAbonadoBIDTO"          alias="FacturaAbonadoBIDTO" />
+        <typeAlias type="es.gossan.gosbilling.facturas.bi.dto.FacturaConceptoBIDTO"         alias="FacturaConceptoBIDTO" />
+        <typeAlias type="es.gossan.gosbilling.facturas.bi.dto.ConceptosBIDTO"               alias="ConceptosBIDTO" />
+        <typeAlias type="es.gossan.gosbilling.facturas.bi.dto.CatImpositivaBIDTO"           alias="CatImpositivaBIDTO" />
+        <typeAlias type="es.gossan.gosbilling.facturas.bi.dto.CiclosBIDTO"                  alias="CiclosBIDTO" />
+        <typeAlias type="es.gossan.gosbilling.facturas.bi.dto.ConceptosBIDTO"               alias="ConceptosBIDTO" />
+        <typeAlias type="es.gossan.gosbilling.facturas.bi.dto.ClientesBIDTO"                alias="ClientesBIDTO" />
+        <typeAlias type="es.gossan.gosbilling.facturas.bi.dto.CargosBIDTO"                  alias="CargosBIDTO" />
+        <typeAlias type="es.gossan.gosbilling.facturas.bi.dto.PeriodosBIDTO"                alias="PeriodosBIDTO" />
+        <typeAlias type="es.gossan.gosbilling.facturas.bi.dto.AbonadosBIDTO"                alias="AbonadosBIDTO" />
+        <typeAlias type="es.gossan.gosbilling.facturas.bi.dto.AbonadosServicioBIDTO"        alias="AbonadosServicioBIDTO" />
+        <typeAlias type="es.gossan.gosbilling.facturas.bi.dto.ImpuestoBIDTO"                alias="ImpuestoBIDTO" />
+        
+        <typeAlias type="es.gossan.gosbilling.co.dto.FormaPagoCODTO"            alias="FormaPagoCODTO" />
+        
+        <typeAlias type="es.gossan.gosbilling.cobros.co.dto.CarteraCODTO"       alias="CarteraCODTO" />
+        <typeAlias type="es.gossan.gosbilling.cobros.co.dto.IntroCarteraCODTO"  alias="IntroCarteraCODTO" />
+        <typeAlias type="es.gossan.gosbilling.cobros.co.dto.CanceladoCODTO"     alias="CanceladoCODTO" />
+        <typeAlias type="es.gossan.gosbilling.cobros.co.dto.ConceptosCODTO"     alias="ConceptosCODTO" />
+        <typeAlias type="es.gossan.gosbilling.cobros.co.dto.CollectionsCODTO"   alias="CollectionsCODTO" />
+        
+        <typeAlias type="es.gossan.gosbilling.simulacion.facturas.bi.dto.FacturaSimulacionBIDTO"            alias="FacturaSimulacionBIDTO" />
+        <typeAlias type="es.gossan.gosbilling.simulacion.facturas.bi.dto.FacturaSimulacionConceptoBIDTO"    alias="FacturaSimulacionConceptoBIDTO" />
+        <typeAlias type="es.gossan.gosbilling.simulacion.facturas.bi.dto.FacturaSimulacionAbonadoBIDTO"     alias="FacturaSimulacionAbonadoBIDTO" />
+
+        <typeAlias type="es.gossan.gosbilling.incidencias.sp.dto.IncidenciasPasosSPDTO"         alias="IncidenciasPasosSPDTO" />
+        <typeAlias type="es.gossan.gosbilling.incidencias.sp.dto.IncidenciasSPDTO"              alias="IncidenciasSPDTO" />
+        <typeAlias type="es.gossan.gosbilling.incidencias.sp.dto.IncidenciasAsignacionesSPDTO"  alias="IncidenciasAsignacionesSPDTO" />
+        <typeAlias type="es.gossan.gosbilling.incidencias.sp.dto.ResultadoFinalSPDTO"           alias="ResultadoFinalSPDTO" />
+        <typeAlias type="es.gossan.gosbilling.incidencias.sp.dto.IncidenciasAtributosMastDTO"   alias="IncidenciasAtributosMastDTO" />
+        <typeAlias type="es.gossan.gosbilling.incidencias.sp.dto.IncidenciasAtributosSPDTO"     alias="IncidenciasAtributosSPDTO" />
+        <typeAlias type="es.gossan.gosbilling.incidencias.sp.dto.IncidenciasFirmasSPDTO"        alias="IncidenciasFirmasSPDTO" />
+        <typeAlias type="es.gossan.gosbilling.incidencias.sp.dto.PDARertornoSPDTO"              alias="PDARertornoSPDTO" />
+
+        <typeAlias type="es.gossan.gosbilling.alarmas.ra.dto.AlarmasRADTO"              alias="AlarmasRADTO" />
+        <typeAlias type="es.gossan.gosbilling.alarmas.ra.dto.ProvisionRADTO"            alias="ProvisionRADTO" />
+        
+        <typeAlias type="es.gossan.gosbilling.operaciones.qe.dto.OperacionesQEDTO"      alias="OperacionesQEDTO" />
+
+        <typeAlias type="es.gossan.gosbilling.param.gs.dto.ParamGSDTO"                  alias="ParamGSDTO" />
+
+        <typeAlias type="es.gossan.gosbilling.llamadas.ra.dto.AcumuladoRADTO"               alias="AcumuladoRADTO" />
+        <typeAlias type="es.gossan.gosbilling.llamadas.ra.dto.BolsasMinutosRADTO"           alias="BolsasMinutosRADTO" />
+        <typeAlias type="es.gossan.gosbilling.llamadas.ra.dto.DesFranHorAsocRADTO"          alias="DesFranHorAsocRADTO" />
+        <typeAlias type="es.gossan.gosbilling.llamadas.ra.dto.LlamadaRADTO"                 alias="LlamadaRADTO" />
+        <typeAlias type="es.gossan.gosbilling.llamadas.ra.dto.TipLlamadaRADTO"              alias="TipLlamadaRADTO" />
+        <typeAlias type="es.gossan.gosbilling.llamadas.ra.dto.CarrierRADTO"                 alias="CarrierRADTO" />
+        <typeAlias type="es.gossan.gosbilling.llamadas.ra.dto.AnomaliaRADTO"                alias="AnomaliaRADTO" />
+        <typeAlias type="es.gossan.gosbilling.llamadas.ra.dto.LlamadaCableMovilRADTO"       alias="LlamadaCableMovilRADTO" />
+
+        <typeAlias type="es.gossan.gosbilling.tarificacion.ra.dto.PlanTarifRADTO"           alias="PlanTarifRADTO" />
+        <typeAlias type="es.gossan.gosbilling.tarificacion.ra.dto.TipPlanTarifRADTO"        alias="TipPlanTarifRADTO" />
+        <typeAlias type="es.gossan.gosbilling.tarificacion.ra.dto.PatDescuLlamMKRADTO"      alias="PatDescuLlamMKRADTO" />
+        <typeAlias type="es.gossan.gosbilling.tarificacion.ra.dto.DescuLlamadaMKRADTO"      alias="DescuLlamadaMKRADTO" />
+        <typeAlias type="es.gossan.gosbilling.tarificacion.ra.dto.BolsasMKRADTO"            alias="BolsasMKRADTO" />
+        <typeAlias type="es.gossan.gosbilling.tarificacion.ra.dto.TipValorMKRADTO"          alias="TipValorMKRADTO" />
+        <typeAlias type="es.gossan.gosbilling.tarificacion.ra.dto.AsigImportesRADTO"        alias="AsigImportesRADTO" />
+        <typeAlias type="es.gossan.gosbilling.tarificacion.ra.dto.VigenciaImportesRADTO"    alias="VigenciaImportesRADTO" />
+        
+        <typeAlias type="es.gossan.gosbilling.cajas.co.dto.ArqueosCODTO"                    alias="ArqueosCODTO" />
+        <typeAlias type="es.gossan.gosbilling.cajas.co.dto.CabecerasCajaCODTO"              alias="CabecerasCajaCODTO" />
+        <typeAlias type="es.gossan.gosbilling.cajas.co.dto.CajasCODTO"                      alias="CajasCODTO" />
+        <typeAlias type="es.gossan.gosbilling.cajas.co.dto.CajasUsuariosCODTO"              alias="CajasUsuariosCODTO" />
+        <typeAlias type="es.gossan.gosbilling.cajas.co.dto.ConceptosCajaCODTO"              alias="ConceptosCajaCODTO" />
+        <typeAlias type="es.gossan.gosbilling.cajas.co.dto.MonedasCODTO"                    alias="MonedasCODTO" />
+        <typeAlias type="es.gossan.gosbilling.cajas.co.dto.OperacionesCajaCODTO"            alias="OperacionesCajaCODTO" />
+
+        <typeAlias type="es.gossan.gosbilling.facturas.bi.dto.DatosGeneralesBIDTO"          alias="DatosGeneralesBIDTO" />
+
+        <typeAlias type="es.gossan.gosbilling.comercial.mk.dto.GRPServicioBIDTO"            alias="GRPServicioBIDTO" />
+        <typeAlias type="es.gossan.gosbilling.comercial.mk.dto.GRPServicioConceptoDTO"      alias="GRPServicioConceptoDTO" />
+        
+        <typeAlias type="es.gossan.gosbilling.query.ge.dto.QueryGEDTO"                      alias="QueryGEDTO" />
+        <typeAlias type="es.gossan.gosbilling.query.ge.dto.TipoQueryGEDTO"                  alias="TipoQueryGEDTO" />
+        
+        <typeAlias type="es.gossan.gosbilling.integration.alea.xema.pr.dto.AleaPRDTO"                 alias="AleaPRDTO" />
+        
+    </typeAliases>
+
+
+</configuration>

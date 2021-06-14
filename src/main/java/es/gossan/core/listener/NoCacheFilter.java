@@ -1,0 +1,57 @@
+package es.gossan.core.listener;
+
+import java.io.IOException;
+
+import javax.faces.application.ResourceHandler;
+import javax.servlet.Filter;
+import javax.servlet.FilterChain;
+import javax.servlet.FilterConfig;
+import javax.servlet.ServletException;
+import javax.servlet.ServletRequest;
+import javax.servlet.ServletResponse;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+
+import org.apache.commons.lang3.StringUtils;
+
+import es.gossan.core.jsf.utils.StaticRed;
+
+public class NoCacheFilter implements Filter {
+
+    @Override
+    public void doFilter(ServletRequest req, ServletResponse res, FilterChain chain) throws IOException, ServletException {
+        HttpServletRequest request = (HttpServletRequest) req;
+        HttpServletResponse response = (HttpServletResponse) res;
+        try {
+            String url = request.getRequestURL().toString();
+            String qs = request.getQueryString();
+            if (!StringUtils.contains(url, ResourceHandler.RESOURCE_IDENTIFIER) && !StringUtils.isBlank(qs) && StringUtils.contains(url, "xhtml")) {
+
+                request.getSession().setAttribute("urlredirect",
+                        StringUtils.substringBetween(url, "/gosbilling", ".xhtml") + StaticRed.JSF_STATIC_REDIRECT + qs);
+            }
+        } catch (Exception ex) {
+        }
+        if (!request.getRequestURI().startsWith(request.getContextPath() + ResourceHandler.RESOURCE_IDENTIFIER)
+
+                && !StringUtils.contains(request.getRequestURI(), "/gosbilling/css/")
+                && !StringUtils.contains(request.getRequestURI(), "/gosbilling/img/")
+                && !StringUtils.contains(request.getRequestURI(), "/gosbilling/js/")) { // Skip JSF resources
+                                                                                        // (CSS/JS/Images/etc)
+            response.setHeader("Cache-Control", "no-cache, no-store, must-revalidate"); // HTTP 1.1.
+            response.setHeader("Pragma", "no-cache"); // HTTP 1.0.
+            response.setDateHeader("Expires", 0); // Proxies.
+        }
+        chain.doFilter(req, res);
+    }
+
+    @Override
+    public void init(FilterConfig filterConfig) throws ServletException {
+
+    }
+
+    @Override
+    public void destroy() {
+    }
+
+}

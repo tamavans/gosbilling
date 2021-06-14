@@ -1,0 +1,362 @@
+<ui:composition 
+    template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core" 
+    xmlns:sec="http://www.springframework.org/security/tags"
+    xmlns:gos="http://java.sun.com/jsf/composite/components/clientes">
+    
+      <!-- Contenido principal -->
+    <ui:define name="centro">
+        <div class="contenido_principal">
+            
+            <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
+            
+            <f:subview id="pclienteView" rendered="#{not empty felixPerfilCliente.dto}">
+            <h2>${msg['es.gossan.gosiblling.felix.perfil.cliente.title']}</h2>
+             <div>
+                <h:outputText value="${msg['es.gossan.gosiblling.felix.perfil.connection']}: " styleClass="cursiva"/>
+                <h:outputText value="#{felixPerfilCliente.connectionInfo}" styleClass="cursiva"/>
+             </div>
+            <h:form id="formPC"> 
+                <p:accordionPanel  id="dataCustomerPanel" multiple="true" activeIndex="0,1">
+                    <p:tab id="adminDataCustomerTab" title="${msg['es.gossan.gosiblling.felix.perfil.cliente.datos.admin']}">
+                        <p:panelGrid id="panelAdminDCustomer" columns="2" style="width: 100%" columnClasses="ancho_190,">
+                            <h:outputText value="${msg['es.gossan.gosiblling.felix.perfil.cliente.field.nombre']}" />
+                            <h:outputText value="#{felixPerfilCliente.dto.name}" />
+                            
+                            <h:outputText value="${msg['es.gossan.gosiblling.felix.perfil.cliente.field.apellidos']}" />
+                            <h:outputText value="#{felixPerfilCliente.dto.surname}" />
+                            
+                            <h:outputText value="${msg['es.gossan.gosiblling.felix.perfil.cliente.field.direccion']}" />
+                            <h:outputText value="#{felixPerfilCliente.dto.address}" />
+                            
+                            <h:outputText value="${msg['es.gossan.gosiblling.felix.perfil.cliente.field.telef']}" />
+                            <h:outputText value="#{felixPerfilCliente.dto.contact_phone}" />
+                            
+                            <h:outputText value="${msg['es.gossan.gosiblling.felix.perfil.cliente.field.xemaid']}" />
+                            <h:outputText value="#{felixPerfilCliente.dto.xema_id}" />
+                        </p:panelGrid>
+                        <h:panelGroup layout="block" styleClass="separartor_10">
+                            <p:menuButton value="${msg['es.gossan.core.generic.button.operaciones']}" >  
+                                <p:menuitem value="${msg['es.gossan.core.generic.button.update']}" icon="ui-icon-disk" 
+                                            update=":pclienteView:actualizarClienteFelix" 
+                                            actionListener="#{felixPerfilCliente.actualizarDatos}"
+                                            rendered="#{sec:areAnyGranted('EDITAR_ALEA_FELIX')}" />  
+                                            
+                                <p:menuitem value="${msg['es.gossan.core.generic.button.delete']}" icon="ui-icon-close" 
+                                            onclick="PF('confirmation').show();" 
+                                            rendered="#{sec:areAnyGranted('EDITAR_ALEA_FELIX')}" />  
+                            </p:menuButton> 
+                        </h:panelGroup>
+                        
+                        <p:confirmDialog    id="confirmDialog" 
+                                            message="${msg['es.gossan.gosiblling.felix.perfil.cliente.confirmation.delete']}"
+                                            header="${msg['es.gossan.core.generic.panel.confirmation.title']}" 
+                                            severity="alert" widgetVar="confirmation">
+                            <p:commandButton id="confirm" value="${msg['es.gossan.core.generic.si']}" oncomplete="PF('confirmation').hide()"
+                                action="#{felixPerfilCliente.eliminarCliente}" />
+                            <p:commandButton value="${msg['es.gossan.core.generic.no']}" onclick="PF('confirmation').hide()" type="button" />
+                        </p:confirmDialog>
+                    </p:tab>
+                    <p:tab title="${msg['es.gossan.gosiblling.felix.perfil.cliente.datos.tec']}">
+                        <!-- 
+                        <h:outputText value="${msg['es.gossan.gosiblling.felix.perfil.cliente.field.paquete']}" styleClass="resaltar" style="display: block"/>
+                        <hr />
+                        -->
+                        <c:forEach var="paquete" items="#{felixPerfilCliente.paquetes}">
+                            
+                            <h:panelGroup layout="block" styleClass="separartor_20" >
+                                <h:panelGrid columns="4" styleClass="noBorder">
+                                    <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.template.cliente.paquete']}: "  styleClass="resaltar" />
+                                    <h:outputText value="#{paquete.id}" converter="es.gossan.felix.url.substring" />
+                                    <!-- 
+                                    <p:commandLink
+                                                    update=":pclienteView:editarPaquete"
+                                                    action="#{felixPerfilCliente.redireccionarEditarPaquete}"
+                                                    actionListener="#{felixPerfilCliente.editarPaquete}">
+                                                    <span class="ui-icon ui-icon-pencil"></span>
+                                                    <f:attribute name="ele" value="#{paquete}"/>
+                                     </p:commandLink>
+                                     -->
+                                     <p:commandButton
+                                                    update=":pclienteView:editarPaquete"
+                                                    action="#{felixPerfilCliente.redireccionarEditarPaquete}"
+                                                    actionListener="#{felixPerfilCliente.editarPaquete}"
+                                                    icon="ui-icon-pencil" rendered="#{sec:areAnyGranted('EDITAR_ALEA_FELIX')}">
+                                                    <f:attribute name="ele" value="#{paquete}"/>
+                                     </p:commandButton>
+                                     
+                                     <p:commandButton 
+                                                    update=":pclienteView:editarPaquete" 
+                                                    actionListener="#{felixPerfilCliente.prepararEliminarPaquete}" 
+                                                    icon="ui-icon-close" 
+                                                    oncomplete="PF('confirmationDelPack').show()" rendered="#{sec:areAnyGranted('EDITAR_ALEA_FELIX')}">
+                                                    <f:attribute name="ele" value="#{paquete}"/>
+                                     </p:commandButton>
+                                       
+                                </h:panelGrid>
+                            </h:panelGroup>
+                            
+                            <p:panelGrid columns="2"  style="width: 100%" styleClass="separartor_10"  columnClasses="ancho_190,">
+                                <h:outputText value="${msg['es.gossan.gosiblling.felix.perfil.cliente.field.activo']}" />
+                                <h:outputText value="${msg['es.gossan.core.generic.si']}" rendered="#{paquete.active}"/>
+                                <h:outputText value="${msg['es.gossan.core.generic.no']}" rendered="#{not paquete.active}"/>
+                                
+                                <h:outputText value="${msg['es.gossan.gosiblling.felix.perfil.cliente.field.xemaid']}" />
+                                <h:outputText value="#{paquete.xema_id}" />
+                                
+                                <h:outputText value="${msg['es.gossan.gosiblling.felix.perfil.cliente.field.notas']}" />
+                                <h:outputText value="#{paquete.notes}" />
+                            </p:panelGrid>
+                                
+                            <h:outputText value="${msg['es.gossan.gosiblling.felix.perfil.cliente.field.producto']}" style="display: block;" styleClass="separartor_20"/>
+                                
+                            <p:dataTable value="#{paquete.product_packages}" var="item"
+                                        styleClass="separartor_10 separartor_bajo_10"
+                                        emptyMessage="${msg['es.gossan.core.generic.search.noResult']}">
+                                    
+                                    <p:column headerText="${msg['es.gossan.gosiblling.felix.perfil.cliente.field.tec']}">
+                                        <h:outputText value="#{item.technology}" />
+                                    </p:column>
+                                    <p:column headerText="${msg['es.gossan.gosiblling.felix.perfil.cliente.field.cpe']}">
+                                        <h:outputText value="#{item.cpe_id}" />
+                                    </p:column>
+                                    <p:column headerText="${msg['es.gossan.gosiblling.felix.perfil.cliente.field.wifi']}">
+                                        <h:outputText value="#{item.wifi_password}" />
+                                    </p:column>
+                                    <p:column headerText="${msg['es.gossan.gosiblling.felix.perfil.cliente.field.ver.linea']}">
+                                        <center>
+                                            <p:commandLink
+                                                    rendered="#{not empty item.lines}"
+                                                    actionListener="#{felixPerfilCliente.verLineas}"
+                                                    update=":pclienteView:infoLineas">
+                                                    <span class="ui-icon ui-icon-search"></span>
+                                                    <f:attribute name="ele" value="#{item}"/>
+                                            </p:commandLink>
+                                        </center>
+                                    </p:column>
+                                    <p:column headerText="${msg['es.gossan.gosiblling.felix.perfil.cliente.field.plantilla']}">
+                                        <center>
+                                            <p:commandLink
+                                                    actionListener="#{felixPerfilCliente.verPlantilla}"
+                                                    update=":pclienteView:infoTemplate">
+                                                    <span class="ui-icon ui-icon-search"></span>
+                                                    <f:attribute name="ele" value="#{item}"/>
+                                            </p:commandLink>
+                                        </center>
+                                    </p:column>
+                                    <p:column headerText="${msg['es.gossan.gosiblling.felix.perfil.cliente.field.estadoCpe']}">
+                                        <center>
+                                        	<p:button disabled="#{(item.cpe_id eq null)}" outcome="cpe-status" icon="ui-icon ui-icon-info" style="margin-right:20px;" title="${msg['es.gossan.gosiblling.felix.perfil.cliente.field.estadoCpe']}">
+    											<f:param name="serialNumber" value="#{item.cpe_id}" />
+    											<f:param name="back" value="perfil-cliente" />
+    											<f:param name="cod_cliente" value="#{felixPerfilCliente.cliente.id}" />
+											</p:button>
+                                        </center>
+                                    </p:column>
+                            </p:dataTable>
+                        </c:forEach>
+                    </p:tab>
+                </p:accordionPanel>
+               
+            </h:form>
+            
+            <h:form>
+             
+                <p:confirmDialog    id="confirmDelPaqDialog" 
+                                    message="${msg['es.gossan.gosiblling.felix.perfil.cliente.pack.confirmation.delete']}"
+                                    header="${msg['es.gossan.core.generic.panel.confirmation.title']}" 
+                                    severity="alert" widgetVar="confirmationDelPack">
+                    <p:commandButton id="confirmdel" value="${msg['es.gossan.core.generic.si']}"
+                                widgetVar="confirmdel" 
+                                oncomplete="PF('confirmationDelPack').hide()"
+                                onclick="PF('confirmdel').disable()"
+                                process="@this"
+                                actionListener="#{felixPerfilCliente.eliminarPaquete}" 
+                                update=":pclienteView:formPC:dataCustomerPanel" />
+                    <p:commandButton value="${msg['es.gossan.core.generic.no']}" 
+                                     onclick="PF('confirmationDelPack').hide()" type="button" />
+                </p:confirmDialog>
+                
+                <p:commandButton value="#{msg['es.gossan.core.generic.button.cancel']}" styleClass="separartor_10" process="@this"
+                        action="#{felixPerfilCliente.volver}" immediate="true" icon="ui-icon-close" />
+                <p:commandButton value="#{msg['es.gossan.gosiblling.felix.perfil.cliente.add.pack']}" styleClass="separartor_10" process="@this"
+                        action="#{felixPerfilCliente.addPack}" immediate="true" icon="ui-icon-plus" rendered="#{sec:areAnyGranted('EDITAR_ALEA_FELIX')}" />
+            </h:form>
+            
+             <h:panelGroup id="infoTemplate" layout="block">
+                <p:dialog 
+                        dynamic="true"
+                        visible="#{felixPerfilCliente.mostrarTemplate}" 
+                        rendered="#{felixPerfilCliente.mostrarTemplate}" 
+                        widgetVar="infoTemplateWidget" 
+                        modal="true" resizable="false" closable="false" draggable="false"
+                        width="500" 
+                        height="180"
+                        header="${msg['es.gossan.gosiblling.felix.perfil.cliente.field.ver.plantilla']}">
+                        
+                        <h:form>
+                            
+                            <h:outputText value="${msg['es.gossan.gosiblling.felix.perfil.cliente.field.plantilla']}" style="display:block" styleClass="resaltar"/>
+                            
+                            <p:panelGrid styleClass="separartor_10" columns="2" style="width: 100%;">
+                                <h:outputText value="${msg['es.gossan.gosiblling.felix.perfil.cliente.field.tec']}" />
+                                <h:outputText value="#{felixPerfilCliente.template.technology}" />
+                                
+                                <h:outputText value="${msg['es.gossan.gosiblling.felix.perfil.cliente.field.etiq']}" />
+                                <h:outputText value="#{felixPerfilCliente.template.label}" />
+                                
+                                <h:outputText value="${msg['es.gossan.gosiblling.felix.perfil.cliente.field.servicio']}" />
+                                <h:outputText value="#{felixPerfilCliente.template.service}" />
+                            </p:panelGrid>
+                            
+                            
+                            <h:panelGroup layout="block" styleClass="float_right separartor_10">
+                                <p:commandButton  value="${msg['es.gossan.core.generic.button.cerrar']}"
+                                                  actionListener="#{felixPerfilCliente.cerrarInfoTemplate}" 
+                                                  onclick="PF('infoTemplateWidget').hide();"/>
+                            </h:panelGroup>
+                        </h:form>
+                    </p:dialog>
+             
+             </h:panelGroup>
+             
+             
+             <h:panelGroup id="infoLineas" layout="block">
+                <p:dialog 
+                        dynamic="true"
+                        visible="#{felixPerfilCliente.mostrarLineas}" 
+                        rendered="#{felixPerfilCliente.mostrarLineas}" 
+                        widgetVar="infoLineaWidget" 
+                        modal="true" resizable="false" closable="false" draggable="false"
+                        width="600" 
+                        height="300"
+                        header="${msg['es.gossan.gosiblling.felix.perfil.cliente.voip']}">
+                        
+                        <h:form>
+                            
+                            <h:outputText value="${msg['es.gossan.gosiblling.felix.perfil.cliente.voip.lineas']}" style="display:block" styleClass="resaltar"/>
+                            
+                            <p:dataTable var="item" value="#{felixPerfilCliente.lineas}"  styleClass="separartor_10"
+                                        emptyMessage="${msg['es.gossan.core.generic.search.noResult']}">
+                                    
+                                    <p:column headerText="${msg['es.gossan.gosbilling.alea.felix.template.cliente.datos.linea.cli']}">
+                                        <h:outputText value="#{item.cli}" />
+                                    </p:column>
+                                    
+                                    <p:column headerText="${msg['es.gossan.gosbilling.alea.felix.template.cliente.datos.linea.dial.context']}">
+                                        <h:outputText value="#{item.dial_context}" />
+                                    </p:column>
+                                    
+                                    <p:column headerText="${msg['es.gossan.gosbilling.alea.felix.template.cliente.datos.linea.pbx']}">
+                                        <h:outputText value="#{item.pbx_id}" />
+                                    </p:column>
+                                    
+                                    <p:column headerText="${msg['es.gossan.gosbilling.alea.felix.template.cliente.datos.linea.pbx_extension']}">
+                                        <h:outputText value="${msg['es.gossan.core.generic.si']}" rendered="#{item.pbx_extension}"/>
+                                        <h:outputText value="${msg['es.gossan.core.generic.no']}" rendered="#{not item.pbx_extension}"/>
+                                    </p:column>
+                                    
+        
+                                    <p:column headerText="${msg['es.gossan.gosbilling.alea.felix.template.cliente.datos.linea.hide.caller']}">
+                                        <h:outputText value="${msg['es.gossan.core.generic.si']}" rendered="#{item.hide_caller}"/>
+                                        <h:outputText value="${msg['es.gossan.core.generic.no']}" rendered="#{not item.hide_caller}"/>
+                                    </p:column>
+        
+                                    
+                            </p:dataTable>
+                                
+                            <h:panelGroup layout="block" styleClass="float_right separartor_10">
+                                <p:commandButton  value="${msg['es.gossan.core.generic.button.cerrar']}"
+                                                  actionListener="#{felixPerfilCliente.cerrarInfoLinea}" 
+                                                  onclick="PF('infoLineaWidget').hide();"/>
+                            </h:panelGroup>
+                        </h:form>
+                    </p:dialog>
+             
+             </h:panelGroup>
+             
+             <h:panelGroup id="editarPaquete" layout="block"></h:panelGroup>
+             <h:panelGroup id="actualizarClienteFelix" layout="block">
+                <p:dialog 
+                        dynamic="true"
+                        visible="#{felixPerfilCliente.mostrarActualizarDatosAdmin}" 
+                        rendered="#{felixPerfilCliente.mostrarActualizarDatosAdmin}" 
+                        widgetVar="actualizarFelixW" 
+                        modal="true" resizable="false" closable="false" draggable="false"
+                        width="650" 
+                        height="400"
+                        header="${msg['es.gossan.gosiblling.felix.perfil.cliente.actualizar.title']}">
+                        
+                        <h:form>
+                            
+                            <h:outputText value="${msg['es.gossan.gosiblling.felix.perfil.cliente.actualizar.datos']}" style="display:block" styleClass="resaltar separartor_20" />
+                            
+                            <p:panelGrid columns="4" styleClass="separartor_10">
+                                <f:facet name="header">
+                                    <h:outputText value="${msg['es.gossan.gosiblling.felix.perfil.datos.gosssan']} " />
+                                    <h:outputText value="${msg['es.gossan.gosiblling.felix.perfil.datos.a']} " />
+                                    <h:outputText value="${msg['es.gossan.gosiblling.felix.perfil.datos.felix']} " />
+                                </f:facet>
+                            
+                                <h:outputText value="${msg['es.gossan.gosiblling.felix.perfil.cliente.actualizar.nombre']}" />
+                                <h:outputText value="#{felixPerfilCliente.cliente.txtNombre}" />
+                                <span class="ui-icon ui-icon-arrow-1-e"></span>
+                                <h:outputText value="#{felixPerfilCliente.dto.name}" />
+                                
+                                <h:outputText value="${msg['es.gossan.gosiblling.felix.perfil.cliente.actualizar.apellidos']}" />
+                                <h:outputText value="#{felixPerfilCliente.cliente.txtApellido} #{felixPerfilCliente.cliente.txtLastApellido}" />
+                                <span class="ui-icon ui-icon-arrow-1-e"></span>
+                                <h:outputText value="#{felixPerfilCliente.dto.surname}" />
+                                
+                                <h:outputText value="${msg['es.gossan.gosiblling.felix.perfil.cliente.actualizar.telef']}" />
+                                <h:outputText value="#{felixPerfilCliente.cliente.txtNumtelf1} ; #{felixPerfilCliente.cliente.txtNumtelf2}" />
+                                <span class="ui-icon ui-icon-arrow-1-e"></span>
+                                <h:outputText value="#{felixPerfilCliente.dto.contact_phone}" />
+                                
+                                <h:outputText value="${msg['es.gossan.gosiblling.felix.perfil.cliente.actualizar.direccion']}" />
+                                <h:panelGroup layout="block">
+                                    <ui:repeat var="cdir" value="#{felixPerfilCliente.cliente.direcciones}">
+                                       <h:panelGroup rendered="#{cdir.direccion.tipoDireccion.id == 4}">
+                                            <pre><h:outputText value="#{cdir.direccion}" converter="es.gossan.converter.DireccionCC" /></pre>
+                                       </h:panelGroup>
+                                    </ui:repeat>
+                                </h:panelGroup>
+                                <span class="ui-icon ui-icon-arrow-1-e"></span>
+                                <h:outputText value="#{felixPerfilCliente.dto.address}" />
+                            </p:panelGrid>
+                            
+                            <h:outputText value="${msg['es.gossan.gosiblling.felix.perfil.cliente.actualizar.notas']}" style="display:block;" styleClass="separartor_20"/>
+                            <p:inputTextarea value="#{felixPerfilCliente.cliente.txtObservaciones}" maxlength="500" style="width: 610px" styleClass="separartor_10"/>
+                            
+                            <h:panelGroup layout="block" styleClass="float_right separartor_10">
+                                <p:commandButton 
+                                                 oncomplete="handleRequestFelix(xhr, status, args)"
+                                                 value="${msg['es.gossan.core.generic.button.update']}"
+                                                 update=":pclienteView:formPC:dataCustomerPanel:panelAdminDCustomer" 
+                                                 actionListener="#{felixPerfilCliente.doActualizarDatos}"/>
+                                
+                                <p:commandButton  value="${msg['es.gossan.core.generic.button.cerrar']}"
+                                                  actionListener="#{felixPerfilCliente.cerrarActualizarDatos}" 
+                                                  onclick="PF('actualizarFelixW').hide();"/>
+                            </h:panelGroup>
+                        </h:form>
+                    </p:dialog>
+                    <script type="text/javascript">
+                       function handleRequestFelix(xhr, status, args) {
+                          if (args.success) {
+                        	  PF('actualizarFelixW').hide();
+                          }
+                       }
+                    </script>
+                </h:panelGroup>
+             
+             
+            </f:subview>
+        </div>
+    </ui:define>
+</ui:composition>

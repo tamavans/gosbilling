@@ -1,0 +1,61 @@
+<ui:composition template="../../layout/template-view.xhtml" xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:gos="http://java.sun.com/jsf/composite/components/direcciones">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+        <div class="contenido_principal">
+            <f:subview rendered="#{managerPlanComisionesMKBean.mode}">
+                <h2>${msg['es.gossan.gosbilling.mk.comercial.plan.title.create']}</h2>
+                
+            </f:subview>
+
+            <f:subview rendered="#{not managerPlanComisionesMKBean.mode}">
+                <h2>${msg['es.gossan.gosbilling.mk.comercial.plan.title.modify']}</h2>
+                
+            </f:subview>
+            
+            <p:growl id="growl" showDetail="true" life="3000" showSummary="false" />
+            
+            <div style="float: right; width: 500px;">
+                <h:form id="formCU">
+                    <!-- formulraio de alta -->
+                    <p:panelGrid columns="2" style="float: left; width: 100%;" id="panelFormCU">
+                        <f:facet name="header">
+                            <f:subview rendered="#{managerPlanComisionesMKBean.mode}">
+                                #{msg['es.gossan.core.generic.form.create']} 
+                            </f:subview>
+                            <f:subview rendered="#{not managerPlanComisionesMKBean.mode}">
+                                #{msg['es.gossan.core.generic.form.update']} 
+                            </f:subview>
+                        </f:facet>
+
+                        <h:outputLabel for="namePlanCom" value="#{msg['es.gossan.gosbilling.mk.comercial.field.plan']}"  styleClass="campo_obligatorio"  />
+                        <p:inputText id="namePlanCom" value="#{managerPlanComisionesMKBean.dto.name}" 
+                            label="#{msg['es.gossan.gosbilling.mk.comercial.field.name']}" maxlength="255" />
+
+                        <f:facet name="footer">
+                            <p:commandButton value="#{msg['es.gossan.core.generic.search.clean']}" actionListener="#{managerPlanComisionesMKBean.clean}"  ajax="true"
+                                icon="ui-icon-check" process="@this" immediate="true" update="panelFormCU" />
+                            <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" actionListener="#{managerPlanComisionesMKBean.saveOrUpdate}" action="#{managerPlanComisionesMKBean.navigateTo}"  ajax="true"
+                                icon="ui-icon-check" update=":growl, :formCU" type="submit" process="@form" />
+                        </f:facet>
+                    </p:panelGrid>
+
+                </h:form>
+                
+            </div>
+            <h:form>
+                <h:panelGroup layout="block" styleClass="botonera">
+                    <p:commandButton value="#{msg['es.gossan.core.generic.button.back']}" icon="ui-icon-arrow-1-w" styleClass="separartor_10" 
+                                        action="#{managerPlanComisionesMKBean.volverEditar}"/>
+                </h:panelGroup>
+            </h:form>
+        </div>
+        
+    </ui:define>
+
+</ui:composition>
+
+

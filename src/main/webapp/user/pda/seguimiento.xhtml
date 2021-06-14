@@ -1,0 +1,76 @@
+<ui:composition template="../../layout/template-view.xhtml" xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core" 
+    xmlns:sec="http://www.springframework.org/security/tags"
+    xmlns:gos="http://java.sun.com/jsf/composite/components/clientes">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+        <f:subview id="seguimientoView">
+    
+        <div class="contenido_principal" style="min-height: 400px">
+            <p:growl id="growl" showDetail="true" life="3000" showSummary="false" />
+                
+            <h2><h:outputText value="${msg['es.gossan.gosbilling.pda.sp.seguimiento.title']}" /></h2>
+
+            
+            <h:panelGroup layout="block" styleClass="separartor_20" style="width: 100%;display: block;" rendered="#{not empty seguimientoBean.tecnico}">
+                <h:form >
+                    <h:panelGrid columns="4" columnClasses="ancho_100,  ancho_570,  ancho_100, ">
+                        <h:outputText value="${msg['es.gossan.gosbilling.pda.sp.seguimiento.tecnico']}" />
+                        <h:outputText value="#{seguimientoBean.tecnico.name}" styleClass="resaltar" />
+                        
+                        <h:outputText value="${msg['es.gossan.gosbilling.pda.sp.seguimiento.fechas']}" rendered="#{not empty seguimientoBean.listadoFechas}"/>
+                        <p:selectOneMenu id="console" value="#{seguimientoBean.fecha}" styleClass="width_combo_force"
+                                            rendered="#{not empty seguimientoBean.listadoFechas}">
+                            <f:selectItems value="#{seguimientoBean.listadoFechas}" />
+                            <p:ajax update=":seguimientoView:mapaTecnico" listener="#{seguimientoBean.handleDates}"
+                                oncomplete="handleRequestCambioZoom(xhr, status, args)" />
+                        </p:selectOneMenu>
+                    </h:panelGrid>
+                </h:form>
+            </h:panelGroup>
+                
+                
+            
+            <h:panelGroup id="mapaTecnico" layout="block" styleClass="separartor_10">
+                    <h:form>
+                        <h:panelGroup layout="block" rendered="#{seguimientoBean.pintarMapa}" style="border: 2px solid black;">
+                            <p:gmap id="gmap" center="#{seguimientoBean.center}" type="HYBRID"
+                                    fitBounds="true" 
+                                    widgetVar="wvgmaps"
+                                    style="width:100%;height:400px"
+                                model="#{seguimientoBean.ruta}">
+                                <p:ajax event="overlaySelect" listener="#{seguimientoBean.onMarkerSelect}" />
+                                <p:gmapInfoWindow id="infoWindow">
+                                    <p:outputPanel style="text-align: center; display: block; margin: auto">
+                                        <h:outputText value="${msg['es.gossan.gosbilling.pda.sp.seguimiento.hora']}: "  styleClass="resaltar" rendered="#{not empty seguimientoBean.tecnico}"/>
+                                        <h:outputText value="${msg['es.gossan.gosbilling.pda.sp.seguimiento.tec']}: "  styleClass="resaltar" rendered="#{empty seguimientoBean.tecnico}"/>
+                                        <h:outputText value="#{seguimientoBean.marker.title}"  />
+                                    </p:outputPanel>
+                                </p:gmapInfoWindow>
+                            </p:gmap>
+                            <script src="https://maps.google.com/maps/api/js?key=#{seguimientoBean.keyMap}" type="text/javascript"></script> 
+                        </h:panelGroup>
+                        <h:panelGroup layout="block" rendered="#{not seguimientoBean.pintarMapa}" style="margin-top: 50px;">
+                            <center>
+                                <h:outputText value="${msg['es.gossan.gosbilling.pda.sp.seguimiento.no.datos']}" styleClass="resaltar" />
+                            </center>
+                        </h:panelGroup>
+                    </h:form>
+            </h:panelGroup>
+            
+            <script type="text/javascript">
+                    function handleRequestCambioZoom(xhr, status, args) {
+                        if (args.success) {
+                            PF('wvgmaps').getMap().fitBounds(new google.maps.LatLngBounds(new google.maps.LatLng(args.minlat, args.minlong),new google.maps.LatLng(args.maxlat, args.maxlong)));
+                        }
+                    }
+            </script>
+            
+        </div>
+        
+        </f:subview>
+    </ui:define>
+</ui:composition>

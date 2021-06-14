@@ -1,0 +1,144 @@
+<ui:composition template="wizard-ocomercial.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core">
+
+    <ui:define name="wizardLoad">
+        <f:event listener="#{eleccionOperacionModificarPaqueteBean.onload}" type="preRenderView" />
+    </ui:define>
+
+    <!-- Contenido principal -->
+    <ui:define name="wizardBody">
+    
+            <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.eleccion.operacion.modificar.field.paquete']}" style="font-weight:bold"/>
+        <!-- <p:fieldset legend="${msg['es.gossan.gosbilling.oferta.comercial.eleccion.operacion.modificar.field.paquete']}">  -->
+            <p:panelGrid columns="2" styleClass="separartor_10 tabla_100" columnClasses="ancho_100, ">
+                <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.eleccion.operacion.modificar.field.nombre']}" />
+                <h:outputText value="#{eleccionOperacionModificarPaqueteBean.paquete.name}" />
+                
+                <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.eleccion.operacion.modificar.field.vigencia']}" />
+                <h:panelGroup layout="block">
+                    <h:outputText value="#{eleccionOperacionModificarPaqueteBean.paquete.fecDesde}">
+                        <f:convertDateTime pattern="dd/MM/yyyy"/>
+                    </h:outputText>
+                    - 
+                    <h:outputText value="#{eleccionOperacionModificarPaqueteBean.paquete.fecHasta}" rendered="#{ not empty eleccionOperacionModificarPaqueteBean.paquete.fecHasta}">
+                        <f:convertDateTime pattern="dd/MM/yyyy"/>
+                    </h:outputText>
+                    <h:outputText value="..." rendered="#{empty eleccionOperacionModificarPaqueteBean.paquete.fecHasta}"/>
+                 </h:panelGroup>
+            </p:panelGrid>
+            
+            <p:panelGrid columns="2" columnClasses="ancho_150, " styleClass="tabla_100 separartor_10">
+        	    <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.eleccion.operacion.modificar.list.visible']}" />
+            	<p:selectOneRadio id="console" value="#{eleccionOperacionModificarPaqueteBean.filtroIndVisible}">
+            		<f:selectItem itemLabel="${msg['es.gossan.gosbilling.search.clientes.nofiltrar']}" itemValue="" />
+	            	<f:selectItem itemLabel="${msg['es.gossan.core.generic.si']}" itemValue="1" />
+    	        	<f:selectItem itemLabel="${msg['es.gossan.core.generic.no']}" itemValue="0" />
+        		</p:selectOneRadio>
+        		
+        		<h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.eleccion.operacion.modificar.list.vigencia']}" />
+        		<p:selectBooleanButton value="#{eleccionOperacionModificarPaqueteBean.filtro.vigenteSoloEntreFecha}" onLabel="${msg['es.gossan.core.generic.si']}" offLabel="${msg['es.gossan.core.generic.no']}" style="width:60px" />
+	        </p:panelGrid>
+            
+	        <h:panelGroup id="botonera" class="separartor_10" layout="block" style="height: 30px;">
+    	        <div style="float: left;">
+        	        <p:commandButton value="#{msg['es.gossan.core.generic.search.command']}" 
+            	        actionListener="#{eleccionOperacionModificarPaqueteBean.buscar}"
+                	    update=":wizardForm:list, :growl"
+                    	icon="ui-icon-search" />
+            	</div>
+            	<div style="float: left;">
+                	<p:ajaxStatus style="width:16px;height:16px; margin-top: 3px; margin-left: 5px" id="ajaxStatusPanel">
+	                    <f:facet name="start">
+    	                    <h:graphicImage value="/img/ajax-loader.gif" />
+        	            </f:facet>
+            	        <f:facet name="complete">
+                	        <h:outputText value="" />
+                    	</f:facet>
+                	</p:ajaxStatus>
+            	</div>
+        	</h:panelGroup>
+            
+            <p:dataTable id="list" var="item" value="#{eleccionOperacionModificarPaqueteBean.list}"
+                        styleClass="separartor_10" 
+                        emptyMessage="${msg['es.gossan.core.generic.search.noResult']}"
+                        paginator="true" rows="10" paginatorPosition="bottom" currentPageReportTemplate="{currentPage}/{totalPages}"
+                        paginatorAlwaysVisible="#{eleccionOperacionModificarPaqueteBean.list.size()>10}"
+                        paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                        rowKey="#{item.dtoID}" selection="#{eleccionOperacionModificarPaqueteBean.selected}">
+                
+                <p:column selectionMode="multiple" width="18" disabledSelection="#{not empty item.fecHasta}" /> 
+                
+                <p:column headerText="${msg['es.gossan.gosbilling.oferta.comercial.eleccion.operacion.modificar.list.servicio']}">
+                    <h:outputText value="#{item.servicio.name}" rendered="#{not empty item.fecHasta}" styleClass="alertTxt" />
+                    <h:outputText value="#{item.servicio.name}" rendered="#{empty item.fecHasta}" />
+                </p:column>
+                
+                <p:column headerText="${msg['es.gossan.gosbilling.oferta.comercial.eleccion.operacion.modificar.list.cuota']}">
+                    <h:outputText value="#{item.impPrecio}" converter="es.gossan.converter.cuatro.decimales" styleClass="texto_numerico alertTxt"  rendered="#{not empty item.fecHasta}" />
+                    <h:outputText value="#{item.impPrecio}" converter="es.gossan.converter.cuatro.decimales" styleClass="texto_numerico"  rendered="#{empty item.fecHasta}" />
+                </p:column>
+                
+                <p:column headerText="${msg['es.gossan.gosbilling.oferta.comercial.eleccion.operacion.modificar.list.vigencia']}">
+                    <h:panelGroup layout="block" rendered="#{empty item.fecHasta}">
+                        <h:outputText value="#{item.fecDesde}">
+                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                        </h:outputText>
+                         - 
+                        <h:outputText value="#{item.fecHasta}" rendered="#{ not empty item.fecHasta}">
+                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                        </h:outputText>
+                        <h:outputText value="..." rendered="#{empty item.fecHasta}"/>
+                    </h:panelGroup>
+                    <h:panelGroup layout="block" rendered="#{not empty item.fecHasta}" styleClass="alertTxt">
+                        <h:outputText value="#{item.fecDesde}">
+                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                        </h:outputText>
+                         - 
+                        <h:outputText value="#{item.fecHasta}" rendered="#{ not empty item.fecHasta}">
+                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                        </h:outputText>
+                        <h:outputText value="..." rendered="#{empty item.fecHasta}"/>
+                    </h:panelGroup>
+                </p:column>
+                
+                <p:column headerText="${msg['es.gossan.gosbilling.oferta.comercial.eleccion.operacion.modificar.list.opcional']}">
+                    <h:panelGroup layout="block" rendered="#{empty item.fecHasta}">
+                        <h:outputText value="${msg['es.gossan.core.generic.si']}" rendered="#{item.indOpcional == 1}" />
+                        <h:outputText value="${msg['es.gossan.core.generic.no']}" rendered="#{item.indOpcional != 1}" />
+                    </h:panelGroup>
+                    <h:panelGroup layout="block" rendered="#{not empty item.fecHasta}" styleClass="alertTxt">
+                        <h:outputText value="${msg['es.gossan.core.generic.si']}" rendered="#{item.indOpcional == 1}" />
+                        <h:outputText value="${msg['es.gossan.core.generic.no']}" rendered="#{item.indOpcional != 1}" />
+                    </h:panelGroup>
+                </p:column>
+                <p:column headerText="${msg['es.gossan.gosbilling.oferta.comercial.eleccion.operacion.modificar.list.visible']}">
+                        <h:outputText value="${msg['es.gossan.core.generic.si']}" rendered="#{not empty item.indVisible and item.indVisible == 1}" />
+                        <h:outputText value="${msg['es.gossan.core.generic.no']}" rendered="#{empty item.indVisible or item.indVisible  != 1}" />
+                </p:column>
+                
+            </p:dataTable>
+       <!--  </p:fieldset>  -->
+        
+        <p:fieldset legend="${msg['es.gossan.gosbilling.oferta.comercial.eleccion.operacion.modificar.paquete.txt']}" styleClass="separartor_10">
+            <p:selectOneRadio value="#{eleccionOperacionModificarPaqueteBean.valor}" layout="pageDirection">
+                <f:selectItem itemLabel="${msg['es.gossan.gosbilling.oferta.comercial.eleccion.operacion.modificar.paquete.txt.resp0']}" itemValue="0" />
+                <f:selectItem itemLabel="${msg['es.gossan.gosbilling.oferta.comercial.eleccion.operacion.modificar.paquete.txt.resp1']}" itemValue="1" />
+                <f:selectItem itemLabel="${msg['es.gossan.gosbilling.oferta.comercial.eleccion.operacion.modificar.paquete.txt.resp2']}" itemValue="2" />
+                <f:selectItem itemLabel="${msg['es.gossan.gosbilling.oferta.comercial.eleccion.operacion.modificar.paquete.txt.resp3']}" itemValue="3" />
+                <f:selectItem itemLabel="${msg['es.gossan.gosbilling.oferta.comercial.eleccion.operacion.modificar.paquete.txt.resp4']}" itemValue="4" />
+            </p:selectOneRadio>
+        </p:fieldset>
+        <!-- 
+        <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.eleccion.operacion.modificar.paquete.txt']}" />
+         -->
+        
+    </ui:define>
+    
+</ui:composition>
+
+

@@ -1,0 +1,113 @@
+<ui:composition template="../../layout/template-view.xhtml" xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" xmlns:h="http://java.sun.com/jsf/html" xmlns:c="http://java.sun.com/jsp/jstl/core"
+    xmlns:p="http://primefaces.org/ui">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+        <div class="contenido_principal" style="min-height: 500px">
+
+            <p:growl id="growl" showDetail="true" life="3000" showSummary="false" />
+            <h2>${msg['es.gossan.gosbilling.cerrar.caja.title']}</h2>
+            
+            <h:outputText value="${msg['es.gossan.gosbilling.cerrar.caja.sin.operaciones']}"  rendered="#{cerrarCajaBean.sinoperaciones}"/>
+            <h:form id="panelResultados" styleClass="separartor_10" rendered="#{not cerrarCajaBean.sinoperaciones}">
+                <p:panelGrid columns="4" style="width: 100%" rendered="#{not emptycerrarCajaBean.list}">
+                    <c:forEach var="item" items="#{cerrarCajaBean.list}" varStatus="status">
+                        <h:outputText value="#{item.moneda.name}" />
+                        <p:inputText  value="#{item.numCantidad}" maxlength="9" label="#{item.moneda.name}">
+                        </p:inputText>
+                       
+                    </c:forEach>
+                    <h:outputText value="" rendered="#{cerrarCajaBean.cuadrar}" />
+                    <h:outputText value="" rendered="#{cerrarCajaBean.cuadrar}" />
+                </p:panelGrid>
+                
+                <h:panelGroup id="panelBotones" layout="block" styleClass="separartor_10">
+                    <p:remoteCommand name="rcVolver" actionListener="#{cerrarCajaBean.volver()}" />
+                    <script type="text/javascript">
+                        $(window).unload(function(){
+                            rcVolver();
+                        });
+                    </script>
+                    <p:commandButton immediate="true" value="#{msg['es.gossan.core.generic.button.back']}" action="#{cerrarCajaBean.volver}" icon="ui-icon-arrow-1-w" />
+                    <p:commandButton value="${msg['es.gossan.gosbilling.mis.cajas.operaciones.cerrar']}" 
+                                    onclick="PF('confirmation').show()" />
+                </h:panelGroup>
+                
+                <p:confirmDialog id="confirmDialog" header="${msg['es.gossan.gosbilling.cerrar.caja.confirmation.title']}" severity="alert"
+                    widgetVar="confirmation">
+                    <f:facet name="message">
+                        <h:outputText value="${msg['es.gossan.gosbilling.cerrar.caja.confirmation.msg']}" />
+                    </f:facet>
+                    
+                    <p:commandButton id="confirm" value="${msg['es.gossan.core.generic.si']}" oncomplete="PF('confirmation').hide()"
+                        actionListener="#{cerrarCajaBean.realizarArqueo}" action="#{cerrarCajaBean.redireccion}" update=":messages, :growl, :popupEdicion, :popupConfirmacionCierre"/>
+                    <p:commandButton id="decline" value="${msg['es.gossan.core.generic.no']}" onclick="PF('confirmation').hide()" type="button" />
+                </p:confirmDialog>
+            </h:form>
+            
+            
+            
+            <p:dialog id="popupEdicion" header="${msg['es.gossan.gosbilling.cerrar.caja.descuadre']}"  modal="true" height="250" width="720" 
+                visible="#{cerrarCajaBean.visible}" draggable="false" resizable="false" closable="false">
+                
+                <h:panelGroup layout="block" styleClass="ui-messages ui-widget">
+                    <div class="ui-messages-warn ui-corner-all">
+                        <span class="ui-messages-warn-icon"></span>
+                        <ul>
+                            <li>
+                                <span class="ui-messages-warn-detail">
+                                    <h:outputText value="#{cerrarCajaBean.message}" />
+                                </span>
+                            </li>
+                        </ul>
+                    </div>
+                </h:panelGroup>
+                
+                 <p:messages id="msgPopupEdicion" showDetail="true" autoUpdate="true" globalOnly="true" severity="info, warn, error" />
+                <h:form>
+                    <p:panelGrid columns="2" style="width: 100%;" styleClass="separartor_10 separartor_bajo_10">
+                        <h:outputText value="${msg['es.gossan.gosbilling.gestion.cajas.field.descripcion']}" />
+                        <p:inputTextarea value="#{cerrarCajaBean.cabecera.description}" style="width: 550px; height: 90px" autoResize="false" maxlength="500"/>
+                        
+                        <f:facet name="footer">
+                            <p:commandButton value="#{msg['es.gossan.core.generic.button.finish']}" 
+                                action="#{cerrarCajaBean.finalizarSobranteFaltante}"
+                                icon="ui-icon-check" update=":popupEdicion" />
+                            <p:commandButton value="#{msg['es.gossan.core.generic.button.cancel']}" 
+                                immediate="true"
+                                actionListener="#{cerrarCajaBean.cerrar()}"
+                                icon="ui-icon-close" update=":popupEdicion" />
+                        </f:facet>
+                    </p:panelGrid>
+                </h:form>
+            </p:dialog>
+
+			<p:dialog 
+				id="popupConfirmacionCierre"
+				header="${msg['es.gossan.gosbilling.cerrar.caja.confirmation.title']}"
+				modal="true"
+				minHeight="40"
+				width="350"
+                visible="#{cerrarCajaBean.popupConfirmacionCierreVisible}"
+				draggable="false"
+				resizable="false"
+				closable="false">
+				
+                <p class="p-m-0">${msg['es.gossan.gosbilling.cerrar.caja.info.msg.cuadra']}</p>
+			    
+			    <f:facet name="footer">
+			    	<h:form>
+				        <p:commandButton
+				        	value="${msg['es.gossan.core.generic.button.continuar']}"
+				        	actionListener="#{cerrarCajaBean.popupConfirmacionCierreContinuar}"
+							action="#{cerrarCajaBean.redireccion}"/>
+					</h:form>
+			    </f:facet>
+            </p:dialog>
+
+        </div>
+
+    </ui:define>
+
+</ui:composition>

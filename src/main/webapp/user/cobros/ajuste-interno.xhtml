@@ -1,0 +1,47 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets" xmlns:f="http://java.sun.com/jsf/core"
+    xmlns:h="http://java.sun.com/jsf/html" xmlns:p="http://primefaces.org/ui" xmlns:c="http://java.sun.com/jsp/jstl/core">
+
+    <p:dialog id="popupAjusteinterno" header="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.ajuste.interno.title']}" 
+        widgetVar="popupAjusteinternoDlg" modal="true" 
+        height="270" width="400" visible="#{gestionCobrosBean.popupAjusteInterno}" draggable="false" resizable="false">
+
+        <p:messages id="messagesAjusteInterno" showDetail="true" autoUpdate="true" />
+        
+        <h:form>
+            <p:panelGrid columns="2" styleClass="separartor_20" style="width: 100%">
+                <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.pago.manual.field.cliente']}" />
+                <h:outputText
+                    value=" #{gestionCobrosBean.cliente.txtNombre}  #{gestionCobrosBean.cliente.txtApellido}  #{gestionCobrosBean.cliente.txtLastApellido} " />
+                
+                <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.pago.manual.field.dni']}" />
+                <h:outputText value="#{gestionCobrosBean.cliente.txtIndfiscal}" />
+                
+                <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.pago.manual.field.factura']}" />
+                <h:outputText value="#{gestionCobrosBean.dtoCO.numFact}" />
+                
+                <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.pago.manual.field.importe']}"  styleClass="campo_obligatorio" />
+                <p:inputText value="#{gestionCobrosBean.dtoCO.importe}" maxlength="15" onkeyup="cambiarPuntosPorComa(this);">
+                    <f:converter converterId="es.gossan.converter.dos.decimales" />
+                </p:inputText>
+                
+                <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.pago.manual.field.cargo']}"  styleClass="campo_obligatorio"  />
+                <p:calendar  locale="#{localeManager.language}"  value="#{gestionCobrosBean.dtoCO.fecCargo}" showOn="button" pattern="dd/MM/yyyy"  label="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.pago.manual.field.cargo']}" />
+                
+                <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.ajuste.interno.field.observaciones']}" />
+                <p:inputText value="#{gestionCobrosBean.dtoCO.txtObservaciones}"  maxlength="300"/>
+                
+                
+            </p:panelGrid>
+            
+            <h:panelGrid columns="2" styleClass="separartor_10">
+                <p:commandButton actionListener="#{gestionCobrosBean.realizarAjuste}" 
+                                 value="${msg['es.gossan.core.generic.button.send']}" 
+                                 widgetVar="ajusteInternoBtn"
+                                 onclick="PF('ajusteInternoBtn').disable();"
+                                 update=":growl, :viewGestionCobros:messagesAjusteInterno, :viewGestionCobros:ajusteinternoPanel, :viewGestionCobros:gestCobrosForm" />
+                <p:commandButton actionListener="#{gestionCobrosBean.cancelar}" value="${msg['es.gossan.core.generic.button.cancel']}" update=":viewGestionCobros:messagesAjusteInterno, :viewGestionCobros:ajusteinternoPanel" />
+            </h:panelGrid>
+        </h:form>
+    </p:dialog>
+
+</ui:composition>

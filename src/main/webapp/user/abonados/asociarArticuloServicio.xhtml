@@ -1,0 +1,56 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets" xmlns:f="http://java.sun.com/jsf/core"
+    xmlns:h="http://java.sun.com/jsf/html" xmlns:p="http://primefaces.org/ui" xmlns:c="http://java.sun.com/jsp/jstl/core">
+
+    <p:dialog id="popupAsociarServArtAb" header="${msg['es.gossan.gosbilling.cc.abonados.popupArticulo.title']}" 
+        widgetVar="popupAsociarArtAbDlg" modal="true" 
+        fitViewport="true" visible="#{asociarServicioArticulo.mostrar}" draggable="false" resizable="false">
+        
+        <h:form id="formServiciosArticulo">
+                            
+            <h:panelGrid columns="2" rendered="#{not empty editarAbonado.dto.fecInstalacion}">
+                <h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.pselserv.fechaOperacion']}:" />
+                <div id="psaasfoperacion">
+                </div>
+            </h:panelGrid>
+            <script type="text/javascript">
+                var ele = document.getElementById('formCU:dateAbonadoUpdate_input');
+                if (ele){
+                    document.getElementById('psaasfoperacion').innerHTML = ele.value;
+                }
+            </script>
+            
+            <p:dataTable id="articulosAbonados" var="item" value="#{asociarServicioArticulo.list}"
+                                     emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}" paginator="true" rows="5" paginatorPosition="bottom"
+                                     paginatorTemplate="{CurrentPageReport}  {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                                     currentPageReportTemplate="{currentPage}/{totalPages}" paginatorAlwaysVisible="false" rowKey="#{item.refArticulo}"
+                                     selection="#{asociarServicioArticulo.selecteds}">  
+                                     
+                                        <p:column selectionMode="multiple" width="18" />
+                                        
+                                        <p:column headerText="#{msg['es.gossan.gosbilling.cc.abonados.articulo.field.descripcion']}">
+                                            <h:outputText value="#{item.articulo}" converter="es.gossan.gosbilling.converter.articulo.nombre" />
+                                        </p:column>
+                                        
+                                        <p:column headerText="#{msg['es.gossan.gosbilling.cc.abonados.articulo.field.referencia']}" style="width: 230px;">  
+                                            <h:outputText value="#{item.refArticulo}" /> 
+                                        </p:column>
+                                       
+                                        <p:column headerText="#{msg['es.gossan.gosbilling.cc.abonados.articulo.field.fecha.instalacion']}">
+                                            <h:outputText value="#{item.fecInst}">
+                                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                            </h:outputText>
+                                        </p:column>
+                                        
+                                        <p:column headerText="#{msg['es.gossan.gosbilling.cc.abonados.articulo.field.fecha.desinstalacion']}">
+                                            <h:outputText value="#{item.fecDesinst}">
+                                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                            </h:outputText>
+                                        </p:column>
+                                        
+            </p:dataTable>
+            <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" actionListener="#{asociarServicioArticulo.guardar}" styleClass="separartor_10 separartor_bajo_10"
+                                icon="ui-icon-check" update=":popupAsociarServArtAb" type="submit" process="@form" />
+        </h:form>
+        
+    </p:dialog>
+</ui:composition>

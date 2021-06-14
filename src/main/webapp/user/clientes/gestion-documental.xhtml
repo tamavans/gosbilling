@@ -1,0 +1,321 @@
+<ui:composition template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:sec="http://www.springframework.org/security/tags"
+    xmlns:c="http://java.sun.com/jsp/jstl/core">
+    
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+
+        <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
+
+        <f:subview id="viewGestionDocumental" rendered="#{not empty gestionDocumentalBean.cliente}">
+            
+            <div class="contenido_principal" style="min-height: 750px">
+                <h2><h:outputText value="${msg['es.gossan.gosbilling.gestion.documental.title']}" /></h2>
+                
+                <div style="width: 100%; clear: both;">
+                
+                    <p:confirmDialog id="confirmDialog" message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
+                        rendered="#{sec:areAnyGranted('ELIMINAR_GESTOR_DOCUMENTAL')}"
+                        header="${msg['es.gossan.core.generic.panel.confirmation.title']}" severity="alert" widgetVar="confirmation">
+                        <p:commandButton id="confirm" value="${msg['es.gossan.core.generic.si']}"
+                            update=":viewGestionDocumental:doclist:list, :growl, :messages" oncomplete="PF('confirmation').hide()"
+                            actionListener="#{gestionDocumentalBean.eliminar}" />
+                        <p:commandButton id="decline" value="${msg['es.gossan.core.generic.no']}" onclick="PF('confirmation').hide()" type="button" />
+                    </p:confirmDialog>
+
+                    <h:form id="doclist">
+                    
+                    <p:panelGrid columns="3" columnClasses="ancho_100, " styleClass="separartor_bajo_10 tabla_100">
+                        <h:outputText value="${msg['es.gossan.gosbilling.gestion.documental.field.tipo']}" />
+                        
+                        <h:panelGrid columns="2" columnClasses="ancho_325," styleClass="noBorder">
+                            <p:selectOneMenu value="#{gestionDocumentalBean.dto.tipo}" effect="fade" styleClass="width_300_combo_force"> 
+                                <p:ajax update=":viewGestionDocumental:doclist:list" listener="#{gestionDocumentalBean.handleFilter}" /> 
+                                <f:selectItem itemLabel="${msg['es.gossan.core.generic.messages.select.todos']}" />
+                                <f:selectItems value="#{gestionDocumentalBean.comboTipos}" var="item" itemLabel="#{item}" itemValue="#{item}" />  
+                            </p:selectOneMenu>
+
+                                <p:ajaxStatus id="ajaxStatusPanel">
+                                    <f:facet name="start">
+                                        <h:graphicImage value="/img/ajax-loader.gif" />
+                                    </f:facet>
+
+                                    <f:facet name="complete">
+                                        <h:outputText value="" />
+                                    </f:facet>
+                                </p:ajaxStatus>
+                        </h:panelGrid>
+                    </p:panelGrid>
+                    
+                    <p:dataTable id="list" value="#{gestionDocumentalBean.list}" var="item"
+                             styleClass="separartor_20"
+                             emptyMessage="${msg['es.gossan.core.generic.search.sinDatos']}"
+                             sortMode="multiple" >
+                            
+                            <p:column headerText="${msg['es.gossan.gosbilling.gestion.documental.field.nombre']}"
+                                        sortBy="#{item.name}"
+                                        priority="1">
+                                 <h:outputText value="#{item.name}" />
+                            </p:column>  
+                            
+                            <p:column headerText="${msg['es.gossan.gosbilling.gestion.documental.field.fecha']}"
+                                   sortBy="#{item.fecFichero}"
+                                   priority="3"
+                                   width="80">
+                                <center>
+                                    <h:outputText value="#{item.fecFichero}">
+                                        <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                    </h:outputText>
+                                </center>
+                            </p:column>  
+                            
+                            <p:column headerText="${msg['es.gossan.gosbilling.gestion.documental.field.descripcion']}"
+                                sortBy="#{item.description}"
+                                priority="4">
+                                  <h:outputText value="#{item.description}" />
+                            </p:column> 
+                            
+                            <p:column headerText="${msg['es.gossan.gosbilling.gestion.documental.field.tipo']}"
+                                sortBy="#{item.tipo}"
+                                priority="4">
+                                  <h:outputText value="#{item.tipo}" />
+                            </p:column> 
+                             
+                            <p:column headerText="${msg['es.gossan.core.generic.message.descargar.min']}"
+	                            priority="1" width="40">
+                                    <p:commandButton icon="ui-icon-arrowthickstop-1-s" 
+                                    	actionListener="#{gestionDocumentalBean.handleDownload}" ajax="false">
+                                    	<f:attribute value="#{item}" name="dto" />
+                                        <p:fileDownload value="#{gestionDocumentalBean.fileDownload}" />  
+                                    </p:commandButton>
+                            </p:column>  
+                            
+                            <p:column headerText="${msg['es.gossan.gosbilling.cargos.extra.action.camb']}" 
+                                rendered="#{sec:areAnyGranted('ELIMINAR_GESTOR_DOCUMENTAL') and ( not gestionDocumentalBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) 
+                                            and sec:areAnyGranted('CAMBIO_CLIENTE_GESTOR_DOCUMENTAL') }"
+                                priority="1"
+                                width="40">
+                                  
+                                <p:commandButton icon="ui-icon-transfer-e-w"  
+                                        actionListener="#{gestionDocumentalBean.preparaCambioCliente}"
+                                        ajax="true"
+                                        process="@this"
+                                        type="submit"
+                                        update=":viewGestionDocumental:blkCambiarCliente">
+                                            <f:attribute name="ele" value="#{item}"/>
+                                </p:commandButton>
+                            </p:column> 
+                             
+                            <p:column headerText="${msg['es.gossan.gosbilling.cargos.extra.action.envio']}" 
+                                rendered="#{sec:areAnyGranted('ELIMINAR_GESTOR_DOCUMENTAL') and ( not gestionDocumentalBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') )  }"
+                                priority="1"
+                                width="40">
+                                  
+                                <p:commandButton icon="ui-icon-mail-closed"  
+                                        actionListener="#{gestionDocumentalBean.preparEnvioMail}"
+                                        ajax="true"
+                                        process="@this"
+                                        type="submit"
+                                        update=":viewGestionDocumental:blkEnvioMail">
+                                            <f:attribute name="ele" value="#{item}"/>
+                                </p:commandButton>
+                            </p:column> 
+                             
+                            <p:column headerText="${msg['es.gossan.gosbilling.cargos.extra.action.elim']}" 
+                                rendered="#{sec:areAnyGranted('ELIMINAR_GESTOR_DOCUMENTAL') and ( not gestionDocumentalBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') )}"
+                                priority="1"
+                                width="40">
+                                  
+                                <p:commandButton icon="ui-icon-trash"  
+                                        actionListener="#{gestionDocumentalBean.preparaEliminar}"
+                                        onclick="PF('confirmation').show()" 
+                                        ajax="true"
+                                        process="@this"
+                                        type="submit"
+                                        rendered="#{sec:areAnyGranted('ELIMINAR_GESTOR_DOCUMENTAL')}">
+                                            <f:attribute name="ele" value="#{item}"/>
+                                </p:commandButton>
+                            </p:column>  
+                    </p:dataTable>
+                </h:form>
+                
+                <h:form id="cuForm" enctype="multipart/form-data" 
+                            rendered="#{sec:areAnyGranted('ALTA_GESTOR_DOCUMENTAL')  and ( not gestionDocumentalBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) }" 
+                            acceptcharset="UTF-8">
+                            
+                        
+                        <p:panelGrid columns="2" styleClass="separartor_20" style="width: 100%">
+                                <!-- 
+                                <h:outputText value="${msg['es.gossan.gosbilling.gestion.documental.field.documento']}" styleClass="campo_obligatorio" />
+                                <p:fileUpload value="#{gestionDocumentalBean.file}" mode="simple" />
+                                -->
+                                <h:outputText value="${msg['es.gossan.gosbilling.gestion.documental.field.documento']}" />
+                                <h:panelGroup layout="block">
+                                
+                                    <h:panelGroup layout="block" id="info" styleClass="separartor_10">
+                                        <h:outputText value="${msg['es.gossan.gosbilling.gestion.documental.field.subir.fichero']}: " />
+                                        <h:outputText value="#{gestionDocumentalBean.file.fileName}" rendered="#{not empty gestionDocumentalBean.file}" />
+                                    </h:panelGroup>
+                                    <p:fileUpload id="fileRecepcion" styleClass="separartor_10" 
+                                        fileLimit="1"
+                                         sizeLimit="10485760" 
+                                         invalidSizeMessage="${msg['es.gossan.gosbilling.gestion.documental.validar.file.size']}"
+                                        update="info"
+                                        fileUploadListener="#{gestionDocumentalBean.handleFileUpload}"
+                                        label="${msg['es.gossan.gosbilling.gestion.documental.field.seleccionar.fichero']}" 
+                                        auto="true">
+                                    </p:fileUpload>
+                                </h:panelGroup>
+                            
+                                <h:outputText value="${msg['es.gossan.gosbilling.gestion.documental.field.descripcion']}" />
+                                <p:inputTextarea value="#{gestionDocumentalBean.dto.description}" style="width: 95%;" rows="3" maxlength="500"  autoResize="false" />
+                                
+                                <h:outputText value="${msg['es.gossan.gosbilling.gestion.documental.field.tipo']}" />
+                                <p:selectOneMenu value="#{gestionDocumentalBean.dto.tipo}" effect="fade" editable="true" styleClass="width_300_combo_force">  
+                                    <f:selectItems value="#{gestionDocumentalBean.comboTipos}" var="item" itemLabel="#{item}" itemValue="#{item}" />  
+                                </p:selectOneMenu>  
+                        </p:panelGrid>
+                        
+                        
+                        <h:panelGroup id="botonera" class="separartor_10" style="clear:both; display: block;">
+                            <div style="float:left;">
+                                            
+                                <p:commandButton value="#{msg['es.gossan.core.generic.button.back']}" 
+                                            action="#{gestionDocumentalBean.volver}"
+                                            icon="ui-icon-arrow-1-w"   />
+                                                
+                                <p:commandButton value="#{msg['es.gossan.core.generic.button.send']}" 
+                                            actionListener="#{gestionDocumentalBean.anadir}"
+                                            type="submit"
+                                            process="@form"
+                                            icon="ui-icon-check"  
+                                            update=":growl, :messages,:viewGestionDocumental:doclist:list, @form" />
+                            </div>
+                            <div style="float: left;">
+                                <p:ajaxStatus style="width:16px;height:16px; margin-top: 3px; margin-left: 5px" id="ajaxStatusPanel">
+                                    <f:facet name="start">
+                                        <h:graphicImage value="/img/ajax-loader.gif" />
+                                    </f:facet>
+                                            
+                                    <f:facet name="complete">
+                                        <h:outputText value="" />
+                                    </f:facet>
+                                </p:ajaxStatus>
+                            </div>
+                        </h:panelGroup>
+                </h:form>
+                </div>
+                
+            </div>
+        
+            <h:panelGroup layout="block" id="blkEnvioMail">
+                 <p:dialog 
+                        dynamic="true"
+                        visible="#{gestionDocumentalBean.envioCorreo}" 
+                        rendered="#{gestionDocumentalBean.envioCorreo}" 
+                        widgetVar="dialogEnviarMail" 
+                        modal="true" resizable="false" closable="false" draggable="false"
+                        width="500" 
+                        header="${msg['es.gossan.gosbilling.gestion.documental.envio.mail']}">
+                        <h:form>
+                            <header>
+                                <h3>${msg['es.gossan.gosbilling.gestion.documental.envio.mail.datos']}</h3>
+                            </header>
+                            <p:messages id="messageEnvioCorreo" showDetail="true" autoUpdate="true" globalOnly="true" severity="info, warn, error" />
+                            <h:panelGrid columns="1" width="100%">
+                                <p:inputText value="#{gestionDocumentalBean.correo}" maxlength="100" styleClass="ancho_100p"
+                                             placeholder="${msg['es.gossan.gosbilling.gestion.documental.envio.mail.destino']}"/>
+                                        
+                                <p:inputText value="#{gestionDocumentalBean.asunto}" maxlength="100" styleClass="ancho_100p"
+                                             placeholder="${msg['es.gossan.gosbilling.gestion.documental.envio.mail.asunto']}"/>
+                                        
+                                <p:inputTextarea value="#{gestionDocumentalBean.body}" 
+                                                 autoResize="false"  style="height: 200px;" styleClass="ancho_100p"
+                                                 placeholder="${msg['es.gossan.gosbilling.gestion.documental.envio.mail.cuerpo']}"/>
+                                        
+                                <h:outputText value="#{msg['es.gossan.gosbilling.gestion.documental.envio.mail.adjunto']} #{gestionDocumentalBean.selected.name}" />
+                            </h:panelGrid>
+                            <h:panelGroup layout="block" style="width: 100%; height: 20px">
+                                    <h:panelGroup layout="block" styleClass="botonera">
+                                        <p:commandButton
+                                                    style="margin-left: 10px;"
+                                                    icon="ui-icon-mail-closed"
+                                                    update=":growl"
+                                                    onclick="PF('btnEnvioCorreo').disable();"
+                                                    oncomplete="handleRequestEnvioCorreoDocumento (xhr, status, args)"
+                                                    value="${msg['es.gossan.core.generic.button.send']}" 
+                                                    widgetVar="btnEnvioCorreo"
+                                                    actionListener="#{gestionDocumentalBean.enviarDocumento}"/>
+                                        <p:commandButton value="#{msg['es.gossan.core.generic.button.cancel']}" 
+                                                    icon="ui-icon-close" 
+                                                    onclick="PF('dialogEnviarMail').hide()"/>
+                                    </h:panelGroup>
+                            </h:panelGroup>
+                        </h:form>
+                 </p:dialog>
+            </h:panelGroup>
+        
+            <h:panelGroup layout="block" id="blkCambiarCliente">
+                <p:dialog 
+                        dynamic="true"
+                        visible="#{cambiarAbonadoClienteBean.mostrar}" 
+                        rendered="#{cambiarAbonadoClienteBean.mostrar}" 
+                        widgetVar="dialogCambioCli" 
+                        modal="true" resizable="false" closable="false" draggable="false"
+                        width="500" 
+                        header="${msg['es.gossan.gosbilling.cambiar.abonado.cliente.popup.title']}">
+                        <h:form>
+                            <p:messages id="messagesCambiar" showDetail="true" autoUpdate="true" globalOnly="true" severity="info, warn, error" />
+                            <h:panelGrid columns="2" columnClasses="ancho_150, ">
+                                <h:outputText value="${msg['es.gossan.gosbilling.cambiar.abonado.cliente.popup.field.cliente']}"  styleClass="campo_obligatorio"  />
+                                <p:autoComplete value="#{cambiarAbonadoClienteBean.selected}"
+                                                completeMethod="#{cambiarAbonadoClienteBean.complete}"
+                                                forceSelection="true" 
+                                                maxResults="15"
+                                                minQueryLength="2"
+                                                var="item"
+                                                itemLabel="#{item.cliente.id} #{item.cliente.txtNombre} #{item.cliente.txtApellido} #{item.cliente.txtLastApellido}"
+                                                itemValue="#{item}"
+                                                converter="es.gossan.converter.goslucen"
+                                                styleClass="width_auto_300"
+                                                />
+                            </h:panelGrid>
+                            
+                            <h:panelGroup layout="block" styleClass="float_right separartor_10">
+                                <p:commandButton
+                                            actionListener="#{cambiarAbonadoClienteBean.realizarAccionGenerica}" 
+                                            update="messagesCambiar,  :messages, :growl, :viewGestionDocumental:doclist:list"
+                                            oncomplete="handleRequestCambioCliente(xhr, status, args);"
+                                            value="${msg['es.gossan.core.generic.button.continuar']}"
+                                            />
+                                <p:commandButton  value="${msg['es.gossan.core.generic.button.cerrar']}"
+                                                  actionListener="#{cambiarAbonadoClienteBean.cerrar()}" 
+                                                  onclick="PF('dialogCambioCli').hide();"/>
+                            </h:panelGroup>
+                        </h:form>
+                </p:dialog>
+            </h:panelGroup>
+            
+            <script type="text/javascript">
+                function handleRequestCambioCliente(xhr, status, args) {
+                    if (args.success) {
+                        PF('dialogCambioCli').hide();
+                    }
+                }
+                 
+                function handleRequestEnvioCorreoDocumento(xhr, status, args) {
+                    if (args.success) {
+                        PF('dialogEnviarMail').hide();
+                    }
+                    PF('btnEnvioCorreo').enable();
+                }
+            </script>
+        </f:subview>
+    </ui:define>
+</ui:composition>
+

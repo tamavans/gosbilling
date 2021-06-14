@@ -1,0 +1,162 @@
+package es.gossan.gosbilling.log.cc.dto;
+
+public enum LogCCEnum {
+    CREAR_CLIENTE(1),
+
+    CREAR_ABONADO(2),
+
+    CREAR_ABONADO_SERVICIO(3),
+
+    CREAR_PENALIZACION(4),
+
+    CREAR_ABONADO_PENALIZACION(5),
+
+    CREAR_CARGOS(6),
+
+    MODIFICAR_CLIENTE(7),
+
+    MODIFICAR_ABONADO(8),
+
+    MODIFICAR_ABONADO_SERVICIO(9),
+
+    MODIFICAR_PENALIZACION(10),
+
+    MODIFICAR_ABONADO_PENALIZACION(11),
+
+    MODIFICAR_CARGOS(12),
+
+    ELIMINAR_CLIENTE(13),
+
+    ELIMINAR_ABONADO(14),
+
+    ELIMINAR_ABONADO_SERVICIO(15),
+
+    ELIMINAR_PENALIZACION(16),
+
+    ELIMINAR_ABONADO_PENALIZACION(17),
+
+    ELIMINAR_CARGOS(18),
+
+    ELIMINAR_FACTURA(19),
+
+    ELIMINAR_FACTURA_ABONO(20),
+
+    BAJA_LOGICA_CLIENTE(21),
+
+    REHABILITAR_CLIENTE(22),
+
+    BAJA_ABONADO(23),
+
+    ANULAR_BAJA_ABONADO(24),
+
+    REHABILITAR_ABONADO(25),
+
+    CAMBIAR_ABONADO_CLIENTE(26),
+
+    ELIMINAR_CLIENTE_FELIX(27),
+
+    ELIMINAR_PPG_FELIX(28),
+
+    PAGO_SIN_ESPECIFICAR(29),
+
+    PAGO_MANUAL(30),
+
+    AJUSTE_INTERNO(31),
+
+    PAGO_BANCARIO(32),
+
+    PASO_COBRO(33),
+
+    PASO_COBRO_PERIODO(34),
+
+    PASO_COBRO_CREAR_ABONO(35),
+
+    PAGO_TARJETA(36),
+
+    REFINANCIAR(37),
+
+    CAMBIO_SISTEMA_PAGO_ELEMENTO(38),
+
+    CAMBIO_SISTEMA_PAGO_GENERAL(39),
+
+    DESAPLICAR(40),
+
+    BLOQUEAR_CLIENTE(41),
+
+    DESBLOQUEAR_CLIENTE(42),
+
+    MODIFICAR_FACTURA(43),
+
+    PREPAGO_TELEFONICO(44),
+
+    PAGO_TRANSFERENCIA(45),
+
+    PAGO_CHEQUE(46),
+
+    CREAR_FACTURA(47),
+
+    FACTURACION(48),
+
+    FACTURACION_SIMULACION(49),
+
+    CREAR_ABONO(50),
+
+    EDITAR_PLAN_TARIFARIO(51),
+
+    PROCESO_SISTEMA(52),
+
+    ALTA_SUSPENSION(53),
+
+    MODIFICAR_SUSPENSION(54),
+
+    ELIMINAR_SUSPENSION(55),
+
+    ELIMINAR_SERVICIO(56),
+
+    INGRESO_A_CUENTA(57),
+
+    AMORTIZAR(58),
+
+    CREAR_FACTURA_BASE_PROFORMA(59),
+
+    DESACTIVAR_CLIENTE_FELIX(60),
+
+    ACTIVAR_CLIENTE_FELIX(61),
+
+    ACTIVAR_ONT_FELIX(62),
+
+    DESACTIVAR_ONT_FELIX(63),
+
+    BORRAR_DOCUMENTO(64),
+
+    MODIFICAR_ESTADO_DOCUMENTO(65),
+
+    ALTA_SAGE(66),
+
+    DESCUENTO_DIRECTO_CREAR(67),
+
+    DESCUENTO_DIRECTO_MODIFICAR(68),
+
+    DESCUENTO_DIRECTO_ELIMINAR(69),
+
+    NO_DEFINIDO(-1);
+
+    private int tipo;
+
+    private LogCCEnum(int tipo) {
+        this.tipo = tipo;
+    }
+
+    public int value() {
+        return tipo;
+    }
+
+    public static LogCCEnum inverse(Integer tipo) {
+        if (tipo != null)
+            for (LogCCEnum log : LogCCEnum.values()) {
+                if (tipo.intValue() == log.tipo)
+                    return log;
+            }
+        return LogCCEnum.NO_DEFINIDO;
+    }
+}

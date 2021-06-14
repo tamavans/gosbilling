@@ -1,0 +1,71 @@
+package es.gossan.excel.estilos.basic;
+
+import org.apache.poi.hssf.usermodel.HSSFCell;
+import org.apache.poi.hssf.usermodel.HSSFFont;
+import org.apache.poi.hssf.usermodel.HSSFPalette;
+import org.apache.poi.hssf.util.HSSFColor;
+import org.apache.poi.ss.usermodel.CellStyle;
+import org.apache.poi.ss.usermodel.Font;
+
+import es.gossan.excel.estilos.EstilosConstantes;
+import es.gossan.excel.estilos.IEstilo;
+
+public class EstiloCelda implements IEstilo {
+
+    /**
+     * Método que aplica estilos a una celda, segun el tipo indicado por un enumerado.
+     * 
+     * @param celda
+     * @return HSSFCell
+     */
+    public HSSFCell aplicarEstilos(HSSFCell celda) {
+        CellStyle estilo = celda.getCellStyle();
+        estilo.setAlignment(CellStyle.ALIGN_CENTER);
+        estilo.setVerticalAlignment(CellStyle.VERTICAL_CENTER);
+
+        HSSFFont fuentePrincipal = buscarFuenteEnWorkBook(celda);
+
+        if (fuentePrincipal == null) {
+            crearFuenteBase(celda);
+        } else {
+            estilo.setFont(fuentePrincipal);
+        }
+        celda.setCellStyle(estilo);
+        return celda;
+    }
+
+    /**
+     * Busca la fuente dentro del workbook
+     * 
+     * @param celda
+     * @return
+     */
+    public HSSFFont buscarFuenteEnWorkBook(final HSSFCell celda) {
+        return celda
+                .getSheet()
+                .getWorkbook()
+                .findFont(EstilosConstantes.BOLDWEIGHT_BOLD, EstilosConstantes.COLOR_FUENTE_RGB, EstilosConstantes.TAMANIO_FUENTE_12,
+                        EstilosConstantes.TIPO_FUENTE_VERDANA, EstilosConstantes.NON_ITALIC, EstilosConstantes.NON_STRIKEOUT,
+                        EstilosConstantes.TYPE_OFFSET_0, EstilosConstantes.NON_UNDERLINE);
+    }
+
+    /**
+     * Crea una unica vez, la fuente base.
+     * 
+     * @param celda
+     */
+    public void crearFuenteBase(final HSSFCell celda) {
+        Font fuenteBase = celda.getSheet().getWorkbook().createFont();
+        fuenteBase.setFontName(EstilosConstantes.TIPO_FUENTE_VERDANA);
+        // fuenteBase.setBoldweight(HSSFFont.BOLDWEIGHT_BOLD);
+        fuenteBase.setFontHeightInPoints((short) 12);
+
+        HSSFPalette palette = celda.getSheet().getWorkbook().getCustomPalette();
+        // replacing the standard color with freebsd.org red
+        palette.setColorAtIndex(HSSFColor.LEMON_CHIFFON.index, EstilosConstantes.COLOR_FUENTE_COMP_ROJO_RBG,
+                EstilosConstantes.COLOR_FUENTE_COMP_VERDE_RGB, EstilosConstantes.COLOR_FUENTE_COMP_AZUL_RGB);
+        fuenteBase.setColor(HSSFColor.LEMON_CHIFFON.index);
+        celda.getCellStyle().setFont(fuenteBase);
+    }
+
+}

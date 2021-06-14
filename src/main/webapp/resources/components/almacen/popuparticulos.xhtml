@@ -1,0 +1,107 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+   "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" 
+      xmlns:h="http://java.sun.com/jsf/html" 
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:ui="http://java.sun.com/jsf/facelets" 
+      xmlns:p="http://primefaces.org/ui" 
+      xmlns:composite="http://java.sun.com/jsf/composite">
+      
+<h:head>
+    <title>Componente Popup Articulos</title>
+</h:head>
+
+<h:body>
+    <composite:interface displayName="Interfaz para la búsqueda de articulos">
+        <composite:attribute name="update" required="true" />
+        <composite:attribute name="width" required="false" default="750" />
+        <composite:attribute name="height" required="false" default="490" />
+        <composite:attribute name="title" required="false" default="#{msg['es.gossan.gosbilling.cc.vi.articulo.search.title']}" />
+        <composite:attribute name="modal" required="false" default="true" />
+    </composite:interface>
+
+    <composite:implementation>
+    
+    <p:dialog id="gosPopupSearchArti" header="#{cc.attrs.title}" widgetVar="popupSArticuloDlg" modal="#{cc.attrs.modal}" height="#{cc.attrs.height}"
+             width="#{cc.attrs.width}" draggable="false" resizable="false" visible="#{articulosSearch.visible}" dynamic="true" closable="false">
+             
+        <h:form id="formCUGosPopupSearchArti">
+            <h:panelGroup layout="block" styleClass="separartor_bajo_10 separartor_10">
+                <h:outputText value="${msg['es.gossan.core.generic.search.filter.title']}"  style="font-weight: bold"/>
+            </h:panelGroup>
+            <p:panelGrid columns="2" style="width: 100%;">
+                <h:outputLabel for="ccIVArtiName" value="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.name']}" />
+                <p:inputText id="ccIVArtiName" value="#{articulosSearch.filtro.name}" 
+                            label="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.name']}" maxlength="255" />
+                             
+                <h:outputLabel for="ccIVArtiMarca" value="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.marca']}" />
+                <p:inputText id="ccIVArtiMarca" value="#{articulosSearch.filtro.txtMarca}" 
+                            label="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.marca']}" maxlength="255" />
+                            
+                <h:outputLabel for="ccIVArtiModelo" value="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.modelo']}" />
+                <p:inputText id="ccIVArtiModelo" value="#{articulosSearch.filtro.txtModelo}" 
+                            label="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.descr']}" maxlength="255" />
+                
+                <h:outputLabel for="ccIVArtiCategoria" value="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.categoria']}" />
+                <p:selectOneMenu id="ccIVArtiCategoria" value="#{articulosSearch.filtro.categoria.id}"
+                            label="${msg['es.gossan.gosbilling.cc.vi.articulo.field.categoria']}" styleClass="width_260_combo_force">
+                            <f:selectItem
+                                itemLabel="${msg['es.gossan.core.generic.select.one']}" />
+                            <f:selectItems value="#{articulosSearch.categorias}" />
+                </p:selectOneMenu>
+                        
+            </p:panelGrid> 
+            
+            <h:panelGroup layout="block" styleClass="separartor_bajo_10 separartor_10">
+                <p:commandButton value="#{msg['es.gossan.core.generic.search.command']}" actionListener="#{articulosSearch.find}"
+                                icon="ui-icon-search"  update="listSearchArticulos" />
+            </h:panelGroup>
+            
+            <h:panelGroup layout="block" styleClass="separartor_bajo_10 separartor_10">
+                <h:outputText value="${msg['es.gossan.core.generic.search.result.title']}"  style="font-weight: bold"/>
+            </h:panelGroup>
+            <p:dataTable id="listSearchArticulos" var="item" value="#{articulosSearch.list}" rowKey="#{item.id}"
+                         paginator="true" rows="5" paginatorPosition="bottom" currentPageReportTemplate="{currentPage}/{totalPages}" 
+                         paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                         selection="#{articulosSearch.selected}" selectionMode="single" styleClass="separartor_10" emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}">
+                           
+                <f:facet name="header">  
+                    
+                </f:facet>  
+                
+                <p:column headerText="${msg['es.gossan.gosbilling.cc.vi.articulo.field.name']}">  
+                    #{item.name}  
+                </p:column>  
+                <p:column headerText="${msg['es.gossan.gosbilling.cc.vi.articulo.field.marca']}">  
+                    #{item.txtMarca}  
+                </p:column>  
+                <p:column headerText="${msg['es.gossan.gosbilling.cc.vi.articulo.field.modelo']}" >  
+                    #{item.txtModelo}  
+                </p:column>  
+                
+            </p:dataTable>
+            
+            <h:panelGroup layout="block" styleClass="separartor_10">
+                 <p:commandButton value="#{msg['es.gossan.core.generic.button.cerrar']}" actionListener="#{articulosSearch.cerrar}"
+                                oncomplete="handlePARTRequest(xhr, status, args)" 
+                                icon="ui-icon-close" update=":growl, #{cc.attrs.update}" />
+                 <p:commandButton value="${msg['es.gossan.gosbilling.manager.command.anadir']}" icon="ui-icon-check" 
+                            update=":growl, #{cc.attrs.update}" actionListener="#{articulosSearch.seleccionar}" oncomplete="handlePARTRequest(xhr, status, args)" />
+            </h:panelGroup>
+        </h:form>  
+    </p:dialog>  
+    
+    
+    <script type="text/javascript">  
+            function handlePARTRequest(xhr, status, args) {  
+                if(!args.errorValidacion) { 
+                    PF('popupSArticuloDlg').hide();
+                }
+            }  
+
+    </script> 
+     
+    </composite:implementation>
+</h:body>
+
+</html>

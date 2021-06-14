@@ -1,0 +1,191 @@
+<ui:fragment xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets" 
+    xmlns:f="http://java.sun.com/jsf/core"
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:sec="http://www.springframework.org/security/tags">
+
+    
+    <p:dialog id="lanzarProcesosClientesDialog" header="${msg['es.gossan.gosbilling.procesos.sistema.operaciones.facturacion.arrancar.proceso.cliente']}"
+        widgetVar="vlanzarProcesosClientesDialog" 
+        modal="true"  visible="#{lanzadorFacturaClienteBean.visible}" draggable="false" resizable="false" closable="false">
+        <h:outputText value="${msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.title']}"  rendered="#{lanzadorFacturaClienteBean.estado == 0}" />
+        
+        <p:messages id="messagesCltDialog" showDetail="true" autoUpdate="true" globalOnly="true" severity="info, warn, error"  />
+        
+        <h:form rendered="#{lanzadorFacturaClienteBean.estado == 0}">
+            <p:panelGrid columns="2">
+                <h:outputLabel for="codPeriodo" value="${msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.periodo']}" />
+                <p:selectOneMenu id="codPeriodo" value="#{lanzadorFacturaClienteBean.codPeriodo}"
+                    styleClass="width_270_combo_force"
+                    label="${msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.periodo']}">
+                    <f:selectItems value="#{lanzadorFacturaClienteBean.periodos}" />
+                </p:selectOneMenu>
+                
+                <h:outputLabel for="fechaFactura" value="${msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.fechaFactura']}" />
+                <p:calendar id="fechaFactura"  locale="#{localeManager.language}" 
+                            value="#{lanzadorFacturaClienteBean.fecha}" 
+                            showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100"
+                            label="${msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.fechaFactura']}" />
+                        
+                
+                <h:outputLabel for="codFormaPago" value="${msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.forma.pago']}" />
+                <p:selectOneMenu id="codFormaPago" value="#{lanzadorFacturaClienteBean.codFormaPago}"
+                    styleClass="width_270_combo_force"
+                    label="${msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.forma.pago']}">
+                    <!-- 
+                    <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
+                     -->
+                    <f:selectItem itemLabel="${msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.todas']}" itemValue="" />
+                    <f:selectItems value="#{lanzadorFacturaClienteBean.formasPago}" />
+                </p:selectOneMenu>
+
+                <h:outputText value="${msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.cliente']}" />
+                <p:inputText value="#{lanzadorFacturaClienteBean.cliente}" maxlength="10"/>
+
+                <h:outputText value="${msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.cliente.desde']}" />
+                <p:inputText value="#{lanzadorFacturaClienteBean.clienteDesde}" maxlength="10" />
+
+                <h:outputText value="${msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.cliente.hasta']}" />
+                <p:inputText value="#{lanzadorFacturaClienteBean.clienteHasta}" maxlength="10" />
+
+				<h:outputText value="${msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.procesos']}" />
+                <p:inputNumber
+                	disabled="#{lanzadorFacturaClienteBean.procesosDisabled}"
+                	value="#{lanzadorFacturaClienteBean.procesos}"
+                	minValue="1"
+                    decimalPlaces="0"
+                    size="8" />
+
+                <h:outputText value="${msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.pasoCobros']}" />
+                <p:selectBooleanCheckbox value="#{lanzadorFacturaClienteBean.pasoCobro}" />
+                    
+                <h:outputText value="${msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.simulacion']}" />
+                <p:selectBooleanCheckbox value="#{lanzadorFacturaClienteBean.simulacion}" 
+                    disabled="#{sec:areAnyGranted('APROC_FACTURACION_CLIENTE_SIM') and not sec:areAnyGranted('APROC_FACTURACION_CLIENTE')}" />
+            </p:panelGrid>
+
+            <div style="float: left;" class="botonera">
+                <p:commandButton actionListener="#{lanzadorFacturaClienteBean.lanzarAccion}" value="${msg['es.gossan.core.generic.button.send']}" update=":viewProcesosSistema:messagesCltDialog, :viewProcesosSistema:lanzarProcesosClientesDialog"
+                    widgetVar="bntLanzarAccionProcesosClientes" 
+                    onclick="PF('bntLanzarAccionProcesosClientes').disable();"/>
+                <p:commandButton actionListener="#{lanzadorFacturaClienteBean.cerrar()}" immediate="true" value="${msg['es.gossan.core.generic.button.cancel']}" update=":viewProcesosSistema:lanzarProcesosClientesDialog" />
+            </div>
+        </h:form>
+        <h:form>
+                <p:poll interval="3" listener="#{lanzadorFacturaClienteBean.actualizarEstado}" widgetVar="myPoll"
+                    update=":viewProcesosSistema:lanzarProcesosView"  autoStart="false"/>
+        </h:form>
+        
+        <f:subview rendered="#{lanzadorFacturaClienteBean.estado == 1}">
+            <script type="text/javascript">
+                    PF('myPoll').start();
+                </script>
+        </f:subview>
+        
+        <h:panelGroup id="lanzarProcesosView" layout="block">
+            <h:form id="procesando" >
+                <h:panelGrid columns="2" columnClasses="noBorder separartor_20" rendered="#{lanzadorFacturaClienteBean.estado == 1}">
+                    <h:outputText id="txt_count" value="#{msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.facturas.procesadas']}: #{lanzadorFacturaClienteBean.numFacturasProcesadas}" />
+                    <h:graphicImage value="/img/ajax-loader.gif" />
+                </h:panelGrid>
+                <h:panelGrid columns="2" columnClasses="noBorder separartor_20" rendered="#{lanzadorFacturaClienteBean.estado == 2}">
+                    <h:outputText  value="#{msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.facturas.procesadas']}: #{lanzadorFacturaClienteBean.numFacturasProcesadas}" />
+                    <h:graphicImage value="/img/ajax-loader.gif" />
+                </h:panelGrid>
+            </h:form>
+            
+            <h:form id="resultado" rendered="#{lanzadorFacturaClienteBean.estado == 3}">
+                <script type="text/javascript">
+                   PF('myPoll').stop();
+                   PF('vlanzarProcesosClientesDialog').initPosition();
+                   PF('vlanzarProcesosClientesDialog').show();
+                </script>
+                <h:panelGrid columns="1" columnClasses="noBorder separartor_20">
+                    <h:outputText value="${msg['es.gossan.core.generic.messages.operacion.success']}" rendered="#{lanzadorFacturaClienteBean.error == 0}"/>
+                    <h:outputText value="${msg['es.gossan.core.generic.messages.operacion.fail']}" rendered="#{lanzadorFacturaClienteBean.error != 0}" />
+                    <h:outputText value="#{msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.fin.facturas.procesadas']}: #{lanzadorFacturaClienteBean.numFacturasProcesadas}" />
+                    <h:outputText value="#{msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.fin.paso.cobros']}: #{lanzadorFacturaClienteBean.numPasoCobroProcesadas}"  rendered="#{not lanzadorFacturaClienteBean.simulacion}"/>
+                    
+                    <h:panelGroup rendered="#{not empty lanzadorFacturaClienteBean.total}">
+                       <h4>#{msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.estadisticas.titulo']}</h4>
+                       <p:panelGrid columns="4" layout="grid" columnClasses="ui-g-8, ui-g-8"
+                            rendered="#{not empty lanzadorFacturaClienteBean.periodoAnt}">
+                            <h:outputText value="${msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.estadisticas.facturacion']}" rendered="#{not lanzadorFacturaClienteBean.simulacion}" styleClass="resaltar" />
+                            <h:outputText value="${msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.estadisticas.simulacion']}" rendered="#{lanzadorFacturaClienteBean.simulacion}" styleClass="resaltar" />
+                            
+                            <h:outputText value="#{msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.estadisticas.ant.facuracion']}: #{lanzadorFacturaClienteBean.periodoAnt}" 
+                                rendered="#{not empty lanzadorFacturaClienteBean.periodoAnt}" styleClass="resaltar" />
+                            <h:outputText value="${msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.estadisticas.ant.facuracion.no_disponible']}" 
+                                rendered="#{ empty lanzadorFacturaClienteBean.periodoAnt}" styleClass="resaltar" />
+                       </p:panelGrid>
+                        
+                       <p:panelGrid columns="4" layout="grid" columnClasses="ui-g-3, ui-g-3, ui-g-3, ui-g-3"
+                            style="margin-top: 5px"
+                            rendered="#{not empty lanzadorFacturaClienteBean.periodoAnt}">            
+                           <h:outputText value="#{msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.estadisticas.total']}:" 
+                                styleClass="#{ ( lanzadorFacturaClienteBean.totalAnt  != null and lanzadorFacturaClienteBean.total lt lanzadorFacturaClienteBean.totalAnt ) ? 'resaltar rojo_true' : 'resaltar' }"/> 
+                           <h:outputText value="#{lanzadorFacturaClienteBean.total}" 
+                                styleClass="#{ ( lanzadorFacturaClienteBean.totalAnt  != null and lanzadorFacturaClienteBean.total lt lanzadorFacturaClienteBean.totalAnt ) ? 'resaltar rojo_true' : 'resaltar' }">
+                               <f:converter converterId="es.gossan.converter.dos.decimales" />
+                           </h:outputText>
+                           <h:outputText value="#{msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.estadisticas.ant.total']}:"  styleClass="resaltar" /> 
+                           <h:outputText value="#{lanzadorFacturaClienteBean.totalAnt}"
+                                rendered="#{not empty lanzadorFacturaClienteBean.totalAnt}">
+                               <f:converter converterId="es.gossan.converter.dos.decimales" />
+                           </h:outputText>
+                           <h:outputText value=" - "
+                                rendered="#{empty lanzadorFacturaClienteBean.totalAnt}" />
+                                
+                                
+                           <h:outputText value="#{msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.estadisticas.importemax']}:" /> 
+                           <h:outputText value="#{lanzadorFacturaClienteBean.maxFactura}">
+                               <f:converter converterId="es.gossan.converter.dos.decimales" />
+                           </h:outputText>
+                           <h:outputText value="#{msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.estadisticas.ant.importemax']}:" /> 
+                           <h:outputText value="#{lanzadorFacturaClienteBean.maxFacturaAnt}"
+                                rendered="#{not empty lanzadorFacturaClienteBean.totalAnt}">
+                               <f:converter converterId="es.gossan.converter.dos.decimales" />
+                           </h:outputText>
+                           <h:outputText value=" - "
+                                rendered="#{empty lanzadorFacturaClienteBean.totalAnt}" />
+                                
+                                
+                           <h:outputText value="#{msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.estadisticas.importemin']}:" /> 
+                           <h:outputText value="#{lanzadorFacturaClienteBean.minFactura}">
+                               <f:converter converterId="es.gossan.converter.dos.decimales" />
+                           </h:outputText>
+                           <h:outputText value="#{msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.estadisticas.ant.importemin']}:" /> 
+                           <h:outputText value="#{lanzadorFacturaClienteBean.minFacturaAnt}"
+                                rendered="#{not empty lanzadorFacturaClienteBean.totalAnt}">
+                               <f:converter converterId="es.gossan.converter.dos.decimales" />
+                           </h:outputText>
+                           <h:outputText value=" - "
+                                rendered="#{empty lanzadorFacturaClienteBean.totalAnt}" />
+                                
+                           <h:outputText value="#{msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.estadisticas.importemed']}:" /> 
+                           <h:outputText value="#{lanzadorFacturaClienteBean.medFactura}">
+                               <f:converter converterId="es.gossan.converter.dos.decimales" />
+                           </h:outputText>
+                           <h:outputText value="#{msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.estadisticas.ant.importemed']}:" /> 
+                           <h:outputText value="#{lanzadorFacturaClienteBean.medFacturaAnt}"
+                                rendered="#{not empty lanzadorFacturaClienteBean.totalAnt}">
+                               <f:converter converterId="es.gossan.converter.dos.decimales" />
+                           </h:outputText>
+                           <h:outputText value=" - "
+                                rendered="#{empty lanzadorFacturaClienteBean.totalAnt}" />
+                                
+                       </p:panelGrid>
+                       
+                    </h:panelGroup>
+                </h:panelGrid>
+                
+                <p:commandButton actionListener="#{lanzadorFacturaClienteBean.cerrar()}"
+                                     value="${msg['es.gossan.core.generic.button.cerrar']}" 
+                                     update=":viewProcesosSistema:lanzarProcesosClientesDialog" />
+            </h:form>
+        </h:panelGroup>
+    </p:dialog>
+    
+
+</ui:fragment>

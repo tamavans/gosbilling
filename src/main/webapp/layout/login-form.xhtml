@@ -1,0 +1,81 @@
+<f:subview xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:ui="http://java.sun.com/jsf/facelets"
+        xmlns:h="http://java.sun.com/jsf/html"
+        xmlns:f="http://java.sun.com/jsf/core"
+        xmlns:p="http://primefaces.org/ui"
+        xmlns:sec="http://www.springframework.org/security/tags">
+        
+        <div class="ui-g" style="margin-top: 20vh;">
+            <div class="ui-g-4"></div>
+            <div class="ui-g-4 ui-lg-4 ui-md-8 ui-sm-12">
+                <p:panel id="panelLogin" >
+                    <h:form>
+                        <div class="ui-fluid">
+                            <p:panelGrid columns="1" columnClasses="ui-g-12 no_border"  layout="grid" styleClass="ui-panelgrid-blank noBorder panelLogin">
+                                <h2>${msg['es.gossan.page.index.welcome.title']}</h2>
+                                <p:inputText value="#{loginBean.username}" id="username"
+                                    required="true"
+                                    placeholder="${msg['es.gossan.core.login.form.field.username']}"
+                                    label="${msg['es.gossan.core.login.form.field.username']}" maxlength="50"/>
+                                    
+                                <p:password value="#{loginBean.pass}" id="password" 
+                                    required="true"
+                                    placeholder="${msg['es.gossan.core.login.form.field.pass']}"
+                                    label="${msg['es.gossan.core.login.form.field.pass']}" maxlength="50" />
+                                    
+                                <p:selectOneMenu
+                                        id="language" value="#{loginBean.localeSelected}" required="true" 
+                                      label="${msg['es.gossan.core.login.form.field.language']}">
+                                    <f:selectItems value="#{localeManager.listLocales}" />
+                                </p:selectOneMenu>
+                                
+                                <p:commandButton id="loginButton"
+                                        value="${msg['es.gossan.core.login.form.button.login']}"
+                                        update=":growl" 
+                                        widgetVar="loginB"
+                                        onclick="loading()"
+                                        oncomplete="handlePARTRequest(xhr, status, args)"
+                                        action="#{loginBean.loginAction}"/>
+                                
+                                <h:inputHidden value="#{urlredirect}" />
+                                
+                            </p:panelGrid>
+                            
+                            <h:panelGroup class="loadingRedirect" style="display:none;">
+                                    <center>
+                                        <h:graphicImage value="/img/ajax-loader.gif" />
+                                        <h:outputText value="#{msg['es.gossan.gosbilling.bi.factura.inmediata.arrancar.proceso.cargando']}" />
+                                    </center>
+                            </h:panelGroup>
+                        </div>
+                </h:form>
+                </p:panel>
+            </div>
+            <div class="ui-g-4"></div>
+        </div>  
+        
+        <script type="text/javascript">  
+                 function handlePARTRequest(xhr, status, args) {
+                     if (xhr.status == 500){
+                         document.location='/gosbilling/index.xhtml';
+                         return;
+                     }
+                     
+                     if(args.redirect) {
+                        $('.panelLogin')[0].style="display:none;"
+                        $('.loadingRedirect')[0].style="display:block;"
+                        PF('loginB').disable();  
+                     }else{
+                        $('.panelLogin')[0].style="display:block;"
+                        $('.loadingRedirect')[0].style="display:none;"
+                        PF('loginB').enable();  
+                     }
+                 }
+                 function loading() {
+                     $('.panelLogin')[0].style="display:none;"
+                     $('.loadingRedirect')[0].style="display:block;"
+                     PF('loginB').disable();  
+                 }  
+        </script> 
+        
+</f:subview>

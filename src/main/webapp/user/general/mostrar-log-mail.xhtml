@@ -1,0 +1,51 @@
+<ui:fragment xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets" 
+    xmlns:f="http://java.sun.com/jsf/core"
+    xmlns:h="http://java.sun.com/jsf/html"
+    xmlns:c="http://java.sun.com/jsp/jstl/core"  
+    xmlns:p="http://primefaces.org/ui">
+
+    <p:dialog id="mostrarDialogMailLog" header="${msg['es.gossan.gosbilling.proc.sistema.mostrar.csb.title']}" 
+        modal="true" maximizable="true" 
+        width="80%"
+        visible="#{mostrarLogMailBean.visible}" draggable="false" resizable="false" closable="false">
+
+        <h:form>
+            <h:panelGroup layout="block">
+                    <p:dataTable var="item" value="#{mostrarLogMailBean.files}" styleClass="separartor_10"
+                        paginator="true" rows="10" paginatorPosition="bottom" 
+                        currentPageReportTemplate="{currentPage}/{totalPages}" 
+                        paginatorTemplate="{PreviousPageLink} {PageLinks} {NextPageLink} {RowsPerPageDropdown}"
+                        emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"
+                        rowsPerPageTemplate="15"
+                        filteredValue="#{mostrarLogMailBean.filterValue}"
+                        paginatorAlwaysVisible="false">
+                        
+                        <p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.mostrar.csb.list.field.fichero']}"
+                            filterBy="#{item.name}" filterMatchMode="contains" filterStyle="width: 80%">
+                            <h:outputText value="#{item.name}" />
+                        </p:column>
+                        
+                        <p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.mostrar.csb.list.field.descargar']}"
+                            width="100">
+                            <center>
+                                <p:commandButton icon="ui-icon-arrowthickstop-1-s" 
+                                    actionListener="#{mostrarLogMailBean.descargar}" ajax="false">
+                                        <f:attribute value="#{item}" name="ele"/>  
+                                        <p:fileDownload value="#{mostrarLogMailBean.fileDownload}" />  
+                                </p:commandButton>
+                            </center>
+                        </p:column>
+                    </p:dataTable>
+            </h:panelGroup>
+            
+            <h:panelGroup layout="block" styleClass="botonera">
+                <p:commandButton actionListener="#{mostrarLogMailBean.cerrar()}" 
+                    value="${msg['es.gossan.core.generic.button.cerrar']}" 
+                                    update=":viewProcesosSistema:mostrarLogMail" />
+            </h:panelGroup>
+        </h:form>
+
+    </p:dialog>
+
+</ui:fragment>

@@ -1,0 +1,112 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+   "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" 
+      xmlns:h="http://java.sun.com/jsf/html" 
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:ui="http://java.sun.com/jsf/facelets" 
+      xmlns:p="http://primefaces.org/ui" 
+      xmlns:composite="http://java.sun.com/jsf/composite">
+      
+<h:head>
+    <title>Componente Alta de servicios</title>
+</h:head>
+
+<h:body>
+    <composite:interface displayName="Interfaz para la búsqueda de articulos">
+        <composite:attribute name="bean" required="true" />
+      <!--   <composite:attribute name="actionListener" method-signature="void action(javax.faces.event.ActionEvent)" required="true"/>  
+        <composite:attribute name="action" method-signature="java.lang.String action()" required="true"/>  -->
+    </composite:interface>
+
+    <composite:implementation>
+            <p:panelGrid columns="2" style="width: 100%;" columnClasses="ancho_150,">
+            
+                <h:outputLabel value="${msg['es.gossan.gosbilling.servicios.alta.field.nombre']}"  styleClass="campo_obligatorio" />
+                <p:inputText value="#{cc.attrs.bean.dto.name}" 
+                            label="${msg['es.gossan.gosbilling.servicios.alta.field.nombre']}" maxlength="100" />
+                            
+                <h:outputLabel value="${msg['es.gossan.gosbilling.servicios.alta.field.producto']}"  styleClass="campo_obligatorio" />
+                <p:selectOneMenu value="#{cc.attrs.bean.dto.producto.id}" 
+                                styleClass="width_combo_force"
+                                label="${msg['es.gossan.gosbilling.servicios.alta.field.producto']}">  
+                    <f:selectItems value="#{cc.attrs.bean.productos}" />  
+                </p:selectOneMenu>  
+                            
+                <h:outputLabel value="${msg['es.gossan.gosbilling.servicios.alta.field.fdesde']}"  styleClass="campo_obligatorio" />
+                <p:calendar locale="#{localeManager.language}" value="#{cc.attrs.bean.dto.fecDesde}" 
+                            showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100"
+                            label="${msg['es.gossan.gosbilling.servicios.alta.field.fdesde']}" />
+                
+                <h:outputLabel value="${msg['es.gossan.gosbilling.servicios.alta.field.fhasta']}" />
+                <p:calendar locale="#{localeManager.language}" value="#{cc.attrs.bean.dto.fecHasta}" 
+                            showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100"
+                            label="${msg['es.gossan.gosbilling.servicios.alta.field.fhasta']}" />
+                        
+                <h:outputLabel value="${msg['es.gossan.gosbilling.servicios.alta.field.modo.facturacion']}"  styleClass="campo_obligatorio" />
+                <h:panelGroup layout="block" id="anadirEtiqueta" >
+                    <p:selectOneMenu value="#{cc.attrs.bean.dto.indFacturacion}" 
+                                    styleClass="width_combo_force"
+                                    label="${msg['es.gossan.gosbilling.servicios.alta.field.modo.facturacion']}">  
+                        <f:selectItems value="#{combosBean.periodoFactura}" />  
+                        <p:ajax update="anadirEtiqueta" immediate="true"/> 
+                    </p:selectOneMenu>  
+                    <br />
+                    <h:outputLabel value="${msg['es.gossan.gosbilling.servicios.alta.field.mostrar.mes']}: " rendered="#{cc.attrs.bean.dto.indFacturacion == 1}"  />
+                    <p:selectBooleanButton  value="#{cc.attrs.bean.dto.anadirEtiquetaMes}" 
+                                                rendered="#{cc.attrs.bean.dto.indFacturacion == 1}" 
+                                                onLabel="${msg['es.gossan.core.generic.si']}" 
+                                                offLabel="${msg['es.gossan.core.generic.no']}" 
+                                                onIcon="ui-icon-check" offIcon="ui-icon-close" />  
+                    <br />
+                    <h:outputLabel value="${msg['es.gossan.gosbilling.servicios.alta.field.mostrar.trimestre']}: " rendered="#{cc.attrs.bean.dto.indFacturacion == 1}"  />
+                    <p:selectBooleanButton  value="#{cc.attrs.bean.dto.anadirEtiquetaTriMes}" 
+                                                rendered="#{cc.attrs.bean.dto.indFacturacion == 1}" 
+                                                onLabel="${msg['es.gossan.core.generic.si']}" 
+                                                offLabel="${msg['es.gossan.core.generic.no']}" 
+                                                onIcon="ui-icon-check" offIcon="ui-icon-close" />  
+                    <br />
+                    <h:outputLabel value="${msg['es.gossan.gosbilling.servicios.alta.field.mostrar.abonado']}: " />
+                    <p:selectBooleanButton  value="#{cc.attrs.bean.dto.anadirEtiquetaAbonado}" 
+                                                onLabel="${msg['es.gossan.core.generic.si']}" 
+                                                offLabel="${msg['es.gossan.core.generic.no']}" 
+                                                onIcon="ui-icon-check" offIcon="ui-icon-close" />  
+                </h:panelGroup>
+                
+                <h:outputLabel value="${msg['es.gossan.gosbilling.servicios.alta.field.modo.cobro']}"   />
+                <p:selectOneMenu value="#{cc.attrs.bean.dto.indAdelantado}" 
+                                styleClass="width_combo_force"
+                                label="${msg['es.gossan.gosbilling.servicios.alta.field.modo.cobro']}">  
+                    <f:selectItems value="#{cc.attrs.bean.modoCobro}" />  
+                </p:selectOneMenu>  
+                            
+                <h:outputLabel value="${msg['es.gossan.gosbilling.servicios.alta.field.grupo.serv']}"   />
+                <p:selectOneMenu value="#{cc.attrs.bean.dto.codGrupoServicio}" 
+                                styleClass="width_combo_force"
+                                label="${msg['es.gossan.gosbilling.servicios.alta.field.grupo.serv']}">  
+                    <f:selectItems value="#{cc.attrs.bean.grupoServicio}" />  
+                </p:selectOneMenu>  
+                            
+                <h:outputLabel value="${msg['es.gossan.gosbilling.servicios.alta.field.tipo.abono']}"  />
+                <p:selectOneMenu value="#{cc.attrs.bean.dto.tipoConcepto}" 
+                                styleClass="width_combo_force"
+                                label="${msg['es.gossan.gosbilling.servicios.alta.field.tipo.abono']}">  
+                    <f:selectItems value="#{cc.attrs.bean.tipoConcepto}" />  
+                </p:selectOneMenu>  
+                
+                
+                <h:outputLabel value="${msg['es.gossan.gosbilling.servicios.alta.field.cta.contable']}"  />
+                <p:inputText maxlength="15" value="#{cc.attrs.bean.dto.codCtacontable}"/>  
+                            
+               
+                <h:outputLabel value="${msg['es.gossan.gosbilling.servicios.alta.field.mostrar_en_factura']}" />
+                <p:selectBooleanButton  value="#{cc.attrs.bean.dto.bindVisibleFactura}" 
+                                                onLabel="${msg['es.gossan.core.generic.si']}" 
+                                                offLabel="${msg['es.gossan.core.generic.no']}" 
+                                                onIcon="ui-icon-check" offIcon="ui-icon-close" />
+                
+            </p:panelGrid> 
+     
+    </composite:implementation>
+</h:body>
+
+</html>

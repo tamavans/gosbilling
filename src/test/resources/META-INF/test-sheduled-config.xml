@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans" 
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+     xmlns:task="http://www.springframework.org/schema/task"
+    xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd http://www.springframework.org/schema/task http://www.springframework.org/schema/task/spring-task.xsd">
+
+    <task:scheduled-tasks>
+        <task:scheduled ref="gosLuceneBusiness" method="indexar" cron="0 5 13 * * ?" />
+    </task:scheduled-tasks>
+
+<!-- 
+
+Field       Mandatory   Allowed         Allowed Special Characters
+Seconds     YES         0-59            , - * /
+Minutes     YES         0-59            , - * /
+Hours       YES         0-23            , - * /
+Day of mo   YES         1-31            , - * ? / L W
+Month       YES     1-12 or JAN-DEC     , - * /
+Day of week YES     1-7 or SUN-SAT      , - * ? / L #
+Year        NO      empty, 1970-2099    , - * /
+
+So cron expressions can be as simple as this: * * * * ? *
+or more complex, like this: 0/5 14,18,3-39,52 * ? JAN,MAR,SEP MON-FRI 2002-2010
+
+http://quartz-scheduler.org/documentation/quartz-1.x/tutorials/crontrigger
+
+ -->
+
+ <!--  Proceso de Comunicaciones: Avanazar incidencias, necesita recursos externos... -->
+    <bean id="procesoAvanzarIncidenciasAutomatico" 
+            class="es.gossan.gosbilling.comunicaciones.bean.ProcesoAvanzarIncidenciasAutomatico" 
+            lazy-init="true"
+            scope="prototype"> 
+    </bean>
+    
+    <bean id="SHDcomunicacionesBusiness" class="es.gossan.gosbilling.comunicaciones.business.ComunicacionesBusiness" 
+             scope="prototype" init-method="init"
+            lazy-init="true"> 
+        <property name="incidenciasPasosSPBusiness"     ref="SHDincidenciasPasosSPBusiness" />
+        <property name="clienteBloqueoCCBusiness"       ref="SHDclienteBloqueoCCBusiness" />
+    </bean>
+    
+    <bean id="SHDincidenciasPasosSPBusiness" class="es.gossan.gosbilling.incidencias.sp.business.IncidenciasPasosSPBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="SHDincidenciasPasosSPDAO" />
+        <property name="incidenciasAsignacionesSPBusiness" ref="SHDincidenciasAsignacionesSPBusiness" />
+    </bean>
+        
+    <bean id="SHDincidenciasAsignacionesSPBusiness" class="es.gossan.gosbilling.incidencias.sp.business.IncidenciasAsignacionesSPBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="SHDincidenciasAsignacionesSPDAO" />
+    </bean>
+    
+    <bean id="SHDclienteBloqueoCCBusiness" class="es.gossan.gosbilling.clientes.cc.business.ClienteBloqueoCCBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="SHDclienteBloqueoCCDAO" />
+    </bean>
+    
+    <bean id="SHDincidenciasPasosSPDAO" parent="baseMapper" scope="prototype">
+        <property name="mapperInterface" value="es.gossan.gosbilling.incidencias.sp.mapper.IncidenciasPasosSPMapper" />
+    </bean>
+    <bean id="SHDincidenciasAsignacionesSPDAO" parent="baseMapper" scope="prototype">
+        <property name="mapperInterface" value="es.gossan.gosbilling.incidencias.sp.mapper.IncidenciasAsignacionesSPMapper" />
+    </bean>
+    <bean id="SHDclienteBloqueoCCDAO" parent="baseMapper" scope="prototype">
+        <property name="mapperInterface" value="es.gossan.gosbilling.clientes.cc.mapper.ClienteBloqueoCCMapper" />
+    </bean>
+    
+    <bean id="SHDparamGSBusiness" class="es.gossan.gosbilling.param.gs.business.ParamGSBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="SHDparamGSDAO" />
+    </bean>
+    
+    <bean id="SHDparamGSDAO" parent="baseMapper" scope="prototype" >
+        <property name="mapperInterface" value="es.gossan.gosbilling.param.gs.mapper.ParamGSMapper" />
+    </bean>
+    
+
+</beans>

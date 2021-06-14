@@ -1,0 +1,122 @@
+<ui:composition template="../../layout/template-view.xhtml" xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" xmlns:h="http://java.sun.com/jsf/html" xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core" xmlns:sec="http://www.springframework.org/security/tags"
+    xmlns:gos="http://java.sun.com/jsf/composite/components/clientes">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+        <div class="contenido_principal">
+
+            <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
+
+            <f:subview id="envioSMS" rendered="#{not empty envioSMSBean.smsDTO}">
+                <h2>${msg['es.gossan.gosbilling.envio.sms.title']}</h2>
+
+                <h:form id="formEnvio">
+                    <!-- formulario -->
+                    <p:panelGrid id="datosOperacion" columns="2" columnClasses="ancho_100, " styleClass="tabla_100">
+                        <h:outputText value="${msg['es.gossan.gosbilling.envio.sms.field.destinatario']}" />
+                        <h:panelGrid columns="1" styleClass="noBorder">
+                            <p:inputText value="#{envioSMSBean.smsDTO.destinatario}"  styleClass="ancho_400" maxlength="30"  onkeypress="return mascaraNumeroTelefono(event)" />
+                        </h:panelGrid>
+
+                        <h:outputText value="${msg['es.gossan.gosbilling.envio.sms.field.cliente']}" />
+                        <h:panelGrid columns="1" styleClass="noBorder">
+                            <p:inputText value="#{envioSMSBean.smsDTO.cliente}"  styleClass="ancho_400" maxlength="300" />
+                        </h:panelGrid>
+
+                        <h:outputText value="${msg['es.gossan.gosbilling.envio.sms.field.mensaje']}" />
+                        <h:panelGrid columns="1" styleClass="noBorder">
+                            <p:inputTextarea value="#{envioSMSBean.smsDTO.mensaje}"  styleClass="ancho_400"  maxlength="160"
+                                            counter="counter"
+                                            counterTemplate="{0} /160" autoResize="false"/>
+                            <h:outputText id="counter" />
+                        </h:panelGrid>
+                    </p:panelGrid>
+
+                    <!-- BulkSMSM -->
+                    <p:dataTable id="creditosDataTable" 
+                        var="item" styleClass="tabla_100 separartor_20" 
+                        value="#{envioSMSBean.creditosBulk}">
+                        <p:column headerText="${msg['es.gossan.gosbilling.envio.sms.credito']}">
+                            <h:outputText value="#{item}" />
+                        </p:column>
+                    </p:dataTable>
+
+                    <!-- Envio  -->
+                    <h:panelGroup layout="block" styleClass="separartor_20">
+                        <h:panelGrid columns="2" styleClass="noBorder">
+                            <p:commandButton value="#{msg['es.gossan.core.generic.button.send']}" actionListener="#{envioSMSBean.enviar}"
+                                update=":envioSMS:formEnvio:wrapperAlarmas, 
+                                        :envioSMS:formEnvio:datosOperacion,
+                                        :envioSMS:formEnvio:creditosDataTable, :growl"
+                                icon="ui-icon-check" />
+
+                            <p:ajaxStatus style="width:16px;height:16px; margin-top: -10px; margin-left: 5px" id="ajaxStatusPanel">
+                                <f:facet name="start">
+                                    <h:graphicImage value="/img/ajax-loader.gif" />
+                                </f:facet>
+                                        
+                                <f:facet name="complete">
+                                    <h:outputText value="" />
+                                </f:facet>
+                            </p:ajaxStatus>
+                        </h:panelGrid>
+                    </h:panelGroup>
+
+                    <!-- MEnsajes -->
+                    <h:panelGroup layout="block" styleClass="separartor_20" rendered="#{not empty envioSMSBean.mensajes}">
+                        <h:outputText value="${msg['es.gossan.gosbilling.envio.sms.copiar.mensajes']}" styleClass="resaltar"/>
+                        <p:dataTable var="item" value="#{envioSMSBean.mensajes}"  styleClass="separartor_10"
+                        rowKey="#{item.id}" selectionMode="single" selection="#{envioSMSBean.selectedSMS}">
+                            <p:ajax event="rowSelect" listener="#{envioSMSBean.onRowSelectMensajes}" update=":envioSMS:formEnvio:datosOperacion" />
+                            <p:column headerText="${msg['es.gossan.gosbilling.envio.sms.list.mensajes']}">
+                                <h:outputText value="#{item.name}" />
+                            </p:column>
+                        </p:dataTable>
+                    </h:panelGroup>
+
+                    <!-- SMS Alarmas -->
+                    <h:panelGroup layout="block" id="wrapperAlarmas">
+                        <h:panelGroup layout="block" styleClass="separartor_20">
+                            <h:outputText value="${msg['es.gossan.gosbilling.envio.sms.listado.envio.sms']}" styleClass="resaltar"
+                                rendered="#{not empty envioSMSBean.alarmas}" />
+                                
+                            <p:dataTable var="item" value="#{envioSMSBean.alarmas}" rendered="#{not empty envioSMSBean.alarmas}" styleClass="separartor_10">
+    
+                                <p:column headerText="${msg['es.gossan.gosbilling.envio.sms.list.alarmas.fec_intro']}">
+                                    <h:outputText value="#{item.fecIntro}">
+                                        <f:convertDateTime pattern="dd/MM/yyyy HH:mm:ss" />
+                                    </h:outputText>
+                                </p:column>
+                                <p:column headerText="${msg['es.gossan.gosbilling.envio.sms.list.alarmas.destinatarios']}">
+                                    <center>
+                                        <h:outputText value="#{item.txtDirmail}" />
+                                    </center>
+                                </p:column>
+                                <p:column headerText="${msg['es.gossan.gosbilling.envio.sms.list.alarmas.asunto']}">
+                                    <h:outputText value="#{item.txtSubject}" />
+                                </p:column>
+                            </p:dataTable>
+                        </h:panelGroup>
+                    </h:panelGroup>
+                   
+
+                    <!-- Volver -->
+                    <h:panelGroup layout="block" styleClass="separartor_20">
+                        <p:commandButton value="#{msg['es.gossan.core.generic.button.back']}" action="#{envioSMSBean.volver}" icon="ui-icon-arrow-1-w" />
+                    </h:panelGroup>
+
+                </h:form>
+                <h:form>
+                    <p:remoteCommand name="consultaEstado" 
+                                     async="true"
+                                     update=":envioSMS:formEnvio:wrapperAlarmas, :envioSMS:formEnvio:datosOperacion, :envioSMS:formEnvio:creditosDataTable, :growl"
+                                     actionListener="#{envioSMSBean.consultaEstado}"
+                                     autoRun="true" />
+                </h:form>
+            </f:subview>
+
+        </div>
+    </ui:define>
+</ui:composition>

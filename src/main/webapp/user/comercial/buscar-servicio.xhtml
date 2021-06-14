@@ -1,0 +1,124 @@
+<ui:composition template="wizard-ocomercial.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core">
+
+    <ui:define name="wizardLoad">
+        <f:event listener="#{buscadorServicioBean.onload}" type="preRenderView" />
+    </ui:define>
+
+
+    <!-- Contenido principal -->
+    <ui:define name="wizardBody">
+        <p>
+            <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso4.buscar.txt']}" />
+        </p>
+        
+        
+        <p:panelGrid columns="2" columnClasses="ancho_150, " styleClass="tabla_100">
+            <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso4.buscar.field.nombre']}" />
+            <h:panelGrid columns="1" styleClass="noBorder">
+                <p:inputText value="#{buscadorServicioBean.filtro.name}" />
+            </h:panelGrid>
+
+            <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso4.buscar.field.producto']}" />
+            <h:panelGrid columns="1" styleClass="noBorder">
+                <p:selectOneMenu value="#{buscadorServicioBean.filtro.producto.id}" 
+                                styleClass="width_combo_force"
+                                label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso4.buscar.field.producto']}">
+                    <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue=""/>  
+                    <f:selectItems value="#{buscadorServicioBean.productos}" />  
+                </p:selectOneMenu> 
+            </h:panelGrid>
+            
+            <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso4.buscar.field.fecDesde']}" />
+            <h:panelGrid columns="3" styleClass="noBorder">
+                <p:calendar locale="#{localeManager.language}" value="#{buscadorServicioBean.filtro.fecDesdeIni}" 
+                            showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100"
+                            label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso4.buscar.field.fecDesde']}" />
+                <h:outputText value="${msg['es.gossan.gosbilling.search.clientes.y']}" />
+                <p:calendar locale="#{localeManager.language}" value="#{buscadorServicioBean.filtro.fecDesdeFin}" 
+                            showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100"
+                            label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso4.buscar.field.fecDesde']}" />
+            </h:panelGrid>
+             
+            <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso4.buscar.field.fecHasta']}" />
+            <h:panelGrid columns="3" styleClass="noBorder">
+                <p:calendar locale="#{localeManager.language}" value="#{buscadorServicioBean.filtro.fecHastaIni}" 
+                            showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100"
+                            label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso4.buscar.field.fecHasta']}" />
+                <h:outputText value="${msg['es.gossan.gosbilling.search.clientes.y']}" />
+                <p:calendar locale="#{localeManager.language}" value="#{buscadorServicioBean.filtro.fecHastaFin}" 
+                            showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100"
+                            label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso4.buscar.field.fecHasta']}" />
+            </h:panelGrid>
+            
+        </p:panelGrid>
+
+        <h:panelGrid columns="2" styleClass="tabla_100">
+            <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso4.buscar.field.filtro.ctacontable']}" />
+            <h:panelGrid columns="1" styleClass="noBorder">
+                <p:selectBooleanButton value="#{buscadorServicioBean.filtro.filtrarCtaContable}" 
+                            onLabel="${msg['es.gossan.core.generic.si']}" offLabel="${msg['es.gossan.core.generic.no']}" 
+                            onIcon="ui-icon-check" offIcon="ui-icon-close" style="width:60px" />
+            </h:panelGrid>
+        </h:panelGrid>
+        
+        <h:panelGroup id="botonera" class="separartor_10 separartor_bajo_10" layout="block" style="height: 40px;">
+            <div style="float: left;">
+                <p:commandButton value="#{msg['es.gossan.core.generic.search.command']}" 
+                    actionListener="#{buscadorServicioBean.buscar}"
+                    update=":wizardForm:list, :growl"
+                    icon="ui-icon-search" />
+            </div>
+            <div style="float: left;">
+                <p:ajaxStatus style="width:16px;height:16px; margin-top: 3px; margin-left: 5px" id="ajaxStatusPanel">
+                    <f:facet name="start">
+                        <h:graphicImage value="/img/ajax-loader.gif" />
+                    </f:facet>
+                    <f:facet name="complete">
+                        <h:outputText value="" />
+                    </f:facet>
+                </p:ajaxStatus>
+            </div>
+        </h:panelGroup>
+        
+        <h:panelGroup id="panellist" class="separartor_10" layout="block">
+            
+            <p:dataTable id="list" var="item" value="#{buscadorServicioBean.list}" 
+                    emptyMessage="${msg['es.gossan.core.generic.search.noResult']}"
+                    paginator="true" rows="5" paginatorPosition="bottom" currentPageReportTemplate="{currentPage}/{totalPages}" 
+                    paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                    rowKey="#{item.id}" selection="#{buscadorServicioBean.selected}" selectionMode="multiple">
+            
+                <p:column headerText="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso4.buscar.field.nombre']}">
+                    <h:outputText value="#{item.name}" />
+                </p:column>
+            
+                <p:column headerText="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso4.buscar.field.vigencia']}">
+                    <h:outputText value="#{item.fecDesde}">
+                        <f:convertDateTime pattern="dd/MM/yyyy"/>
+                    </h:outputText>
+                    - 
+                    <h:outputText value="#{item.fecHasta}" rendered="#{ not empty item.fecHasta}">
+                        <f:convertDateTime pattern="dd/MM/yyyy"/>
+                    </h:outputText>
+                    <h:outputText value="..." rendered="#{empty item.fecHasta}"/>
+                </p:column>
+            
+                <p:column headerText="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso4.buscar.field.producto']}">
+                    <h:outputText value="#{item.producto.name}" />
+                </p:column>
+            
+            </p:dataTable>
+            
+        </h:panelGroup>
+        
+    </ui:define>
+
+</ui:composition>
+
+

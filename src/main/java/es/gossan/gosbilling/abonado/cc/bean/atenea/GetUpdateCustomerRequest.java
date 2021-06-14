@@ -1,0 +1,57 @@
+package es.gossan.gosbilling.abonado.cc.bean.atenea;
+
+import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
+import es.gossan.gosbilling.clientes.cc.bean.TipoIdentificacionEnum;
+import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
+import es.gossan.it.atenea.model.customer.AteneaDocumentType;
+import es.gossan.it.atenea.model.customer.CustomerType;
+import es.gossan.it.atenea.model.customer.NewOwner;
+import es.gossan.it.atenea.model.customer.UpdateCustomer;
+
+public enum GetUpdateCustomerRequest {
+    from;
+
+    public UpdateCustomer customer(ClienteCCDTO customer, AbonadosCCDTO subscriber) {
+        UpdateCustomer updateCustomer = new UpdateCustomer();
+
+        updateCustomer.setMsisdn(subscriber.getTxtTerminal());
+
+        NewOwner owner = new NewOwner();
+        owner.setCustomerId(customer.getId());
+
+        owner.setDocument(customer.getTxtIndfiscal());
+        owner.setDocumentType(getFiscalType(customer));
+
+        if (owner.getDocumentType().equals(AteneaDocumentType.CIF.value())) {
+            owner.setSocialReason(customer.getTxtNombre());
+            owner.setType(CustomerType.EMPRESA.value());
+        } else {
+            owner.setName(customer.getTxtNombre());
+            owner.setFisrtName(customer.getTxtApellido());
+            owner.setLastName(customer.getTxtLastApellido());
+            owner.setType(CustomerType.PARTICULAR.value());
+        }
+
+        if (customer.getNacionalidad() != null) {
+            owner.setNacionalidad(customer.getNacionalidad().getName());
+        } else {
+            owner.setNacionalidad("");
+        }
+
+        updateCustomer.setNewOwner(owner);
+
+        return updateCustomer;
+    }
+
+    private int getFiscalType(ClienteCCDTO dto) {
+        if (dto.getTipoIdentificador().getId().equals(TipoIdentificacionEnum.CIF.getValue())) {
+            return AteneaDocumentType.CIF.value();
+        } else if (dto.getTipoIdentificador().getId().equals(TipoIdentificacionEnum.PASAPORTE.getValue())) {
+            return AteneaDocumentType.PAS.value();
+        } else if (dto.getTipoIdentificador().getId().equals(TipoIdentificacionEnum.NIE.getValue())) {
+            return AteneaDocumentType.NIE.value();
+        }
+        return AteneaDocumentType.NIF.value();
+    }
+
+}

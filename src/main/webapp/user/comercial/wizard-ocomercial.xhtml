@@ -1,0 +1,105 @@
+<ui:composition template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+        
+        <ui:insert name="wizardLoad">
+            Implementame!!!! WIZARDLOAD
+        </ui:insert>
+        
+        <p:dialog id="wizardoc" header="#{ofertaComercialWorkFlow.titulo}" widgetVar="wizardocDlg" dynamic="true"
+                rendered="#{ofertaComercialWorkFlow.activo and not empty ofertaComercialWorkFlow.operacion}"
+                closable="false" draggable="flase" modal="true" visible="true" resizable="false"  maximizable="true" width="#{ofertaComercialWorkFlow.width}">  
+             
+            <p:growl id="growl" showDetail="true" life="9000" showSummary="false" />
+             
+            <h:form id="wizardForm" onkeypress="return checkEnter(event)">
+                <ui:insert name="wizardHeader">
+                    <div class="float_left" style="display: block; clear: both; width: 100%;">
+                        <div class="float_left" >
+                            <h:outputText value="#{ofertaComercialWorkFlow.paso}"  style="font-weight: bold"/>
+                        </div>
+                        <div class="float_right">
+                            
+                            <h:panelGrid columns="#{ofertaComercialWorkFlow.numPasos}">
+                            <c:forEach step="1" begin="0" end="#{ofertaComercialWorkFlow.numPasos -1}" varStatus="status">
+                                <h:panelGroup styleClass="ui-button-icon-left ui-icon ui-icon-bullet" rendered="#{status.index le ofertaComercialWorkFlow.estado}"></h:panelGroup>
+                                <h:panelGroup styleClass="ui-button-icon-left ui-icon ui-icon-radio-on" rendered="#{status.index > ofertaComercialWorkFlow.estado}"></h:panelGroup>
+                            </c:forEach>
+                            </h:panelGrid>
+                        </div>
+                    </div>
+                    <h:panelGroup layout="block" style="clear: both; width: 100%;">
+                        <p:messages id="messagesWizard" showDetail="true" autoUpdate="true" closable="true"/>
+                    </h:panelGroup>
+                </ui:insert>
+
+                <h:panelGroup layout="block" style="max-height: 530px; overflow: auto;">
+                    <ui:insert name="wizardBody">
+                        <div>
+                        <h:outputText value="~~ Nada que mostrar ~~" />
+                        </div>
+                    </ui:insert>
+                </h:panelGroup>
+                    
+                    <ui:insert name="wizardFoot">
+                        <hr />
+                        <div class="float_left" style="clear: both; width: 100%;">
+                            <div class="float_left" >
+                                <p:commandButton immediate="true"
+                                                rendered="#{ofertaComercialWorkFlow.visibleCancelar}"
+                                                onclick="PF('confirmationCancel').show()"
+                                                icon="ui-icon-circle-close" value="${msg['es.gossan.core.generic.button.cancel']}"/>
+                                <h:commandButton immediate="true"
+                                                styleClass="hideCancelBtn"
+                                                style="display: none;"
+                                                action="#{ofertaComercialWorkFlow.cancelar}"
+                                                rendered="#{ofertaComercialWorkFlow.visibleCancelar}" />
+                                <p:confirmDialog message="${msg['es.gossan.core.generic.panel.confirmation.cancel']}"
+                                    appendTo="@(body)" 
+                                    header="${msg['es.gossan.core.generic.panel.confirmation.cancel.title']}" severity="alert" widgetVar="confirmationCancel">
+                                    <p:commandButton id="confirm" value="${msg['es.gossan.core.generic.si']}" update=":messages, :growl"
+                                         oncomplete="$('.hideCancelBtn').click();" />
+                                    <p:commandButton id="decline" value="${msg['es.gossan.core.generic.no']}" onclick="PF('confirmationCancel').hide()" type="button" />
+                                </p:confirmDialog>
+                            </div>
+                            <div class="float_right">
+                                 <p:commandButton action="#{ofertaComercialWorkFlow.atras}" 
+                                                rendered="#{ofertaComercialWorkFlow.visibleAtras}"
+                                                ajax="true"
+                                                immediate="true"
+                                                icon="ui-icon-circle-arrow-w" value="${msg['es.gossan.core.generic.button.atras']}"/>
+                                                
+                                 <p:commandButton action="#{ofertaComercialWorkFlow.siguiente}" 
+                                                rendered="#{ofertaComercialWorkFlow.visibleSiguiente}"
+                                                iconPos="right"
+                                                ajax="true"
+                                                update="messagesWizard, :growl, #{ofertaComercialWorkFlow.update}"
+                                                icon="ui-icon-circle-arrow-e" value="${msg['es.gossan.core.generic.button.siguiente']}"/>
+                                 <p:commandButton action="#{ofertaComercialWorkFlow.finalizar}" 
+                                                rendered="#{ofertaComercialWorkFlow.visibleFinalizar}"
+                                                update="messagesWizard, :growl"
+                                                icon="ui-icon-circle-check" value="${msg['es.gossan.core.generic.button.finish']}"/>
+                            </div>
+                        </div>
+                    </ui:insert>
+                
+            </h:form>
+            
+              
+        </p:dialog>  
+
+        
+        <ui:insert name="wizardOut">
+        </ui:insert>
+    </ui:define>
+
+</ui:composition>
+
+

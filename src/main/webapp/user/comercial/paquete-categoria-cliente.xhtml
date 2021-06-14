@@ -1,0 +1,88 @@
+<ui:composition template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:sec="http://www.springframework.org/security/tags">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+        <div class="contenido_principal">
+            <h2>${msg['es.gossan.gosbilling.mk.paquete.cat.cliente.title']}</h2>
+            <p:growl id="growl" showDetail="true" life="3000" showSummary="false" />
+
+            
+            <h:panelGroup layout="block">
+                <h:form id="formTableOperations">
+                    
+                    
+    
+                    <p:confirmDialog id="confirmDialog" message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
+                        header="${msg['es.gossan.core.generic.panel.confirmation.title']}" severity="alert" widgetVar="confirmation">
+                        <p:commandButton id="confirm" value="${msg['es.gossan.core.generic.si']}" update=":formTableOperations, :growl, :messages, :formCrUp" oncomplete="PF('confirmation').hide()"
+                                            actionListener="#{paqueteCategoriaClienteBean.eliminar()}" />
+                        <p:commandButton id="decline" value="${msg['es.gossan.core.generic.no']}" onclick="PF('confirmation').hide()" type="button" />
+                    </p:confirmDialog>
+                                
+                    <p:dataTable id="dataTable" var="item" value="#{paqueteCategoriaClienteBean.list}" widgetVar="listItem"
+                                 emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"  paginator="false"
+                                 selection="#{paqueteCategoriaClienteBean.selected}" selectionMode="single"
+                                 rowKey="#{item.dtoID}">
+                                            
+                                 <p:column headerText="#{msg['es.gossan.gosbilling.mk.paquete.cat.cliente.field.paquete']}" >
+                                            <h:outputText value="#{item.paquete.name}" />
+                                 </p:column>
+                                 
+                                 <p:column headerText="#{msg['es.gossan.gosbilling.mk.paquete.cat.cliente.field.categoria']}" >
+                                            <h:outputText value="#{item.catCliente.name}" />
+                                 </p:column>
+                    </p:dataTable>
+                    <p:contextMenu for="dataTable">
+                        <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.modify']}" icon="ui-icon-pencil" 
+                                actionListener="#{paqueteCategoriaClienteBean.prepareUpdate()}"
+                                update=":formCrUp" />
+                        <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.delete']}" icon="ui-icon-trash" onclick="PF('confirmation').show()" />
+                    </p:contextMenu>
+                                
+                </h:form>
+            </h:panelGroup>
+            
+            <h:panelGroup layout="block" styleClass="separartor_20">
+                <h:form id="formCrUp">
+                    <h3>${msg['es.gossan.core.generic.form.title']}</h3>
+                    <p:panelGrid columns="1" style="width: 100%;" styleClass="separartor_10">
+                        <h:panelGrid columns="4"  cellpadding="5">
+                            <h:outputText value="#{msg['es.gossan.gosbilling.mk.paquete.cat.cliente.field.paquete']}" styleClass="campo_obligatorio"  />
+                            <p:selectOneMenu value="#{paqueteCategoriaClienteBean.dto.paquete.id}" style="width: 300px;">
+                                <f:selectItems value="#{paqueteCategoriaClienteBean.paquetes}" var="item" itemLabel="#{item.name}" itemValue="#{item.id}"/>
+                            </p:selectOneMenu>
+                            
+                            <h:outputText value="#{msg['es.gossan.gosbilling.mk.paquete.cat.cliente.field.categoria']}" />
+                            <p:selectOneMenu id="paqServicio" value="#{paqueteCategoriaClienteBean.dto.catCliente.id}" style="width: 300px;">
+                                <f:selectItems value="#{paqueteCategoriaClienteBean.catClientes}" var="item" itemLabel="#{item.name}" itemValue="#{item.id}"/>
+                            </p:selectOneMenu>
+                        </h:panelGrid>
+                        
+                    </p:panelGrid>
+                    
+                    <h:panelGroup layout="block" style="width: 100%;">
+                        <h:panelGroup layout="block" styleClass="botonera">
+                            <p:commandButton value="#{msg['es.gossan.core.generic.fileup.cancel']}"
+                                    actionListener="#{paqueteCategoriaClienteBean.reset()}" 
+                                    update=":formCrUp"
+                                    icon="ui-icon-cancel" styleClass="separartor_10"  />
+                            <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}"
+                                    actionListener="#{paqueteCategoriaClienteBean.guardar()}"
+                                    process="@form" 
+                                    update=":formTableOperations, :growl,:formCrUp"
+                                    icon="ui-icon-plus" styleClass="separartor_10"  />
+                        </h:panelGroup>
+                    </h:panelGroup>
+                </h:form>
+            </h:panelGroup>
+        </div>
+    </ui:define>
+
+</ui:composition>
+

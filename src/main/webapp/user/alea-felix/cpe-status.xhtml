@@ -1,0 +1,75 @@
+<ui:composition 
+    template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core" 
+    xmlns:sec="http://www.springframework.org/security/tags"
+    xmlns:gos="http://java.sun.com/jsf/composite/components/clientes">
+    
+      <!-- Contenido principal -->
+    <ui:define name="centro">
+        <div class="contenido_principal">
+            
+            <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
+            
+            <f:subview id="pclienteView" rendered="#{not empty cpeStatus.cpesDTO}">
+            	<h2>${msg['es.gossan.gosiblling.felix.estado.cpe.title']}</h2>
+            	
+            	<h:form>
+				    <p:growl id="msgs" showDetail="true" />
+					
+	                <p:panelGrid columns="2" style="width: 100%" columnClasses="ancho_190,">
+	               		<h:outputText value="${msg['es.gossan.gosiblling.felix.estado.cpe.field.serialNumber']}" />
+	                    <h:outputText value="#{cpeStatus.cpesDTO.serial_number}" />
+	                    
+	                    <h:outputText value="${msg['es.gossan.gosiblling.felix.estado.cpe.field.lineProfile']}" />
+	                    <h:outputText value="#{cpeStatus.cpesDTO.line_profile}" />
+	                    
+	                    <h:outputText value="${msg['es.gossan.gosiblling.felix.estado.cpe.field.online']}" />
+	                    <h:outputText value="#{cpeStatus.cpesDTO.online ? 'Sí' : 'No'}" />
+	                    
+	                    <h:outputText value="${msg['es.gossan.gosiblling.felix.estado.cpe.field.oltId']}" />
+	                    <h:outputText value="#{cpeStatus.cpesDTO.olt_id}" />
+	                    
+	                    <h:outputText value="${msg['es.gossan.gosiblling.felix.estado.cpe.field.bandwidthUp']}" />
+	                    <h:outputText value="#{cpeStatus.cpesDTO._extended_status.bandwidth_up.value}">
+	                    	<f:convertNumber pattern="#0.00 #{cpeStatus.cpesDTO._extended_status.bandwidth_up.unit}" />
+						</h:outputText>
+	                    
+	                    <h:outputText value="${msg['es.gossan.gosiblling.felix.estado.cpe.field.bandwidthDown']}" />
+	                    <h:outputText value="#{cpeStatus.cpesDTO._extended_status.bandwidth_down.value}">
+	                    	<f:convertNumber pattern="#0.00 #{cpeStatus.cpesDTO._extended_status.bandwidth_down.unit}" />
+						</h:outputText>
+	                    
+	                    <h:outputText value="${msg['es.gossan.gosiblling.felix.estado.cpe.field.hwXponOntDdmInfoExRxPower']}" />
+	                    <h:outputText value="#{cpeStatus.cpesDTO._extended_status.hwXponOntDdmInfoExRxPower.value}">
+	                    	<f:convertNumber pattern="#0.00 #{cpeStatus.cpesDTO._extended_status.hwXponOntDdmInfoExRxPower.unit}" />
+						</h:outputText>
+	                    
+	                    <h:outputText value="${msg['es.gossan.gosiblling.felix.estado.cpe.field.interface']}" />
+	                    <h:outputText value="#{cpeStatus.cpesDTO._extended_status._interface.value} #{cpeStatus.cpesDTO._extended_status._interface.unit}" />
+						
+						<h:outputText value="${msg['es.gossan.gosiblling.felix.estado.ctir.field.full_name']}" />
+	                    <h:outputText value="#{cpeStatus.ctirDTO.full_name}" />
+	                </p:panelGrid>
+					
+					<c:forEach var="ppg" items="#{cpeStatus.ctirDTO.ppgs}">
+						<h3>PPG #{ppg.id}</h3>
+						<p:panelGrid columns="2" style="width: 100%" columnClasses="ancho_190,">
+							<h:outputText value="${msg['es.gossan.gosiblling.felix.estado.ctir.field.ipv4']}" />
+							<h:outputText value="#{ppg.ipv4}" />
+							
+							<h:outputText value="${msg['es.gossan.gosiblling.felix.estado.ctir.field.services']}" />
+							<h:outputText value="#{ppg.services}" />
+						</p:panelGrid>
+					</c:forEach>
+					
+	                <p:commandButton value="#{msg['es.gossan.core.generic.button.back']}" styleClass="separartor_10" process="@this" action="#{cpeStatus.volver}" immediate="true" icon="ui-icon-close" />
+                </h:form>             
+            </f:subview>
+        </div>
+    </ui:define>
+</ui:composition>

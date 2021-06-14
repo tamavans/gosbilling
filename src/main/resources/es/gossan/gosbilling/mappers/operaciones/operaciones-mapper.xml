@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="es.gossan.gosbilling.operaciones.qe.mapper.OperacionesQEMapper">
+
+    <insert id="save" parameterType="OperacionesQEDTO">
+        INSERT INTO QE_OPERACIONES (
+            COD_CODIGO,
+            COD_OPERACION,
+            COD_PROVISION,
+            COD_SEC,
+            COD_SECUNDARIO,
+            COD_TABLA,
+            FEC_OPERACION,
+            TXT_MENSAJE) 
+        VALUES (
+            #{codCodigo},
+            #{codOperacion, javaType=long,jdbcType=NUMERIC},
+            #{codProvision, javaType=long,jdbcType=NUMERIC},
+            #{codSec, javaType=long,jdbcType=NUMERIC},
+            #{codSecundario},
+            #{codTabla},
+            #{fecOperacion},
+            #{txtMensaje, javaType=String, jdbcType=VARCHAR}
+             )
+    </insert>
+    
+    
+    <update id="rehabilitarAbonado" parameterType="OperacionesQEDTO">
+        UPDATE QE_OPERACIONES 
+                SET COD_OPERACION = #{codOperacion, javaType=long,jdbcType=NUMERIC}
+        WHERE COD_CODIGO = #{codCodigo}
+                AND COD_SEC = #{codSec}
+                AND COD_TABLA = #{codTabla}
+                AND COD_SECUNDARIO = #{codSecundario}
+    </update>
+    
+</mapper>

@@ -1,0 +1,311 @@
+<beans xmlns="http://www.springframework.org/schema/beans" xmlns:sec="http://www.springframework.org/schema/security"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.springframework.org/schema/beans
+          http://www.springframework.org/schema/beans/spring-beans-3.0.xsd
+          http://www.springframework.org/schema/security
+          http://www.springframework.org/schema/security/spring-security-3.1.xsd">
+
+
+    
+
+    <!-- filtros pantallas -->
+    <sec:http use-expressions="true">
+
+
+
+        <!-- filtros -->
+        <sec:intercept-url pattern="/index.xhtml" access="permitAll" />
+
+        <sec:intercept-url pattern="/layout/**" access="permitAll" />
+        <sec:intercept-url pattern="/css/**" access="permitAll" />
+        <sec:intercept-url pattern="/js/**" access="permitAll" />
+        <sec:intercept-url pattern="/img/**" access="permitAll" />
+
+        <sec:intercept-url pattern="/javax.faces.resource/**" access="permitAll" />
+        <sec:intercept-url pattern="/resources/**" access="permitAll" />
+        <!-- public -->
+        <!-- sec:intercept-url pattern="/home.xhtml" access="hasRole('ACCESO')" / -->
+
+        <!-- login -->
+        <sec:intercept-url pattern="/login.xhtml" access="permitAll" />
+        <sec:form-login login-page="/login.xhtml" default-target-url="/user/home.xhtml" />
+        <sec:logout invalidate-session="true" logout-url="/j_spring_security_logout"  logout-success-url="/index.xhtml" delete-cookies="JSESSIONID,tracking_id"  />
+        
+        
+        <!-- control de concurrencia -->
+        <sec:session-management invalid-session-url="/index.xhtml"
+            session-authentication-error-url="/session.error.xhtml" >
+            <sec:concurrency-control
+                max-sessions="1" error-if-maximum-exceeded="true" />
+        </sec:session-management>
+        <sec:custom-filter ref="sessionManagementFilter" before="SESSION_MANAGEMENT_FILTER" />
+
+        
+        <!-- Usuarios -->
+        <!-- <sec:intercept-url pattern="/user/profile-user.xhtml" access="hasRole('ACCESO')" /> -->
+        <sec:intercept-url pattern="/user/gossearch.xhtml"                          access="hasRole('BUSCADOR')" />
+        <sec:intercept-url pattern="/user/clientes/edicion-clientes.xhtml"          access="hasRole('CONSULTA_CLIENTE')" />
+        <sec:intercept-url pattern="/user/clientes/buscar-clientes.xhtml"           access="hasRole('BUSCAR_CLIENTE')" />
+        <sec:intercept-url pattern="/user/clientes/servicios-clientes.xhtml"        access="hasRole('CONSULTA_SERVICIOS')" />
+        <sec:intercept-url pattern="/user/clientes/historico-clientes.xhtml"        access="hasRole('CONSULTA_CLIENTE')" />
+        <sec:intercept-url pattern="/user/clientes/jerarquia-clientes.xhtml"        access="hasRole('CONSULTA_CLIENTE')" />
+        <sec:intercept-url pattern="/user/clientes/configuracion-factura.xhtml"     access="hasRole('CONFIGURACION_FACTURAS')" />
+        <sec:intercept-url pattern="/user/alarmas/buscar-alarmas.xhtml"             access="hasRole('GESTION_ALARMAS')" />
+        <sec:intercept-url pattern="/user/alarmas/editar-alarmas.xhtml"             access="hasRole('GESTION_ALARMAS')" />
+        
+        <sec:intercept-url pattern="/user/alea-felix/cliente-no-registrado.xhtml"       access="hasRole('CONSULTA_CLIENTE')" />
+        <sec:intercept-url pattern="/user/alea-felix/confirmar-accion-felix.xhtml"      access="hasRole('CONSULTA_CLIENTE')" />
+        <sec:intercept-url pattern="/user/alea-felix/modificar-ppg.xhtml"               access="hasRole('CONSULTA_CLIENTE')" />
+        <sec:intercept-url pattern="/user/alea-felix/perfil-cliente.xhtml"              access="hasRole('CONSULTA_CLIENTE')" />
+        <sec:intercept-url pattern="/user/alea-felix/felix-seleccion-servicios.xhtml"   access="hasRole('GESTION_PARAMETROS') and hasRole('ALEA_FELIX')" />
+        
+        
+        <sec:intercept-url pattern="/user/abonados/alta-tvup-emagina.xhtml"         access="hasRole('EMAGINA_TV')" />
+        <sec:intercept-url pattern="/user/abonados/edicion-abonados.xhtml"          access="hasRole('CONSULTA_ABONADO')" />
+        <sec:intercept-url pattern="/user/abonados/historico-abonados.xhtml"        access="hasRole('CONSULTA_ABONADO')" />
+        <sec:intercept-url pattern="/user/abonados/buscar-abonados.xhtml"           access="hasRole('BUSCAR_ABONADO')" />
+        <sec:intercept-url pattern="/user/abonados/alta-telefono-masmovil.xhtml"    access="hasRole('MASMOVIL')" />
+        <sec:intercept-url pattern="/user/abonados/suspension-abonado.xhtml"        access="hasRole('CONSULTA_SUSPENSION')" />
+        <sec:intercept-url pattern="/user/llamadas/consultar-llamadas.xhtml"        access="hasRole('CONSULTA_LLAMADAS')" />
+        <sec:intercept-url pattern="/user/clientes/gestion-documental.xhtml"        access="hasRole('CONSULTA_GESTOR_DOCUMENTAL')" />
+        <sec:intercept-url pattern="/user/clientes/envio-sms-clientes.xhtml"        access="hasRole('ENVIO_SMS')" />
+        
+
+        <sec:intercept-url pattern="/user/facturas/cargos-extras.xhtml"                     access="hasRole('CONSULTA_CARGOS_EXTRA')" />
+        <sec:intercept-url pattern="/user/facturas/facturas-clientes.xhtml"                 access="hasRole('CONSULTA_FACTURA')" />
+        <sec:intercept-url pattern="/user/facturas/descarga-factura.xhtml"                  access="hasRole('CONSULTA_FACTURA')" />
+        <sec:intercept-url pattern="/user/facturas/ver-factura.xhtml"                       access="hasRole('CONSULTA_FACTURA')" />
+        <sec:intercept-url pattern="/user/facturas/factura-inmediata.xhtml"                 access="hasRole('ALTA_FACTURA_INMEDIATA') or  hasRole('EDITAR_FACTURA')" />
+        <sec:intercept-url pattern="/user/facturas/factura-abono.xhtml"                     access="hasRole('GENERAR_ABONO')" />
+        <sec:intercept-url pattern="/user/cobros/gestion-cobros.xhtml"                      access="hasRole('CONSULTA_GESTION_COBROS')" />
+        <sec:intercept-url pattern="/user/facturas/buscar-facturas.xhtml"                   access="hasRole('BUSCAR_FACTURA')" />
+        <sec:intercept-url pattern="/user/facturas/buscar-ciclos.xhtml"                     access="hasRole('GESTION_CICLOS')" />
+        <sec:intercept-url pattern="/user/facturas/modificar-periodos.xhtml"                access="hasRole('GESTION_CICLOS')" />
+        <sec:intercept-url pattern="/user/facturas/alta-ciclos.xhtml"                       access="hasRole('GESTION_CICLOS')" />
+        <sec:intercept-url pattern="/user/facturas/generar-periodos.xhtml"                  access="hasRole('GESTION_CICLOS')" />
+        <sec:intercept-url pattern="/user/cobros/codigo-barras.xhtml"                       access="hasRole('CODIGO_BARRAS')" />
+        <sec:intercept-url pattern="/user/cajas/mis-cajas.xhtml"                            access="hasRole('CAJA')" />
+        <sec:intercept-url pattern="/user/cajas/listar-operaciones.xhtml"                   access="hasRole('CAJA')" />
+        <sec:intercept-url pattern="/user/cajas/cerrar-caja.xhtml"                          access="hasRole('CAJA')" />
+        <sec:intercept-url pattern="/user/facturas/editar-conceptos.xhtml"                  access="hasRole('GESTION_CONCEPTOS')" />
+        <sec:intercept-url pattern="/user/facturas/buscar-conceptos.xhtml"                  access="hasRole('GESTION_CONCEPTOS')" />
+        <sec:intercept-url pattern="/user/facturas/generar-modelo-340.xhtml"                access="hasRole('GENERAR_M340')" />
+        <sec:intercept-url pattern="/user/facturas/descuentos-totales-clientes.xhtml"       access="hasRole('DESCUENTOS_TOTALES')" />
+        <sec:intercept-url pattern="/user/facturas/generar-manual-sii.xhtml"       			access="hasRole('GENERAR_MANUAL_SII')" />
+        <sec:intercept-url pattern="/user/facturas/ver-sii.xhtml"       					access="hasRole('GENERAR_MANUAL_SII')" />
+        <sec:intercept-url pattern="/user/facturas/generar-sii.xhtml"       				access="hasRole('GENERAR_SII')" />
+        <sec:intercept-url pattern="/user/facturas/generar-manual-sii.xhtml"       			access="hasRole('GENERAR_MANUAL_SII')" />
+        
+        <sec:intercept-url pattern="/user/llamadas/cargar-llamadas.xhtml"           access="hasRole('CARGAR_CDRS')" />
+
+        <sec:intercept-url pattern="/user/provision/provision-tvplus.xhtml"              access="hasRole('TVUP')" />
+        <sec:intercept-url pattern="/user/provision/provision-krill.xhtml"               access="hasRole('KRILL')" />
+        <sec:intercept-url pattern="/user/provision/provision-ont-krill.xhtml"           access="hasRole('KRILL')" />
+        <sec:intercept-url pattern="/user/provision/provision-calix.xhtml"               access="hasRole('CALIX')" />
+        <sec:intercept-url pattern="/user/provision/provision-abonado.xhtml"             access="hasRole('PROVISION_SFVIEW')" />
+        <sec:intercept-url pattern="/user/provision/paquete-servicio-golix.xhtml"        access="hasRole('GESTION_SERVICIOS_GOLIX')" />
+        <sec:intercept-url pattern="/user/provision/servicios-ptv-fijo.xhtml"        	 access="hasRole('GESTION_SERVICIOS_PTV_FIJO')" />
+        <sec:intercept-url pattern="/user/provision/servicios-ptv-movil.xhtml"           access="hasRole('GESTION_SERVICIOS_PTV_MOVIL')" />
+        <sec:intercept-url pattern="/user/provision/servicios-ptv-ftth.xhtml"            access="hasRole('GESTION_SERVICIOS_PTV_FTTH')" />
+        
+
+        <sec:intercept-url pattern="/user/provision/provision-mm-newline.xhtml"             access="hasRole('MASMOVIL')" />
+        <sec:intercept-url pattern="/user/provision/provision-mm-query-newline.xhtml"       access="hasRole('MASMOVIL')" />
+        <sec:intercept-url pattern="/user/provision/provision-mm-portline.xhtml"            access="hasRole('MASMOVIL')" />
+        <sec:intercept-url pattern="/user/provision/provision-mm-port-detail.xhtml"         access="hasRole('MASMOVIL')" />
+        <sec:intercept-url pattern="/user/provision/provision-mm-line.xhtml"                access="hasRole('MASMOVIL')" />
+        <sec:intercept-url pattern="/user/provision/provision-mm-port-list.xhtml"           access="hasRole('MASMOVIL_PORT_LIST')" />
+        
+        <sec:intercept-url pattern="/user/mikrokit/provision-mikrokit.xhtml"             access="hasRole('MIKROTIK')" />
+        <sec:intercept-url pattern="/user/mikrokit/provision-mikrokit-wl.xhtml"          access="hasRole('MIKROTIK_WL')" />
+        <sec:intercept-url pattern="/user/mikrokit/provision-mikrokit-hotspot.xhtml"     access="hasRole('MIKROTIK_HOTSPOT')" />
+        
+        
+        <sec:intercept-url pattern="/user/param/manager-country.xhtml"              access="hasRole('GESTION_PARAMETROS')" />
+        <sec:intercept-url pattern="/user/param/manager-province.xhtml"             access="hasRole('GESTION_PARAMETROS')" />
+        <sec:intercept-url pattern="/user/param/manager-town.xhtml"                 access="hasRole('GESTION_PARAMETROS')" />
+        <sec:intercept-url pattern="/user/param/manager-postal-code.xhtml"          access="hasRole('GESTION_PARAMETROS')" />
+        <sec:intercept-url pattern="/user/param/manager-cat-customer.xhtml"         access="hasRole('GESTION_PARAMETROS')" />
+        <sec:intercept-url pattern="/user/param/manager-cc-atrib.xhtml"             access="hasRole('GESTION_PARAMETROS')" />
+        <sec:intercept-url pattern="/user/param/manager-sp-state.xhtml"             access="hasRole('GESTION_PARAMETROS')" />
+        <sec:intercept-url pattern="/user/param/manager-sp-holiday.xhtml"           access="hasRole('GESTION_PARAMETROS')" />
+        <sec:intercept-url pattern="/user/incidencias/manager-sp-resultados.xhtml"  access="hasRole('GESTION_PARAMETROS')" />
+        <sec:intercept-url pattern="/user/param/manager-sp-type.xhtml"              access="hasRole('GESTION_PARAMETROS')" />
+        <sec:intercept-url pattern="/user/param/manager-sp-jobs.xhtml"              access="hasRole('GESTION_PARAMETROS')" />
+        <sec:intercept-url pattern="/user/param/manager-sp-priority.xhtml"          access="hasRole('GESTION_PARAMETROS')" />
+        <sec:intercept-url pattern="/user/param/manager-sp-notif.xhtml"             access="hasRole('GESTION_PARAMETROS')" />
+        <sec:intercept-url pattern="/user/param/manager-sp-allocation.xhtml"        access="hasRole('GESTION_PARAMETROS')" />
+        <sec:intercept-url pattern="/user/param/manager-grp-impress.xhtml"          access="hasRole('GESTION_PARAMETROS')" />
+        <sec:intercept-url pattern="/user/param/manager-sp-mensajes.xhtml"          access="hasRole('GESTION_PARAMETROS')" />
+        <sec:intercept-url pattern="/user/param/manager-sp-atrib-incidencias.xhtml" access="hasRole('GESTION_PARAMETROS')" />
+        <sec:intercept-url pattern="/user/param/editar-forma-pago.xhtml"            access="hasRole('GESTION_PARAMETROS')" />
+        <sec:intercept-url pattern="/user/param/buscar-forma-pago.xhtml"            access="hasRole('GESTION_PARAMETROS')" />
+        <sec:intercept-url pattern="/user/param/manager-tp-query.xhtml"             access="hasRole('GESTION_PARAMETROS')" />
+        <sec:intercept-url pattern="/user/param/manager-ge-bancos.xhtml"            access="hasRole('GESTION_PARAMETROS')" />
+        <sec:intercept-url pattern="/user/param/manager-product.xhtml"              access="hasRole('GESTION_PARAMETROS')" />
+        <sec:intercept-url pattern="/user/param/manager-techno.xhtml"               access="hasRole('GESTION_PARAMETROS')" />
+        <sec:intercept-url pattern="/user/pda/seguimiento.xhtml"                    access="hasRole('PDA_SEGUIMIENTO')" />
+       
+        
+        <sec:intercept-url pattern="/user/param/editar-query.xhtml"                 access="hasRole('GESTION_INFORMES')" />
+        <sec:intercept-url pattern="/user/param/buscar-query.xhtml"                 access="hasRole('GESTION_INFORMES')" />
+        <sec:intercept-url pattern="/user/informes/informes-consultas.xhtml"        access="hasRole('GENERAR_INFORME')" />
+        <sec:intercept-url pattern="/user/informes/descarga-informe.xhtml"          access="hasRole('GENERAR_INFORME')" />
+        
+        <sec:intercept-url pattern="/user/cajas/alta-cajas.xhtml"                  access="hasRole('GESTION_CAJAS')" />
+        <sec:intercept-url pattern="/user/cajas/buscar-cajas.xhtml"                access="hasRole('GESTION_CAJAS')" />
+        <sec:intercept-url pattern="/user/cajas/asociar-usuarios-cajas.xhtml"      access="hasRole('GESTION_CAJAS')" />
+        <sec:intercept-url pattern="/user/cajas/alta-conceptos.xhtml"              access="hasRole('GESTION_CAJAS')" />
+        <sec:intercept-url pattern="/user/cajas/buscar-conceptos-cajas.xhtml"      access="hasRole('GESTION_CAJAS')" />
+        
+        <sec:intercept-url pattern="/user/param/manager-re-report.xhtml"           access="hasRole('GESTION_INFORMES')" />
+        <sec:intercept-url pattern="/user/param/manager-re-report-type.xhtml"      access="hasRole('GESTION_TIPO_INFORME')" />
+        <sec:intercept-url pattern="/user/informes/generar-informes.xhtml"         access="hasRole('GENERAR_INFORME')" />
+        
+        <sec:intercept-url pattern="/user/seafile/editar-seafile.xhtml"            access="hasRole('SEAFILE')" />
+        
+        <sec:intercept-url pattern="/user/abonados/alta-telefono-integracion.xhtml"             access="hasRole('AIRENETWORK')" />
+        <sec:intercept-url pattern="/user/clientes/alta-cliente-aire.xhtml"                     access="hasRole('AIRENETWORK')" />
+        <sec:intercept-url pattern="/user/abonados/documentacion-linea-aire-integracion.xhtml"  access="hasRole('AIRENETWORK')" />
+        <sec:intercept-url pattern="/user/clientes/consulta-portabilidad-fijo-aire.xhtml"       access="hasRole('AIRE_FIJO')" />
+        <sec:intercept-url pattern="/user/abonados/alta-portabilidad-fijo-aire.xhtml"           access="hasRole('AIRE_FIJO')" />
+        
+        <sec:intercept-url pattern="/user/incidencias/buscar-incidencias.xhtml"    access="hasRole('BUSCAR_INCIDENCIAS')" />
+        <sec:intercept-url pattern="/user/incidencias/ma-incidencias.xhtml"        access="hasRole('CONSULTA_INCIDENCIAS')" />
+        <sec:intercept-url pattern="/user/incidencias/descarga-incidencia.xhtml"   access="hasRole('CONSULTA_INCIDENCIAS')" />
+        <sec:intercept-url pattern="/user/incidencias/manager-plantilla.xhtml"     access="hasRole('GESTION_PARAMETROS')" />
+        <sec:intercept-url pattern="/user/incidencias/editar-plantilla.xhtml"      access="hasRole('GESTION_PARAMETROS')" />
+        
+        <sec:intercept-url pattern="/user/almacen/manager-cc-vi-almacen.xhtml"         access="hasRole('CONSULTA_ALMACEN')" />
+        <sec:intercept-url pattern="/user/almacen/manager-cc-vi-articulo.xhtml"        access="hasRole('CONSULTA_ARTICULO')" />
+        <sec:intercept-url pattern="/user/almacen/manager-cc-vi-proveedor.xhtml"       access="hasRole('BUSCAR_PROVEEDOR')" />
+        <sec:intercept-url pattern="/user/almacen/cu-cc-vi-proveedor.xhtml"            access="hasRole('ALTA_PROVEEDOR') or  hasRole('EDITAR_PROVEEDOR')" />
+        <sec:intercept-url pattern="/user/almacen/cu-cc-vi-ordenes.xhtml"              access="hasRole('ALTA_ORDEN_ALMACEN') or  hasRole('ALTA_ORDEN_PROVEEDOR') or  hasRole('EDITAR_ORDEN')" />
+        <sec:intercept-url pattern="/user/almacen/manager-cc-vi-orden.xhtml"           access="hasRole('BUSCAR_ORDEN')" />
+        <sec:intercept-url pattern="/user/almacen/manager-cc-vi-stock.xhtml"           access="hasRole('CONSULTA_STOCK')" />
+        <sec:intercept-url pattern="/user/almacen/edit-cc-vi-stock.xhtml"              access="hasRole('GESTION_STOCK')" />
+        <sec:intercept-url pattern="/user/almacen/cu-cc-vi-stock.xhtml"                access="hasRole('GESTION_STOCK')" />
+        <sec:intercept-url pattern="/user/almacen/manager-cc-cat-articulos.xhtml"      access="hasRole('CONSULTA_ARTICULO')" />
+        <sec:intercept-url pattern="/user/almacen/asignador-articulos-cliente.xhtml"   access="hasRole('ASIGNADOR_ARTICULOS_CLIENTE')" />
+        <sec:intercept-url pattern="/user/almacen/cto-listado-modelos.xhtml"   		   access="hasRole('MANAGER_CTO')" />
+        <sec:intercept-url pattern="/user/almacen/alta-cto.xhtml"                      access="hasRole('MANAGER_CTO')" />
+        <sec:intercept-url pattern="/user/almacen/buscar-cto.xhtml"                    access="hasRole('MANAGER_CTO')" />
+        <sec:intercept-url pattern="/user/almacen/importar-cto.xhtml"                  access="hasRole('MANAGER_CTO')" />
+        <sec:intercept-url pattern="/user/almacen/cto-listado-puertos.xhtml"           access="hasRole('MANAGER_CTO')" />
+        
+        <sec:intercept-url pattern="/user/comercial/ini-crear-paquete.xhtml"                        access="hasRole('CREAR_PAQUETE')" />
+        <sec:intercept-url pattern="/user/comercial/ini-modificar-paquete.xhtml"                    access="hasRole('MODIFICAR_PAQUETE')" />
+        <sec:intercept-url pattern="/user/comercial/ini-eliminar-paquete.xhtml"                     access="hasRole('ELIMINAR_PAQUETE')" />
+        <sec:intercept-url pattern="/user/comercial/paquete-categoria-cliente.xhtml"                access="hasRole('MODIFICAR_PAQUETE')" />
+        <sec:intercept-url pattern="/user/comercial/ini-crear-oferta.xhtml"                         access="hasRole('CREAR_OFERTA')" />
+        <sec:intercept-url pattern="/user/comercial/ini-modificar-servicio.xhtml"                   access="hasRole('MODIFICAR_SERVICIO')" />
+        <sec:intercept-url pattern="/user/tarificacion/ini-crear-descuento-tarifario.xhtml"         access="hasRole('CREAR_DESCUENTO_TARIFARIO')" />
+        <sec:intercept-url pattern="/user/tarificacion/ini-modificar-descuento-tarifario.xhtml"     access="hasRole('MODIFICAR_DESCUENTO_TARIFARIO')" />
+        <sec:intercept-url pattern="/user/tarificacion/buscar-plan-tarifarios.xhtml"                access="hasRole('BUSCAR_PLAN_TARIFARIO')" />
+        <sec:intercept-url pattern="/user/tarificacion/editar-plan-tarifarios.xhtml"                access="hasRole('EDITAR_PLAN_TARIFARIO')" />
+        <sec:intercept-url pattern="/user/tarificacion/manager-ptarif-dtarif-servicios.xhtml"       access="hasRole('GESTION_PARAMETROS')" />
+        <sec:intercept-url pattern="/user/comercial/eliminar-servicio.xhtml"                        access="hasRole('ELIMINAR_SERVICIO')" />
+        <sec:intercept-url pattern="/user/comercial/cu-comercial.xhtml"                             access="hasRole('ALTA_COMERCIAL') or hasRole('EDITAR_COMERCIAL')" />
+        <sec:intercept-url pattern="/user/comercial/manager-comercial.xhtml"                        access="hasRole('BUSCAR_COMERCIAL')" />
+        <sec:intercept-url pattern="/user/comercial/cu-plan-comisiones.xhtml"                       access="hasRole('ALTA_PLAN_COMISIONES') or hasRole('EDITAR_PLAN_COMISIONES')" />
+        <sec:intercept-url pattern="/user/comercial/manager-plan-comisiones.xhtml"                  access="hasRole('BUSCAR_PLAN_COMISIONES')" />
+        <sec:intercept-url pattern="/user/comercial/manager-rango-comisiones.xhtml"                 access="hasRole('EDITAR_RAGNOS_COMISIONES')" />
+        <sec:intercept-url pattern="/user/incidencias/manager-paquete-incidencia.xhtml"             access="hasRole('PAQUETE_INCIDENCIA')" />
+        <sec:intercept-url pattern="/user/comercial/manager-penalizaciones.xhtml"             		access="hasRole('MANAGER_PENALIZACIONES')" />
+        <sec:intercept-url pattern="/user/comercial/search-penalizaciones.xhtml"             		access="hasRole('MANAGER_PENALIZACIONES')" />
+                                        
+        <sec:intercept-url pattern="/user/comunicaciones/mostrar-avisos.xhtml"      access="hasRole('COMUNICACIONES')" />
+        <sec:intercept-url pattern="/user/comunicaciones/lanzar-procesos.xhtml"     access="hasRole('COMUNICACIONES')" />
+
+        <sec:intercept-url pattern="/user/callcenter/seleccionar-asistente.xhtml"           access="hasRole('ASISTENTE_CALL_CENTER')" />
+        <sec:intercept-url pattern="/user/callcenter/vista-asistente.xhtml"                 access="hasRole('ASISTENTE_CALL_CENTER')" />
+        <sec:intercept-url pattern="/user/callcenter/cliente-potencial.xhtml"               access="hasRole('ASISTENTE_CALL_CENTER')" />
+        <sec:intercept-url pattern="/user/callcenter/editar-black-list.xhtml"               access="hasRole('GESTION_PARAMETROS')" />
+        <sec:intercept-url pattern="/user/callcenter/manager-black-list.xhtml"              access="hasRole('GESTION_PARAMETROS')" />
+        <sec:intercept-url pattern="/user/callcenter/editar-pantalla-asistente.xhtml"       access="hasRole('GESTION_PARAMETROS')" />
+        <sec:intercept-url pattern="/user/callcenter/manager-asistente.xhtml"               access="hasRole('GESTION_PARAMETROS')" />
+        <sec:intercept-url pattern="/user/callcenter/editar-asistente.xhtml"                access="hasRole('GESTION_PARAMETROS')" />
+        
+        <sec:intercept-url pattern="/user/general/procesos-sistema.xhtml"           access="hasRole('PROCESOS_SISTEMA')" />
+        <sec:intercept-url pattern="/user/general/recepcion-csb.xhtml"              access="hasRole('PROCESOS_SISTEMA')" />
+        <sec:intercept-url pattern="/user/general/proceso-verificacion.xhtml"       access="hasRole('PROCESO_VERIFICACION')" />
+                
+        <sec:intercept-url pattern="/user/param/gs-param.xhtml"                     access="hasRole('PARAMETROS_SISTEMA')" />
+        <sec:intercept-url pattern="/user/**"                                       access="isAuthenticated() and hasRole('ACCESO')" />
+        
+        <!-- componentes -->
+        <sec:intercept-url pattern="/resources/components/**"                       access="isAuthenticated() and hasRole('ACCESO')" />
+        
+        <!-- Administración -->
+        <sec:intercept-url pattern="/admin/system-state.xhtml"                      access="hasRole('CONSULTA_DATOS_SISTEMA')" />
+        <sec:intercept-url pattern="/admin/pool-state.xhtml"                        access="hasRole('PARAMETROS_SISTEMA')" />
+        <sec:intercept-url pattern="/admin/front-end-mail.xhtml"                    access="hasRole('PARAMETROS_SISTEMA')" />
+        <sec:intercept-url pattern="/admin/index-data.xhtml"                        access="hasRole('INDEXACION')" />
+        <sec:intercept-url pattern="/admin/cu-user.xhtml"                           access="hasRole('GESTION_USUARIOS')" />
+        <sec:intercept-url pattern="/admin/manager-user.xhtml"                      access="hasRole('GESTION_USUARIOS')" />
+        <sec:intercept-url pattern="/admin/rules-user.xhtml"                        access="hasRole('GESTION_USUARIOS')" />
+        <sec:intercept-url pattern="/admin/manager-groups.xhtml"                    access="hasRole('GESTION_PERMISOS')" />
+        <sec:intercept-url pattern="/admin/manager-user-domain.xhtml"               access="hasRole('GESTION_USUARIOS')" />
+        <sec:intercept-url pattern="/admin/manager-package-domain.xhtml"            access="hasRole('GESTION_USUARIOS')" />
+        <sec:intercept-url pattern="/admin/manager-domain.xhtml"                    access="hasRole('GESTION_PERMISOS')" />
+        <sec:intercept-url pattern="/admin/manager-themes.xhtml"                    access="hasRole('CAMBIAR_TEMA')" />
+        <sec:intercept-url pattern="/admin/**"                                      access="isAuthenticated() and hasRole('ACCESO')" />
+        
+
+    
+        <!-- sec:intercept-url pattern="/**" access="denyAll" /-->
+    </sec:http>
+
+    <!-- manejo de session -->
+    <bean id="sessionManagementFilter" class="org.springframework.security.web.session.SessionManagementFilter">
+        <constructor-arg name="securityContextRepository" ref="httpSessionSecurityContextRepository" />
+        <property name="invalidSessionStrategy" ref="jsfRedirectStrategy" />
+    </bean>
+ 
+    <bean id="jsfRedirectStrategy" class="es.gossan.core.jsf.listener.JSFRedirectStrategy">
+        <property name="invalidSessionUrl" value="/index.xhtml" />
+    </bean>
+ 
+    <bean id="httpSessionSecurityContextRepository" class="org.springframework.security.web.context.HttpSessionSecurityContextRepository"/>
+ 
+
+    <!-- Autenticación -->
+    <sec:authentication-manager alias="authenticationManager">
+        <sec:authentication-provider user-service-ref='gossanUserDetailsManager'>
+            <!-- sec:password-encoder hash="sha"> <sec:salt-source user-property="username" /> </sec:password-encoder -->
+        </sec:authentication-provider>
+    </sec:authentication-manager>
+
+    <bean id="gossanUserDetailsManager" class="es.gossan.core.security.db.bean.GossanUserDetailsManager">
+        <property name="dataSource" ref="securityDataSource" />
+        <property name="groupAuthoritiesByUsernameQuery"
+            value="SELECT g.id, g.group_name, ga.authority FROM groups g, group_members gm, group_authorities ga WHERE gm.username = ? AND g.id = ga.group_id AND g.id = gm.group_id " />
+        <property name="authoritiesByUsernameQuery" value="SELECT ua.USERNAME, ua.AUTHORITY  FROM AUTHORITIES ua WHERE ua.username = ? " />
+        <property name="usersByUsernameQuery"
+            value="SELECT username, password, enabled, datasource, personalname FROM users WHERE username = ? " />
+    </bean>
+
+
+    <!-- NOTAS spring expression -->
+
+    <!-- hasRole([role]) Returns true if the current principal has the specified role. -->
+
+    <!-- hasAnyRole([role1,role2]) Returns true if the current principal has any of the supplied roles (given as a comma-separated 
+        list of strings) -->
+
+    <!-- principal Allows direct access to the principal object representing the current user -->
+
+    <!-- authentication Allows direct access to the current Authentication object obtained from the SecurityContext -->
+
+    <!-- permitAll Always evaluates to true -->
+
+    <!-- denyAll Always evaluates to false -->
+
+    <!-- isAnonymous() Returns true if the current principal is an anonymous user -->
+
+    <!-- isRememberMe() Returns true if the current principal is a remember-me user -->
+
+    <!-- isAuthenticated() Returns true if the user is not anonymous -->
+
+    <!-- isFullyAuthenticated() Returns true if the user is not an anonymous or a remember-me user -->
+</beans>   

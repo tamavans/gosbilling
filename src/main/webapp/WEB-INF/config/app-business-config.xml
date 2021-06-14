@@ -1,0 +1,1603 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
+    
+	<!-- Factoría para el servicio de Golix -->
+	<bean id="golixConnectionFactory" class="es.gossan.core.spring.factory.GolixConnectionFactory"/>
+	<bean id="golixConnector" factory-bean="golixConnectionFactory" factory-method="connection" scope="prototype"/>
+    
+    <!-- Factoría para el servicio de PTV móvil -->
+	<bean id="pTVConnectionFactory" class="es.gossan.core.spring.factory.PTVConnectionFactory"/>
+	<bean id="pTVConnector" factory-bean="pTVConnectionFactory" factory-method="connection" scope="prototype"/>
+    
+    <!-- Factoría para el servicio de PTV ftth -->
+    <bean id="pTVFtthConnectionFactory" class="es.gossan.core.spring.factory.PTVFtthConnectionFactory"/>
+	<bean id="pTVFtthConnector" factory-bean="pTVFtthConnectionFactory" factory-method="connection" scope="prototype"/>
+    
+    <bean id="gossanMQConnectionFactory" class="es.gossan.core.spring.factory.GossanMQConnectionFactory"/>
+    <bean id="gossanMQConnector" factory-bean="gossanMQConnectionFactory" factory-method="connection" scope="prototype"/>
+
+    <bean id="gossanBEConnectionFactory" class="es.gossan.core.spring.factory.GossanBEConnectionFactory"/>
+    <bean id="gossanBEConnector" factory-bean="gossanBEConnectionFactory" factory-method="connection" scope="prototype"/>
+    
+    <bean id="gossanIntranetConnectionFactory" class="es.gossan.core.spring.factory.GossanIntranetConnectionFactory"/>
+    <bean id="gossanIntranetConnector" factory-bean="gossanIntranetConnectionFactory" factory-method="connection" scope="prototype"/>
+    
+    <bean id="gossanObjectMapperConfigFactory" class="es.gossan.core.spring.factory.GossanObjectMapperConfigFactory"/>
+    <bean id="objectMapper" factory-bean="gossanObjectMapperConfigFactory" factory-method="create"/>
+
+    <bean id="cacheGSParamFactory" class="es.gossan.core.spring.factory.CacheGSParamFactory" />
+    <bean id="cacheGSParamService" factory-bean="cacheGSParamFactory" factory-method="instanceCacheOfSession" scope="prototype"/>
+    
+    <bean id="paramGSBusiness" class="es.gossan.gosbilling.param.gs.business.ParamGSBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="paramGSDAO" />
+        <property name="cacheGSParamService" ref="cacheGSParamService" />
+    </bean>
+    
+<!--     <bean id="cacheGSParamService" class="es.gossan.gosbilling.param.gs.business.CacheGSParamService"  -->
+<!--              scope="singleton" >  -->
+<!--     </bean> -->
+    
+    <!-- PARAMETRIZACION -->
+    <bean id="paisGEBusiness" class="es.gossan.gosbilling.direccion.ge.business.PaisGEBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" 			ref="paisGEDAO" />
+            <property name="sshBusiness" 	ref="sshBusiness" />
+    </bean>
+    
+    <bean id="zonaImpositivaBIBusiness" class="es.gossan.gosbilling.facturas.bi.business.ZonaImpositivaBIBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="zonaImpositivaBIDTO" />
+    </bean>
+    
+    <bean id="zonaImpositivaProvinciaBIBusiness" class="es.gossan.gosbilling.facturas.bi.business.ZonaImpositivaProvinciaBIBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="zonaImpositivaProvinciaBIDTO" />
+    </bean>
+    
+    <bean id="provinciaGEBusiness" class="es.gossan.gosbilling.direccion.ge.business.ProvinciaGEBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao"                                    ref="provinciaGEDAO" />
+            <property name="zonaImpositivaProvinciaBIBusiness"      ref="zonaImpositivaProvinciaBIBusiness" />
+            <property name="zonaImpositivaBIBusiness"               ref="zonaImpositivaBIBusiness" />
+            <property name="sshBusiness"                            ref="sshBusiness" />
+    </bean>
+    
+    <bean id="localidadGEBusiness" class="es.gossan.gosbilling.direccion.ge.business.LocalidadGEBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao"            ref="localidadGEDAO" />
+            <property name="sshBusiness"    ref="sshBusiness" />
+            <property name="codigoPostalGEBusiness"    ref="codigoPostalGEBusiness" />
+    </bean>
+    
+    <bean id="bancosGEBusiness" class="es.gossan.gosbilling.ge.business.BancosGEBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="bancosGEDAO" />
+    </bean>
+    
+    <bean id="tecnologiaGEBusiness" class="es.gossan.gosbilling.ge.business.TecnologiaGEBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="tecnologiaGEDAO" />
+            <property name="tecnologiaAtributoGEBusiness" ref="tecnologiaAtributoGEBusiness" />
+    </bean>
+    
+    <bean id="tecnologiaAtributoGEBusiness" class="es.gossan.gosbilling.ge.business.TecnologiaAtributoGEBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="tecnologiaAtributoGEDAO" />
+    </bean>
+    
+    <bean id="atributosCCBusiness" class="es.gossan.gosbilling.param.cc.business.AtributosBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="atributosCCDAO" />
+    </bean>
+    
+    <bean id="catClienteBusiness" class="es.gossan.gosbilling.param.cc.business.CATClienteBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="catClienteDAO" />
+    </bean>
+    
+    <bean id="grpImpresionBusiness" class="es.gossan.gosbilling.param.cc.business.GRPImpresionBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="grpImpresionDAO" />
+    </bean>
+    
+    <bean id="estadosSPBusiness" class="es.gossan.gosbilling.param.sp.business.EstadosSPBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="estadosSPDAO" />
+    </bean>
+    
+    <bean id="tiposSPBusiness" class="es.gossan.gosbilling.param.sp.business.TiposSPBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="tiposSPDAO" />
+    </bean>
+    
+    <bean id="trabajosSPBusiness" class="es.gossan.gosbilling.param.sp.business.TrabajosSPBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao"                        ref="trabajosSPDAO" />
+            <property name="relTipoTrabajoSPBusiness"   ref="relTipoTrabajoSPBusiness" />
+    </bean>
+    
+    <bean id="relTipoTrabajoSPBusiness" class="es.gossan.gosbilling.param.sp.business.RelTipoTrabajoSPBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="relTipoTrabajoSPDAO" />
+    </bean>
+    
+    <bean id="relTipoResultadoSPBusiness" class="es.gossan.gosbilling.param.sp.business.RelTipoResultadoSPBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="relTipoResultadoSPDAO" />
+    </bean>
+    
+    <bean id="prioridadesSPBusiness" class="es.gossan.gosbilling.param.sp.business.PrioridadesSPBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="prioridadesSPDAO" />
+    </bean>
+    
+    <bean id="notificacionesSPBusiness" class="es.gossan.gosbilling.param.sp.business.NotificacionesSPBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="notificacionesSPDAO" />
+    </bean>
+    
+    <bean id="asignacionesSPBusiness" class="es.gossan.gosbilling.param.sp.business.AsignacionesSPBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="asignacionesSPDAO" />
+    </bean>
+    
+    <bean id="asignacionesUsuariosSPBusiness" class="es.gossan.gosbilling.param.sp.business.AsignacionesUsuariosSPBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="asignacionesUsuariosSPDAO" />
+    </bean>
+    
+    <bean id="mensajesSPBusiness" class="es.gossan.gosbilling.param.sp.business.MensajesSPBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="mensajesSPDAO" />
+    </bean>
+    
+    <bean id="tipoInformeREBusiness" class="es.gossan.gosbilling.param.re.business.TipoInformeREBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="tipoInformeREDAO" />
+    </bean>
+    
+    <bean id="informesREBusiness" class="es.gossan.gosbilling.param.re.business.InformesREBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="informesREDAO" />
+            <property name="bkInformesREBusiness" ref="bkInformesREBusiness" />
+    </bean>
+    
+    <bean id="bkInformesREBusiness" class="es.gossan.gosbilling.param.re.business.BKInformesREBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="bkInformesREDAO" />
+    </bean>
+    
+    <bean id="impuestoBIBusiness" class="es.gossan.gosbilling.facturas.bi.business.ImpuestoBIBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="impuestoBIDAO" />
+    </bean>
+    
+    <bean id="conceptosBIBusiness" class="es.gossan.gosbilling.facturas.bi.business.ConceptosBIBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao"                            ref="conceptosBIDAO" />
+            <property name="grpServicioConceptoBusiness"    ref="grpServicioConceptoBusiness" />
+            <property name="paramGSBusiness"                ref="paramGSBusiness" />
+            <property name="sshBusiness"                	ref="sshBusiness" />
+    </bean>
+    
+    <bean id="abonadosBIBusiness" class="es.gossan.gosbilling.facturas.bi.business.AbonadosBIBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="abonadosBIDAO" />
+            <property name="abonadosServicioBIBusiness"     ref="abonadosServicioBIBusiness" />
+            <property name="clientesBIBusiness"             ref="clientesBIBusiness" />
+            <property name="abonadosDescTarifCCBusiness"    ref="abonadosDescTarifCCBusiness" />
+    </bean>
+    
+    <bean id="abonadosServicioBIBusiness" class="es.gossan.gosbilling.facturas.bi.business.AbonadosServicioBIBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="abonadosServicioBIDAO" />
+            <property name="serviciosMKBusiness" ref="serviciosMKBusiness" />
+    </bean>
+    
+    <bean id="ivAlmacenCCBusiness" class="es.gossan.gosbilling.almacen.cc.business.IVAlmacenCCBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="ivAlmacenCCDAO" />
+    </bean>
+    
+    <bean id="ivArticulosCCBusiness" class="es.gossan.gosbilling.almacen.cc.business.IVArticulosCCBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="ivArticulosCCDAO" />
+            <property name="datosGeneralesBIBusiness" ref="datosGeneralesBIBusiness" />
+            <property name="conceptosBIBusiness" ref="conceptosBIBusiness" />
+            <property name="paramGSBusiness" ref="paramGSBusiness" />
+    </bean>
+    
+    <bean id="ivOrdenListaCCBusiness" class="es.gossan.gosbilling.almacen.cc.business.IVOrdenListaCCBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="ivOrdenListaCCDAO" />
+            <property name="ivStocksCCBusiness" ref="ivStocksCCBusiness" />
+    </bean>
+    
+    <bean id="ivOrdenesCCBusiness" class="es.gossan.gosbilling.almacen.cc.business.IVOrdenesCCBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="ivOrdenesCCDAO" />
+            <property name="ivAlmacenCCBusiness" ref="ivAlmacenCCBusiness" />
+            <property name="ivProveedorCCBusiness" ref="ivProveedorCCBusiness" />
+            <property name="ivOrdenListaCCBusiness" ref="ivOrdenListaCCBusiness" />
+            <property name="clienteCCBusiness" ref="clienteCCBusiness" />
+            <property name="ivStocksCCBusiness" ref="ivStocksCCBusiness" />
+            <property name="ivArticulosCCBusiness" ref="ivArticulosCCBusiness" />
+    </bean>
+    
+    <bean id="ivProveedorCCBusiness" class="es.gossan.gosbilling.almacen.cc.business.IVProveedorCCBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="ivProveedorCCDAO" />
+            <property name="direccionCCBusiness" ref="direccionCCBusiness" />
+    </bean>
+    
+    <bean id="ivStocksCCBusiness" class="es.gossan.gosbilling.almacen.cc.business.IVStocksCCBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="ivStocksCCDAO" />
+            <property name="ivArticulosCCBusiness" ref="ivArticulosCCBusiness" />
+            <property name="ivStocksAtributosCCBusiness" ref="ivStocksAtributosCCBusiness"/>
+    </bean>
+    
+     <bean id="ivStocksAtributosCCBusiness" class="es.gossan.gosbilling.almacen.cc.business.IVStocksAtributosCCBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="ivStocksAtributosCCDAO" />
+            <property name="ivOrdenesCCDAO" ref="ivOrdenesCCDAO" />
+            <property name="ivOrdenListaCCDAO" ref="ivOrdenListaCCDAO" />
+            <property name="paramGSBusiness" ref="paramGSBusiness" />
+    </bean>
+    
+    <!-- Direcciones -->
+    <bean id="callCallesCCBusiness" class="es.gossan.gosbilling.direccion.cc.business.CallCallesCCBusiness" 
+            scope="prototype" init-method="init">
+            <property name="dao" ref="callCallesCCDAO" />
+    </bean>
+    
+    <bean id="callejeroCCBusiness" class="es.gossan.gosbilling.direccion.cc.business.CallejeroCCBusiness"  
+            scope="prototype" init-method="init">
+            <property name="dao" ref="callejeroCCDAO" />
+    </bean>
+    
+    <bean id="direccionCCBusiness" class="es.gossan.gosbilling.direccion.cc.business.DireccionCCBusiness"
+           scope="prototype" init-method="init">
+            <property name="dao" ref="direccionCCDAO" />
+            <property name="codigoPostalGEBusiness" ref="codigoPostalGEBusiness" />
+    </bean>
+    
+    <bean id="tipoCalleCCBusiness" class="es.gossan.gosbilling.direccion.cc.business.TipoCalleCCBusiness"
+           scope="prototype" init-method="init">
+            <property name="dao" ref="tipoCalleCCDAO" />
+    </bean>
+    
+    <bean id="tipoDireccionCCBusiness" class="es.gossan.gosbilling.direccion.cc.business.TipoDireccionCCBusiness"
+           scope="prototype" init-method="init">
+            <property name="dao" ref="tipoDireccionCCDAO" />
+    </bean>
+    
+    <bean id="clienteCCBusiness" class="es.gossan.gosbilling.clientes.cc.business.ClienteCCBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao"                            ref="clienteCCDAO" />
+            <property name="direccionClienteCCBusiness"     ref="direccionClienteCCBusiness" />
+            <property name="clienteAtributoCCBusiness"      ref="clienteAtributoCCBusiness" />
+            <property name="ivStocksAtributosCCBusiness"    ref="ivStocksAtributosCCBusiness" />
+            <property name="logCCBusiness"                  ref="logCCBusiness" />
+            <property name="gosLuceneBusiness"              ref="gosLuceneBusiness" />
+            <property name="contextoValidacion"             ref="contextoValidacion" />
+            <property name="clientesBIBusiness"             ref="clientesBIBusiness" />
+            <property name="operacionesLogGEBusiness"       ref="operacionesLogGEBusiness" />
+            <property name="tipoCalleCCBusiness"            ref="tipoCalleCCBusiness" />
+            <property name="paramGSBusiness"                ref="paramGSBusiness" />
+            <property name="referenciasRemesaCOBusiness"    ref="referenciasRemesaCOBusiness" />
+            <property name="alarmasRABusiness"              ref="alarmasRABusiness" />
+            <property name="formaPagoCOBusiness"            ref="formaPagoCOBusiness" />
+            <property name="carteraCOBusiness"              ref="carteraCOBusiness" />
+            <property name="userIntranetBusiness"			ref="userIntranetBusiness" />
+            <property name="messageMQBusiness"				ref="messageMQBusiness" />
+    </bean>
+    
+    <bean id="clienteCheckDomainBusiness" class="es.gossan.gosbilling.clientes.cc.business.ClienteCheckDomainBusiness"
+        scope="prototype">
+        <property name="dao"                            ref="clienteCCDAO" />
+    </bean>
+    
+    <bean id="direccionClienteCCBusiness" class="es.gossan.gosbilling.clientes.cc.business.DireccionClienteCCBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="direccionClienteCCDAO" />
+            <property name="direccionCCBusiness" ref="direccionCCBusiness" />
+    </bean>
+    
+    <bean id="abonadosCCBusiness" class="es.gossan.gosbilling.abonado.cc.business.AbonadosCCBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao"                                ref="abonadosCCDAO" />
+            <property name="direccionCCBusiness"                ref="direccionCCBusiness" />
+            <property name="logCCBusiness"                      ref="logCCBusiness" />
+            <property name="abonadoAtributoCCBusiness"          ref="abonadoAtributoCCBusiness" />
+            <property name="abonadoServicioCCBusiness"          ref="abonadoServicioCCBusiness" />
+            <property name="abonadoArticuloCCBusiness"          ref="abonadoArticuloCCBusiness" />
+            <property name="ivOrdenesCCBusiness"                ref="ivOrdenesCCBusiness" />
+            <property name="ivStocksAtributosCCBusiness"        ref="ivStocksAtributosCCBusiness" />
+            <property name="gosLuceneBusiness"                  ref="gosLuceneBusiness" />
+            <property name="abonadosDescTarifCCBusiness"        ref="abonadosDescTarifCCBusiness" />
+            <property name="llamadaCableMovilRABusiness"        ref="llamadaCableMovilRABusiness" />
+            <property name="anomaliaRABusiness"                 ref="anomaliaRABusiness" />
+            <property name="abonadoObsCCBusiness"               ref="abonadoObsCCBusiness" />
+            <property name="abonadosServicioBIBusiness"         ref="abonadosServicioBIBusiness" />
+            <property name="cargosBIBusiness"                   ref="cargosBIBusiness" />
+            <property name="llamadaRABusiness"                  ref="llamadaRABusiness" />
+            <property name="abonadosBIBusiness"                 ref="abonadosBIBusiness" />
+            <property name="acumuladoRABusiness"                ref="acumuladoRABusiness" />
+            <property name="incidenciasSPBusiness"              ref="incidenciasSPBusiness" />
+            <property name="contextoValidacion"                 ref="contextoValidacion" />
+            <property name="contextoAccion"                     ref="contextoAccion" />
+            <property name="abonadoConsumoMinimoCCBusiness"     ref="abonadoConsumoMinimoCCBusiness" />
+            <property name="paramGSBusiness"                    ref="paramGSBusiness" />
+            <property name="operacionesLogGEBusiness"           ref="operacionesLogGEBusiness" />
+            <property name="periodosBIBusiness"                 ref="periodosBIBusiness" />
+            <property name="alarmasRABusiness"                  ref="alarmasRABusiness" />
+            <property name="ivArticulosCCBusiness"              ref="ivArticulosCCBusiness" />
+            <property name="agrupacionesMKBusiness"             ref="agrupacionesMKBusiness" />
+            <property name="accionesProgramadasPRBusiness"      ref="accionesProgramadasPRBusiness" />
+            <property name="ivCTOAbonadoCCBusiness"      		ref="ivCTOAbonadoCCBusiness" />
+            <property name="penalizacionAbonadoCCBusiness"      ref="penalizacionAbonadoCCBusiness" />
+            <property name="clientesBIBusiness"      			ref="clientesBIBusiness" />
+            <property name="facturaBIBusiness"      			ref="facturaBIBusiness" />
+            <property name="messageMQBusiness"      			ref="messageMQBusiness" />
+            
+    </bean>
+    
+    
+    <bean id="createAteneaFactory" class="es.gossan.gosbilling.integration.atenea.CreateAteneaFactoryImpl"  scope="prototype">
+        <property name="paramGSBusiness" ref="paramGSBusiness" />
+    </bean>
+    
+    <bean id="abonadoObsCCBusiness" class="es.gossan.gosbilling.abonado.cc.business.AbonadoObsCCBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="abonadoObsCCDAO" />
+    </bean>
+    
+    <bean id="abonadosDescTarifCCBusiness" class="es.gossan.gosbilling.abonado.cc.business.AbonadosDescTarifCCBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="abonadosDescTarifCCDAO" />
+    </bean>
+    
+    <!-- logger -->
+    <bean id="logCCBusiness" class="es.gossan.gosbilling.log.cc.business.LogCCBusiness" 
+            scope="prototype" init-method="init">
+            <property name="dao" ref="logCCDAO" />
+    </bean>
+    
+    <bean id="tipoIdentificadorCCBusiness" class="es.gossan.gosbilling.clientes.cc.business.TipoIdentificadorCCBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="tipoIdentificadorCCDAO" />
+    </bean>
+    
+    <bean id="formaPagoCOBusiness" class="es.gossan.gosbilling.co.business.FormaPagoCOBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="formaPagoCODAO" />
+    </bean>
+    
+    <bean id="catImpositivaBIBusiness" class="es.gossan.gosbilling.facturas.bi.business.CatImpositivaBIBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="catImpositivaBIDAO" />
+    </bean>
+    
+    <bean id="ciclosBIBusiness" class="es.gossan.gosbilling.facturas.bi.business.CiclosBIBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="ciclosBIDAO" />
+    </bean>
+    
+    <bean id="tipoImpresionGEBusiness" class="es.gossan.gosbilling.ge.business.TipoImpresionGEBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="tipoImpresionGEDAO" />
+    </bean>
+    
+    <bean id="clienteAtributoCCBusiness" class="es.gossan.gosbilling.clientes.cc.business.ClienteAtributoCCBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="clienteAtributoCCDAO" />
+    </bean>
+    
+    <bean id="planTarifRABusiness" class="es.gossan.gosbilling.tarificacion.ra.business.PlanTarifRABusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao"                        ref="planTarifRADAO" />
+            <property name="carrierRABusiness"          ref="carrierRABusiness" />
+            <property name="asigImportesRABusiness"     ref="asigImportesRABusiness" />
+            <property name="vigenciaImportesRABusiness" ref="vigenciaImportesRABusiness" />
+            <property name="excelFacade"                ref="excelFacade" />
+    </bean>
+    
+    <bean id="patDescuLlamMKRABusiness" class="es.gossan.gosbilling.tarificacion.ra.business.PatDescuLlamMKRABusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="patDescuLlamMKRADAO" />
+            <property name="descuLlamadaMKRABusiness" ref="descuLlamadaMKRABusiness" />
+    </bean>
+    
+    <bean id="tipPlanTarifRABusiness" class="es.gossan.gosbilling.tarificacion.ra.business.TipPlanTarifRABusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="tipPlanTarifRADAO" />
+    </bean>
+    
+    <bean id="bolsasMKRABusiness" class="es.gossan.gosbilling.tarificacion.ra.business.BolsasMKRABusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="bolsasMKRADAO" />
+    </bean>
+    
+    <bean id="descuLlamadaMKRABusiness" class="es.gossan.gosbilling.tarificacion.ra.business.DescuLlamadaMKRABusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="descuLlamadaMKRADAO" />
+            <property name="bolsasMKRABusiness" ref="bolsasMKRABusiness" />
+    </bean>
+    
+    <bean id="asigImportesRABusiness" class="es.gossan.gosbilling.tarificacion.ra.business.AsigImportesRABusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="asigImportesRADAO" />
+            <property name="redondeoRABusiness" ref="redondeoRABusiness" />
+            <property name="logCCBusiness" ref="logCCBusiness" />
+    </bean>
+     
+    <bean id="vigenciaImportesRABusiness" class="es.gossan.gosbilling.tarificacion.ra.business.VigenciaImportesRABusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="vigenciaImportesRADAO" />
+    </bean>
+    
+    <bean id="clienteFacturasCCBusiness" class="es.gossan.gosbilling.clientes.cc.business.ClienteFacturasCCBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="clienteFacturasCCDAO" />
+            <property name="referenciasRemesaCOBusiness" ref="referenciasRemesaCOBusiness" />
+    </bean>
+    
+    <bean id="productoGEBusiness" class="es.gossan.gosbilling.ge.business.ProductoGEBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="productoGEDAO" />
+    </bean>
+    
+    <bean id="motivosOperGEBusiness" class="es.gossan.gosbilling.ge.business.MotivosOperGEBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="motivosOperGEDAO" />
+    </bean>
+    
+    <bean id="abonadoAtributoCCBusiness" class="es.gossan.gosbilling.abonado.cc.business.AbonadoAtributoCCBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="abonadoAtributoCCDAO" />
+    </bean>
+    
+    <bean id="paquetesMKBusiness" class="es.gossan.gosbilling.comercial.mk.business.PaquetesMKBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="paquetesMKDAO" />
+            <property name="paqueteServicioMKBusiness"      ref="paqueteServicioMKBusiness" />
+            <property name="paqueteAgrupacionesMKBusiness"  ref="paqueteAgrupacionesMKBusiness" />
+            <property name="paqueteGRPImpresionMKBusiness"  ref="paqueteGRPImpresionMKBusiness" />
+            <property name="paqueteIncidenciaMKBusiness"    ref="paqueteIncidenciaMKBusiness" />
+            <property name="paqueteDominioMKBusiness"    	ref="paqueteDominioMKBusiness" />
+    </bean>
+    
+    <bean id="paqueteRelacionMKBusiness" class="es.gossan.gosbilling.comercial.mk.business.PaqueteRelacionMKBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="paqueteRelacionMKDAO" />
+    </bean>
+    
+    <bean id="paqueteIncidenciaMKBusiness" class="es.gossan.gosbilling.comercial.mk.business.PaqueteIncidenciaMKBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="paqueteIncidenciaMKDAO" />
+    </bean>
+    
+    <bean id="serviciosMKBusiness" class="es.gossan.gosbilling.comercial.mk.business.ServiciosMKBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao"                            ref="serviciosMKDAO" />
+            <property name="conceptosBIBusiness"            ref="conceptosBIBusiness" />
+            <property name="datosGeneralesBIBusiness"       ref="datosGeneralesBIBusiness" />
+            <property name="cuadrantesDescuentoMKBusiness"  ref="cuadrantesDescuentoMKBusiness" />
+            <property name="paramGSBusiness"                ref="paramGSBusiness" />
+            <property name="logCCBusiness"                  ref="logCCBusiness" />
+    </bean>
+    
+    <bean id="paqueteServicioMKBusiness" class="es.gossan.gosbilling.comercial.mk.business.PaqueteServicioMKBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="paqueteServicioMKDAO" />
+            <property name="serviciosMKBusiness" ref="serviciosMKBusiness" />
+    </bean>
+    
+    <bean id="paqueteServicioGolixPRBusiness" class="es.gossan.gosbilling.provision.pr.business.PaqueteServicioGolixPRBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="paqueteServicioGolixPRDAO" />
+    </bean>
+    
+    <bean id="servicioPTVMovilPRBusiness" class="es.gossan.gosbilling.provision.pr.business.ServicioPTVMovilPRBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="servicioPTVMovilPRDAO" />
+    </bean>
+    
+    <bean id="servicioPTVFijoPRBusiness" class="es.gossan.gosbilling.provision.pr.business.ServicioPTVFijoPRBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="servicioPTVFijoPRDAO" />
+    </bean>
+    
+    <bean id="servicioPTVFtthPRBusiness" class="es.gossan.gosbilling.provision.pr.business.ServicioPTVFtthPRBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="servicioPTVFtthPRDAO" />
+    </bean>
+    
+    <bean id="paqueteDominioMKBusiness" class="es.gossan.gosbilling.comercial.mk.business.PaqueteDominioMKBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="paqueteDominioMKDAO" />
+    </bean>
+    
+    <bean id="agrupacionesMKBusiness" class="es.gossan.gosbilling.comercial.mk.business.AgrupacionesMKBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="agrupacionesMKDAO" />
+            <property name="agrupacionesDescuentosMKBusiness" ref="agrupacionesDescuentosMKBusiness" />
+    </bean>
+    
+    <bean id="paqueteAgrupacionesMKBusiness" class="es.gossan.gosbilling.comercial.mk.business.PaqueteAgrupacionesMKBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="paqueteAgrupacionesMKDAO" />
+            <property name="agrupacionesMKBusiness" ref="agrupacionesMKBusiness" />
+    </bean>
+    
+    <bean id="agrupacionesDescuentosMKBusiness" class="es.gossan.gosbilling.comercial.mk.business.AgrupacionesDescuentosMKBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="agrupacionesDescuentosMKDAO" />
+            <property name="cuadrantesDescuentoMKBusiness" ref="cuadrantesDescuentoMKBusiness" />
+    </bean>
+    
+    <bean id="cuadrantesDescuentoMKBusiness" class="es.gossan.gosbilling.comercial.mk.business.CuadrantesDescuentoMKBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="cuadrantesDescuentoMKDAO" />
+            <property name="regCuadranteDescuentoMKBusiness" ref="regCuadranteDescuentoMKBusiness" />
+    </bean>
+    
+    <bean id="regCuadranteDescuentoMKBusiness" class="es.gossan.gosbilling.comercial.mk.business.RegCuadranteDescuentoMKBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="regCuadranteDescuentoMKDAO" />
+    </bean>
+    
+    
+    <bean id="abonadoServicioCCBusiness" class="es.gossan.gosbilling.abonado.cc.business.AbonadoServicioCCBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao"                                ref="abonadoServicioCCDAO" />
+            <property name="abonadosServicioBIBusiness"         ref="abonadosServicioBIBusiness" />
+            <property name="logCCBusiness"                      ref="logCCBusiness" />
+            <property name="abonadosBIBusiness"                 ref="abonadosBIBusiness" />
+            <property name="serviciosMKBusiness"                ref="serviciosMKBusiness" />
+            <property name="accionesProgramadasPRBusiness"      ref="accionesProgramadasPRBusiness" />
+            <property name="paramGSBusiness"      				ref="paramGSBusiness" />
+    </bean>
+    
+    <bean id="abonadoArticuloCCBusiness" class="es.gossan.gosbilling.abonado.cc.business.AbonadoArticuloCCBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="abonadoArticuloCCDAO" />
+            <property name="ivStocksAtributosCCBusiness" ref="ivStocksAtributosCCBusiness" />
+    </bean>
+    
+    <bean id="viewFacturaBIBusiness" class="es.gossan.gosbilling.facturas.bi.business.ViewFacturaBIBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="viewFacturaBIDAO" />
+            <property name="carteraCOBusiness" ref="carteraCOBusiness" />
+    </bean>
+    
+     <bean id="motivosDevCOBusiness" class="es.gossan.gosbilling.cobros.co.business.MotivosDevCOBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="motivosDevCODAO" />
+    </bean>
+    
+     <bean id="carteraCOBusiness" class="es.gossan.gosbilling.cobros.co.business.CarteraCOBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="carteraCODAO" />
+    </bean>
+    
+    <bean id="introCarteraCOBusiness" class="es.gossan.gosbilling.cobros.co.business.IntroCarteraCOBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="introCarteraCODAO" />
+    </bean>
+    
+     <bean id="ctasPagosCOBusiness" class="es.gossan.gosbilling.cobros.co.business.CtasPagosCOBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="ctasPagosCODAO" />
+    </bean>
+    
+    <bean id="datosGeneralesCOBusiness" class="es.gossan.gosbilling.cobros.co.business.DatosGeneralesCOBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="datosGeneralesCODAO" />
+    </bean>
+    
+    <bean id="remesaCOBusiness" class="es.gossan.gosbilling.cobros.co.business.RemesaCOBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="remesaCODAO" />
+    </bean>
+    
+    <bean id="referenciasRemesaCOBusiness" class="es.gossan.gosbilling.cobros.co.business.ReferenciasRemesaCOBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="referenciasRemesaCODAO" />
+    </bean>
+    
+    <bean id="canceladoCOBusiness" class="es.gossan.gosbilling.cobros.co.business.CanceladoCOBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="canceladoCODAO" />
+    </bean>
+    
+     <bean id="facturaBIBusiness" class="es.gossan.gosbilling.facturas.bi.business.FacturaBIBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="facturaBIDAO" />
+        <property name="facturaAbonadoBIBusiness"       ref="facturaAbonadoBIBusiness" />
+        <property name="facturaConceptoBIBusiness"      ref="facturaConceptoBIBusiness" />
+        <property name="introCarteraCOBusiness"         ref="introCarteraCOBusiness" />
+        <property name="carteraCOBusiness"              ref="carteraCOBusiness" />
+        <property name="canceladoCOBusiness"            ref="canceladoCOBusiness" />
+        <property name="acumuladoRABusiness"            ref="acumuladoRABusiness" />
+        <property name="cargosBIBusiness"               ref="cargosBIBusiness" />
+        <property name="abonadosBIBusiness"             ref="abonadosBIBusiness" />
+        <property name="logCCBusiness"                  ref="logCCBusiness" />
+        <property name="impuestoBIBusiness"             ref="impuestoBIBusiness" />
+        <property name="conceptosBIBusiness"            ref="conceptosBIBusiness" />
+        <property name="collectionCOBusiness"           ref="collectionCOBusiness" />
+        <property name="formaPagoCOBusiness"            ref="formaPagoCOBusiness" />
+        <property name="cabecerasCajaCOBusiness"        ref="cabecerasCajaCOBusiness" />
+        <property name="cajasUsuariosCOBusiness"        ref="cajasUsuariosCOBusiness" />
+        <property name="datosGeneralesCOBusiness"       ref="datosGeneralesCOBusiness" />
+        <property name="grpServicioConceptoBusiness"    ref="grpServicioConceptoBusiness" />
+        <property name="paramGSBusiness"                ref="paramGSBusiness" />
+        <property name="clientesBIBusiness"             ref="clientesBIBusiness" />
+        <property name="processBusiness"                ref="processBusiness" />
+        <property name="sshBusiness"                	ref="sshBusiness" />
+        <property name="messageMQBusiness"              ref="messageMQBusiness" />
+    </bean>
+    
+     <bean id="facturaConceptoBIBusiness" class="es.gossan.gosbilling.facturas.bi.business.FacturaConceptoBIBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="facturaConceptoBIDAO" />
+    </bean>
+    
+     <bean id="facturaAbonadoBIBusiness" class="es.gossan.gosbilling.facturas.bi.business.FacturaAbonadoBIBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="facturaAbonadoBIDAO" />
+    </bean>
+
+
+    <bean id="facturaSimulacionBIBusiness" class="es.gossan.gosbilling.simulacion.facturas.bi.business.FacturaSimulacionBIBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="facturaSimulacionBIDAO" />
+        <property name="facturaSimulacionConceptoBIBusiness" ref="facturaSimulacionConceptoBIBusiness" />
+        <property name="facturaSimulacionAbonadoBIBusiness" ref="facturaSimulacionAbonadoBIBusiness" />
+    </bean>
+    
+     <bean id="facturaSimulacionConceptoBIBusiness" class="es.gossan.gosbilling.simulacion.facturas.bi.business.FacturaSimulacionConceptoBIBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="facturaSimulacionConceptoBIDAO" />
+    </bean>
+    
+     <bean id="facturaSimulacionAbonadoBIBusiness" class="es.gossan.gosbilling.simulacion.facturas.bi.business.FacturaSimulacionAbonadoBIBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="facturaSimulacionAbonadoBIDAO" />
+    </bean>
+    
+     <bean id="clientesBIBusiness" class="es.gossan.gosbilling.facturas.bi.business.ClientesBIBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="clientesBIDAO" />
+        <property name="periodosBIBusiness" ref="periodosBIBusiness" />
+    </bean>
+    
+    <bean id="conceptosCOBusiness" class="es.gossan.gosbilling.cobros.co.business.ConceptosCOBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="conceptosCODAO" />
+    </bean>
+        
+    <bean id="processBusiness" 
+        class="es.gossan.gosbilling.process.business.ProcessBusiness"
+        scope="prototype"> 
+    </bean>
+    
+    <bean id="gosLuceneBusiness" class="es.gossan.gosbilling.lucene.business.GosLuceneBusiness"
+        scope="singleton"> 
+    </bean>
+    
+    <bean id="luceneIncidenceBusiness" class="es.gossan.gosbilling.lucene.business.LuceneIncidenceBusiness"
+        scope="singleton"> 
+    </bean>
+    
+    <bean id="collectionCOBusiness" class="es.gossan.gosbilling.cobros.co.business.CollectionCOBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="canceladoCOBusiness" ref="canceladoCOBusiness" />
+        <property name="introCarteraCOBusiness" ref="introCarteraCOBusiness" />
+        <property name="incidenciasPasosSPBusiness" ref="incidenciasPasosSPBusiness" />
+        <property name="clienteCCBusiness" ref="clienteCCBusiness" />
+        <property name="carteraCOBusiness" ref="carteraCOBusiness" />
+        <property name="clienteBloqueoCCBusiness" ref="clienteBloqueoCCBusiness" />
+        <property name="logCCBusiness" ref="logCCBusiness" />
+        <property name="cabecerasCajaCOBusiness" ref="cabecerasCajaCOBusiness" />
+        <property name="operacionesCajaCOBusiness" ref="operacionesCajaCOBusiness" />
+        <property name="paramGSBusiness" ref="paramGSBusiness" />
+        <property name="paymefyBusiness" ref="paymefyBusiness" />
+        <property name="messageMQBusiness" ref="messageMQBusiness" />
+        <property name="comunicacionesBusiness" ref="comunicacionesBusiness" />
+    </bean>
+
+    <bean id="incidenciasAtributosMastSPBusiness" class="es.gossan.gosbilling.incidencias.sp.business.IncidenciasAtributosMastSPBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="incidenciasAtributosMastSPDAO" />
+    </bean>
+    
+    <bean id="incidenciasSPBusiness" class="es.gossan.gosbilling.incidencias.sp.business.IncidenciasSPBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="incidenciasSPDAO" />
+    </bean>
+    
+    <bean id="resultadoFinalSPBusiness" class="es.gossan.gosbilling.incidencias.sp.business.ResultadoFinalSPBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao"                            ref="resultadoFinalSPDAO" />
+        <property name="relTipoResultadoSPBusiness"     ref="relTipoResultadoSPBusiness" />
+    </bean>
+    
+    <bean id="incidenciasPasosSPBusiness" class="es.gossan.gosbilling.incidencias.sp.business.IncidenciasPasosSPBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="incidenciasPasosSPDAO" />
+        <property name="incidenciasAsignacionesSPBusiness"  ref="incidenciasAsignacionesSPBusiness" />
+        <property name="asignacionesSPBusiness"             ref="asignacionesSPBusiness" />
+        <property name="incidenciasSPBusiness"              ref="incidenciasSPBusiness" />
+        <property name="alarmasRABusiness"                  ref="alarmasRABusiness" />
+        <property name="clienteMailBusiness"                ref="clienteMailBusiness" />
+        <property name="informesREBusiness"                 ref="informesREBusiness" />
+        <property name="reportingBusiness"                  ref="reportingBusiness" />
+        <property name="notificacionesSPBusiness"           ref="notificacionesSPBusiness" />
+        <property name="paramGSBusiness"                    ref="paramGSBusiness" />
+        <property name="incidenciasAtributosSPBusiness"     ref="incidenciasAtributosSPBusiness" />
+        <property name="gestionDocumentalCCBusiness"        ref="gestionDocumentalCCBusiness" />
+        <property name="subIncidenciaSPBusiness"            ref="subIncidenciaSPBusiness" />
+        <property name="tiposSPBusiness"                    ref="tiposSPBusiness" />
+        <property name="trabajosSPBusiness"                 ref="trabajosSPBusiness" />
+        <property name="prioridadesSPBusiness"              ref="prioridadesSPBusiness" />
+        <property name="estadosSPBusiness"                  ref="estadosSPBusiness" />
+        
+        <property name="luceneIncidenceBusiness"            ref="luceneIncidenceBusiness" />
+    </bean>
+    
+    <bean id="incidenciasAsignacionesSPBusiness" class="es.gossan.gosbilling.incidencias.sp.business.IncidenciasAsignacionesSPBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="incidenciasAsignacionesSPDAO" />
+    </bean>
+    <!-- 
+    <bean id="operacionesQEBusiness" class="es.gossan.gosbilling.operaciones.qe.business.OperacionesQEBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="operacionesQEDAO" />
+    </bean>
+     -->
+    
+     
+    <bean id="periodosBIBusiness" class="es.gossan.gosbilling.facturas.bi.business.PeriodosBIBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao"				ref="periodosBIDAO" />
+        <property name="paramGSBusiness"	ref="paramGSBusiness" />
+    </bean>
+    
+    <bean id="numSerieBIBusiness" class="es.gossan.gosbilling.facturas.bi.business.NumSerieBIBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="numSerieBIDAO" />
+    </bean>
+    
+    <bean id="empresaBIBusiness" class="es.gossan.gosbilling.facturas.bi.business.EmpresaBIBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="empresaBIDAO" />
+    </bean>
+    
+    <bean id="cargosBIBusiness" class="es.gossan.gosbilling.facturas.bi.business.CargosBIBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao"                    ref="cargosBIDAO" />
+        <property name="logCCBusiness"          ref="logCCBusiness" />
+        <property name="ivOrdenesCCBusiness"    ref="ivOrdenesCCBusiness" />
+        <property name="clientesBIBusiness"     ref="clientesBIBusiness" />
+        <property name="periodosBIBusiness"     ref="periodosBIBusiness" />
+    </bean>
+    
+    
+    <bean id="gestionDocumentalCCBusiness" class="es.gossan.gosbilling.clientes.cc.business.GestionDocumentalCCBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="gestionDocumentalCCDAO" />
+        <property name="paramGSBusiness" ref="paramGSBusiness" />
+        <property name="logCCBusiness" ref="logCCBusiness" />
+    </bean>
+    
+    <bean id="acumuladoRABusiness" class="es.gossan.gosbilling.llamadas.ra.business.AcumuladoRABusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="acumuladoRADAO" />
+    </bean>
+    
+    <bean id="bolsasMinutosRABusiness" class="es.gossan.gosbilling.llamadas.ra.business.BolsasMinutosRABusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="bolsasMinutosRADAO" />
+    </bean>
+    
+    <bean id="llamadaRABusiness" class="es.gossan.gosbilling.llamadas.ra.business.LlamadaRABusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="llamadaRADAO" />
+        <property name="paramGSBusiness"        ref="paramGSBusiness" />
+        <property name="periodosBIBusiness"     ref="periodosBIBusiness" />
+    </bean>
+    
+    <bean id="reportingBusiness" class="es.gossan.gosbilling.param.re.reporting.business.ReportingBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="periodosBIBusiness"     ref="periodosBIBusiness" />
+        <property name="dsManager"              ref="txManager" />
+        <property name="logReportingBusiness"   ref="logReportingBusiness" />
+        <property name="paramGSBusiness"        ref="paramGSBusiness" />
+        <property name="informesREBusiness"             ref="informesREBusiness" />
+        <property name="catClienteBusiness"             ref="catClienteBusiness" />
+        <property name="formaPagoCOBusiness"            ref="formaPagoCOBusiness" />
+        <property name="grpImpresionBusiness"           ref="grpImpresionBusiness" />
+        <property name="cajasCOBusiness"                ref="cajasCOBusiness" />
+        <property name="localidadGEBusiness"            ref="localidadGEBusiness" />
+        <property name="provinciaGEBusiness"            ref="provinciaGEBusiness" />
+        <property name="tecnologiaGEBusiness"           ref="tecnologiaGEBusiness" />
+        <property name="planTarifRABusiness"            ref="planTarifRABusiness" />
+    </bean>
+    
+    <bean id="carrierRABusiness" class="es.gossan.gosbilling.llamadas.ra.business.CarrierRABusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="carrierRADAO" />
+    </bean>
+    
+    <bean id="anomaliaRABusiness" class="es.gossan.gosbilling.llamadas.ra.business.AnomaliaRABusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="anomaliaRADAO" />
+        <property name="bolsasMinutosRABusiness" ref="bolsasMinutosRABusiness" />
+        <property name="acumuladoRABusiness" ref="acumuladoRABusiness" />
+        <property name="llamadaRABusiness" ref="llamadaRABusiness" />
+    </bean>
+    
+    <bean id="llamadaCableMovilRABusiness" class="es.gossan.gosbilling.llamadas.ra.business.LlamadaCableMovilRABusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="llamadaCableMovilRADAO" />
+    </bean>
+    
+    <bean id="tipLlamadaRABusiness" class="es.gossan.gosbilling.llamadas.ra.business.TipLlamadaRABusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="tipLlamadaRADAO" />
+    </bean>
+    
+    <bean id="desFranHorAsocRABusiness" class="es.gossan.gosbilling.llamadas.ra.business.DesFranHorAsocRABusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="desFranHorAsocRADAO" />
+    </bean>
+    <!-- 
+    <bean id="recepcionDevBancariasBusiness" class="es.gossan.gosbilling.facturas.bi.business.RecepcionDevBancariasBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="cargosBIBusiness"                   ref="cargosBIBusiness" />
+        <property name="periodosBIBusiness"                 ref="periodosBIBusiness" />
+        <property name="collectionCOBusiness"               ref="collectionCOBusiness" />
+        <property name="introCarteraCOBusiness"             ref="introCarteraCOBusiness" />
+        <property name="incidenciasPasosSPBusiness"         ref="incidenciasPasosSPBusiness" />
+        <property name="incidenciasAsignacionesSPBusiness"  ref="incidenciasAsignacionesSPBusiness" />
+        <property name="paramGSBusiness"                    ref="paramGSBusiness" />
+        <property name="formaPagoCOBusiness"                ref="formaPagoCOBusiness" />
+        <property name="facturaBIBusiness"                  ref="facturaBIBusiness" />
+    </bean>
+     -->
+    
+    <!-- DEVOLUCIONES BANCARIAS -->
+    	<bean id="processDevolucionesBancariasBusiness" class="es.gossan.gosbilling.cobros.co.business.ProcessDevolucionesBancariasBusiness"
+    		scope="prototype">
+	    	<property name="lecturaDevolucionesFactoryMethod"                	ref="lecturaDevolucionesFactoryMethod" />
+	    	<property name="devolucionesBancariasBusiness"                  ref="devolucionesBancariasBusiness" />
+    	</bean>
+
+		<bean id="devolucionesBancariasBusiness" class="es.gossan.gosbilling.cobros.devoluciones.co.business.DevolucionesBancariasBusiness"
+    		scope="prototype">
+	    	<property name="componenteDevoluciones"                  		ref="componenteDevoluciones" />
+    	</bean>
+    	    	
+    <!-- Lectura -->
+    	<bean id="lecturaDevolucionesFactoryMethod" class="es.gossan.gosbilling.cobros.devoluciones.co.business.LecturaDevolucionesFactoryMethodImpl" 
+    		scope="prototype" >
+    		<property name="formaPagoCOBusiness" ref="formaPagoCOBusiness"/>
+    	</bean>
+    <!--  factory  -->
+    	<bean id="componenteDevoluciones" class="es.gossan.gosbilling.cobros.devoluciones.co.business.DevolucionAbstractFactory" 
+    		scope="prototype" />
+        <bean id="devolucion" class="es.gossan.gosbilling.cobros.devoluciones.co.business.Devolucion" 
+    		scope="prototype" >
+    		<property name="introCarteraCOBusiness" ref="introCarteraCOBusiness"/>
+    		<property name="collectionCOBusiness" ref="collectionCOBusiness"/>
+    		<property name="carteraCOBusiness" ref="carteraCOBusiness"/>
+    	</bean>
+    	<bean id="fixDescriptionsDevolucion" class="es.gossan.gosbilling.cobros.devoluciones.co.business.FixDescriptionsDevolucion" 
+    		scope="prototype" >
+    		<property name="introCarteraCOBusiness" ref="introCarteraCOBusiness"/>
+    	</bean>
+    	<bean id="cargoDirectoDevolucionDecorator" class="es.gossan.gosbilling.cobros.devoluciones.co.business.CargoDirectoDevolucionDecorator" 
+    		scope="prototype" init-method="init">
+    		<property name="carteraCOBusiness" ref="carteraCOBusiness"/>
+    		<property name="introCarteraCOBusiness" ref="introCarteraCOBusiness"/>
+    		<property name="paramGSBusiness" ref="paramGSBusiness"/>
+    	</bean>
+    	<bean id="cargosExtrasDevolucionDecorator" class="es.gossan.gosbilling.cobros.devoluciones.co.business.CargosExtrasDevolucionDecorator" 
+    		scope="prototype" init-method="init">
+    		<property name="cargosBIBusiness" ref="cargosBIBusiness"/>
+    		<property name="facturaBIBusiness" ref="facturaBIBusiness"/>
+    		<property name="periodosBIBusiness" ref="periodosBIBusiness"/>
+    		<property name="paramGSBusiness" ref="paramGSBusiness"/>
+    	</bean>
+    	<bean id="facturaInmediataDevolucionDecorator" class="es.gossan.gosbilling.cobros.devoluciones.co.business.FacturaInmediataDevolucionDecorator" 
+    		scope="prototype"  init-method="init">
+    		<property name="clientesBIBusiness" ref="clientesBIBusiness"/>
+    		<property name="paramGSBusiness" ref="paramGSBusiness"/>
+    		<property name="facturaBIBusiness" ref="facturaBIBusiness"/>
+    		<property name="sshBusiness" ref="sshBusiness"/>
+    		<property name="datosGeneralesCOBusiness" ref="datosGeneralesCOBusiness"/>
+    		<property name="formaPagoCOBusiness" ref="formaPagoCOBusiness"/>
+    	</bean>
+    	<bean id="incidenciaDevolucionDecorator" class="es.gossan.gosbilling.cobros.devoluciones.co.business.IncidenciaDevolucionDecorator" 
+    		scope="prototype"  init-method="init">
+    		<property name="introCarteraCOBusiness" ref="introCarteraCOBusiness"/>
+    		<property name="incidenciasPasosSPBusiness" ref="incidenciasPasosSPBusiness"/>
+    		<property name="paramGSBusiness" ref="paramGSBusiness"/>
+    	</bean>
+    	<bean id="paymefyDevolucionDecorator" class="es.gossan.gosbilling.cobros.devoluciones.co.business.PaymefyDevolucionDecorator" 
+    		scope="prototype"  init-method="init">
+    		<property name="paramGSBusiness" 		ref="paramGSBusiness"/>
+    		<property name="facturaBIBusiness" 		ref="facturaBIBusiness"/>
+    		<property name="clienteCCBusiness" 		ref="clienteCCBusiness"/>
+    		<property name="introCarteraCOBusiness"	ref="introCarteraCOBusiness"/>
+    	</bean>
+    	<bean id="mqDevolucionDecorator" class="es.gossan.gosbilling.cobros.devoluciones.co.business.MqDevolucionDecorator" 
+    		scope="prototype"  init-method="init">
+    	</bean>
+    <!-- FIN DEV BANC -->
+    
+    <bean id="cajasCOBusiness" class="es.gossan.gosbilling.cajas.co.business.CajasCOBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="cajasCODAO" />
+        <property name="cabecerasCajaCOBusiness" ref="cabecerasCajaCOBusiness" />
+        <property name="cajasUsuariosCOBusiness" ref="cajasUsuariosCOBusiness" />
+    </bean>
+    
+    <bean id="cabecerasCajaCOBusiness" class="es.gossan.gosbilling.cajas.co.business.CabecerasCajaCOBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="cabecerasCajaCOMapperDAO" />
+        <property name="arqueosCOBusiness" ref="arqueosCOBusiness" />
+    </bean>
+    
+    <bean id="cajasUsuariosCOBusiness" class="es.gossan.gosbilling.cajas.co.business.CajasUsuariosCOBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="cajasUsuariosCODAO" />
+    </bean>
+    
+    <bean id="conceptosCajaCOBusiness" class="es.gossan.gosbilling.cajas.co.business.ConceptosCajaCOBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="conceptosCajaCODAO" />
+    </bean>
+    
+    <bean id="operacionesCajaCOBusiness" class="es.gossan.gosbilling.cajas.co.business.OperacionesCajaCOBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="operacionesCajaCODAO" />
+        <property name="conceptosCajaCOBusiness"    ref="conceptosCajaCOBusiness" />
+        <property name="introCarteraCOBusiness"     ref="introCarteraCOBusiness" />
+        <property name="cabecerasCajaCOBusiness"    ref="cabecerasCajaCOBusiness" />
+        <property name="paramGSBusiness"            ref="paramGSBusiness" />
+    </bean>
+    
+    <bean id="arqueosCOBusiness" class="es.gossan.gosbilling.cajas.co.business.ArqueosCOBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="arqueosCODAO" />
+    </bean>
+    
+    <bean id="grpServicioBIBusiness" class="es.gossan.gosbilling.comercial.mk.business.GRPServicioBIBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="grpServicioBIDAO" />
+    </bean>
+    
+    <bean id="grpServicioConceptoBusiness" class="es.gossan.gosbilling.comercial.mk.business.GRPServicioConceptoBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="grpServicioConceptoDAO" />
+    </bean>
+    
+    <bean id="datosGeneralesBIBusiness" class="es.gossan.gosbilling.facturas.bi.business.DatosGeneralesBIBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="datosGeneralesBIDAO" />
+    </bean>
+    
+    <bean id="tipValorMKRABusiness" class="es.gossan.gosbilling.tarificacion.ra.business.TipValorMKRABusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="tipValorMKRADAO" />
+    </bean>
+    
+    <bean id="iptvIntegrationBusiness" class="es.gossan.gosbilling.integration.iptv.business.IPTVIntegrationBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="paramGSBusiness"    ref="paramGSBusiness" />
+        <property name="iptvPRBusiness"     ref="iptvPRBusiness" />
+    </bean>
+    <!-- 
+    <bean id="gosClientSipwise" class="es.gossan.gosbilling.integration.sipwise.GosClientSipwise" 
+             scope="prototype" init-method="init"> 
+        <property name="paramGSBusiness" ref="paramGSBusiness" />
+    </bean>
+    
+    <bean id="sipwiseBusiness" class="es.gossan.gosbilling.integration.sipwise.business.SipwiseBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="gosClientSipwise" ref="gosClientSipwise" />
+    </bean>
+    -->
+    
+    <bean id="incidenciasAtributosSPBusiness" class="es.gossan.gosbilling.incidencias.sp.business.IncidenciasAtributosSPBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="incidenciasAtributosSPDAO" />
+        <property name="incidenciasAtributosMastSPBusiness" ref="incidenciasAtributosMastSPBusiness" />
+    </bean>
+    
+    <bean id="incidenciasFirmasSPBusiness" class="es.gossan.gosbilling.incidencias.sp.business.IncidenciasFirmasSPBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="incidenciasFirmasSPDAO" />
+    </bean>
+    
+    <bean id="pdaRertornoSPBusiness" class="es.gossan.gosbilling.incidencias.sp.business.PDARertornoSPBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="pdaRertornoSPDAO" />
+    </bean>
+    
+    <bean id="queryGEBusiness" class="es.gossan.gosbilling.query.ge.business.QueryGEBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="queryGEDAO" />
+    </bean>
+    
+    <bean id="queryActionsGEBusiness" class="es.gossan.gosbilling.query.ge.business.QueryActionsGEBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="queryActionsGEDAO" />
+    </bean>
+    
+    <bean id="actionsGEBusiness" class="es.gossan.gosbilling.query.ge.business.ActionsGEBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="actionsGEDAO" />
+    </bean>
+    
+    <bean id="queryProcessGEBusiness" class="es.gossan.gosbilling.query.ge.business.QueryProcessGEBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="queryProcessGEDAO" />
+    </bean>
+    
+    <bean id="alarmasRABusiness" class="es.gossan.gosbilling.alarmas.ra.business.AlarmasRABusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="alarmasRADAO" />
+        <property name="periodosBIBusiness" ref="periodosBIBusiness" />
+    </bean>
+    
+    <bean id="provisionRABusiness" class="es.gossan.gosbilling.alarmas.ra.business.ProvisionRABusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="provisionRADAO" />
+    </bean>
+    
+    <bean id="tipoQueryGEBusiness" class="es.gossan.gosbilling.query.ge.business.TipoQueryGEBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="tipoQueryGEDAO" />
+    </bean>
+    
+    <bean id="clienteBloqueoCCBusiness" class="es.gossan.gosbilling.clientes.cc.business.ClienteBloqueoCCBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="clienteBloqueoCCDAO" />
+        <property name="logCCBusiness" ref="logCCBusiness" />
+    </bean>
+    
+    <bean id="abonadoConsumoMinimoCCBusiness" class=" es.gossan.gosbilling.abonado.cc.business.AbonadoConsumoMinimoCCBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="abonadoConsumoMinimoCCDAO" />
+    </bean>
+    
+    <bean id="logReportingBusiness" class="es.gossan.gosbilling.param.re.reporting.business.LogReportingBusiness" 
+             scope="prototype"> 
+        <property name="dao" ref="logReportingDAO" />
+    </bean>
+    
+    <bean id="radiusBusiness" class="es.gossan.gosbilling.integration.radius.business.RadiusBusiness" 
+             scope="prototype"> 
+        <property name="paramGSBusiness" ref="paramGSBusiness"/>
+    </bean>
+    
+    <bean id="comunicacionesBusiness" class="es.gossan.gosbilling.comunicaciones.business.ComunicacionesBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="incidenciasPasosSPBusiness"     ref="incidenciasPasosSPBusiness" />
+        <property name="introCarteraCOBusiness"         ref="introCarteraCOBusiness" />
+        <property name="carteraCOBusiness"              ref="carteraCOBusiness" />
+        <property name="mensajesSPBusiness"             ref="mensajesSPBusiness" />
+        <property name="alarmasRABusiness"              ref="alarmasRABusiness" />
+        <property name="paramGSBusiness"                ref="paramGSBusiness" />
+        <property name="clienteBloqueoCCBusiness"       ref="clienteBloqueoCCBusiness" />
+        <property name="clienteAtributoCCBusiness"      ref="clienteAtributoCCBusiness" /> 
+        <property name="clienteCCBusiness"              ref="clienteCCBusiness" />
+        <property name="clienteMailBusiness"            ref="clienteMailBusiness" />
+    </bean>
+    
+    <bean id="geoPositionPDASPBusiness" class="es.gossan.gosbilling.pda.sp.business.GeoPositionPDASPBusiness" 
+             scope="prototype"> 
+        <property name="dao" ref="geoPositionPDASPDAO"/>
+    </bean>
+    
+    <bean id="operacionesLogGEBusiness" class="es.gossan.gosbilling.ge.business.OperacionesLogGEBusiness" 
+             scope="session" init-method="init">
+        <property name="dao"                ref="operacionesLogGEDAO" />
+        <property name="paramGSBusiness"    ref="paramGSBusiness" />
+    </bean>
+    
+    <bean id="clasTariOperRABusiness" class="es.gossan.gosbilling.tarificacion.ra.business.ClasTariOperRABusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="clasTariOperRADAO" />
+    </bean>
+    
+    <bean id="fracSegundoRABusiness" class="es.gossan.gosbilling.tarificacion.ra.business.FracSegundoRABusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="fracSegundoRADAO" />
+    </bean>
+    
+    <bean id="franConsumoRABusiness" class="es.gossan.gosbilling.tarificacion.ra.business.FranConsumoRABusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="franConsumoRADAO" />
+    </bean>
+    
+    <bean id="redondeoRABusiness" class="es.gossan.gosbilling.tarificacion.ra.business.RedondeoRABusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="redondeoRADAO" />
+    </bean>
+    
+    <bean id="ivCATArticulosCCBusiness" class="es.gossan.gosbilling.almacen.cc.business.IVCATArticulosCCBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="ivCATArticulosCCDAO" />
+    </bean>
+    
+    <bean id="respaldoUsuariosBusiness" class="es.gossan.gosbilling.servicios.usuario.business.RespaldoUsuariosBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="usuarioUSDAO" />
+    </bean>
+    
+    <bean id="felixTemplatePRBusiness" class="es.gossan.gosbilling.provision.pr.business.FelixTemplatePRBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="felixTemplatePRDAO" />
+    </bean>
+    
+    <bean id="provisionPRBusiness" class="es.gossan.gosbilling.provision.pr.business.ProvisionPRBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="provisionPRDAO" />
+    </bean>
+    
+    <bean id="mikrokitConnPRBusiness" class="es.gossan.gosbilling.provision.pr.business.MikrokitConnPRBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="mikrokitConnPRDAO" />
+    </bean>
+    
+    <bean id="ejecucionesPRBusiness" class="es.gossan.gosbilling.provision.pr.business.EjecucionesPRBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="ejecucionesPRDAO" />
+    </bean>
+
+    <bean id="iptvPRBusiness" class="es.gossan.gosbilling.provision.pr.business.IPTVPRBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="iptvPRDAO" />
+    </bean>
+    
+    <bean id="accionAsignacionesCLBusiness" class="es.gossan.gosbilling.callcenter.cl.business.AccionAsignacionesCLBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="accionAsignacionesCLDAO" />
+    </bean>
+    
+    <bean id="accionCLBusiness" class="es.gossan.gosbilling.callcenter.cl.business.AccionCLBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="accionCLDAO" />
+        <property name="accionAsignacionesCLBusiness" ref="accionAsignacionesCLBusiness" />
+    </bean>
+    
+    <bean id="asistenteAsignacionesCLBusiness" class="es.gossan.gosbilling.callcenter.cl.business.AsistenteAsignacionesCLBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="asistenteAsignacionesCLDAO" />
+    </bean>
+    
+    <bean id="asistenteCLBusiness" class="es.gossan.gosbilling.callcenter.cl.business.AsistenteCLBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="asistenteCLDAO" />
+        <property name="pantallaCLBusiness" ref="pantallaCLBusiness" />
+        <property name="asistenteAsignacionesCLBusiness" ref="asistenteAsignacionesCLBusiness" />
+    </bean>
+    
+    <bean id="blackListCLBusiness" class="es.gossan.gosbilling.callcenter.cl.business.BlackListCLBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="blackListCLDAO" />
+    </bean>
+    
+    <bean id="pantallaCLBusiness" class="es.gossan.gosbilling.callcenter.cl.business.PantallaCLBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="pantallaCLDAO" />
+        <property name="accionCLBusiness" ref="accionCLBusiness" />
+    </bean>
+    
+    
+    <bean id="plantillaSPBusiness" class="es.gossan.gosbilling.incidencias.sp.business.PlantillaSPBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="plantillaSPDAO" />
+        <property name="plantillaIncidenciaSPBusiness" ref="plantillaIncidenciaSPBusiness" />
+    </bean>
+    
+    <bean id="plantillaIncidenciaSPBusiness" class="es.gossan.gosbilling.incidencias.sp.business.PlantillaIncidenciaSPBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="plantillaIncidenciaSPDAO" />
+        <property name="planIncAsignacionesSPBusiness" ref="planIncAsignacionesSPBusiness" />
+    </bean>
+    
+    <bean id="planIncAsignacionesSPBusiness" class="es.gossan.gosbilling.incidencias.sp.business.PlanIncAsignacionesSPBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="planIncAsignacionesSPDAO" />
+    </bean>
+    
+    <bean id="subIncidenciaSPBusiness" class="es.gossan.gosbilling.incidencias.sp.business.SubIncidenciaSPBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="subIncidenciaSPDAO" />
+    </bean>
+    
+    
+    <bean id="direccionGranollersBusiness" class="es.gossan.gosbilling.direccion.cc.business.DireccionGranollersBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="paramGSBusiness"    ref="paramGSBusiness" />
+    </bean>
+    
+    
+    <bean id="paqueteGRPImpresionMKBusiness" class="es.gossan.gosbilling.comercial.mk.business.PaqueteGRPImpresionMKBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="paqueteGRPImpresionMKDAO" />
+    </bean>
+    
+    <bean id="servicioSeafileBusiness" class="es.gossan.gosbilling.seafile.business.ServicioSeafileBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="servicioSeafileDAO" />
+    </bean>
+    
+    <bean id="accionesProgramadasPRBusiness" class="es.gossan.gosbilling.provision.pr.business.AccionesProgramadasPRBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="accionesProgramadasPRDAO" />
+    </bean>
+    
+    
+    
+    <bean class="es.gossan.gosbilling.sepa.business.GenDebitoBusiness" id="genDebitoBusiness" scope="prototype" init-method="init">
+        <property name="paramGSBusiness"                    ref="paramGSBusiness" />
+        <property name="facturaBIBusiness"                  ref="facturaBIBusiness" />
+        <property name="carteraCOBusiness"                  ref="carteraCOBusiness" />
+        <property name="collectionCOBusiness"               ref="collectionCOBusiness" />
+        <property name="mailBusiness"                       ref="mailBusiness" />
+        <property name="formaPagoCOBusiness"                ref="formaPagoCOBusiness" />
+        <property name="bancosGEBusiness"                   ref="bancosGEBusiness" />
+        <property name="remesaCOBusiness"                   ref="remesaCOBusiness" />
+        <property name="referenciasRemesaCOBusiness"        ref="referenciasRemesaCOBusiness" />
+    </bean>
+    
+    <bean class="es.gossan.gosbilling.sepa.business.GenDebitoPaymillBusiness" id="genDebitoPaymillBusiness" scope="prototype" init-method="init">
+        <property name="paramGSBusiness"                    ref="paramGSBusiness" />
+        <property name="carteraCOBusiness"                  ref="carteraCOBusiness" />
+        <property name="collectionCOBusiness"               ref="collectionCOBusiness" />
+        <property name="remesaCOBusiness"                   ref="remesaCOBusiness" />
+        <property name="clienteCCBusiness"        			ref="clienteCCBusiness" />
+        <property name="mailBusiness"        				ref="mailBusiness" />
+    </bean>
+    
+    <bean class="es.gossan.gosbilling.seafile.business.SeafileBusiness" id="seafileBusiness" scope="prototype" init-method="init">
+    </bean>
+    
+    <bean id="pTarifDTarifServiciosRABusiness" class="es.gossan.gosbilling.tarificacion.ra.business.PTarifDTarifServiciosRABusiness" scope="prototype" init-method="init"> 
+        <property name="dao" ref="pTarifDTarifServiciosRADTO" />
+    </bean>
+    
+    <bean class="es.gossan.gosbilling.integracion.telefonia.AireBusiness" id="aireBusiness" scope="prototype" 
+        init-method="init">
+        <property name="paramGSBusiness"                    ref="paramGSBusiness" />
+    </bean>
+    
+    <bean class="es.gossan.gosbilling.integracion.masmovil.MasMovilBusiness" id="masMovilBusiness" scope="prototype" 
+        init-method="init">
+        <property name="paramGSBusiness"                    ref="paramGSBusiness" />
+    </bean>
+    
+    <bean id="comercialMKBusiness" class="es.gossan.gosbilling.comercial.mk.business.ComercialMKBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="comercialMKDAO" />
+    </bean>
+    
+    <bean id="planComisionesMKBusiness" class="es.gossan.gosbilling.comercial.mk.business.PlanComisionesMKBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="planComisionesMKDAO" />
+    </bean>
+    
+    <bean id="rangoComisionesMKBusiness" class="es.gossan.gosbilling.comercial.mk.business.RangoComisionesMKBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="rangoComisionesMKDAO" />
+    </bean>
+   
+    <bean id="paqueteCategoriaClienteMKBusiness" class="es.gossan.gosbilling.comercial.mk.business.PaqueteCategoriaClienteMKBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="paqueteCategoriaClienteMKDAO" />
+    </bean>
+    
+    
+    <bean id="aireFijoBusiness" class="es.gossan.gosbilling.integracion.telefonia.AireFijoBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="paramGSBusiness" ref="paramGSBusiness" />
+    </bean>
+    
+    <bean id="restCalixBusiness" class="es.gossan.gosbilling.integracion.calix.business.RESTCalixBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="paramGSBusiness" ref="paramGSBusiness" />
+    </bean>
+    
+    <bean id="calixPRBusiness" class="es.gossan.gosbilling.provision.pr.business.CalixPRBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="calixPRDAO" />
+    </bean>
+    
+    <bean id="cdrClaseRABusiness" class="es.gossan.gosbilling.llamadas.ra.business.CDRClaseRABusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="cdrClaseRADAO" />
+    </bean>
+    
+    <bean id="restKrillBusiness" class="es.gossan.gosbilling.integracion.krill.business.RESTKrillBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="paramGSBusiness" ref="paramGSBusiness" />
+    </bean>
+    
+    
+    <bean id="tvPlusBusiness" class="es.gossan.gosbilling.integracion.tvplus.business.TVPlusBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="paramGSBusiness" ref="paramGSBusiness" />
+    </bean>
+    
+    
+    <bean id="sistemasProvisionPRBusiness" class="es.gossan.gosbilling.provision.pr.business.SistemasProvisionPRBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="sistemasProvisionPRDAO" />
+    </bean>
+    
+    <bean id="libro340PRBusiness" class="es.gossan.gosbilling.provision.pr.business.Libro340PRBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="libro340PRDAO" />
+    </bean>
+    
+    <bean id="clienteDescuentoTotalBIBusiness" class="es.gossan.gosbilling.facturas.bi.business.ClienteDescuentoTotalBIBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="clienteDescuentoTotalBIDAO" />
+        <property name="logCCBusiness" ref="logCCBusiness" />
+    </bean>
+    
+    
+    <bean id="payLogCOBusiness" class="es.gossan.gosbilling.cobros.co.business.PayLogCOBusiness" 
+            scope="prototype" init-method="init">
+            <property name="dao" ref="payLogCODAO" />
+    </bean>
+    
+    
+    <bean id="ivCTOCCBusiness" class="es.gossan.gosbilling.almacen.cc.business.IVCTOCCBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="ivCTOCCDAO" />
+            <property name="direccionCCBusiness" 		ref="direccionCCBusiness" />
+            <property name="ivCTOAbonadoCCBusiness" 	ref="ivCTOAbonadoCCBusiness" />
+            <property name="ivCTOModeloCCBusiness" 		ref="ivCTOModeloCCBusiness" />
+    </bean>
+    
+    <bean id="ivCTOAbonadoCCBusiness" class="es.gossan.gosbilling.almacen.cc.business.IVCTOAbonadoCCBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="ivCTOAbonadoCCDAO" />
+    </bean>
+    
+    <bean id="ivCTOModeloCCBusiness" class="es.gossan.gosbilling.almacen.cc.business.IVCTOModeloCCBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="ivCTOModeloCCDAO" />
+    </bean>
+    
+    <bean id="ivCTOTipoInstalacionCCBusiness" class="es.gossan.gosbilling.almacen.cc.business.IVCTOTipoInstalacionCCBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="ivCTOTipoInstalacionCCDAO" />
+    </bean>
+    
+    <bean id="aeatSIIBusiness" class="es.gossan.gosbilling.integracion.aeat.business.AEATSIIBusiness" 
+             scope="prototype" init-method="init">
+            <property name="paramGSBusiness"            ref="paramGSBusiness" />
+            <property name="facturaBIBusiness"          ref="facturaBIBusiness" />
+            <property name="aeatGenerarSII"             ref="aeatGenerarSII" />
+            <property name="siiLogManualPRBusiness"     ref="siiLogManualPRBusiness" />
+            <property name="empresaBIBusiness"          ref="empresaBIBusiness" />
+    </bean>
+    
+     <bean id="aeatGenerarSII" class="es.gossan.gosbilling.integracion.aeat.business.AEATGenerarSII" 
+             scope="prototype">
+                <constructor-arg index="0" ref="facturaBIBusiness"/>
+                <constructor-arg index="1" ref="facturaConceptoBIBusiness"/>
+    </bean>
+    
+    
+    
+    <bean id="siiLogManualPRBusiness" class="es.gossan.gosbilling.provision.pr.business.SIILogManualPRBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="siiLogManualPRDAO" />
+    </bean>
+        
+    <bean id="penalizacionCCBusiness" class="es.gossan.gosbilling.abonado.cc.business.PenalizacionCCBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="penalizacionCCDAO" />
+            <property name="logCCBusiness" ref="logCCBusiness" />
+    </bean>
+        
+    <bean id="penalizacionAbonadoCCBusiness" class="es.gossan.gosbilling.abonado.cc.business.PenalizacionAbonadoCCBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" 						ref="penalizacionAbonadoCCDAO" />
+            <property name="penalizacionCCBusiness" 	ref="penalizacionCCBusiness" />
+            <property name="conceptosBIBusiness" 		ref="conceptosBIBusiness" />
+            <property name="clienteCCBusiness" 			ref="clienteCCBusiness" />
+            <property name="logCCBusiness" 				ref="logCCBusiness" />
+    </bean>
+    
+    
+    <!-- Centraliza las acciones relativas a las conexiones y ejecución de comandos vía ssh -->
+    <bean class="es.gossan.gosbilling.ssh.business.SSHBusiness" id="sshBusiness" init-method="init" scope="prototype">
+        <property name="paramGSBusiness" ref="paramGSBusiness" />
+        <property name="logCCBusiness" ref="logCCBusiness" />
+    </bean>
+    
+    <bean id="contratoREBusiness"
+    	  class="es.gossan.gosbilling.clientes.cc.business.ContratoREBusiness" 
+          scope="prototype"
+          init-method="init">
+           
+        <property name="paramGSBusiness" 	ref="paramGSBusiness" />
+        <property name="gossanBEConnector"  ref="gossanBEConnector"/>
+    </bean>
+    
+    <bean id="signatureREBusiness"
+    	  class="es.gossan.gosbilling.clientes.cc.business.SignatureREBusiness" 
+          scope="prototype"
+          init-method="init">
+           
+        <property name="paramGSBusiness"	ref="paramGSBusiness" />
+        <property name="gossanBEConnector"  ref="gossanBEConnector"/>
+    </bean>
+    
+    <bean id="felixPRBusiness" class="es.gossan.gosbilling.provision.pr.business.FelixPRBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="felixPRDAO" />
+    </bean>
+    
+    <bean id="codigoPostalGEBusiness" class="es.gossan.gosbilling.direccion.ge.business.CodigoPostalGEBusiness" 
+             scope="prototype" init-method="init">
+            <property name="dao" ref="codigoPostalGEDAO" />
+    </bean>
+    
+	<bean id="listenerMQBusiness" class="es.gossan.gosbilling.integration.mq.business.ListenerMQBusiness" scope="prototype" init-method="init">
+    	<property name="dao" ref="listenerMQDAO" />
+    </bean>
+    
+    <bean id="queueMQBusiness" class="es.gossan.gosbilling.integration.mq.business.QueueMQBusiness" scope="prototype" init-method="init">
+    	<property name="dao" ref="queueMQDAO" />
+    </bean>
+    
+    <bean id="messageMQBusiness" class="es.gossan.gosbilling.integration.mq.business.MessageMQBusiness" scope="prototype" init-method="init">
+        <property name="gossanMQConnector"          ref="gossanMQConnector"/>
+        <property name="objectMapper"               ref="objectMapper"/>
+        <property name="dao" 						ref="messageMQDAO" />
+    	<property name="listenerMQBusiness"         ref="listenerMQBusiness"/>
+        <property name="queueMQBusiness"            ref="queueMQBusiness"/>
+    </bean>
+    
+    
+    <bean id="pasarelaPagoCOBusiness" class="es.gossan.gosbilling.cobros.co.business.PasarelaPagoCOBusiness" scope="prototype">
+        <property name="gossanBEConnector"          ref="gossanBEConnector"/>
+    </bean>
+    
+    <bean id="userIntranetBusiness" class="es.gossan.gosbilling.integration.intranet.business.UserIntranetBusiness" init-method="init" scope="prototype">
+        <property name="gossanIntranetConnector"          ref="gossanIntranetConnector"/>
+    </bean>
+    
+    <bean id="paymefyBusiness" class="es.gossan.gosbilling.integracion.paymefy.business.PaymefyBusiness" scope="prototype">
+        <property name="paymefyClientServer"          ref="paymefyClientServer"/>
+    </bean>
+    
+    <bean id="cobrosCOBusiness" class="es.gossan.gosbilling.cobros.co.business.CobrosCOBusinessImpl" init-method="init" scope="prototype">
+        <property name="gossanBEConnector"          ref="gossanBEConnector"/>
+    </bean>
+    
+    <bean id="controllerRestOrquestadorApi" class="es.gossan.it.golix.client.api.ControllerRestOrquestadorApi" scope="prototype" />
+    
+    <bean id="golixBusiness" class="es.gossan.gosbilling.integration.alea.golix.business.GolixRestImpl" scope="prototype"> 
+        <property name="golixConnector" ref="golixConnector" />
+        <property name="controllerRestOrquestadorApi" ref="controllerRestOrquestadorApi" />
+    </bean>
+    
+    <bean id="serviciosAteneaPRBusiness" class="es.gossan.gosbilling.provision.pr.business.ServiciosAteneaPRBusiness" init-method="init" scope="prototype">
+        <property name="dao"          ref="serviciosAteneaPRDAO"/>
+    </bean>
+    
+    <bean id="conceptosAteneaPRBusiness" class="es.gossan.gosbilling.provision.pr.business.ConceptosAteneaPRBusiness" init-method="init" scope="prototype">
+        <property name="dao"          ref="conceptosAteneaPRDAO"/>
+    </bean>
+    
+    <bean id="pTVService" class="es.gossan.it.telecom.ptv.PTVServiceImpl" scope="prototype" /> 
+    
+    <bean id="pTVBusiness" class="es.gossan.gosbilling.integration.ptv.business.PTVRestImpl" scope="prototype" init-method="init"> 
+        <property name="pTVConnector" ref="pTVConnector" />
+        <property name="pTVService" ref="pTVService" />
+    </bean>
+    
+    <bean id="pTVFtthSubscripcionesApi" class="es.gossan.it.telecom.ptv.ftth.client.api.SubscripcionesApi" scope="prototype" /> 
+    
+    <bean id="pTVFtthBusiness" class="es.gossan.gosbilling.integration.ptv.ftth.business.PTVFtthRestImpl" scope="prototype" init-method="init"> 
+        <property name="pTVFtthConnector" ref="pTVFtthConnector" />
+        <property name="subscripcionesApi" ref="pTVFtthSubscripcionesApi" />
+    </bean>
+    
+    <bean id="createSubscriberAteneaBusiness" class="es.gossan.gosbilling.abonado.cc.business.atenea.CreateSubscriberAteneaBusinessImpl" scope="prototype" > 
+        <property name="createAteneaFactory"            ref="createAteneaFactory" />
+        <property name="clienteCCBusiness"             ref="clienteCCBusiness" />
+        <property name="abonadosCCBusiness"             ref="abonadosCCBusiness" />
+        <property name="abonadoAtributoCCBusiness"      ref="abonadoAtributoCCBusiness" />
+    </bean>
+    
+    <bean id="retryCreateLineAteneaBusiness" class="es.gossan.gosbilling.abonado.cc.business.atenea.RetryCreateLineAteneaBusinessImpl" scope="prototype" > 
+        <property name="clienteCCBusiness"            ref="clienteCCBusiness" />
+        <property name="abonadosCCBusiness"           ref="abonadosCCBusiness" />
+        <property name="abonadoAtributoCCBusiness"    ref="abonadoAtributoCCBusiness" />
+        <property name="paisGEBusiness"               ref="paisGEBusiness" />
+        <property name="serviciosAteneaPRBusiness"    ref="serviciosAteneaPRBusiness" />
+        <property name="paqueteServicioMKBusiness"    ref="paqueteServicioMKBusiness" />
+        <property name="doAteneaRetryRequest"         ref="doAteneaRetryRequest" />
+    </bean>
+    
+    <bean id="doAteneaRetryRequest" class="es.gossan.gosbilling.abonado.cc.business.atenea.DoAteneaRetryRequestImpl" scope="prototype" > 
+        <property name="createAteneaFactory"          ref="createAteneaFactory" />
+        <property name="clienteCCBusiness"            ref="clienteCCBusiness" />
+        <property name="abonadoAtributoCCBusiness"    ref="abonadoAtributoCCBusiness" />
+    </bean>
+    
+    <bean id="contractAdditionalBonusBusiness" class="es.gossan.gosbilling.abonado.cc.business.atenea.ContractAdditionalBonusBusinessImpl" scope="prototype" > 
+        <property name="createAteneaFactory"            ref="createAteneaFactory" />
+        <property name="clienteCCBusiness"              ref="clienteCCBusiness" />
+        <property name="abonadosCCBusiness"             ref="abonadosCCBusiness" />
+        <property name="periodosBIBusiness"             ref="periodosBIBusiness" />
+        <property name="cargosBIBusiness"               ref="cargosBIBusiness" />
+        <property name="conceptosBIBusiness"            ref="conceptosBIBusiness" />
+        <property name="conceptosAteneaPRBusiness"      ref="conceptosAteneaPRBusiness" />
+    </bean>
+    
+    
+    <bean id="updateSubscriberAteneaBusiness" class="es.gossan.gosbilling.abonado.cc.business.atenea.UpdateSubscriberAteneaBusinessImpl" scope="prototype" > 
+        <property name="createAteneaFactory"            ref="createAteneaFactory" />
+        <property name="abonadosCCBusiness"             ref="abonadosCCBusiness" />
+        <property name="abonadoAtributoCCBusiness"      ref="abonadoAtributoCCBusiness" />
+        <property name="retryCreateLineAteneaBusiness"  ref="retryCreateLineAteneaBusiness" />
+    </bean>
+    
+    
+    <bean id="actionAteneaSubscriberBusiness" class="es.gossan.gosbilling.abonado.cc.business.atenea.ActionAteneaSubscriberBusinessImpl" scope="prototype" > 
+        <property name="createAteneaFactory"            ref="createAteneaFactory" />
+        <property name="abonadosCCBusiness"             ref="abonadosCCBusiness" />
+        <property name="abonadoAtributoCCBusiness"      ref="abonadoAtributoCCBusiness" />
+    </bean>
+    
+    <bean id="changeSimAteneaBusiness" class="es.gossan.gosbilling.abonado.cc.business.atenea.ChangeSimAteneaBusinessImpl" scope="prototype" > 
+        <property name="createAteneaFactory"            ref="createAteneaFactory" />
+        <property name="abonadosCCBusiness"             ref="abonadosCCBusiness" />
+        <property name="cargosBIBusiness"               ref="cargosBIBusiness" />
+        <property name="periodosBIBusiness"             ref="periodosBIBusiness" />
+        <property name="conceptosBIBusiness"            ref="conceptosBIBusiness" />
+        <property name="paramGSBusiness"                ref="paramGSBusiness" />
+    </bean>
+    
+    <bean id="changeSubscriberAteneaBusiness" class="es.gossan.gosbilling.abonado.cc.business.atenea.ChangeSubscriberAteneaBusinessImpl" scope="prototype" > 
+        <property name="createAteneaFactory"            ref="createAteneaFactory" />
+        <property name="abonadosCCBusiness"             ref="abonadosCCBusiness" />
+        <property name="clienteCCBusiness"              ref="clienteCCBusiness" />
+    </bean>
+    
+    <bean id="deleteAteneaSubscriberBusiness" class="es.gossan.gosbilling.abonado.cc.business.atenea.DeleteAteneaSubscriberBusinessImpl" scope="prototype" > 
+        <property name="createAteneaFactory"            ref="createAteneaFactory" />
+        <property name="abonadosCCBusiness"             ref="abonadosCCBusiness" />
+        <property name="clienteCCBusiness"              ref="clienteCCBusiness" />
+    </bean>
+    
+    
+    
+    <!-- mail -->
+    <import resource="app-mail-config.xml"/>
+    
+    <!-- excel -->
+    <import resource="app-excel-config.xml"/>
+    
+    <!-- validaciones -->
+    <import resource="app-validaciones-config.xml"/>
+    
+</beans>

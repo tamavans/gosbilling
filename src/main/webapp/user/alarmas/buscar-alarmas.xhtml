@@ -1,0 +1,129 @@
+<ui:composition template="../../layout/template-view.xhtml" xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core"
+    xmlns:gos="http://java.sun.com/jsf/composite/components/clientes">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+        <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
+        
+        <f:subview id="viewBuscarAlarmas" rendered="#{not empty buscarAlarmasBean.cliente}">
+			<script type="text/javascript">
+				//patch to fix a problem that the context menu disappears after update
+				//delay the show to occure after the update 
+				var siteFunctions = {
+					patchContextMenuShow: function() {
+						var protShow = PrimeFaces.widget.ContextMenu.prototype.show;
+						siteFunctions.patchContextMenuShow.lastEvent = null;
+						PrimeFaces.widget.ContextMenu.prototype.show = function(e) {
+							var ret;
+							if (e) {
+								siteFunctions.patchContextMenuShow.lastEvent = e;
+								siteFunctions.patchContextMenuShow.lastEventArg = arguments;
+								siteFunctions.patchContextMenuShow.lastEventContext = this;
+								//prevent default browser context menu
+								e.preventDefault();
+								e.stopPropagation();
+							} else if (siteFunctions.patchContextMenuShow.lastEvent) {
+								ret = protShow.apply(siteFunctions.patchContextMenuShow.lastEventContext, siteFunctions.patchContextMenuShow.lastEventArg);
+								siteFunctions.patchContextMenuShow.lastEvent = null;
+							}
+							return ret;
+						};
+					}
+				};
+
+				$(document).ready(function() {
+					try {
+						siteFunctions.patchContextMenuShow();
+					} catch (e) {
+						console.error(e);
+					}
+				});
+				</script>
+            <div class="contenido_principal" style="min-height: 750px">
+                <h2>
+                    <h:outputText value="${msg['es.gossan.gosbilling.buscar.alarmas.title']}"  />
+                </h2>
+                <h:panelGroup layout="block" style="width: 100%; clear: both;">
+                    <h:form>
+                        <gos:vercliente bean="#{buscarAlarmasBean.cliente}"  
+                                    actionListener="#{buscarAlarmasBean.redireccionCliente}" 
+                                    action="#{buscarAlarmasBean.redireccion}"
+                                    showActions="false" />
+                    </h:form>
+                </h:panelGroup>
+                <h:panelGroup layout="block" style="width: 100%; clear: both;" styleClass="separartor_10">
+                    
+                    <h:form id="form">
+                        
+                        <p:confirmDialog id="confirmDialog" message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
+                                header="${msg['es.gossan.core.generic.panel.confirmation.title']}" severity="alert" widgetVar="confirmation">
+                                <p:commandButton id="confirm" value="${msg['es.gossan.core.generic.si']}" update="@form"
+                                    oncomplete="PF('confirmation').hide()" actionListener="#{buscarAlarmasBean.eliminar}"
+                                    process="@form" />
+                                <p:commandButton id="decline" value="${msg['es.gossan.core.generic.no']}" onclick="PF('confirmation').hide()" type="button" />
+                        </p:confirmDialog>
+                         
+                        <p:dataTable id="listadoItem" var="item" value="#{buscarAlarmasBean.alarmas}" rowKey="#{item.id}"
+                                     paginator="true" rows="25" paginatorPosition="bottom" currentPageReportTemplate="{currentPage}/{totalPages}" 
+                                     paginatorTemplate="{PreviousPageLink} {PageLinks} {NextPageLink}"
+                                     paginatorAlwaysVisible="false"
+                                     selection="#{buscarAlarmasBean.selected}" selectionMode="single" styleClass="separartor_10" 
+                                     emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}">
+                            
+							<p:ajax event="contextMenu"
+							        update="viewBuscarAlarmas:form:contextMenu"
+							        oncomplete="PF('contextMenu').show();" />
+							
+                            <p:column headerText="${msg['es.gossan.gosbilling.buscar.alarmas.tabla.asunto']}">
+                                <h:outputText value="#{item.txtSubject}"/>
+                            </p:column>
+                            
+                            <p:column headerText="${msg['es.gossan.gosbilling.buscar.alarmas.tabla.destinatarios']}">
+                                <h:outputText value="#{item.txtDirmail}" />
+                            </p:column>
+                            
+                            <p:column headerText="${msg['es.gossan.gosbilling.buscar.alarmas.tabla.fecha.alarma']}">
+                                <h:outputText value="#{item.fecAviso}" >
+                                	<f:convertDateTime pattern="dd/MM/yyyy" />
+                        		</h:outputText>
+                            </p:column>
+                            
+                            <p:column headerText="${msg['es.gossan.gosbilling.buscar.alarmas.tabla.fecha.ejecucion']}">
+                                <h:outputText value="#{item.fecEjecucion}" >
+                                	<f:convertDateTime pattern="dd/MM/yyyy hh:mm:ss" />
+                        		</h:outputText>
+                            </p:column>
+                        </p:dataTable>
+                        
+                        <p:contextMenu id="contextMenu" widgetVar="contextMenu" for="listadoItem" style="width: 320px;" >
+                                <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.modify']}"
+								            icon="ui-icon-pencil"
+											action="#{buscarAlarmasBean.modificar}"
+											update=":growl"
+											rendered="#{empty buscarAlarmasBean.selected.fecEjecucion}" />
+                                <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.mostrar']}"
+								            icon="ui-icon-document"
+											action="#{buscarAlarmasBean.modificar}"
+											update=":growl"
+											rendered="#{not empty buscarAlarmasBean.selected.fecEjecucion}" />
+                                <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.delete']}"
+                                            icon="ui-icon-trash"
+                                            onclick="PF('confirmation').show()" process="@form" />
+                        </p:contextMenu>
+                    </h:form>
+                </h:panelGroup>
+                
+                <p:commandButton value="${msg['es.gossan.core.generic.button.back']}" 
+                            action="#{buscarAlarmasBean.volver}" 
+                            icon="ui-icon-arrow-1-w" styleClass="separartor_10" />
+                            
+                <p:commandButton value="${msg['es.gossan.core.generic.button.crear']}" 
+                            action="#{buscarAlarmasBean.crearAlarma}" 
+                            icon="ui-icon-plusthick" styleClass="separartor_10" />
+            </div>
+        </f:subview>
+    </ui:define>
+</ui:composition>

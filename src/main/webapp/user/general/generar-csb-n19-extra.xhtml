@@ -1,0 +1,151 @@
+<ui:fragment xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets" 
+    xmlns:f="http://java.sun.com/jsf/core"
+    xmlns:h="http://java.sun.com/jsf/html"
+    xmlns:c="http://java.sun.com/jsp/jstl/core"  
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:sec="http://www.springframework.org/security/tags">
+
+    <p:dialog id="generarCSBExtraDialog" header="${msg['es.gossan.gosbilling.proc.sistema.generar.csb.n19.extra.title']}"
+        widgetVar="wvgenerarCSBExtraDialog"  width="80%"
+        modal="true" visible="#{generarCSBExtraordinarioBean.visible}" draggable="false" resizable="false" closable="false"
+        maximizable="true" style="overflow-y: auto;">
+        
+        <h:outputText value="${msg['es.gossan.gosbilling.proc.sistema.generar.csb.n19.extra.title']}" />
+        
+        <p:messages id="messageGenerarCSBExtra" showDetail="true" autoUpdate="true" globalOnly="true" severity="info, warn, error"  />
+        
+        <h:form rendered="#{not generarCSBExtraordinarioBean.mostrarFicheros}">
+            <h:panelGroup layout="block" id="contenedorRemesaExtra">
+            
+            <p:panelGrid columns="2" style="width: 100%;" styleClass="separartor_10 separartor_bajo_10">
+                <h:outputLabel for="codFecha" value="${msg['es.gossan.gosbilling.proc.sistema.generar.csb.n19.extra.field.fecha.cargo']}" />
+                <p:calendar  id="codFecha" locale="#{localeManager.language}" value="#{generarCSBExtraordinarioBean.fecha}" showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100"/>
+                
+                <h:outputLabel for="codFichero" value="${msg['es.gossan.gosbilling.proc.sistema.generar.csb.n19.extra.field.fichero']}" />
+                <p:inputText id="codFichero" value="#{generarCSBExtraordinarioBean.fichero}" maxlength="100"/>
+                
+                <h:outputLabel for="formaPago" value="${msg['es.gossan.gosbilling.proc.sistema.generar.csb.n19.extra.field.forma.pago']}" />
+                <p:selectOneMenu id="formaPago" value="#{generarCSBExtraordinarioBean.formaPago}">  
+                    <f:selectItems value="#{generarCSBExtraordinarioBean.formasp}" />  
+                </p:selectOneMenu>  
+                
+                <h:outputLabel for="codSimulacion" value="${msg['es.gossan.gosbilling.proc.sistema.generar.csb.n19.extra.field.simulacion']}" />
+                <h:panelGroup layout="block" style="display:table">
+                    <p:selectBooleanButton id="codSimulacion" value="#{generarCSBExtraordinarioBean.simulacion}" onLabel="${msg['es.gossan.core.generic.si']}" offLabel="${msg['es.gossan.core.generic.no']}" onIcon="ui-icon-check" offIcon="ui-icon-close" 
+                            disabled="#{sec:areAnyGranted('GENERAR_CSB_N19_EXTRA_SIM') and not sec:areAnyGranted('GENERAR_CSB_N19_EXTRA')}"/>
+                            
+                    <h:panelGrid columns="2">
+                        <h:panelGroup layout="block" styleClass="ui-button-icon-left ui-icon ui-icon-info" />
+                        <h:outputText value="${msg['es.gossan.gosbilling.proc.sistema.generar.csb.n19.extra.field.simulacion.aviso']}" styleClass="nota_descriptiva"/>
+                    </h:panelGrid>
+                    <p:tooltip for="codSimulacion" value="${msg['es.gossan.gosbilling.proc.sistema.generar.csb.n19.extra.field.simulacion.aviso']}" style="width: 200px"/>
+                </h:panelGroup>
+                
+                <h:outputLabel for="codSepa" value="${msg['es.gossan.gosbilling.proc.sistema.generar.csb.n19.field.sepa_nuevo']}" />
+                <p:selectBooleanButton id="codSepa" value="#{generarCSBExtraordinarioBean.javaDebito}" onLabel="${msg['es.gossan.core.generic.si']}" offLabel="${msg['es.gossan.core.generic.no']}" onIcon="ui-icon-check" offIcon="ui-icon-close" />
+                
+                
+                <h:outputText value="${msg['es.gossan.gosbilling.gen.impresion.field.eMail']}" />
+                <h:inputText value="#{generarCSBExtraordinarioBean.correoNotificacion}" maxlength="150"/>
+                    
+            </p:panelGrid>
+            
+            
+            <h:panelGroup layout="block" styleClass="separartor_10" >
+                <p:commandLink actionListener="#{generarCSBExtraordinarioBean.mostrarTodos}" immediate="true"
+                                rendered="#{not generarCSBExtraordinarioBean.todosPagosPedientes}" 
+                                value="${msg['es.gossan.gosbilling.proc.sistema.generar.csb.n19.extra.btn.mostrar.todos']}" 
+                                update="@form" />
+                <p:commandLink actionListener="#{generarCSBExtraordinarioBean.mostrarPorFecha}" immediate="true"
+                                rendered="#{ generarCSBExtraordinarioBean.todosPagosPedientes}"
+                                value="${msg['es.gossan.gosbilling.proc.sistema.generar.csb.n19.extra.btn.mostrar.fecha']}" 
+                                update="@form" />
+                                
+                <h:panelGrid columns="3">
+                    <h:outputText value="${msg['es.gossan.gosbilling.proc.sistema.generar.csb.n19.extra.field.seleccionar.banco']}" />
+                    <p:inputText value="#{ generarCSBExtraordinarioBean.banco}" maxlength="4">
+                        <p:ajax event="blur" listener="#{generarCSBExtraordinarioBean.bancoOnFocusOff}"  update=":viewProcesosSistema:generarCSBExtraDialog"/>
+                    </p:inputText>
+                    <p:commandButton actionListener="#{generarCSBExtraordinarioBean.refrescar}" 
+                                title="${msg['es.gossan.core.generic.button.update']}" 
+                                icon="ui-icon-refresh"
+                                process="@form"
+                                update=":viewProcesosSistema:generarCSBExtraDialog" />
+                </h:panelGrid>
+                
+            </h:panelGroup> 
+            
+            <h:panelGroup id="lbk_dtaTbleClientes" layout="block">
+            <p:dataTable var="item" value="#{generarCSBExtraordinarioBean.clientes}" selection="#{generarCSBExtraordinarioBean.seleccion}" 
+                        rowKey="#{item.id}" emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"
+                        widgetVar="dtaTbleClientes"
+                        styleClass="separartor_10">  
+                    <p:column selectionMode="multiple" width="18" />
+                    
+                    <p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.generar.csb.n19.extra.field.cliente']}">  
+                        <h:outputText value="#{item.codCliente} - #{item.txtTitular}" rendered="#{not empty item.codCliente and not empty item.txtTitular}"/>
+                        <h:outputText value="#{item.codCliente}" rendered="#{not empty item.codCliente and empty item.txtTitular}"/>
+                        <h:outputText value="#{item.txtTitular}" rendered="#{empty item.codCliente and not empty item.txtTitular}"/>
+                    </p:column> 
+                    <p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.generar.csb.n19.extra.field.factura']}">  
+                        <h:outputText value="#{item.factura.numFactura}" />  
+                    </p:column>  
+                    <p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.generar.csb.n19.extra.field.importe']}">  
+                        <h:outputText value="#{item.impDebe}" converter="es.gossan.converter.dos.decimales" />  
+                    </p:column>   
+                    <p:column headerText="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cartera.list.fecha.generacion']}">  
+                        <h:outputText value="#{item.fecGeneracion}">
+                            <f:convertDateTime pattern="dd/MM/yyyy" />
+                        </h:outputText>
+                    </p:column>   
+            </p:dataTable>
+            </h:panelGroup>
+                 
+            <div style="float: left; margin-bottom: 10px;" class="separartor_10 botonera">
+                <p:commandButton actionListener="#{generarCSBExtraordinarioBean.lanzarAccion}" value="${msg['es.gossan.core.generic.button.send']}" update=":messages, :viewProcesosSistema:messageGenerarCSBExtra, :viewProcesosSistema:generarCSBExtraDialog" 
+                    widgetVar="lanzarCSBExtra"
+                    id="btnRemesarExtra"
+                    onclick="PF('lanzarCSBExtra').disable()"
+                    oncomplete="PF('lanzarCSBExtra').enable()"/>
+                <p:commandButton actionListener="#{generarCSBExtraordinarioBean.cerrar()}" immediate="true" value="${msg['es.gossan.core.generic.button.cancel']}"
+                            onclick="PF('wvgenerarCSBExtraDialog').hide();" 
+                            update=":viewProcesosSistema:generarCSBExtraDialog" />
+            </div>
+            </h:panelGroup>
+            <p:blockUI block="contenedorRemesaExtra" trigger="btnRemesarExtra" />
+        </h:form>
+
+        <h:form rendered="#{generarCSBExtraordinarioBean.mostrarFicheros}">
+             <div style="display: block; clear: both;">
+                <a href="#{request.contextPath}/visor-sepa.html" target="_blank">${msg['es.gossan.menu.general.viso.sepa']}</a>
+            </div>
+            
+            <p:dataTable var="item" value="#{generarCSBExtraordinarioBean.ficheros}" styleClass="separartor_10" paginator="true" rows="5"
+                paginatorPosition="bottom" currentPageReportTemplate="{currentPage}/{totalPages}"
+                paginatorTemplate="{PreviousPageLink} {PageLinks} {NextPageLink}" emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"
+                paginatorAlwaysVisible="false">
+
+                <p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.mostrar.csb.list.field.fichero']}">
+                    <h:outputText value="#{item.label}" />
+                </p:column>
+
+                <p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.mostrar.csb.list.field.descargar']}" styleClass="ancho_100">
+                    <center>
+                        <p:commandButton icon="ui-icon-arrowthickstop-1-s" actionListener="#{generarCSBExtraordinarioBean.descargar}" ajax="false">
+                            <f:attribute value="#{item}" name="ele" />
+                            <p:fileDownload value="#{generarCSBExtraordinarioBean.file}" />
+                        </p:commandButton>
+                    </center>
+                </p:column>
+            </p:dataTable>
+            
+            <div style="float: left;" class="separartor_10">
+                <p:commandButton actionListener="#{generarCSBExtraordinarioBean.cerrar()}"
+                        onclick="('wvgenerarCSBExtraDialog').hide()" 
+                        immediate="true" value="${msg['es.gossan.core.generic.button.cerrar']}" 
+                        update=":viewProcesosSistema:generarCSBExtraDialog" />
+            </div>
+        </h:form>
+    </p:dialog>
+
+</ui:fragment>

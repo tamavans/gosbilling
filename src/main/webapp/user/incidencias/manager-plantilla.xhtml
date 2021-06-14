@@ -1,0 +1,71 @@
+<ui:composition template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core"
+    xmlns:gos="http://java.sun.com/jsf/composite/components/clientes">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+        <div class="contenido_principal">
+        
+            <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
+            <H2>${msg['es.gossan.gosbilling.manager.plantilla.title']}</H2>
+            
+            <h:panelGroup layout="block" >
+                <h:form id="formCU">
+                    
+                    <p:confirmDialog id="confirmDialog" message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
+                        header="${msg['es.gossan.core.generic.panel.confirmation.title']}" severity="alert" widgetVar="confirmation">
+                        <p:commandButton id="confirm" value="${msg['es.gossan.core.generic.si']}" 
+                            update="dataTable, :formCU, :growl, :messages" 
+                            oncomplete="PF('listItem').filter(); PF('confirmation').hide()"
+                            actionListener="#{managerPlantilla.delete}" />
+                        <p:commandButton id="decline" value="${msg['es.gossan.core.generic.no']}" 
+                                onclick="PF('confirmation').hide()" type="button" />
+                    </p:confirmDialog>
+                        
+                    <p:dataTable 
+                             id="dataTable"
+                             var="item"
+                             widgetVar="listItem" 
+                             value="#{managerPlantilla.list}"  
+                             emptyMessage="${msg['es.gossan.core.generic.search.noResult']}"
+                             paginator="true" rows="100" paginatorPosition="bottom" 
+                             currentPageReportTemplate="{currentPage}/{totalPages}" 
+                             paginatorTemplate="{PreviousPageLink} {PageLinks} {NextPageLink}"
+                             paginatorAlwaysVisible="false"
+                             filteredValue="#{managerPlantilla.filterValue}"
+                             selection="#{managerPlantilla.selected}" selectionMode="single"
+                             rowKey="#{item.id}">
+                             
+                        <p:column
+                            headerText="${msg['es.gossan.gosbilling.manager.plantilla.dtable.nombre']}" 
+                            filterBy="#{item.name}"   
+                            filterMatchMode="contains">
+                            <h:outputText value="#{item.name}" />
+                        </p:column>
+                    </p:dataTable>
+                    
+                    <p:contextMenu for="dataTable">
+                        <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.modify']}" icon="ui-icon-pencil"
+                            action="#{managerPlantilla.edit}" update=":formCU:dataTable" />
+                        <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.delete']}" icon="ui-icon-trash"
+                             onclick="PF('confirmation').show()" />
+                    </p:contextMenu>
+                    
+                    <h:panelGroup layout="block" styleClass="separartor_10">
+                         <p:commandButton icon="ui-icon-plusthick" value="#{msg['es.gossan.core.generic.button.nuevo']}" 
+                                          action="#{managerPlantilla.create}" />
+                                          
+                    </h:panelGroup>
+                    
+                </h:form>
+            </h:panelGroup>
+            
+        </div>
+    </ui:define>
+</ui:composition>
+

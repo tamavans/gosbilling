@@ -1,0 +1,222 @@
+<ui:composition template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:sec="http://www.springframework.org/security/tags">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+
+        <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
+
+        <f:subview id="viewConsultaLlamada" rendered="#{not empty consultarLlamadasBean.filtro}">
+            
+            <div class="contenido_principal" style="min-height: 750px">
+                <h2><h:outputText value="${msg['es.gossan.gosbilling.consultar.llamadas.title']}" /></h2>
+                
+                <div style="width: 100%; clear: both;">
+                    <div style="clear: both;">
+                        <h:form id="filter">
+                            <p:panelGrid columns="2" styleClass="separartor_10" style="width: 100%">
+                                    <h:outputText value="${msg['es.gossan.gosbilling.consultar.llamadas.filtro.periodo']}" />
+                                    <p:selectOneMenu value="#{consultarLlamadasBean.filtro.id}" styleClass="width_270_combo_force">  
+                                        <f:selectItems value="#{consultarLlamadasBean.periodos}" />
+                                    </p:selectOneMenu>
+                            </p:panelGrid>
+                            
+                            <h:panelGroup id="botonera" class="separartor_10" style="clear:both; display: table;">
+                                <div style="float:left;">
+                                    <p:commandButton value="#{msg['es.gossan.core.generic.search.command']}" 
+                                                actionListener="#{consultarLlamadasBean.buscar}"
+                                                type="submit"
+                                                process="@form"
+                                                icon="ui-icon-check"  
+                                                update=":growl, :messages, botonera, :viewConsultaLlamada:resultlist" />
+                                    
+                                    <p:commandButton icon="ui-icon-arrowthickstop-1-s" onclick="PrimeFaces.monitorDownload(start, stop)"
+                                            actionListener="#{consultarLlamadasBean.generarExcel}" 
+                                            rendered="#{not empty consultarLlamadasBean.llamadas  and sec:areAnyGranted('EXPORTAR_EXCEL')}" value="Excel">  
+                                        <p:fileDownload value="#{consultarLlamadasBean.file}" />  
+                                    </p:commandButton>
+                                    
+                                </div>
+                                <div style="float: left;">
+                                    <p:ajaxStatus style="width:16px;height:16px; margin-top: 3px; margin-left: 5px" id="ajaxStatusPanel">
+                                        <f:facet name="start">
+                                            <h:graphicImage value="/img/ajax-loader.gif" />
+                                        </f:facet>
+                                                
+                                        <f:facet name="complete">
+                                            <h:outputText value="" />
+                                        </f:facet>
+                                    </p:ajaxStatus>
+                                </div>
+                            </h:panelGroup>
+                        </h:form>
+                    </div>
+                    <div style="clear: both;">
+                        <h:form id="resultlist">
+                            <!-- consultar Acumulados -->
+                            <p:dataTable id="listAc" value="#{consultarLlamadasBean.acumulados}" var="item"
+                                     emptyMessage="${msg['es.gossan.core.generic.search.sinDatos']}" styleClass="separartor_20" >
+                                    
+                                    <p:column headerText="${msg['es.gossan.gosbilling.consultar.llamadas.acumulado.tipo']}">
+                                         <h:outputText value="#{item.tipoLlamada.name}" />
+                                    </p:column>  
+                                    
+                                    <p:column headerText="${msg['es.gossan.gosbilling.consultar.llamadas.acumulado.franja']}">
+                                         <h:outputText value="#{item.frajaHoraria.name}" />
+                                    </p:column>  
+                                    
+                                    <p:column headerText="${msg['es.gossan.gosbilling.consultar.llamadas.acumulado.num']}"  styleClass="texto_numerico">
+                                         <h:outputText value="#{item.numConexiones}" 
+                                                    rendered="#{( item.tipoLlamada.id eq 13 and not empty item.numConexiones ) 
+                                                            or ( item.tipoLlamada.id eq 11 and not empty item.numConexiones ) 
+                                                            or ( item.tipoLlamada.id eq 10 and not empty item.numConexiones ) }" />
+                                                    
+                                         <h:outputText value="#{item.numLlamadas}"
+                                                    rendered="#{not ( item.tipoLlamada.id eq 13 and not empty item.numConexiones )
+                                                            and not ( item.tipoLlamada.id eq 11 and not empty item.numConexiones )
+                                                            and not ( item.tipoLlamada.id eq 10 and not empty item.numConexiones ) }" />
+                                    </p:column>  
+                                    
+                                    <p:column headerText="${msg['es.gossan.gosbilling.consultar.llamadas.acumulado.duracion']}"  styleClass="texto_numerico">
+                                         <h:outputText value="#{item.durLlamadas2}" styleClass="texto_numerico"
+                                                    rendered="#{item.tipoLlamada.id eq 8 or item.tipoLlamada.id eq 7
+                                                            or ( item.tipoLlamada.id eq 13 and not empty item.numConexiones ) 
+                                                            or ( item.tipoLlamada.id eq 11 and not empty item.numConexiones ) 
+                                                            or ( item.tipoLlamada.id eq 10 and not empty item.numConexiones ) 
+                                                                }" />
+                                                    
+                                         <h:outputText value="#{item.numSegundos}"
+                                                    rendered="#{item.tipoLlamada.id ne 8 and item.tipoLlamada.id ne 7
+                                                            and not ( item.tipoLlamada.id eq 13 and not empty item.numConexiones )
+                                                            and not ( item.tipoLlamada.id eq 11 and not empty item.numConexiones )
+                                                            and not ( item.tipoLlamada.id eq 10 and not empty item.numConexiones ) }" 
+                                                    converter="es.gossan.converter.horas.minutos.segundos" styleClass="texto_numerico" />
+                                    </p:column>  
+                                    
+                                    <p:column headerText="${msg['es.gossan.gosbilling.consultar.llamadas.acumulado.importe']}" styleClass="texto_numerico">
+                                         <h:outputText value="#{item.impLlamada}" converter="es.gossan.converter.dos.decimales" />
+                                    </p:column>  
+    
+                            </p:dataTable>
+                            
+                            <p:dataTable id="listLl" value="#{consultarLlamadasBean.llamadas}" var="item"
+                                     emptyMessage="${msg['es.gossan.core.generic.search.sinDatos']}" styleClass="separartor_20">
+                                    
+                                    <p:column headerText="${msg['es.gossan.gosbilling.consultar.llamadas.llamadas.telefono']}" styleClass="texto_numerico">
+                                         <h:outputText value="#{item.numLlamado}" />
+                                    </p:column>  
+                                    
+                                    <p:column headerText="${msg['es.gossan.gosbilling.consultar.llamadas.llamadas.destino']}">
+                                        <center>
+                                             <h:outputText value="#{item.desDestino}" />
+                                        </center>
+                                    </p:column>  
+                                    
+                                    <p:column headerText="${msg['es.gossan.gosbilling.consultar.llamadas.llamadas.inicio']}">
+                                        <center>
+                                             <h:outputText value="#{item.fecInillamada}">
+                                                <f:convertDateTime pattern="dd/MM/yyyy HH:mm:ss"/>
+                                             </h:outputText>
+                                        </center>
+                                    </p:column>  
+                                    
+                                    <p:column headerText="${msg['es.gossan.gosbilling.consultar.llamadas.llamadas.duracion']}" >
+                                        <center>
+                                             <h:outputText value="#{item.durLlamada}" converter="es.gossan.converter.concatenar.horas.minutos.segundos" 
+                                                    rendered="#{ not ( ( ( item.durLlamada eq '000000' or empty item.durLlamada ) and item.durLlamada2 gt 0 )
+                                                                            or ( ( item.durLlamada eq '000000' or empty item.durLlamada ) and (item.durLlamada2 eq 0 or empty item.durLlamada2)
+                                                                                    and (empty item.desDestino or not item.desDestino.toUpperCase().contains('SMS'))
+                                                                                )  )
+                                                                        }" />
+                                                
+                                             
+                                             <h:outputText value="#{item.durLlamada2}" 
+                                                            rendered="#{ ( ( item.durLlamada eq '000000' or empty item.durLlamada ) and item.durLlamada2 gt 0 )
+                                                                            or ( ( item.durLlamada eq '000000' or empty item.durLlamada ) and (item.durLlamada2 eq 0 or empty item.durLlamada2)
+                                                                                    and (empty item.desDestino or not item.desDestino.toUpperCase().contains('SMS'))
+                                                                                )
+                                                                        }" />
+                                        </center>
+                                    </p:column>  
+                                    
+                                    <p:column headerText="${msg['es.gossan.gosbilling.consultar.llamadas.llamadas.coste']}" styleClass="texto_numerico" >
+                                         <h:outputText value="#{item.impCoste}"   converter="es.gossan.converter.cinco.decimales" />
+                                    </p:column> 
+                                    
+                                    <p:column headerText="${msg['es.gossan.gosbilling.consultar.llamadas.llamadas.venta']}" styleClass="texto_numerico" >
+                                         <h:outputText value="#{item.impVenta}"  converter="es.gossan.converter.cinco.decimales" />
+                                    </p:column>  
+                                    
+                                    <p:column headerText="${msg['es.gossan.gosbilling.consultar.llamadas.llamadas.importe']}"  styleClass="texto_numerico" >
+                                         <h:outputText value="#{item.impNeto}"  converter="es.gossan.converter.cinco.decimales" />
+                                    </p:column>  
+                                    
+                            </p:dataTable>
+                            
+                            <p:dataTable id="listBol" value="#{consultarLlamadasBean.bolsas}" var="item"
+                                     emptyMessage="${msg['es.gossan.core.generic.search.sinDatos']}" styleClass="separartor_20">
+                                     
+                                    <p:column headerText="${msg['es.gossan.gosbilling.consultar.llamadas.bolsa.tipo']}">
+                                    	<h:outputText value="${msg['es.gossan.gosbilling.consultar.llamadas.bolsa.tipo.llamadas']}" rendered="#{item.indTipo ne 1 }" />
+                                    	<h:outputText value="${msg['es.gossan.gosbilling.consultar.llamadas.bolsa.tipo.datos']}" rendered="#{item.indTipo eq 1 }" />
+                                    </p:column>
+                                    
+                                    <p:column headerText="${msg['es.gossan.gosbilling.consultar.llamadas.bolsa.min.libres.ini']}"  styleClass="texto_numerico" >
+                                         <h:outputText value="#{item.numMinutoslibresInicial}" rendered="#{item.indTipo ne 1 }"
+                                         			 styleClass="texto_numerico" />
+                                         			 
+                                         <h:outputText value="#{item.numMinutoslibresInicial / 1024}" rendered="#{item.indTipo eq 1}"
+                                         			styleClass="texto_numerico"
+                                         			converter="es.gossan.converter.dos.decimales" />
+                                         			
+                                         <h:outputText value="*" rendered="#{empty item.codAbonado or item.codAbonado eq '-1'}"/>
+                                    </p:column>  
+                                    
+                                    <p:column headerText="${msg['es.gossan.gosbilling.consultar.llamadas.bolsa.min.libres.actual']}"  styleClass="texto_numerico" >
+                                         <h:outputText
+                                                    rendered="#{not empty item.numMinutoslibersActual and  item.numMinutoslibersActual gt 0 and item.indTipo ne 1}" 
+                                                    value="#{item.numMinutoslibersActual / 60}"  styleClass="texto_numerico"
+                                                    converter="es.gossan.converter.dos.decimales"  />
+                                         
+                                         <h:outputText
+                                                    rendered="#{not empty item.numMinutoslibersActual and  item.numMinutoslibersActual gt 0 and item.indTipo eq 1}" 
+                                                    value="#{item.numMinutoslibersActual / 1024}"  styleClass="texto_numerico"
+                                                    converter="es.gossan.converter.dos.decimales"  />
+                                         
+                                         <h:outputText value="0" rendered="#{empty item.numMinutoslibersActual or item.numMinutoslibersActual le 0}" />
+                                    </p:column>
+                                      
+                                    <!-- 
+                                         <p:progressBar value="#{ (item.numMinutoslibersActual *  100) / (item.numMinutoslibresInicial * 60) }" 
+                                                labelTemplate="{value}%" displayOnly="true"/>
+                                    <p:column headerText="${msg['es.gossan.gosbilling.consultar.llamadas.bolsa.consumo.min.ini']}"  styleClass="texto_numerico" >
+                                         <h:outputText value="#{item.impConsumominimoActual}" converter="es.gossan.converter.dos.decimales" />
+                                    </p:column>  
+                                    <p:column headerText="${msg['es.gossan.gosbilling.consultar.llamadas.bolsa.consumo.min.actual']}"  styleClass="texto_numerico" >
+                                         <h:outputText value="#{item.impConsumominimoInicial}" converter="es.gossan.converter.dos.decimales" />
+                                    </p:column>  
+                                    -->
+                            </p:dataTable>
+                            <h:panelGroup layout="block" rendered="#{consultarLlamadasBean.mostrarAvisoBolsaCompartida}">
+                                <p class="nota">
+                                    ${msg['es.gossan.gosbilling.consultar.llamadas.bolsa.todos.explained']}
+                                </p>
+                            </h:panelGroup>
+                            <p:commandButton value="#{msg['es.gossan.core.generic.button.back']}" 
+                                                action="#{consultarLlamadasBean.volver}"
+                                                icon="ui-icon-arrow-1-w"   styleClass="separartor_20" />
+                        </h:form>
+                    </div>
+                </div>
+                
+            </div>
+        
+        </f:subview>
+    </ui:define>
+</ui:composition>
+

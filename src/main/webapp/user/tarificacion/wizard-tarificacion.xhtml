@@ -1,0 +1,89 @@
+<ui:composition template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+        
+        <ui:insert name="wizardLoad">
+            Implementame!!!! WIZARDLOAD
+        </ui:insert>
+        
+        <p:dialog id="wizardoc" header="#{tarificacionWorkFlow.titulo}" widgetVar="wizardocDlg" dynamic="true"
+                rendered="#{tarificacionWorkFlow.activo and not empty tarificacionWorkFlow.operacion}"
+                closable="false" draggable="flase" modal="true" visible="true" resizable="false"  maximizable="true" width="#{tarificacionWorkFlow.width}">  
+             
+            <p:growl id="growl" showDetail="true" life="9000" showSummary="false" />
+             
+            <h:form id="wizardForm"  onkeypress="return checkEnter(event)">
+                <ui:insert name="wizardHeader">
+                    <div class="float_left" style="display: block; clear: both; width: 100%;">
+                        <div class="float_left" >
+                            <h:outputText value="#{tarificacionWorkFlow.paso}"  style="font-weight: bold"/>
+                        </div>
+                        <div class="float_right">
+                            
+                            <h:panelGrid columns="#{tarificacionWorkFlow.numPasos}">
+                            <c:forEach step="1" begin="0" end="#{tarificacionWorkFlow.numPasos -1}" varStatus="status">
+                                <h:panelGroup styleClass="ui-button-icon-left ui-icon ui-icon-bullet" rendered="#{status.index le tarificacionWorkFlow.estado}"></h:panelGroup>
+                                <h:panelGroup styleClass="ui-button-icon-left ui-icon ui-icon-radio-on" rendered="#{status.index > tarificacionWorkFlow.estado}"></h:panelGroup>
+                            </c:forEach>
+                            </h:panelGrid>
+                        </div>
+                    </div>
+                    <h:panelGroup layout="block" style="clear: both; width: 100%;">
+                        <p:messages id="messagesWizard" showDetail="true" autoUpdate="true" />
+                    </h:panelGroup>
+                </ui:insert>
+                <ui:insert name="wizardBody">
+                    <div>
+                    <h:outputText value="~~ Nada que mostrar ~~" />
+                    </div>
+                </ui:insert>
+                <ui:insert name="wizardFoot">
+                    <hr />
+                    <div class="float_left" style="clear: both; width: 100%;">
+                        <div class="float_left" >
+                            <p:commandButton action="#{tarificacionWorkFlow.cancelar}" 
+                                            immediate="true"
+                                            rendered="#{tarificacionWorkFlow.visibleCancelar}"
+                                            icon="ui-icon-circle-close" value="${msg['es.gossan.core.generic.button.cancel']}"/>
+                        </div>
+                        <div class="float_right">
+                             <p:commandButton action="#{tarificacionWorkFlow.atras}" 
+                                            rendered="#{tarificacionWorkFlow.visibleAtras}"
+                                            ajax="true"
+                                            immediate="true"
+                                            icon="ui-icon-circle-arrow-w" value="${msg['es.gossan.core.generic.button.atras']}"/>
+                                            
+                             <p:commandButton action="#{tarificacionWorkFlow.siguiente}" 
+                                            rendered="#{tarificacionWorkFlow.visibleSiguiente}"
+                                            iconPos="right"
+                                            ajax="true"
+                                            update="messagesWizard, :growl, #{tarificacionWorkFlow.update}"
+                                            icon="ui-icon-circle-arrow-e" value="${msg['es.gossan.core.generic.button.siguiente']}"/>
+                                            
+                             <p:commandButton action="#{tarificacionWorkFlow.finalizar}" 
+                                            rendered="#{tarificacionWorkFlow.visibleFinalizar}"
+                                            update="messagesWizard, :growl"
+                                            icon="ui-icon-circle-check" value="${msg['es.gossan.core.generic.button.finish']}"/>
+                        </div>
+                    </div>
+                </ui:insert>
+            </h:form>
+            
+              
+        </p:dialog>  
+        
+        <ui:insert name="wizardOut">
+            
+        </ui:insert>
+    </ui:define>
+
+</ui:composition>
+
+

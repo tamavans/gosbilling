@@ -1,0 +1,143 @@
+<!--
+GOSSAN
+juan manuel sánchez martagón
+GNU GENERAL PUBLIC LICENSE
+-->
+<!DOCTYPE html >
+<html lang="es">
+  <head>
+      <title>Visualizador de DEVOLUCIONES SEPA</title>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+            <!-- Latest compiled and minified CSS -->
+      <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/css/bootstrap.min.css" integrity="sha384-1q8mTJOASx8j1Au+a5WDVnPi2lkFfwwEAa8hDDdjZlpLegxhjVME1fgjWPGmkzs7" crossorigin="anonymous">
+
+      <!-- Optional theme -->
+      <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/css/bootstrap-theme.min.css" integrity="sha384-fLW2N01lMqjakBkx3l/M9EahuwpSfeNvV63J5ezn3uZzapT0u7EYsXMjQV+0En5r" crossorigin="anonymous">
+
+      <!-- Latest compiled and minified JavaScript -->
+      <script src="https://code.jquery.com/jquery-2.1.4.min.js" crossorigin="anonymous"></script>
+      <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/js/bootstrap.min.js" integrity="sha384-0mSbJDEHialfmuBBQP6A4Qrprq5OVfW37PRR3j5ELqxss1yVqOtnepnHVP9aJ7xS" crossorigin="anonymous"></script>
+  </head>
+  <body>
+
+    <div class="page-header">
+      <h1>GOSSAN <small>Visor Devoluciones SEPA</small>
+    </div>
+    <div class="container">
+      <div class="panel panel-default">
+        <div class="panel-heading">Seleccione Remesa</div>
+        <div class="panel-body">
+          <input type="file" id="files"   />
+        </div>
+      </div>
+
+      <p><strong>Leidos: </strong> <span id="procesados"></span></p>
+
+      <div class="panel panel-default">
+        <div class="panel-heading">Resumen</div>
+        <div class="panel-body">
+          <p><strong>Empresa:</strong> <span id="nmEmpresa"></span></p>
+          <p><strong>Importe:</strong> <span id="impTotal"></span>€</p>
+		  <p><strong>Fecha:</strong> <span id="fecha"></span></p>
+        </div>
+      </div>
+
+      <div class="panel panel-default">
+        <div class="panel-heading">Detalle Clientes</div>
+          <table class="table">
+            <thead>
+				<th>Referencia</th>
+                <th>Nombre</th>
+                <th>Oberv.</th>
+                <th>Importe</th>
+                <th>Cuenta</th>
+                <th>Codigo</th>
+                <th>Estado</th>
+                <th>Motivo</th>
+            </thead>
+            <tbody id="tbody">
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <script>
+ var debug = null;
+
+    function getValor (nodo, path,evalResult, err_info=true){
+      valor = '';
+      try {
+        valor = nodo.getElementsByTagName(path);
+        if (evalResult){
+          valor = eval(evalResult);
+        }else {
+          valor = valor[0].childNodes[0].nodeValue;
+        }
+
+      }catch (err) {
+            //alert(" [ "+err+" ]");
+            if (err_info)
+                valor = err;
+            else
+                valor = '';
+      }
+      return valor;
+    }
+
+    function handleFileSelect(evt) {
+      var total =0;
+      var files = evt.target.files;
+
+      var reader = new FileReader();
+      reader.onload = function (e) {
+        parser = new DOMParser();
+        xmlDoc = parser.parseFromString(reader.result,"text/xml");
+        xmlDoc.async=false;
+
+//Orgtr/NM
+        debug= xmlDoc;
+        var empresa = getValor(xmlDoc,"InitgPty","valor[0].getElementsByTagName(\"Nm\")[0].childNodes[0].nodeValue", false);
+        if (empresa.trim().length ==0)
+            empresa = getValor(xmlDoc,"Orgtr","valor[0].getElementsByTagName(\"Nm\")[0].childNodes[0].nodeValue");
+        document.getElementById("nmEmpresa").innerHTML= empresa;
+        document.getElementById("impTotal").innerHTML= getValor(xmlDoc,"OrgnlCtrlSum");
+		document.getElementById("fecha").innerHTML= getValor(xmlDoc,"CreDtTm");
+
+        var clientes = xmlDoc.getElementsByTagName("TxInfAndSts");
+        var codigo = null;
+        var importe = null;
+        var name = null;
+        var ccc =null;
+        var obs = null;
+		var ref = null;
+
+        var out= [];
+        var contador =0;
+        var procesadosNodo = document.getElementById("procesados");
+        var content = [];
+        for (var i =0; i<clientes.length;i++ ){
+          out= [];
+          name = getValor(clientes[i],"Dbtr","valor[0].getElementsByTagName(\"Nm\")[0].childNodes[0].nodeValue");
+          importe = getValor(clientes[i],"InstdAmt");
+          codigo = getValor(clientes[i],"OrgnlEndToEndId");
+          ccc = getValor(clientes[i],"DbtrAcct","valor[0].getElementsByTagName(\"IBAN\")[0].childNodes[0].nodeValue");
+          obs = getValor(clientes[i],"Ustrd","valor[0].childNodes[0].nodeValue", false);
+		  ref = getValor(clientes[i],"MndtId");
+          estado = getValor(clientes[i],"TxSts");
+          motivo = getValor(clientes[i],"StsRsnInf","valor[0].getElementsByTagName(\"Cd\")[0].childNodes[0].nodeValue");
+          out.push('<tr>','<td>',ref,'</td>','<td>',name,'</td>','<td>',obs,'</td>','<td>',importe,'</td>','<td>',ccc,'</td>','<td>',codigo,'</td>','<td>',estado,'</td>', '<td>',motivo,'</td>', '</tr>');
+          content.push(out.join(''));
+          contador ++;
+          procesadosNodo.innerHTML=contador;
+        }
+        //alert(content.join(''));
+        document.getElementById("tbody").innerHTML = content.join('');
+      }
+      reader.readAsText(files[0]);
+    }
+
+    document.getElementById('files').addEventListener('change', handleFileSelect, false);
+    </script>
+
+  </body>

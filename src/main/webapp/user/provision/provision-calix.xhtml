@@ -1,0 +1,497 @@
+<ui:composition template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core" 
+    xmlns:sec="http://www.springframework.org/security/tags">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+        <div class="contenido_principal">
+
+            <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
+            
+            <h1>${msg['es.gossan.provision.calix.title']}</h1>
+            <h:panelGroup layout="block" rendered="#{not empty altaCalixBean.dto}">
+                <h:form rendered="#{not empty altaCalixBean.onts}">
+                    <p:panelGrid columns="2" style="width: 100%">
+                        
+                        <h:outputText value="ONT" />
+                        
+                        <h:panelGroup layout="block">
+                            <h:panelGroup layout="block" style="float:left;">
+                                <p:selectOneMenu value="#{altaCalixBean.selectedOnt}">
+                                    <f:selectItems value="#{altaCalixBean.onts}" var="ele" itemLabel="#{ele.serial}" itemValue="#{ele.id}"/>
+                                    <p:ajax listener="#{altaCalixBean.handleOnt}" update=":calixForm"/>
+                                </p:selectOneMenu>
+                            </h:panelGroup>
+                            <h:panelGroup layout="block" style="float:left;">
+                                <p:ajaxStatus style="width:16px;height:16px; margin-top: 3px; margin-left: 5px" id="ajaxStatusPanel">
+                                    <f:facet name="start">
+                                        <h:graphicImage value="/img/ajax-loader.gif" />
+                                    </f:facet>
+                                            
+                                    <f:facet name="complete">
+                                        <h:outputText value="" />
+                                    </f:facet>
+                                </p:ajaxStatus>
+                            </h:panelGroup>
+                        </h:panelGroup>
+                        
+                    </p:panelGrid>
+                    <br />
+                </h:form>
+                
+                <h:form id="calixForm">
+                    <p:panelGrid columns="7" style="width: 100%">
+                        
+                        <h:outputText value="${msg['es.gossan.provision.calix.dispostivo']}"  styleClass="resaltar"/>
+                        <p:selectOneMenu value="#{altaCalixBean.dto.profileId}">
+                                    <f:selectItems value="#{altaCalixBean.ontprofiles}" var="ele" itemLabel="#{ele.desc}" itemValue="#{ele.id}"/>
+                        </p:selectOneMenu>
+                        
+                        <h:outputText value="SN" styleClass="resaltar"/>
+                        <p:inputText value="#{altaCalixBean.dto.serial}" rendered="#{not altaCalixBean.modoEdicion}"/>
+                        <h:outputText value="#{altaCalixBean.dto.serial}" rendered="#{altaCalixBean.modoEdicion}"/>
+                        
+                        <h:outputText value="${msg['es.gossan.provision.calix.estado']}" rendered="#{altaCalixBean.modoEdicion}"  styleClass="resaltar"/>
+                        <h:outputText value="#{altaCalixBean.dto.estado}" rendered="#{altaCalixBean.modoEdicion}"/>
+                            
+                        <p:splitButton value="${msg['es.gossan.provision.calix.reinicio']}" actionListener="#{altaCalixBean.rebootDevice()}" 
+                            update="messages" icon="ui-icon-arrowrefresh-1-w"
+                            rendered="#{altaCalixBean.modoEdicion}">
+<!--                             <p:menuitem value="Info" actionListener="#{altaCalixBean.openInfoCMS()}" update=":calixForm:infoPanelCMS" icon="ui-icon-info" /> -->
+                            <!--  <p:menuitem value="WIFI" action="#{altaCalixBean.wifiSetting}" ajax="false" icon="ui-icon-signal-diag" /> --> 
+                            <p:menuitem value="${msg['es.gossan.core.generic.button.delete']}" icon="ui-icon-trash" onclick="PF('dltPortabilidad').show()"/>
+                        </p:splitButton>
+                    </p:panelGrid>
+                    
+                    
+                    <p:dialog header="${msg['es.gossan.core.generic.panel.confirmation.title']}" widgetVar="dltPortabilidad" modal="true" 
+                        resizable="false" responsive="true">
+                        <h:outputText value="${msg['es.gossan.core.generic.panel.confirmation.delete']}" />
+                        <h:panelGroup layout="block" styleClass="botonera">
+                            
+                            <p:commandButton value="${msg['es.gossan.provision.calix.eliminar.portabilidad.inversa.si']}" 
+                                    action="#{altaCalixBean.deleteDevicePortabilidad}" 
+                                    rendered="#{altaCalixBean.dto.lineaUnoActive or altaCalixBean.dto.lineaDosActive}" />
+                                    
+                            <p:commandButton value="${msg['es.gossan.provision.calix.eliminar.portabilidad.inversa.no']}"
+                                    action="#{altaCalixBean.deleteDeviceSINPortabilidad}" 
+                                    rendered="#{altaCalixBean.dto.lineaUnoActive or altaCalixBean.dto.lineaDosActive}"  />
+                                    
+                            <p:commandButton value="${msg['es.gossan.core.generic.si']}" 
+                                    action="#{altaCalixBean.deleteDevicePortabilidad}" 
+                                    rendered="#{not altaCalixBean.dto.lineaUnoActive and not altaCalixBean.dto.lineaDosActive}" />
+                            <p:commandButton value="${msg['es.gossan.core.generic.fileup.cancel']}" 
+                                    onclick="PF('dltPortabilidad').hide();"/>
+                        </h:panelGroup>
+                    </p:dialog>   
+                    
+                    <h:panelGroup layout="block" id="infoPanelCMS">
+                        <p:fieldset legend="ONT Info"  styleClass="separartor_20"
+                            rendered="#{altaCalixBean.modoEdicion}">
+                            <h:panelGrid columns="4" style="width:100%" cellspacing="5">
+                                <h:outputText value="${msg['es.gossan.provision.calix.estado']}" styleClass="resaltar" />
+                                <h:outputText value="#{altaCalixBean.dto.estado}"/>
+                                
+                                <h:outputText value="CRIT"  styleClass="resaltar" />
+                                <h:outputText value="#{altaCalixBean.dto.crit}"/>
+
+                                <h:outputText value="Info"  styleClass="resaltar" />
+                                <h:outputText value="#{altaCalixBean.dto.info}"/>
+                                
+                                <h:outputText value="Warn"  styleClass="resaltar" />
+                                <h:outputText value="#{altaCalixBean.dto.warn}"/>
+                                
+                                <h:outputText value="Max"  styleClass="resaltar" />
+                                <h:outputText value="#{altaCalixBean.dto.maj}"/>
+                                
+                                <h:outputText value="Mim"  styleClass="resaltar" />
+                                <h:outputText value="#{altaCalixBean.dto.min}"/>
+                                
+                                <h:outputText value="DS SDBER Rate"  styleClass="resaltar" />
+                                <h:outputText value="#{altaCalixBean.dto.dssdberrate}"/>
+                                
+                                <h:outputText value="Current DS SDBER Rate"  styleClass="resaltar" />
+                                <h:outputText value="#{altaCalixBean.dto.currentDSsdberRate}"/>
+                                
+                                <h:outputText value="Current US SDBER Rate"  styleClass="resaltar" />
+                                <h:outputText value="#{altaCalixBean.dto.currentUSsdberRate}"/>
+                                
+                                <h:outputText value="Uptime"  styleClass="resaltar" />
+                                <h:outputText value="#{altaCalixBean.dto.uptime}"/>
+                                
+                                <h:outputText value="Response Time"  styleClass="resaltar" />
+                                <h:outputText value="#{altaCalixBean.dto.responseTime}"/>
+                                
+                                <h:outputText value="Opt sig lvl"  styleClass="resaltar" />
+                                <h:outputText value="#{altaCalixBean.dto.optSigLvl}"/>
+                                
+                                <h:outputText value="TX opt lvl"  styleClass="resaltar" />
+                                <h:outputText value="#{altaCalixBean.dto.txtOptLvl}"/>
+                                
+                                <h:outputText value="Range Length"  styleClass="resaltar" />
+                                <h:outputText value="#{altaCalixBean.dto.rangeLength}"/>
+                                
+                                <h:outputText value="Fe opt lvl"  styleClass="resaltar" />
+                                <h:outputText value="#{altaCalixBean.dto.feOptLvl}"/>
+                                
+                                <h:outputText value="ONU MAC"  styleClass="resaltar" />
+                                <h:outputText value="#{altaCalixBean.dto.onuMAC}"/>
+                                
+                                <h:outputText value="MTA MAX"  styleClass="resaltar" />
+                                <h:outputText value="#{altaCalixBean.dto.mtaMAC}"/>
+                            </h:panelGrid>
+<!--                             <h:panelGroup layout="block" styleClass="botonera"> -->
+<!--                                 <p:commandButton  icon="ui-icon-close" -->
+<!--                                                  value="${msg['es.gossan.core.generic.button.cerrar']}" -->
+<!--                                                  update=":calixForm:infoPanelCMS" -->
+<!--                                                  actionListener="#{altaCalixBean.closeInfoCMS()}" /> -->
+<!--                             </h:panelGroup> -->
+                        </p:fieldset>
+                    </h:panelGroup>
+                    
+                    <p:fieldset legend="${msg['es.gossan.provision.calix.datos']}"  styleClass="separartor_20">
+                        <h:panelGrid columns="2" cellpadding="5">
+                            <h:outputText value="${msg['es.gossan.core.generic.button.activar']}" />
+                            <p:selectBooleanButton value="#{altaCalixBean.dto.dataServiceActive}" 
+                                onLabel="${msg['es.gossan.core.generic.si']}" 
+                                offLabel="${msg['es.gossan.core.generic.no']}" 
+                                onIcon="ui-icon-check" offIcon="ui-icon-close" />
+                                
+                            <h:outputText value="${msg['es.gossan.provision.calix.perfil_servicio']}" />
+                            <p:selectOneMenu value="#{altaCalixBean.dto.dataServiceDTO.tagAction}">
+                            <!-- Modo funcionameinto de la ont, rgw-id,  internet-b -->
+                                    <f:selectItems value="#{altaCalixBean.tagAction}" var="ele" itemLabel="#{ele.desc}" itemValue="#{ele.id}"/>
+                            </p:selectOneMenu>
+                            
+                            <h:outputText value="${msg['es.gossan.provision.calix.ancho_banda']}" />
+                            <p:selectOneMenu value="#{altaCalixBean.dto.dataServiceDTO.bwProfile}">
+                                    <f:selectItems value="#{altaCalixBean.bwprofile}" var="ele" itemLabel="#{ele.desc}" itemValue="#{ele.id}"/>
+                            </p:selectOneMenu>
+                            
+                            <h:outputText value="TR069" />
+                            <h:panelGrid columns="2">
+                                <p:selectBooleanButton value="#{altaCalixBean.tr069}" 
+                                        onLabel="${msg['es.gossan.core.generic.si']}" 
+                                        offLabel="${msg['es.gossan.core.generic.no']}" 
+                                        onIcon="ui-icon-check" offIcon="ui-icon-close" >
+                                        <p:ajax update="comboTr069" />
+                                </p:selectBooleanButton>
+                                        
+                                <h:panelGroup layout="block" id="comboTr069">
+                                    <p:selectOneMenu value="#{altaCalixBean.dto.tr069Profile}" rendered="#{altaCalixBean.tr069}">
+                                        <f:selectItems value="#{altaCalixBean.tr069Profiles}" var="ele" itemLabel="#{ele.desc}" itemValue="#{ele.id}"/>
+                                    </p:selectOneMenu>
+                                </h:panelGroup>
+                            </h:panelGrid> 
+                            
+                            <h:outputText value="RG File" />
+                            <p:selectBooleanButton value="#{altaCalixBean.dto.rgConfigFile}" 
+                                        onLabel="${msg['es.gossan.core.generic.si']}" 
+                                        offLabel="${msg['es.gossan.core.generic.no']}" 
+                                        onIcon="ui-icon-check" offIcon="ui-icon-close" />
+                            <!-- 
+                            <h:outputText value="${msg['es.gossan.provision.calix.puerto']}" />
+                            <p:inputText value="#{altaCalixBean.dto.dataServiceDTO.port}" /> 
+                             -->
+                        </h:panelGrid>
+                       
+                       <br /> 
+                       
+                        <h:panelGroup layout="block" id="listadoConfiguracionEspecifica" >
+                            <h:outputText value="${msg['es.gossan.provision.calix.port.config']}" styleClass="resaltar separartor_20"/>
+                        
+                            <h:panelGroup layout="block" styleClass="separartor_10" id="tblaConfig">
+                                <p:dataTable var="item" 
+                                    value="#{altaCalixBean.dto.dataServiceDTO.configuracionesEspecificas}"
+                                    emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"
+                                    paginator="false">
+                                    
+                                    <p:column headerText="${msg['es.gossan.provision.calix.perfil_servicio']}">
+                                        <h:panelGroup rendered="#{not empty item.tagAction}">
+                                            <ui:repeat var="ele" value="#{altaCalixBean.tagAction}">
+                                                <h:outputText value="#{ele.desc}" rendered="#{ele.id eq item.tagAction}"/>  
+                                            </ui:repeat>  
+                                        </h:panelGroup>
+                                    </p:column>  
+                                    
+                                    <p:column headerText="${msg['es.gossan.provision.calix.ancho_banda']}">
+                                        <h:panelGroup rendered="#{not empty item.bwProfile}">
+                                            <ui:repeat var="ele" value="#{altaCalixBean.bwprofile}">
+                                                <h:outputText value="#{ele.desc}" rendered="#{ele.id eq item.bwProfile}"/>  
+                                            </ui:repeat>
+                                        </h:panelGroup>
+                                        <h:panelGroup layout="block" rendered="#{not empty altaCalixBean.data.mcastProf}">
+                                            ( <h:outputText value="#{not empty altaCalixBean.data.mcastProfName}" /> )
+                                        </h:panelGroup>
+                                    </p:column>  
+                                    
+                                    <p:column headerText="Slot" >  
+                                        <h:outputText value="#{item.slot}"/>  
+                                    </p:column>  
+                                    
+                                    <p:column headerText="${msg['es.gossan.provision.calix.puerto']}" >
+                                        <h:outputText value="#{item.port}"/>  
+                                    </p:column>
+                                      
+                                    <p:column headerText="${msg['es.gossan.core.generic.button.delete']}" width="60">
+                                         <p:commandButton label="#{msg['es.gossan.core.generic.button.delete']}" 
+                                                    icon="ui-icon-trash" update=":calixForm:listadoConfiguracionEspecifica"
+                                                    actionListener="#{altaCalixBean.deleteItem}" >
+                                            <f:attribute name="ele" value="#{item}"/>
+                                         </p:commandButton>
+                                    </p:column>
+                                    
+                                </p:dataTable>
+                            </h:panelGroup>
+                            
+                            <h:panelGroup layout="block" styleClass="botonera separartor_10"
+                                rendered="#{ empty altaCalixBean.data}">
+                                <p:commandButton icon="ui-icon-plus"
+                                                 value="${msg['es.gossan.core.generic.button.anidir']}"
+                                                 update="listadoConfiguracionEspecifica"
+                                                 actionListener="#{altaCalixBean.addItem}" />
+                            </h:panelGroup>
+                            
+                            <h:panelGroup layout="block" rendered="#{ not empty altaCalixBean.data}" styleClass="separartor_10" style="padding-left: 15px;">
+                                <br />
+                                <h:outputText value="${msg['es.gossan.provision.calix.add.config']}" styleClass="resaltar"/>
+                                 
+                                <h:panelGrid columns="2" cellpadding="5"  >
+                                    
+                                    <h:outputText value="${msg['es.gossan.provision.calix.perfil_servicio']}" />
+                                    <p:selectOneMenu value="#{altaCalixBean.data.tagAction}">
+                                        <!-- Modo funcionameinto de la ont, rgw-id,  internet-b -->
+                                        <f:selectItems value="#{altaCalixBean.tagAction}" var="ele" itemLabel="#{ele.desc}" itemValue="#{ele.id}"/>
+                                    </p:selectOneMenu>
+                                    
+                                    <h:outputText value="${msg['es.gossan.provision.calix.ancho_banda']}" />
+                                    <p:selectOneMenu value="#{altaCalixBean.data.bwProfile}">
+                                            <f:selectItems value="#{altaCalixBean.bwprofile}" var="ele" itemLabel="#{ele.desc}" itemValue="#{ele.id}"/>
+                                            <p:ajax update="multicastProf"/>
+                                    </p:selectOneMenu>
+                                    
+                                    <h:outputText value="Multicast: " />
+                                    <h:panelGroup layout="block" id="multicastProf">
+                                        <h:outputText value="N/A" rendered="#{altaCalixBean.data.bwProfile ne 5}"/>
+                                        <p:selectOneMenu value="#{altaCalixBean.data.mcastProf}" rendered="#{altaCalixBean.data.bwProfile eq 5}">
+                                                <f:selectItems value="#{altaCalixBean.mcastprofile}" var="ele" itemLabel="#{ele.desc}" itemValue="#{ele.id}"/>
+                                        </p:selectOneMenu>
+                                    </h:panelGroup>
+                                    
+                                    <h:outputText value="${msg['es.gossan.provision.calix.puerto']}" />
+                                    <p:inputText value="#{altaCalixBean.data.port}" />
+                                    
+                                    <h:outputText value="Slot" />
+                                    <p:selectOneMenu value="#{altaCalixBean.data.slot}">
+                                        <f:selectItem itemLabel="Gigabit" itemValue="3" />
+                                        <f:selectItem itemLabel="HPNA" itemValue="4" />
+                                        <f:selectItem itemLabel="Fast Ethernet" itemValue="5" />
+                                        <f:selectItem itemLabel="RG" itemValue="8" />
+                                        <f:selectItem itemLabel="FB" itemValue="9" />
+                                    </p:selectOneMenu>
+                                    
+                                </h:panelGrid>
+                                <h:panelGroup layout="block">
+                                    <p:commandButton  icon="ui-icon-close"
+                                                 value="${msg['es.gossan.core.generic.button.cancel']}"
+                                                 update=":calixForm:listadoConfiguracionEspecifica"
+                                                 actionListener="#{altaCalixBean.cancelSaveItem}" />
+                                    <p:commandButton  icon="ui-icon-check"
+                                                 value="${msg['es.gossan.core.generic.button.save']}"
+                                                 update=":calixForm:listadoConfiguracionEspecifica"
+                                                 actionListener="#{altaCalixBean.saveItem}" />
+                                </h:panelGroup>
+                            </h:panelGroup>
+                            
+                        </h:panelGroup>
+                    </p:fieldset>
+                    <p:fieldset legend="${msg['es.gossan.provision.calix.tv']}"  styleClass="separartor_20">
+                        <h:panelGrid columns="2" cellpadding="5">
+                            <h:outputText value="${msg['es.gossan.core.generic.button.activar']}" />
+                            <p:selectBooleanButton value="#{altaCalixBean.dto.videoService}" 
+                                onLabel="${msg['es.gossan.core.generic.si']}" 
+                                offLabel="${msg['es.gossan.core.generic.no']}" 
+                                onIcon="ui-icon-check" offIcon="ui-icon-close" />
+                        </h:panelGrid>
+                    </p:fieldset>
+                    <p:fieldset legend="${msg['es.gossan.provision.calix.voip']}" styleClass="separartor_20"
+                        rendered="#{not empty altaCalixBean.codAbonado}">
+                        <h:panelGrid columns="2" cellpadding="5">
+                            <h:panelGroup layout="block">
+                            
+                                <h:outputText value="${msg['es.gossan.provision.calix.linea1']}" styleClass="resaltar"/>
+                                <h:panelGrid columns="2">
+                                    <h:outputText value="${msg['es.gossan.core.generic.button.activar']}" />
+                                    <p:selectBooleanButton value="#{altaCalixBean.dto.lineaUnoActive}" 
+                                        onLabel="${msg['es.gossan.core.generic.si']}" 
+                                        offLabel="${msg['es.gossan.core.generic.no']}" 
+                                        onIcon="ui-icon-check" offIcon="ui-icon-close" />
+                                    
+                                    <h:outputText value="${msg['es.gossan.provision.calix.perfil']}" rendered="#{not empty altaCalixBean.sipProfiles}" />
+                                    <p:selectOneMenu value="#{altaCalixBean.dto.lineaUno.sipProfile}" rendered="#{not empty altaCalixBean.sipProfiles}" >
+                                        <f:selectItems value="#{altaCalixBean.sipProfiles}" var="ele" itemLabel="#{ele.desc}" itemValue="#{ele.id}"/>
+                                    </p:selectOneMenu>
+                                    
+                                    <h:outputText value="Gateway Profile" />
+                                    <p:selectOneMenu value="#{altaCalixBean.dto.lineaUno.sipGWProfile}">
+                                        <f:selectItems value="#{altaCalixBean.sipGWProfiles}" var="ele" itemLabel="#{ele.desc}" itemValue="#{ele.id}"/>
+                                    </p:selectOneMenu>
+                                    
+                                    <h:outputText value="${msg['es.gossan.provision.calix.plan']}" />
+                                    <p:selectOneMenu value="#{altaCalixBean.dto.lineaUno.dialPlan}">
+                                        <f:selectItems value="#{altaCalixBean.dialPlan}" var="ele" itemLabel="#{ele.desc}" itemValue="#{ele.id}"/>
+                                    </p:selectOneMenu>
+                                    
+                                    <!-- 
+                                    <h:outputText value="${msg['es.gossan.provision.calix.user']}" />
+                                    <p:inputText value="#{altaCalixBean.dto.lineaUno.user}" />
+                                    
+                                    <h:outputText value="${msg['es.gossan.provision.calix.pass']}" />
+                                    <p:inputText value="#{altaCalixBean.dto.lineaUno.passwd}" />
+                                    
+                                    <h:outputText value="${msg['es.gossan.provision.calix.uri']}" />
+                                    <p:inputText value="#{altaCalixBean.dto.lineaUno.uri}" />
+                                    -->
+                                    
+                                    <h:outputText value="${msg['es.gossan.provision.calix.phone']}" />
+                                    <p:inputText value="#{altaCalixBean.dto.lineaUno.phone}" />
+                                    <!-- uri = usuario y passwd se obtiene del servicio de almansa. -->
+                                    
+                                    <h:outputText value="${msg['es.gossan.provision.calix.llamada_espera']}" />
+                                    <p:selectBooleanButton value="#{altaCalixBean.dto.lineaUno.callWaiting}" 
+                                        onLabel="${msg['es.gossan.core.generic.si']}" 
+                                        offLabel="${msg['es.gossan.core.generic.no']}" 
+                                        onIcon="ui-icon-check" offIcon="ui-icon-close" />
+                                    
+                                    <h:outputText value="${msg['es.gossan.provision.calix.mostrar_num_llamadas']}" />
+                                    <p:selectBooleanButton value="#{altaCalixBean.dto.lineaUno.callerId}" 
+                                        onLabel="${msg['es.gossan.core.generic.si']}" 
+                                        offLabel="${msg['es.gossan.core.generic.no']}" 
+                                        onIcon="ui-icon-check" offIcon="ui-icon-close" />
+                                    
+                                    <h:outputText value="${msg['es.gossan.provision.calix.conferencias']}" />
+                                    <p:selectBooleanButton value="#{altaCalixBean.dto.lineaUno.threeWayCalling}" 
+                                        onLabel="${msg['es.gossan.core.generic.si']}" 
+                                        offLabel="${msg['es.gossan.core.generic.no']}" 
+                                        onIcon="ui-icon-check" offIcon="ui-icon-close" />
+                                    
+                                    <h:outputText value="${msg['es.gossan.provision.calix.t38fax']}" />
+                                    <p:selectBooleanButton value="#{altaCalixBean.dto.lineaUno.t38fax}" 
+                                        onLabel="${msg['es.gossan.core.generic.si']}" 
+                                        offLabel="${msg['es.gossan.core.generic.no']}" 
+                                        onIcon="ui-icon-check" offIcon="ui-icon-close" />
+                                    
+                                    <h:outputText value="${msg['es.gossan.provision.calix.config.remota']}" />
+                                    <p:selectBooleanButton value="#{altaCalixBean.dto.lineaUno.sipRmtCfg}" 
+                                        onLabel="${msg['es.gossan.core.generic.si']}" 
+                                        offLabel="${msg['es.gossan.core.generic.no']}" 
+                                        onIcon="ui-icon-check" offIcon="ui-icon-close" />
+                                    
+                                    <h:outputText value="${msg['es.gossan.provision.calix.mensaje.espera']}" />
+                                    <p:selectBooleanButton value="#{altaCalixBean.dto.lineaUno.enableMSGWatingInd}" 
+                                        onLabel="${msg['es.gossan.core.generic.si']}" 
+                                        offLabel="${msg['es.gossan.core.generic.no']}" 
+                                        onIcon="ui-icon-check" offIcon="ui-icon-close" />
+                                    
+                                </h:panelGrid>
+                            </h:panelGroup>
+                            <h:panelGroup layout="block">
+                                <h:outputText value="${msg['es.gossan.provision.calix.linea2']}" styleClass="resaltar"/>
+                                <h:panelGrid columns="2">
+                                    <h:outputText value="${msg['es.gossan.core.generic.button.activar']}" />
+                                    <p:selectBooleanButton value="#{altaCalixBean.dto.lineaDosActive}" 
+                                        onLabel="${msg['es.gossan.core.generic.si']}" 
+                                        offLabel="${msg['es.gossan.core.generic.no']}" 
+                                        onIcon="ui-icon-check" offIcon="ui-icon-close" />
+                                    
+                                    <h:outputText value="${msg['es.gossan.provision.calix.perfil']}" rendered="#{not empty altaCalixBean.sipProfiles}" />
+                                    <p:selectOneMenu value="#{altaCalixBean.dto.lineaDos.sipProfile}" rendered="#{not empty altaCalixBean.sipProfiles}" >
+                                        <f:selectItems value="#{altaCalixBean.sipProfiles}" var="ele" itemLabel="#{ele.desc}" itemValue="#{ele.id}"/>
+                                    </p:selectOneMenu>
+                                    
+                                    <h:outputText value="Gateway Profile" />
+                                    <p:selectOneMenu value="#{altaCalixBean.dto.lineaDos.sipGWProfile}">
+                                        <f:selectItems value="#{altaCalixBean.sipGWProfiles}" var="ele" itemLabel="#{ele.desc}" itemValue="#{ele.id}"/>
+                                    </p:selectOneMenu>
+                                    
+                                    <h:outputText value="${msg['es.gossan.provision.calix.plan']}" />
+                                    <p:selectOneMenu value="#{altaCalixBean.dto.lineaDos.dialPlan}">
+                                        <f:selectItems value="#{altaCalixBean.dialPlan}" var="ele" itemLabel="#{ele.desc}" itemValue="#{ele.id}"/>
+                                    </p:selectOneMenu>
+                                    <!-- 
+                                    <h:outputText value="${msg['es.gossan.provision.calix.user']}" />
+                                    <p:inputText value="#{altaCalixBean.dto.lineaDos.user}" />
+                                    
+                                    <h:outputText value="${msg['es.gossan.provision.calix.pass']}" />
+                                    <p:inputText value="#{altaCalixBean.dto.lineaDos.passwd}" />
+                                    
+                                    <h:outputText value="${msg['es.gossan.provision.calix.uri']}" />
+                                    <p:inputText value="#{altaCalixBean.dto.lineaDos.uri}" />
+                                    -->
+                                    
+                                    <h:outputText value="${msg['es.gossan.provision.calix.phone']}" />
+                                    <p:inputText value="#{altaCalixBean.dto.lineaDos.phone}" />
+                                    <!-- uri = usuario y passwd se obtiene del servicio de almansa. -->
+                                    
+                                    <h:outputText value="${msg['es.gossan.provision.calix.llamada_espera']}" />
+                                    <p:selectBooleanButton value="#{altaCalixBean.dto.lineaDos.callWaiting}" 
+                                        onLabel="${msg['es.gossan.core.generic.si']}" 
+                                        offLabel="${msg['es.gossan.core.generic.no']}" 
+                                        onIcon="ui-icon-check" offIcon="ui-icon-close" />
+                                    
+                                    <h:outputText value="${msg['es.gossan.provision.calix.mostrar_num_llamadas']}" />
+                                    <p:selectBooleanButton value="#{altaCalixBean.dto.lineaDos.callerId}" 
+                                        onLabel="${msg['es.gossan.core.generic.si']}" 
+                                        offLabel="${msg['es.gossan.core.generic.no']}" 
+                                        onIcon="ui-icon-check" offIcon="ui-icon-close" />
+                                    
+                                    <h:outputText value="${msg['es.gossan.provision.calix.conferencias']}" />
+                                    <p:selectBooleanButton value="#{altaCalixBean.dto.lineaDos.threeWayCalling}" 
+                                        onLabel="${msg['es.gossan.core.generic.si']}" 
+                                        offLabel="${msg['es.gossan.core.generic.no']}" 
+                                        onIcon="ui-icon-check" offIcon="ui-icon-close" />
+                                    
+                                    <h:outputText value="${msg['es.gossan.provision.calix.t38fax']}" />
+                                    <p:selectBooleanButton value="#{altaCalixBean.dto.lineaDos.t38fax}" 
+                                        onLabel="${msg['es.gossan.core.generic.si']}" 
+                                        offLabel="${msg['es.gossan.core.generic.no']}" 
+                                        onIcon="ui-icon-check" offIcon="ui-icon-close" />
+                                    
+                                    <h:outputText value="${msg['es.gossan.provision.calix.config.remota']}" />
+                                    <p:selectBooleanButton value="#{altaCalixBean.dto.lineaDos.sipRmtCfg}" 
+                                        onLabel="${msg['es.gossan.core.generic.si']}" 
+                                        offLabel="${msg['es.gossan.core.generic.no']}" 
+                                        onIcon="ui-icon-check" offIcon="ui-icon-close" />
+                                    
+                                    <h:outputText value="${msg['es.gossan.provision.calix.mensaje.espera']}" />
+                                    <p:selectBooleanButton value="#{altaCalixBean.dto.lineaDos.enableMSGWatingInd}" 
+                                        onLabel="${msg['es.gossan.core.generic.si']}" 
+                                        offLabel="${msg['es.gossan.core.generic.no']}" 
+                                        onIcon="ui-icon-check" offIcon="ui-icon-close" />
+                                    
+                                </h:panelGrid>
+                            </h:panelGroup>
+                        </h:panelGrid>
+                    </p:fieldset>
+                    
+                    <h:panelGroup layout="block" styleClass="botonera">
+                        <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" 
+                            action="#{altaCalixBean.createDevice}" 
+                                        icon="ui-icon-check" 
+                                        update=":growl, @form" type="submit" />
+                        <p:commandButton  icon="ui-icon-close"
+                                value="${msg['es.gossan.core.generic.button.cancel']}"
+                                immediate="true"
+                                process="@this"
+                                action="#{altaCalixBean.volver}" />
+                    </h:panelGroup>
+                </h:form>
+            </h:panelGroup>
+        </div>
+    </ui:define>
+</ui:composition>

@@ -1,0 +1,88 @@
+<ui:composition template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core"
+    xmlns:gos="http://java.sun.com/jsf/composite/components/clientes">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+        <div class="contenido_principal">
+            <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
+        </div>
+        
+        <h:panelGroup layout="block"
+            rendered="#{editarBlackList.dto.id == null}">
+            <h2>${msg['es.gossan.gosbilling.editar.blackList.title.alta']}</h2>
+        </h:panelGroup>
+        
+        <h:panelGroup layout="block"
+            rendered="#{editarBlackList.dto.id != null}">
+            <h2>${msg['es.gossan.gosbilling.editar.blackList.title.editar']}</h2>
+        </h:panelGroup>
+        
+        <h:panelGroup layout="block" style="margin-top: 15px;">
+            <h:form id="formCU">
+                <p:panelGrid columns="2" style="width:100%">
+                    <h:outputText
+                        value="${msg['es.gossan.gosbilling.manager.blackList.dtable.nombre']}"
+                        styleClass="campo_obligatorio" />
+                    <p:inputText
+                        value="#{editarBlackList.dto.txtNombre}"
+                        maxlength="75"
+                        styleClass="width_input_350" />
+                    <h:outputText value="${msg['es.gossan.gosbilling.manager.blackList.dtable.apellidos']}" />
+                    <p:inputText
+                        value="#{editarBlackList.dto.txtApellidos}"
+                        maxlength="225"
+                        styleClass="width_input_350" />
+                    <h:outputText
+                        value="${msg['es.gossan.gosbilling.manager.blackList.dtable.identificacionFiscal']}"
+                        styleClass="campo_obligatorio" />
+                    <p:inputText
+                        value="#{editarBlackList.dto.txtIdentificadorFiscal}"
+                        maxlength="20" />
+                    <h:outputText value="${msg['es.gossan.gosbilling.manager.blackList.dtable.telefono']}" />
+                    <p:inputText
+                        value="#{editarBlackList.dto.txtTelefono}"
+                        maxlength="45"
+                        onkeypress="return mascaraNumeroTelefono(event)" />
+                    <h:outputText value="${msg['es.gossan.gosbilling.manager.blackList.dtable.email']}" />
+                    <p:inputText
+                        value="#{editarBlackList.dto.txtMail}"
+                        maxlength="150" 
+                        styleClass="width_input_350" />
+                    <h:outputText value="${msg['es.gossan.gosbilling.manager.blackList.dtable.fechaEntrada']}" />
+                    <p:calendar locale="#{localeManager.language}"
+                        value="#{editarBlackList.dto.fecEntrada}"
+                        showOn="button"
+                        pattern="dd/MM/yyyy"
+                        styleClass="ancho_fecha_100"/>
+                    <h:outputText value="${msg['es.gossan.gosbilling.manager.blackList.dtable.fechaSalida']}" />
+                    <p:calendar locale="#{localeManager.language}"
+                        value="#{editarBlackList.dto.fecSalida}"
+                        showOn="button"
+                        pattern="dd/MM/yyyy"
+                        styleClass="ancho_fecha_100"/>
+                    <h:outputText value="${msg['es.gossan.gosbilling.manager.blackList.dtable.codigoGossan']}" />
+                    <p:inputText
+                        value="#{editarBlackList.dto.codClienteGossan}"
+                        maxlength="10"/>
+                </p:panelGrid>
+                
+                <h:panelGroup layout="block" style="margin-top: 15px; float: right;">
+                    <p:commandButton
+                        action="#{editarBlackList.cancelar}"
+                        value="${msg['es.gossan.core.generic.button.cancel']}" 
+                        update=":messages, :growl" />
+                    <p:commandButton
+                        action="#{editarBlackList.guardar}"
+                        value="${msg['es.gossan.core.generic.button.save']}" 
+                        update=":messages, :growl" />
+                </h:panelGroup>
+            </h:form>
+        </h:panelGroup>
+    </ui:define>
+</ui:composition>

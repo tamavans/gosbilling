@@ -1,0 +1,137 @@
+<ui:composition template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core" 
+    xmlns:sec="http://www.springframework.org/security/tags"
+    xmlns:gos="http://java.sun.com/jsf/composite/components/clientes">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+        
+        <p:growl id="growl" showDetail="true" life="10000" showSummary="false" />
+        
+        <h1>${msg['es.gossan.gosbilling.sii.title']}</h1>
+        <!-- Envio de Facturas SII -->
+        
+        <h:form>
+            <h2>${msg['es.gossan.gosbilling.sii.realizar.envios']}</h2>
+            <!-- REalizar Envío -->
+             
+            <p:panelGrid columns="2" layout="grid">
+            
+                <h:outputText value="${msg['es.gossan.gosbilling.sii.formulario.ejercicio']}" />
+                <p:inputText value="#{aeatSIIBean.ejercicio}" maxlength="4"/>
+                
+                <h:outputText value="${msg['es.gossan.gosbilling.sii.formulario.ciclo']}" />
+                <p:selectOneMenu value="#{aeatSIIBean.periodo}">
+                    <f:selectItems value="#{aeatSIIBean.listaPeriodos}"  var="ele" itemLabel="#{ele.value}" itemValue="#{ele.dto}"/>
+                </p:selectOneMenu>
+                
+                <h:outputText value="${msg['es.gossan.gosbilling.sii.formulario.factura']}"/>
+                <p:inputText value="#{aeatSIIBean.numFactura}" maxlength="20"/>
+                 
+                <h:outputText value="${msg['es.gossan.gosbilling.sii.formulario.tipo']}"/>
+                <p:selectOneMenu value="#{aeatSIIBean.tipoComunicacion}">
+                    <f:selectItems value="#{aeatSIIBean.listaTipoComunicacion}"  var="ele" itemLabel="#{ele.value}" itemValue="#{ele.dto}" />
+                </p:selectOneMenu>
+                            
+            </p:panelGrid>
+            
+            <h:panelGroup layout="block" styleClass="botonera">
+                <p:commandButton widgetVar="btnImportarSII"
+                                value="${msg['es.gossan.core.generic.button.send']}" 
+                                actionListener="#{aeatSIIBean.impotar()}"
+                                onclick="PF('btnImportarSII').disable()"
+                                onsuccess="PF('btnImportarSII').enable()"
+                                update=":messages, :growl, :formGenerarSII" />
+                                
+            </h:panelGroup>
+        </h:form>
+        <h:form id="formGenerarSII">
+             <h2 style="display: block; clear:both;">${msg['es.gossan.gosbilling.sii.envios.realizados']}</h2>
+             <!-- realizados -->
+             
+             <p:panelGrid columns="5" layout="grid">
+            
+                <h:outputText value="${msg['es.gossan.gosbilling.sii.formulario.ejercicio']}" />
+                <p:inputText value="#{aeatSIIBean.filtroEjercicio}" maxlength="4"/>
+                
+                <h:outputText value="${msg['es.gossan.gosbilling.sii.formulario.ciclo']}" />
+                <p:selectOneMenu value="#{aeatSIIBean.filtroPeriodo}">
+                	<f:selectItem itemLabel="-" itemValue=""/>
+                    <f:selectItems value="#{aeatSIIBean.listaPeriodos}" var="ele" itemLabel="#{ele.value}" itemValue="#{ele.dto}"/>
+                </p:selectOneMenu>
+                
+                <p:commandButton value="${msg['es.gossan.core.generic.search.command']}" 
+                                actionListener="#{aeatSIIBean.buscarRegistros()}"
+                                update=":messages, :growl, dataEnvios" />            
+            </p:panelGrid>
+             
+            <p:dataTable id="dataEnvios" 
+                        var="item" value="#{aeatSIIBean.listaEnvio}"
+                        styleClass="separartor_20" 
+                        emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"
+                        selectionMode="single" selection="#{aeatSIIBean.selected}"  
+                        rowKey="#{item.id}">
+                    
+        			<p:ajax event="rowSelect" listener="#{aeatSIIBean.onRowSelect}" update=":messages, :growl, :formGenerarSII:detalleData" />
+                    
+					<p:column headerText="#{msg['es.gossan.gosbilling.sii.envios.realizados.item.fecha']}">
+						<h:outputText value="#{item.fecIntro}" style="width: 80px;">
+							<f:convertDateTime pattern="dd/MM/yyyy HH:mm:ss" />
+						</h:outputText>
+					</p:column>
+					
+					<p:column headerText="#{msg['es.gossan.gosbilling.sii.envios.realizados.item.tipo']}">
+						<h:outputText value="#{item.labelComunicacion}" />
+					</p:column>
+					
+					<p:column headerText="#{msg['es.gossan.gosbilling.sii.envios.realizados.item.version']}"
+						style="width: 60px;">
+						<h:outputText value="#{item.version}" />
+					</p:column>
+					    
+					<p:column headerText="CSV">
+						<h:outputText value="#{item.csv}" />
+					</p:column>
+					    
+					<p:column headerText="#{msg['es.gossan.gosbilling.sii.envios.realizados.item.estado']}">
+						<h:outputText value="#{item.nameStatus}" />
+					</p:column>
+					
+					<p:column headerText="${msg['es.gossan.gosbilling.sii.envios.realizados.item.usuario']}">
+						<h:outputText value="#{user}" />
+					</p:column>
+					
+             </p:dataTable>
+             
+             <h:panelGroup layout="block" id="detalleData">
+             	 <f:subview id="titleDetalle" rendered="#{not empty aeatSIIBean.detalle}">
+		             <h3>${msg['es.gossan.gosbilling.sii.title.detalle']}</h3>
+             	 </f:subview>
+	             <p:dataTable  
+	                        var="item" value="#{aeatSIIBean.detalle}"
+	                        rendered="#{not empty aeatSIIBean.detalle}" 
+	                        emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}">
+
+						<p:column headerText="#{msg['es.gossan.gosbilling.sii.formulario.factura']}">
+							<h:outputText value="#{item.numFactura}"/>
+						</p:column>
+						
+						<p:column headerText="#{msg['es.gossan.gosbilling.sii.envios.realizados.item.estado']}" style="width:150px">
+							<h:outputText value="#{item.nameStatus}" />
+						</p:column>
+						
+						<p:column headerText="#{msg['es.gossan.gosbilling.sii.envios.realizados.item.error']}">
+							<h:outputText value="#{item.txtError}" />
+						</p:column>
+						
+	             </p:dataTable>
+             </h:panelGroup>
+        </h:form>
+            
+    </ui:define>
+</ui:composition>

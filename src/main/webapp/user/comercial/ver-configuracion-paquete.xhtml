@@ -1,0 +1,141 @@
+<ui:composition template="wizard-ocomercial.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core">
+
+    <ui:define name="wizardLoad">
+        <f:event listener="#{verConfiguracionCuotaBean.onload}" type="preRenderView" />
+    </ui:define>
+    
+    <!-- Contenido principal -->
+    <ui:define name="wizardBody">
+
+        <h:panelGrid columns="2" styleClass="noBorder">
+            <h:panelGrid  id="paquete" columns="2">
+                <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.paquete']}" />
+                <h:panelGroup styleClass="ui-button-icon-left ui-icon ui-icon-suitcase"></h:panelGroup>
+            </h:panelGrid>
+
+            <p:tooltip for="paquete" style="padding: 10px 15px 20px 15px">
+                <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.paquete.datos']}" style="font-weight: bold" />
+                <p:panelGrid columns="2">
+                    <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.paquete.nombre']}" />
+                    <h:outputText value="#{verConfiguracionCuotaBean.infoPaquete.name}" />
+
+                    <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.paquete.vigencia']}" />
+                    <h:panelGroup layout="block">
+                        <h:outputText value="#{verConfiguracionCuotaBean.infoPaquete.fecDesde}">
+                            <f:convertDateTime pattern="dd/MM/yyyy" />
+                        </h:outputText>
+                            -
+                            <h:outputText value="#{verConfiguracionCuotaBean.infoPaquete.fecHasta}" rendered="#{not empty verConfiguracionCuotaBean.infoPaquete.fecHasta}">
+                            <f:convertDateTime pattern="dd/MM/yyyy" />
+                        </h:outputText>
+                        <h:outputText value="..." rendered="#{empty verConfiguracionCuotaBean.infoPaquete.fecHasta}" />
+                    </h:panelGroup>
+                </p:panelGrid>
+            </p:tooltip>
+        </h:panelGrid>
+
+        <p:accordionPanel value="#{verConfiguracionCuotaBean.list}" var="item">
+            <p:tab title="#{item.servicio.name}">
+                
+                <h:panelGroup layout="block" styleClass="ui-messages ui-widget" rendered="#{not empty item.servicio.fecHasta}">
+                    <div class="ui-messages-info ui-corner-all">
+                        <span class="ui-messages-info-icon"></span>
+                        <ul>
+                            <li>
+                                <span class="ui-messages-warn-detail"> 
+                                    <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.limite']} " />
+                                    
+                                    <h:outputText value="#{item.servicio.fecDesde}">
+                                        <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                    </h:outputText>
+                                    -
+                                    <h:outputText value="#{item.servicio.fecHasta}">
+                                        <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                    </h:outputText>
+                                </span>
+                            </li>
+                        </ul>
+                    </div>
+                </h:panelGroup>
+                
+                <h:panelGrid id="servicio" columns="2">
+                    <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.servicio.datos']}" styleClass="separartor_10"/>
+                    <h:panelGroup styleClass="ui-button-icon-left ui-icon ui-icon-comment"></h:panelGroup>
+                </h:panelGrid>
+                <p:tooltip for="servicio" style="padding: 10px 15px 20px 15px">
+                    <p:panelGrid columns="2" styleClass="tabla_100 separartor_10" columnClasses="ancho_100, ">
+                        <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.servicio.nombre']}" />
+                        <h:outputText value="#{item.servicio.name}" />
+                        
+                        <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.servicio.vigencia']}" />
+                        <h:panelGroup layout="block">
+                            <h:outputText value="#{item.servicio.fecDesde}">
+                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                            </h:outputText>
+                            -
+                            <h:outputText value="#{item.servicio.fecHasta}" rendered="#{not empty item.servicio.fecHasta}">
+                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                            </h:outputText>
+                            <h:outputText value="..." rendered="#{empty item.servicio.fecHasta}" />
+                        </h:panelGroup>
+                    </p:panelGrid>
+                </p:tooltip>
+                
+                <h:panelGroup  styleClass="separartor_10"  layout="block">
+                    <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.cuota']}" />
+                </h:panelGroup>
+                <p:panelGrid columns="2" styleClass="tabla_100 separartor_10" columnClasses="ancho_250, ">
+                    <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.field.precio']}" />
+                    <h:panelGrid columns="1" styleClass="noBorder">
+                        <h:outputText value="#{item.impPrecio}" styleClass="texto_numerico"  
+                                converter="es.gossan.converter.cuatro.decimales" maxlength="15"/>
+                    </h:panelGrid>
+                    
+                    <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.field.fecDesde']}"  />
+                    <h:panelGrid columns="1" styleClass="noBorder">
+                        <h:outputText value="#{item.fecDesde}">
+                            <f:convertDateTime pattern="dd/MM/yyyy"/>
+                        </h:outputText>
+                    </h:panelGrid>
+                    
+                    <h:outputText value="${msg['es.gossan.gosbilling.facturacion.general.field.numciclos']}" />
+                    <h:panelGrid columns="2" styleClass="noBorder">
+                            <h:outputText value="${msg['es.gossan.gosbilling.facturacion.general.field.numciclos.btn.siempre']}"
+                                          rendered="#{item.cuandoAplica}" />
+                            <h:outputText value="#{msg['es.gossan.gosbilling.facturacion.general.field.numciclos.btn.durante']} #{item.numCiclosFact}"
+                                          rendered="#{not item.cuandoAplica}" />
+                    </h:panelGrid>
+                    
+                    <h:outputText value="${msg['es.gossan.gosbilling.facturacion.general.field.numciclos.aplicar']}" />
+                    <h:panelGrid columns="2" styleClass="noBorder">
+                            <h:outputText value="${msg['es.gossan.gosbilling.facturacion.general.field.numciclos.aplicar.btn.todos']}"
+                                          rendered="#{item.tiempoAplicacion}"/>
+                            <h:outputText value="#{msg['es.gossan.gosbilling.facturacion.general.field.numciclos.aplicar.btn.cada']} #{item.numCiclosAplicar}" 
+                                          rendered="#{not item.tiempoAplicacion}"/>
+                    </h:panelGrid>
+                    
+                    <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.field.opcional']}" />
+                    <h:panelGrid columns="1" styleClass="noBorder">
+                        <h:outputText value="${msg['es.gossan.core.generic.si']}"  rendered="#{item.bIndOpcional}"/>
+                        <h:outputText value="${msg['es.gossan.core.generic.no']}"  rendered="#{not item.bIndOpcional}"/>
+                    </h:panelGrid>
+                    
+                    <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.field.facturable']}" />
+                    <h:panelGrid columns="1" styleClass="noBorder">
+                        <h:outputText value="${msg['es.gossan.core.generic.si']}"  rendered="#{item.bIndFacturable}"/>
+                        <h:outputText value="${msg['es.gossan.core.generic.no']}"  rendered="#{not item.bIndFacturable}"/>
+                    </h:panelGrid>
+                </p:panelGrid>
+            </p:tab>
+        </p:accordionPanel>
+    </ui:define>
+
+</ui:composition>
+
+

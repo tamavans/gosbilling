@@ -1,0 +1,142 @@
+<ui:composition template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core"
+    xmlns:gos="http://java.sun.com/jsf/composite/components/clientes">
+
+    <!-- Contenido principal -->
+    <ui:define name="listado">
+        <div class="contenido_principal">
+            <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
+            <H2>${msg['es.gossan.gosbilling.manager.blackList.title']}</H2>
+            <h:panelGroup layout="block" >
+                <h:form id="formCU">
+                    <p:panelGrid columns="6" style="margin-bottom: 15px; width: 100%;" id="filterfield" >
+                        <f:facet name="header">
+                            <h:outputLabel value="${msg['es.gossan.core.generic.search.filter.field.title']}" />
+                        </f:facet>
+
+                        <h:outputLabel
+                            for="filterTxtNombre"
+                            value="${msg['es.gossan.gosbilling.manager.blackList.dtable.nombre']}" />
+                        <p:inputText 
+                            id="filterTxtNombre"
+                            value="#{managerBlackList.filter.txtNombre}"
+                            label="${msg['es.gossan.gosbilling.manager.blackList.dtable.nombre']}" />
+                        
+                        <h:outputLabel
+                            for="filterTxtApellidos"
+                            value="${msg['es.gossan.gosbilling.manager.blackList.dtable.apellidos']}" />
+                        <p:inputText
+                            id="filterTxtApellidos"
+                            value="#{managerBlackList.filter.txtApellidos}"
+                            label="${msg['es.gossan.gosbilling.manager.blackList.dtable.apellidos']}" />
+
+                        <h:outputLabel
+                            for="filterTxtIdentificadorFiscal"
+                            value="${msg['es.gossan.gosbilling.manager.blackList.dtable.identificacionFiscal']}" />
+                        <p:inputText
+                            id="filterTxtIdentificadorFiscal"
+                            value="#{managerBlackList.filter.txtIdentificadorFiscal}"
+                            label="${msg['es.gossan.gosbilling.manager.blackList.dtable.identificacionFiscal']}" />
+                    </p:panelGrid>
+                    
+                    <h:panelGroup layout="block" style="margin-bottom: 15px;">  
+                        <p:commandButton
+                            value="${msg['es.gossan.core.generic.search.command']}"
+                            actionListener="#{managerBlackList.search}"
+                            icon="ui-icon-search"
+                            update="dataTable" />
+                        <p:commandButton
+                            value="${msg['es.gossan.core.generic.search.clean']}"
+                            actionListener="#{managerBlackList.clean}"
+                            icon="ui-icon-bookmark"
+                            update="filterfield, dataTable" />
+                    </h:panelGroup>
+                
+                    <p:confirmDialog id="confirmDialog" message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
+                        header="${msg['es.gossan.core.generic.panel.confirmation.title']}" severity="alert" widgetVar="confirmation">
+                        <p:commandButton id="confirm" value="${msg['es.gossan.core.generic.si']}" 
+                            update="dataTable, :formCU, :growl, :messages" 
+                            oncomplete="PF('listItem').filter(); PF('confirmation').hide()"
+                            actionListener="#{managerBlackList.delete}" />
+                        <p:commandButton id="decline" value="${msg['es.gossan.core.generic.no']}" 
+                                onclick="PF('confirmation').hide()" type="button" />
+                    </p:confirmDialog>
+                        
+                    <p:dataTable 
+                             id="dataTable"
+                             var="item"
+                             widgetVar="listItem" 
+                             value="#{managerBlackList.list}"
+                             emptyMessage="${msg['es.gossan.core.generic.search.noResult']}"
+                             paginator="true"
+                             rows="100"
+                             paginatorPosition="bottom" 
+                             currentPageReportTemplate="{currentPage}/{totalPages}" 
+                             paginatorTemplate="{PreviousPageLink} {PageLinks} {NextPageLink}"
+                             paginatorAlwaysVisible="false"
+                             selection="#{managerBlackList.selected}"
+                             selectionMode="single"
+                             rowKey="#{item.id}">
+                             
+                        <p:column
+                            headerText="${msg['es.gossan.gosbilling.manager.blackList.dtable.nombre']}">
+                            <h:outputText value="#{item.txtNombre}" />
+                        </p:column>
+                        <p:column
+                            headerText="${msg['es.gossan.gosbilling.manager.blackList.dtable.apellidos']}">
+                            <h:outputText value="#{item.txtApellidos}" />
+                        </p:column>
+                        <p:column
+                            headerText="${msg['es.gossan.gosbilling.manager.blackList.dtable.identificacionFiscal']}">
+                            <h:outputText value="#{item.txtIdentificadorFiscal}" />
+                        </p:column>
+                        <p:column
+                            headerText="${msg['es.gossan.gosbilling.manager.blackList.dtable.telefono']}">
+                            <h:outputText value="#{item.txtTelefono}" />
+                        </p:column>
+                        <p:column
+                            headerText="${msg['es.gossan.gosbilling.manager.blackList.dtable.email']}">
+                            <h:outputText value="#{item.txtMail}" />
+                        </p:column>
+                        <p:column
+                            headerText="${msg['es.gossan.gosbilling.manager.blackList.dtable.fechaEntrada']}">
+                            <h:outputText value="#{item.fecEntrada}">
+                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                            </h:outputText>
+                        </p:column>
+                        <p:column
+                            headerText="${msg['es.gossan.gosbilling.manager.blackList.dtable.fechaSalida']}">
+                            <h:outputText value="#{item.fecSalida}" >
+                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                            </h:outputText>
+                        </p:column>
+                        <!--
+                        <p:column
+                            headerText="${msg['es.gossan.gosbilling.manager.blackList.dtable.codigoGossan']}">
+                            <h:outputText value="#{item.codClienteGossan}" />
+                        </p:column>
+                        -->
+                    </p:dataTable>
+                    <p:contextMenu for="dataTable">
+                        <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.modify']}" icon="ui-icon-pencil"
+                            action="#{managerBlackList.editar}" update=":formCU:dataTable" />
+                        <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.delete']}" icon="ui-icon-trash"
+                             onclick="PF('confirmation').show()" />
+                    </p:contextMenu>
+                    
+                    <h:panelGroup layout="block" styleClass="separartor_10">
+                        <p:commandButton
+                            icon="ui-icon-plusthick"
+                            value="#{msg['es.gossan.core.generic.button.nuevo']}" 
+                            action="#{managerBlackList.nuevaEntrada}" />
+                    </h:panelGroup>
+                </h:form>
+            </h:panelGroup>
+        </div>
+    </ui:define>
+</ui:composition>

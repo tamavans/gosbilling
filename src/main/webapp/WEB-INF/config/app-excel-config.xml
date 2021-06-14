@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+    <!-- EXPORTACION EXCEL -->
+    <bean lazy-init="true" id="excelFacade" class="es.gossan.excel.ExcelFacade">
+        <property name="renderer" ref="renderer" />
+        <property name="parserFactory" ref="parserFactory" />
+    </bean>
+
+    <bean id="parserFactory" class="es.gossan.excel.parser.ParserFactory"
+        lazy-init="true">
+        <property name="factories">
+            <map>
+                <entry key="BUSCADOR_CLIENTES">
+                    <ref bean="parserBuscadorCliente" />
+                </entry>
+                <entry key="BUSCADOR_ABONADOS">
+                    <ref bean="parserBuscadorAbonado" />
+                </entry>
+                <entry key="BUSCADOR_INCIDENCIAS">
+                    <ref bean="parserBuscadorIncidencias" />
+                </entry>
+                <entry key="INFORMES_CONSULTAS">
+                    <ref bean="parserInformeConsultas" />
+                </entry>
+                <entry key="EXPORTAR_PLAN_TARIFARIO">
+                    <ref bean="parserPlanTarifario" />
+                </entry>
+                <entry key="CONSULTA_LLAMADAS">
+                    <ref bean="parserConsultaLlamadas" />
+                </entry>
+            </map>
+        </property>
+    </bean>
+
+    <bean lazy-init="true" id="renderer"
+        class="es.gossan.excel.render.Renderer">
+        <property name="writerFactoria" ref="excelWriterFactory" />
+    </bean>
+    
+    <bean id="excelWriterFactory" class="es.gossan.excel.render.ExcelWriterFactoria"
+        lazy-init="true">
+        <!-- 
+        <property name="factories">
+            <map>
+                <entry key="DECORADOR_GRAFICA">
+                    <ref bean="decoradorExcelGrafica" />
+                </entry>
+
+                <entry key="DECORADOR_RESULTADOS">
+                    <ref bean="decoradorExcelResultados" />
+                </entry>
+            </map>
+        </property>
+         -->
+    </bean>
+    <!-- 
+    <bean lazy-init="true" id="estilosFacade"
+        class="es.gossan.excel.estilos.EstilosFacade"
+        scope="prototype" >
+    </bean>
+
+    <bean lazy-init="true" id="decoradorExcelWriter"
+        class="es.gossan.excel.render.decoradores.DecoradorExcelWriter"
+        scope="prototype">
+        <property name="estilosFacade" ref="estilosFacade" />
+    </bean>
+
+    <bean lazy-init="true" id="decoradorExcelGrafica"
+        class="es.gossan.excel.render.decoradores.DecoradorExcelGrafica"
+        scope="prototype">
+        <property name="estilosFacade" ref="estilosFacade" />
+    </bean>
+
+    <bean lazy-init="true" id="decoradorExcelResultados"
+        class="es.gossan.excel.render.decoradores.DecoradorExcelResultados"
+        scope="prototype">
+        <property name="estilosFacade" ref="estilosFacade" />
+    </bean>
+     -->
+    
+    <!-- fin arquitectura -->
+
+    <!-- parser -->
+    <bean lazy-init="true" id="parserBuscadorCliente" class="es.gossan.excel.parser.billing.ParserBuscadorCliente"
+        scope="prototype" >
+    </bean>
+    
+    <bean lazy-init="true" id="parserBuscadorAbonado" class="es.gossan.excel.parser.billing.ParserBuscadorAbonado"
+        scope="prototype" >
+    </bean>
+    
+    <bean lazy-init="true" id="parserBuscadorIncidencias" class="es.gossan.excel.parser.billing.ParserBuscadorIncidencias"
+        scope="prototype" >
+    </bean>
+    
+    <bean lazy-init="true" id="parserInformeConsultas" class="es.gossan.excel.parser.billing.ParserInformeConsultas"
+        scope="prototype" >
+    </bean>
+    
+    <bean lazy-init="true" id="parserPlanTarifario" class="es.gossan.excel.parser.billing.ParserPlanTarifario"
+        scope="prototype" >
+    </bean>
+    
+    <bean lazy-init="true" id="parserConsultaLlamadas" class="es.gossan.excel.parser.billing.ParserConsultaLlamadas"
+        scope="prototype" >
+    </bean>
+    <!-- fin parser -->
+</beans>
+    

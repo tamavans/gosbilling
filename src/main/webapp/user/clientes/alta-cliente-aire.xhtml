@@ -1,0 +1,118 @@
+<ui:composition template="../../layout/template-view.xhtml" xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core" 
+    xmlns:sec="http://www.springframework.org/security/tags"
+    xmlns:gos="http://java.sun.com/jsf/composite/components/clientes">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+    
+        <div class="contenido_principal" style="min-height: 750px">
+            <h2><h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.telefonia.cliente.alta']}" /></h2>
+            
+            <h:panelGroup layout="block">
+                <h:form id="mform" rendered="#{not empty altaClienteAire.clienteDTO}">
+                
+                    <h:panelGroup styleClass="text_zone">
+                        <p:panelGrid columns="2" style="width: 100%;">
+                            <h:outputText value="${msg['es.gossan.gosbilling.integracion.alta.telefonia.tipo_cliente']}" styleClass="campo_obligatorio" />
+                            <p:selectOneMenu value="#{altaClienteAire.suscriberType}" styleClass="width_300_combo_force">
+                                <f:selectItems value="#{altaClienteAire.suscriberTypeList}" var="ele" 
+                                                            itemLabel="#{ele.name}"  itemValue="#{ele.id}"/>
+                            </p:selectOneMenu>
+                                        
+                            <h:outputText value="${msg['es.gossan.gosbilling.integracion.alta.telefonia.consentimiento']}" styleClass="campo_obligatorio" />
+                            <p:selectOneMenu value="#{altaClienteAire.consentimientoSelect}" styleClass="width_300_combo_force">
+                                <f:selectItems value="#{altaClienteAire.consentimiento}" var="ele" 
+                                                            itemLabel="#{ele.name}"  itemValue="#{ele.id}"/>
+                            </p:selectOneMenu>
+                                        
+                            <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.telefonia.cliente.fecha.nacimiento']}" styleClass="campo_obligatorio" />
+                            <p:calendar locale="#{localeManager.language}" value="#{altaClienteAire.fecBirthAire}" 
+                                            showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100"/>
+                                            
+                            <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.telefonia.cliente.fichero']}"  styleClass="campo_obligatorio" />
+                            <h:panelGroup id="list">
+                                <h:panelGrid columns="2" id="documentoSeleccionado">
+                                    <p:commandButton value="${msg['es.gossan.core.generic.button.seleccionar']}"
+                                            update=":mform:list"
+                                            actionListener="#{altaClienteAire.loadDocumentos}" 
+                                            rendered="#{not altaClienteAire.showDoc}" />
+                                    <p:commandButton value="${msg['es.gossan.core.generic.button.refrescar']}"
+                                            icon="ui-icon-refresh"
+                                            update=":mform:list"
+                                            actionListener="#{altaClienteAire.loadDocumentos}" 
+                                            rendered="#{altaClienteAire.showDoc}" />
+                                    <p:button  value="${msg['es.gossan.gosbilling.integracion.alta.telefonia.gestordocumental']}"
+                                            icon="ui-icon-extlink"
+                                            target="_blank"
+                                            href="/user/clientes/gestion-documental.xhtml?cod_cliente=#{altaClienteAire.clienteDTO.id}"
+                                            rendered="#{altaClienteAire.showDoc}" 
+                                            />
+                                    <h:outputText value="#{altaClienteAire.selected.name}" rendered="#{not empty altaClienteAire.selected}"/>
+                                </h:panelGrid>
+                                <p:dataTable value="#{altaClienteAire.documentos}" var="item"
+                                     styleClass="separartor_20"
+                                     emptyMessage="${msg['es.gossan.core.generic.search.sinDatos']}"
+                                     sortMode="multiple"
+                                     selectionMode="single"
+                                     selection="#{altaClienteAire.selected}" 
+                                      rowKey="#{item.id}"
+                                      rendered="#{altaClienteAire.showDoc}">
+                                
+                                    <p:ajax  listener="#{altaClienteAire.onSelect}"  event="rowSelect" update=":mform:list"/>
+                                    
+                                    <p:column headerText="${msg['es.gossan.gosbilling.gestion.documental.field.nombre']}"
+                                                sortBy="#{item.name}"
+                                                priority="1">
+                                         <h:outputText value="#{item.name}" />
+                                    </p:column>  
+                                    
+                                    <p:column headerText="${msg['es.gossan.gosbilling.gestion.documental.field.descripcion']}"
+                                        sortBy="#{item.description}"
+                                        priority="4">
+                                          <h:outputText value="#{item.description}" />
+                                    </p:column> 
+                                    
+                                    <p:column headerText="${msg['es.gossan.gosbilling.gestion.documental.field.tipo']}"
+                                        sortBy="#{item.tipo}"
+                                        priority="4">
+                                          <h:outputText value="#{item.tipo}" />
+                                    </p:column> 
+                                   
+                                </p:dataTable>
+                                
+                            </h:panelGroup>
+                        </p:panelGrid>
+                        
+                    </h:panelGroup> 
+                               
+                    <h:panelGroup layout="block" styleClass="float_right" style="margin-top:10px">
+                        <p:commandButton value="${msg['es.gossan.core.generic.button.crear']}"  update=":messages" 
+                                         action="#{altaClienteAire.altaClienteTelefoniaAire}"
+                                         widgetVar="btonAltaCli" 
+                                         onclick="PF('btonAltaCli').disable();"
+                                         oncomplete="PF('btonAltaCli').enable();"/>
+                                         
+                        <p:commandButton value="${msg['es.gossan.core.generic.button.cancel']}"   
+                                         action="#{altaClienteAire.cancelar}"/>
+                            
+                         <h:panelGroup layout="block" >
+                            <p:ajaxStatus style="width:16px;height:16px;  margin-right: 5px" id="ajaxStatusPanel">
+                                <f:facet name="start">
+                                    <h:graphicImage value="/img/ajax-loader.gif" />
+                                </f:facet>
+                                        
+                                <f:facet name="complete">
+                                    <h:outputText value="" />
+                                </f:facet>
+                            </p:ajaxStatus>
+                        </h:panelGroup>
+                    </h:panelGroup>
+                </h:form>
+            </h:panelGroup>
+       </div>
+   </ui:define>
+      
+</ui:composition>

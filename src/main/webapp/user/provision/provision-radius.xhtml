@@ -1,0 +1,83 @@
+<ui:composition
+	template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core" 
+    xmlns:sec="http://www.springframework.org/security/tags">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+		<div class="contenido_principal">
+			<p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
+            <h1>${msg['es.gossan.provision.form.radius.title']}</h1>
+            <h:panelGroup layout="block">
+				<h:form> 
+					<h:panelGroup layout="block" style="padding: 5px">
+					
+                        <p:panelGrid columns="2" layout="grid" styleClass="separartor_20" >
+							<h:outputText value="${msg['es.gossan.provision.form.radius.user']}" styleClass="resaltar" />
+							<p:inputText value="#{provisionRadius.dto.username}" styleClass="width_input_350" />
+							
+							<h:outputText value="${msg['es.gossan.provision.form.radius.pass']}" styleClass="resaltar" />
+							<p:inputText value="#{provisionRadius.dto.passwd}" styleClass="width_input_350" />
+							
+							<h:outputText value="${msg['es.gossan.provision.form.radius.userGroups']}" styleClass="resaltar" />
+                            <p:selectOneMenu value="#{provisionRadius.dto.groupId}" styleClass="width_input_350">
+                            	<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" />
+                                <f:selectItems
+									value="#{provisionRadius.selectItemsUserGroups}" 
+									var="item"
+									itemValue="#{item.id}"
+									itemLabel="#{item.label}"/>
+                            </p:selectOneMenu>
+							
+							<h:outputText value="${msg['es.gossan.provision.form.radius.service']}" styleClass="resaltar" />
+                            <p:selectOneMenu value="#{provisionRadius.dto.serviceId}" styleClass="width_input_350">
+                            	<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" />
+                                <f:selectItems
+									value="#{provisionRadius.selectItemsServices}" 
+									var="item"
+									itemValue="#{item.id}"
+									itemLabel="#{item.label}"/>
+                            </p:selectOneMenu>
+                            
+                            <h:outputText value="${msg['es.gossan.provision.form.radius.firstname']}" styleClass="resaltar" />
+							<p:inputText value="#{provisionRadius.dto.firstname}" styleClass="width_input_350" />
+							
+							<h:outputText value="${msg['es.gossan.provision.form.radius.lastname']}" styleClass="resaltar" />
+							<p:inputText value="#{provisionRadius.dto.lastname}" styleClass="width_input_350" />
+							
+							<h:outputText value="${msg['es.gossan.provision.form.radius.phone']}" styleClass="resaltar" />
+							<p:inputText value="#{provisionRadius.dto.phone}" styleClass="width_input_350" />
+							
+							<h:outputText value="${msg['es.gossan.provision.form.radius.city']}" styleClass="resaltar" />
+							<p:inputText value="#{provisionRadius.dto.city}" styleClass="width_input_350" />
+							
+							<h:outputText value="${msg['es.gossan.provision.form.radius.zip']}" styleClass="resaltar" />
+							<p:inputText value="#{provisionRadius.dto.zip}" styleClass="width_input_350" />
+							
+							<h:outputText value="${msg['es.gossan.provision.form.radius.address']}" styleClass="resaltar" />
+							<p:inputText value="#{provisionRadius.dto.address}" styleClass="width_input_350" />
+                        </p:panelGrid>
+					</h:panelGroup>
+					
+					<h:panelGroup layout="block" styleClass="botonera separartor_20">
+                        <p:commandButton
+                        	action="#{provisionRadius.guardar}"
+                        	icon="ui-icon-disk"
+                            update=":growl, :messages" 
+                            value="${msg['es.gossan.core.generic.button.save']}" />
+                            
+                        <p:commandButton
+                        	action="#{provisionRadius.volver}"
+                        	icon="ui-icon-arrow-1-w"
+                            value="${msg['es.gossan.core.generic.button.back']}" />
+					</h:panelGroup>
+				</h:form>
+			</h:panelGroup>
+        </div>
+    </ui:define>
+</ui:composition>

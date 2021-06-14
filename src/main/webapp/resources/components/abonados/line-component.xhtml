@@ -1,0 +1,403 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+   "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" 
+      xmlns:h="http://java.sun.com/jsf/html" 
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:ui="http://java.sun.com/jsf/facelets" 
+      xmlns:p="http://primefaces.org/ui" 
+      xmlns:c="http://java.sun.com/jsp/jstl/core" 
+      xmlns:sec="http://www.springframework.org/security/tags"
+      xmlns:gos="http://java.sun.com/jsf/composite/components/abonados"
+      xmlns:composite="http://java.sun.com/jsf/composite">
+      
+<h:head>
+    <title>Componente alta de linea, necesita ir dentro de un formulario</title>
+</h:head>
+
+<h:body>
+    <composite:interface displayName="Interfaz para gestionar alta de linea">
+
+        <composite:attribute name="lineController"  required="true" />
+        <composite:attribute name="updateOnSelectPackage"  required="false" value="optServices" />
+        <composite:attribute name="mode"  required="false" value="new" default="new" />
+        <composite:attribute name="showOptionalServices"  required="false" value="false" default="false" />
+        <composite:attribute name="dismiss"  required="false" value="false" default="false" />
+        
+    </composite:interface>
+
+    <composite:implementation>
+    
+        <div class="ui-g">
+        
+                <h:panelGrid layout="grid" columns="2" styleClass="ui-g-12 noBorder" columnClasses="ui-g-2, ui-g-10"
+                    rendered="#{cc.attrs.mode ne 'install'}">
+                        <p:outputLabel value="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.type.line']}"></p:outputLabel>
+                        <p:selectOneButton value="#{cc.attrs.lineController.newLine}" disabled="#{cc.attrs.mode ne 'new' or cc.attrs.lineController.migrationMode}">
+                            <f:selectItem itemLabel="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.type.line.new_line']}" itemValue="true" />
+                            <f:selectItem itemLabel="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.type.line.portability']}" itemValue="false" />
+                            <p:ajax update="@form" listener="#{cc.attrs.lineController.handleLineConfiguration()}"/>
+                        </p:selectOneButton>
+                </h:panelGrid>
+                
+                <p:panel   header="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.data.line']}" styleClass="ui-g-12 separartor_20" >
+                    <h:panelGroup layout="block" class="ui-g" rendered="#{cc.attrs.lineController.newLine}">
+                        <p:outputLabel value="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.typeNumber']}" styleClass="ui-g-2" />
+                        <div class="ui-g-8">
+                            <p:selectOneButton id="typeNumber" value="#{cc.attrs.lineController.typeNumber}"  disabled="#{cc.attrs.mode ne 'new'}">
+                                        <f:selectItem itemLabel="#{msg['es.gossan.gosbilling.cc.create.mobile.fields.typeNumber.normal']}" itemValue="0" />
+                                        <f:selectItem itemLabel="#{msg['es.gossan.gosbilling.cc.create.mobile.fields.typeNumber.gold']}" itemValue="1" />
+                                        <f:selectItem itemLabel="#{msg['es.gossan.gosbilling.cc.create.mobile.fields.typeNumber.platinum']}" itemValue="2" />
+                                        <f:selectItem itemLabel="#{msg['es.gossan.gosbilling.cc.create.mobile.fields.typeNumber.latencia']}" itemValue="3" />
+                                        <p:ajax listener="#{cc.attrs.lineController.handleTypeNumber()}" update="msisdn,@this"/>
+                            </p:selectOneButton>
+                        </div>
+                        <div class="ui-g-2"> 
+                            <p:ajaxStatus style="width:16px;height:16px; margin-right: 5px" id="ajaxStatusPanel" >
+                                <f:facet name="start">
+                                    <h:graphicImage value="/img/ajax-loader.gif" />
+                                </f:facet>
+                                        
+                                <f:facet name="complete">
+                                    <h:outputText value="" />
+                                </f:facet>
+                            </p:ajaxStatus>
+                        </div>
+                    </h:panelGroup>
+                      
+                    <div class="ui-g">
+                        <p:outputLabel value="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.telefono']}" styleClass="ui-g-2"/>
+                        <h:panelGroup layout="block" styleClass="ui-g-4"  rendered="#{cc.attrs.mode eq 'new'}">
+                            <p:autoComplete 
+                                    id="msisdn"
+                                    value="#{cc.attrs.lineController.line.msisdn}" 
+                                    queryDelay="700"
+                                    minQueryLength="2"
+                                    dropdown="true" 
+                                    completeMethod="#{cc.attrs.lineController.handlePhoneNumber}"
+                                    maxlength="30"
+                                   
+                                    rendered="#{cc.attrs.lineController.newLine}">
+                                    <p:ajax process="typeNumber" />
+                            </p:autoComplete>
+                            <p:blockUI block="msisdn" trigger="msisdn"/>
+                             
+                            <p:inputText value="#{cc.attrs.lineController.line.msisdn}" 
+                                         disabled="#{cc.attrs.mode ne 'new'  or cc.attrs.lineController.migrationMode}"
+                                        rendered="#{ not cc.attrs.lineController.newLine}" maxlength="30" />
+                        </h:panelGroup>
+                        
+                        
+                        <h:outputText styleClass="ui-g-4" 
+                            rendered="#{cc.attrs.mode ne 'new'}"
+                            value="#{cc.attrs.lineController.line.msisdn}" />
+                            
+                        <p:outputLabel value="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.iccid']}" styleClass="ui-g-2"/>
+                        <h:panelGroup styleClass="ui-g-4" rendered="#{cc.attrs.mode ne 'install'}">
+                            <p:autoComplete 
+                                    style="width:100%"
+                                   inputStyle="width: 90%"
+                                    value="#{cc.attrs.lineController.line.iccid}" 
+                                    minQueryLength="7"
+                                    queryDelay="700"
+                                    completeMethod="#{cc.attrs.lineController.handleICCID}"
+                                    forceSelection="true">
+                            </p:autoComplete>
+                        </h:panelGroup>
+                         <h:outputText styleClass="ui-g-4" 
+                            rendered="#{cc.attrs.mode eq 'install'}"
+                            value="#{cc.attrs.lineController.line.iccid}"/>
+                            
+                    </div>
+                    
+                    <h:panelGroup layout="block" styleClass="ui-g" rendered="#{ not cc.attrs.lineController.newLine and cc.attrs.mode ne 'install'}">
+                        <p:outputLabel value="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.prepay']}" styleClass="ui-g-2"/>
+                        <div class="ui-g-4">
+                            <p:selectBooleanButton 
+                                    value="#{cc.attrs.lineController.line.portability.prepay}"
+                                    onLabel="${msg['es.gossan.core.generic.si']}" 
+                                    offLabel="${msg['es.gossan.core.generic.no']}" 
+                                    disabled="#{cc.attrs.mode eq 'install'}"
+                                    style="width:60px">
+                                    <p:ajax update="iccidOrigin" listener="#{cc.attrs.lineController.handlePortabilityPrepay()}"/>
+                            </p:selectBooleanButton>
+                        </div>
+                        
+                        <p:outputLabel value="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.iccid_orig']}" styleClass="ui-g-2"/>
+                        <div class="ui-g-4">
+                            <p:inputText id="iccidOrigin" 
+                                    disabled="#{ not cc.attrs.lineController.line.portability.prepay}"
+                                    value="#{cc.attrs.lineController.line.portability.iccidOrigin}"> </p:inputText>
+                        </div>
+                        
+                        <p:outputLabel value="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.date_port']}" styleClass="ui-g-2"/>
+                        <div class="ui-g-4">
+                            <p:calendar  value="#{cc.attrs.lineController.line.portability.cahngeTime}"  locale="#{localeManager.language}"  
+                                disabled="#{cc.attrs.mode eq 'install'}"
+                                        showOn="button" pattern="dd/MM/yyyy" styleClass="ancho_fecha_100" />
+                        </div>
+                        
+                        <p:outputLabel value="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.other.titular']}" styleClass="ui-g-2"/>
+                        <div class="ui-g-4">
+                            <p:selectBooleanButton value="#{cc.attrs.lineController.line.portability.otherTitular}" 
+                                    onLabel="${msg['es.gossan.core.generic.si']}" offLabel="${msg['es.gossan.core.generic.no']}" style="width:60px" 
+                                    disabled="#{cc.attrs.mode eq 'install'}">
+                                    <p:ajax update="otherTitularPanel" process="@this" listener="#{cc.attrs.lineController.handleOtherTitular()}"/>
+                            </p:selectBooleanButton>
+                        </div>
+                        
+                    </h:panelGroup>
+                    
+               </p:panel>
+               
+               <h:panelGroup id="otherTitularPanel" layout="block" rendered="#{cc.attrs.mode ne 'install'}">
+                   <p:panel header="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.other.titular']}" 
+                        rendered="#{ not cc.attrs.lineController.newLine and cc.attrs.lineController.line.portability.otherTitular}"
+                        styleClass="ui-g-12 separartor_20">
+                        <div class="ui-g">
+                        
+                            <p:outputLabel value="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.other.titular.tipoCliente']}" styleClass="ui-g-2"/>
+                            <p:selectOneButton  value="#{cc.attrs.lineController.line.portability.titular.type}"
+                                disabled="#{cc.attrs.mode eq 'install'}" >
+                                            <f:selectItem itemLabel="#{msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.other.titular.tipoCliente.particular']}" itemValue="1" />
+                                            <f:selectItem itemLabel="#{msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.other.titular.tipoCliente.empresa']}" itemValue="0" />
+                                            <p:ajax update="otherTitularPanel, @this" listener="#{cc.attrs.lineController.handleOtherTitularTypeNumber()}"/>
+                            </p:selectOneButton>
+                                
+                            <h:panelGroup layout="block" rendered="#{cc.attrs.lineController.line.portability.titular.type eq 0}" styleClass="ui-g-12" style="padding:0px">
+                                <p:outputLabel value="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.other.titular.rs']}" styleClass="ui-g-2"/>
+                                <div class="ui-g-4">
+                                    <p:inputText value="#{cc.attrs.lineController.line.portability.titular.name}"  maxlength="200" disabled="#{cc.attrs.mode eq 'install'}"/>
+                                </div>
+                            </h:panelGroup>
+                            
+                            <h:panelGroup layout="block" rendered="#{cc.attrs.lineController.line.portability.titular.type eq 1}" styleClass="ui-g-12" style="padding:0px">
+                                <p:outputLabel value="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.other.titular.name']}" styleClass="ui-g-2"/>
+                                <div class="ui-g-4">
+                                    <p:inputText value="#{cc.attrs.lineController.line.portability.titular.name}"  maxlength="200" disabled="#{cc.attrs.mode eq 'install'}"/>
+                                </div>
+                                
+                                <p:outputLabel value="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.other.titular.firstname']}" styleClass="ui-g-2"/>
+                                <div class="ui-g-4">
+                                    <p:inputText value="#{cc.attrs.lineController.line.portability.titular.firstName}"  maxlength="100" disabled="#{cc.attrs.mode eq 'install'}"/>
+                                </div>
+                                
+                                <p:outputLabel value="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.other.titular.lastname']}" styleClass="ui-g-2"/>
+                                <div class="ui-g-4">
+                                    <p:inputText value="#{cc.attrs.lineController.line.portability.titular.lastName}"  maxlength="100" disabled="#{cc.attrs.mode eq 'install'}" />
+                                </div>
+                            </h:panelGroup>
+                            
+                            <p:outputLabel value="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.other.titular.typedocument']}" styleClass="ui-g-2"/>
+                            <div class="ui-g-4">
+                                <p:selectOneMenu  value="#{cc.attrs.lineController.line.portability.titular.documentType}" disabled="#{cc.attrs.mode eq 'install'}">
+                                    <f:selectItems value="#{cc.attrs.lineController.typesFiscalAvailables}"
+                                            var="tidFiscal" itemLabel="#{tidFiscal.name}" itemValue="#{tidFiscal.id}"/>
+                                </p:selectOneMenu>
+                            </div>
+                            
+                            <p:outputLabel value="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.other.titular.fiscalId']}" styleClass="ui-g-2"/>
+                            <div class="ui-g-4">
+                                <p:inputText value="#{cc.attrs.lineController.line.portability.titular.document}"  maxlength="50" disabled="#{cc.attrs.mode eq 'install'}"/>
+                            </div>
+                            
+                            <p:outputLabel value="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.other.titular.nation']}" styleClass="ui-g-2"/>
+                            <div class="ui-g-4">
+                                <p:selectOneMenu  value="#{cc.attrs.lineController.line.portability.titular.nacionalidad}" disabled="#{cc.attrs.mode eq 'install'}">
+                                    <f:selectItems value="#{cc.attrs.lineController.nations}"
+                                            var="nation" itemLabel="#{nation.name}" itemValue="#{nation.id}"/>
+                                </p:selectOneMenu>
+                            </div>
+                            
+                        </div>
+                   </p:panel>
+               </h:panelGroup>
+               
+                <h:panelGroup  layout="block">
+                   <p:panel header="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.other_info']}" styleClass="ui-g-12 separartor_20">
+                        <div class="ui-g ui-fluid">
+                            <h:outputText value="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.comercial']}" styleClass="ui-g-2"/>
+                            <div class="ui-g-4">
+                                <p:selectOneMenu value="#{cc.attrs.lineController.commercialId}" disabled="#{cc.attrs.dismiss}">
+                                    <f:selectItem itemValue="" itemLabel="" />
+                                    <f:selectItems var="item"  value="#{cc.attrs.lineController.commercialList}" itemValue="#{item.id}" itemLabel="#{item.name}"/>
+                                </p:selectOneMenu>
+                            </div>
+                            <ui:repeat var="attr" value="#{cc.attrs.lineController.attributes}">
+                                <gos:input-attribute dto="#{attr}" styleInput="ui-g-4" readonly="#{cc.attrs.dismiss}"/>
+                            </ui:repeat>
+                        </div>
+                   </p:panel>
+                </h:panelGroup>
+                
+                <p:panel header="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.configure.product']}" styleClass="ui-g-12 separartor_20"
+                    rendered="#{not cc.attrs.lineController.shareLine}">
+                    <p:outputLabel value="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.product']}"  styleClass="ui-g-2"/>
+                    <div class="ui-g-10">
+                         <p:selectOneMenu value="#{cc.attrs.lineController.offerId}" style="width:90%" disabled="#{cc.attrs.mode eq 'edit' or cc.attrs.dismiss}">
+                                <f:selectItems value="#{cc.attrs.lineController.packagesList}" var="pack" itemValue="#{pack.id}" itemLabel="#{pack.name}" />
+                                <p:ajax update="#{cc.attrs.updateOnSelectPackage}" event="itemSelect" listener="#{cc.attrs.lineController.handleSelectedProduct()}"/>
+                         </p:selectOneMenu>
+                    </div>
+                    
+                    <p:outputLabel value="" styleClass="ui-g-2" />
+                    <h:panelGroup class="ui-g-10" id="optServices">
+                        <p:selectManyCheckbox  value="#{cc.attrs.lineController.selectedOptionalServices}" layout="responsive" columns="2" disabled="#{cc.attrs.mode eq 'edit' or cc.attrs.dismiss}" 
+                            rendered="#{cc.attrs.showOptionalServices}">
+                            <f:selectItems value="#{cc.attrs.lineController.servicesAvailables}" var="service" itemLabel="#{service.name}" itemValue="#{service.id}"  />
+                        </p:selectManyCheckbox>
+                    </h:panelGroup>
+                </p:panel>
+                
+               <p:panel header="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.restrictions']}" styleClass="ui-g-12 separartor_20"
+                    rendered="#{cc.attrs.mode eq 'new' or cc.attrs.mode eq 'edit' }"
+                    toggleable="true" collapsed="true" toggleSpeed="500">
+                   <div class="ui-g">
+                        <div class="ui-g-2">
+<!--                             <p:outputLabel value="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.restric']}"/> -->
+                        </div>
+                        <div class="ui-g-10">
+                            <p:selectBooleanCheckbox 
+                                        styleClass="ui-g-6"
+                                        value="#{cc.attrs.lineController.line.restrictions.outgoingCalls}" 
+                                        itemLabel="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.restric.outgoingCalls']}"
+                                        />
+                                                
+                            <p:selectBooleanCheckbox 
+                                        styleClass="ui-g-6"
+                                        value="#{cc.attrs.lineController.line.restrictions.data}" 
+                                        itemLabel="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.restric.data']}"
+                                        />
+                                                
+                            <p:selectBooleanCheckbox 
+                                        styleClass="ui-g-6"
+                                        value="#{cc.attrs.lineController.line.restrictions.internationalCalls}" 
+                                        itemLabel="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.restric.internationalCalls']}"
+                                        />
+                                                
+                            <p:selectBooleanCheckbox 
+                                        styleClass="ui-g-6"
+                                        value="#{cc.attrs.lineController.line.restrictions.premiumInformationNumbers}" 
+                                        itemLabel="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.restric.premiumInformationNumbers']}"
+                                       />
+                                                
+                            <p:selectBooleanCheckbox 
+                                        styleClass="ui-g-6"
+                                        value="#{cc.attrs.lineController.line.restrictions.outgoingSms}" 
+                                        itemLabel="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.restric.outgoingSms']}"
+                                        />
+                                                
+                            <p:selectBooleanCheckbox 
+                                        styleClass="ui-g-6"
+                                        value="#{cc.attrs.lineController.line.restrictions.incomingSms}" 
+                                        itemLabel="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.restric.incomingSms']}"
+                                        />
+                                     
+                            <p:selectBooleanCheckbox 
+                                        styleClass="ui-g-6"
+                                        value="#{cc.attrs.lineController.line.restrictions.zonesRoaming}" 
+                                        itemLabel="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.enable.ZonesRoaming']}"
+                                        />
+                                         
+                            <p:selectBooleanCheckbox 
+                                        styleClass="ui-g-6"
+                                        value="#{cc.attrs.lineController.line.restrictions.dataRoaming}" 
+                                        itemLabel="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.enable.DataRoamin']}"
+                                        />
+<!--                              <p:selectBooleanCheckbox  -->
+<!--                                         styleClass="ui-g-6" -->
+<!--                                         value="#{cc.attrs.lineController.line.restrictions.voiceRoaming}"  -->
+<!--                                         itemLabel="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.restric.voiceRoaming']}" -->
+<!--                                         /> -->
+                                        
+                            <p:selectBooleanCheckbox 
+                                        styleClass="ui-g-6"
+                                        value="#{cc.attrs.lineController.line.restrictions.disableGlobalRoaming}" 
+                                        itemLabel="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.enable.GlobalRoaming']}"
+                                        />
+
+                            <p:selectBooleanCheckbox 
+                                        styleClass="ui-g-6"
+                                        value="#{cc.attrs.lineController.line.restrictions.disableInternationalFordwarding}" 
+                                        itemLabel="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.enable.InternationalFordwarding']}"
+                                        />
+                                         
+                            <p:selectBooleanCheckbox 
+                                        styleClass="ui-g-6"
+                                        value="#{cc.attrs.lineController.line.restrictions.disablePremiumSms}" 
+                                        itemLabel="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.restric.disablePremiumSms']}"
+                                        />
+
+                            <p:selectBooleanCheckbox 
+                                        styleClass="ui-g-6"
+                                        value="#{cc.attrs.lineController.line.restrictions.disablePremiumEntertainmentNumbers}" 
+                                        itemLabel="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.restric.disablePremiumEntertainmentNumbers']}"
+                                        />
+                                         
+                            
+                        </div>
+                    </div>
+                </p:panel>
+                
+                <p:panel header="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.configure.limit_product']}" styleClass="ui-g-12 separartor_20"
+                    rendered="#{cc.attrs.mode eq 'new' or cc.attrs.mode eq 'edit' }" 
+                    toggleable="true" collapsed="true" toggleSpeed="500">
+                    <div class="ui-g">
+                        <p:outputLabel value="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.share.limit.consumptionLimit']}"  styleClass="ui-g-2"/>
+                        <div class="ui-g-4">
+                            <p:inputText type="number" min="0" maxlength="2" value="#{cc.attrs.lineController.line.limits.consumptionLimit}"
+                                    placeholder="50"
+                                    disabled="#{cc.attrs.mode eq 'install'}"/>
+                        </div>
+                        
+                        <!-- 
+                        <p:outputLabel value="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.share.limit.sendSmsBehavior']}"  styleClass="ui-g-2"/>
+                        <div class="ui-g-4">
+                        <p:selectBooleanButton value="#{cc.attrs.lineController.line.limits.sendSmsBehavior}" 
+                                disabled="#{cc.attrs.mode eq 'install'}"
+                                onLabel="${msg['es.gossan.core.generic.si']}" offLabel="${msg['es.gossan.core.generic.no']}" style="width:60px" />
+                        </div>
+                         -->
+                        
+                        <p:outputLabel value="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.share.limit.billshockLimit']}"  styleClass="ui-g-2"/>
+                        <div class="ui-g-4">
+                            <p:inputText type="number" min="0" maxlength="2" value="#{cc.attrs.lineController.line.limits.billshockLimit}" disabled="#{cc.attrs.mode eq 'install'}"
+                                    placeholder="50" />
+                        </div>
+                        
+                        <p:outputLabel value="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.share.limit.sharedConsumptionLimit']}"  styleClass="ui-g-2"
+                            rendered="#{cc.attrs.lineController.shareLine}" />
+                        <h:panelGroup layout="block" class="ui-g-4" rendered="#{cc.attrs.lineController.shareLine}">
+                            <p:inputText type="number" min="0" value="#{cc.attrs.lineController.line.limits.sharedConsumptionLimit}" disabled="#{cc.attrs.mode eq 'install'}"
+                                    placeholder="50" />
+                        </h:panelGroup>
+                        
+                    </div>
+                </p:panel>
+                
+                <p:panel header="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.configure.mailbox']}" styleClass="ui-g-12 separartor_20"
+                    rendered="#{cc.attrs.mode eq 'new' or cc.attrs.mode eq 'edit' }" 
+                    toggleable="true" collapsed="true" toggleSpeed="500">
+                    <div class="ui-g">
+                        
+                        <p:outputLabel value="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.configure.mailbox.language']}"  styleClass="ui-g-2"/>
+                        <div class="ui-g-4">
+                            <p:selectOneMenu value="#{cc.attrs.lineController.selectedMailBox}"  disabled="#{cc.attrs.mode eq 'install'}" >
+                                <f:selectItem itemLabel="ES" itemValue="es" />
+                                <f:selectItem itemLabel="EN" itemValue="en" />
+                            </p:selectOneMenu>
+                        </div>
+                        
+                        <p:outputLabel value="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.configure.time.zone']}"  styleClass="ui-g-2"/>
+                        <div class="ui-g-4">
+                            <p:selectOneMenu value="#{cc.attrs.lineController.selectedTimeZones}"  disabled="#{cc.attrs.mode eq 'install'}" >
+                                <f:selectItem itemLabel="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.configure.time.zone.peninsula']}" itemValue="0" />
+                                <f:selectItem itemLabel="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.configure.time.zone.canarias']}" itemValue="1" />
+                            </p:selectOneMenu>
+                        </div>
+                    </div>
+                </p:panel>
+        </div>
+    </composite:implementation>
+</h:body>
+
+</html>

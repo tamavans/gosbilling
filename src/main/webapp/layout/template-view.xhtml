@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html"
+    xmlns:ui="http://java.sun.com/jsf/facelets" 
+    xmlns:c="http://java.sun.com/jsp/jstl/core" 
+    xmlns:p="http://primefaces.org/ui">
+    
+    <f:view locale="#{localeManager.localeLanguage}" contentType="text/html">
+        <h:head>
+            <meta http-equiv="Content-Type" content="text/xhtml; charset=UTF-8" />
+
+            <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+            <meta name="viewport" content="width=device-width, initial-scale=1" />
+            
+            <meta name="robots" content="noindex, nofollow" />
+            <meta name="googlebot" content="noindex, nofollow" />
+
+            <title>BILLING</title>
+            <link rel="shortcut icon" href="#{request.contextPath}/#{system['goss.app.context.cliente.img.ico']}" />
+            <link rel="stylesheet" type="text/css" href="#{request.contextPath}/css/screen.css" media="screen" />
+            <script type="text/javascript" src="#{request.contextPath}/js/Utiles.js"></script>
+            <script type="text/javascript" src="#{request.contextPath}/js/tracking.js"></script>
+            <link href="https://fonts.googleapis.com/css?family=Architects+Daughter|Open+Sans|Orbitron" rel="stylesheet" />
+
+        </h:head>
+        <h:body>
+            
+                <header id="_header">
+                    <ui:insert name="_header">
+                        <ui:include src="header.xhtml" />
+                    </ui:insert>
+                </header>
+                
+                <ui:insert name="menu_principal">
+                    <div class="ui-grid ui-grid-responsive">
+                        <ui:include src="menu.xhtml" />
+                    </div>
+                </ui:insert>
+                
+                <ui:insert name="_sticky_section">
+	                <h:panelGroup id="stickyErrors" styleClass="ui-messages ui-widget" rendered="#{not empty ERROR_MSG}">
+	                  <ui:repeat var="sk_err_msg" value="#{ERROR_MSG}">
+		                  <div class="ui-messages-error ui-corner-all">
+		                     <span class="ui-messages-error-icon"></span>
+		                     <ul>
+		                           <li>
+		                              <span class="ui-messages-error-detail">
+			                              #{sk_err_msg.msg} 
+			                              <p:link  value="#{msg['es.gossan.core.generic.button.detalle']}" target="_blank" href="#{sk_err_msg.url}" rendered="#{not empty sk_err_msg.url}" />
+		                              </span>
+		                              
+		                           </li>
+		                     </ul>
+		                  </div>
+	                  </ui:repeat>
+	                </h:panelGroup>
+                </ui:insert>
+            
+                <main id="_body">
+                    <section id="body_msg">
+                        <div class="ui-grid ui-grid-responsive margin_full_screen">
+                            <p:messages id="messages" showDetail="true" autoUpdate="true" globalOnly="true" severity="info, warn, error" />
+                        </div>
+                    </section>
+                    <section>
+                        <div class="ui-grid ui-grid-responsive margin_full_screen">
+                            <ui:insert name="listado">
+                            </ui:insert>
+                        </div>
+                        <div class="ui-grid ui-grid-fixed margin_fixed_screen">
+                            <ui:insert name="centro">
+                            </ui:insert>
+                        </div>
+                    </section>
+                    
+                    <ui:insert name="tiemout">
+                                <p:idleMonitor onactive="PF('sessionTimeOutDialog').show();" timeout="#{ ((session.maxInactiveInterval) * 1000) - 10000 }" />
+                                <p:dialog header="#{msg['es.gossan.core.timeout.title']}" widgetVar="sessionTimeOutDialog"
+                                           appendTo="@(body)"
+                                            modal="true" fixedCenter="true" closable="false" width="400" visible="false"
+                                            draggable="false" resizable="false" >
+                                            <p>
+                                                 <h:outputText value="${msg['es.gossan.core.timeout.body']}" />
+                                            </p>
+                                            <center>
+                                                 <input id="confirmBackToLogin" type="button" value="${msg['es.gossan.core.sessionTimeOut.button']}"
+                                                    onclick="document.location.href=document.location.href;" />
+                                            </center>
+                                </p:dialog>
+                    </ui:insert>
+                </main>
+            
+                <footer id="_footer">
+            
+                </footer>
+    
+                <!-- Cargador de locale primefaces -->
+                <ui:include src="locale-def.xhtml" />
+                
+                <div style="display: none" id="divOpenNewTab">
+                </div>
+                
+                
+                <script>
+                settracking("#{tracking_id}");
+                </script>
+        </h:body>
+    </f:view>
+
+</html>

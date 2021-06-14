@@ -1,0 +1,37 @@
+<ui:composition template="../user/home.xhtml" xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" xmlns:h="http://java.sun.com/jsf/html" xmlns:p="http://primefaces.org/ui">
+
+    <!-- Contenido principal -->
+    <ui:define name="contenido_principal">
+        <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
+        
+        <h2>Pantalla de indexación</h2>
+        <p>¿Ha llegado aquí por error o no está seguro de lo que está haciendo? Le recomendamos que se informe antes de realizar la operación.</p>
+        
+        <h:form>
+            Si pulsa sobre el botón indexar el sistema hace una indexación de todos los perfiles de la aplición de los dominios clientes y abonados.
+            
+             
+            
+            <div class="float_left separartor_10" style="clear: both;">
+                <div style="float: left;">
+                    <p:commandButton value="Indexar" actionListener="#{gosIndexBean.actionListener}" update=":messages, :growl" />
+                </div>
+                <div style="float: left;">
+                    <p:ajaxStatus style="width:16px;height:16px; margin-top: 3px; margin-left: 5px" id="ajaxStatusPanel">
+                        <f:facet name="start">
+                            <h:graphicImage value="/img/ajax-loader.gif" />
+                        </f:facet>
+
+                        <f:facet name="complete">
+                            <h:outputText value="" />
+                        </f:facet>
+                    </p:ajaxStatus>
+                </div>
+            </div>
+        </h:form>
+    </ui:define>
+
+</ui:composition>
+
+

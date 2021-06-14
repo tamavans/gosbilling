@@ -1,0 +1,101 @@
+<ui:composition template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:sec="http://www.springframework.org/security/tags"
+    xmlns:p="http://primefaces.org/ui">
+
+    <!-- Contenido principal -->
+    <ui:define name="listado">
+        <div class="contenido_principal">
+            <h3>
+                <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.servicio.eliminar.servicios']}" />
+            </h3>
+        
+            <h:panelGroup class="separartor_10" layout="block" >
+                <h:form onkeypress="return checkEnter(event)" id="formEliminar">
+                    <p:dataTable var="item" value="#{eliminarServicioBean.list}" 
+                            emptyMessage="${msg['es.gossan.core.generic.search.noResult']}"
+                            paginator="true" rows="15" 
+                            paginatorPosition="bottom" 
+                            currentPageReportTemplate="{currentPage}/{totalPages}" 
+                            paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                            rowKey="#{item.id}" 
+                            sortMode="multiple" 
+                            selection="#{eliminarServicioBean.selected}" selectionMode="multiple"
+                            filteredValue="#{eliminarServicioBean.filteredValue}">
+                    
+                        <p:ajax event="rowSelect" update=":formEliminar:botonera"/>
+                        <p:ajax event="rowUnselect" update=":formEliminar:botonera"/>
+                        <p:ajax event="filter" update=":formEliminar:botonera"/>
+                        
+                        <p:column headerText="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso4.buscar.field.nombre']}"
+                            sortBy="#{item.name}"
+                            filterBy="#{item.name}" filterMatchMode="contains"  filterStyleClass="width_txt_filter">
+                            <h:outputText value="#{item.name}" />
+                        </p:column>
+                    
+                        <p:column headerText="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso4.buscar.field.vigencia']}"
+                            sortBy="#{item.fecDesde}">
+                            <h:outputText value="#{item.fecDesde}">
+                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                            </h:outputText>
+                            - 
+                            <h:outputText value="#{item.fecHasta}" rendered="#{ not empty item.fecHasta}">
+                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                            </h:outputText>
+                            <h:outputText value="..." rendered="#{empty item.fecHasta}"/>
+                        </p:column>
+                    
+                        <p:column headerText="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso4.buscar.field.producto']}"
+                            sortBy="#{item.producto.name}">
+                            <h:outputText value="#{item.producto.name}" />
+                        </p:column>
+                    
+                    </p:dataTable>
+                    
+                    <h:panelGroup id="botonera" styleClass="separartor_10" layout="block">
+                    
+                        <p:confirmDialog id="confirmDialog" message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
+                            style="top:200px !important;"
+                            header="${msg['es.gossan.core.generic.panel.confirmation.title']}" severity="alert" widgetVar="confirmation">
+                            <p:commandButton id="confirm" value="${msg['es.gossan.core.generic.si']}" update=":messages, :formEliminar" oncomplete="PF('confirmation').hide()"
+                                actionListener="#{eliminarServicioBean.eliminar}" />
+                            <p:commandButton id="decline" value="${msg['es.gossan.core.generic.no']}" onclick="PF('confirmation').hide()" type="button" />
+                        </p:confirmDialog>
+                        
+                        <div style="float:left;">
+                            <p:commandButton value="#{msg['es.gossan.core.generic.button.back']}" styleClass="separartor_10" process="@this"
+                                                        action="#{eliminarServicioBean.volver}"
+                                                        immediate="true"
+                                                        icon="ui-icon-arrow-1-w"   />
+                                                        
+                            <p:commandButton value="#{msg['es.gossan.core.generic.button.delete']}" 
+                                            onclick="PF('confirmation').show()"
+                                            icon="ui-icon-trash" styleClass="separartor_10" 
+                                            disabled="#{empty eliminarServicioBean.selected}"
+                                            update="" process="@form"  />
+                        </div>
+                        <div style="float: left;">
+                            <p:ajaxStatus style="width:16px;height:16px; margin-top: 10px; margin-left: 5px" id="ajaxStatusPanel">
+                                <f:facet name="start">
+                                    <h:graphicImage value="/img/ajax-loader.gif" />
+                                </f:facet>
+                                        
+                                <f:facet name="complete">
+                                    <h:outputText value="" />
+                                </f:facet>
+                            </p:ajaxStatus>
+                        </div>
+                    </h:panelGroup>
+                </h:form>
+            </h:panelGroup>
+        
+    
+        </div>
+    </ui:define>
+
+</ui:composition>
+
+

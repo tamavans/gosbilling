@@ -1,0 +1,110 @@
+<ui:composition template="../../layout/template-view.xhtml" xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" xmlns:h="http://java.sun.com/jsf/html" xmlns:p="http://primefaces.org/ui">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+
+
+        <p:growl id="growl" showDetail="true" life="9000" showSummary="false" />
+
+        <div class="contenido_principal">
+            <h2>
+                <h:outputText value="${msg['es.gossan.gosbilling.generar.periodos.title']}" />
+            </h2>
+
+            <h:form rendered="#{not empty generarPeriodosBean.dto}">
+                <p:panelGrid columns="2" style="width: 100%" columnClasses="ancho_150, ">
+                    <h:outputText value="${msg['es.gossan.gosbilling.generar.periodos.field.fecha.desde']}" />
+                    <h:panelGrid columns="2" styleClass="noBorder">
+                        <h:outputText value="#{generarPeriodosBean.dto.fechaDesde}" rendered="#{not generarPeriodosBean.editarFechasDesde}">
+                            <f:convertDateTime pattern="dd/MM/yyyy"/>
+                        </h:outputText>
+                        <p:calendar
+                        	locale="#{localeManager.language}"
+                        	value="#{generarPeriodosBean.dto.fechaDesde}" 
+                            showOn="button"
+                            pattern="dd/MM/yyyy"
+                            immediate="true"
+                            rendered="#{generarPeriodosBean.editarFechasDesde}" >
+                    	</p:calendar> 
+                    </h:panelGrid>
+
+                    <h:outputText value="${msg['es.gossan.gosbilling.generar.periodos.field.fecha.desde.facturacion']}" />
+                    <h:panelGrid columns="2" styleClass="noBorder">
+                        <h:outputText value="#{generarPeriodosBean.dto.fechaDesdeFacturacion}" rendered="#{not generarPeriodosBean.editarFechasDesde}">
+                            <f:convertDateTime pattern="dd/MM/yyyy"/>
+                        </h:outputText>
+                        <p:calendar
+                        	locale="#{localeManager.language}"
+                        	value="#{generarPeriodosBean.dto.fechaDesdeFacturacion}" 
+                            showOn="button"
+                            pattern="dd/MM/yyyy"
+                            immediate="true"
+                            rendered="#{generarPeriodosBean.editarFechasDesde}" >
+                    	</p:calendar> 
+                    </h:panelGrid>
+
+                    <h:outputText value="${msg['es.gossan.gosbilling.generar.periodos.field.fecha.desde.movil']}" />
+                    <h:panelGrid columns="2" styleClass="noBorder">
+                        <h:outputText value="#{generarPeriodosBean.dto.fechaDesdeMovil}" rendered="#{not generarPeriodosBean.editarFechasDesde}">
+                            <f:convertDateTime pattern="dd/MM/yyyy"/>
+                        </h:outputText>
+                        <p:calendar
+                        	locale="#{localeManager.language}"
+                        	value="#{generarPeriodosBean.dto.fechaDesdeMovil}" 
+                            showOn="button"
+                            pattern="dd/MM/yyyy"
+                            immediate="true"
+                            rendered="#{generarPeriodosBean.editarFechasDesde}" >
+                    	</p:calendar> 
+                    </h:panelGrid>
+
+                    <h:outputText value="${msg['es.gossan.gosbilling.generar.periodos.field.fecha.desde.trafico']}" />
+                    <h:panelGrid columns="2" styleClass="noBorder">
+                        <h:outputText value="#{generarPeriodosBean.dto.fechaDesdeTrafico}" rendered="#{not generarPeriodosBean.editarFechasDesde}">
+                            <f:convertDateTime pattern="dd/MM/yyyy"/>
+                        </h:outputText>
+                        <p:calendar
+                        	locale="#{localeManager.language}"
+                        	value="#{generarPeriodosBean.dto.fechaDesdeTrafico}" 
+                            showOn="button"
+                            pattern="dd/MM/yyyy"
+                            immediate="true"
+                            rendered="#{generarPeriodosBean.editarFechasDesde}" >
+                    	</p:calendar> 
+                    </h:panelGrid>
+
+                    <h:outputText value="${msg['es.gossan.gosbilling.generar.periodos.field.limite']}"  styleClass="campo_obligatorio" />
+                    <h:panelGrid columns="3" id="genPeriodo" styleClass="noBorder">
+                        <p:selectBooleanButton value="#{generarPeriodosBean.dto.limite}"
+                            onLabel="${msg['es.gossan.gosbilling.generar.periodos.field.fecha.hasta']}"
+                            offLabel="${msg['es.gossan.gosbilling.generar.periodos.field.intervalos']}">
+                            <p:ajax update="genPeriodo" />
+                        </p:selectBooleanButton>
+                        <p:calendar locale="#{localeManager.language}" value="#{generarPeriodosBean.dto.fechaHasta}" 
+                                    showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100"
+                                    rendered="#{generarPeriodosBean.dto.limite}" />
+                        <p:inputText value="#{generarPeriodosBean.dto.intervalos}" rendered="#{not generarPeriodosBean.dto.limite}" styleClass="texto_numerico" maxlength="3" />
+                    </h:panelGrid>
+
+                    <h:outputText value="${msg['es.gossan.gosbilling.generar.periodos.field.dias.vencimiento']}"  styleClass="campo_obligatorio" />
+                    <h:panelGrid columns="2" styleClass="noBorder">
+                        <p:inputText value="#{generarPeriodosBean.dto.diasVencimiento}" styleClass="texto_numerico" 
+                                    label="${msg['es.gossan.gosbilling.generar.periodos.field.dias.vencimiento']}" maxlength="3"/>
+                    </h:panelGrid>
+                </p:panelGrid>
+
+                <h:panelGroup layout="block" styleClass="separartor_10 separartor_bajo_10 botonera">
+                    <p:commandButton value="#{msg['es.gossan.core.generic.button.generar']}" action="#{generarPeriodosBean.generarPeriodos}"
+                        icon="ui-icon-check" update=":messages, :growl" />
+                    <p:commandButton value="${msg['es.gossan.core.generic.button.back']}" action="#{generarPeriodosBean.volver}"
+                        icon="ui-icon-arrow-1-w"  />
+                </h:panelGroup>
+            </h:form>
+        </div>
+
+    </ui:define>
+
+</ui:composition>
+
+

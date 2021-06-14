@@ -1,0 +1,165 @@
+<ui:composition template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:sec="http://www.springframework.org/security/tags">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+        <div class="contenido_principal">
+            <h2>${msg['es.gossan.gosbilling.pr.servicios.ptv.movil.title']}</h2>
+            
+            <p:growl id="growl" showDetail="true" life="3000" showSummary="false" />
+
+            <h:panelGroup layout="block">
+            	<h:form>
+            		<h:panelGroup layout="block" style="width: 100%;">
+            			<p:panelGrid columns="2" cellpadding="10">
+							<f:facet name="header">
+								<f:subview>
+									#{msg['es.gossan.core.generic.form.create']} 
+								</f:subview>
+							</f:facet>
+						
+				            <h:outputLabel for="selectOneMenuServicio" value="${msg['es.gossan.gosbilling.pr.servicios.ptv.movil.field.servicio.gossan']}" styleClass="campo_obligatorio" />
+				            <p:selectOneMenu id="selectOneMenuServicio" value="#{ServiciosPTVMovilBean.codServicioSelected}">
+								<f:selectItem itemLabel="" itemValue="" />
+		                        <f:selectItems
+		                        	value="#{ServiciosPTVMovilBean.listServicio}"
+		                        	var="item"
+		                        	itemLabel="#{item.name}"
+		                        	itemValue="#{item.id}"/>
+		                    </p:selectOneMenu>
+							
+		                    <h:outputLabel for="selectOneMenuTarifa" value="${msg['es.gossan.gosbilling.pr.servicios.ptv.movil.field.tarifa.ptv']}" />
+				            <p:selectOneMenu id="selectOneMenuTarifa" value="#{ServiciosPTVMovilBean.codTarifaPTVSelected}">
+								<f:selectItem itemLabel="" itemValue="" />
+		                        <f:selectItems value="#{ServiciosPTVMovilBean.listTarifaPTV}" />
+		                    </p:selectOneMenu>
+		                    
+		                    <h:outputLabel for="selectOneMenuBonoVoz" value="${msg['es.gossan.gosbilling.pr.servicios.ptv.movil.field.bono.voz.ptv']}" />
+				            <p:selectOneMenu id="selectOneMenuBonoVoz" value="#{ServiciosPTVMovilBean.codBonoVozPTVSelected}">
+								<f:selectItem itemLabel="" itemValue="" />
+		                        <f:selectItems value="#{ServiciosPTVMovilBean.listBonoVozPTV}" />
+		                        
+		                        <p:ajax event="change" process="@form" update="@form" listener="#{ServiciosPTVMovilBean.bonoVozChangeListener}" />
+		                    </p:selectOneMenu>
+		                    
+		                    <h:outputLabel for="selectOneMenuBonoDatos" value="${msg['es.gossan.gosbilling.pr.servicios.ptv.movil.field.bono.datos.ptv']}" />
+				            <p:selectOneMenu id="selectOneMenuBonoDatos" value="#{ServiciosPTVMovilBean.codBonoDatosPTVSelected}">
+								<f:selectItem itemLabel="" itemValue="" />
+		                        <f:selectItems value="#{ServiciosPTVMovilBean.listBonoDatosPTV}" />
+		                        
+		                        <p:ajax event="change" process="@form" update="@form" listener="#{ServiciosPTVMovilBean.bonoDatosChangeListener}" />
+		                    </p:selectOneMenu>
+		                    
+							<f:facet name="footer">
+								<p:commandButton
+									value="#{msg['es.gossan.core.generic.button.save']}"
+									actionListener="#{ServiciosPTVMovilBean.guardar}"
+									process="@form" 
+									update=":messages, :growl, @form"
+									icon="ui-icon-plus"
+									oncomplete="PF('listItem').filter();" />
+							</f:facet>
+				        </p:panelGrid>
+            		</h:panelGroup>
+            		
+            		<h:panelGroup layout="block" style="width:100%; clear:both;" class="separartor_10">
+						<p:ajaxStatus style="width:28px;height:28px;">
+							<f:facet name="start">
+								<h:graphicImage value="/img/ajax-loader.gif" />
+							</f:facet>
+								
+							<f:facet name="complete">
+								<h:outputText value="" />
+							</f:facet>
+						</p:ajaxStatus>
+                    </h:panelGroup>
+				
+					<h:panelGroup layout="block" style="width:100%; clear:both;" class="separartor_10">
+						<p:dataTable
+							id="dataTable"
+							widgetVar="listItem"
+							
+							value="#{ServiciosPTVMovilBean.listPantallaServicioPTV}"
+							var="item"
+							rowKey="#{item.id}"
+							
+							emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"
+							
+							selectionMode="single"
+							selection="#{ServiciosPTVMovilBean.pantallaServicioPTVSelected}"
+							
+							paginator="true"
+							rows="20"
+							paginatorPosition="bottom"
+							paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+							currentPageReportTemplate="{currentPage}/{totalPages}"
+							rowsPerPageTemplate="10,20,30,40,50" >
+			
+							<p:column
+								headerText="${msg['es.gossan.gosbilling.pr.servicios.ptv.movil.field.servicio.gossan']}"
+								filterBy="#{item.txtServicio}"
+								sortBy="#{item.txtServicio}"
+								filterMatchMode="contains" >
+								
+								<h:outputText value="#{item.txtServicio}" />
+							</p:column>
+			
+							<p:column
+								headerText="${msg['es.gossan.gosbilling.pr.servicios.ptv.movil.field.servicio.ptv']}"
+								filterBy="#{item.txtPTV}"
+								sortBy="#{item.txtPTV}"
+								filterMatchMode="contains" >
+								
+								<h:outputText value="#{item.txtPTV}" />
+							</p:column>
+							
+							<p:column
+								headerText="${msg['es.gossan.gosbilling.pr.servicios.ptv.movil.field.tipo.servicio.ptv']}"
+								filterBy="#{item.txtIndTipo}"
+								sortBy="#{item.txtIndTipo}"
+								filterMatchMode="contains" >
+								
+								<h:outputText value="#{item.txtIndTipo}" />
+							</p:column>
+						</p:dataTable>
+					</h:panelGroup>
+					
+					<p:contextMenu for="dataTable">
+						<p:menuitem
+							value="${msg['es.gossan.gosbilling.manager.command.delete']}"
+							icon="ui-icon-trash"
+							onclick="PF('confirmDialogEliminar').show()"
+							process="@form" />
+                     </p:contextMenu>
+					
+					<p:confirmDialog
+						message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
+						header="${msg['es.gossan.core.generic.panel.confirmation.title']}"
+						severity="alert"
+						widgetVar="confirmDialogEliminar">
+
+						<p:commandButton
+							id="confirm"
+							value="${msg['es.gossan.core.generic.si']}"
+							update=":messages, :growl, @form"
+							oncomplete="PF('confirmDialogEliminar').hide(); PF('listItem').filter();"
+							actionListener="#{ServiciosPTVMovilBean.eliminar}" />
+						
+						<p:commandButton
+							id="decline"
+							value="${msg['es.gossan.core.generic.no']}"
+							onclick="PF('confirmDialogEliminar').hide()"
+							type="button"
+							process="@form"	/>
+                     </p:confirmDialog>
+                     
+            	</h:form>
+            </h:panelGroup>
+        </div>
+    </ui:define>
+</ui:composition>

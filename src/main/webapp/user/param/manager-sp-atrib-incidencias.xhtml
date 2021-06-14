@@ -1,0 +1,133 @@
+<ui:composition template="../../layout/template-view.xhtml" xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" xmlns:h="http://java.sun.com/jsf/html" xmlns:p="http://primefaces.org/ui">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+        <div class="contenido_principal">
+            <h2>${msg['es.gossan.gosbilling.incidencias.atributos.title']}</h2>
+            
+            <p:growl id="growl" showDetail="true" life="3000" showSummary="false" />
+
+            <div style="float: right; width:500px;">
+                <h:form id="formCU">
+                    <!-- formulraio de alta -->
+                    <p:panelGrid columns="2" style="float: left; width: 100%;" id="panelFormCU">
+                        <f:facet name="header">
+                            <f:subview rendered="#{atributosIncidenciasBean.mode}">
+                                #{msg['es.gossan.core.generic.form.create']} 
+                            </f:subview>
+                            <f:subview rendered="#{not atributosIncidenciasBean.mode}">
+                                #{msg['es.gossan.core.generic.form.update']} 
+                            </f:subview>
+                        </f:facet>
+
+                        <h:outputLabel for="spAtribIncName" value="#{msg['es.gossan.gosbilling.incidencias.atributos.field.name']}"  styleClass="campo_obligatorio"  />
+                        <p:inputText id="spAtribIncName" value="#{atributosIncidenciasBean.dto.name}" maxlength="500"/>
+                        
+                        <h:outputLabel for="spAtribIndTipo" value="#{msg['es.gossan.gosbilling.incidencias.atributos.field.tipo']}"    />
+                        <p:selectOneMenu id="spAtribIndTipo" value="#{atributosIncidenciasBean.dto.indTipo}"
+                            styleClass="width_270_combo_force">
+                            <f:selectItems value="#{atributosIncidenciasBean.tipoCampo}" />
+                             <p:ajax update="atribValCombo"/>
+                        </p:selectOneMenu>
+                        
+                        <h:outputLabel for="atribValCombo" value="#{msg['es.gossan.gosbilling.atributos.field.val.combo']}"  styleClass="campo_obligatorio" />
+                        <h:panelGroup id="atribValCombo"  layout="block">
+	                        <p:inputText value="#{atributosIncidenciasBean.dto.txtValores}"  maxlength="500" rendered="#{not empty atributosIncidenciasBean.dto.indTipo and atributosIncidenciasBean.dto.indTipo eq 3}"/>
+	                        <h:outputText value="-" rendered="#{empty atributosIncidenciasBean.dto.indTipo or atributosIncidenciasBean.dto.indTipo ne 3}"/>
+                        </h:panelGroup>
+                        
+                        
+                        <h:outputLabel for="atribVisible" value="#{msg['es.gossan.gosbilling.atributos.field.visible']}"  styleClass="campo_obligatorio" />
+                        <p:selectBooleanButton id="atribVisible" 
+                            value="#{atributosIncidenciasBean.dto.bindVisible}" 
+                            onLabel="${msg['es.gossan.core.generic.si']}" offLabel="${msg['es.gossan.core.generic.no']}" 
+                            onIcon="ui-icon-check" offIcon="ui-icon-close">
+                            <p:ajax update="atribObligatorio" listener="#{atributosIncidenciasBean.checkIndObligatorio}" />
+                        </p:selectBooleanButton>
+                        
+                        <h:outputLabel for="atribObligatorio" value="#{msg['es.gossan.gosbilling.atributos.field.obligatorio']}"  styleClass="campo_obligatorio" />
+                        <p:selectBooleanButton id="atribObligatorio" 
+                            value="#{atributosIncidenciasBean.dto.bindObligatorio}" 
+                            disabled="#{not atributosIncidenciasBean.dto.bindVisible}" 
+                            onLabel="${msg['es.gossan.core.generic.si']}" offLabel="${msg['es.gossan.core.generic.no']}" 
+                            onIcon="ui-icon-check" offIcon="ui-icon-close">
+                        </p:selectBooleanButton>
+                        
+                        <h:outputLabel for="spAtribTipoIncidencia" value="#{msg['es.gossan.gosbilling.incidencias.atributos.field.tipo.incidenica']}"   />
+                        <p:selectOneMenu id="spAtribTipoIncidencia" value="#{atributosIncidenciasBean.dto.codTipoIncidencia}"
+                            styleClass="width_270_combo_force">
+                            <f:selectItem
+                                itemLabel="${msg['es.gossan.core.generic.select.one']}" />
+                            <f:selectItems value="#{atributosIncidenciasBean.tipos}" />
+                        </p:selectOneMenu>
+
+						<!-- 
+                        <h:outputLabel for="spAtribAcro" value="#{msg['es.gossan.gosbilling.incidencias.atributos.field.acroforms']}"    />
+                        <p:inputText id="spAtribAcro" value="#{atributosIncidenciasBean.dto.codItextAcroforms}" maxlength="50"/>
+						 -->
+                        
+                        <f:facet name="footer">
+                            <p:commandButton value="#{msg['es.gossan.core.generic.search.clean']}" actionListener="#{atributosIncidenciasBean.clean}"
+                                icon="ui-icon-check" process="@this" update="panelFormCU" immediate="true" />
+                            <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" actionListener="#{atributosIncidenciasBean.saveOrUpdate}"
+                                icon="ui-icon-check" update=":growl, :formList, :formCU" type="submit" process="@form" />
+                        </f:facet>
+                    </p:panelGrid>
+
+                </h:form> 
+            </div>
+            
+            
+            <div style="float: left; width:100%;" class="separartor_10">
+                <h:form id="formList">
+                    
+
+                    <p:confirmDialog id="confirmDialog" message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
+                        header="${msg['es.gossan.core.generic.panel.confirmation.title']}" severity="alert" widgetVar="confirmation">
+                        <p:commandButton id="confirm" value="${msg['es.gossan.core.generic.si']}" update=":growl, dataTable, :formCU" oncomplete="PF('listItem').filter(); PF('confirmation').hide()"
+                            actionListener="#{atributosIncidenciasBean.delete}"  process="@form" />
+                        <p:commandButton id="decline" value="${msg['es.gossan.core.generic.no']}" onclick="PF('confirmation').hide()" type="button" />
+                    </p:confirmDialog>
+
+                    <p:dataTable id="dataTable" var="item" value="#{atributosIncidenciasBean.list}" widgetVar="listItem"
+                        emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}" 
+                        paginator="true" rows="10" paginatorPosition="bottom"
+                        paginatorTemplate="{CurrentPageReport}  {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                        currentPageReportTemplate="{currentPage}/{totalPages}" 
+                        rowsPerPageTemplate="5,10,15" 
+                        selection="#{atributosIncidenciasBean.selected}" selectionMode="single"
+                        rowKey="#{item.id}">
+
+                        <p:column  headerText="#{msg['es.gossan.gosbilling.incidencias.atributos.field.name']}">
+                            <h:outputText value="#{item.name}" />
+                        </p:column>
+                        
+                        <p:column headerText="#{msg['es.gossan.gosbilling.incidencias.atributos.field.tipo']}">
+                            <ui:repeat var="ele" value="#{atributosIncidenciasBean.tipoCampo}">
+                                <h:outputText value="#{ele.label}" rendered="#{item.indTipo eq ele.value}"/>
+                            </ui:repeat>
+                        </p:column>
+                        
+                        <p:column headerText="#{msg['es.gossan.gosbilling.incidencias.atributos.field.tipo.incidenica']}">
+                            <ui:repeat var="ele" value="#{atributosIncidenciasBean.tipos}">
+                                <h:outputText value="#{ele.label}" rendered="#{item.codTipoIncidencia eq ele.value}" />
+                            </ui:repeat>
+                        </p:column>
+                        
+                    </p:dataTable>
+                    
+                    <p:contextMenu for="dataTable">
+                        <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.modify']}" icon="ui-icon-pencil"
+                            actionListener="#{atributosIncidenciasBean.prepareModify}" update=":formCU:panelFormCU" />
+                        <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.delete']}" icon="ui-icon-trash" onclick="PF('confirmation').show()" />
+                    </p:contextMenu>
+                </h:form>
+            </div>
+        </div>
+        
+    </ui:define>
+
+</ui:composition>
+
+

@@ -1,0 +1,140 @@
+<ui:composition template="wizard-ocomercial.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core"
+    xmlns:gos="http://java.sun.com/jsf/composite/components/comercial">
+
+
+    <ui:define name="wizardLoad">
+        <f:event listener="#{buscadorCuadrantesBean.onload}" type="preRenderView" />
+    </ui:define>
+
+    <!-- Contenido principal -->
+    <ui:define name="wizardBody">
+        <p>
+            <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.buscar.cuadrantes.info']}" />
+        </p>
+        
+        <p:panelGrid columns="2" columnClasses="ancho_150, " styleClass="tabla_100">
+            <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.buscar.cuadrantes.filter.name']}" />
+            <h:panelGrid columns="1" styleClass="noBorder">
+                <p:inputText value="#{buscadorCuadrantesBean.filtro.name}" />
+            </h:panelGrid>
+        </p:panelGrid>
+        
+        <h:panelGroup id="botonera" class="separartor_10 separartor_bajo_10" layout="block" style="height: 40px;">
+            <div style="float: left;">
+                <p:commandButton value="#{msg['es.gossan.core.generic.search.command']}" 
+                    actionListener="#{buscadorCuadrantesBean.buscar}"
+                    update=":wizardForm:list, :growl"
+                    icon="ui-icon-search" />
+            </div>
+            <div style="float: left;">
+                <p:ajaxStatus style="width:16px;height:16px; margin-top: 3px; margin-left: 5px" id="ajaxStatusPanel">
+                    <f:facet name="start">
+                        <h:graphicImage value="/img/ajax-loader.gif" />
+                    </f:facet>
+                    <f:facet name="complete">
+                        <h:outputText value="" />
+                    </f:facet>
+                </p:ajaxStatus>
+            </div>
+        </h:panelGroup>
+        
+        <h:panelGroup id="panellist" class="separartor_10" layout="block">
+            
+            <p:dataTable id="list" var="item" value="#{buscadorCuadrantesBean.list}" 
+                    emptyMessage="${msg['es.gossan.core.generic.search.noResult']}"
+                    paginator="true" rows="5" paginatorPosition="bottom" currentPageReportTemplate="{currentPage}/{totalPages}" 
+                    paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                    rowKey="#{item.id}" selection="#{buscadorCuadrantesBean.selected}">
+            
+                 <p:column selectionMode="multiple" width="18" />
+                 
+                <p:column headerText="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.buscar.cuadrantes.list.name']}">
+                    <h:outputText value="#{item.name}" />
+                </p:column>
+
+                <p:column headerText="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.buscar.cuadrantes.list.sercicio']}">
+                    <h:outputText value="#{item.servicio.name}" />
+                </p:column>
+                
+                <p:column headerText="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.buscar.cuadrantes.list.vigencia']}">
+                    <h:outputText value="#{item.fecDesde}">
+                        <f:convertDateTime pattern="dd/MM/yyyy"/>
+                    </h:outputText>
+                    - 
+                    <h:outputText value="#{item.fecHasta}" rendered="#{ not empty item.fecHasta}">
+                        <f:convertDateTime pattern="dd/MM/yyyy"/>
+                    </h:outputText>
+                    <h:outputText value="..." rendered="#{empty item.fecHasta}"/>
+                </p:column>
+
+                <p:column style="width:4%">
+                    <p:commandButton id="selectButton"
+                            actionListener="#{buscadorCuadrantesBean.seleccionar}" 
+                            update=":infoDescuento" icon="ui-icon-search">
+                        <f:attribute value="#{item}" name="item"/>
+                    </p:commandButton>
+                </p:column>
+            </p:dataTable>
+            
+        </h:panelGroup>
+        
+        
+        
+
+    </ui:define>
+    
+    <ui:define name="wizardOut">
+        
+        <h:panelGroup layout="block" id="infoDescuento">
+             <p:dialog header="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.buscar.cuadrantes.ver.descuento']}" 
+                      widgetVar="wVerDescuento" modal="true" appendTo="@(body)" dynamic="true"
+                      visible="#{buscadorCuadrantesBean.visibleVer}" draggable="false" resizable="false" closable="true">
+                      <h:panelGroup layout="block">
+                            <gos:componenteDescuento bean="#{buscadorCuadrantesBean.descuento}" />
+                      </h:panelGroup>
+             </p:dialog>
+        </h:panelGroup>
+        
+       <h:panelGroup layout="block" id="confirmarAviso">
+            <p:dialog header="${msg['es.gossan.core.generic.panel.advertencia.title']}" 
+                      rendered="#{not empty buscadorCuadrantesBean.message}"
+                      widgetVar="wBuscarDescuento" modal="true" appendTo="@(body)"
+                      dynamic="true"
+                      visible="true" draggable="false" resizable="false" closable="false">
+                      <h:panelGroup layout="block">
+                      <h:form>
+                          <p>
+                            <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.buscar.cuadrantes.servicios.advertencia']}" />
+                            <br />
+                            <h:outputText value="#{buscadorCuadrantesBean.message}" />
+                          </p>
+                          <hr />
+                          <div class="float_left" style="clear: both; width: 100%;">
+                                <div class="float_right" >
+                                    <p:commandButton action="#{ofertaComercialWorkFlow.siguiente}" 
+                                                     ajax="true"
+                                                     immediate="true"
+                                                     icon="ui-icon-check" 
+                                                     value="${msg['es.gossan.core.generic.panel.advertencia.si']}"/>
+                                                    
+                                    <p:commandButton actionListener="#{buscadorCuadrantesBean.cancelarAvance}" 
+                                                    oncomplete="PF('wBuscarDescuento').hide();"
+                                                    icon="ui-icon-close" 
+                                                    value="${msg['es.gossan.core.generic.panel.advertencia.no']}"/>
+                                </div>
+                          </div>
+                          </h:form>
+                      </h:panelGroup>
+            </p:dialog>
+        </h:panelGroup>
+    </ui:define>
+
+</ui:composition>
+
+

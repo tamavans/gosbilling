@@ -1,0 +1,53 @@
+<ui:fragment xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets" xmlns:f="http://java.sun.com/jsf/core"
+    xmlns:h="http://java.sun.com/jsf/html"
+    xmlns:c="http://java.sun.com/jsp/jstl/core"  
+    xmlns:p="http://primefaces.org/ui">
+
+    <p:dialog id="recuperadorAnomalias" header="${msg['es.gossan.gosbilling.recuperador.anomalia.title']}" 
+        modal="true" visible="#{recuperadorAnomaliasBean.visible}" draggable="false" resizable="false" closable="false">
+
+        <h:outputText value="${msg['es.gossan.gosbilling.recuperador.anomalia.title']}" />
+        
+        <p:messages id="recAnoMess" showDetail="true" autoUpdate="true" globalOnly="true" severity="info, warn, error" />
+        
+        <h:form>
+            <p:panelGrid columns="2">
+                <h:outputLabel for="codCarrier" value="${msg['es.gossan.gosbilling.recuperador.anomalia.field.carrier']}" />
+                <p:selectOneMenu id="codCarrier" value="#{recuperadorAnomaliasBean.selectedCarrier}"
+                    styleClass="width_270_combo_force"
+                    label="${msg['es.gossan.gosbilling.recuperador.anomalia.field.carrier']}">
+                    <f:selectItems value="#{recuperadorAnomaliasBean.carriers}" />
+                </p:selectOneMenu>
+                
+                <h:outputLabel for="codAnomalia" value="${msg['es.gossan.gosbilling.recuperador.anomalia.field.anomalia']}" />
+                <p:selectOneMenu id="codAnomalia" value="#{recuperadorAnomaliasBean.selectedAnomalia}"
+                    styleClass="width_270_combo_force"
+                    label="${msg['es.gossan.gosbilling.recuperador.anomalia.field.anomalia']}">
+                    <f:selectItems value="#{recuperadorAnomaliasBean.anomalias}" />
+                </p:selectOneMenu>
+                
+                <h:outputLabel for="codClienteRec" value="${msg['es.gossan.gosbilling.recuperador.anomalia.field.cliente']}" />
+                <p:inputText id="codClienteRec" value="#{recuperadorAnomaliasBean.codCliente}" maxlength="10"/>
+            </p:panelGrid>
+
+            <div style="float: left;" class="botonera">
+                <p:commandButton
+                	actionListener="#{recuperadorAnomaliasBean.lanzarAccion}"
+                	value="${msg['es.gossan.core.generic.button.send']}"
+                	update=":messages, :viewProcesosSistema:recAnoMess, :viewProcesosSistema:recuperadorAnomalias, :viewProcesosSistema:procesoSistema"
+                	widgetVar="bntLanzarAccionRecuperadorAnomalia"
+                	onclick="PF('bntLanzarAccionRecuperadorAnomalia').disable();"
+                    oncomplete="PF('bntLanzarAccionRecuperadorAnomalia').enable();" />
+                <p:commandButton
+                	actionListener="#{recuperadorAnomaliasBean.cerrar()}"
+                	value="${msg['es.gossan.core.generic.button.cancel']}"
+                	update=":viewProcesosSistema:recuperadorAnomalias"
+                	widgetVar="bntCerrarClienteRecuperadorAnomalias"
+					onclick="PF('bntCerrarClienteRecuperadorAnomalias').disable();" />
+            </div>
+        </h:form>
+       
+       
+    </p:dialog>
+
+</ui:fragment>

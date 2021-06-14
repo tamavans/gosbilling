@@ -1,0 +1,52 @@
+<ui:fragment xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets" xmlns:f="http://java.sun.com/jsf/core"
+    xmlns:h="http://java.sun.com/jsf/html"
+    xmlns:c="http://java.sun.com/jsp/jstl/core"  
+    xmlns:p="http://primefaces.org/ui">
+
+    <p:dialog id="cltRatingTarif" header="${msg['es.gossan.gosbilling.cliente.rating.tarif.title']}"
+        modal="true" visible="#{clienteRatingTarifBean.visible}" draggable="false" resizable="false" closable="false">
+
+        <h:outputText value="${msg['es.gossan.gosbilling.cliente.rating.tarif.title']}" />
+        
+        <h:form>
+            <p:panelGrid columns="2" style="width: 100%;" styleClass="separartor_10 separartor_bajo_10">
+                <h:outputText value="${msg['es.gossan.gosbilling.cliente.rating.tarif.field.fichero']}" rendered="#{not empty clienteRatingTarifBean.cdrs}" />
+                <h:outputText value="${msg['es.gossan.gosbilling.cliente.rating.tarif.field.cdr']}" rendered="#{not empty clienteRatingTarifBean.cdrs}" />
+
+                <c:forEach var="ele" items="#{clienteRatingTarifBean.cdrs}">
+                    <h:outputText value="#{ele.label}" />
+                    <h:outputText value="#{ele.value}" />
+                </c:forEach>
+
+                <h:outputText value="${msg['es.gossan.gosbilling.cliente.rating.tarif.field.tiempo']}" />
+                <h:panelGroup layout="block" rendered="#{not empty clienteRatingTarifBean.time}">
+                    <h:outputText value="#{clienteRatingTarifBean.time}" />
+                    <h:outputText value="${msg['es.gossan.gosbilling.cliente.rating.tarif.field.minutos']}" />
+                </h:panelGroup>
+
+                <h:outputText value="${msg['es.gossan.gosbilling.cliente.rating.tarif.field.sin.config']}"  rendered="#{empty clienteRatingTarifBean.time}"/>
+
+            </p:panelGrid>
+
+            <div style="float: left;" class="botonera">
+                <p:commandButton
+                	actionListener="#{clienteRatingTarifBean.lanzarAccion}"
+                	value="${msg['es.gossan.core.generic.button.send']}"
+                	update=":messages, :viewProcesosSistema:cltRatingTarif, :viewProcesosSistema:procesoSistema"
+                	widgetVar="bntLanzarAccionClienteRating"
+                	onclick="PF('bntLanzarAccionClienteRating').disable();"
+                    oncomplete="PF('bntLanzarAccionClienteRating').enable();" />
+                <p:commandButton
+                	actionListener="#{clienteRatingTarifBean.cerrar()}"
+                	immediate="true"
+                	value="${msg['es.gossan.core.generic.button.cancel']}"
+                	update=":viewProcesosSistema:cltRatingTarif"
+                	widgetVar="bntCerrarClienteRating"
+					onclick="PF('bntCerrarClienteRating').disable();" />
+            </div>
+        </h:form>
+       
+       
+    </p:dialog>
+
+</ui:fragment>

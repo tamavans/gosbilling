@@ -1,0 +1,122 @@
+<ui:composition template="../../layout/template-view.xhtml" xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets"
+     xmlns:sec="http://www.springframework.org/security/tags"
+    xmlns:f="http://java.sun.com/jsf/core" xmlns:h="http://java.sun.com/jsf/html" xmlns:p="http://primefaces.org/ui">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+        <div class="contenido_principal">
+            <h2>${msg['es.gossan.gosbilling.sp.allocation.title']}</h2>
+            <p>${msg['es.gossan.gosbilling.sp.allocation.description']} ${msg['es.gossan.gosbilling.sp.allocation.description.create']}
+                ${msg['es.gossan.gosbilling.sp.allocation.description.modify']}</p>
+            <p:growl id="growl" showDetail="true" life="3000" showSummary="false" />
+
+            <div>
+                <h:form id="formCU">
+                    <!-- formulraio de alta -->
+                    <p:panelGrid columns="2" id="panelFormCU">
+                        <f:facet name="header">
+                            <f:subview rendered="#{managerAsignacionesSP.mode}">
+                                #{msg['es.gossan.core.generic.form.create']} 
+                            </f:subview>
+                            <f:subview rendered="#{not managerAsignacionesSP.mode}">
+                                #{msg['es.gossan.core.generic.form.update']} 
+                            </f:subview>
+                        </f:facet>
+
+                        <h:outputLabel for="spAlloName" value="#{msg['es.gossan.gosbilling.sp.allocation.field.name']}" styleClass="campo_obligatorio" />
+                        <p:inputText id="spAlloName" value="#{managerAsignacionesSP.dto.name}" required="true"  styleClass="ancho_200"
+                            label="#{msg['es.gossan.gosbilling.sp.allocation.field.name']}" maxlength="255" />
+
+                        <h:outputLabel for="spAlloMail" value="#{msg['es.gossan.gosbilling.sp.allocation.field.email']}" />
+                        <p:inputText id="spAlloMail" value="#{managerAsignacionesSP.dto.email}" styleClass="ancho_200"
+                            label="#{msg['es.gossan.gosbilling.sp.allocation.field.email']}" maxlength="255" />
+
+                        <h:outputLabel for="spAlloCal" value="#{msg['es.gossan.gosbilling.sp.allocation.field.calendario']}" />
+                        <p:inputText id="spAlloCal" value="#{managerAsignacionesSP.dto.calendario}" styleClass="ancho_200"
+                            label="#{msg['es.gossan.gosbilling.sp.allocation.field.calendario']}" maxlength="400" />
+
+                        <h:outputLabel for="spAlloManager" value="#{msg['es.gossan.gosbilling.sp.allocation.field.resp']}" />
+                        <p:selectOneMenu id="spAlloManager" value="#{managerAsignacionesSP.dto.manager.id}"
+                            label="${msg['es.gossan.gosbilling.sp.allocation.field.resp']}" styleClass="width_combo_force">
+                            <f:selectItem
+                                itemLabel="${msg['es.gossan.core.generic.select.one']}" />
+                            <f:selectItems value="#{managerAsignacionesSP.spManagers}" />
+                        </p:selectOneMenu>
+                        
+                        <h:outputLabel for="spAlloVisible" value="#{msg['es.gossan.core.generic.visible']}" />
+                        <p:selectBooleanButton id="spAlloVisible" 
+                                value="#{managerAsignacionesSP.dto.visible}" 
+                                onLabel="${msg['es.gossan.core.generic.si']}" 
+                                offLabel="${msg['es.gossan.core.generic.no']}" 
+                                onIcon="pi pi-check" offIcon="pi pi-times" style="width:60px" />
+
+                        <f:facet name="footer">
+                            <h:inputHidden id="userid" value="#{managerAsignacionesSP.dto.id}" />
+                            <p:commandButton value="#{msg['es.gossan.core.generic.search.clean']}" actionListener="#{managerAsignacionesSP.clean}"
+                                icon="ui-icon-check" process="@this" update="panelFormCU" immediate="true"/>
+                            <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" actionListener="#{managerAsignacionesSP.saveOrUpdate}"
+                                icon="ui-icon-check" update=":growl, :formList:dataTable, :formCU" type="submit" process="@form" />
+                        </f:facet>
+                    </p:panelGrid>
+
+
+                </h:form>
+            </div>
+            <br />
+            <div>
+                <h:form id="formList">
+
+                    <p:confirmDialog id="confirmDialog" message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
+                        header="${msg['es.gossan.core.generic.panel.confirmation.title']}" severity="alert" widgetVar="confirmation">
+                        <p:commandButton id="confirm" value="${msg['es.gossan.core.generic.si']}" update=":growl, dataTable, :formCU" oncomplete="PF('listItem').filter(); PF('confirmation').hide()"
+                            actionListener="#{managerAsignacionesSP.delete}"  process="@form" />
+                        <p:commandButton id="decline" value="${msg['es.gossan.core.generic.no']}" onclick="PF('confirmation').hide()" type="button" />
+                    </p:confirmDialog>
+
+                    <p:dataTable id="dataTable" var="item" value="#{managerAsignacionesSP.list}" widgetVar="listItem"
+                        emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}" paginator="true" rows="10" paginatorPosition="bottom"
+                        paginatorTemplate="{CurrentPageReport}  {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                        currentPageReportTemplate="{currentPage}/{totalPages}" rowsPerPageTemplate="5,10,15" selection="#{managerAsignacionesSP.selected}" selectionMode="single"
+                        rowKey="#{item.id}"
+                        filteredValue="#{managerAsignacionesSP.filterValue}">
+
+                        <p:column id="nameItem" filterBy="#{item.name}" headerText="#{msg['es.gossan.gosbilling.sp.allocation.field.name']}"
+                            filterMatchMode="contains">
+                            <h:outputText value="#{item.name}" />
+                        </p:column>
+
+                        <p:column id="mailItem" filterBy="#{item.email}" headerText="#{msg['es.gossan.gosbilling.sp.allocation.field.email']}">
+                            <h:outputText value="#{item.email}" />
+                        </p:column>
+                        
+                        <p:column id="responsableItem" filterBy="#{item.manager.name}" headerText="#{msg['es.gossan.gosbilling.sp.allocation.field.resp']}">
+                            <h:outputText value="#{item.manager.name}" />
+                        </p:column>
+                        
+                        <p:column headerText="Cal.">
+                            <h:outputText value="${msg['es.gossan.core.generic.si']}" rendered="#{not empty item.calendario}" title="#{item.calendario}" />
+                            <h:outputText value="${msg['es.gossan.core.generic.no']}" rendered="#{empty item.calendario}" />
+                        </p:column>
+                        
+                        <p:column headerText="#{msg['es.gossan.core.generic.visible']}">
+                            <h:outputText value="${msg['es.gossan.core.generic.si']}" rendered="#{item.indVisible eq 1}" />
+                            <h:outputText value="${msg['es.gossan.core.generic.no']}" rendered="#{item.indVisible eq 0}" />
+                        </p:column>
+                    </p:dataTable>
+                    
+                    <p:contextMenu for="dataTable">
+                        <p:menuitem value="${msg['es.gossan.gosbilling.sp.allocation.op.tracking']}" icon="ui-icon-shuffle"
+                            action="#{managerAsignacionesSP.gotracking}"
+                            rendered="#{sec:areAnyGranted('PDA_SEGUIMIENTO')}" />
+                        <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.modify']}" icon="ui-icon-pencil"
+                            actionListener="#{managerAsignacionesSP.prepareModify}" update=":formCU:panelFormCU" />
+                        <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.delete']}" icon="ui-icon-trash" onclick="PF('confirmation').show()" />
+                    </p:contextMenu>
+                </h:form>
+            </div>
+        </div>
+    </ui:define>
+
+</ui:composition>
+
+

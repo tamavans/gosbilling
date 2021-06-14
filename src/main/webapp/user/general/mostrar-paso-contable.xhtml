@@ -1,0 +1,49 @@
+<ui:fragment xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets" 
+    xmlns:f="http://java.sun.com/jsf/core"
+    xmlns:h="http://java.sun.com/jsf/html"
+    xmlns:c="http://java.sun.com/jsp/jstl/core"  
+    xmlns:p="http://primefaces.org/ui">
+
+    <p:dialog id="mostrarPasoContable" header="${msg['es.gossan.gosbilling.proc.sistema.mostrar.paso.contable.title']}" 
+        modal="true" width="80%"
+        visible="#{mostrarFicherosContableBean.visible}" draggable="false" resizable="false" closable="false">
+
+        
+        
+        <h:form id="fmostpasoContable">
+            <h:panelGroup layout="block" styleClass="separartor_20">
+                
+                <h:panelGroup layout="block" styleClass="separartor_20" id="tablaFicheros">
+                
+                    <p:dataTable var="item" value="#{mostrarFicherosContableBean.ficheros}" styleClass="separartor_10"
+                        paginator="true" rows="5" paginatorPosition="bottom" currentPageReportTemplate="{currentPage}/{totalPages}" 
+                        paginatorTemplate="{PreviousPageLink} {PageLinks} {NextPageLink}"
+                        emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"
+                        paginatorAlwaysVisible="false">
+                        <p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.mostrar.paso.contable.list.field.fichero']}">
+                            <h:outputText value="#{item.label}" />
+                        </p:column>
+                        
+                        <p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.mostrar.paso.contable.list.field.descargar']}" styleClass="ancho_100">
+                            <center>
+                                <p:commandButton icon="ui-icon-arrowthickstop-1-s" actionListener="#{mostrarFicherosContableBean.descargar}" ajax="false">
+                                        <f:attribute value="#{item}" name="ele"/>  
+                                        <p:fileDownload value="#{mostrarFicherosContableBean.file}" />  
+                                </p:commandButton>
+                            </center>
+                        </p:column>
+                    </p:dataTable>
+                </h:panelGroup>
+            </h:panelGroup>
+            
+            
+            <div style="float: left;" class="separartor_10 botonera">
+                <p:commandButton actionListener="#{mostrarFicherosContableBean.cerrar()}" value="${msg['es.gossan.core.generic.button.cerrar']}" 
+                                    update=":viewProcesosSistema:mostrarPasoContable" />
+            </div>
+        </h:form>
+
+    </p:dialog>
+
+</ui:fragment>

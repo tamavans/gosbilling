@@ -1,0 +1,126 @@
+<ui:composition template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core" 
+    xmlns:sec="http://www.springframework.org/security/tags">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+        <div class="contenido_principal">
+
+            <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
+            
+            <h1>${msg['es.gossan.provision.mm.portline.list.title']}</h1>
+            <hr />
+            <h:form id="formSearchLine">
+                <h:panelGroup layout="block" styleClass="ui-fluid separartor_20">
+                       <p:panelGrid columns="2" layout="grid" columnClasses="ui-g-3, ui-g-9" style="border:0px">
+                           
+                           <p:outputLabel value="${msg['es.gossan.provision.mm.portline.operador.donante']}" />
+                           <p:selectOneMenu value="#{masMovilSearchPortBean.operadorDonante}">
+                                <f:selectItem itemLabel="" itemValue="" />
+                                <f:selectItems value="#{masMovilSearchPortBean.operadores}"/>
+                           </p:selectOneMenu>
+                           
+                           <p:outputLabel value="${msg['es.gossan.provision.mm.portline.telefono.donante']}"/>
+                           <p:inputText value="#{masMovilSearchPortBean.telefono}"  maxlength="15" type="number"/>
+
+                           <p:outputLabel value="${msg['es.gossan.provision.mm.portline.contrato']}"/>
+                           <p:inputText value="#{masMovilSearchPortBean.contrato}"  maxlength="15" />
+                                                      
+                           <p:outputLabel value="${msg['es.gossan.provision.mm.portline.cliente']}"/>
+                           <p:inputText value="#{masMovilSearchPortBean.nombreCliente}"  maxlength="50" />
+                                                      
+                           <p:outputLabel value="#{msg['es.gossan.provision.mm.portline.fechadesde']} *" />
+                           <p:calendar  value="#{masMovilSearchPortBean.fecDesde}"  locale="#{localeManager.language}"  showOn="button" pattern="dd/MM/yyyy" styleClass="ancho_fecha_100"  />
+                           
+                           <p:outputLabel value="#{msg['es.gossan.provision.mm.portline.fechahasta']} *" />
+                           <p:calendar  value="#{masMovilSearchPortBean.fecHasta}"  locale="#{localeManager.language}"  showOn="button" pattern="dd/MM/yyyy" styleClass="ancho_fecha_100"  />
+                           
+                           <h:outputText value="" />
+                           <h:outputText value="* #{msg['es.gossan.provision.mm.portline.filtro.fecha.desc']}" styleClass="nota_descriptiva" />
+                       </p:panelGrid>
+                       
+                </h:panelGroup>
+                <h:panelGroup id="botonera" styleClass="separartor_10" layout="block">
+                    <div style="float:left;">
+                        <p:commandButton value="#{msg['es.gossan.core.generic.search.command']}" 
+                                        actionListener="#{masMovilSearchPortBean.search()}" styleClass="separartor_10"
+                                        icon="ui-icon-check" update=":messages, :growl, result" 
+                                        type="submit" process="@form"  
+                                        widgetVar="seach"
+                                        onstart="PF('seach').disable();"
+                                        oncomplete="PF('seach').enable();" />
+                    </div>
+                    <div style="float: left;">
+                        <p:ajaxStatus style="width:16px;height:16px; margin-top: 10px; margin-left: 5px" id="ajaxStatusPanel">
+                            <f:facet name="start">
+                                <h:graphicImage value="/img/ajax-loader.gif" />
+                            </f:facet>
+                                    
+                            <f:facet name="complete">
+                                <h:outputText value="" />
+                            </f:facet>
+                        </p:ajaxStatus>
+                    </div>
+                   
+                 </h:panelGroup>
+                 <h:panelGroup id="result" styleClass="ui-fluid separartor_20"  layout="block" style="float: left;">
+                    <p:dataTable id="dataTable" var="item" value="#{masMovilSearchPortBean.list}" widgetVar="listItem"
+                                    emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"  paginator="true" rows="15" paginatorPosition="bottom"
+                                    paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                                    currentPageReportTemplate="{currentPage}/{totalPages}" rowsPerPageTemplate="10,15,20,30">
+                                        
+                                    <p:column headerText="#{msg['es.gossan.provision.mm.portline.cliente']}">
+                                        <h:outputText value="#{item.titular.contactName}" rendered="#{not empty item.titular.contactName}" />
+                                        <h:outputText value=" #{item.titular.contactFamilyName1}" rendered="#{not empty item.titular.contactFamilyName1}" />
+                                        <h:outputText value=" #{item.titular.contactFamilyName2}" rendered="#{not empty item.titular.contactFamilyName2}" />
+                                    </p:column>
+                                    
+                                    <p:column headerText="#{msg['es.gossan.provision.mm.portline.telefono.donante']}">
+                                        <h:outputText value="#{item.telefono}" />
+                                    </p:column>
+                                    
+                                    <p:column headerText="#{msg['es.gossan.provision.mm.portline.iccid.new']}">
+                                        <h:outputText value="#{item.icc}" />
+                                    </p:column>
+                                    
+                                    <p:column headerText="#{msg['es.gossan.provision.mm.portline.contrato']}">
+<!--                                         <h:outputText value="#{item.cod}" /> -->
+                                        <a href="#{request.contextPath}/user/provision/provision-mm-port-detail.xhtml?id=#{item.cod}">
+                                             #{item.cod}
+                                        </a>
+                                    </p:column>
+                                    
+                                    <p:column headerText="#{msg['es.gossan.provision.mm.newline.form.tarifa']}">
+                                        <h:outputText value="#{item.siglaTarifa}" />
+                                    </p:column>
+                                    
+                                    <p:column headerText="#{msg['es.gossan.provision.mm.newline.form.bonos']}">
+                                        <h:panelGroup rendered="#{not empty item.bonos}" >
+                                               <p:repeat value="#{item.bonos}" var="e">
+                                                    <h:outputText value="#{e.nombre} " />
+                                               </p:repeat>
+                                        </h:panelGroup>
+                                        <h:outputText rendered="#{empty item.bonos}" 
+                                                            value="${msg['es.gossan.core.generic.no.disponible']}" />
+                                    </p:column>
+                                    
+                                    <p:column headerText="#{msg['es.gossan.provision.mm.portline.id_estado']}">
+                                        <h:outputText value="#{item.estado} " rendered="#{not empty item.estado}" />
+                                        <h:outputText value=" - #{item.idEstado}" rendered="#{not empty item.idEstado}" />
+                                        <h:outputText value=" - #{item.subEstado}" rendered="#{not empty item.subEstado}" />
+                                        <h:outputText value=" - #{item.idSubEstado}" rendered="#{not empty item.idSubEstado}" />
+                                    </p:column>
+                                    
+                                </p:dataTable>
+                 </h:panelGroup>
+                 
+            </h:form>
+            
+        </div>
+    </ui:define>
+</ui:composition>

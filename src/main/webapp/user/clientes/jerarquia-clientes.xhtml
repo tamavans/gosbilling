@@ -1,0 +1,297 @@
+<ui:composition 
+    template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core" 
+    xmlns:sec="http://www.springframework.org/security/tags"
+    xmlns:gos="http://java.sun.com/jsf/composite/components/clientes">
+    
+      <!-- Contenido principal -->
+    <ui:define name="centro">
+        <div class="contenido_principal">
+            
+            <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
+            
+            <f:subview id="txtWelcomeClienteEdit" rendered="#{not empty jerarquiaClienteBean.dto}">
+                <h2>${msg['es.gossan.gosbilling.jerarquia.cliente.title']}</h2>
+                <p>${msg['es.gossan.gosbilling.jerarquia.cliente.description']}</p>
+                
+                <h:form>
+                    <h:panelGrid styleClass="noBorder separartor_10" columns="2">
+                        <h:outputText value="${msg['es.gossan.gosbilling.jerarquia.cliente.field.combo']}" />
+                        
+                        <p:ajaxStatus style="margin-left: 15px" id="ajaxStatusPanel">
+                            <f:facet name="start">
+                                <h:graphicImage value="/img/ajax-loader.gif" />
+                            </f:facet>
+                                    
+                            <f:facet name="complete">
+                                <h:outputText value="" />
+                            </f:facet>
+                        </p:ajaxStatus>
+                    </h:panelGrid>
+                    <h:panelGrid styleClass="noBorder separartor_bajo_10 " columns="1" style="width: 100%; height: 100px">
+                        <p:tree value="#{jerarquiaClienteBean.root}" var="node" dynamic="true" cache="false" selectionMode="single"
+                             id="tree" style="width: 100%;">
+                            <p:ajax event="select" update=":formCU"  listener="#{jerarquiaClienteBean.seleccionarNodo}" />
+
+                            <p:treeNode type="cliente">
+                                <h:outputText value="#{node.id} - #{node.txtNombre} #{node.txtApellido} #{node.txtLastApellido}" />
+                            </p:treeNode>
+                        </p:tree>
+
+
+                        
+                    </h:panelGrid>
+                </h:form>
+                
+            </f:subview>
+            
+            <h:form id="formCU" rendered="#{not empty jerarquiaClienteBean.dto}"> 
+
+                <p:accordionPanel id="tabCliente" multiple="true" activeIndex="0,2,4"> 
+                    <p:tab id="pdpersonales" title="${msg['es.gossan.gosbilling.cc.clientes.edit.pestana.personal']}">
+                        <p:panelGrid style="width: 100%;">
+                            <p:row>
+                                <p:column styleClass="ancho_200">
+                                    <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.dpersonal.nombre']}"/>
+                                </p:column>
+                                <p:column colspan="2">
+                                    <h:outputText value="#{jerarquiaClienteBean.dto.txtNombre}" />
+                                </p:column>
+                            </p:row>
+                            <p:row>
+                                <p:column>
+                                    <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.dpersonal.primer.apellido']}" />
+                                </p:column>
+                                <p:column colspan="2">
+                                    <h:outputText  value="#{jerarquiaClienteBean.dto.txtApellido}" />
+                                </p:column>
+                            </p:row>
+                            <p:row>
+                                <p:column>
+                                    <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.dpersonal.seg.apellido']}" />
+                                </p:column>
+                                <p:column colspan="2">
+                                    <h:outputText  value="#{jerarquiaClienteBean.dto.txtLastApellido}"  />
+                                </p:column>
+                            </p:row>
+                            <p:row>
+                                <p:column>
+                                    <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.dpersonal.nifcif']}" />
+                                </p:column>
+                                <p:column>
+                                    <h:outputText value="#{jerarquiaClienteBean.dto.tipoIdentificador.name}"  />
+                                </p:column>
+                                <p:column>
+                                    <h:outputText value="#{jerarquiaClienteBean.dto.txtIndfiscal}"  />
+                                </p:column>
+                            </p:row>
+                        </p:panelGrid>
+                    </p:tab>  
+                    
+                    <p:tab id="pdirecciones" title="${msg['es.gossan.gosbilling.cc.clientes.edit.pestana.direccion']}">
+                         <p:panelGrid style="width: 100%;" id="idListDir">
+                             <f:facet name="header">
+                                <p:row>
+                                    <p:column styleClass="ancho_200">
+                                        <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.direcciones.tipo.direccion']}" />
+                                    </p:column>
+                                    <p:column>
+                                        <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.direcciones']}" />
+                                    </p:column>
+                                </p:row>
+                            </f:facet>
+                             <c:forEach var="cdir" items="#{jerarquiaClienteBean.dto.direcciones}" varStatus="status">
+                                <p:row rendered="#{not cdir.borrar}">
+                                    <p:column>
+                                        <h:outputText value="#{cdir.direccion.tipoDireccion.name}" />
+                                    </p:column>
+                                    <p:column>
+                                        <pre><h:outputText value="#{cdir.direccion}" converter="es.gossan.converter.DireccionCC" /></pre>
+                                    </p:column>
+                                </p:row>
+                            </c:forEach>
+                          </p:panelGrid>
+                    </p:tab>  
+                    
+                    <p:tab id="pdfacturacion" title="${msg['es.gossan.gosbilling.cc.clientes.edit.pestana.facturas']}">
+                        <p:panelGrid style="width: 100%;">
+                            <p:row>
+                                <p:column styleClass="ancho_200">
+                                    <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.facturacion.cateogoria']}" />
+                                </p:column>
+                                <p:column colspan="2">
+                                    <h:outputText value="#{jerarquiaClienteBean.dto.catCliente.name}" />
+                                </p:column>
+                            </p:row>
+                            
+                            <p:row>
+                                <p:column>
+                                    <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.facturacion.forma.pago']}" />
+                                </p:column>
+                                <p:column>
+                                    <h:outputText value="#{jerarquiaClienteBean.dto.formapago.name}" />
+                                </p:column>
+                                <p:column>
+                                        <h:outputText value="#{jerarquiaClienteBean.dto.txtNumformatopago}" rendered="#{sec:areAnyGranted('VER_CCC,ALTA_CLIENTE,EDITAR_CLIENTE')}"/>
+                                        <h:outputText value="#{msg['es.gossan.gosbilling.cc.clientes.edit.field.ccc.not.perm']}" rendered="#{not sec:areAnyGranted('VER_CCC,ALTA_CLIENTE,EDITAR_CLIENTE')}"/>
+                                </p:column>
+                            </p:row>
+                            
+                            <p:row>
+                                <p:column>
+                                    <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.facturacion.titular']}" />
+                                </p:column>
+                                <p:column colspan="2">
+                                    <h:outputText value="#{jerarquiaClienteBean.dto.txtTitular}" />
+                                </p:column>
+                            </p:row>
+                            
+                            <p:row>
+                                <p:column>
+                                    <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.facturacion.cat.impositiva']}" />
+                                </p:column>
+                                <p:column colspan="2">
+                                    <h:outputText value="#{jerarquiaClienteBean.dto.catImpositiva.name}" />
+                                </p:column>
+                            </p:row>
+                            
+                            <p:row>
+                                <p:column>
+                                    <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.facturacion.agrp.desc']}" />
+                                </p:column>
+                                <p:column colspan="2">
+                                    <h:outputText value="#{jerarquiaClienteBean.dto.agrupacion.name}" />
+                                </p:column>
+                            </p:row>
+                            
+                            <p:row>
+                                <p:column>
+                                    <h:outputText value="#{jerarquiaClienteBean.fieldNameNDVencimiento}" />
+                                </p:column>
+                                <p:column colspan="2">
+                                    <h:outputText value="#{jerarquiaClienteBean.dto.numDiasvenc}" />
+                                </p:column>
+                            </p:row>
+                            
+                            <p:row>
+                                <p:column>
+                                    <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.facturacion.tipo.impresion']}" />
+                                </p:column>
+                                <p:column colspan="2">
+                                    <h:outputText value="#{jerarquiaClienteBean.dto.tipoImpresion.name}" />
+                                </p:column>
+                            </p:row>
+                            
+                            <p:row>
+                                <p:column>
+                                    <h:outputText value="#{jerarquiaClienteBean.fieldNameCalsificacion}" />
+                                </p:column>
+                                <p:column colspan="2">
+                                    <h:outputText value="#{jerarquiaClienteBean.dto.grpImpresion.name}" />
+                                </p:column>
+                            </p:row>
+                            
+                            <p:row>
+                                <p:column>
+                                    <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.facturacion.facturable']}" />
+                                </p:column>
+                                <p:column colspan="2">
+                                    <p:selectBooleanCheckbox id="facturable" required="false" value="#{jerarquiaClienteBean.dto.facturable}" disabled="true" />
+                                </p:column>
+                            </p:row>
+                            
+                            <p:row>
+                                <p:column>
+                                    <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.facturacion.ciclo']}" />
+                                </p:column>
+                                <p:column colspan="2">
+                                    <h:outputText value="#{jerarquiaClienteBean.dto.ciclo.name}"  />
+                                </p:column>
+                            </p:row>
+                        </p:panelGrid>
+                    </p:tab>  
+                    
+                    <p:tab id="potrosdatos" title="${msg['es.gossan.gosbilling.cc.clientes.edit.pestana.odatos']}">
+                        <p:panelGrid columns="2" style="width: 100%;" columnClasses="ancho_200,">
+                            
+                            <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.odatos.usuario.intra']}" />
+                            <h:outputText value="#{jerarquiaClienteBean.dto.txtUsuarioWeb}"   />
+                            
+                            <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.odatos.usuario.pass']}" />
+                            <h:outputText value="#{jerarquiaClienteBean.dto.txtPasswordWeb}"   />
+                            
+                            <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.odatos.telef1']}" />
+                            <h:outputText value="#{jerarquiaClienteBean.dto.txtNumtelf1}"   />
+                            
+                            <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.odatos.telef2']}" />
+                            <h:outputText value="#{jerarquiaClienteBean.dto.txtNumtelf2}"  />
+                            
+                            <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.odatos.fax']}" />
+                            <h:outputText value="#{jerarquiaClienteBean.dto.txtNumfax}" />
+                            
+                            <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.odatos.email']}" />
+                            <h:outputText value="#{jerarquiaClienteBean.dto.txtEmail}"  />
+                            
+                            <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.odatos.observaciones']}" />
+                            <h:outputText value="#{jerarquiaClienteBean.dto.txtObservaciones}"  />
+                            
+                            <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.odatos.observaciones.fact']}" />
+                            <h:outputText value="#{jerarquiaClienteBean.dto.txtObsFactura}"  />
+                            
+                        </p:panelGrid>
+                    </p:tab>
+                     
+                    <p:tab id="cliAtributos" title="${msg['es.gossan.gosbilling.cc.clientes.edit.pestana.atributos']}"
+                        rendered="#{not empty jerarquiaClienteBean.dto.atributos}">
+                        <h:panelGroup>
+                            <p:panelGrid style="width: 100%;"  id="idListAtrib">
+                                 <c:forEach var="atrb" items="#{jerarquiaClienteBean.dto.atributos}" varStatus="status">
+                                    <p:row>
+                                        <p:column styleClass="ancho_200">
+                                            <h:outputText value="#{atrb.atributo.name}" />
+                                        </p:column>
+                                        <p:column>
+                                            <h:outputText value="#{atrb.name}" />
+                                        </p:column>
+                                        <p:column>
+                                             <h:outputText value="#{atrb.fecValor}">
+                                                    <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                             </h:outputText>
+                                             <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.atributo.sin.fecha']}" rendered="#{empty atrb.fecValor}"/>
+                                        </p:column>
+                                        <p:column  styleClass="ancho_25">
+                                            <p:commandButton process="@this" 
+                                                rendered="#{atrb.atributo.historico eq 1}"
+                                                alt="${msg['es.gossan.gosbilling.cc.clientes.edit.field.historico.atributo']}"
+                                                title="${msg['es.gossan.gosbilling.cc.clientes.edit.field.historico.atributo']}"
+                                                actionListener="#{jerarquiaClienteBean.cargarHistoricoAtributo}" icon="ui-icon-note" update=":formCU:historicoAtributoPanel" oncomplete="PF('popuHistoricoAttDlg').show()">
+                                                <f:attribute name="ele" value="#{atrb}"/>
+                                            </p:commandButton>
+                                            <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.historico.atributo.sin']}" rendered="#{atrb.atributo.historico ne 1}" />
+                                            
+                                        </p:column>
+                                    </p:row>
+                                </c:forEach>
+                            </p:panelGrid>
+                        </h:panelGroup>
+                    </p:tab>
+                </p:accordionPanel>
+                
+                
+                <h:panelGroup id="historicoAtributoPanel" layout="block">
+                    <gos:historico-atributo-cliente bean="#{jerarquiaClienteBean}" />
+                </h:panelGroup>
+
+                <p:commandButton value="#{msg['es.gossan.core.generic.button.back']}" styleClass="separartor_10" process="@this"
+                                            action="#{jerarquiaClienteBean.volver}"
+                                            immediate="true"
+                                            icon="ui-icon-arrow-1-w"   />
+            </h:form>
+        </div>
+    </ui:define>
+</ui:composition>

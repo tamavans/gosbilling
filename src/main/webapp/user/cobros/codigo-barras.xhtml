@@ -1,0 +1,153 @@
+<ui:composition template="../../layout/template-view.xhtml" xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" xmlns:h="http://java.sun.com/jsf/html" xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core" xmlns:gos="http://java.sun.com/jsf/composite/components/clientes">
+
+    <!-- Contenido principal -->
+    <ui:define name="listado">
+        <p:growl id="growl" showDetail="true" life="10000" showSummary="false" />
+
+         <h:panelGroup layout="block" styleClass="ui-messages ui-widget" rendered="#{gestionCodigoBarra.bloqueadoPorCaja}">
+            <div class="ui-messages-warn ui-corner-all">
+                <span class="ui-messages-warn-icon"></span>
+                <ul>
+                    <li><span class="ui-messages-warn-detail"> ${msg['es.gossan.gosbilling.business.operaciones.caja.aviso.bloqueo']} </span></li>
+                </ul>
+            </div>
+        </h:panelGroup>
+                
+        <f:subview id="viewCodigoBarras" rendered="#{not gestionCodigoBarra.bloqueadoPorCaja}">
+
+            <div class="contenido_principal" style="min-height: 750px">
+
+                <h2>
+                    <h:outputText value="${msg['es.gossan.gosbilling.codigo.barras.title']}" />
+                </h2>
+
+                <h:panelGroup layout="block" styleClass="ui-messages ui-widget" rendered="#{empty gestionCodigoBarra.codCabeceraCaja}">
+                    <div class="ui-messages-warn ui-corner-all">
+                        <span class="ui-messages-warn-icon"></span>
+                        <ul>
+                            <li>
+                                <span class="ui-messages-warn-detail">
+                                    ${msg['es.gossan.gosbilling.codigo.barras.validar.usuario.sin.caja']}
+                                </span>
+                            </li>
+                        </ul>
+                    </div>
+                </h:panelGroup>
+
+                <h:form id="gestCobrosForm">
+                    <p:panelGrid id="panel" columns="2" styleClass="separartor_20" style="width: 100%;">
+                       
+                        <h:outputText id="codigoBarras" value="${msg['es.gossan.gosbilling.codigo.barras.field.code']}"  styleClass="campo_obligatorio"/>
+                        <h:inputText value="#{gestionCodigoBarra.codigoBarras.codigo}" style="width: 100%;" maxlength="10"/>
+
+                        <h:outputText value="${msg['es.gossan.gosbilling.codigo.barras.field.obs']}" />
+                        <p:inputTextarea value="#{gestionCodigoBarra.codigoBarras.observaciones}" style="width: 100%;" rows="2" maxlength="270"/>
+
+                        <h:outputText value="${msg['es.gossan.gosbilling.codigo.barras.field.fec']}" />
+                        <p:calendar locale="#{localeManager.language}" value="#{gestionCodigoBarra.codigoBarras.fecha}" showOn="button"
+                            pattern="dd/MM/yyyy" label="${msg['es.gossan.gosbilling.codigo.barras.field.fec']}" />
+                       
+                    </p:panelGrid>
+                    <p:focus context="panel" />
+                    
+                    <p:commandButton value="${msg['es.gossan.core.generic.button.send']}"
+                            actionListener="#{gestionCodigoBarra.realizarPagoUnico}" icon="ui-icon-check"
+                            widgetVar="pagoUnicoEnviarBtn"
+                            onclick="PF('pagoUnicoEnviarBtn').disable()"
+                            oncomplete="PF('pagoUnicoEnviarBtn').enable()"
+                            rendered="#{not gestionCodigoBarra.mode and not gestionCodigoBarra.desaplicar}" 
+                            styleClass="separartor_10" update=":growl, @form, :messages, listHistorico" />
+                            
+                    <p:commandButton value="${msg['es.gossan.core.generic.button.desaplicar']}"
+                            actionListener="#{gestionCodigoBarra.realizarDesaplicarPagoUnico}" icon="ui-icon-check"
+                            widgetVar="desaplicarEnviarBtn"
+                            onclick="PF('desaplicarEnviarBtn').disable()"
+                            oncomplete="PF('desaplicarEnviarBtn').enable()"
+                            rendered="#{not gestionCodigoBarra.mode and gestionCodigoBarra.desaplicar}" 
+                            styleClass="separartor_10" update=":growl, @form, :messages, listHistorico" />
+                            
+                    <p:commandButton value="${msg['es.gossan.gosbilling.manager.command.anadir']}"
+                            actionListener="#{gestionCodigoBarra.addPago}" icon="ui-icon-plus"
+                            rendered="#{gestionCodigoBarra.mode}" 
+                            styleClass="separartor_10" update=":growl, :messages, @form, listHistorico" />
+                    
+                    <h3 style="margin-top: 45px">
+                        <h:outputText value="${msg['es.gossan.gosbilling.codigo.barras.historico']}" 
+                                styleClass="separartor_10" style="display:block; " 
+                                rendered="#{not gestionCodigoBarra.mode}"/>
+                        <h:outputText value="${msg['es.gossan.gosbilling.codigo.barras.acumulados']}" 
+                                styleClass="separartor_10" style="display:block; " 
+                                rendered="#{gestionCodigoBarra.mode}"/>
+                     </h3>
+                            
+                    <h:panelGrid id="summaryRes" 
+                        columns="4" columnClasses=",ancho_150,,ancho_150"
+                        style="margin-left: 15px">
+                        <h:outputText value="${msg['es.gossan.gosbilling.codigo.barras.summary.field.nrecibos']}: " styleClass="resaltar"/>
+                        <h:outputText value="#{gestionCodigoBarra.list.size()}" />
+                        <h:outputText value="${msg['es.gossan.gosbilling.codigo.barras.summary.field.imptot']}: " styleClass="resaltar" />
+                        <h:outputText value="#{gestionCodigoBarra.imptotal}" converter="es.gossan.converter.dos.decimales" />
+                    </h:panelGrid>
+                    <p:dataTable id="listHistorico" var="item" value="#{gestionCodigoBarra.list}" 
+                             emptyMessage="${msg['es.gossan.core.generic.search.sinDatos']}" 
+                             styleClass="separartor_10">
+                             <!--   
+                            <p:column headerText="${msg['es.gossan.gosbilling.codigo.barras.field.code']}">
+                                <h:outputText value="#{item.codigo}" />  
+                            </p:column>  
+                      
+                            <p:column headerText="${msg['es.gossan.gosbilling.codigo.barras.field.obs']}">
+                                <h:outputText value="#{item.observaciones}" />  
+                            </p:column>  
+                            -->
+                      
+                            <p:column headerText="${msg['es.gossan.gosbilling.codigo.barras.field.factura']}">
+                                <h:outputText value="#{item.numFactura}" />  
+                            </p:column>
+                              
+                            <p:column headerText="${msg['es.gossan.gosbilling.codigo.barras.field.fec']}">
+                                <center>
+                                    <h:outputText value="#{item.fecha}">
+                                        <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                    </h:outputText>
+                                </center>   
+                            </p:column>
+                            
+                            <p:column headerText="${msg['es.gossan.gosbilling.codigo.barras.field.importe']}">
+                                <h:outputText value="#{item.impFactura}" />  
+                            </p:column>  
+                      
+                            <p:column headerText="${msg['es.gossan.gosbilling.codigo.barras.field.cliente']}">
+                                <h:outputText value="#{item.cliente}" />  
+                            </p:column>  
+                            
+                            <!--
+                            Datos del cliente,  nfactura, importe 
+                             -->
+                    </p:dataTable> 
+                    
+                    <p:commandButton value="${msg['es.gossan.core.generic.button.send']}"
+                            actionListener="#{gestionCodigoBarra.realizarPagoMultiple}" icon="ui-icon-check"
+                            widgetVar="pMultiEnviarBtn"
+                            onclick="PF('pMultiEnviarBtn').disable()"
+                            oncomplete="PF('pMultiEnviarBtn').enable()"
+                            rendered="#{not gestionCodigoBarra.desaplicar and gestionCodigoBarra.mode}" 
+                            styleClass="separartor_10" update=":growl, @form, :messages, listHistorico" />
+                    
+                    <p:commandButton value="${msg['es.gossan.core.generic.button.desaplicar']}"
+                            actionListener="#{gestionCodigoBarra.realizarDesaplicarPagoMultiple}" icon="ui-icon-check"
+                            widgetVar="pMultiDesaplicarBtn"
+                            onclick="PF('pMultiDesaplicarBtn').disable()"
+                            oncomplete="PF('pMultiDesaplicarBtn').enable()"
+                            rendered="#{gestionCodigoBarra.desaplicar and gestionCodigoBarra.mode}" 
+                            styleClass="separartor_10" update=":growl, @form, :messages, listHistorico" />
+                            
+                </h:form>
+
+            </div>
+
+        </f:subview>
+    </ui:define>
+</ui:composition>

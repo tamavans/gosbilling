@@ -1,0 +1,100 @@
+<ui:composition
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core"
+    xmlns:gos="http://java.sun.com/jsf/composite/components/clientes">
+    
+    <!-- Contenido principal -->
+    <p:dialog
+        id="popupArticuloAbonado"
+        header="${msg['es.gossan.gosbilling.editar.plantillaIncidencia.title']}" 
+        widgetVar="wVarEditarPlantillaIncidenciaPopup"
+        modal="true"
+        closable="false"
+        height="500"
+        width="1050"
+        visible="#{editarPlantillaIncidenciaPopup.visible}"
+        draggable="false"
+        resizable="false">
+        
+        <h:panelGroup layout="block"
+            rendered="#{editarPlantillaIncidenciaPopup.dto.id == null}">
+            <h2>${msg['es.gossan.core.generic.form.create']}</h2>
+        </h:panelGroup>
+        
+        <h:panelGroup layout="block"
+            rendered="#{editarPlantillaIncidenciaPopup.dto.id != null}">
+            <h2>${msg['es.gossan.core.generic.form.update']}</h2>
+        </h:panelGroup>
+        
+        <h:panelGroup layout="block" style="margin-top: 15px;">
+            <h:form id="formEditarPlantillaIncidenciaPopup">
+                <p:panelGrid columns="2">
+                    <h:outputText value="${msg['es.gossan.gosbilling.sp.estados.field.name']}" styleClass="campo_obligatorio" />
+                    <p:selectOneMenu value="#{editarPlantillaIncidenciaPopup.dto.estado.id}" styleClass="width_300_combo_force">
+                        <f:selectItems value="#{editarPlantillaIncidenciaPopup.estados}" />
+                    </p:selectOneMenu>
+                    
+                    <h:outputText value="${msg['es.gossan.gosbilling.manager.resultados.sp.field.name']}" />
+                    <p:selectOneMenu value="#{editarPlantillaIncidenciaPopup.dto.resultado.id}" styleClass="width_300_combo_force">
+                        <f:selectItem itemValue="" itemLabel="${msg['es.gossan.core.generic.select.one']}"/>
+                        <f:selectItems value="#{editarPlantillaIncidenciaPopup.resultados}" />
+                    </p:selectOneMenu>
+                    
+                    <h:outputText value="${msg['es.gossan.gosbilling.sp.trabajos.field.name']}" />
+                    <p:selectOneMenu value="#{editarPlantillaIncidenciaPopup.dto.trabajo.id}" styleClass="width_300_combo_force">
+                        <f:selectItems value="#{editarPlantillaIncidenciaPopup.trabajos}" />
+                    </p:selectOneMenu>
+                    
+                    <h:outputText value="${msg['es.gossan.gosbilling.sp.priority.field.name']}" />
+                    <p:selectOneMenu value="#{editarPlantillaIncidenciaPopup.dto.prioridad.id}" styleClass="width_300_combo_force">
+                        <f:selectItem itemValue="" itemLabel="${msg['es.gossan.core.generic.select.one']}"/>
+                        <f:selectItems value="#{editarPlantillaIncidenciaPopup.prioridades}" />
+                    </p:selectOneMenu>
+                    
+                    <h:outputText value="${msg['es.gossan.gosbilling.sp.tipos.field.name']}" />
+                    <p:selectOneMenu value="#{editarPlantillaIncidenciaPopup.dto.tipo.id}" styleClass="width_300_combo_force">
+                        <f:selectItem itemValue="" itemLabel="${msg['es.gossan.core.generic.select.one']}"/>
+                        <f:selectItems value="#{editarPlantillaIncidenciaPopup.tipos}" />
+                    </p:selectOneMenu>
+                    
+                    <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.asignacion']}" />
+                    <h:panelGroup>
+                        <p:dataTable
+                            var="item"
+                            value="#{editarPlantillaIncidenciaPopup.asignaciones}"
+                            emptyMessage="${msg['es.gossan.core.generic.search.sinDatos']}"
+                            selection="#{editarPlantillaIncidenciaPopup.asigSelected}"
+                            rowKey=" #{item.id}"
+                            style="width: 100%">
+                            
+                            <p:column selectionMode="multiple" width="18" />
+                            <p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.asignaciones.tecnicos']}">
+                                #{item.name}
+                            </p:column>  
+                            <p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.asignaciones.mail']}">
+                                <center>#{item.email}</center>
+                            </p:column>  
+                        </p:dataTable> 
+                    </h:panelGroup>
+                </p:panelGrid>
+                
+                <h:panelGroup layout="block" styleClass="botonera">
+                    <p:commandButton
+                        actionListener="#{editarPlantillaIncidenciaPopup.cancelar}"
+                        value="${msg['es.gossan.core.generic.button.cancel']}" 
+                        oncomplete="PF('wVarEditarPlantillaIncidenciaPopup').hide()" />
+                    <p:commandButton
+                        actionListener="#{editarPlantillaIncidenciaPopup.guardar}"
+                        value="${msg['es.gossan.core.generic.button.save']}" 
+                        update=":growl, :formCU:dataTablePlantilla" 
+                        onsuccess="PF('wVarEditarPlantillaIncidenciaPopup').hide()"/>
+                </h:panelGroup>
+                
+            </h:form>
+        </h:panelGroup>
+    </p:dialog>
+</ui:composition>

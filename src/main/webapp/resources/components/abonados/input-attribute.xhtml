@@ -1,0 +1,54 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+   "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" 
+      xmlns:h="http://java.sun.com/jsf/html" 
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:ui="http://java.sun.com/jsf/facelets" 
+      xmlns:p="http://primefaces.org/ui" 
+      xmlns:c="http://java.sun.com/jsp/jstl/core" 
+      xmlns:sec="http://www.springframework.org/security/tags"
+      xmlns:composite="http://java.sun.com/jsf/composite">
+      
+    <h:head>
+        <title>Attribute input</title>
+    </h:head>
+    
+    <h:body>
+        <composite:interface displayName="Interfaz para gestionar alta de linea">
+    
+            <composite:attribute name="dto"  required="true" />
+            <composite:attribute name="styleLabel"  required="false"  default="ui-g-2" />
+            <composite:attribute name="styleInput"  required="false"  default="ui-g-10" />
+            <composite:attribute name="readonly"    required="false"  default="false"  />
+            
+        </composite:interface>
+    
+        <composite:implementation>
+        
+            <p:outputLabel value="#{cc.attrs.dto.atributo.name}" styleClass="#{cc.attrs.styleLabel}" />
+            
+            <div class="#{cc.attrs.styleInput}">
+            
+                <p:selectOneMenu value="#{cc.attrs.dto.value}" effect="fade" 
+                            disabled="#{cc.attrs.readonly}"
+                            rendered="#{ not empty cc.attrs.dto.atributo.indTipoCampo  and cc.attrs.dto.atributo.indTipoCampo eq 1 
+                                                and (empty cc.attrs.dto.atributo.indLectura or cc.attrs.dto.atributo.indLectura ne 1) }" >
+                    <f:selectItems value="#{cc.attrs.dto.atributo.valores}" var="item" itemLabel="#{item.label}" itemValue="#{item.value}" />
+                </p:selectOneMenu>
+                
+                <p:inputText value="#{cc.attrs.dto.value}" maxlength="200" 
+                                    disabled="#{cc.attrs.readonly}"
+                                     rendered="#{ ( empty cc.attrs.dto.atributo.indTipoCampo  or cc.attrs.dto.atributo.indTipoCampo eq 0 )
+                                                        and (empty cc.attrs.dto.atributo.indLectura or cc.attrs.dto.atributo.indLectura ne 1) }" />
+                <p:calendar  locale="#{localeManager.language}"  
+                                     disabled="#{cc.attrs.readonly}"
+                                     value="#{cc.attrs.dto.value}" showOn="button" pattern="dd/MM/yyyy" styleClass="ancho_180"
+                                     rendered="#{ ( not empty cc.attrs.dto.atributo.indTipoCampo  and cc.attrs.dto.atributo.indTipoCampo eq 2 )  
+                                                            and (empty cc.attrs.dto.atributo.indLectura or cc.attrs.dto.atributo.indLectura ne 1) }" />
+                <h:outputText value="#{cc.attrs.dto.value}"  
+                              rendered="#{not empty cc.attrs.dto.atributo.indLectura and cc.attrs.dto.atributo.indLectura eq 1}" />
+                   
+            </div>
+        </composite:implementation>
+    </h:body>
+</html>

@@ -1,0 +1,109 @@
+<ui:composition 
+    template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+
+        <p:growl id="growl" showDetail="true" life="3000" showSummary="false" />
+
+        <div class="contenido_principal">
+            <h2>
+                <h:outputText value="${msg['es.gossan.gosbilling.editar.query.crear.title']}" 
+                              rendered="#{not queryCRUDBean.edicion}"/>
+                <h:outputText value="${msg['es.gossan.gosbilling.editar.query.editar.title']}" 
+                              rendered="#{queryCRUDBean.edicion}"/>
+            </h2>
+
+
+            <h:form rendered="#{not empty queryCRUDBean.dto}">
+                <p:panelGrid columns="2" style="width: 100%" columnClasses="ancho_250,">
+                    <h:outputText  value="${msg['es.gossan.gosbilling.editar.query.field.nombre']}" styleClass="campo_obligatorio" />
+                    <h:panelGrid columns="1" styleClass="noBorder">
+                        <p:inputText value="#{queryCRUDBean.dto.name}" styleClass="ancho_250" maxlength="200"/>
+                    </h:panelGrid>
+                    
+                    <h:outputText  value="${msg['es.gossan.gosbilling.editar.query.field.query']}" styleClass="campo_obligatorio" />
+                    <h:panelGrid columns="3"  styleClass="noBorder">
+                        <p:inputTextarea value="#{queryCRUDBean.dto.txtQuery}" styleClass="ancho_250" 
+                                autoResize="false" maxlength="4000" />
+                        
+                        <h:panelGrid columns="1"  styleClass="noBorder" style="width: 80px;">
+                            <h:outputText  value="${msg['es.gossan.gosbilling.editar.query.field.campos']}" styleClass="campo_obligatorio ancho_50" />
+                            <h:panelGroup layout="block">
+                                <center>
+                                    <p:commandButton icon="ui-icon-arrowthick-1-e" 
+                                                    actionListener="#{queryCRUDBean.informaCampos}"
+                                                    update="txtField"/>
+                                </center>
+                            </h:panelGroup>
+                        </h:panelGrid>
+                        
+                        <p:inputTextarea id="txtField"  value="#{queryCRUDBean.dto.txtField}" styleClass="ancho_250" 
+                                autoResize="false" maxlength="1000" />
+                    </h:panelGrid>
+                    
+                    <h:outputText  value="${msg['es.gossan.gosbilling.editar.query.field.param']}" />
+                    <h:panelGrid columns="1"  styleClass="noBorder">
+                         <p:inputTextarea value="#{queryCRUDBean.dto.txtParam}" styleClass="ancho_630" 
+                                autoResize="false" maxlength="900"/>
+                    </h:panelGrid>
+                    
+                    <h:outputText  value="${msg['es.gossan.gosbilling.editar.query.field.descripcion']}" />
+                    <h:panelGrid columns="1"  styleClass="noBorder">
+                         <p:inputTextarea value="#{queryCRUDBean.dto.description}" styleClass="ancho_630" 
+                                autoResize="false" maxlength="500"/>
+                    </h:panelGrid>
+                    
+                    <h:outputText  value="${msg['es.gossan.gosbilling.editar.query.field.tipo']}" />
+                    <h:panelGrid columns="2" styleClass="noBorder">
+                        <p:selectOneMenu value="#{queryCRUDBean.dto.tipo.id}" styleClass="width_260_combo_force">
+                            <f:selectItems value="#{queryCRUDBean.tipoQuery}"/>
+                            <p:ajax update="panelCodTipo"  />  
+                        </p:selectOneMenu>
+                        
+                        <h:panelGroup id="panelCodTipo" layout="block" >
+                            <h:panelGrid layout="block" columns="2" rendered="#{queryCRUDBean.dto.tipo.id == 1}">
+                                <h:outputText  value="${msg['es.gossan.gosbilling.editar.query.field.orden']}"  style="width: 68px; display: block;" />
+                                <p:inputText value="#{queryCRUDBean.dto.codOrden}" styleClass="ancho_50" maxlength="10" />
+                                
+                                <h:outputText  value="${msg['es.gossan.gosbilling.editar.query.field.proceso']}" style="width: 68px; display: block;" />
+                                <p:selectOneMenu value="#{queryCRUDBean.dto.codProceso}" styleClass="width_260_combo_force">
+                                    <f:selectItems value="#{queryCRUDBean.procesos}"/>
+                                </p:selectOneMenu>
+                            </h:panelGrid>
+                        </h:panelGroup>
+                    </h:panelGrid>
+                    
+                    <h:outputText  value="${msg['es.gossan.gosbilling.editar.query.field.permiso']}" />
+                    <h:panelGrid columns="1"  styleClass="noBorder">
+<!--                          <p:inputText value="#{queryCRUDBean.dto.txtPermiso}" styleClass="ancho_630" maxlength="50"/> -->
+                         <p:selectOneMenu value="#{queryCRUDBean.dto.txtPermiso}" effect="fold" editable="true" maxlength="50">
+                            <f:selectItem itemLabel="" itemValue="" />
+                            <f:selectItems value="#{queryCRUDBean.permisos}" />
+                         </p:selectOneMenu>
+                    </h:panelGrid>
+                </p:panelGrid>
+
+                <h:panelGroup layout="block" styleClass="botonera separartor_10 separartor_bajo_10">
+                    <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" 
+                                     action="#{queryCRUDBean.navigateTo}" 
+                                     actionListener="#{queryCRUDBean.saveOrUpdate()}"
+                                     icon="ui-icon-check" update=":messages, :growl"/>
+                    <p:commandButton value="${msg['es.gossan.core.generic.button.back']}" 
+                            action="#{queryCRUDBean.volver}"
+                            rendered="#{queryCRUDBean.edicion}"  
+                            icon="ui-icon-arrow-1-w"  />
+                </h:panelGroup>
+            </h:form>
+        </div>
+
+    </ui:define>
+
+</ui:composition>
+
+

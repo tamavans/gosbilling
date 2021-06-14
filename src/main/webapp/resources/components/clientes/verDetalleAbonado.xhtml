@@ -1,0 +1,50 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+   "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" 
+      xmlns:h="http://java.sun.com/jsf/html" 
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:ui="http://java.sun.com/jsf/facelets" 
+      xmlns:p="http://primefaces.org/ui" 
+      xmlns:composite="http://java.sun.com/jsf/composite">
+      
+<h:head>
+    <title>Componente Ver Detalle Abonado</title>
+</h:head>
+
+<h:body>
+    <composite:interface displayName="Interfaz para mostrar clientes">
+        <composite:attribute name="bean" required="true" />
+    </composite:interface>
+
+    <composite:implementation>
+        <p:panelGrid columns="2" style="width: 100%">
+                
+                <h:outputText value="${msg['es.gossan.gosbilling.cc.abonado.edit.abono.field.identificador']}" />
+                <h:outputText value="#{cc.attrs.bean.txtTerminal} " />
+                
+                <h:outputText value="${msg['es.gossan.gosbilling.cc.abonado.edit.abono.field.alias']}" />
+                <h:outputText value="#{cc.attrs.bean.txtAlias}" />
+                
+                <h:outputText value="${msg['es.gossan.gosbilling.cc.abonado.edit.instal.field.direccion']}" />
+                <h:panelGroup>
+                    <pre><h:outputText value="#{cc.attrs.bean.direccion}" converter="es.gossan.converter.DireccionCC" /></pre>
+                </h:panelGroup>
+                
+                <h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.instalacion']}" />
+                <h:panelGroup>
+                    <h:outputText value="#{cc.attrs.bean.fecInstalacion}" rendered="#{not empty cc.attrs.bean.fecInstalacion}">
+                                <f:convertDateTime pattern="dd/MM/yyyy" />
+                    </h:outputText>
+                    <h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.sin.instalacion']}"  styleClass="alertTxt" rendered="#{empty cc.attrs.bean.fecInstalacion}"/>
+                </h:panelGroup>
+                
+                <h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.fecha.baja']}" />
+                <h:outputText value="#{cc.attrs.bean.fecBaja}" styleClass="alertTxt">
+                    <f:convertDateTime pattern="dd/MM/yyyy" />
+                </h:outputText>
+                
+        </p:panelGrid>
+    </composite:implementation>
+</h:body>
+
+</html>

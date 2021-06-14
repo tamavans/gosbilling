@@ -1,0 +1,61 @@
+<ui:composition template="../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html"
+    xmlns:sec="http://www.springframework.org/security/tags" 
+    xmlns:p="http://primefaces.org/ui">
+    
+      <!-- Contenido principal -->
+    <ui:define name="centro">
+        <div class="contenido_principal">
+            
+            <h2>ESTILOS</h2>
+            <hr />
+            <div class="ui-g" >
+                <div class="ui-g-2">
+                    <SPAN style="font-weight: bold;">Elegir Tema:</SPAN> 
+                </div>
+                <div class="ui-g-8">
+                    <h:form>
+                        <p:themeSwitcher id="_basic_" value="#{managerThemeBean.value}">
+                                    <f:selectItem itemLabel="Tema" itemValue="" />
+                                    <f:selectItem itemLabel="afterdark" itemValue="afterdark" />
+                                    <f:selectItem itemLabel="afternoon" itemValue="afternoon" />
+                                    <f:selectItem itemLabel="afterwork" itemValue="afterwork" />
+                                    <f:selectItem itemLabel="aristo" itemValue="aristo" />
+                                    <f:selectItem itemLabel="bootstrap" itemValue="bootstrap" />
+                                    <f:selectItem itemLabel="casablanca" itemValue="casablanca" />
+                                    <f:selectItem itemLabel="cupertino" itemValue="cupertino" />
+                                    <f:selectItem itemLabel="cruze" itemValue="cruze" />
+                                    <f:selectItem itemLabel="dark-hive" itemValue="dark-hive" />
+                                    <f:selectItem itemLabel="dot-luv" itemValue="dot-luv" />
+                                    <f:selectItem itemLabel="eggplant" itemValue="eggplant" />
+                                    <f:selectItem itemLabel="excite-bike" itemValue="excite-bike" />
+                                    <f:selectItem itemLabel="glass-x" itemValue="glass-x" />
+                                    <f:selectItem itemLabel="home" itemValue="home" />
+                                    <f:selectItem itemLabel="hot-sneaks" itemValue="hot-sneaks" />
+                                    <f:selectItem itemLabel="le-frog" itemValue="le-frog" />
+                                    <f:selectItem itemLabel="midnight" itemValue="midnight" />
+                                    <f:selectItem itemLabel="mint-choc" itemValue="mint-choc" />
+                                    <f:selectItem itemLabel="omega" itemValue="omega" />
+                                    <f:selectItem itemLabel="overcast" itemValue="overcast" />
+                                    <f:selectItem itemLabel="pepper-grinder" itemValue="pepper-grinder" />
+                                    <f:selectItem itemLabel="rocket" itemValue="rocket" />
+                                    <f:selectItem itemLabel="sam" itemValue="sam" />
+                                    <f:selectItem itemLabel="start" itemValue="start" />
+                                    <f:selectItem itemLabel="swanky-purse" itemValue="swanky-purse" />
+                                    <f:selectItem itemLabel="trontastic" itemValue="trontastic" />
+                                    <f:selectItem itemLabel="ui-darkness" itemValue="ui-darkness" />
+                                    <f:selectItem itemLabel="vader" itemValue="vader" />
+                            <p:ajax listener="#{managerThemeBean.saveTheme}" />
+                        </p:themeSwitcher>
+                    </h:form>
+                </div>
+            </div>
+        </div>
+    </ui:define>
+
+</ui:composition>
+
+

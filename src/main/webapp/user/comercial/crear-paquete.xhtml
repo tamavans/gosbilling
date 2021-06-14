@@ -1,0 +1,59 @@
+<ui:composition template="wizard-ocomercial.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:sec="http://www.springframework.org/security/tags"
+    xmlns:c="http://java.sun.com/jsp/jstl/core">
+
+    <ui:define name="wizardLoad">
+        <f:event listener="#{crearPaqueteBean.onload}" type="preRenderView" />
+    </ui:define>
+    <!-- Contenido principal -->
+    <ui:define name="wizardBody">
+        <p>
+            <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso2.txt']}" />
+        </p>
+        <p:panelGrid columns="2" styleClass="tabla_100" columnClasses="ancho_150, ">
+            <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso2.field.nombre']}" styleClass="campo_obligatorio" />
+            <p:inputText value="#{ofertaComercialWorkFlow.paquete.name}" maxlength="100" styleClass="ancho_250" />
+            
+            <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso2.field.fdesde']}" styleClass="campo_obligatorio"  />
+            <p:calendar locale="#{localeManager.language}" value="#{ofertaComercialWorkFlow.paquete.fecDesde}" 
+                            showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100"
+                            label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso2.field.fdesde']}" />
+             
+             <!--
+            <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso2.field.fhasta']}" />
+            <p:calendar locale="#{localeManager.language}" value="#{ofertaComercialWorkFlow.paquete.fecHasta}" 
+                            showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100"
+                            label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso2.field.fhasta']}" />
+              -->
+            
+            <h:outputLabel value="${msg['es.gossan.gosbilling.servicios.alta.field.producto']}"  styleClass="campo_obligatorio" />
+            <p:selectOneMenu value="#{ofertaComercialWorkFlow.paquete.producto.id}" 
+                                styleClass="width_combo_force"
+                                label="${msg['es.gossan.gosbilling.servicios.alta.field.producto']}">  
+                    <f:selectItems value="#{crearPaqueteBean.productos}" />  
+            </p:selectOneMenu>
+              
+              
+            <h:outputLabel value="#{crearPaqueteBean.fieldNameGRPImpresion}"   
+                            rendered="#{not empty crearPaqueteBean.fieldNameGRPImpresion}" />
+            <p:selectManyMenu  value="#{ofertaComercialWorkFlow.paquete.impresiones}" 
+                                styleClass="width_combo_force"
+                                scrollHeight="100"
+                                rendered="#{not empty crearPaqueteBean.fieldNameGRPImpresion}">  
+                    <f:selectItems value="#{crearPaqueteBean.impresiones}" />  
+            </p:selectManyMenu >
+            
+            <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso2.field.telefon']}" styleClass="campo_obligatorio" />
+            <p:selectBooleanCheckbox value="#{ofertaComercialWorkFlow.paquete.boolTelefonia}" />
+            
+        </p:panelGrid>
+    </ui:define>
+
+</ui:composition>
+
+

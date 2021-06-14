@@ -1,0 +1,101 @@
+<ui:composition template="wizard-ocomercial.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core"
+    xmlns:gos="http://java.sun.com/jsf/composite/components/comercial">
+
+
+    <ui:define name="wizardLoad">
+        <f:event listener="#{mostrarPaqueteBean.onload}" type="preRenderView" />
+    </ui:define>
+
+    <!-- Contenido principal -->
+    <ui:define name="wizardBody">
+
+        <p:fieldset legend="${msg['es.gossan.gosbilling.oferta.comercial.mostrar.paquete.field.paquete']}">
+            <p:panelGrid columns="2" styleClass="separartor_10 tabla_100" columnClasses="ancho_100, ">
+                <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.mostrar.paquete.field.nombre']}" />
+                <h:outputText value="#{mostrarPaqueteBean.paquete.name}" />
+    
+                <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.mostrar.paquete.field.vigencia']}" />
+                <h:panelGroup layout="block">
+                    <h:outputText value="#{mostrarPaqueteBean.paquete.fecDesde}">
+                        <f:convertDateTime pattern="dd/MM/yyyy" />
+                    </h:outputText>
+                        - 
+                        <h:outputText value="#{mostrarPaqueteBean.paquete.fecHasta}" rendered="#{ not empty mostrarPaqueteBean.paquete.fecHasta}">
+                        <f:convertDateTime pattern="dd/MM/yyyy" />
+                    </h:outputText>
+                    <h:outputText value="..." rendered="#{empty mostrarPaqueteBean.paquete.fecHasta}" />
+                </h:panelGroup>
+            </p:panelGrid>
+
+            <h:panelGroup layout="block" styleClass="separartor_10" >
+                <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.mostrar.paquete.servicios.asociados']}" />
+            </h:panelGroup>
+            <p:dataTable id="list" var="item" value="#{mostrarPaqueteBean.paquete.servicios}"
+                        styleClass="separartor_10" 
+                        emptyMessage="${msg['es.gossan.core.generic.search.noResult']}"
+                        paginator="true" rows="5" paginatorPosition="bottom" currentPageReportTemplate="{currentPage}/{totalPages}"
+                        paginatorAlwaysVisible="#{mostrarPaqueteBean.paquete.servicios.size()>5}"
+                        paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                        >
+                
+                <p:column headerText="${msg['es.gossan.gosbilling.oferta.comercial.mostrar.paquete.list.servicio']}">
+                    <h:outputText value="#{item.servicio.name}" rendered="#{not empty item.fecHasta}" styleClass="alertTxt" />
+                    <h:outputText value="#{item.servicio.name}" rendered="#{empty item.fecHasta}" />
+                </p:column>
+                
+                <p:column headerText="${msg['es.gossan.gosbilling.oferta.comercial.mostrar.paquete.list.cuota']}">
+                    <h:outputText value="#{item.impPrecio}" converter="es.gossan.converter.cuatro.decimales" styleClass="texto_numerico alertTxt"  rendered="#{not empty item.fecHasta}" />
+                    <h:outputText value="#{item.impPrecio}" converter="es.gossan.converter.cuatro.decimales" styleClass="texto_numerico"  rendered="#{empty item.fecHasta}" />
+                </p:column>
+                
+                <p:column headerText="${msg['es.gossan.gosbilling.oferta.comercial.mostrar.paquete.list.vigencia']}">
+                    <h:panelGroup layout="block" rendered="#{empty item.fecHasta}">
+                        <h:outputText value="#{item.fecDesde}">
+                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                        </h:outputText>
+                         - 
+                        <h:outputText value="#{item.fecHasta}" rendered="#{ not empty item.fecHasta}">
+                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                        </h:outputText>
+                        <h:outputText value="..." rendered="#{empty item.fecHasta}"/>
+                    </h:panelGroup>
+                    <h:panelGroup layout="block" rendered="#{not empty item.fecHasta}" styleClass="alertTxt">
+                        <h:outputText value="#{item.fecDesde}">
+                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                        </h:outputText>
+                         - 
+                        <h:outputText value="#{item.fecHasta}" rendered="#{ not empty item.fecHasta}">
+                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                        </h:outputText>
+                        <h:outputText value="..." rendered="#{empty item.fecHasta}"/>
+                    </h:panelGroup>
+                </p:column>
+                
+                <p:column headerText="${msg['es.gossan.gosbilling.oferta.comercial.mostrar.paquete.list.opcional']}">
+                    <h:panelGroup layout="block" rendered="#{empty item.fecHasta}">
+                        <h:outputText value="${msg['es.gossan.core.generic.si']}" rendered="#{item.indOpcional == 1}" />
+                        <h:outputText value="${msg['es.gossan.core.generic.no']}" rendered="#{item.indOpcional != 1}" />
+                    </h:panelGroup>
+                    <h:panelGroup layout="block" rendered="#{not empty item.fecHasta}" styleClass="alertTxt">
+                        <h:outputText value="${msg['es.gossan.core.generic.si']}" rendered="#{item.indOpcional == 1}" />
+                        <h:outputText value="${msg['es.gossan.core.generic.no']}" rendered="#{item.indOpcional != 1}" />
+                    </h:panelGroup>
+                </p:column>
+                
+            </p:dataTable>
+        </p:fieldset>
+        
+         <h:panelGroup layout="block" styleClass="separador_izq_15 separartor_10" rendered="#{not empty mostrarPaqueteBean.message}">
+                <h:outputText value="* " styleClass="alertTxt resaltar"/> <h:outputText value="#{mostrarPaqueteBean.message}" styleClass="alertTxt" />
+         </h:panelGroup>
+    </ui:define>
+
+</ui:composition>
+
+

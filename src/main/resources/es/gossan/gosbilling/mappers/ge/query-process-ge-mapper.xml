@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="es.gossan.gosbilling.query.ge.mapper.QueryProcessGEMapper">
+
+    <select id="getAll" resultMap="mapQueryProcess" >
+        SELECT 
+            ID,
+            NAME
+        FROM GE_QUERY_PROCESS
+    </select>
+
+ <!-- Result Maps  -->
+    <resultMap type="QueryGEDTO" id="mapQueryProcess">
+        <id property="id" column="COD_QUERY" />
+        <result property="id"           column="COD_QUERY"              javaType="long"/>
+        <result property="name"         column="TXT_NOMBRE"             javaType="String"/>
+    </resultMap>
+</mapper>

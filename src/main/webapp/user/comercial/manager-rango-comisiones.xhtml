@@ -1,0 +1,121 @@
+<ui:composition template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:sec="http://www.springframework.org/security/tags">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+        <div class="contenido_principal">
+            <h2>${msg['es.gossan.gosbilling.mk.comercial.rangos.title']}</h2>
+            <p:growl id="growl" showDetail="true" life="3000" showSummary="false" />
+
+            
+            <h:panelGroup layout="block">
+                <h:form id="formTableOperations">
+                    
+                    
+    
+                    <p:confirmDialog id="confirmDialog" message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
+                        header="${msg['es.gossan.core.generic.panel.confirmation.title']}" severity="alert" widgetVar="confirmation">
+                        <p:commandButton id="confirm" value="${msg['es.gossan.core.generic.si']}" update=":formTableOperations, :growl, :messages, :formCrUp" oncomplete="PF('confirmation').hide()"
+                                            actionListener="#{managerRangoComisionesMKBean.eliminar()}" />
+                        <p:commandButton id="decline" value="${msg['es.gossan.core.generic.no']}" onclick="PF('confirmation').hide()" type="button" />
+                    </p:confirmDialog>
+                                
+                    <p:dataTable id="dataTable" var="item" value="#{managerRangoComisionesMKBean.rangos}" widgetVar="listItem"
+                                 emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"  paginator="false"
+                                  selection="#{managerRangoComisionesMKBean.selected}" selectionMode="single"
+                                 rowKey="#{item.id}">
+                                            
+                                 <p:column headerText="#{msg['es.gossan.gosbilling.mk.comercial.rangos.field.paquete']}" >
+                                            <h:outputText value="#{item.paquete.name}" />
+                                 </p:column>
+                                 
+                                 <p:column headerText="#{msg['es.gossan.gosbilling.mk.comercial.rangos.field.servicio']}" >
+                                            <h:outputText value="#{item.servicio.name}" />
+                                 </p:column>
+                                 
+                                 <p:column headerText="#{msg['es.gossan.gosbilling.mk.comercial.rangos.field.min']}" styleClass="ancho_150">
+                                            <h:outputText value="#{item.numMin}" />
+                                 </p:column>
+                                 
+                                 <p:column headerText="#{msg['es.gossan.gosbilling.mk.comercial.rangos.field.max']}" styleClass="ancho_150">
+                                            <h:outputText value="#{item.numMax}" />
+                                 </p:column>
+                                 
+                                 <p:column headerText="#{msg['es.gossan.gosbilling.mk.comercial.rangos.field.valor']}" styleClass="ancho_150">
+                                            <h:outputText value="#{msg['es.gossan.gosbilling.mk.comercial.rangos.field.importe']}: " rendered="#{item.indTipo eq 1}" />
+                                            <h:outputText value="#{msg['es.gossan.gosbilling.mk.comercial.rangos.field.porcentaje']}: " rendered="#{item.indTipo eq 2}"/>
+                                            <h:outputText value="#{item.numImporte}" />
+                                 </p:column>
+                    </p:dataTable>
+                    <p:contextMenu for="dataTable">
+                        <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.modify']}" icon="ui-icon-pencil" 
+                                actionListener="#{managerRangoComisionesMKBean.prepareUpdate()}"
+                                update=":formCrUp" />
+                        <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.delete']}" icon="ui-icon-trash" onclick="PF('confirmation').show()" />
+                    </p:contextMenu>
+                                
+                </h:form>
+            </h:panelGroup>
+            
+            <h:panelGroup layout="block" styleClass="separartor_20">
+                <h:form id="formCrUp">
+                    <h3>${msg['es.gossan.core.generic.form.title']}</h3>
+                    <p:panelGrid columns="1" style="width: 100%;" styleClass="separartor_10">
+                        <h:panelGrid columns="4"  cellpadding="5">
+                            <h:outputText value="#{msg['es.gossan.gosbilling.mk.comercial.rangos.field.paquete']}" styleClass="campo_obligatorio"  />
+                            <p:selectOneMenu value="#{managerRangoComisionesMKBean.dto.paquete.id}" style="width: 300px;">
+                                <f:selectItems value="#{managerRangoComisionesMKBean.paquetes}" var="item" itemLabel="#{item.name}" itemValue="#{item.id}"/>
+                                <p:ajax  listener="#{managerRangoComisionesMKBean.handlePackage}" update="paqServicio"/>
+                            </p:selectOneMenu>
+                            
+                            <h:outputText value="#{msg['es.gossan.gosbilling.mk.comercial.rangos.field.servicio']}" />
+                            <p:selectOneMenu id="paqServicio" value="#{managerRangoComisionesMKBean.dto.servicio.id}" style="width: 300px;">
+                                <f:selectItem  itemLabel="" itemValue=""/>
+                                <f:selectItems value="#{managerRangoComisionesMKBean.servicios}" var="item" itemLabel="#{item.name}" itemValue="#{item.id}"/>
+                            </p:selectOneMenu>
+                        </h:panelGrid>
+                        
+                        <h:panelGrid columns="7"  cellpadding="5">
+                            <h:outputText value="#{msg['es.gossan.gosbilling.mk.comercial.rangos.field.min']}"  styleClass="campo_obligatorio" />
+                            <p:inputText value="#{managerRangoComisionesMKBean.dto.numMin}" />
+                            
+                            <h:outputText value="#{msg['es.gossan.gosbilling.mk.comercial.rangos.field.max']}"  styleClass="campo_obligatorio" />
+                            <p:inputText value="#{managerRangoComisionesMKBean.dto.numMax}" />
+                            
+                            <h:outputText value="#{msg['es.gossan.gosbilling.mk.comercial.rangos.field.valor']}"  styleClass="campo_obligatorio" />
+                               <p:selectOneMenu value="#{managerRangoComisionesMKBean.dto.indTipo}">
+                                    <f:selectItems value="#{managerRangoComisionesMKBean.tipoValor}" />
+                               </p:selectOneMenu>
+                               <p:inputText value="#{managerRangoComisionesMKBean.dto.numImporte}" />
+                        </h:panelGrid>
+                    </p:panelGrid>
+                    
+                    <h:panelGroup layout="block" style="width: 100%;">
+                        <h:panelGroup layout="block" styleClass="botonera">
+                            <p:commandButton value="#{msg['es.gossan.core.generic.button.back']}"
+                                    style="float:left;"
+                                    action="#{managerRangoComisionesMKBean.volver}" 
+                                    icon="ui-icon-arrow-1-w" styleClass="separartor_10"  />
+                            <p:commandButton value="#{msg['es.gossan.core.generic.fileup.cancel']}"
+                                    actionListener="#{managerRangoComisionesMKBean.reset()}" 
+                                    update=":formCrUp"
+                                    icon="ui-icon-cancel" styleClass="separartor_10"  />
+                            <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}"
+                                    actionListener="#{managerRangoComisionesMKBean.guardar()}"
+                                    process="@form" 
+                                    update=":formTableOperations, :growl,:formCrUp"
+                                    icon="ui-icon-plus" styleClass="separartor_10"  />
+                        </h:panelGroup>
+                    </h:panelGroup>
+                </h:form>
+            </h:panelGroup>
+        </div>
+    </ui:define>
+
+</ui:composition>
+

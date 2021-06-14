@@ -1,0 +1,133 @@
+package es.gossan.gosbilling.abonado.cc.business;
+
+import java.sql.SQLException;
+import java.util.List;
+
+import es.gossan.core.business.IBasicBusiness;
+import es.gossan.core.business.exception.BusinessException;
+import es.gossan.core.business.exception.RuleException;
+import es.gossan.core.mapper.exception.GossanMapperException;
+import es.gossan.gosbilling.abonado.cc.dto.AbonadoServicioCCDTO;
+import es.gossan.gosbilling.abonado.cc.mapper.AbonadoServicioCCMapper;
+
+/**
+ * * Definición de las operaciones de negocio específicas sobre el dominio CLASSNAME. * *
+ * 
+ * @author jmsanchezmartagon *
+ */
+public interface IAbonadoServicioCCBusiness extends IBasicBusiness<AbonadoServicioCCDTO, AbonadoServicioCCMapper> {
+
+    /**
+     * Obtiene el listado de servicios de un abonado que estan vigentes
+     * 
+     * @param dto
+     * @return
+     */
+    List<AbonadoServicioCCDTO> obtenerServiciosVigentesAbonados(AbonadoServicioCCDTO dto) throws RuleException, BusinessException;
+
+    /**
+     * Realiza al suspensión del aboando en el periodo indicado
+     * 
+     * @param dto
+     *            será obligatorios el id abonado, fecha desde y fecha hasta.
+     * @throws RuleException
+     *             si llegan los datos obligatorios informados o la fecha hasta es inferior a desde
+     * @throws BusinessException
+     *             si no se informa el código de abonado o se produce un error interno.
+     */
+    void altaSuspension(AbonadoServicioCCDTO dto) throws RuleException, BusinessException;
+
+    void altaSuspension(List<AbonadoServicioCCDTO> list) throws RuleException, BusinessException;
+
+    void eliminarSuspensionesVigenteYFuturas(AbonadoServicioCCDTO dto) throws BusinessException;
+
+    void cerrarSuspension(AbonadoServicioCCDTO dto) throws BusinessException;
+
+    /**
+     * actualiza una suspensión.
+     * 
+     * @param dto
+     * @throws RuleException
+     * @throws BusinessException
+     */
+    void actualizarSuspension(AbonadoServicioCCDTO dto) throws RuleException, BusinessException;
+
+    /**
+     * devuelve la lista de suspensiones dado un codigo de abonado
+     * 
+     * @param dto
+     * @return
+     * @throws RuleException
+     * @throws BusinessException
+     */
+    List<AbonadoServicioCCDTO> buscarSuspension(AbonadoServicioCCDTO dto) throws BusinessException;
+
+    /**
+     * eliminarSuspension
+     * 
+     * @param dto
+     * @throws RuleException
+     * @throws BusinessException
+     */
+    void eliminarSuspension(AbonadoServicioCCDTO dto) throws RuleException, BusinessException;
+
+    /**
+     * aplica la baja lógica a un servicio dado su codigo e identificador del abonado.
+     * 
+     * @param dto
+     * @return
+     * @throws BusinessException
+     */
+    void bajaServicioAbonado(AbonadoServicioCCDTO dto) throws BusinessException;
+
+    /**
+     * Servicios contratados por el Abonados en disposición de baja, obligatorio informar id abonado y fecha baja.
+     * 
+     * @param dto
+     * @return
+     * @throws SQLException
+     * @throws GossanMapperException
+     */
+    List<AbonadoServicioCCDTO> obtenerServiciosBajaAbonado(AbonadoServicioCCDTO dto) throws BusinessException;
+
+    /**
+     * Recupera la baja de los servicios abonados, registra las operaciones en QE_OPERACIONES
+     * 
+     * @param dto
+     *            será obligatorio los campos abonado.id, abonado.codSec
+     * @throws BusinessException
+     */
+    void anularBajaAbonadoServicios(AbonadoServicioCCDTO dto) throws BusinessException;
+
+    /**
+     * rehabilitar servicios de abonados
+     * 
+     * @param dto
+     * @throws BusinessException
+     */
+    void rehabilitarServicios(AbonadoServicioCCDTO dto) throws BusinessException;
+
+    /**
+     * devuelve todos los servicios del abonado vigentes y no vigentes.
+     * 
+     * @param dto
+     * @return
+     * @throws BusinessException
+     */
+    List<AbonadoServicioCCDTO> obtenerTodosPorAbonado(AbonadoServicioCCDTO dto) throws BusinessException;
+
+    Long validarBonificaionOnly(AbonadoServicioCCDTO dto) throws BusinessException;
+
+    void deleteServiciosNoVinculados(AbonadoServicioCCDTO dto) throws BusinessException;
+
+    Long obtenerCiclosPendientes(AbonadoServicioCCDTO dto) throws BusinessException;
+
+    /**
+     * elimina las suspensiones de un abonado
+     * 
+     * @param dto
+     * @throws BusinessException
+     */
+    void eliminarSuspensiones(AbonadoServicioCCDTO dto) throws BusinessException;
+
+}

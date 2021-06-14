@@ -1,0 +1,67 @@
+<ui:composition template="../../../layout/template-view.xhtml" xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core" 
+    xmlns:sec="http://www.springframework.org/security/tags"
+    xmlns:gos="http://java.sun.com/jsf/composite/components/clientes">
+
+    <ui:define name="centro">
+
+        <h:panelGroup layout="block" class="contenido_principal">
+            
+            <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
+            
+            <h2>${msg['es.gossan.gosbilling.atenea.additional.bonus.title']}</h2>
+            
+            <h:form id="formCreateBonusAdditionalSubscriber"> 
+            
+            
+                <div class="ui-g">
+                <p:panel   header="Bonos" styleClass="ui-g-12 separartor_20" >
+                     
+                    <p:selectManyCheckbox id="grid2" value="#{additionalBonusBean.selectedBonus}" layout="responsive" styleClass="ui-g-12"
+                                          columns="2">
+                        <f:selectItems value="#{additionalBonusBean.bonusAvailables}" 
+                                var="item" itemLabel="#{item.name}" itemValue="#{item.id}"/>
+                    </p:selectManyCheckbox>
+                    
+                    <h:outputLabel value="- ${msg['es.gossan.core.generic.search.sinDatos']}"  rendered="#{empty additionalBonusBean.bonusAvailables}" styleClass="ui-g-12"/>
+                    </p:panel>
+                </div>
+            
+                
+                <h:panelGroup styleClass="separartor_10, botonera" layout="block">
+                    <p:commandButton    id="saveBtn"
+                                        value="${msg['es.gossan.core.generic.button.contract']}" 
+                                        icon="ui-icon-check"
+                                        action="#{additionalBonusBean.contract()}"
+                                        process="@form"  
+                                        update=":messages,:growl"
+                                        widgetVar="wSaveBtn"
+                                        onclick="PF('wSaveBtn').disable(); $('#messages').hide();"
+                                        oncomplete="if (!args.success) PF('wSaveBtn').enable()"/>
+                  
+                    <p:commandButton value="${msg['es.gossan.core.generic.button.cancel']}" process="@this"
+                                                    action="#{additionalBonusBean.cancel()}"
+                                                    immediate="true"
+                                                    icon="ui-icon-close"   />
+                                                    
+                    <div>
+                        <p:ajaxStatus style="width:16px;height:16px; margin-right: 5px" id="ajaxStatusPanel">
+                            <f:facet name="start">
+                                <h:graphicImage value="/img/ajax-loader.gif" />
+                            </f:facet>
+                                    
+                            <f:facet name="complete">
+                                <h:outputText value="" />
+                            </f:facet>
+                        </p:ajaxStatus>
+                    </div>
+                                        
+                </h:panelGroup>
+                
+                <p:blockUI block="formCreateBonusAdditionalSubscriber" trigger="saveBtn"/>
+            </h:form>
+         </h:panelGroup>
+    </ui:define>
+</ui:composition>

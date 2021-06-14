@@ -1,0 +1,84 @@
+<beans xmlns="http://www.springframework.org/schema/beans" xmlns:sec="http://www.springframework.org/schema/security"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.springframework.org/schema/beans
+          http://www.springframework.org/schema/beans/spring-beans-3.0.xsd
+          http://www.springframework.org/schema/security
+          http://www.springframework.org/schema/security/spring-security-3.1.xsd">
+
+
+    <!-- configuración para anotaciones y beans -->
+    <sec:global-method-security secured-annotations="enabled" pre-post-annotations="enabled" />
+
+    <!-- filtros pantallas -->
+    <sec:http use-expressions="true">
+
+        <!-- filtros -->
+        <sec:intercept-url pattern="/index.xhtml" access="permitAll" />
+
+        <sec:intercept-url pattern="/layout/**" access="permitAll" />
+        <sec:intercept-url pattern="/css/**" access="permitAll" />
+        <sec:intercept-url pattern="/img/**" access="permitAll" />
+
+        <sec:intercept-url pattern="/javax.faces.resource/**" access="permitAll" />
+
+        <sec:intercept-url pattern="/home.xhtml" access="hasRole('TEST')" />
+        <sec:intercept-url pattern="/user/**" access="isAuthenticated()" />
+        <sec:intercept-url pattern="/admin/**" access="hasRole('ROOT')" />
+
+        <!-- login -->
+        <sec:intercept-url pattern="/login.xhtml" access="permitAll" />
+        <sec:form-login login-page="/login.xhtml" default-target-url="/user/home.xhtml" />
+        <sec:logout invalidate-session="true" logout-success-url="/index.xhtml" delete-cookies="JSESSIONID" />
+
+        <sec:intercept-url pattern="/**" access="denyAll" />
+
+        <!-- control de concurrencia -->
+        <sec:session-management invalid-session-url="/index.xhtml"
+            session-authentication-error-url="/session.error.xhtml">
+            <sec:concurrency-control max-sessions="1" error-if-maximum-exceeded="true" />
+        </sec:session-management>
+    </sec:http>
+
+    <!-- Autenticación -->
+    <sec:authentication-manager alias="authenticationManager">
+        <sec:authentication-provider user-service-ref='gossanUserDetailsManager'>
+            <!-- sec:password-encoder hash="sha"> <sec:salt-source user-property="username" /> </sec:password-encoder -->
+        </sec:authentication-provider>
+        <!-- sec:authentication-provider> <sec:jdbc-user-service data-source-ref="securityDataSource" group-authorities-by-username-query="SELECT 
+            g.id, g.group_name, ga.authority FROM groups g, group_members gm, group_authorities ga WHERE gm.username = ? AND g.id = ga.group_id 
+            AND g.id = gm.group_id" authorities-by-username-query="SELECT ua.USERNAME, ua.AUTHORITY FROM AUTHORITIES ua WHERE ua.username 
+            = ? " users-by-username-query="SELECT username, password, enabled, datasource, personalname FROM users WHERE username = ?" 
+            /> </sec:authentication-provider -->
+    </sec:authentication-manager>
+
+    <bean id="gossanUserDetailsManager" class="es.gossan.core.security.db.bean.GossanUserDetailsManager">
+        <property name="dataSource" ref="securityDataSource" />
+        <property name="groupAuthoritiesByUsernameQuery" value="SELECT g.id, g.group_name, ga.authority FROM groups g, group_members gm, group_authorities ga WHERE gm.username = ? AND g.id = ga.group_id AND g.id = gm.group_id " />
+        <property name="authoritiesByUsernameQuery" value="SELECT ua.USERNAME, ua.AUTHORITY  FROM AUTHORITIES ua WHERE ua.username = ? " />
+        <property name="usersByUsernameQuery" value="SELECT username, password, enabled, datasource, personalname FROM users WHERE username = ? " />
+    </bean>
+
+
+    <!-- NOTAS spring expression -->
+
+    <!-- hasRole([role]) Returns true if the current principal has the specified role. -->
+
+    <!-- hasAnyRole([role1,role2]) Returns true if the current principal has any of the supplied roles (given as a comma-separated 
+        list of strings) -->
+
+    <!-- principal Allows direct access to the principal object representing the current user -->
+
+    <!-- authentication Allows direct access to the current Authentication object obtained from the SecurityContext -->
+
+    <!-- permitAll Always evaluates to true -->
+
+    <!-- denyAll Always evaluates to false -->
+
+    <!-- isAnonymous() Returns true if the current principal is an anonymous user -->
+
+    <!-- isRememberMe() Returns true if the current principal is a remember-me user -->
+
+    <!-- isAuthenticated() Returns true if the user is not anonymous -->
+
+    <!-- isFullyAuthenticated() Returns true if the user is not an anonymous or a remember-me user -->
+</beans>   

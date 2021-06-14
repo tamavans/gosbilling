@@ -1,0 +1,97 @@
+<ui:composition template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core" 
+    xmlns:sec="http://www.springframework.org/security/tags">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+        <div class="contenido_principal">
+
+            <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
+            
+            <h1>${msg['es.gossan.provision.mm.portline.detail.title']}</h1>
+            <hr />
+            
+            <h:panelGroup layout="block" styleClass="ui-fluid"
+                 rendered="#{empty masMovilDetallePortabilidadBean.dto}">
+                <p>${msg['es.gossan.provision.mm.portline.detail.no_disponible']}</p>
+            </h:panelGroup>
+            
+            <h:form id="formNewLine" rendered="#{not empty masMovilDetallePortabilidadBean.dto}" >
+                <h:panelGroup layout="block" styleClass="ui-fluid">
+                       <p:panelGrid columns="2" layout="grid" columnClasses="ui-g-3, ui-g-7" id="cliOriginal" style="border:0px">
+                           
+                           <h:outputText value="${msg['es.gossan.provision.mm.portline.operador.donante']}:" />
+                           <h:outputText value="#{masMovilDetallePortabilidadBean.dto.operadorDonante}" /> 
+                            
+                           <h:outputText value="${msg['es.gossan.provision.mm.portline.iccid.donate']}:"  />
+                           <h:outputText value="#{masMovilDetallePortabilidadBean.dto.icc_origen}" />
+                           
+                           <h:outputText value="${msg['es.gossan.provision.mm.portline.iccid.new']}:"  />
+                           <h:outputText value="#{masMovilDetallePortabilidadBean.dto.icc}" />
+                           
+                           <h:outputText value="${msg['es.gossan.provision.mm.newline.tarifa']}:"  />
+                           <h:outputText value="#{masMovilDetallePortabilidadBean.dto.siglaTarifa}" />
+                            
+                           <p:outputLabel value="${msg['es.gossan.provision.mm.newline.bonos']}:" />
+                           <h:panelGroup rendered="#{not empty masMovilDetallePortabilidadBean.dto.bonos}" >
+                                   <p:repeat value="#{masMovilDetallePortabilidadBean.dto.bonos}" var="item">
+                                        <h:outputText value="#{item.nombre} " />
+                                   </p:repeat>
+                           </h:panelGroup>
+                           <h:outputText rendered="#{empty masMovilDetallePortabilidadBean.dto.bonos}" 
+                                                value="${msg['es.gossan.core.generic.no.disponible']}" />
+                           
+                           <p:outputLabel value="${msg['es.gossan.provision.mm.portline.fecha']}:" />
+                           <h:outputText value="#{masMovilDetallePortabilidadBean.dto.fecIntro}">
+                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                           </h:outputText>
+                           
+                           <p:outputLabel value="${msg['es.gossan.provision.mm.portline.fecha_ventana_cambio']}:"  styleClass="resaltar"  />
+                           <h:outputText value="#{masMovilDetallePortabilidadBean.dto.fechaVentanaCambio}"  styleClass="resaltar" />
+                           
+                           <p:outputLabel value="${msg['es.gossan.provision.mm.portline.estado']}:"  styleClass="resaltar" />
+                           <h:outputText value="#{masMovilDetallePortabilidadBean.dto.estado}"  styleClass="resaltar" />
+                           
+                           <p:outputLabel value="${msg['es.gossan.provision.mm.portline.id_estado']}:"    />
+                           <h:outputText value="#{masMovilDetallePortabilidadBean.dto.idEstado}" />
+                           
+                           <p:outputLabel value="${msg['es.gossan.provision.mm.portline.id_sub_estado']}:" />
+                           <h:outputText value="#{masMovilDetallePortabilidadBean.dto.idSubEstado}" />
+                           
+                           <p:outputLabel value="${msg['es.gossan.provision.mm.portline.sub_estado']}:" />
+                           <h:outputText value="#{masMovilDetallePortabilidadBean.dto.subEstado}" />
+                       </p:panelGrid>
+                       
+                </h:panelGroup>
+                <h:panelGroup id="botonera" styleClass="separartor_10" layout="block">
+                    <div style="float:left;">
+                        <p:commandButton value="#{msg['es.gossan.core.generic.button.cancel']}" styleClass="separartor_10"
+                                         action="#{masMovilDetallePortabilidadBean.volver()}" 
+                                         icon="ui-icon-close"   rendered="#{not empty masMovilDetallePortabilidadBean.codCliente}"/>
+                                         
+                        <p:commandButton value="#{msg['es.gossan.core.generic.button.cancel']}" styleClass="separartor_10"
+                                         onclick="history.back();" 
+                                         icon="ui-icon-close"   rendered="#{empty masMovilDetallePortabilidadBean.codCliente}"/>
+                                                    
+                    </div>
+                    <div style="float: left;">
+                        <p:ajaxStatus style="width:16px;height:16px; margin-top: 10px; margin-left: 5px" id="ajaxStatusPanel">
+                            <f:facet name="start">
+                                <h:graphicImage value="/img/ajax-loader.gif" />
+                            </f:facet>
+                                    
+                            <f:facet name="complete">
+                                <h:outputText value="" />
+                            </f:facet>
+                        </p:ajaxStatus>
+                    </div>
+                 </h:panelGroup>
+            </h:form>
+        </div>
+    </ui:define>
+</ui:composition>

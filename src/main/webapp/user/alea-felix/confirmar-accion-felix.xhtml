@@ -1,0 +1,43 @@
+<ui:composition 
+    template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core" 
+    xmlns:sec="http://www.springframework.org/security/tags"
+    xmlns:gos="http://java.sun.com/jsf/composite/components/clientes">
+    
+      <!-- Contenido principal -->
+    <ui:define name="centro">
+        <div class="contenido_principal">
+            
+            <f:subview rendered="#{not empty confirmarAccionFelixBean.id}">
+            <h:form>
+                <p:messages showDetail="true" autoUpdate="true" globalOnly="true" severity="info" />
+                <h:panelGroup layout="block">
+                    <h2>${msg['es.gossan.core.generic.messages.aviso']} <small>#{confirmarAccionFelixBean.title}</small></h2>
+                    <h:panelGroup layout="block" >
+                        <h:outputText styleClass="resaltar" value="${msg['es.gossan.gosbilling.confirmar.accion.felix.cliente']}: " /> <h:outputText value="#{confirmarAccionFelixBean.name}" />
+                    </h:panelGroup>
+                    <p:panel style="margin: 20px 0px 20px 0px">
+                        <p>
+                            <h:outputText value="#{confirmarAccionFelixBean.question}"/>
+                        </p>
+                    </p:panel>
+                </h:panelGroup>
+                
+                <h:panelGroup layout="block" styleClass="botonera">
+                    <p:commandButton action="#{confirmarAccionFelixBean.doAction}"
+                                value="${msg['es.gossan.core.generic.button.continuar']}" style="margin-left: 5px;"
+                                update="messages"/>
+                                
+                    <p:commandButton action="#{confirmarAccionFelixBean.cancelAction}"
+                                value="${msg['es.gossan.core.generic.button.cancel']}"/>
+                </h:panelGroup>
+            </h:form>
+            </f:subview>
+        </div>
+    </ui:define>
+</ui:composition>

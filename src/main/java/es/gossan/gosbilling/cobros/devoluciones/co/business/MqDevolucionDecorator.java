@@ -1,0 +1,49 @@
+package es.gossan.gosbilling.cobros.devoluciones.co.business;
+
+import java.io.IOException;
+
+import org.apache.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+
+import com.fasterxml.jackson.annotation.JsonInclude.Include;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import es.gossan.core.business.exception.BusinessException;
+import es.gossan.core.business.exception.RuleException;
+import es.gossan.gosbilling.cobros.devoluciones.co.dto.DevolucionDTO;
+import es.gossan.gosbilling.facturas.bi.dto.ErroresRecepcionCSBDTO;
+import es.gossan.gosbilling.integration.mq.business.IMessageMQBusiness;
+import es.gossan.gosbilling.integration.mq.dto.ConstantesMQ;
+import es.gossan.gosbilling.integration.mq.dto.MessageMQDTO;
+import es.gossan.gosbilling.integration.mq.dto.QueueMQDTO;
+import es.gossan.gosbilling.integration.mq.dto.message.MessageDevolucionDTO;
+
+public class MqDevolucionDecorator extends DevolucionAbstractDecorator {
+
+    private static final Logger logger = Logger.getLogger(MqDevolucionDecorator.class);
+
+    @Autowired
+    private IMessageMQBusiness messageMQBusiness;
+
+    ObjectMapper mapper;
+
+    public void init() {
+        mapper = new ObjectMapper();
+        mapper.setSerializationInclusion(Include.NON_NULL);
+    }
+
+    @Override
+    protected ErroresRecepcionCSBDTO aplicarDevolucionDecorador(DevolucionDTO dto) throws BusinessException, RuleException {
+        try {
+            MessageDevolucionDTO messageDevolucion = new MessageDevolucionDTO();
+            messageDevolucion.setCodEjecucion(0);
+            messageDevolucion.setDevolucion(dto);
+
+            messageMQBusiness.create(new MessageMQDTO(mapper.writeValueAsString(messageDevolucion), new QueueMQDTO(ConstantesMQ.Queues.DEVOLUCION)));
+        } catch (IOException ex) {
+            logger.error(ex.getMessage(), ex);
+        }
+
+        return null;
+    }
+}

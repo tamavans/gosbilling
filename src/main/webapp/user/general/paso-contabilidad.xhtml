@@ -1,0 +1,78 @@
+<ui:fragment xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets" 
+    xmlns:f="http://java.sun.com/jsf/core"
+    xmlns:h="http://java.sun.com/jsf/html"
+    xmlns:c="http://java.sun.com/jsp/jstl/core"  
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:sec="http://www.springframework.org/security/tags">
+
+    <p:dialog id="pasoContabilidadDialog" header="${msg['es.gossan.gosbilling.procesos.paso.contabilidad.title']}"
+        modal="true" visible="#{pasoContabilidadClienteBean.visible}" draggable="false" resizable="false" closable="false">
+
+        <h:outputText value="${msg['es.gossan.gosbilling.procesos.paso.contabilidad.title']}" />
+        
+        <p:messages id="messagesContabilidadDialog" showDetail="true" autoUpdate="true" globalOnly="true" severity="info, warn, error"  />
+        
+        <h:form rendered="#{empty pasoContabilidadClienteBean.items}">
+            <p:panelGrid columns="2">
+                <h:outputLabel for="codPeriodo" value="${msg['es.gossan.gosbilling.procesos.paso.contabilidad.periodo']}" />
+                <p:selectOneMenu id="codPeriodo" value="#{pasoContabilidadClienteBean.codPeriodo}"
+                    styleClass="width_270_combo_force"
+                    label="${msg['es.gossan.gosbilling.procesos.paso.contabilidad.periodo']}">
+                    <f:selectItems value="#{pasoContabilidadClienteBean.periodos}" />
+                </p:selectOneMenu>
+
+                <h:outputText value="${msg['es.gossan.gosbilling.procesos.paso.contabilidad.cliente']}" />
+                <p:inputText value="#{pasoContabilidadClienteBean.cliente}" maxlength="10" />
+
+                <h:outputText value="${msg['es.gossan.gosbilling.procesos.paso.contabilidad.cliente.desde']}" />
+                <p:inputText value="#{pasoContabilidadClienteBean.clienteDesde}"  maxlength="10" />
+
+                <h:outputText value="${msg['es.gossan.gosbilling.procesos.paso.contabilidad.cliente.hasta']}" />
+                <p:inputText value="#{pasoContabilidadClienteBean.clienteHasta}"  maxlength="10" />
+
+                <h:outputText value="${msg['es.gossan.gosbilling.procesos.paso.contabilidad.simulacion']}" />
+                <p:selectBooleanCheckbox value="#{pasoContabilidadClienteBean.simulacion}"
+                        disabled="#{sec:areAnyGranted('PROC_CONTABILIDAD_FACT_SIM') and not sec:areAnyGranted('PROC_CONTABILIDAD_FACT')}" />
+
+                <h:outputText value="${msg['es.gossan.gosbilling.procesos.paso.contabilidad.fichero']}" />
+                <p:inputText value="#{pasoContabilidadClienteBean.fichero}"  maxlength="100" />
+
+                <h:outputText value="${msg['es.gossan.gosbilling.procesos.paso.contabilidad.mail']}" />
+                <p:inputText value="#{pasoContabilidadClienteBean.mail}"  maxlength="100" validator="es.gossan.validator.email"/>
+
+            </p:panelGrid>
+
+            <div style="float: left;" class="botonera">
+                <p:commandButton
+                	actionListener="#{pasoContabilidadClienteBean.lanzarAccion}"
+                	value="${msg['es.gossan.core.generic.button.send']}"
+                	update=":viewProcesosSistema:messagesContabilidadDialog,:viewProcesosSistema:procesoSistema, :viewProcesosSistema:pasoContabilidadDialog"
+                	widgetVar="bntLanzarAccionPcontabilidad"
+                	onclick="PF('bntLanzarAccionPcontabilidad').disable();"
+                    oncomplete="PF('bntLanzarAccionPcontabilidad').enable();" />
+                <p:commandButton
+                	actionListener="#{pasoContabilidadClienteBean.cerrar()}"
+                	value="${msg['es.gossan.core.generic.button.cancel']}"
+                	update=":viewProcesosSistema:pasoContabilidadDialog"
+                	widgetVar="bntCerrarPcontabilidad"
+                	onclick="PF('bntCerrarPcontabilidad').disable();" />
+            </div>
+        </h:form>
+        
+        <h:panelGroup layout="block" rendered="#{not empty pasoContabilidadClienteBean.items}" styleClass="separartor_10 separartor_bajo_10">
+            <c:forEach var="it" items="#{pasoContabilidadClienteBean.items}" varStatus="status">
+                <a href="#{it.label}" target="_blank" style="clear: both; display: block; margin-top: 5px;"><img src="../../img/procesos/file.png" alt="fichero" />#{it.value}</a>
+                <h:panelGroup layout="block" rendered="#{status.index == 0}">
+                    <hr />
+                </h:panelGroup>
+            </c:forEach>
+            <h:form>
+            <div style="float: left;">
+                <p:commandButton actionListener="#{pasoContabilidadClienteBean.cerrar()}" value="${msg['es.gossan.core.generic.button.cerrar']}" update=":viewProcesosSistema:pasoContabilidadDialog" />
+            </div>
+        </h:form>
+        </h:panelGroup>
+    </p:dialog>
+
+</ui:fragment>

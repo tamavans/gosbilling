@@ -1,0 +1,104 @@
+<ui:composition template="../../layout/template-view.xhtml" xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core" 
+    xmlns:sec="http://www.springframework.org/security/tags"
+    xmlns:gos="http://java.sun.com/jsf/composite/components/direcciones"
+    xmlns:goscli="http://java.sun.com/jsf/composite/components/clientes">
+    
+      <!-- Contenido principal -->
+    <ui:define name="centro">
+        <div class="contenido_principal">
+        
+        <h:panelGroup id="recepcionCSB" layout="block">
+         
+            
+            <h:form  enctype="multipart/form-data" id="rcpFormDialog">
+            
+                <h2>${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.title']}</h2>
+            
+                <h:panelGrid columns="2" styleClass="separartor_10"
+                            columnClasses="ancho_180, "
+                            cellspacing="5" 
+                            width="100%">
+                     
+                    <p:outputLabel  id="fecha_dev_txt"  value="${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.field.fecha']}:" />
+                    <h:panelGroup layout="block" >
+                        <p:calendar id="fecha_dev"  locale="#{localeManager.language}"  value="#{recepcionCSBBean.fecha}" 
+                                        showOn="button" pattern="dd/MM/yyyy"  label="${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.field.fecha.explain']}" />
+                        <p:tooltip for="fecha_dev" value="${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.field.fecha.explain']}" showEffect="fade" hideEffect="fade" 
+                                    style="width: 150px;"  /> 
+                        <p:tooltip for="fecha_dev_txt" value="${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.field.fecha.explain']}" showEffect="fade" hideEffect="fade" 
+                                    style="width: 150px;"  />
+                    </h:panelGroup>
+                    
+                    <p:outputLabel    value="${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.field.validar.referencia']}: " />
+                    <p:selectBooleanButton  value="#{recepcionCSBBean.validarCodigoRemesa}" 
+                        onLabel="${msg['es.gossan.core.generic.si']}" offLabel="${msg['es.gossan.core.generic.no']}" style="width:60px" />
+                    
+                    <p:outputLabel   value="${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.field.validar.codigo']}: " />
+                    <p:selectBooleanButton  value="#{recepcionCSBBean.validarReferenciaSEPA}" 
+                        onLabel="${msg['es.gossan.core.generic.si']}" offLabel="${msg['es.gossan.core.generic.no']}" style="width:60px" />
+                    
+                    <h:outputText value="${msg['es.gossan.gosbilling.procesos.sistema.operaciones.cobros.recepcion.csb.tipofichero']}"  rendered="#{not empty recepcionCSBBean.tiposFichero}" styleClass="resaltar"/>
+                    <p:selectOneMenu value="#{recepcionCSBBean.tipo}" rendered="#{not empty recepcionCSBBean.tiposFichero}">
+                        <f:selectItems  value="#{recepcionCSBBean.tiposFichero}"/>
+                    </p:selectOneMenu>
+                    
+                    <p:outputLabel    value="${msg['es.gossan.core.generic.notificacion.mail']} " />
+                    <p:inputText type="email" value="#{recepcionCSBBean.mailUsuario}" maxlength="300"></p:inputText>
+                    
+                    <p:outputLabel value="${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.subir.fichero']}"  styleClass="resaltar"/>
+                    <h:panelGroup id="file" layout="block" styleClass="separartor_10">
+                        <p:fileUpload id="fileRecepcion" 
+                                        fileLimit="1"
+                                        fileUploadListener="#{recepcionCSBBean.handleFileUpload}"
+                                        update="botoneraEnvio, info, file"
+                                        label="${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.field.fichero']}" 
+                                        auto="true">
+                        </p:fileUpload>
+                    </h:panelGroup>
+                </h:panelGrid>
+                
+                <h:panelGroup id="info" layout="block" styleClass="separartor_10">
+                    <p:panelGrid  rendered="#{not empty recepcionCSBBean.file}"  
+                                columns="2"
+                                style="width:100%">
+                         <h:outputText value="${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.field.fichero']}" />
+                         <h:outputText value="#{recepcionCSBBean.file.fileName}" />
+                    </p:panelGrid>
+                </h:panelGroup>
+                
+                <h:panelGroup id="botoneraEnvio" layout="block" style="float: left;"  styleClass="separartor_10 botonera">
+                    <p:ajaxStatus  id="ajaxStatusPanel">
+                            <f:facet name="start">
+                                <h:graphicImage value="/img/ajax-loader.gif" />
+                            </f:facet>
+                                    
+                            <f:facet name="complete">
+                                <h:outputText value="" />
+                            </f:facet>
+                    </p:ajaxStatus>
+                    <p:commandButton
+                        actionListener="#{recepcionCSBBean.lanzarAccion}"
+                        value="${msg['es.gossan.core.generic.button.send']}"
+                        disabled="#{not recepcionCSBBean.enabledSubmit}"
+                        update=":messages, recepcionCSB "
+                        widgetVar="bntLanzarAccionRcsb"
+                        onclick="PF('bntLanzarAccionRcsb').disable();" />
+                </h:panelGroup>
+                
+            </h:form>
+            
+            <h:panelGroup layout="block" rendered="#{not empty recepcionCSBBean.errores}" styleClass="separartor_10 separartor_bajo_10">
+                <h3>${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.errores.detectados']}:</h3>
+                <ui:repeat var="item" value="#{recepcionCSBBean.errores}">
+                    <h:outputText value="#{item.codigo} - #{item.nombre}:  #{item.detalleError}" style="clear: both; display: block; margin-top: 5px;"/>
+                </ui:repeat>
+            </h:panelGroup>
+            
+        </h:panelGroup>
+        </div>
+    </ui:define>
+</ui:composition>
+

@@ -1,0 +1,79 @@
+<ui:composition template="wizard-ocomercial.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core"
+    xmlns:gos="http://java.sun.com/jsf/composite/components/comercial">
+
+    
+    <ui:define name="wizardLoad">
+        <f:event listener="#{confirmarModificarDescuentoComercial.onload}" type="preRenderView" />
+    </ui:define>
+    
+    <!-- Contenido principal -->
+    <ui:define name="wizardBody">
+        <h:panelGroup layout="block" styleClass="separartor_10 separartor_bajo_10">
+            <p:panelGrid columns="2" styleClass="tabla_100">
+                <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.nueva.field.nombre']}" styleClass="campo_obligatorio"/>
+                <h:outputText value="#{confirmarModificarDescuentoComercial.oferta.name}" styleClass="ancho_300"/>
+            </p:panelGrid>
+        </h:panelGroup>
+        
+        
+        <h:panelGroup layout="block" styleClass="separartor_bajo_10, separartor_10">
+            <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.modificar.descuento.comercial.mostrar.confirmar.desc']}" style="font-weight: bold" />
+        </h:panelGroup>
+
+        <h:panelGroup layout="block" styleClass="separartor_bajo_10, separartor_10">
+        
+            <p:accordionPanel value="#{confirmarModificarDescuentoComercial.oferta.descuentos}" var="item">
+
+                <p:tab title="#{item.cuadrante.servicio.name}" titletip="#{item.cuadrante.servicio.name}">
+                    <h:panelGrid columns="2" columnClasses="ancho_100, ">
+
+                        <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.nombre.descuento']}:"
+                            title="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.nombre.descuento.detalle']}" 
+                             styleClass="campo_obligatorio" />
+                        <h:outputText value="#{item.cuadrante.name}"  maxlength="100" />
+                        
+                        <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.servicio']}: " 
+                                    title="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.servicio.detalle']}"/>
+                        <h:outputText value="#{item.cuadrante.servicio.name}" 
+                                    title="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.servicio.detalle']}" />
+                                    
+                        <h:outputText
+                                    value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.periodo.importe']}:" 
+                                    title="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.periodo.importe']}" 
+                                    styleClass="campo_obligatorio" />
+                                    
+                        <h:panelGroup layout="block">
+                            <ui:repeat var="ele" value="#{item.cuadrante.regCuadrantes}">
+                                <h:panelGrid columns="3" columnClasses="ancho_250,ancho_75, ">
+                                    <h:outputText value="#{ele.impDescuento}" converter="es.gossan.converter.cuatro.decimales"
+                                        styleClass="texto_numerico" />
+    
+                                    <h:outputText
+                                        value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.periodo.modo']}:" />
+                                    <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.agrp.lista.cantidad']}" 
+                                            rendered="#{ele.indTipoDescuento eq 'M'}" />
+                                    <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.agrp.lista.porcentaje']}" 
+                                            rendered="#{ele.indTipoDescuento eq 'P'}" />
+                                </h:panelGrid>
+                            </ui:repeat>
+                        </h:panelGroup>
+                                                
+                    </h:panelGrid>
+                        
+                </p:tab>
+            </p:accordionPanel>
+        </h:panelGroup>
+    </ui:define>
+    
+    <ui:define name="wizardOut">
+    </ui:define>
+
+</ui:composition>
+
+

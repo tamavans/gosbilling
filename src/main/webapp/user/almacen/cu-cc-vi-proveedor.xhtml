@@ -1,0 +1,114 @@
+<ui:composition template="../../layout/template-view.xhtml" xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:gos="http://java.sun.com/jsf/composite/components/direcciones">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+        <div class="contenido_principal">
+            <f:subview rendered="#{managerIVProveedorCC.mode}">
+                <h2>${msg['es.gossan.gosbilling.cc.vi.proveedor.title.create']}</h2>
+                
+                <div style="float: left; width: 400px;">
+                    <p>${msg['es.gossan.gosbilling.cc.vi.proveedor.description.create']}</p>
+                </div>
+            </f:subview>
+
+            <f:subview rendered="#{not managerIVProveedorCC.mode}">
+                <h2>${msg['es.gossan.gosbilling.cc.vi.proveedor.title.modify']}</h2>
+                
+                <div style="float: left; width: 400px;">
+                    <p>${msg['es.gossan.gosbilling.cc.vi.proveedor.description.modify']}</p>
+                </div>
+            </f:subview>
+            
+            <p:growl id="growl" showDetail="true" life="3000" showSummary="false" />
+            
+            <div style="float: right; width: 500px;">
+                <h:form id="formCU">
+                    <!-- formulraio de alta -->
+                    <p:panelGrid columns="2" style="float: left; width: 100%;" id="panelFormCU">
+                        <f:facet name="header">
+                            <f:subview rendered="#{managerIVProveedorCC.mode}">
+                                #{msg['es.gossan.core.generic.form.create']} 
+                            </f:subview>
+                            <f:subview rendered="#{not managerIVProveedorCC.mode}">
+                                #{msg['es.gossan.core.generic.form.update']} 
+                            </f:subview>
+                        </f:facet>
+
+                        <h:outputLabel for="ccIVProvName" value="#{msg['es.gossan.gosbilling.cc.vi.proveedor.field.name']}"  styleClass="campo_obligatorio"  />
+                        <p:inputText id="ccIVProvName" value="#{managerIVProveedorCC.dto.name}" 
+                            label="#{msg['es.gossan.gosbilling.cc.vi.proveedor.field.name']}" maxlength="255" />
+
+                        <h:outputLabel for="ccIVProvContact" value="#{msg['es.gossan.gosbilling.cc.vi.proveedor.field.contact']}" />
+                        <p:inputText id="ccIVProvContact" value="#{managerIVProveedorCC.dto.txtContacto}" 
+                            label="#{msg['es.gossan.gosbilling.cc.vi.proveedor.field.contact']}" maxlength="255" />
+
+                        <h:outputLabel for="ccIVProvDpto" value="#{msg['es.gossan.gosbilling.cc.vi.proveedor.field.dpt']}" />
+                        <p:inputText id="ccIVProvDpto" value="#{managerIVProveedorCC.dto.txtDepto}" 
+                            label="#{msg['es.gossan.gosbilling.cc.vi.proveedor.field.dpt']}" maxlength="255" />
+
+                        <h:outputLabel for="viewDir" value="#{msg['es.gossan.gosbilling.cc.vi.proveedor.field.dir']}" />
+                        <h:panelGroup>
+                            <pre><h:outputText id="toolDirId" value="#{managerIVProveedorCC.direccion}" converter="es.gossan.converter.DireccionCC" /></pre>
+                            <p:commandButton id="viewDir" icon="ui-icon-plus" value="#{msg['es.gossan.gosbilling.cc.vi.proveedor.button.dir']}"  ajax="true"
+                                        actionListener="#{managerIVProveedorCC.abrirGestorDirecciones}" update=":pdireccion">
+                            </p:commandButton>
+                        </h:panelGroup>
+                        
+                        <h:outputLabel for="ccIVProvTelf" value="#{msg['es.gossan.gosbilling.cc.vi.proveedor.field.phone']}" />
+                        <p:inputText id="ccIVProvTelf" value="#{managerIVProveedorCC.dto.txtTelefono}" 
+                            label="#{msg['es.gossan.gosbilling.cc.vi.proveedor.field.phone']}" maxlength="255">
+                            <f:validator validatorId="es.gossan.validator.phone" />
+                         </p:inputText>
+
+                        <h:outputLabel for="ccIVProvFax" value="#{msg['es.gossan.gosbilling.cc.vi.proveedor.field.fax']}" />
+                        <p:inputText id="ccIVProvFax" value="#{managerIVProveedorCC.dto.txtFax}" 
+                            label="#{msg['es.gossan.gosbilling.cc.vi.proveedor.field.fax']}" maxlength="255">
+                            <f:attribute name="FAX" value="YES" />
+                            <f:validator validatorId="es.gossan.validator.phone" />
+                        </p:inputText>
+
+                        <h:outputLabel for="ccIVProvMail" value="#{msg['es.gossan.gosbilling.cc.vi.proveedor.field.mail']}" />
+                        <p:inputText id="ccIVProvMail" value="#{managerIVProveedorCC.dto.txtEmail}" 
+                            label="#{msg['es.gossan.gosbilling.cc.vi.proveedor.field.mail']}" maxlength="255">
+                            <f:validator validatorId="es.gossan.validator.email"/>
+                        </p:inputText>
+
+                        <h:outputLabel for="ccIVProvCCC" value="#{msg['es.gossan.gosbilling.cc.vi.proveedor.field.ccc']}" />
+                        <p:inputMask id="ccIVProvCCC" maxlength="40"
+                            value="#{managerIVProveedorCC.dto.txtCcc}" 
+                            label="#{msg['es.gossan.gosbilling.cc.vi.proveedor.field.ccc']}" />
+
+                        <h:outputLabel for="ccIVProvNotes" value="#{msg['es.gossan.gosbilling.cc.vi.proveedor.field.notes']}" />
+                        <p:inputText id="ccIVProvNotes" value="#{managerIVProveedorCC.dto.txtNotas}" 
+                            label="#{msg['es.gossan.gosbilling.cc.vi.proveedor.field.notes']}" maxlength="255" />
+
+                        <f:facet name="footer">
+                            <p:commandButton value="#{msg['es.gossan.core.generic.search.clean']}" actionListener="#{managerIVProveedorCC.clean}"  ajax="true"
+                                icon="ui-icon-check" process="@this" immediate="true" update="panelFormCU" />
+                            <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" actionListener="#{managerIVProveedorCC.saveOrUpdate}" action="#{managerIVProveedorCC.navigateTo}"  ajax="true"
+                                icon="ui-icon-check" update=":growl, :formCU" type="submit" process="@form" />
+                        </f:facet>
+                    </p:panelGrid>
+
+                </h:form>
+                
+               <h:panelGroup id="pdireccion">
+                    <gos:popupdirecciones bean="#{managerDireccionCC}" update=":formCU:toolDirId" height="370"/>
+               </h:panelGroup>
+            </div>
+            <h:form>
+                <h:panelGroup layout="block"  styleClass="botonera">
+                    <p:commandButton value="#{msg['es.gossan.core.generic.button.back']}" icon="ui-icon-arrow-1-w" styleClass="separartor_10" 
+                                        action="#{managerIVProveedorCC.volverEditar}"/>
+                </h:panelGroup>
+            </h:form>
+        </div>
+        
+    </ui:define>
+
+</ui:composition>
+
+

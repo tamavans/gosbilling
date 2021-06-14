@@ -1,0 +1,39 @@
+
+<ui:composition template="wizard-tarificacion.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core">
+
+    
+    <ui:define name="wizardLoad">
+        <f:event listener="#{modificarDescuentoTarifarioBean.onload}" type="preRenderView" />
+    </ui:define>
+    
+    <!-- Contenido principal -->
+    <ui:define name="wizardBody">
+        <p:panelGrid columns="2" columnClasses="ancho_150, " styleClass="tabla_100 separartor_bajo_10 separartor_10">
+            <h:outputText value="${msg['es.gossan.gosbilling.crear.descuento.tarifario.campo.nombre']}"  styleClass="campo_obligatorio" />
+            <p:inputText value="#{modificarDescuentoTarifarioBean.dto.name}" maxlength="35"
+                    label="${msg['es.gossan.gosbilling.crear.descuento.tarifario.campo.nombre']}"/>
+            
+            <h:outputText value="${msg['es.gossan.gosbilling.crear.descuento.tarifario.campo.plan']}"  styleClass="campo_obligatorio" />
+            <p:selectOneMenu value="#{modificarDescuentoTarifarioBean.dto.planTarifario.codPlantarif}" 
+                                    styleClass="width_combo_force"
+                                    label="${msg['es.gossan.gosbilling.crear.descuento.tarifario.campo.plan']}">  
+                        <f:selectItems value="#{modificarDescuentoTarifarioBean.planTarifario}" />  
+             </p:selectOneMenu>
+             
+             <h:outputText value="${msg['es.gossan.gosbilling.crear.descuento.tarifario.campo.preciomensual']}"  styleClass="campo_obligatorio" />
+             <p:inputText value="#{modificarDescuentoTarifarioBean.dto.impPrecio}" styleClass="texto_numerico"
+                                onkeyup="cambiarPuntosPorComa(this);"
+                                converter="es.gossan.converter.cuatro.decimales" maxlength="15"/>
+              
+        </p:panelGrid>
+    </ui:define>
+
+</ui:composition>
+
+

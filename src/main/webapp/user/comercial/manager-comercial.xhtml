@@ -1,0 +1,188 @@
+<ui:composition template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:sec="http://www.springframework.org/security/tags">
+
+    <!-- Contenido principal -->
+    <ui:define name="listado">
+        <div class="contenido_principal">
+            <h2>${msg['es.gossan.gosbilling.mk.comercial.title']}</h2>
+            <p>${msg['es.gossan.gosbilling.mk.comercial.description.search']}</p>
+            <p:growl id="growl" showDetail="true" life="3000" showSummary="false" />
+
+            <h:form id="formPage">
+                <p:accordionPanel activeIndex="0" id="accordion" multiple="true">
+                    <p:tab title="#{msg['es.gossan.core.generic.search.filter.title']}">
+
+                        <h:panelGrid columns="4" cellpadding="10" id="panelSearch" columnClasses="ancho_200, ,ancho_200, ">
+                            <h:outputLabel for="ccIVProvName" value="#{msg['es.gossan.gosbilling.mk.comercial.field.name']}" />
+                            <p:inputText id="ccIVProvName" value="#{managerComercialesMKBean.criteria.name}"
+                                label="#{msg['es.gossan.gosbilling.mk.comercial.field.name']}" maxlength="255" />
+                                <!-- 
+                            <p:selectOneMenu value="#{managerComercialesMKBean.criteria.filterName}">
+                                <f:selectItems value="#{combosBean.tiposFiltros}" var="item" itemLabel="#{item.label}" itemValue="#{item.value}" />
+                            </p:selectOneMenu>
+                                 -->
+
+                            <h:outputLabel for="ccIVProvContact" value="#{msg['es.gossan.gosbilling.mk.comercial.field.contact']}" />
+                            <p:inputText id="ccIVProvContact" value="#{managerComercialesMKBean.criteria.txtContacto}"
+                                label="#{msg['es.gossan.gosbilling.mk.comercial.field.contact']}" maxlength="255" />
+                            <!-- 
+                            <p:selectOneMenu value="#{managerComercialesMKBean.criteria.filtertxtContacto}">
+                                <f:selectItems value="#{combosBean.tiposFiltros}" var="item" itemLabel="#{item.label}" itemValue="#{item.value}" />
+                            </p:selectOneMenu>
+                             -->
+
+                            <h:outputLabel for="ccIVProvDpto" value="#{msg['es.gossan.gosbilling.mk.comercial.field.dpt']}" />
+                            <p:inputText id="ccIVProvDpto" value="#{managerComercialesMKBean.criteria.txtDepto}"
+                                label="#{msg['es.gossan.gosbilling.mk.comercial.field.dpt']}" maxlength="255" />
+                            <!-- 
+                            <p:selectOneMenu value="#{managerComercialesMKBean.criteria.filtertxtDepto}">
+                                <f:selectItems value="#{combosBean.tiposFiltros}" var="item" itemLabel="#{item.label}" itemValue="#{item.value}" />
+                            </p:selectOneMenu>
+                             -->
+                            
+                            <h:outputLabel for="ccIVProvTelf" value="#{msg['es.gossan.gosbilling.mk.comercial.field.phone']}" />
+                            <p:inputText id="ccIVProvTelf" value="#{managerComercialesMKBean.criteria.txtTelefono}"
+                                label="#{msg['es.gossan.gosbilling.mk.comercial.field.phone']}" maxlength="255">
+                            </p:inputText>
+                            <!-- 
+                            <p:selectOneMenu value="#{managerComercialesMKBean.criteria.filtertxtTelefono}">
+                                <f:selectItems value="#{combosBean.tiposFiltros}" var="item" itemLabel="#{item.label}" itemValue="#{item.value}" />
+                            </p:selectOneMenu>
+                             -->
+
+                            <h:outputLabel for="ccIVProvFax" value="#{msg['es.gossan.gosbilling.mk.comercial.field.fax']}" />
+                            <p:inputText id="ccIVProvFax" value="#{managerComercialesMKBean.criteria.txtFax}"
+                                label="#{msg['es.gossan.gosbilling.mk.comercial.field.fax']}" maxlength="255">
+                            </p:inputText>
+                            <!-- 
+                            <p:selectOneMenu value="#{managerComercialesMKBean.criteria.filtertxtFax}">
+                                <f:selectItems value="#{combosBean.tiposFiltros}" var="item" itemLabel="#{item.label}" itemValue="#{item.value}" />
+                            </p:selectOneMenu>
+                             -->
+                            
+                            <h:outputLabel for="ccIVProvMail" value="#{msg['es.gossan.gosbilling.mk.comercial.field.mail']}" />
+                            <p:inputText id="ccIVProvMail" value="#{managerComercialesMKBean.criteria.txtEmail}"
+                                label="#{msg['es.gossan.gosbilling.mk.comercial.field.mail']}" maxlength="255">
+                            </p:inputText>
+                            <!-- 
+                            <p:selectOneMenu value="#{managerComercialesMKBean.criteria.filtertxtEmail}">
+                                <f:selectItems value="#{combosBean.tiposFiltros}" var="item" itemLabel="#{item.label}" itemValue="#{item.value}" />
+                            </p:selectOneMenu>
+                             -->
+
+                            <h:outputLabel for="ccIVProvCCC" value="#{msg['es.gossan.gosbilling.mk.comercial.field.ccc']}" />
+                            <p:inputText id="ccIVProvCCC" value="#{managerComercialesMKBean.criteria.txtCcc}"
+                                label="#{msg['es.gossan.gosbilling.mk.comercial.field.ccc']}" maxlength="15" />
+                            <!-- 
+                            <p:selectOneMenu value="#{managerComercialesMKBean.criteria.filtertxtCcc}">
+                                <f:selectItems value="#{combosBean.tiposFiltros}" var="item" itemLabel="#{item.label}" itemValue="#{item.value}" />
+                            </p:selectOneMenu>
+                             -->
+
+                            <h:outputLabel for="ccIVProvNotes" value="#{msg['es.gossan.gosbilling.mk.comercial.field.notes']}" />
+                            <p:inputText id="ccIVProvNotes" value="#{managerComercialesMKBean.criteria.txtNotas}"
+                                label="#{msg['es.gossan.gosbilling.mk.comercial.field.notes']}" maxlength="255" />
+                            <!-- 
+                            <p:selectOneMenu value="#{managerComercialesMKBean.criteria.filtertxtNotas}">
+                                <f:selectItems value="#{combosBean.tiposFiltros}" var="item" itemLabel="#{item.label}" itemValue="#{item.value}" />
+                            </p:selectOneMenu>
+                             -->
+
+                            <f:facet name="footer">
+                                <!--  h:inputHidden id="userid" value="#{managerComercialesMKBean.dto.id}" / -->
+                                <p:commandButton value="#{msg['es.gossan.core.generic.search.clean']}" actionListener="#{managerComercialesMKBean.clean}" ajax="true"
+                                    icon="ui-icon-check" process="@this" immediate="true" update="panelSearch" />
+                                <p:commandButton value="#{msg['es.gossan.core.generic.search.command']}" actionListener="#{managerComercialesMKBean.find}" ajax="true"
+                                    icon="ui-icon-check" update=":growl, panelList" oncomplete="jQuery('h3[aria-expanded=false]').click();"/>
+                                    
+                                <p:ajaxStatus style="width:16px;height:16px;" id="ajaxStatusPanel" styleClass="float_right">
+                                    <f:facet name="start">
+                                        <h:graphicImage value="/img/ajax-loader.gif" />
+                                    </f:facet>
+                                    
+                                    <f:facet name="complete">
+                                        <h:outputText value="" />
+                                    </f:facet>
+                                </p:ajaxStatus>
+                            </f:facet>
+
+                        </h:panelGrid>
+
+                    </p:tab>
+                    <p:tab title="#{msg['es.gossan.core.generic.search.result.title']}">
+                        <h:panelGroup id="panelList">
+                            
+                            <f:subview rendered="#{not empty managerComercialesMKBean.list}">
+
+                                <p:confirmDialog id="confirmDialog" message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
+                                    header="${msg['es.gossan.core.generic.panel.confirmation.title']}" severity="alert" widgetVar="confirmation">
+                                    <p:commandButton id="confirm" value="${msg['es.gossan.core.generic.si']}" update=":formPage:accordion:panelList" oncomplete="PF('confirmation').hide()"
+                                        actionListener="#{managerComercialesMKBean.delete}" />
+                                    <p:commandButton id="decline" value="${msg['es.gossan.core.generic.no']}" onclick="PF('confirmation').hide()" type="button" />
+                                </p:confirmDialog>
+                            
+                                <p:dataTable id="dataTable" var="item" value="#{managerComercialesMKBean.list}" widgetVar="listItem"
+                                    emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"  paginator="true" rows="10" paginatorPosition="bottom"
+                                    paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                                    currentPageReportTemplate="{currentPage}/{totalPages}" rowsPerPageTemplate="5,10,15"  selection="#{managerComercialesMKBean.selected}" selectionMode="single"
+                                    rowKey="#{item.id}">
+                                        
+                                    <p:ajax event="rowDblselect" listener="#{managerComercialesMKBean.onRowDblselect}" /> 
+                                        
+                                    <p:column id="nameItem"  headerText="#{msg['es.gossan.gosbilling.mk.comercial.field.name']}" styleClass="ancho_150">
+                                        <h:outputText value="#{item.name}" />
+                                    </p:column>
+                                        
+                                    <p:column id="contactItem"  headerText="#{msg['es.gossan.gosbilling.mk.comercial.field.contact']}" styleClass="ancho_150">
+                                        <h:outputText value="#{item.txtContacto}" />
+                                    </p:column>
+                                        
+                                    <p:column id="dptoItem"  headerText="#{msg['es.gossan.gosbilling.mk.comercial.field.dpt']}" styleClass="ancho_100">
+                                        <h:outputText value="#{item.txtDepto}" />
+                                    </p:column>
+                                        
+                                    <p:column id="telfItem"  headerText="#{msg['es.gossan.gosbilling.mk.comercial.field.phone']}" styleClass="ancho_100">
+                                        <h:outputText value="#{item.txtTelefono}" />
+                                    </p:column>
+                                        
+                                    <p:column id="faxItem"  headerText="#{msg['es.gossan.gosbilling.mk.comercial.field.fax']}" styleClass="ancho_100">
+                                        <h:outputText value="#{item.txtFax}" />
+                                    </p:column>
+                                        
+                                    <p:column id="mailItem"  headerText="#{msg['es.gossan.gosbilling.mk.comercial.field.mail']}" styleClass="ancho_250">
+                                        <h:outputText value="#{item.txtEmail}" />
+                                    </p:column>
+                                        
+                                </p:dataTable>
+                                <p:contextMenu for="dataTable"
+                                        rendered="#{sec:areAnyGranted('EDITAR_COMERCIAL, ELIMINAR_COMERCIAL')}">
+                                    <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.modify']}" icon="ui-icon-pencil" action="#{managerComercialesMKBean.prepareUpdate()}" ajax="false" 
+                                        rendered="#{sec:areAnyGranted('EDITAR_COMERCIAL')}"/>
+                                    <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.delete']}" icon="ui-icon-trash" onclick="PF('confirmation').show()" 
+                                        rendered="#{sec:areAnyGranted('ELIMINAR_COMERCIAL')}" />
+                                 </p:contextMenu>
+                            </f:subview>
+                            
+                            <f:subview rendered="#{empty managerComercialesMKBean.list}">
+                                <h:outputText value="#{msg['es.gossan.core.generic.search.noResult']}" />
+                            </f:subview>
+                            
+                        </h:panelGroup>
+                    </p:tab>
+                </p:accordionPanel>
+            
+                <p:commandButton value="#{msg['es.gossan.gosbilling.manager.command.up']}" action="#{managerComercialesMKBean.altaComercial}" icon="ui-icon-plus" immediate="true" styleClass="separartor_10"
+                        rendered="#{sec:areAnyGranted('ALTA_COMERCIAL')}" />
+            </h:form>
+            
+            
+        </div>
+    </ui:define>
+
+</ui:composition>
+

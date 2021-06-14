@@ -1,0 +1,55 @@
+<ui:composition template="wizard-ocomercial.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core"
+    xmlns:sec="http://www.springframework.org/security/tags"
+    xmlns:gos="http://java.sun.com/jsf/composite/components/comercial">
+
+    <ui:define name="wizardLoad">
+        <f:event listener="#{editarDatosPaqueteBean.onload}" type="preRenderView" />
+    </ui:define>
+
+    <!-- Contenido principal -->
+    <ui:define name="wizardBody">
+        <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.editar.paquete.descripcion']}" />
+        <p:panelGrid columns="2" style="width: 100%;" columnClasses="ancho_150,">
+            <h:outputLabel value="${msg['es.gossan.gosbilling.oferta.comercial.editar.paquete.nombre']}" 
+                           styleClass="campo_obligatorio" />
+            <p:inputText value="#{editarDatosPaqueteBean.paquete.name}" 
+                            label="${msg['es.gossan.gosbilling.oferta.comercial.editar.paquete.nombre']}" maxlength="100" />
+
+            <h:outputLabel value="${msg['es.gossan.gosbilling.oferta.comercial.editar.paquete.mostrar']}"  styleClass="campo_obligatorio" />
+            <p:selectBooleanButton value="#{editarDatosPaqueteBean.paquete.bMostrar}" 
+                                onLabel="${msg['es.gossan.core.generic.si']}" 
+                                offLabel="${msg['es.gossan.core.generic.no']}" 
+                                onIcon="ui-icon-check" offIcon="ui-icon-close"
+                                label="${msg['es.gossan.gosbilling.oferta.comercial.editar.paquete.mostrar']}" 
+                        />
+            <h:outputLabel value="${msg['es.gossan.gosbilling.servicios.alta.field.producto']}"  styleClass="campo_obligatorio" />
+            <p:selectOneMenu value="#{editarDatosPaqueteBean.paquete.producto.id}" 
+                                styleClass="width_combo_force"
+                                label="${msg['es.gossan.gosbilling.servicios.alta.field.producto']}">  
+                    <f:selectItems value="#{editarDatosPaqueteBean.productos}" />  
+            </p:selectOneMenu>  
+            
+            <h:outputLabel value="#{editarDatosPaqueteBean.fieldNameGRPImpresion}"   
+                            rendered="#{not empty editarDatosPaqueteBean.fieldNameGRPImpresion}" />
+            <p:selectManyMenu  value="#{editarDatosPaqueteBean.paquete.impresiones}" 
+                                styleClass="width_combo_force"
+                                scrollHeight="100"
+                                rendered="#{not empty editarDatosPaqueteBean.fieldNameGRPImpresion}">  
+                    <f:selectItems value="#{editarDatosPaqueteBean.impresiones}" />  
+            </p:selectManyMenu >
+            
+            <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso2.field.telefon']}" styleClass="campo_obligatorio" />
+            <p:selectBooleanCheckbox value="#{editarDatosPaqueteBean.paquete.boolTelefonia}" />
+            
+        </p:panelGrid>
+    </ui:define>
+
+</ui:composition>
+
+

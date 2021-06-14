@@ -1,0 +1,61 @@
+<ui:fragment xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets" 
+    xmlns:f="http://java.sun.com/jsf/core"
+    xmlns:h="http://java.sun.com/jsf/html"
+    xmlns:c="http://java.sun.com/jsp/jstl/core"  
+    xmlns:p="http://primefaces.org/ui">
+
+    <p:dialog id="deshacerAccionesDialog" header="#{deshacerAcciones.title}" 
+        modal="true" 
+        visible="#{deshacerAcciones.visible}" draggable="false" resizable="false" closable="false">
+
+        <h:form id="dhaccForm">
+            <h:panelGroup layout="block" styleClass="separartor_20">
+               <p:messages showDetail="true" autoUpdate="true" globalOnly="true" severity="info, warn, error" />
+               <p:panelGrid columns="2" style="width: 100%">
+                    <h:outputLabel for="codPeriodo" value="#{deshacerAcciones.comboTitle}" />
+                    <p:selectOneMenu id="codPeriodo" value="#{deshacerAcciones.valorCombo}"
+                        styleClass="width_270_combo_force" >
+                        <f:selectItems value="#{deshacerAcciones.datosCombo}" />
+                    </p:selectOneMenu>
+                    
+                    <h:outputLabel for="codFormaPago" value="${msg['es.gossan.gosbilling.procesos.sistema.operaciones.deshacer.acciones.field.fpago']}"
+                        rendered="#{not empty deshacerAcciones.formasDePago}" />
+                    <p:selectOneMenu id="codFormaPago" value="#{deshacerAcciones.formaPago}"
+                        styleClass="width_270_combo_force" 
+                        rendered="#{not empty deshacerAcciones.formasDePago}">
+                        <f:selectItem itemLabel="${msg['es.gossan.gosbilling.procesos.sistema.operaciones.deshacer.acciones.field.fpago.todas']}"/>
+                        <f:selectItems value="#{deshacerAcciones.formasDePago}" />
+                    </p:selectOneMenu>
+                    
+                    <h:outputLabel for="numFactInt" value="${msg['es.gossan.gosbilling.procesos.sistema.operaciones.deshacer.acciones.field.nfact']}"
+                        rendered="#{not empty deshacerAcciones.formasDePago}" />
+                    <p:inputText id="numFactInt" value="#{deshacerAcciones.numfactinterno}" rendered="#{not empty deshacerAcciones.formasDePago}">
+                        <f:validateLongRange maximum="999999999" minimum="1" />
+                    </p:inputText>
+                    
+                    <h:outputText value="${msg['es.gossan.gosbilling.gen.impresion.field.eMail']}" />
+                    <h:inputText value="#{deshacerAcciones.email}" maxlength="150"/>
+               </p:panelGrid> 
+                            
+               <div style="float: left;" class="separartor_10 botonera">
+					<p:commandButton actionListener="#{deshacerAcciones.cerrar()}"
+						value="${msg['es.gossan.core.generic.button.cerrar']}"
+						update=":viewProcesosSistema:deshacerAcciones"
+						widgetVar="bntCerrarDeshacer"
+						onclick="PF('bntCerrarDeshacer').disable();" />
+					<p:commandButton
+                    	actionListener="#{deshacerAcciones.deshacer()}"
+						value="${msg['es.gossan.core.generic.button.deshacer']}"
+						update=":viewProcesosSistema:messagesCltDialog, :viewProcesosSistema:deshacerAcciones, :viewProcesosSistema:deshacerAcciones"
+						widgetVar="bntLanzarAccionDeshacer"
+                		onclick="PF('bntLanzarAccionDeshacer').disable();"
+                    	oncomplete="PF('bntLanzarAccionDeshacer').enable();" />
+               </div>
+            </h:panelGroup>
+        </h:form>
+
+    </p:dialog>
+
+</ui:fragment>
+

@@ -1,0 +1,117 @@
+<ui:composition template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:sec="http://www.springframework.org/security/tags"
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:gos="http://java.sun.com/jsf/composite/components/direcciones">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+        <div class="contenido_principal">
+        
+	        <h2>${msg['es.gossan.gossbilling.cto.importar.title']}</h2>
+            <p:growl id="growl" showDetail="true" life="9000" showSummary="false" />
+
+			<h:panelGroup layout="block">
+				<h:form id="formCU">
+					<p:panel>
+						<p:panelGrid columns="4" layout="grid" columnClasses="ui-grid-col-2,ui-grid-col-8" 
+							styleClass="ui-panelgrid-blank">
+							<h:outputText value="${msg['es.gossan.core.generic.button.importar']}"/>
+							<h:panelGroup layout="block">
+                                
+			                    <p:fileUpload id="fileRecepcion" styleClass="separartor_10" 
+			                                         sizeLimit="10485760" 
+			                                         invalidSizeMessage="${msg['es.gossan.gosbilling.gestion.documental.validar.file.size']}"
+			                                        update="info"
+			                                        fileUploadListener="#{importarCTOBean.handleFileUpload}"
+			                                        label="${msg['es.gossan.gosbilling.gestion.documental.field.seleccionar.fichero']}" 
+			                                        auto="true">
+			                    </p:fileUpload>
+			                    <h:panelGroup layout="block" id="info" styleClass="separartor_10" style="margin-left: 15px;">
+			                        <h:outputText value="${msg['es.gossan.gosbilling.gestion.documental.field.subir.fichero']}: " />
+			                        <h:outputText value="#{importarCTOBean.importFile.fileName}" rendered="#{not empty importarCTOBean.importFile}" />
+			                    </h:panelGroup>
+			                </h:panelGroup>
+				        </p:panelGrid>
+					</p:panel>
+					
+					<h:panelGroup layout="block" styleClass="botonera" style="display: inline-block">
+					   <p:commandButton value="#{msg['es.gossan.core.generic.button.importar']}" 
+                        			actionListener="#{importarCTOBean.save()}"
+                        			update=":listadoCTO, :messages, :growl"
+                                    icon="ui-icon-disk" />
+					
+                        <p:ajaxStatus style="width:16px;height:16px; margin-top: 3px; margin-left: 5px" id="ajaxStatusPanel">
+                            <f:facet name="start">
+                                <h:graphicImage value="/img/ajax-loader.gif" />
+                            </f:facet>
+                                    
+                            <f:facet name="complete">
+                                <h:outputText value="" />
+                            </f:facet>
+                        </p:ajaxStatus>
+					</h:panelGroup>
+				</h:form>
+				
+				<h:panelGroup id="listadoCTO">
+					<h:panelGroup layout="block">
+						<h:form>
+		                     <h:commandLink style="text-decoration: none;color: black;">
+							                <img src="/gosbilling/img/excel.png"  alt="Excel"/>
+							                <p:dataExporter type="xls" target="dataTable" fileName="imp_cto" />
+							                <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.exportar']}" />
+							 </h:commandLink>
+						</h:form>
+                     </h:panelGroup> 
+					<p:dataTable value="#{importarCTOBean.list}" var="item"
+						id="dataTable"
+						emptyMessage="${msg['es.gossan.core.generic.search.noResult']}"
+	                    paginator="true" rows="100" paginatorPosition="bottom" 
+	                    currentPageReportTemplate="{currentPage}/{totalPages}" 
+	                    paginatorTemplate="{PreviousPageLink} {PageLinks} {NextPageLink}"
+	                    paginatorAlwaysVisible="false">
+	                    
+						<p:column headerText="${msg['es.gossan.gossbilling.cto.buscar.referencia']}">
+							<h:outputText value="#{item.txtReferencia}"/>
+						</p:column>
+						<p:column headerText="${msg['es.gossan.gossbilling.cto.buscar.modelo']}">
+							<h:outputText value="#{item.modelo.name}" />
+						</p:column>
+						<p:column headerText="${msg['es.gossan.gossbilling.cto.importar.field.direccion']}">
+							<h:outputText value="#{item.direccion.localidad.paisGEDTO.name}, " />
+							<h:outputText value="#{item.direccion.localidad.provinciaGEDTO.name}, " />
+							<h:outputText value="#{item.direccion.localidad.name}, " />
+							<h:outputText value="#{item.direccion.codPostal} " />
+							<br />
+							<h:outputText value="#{item.direccion.txtCalle} " />
+							<h:outputText value="#{item.direccion.txtNumero} " />
+							<h:outputText value="#{item.direccion.txtLetra} " />
+						</p:column>
+						<p:column headerText="${msg['es.gossan.gossbilling.cto.buscar.tipoInstalacion']}">
+							<h:outputText value="#{item.tipoInstalacion.name}" />
+						</p:column>
+						<p:column headerText="${msg['es.gossan.gossbilling.cto.buscar.fibra']}">
+							<h:outputText value="#{item.txtFibra}" />
+						</p:column>
+						<p:column headerText="${msg['es.gossan.gossbilling.cto.importar.field.estado']}">
+							<h:outputText value="Aceptado" rendered="#{item.error eq 0}"/>
+							<h:outputText value="Rechazado" rendered="#{item.error ne 0}" />
+						</p:column>
+						<p:column headerText="${msg['es.gossan.gossbilling.cto.importar.field.error']}">
+							<h:outputText value="#{item.msg}" />
+						</p:column>
+					</p:dataTable>
+				</h:panelGroup>
+
+			</h:panelGroup>
+			
+    	</div>   
+    </ui:define>
+
+</ui:composition>
+
+
+

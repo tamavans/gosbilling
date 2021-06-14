@@ -1,0 +1,213 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+   "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="http://java.sun.com/jsf/html" xmlns:f="http://java.sun.com/jsf/core"
+    xmlns:ui="http://java.sun.com/jsf/facelets" xmlns:p="http://primefaces.org/ui" xmlns:composite="http://java.sun.com/jsf/composite">
+
+<h:head>
+    <title>Componente Popup Direcciones</title>
+</h:head>
+
+<h:body>
+    <composite:interface displayName="Input text field with label, input and message components">
+        <composite:attribute name="bean" required="true" />
+        <composite:attribute name="update" required="true" />
+        <composite:attribute name="width" required="false" default="970" />
+        <composite:attribute name="height" required="false" default="600" />
+        <composite:attribute name="title" required="false" default="#{msg['es.gossan.core.generic.messages.gosdir.title']}" />
+        <composite:attribute name="modal" required="false" default="true" />
+        <composite:attribute name="mostrarTipoDireccion" required="false" default="true" />
+    </composite:interface>
+
+    <composite:implementation>
+        <p:dialog id="gosPopupDir" header="#{cc.attrs.title}" widgetVar="popupDireccionDlg" modal="#{cc.attrs.modal}" 
+            width="#{cc.attrs.width}" visible="#{cc.attrs.bean.visible}" draggable="false" resizable="false" maximizable="true">
+            <h:form id="formCUGosPopupDir" onkeypress="return checkEnter(event)">
+                <p:messages autoUpdate="true" showSummary="false" showDetail="true" />
+                <p:panelGrid style="float: left; width: 100%;" id="panelFormCU">
+                    <p:row rendered="#{not cc.attrs.bean.proveedor and cc.attrs.mostrarTipoDireccion}">
+                        <p:column>
+                            <h:outputLabel for="formCUGosPopupDir_tpDir" value="#{msg['es.gossan.gosbilling.cc.direcciones.field.tipo_direc']}" />
+                        </p:column>
+                        <p:column colspan="3">
+                            <p:selectManyCheckbox id="formCUGosPopupDir_tpDir" 
+                                            value="#{cc.attrs.bean.selectedTiposDir}"
+                                            styleClass="table_style_no_border" 
+                                            layout="grid" columns="4"
+                                            disabled="#{cc.attrs.bean.bloqueo}">
+                                <f:selectItems value="#{cc.attrs.bean.listTiposDireccion}"  />
+                            </p:selectManyCheckbox>
+                        </p:column>
+                    </p:row>
+                    <p:row>
+                        <p:column>
+                            <h:outputLabel for="formCUGosPopupDir_pais" value="#{msg['es.gossan.gosbilling.cc.direcciones.field.pais']}" />
+                        </p:column>
+                        <p:column>
+                            <p:autoComplete tabindex="1" id="formCUGosPopupDir_pais" dropdown="true" value="#{cc.attrs.bean.direccion.localidad.paisGEDTO.name}" 
+                                scrollHeight="200" maxlength="100" completeMethod="#{cc.attrs.bean.completarPais}" process="@form"  
+                                forceSelection="#{cc.attrs.bean.forceSelection}"  size="35">
+                                 <p:ajax event="itemSelect" update="formCUGosPopupDir, :growl" listener="#{cc.attrs.bean.paisSeleccionado}" process="@form" />
+                            </p:autoComplete>
+                        </p:column>
+                        <p:column>
+                            <h:outputLabel for="formCUGosPopupDir_num" value="#{msg['es.gossan.gosbilling.cc.direcciones.field.numero']}" />
+                        </p:column>
+                        <p:column>
+                            
+                            <h:panelGrid columns="2" styleClass="noBorder" rendered="#{not cc.attrs.bean.numLibre}">
+                                <p:inputText tabindex="7" id="formCUGosPopupDir_num" value="#{cc.attrs.bean.direccion.txtNumero}"
+                                                label="#{msg['es.gossan.gosbilling.cc.direcciones.field.numero']}"
+                                                onblur="formato(this);"
+                                                disabled="#{cc.attrs.bean.sinNum}"
+                                                styleClass="ancho_75"
+                                                maxlength="7" converter="es.gossan.converter.numero.direccion" />
+                                                
+                                <p:selectBooleanCheckbox value="#{cc.attrs.bean.sinNum}" label="S/N" itemLabel="S/N">
+                                    <p:ajax update="formCUGosPopupDir_num"  />
+                                </p:selectBooleanCheckbox>
+                            </h:panelGrid>
+                            
+                            <h:panelGroup layout="block" rendered="#{cc.attrs.bean.numLibre}">
+                                 <p:inputText value="#{cc.attrs.bean.direccion.txtNumero}" id="formCUGosPopupDir_numLibre"
+                                                label="#{msg['es.gossan.gosbilling.cc.direcciones.field.numero']}"
+                                                maxlength="150" />
+                            </h:panelGroup>
+                            
+                            <!-- 
+                            <p:inputMask    id="formCUGosPopupDir_num" 
+                                            value="#{cc.attrs.bean.direccion.txtNumero}"  
+                                            mask="999"/>  
+                             -->
+                        </p:column>
+                    </p:row>
+                    <p:row>
+                        <p:column>
+                            <h:outputLabel for="formCUGosPopupDir_prov" value="#{msg['es.gossan.gosbilling.cc.direcciones.field.prov']}" />
+                        </p:column>
+                        <p:column>
+                            <p:autoComplete tabindex="2" id="formCUGosPopupDir_prov" dropdown="true" value="#{cc.attrs.bean.direccion.localidad.provinciaGEDTO.name}" scrollHeight="200"
+                                maxlength="100" completeMethod="#{cc.attrs.bean.completarProv}" process="@form" forceSelection="#{cc.attrs.bean.forceSelection}"  size="35">
+                                 <p:ajax event="itemSelect" update="formCUGosPopupDir, :growl" listener="#{cc.attrs.bean.provSeleccionado}" process="@form" />
+                            </p:autoComplete>
+                        </p:column>
+                        <p:column>
+                            <h:outputLabel for="formCUGosPopupDir_letra" value="#{msg['es.gossan.gosbilling.cc.direcciones.field.letra']}" />
+                        </p:column>
+                        <p:column>
+                            <p:inputText tabindex="8" id="formCUGosPopupDir_letra" value="#{cc.attrs.bean.direccion.txtLetra}" maxlength="100" />
+                        </p:column>
+                    </p:row>
+                    <p:row>
+                        <p:column>
+                            <h:outputLabel for="formCUGosPopupDir_loc" value="#{msg['es.gossan.gosbilling.cc.direcciones.field.loc']}" />
+                        </p:column>
+                        <p:column>
+                            <p:autoComplete tabindex="3" id="formCUGosPopupDir_loc" dropdown="true" value="#{cc.attrs.bean.direccion.localidad.name}" scrollHeight="200"
+                                maxlength="100" completeMethod="#{cc.attrs.bean.completarLoc}"  forceSelection="#{cc.attrs.bean.forceSelection}" process="@form"  size="35">
+                                <p:ajax event="itemSelect" listener="#{cc.attrs.bean.locSeleccionado}" update="formCUGosPopupDir" process="@form" />
+                            </p:autoComplete>
+                        </p:column>
+                        <p:column>
+                            <h:outputLabel for="formCUGosPopupDir_blq" value="#{msg['es.gossan.gosbilling.cc.direcciones.field.bloque']}" />
+                        </p:column>
+                        <p:column>
+                            <p:inputText tabindex="9" id="formCUGosPopupDir_blq" value="#{cc.attrs.bean.direccion.txtBloque}" maxlength="50" />
+                        </p:column>
+                    </p:row>
+                    <p:row>
+                        <p:column>
+                            <h:outputLabel for="formCUGosPopupDir_codpostal" value="#{msg['es.gossan.gosbilling.cc.direcciones.field.cp']}" />
+                        </p:column>
+                        <p:column>
+                            <p:autoComplete tabindex="4" id="formCUGosPopupDir_codpostal" dropdown="true" value="#{cc.attrs.bean.direccion.codPostal}" scrollHeight="100"
+                                maxlength="100" completeMethod="#{cc.attrs.bean.completarCodigoPostal}" process="@form"  size="35">
+                            </p:autoComplete>
+                        </p:column>
+                        <p:column>
+                            <h:outputLabel for="formCUGosPopupDir_esc" value="#{msg['es.gossan.gosbilling.cc.direcciones.field.escalera']}" />
+                        </p:column>
+                        <p:column>
+                            <p:inputText tabindex="10" id="formCUGosPopupDir_esc" value="#{cc.attrs.bean.direccion.txtEscalera}" maxlength="10" />
+                        </p:column>
+                    </p:row>
+                    <p:row>
+                        <p:column>
+                            <h:outputText value="#{msg['es.gossan.gosbilling.cc.direcciones.field.calle']}" />
+                        </p:column>
+                        <p:column>
+                            <h:panelGrid columns="2">
+                                <p:selectOneMenu tabindex="5" id="tipoCalle" value="#{cc.attrs.bean.direccion.tipoCalle.name}">
+                                        <f:selectItems value="#{cc.attrs.bean.listTiposCalle}" var="item" itemLabel="#{item}" itemValue="#{item}" />
+                                </p:selectOneMenu>
+                                <p:autoComplete tabindex="6" id="formCUGosPopupDir_callCalle" dropdown="true" value="#{cc.attrs.bean.direccion.txtCalle}" scrollHeight="100"
+                                    maxlength="200" completeMethod="#{cc.attrs.bean.completarCallCalle}" process="@form"  size="35">
+                                    <p:ajax event="itemSelect" listener="#{cc.attrs.bean.handleCalle()}" update="formCUGosPopupDir, :growl"
+                                            process="@this, tipoCalle, formCUGosPopupDir_esc, formCUGosPopupDir_codpostal, formCUGosPopupDir_blq, formCUGosPopupDir_letra, formCUGosPopupDir_num, formCUGosPopupDir_numLibre, formCUGosPopupDir_pla, formCUGosPopupDir_puerta, formCUGosPopupDir_esc" />
+                                </p:autoComplete>
+                            </h:panelGrid>
+                        </p:column>
+                        <p:column>
+                            <h:outputLabel for="formCUGosPopupDir_pla" value="#{msg['es.gossan.gosbilling.cc.direcciones.field.planta']}" />
+                        </p:column>
+                        <p:column>
+                            <p:inputText tabindex="11" id="formCUGosPopupDir_pla" value="#{cc.attrs.bean.direccion.txtPlanta}" maxlength="8" />
+                        </p:column>
+                    </p:row>
+                    <p:row>
+                        <p:column>
+                            <h:outputLabel value="#{msg['es.gossan.gosbilling.cc.direcciones.field.coord']}" />
+                        </p:column>
+                        <p:column>
+                            <h:outputText value="X: "/>
+                            <p:inputText tabindex="13" id="formCUGosPopupDir_coorX" value="#{cc.attrs.bean.direccion.txtCoordenadasX}" maxlength="50" />
+                            <h:outputText value=" Y: "/>
+                            <p:inputText tabindex="14" id="formCUGosPopupDir_coorY" value="#{cc.attrs.bean.direccion.txtCoordenadasY}" maxlength="50" />
+                        </p:column>
+                        <p:column>
+                            <h:outputLabel for="formCUGosPopupDir_puerta" value="#{msg['es.gossan.gosbilling.cc.direcciones.field.puerta']}" />
+                        </p:column>
+                        <p:column>
+                            <p:inputText tabindex="12" id="formCUGosPopupDir_puerta" value="#{cc.attrs.bean.direccion.txtPuerta}" maxlength="100" />
+                        </p:column>
+                    </p:row>
+                    <p:row>
+                        <p:column>
+                            <h:outputLabel for="formCUGosPopupDir_obs" value="#{msg['es.gossan.gosbilling.cc.direcciones.field.obs']}" />
+                        </p:column>
+                        <p:column colspan="3">
+                            <p:inputTextarea tabindex="15" id="formCUGosPopupDir_obs" value="#{cc.attrs.bean.direccion.txtObservaciones}" style="width: 550px;"
+                                autoResize="false" cols="200" maxlength="450" />
+                        </p:column>
+                    </p:row>
+
+                </p:panelGrid>
+                <h:panelGroup layout="block" style="display: block; clear: both; padding-top: 10px;">
+                    <p:commandButton tabindex="16" value="#{msg['es.gossan.core.generic.button.save']}" actionListener="#{cc.attrs.bean.guardarDireccion}"
+                        ajax="true" icon="ui-icon-check" update=":growl, #{cc.attrs.update}" type="submit" process="@form"
+                        oncomplete="handlePDirRequest(xhr, status, args)" />
+                </h:panelGroup>
+            </h:form>
+        </p:dialog>
+
+        <script type="text/javascript">  
+        function handlePDirRequest(xhr, status, args) {  
+            if(args.validationFailed || args.errorValidacion) { 
+                /* jQuery('#j_idt76:gosPopupDir').effect("shake", { times:3 }, 100);  */
+            }  else { 
+            	PF('popupDireccionDlg').hide();
+            }
+        }  
+
+        function formato( oThis){
+            oThis.value = oThis.value.trim();
+            if (oThis.value.length>0){
+               while (3 > oThis.value.length){
+                  oThis.value="0"+oThis.value;
+               }
+            }
+        } 
+    </script>
+    </composite:implementation>
+</h:body>
+
+</html>

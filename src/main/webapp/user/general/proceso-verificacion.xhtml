@@ -1,0 +1,118 @@
+<ui:composition 
+    template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:c="http://java.sun.com/jsp/jstl/core" 
+    xmlns:p="http://primefaces.org/ui">
+
+    <!-- Contenido principal -->
+    <ui:define name="listado">
+
+        <p:growl id="growl" showDetail="true" life="3000" showSummary="false" />
+
+        <div class="contenido_principal">
+            <h2>
+                <h:outputText value="${msg['es.gossan.gosbilling.proceso.verificacion.title']}" />
+            </h2>
+
+            <h:form id="fPEs">
+                <p:panelGrid id="processEstatus" columns="1" style="width: 100%" columnClasses="ancho_250,">
+                    
+                    <h:panelGrid columns="3" styleClass="noBorder" columnClasses="ancho_150,, " >
+                        <h:outputText value="${msg['es.gossan.gosbilling.proceso.verificacion.codigo.periodo']}:" styleClass="resaltar" />
+                        <p:selectOneMenu  value="#{processQueryBean.codPeriodo}"
+                                        styleClass="width_300_combo_force"
+                                        label="${msg['es.gossan.gosbilling.proceso.verificacion.codigo.periodo']}">
+                                        <f:selectItems value="#{processQueryBean.periodos}" />
+                        </p:selectOneMenu>
+                        <h:outputText value="" />
+                        
+                        <h:outputText value="${msg['es.gossan.gosbilling.proceso.verificacion.codigo.proceso']}:" styleClass="resaltar" />
+                        <p:selectOneMenu  value="#{processQueryBean.codProceso}"
+                                        styleClass="width_300_combo_force"
+                                        label="${msg['es.gossan.gosbilling.proceso.verificacion.codigo.proceso']}">
+                                        <f:selectItems value="#{processQueryBean.procesos}" />
+                        </p:selectOneMenu>
+                        
+                        <p:commandButton value="#{msg['es.gossan.core.generic.button.run']}" 
+                                     actionListener="#{processQueryBean.lanzar}"
+                                     widgetVar="bstart"
+                                     onstart="PF('bstart').disable();"
+                                     oncomplete="PF('pollProcess').start();"
+                                     icon="ui-icon-check" 
+                                     update=":messages, :growl, fPEs:pbarEstatus, fPEs:textoEstado, fPEs:stopPollProcess, fPEs:logDatosProcesoVerificacion, fPEs:titleLog"/>
+                    </h:panelGrid>
+                    
+                    <h:panelGrid columns="2" styleClass="noBorder" columnClasses=" ,ancho_570">
+                    
+                        <h:panelGrid id="textoEstado" columns="2" styleClass="noBorder" columnClasses="ancho_100,ancho_150, ">
+                            <h:outputText value="${msg['es.gossan.gosbilling.proceso.verificacion.estado']}:"  styleClass="resaltar"/>
+                            <h:outputText value="${msg['es.gossan.gosbilling.proceso.verificacion.estado.parado']}"  rendered="#{not processQueryBean.activo}"  />
+                            <h:outputText value="${msg['es.gossan.gosbilling.proceso.verificacion.estado.enejecucion']}"  rendered="#{processQueryBean.activo}" />
+                        </h:panelGrid>
+                        
+                        <p:progressBar id="pbarEstatus" value="#{processQueryBean.actual}" labelTemplate="{value}%" displayOnly="true" styleClass="animated"/>
+                        
+                    </h:panelGrid>
+                </p:panelGrid>
+                
+                
+                <h:panelGroup id="stopPollProcess" layout="block">
+                    <h:panelGroup layout="block" rendered="#{processQueryBean.pararPool}">
+                        <script type="text/javascript">
+                            PF('pollProcess').stop();
+                            PF('bstart').enable();
+                        </script>
+                    </h:panelGroup>
+                </h:panelGroup>
+                
+                <p:poll interval="1" listener="#{processQueryBean.polling}" widgetVar="pollProcess"
+                    update="fPEs:pbarEstatus, fPEs:textoEstado, stopPollProcess, logDatosProcesoVerificacion, titleLog"  autoStart="false"/>
+                
+                <h:panelGroup id="titleLog" styleClass=" separartor_20 separartor_bajo_10" layout="block">
+                    <h:outputText value="Log"  rendered="#{not empty processQueryBean.datos}"/> 
+                </h:panelGroup>
+                
+                
+                <h:panelGroup id="logDatosProcesoVerificacion" layout="block" >
+                    <h:panelGroup layout="block"
+                                  rendered="#{not empty processQueryBean.datos}" 
+                                  styleClass="ui-widget-content separartor_10 separartor_bajo_10" 
+                                  style="max-height: 400px !important; overflow-y:scroll">
+                                  
+                        <h:panelGroup layout="block" style="margin: 10px;">
+                            <c:forEach var="item" items="#{processQueryBean.datos}">
+                                <h:outputText value="#{item.titulo}"  styleClass="resaltar" style="display:block;"/>
+                                
+                                <f:subview rendered="#{not empty item.description}">
+                                    <h:outputText value="#{item.description}"  styleClass="nota_descriptiva"/>
+                                    <br />
+                                </f:subview>
+        
+                                <p:dataTable var="map" value="#{item.value}"
+                                    rendered="#{not empty item.value}">
+                                    <p:columns value="#{item.column}" var="column" columnIndexVar="colIndex">
+                                        <f:facet name="header">  
+                                            #{column.header}  
+                                        </f:facet>  
+                                        
+                                        <h:outputText value="#{map[column.property]}" />   
+                                    </p:columns>
+                                </p:dataTable>
+                                
+                                <h:outputText value="#{item.texto}" rendered="#{empty item.value}" />
+                                <br /><br />
+                            </c:forEach>
+                        </h:panelGroup>
+                    </h:panelGroup>
+                </h:panelGroup>
+                    
+            </h:form>
+        </div>
+
+    </ui:define>
+
+</ui:composition>
+

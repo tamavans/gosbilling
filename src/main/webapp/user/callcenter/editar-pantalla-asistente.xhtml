@@ -1,0 +1,313 @@
+<ui:composition template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core"
+    xmlns:gos="http://java.sun.com/jsf/composite/components/clientes">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+        <div class="contenido_principal">
+            <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
+        </div>
+        
+        <h2>${msg['es.gossan.gosbilling.editar.pantalla.asistente.title']}</h2>
+        
+        <h:outputText value="#{msg['es.gossan.gosbilling.editar.pantalla.asistente.asistente']} #{editarPantallaAsistente.asistente.txtNombre}"  styleClass="resaltar"/>
+        
+        <h:panelGroup layout="block" style="margin-top: 15px;">
+            <h:form id="formCU">
+                <p:panelGrid columns="2" style="width:100%">
+                    <h:outputText value="${msg['es.gossan.gosbilling.editar.pantalla.asistente.nombre']}" styleClass="campo_obligatorio" />
+                    <p:inputText  value="#{editarPantallaAsistente.dto.txtNombre}" maxlength="200" styleClass="ancho_400"/>
+                    
+                    <h:outputText value="${msg['es.gossan.gosbilling.editar.pantalla.asistente.comunicacion']}" styleClass="campo_obligatorio" />
+                    <p:inputTextarea  value="#{editarPantallaAsistente.dto.txtComunicacion}" maxlength="1000" styleClass="ancho_400"/>
+                    
+                    <h:outputText value="${msg['es.gossan.gosbilling.editar.pantalla.asistente.tipo']} " />
+                    <p:selectOneButton value="#{editarPantallaAsistente.tipo}">
+                        <f:selectItem itemLabel="${msg['es.gossan.gosbilling.editar.pantalla.asistente.tipo.acciones']}" itemValue="0" />
+                        <f:selectItem itemLabel="${msg['es.gossan.gosbilling.editar.pantalla.asistente.tipo.url']}" itemValue="1" />
+                        <p:ajax  update="accionesPantalla, urlPantalla"/>
+                    </p:selectOneButton>
+                </p:panelGrid>
+                
+                <h:panelGroup id="accionesPantalla" style="margin-top: 15px;" layout="block">
+                     <h:outputText value="${msg['es.gossan.gosbilling.editar.pantalla.asistente.acciones']}" rendered="#{editarPantallaAsistente.tipo eq 0}" styleClass="resaltar"/>
+                    <p:panelGrid columns="1"  rendered="#{editarPantallaAsistente.tipo eq 0}" >
+                        <h:panelGroup>
+                            <p:accordionPanel id="accMind" style="margin-bottom: 10px; margin-top: 10px;" activeIndex="">
+                                <p:tab title="${msg['es.gossan.gosbilling.editar.pantalla.asistente.visualizar']}">
+                                    <p:mindmap id="mindmap" value="#{editarPantallaAsistente.mindmapView}" style="width: 100%;height: 450px;">
+                                        <p:ajax event="select" listener="#{editarPantallaAsistente.onNodeMMapSelect}" update=":growl"/>
+                                    </p:mindmap>
+                                </p:tab>
+                            </p:accordionPanel>
+                            <p:dataTable
+                                id="listaAcciones" 
+                                value="#{editarPantallaAsistente.dto.acciones}" var="item"
+                                 emptyMessage="${msg['es.gossan.core.generic.search.noResult']}">
+                                <p:column headerText="${msg['es.gossan.gosbilling.editar.pantalla.asistente.acciones.nombre']}">
+                                    <h:outputText value="#{item.txtNombre}" />
+                                </p:column>
+                                <p:column headerText="${msg['es.gossan.gosbilling.editar.pantalla.asistente.acciones.tipo']}" width="150">
+                                    <h:outputText value="${msg['es.gossan.gosbilling.editar.pantalla.asistente.acciones.tipo.base']}"  rendered="#{item.indTexto ne 1}"/>
+                                    <h:outputText value="${msg['es.gossan.gosbilling.editar.pantalla.asistente.acciones.tipo.texto']}"  rendered="#{item.indTexto eq 1}"/>
+                                </p:column>
+                                <p:column headerText="${msg['es.gossan.gosbilling.editar.pantalla.asistente.siguiente_pantalla']}">
+                                    <p:commandLink
+                                        actionListener="#{editarPantallaAsistente.guardarYAvanzar}" 
+                                        value="#{item.siguientePantalla.txtNombre}"
+                                        update=":growl, :messages"
+                                        rendered="#{not empty item.siguientePantalla and not empty item.siguientePantalla.id}" >
+                                        <f:attribute name="ele" value="#{item}" />
+                                    </p:commandLink>
+                                    <h:outputText value="#{item.siguientePantalla.txtNombre}" rendered="#{empty item.siguientePantalla or empty item.siguientePantalla.id}"/>
+                                </p:column>
+                                <p:column width="80">
+                                    <p:commandButton icon="ui-icon-pencil" actionListener="#{editarPantallaAsistente.editarAccion}"
+                                        title="${msg['es.gossan.core.generic.button.editar']}"
+                                        update=":messages, :growl, :editAction">
+                                        <f:attribute name="ele" value="#{item}"/>
+                                    </p:commandButton>
+                                    <p:commandButton icon="ui-icon-trash" 
+                                        actionListener="#{editarPantallaAsistente.preparaEliminarAccion}"
+                                        title="${msg['es.gossan.core.generic.button.delete']}"
+                                        onclick="PF('confirmation').show()">
+                                        <f:attribute name="ele" value="#{item}"/>
+                                    </p:commandButton>
+                                </p:column>
+                            </p:dataTable>
+                            
+                            <h:panelGroup layout="block" styleClass="botonera">
+                                <p:commandButton actionListener="#{editarPantallaAsistente.anadirAccion}" value="${msg['es.gossan.core.generic.button.anidir']}" 
+                                        update=":messages, :growl, :editAction" />
+                            </h:panelGroup>
+                        </h:panelGroup>
+                    </p:panelGrid>
+                    
+                    <p:confirmDialog id="confirmDialog" message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
+                            header="${msg['es.gossan.core.generic.panel.confirmation.title']}" severity="alert" widgetVar="confirmation">
+                            <p:commandButton id="confirm" value="${msg['es.gossan.core.generic.si']}" 
+                                oncomplete="PF('confirmation').hide()"
+                                actionListener="#{editarPantallaAsistente.eliminarAccion}" 
+                                update=":formCU:listaAcciones, :formCU:accMind:mindmap"/>
+                            <p:commandButton id="decline" value="${msg['es.gossan.core.generic.no']}" 
+                                    onclick="PF('confirmation').hide()" type="button" />
+                    </p:confirmDialog>
+                </h:panelGroup>
+                        
+                
+                <h:panelGroup id="urlPantalla" style="margin-top: 15px;" layout="block">
+                    <h:outputText value="${msg['es.gossan.gosbilling.editar.pantalla.asistente.url']}" rendered="#{editarPantallaAsistente.tipo eq 1}" styleClass="resaltar"/>
+                    <p:panelGrid columns="2" rendered="#{editarPantallaAsistente.tipo eq 1}" style="width: 100%">
+                        <h:outputText value="URL " />
+                        <h:panelGroup>
+                            <p:selectOneButton value="#{editarPantallaAsistente.tipoURL}">
+                                <f:selectItem itemLabel="Felix" itemValue="0" />
+                                <f:selectItem itemLabel="${msg['es.gossan.gosbilling.editar.pantalla.asistente.tipo.url.otro']}" itemValue="1" />
+                                <p:ajax  update="urlExterna"/>
+                            </p:selectOneButton>
+                            <p:inputText  id="urlExterna" value="#{editarPantallaAsistente.dto.url}" maxlength="200" styleClass="ancho_300"
+                                    disabled="#{editarPantallaAsistente.tipoURL eq 0}"/>
+                        </h:panelGroup>
+                        
+                        <h:outputText value="${msg['es.gossan.gosbilling.editar.pantalla.asistente.siguiente_pantalla']} " />
+                        <h:panelGroup id="updateURLSigPantalla">
+                            <p:commandLink actionListener="#{editarPantallaAsistente.guardarYAvanzarURL}"
+                                           value="#{editarPantallaAsistente.dto.siguientePantallaCLDTO.txtNombre}" 
+                                           rendered="#{not empty editarPantallaAsistente.dto.siguientePantallaCLDTO}"/>
+                                           
+                            <p:commandButton icon="ui-icon-plus"  actionListener="#{editarPantallaAsistente.seleccionarPantallaURL}" update=":nextPantalla" style="margin-left: 5px;"/>
+                        </h:panelGroup>
+                    </p:panelGrid>
+                </h:panelGroup>
+                
+                <h:panelGroup layout="block" styleClass="botonera">
+                    <hr />
+                    <span>
+                        <p:commandButton action="/user/callcenter/manager-asistente?faces-redirect=true" 
+                                         value="${msg['es.gossan.core.generic.button.cancel']}" 
+                                         process="@this"/>
+                    </span>
+                
+                    <div>
+                        <p:commandButton action="#{editarPantallaAsistente.guardarYContinuar}" value="${msg['es.gossan.gosbilling.editar.pantalla.asistente.btn.guardarYContinuar']}" 
+                                         update=":messages, :growl" />
+                                                     
+                        <p:commandButton action="#{editarPantallaAsistente.guardar}" value="${msg['es.gossan.core.generic.button.save']}" 
+                                         update=":messages, :growl" />
+                                                     
+                        <p:commandButton 
+                                         onclick="PF('confirmationDelPan').show();" 
+                                         value="${msg['es.gossan.gosbilling.editar.pantalla.asistente.btn.eliminarPantalla']}" />
+                    </div>
+                </h:panelGroup>
+                
+                
+                    <p:confirmDialog  message="${msg['es.gossan.gosbilling.editar.pantalla.asistente.eliminar.pantalla']}"
+                            header="${msg['es.gossan.core.generic.panel.confirmation.title']}" severity="alert" widgetVar="confirmationDelPan">
+                            <p:commandButton  value="${msg['es.gossan.core.generic.si']}" 
+                                oncomplete="PF('confirmationDelPan').hide()"
+                                action="#{editarPantallaAsistente.eliminarPantalla}" 
+                                update=":formCU:listaAcciones, :formCU:accMind:mindmap"/>
+                            <p:commandButton  value="${msg['es.gossan.core.generic.no']}" 
+                                    onclick="PF('confirmationDelPan').hide()" type="button" />
+                    </p:confirmDialog>
+            </h:form>
+        </h:panelGroup>
+        
+        <!-- editar / alta de una acción -->
+        <h:panelGroup id="editAction" layout="block">
+            <p:dialog
+                header="${msg['es.gossan.gosbilling.editar.pantalla.asistente.siguiente_pantalla']}"
+                widgetVar="dialogEditAction"
+                width="750"
+                visible="#{nuevaAccionBean.editAction}"
+                resizable="false"
+                closable="true" modal="true">
+                <h:form id="formEditarPantalla">
+                    <p:panelGrid columns="2" style="width: 100%;" columnClasses="ancho_135, ">
+                        
+                        <h:outputText value="${msg['es.gossan.gosbilling.editar.pantalla.asistente.acciones.nombre']}" />
+                        <p:inputText value="#{nuevaAccionBean.accion.txtNombre}"/>
+                        
+                        <h:outputText value="${msg['es.gossan.gosbilling.editar.pantalla.asistente.acciones.tipo']}" />
+                        <p:selectOneButton value="#{nuevaAccionBean.accion.indTexto}">
+                            <f:selectItem itemLabel="${msg['es.gossan.gosbilling.editar.pantalla.asistente.acciones.tipo.base']}" itemValue="0" />
+                            <f:selectItem itemLabel="${msg['es.gossan.gosbilling.editar.pantalla.asistente.acciones.tipo.texto']}" itemValue="1" />
+                        </p:selectOneButton>
+                        
+                        <h:outputText value="${msg['es.gossan.gosbilling.editar.pantalla.asistente.siguiente_pantalla']}"
+                                      rendered="#{empty nuevaAccionBean.asigSelected}" />
+                        <h:panelGroup id="updateSigPantalla"
+                                      rendered="#{empty nuevaAccionBean.asigSelected}">
+                            <h:outputText value="#{nuevaAccionBean.accion.siguientePantalla.txtNombre}" rendered="#{not empty nuevaAccionBean.accion.siguientePantalla}" />
+                            <p:commandButton icon="ui-icon-plus"
+                                             actionListener="#{nuevaAccionBean.asociarPantalla}"
+                                             update=":nextPantalla"
+                                             style="margin-left: 5px;" />
+                        </h:panelGroup>
+                        
+                        <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.asignacion']}"
+                                      rendered="#{empty nuevaAccionBean.accion.siguientePantalla}" />
+                        <h:panelGroup rendered="#{empty nuevaAccionBean.accion.siguientePantalla}">
+                            <p:dataTable var="item"
+                                         value="#{nuevaAccionBean.asignaciones}"
+                                         emptyMessage="${msg['es.gossan.core.generic.search.sinDatos']}"
+                                         selection="#{nuevaAccionBean.asigSelected}"
+                                         rowKey=" #{item.id}"
+                                         style="width: 100%">
+                                    <p:ajax event="rowSelectCheckbox" update=":editAction" />
+                                    <p:ajax event="rowUnselectCheckbox" update=":editAction" />
+                                    <p:ajax event="toggleSelect" update=":editAction" />
+                                    <p:ajax event="rowSelect" update=":editAction" />
+                                    <p:ajax event="rowUnselect" update=":editAction" />
+                                    <p:column selectionMode="multiple" width="18"  />
+                                    <p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.asignaciones.tecnicos']}">
+                                        #{item.name}
+                                    </p:column>
+                                    <p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.asignaciones.mail']}">
+                                        <center>#{item.email}</center>
+                                    </p:column>
+                            </p:dataTable> 
+                        </h:panelGroup>
+                        
+                    </p:panelGrid>
+                    <h:panelGroup styleClass="botonera">
+                                            
+                            <p:commandButton  actionListener="#{nuevaAccionBean.guardar}"
+                                            value="${msg['es.gossan.core.generic.button.save']}"
+                                            oncomplete="handleRequestEditAction(xhr, status, args)"
+                                            update="#{nuevaAccionBean.update}" />
+                                            
+                            <p:commandButton actionListener="#{nuevaAccionBean.cerrar}"
+                                            value="${msg['es.gossan.core.generic.button.cerrar']}"
+                                            process="@this"
+                                            onclick="PF('dialogEditAction').hide();" />
+                    </h:panelGroup>
+                </h:form>
+            </p:dialog>
+        </h:panelGroup>
+
+<!-- nueva pantalla se  utiliza desde url y alta desde la acción -->
+        <h:panelGroup id="nextPantalla" layout="block">
+            <p:dialog
+                header="${msg['es.gossan.gosbilling.editar.pantalla.asistente.siguiente_pantalla']}"
+                widgetVar="dialogNextPantalla"
+                width="750"
+                visible="#{nuevaPantallaBean.nextScreen}"
+                resizable="false"
+                closable="true" modal="true">
+                <h:form id="formNextPantalla">
+                    <p:accordionPanel id="panelAccordionNextPantalla">
+                        <p:tab title="${msg['es.gossan.gosbilling.editar.pantalla.asistente.dialog.nueva.pantalla']}">
+                            <p:panelGrid columns="2" style="width:100%">
+                                <h:outputText value="${msg['es.gossan.gosbilling.editar.pantalla.asistente.nombre']} " />
+                                <p:inputText  value="#{nuevaPantallaBean.siguientePantalla.txtNombre}" maxlength="200"/>
+                            </p:panelGrid>
+                            <h:panelGroup styleClass="botonera">
+                                <p:commandButton actionListener="#{nuevaPantallaBean.nueva}" 
+                                                update=":growl, #{nuevaPantallaBean.update}, :editAction"
+                                                oncomplete="handleRequestNextScreen(xhr, status, args)"
+                                                value="${msg['es.gossan.core.generic.button.nuevo']}" />
+                            </h:panelGroup>
+                        </p:tab>
+                        <p:tab title="${msg['es.gossan.gosbilling.editar.pantalla.asistente.dialog.pantalla.existente']}">
+                            <p:dataTable value="#{nuevaPantallaBean.list}" var="item"
+                                emptyMessage="${msg['es.gossan.core.generic.search.noResult']}"
+                                selection="#{nuevaPantallaBean.selected}" selectionMode="single"
+                                rowKey="#{item.id}">
+                                <p:ajax event="rowSelect" update=":formNextPantalla:panelAccordionNextPantalla:botonSeleccion"/>
+                                <p:ajax event="rowUnselect"  update=":formNextPantalla:panelAccordionNextPantalla:botonSeleccion"/>
+                                <p:column headerText="${msg['es.gossan.gosbilling.editar.pantalla.asistente.acciones.nombre']}">
+                                    <h:outputText value="#{item.txtNombre}" />
+                                </p:column>
+                                <p:column headerText="${msg['es.gossan.gosbilling.editar.pantalla.asistente.pantalla.tipo']}"
+                                        width="150">
+                                    <h:outputText value="${msg['es.gossan.gosbilling.editar.pantalla.asistente.pantalla.tipo.acciones']}"  rendered="#{empty item.url}"/>
+                                    <h:outputText value="${msg['es.gossan.gosbilling.editar.pantalla.asistente.pantalla.tipo.url']}"  rendered="#{not empty item.url}"/>
+                                </p:column>
+                            </p:dataTable>
+                            <h:panelGroup styleClass="botonera">
+                                <p:commandButton id="botonSeleccion" actionListener="#{nuevaPantallaBean.seleccionar}"
+                                                value="${msg['es.gossan.core.generic.button.seleccionar']}"
+                                                disabled="#{empty nuevaPantallaBean.selected}"
+                                                update="#{nuevaPantallaBean.update}, :editAction" 
+                                                onclick="PF('dialogNextPantalla').hide();" />
+                            </h:panelGroup>
+                        </p:tab>
+                    </p:accordionPanel>
+                    <h:panelGroup styleClass="botonera">
+                         <p:commandButton actionListener="#{nuevaPantallaBean.desvincular}"
+                                          value="${msg['es.gossan.core.generic.button.desvincular']}"
+                                          update="#{nuevaPantallaBean.update}, :editAction" 
+                                          onclick="PF('dialogNextPantalla').hide();" />
+                                          
+                        <p:commandButton actionListener="#{nuevaPantallaBean.cerrar}"
+                                        value="${msg['es.gossan.core.generic.button.cerrar']}"
+                                        process="@this"
+                                        onclick="PF('dialogNextPantalla').hide();"/>
+                    </h:panelGroup>
+                    
+                    <script type="text/javascript">
+                        function handleRequestNextScreen(xhr, status, args) {
+                            if (args.success) {
+                                PF('dialogNextPantalla').hide();
+                            }
+                         }
+    
+                        function handleRequestEditAction(xhr, status, args) {
+                            if (args.success) {
+                                PF('dialogEditAction').hide();
+                            }
+                         }
+                    </script>
+                </h:form>
+            </p:dialog>
+        </h:panelGroup>
+        
+    </ui:define>
+</ui:composition>

@@ -1,0 +1,89 @@
+<ui:composition template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:sec="http://www.springframework.org/security/tags"
+    xmlns:c="http://java.sun.com/jsp/jstl/core">
+    
+    <!-- Contenido principal -->
+    <ui:define name="listado">
+
+        <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
+        <h2>${msg['es.gossan.gosbilling.integracion.aire.fijo.consulta.portabilidad.title']}</h2>
+        <h:panelGroup layout="block" styleClass="separartor_20" >
+            <h:form>
+                <p:panelGrid columns="4">
+                    <h:outputText value="${msg['es.gossan.gosbilling.integracion.aire.fijo.consulta.portabilidad.estado']}" />
+                    
+                    <p:selectOneMenu value="#{portabilidadFijoAireBean.estado}">
+                        <f:selectItems value="#{portabilidadFijoAireBean.estadosPortabilidad}" var="item"
+                            itemLabel="#{item.desc}"  itemValue="#{item.id}"/>
+                    </p:selectOneMenu>
+                    
+                    <h:panelGroup layout="block">
+                        <p:commandButton actionListener="#{portabilidadFijoAireBean.buscar}" 
+                                value="${msg['es.gossan.core.generic.search.command']}" 
+                                update="datos, @form" />
+                         <p:ajaxStatus style="float: right; margin-left: 5px" id="ajaxStatusPanel">
+                            <f:facet name="start">
+                                <h:graphicImage value="/img/ajax-loader.gif" />
+                            </f:facet>
+                                    
+                            <f:facet name="complete">
+                                <h:outputText value="" />
+                            </f:facet>
+                        </p:ajaxStatus>
+                    </h:panelGroup>
+                    <h:commandLink
+                        rendered="#{not empty portabilidadFijoAireBean.listado}" >
+                        <img src="/gosbilling/img/excel.png"  alt="Excel"/>
+                        <p:dataExporter type="xls" target="tbl" 
+                                fileName="${msg['es.gossan.gosbilling.integracion.aire.fijo.consulta.portabilidad.title']}" pageOnly="true"/>
+                    </h:commandLink>
+                </p:panelGrid>
+                
+            </h:form>
+        </h:panelGroup>
+        
+        <h:panelGroup layout="block" id="datos" styleClass="separartor_20">
+            <p:dataTable id="tbl" var="item" value="#{portabilidadFijoAireBean.listado}" 
+                    emptyMessage="${msg['es.gossan.core.generic.search.noResult']}"
+                    paginator="false" paginatorAlwaysVisible="false">
+                <p:column headerText="${msg['es.gossan.gosbilling.integracion.aire.fijo.consulta.portabilidad.cod']}">
+                    <h:outputText value="#{item.id}"/>
+                </p:column>
+                <p:column headerText="${msg['es.gossan.gosbilling.integracion.aire.fijo.consulta.portabilidad.fecha']}">
+                    <h:outputText value="#{item.fecha}"/>
+                </p:column>
+                <p:column headerText="${msg['es.gossan.gosbilling.integracion.aire.fijo.consulta.portabilidad.titular']}">
+                    <h:outputText value="#{item.titular}"/>
+                </p:column>
+                <p:column headerText="${msg['es.gossan.gosbilling.integracion.aire.fijo.consulta.portabilidad.dir']}">
+                    <h:outputText value="#{item}" converter="es.gossan.converter.aire.portabilidad.fijo.DireccionConv" 
+                        escape="false"/>
+                </p:column>
+                <p:column headerText="${msg['es.gossan.gosbilling.integracion.aire.fijo.consulta.portabilidad.telefono']}">
+                    <h:outputText value="#{item.telefono}"/>
+                </p:column>
+                <p:column headerText="${msg['es.gossan.gosbilling.integracion.aire.fijo.consulta.portabilidad.opDonante']}">
+                    <h:outputText value="#{item.operadorDonante}"/>
+                </p:column>
+                <!-- 
+                <p:column headerText="${msg['es.gossan.gosbilling.integracion.aire.fijo.consulta.portabilidad.opReceptor']}">
+                    <h:outputText value="#{item.operadorReceptor}"/>
+                </p:column>
+                 -->
+                <p:column headerText="${msg['es.gossan.gosbilling.integracion.aire.fijo.consulta.portabilidad.pbx']}">
+                    <h:outputText value="#{item.PBX}"/>
+                </p:column>
+                <p:column headerText="${msg['es.gossan.gosbilling.integracion.aire.fijo.consulta.portabilidad.tarifa']}">
+                    <h:outputText value="#{item.tarifa}"/>
+                </p:column>
+            </p:dataTable>
+        </h:panelGroup>
+        
+    </ui:define>
+</ui:composition>
+

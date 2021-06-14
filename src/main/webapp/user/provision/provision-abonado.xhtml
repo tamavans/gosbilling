@@ -1,0 +1,169 @@
+<ui:composition template="../../layout/template-view.xhtml" xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" xmlns:h="http://java.sun.com/jsf/html" xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core" xmlns:sec="http://www.springframework.org/security/tags"
+    xmlns:gos="http://java.sun.com/jsf/composite/components/clientes">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+        <div class="contenido_principal">
+
+            <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
+
+            <f:subview id="viewSfView" rendered="#{not empty safeViewBean.dto}">
+                <h2>${msg['es.gossan.gosiblling.pr.provision.title']}</h2>
+                <h:form id="sfviewForm">
+                  <p:fieldset legend="${msg['es.gossan.core.generic.alta']}" style="margin-bottom:20px">
+                    <h:panelGrid columns="4" columnClasses="ancho_135,,,,">
+                        <h:outputText value="${msg['es.gossan.gosiblling.pr.provision.field.toperacion']}" />
+                        <h:outputText value="${msg['es.gossan.gosiblling.pr.provision.field.servicio']}" />
+                        <h:outputText value="${msg['es.gossan.gosiblling.pr.provision.field.articulo']}" />
+                        <h:outputText value="" />
+                        
+                        <p:selectOneMenu value="#{safeViewBean.dto.indAccion}">
+                            <f:selectItems var="item" value="#{safeViewBean.tipoOperacion}" itemLabel="#{item.label}" itemValue="#{item.value}" />
+                        </p:selectOneMenu>
+                        <p:selectOneMenu value="#{safeViewBean.dto.codServicio}" styleClass="width_260_combo_force">
+                            <f:selectItems var="item" value="#{safeViewBean.servicios}" itemLabel="#{item.name}" itemValue="#{item.id}" />
+                        </p:selectOneMenu>
+                        <p:selectOneMenu value="#{safeViewBean.dto.txtParametros}"  styleClass="width_260_combo_force">
+                            <f:selectItems var="item" value="#{safeViewBean.articulos}" itemLabel="#{item.refArticulo}" itemValue="#{item.refArticulo}" />
+                        </p:selectOneMenu>
+                        
+                        <p:commandButton actionListener="#{safeViewBean.add}" value="${msg['es.gossan.core.generic.button.send']}" update=":viewSfView:sfviewForm:listadoProvision"/>
+                    </h:panelGrid>
+                    </p:fieldset>
+                    <h:panelGroup layout="block">
+                        <p:dataTable id="listadoProvision" 
+                             var="item" value="#{safeViewBean.list}" 
+                             paginator="true" rows="100" paginatorPosition="bottom" 
+                             currentPageReportTemplate="{currentPage}/{totalPages}" 
+                             paginatorTemplate="{PreviousPageLink} {PageLinks} {NextPageLink}"
+                             paginatorAlwaysVisible="false"
+                             emptyMessage="${msg['es.gossan.core.generic.search.noResult']}">
+                            
+                            <p:column>
+                                <f:facet name="header">  
+                                     <h:outputText value="${msg['es.gossan.gosiblling.pr.provision.field.fecha']}" />  
+                                </f:facet>
+                                <h:outputText value="#{item.fecProvision}">
+                                    <f:convertDateTime pattern="dd/MM/yyyy HH:mm:ss"/>
+                                </h:outputText>
+                            </p:column>
+                            
+                            <p:column>
+                                <f:facet name="header">  
+                                    <h:outputText value="${msg['es.gossan.gosiblling.pr.provision.field.toperacion']}" />  
+                                </f:facet>  
+                                <ui:repeat var="ele" value="#{safeViewBean.tipoOperacion}">
+                                   <h:panelGroup rendered="#{not empty item.indAccion and ele.value == item.indAccion}">
+                                        <h:outputText value="#{ele.label}" />
+                                   </h:panelGroup>
+                                </ui:repeat>
+                            </p:column>
+                            
+                            <p:column>
+                                <f:facet name="header">  
+                                    <h:outputText value="${msg['es.gossan.gosiblling.pr.provision.field.servicio']}" />  
+                                </f:facet>
+                                <ui:repeat var="ele" value="#{safeViewBean.servicios}">
+                                   <h:panelGroup rendered="#{not empty item.codServicio and ele.id == item.codServicio}"> 
+                                        <h:outputText value="#{ele.name}" />
+                                   </h:panelGroup>
+                                </ui:repeat>
+                            </p:column>
+                            
+                            <p:column>
+                                <f:facet name="header">  
+                                     <h:outputText value="${msg['es.gossan.gosiblling.pr.provision.field.articulo']}" />  
+                                </f:facet>
+                                <h:outputText value="#{item.txtParametros}" />
+                            </p:column>
+                            
+                            <p:column>
+                                <f:facet name="header">  
+                                     <h:outputText value="${msg['es.gossan.gosiblling.pr.provision.field.estado']}" />  
+                                </f:facet>
+                                <h:outputText value="#{item.txtEstadoProvision}" />
+                            </p:column>
+                            
+                            <p:column>
+                                <f:facet name="header">  
+                                     <h:outputText value="${msg['es.gossan.gosiblling.pr.provision.op']}" />  
+                                </f:facet>
+                                <h:panelGroup layout="block">
+                                    <h:panelGroup layout="block" style="float:left; margin-right: 15px ">
+                                        <p:commandLink
+                                                    rendered="#{not empty item.indEjecucion and not (item.indEjecucion eq 0)}" 
+                                                    actionListener="#{safeViewBean.abrirEjecucion}"
+                                                    title="${msg['es.gossan.gosiblling.pr.provision.info']}"
+                                                    update=":viewSfView:panelShowEjecucion">
+                                                    <span class="ui-icon ui-icon-info"></span>
+                                                    <f:attribute name="ele" value="#{item}"/>
+                                        </p:commandLink>
+                                    </h:panelGroup>
+                                    <h:panelGroup layout="block" style="float:left;">
+                                        <p:commandLink
+                                                    rendered="#{item.boolProvision ne 1}" 
+                                                    actionListener="#{safeViewBean.preRemove}"
+                                                    title="${msg['es.gossan.gosiblling.pr.provision.elim']}"
+                                                    onclick="PF('confirmation').show()">
+                                                    <span class="ui-icon ui-icon-trash"></span>
+                                                    <f:attribute name="ele" value="#{item}"/>
+                                        </p:commandLink>
+                                    </h:panelGroup>
+                                </h:panelGroup>
+                            </p:column>
+                        </p:dataTable>
+                        <p:confirmDialog id="confirmDialog" message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
+                            header="${msg['es.gossan.core.generic.panel.confirmation.title']}" severity="alert" widgetVar="confirmation">
+                            <p:commandButton id="confirm" value="${msg['es.gossan.core.generic.si']}" update=":viewSfView:sfviewForm:listadoProvision" oncomplete="PF('confirmation').hide()"
+                                actionListener="#{safeViewBean.remove}"  process="@form" />
+                            <p:commandButton id="decline" value="${msg['es.gossan.core.generic.no']}" onclick="PF('confirmation').hide()" type="button" />
+                        </p:confirmDialog>
+                        
+                        <h:panelGroup layout="block" style="margin-top: 15px">
+                        <p:commandButton action="#{safeViewBean.volver}"
+                                        immediate="true"
+                                        process="@this"
+                                        icon="ui-icon-arrow-1-w" 
+                                        value="${msg['es.gossan.core.generic.button.back']}" />
+                        </h:panelGroup>
+                    </h:panelGroup>
+                </h:form>
+                
+                <h:panelGroup layout="block" id="panelShowEjecucion">
+                    <p:dialog 
+                        widgetVar="showEjecucion" 
+                        modal="true" width="450" resizable="false" closable="false" draggable="false"
+                        visible="#{safeViewBean.mostrarEjecucion}" 
+                        rendered="#{safeViewBean.mostrarEjecucion}" 
+                        header="${msg['es.gossan.gosiblling.pr.provision.dialog.showEjecucion.title']}">
+                        
+                        <h:panelGroup layout="block" >
+                            <h:form>
+                                <h:panelGrid columns="2" columnClasses="ancho_100, " style="height: 300px; display:block">
+                                    <h:outputText value="${msg['es.gossan.gosiblling.pr.provision.dialog.showEjecucion.field.fejecucion']}: " />
+                                    <h:outputText value="#{safeViewBean.ejecucion.fecEjecucion}">
+                                        <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                    </h:outputText>
+                                        
+                                    <h:outputText value="${msg['es.gossan.gosiblling.pr.provision.dialog.showEjecucion.field.comando']}: " />
+                                    <h:outputText value="#{safeViewBean.ejecucion.txtComando}" />
+                                    
+                                    <h:outputText value="${msg['es.gossan.gosiblling.pr.provision.dialog.showEjecucion.field.resultado']}: " />
+                                    <h:outputText value="#{safeViewBean.ejecucion.resultado}" />
+                                </h:panelGrid>
+                                <h:panelGroup layout="block" styleClass="float_right" style="clear:both">
+                                    <p:commandButton  value="${msg['es.gossan.core.generic.button.cerrar']}"
+                                                      actionListener="#{safeViewBean.cerarPopupEjecucion}" 
+                                                      onclick="PF('showEjecucion').hide();"/>
+                                </h:panelGroup>
+                            </h:form>
+                        </h:panelGroup>
+                        
+                    </p:dialog>
+                </h:panelGroup>
+            </f:subview>
+        </div>
+    </ui:define>
+</ui:composition>

@@ -1,0 +1,34 @@
+<ui:composition template="../user/home.xhtml" xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" xmlns:h="http://java.sun.com/jsf/html" xmlns:p="http://primefaces.org/ui">
+
+    <!-- Contenido principal -->
+    <ui:define name="contenido_principal">
+        <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
+        
+        <h2>Test Envio de correos</h2>
+        <p>¿Ha llegado aquí por error o no está seguro de lo que está haciendo? Le recomendamos que se informe antes de realizar la operación.</p>
+        
+        <h:form>
+            <p:panelGrid  columns="2">
+                <h:outputText value="Correo donde será enviada la prueba" />
+                <h:inputText value="#{frontEndMailBean.correoTest}" required="true"/>
+                
+                <h:outputText value="Seleccione el envio de factura a probar" />
+                <p:selectOneMenu value="#{frontEndMailBean.selected}">
+                    <f:selectItems value="#{frontEndMailBean.impresiones}" />
+                </p:selectOneMenu>
+                
+            </p:panelGrid>
+            <h:panelGroup layout="block" style="margin-top: 10px">
+                <p:commandButton update=":messages" value="Correo de error" actionListener="#{frontEndMailBean.lanzarGossanErrorMail}"/>
+                <p:commandButton update=":messages" value="Notificacion finaliazación Proceso" actionListener="#{frontEndMailBean.lanzarGossanNotifMail}"/>
+                <p:commandButton update=":messages" value="Envio Cliente buscador" actionListener="#{frontEndMailBean.lanzarClienteMailBuscador}"/>
+                <p:commandButton update=":messages" value="Envio de Alarma" actionListener="#{frontEndMailBean.lanzarClienteMailAlarma}"/>
+                <p:commandButton update=":messages" value="Envio de facturas" actionListener="#{frontEndMailBean.lanzarFacturaMail}"/>
+            </h:panelGroup>
+        </h:form>
+    </ui:define>
+
+</ui:composition>
+
+

@@ -1,0 +1,297 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:p="http://www.springframework.org/schema/p"
+    xmlns:aop="http://www.springframework.org/schema/aop" xmlns:context="http://www.springframework.org/schema/context"
+    xmlns:jee="http://www.springframework.org/schema/jee" xmlns:tx="http://www.springframework.org/schema/tx"
+    xmlns:task="http://www.springframework.org/schema/task"
+    xsi:schemaLocation="
+        http://www.springframework.org/schema/aop http://www.springframework.org/schema/aop/spring-aop-3.0.xsd
+       http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-3.0.xsd
+       http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context-3.0.xsd
+       http://www.springframework.org/schema/jee http://www.springframework.org/schema/jee/spring-jee-3.0.xsd
+       http://www.springframework.org/schema/tx http://www.springframework.org/schema/tx/spring-tx-3.0.xsd
+       http://www.springframework.org/schema/task http://www.springframework.org/schema/task/spring-task-3.0.xsd">
+
+    <!-- alternativas bonecp, c3p0 -->
+    <!-- conexión por defecto -->
+    <bean id="baseDS"
+        class="com.mchange.v2.c3p0.ComboPooledDataSource" destroy-method="close">
+        <property name="initialPoolSize"><value>${jdbc.pool.init.conn}</value></property>
+        <property name="minPoolSize"><value>${jdbc.pool.min.conn}</value></property>
+        <property name="maxPoolSize"><value>${jdbc.pool.max.conn}</value></property>
+        
+        <property name="maxConnectionAge"><value>3600</value></property>
+        <property name="preferredTestQuery"><value>SELECT 1 from dual</value></property> 
+        <property name="testConnectionOnCheckin"><value>true</value></property> 
+        <property name="idleConnectionTestPeriod"><value>200</value></property> 
+        <property name="acquireIncrement"><value>1</value></property>
+        <property name="numHelperThreads"><value>3</value></property>  <!-- 3 is default --> 
+        <property name="driverClass" value="${spring.jdbc.default.driverClassName}" />
+        <property name="maxStatements"><value>0</value></property>  <!-- 0 means: statement caching is turned off.  -->
+        <property name="connectionCustomizerClassName" value="es.gossan.core.mapper.ConnectionGosBilling" />
+        ${datasource.properties}
+        <!-- 
+        <property name="maxStatementsPerConnection"><value>10</value></property>  
+        <property name="statementCacheNumDeferredCloseThreads" value="1"/>
+         evita APPARENT DEADLOCKS 
+         -->
+    </bean>
+    
+    <bean id="def_dataSource" parent="baseDS" destroy-method="close">
+        <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
+        <property name="user" value="${spring.jdbc.default.username}" />
+        <property name="password" value="${spring.jdbc.default.password}" />
+    </bean>
+    
+    <!-- Conexión uno -->
+    <!-- 
+   <bean id="def_dataSourceUno" parent="baseDS" destroy-method="close">
+        <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
+        <property name="user" value="${spring.jdbc.uno.username}" />
+        <property name="password" value="${spring.jdbc.uno.password}" />
+    </bean>
+    -->
+    ${datasource.uno}
+    
+    
+    <!-- Conexión dos -->
+    <!-- 
+    <bean id="def_dataSourceDos" parent="baseDS" destroy-method="close">
+        <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
+        <property name="user" value="${spring.jdbc.dos.username}" />
+        <property name="password" value="${spring.jdbc.dos.password}" />
+    </bean>
+    -->
+    ${datasource.dos}
+    
+    <!-- Conexión tres -->
+    <!-- 
+    <bean id="def_dataSourceTres"
+        class="org.apache.commons.dbcp.BasicDataSource" parent="baseDS" destroy-method="close">
+        <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
+        <property name="username" value="${spring.jdbc.tres.username}" />
+        <property name="password" value="${spring.jdbc.tres.password}" />
+    </bean>
+    -->
+    ${datasource.tres}
+    
+    <!-- Conexión cuatro -->
+    <!-- 
+    <bean id="def_dataSourceCuatro" parent="baseDS" destroy-method="close">
+        <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
+        <property name="username" value="${spring.jdbc.cuatro.username}" />
+        <property name="password" value="${spring.jdbc.cuatro.password}" />
+    </bean>
+    -->
+    ${datasource.cuatro}
+    
+    <!-- Conexión cinco -->
+    <!-- 
+    <bean id="def_dataSourceCinco" parent="baseDS" destroy-method="close">
+        <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
+        <property name="username" value="${spring.jdbc.cinco.username}" />
+        <property name="password" value="${spring.jdbc.cinco.password}" />
+    </bean>
+    -->
+    ${datasource.cinco}
+    
+    <!-- Conexión seis -->
+    <!-- 
+    <bean id="def_dataSourceSeis" parent="baseDS" destroy-method="close">
+        <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
+        <property name="username" value="${spring.jdbc.seis.username}" />
+        <property name="password" value="${spring.jdbc.seis.password}" />
+    </bean>
+    -->
+    ${datasource.seis}
+    
+    <!-- Conexión siete -->
+    <!-- 
+    <bean id="def_dataSourceSiete" parent="baseDS" destroy-method="close">
+        <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
+        <property name="username" value="${spring.jdbc.siete.username}" />
+        <property name="password" value="${spring.jdbc.siete.password}" />
+    </bean>
+    -->
+    ${datasource.siete}
+    
+    <!-- Conexión ocho -->
+    <!-- 
+    <bean id="def_dataSourceOcho" parent="baseDS" destroy-method="close">
+        <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
+        <property name="username" value="${spring.jdbc.ocho.username}" />
+        <property name="password" value="${spring.jdbc.ocho.password}" />
+    </bean>
+    -->
+    ${datasource.ocho}
+    
+    <!-- Conexión nueve -->
+    <!-- 
+    <bean id="def_dataSourceNueve" parent="baseDS" destroy-method="close">
+        <property name="url" value="${spring.jdbc.default.url}" />
+        <property name="username" value="${spring.jdbc.nueve.username}" />
+        <property name="password" value="${spring.jdbc.nueve.password}" />
+    </bean>
+    -->
+    ${datasource.nueve}
+    
+    <!-- Conexión diez -->
+    <!-- 
+    <bean id="def_dataSourceDiez" parent="baseDS" destroy-method="close">
+        <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
+        <property name="username" value="${spring.jdbc.diez.username}" />
+        <property name="password" value="${spring.jdbc.diez.password}" />
+    </bean>
+    -->
+    ${datasource.diez}
+    ${datasource.once}
+    ${datasource.doce}
+    ${datasource.trece}
+    ${datasource.catorce}
+    ${datasource.quince}
+    
+    <tx:annotation-driven transaction-manager="txManager" /> 
+    <tx:annotation-driven transaction-manager="SHDtxManager" /> 
+
+    <bean id="factoryTXManager" class="es.gossan.core.spring.factory.FactoryTransactionManagerBean"/>
+    <bean id="txManager" factory-bean="factoryTXManager" factory-method="createTXManger" scope="prototype"/>
+    <bean id="factorySHDTXManager" class="es.gossan.core.spring.factory.FactoryTransactionManagerBean"/>
+    <bean id="SHDtxManager" factory-bean="factorySHDTXManager" factory-method="createTXManger" scope="prototype"/>
+    
+    <bean id="txmdef"
+        class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
+        lazy-init="false">
+        <property name="dataSource" ref="def_dataSource" />
+    </bean>
+    
+<!--     <bean id="txIndexManager" -->
+<!--         scope="prototype"  -->
+<!--         class="org.springframework.jdbc.datasource.DataSourceTransactionManager"> -->
+<!--         <property name="dataSource" ref="def_dataSource" /> -->
+<!--         la clase MapperBean se encarga informar de forma correcta la transacción -->
+<!--     </bean> -->
+
+    <bean id="sqlSessionFactory" class="org.mybatis.spring.SqlSessionFactoryBean">
+        <property name="dataSource" ref="def_dataSource" />
+        <property name="mapperLocations" value="classpath:es/gossan/gosbilling/mappers/**/*.xml" />
+        <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+    </bean>
+
+    
+    <!-- session factory uno -->
+    <!-- 
+    <bean id="sqlSessionFactoryUno" class="org.mybatis.spring.SqlSessionFactoryBean">
+        <property name="dataSource" ref="def_dataSourceUno" />
+        <property name="mapperLocations" value="classpath:es/gossan/gosbilling/mappers/**/*.xml" />
+        <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+    </bean>
+    -->
+    ${sqlSession.uno}
+    
+    <!-- session factory dos -->
+    <!-- 
+    <bean id="sqlSessionFactoryDos" class="org.mybatis.spring.SqlSessionFactoryBean">
+        <property name="dataSource" ref="def_dataSourceDos" />
+        <property name="mapperLocations" value="classpath:es/gossan/gosbilling/mappers/**/*.xml" />
+        <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+    </bean>
+    -->
+    ${sqlSession.dos}
+    
+    <!-- session factory tres -->
+    <!-- 
+    <bean id="sqlSessionFactoryTres" class="org.mybatis.spring.SqlSessionFactoryBean">
+        <property name="dataSource" ref="def_dataSourceTres" />
+        <property name="mapperLocations" value="classpath:es/gossan/gosbilling/mappers/**/*.xml" />
+        <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+    </bean>
+    -->
+    ${sqlSession.tres}
+    
+    <!-- session factory Cuatro -->
+    <!-- 
+    <bean id="sqlSessionFactoryCuatro" class="org.mybatis.spring.SqlSessionFactoryBean">
+        <property name="dataSource" ref="def_dataSourceCuatro" />
+        <property name="mapperLocations" value="classpath:es/gossan/gosbilling/mappers/**/*.xml" />
+        <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+    </bean>
+    -->
+    ${sqlSession.cuatro}
+    
+    
+    <!-- session factory cinco -->
+    <!-- 
+    <bean id="sqlSessionFactoryCinco" class="org.mybatis.spring.SqlSessionFactoryBean">
+        <property name="dataSource" ref="def_dataSourceCinco" />
+        <property name="mapperLocations" value="classpath:es/gossan/gosbilling/mappers/**/*.xml" />
+        <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+    </bean>
+     -->
+    ${sqlSession.cinco}
+    
+    <!-- session factory seis -->
+    <!-- 
+    <bean id="sqlSessionFactorySeis" class="org.mybatis.spring.SqlSessionFactoryBean">
+        <property name="dataSource" ref="def_dataSourceSeis" />
+        <property name="mapperLocations" value="classpath:es/gossan/gosbilling/mappers/**/*.xml" />
+        <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+    </bean>
+     -->
+    ${sqlSession.seis}
+    
+    <!-- session factory siete -->
+    <!-- 
+    <bean id="sqlSessionFactorySiete" class="org.mybatis.spring.SqlSessionFactoryBean">
+        <property name="dataSource" ref="def_dataSourceSiete" />
+        <property name="mapperLocations" value="classpath:es/gossan/gosbilling/mappers/**/*.xml" />
+        <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+    </bean>
+     -->
+     ${sqlSession.siete}
+     
+    
+    <!-- session factory ocho -->
+    <!-- 
+    <bean id="sqlSessionFactoryOcho" class="org.mybatis.spring.SqlSessionFactoryBean">
+        <property name="dataSource" ref="def_dataSourceOcho" />
+        <property name="mapperLocations" value="classpath:es/gossan/gosbilling/mappers/**/*.xml" />
+        <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+    </bean>
+     -->
+     ${sqlSession.ocho}
+     
+    
+    <!-- session factory nueve -->
+    <!-- 
+    <bean id="sqlSessionFactoryNueve" class="org.mybatis.spring.SqlSessionFactoryBean">
+        <property name="dataSource" ref="def_dataSourceNueve" />
+        <property name="mapperLocations" value="classpath:es/gossan/gosbilling/mappers/**/*.xml" />
+        <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+    </bean>
+     -->
+     ${sqlSession.nueve}
+    
+    <!-- session factory diez -->
+    <!-- 
+    <bean id="sqlSessionFactoryDiez" class="org.mybatis.spring.SqlSessionFactoryBean">
+        <property name="dataSource" ref="def_dataSourceDiez" />
+        <property name="mapperLocations" value="classpath:es/gossan/gosbilling/mappers/**/*.xml" />
+        <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+    </bean>
+    -->
+    ${sqlSession.diez}
+    ${sqlSession.once}
+    ${sqlSession.doce}
+    ${sqlSession.trece}
+    ${sqlSession.catorce}
+    ${sqlSession.quince}
+    
+<!-- Data sources bbdd de usuarios. -->
+    <bean id="securityDataSource" class="org.springframework.jdbc.datasource.DriverManagerDataSource">
+        <property name="driverClassName" value="${spring.jdbc.user.db.driverClassName}" />
+        <property name="url" value="${spring.jdbc.user.db.url}" />
+        <property name="username" value="${spring.jdbc.user.db.username}" />
+        <property name="password" value="${spring.jdbc.user.db.password}" />
+    </bean>
+
+</beans>

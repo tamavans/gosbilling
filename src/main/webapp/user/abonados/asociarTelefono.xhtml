@@ -1,0 +1,81 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets" 
+    xmlns:f="http://java.sun.com/jsf/core"
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui" 
+    xmlns:c="http://java.sun.com/jsp/jstl/core">
+
+    <p:dialog id="popupAsociarTelefono" 
+        header="${msg['es.gossan.gosbilling.cc.abonados.asociar.telefono.titulo']}" 
+        visible="#{asociarTelefono.visible}" 
+        widgetVar="popupAsociarTelef" 
+        modal="true" 
+
+        draggable="false" 
+        resizable="false">
+        
+        <h:form onkeypress="return checkEnter(event)">
+            <h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.asociar.telefonos.disponibles']}" />
+            
+            <p:selectOneMenu value="#{asociarTelefono.seleccionado}">
+                <f:selectItems value="#{asociarTelefono.articuloSeleccionables}" var="ele" 
+                                itemLabel="#{ele.name} - #{ele.txtMarca} - #{ele.txtModelo}"
+                                itemValue="#{ele.id}"/>
+                <p:ajax update="listAsociarArticulos" listener="#{asociarTelefono.hanldeSelectedItem}"/>
+            </p:selectOneMenu>
+        
+            <h:panelGroup  id="listAsociarArticulos" layout="block" style="margin-top: 15px;">
+                <h:outputText value="#{asociarTelefono.selectedRed.txtAtributo} ( #{asociarTelefono.selectedRed.stock.almacen.name} ) " 
+                            rendered="#{not empty asociarTelefono.selectedRed and asociarTelefono.modoReducido}"/>
+                <h:outputText value="#{msg['es.gossan.core.generic.search.noResult']}" 
+                            rendered="#{empty asociarTelefono.selectedRed and asociarTelefono.modoReducido}"/>
+                            
+                <p:dataTable 
+                            var="item" value="#{asociarTelefono.list}"
+                            rendered="#{not empty asociarTelefono.list and not asociarTelefono.modoReducido}" 
+                            styleClass="separartor_10" 
+                            paginatorAlwaysVisible="false" 
+                            paginator="true" rows="9" 
+                            paginatorPosition="bottom" 
+                            paginatorTemplate="{PreviousPageLink} {PageLinks} {NextPageLink}"
+                            currentPageReportTemplate="{currentPage}/{totalPages}"
+                            selection="#{asociarTelefono.selected}" 
+                            rowKey="#{item.codSeq}"
+                            selectionMode="single" 
+                            filteredValue="#{asociarTelefono.filterValue}"
+                            emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}">
+                            
+                    <p:column headerText="${msg['es.gossan.gosbilling.cc.abonados.asociar.telefonos.field.telefono']}"
+                                filterBy="#{item.txtAtributo}"   
+                                filterMatchMode="contains">  
+                        <h:outputText value="#{item.txtAtributo}" /> 
+                    </p:column>
+                    
+                    <p:column headerText="${msg['es.gossan.gosbilling.cc.abonados.asociar.telefonos.field.almacen']}"
+                                filterBy="#{item.stock.almacen.name}"   
+                                filterMatchMode="contains">  
+                        <h:outputText value="#{item.stock.almacen.name}" /> 
+                    </p:column>  
+                </p:dataTable>
+            </h:panelGroup>
+            
+            
+            <h:panelGroup layout="block" styleClass="float_right">
+                <p:commandButton value="#{msg['es.gossan.gosbilling.cc.abonados.asociar.telefonos.btn.asociar']}" 
+                                actionListener="#{asociarTelefono.seleccionar}" 
+                                oncomplete="handleRequestAsociarTelef(xhr, status, args)"
+                                styleClass="separartor_10 separartor_bajo_10"
+                                update=":growl, :formCU:tabAbonado:pabdatagrid"
+                                icon="ui-icon-check" />
+                                    
+                <script type="text/javascript">
+                   function handleRequestAsociarTelef(xhr, status, args) {
+                      if (args.success) {
+                          PF('popupAsociarTelef').hide();
+                      }
+                   }
+                </script>
+            </h:panelGroup> 
+        </h:form>
+    </p:dialog>
+</ui:composition>

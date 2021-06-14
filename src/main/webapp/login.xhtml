@@ -1,0 +1,24 @@
+<ui:composition template="layout/template-view.xhtml"
+    xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core"
+    xmlns:h="http://java.sun.com/jsf/html"
+    xmlns:p="http://primefaces.org/ui">
+
+
+<!-- DEFINICION MENU SUPERIOR -->
+    <ui:define name="menu_principal">
+    </ui:define>
+    
+    <ui:define name="centro">
+        <f:metadata>
+            <f:viewAction action="#{sessionController.redirect()}"/>
+        </f:metadata>
+        
+        <p:growl id="growl" showDetail="true" life="3000" showSummary="false" />
+        <ui:include src="layout/login-form.xhtml" />
+        
+    </ui:define>
+    
+
+</ui:composition>

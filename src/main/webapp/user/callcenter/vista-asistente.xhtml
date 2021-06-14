@@ -1,0 +1,147 @@
+<ui:composition template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core"
+    xmlns:gos="http://java.sun.com/jsf/composite/components/clientes">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+        <div class="contenido_principal">
+        
+            <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
+            <script type="text/javascript">
+                $( window ).unload(function() {
+                    return confirm("Seguro que desea cancelar el trabajo ? ");
+                });
+            </script>
+            
+            <f:subview id="screenAssist" rendered="#{not empty viewAsistente.asistente}">
+                <H2>#{viewAsistente.asistente.txtNombre}</H2>
+                
+                <h:form>
+                    <h:panelGroup layout="block" style="margin-bottom: 15px">
+                         <p:accordionPanel activeIndex="">
+                            <p:tab title="#{viewAsistente.cliente.id} - #{viewAsistente.cliente.name}" >
+                                <gos:vercliente bean="#{viewAsistente.cliente}"  
+                                            showActions="false" />
+                            </p:tab>
+                         </p:accordionPanel>
+                    </h:panelGroup>
+                </h:form>
+                <h:form>
+                    <h:panelGrid columns="1"  width="100%">
+                    
+                        <h:panelGroup layout="block" id="urlExterna" 
+                            rendered="#{not empty viewAsistente.view.pantalla.url
+                                            and not viewAsistente.finalizar and not viewAsistente.cerrar }">
+                            <iframe src="#{viewAsistente.view.pantalla.url}" 
+                              width="100%" height="500px" scrolling="auto" frameborder="1">
+                              <p>Error al cargar datos externos.</p>
+                            </iframe>
+                        </h:panelGroup>
+                        
+                        <h:panelGroup layout="block">
+                            <p>
+                                <span class="resaltar">${msg['es.gossan.gosbilling.editar.pantalla.asistente.comunicacion']}: </span>
+                                <h:outputText value="#{viewAsistente.view.pantalla.txtComunicacion}"/>
+                             </p>
+                        </h:panelGroup>
+                        
+                        <h:panelGroup layout="block" id="pregunta"  
+                            rendered="#{empty viewAsistente.view.pantalla.url
+                                        and not viewAsistente.finalizar and not viewAsistente.cerrar}">
+                            <h:outputText value="#{viewAsistente.view.pantalla.txtNombre}" styleClass="resaltar"/>
+                        </h:panelGroup>
+                        
+                        <h:panelGroup layout="block" id="acciones"  
+                            rendered="#{empty viewAsistente.view.pantalla.url
+                                            and not viewAsistente.finalizar and not viewAsistente.cerrar}">
+                            <p:selectOneRadio id="actionRadio" value="#{viewAsistente.view.selectedId}" layout="custom">
+                                <f:selectItems var="item" value="#{viewAsistente.view.pantalla.acciones}"
+                                                itemLabel="#{item.txtNombre}" itemValue="#{item.id}"/>
+                            </p:selectOneRadio>
+                            
+                            <h:panelGrid columns="3" cellpadding="5">
+                                <c:forEach var="item" items="#{viewAsistente.view.pantalla.acciones}" varStatus="status">
+                                    <p:radioButton for="actionRadio" itemIndex="#{status.index}" />
+                                    <h:outputLabel value="#{item.txtNombre}" />
+                                    <h:outputText value="" rendered="#{empty item.indTexto or item.indTexto ne 1}"/>
+                                    <p:inputTextarea rows="2"
+                                                     cols="100"
+                                                     value="#{item.txtValor}"
+                                                     rendered="#{not empty item.indTexto and item.indTexto eq 1}"/>
+                                </c:forEach>
+                            </h:panelGrid>
+                        </h:panelGroup>
+                        
+                        
+                        <h:panelGroup layout="block" id="finalizarAsistente"  
+                            rendered="#{viewAsistente.finalizar and not viewAsistente.cerrar}">
+                            <h:panelGrid columns="1">
+                                <h:outputText value="${msg['es.gossan.gosbilling.view.asistente.problema.resuelto']}" styleClass="resaltar"/>
+                                
+                                <p:selectOneButton value="#{viewAsistente.resultado}">
+                                    <f:selectItems value="#{viewAsistente.estados}"/>
+                                </p:selectOneButton>
+                                <!-- 
+                                <p:selectOneMenu value="#{viewAsistente.resultado}" styleClass="width_combo_force" >
+                                    <f:selectItems value="#{viewAsistente.estados}"/>
+                                </p:selectOneMenu>
+                                 -->
+                            </h:panelGrid>
+                        </h:panelGroup>
+                        
+                        <h:panelGroup layout="block" id="cerrarAsistente"  
+                            rendered="#{viewAsistente.cerrar}">
+                            <h:outputText value="Ticket: #{viewAsistente.incidenciapaso.incidencia.id}" styleClass="resaltar"/>
+                        </h:panelGroup>
+                        
+                        <h:panelGroup layout="block" style="margin-top:20px;">
+                            <hr />
+                            <h:panelGroup layout="block" style="float:left">
+                                <p:commandButton value="${msg['es.gossan.core.generic.button.cancel']}"
+                                        onclick="PF('cancelConfirm').show()"
+                                        rendered="#{not viewAsistente.cerrar}"/>
+                            </h:panelGroup>
+                            <h:panelGroup layout="block" style="float:right">
+                                <p:commandButton value="${msg['es.gossan.core.generic.button.anterior']}"
+                                                    disabled="#{not viewAsistente.atras}"
+                                                    actionListener="#{viewAsistente.atras}"
+                                                    rendered="#{not viewAsistente.cerrar}"
+                                                    update="@form"/>
+                                <p:commandButton value="${msg['es.gossan.core.generic.button.siguiente']}"
+                                                    actionListener="#{viewAsistente.siguiente}"
+                                                    rendered="#{not viewAsistente.finalizar and not viewAsistente.cerrar}"
+                                                    update="@form" />
+                                <p:commandButton value="${msg['es.gossan.core.generic.button.finish']}" 
+                                                    actionListener="#{viewAsistente.finalizar}"
+                                                    rendered="#{viewAsistente.finalizar and not viewAsistente.cerrar}"
+                                                    update="@form" />
+                                <p:commandButton value="${msg['es.gossan.core.generic.button.cerrar']}" 
+                                                    action="/user/clientes/buscar-clientes?faces-redirect=true&amp;cc=1"
+                                                    rendered="#{viewAsistente.cerrar}" />
+                            </h:panelGroup>
+                        </h:panelGroup>
+                    </h:panelGrid>
+                
+                    
+                    <p:confirmDialog id="cancelDialog" 
+                            message="${msg['es.gossan.core.generic.panel.confirmation.cancel']}"
+                            header="${msg['es.gossan.core.generic.panel.confirmation.cancel.title']}" 
+                            severity="alert" 
+                            widgetVar="cancelConfirm">
+                            <p:commandButton id="confirm" value="${msg['es.gossan.core.generic.si']}" 
+                                action="/user/clientes/buscar-clientes?faces-redirect=true&amp;cc=1" />
+                            <p:commandButton id="decline" value="${msg['es.gossan.core.generic.no']}" 
+                                    onclick="PF('cancelConfirm').hide()" type="button" />
+                    </p:confirmDialog>
+                </h:form>
+            </f:subview>
+
+        </div>
+    </ui:define>
+</ui:composition>
+

@@ -1,0 +1,147 @@
+@CHARSET "UTF-8";
+
+/** BODY **/
+body {
+     font-family: 'Open Sans', 'Architects Daughter', Verdana, Arial, sans-serif;
+    font-size: 13px;
+    letter-spacing: 1px;
+}
+
+
+/*** OVERRIDE ***/
+.ui-widget  {
+font-family: 'Open Sans', 'Architects Daughter' ;    
+}
+
+
+
+/** GENERAL **/
+.alertTxt {
+    color: red !important;
+}
+.alertBLUETxt {
+    color: #0275d8;
+}
+
+.rojo_true{
+    color: red !important;
+}
+
+h3.tituloRojo {
+    color: red !important;
+}
+
+.resaltar {
+    font-weight:bold;
+}
+
+.centrarTexto {
+    text-align: center;
+}
+
+.nota_descriptiva {
+    text-align: justify;
+    font-style: italic;
+    text-indent: 15px;
+    display: block;
+}
+
+.justificarTexto {
+    text-align: justify;
+}
+
+.texto_derecha {
+    text-align: right;
+}
+
+.campo_obligatorio {
+    font-weight:bold;
+}
+
+.salto_linea{
+    white-space: normal !important;
+}
+
+.cursiva {
+    font-style: italic;
+}
+
+.tachado {
+    text-decoration:line-through;
+    color: #f0ad4e;
+}
+
+
+p.nota {
+        font-style: italic;
+        font-size: 0.9em;
+}
+
+.aviso-info-sistema-0 {
+    color: #5bc0de;
+    text-align: center;
+}
+
+.aviso-info-sistema-1 {
+    color: #5cb85c; 
+    text-align: center;
+}
+
+.aviso-info-sistema-2 {
+    color: #f0ad4e;
+    text-align: center;
+}
+
+.aviso-info-sistema-3 {
+    color: #c9302c;
+    text-align: center;
+}
+
+.txt-aviso-info-sistema-2 {
+    color: #f0ad4e;
+}
+
+.txt-aviso-info-sistema-3 {
+    color: #c9302c;
+}
+
+/** Text Colors https://getbootstrap.com/docs/4.0/utilities/colors/ **/
+.text-primary {
+    color: #007bff !important;
+}
+
+.text-secondary {
+    color: #6c757d !important;
+}
+
+.text-success {
+    color: #28a745 !important;
+}
+
+.text-danger {
+    color: #dc3545 !important;
+}
+
+.text-warning {
+    color: #ffc107 !important;
+}
+
+.text-info {
+    color: #17a2b8 !important;
+}
+
+.text-light {
+    color: #f8f9fa !important;
+}
+
+.text-dark {
+    color: #343a40 !important;
+}
+
+.text-muted {
+    color: #6c757d !important;
+}
+
+.text-white {
+    color: #fff !important;
+}

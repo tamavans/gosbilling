@@ -1,0 +1,158 @@
+<ui:composition template="../../layout/template-view.xhtml" xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core" 
+    xmlns:gos="http://java.sun.com/jsf/composite/components/clientes">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+        <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
+                
+        <f:subview id="viewFAbonadoRaiz" rendered="#{not empty facturaAbonoBean.dto}">
+            
+            <div class="contenido_principal" style="min-height: 750px">
+                
+                <h2><h:outputText value="${msg['es.gossan.gosbilling.bi.factura.abono.title']}" /></h2>
+            
+                <div style="width: 100%; clear: both;" class="ui-fluid">
+                    <h:form id="cuForm">
+                        <p:panelGrid columns="2" columnClasses="column_25, column_75" styleClass="tabla_100">
+                        
+                            <h:outputText value="${msg['es.gossan.gosbilling.bi.factura.abono.field.nombre']}" />
+                            <h:outputText value="#{facturaAbonoBean.cliente.txtNombre}" />
+                            
+                            <h:outputText value="${msg['es.gossan.gosbilling.bi.factura.abono.field.primerApel']}" />
+                            <h:outputText value="#{facturaAbonoBean.cliente.txtApellido}" />
+                            
+                            <h:outputText value="${msg['es.gossan.gosbilling.bi.factura.abono.field.segundoApel']}" />
+                            <h:outputText value="#{facturaAbonoBean.cliente.txtLastApellido}" />
+                            
+                            <h:outputText value="${msg['es.gossan.gosbilling.bi.factura.abono.field.nifcif']}" />
+                            <h:outputText value="#{facturaAbonoBean.cliente.txtIndfiscal}" />
+                            
+                            <h:outputText value="${msg['es.gossan.gosbilling.bi.factura.abono.field.direccion']}" />
+                            <h:panelGroup>
+                                <pre><h:outputText value="#{facturaAbonoBean.direccion}" converter="es.gossan.converter.DireccionCC" /></pre>
+                            </h:panelGroup>
+                            
+                            <h:outputText value="${msg['es.gossan.gosbilling.bi.factura.abono.field.fpago']}" />
+                            <h:outputText value="#{facturaAbonoBean.formaPago} - #{facturaAbonoBean.dto.txtNumformatopago}" />
+                            
+                            <h:outputText value="${msg['es.gossan.gosbilling.bi.factura.abono.field.catImp']}" />
+                            <h:outputText value="#{facturaAbonoBean.dto.catImpositiva.name}" />
+                            
+                            <h:outputText value="${msg['es.gossan.gosbilling.bi.factura.inmediata.field.numdiasvenc']}" />
+                            <h:inputText value="#{facturaAbonoBean.cliente.numDiasvenc}" />
+                            <!-- h:outputText value="#{facturaAbonoBean.dto.}" / -->
+                                                        
+                            <h:outputText value="${msg['es.gossan.gosbilling.bi.factura.abono.field.fechav']}"
+                                rendered="#{facturaAbonoBean.fechaAbono}" />
+                            <p:calendar  locale="#{localeManager.language}"  value="#{facturaAbonoBean.dto.fecEmision}" 
+                                         showOn="button" pattern="dd/MM/yyyy" styleClass="ancho_fecha_100"
+                                         rendered="#{facturaAbonoBean.fechaAbono}" />
+                            
+                            <h:outputText value="${msg['es.gossan.gosbilling.bi.factura.abono.field.imprimir']}" />
+                            <h:outputText value="${msg['es.gossan.core.generic.si']}" rendered="#{not empty facturaAbonoBean.dto.indImpresion and facturaAbonoBean.dto.indImpresion ge 1}" />
+                            <h:outputText value="${msg['es.gossan.core.generic.no']}" rendered="#{empty facturaAbonoBean.dto.indImpresion || facturaAbonoBean.dto.indImpresion == 0}" />
+
+                        </p:panelGrid>  
+                        
+                        <p:dataTable id="dataItems" var="item" value="#{facturaAbonoBean.dto.conceptos}" styleClass="separartor_10" 
+                                emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}" reflow="true">  
+                            <p:column headerText="${msg['es.gossan.gosbilling.bi.factura.abono.list.concepto.concepto']}">
+                                <p:inputText maxlength="600"
+                                            id="conceptoEditable" value="#{item.desConcepto}" 
+                                            rendered="#{not empty item.tipConcepto and item.tipConcepto eq 3 and ( empty  item.optTrafico or item.optTrafico ne 1)  }" />  
+                                <h:outputText value="#{item.desConcepto}"  rendered="#{not ( not empty item.tipConcepto and item.tipConcepto eq 3 and ( empty  item.optTrafico or item.optTrafico ne 1)  )}"/>
+                            </p:column>  
+                      
+                            <p:column headerText="${msg['es.gossan.gosbilling.bi.factura.abono.list.concepto.precio']}" styleClass="texto_numerico ancho_150" >  
+                                <h:outputText value="#{item.impFacturable}">
+                                    <f:converter converterId="es.gossan.converter.cinco.decimales" />
+                                </h:outputText>  
+                            </p:column>  
+                      
+                            <p:column headerText="${msg['es.gossan.gosbilling.bi.factura.abono.list.concepto.abono']}"  styleClass="ancho_150">
+                                <h:panelGroup layout="block" rendered="#{item.tipConcepto == 3}" >
+                                    <p:commandButton icon="ui-icon-carat-1-e" 
+                                        update=":growl,:viewFAbonadoRaiz:cuForm:dataItems" 
+                                        process="@this, conceptoEditable" immediate="true" actionListener="#{facturaAbonoBean.moverAbono}"
+                                        style="margin-right:15px; width: 30px">
+                                        <f:attribute name="ele" value="#{item}"/>
+                                    </p:commandButton>
+                                    <h:inputText value="#{item.abono}" styleClass="texto_numerico ancho_65" label="#{item.desConcepto}" onkeyup="cambiarPuntosPorComa(this);">
+                                        <f:converter converterId="es.gossan.converter.cinco.decimales" />
+                                        <p:ajax update="@this"/>
+                                    </h:inputText>
+                                </h:panelGroup>
+                            </p:column>
+                        </p:dataTable>
+                        
+                        
+                        <div class="float_left separartor_10">
+                            <p:panelGrid columns="2">
+                                <h:outputText value="${msg['es.gossan.gosbilling.bi.factura.abono.field.total']}" styleClass="ancho_100" style="display:block;" />
+                                <h:outputText value="#{facturaAbonoBean.dto.totFactura}" styleClass="ancho_100 texto_numerico" style="display:block;">
+                                    <f:converter converterId="es.gossan.converter.dos.decimales" />
+                                </h:outputText>
+                            </p:panelGrid>
+                        </div>
+                        
+                        <div class="float_left separartor_10" style="clear:both;">
+                            <h:panelGrid columns="3" styleClass="noBorder">
+                                
+                                <p:commandButton value="#{msg['es.gossan.core.generic.button.back']}" action="#{facturaAbonoBean.volver}" styleClass="separartor_bajo_10"
+                                    icon="ui-icon-arrow-1-w" immediate="true"/>
+                                    
+                                <p:commandButton value="#{msg['es.gossan.core.generic.button.send']}" action="#{facturaAbonoBean.enviar}" styleClass="separartor_bajo_10"
+                                    icon="ui-icon-check" update=":growl,@form" process="@form" />
+                                    
+                                <p:ajaxStatus style="width:16px;height:16px; margin-top: -20px" id="ajaxStatusPanel">
+                                    <f:facet name="start">
+                                        <h:graphicImage value="/img/ajax-loader.gif" />
+                                    </f:facet>
+                                
+                                    <f:facet name="complete">
+                                        <h:outputText value="" />
+                                    </f:facet>
+                                </p:ajaxStatus>
+                            </h:panelGrid>
+                        </div>
+                    </h:form>
+                </div>
+                
+            </div>
+            
+            <h:panelGroup id="popupCarga" layout="block">
+                    <p:dialog
+                            modal="true" width="400" resizable="false" closable="false" draggable="false"
+                            header="${msg['es.gossan.gosbilling.bi.factura.inmediata.arrancar.proceso.title']}"
+                            widgetVar="wvDialogCargar"
+                            rendered="#{not facturaAbonoBean.procesoActivo}"
+                            visible="true">
+                            
+                            <h:panelGrid columns="2">
+                                <h:graphicImage value="/img/ajax-loader.gif" />
+                                <h:outputText value="${msg['es.gossan.gosbilling.bi.factura.inmediata.arrancar.proceso.cargando']}" />
+                            </h:panelGrid>
+                            
+                            <p:commandButton
+                                styleClass="wcmbtton"
+                                style="display:none;" 
+                                value="carga"
+                                oncomplete="handleBtnProcess(xhr, status, args)"
+                                actionListener="#{facturaAbonoBean.arrancarProceso}" 
+                                        update=":growl"
+                                />
+                            <script type="text/javascript">
+                               jQuery('.wcmbtton').click();
+                               function handleBtnProcess (xhr, status, args){
+                                  PF('wvDialogCargar').hide();
+                               }
+                            </script>
+                    </p:dialog>
+            </h:panelGroup>
+        
+        </f:subview>
+    </ui:define>
+</ui:composition>

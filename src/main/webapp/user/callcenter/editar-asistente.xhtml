@@ -1,0 +1,83 @@
+<ui:composition template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core"
+    xmlns:gos="http://java.sun.com/jsf/composite/components/clientes">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+        <div class="contenido_principal">
+            <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
+        </div>
+        
+        <h:panelGroup layout="block"
+            rendered="#{editarAsistente.alta}">
+            <h2>${msg['es.gossan.gosbilling.editar.asistente.title.alta']}</h2>
+        </h:panelGroup>
+        
+        <h:panelGroup layout="block"
+            rendered="#{not editarAsistente.alta}">
+            <h2>${msg['es.gossan.gosbilling.editar.asistente.title.editar']}</h2>
+        </h:panelGroup>
+        
+        <h:panelGroup layout="block" style="margin-top: 15px;">
+            <h:form id="formCU">
+                <p:panelGrid columns="2">
+                    <h:outputText value="${msg['es.gossan.gosbilling.editar.asistente.nombre']}" styleClass="campo_obligatorio" />
+                    <p:inputText  value="#{editarAsistente.dto.txtNombre}" maxlength="200"/>
+                    
+                    <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.resultado']}" />
+                    <p:selectOneMenu value="#{editarAsistente.dto.incResultado}" styleClass="width_300_combo_force">
+                        <f:selectItems value="#{editarAsistente.resultados}" />
+                    </p:selectOneMenu>
+                    
+                    <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.tipo.trabajo']}"  />
+                    <p:selectOneMenu value="#{editarAsistente.dto.incTrabajo}" styleClass="width_300_combo_force">
+                        <f:selectItems value="#{editarAsistente.trabajos}" />
+                    </p:selectOneMenu>
+                    
+                    <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.prioridad']}"  />
+                    <p:selectOneMenu value="#{editarAsistente.dto.incPrioridad}" styleClass="width_300_combo_force"> 
+                        <f:selectItems value="#{editarAsistente.prioridades}" />
+                    </p:selectOneMenu>
+                    
+                    <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.razon.incidencia']}"  />
+                    <p:selectOneMenu value="#{editarAsistente.dto.incTipo}" styleClass="width_300_combo_force"> 
+                        <f:selectItems value="#{editarAsistente.tipos}" />
+                    </p:selectOneMenu>
+                    
+                    <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.asignacion']}" />
+                    <h:panelGroup>
+                        <p:dataTable var="item" value="#{editarAsistente.asignaciones}"
+                                     emptyMessage="${msg['es.gossan.core.generic.search.sinDatos']}"
+                                     selection="#{editarAsistente.asigSelected}" rowKey=" #{item.id}" style="width: 100%">
+                                       
+                                <p:column selectionMode="multiple" width="18"  />  
+                                <p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.asignaciones.tecnicos']}">
+                                    #{item.name}  
+                                </p:column>  
+                                <p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.asignaciones.mail']}">  
+                                    <center>#{item.email}</center>  
+                                </p:column>  
+                        </p:dataTable> 
+                    </h:panelGroup>
+                    
+                    
+                </p:panelGrid>
+                
+                <h:panelGroup layout="block" style="margin-top: 15px; float: right;">
+                    <p:commandButton action="#{editarAsistente.cancelar}" value="${msg['es.gossan.core.generic.button.cancel']}" 
+                            update=":messages, :growl" />
+                    <p:commandButton action="#{editarAsistente.guardar}" value="${msg['es.gossan.core.generic.button.save']}" 
+                            update=":messages, :growl" />
+                </h:panelGroup>
+                
+            </h:form>
+        </h:panelGroup>
+        
+    </ui:define>
+</ui:composition>
+

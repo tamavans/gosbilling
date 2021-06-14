@@ -1,0 +1,63 @@
+<ui:composition template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:gos="http://java.sun.com/jsf/composite/components/facturacion"
+    xmlns:sec="http://www.springframework.org/security/tags">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+        <div class="contenido_principal">
+        	<h2>${msg['es.gossan.gosbilling.mk.comercial.manager.penalizaciones.title']}</h2>
+            <p:growl id="growl" showDetail="true" life="3000" showSummary="false" />
+
+            <h:form id="formPage">
+            	<p:panelGrid columns="2" layout="grid">
+            	
+            		<h:outputText value="${msg['es.gossan.gosbilling.mk.comercial.manager.penalizaciones.field.nombre']}"/>
+            		<p:inputText value="#{penalizacionCCBean.dto.name}" maxlength="50"/>
+            		
+            		<h:outputText value="${msg['es.gossan.gosbilling.mk.comercial.manager.penalizaciones.field.concepto']}"/>
+            		<h:panelGroup layout="block">
+            			<p:commandButton icon="ui-icon-search"  actionListener="#{penalizacionCCBean.abrirBuscadorConceptos}" 
+                                            update=":growl,:popupConceptos" 
+                                            ajax="true"
+                                            type="submit">
+                        	<f:attribute name="ele" value="#{item}"/>
+                        </p:commandButton>
+                        <h:outputText value=" #{penalizacionCCBean.concepto.name}" rendered="#{not empty penalizacionCCBean.concepto}"/>
+            		</h:panelGroup>
+            		
+            		<h:outputText value="${msg['es.gossan.gosbilling.mk.comercial.manager.penalizaciones.field.importe']}"/>
+	            	<p:inputText value="#{penalizacionCCBean.dto.numImporte}"/>
+            		
+            		<h:outputText value="${msg['es.gossan.gosbilling.mk.comercial.manager.penalizaciones.field.duracion']}"/>
+            		<h:panelGrid columns="2" style="margin-left: -3px">
+            			<p:inputText value="#{penalizacionCCBean.dto.numDuracion}"/>
+            			<p:selectOneMenu value="#{penalizacionCCBean.dto.indTipo}">
+            				<f:selectItem itemLabel="${msg['es.gossan.gosbilling.mk.comercial.manager.penalizaciones.field.duracion.tipo_0']}" itemValue="0"/>
+            				<f:selectItem itemLabel="${msg['es.gossan.gosbilling.mk.comercial.manager.penalizaciones.field.duracion.tipo_1']}" itemValue="1"/>
+            			</p:selectOneMenu>
+            		</h:panelGrid>
+            		
+            	</p:panelGrid>
+            	
+            	<h:panelGroup layout="block" styleClass="botonera">
+            		<p:commandButton value="${msg['es.gossan.core.generic.button.save']}" action="#{penalizacionCCBean.guardar()}"  icon="ui-icon-disk" />
+            		<p:commandButton value="${msg['es.gossan.core.generic.fileup.cancel']}" action="#{penalizacionCCBean.cancelar()}" icon="ui-icon-cancel"  />
+            	</h:panelGroup>
+            	
+            </h:form>
+            
+              
+            <h:panelGroup id="popupConceptos">
+                    <gos:popupconcepto update=":formPage" />
+            </h:panelGroup>
+            
+        </div>
+    </ui:define>
+
+</ui:composition>
+

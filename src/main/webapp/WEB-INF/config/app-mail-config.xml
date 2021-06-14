@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans" 
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:context="http://www.springframework.org/schema/context"
+    xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+                        http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context-3.0.xsd"
+    >
+ 
+
+<!-- bean de comunicación con el usuario -->
+<!-- 
+    -->
+    <bean id="mailSender" class="org.springframework.mail.javamail.JavaMailSenderImpl">
+        <property name="host" value="${goss.app.email.host}" />
+        <property name="username" value="${goss.app.email.usr}" />
+        <property name="password" value="${goss.app.email.pass}" />
+        <property name="port" value="${goss.app.email.port}" />
+        ${goss.app.email.extra}
+    </bean>
+    
+    <!-- bean uso comunicación con el cliente de la aplicación -->
+    <!-- no podemos tirar de esta configuración estática. se creará en el init en función de los parametros de gs_param 
+    <bean id="clienteMailSender"  class="org.springframework.mail.javamail.JavaMailSenderImpl">
+        <property name="host"      value="${goss.app.cliente.email.host}" />
+        <property name="port"      value="${goss.app.cliente.email.port}" />
+        <property name="username"  value="${goss.app.cliente.email.usr}" />
+        <property name="password"  value="${goss.app.cliente.email.pass}" />
+        <property name="protocol"  value="${goss.app.cliente.email.protocolo}" />
+    </bean>
+     -->
+    
+
+    <bean id="velocityEngine" class="org.springframework.ui.velocity.VelocityEngineFactoryBean">
+        <property name="velocityProperties">
+            <value>
+                resource.loader=class
+                class.resource.loader.class=org.apache.velocity.runtime.resource.loader.ClasspathResourceLoader
+            </value>
+        </property>
+    </bean>
+    
+    <bean id="velocityEngineExterno" class="org.springframework.ui.velocity.VelocityEngineFactoryBean">
+        <property name="velocityProperties">
+            <value>
+                resource.loader=file
+                class.resource.loader.class=org.apache.velocity.runtime.resource.loader.FileResourceLoader
+                file.resource.loader.path=${velocity.file.resource.loader.path}
+            </value>
+        </property>
+    </bean>
+    
+    <bean id="SHDvelocityEngineExterno" class="org.springframework.ui.velocity.VelocityEngineFactoryBean">
+        <property name="velocityProperties">
+            <value>
+                resource.loader=file
+                class.resource.loader.class=org.apache.velocity.runtime.resource.loader.FileResourceLoader
+                file.resource.loader.path=${velocity.file.resource.loader.path}
+            </value>
+        </property>
+    </bean>
+    <!-- 
+        <prop key="">${webapp.root}/WEB-INF/velocity</prop>
+     -->
+    
+    <bean id="mailErrorBusiness" class="es.gossan.core.mail.business.MailErrorBusiness">
+        <property name="mailSender" ref="mailSender"/>
+        <property name="velocityEngine" ref="velocityEngine"/>
+    </bean>
+    
+    
+    <bean id="mailBusiness" class="es.gossan.core.mail.business.MailBusiness" init-method="init"  scope="prototype">
+        <property name="paramGSBusiness" ref="SHDparamGSBusiness" />
+        <property name="velocityEngine" ref="velocityEngine"/>
+    </bean>
+    
+    <bean id="clienteMailBusiness" class="es.gossan.core.mail.business.ClienteMailBusiness" init-method="init"  scope="prototype">
+        <property name="paramGSBusiness" ref="paramGSBusiness" />
+        <property name="velocityEngine" ref="velocityEngineExterno"/>
+    </bean>
+    
+    <bean id="SHDclienteMailBusiness" class="es.gossan.core.mail.business.ClienteMailBusiness" init-method="init"  scope="prototype">
+        <property name="paramGSBusiness" ref="SHDparamGSBusiness" />
+        <property name="velocityEngine" ref="SHDvelocityEngineExterno"/>
+    </bean>
+    
+    <bean id="envioFacturasMailBusiness" class="es.gossan.core.mail.business.EnvioFacturasMailBusiness"  scope="prototype">
+        <property name="velocityEngine" ref="velocityEngineExterno"/>
+    </bean>
+
+    <bean id="configMailBusiness" class="es.gossan.core.mail.business.ConfigMailBusiness" scope="prototype" > 
+        <property name="paramGSBusiness"                ref="paramGSBusiness" />
+        <property name="catClienteBusiness"             ref="catClienteBusiness" />
+        <property name="numSerieBIBusiness"             ref="numSerieBIBusiness" />
+        <property name="empresaBIBusiness"              ref="empresaBIBusiness" />
+    </bean>  
+</beans>

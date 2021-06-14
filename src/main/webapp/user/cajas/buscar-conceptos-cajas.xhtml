@@ -1,0 +1,135 @@
+<ui:composition template="../../layout/template-view.xhtml" xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" xmlns:h="http://java.sun.com/jsf/html" xmlns:p="http://primefaces.org/ui">
+
+    <!-- Contenido principal -->
+    <ui:define name="listado">
+            
+        <div class="contenido_principal">
+            <p:growl id="growl" showDetail="true" life="3000" showSummary="false" />
+            <h2>${msg['es.gossan.gosbilling.gestion.conceptos.cajas.title']}</h2>
+            <p>${msg['es.gossan.gosbilling.gestion.conceptos.cajas.descripcion']} </p>
+
+            <h:form>
+                <p:panelGrid columns="2" columnClasses="ancho_150, " style="width: 100%">
+                    <h:outputText value="${msg['es.gossan.gosbilling.gestion.conceptos.cajas.filtrar.field.nombre']}" />
+                    <p:inputText value="#{conceptosCajaBean.criteria.name}" />
+                </p:panelGrid>
+
+                <h:panelGroup id="botonera" layout="block" styleClass="separartor_10" style="clear:both;">
+                    <div style="float: left;">
+                        <p:commandButton value="#{msg['es.gossan.core.generic.search.command']}" 
+                            actionListener="#{conceptosCajaBean.find()}"
+                            icon="ui-icon-search" update=":panelResultados, :growl, botonera" />
+                    </div>
+                    <div style="float: left;">
+                        <p:ajaxStatus style="width:16px;height:16px; margin-top: 3px; margin-left: 5px" id="ajaxStatusPanel">
+                            <f:facet name="start">
+                                <h:graphicImage value="/img/ajax-loader.gif" />
+                            </f:facet>
+
+                            <f:facet name="complete">
+                                <h:outputText value="" />
+                            </f:facet>
+                        </p:ajaxStatus>
+                    </div>
+                </h:panelGroup>
+            </h:form>
+
+            <div style="clear: both; padding-top: 10px; ">
+                    <!-- Listado -->
+                <h:form id="panelResultados" styleClass="separartor_10">
+                    
+
+                    <p:confirmDialog id="confirmDialog" message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
+                        header="${msg['es.gossan.core.generic.panel.confirmation.title']}" severity="alert" widgetVar="confirmation">
+                        <p:commandButton id="confirm" value="${msg['es.gossan.core.generic.si']}" update="listado" oncomplete="PF('confirmation').hide()"
+                            actionListener="#{conceptosCajaBean.delete()}" />
+                        <p:commandButton id="decline" value="${msg['es.gossan.core.generic.no']}" onclick="PF('confirmation').hide()" type="button" />
+                    </p:confirmDialog>
+                    
+                
+                    <p:dataTable id="listado" var="item" value="#{conceptosCajaBean.list}" widgetVar="listItem" paginator="false"
+                        selection="#{conceptosCajaBean.selected}" 
+                        selectionMode="single"
+                        rowKey="#{item.id}"
+                        emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}">
+                        
+                        <p:column>
+                            <f:facet name="header">  
+                                    ${msg['es.gossan.gosbilling.gestion.conceptos.cajas.field.nombre']}  
+                                </f:facet>
+                            <h:outputText value="#{item.name}" />
+                        </p:column>
+
+                        <p:column>
+                            <f:facet name="header">  
+                                    ${msg['es.gossan.gosbilling.gestion.conceptos.cajas.field.descripcion']}  
+                                </f:facet>
+                            <h:outputText value="#{item.description}" />
+                        </p:column>
+
+                        <p:column>
+                            <f:facet name="header">  
+                                    ${msg['es.gossan.gosbilling.gestion.conceptos.cajas.field.orden']}  
+                                </f:facet>
+                            <h:outputText value="#{item.indDefecto}" />
+                        </p:column>
+                    </p:dataTable>
+                    <p:contextMenu for="listado">
+                        <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.add']}" icon="ui-icon-plus"
+                            actionListener="#{conceptosCajaBean.abrirPopupEdicion}" update=":popupEdicion">
+                            <f:attribute name="token" value="save"/>
+                        </p:menuitem>
+                        <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.modify']}" icon="ui-icon-pencil"
+                            actionListener="#{conceptosCajaBean.abrirPopupEdicion}"  update=":popupEdicion" />
+                        <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.delete']}" icon="ui-icon-trash" onclick="PF('confirmation').show()" />
+                    </p:contextMenu>
+                    
+                    <h:panelGroup layout="block" styleClass="separartor_10">
+                        <p:commandButton value="${msg['es.gossan.gosbilling.manager.command.add']}" icon="ui-icon-plus"
+                                actionListener="#{conceptosCajaBean.abrirPopupEdicion}" update=":popupEdicion">
+                            <f:attribute name="token" value="save"/>
+                        </p:commandButton>
+                    </h:panelGroup>
+                </h:form>
+            </div>
+
+            <p:dialog id="popupEdicion" header="${msg['es.gossan.gosbilling.gestion.conceptos.cajas.alta.modificacion.title']}" 
+                modal="true" height="300" width="720" 
+                visible="#{conceptosCajaBean.visible}" draggable="false" resizable="false" closable="false">
+
+                <p:messages id="msgPopupEdicion" showDetail="true" showSummary="false" autoUpdate="true" severity="info, warn, error" />
+                <h:form>
+                    <p:panelGrid columns="2" style="width: 100%;" styleClass="separartor_10 separartor_bajo_10">
+                        <h:outputText value="${msg['es.gossan.gosbilling.gestion.conceptos.cajas.field.nombre']}"  styleClass="campo_obligatorio" />
+                        <p:inputText value="#{conceptosCajaBean.dto.name}" label="${msg['es.gossan.gosbilling.gestion.conceptos.cajas.field.nombre']}" maxlength="100"/>
+    
+                        <h:outputText value="${msg['es.gossan.gosbilling.gestion.conceptos.cajas.field.descripcion']}" />
+                        <p:inputTextarea value="#{conceptosCajaBean.dto.description}" style="width: 550px; height: 90px" autoResize="false" maxlength="500"/>
+                        
+                        <h:outputText value="${msg['es.gossan.gosbilling.gestion.conceptos.cajas.field.orden']}" />
+                        <p:inputText value="#{conceptosCajaBean.dto.indDefecto}" label="${msg['es.gossan.gosbilling.gestion.conceptos.cajas.field.orden']}" maxlength="3">
+                            <f:validateLongRange minimum="0" maximum="999"/>
+                        </p:inputText>
+                        
+                        <f:facet name="footer">
+                            <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" 
+                                actionListener="#{conceptosCajaBean.saveOrUpdate}"
+                                icon="ui-icon-check" update=":msgPopupEdicion, :panelResultados:listado, :growl, :popupEdicion" />
+                            <p:commandButton value="#{msg['es.gossan.core.generic.button.cancel']}" 
+                                immediate="true"
+                                actionListener="#{conceptosCajaBean.cerrar()}"
+                                icon="ui-icon-close" update=":popupEdicion" />
+                        </f:facet>
+                    </p:panelGrid>
+                </h:form>
+
+            </p:dialog>
+
+        </div>
+        
+    </ui:define>
+
+</ui:composition>
+
+

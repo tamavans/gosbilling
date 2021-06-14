@@ -1,0 +1,26 @@
+<ui:composition template="../user/home.xhtml" xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" xmlns:h="http://java.sun.com/jsf/html" xmlns:p="http://primefaces.org/ui"
+    xmlns:sys="http://java.sun.com/jsf/composite/components/system">
+
+    <!-- Contenido principal -->
+    <ui:define name="contenido_principal">
+    <h:form>
+            <h:panelGroup layout="block">
+                <sys:informacionSistema bean="#{systemBean}" />
+            </h:panelGroup>
+            <h:panelGroup layout="block">
+                <h3>JDBC Pool</h3>
+                <p:fieldset legend="Info" toggleable="true" toggleSpeed="500" collapsed="true">
+                
+                    <h:panelGroup layout="block">
+                        <h:outputText value="#{statePoolBean.stateDesc}"
+                            escape="false" />
+                    </h:panelGroup>
+                </p:fieldset>
+            </h:panelGroup>
+        </h:form>
+    </ui:define>
+
+</ui:composition>
+
+

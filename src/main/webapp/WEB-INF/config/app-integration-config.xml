@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+    
+    <!-- alea -->
+    <bean id="aleaBusiness" class="es.gossan.gosbilling.integration.alea.felix.business.AleaBusiness"  scope="prototype" init-method="init">
+        <property name="felixConnectionBusiness"    ref="felixConnectionBusiness" /> 
+        <property name="facadeAlea"                 ref="facadeAlea" /> 
+        <property name="logCCBusiness"              ref="logCCBusiness" /> 
+        <property name="direccionClienteCCBusiness"              ref="direccionClienteCCBusiness" /> 
+    </bean>
+    
+    <bean id="felixConnectionBusiness" class="es.gossan.gosbilling.integration.alea.felix.business.FelixConnectionBusiness"
+           scope="session" init-method="init">
+            <property name="felixPRBusiness" ref="felixPRBusiness" />
+            <property name="paramGSBusiness" ref="paramGSBusiness" />
+    </bean>
+    
+    <bean id="facadeAlea" class="es.gossan.alea.felix.rest.FacadeFelix"  scope="prototype"> 
+    </bean>
+    
+    <!-- SMS -->
+    <bean id="smsFacade" class="es.gossan.gosbilling.sms.cc.business.SMSFacade" scope="prototype">
+        <property name="paramGSBusiness" ref="paramGSBusiness" /> 
+    </bean>
+    
+    <!-- Gosservice -->
+    <bean id="paymefyClientServer" class="es.gossan.gosbilling.integracion.paymefy.business.PaymefyClientServer" init-method="init" scope="prototype">
+    	<property name="paramGSBusiness" ref="paramGSBusiness" />
+    </bean>
+    
+</beans>

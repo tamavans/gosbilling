@@ -1,0 +1,458 @@
+<ui:composition template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:sec="http://www.springframework.org/security/tags" 
+    xmlns:c="http://java.sun.com/jsp/jstl/core" 
+    xmlns:gos="http://java.sun.com/jsf/composite/components/clientes">
+
+    <!-- Contenido principal -->
+    <ui:define name="listado">
+        <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
+        
+            <div class="contenido_principal" style="min-height: 750px">
+                <h2>
+                    <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.title']}" />
+                </h2>
+                <p>${msg['es.gossan.gosbilling.sp.incidencias.buscador.description']}</p>
+                <h:form>
+                
+                <p:accordionPanel multiple="true">  
+                    <p:tab title="${msg['es.gossan.gosbilling.sp.incidencias.buscador.filtro_basico']}">  
+                        <h:panelGrid columns="2" style="width: 100%">
+                            
+                            <h:panelGrid columns="2" columnClasses="ancho_100, " style="width: 100%">
+                            <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.numero']}" />
+                            <h:panelGrid columns="1" styleClass="noBorder">
+                                <p:inputText value="#{searchIncidenciaBean.filtro.incidencia.id}" />
+                            </h:panelGrid>
+                            </h:panelGrid>
+                            
+                            <h:panelGrid columns="2" columnClasses="ancho_100, " style="width: 100%">
+                            <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.localidad']}" />
+                            <h:panelGrid styleClass="noBorder">
+                                <!-- 
+                                <p:inputText value="#{searchIncidenciaBean.filtro.localidad}" />
+                                 -->
+                                 <p:autoComplete    forceSelection="true"   
+                                                    value="#{searchIncidenciaBean.localidad}"   
+                                                    completeMethod="#{searchIncidenciaBean.complete}"
+                                                    var="item" itemLabel="#{item.name}" itemValue="#{item}" 
+                                                    converter="es.gossan.converter.combo"
+                                                    maxResults="10" />
+                              </h:panelGrid>  
+                              </h:panelGrid>
+                       </h:panelGrid>
+                       <h:panelGrid columns="2" style="width: 100%">
+                            <h:panelGrid columns="2" columnClasses="ancho_100, ">
+                                <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.crea.fecha_entre']}" />
+                                <h:panelGrid columns="3" styleClass="noBorder" columnClasses=",ancho_25, ">
+                                    <p:calendar locale="#{localeManager.language}" navigator="true" value="#{searchIncidenciaBean.filtro.fecCreacionDesde}" showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100"/>
+                                    <h:panelGroup layout="block"  styleClass="centrarTexto">
+                                        <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.fecha_y']}" />
+                                    </h:panelGroup>
+                                    <p:calendar locale="#{localeManager.language}" navigator="true" value="#{searchIncidenciaBean.filtro.fecCreacionHasta}" showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100"/>
+                                </h:panelGrid>
+                            </h:panelGrid>
+                            
+                            <h:panelGrid columns="2" columnClasses="ancho_100, " style="margin-left: 20px">
+                                <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.modif.fecha_entre']}" />
+                                <h:panelGrid columns="3" styleClass="noBorder" columnClasses=",ancho_25, ">
+                                    <p:calendar locale="#{localeManager.language}" navigator="true" value="#{searchIncidenciaBean.filtro.fecIntroduccion}" showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100"/>
+                                    <h:panelGroup layout="block"  styleClass="centrarTexto">
+                                        <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.fecha_y']}" />
+                                    </h:panelGroup>
+                                    <p:calendar locale="#{localeManager.language}" navigator="true" value="#{searchIncidenciaBean.filtro.fecHasta}" showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100"/>
+                                </h:panelGrid>
+                            </h:panelGrid>
+                        </h:panelGrid>
+                            
+                        <h:panelGrid columns="2" style="width: 100%">
+                            <h:panelGrid columns="2" columnClasses="ancho_100, ">
+                                <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.fcita.fecha_entre']}" />
+                                <h:panelGrid columns="3" styleClass="noBorder" columnClasses=",ancho_25, ">
+                                    <p:calendar locale="#{localeManager.language}" navigator="true" value="#{searchIncidenciaBean.filtro.fecCitaDesde}" showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100"/>
+                                    <h:panelGroup layout="block"  styleClass="centrarTexto">
+                                        <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.fecha_y']}" />
+                                    </h:panelGroup>
+                                    <p:calendar locale="#{localeManager.language}" navigator="true" value="#{searchIncidenciaBean.filtro.fecCitaHasta}" showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100"/>
+                                </h:panelGrid>
+                            </h:panelGrid>
+                        </h:panelGrid>
+                        
+                    </p:tab>  
+                    
+                    <p:tab title="${msg['es.gossan.gosbilling.sp.incidencias.buscador.filtro_avanzado']}">  
+                        <h:panelGrid columns="2"  style="width: 100%">
+                            <h:panelGrid columns="2" columnClasses="ancho_150, ancho_300 ">
+                                <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.asiganciones']}" />
+                                <h:panelGrid columns="1" styleClass="noBorder">
+                                    <p:selectManyMenu  value="#{searchIncidenciaBean.filtro.asignaciones}"  styleClass="width_combo_force" converter="es.gossan.converter.asignaciones"
+                                                        scrollHeight="150">
+                                        <f:selectItems value="#{searchIncidenciaBean.asigs}" var="item" itemLabel="#{item.name}" itemValue="#{item}"  />
+                                    </p:selectManyMenu >
+                                </h:panelGrid>
+                                
+                                <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.tipo']}" />
+                                <h:panelGrid columns="1" styleClass="noBorder">
+                                    <p:selectOneMenu value="#{searchIncidenciaBean.filtro.tipo.id}"  styleClass="width_combo_force">
+                                        <f:selectItem  itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue=""/>
+                                        <f:selectItems value="#{searchIncidenciaBean.tipos}" var="item" itemLabel="#{item.label}" itemValue="#{item.value}" />  
+                                    </p:selectOneMenu>
+                                </h:panelGrid>
+                                
+                                <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.trabajo']}" />
+                                <h:panelGrid columns="1" styleClass="noBorder">
+                                    <p:selectOneMenu value="#{searchIncidenciaBean.filtro.trabajo.id}"  styleClass="width_combo_force">
+                                        <f:selectItem  itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue=""/>
+                                        <f:selectItems value="#{searchIncidenciaBean.trabajos}" var="item" itemLabel="#{item.label}" itemValue="#{item.value}" />  
+                                    </p:selectOneMenu>
+                                </h:panelGrid>
+                            </h:panelGrid>
+                            
+                            <h:panelGrid columns="2" columnClasses="ancho_150,  ">
+                                <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.estado']}" />
+                                <h:panelGrid columns="1" styleClass="noBorder">
+                                    <p:selectManyMenu  value="#{searchIncidenciaBean.filtroVariosEstados}"  styleClass="width_combo_force" 
+                                                        scrollHeight="150">
+                                        <f:selectItems value="#{searchIncidenciaBean.estados}" var="item" itemLabel="#{item.name}" itemValue="#{item.id}"  />
+                                    </p:selectManyMenu >
+                                </h:panelGrid>
+                                
+                                <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.prioridad']}" />
+                                <h:panelGrid columns="1" styleClass="noBorder">
+                                    <p:selectOneMenu value="#{searchIncidenciaBean.filtro.prioridad.id}"  styleClass="width_combo_force">
+                                        <f:selectItem  itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue=""/>
+                                        <f:selectItems value="#{searchIncidenciaBean.prioridades}" var="item" itemLabel="#{item.label}" itemValue="#{item.value}" />  
+                                    </p:selectOneMenu>
+                                </h:panelGrid>
+                            </h:panelGrid>
+                        </h:panelGrid>
+                        
+                        <h:panelGrid columns="4" columnClasses="ancho_150, ">
+                            <h:outputText value="#{msg['es.gossan.gosbilling.incidencias.atributos.field.name']}"/>
+                            <p:selectOneMenu value="#{searchIncidenciaBean.filtro.filtroAtributos.atributo.id}">
+                                <f:selectItem itemLabel="" itemValue="" />
+                                <f:selectItems value="#{searchIncidenciaBean.atributos}" itemLabel="#{ele.name}" itemValue="#{ele.id}" var="ele"/>
+                                <p:ajax  update="tipoAtributo" listener="#{searchIncidenciaBean.handleFilterAttr()}"/>
+                            </p:selectOneMenu> 
+                            
+                            <h:panelGroup layout="block" id="tipoAtributo" style="margin-left: 5px">
+                                <p:inputText value="#{searchIncidenciaBean.filtro.filtroAtributos.txtValor}" maxlength="100" styleClass="width_input_350" 
+                                             rendered="#{ not empty searchIncidenciaBean.filtro.filtroAtributos.atributo.id and (empty searchIncidenciaBean.filtro.filtroAtributos.atributo.indTipo or searchIncidenciaBean.filtro.filtroAtributos.atributo.indTipo eq 1 ) }" />
+                                                    
+                                <p:selectBooleanButton  value="#{searchIncidenciaBean.filtro.filtroAtributos.bTxtValor}" 
+                                                        onLabel="${msg['es.gossan.core.generic.si']}" offLabel="${msg['es.gossan.core.generic.no']}" 
+                                                        onIcon="ui-icon-check" offIcon="ui-icon-close" style="width:60px"
+                                                        rendered="#{ not empty searchIncidenciaBean.filtro.filtroAtributos.atributo.id and searchIncidenciaBean.filtro.filtroAtributos.atributo.indTipo eq  2 }" />
+                                                       
+                                <p:selectOneMenu value="#{searchIncidenciaBean.filtro.filtroAtributos.txtValor}" effect="fade"
+                                                        styleClass="width_300_combo_force"
+                                                        rendered="#{ not empty searchIncidenciaBean.filtro.filtroAtributos.atributo.id and searchIncidenciaBean.filtro.filtroAtributos.atributo.indTipo eq  3 }" >
+                                    <f:selectItems value="#{searchIncidenciaBean.filtro.filtroAtributos.atributo.valores}" var="item" itemLabel="#{item.label}" itemValue="#{item.value}" />
+                                </p:selectOneMenu>
+                                                    
+                                <p:calendar  locale="#{localeManager.language}"  
+                                             value="#{searchIncidenciaBean.filtro.filtroAtributos.txtValorDate}" 
+                                             showOn="button" pattern="dd/MM/yyyy" styleClass="ancho_180"
+                                             rendered="#{ not empty searchIncidenciaBean.filtro.filtroAtributos.atributo.id and searchIncidenciaBean.filtro.filtroAtributos.atributo.indTipo eq 4 }" />
+                                                    
+                            </h:panelGroup>
+                        </h:panelGrid>
+                    </p:tab>
+                    
+                </p:accordionPanel>
+                    
+                    <h:panelGroup id="botonera" class="separartor_10" layout="block">
+                        <div style="float:left;">
+                            <p:commandButton value="#{msg['es.gossan.core.generic.search.command']}" actionListener="#{searchIncidenciaBean.buscar}"
+                                        widgetVar="searchBut"
+                                        onclick="PF('searchBut').disable()"
+                                        icon="ui-icon-search"  update=":estadoQuery, :panelResultadosClientes:listadoIncidencias,:growl, botonera" />
+
+                            <p:commandButton  label="${msg['es.gossan.gosbilling.manager.command.anadir']}" icon="ui-icon-plus"
+                                    update=":popupColumns" actionListener="#{searchIncidenciaBean.openCheckItem}" />
+                                    
+                            <p:commandButton icon="ui-icon-arrowthickstop-1-s" actionListener="#{searchIncidenciaBean.generarExcel}" 
+                                rendered="#{not empty searchIncidenciaBean.list and sec:areAnyGranted('EXPORTAR_EXCEL')}" 
+                                value="Excel" ajax="false">  
+                                <p:fileDownload value="#{searchIncidenciaBean.file}" />  
+                            </p:commandButton>
+                            
+                            <!-- 
+                                <p:commandButton icon="ui-icon-arrowthickstop-1-s" 
+                                    actionListener="#{searchIncidenciaBean.generarInforme}" 
+                                    rendered="#{not empty searchIncidenciaBean.list and searchIncidenciaBean.imprimirInforme}" 
+                                    value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.operacion.imprimir.informe']}" ajax="false">  
+                                    <p:fileDownload value="#{searchIncidenciaBean.fileInforme}" />  
+                                </p:commandButton>
+                             -->
+                            
+                        </div>
+                        <div style="float: left;">
+                            <p:ajaxStatus style="width:16px;height:16px; margin-top: 3px; margin-left: 5px" id="ajaxStatusPanel">
+                                <f:facet name="start">
+                                    <h:graphicImage value="/img/ajax-loader.gif" />
+                                </f:facet>
+                                <f:facet name="complete">
+                                    <h:outputText value="" />
+                                </f:facet>
+                            </p:ajaxStatus>
+                        </div>
+                    </h:panelGroup>
+                    
+                </h:form>
+                
+                <h:panelGroup id="estadoQuery" style="clear: both; padding-top: 20px; display: block;">
+                    <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.search.numero.resultados']}" rendered="#{not empty searchIncidenciaBean.list}" />
+                    <h:outputText value="#{searchIncidenciaBean.size}" rendered="#{not empty searchIncidenciaBean.list}" />
+                    <h:panelGroup layout="block" styleClass="ui-messages ui-widget" rendered="#{searchIncidenciaBean.size eq 299 }">
+                        <div class="ui-messages-warn ui-corner-all">
+                            <span class="ui-messages-warn-icon"></span>
+                            <ul>
+                                <li>
+                                    <span class="ui-messages-warn-detail">
+                                        ${msg['es.gossan.core.generic.messages.num.resultados.elevado']}
+                                    </span>
+                                </li>
+                            </ul>
+                        </div>
+                    </h:panelGroup>
+                </h:panelGroup>
+            
+                <div style="clear: both; padding-top: 10px; overflow: visible;">
+                    <!-- Listado -->
+                    <h:form  id="panelResultadosClientes"  styleClass="separartor_10">
+                         
+                         <p:confirmDialog id="confirmDialog" 
+                            header="${msg['es.gossan.core.generic.panel.confirmation.title']}" 
+                            severity="alert" widgetVar="confirmation">
+                               <f:facet name="message">
+                                    <h:outputText value="${msg['es.gossan.core.generic.panel.confirmation.delete']}" />
+                                </f:facet>
+                                
+                                <p:commandButton id="confirm" value="${msg['es.gossan.core.generic.si']}" 
+                                    update=":panelResultadosClientes:listadoIncidencias, :growl" 
+                                    oncomplete="PF('confirmation').hide()"
+                                    actionListener="#{searchIncidenciaBean.eliminarIncidencia}" />
+                                <p:commandButton id="decline" value="${msg['es.gossan.core.generic.no']}" onclick="PF('confirmation').hide()" type="button" />
+                         </p:confirmDialog>
+                         
+                         <p:commandButton id="btnOcultoDwload" value="none" style="display: none;" ajax="false">
+                            <p:fileDownload value="#{searchIncidenciaBean.fileImpresion}" />
+                         </p:commandButton>
+                                
+                         <script type="text/javascript">
+                             function handleRequest(xhr, status, args) {
+                                   if (args.success) {
+                                       document.getElementById('panelResultadosClientes:btnOcultoDwload').click();
+                                   }
+                             }
+                         </script>
+                         
+                         <p:dataTable id="listadoIncidencias" var="item" value="#{searchIncidenciaBean.list}" emptyMessage="${msg['es.gossan.core.generic.search.noResult']}"
+                             widgetVar="dtaResultIncidencias"
+                             rowIndexVar="rindex"
+                             paginator="true" rows="100" paginatorPosition="bottom" 
+                             currentPageReportTemplate="{currentPage}/{totalPages}" 
+                             paginatorTemplate="{PreviousPageLink} {PageLinks} {NextPageLink}"
+                             paginatorAlwaysVisible="false"
+                             selectionMode="single"
+                             selection="#{searchIncidenciaBean.selected}"
+                             rowKey="#{item.dtoID}">
+                             
+                             <p:ajax event="sort"  listener="#{searchIncidenciaBean.sortEvent}" />
+                             <p:ajax event="page" listener="#{searchIncidenciaBean.pageEvent}" />
+                             
+                            <p:column sortBy="#{item.incidencia.id}"
+                                width="60"
+                                headerText="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.num']}">
+                                
+                                <h:panelGroup layout="block" rendered="#{sec:areAllGranted('CONSULTA_INCIDENCIAS')}">
+                                    <h:panelGroup rendered="#{searchIncidenciaBean.volverCliente}">
+                                        <a href="#{request.contextPath}/user/incidencias/ma-incidencias.xhtml?id=#{item.incidencia.id}"
+                                         onmousedown="PF('dtaResultIncidencias').unselectAllRows();PF('dtaResultIncidencias').selectRow(#{rindex},true);">
+                                            #{item.incidencia.id}
+                                        </a>
+                                    </h:panelGroup>
+                                    <h:panelGroup
+                                        rendered="#{not searchIncidenciaBean.volverCliente}">
+                                        <a href="#{request.contextPath}/user/incidencias/ma-incidencias.xhtml?id=#{item.incidencia.id}&amp;back_search=1"
+                                         onmousedown="PF('dtaResultIncidencias').unselectAllRows();PF('dtaResultIncidencias').selectRow(#{rindex},true);">
+                                            #{item.incidencia.id}
+                                        </a>
+                                    </h:panelGroup>
+                                </h:panelGroup>
+                                <h:outputText value="#{item.incidencia.id}"  rendered="#{not sec:areAllGranted('CONSULTA_INCIDENCIAS')}" />
+                            </p:column>
+                            
+                            <p:column rendered="#{searchIncidenciaBean.colCli}" sortBy="#{item.incidencia.cliente.id}" width="200"
+                                headerText="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.cliente']}">
+                                <h:outputText value="#{item.incidencia.cliente.id} - #{item.incidencia.cliente.txtNombre} #{item.incidencia.cliente.txtApellido} #{item.incidencia.cliente.txtLastApellido} " style="white-space: normal;"/>
+                            </p:column>
+                            
+                            <p:column 
+                                    rendered="#{searchIncidenciaBean.colDir and item.incidencia.abonado.id != null and item.incidencia.abonado.direccion != null }" 
+                                    width="200" headerText="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.direccion']}"
+                                    sortBy="#{item.incidencia.abonado.direccion.txtCalle}">
+                                <h:outputText value="#{item.incidencia.abonado.direccion}" converter="es.gossan.converter.DireccionCC" style="white-space: normal;" />
+                            </p:column>
+                            
+                            <p:column 
+                                rendered="#{searchIncidenciaBean.colDir and (item.incidencia.abonado.id == null or item.incidencia.abonado.direccion == null)}"
+                                width="200" headerText="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.direccion']}"
+                                sortBy="#{item.incidencia.cliente.direccion.txtCalle}">
+                                <h:outputText value="#{item.incidencia.cliente.direccion}" converter="es.gossan.converter.DireccionCC"  style="white-space: normal;" />
+                            </p:column>
+                            
+                            <p:column rendered="#{searchIncidenciaBean.colAb}"
+                                headerText="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.abonado']}"
+                                sortBy="#{item.incidencia.abonado.txtTerminal}">
+                                <h:outputText value="#{item.incidencia.abonado.txtTerminal}" />
+                            </p:column>
+                            
+                            <p:column rendered="#{searchIncidenciaBean.colInc}"
+                                headerText="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.incidencia']}"
+                                sortBy="#{item.tipo.name}">
+                                <h:outputText value="#{item.tipo.name}" />
+                            </p:column>
+                            
+                            <p:column rendered="#{searchIncidenciaBean.colEst}"
+                                headerText="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.estado']}"
+                                sortBy="#{item.estado.name}"
+                                style="background-color:##{item.estado.color}" >
+                                <h:outputText value="#{item.estado.name}" />
+                            </p:column>
+                            
+                            <p:column rendered="#{searchIncidenciaBean.colTrabajo}"
+                                headerText="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.trabajo']}"
+                                sortBy="#{item.trabajo.name}">
+                                    <h:outputText value="#{item.trabajo.name}" />
+                            </p:column>
+                            
+                            <p:column rendered="#{searchIncidenciaBean.colCita}"
+                                headerText="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.fecha_cita']}"
+                                sortBy="#{item.fecCita}">
+                                <h:outputText value="#{item.fecCita}">
+                                    <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                </h:outputText>
+                            </p:column>
+                            
+                            
+                            <p:column rendered="#{searchIncidenciaBean.colHoraCita}"
+                                headerText="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.hora_cita']}"
+                                sortBy="#{item.horaCita}">
+                                <h:outputText value="#{item.horaCita}"  converter="es.gossan.converter.concatenar.horas.minutos.segundos"/>
+                            </p:column>
+                            
+                            <p:column rendered="#{searchIncidenciaBean.colFec}"
+                                headerText="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.fecha']}"
+                                sortBy="#{item.fecIntroduccion}">
+                                
+                                <h:outputText value="#{item.fecIntroduccion}">
+                                    <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                </h:outputText>
+                            </p:column>
+                            
+                            <p:column rendered="#{searchIncidenciaBean.colAsig}"
+                                headerText="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.asiganciones']}"
+                                sortBy="#{item.txtAsignaciones}">
+                                    <h:outputText value="#{item.txtAsignaciones}" />
+                            </p:column>
+                            
+                            <p:column rendered="#{searchIncidenciaBean.colLocalidad}"
+                                headerText="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.localidad']}"
+                                sortBy="#{empty item.txtLocalidadAbonado ? item.txtLocalidadCliente : item.txtLocalidadAbonado}">
+                                    <h:outputText value="#{empty item.txtLocalidadAbonado ? item.txtLocalidadCliente : item.txtLocalidadAbonado}" />
+                            </p:column>
+                            
+                            <p:column rendered="#{searchIncidenciaBean.colUsuarioCreacion}"
+                                headerText="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.usuario_creacion']}"
+                                sortBy="#{item.usuCreacion}">
+                                    <h:outputText value="#{item.usuCreacion}" />
+                            </p:column>
+                            
+                            <p:column rendered="#{searchIncidenciaBean.colUsuarioUltimaModificacion}"
+                                headerText="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.usuario_ultima_modificacion']}"
+                                sortBy="#{item.usuario}">
+                                    <h:outputText value="#{item.usuario}" onmousedown="PF('dtaResultIncidencias').unselectAllRows();PF('dtaResultIncidencias').selectRow(#{rindex},true);" />
+                            </p:column>
+                            
+                            <p:column rendered="#{searchIncidenciaBean.colDescripcion}"
+                                headerText="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.descripcion']}"
+                                sortBy="#{item.txtDescripcion}">
+                                    <h:outputText value="#{item.txtDescripcion}" />
+                            </p:column>
+                            
+                            <p:column rendered="#{searchIncidenciaBean.colAccionCorrectiva}"
+                                headerText="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.accion_correctiva']}"
+                                sortBy="#{item.txtAccion}">
+                                    <h:outputText value="#{item.txtAccion}" />
+                            </p:column>
+                            
+                            <p:column
+                                width="60"
+                                headerText="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.des']}">
+                                <h:panelGroup layout="block">
+                                    <center>
+                                        <a href="#{request.contextPath}/user/incidencias/descarga-incidencia.xhtml?id=#{item.incidencia.id}&amp;cod_cliente=#{item.incidencia.cliente.id}" target="_blank"
+                                            style="text-decoration: none !important;"
+                                            onmousedown="PF('dtaResultIncidencias').unselectAllRows();PF('dtaResultIncidencias').selectRow(#{rindex},true);" >
+                                                <p:graphicImage id="imgSimple" value="/img/informes/pdf_simple.png"  width="32px" />  
+                                        </a>
+                                    </center>
+                                </h:panelGroup>
+                            </p:column>
+                         </p:dataTable>
+                         
+                         <p:contextMenu for="listadoIncidencias" styleClass="ancho_200">  
+                             
+                            <p:menuitem value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.operacion.open_new_tab']}"
+                                             update=":growl, :messages" 
+                                             actionListener="#{searchIncidenciaBean.openNewTab}"
+                                             oncomplete="openNewTab(xhr, status, args)"
+                                             icon="ui-icon-newwin" />
+                                             
+                            <p:menuitem value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.operacion.imprimir.parte.trabajo']}"
+                                             update=":growl, :messages" 
+                                             actionListener="#{searchIncidenciaBean.descargarParte}"
+                                             oncomplete="openNewTab(xhr, status, args)"
+                                             icon="ui-icon-note"  />
+                                               
+                            <p:menuitem value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.operacion.imprimir.parte.trabajo.cliente']}"
+                                             update=":growl, :messages" 
+                                             rendered="#{searchIncidenciaBean.mostrarOpcParteCliente}"
+                                             actionListener="#{searchIncidenciaBean.prepararImpresionCliente}"
+                                             oncomplete="openNewTab(xhr, status, args)"
+                                             icon="ui-icon-print"  />
+                                             
+                            <p:menuitem value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.operacion.eliminar']}"
+                                             update=":growl, :messages" 
+                                             rendered="#{sec:areAnyGranted('ELIMINAR_INCIDENCIAS')}"
+                                             onclick="PF('confirmation').show()"
+                                             icon="ui-icon-trash" />   
+                         </p:contextMenu>
+                         
+                <h:panelGroup layout="block" styleClass="botonera">
+                    <p:commandButton action="#{searchIncidenciaBean.altaIncidencia}" 
+                                        value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.alta.incidencia']}"
+                                        rendered="#{searchIncidenciaBean.volverCliente}"
+                                     icon="ui-icon-plus" />
+                </h:panelGroup>
+                
+                         <div class="separartor_10">   </div>
+                         
+                    </h:form>
+                </div>
+                
+                
+                <h:panelGroup id="popupColumns">
+                        <ui:include src="incidenciasCheckItem.xhtml" />
+                </h:panelGroup>
+                
+            </div>
+
+    </ui:define>
+</ui:composition>

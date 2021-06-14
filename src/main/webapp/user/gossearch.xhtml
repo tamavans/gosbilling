@@ -1,0 +1,72 @@
+<ui:composition template="../user/home.xhtml" 
+        xmlns="http://www.w3.org/1999/xhtml" 
+        xmlns:ui="http://java.sun.com/jsf/facelets"
+        xmlns:f="http://java.sun.com/jsf/core" 
+        xmlns:h="http://java.sun.com/jsf/html" 
+        xmlns:p="http://primefaces.org/ui"
+        xmlns:sec="http://www.springframework.org/security/tags">
+
+    <!-- Contenido principal -->
+    <ui:define name="contenido_principal">
+        <f:event listener="#{gosSearchBean.initSearch}" type="preRenderView" />
+        
+        <p:growl id="growl" showDetail="true" life="3000" showSummary="false" />
+        <center>
+            <h:panelGrid columns="2">
+                <img src="#{request.contextPath}/img/gossan-search.png" alt="buscador" width="400px" />
+                <p:ajaxStatus style="width:16px;height:16px; margin-top: 3px; margin-left: 5px">
+                    <f:facet name="start">
+                        <h:graphicImage value="/img/ajax-loader.gif" />
+                    </f:facet>
+                    <f:facet name="complete">
+                        <h:outputText value="" />
+                    </f:facet>
+                </p:ajaxStatus>
+            </h:panelGrid>
+            <h:form id="formDataInputSearch">
+                <h:panelGrid columns="2" style="width: 400px">
+                    <p:inputText style="width: 400px; " value="#{gosSearchBean.query}" maxlength="200">
+                       <p:ajax update=":growl, :searchResult"/>
+                    </p:inputText>
+                    <p:commandButton type="submit" value="#{msg['es.gossan.core.generic.search.command']}" icon="ui-icon-search" update=":growl, :searchResult"
+                        actionListener="#{gosSearchBean.search}"
+                        process="@form" ajax="true" />
+                </h:panelGrid>
+            </h:form>
+        </center>
+
+        <h:form id="searchResult" styleClass="separartor_10">
+            <p:dataList value="#{gosSearchBean.list}" var="item" type="definition" rendered="#{not empty gosSearchBean.list}">
+                <!-- 
+                <h:commandLink action="#{gosSearchBean.redireccionar}" actionListener="#{gosSearchBean.preparaNavegacion}"
+                    rendered="#{not empty item.cliente}" style="margin: 10px" value="#{item.cliente.id} - #{item.cliente.txtNombre} #{item.cliente.txtApellido} #{item.cliente.txtLastApellido} ">
+                    <f:attribute value="#{item}" name="ele"  />
+                </h:commandLink>
+                -->
+                <h:panelGroup layout="block" rendered="#{not empty item.cliente}" style="margin: 10px" >
+                    <h:panelGroup layout="block" rendered="#{sec:areAnyGranted('CONSULTA_SERVICIOS')}">
+                        <a href="#{request.contextPath}/user/clientes/servicios-clientes.xhtml?cod_cliente=#{item.cliente.codCliente}" >
+                            <h:outputText value="#{item.cliente.id} - #{item.cliente.txtNombre} #{item.cliente.txtApellido} #{item.cliente.txtLastApellido} " />
+                        </a>
+                    </h:panelGroup>
+                    <h:panelGroup layout="block" rendered="#{not sec:areAnyGranted('CONSULTA_SERVICIOS')}">
+                        <h:outputText value="#{item.cliente.id} - #{item.cliente.txtNombre} #{item.cliente.txtApellido} #{item.cliente.txtLastApellido} " />
+                    </h:panelGroup>
+                </h:panelGroup>
+                <f:facet name="description">
+                    <pre style="max-width: 900px; white-space: normal">
+                    </pre>
+                        <h:outputText value="#{item.cliente}" converter="es.gossan.converter.DetalleClienteCC"
+                            rendered="#{not empty item.cliente}" />
+                </f:facet>
+            </p:dataList>
+            <center>
+                <h:outputText value="${msg['es.gossan.core.generic.search.noResult']}"  rendered="#{gosSearchBean.searched and empty gosSearchBean.list}" style="font-weight: bold"/>
+            </center>
+        </h:form>
+
+    </ui:define>
+
+</ui:composition>
+
+

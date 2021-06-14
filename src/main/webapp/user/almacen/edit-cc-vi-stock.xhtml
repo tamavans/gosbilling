@@ -1,0 +1,85 @@
+<ui:composition template="../../layout/template-view.xhtml" xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:gos="http://java.sun.com/jsf/composite/components/almacen">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+        <div class="contenido_principal">
+
+            <h2><h:outputText value="${msg['es.gossan.gosbilling.cc.vi.stock.update.title']}" /></h2>
+                
+            <div style="float: left; width: 400px;">
+               <p>${msg['es.gossan.gosbilling.cc.vi.stock.update.description']}</p>
+            </div>
+            
+            <p:growl id="growl" showDetail="true" life="3000" showSummary="false" />
+           
+            <h:form id="formCU">
+                <div style="float: right; width: 500px;">
+                        <!-- formulraio de alta -->
+                        <p:panelGrid columns="2" style="float: left; width: 100%;" id="panelFormCU">
+                            <f:facet name="header">
+                                    #{msg['es.gossan.core.generic.form.update']} 
+                            </f:facet>
+                            
+                            <h:outputLabel value="#{msg['es.gossan.gosbilling.cc.vi.stock.field.search.almacen']}" />
+                            <h:outputText value="#{updateIVStockCC.dto.almacen.name}" /> 
+                            
+                            <h:outputLabel value="#{msg['es.gossan.gosbilling.cc.vi.stock.field.search.art']}" />
+                            <h:outputText value="#{updateIVStockCC.dto.articulo.name}" /> 
+                            
+                            <h:outputLabel value="#{msg['es.gossan.gosbilling.cc.vi.stock.field.search.marca']}" />
+                            <h:outputText value="#{updateIVStockCC.dto.articulo.txtMarca}" /> 
+                            
+                            <h:outputLabel value="#{msg['es.gossan.gosbilling.cc.vi.stock.field.search.modelo']}" />
+                            <h:outputText value="#{updateIVStockCC.dto.articulo.txtModelo}" /> 
+                            
+                            <h:outputLabel value="#{msg['es.gossan.gosbilling.cc.vi.stock.field.team']}" />
+                            <h:panelGroup layout="block">
+                            <p:panelGrid>  
+                                <f:facet name="header">  
+                                    <p:row>  
+                                        <p:column colspan="2">#{msg['es.gossan.gosbilling.cc.vi.stock.op.team.disp']}: 
+                                            <h:outputText value="#{updateIVStockCC.dto.total}" converter="es.gossan.converter.dos.decimales" />
+                                        </p:column>
+                                        <p:column>#{msg['es.gossan.gosbilling.cc.vi.stock.op.team.lock']}</p:column>  
+                                    </p:row>  
+                                </f:facet>  
+                              
+                                <p:row>  
+                                    <p:column>
+                                        #{msg['es.gossan.gosbilling.cc.vi.stock.op.team.free']}: #{updateIVStockCC.dto.sinRef}
+                                    </p:column>
+                                    
+                                    <p:column>
+                                        #{msg['es.gossan.gosbilling.cc.vi.stock.op.team.unlock']}: #{updateIVStockCC.dto.libre}
+                                    </p:column>
+                                    
+                                    <p:column style="text-align:center">
+                                       <h:outputText value="#{updateIVStockCC.dto.asignados}" converter="es.gossan.converter.dos.decimales" />
+                                    </p:column>
+                                </p:row> 
+                            </p:panelGrid>
+                        </h:panelGroup>
+    
+                            <h:outputLabel for="ccStockSituacion" value="#{msg['es.gossan.gosbilling.cc.vi.stock.field.situacion']}" />
+                            <p:inputTextarea rows="6" cols="50" id="ccStockSituacion" value="#{updateIVStockCC.dto.situacion}" 
+                                 maxlength="999" autoResize="false" />
+    
+                            <f:facet name="footer">
+                                <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" action="#{updateIVStockCC.update}"  ajax="true"
+                                    icon="ui-icon-check" update=":growl, :formCU" type="submit" process="@form" />
+                            </f:facet>
+                        </p:panelGrid>
+    
+                </div>
+                <h:panelGroup layout="block" styleClass="botonera">
+                    <p:commandButton value="#{msg['es.gossan.core.generic.button.back']}" action="#{updateIVStockCC.volver}" icon="ui-icon-arrow-1-w" immediate="true" styleClass="separartor_10"/>
+                </h:panelGroup>
+                
+            </h:form>
+        </div>
+    </ui:define>
+
+</ui:composition>

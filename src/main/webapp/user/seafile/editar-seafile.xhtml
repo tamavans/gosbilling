@@ -1,0 +1,67 @@
+<ui:composition template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:sec="http://www.springframework.org/security/tags"
+    xmlns:p="http://primefaces.org/ui">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+        <div class="contenido_principal">
+            <h2>SEAFILE</h2>
+            <p:growl id="growl" showDetail="true" life="3000" showSummary="false" />
+                <h:panelGroup layout="block" rendered="#{seaFileBean.avisoMail}">
+                        Aviso Email del abonado no valido, revíselo antes de continuar
+                        ${msg['']}
+                </h:panelGroup>
+                <h:form id="formCU" rendered="#{not empty seaFileBean.abonado and not seaFileBean.avisoMail}">
+                    <!-- formulraio de alta -->
+                    <p:fieldset legend="${msg['es.gossan.gosbilling.seafile.datos']}" style="margin-bottom:20px">
+                        <h:panelGrid columns="2"  columnClasses="ancho_135,">
+                        
+                            <h:outputText value="${msg['es.gossan.gosbilling.seafile.username']}"/>
+                            <h:outputText value="#{seaFileBean.dto.email}" />
+    
+                            <h:outputLabel for="passwd" value="${msg['es.gossan.gosbilling.seafile.passwd']}"  styleClass="campo_obligatorio" />
+                            <p:inputText id="passd" value="#{seaFileBean.dto.password}" 
+                                label="${msg['es.gossan.gosbilling.seafile.passwd']}" maxlength="8">
+                                <f:validateLength minimum="8" maximum="8" />
+                            </p:inputText>
+    
+                            <h:outputLabel for="storage" value="${msg['es.gossan.gosbilling.seafile.storage']}"  styleClass="campo_obligatorio" />
+                            <p:selectOneMenu id="storage" value="#{seaFileBean.dto.storage}" styleClass="width_combo_force">
+                                <f:selectItems value="#{seaFileBean.servicios}"/>  
+                            </p:selectOneMenu>
+    
+    <!-- 
+                            <h:outputLabel for="activo" value="${msg['es.gossan.gosbilling.seafile.activo']}"  styleClass="campo_obligatorio" />
+                            <p:selectBooleanButton id="activo"
+                                value="#{seaFileBean.dto.is_active}" 
+                                onLabel="${msg['es.gossan.core.generic.si']}" 
+                                offLabel="${msg['es.gossan.core.generic.no']}">
+                            </p:selectBooleanButton> 
+     -->
+                                
+                        </h:panelGrid>
+                        
+                    </p:fieldset>
+                    <h:panelGroup layout="block" styleClass="botonera">
+                        <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" 
+                                    action="#{seaFileBean.guardar}"
+                                    icon="ui-icon-check" 
+                                    update=":growl" 
+                                    style="margin-left: 5px" />
+                        <p:commandButton value="#{msg['es.gossan.core.generic.button.cancel']}"  
+                                                icon="ui-icon-close" 
+                                                action="#{seaFileBean.cancelar}"
+                                                process="@this" immediate="true" />
+                    </h:panelGroup>
+
+                </h:form>
+        </div>
+    </ui:define>
+
+</ui:composition>
+
+

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:p="http://www.springframework.org/schema/p"
+    xmlns:aop="http://www.springframework.org/schema/aop" xmlns:context="http://www.springframework.org/schema/context"
+    xmlns:jee="http://www.springframework.org/schema/jee" xmlns:tx="http://www.springframework.org/schema/tx"
+    xmlns:task="http://www.springframework.org/schema/task"
+    xsi:schemaLocation="
+        http://www.springframework.org/schema/aop http://www.springframework.org/schema/aop/spring-aop-3.0.xsd
+       http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-3.0.xsd
+       http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context-3.0.xsd
+       http://www.springframework.org/schema/jee http://www.springframework.org/schema/jee/spring-jee-3.0.xsd
+       http://www.springframework.org/schema/tx http://www.springframework.org/schema/tx/spring-tx-3.0.xsd
+       http://www.springframework.org/schema/task http://www.springframework.org/schema/task/spring-task-3.0.xsd">
+     
+    <bean id="xemaService" class="org.springframework.remoting.jaxws.JaxWsPortProxyFactoryBean" lazy-init="true" 
+        scope="prototype"> 
+        <property name="serviceInterface"       value="com.alea.webservices.xema.XemaService" />
+        <property name="wsdlDocumentUrl"        value="https://ona-xem1.alea-soluciones.com:9092/webservices/xema?wsdl" />
+        <property name="namespaceUri"           value="http://xema.webservices.alea.com" />
+        <property name="serviceName"            value="XemaService" />
+        <property name="endpointAddress"        value="https://ona-xem1.alea-soluciones.com:9092/webservices/xema/XemaServicePort" />
+        <property name="handlerResolver"        ref="gossHandlerResolver"></property>
+    </bean>
+    
+    <bean id="spadaService" class="org.springframework.remoting.jaxws.JaxWsPortProxyFactoryBean" lazy-init="true" 
+        scope="prototype"> 
+        <property name="serviceInterface"       value="com.alea.webservices.spada.SpadaService" />
+        <property name="wsdlDocumentUrl"        value="https://ona-xem1.alea-soluciones.com:9092/webservices/spada?wsdl" />
+        <property name="namespaceUri"           value="http://spada.webservices.alea.com" />
+        <property name="serviceName"            value="SpadaService" />
+        <property name="endpointAddress"        value="https://ona-xem1.alea-soluciones.com:9092/webservices/spada/SpadaServicePort" />
+        <property name="handlerResolver"        ref="gossHandlerResolver"></property>
+    </bean>
+    
+    <bean id="nivisService" class="org.springframework.remoting.jaxws.JaxWsPortProxyFactoryBean" lazy-init="true" 
+        scope="prototype"> 
+        <property name="serviceInterface"       value="com.alea.webservices.nivis.NivisService" />
+        <property name="wsdlDocumentUrl"        value="https://ona-xem1.alea-soluciones.com:9092/webservices/nivis?wsdl" />
+        <property name="namespaceUri"           value="http://nivis.webservices.alea.com" />
+        <property name="serviceName"            value="NivisService" />
+        <property name="endpointAddress"        value="https://ona-xem1.alea-soluciones.com:9092/webservices/nivis/NivisServicePort" />
+        <property name="handlerResolver"        ref="gossHandlerResolver"></property>
+    </bean>
+    
+    <bean id="gossHandlerResolver" class="es.gossan.gosbilling.integration.alea.xema.GosbillingHandlerResolver" 
+            init-method="init" scope="singleton">
+        <property name="paramGSBusiness" ref="paramGSBusiness" />
+    </bean>
+    
+</beans>

@@ -1,0 +1,171 @@
+<ui:composition
+	template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+    	<h:panelGroup id="botonera" styleClass="separartor_10" layout="block" style="float:right; width: 100%;" >
+			<div style="float: left;">
+				<p:commandButton
+					value="#{msg['es.gossan.core.generic.button.back']}"
+					process="@this"
+					action="#{managerCodigoPostalGEBean.volver}"
+					immediate="true"
+					icon="ui-icon-arrow-1-w" />
+			</div>
+			<div style="float: right;">
+				<p:ajaxStatus style="width:16px;height:16px; margin-left: 5px" id="ajaxStatusPanel">
+					<f:facet name="start">
+						<h:graphicImage value="/img/ajax-loader.gif" />
+					</f:facet>
+					
+					<f:facet name="complete">
+						<h:outputText value="" />
+					</f:facet>
+				</p:ajaxStatus>
+			</div>
+		</h:panelGroup>
+        <div class="contenido_principal" style="float: left;">
+            <h2>${msg['es.gossan.gosbilling.postal.code.title']} #{managerCodigoPostalGEBean.localidad.name}</h2>
+            
+            <p>${msg['es.gossan.gosbilling.postal.code.description']}<br />${msg['es.gossan.gosbilling.postal.code.description.create']}<br />${msg['es.gossan.gosbilling.postal.code.description.modify']}</p>
+            
+            <p:growl id="growl" showDetail="true" life="30000" showSummary="false" />
+
+            <div style="float: left; width: 400px;">
+                <h:form id="formCU">
+                    <p:panelGrid columns="2" style="float: left;" id="formCUPostalCode">
+                        <f:facet name="header">
+                            <f:subview rendered="#{managerCodigoPostalGEBean.mode}">
+                                #{msg['es.gossan.core.generic.form.create']} 
+                            </f:subview>
+                            <f:subview rendered="#{not managerCodigoPostalGEBean.mode}">
+                                #{msg['es.gossan.core.generic.form.update']} 
+                            </f:subview>
+                        </f:facet>
+
+                        <h:outputLabel for="postalCode" value="#{msg['es.gossan.gosbilling.postal.code.field.postal.code']}" styleClass="campo_obligatorio" />
+                        <p:inputText
+                        	id="postalCode"
+                        	value="#{managerCodigoPostalGEBean.dto.codPostal}"
+                        	required="true"
+                            label="#{msg['es.gossan.gosbilling.postal.code.field.postal.code']}"
+                            maxlength="100"
+                            disabled="#{not managerCodigoPostalGEBean.mode}" />
+                        
+                        <h:outputLabel for="felix" value="#{msg['es.gossan.gosbilling.postal.code.field.felix']}"  styleClass="campo_obligatorio" />
+                        <p:selectOneMenu
+                        	id="felix"
+                        	value="#{managerCodigoPostalGEBean.dto.felixPRDTO.id}"
+                        	effect="fade" 
+                            styleClass="width_combo_force"
+                            label="#{msg['es.gossan.gosbilling.postal.code.field.felix']}">
+                            
+                            <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
+                            <f:selectItems value="#{managerCodigoPostalGEBean.listFelix}" var="item" itemLabel="#{item.label}" itemValue="#{item.value}" />  
+                        </p:selectOneMenu>
+
+                        <f:facet name="footer">
+                            <p:commandButton
+                            	value="#{msg['es.gossan.core.generic.search.clean']}"
+                            	actionListener="#{managerCodigoPostalGEBean.clean}"
+                                icon="ui-icon-check"
+                                process="@this"
+                                update="formCU"
+                                immediate="true" />
+                                
+                            <p:commandButton
+                            	value="#{msg['es.gossan.core.generic.button.save']}"
+                            	actionListener="#{managerCodigoPostalGEBean.saveOrUpdate}"
+                                icon="ui-icon-check"
+                                update=":growl, :formList:dataTable, @form"
+                                type="submit"
+                                oncomplete="PF('listItem').filter();" />
+                        </f:facet>
+                    </p:panelGrid>
+                </h:form>
+            </div>
+            <div style="float: right; width: 540px;">
+                <h:form id="formList">
+
+                    <p:confirmDialog
+                    	id="confirmDialog"
+                    	message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
+                        header="${msg['es.gossan.core.generic.panel.confirmation.title']}"
+                        severity="alert"
+                        widgetVar="confirmation">
+                        
+                        <p:commandButton
+                        	id="confirm"
+                        	value="${msg['es.gossan.core.generic.si']}" 
+                            actionListener="#{managerCodigoPostalGEBean.delete}"
+                            update="formList:dataTable, :formCU:formCUPostalCode, :growl, :messages"
+                            oncomplete="PF('listItem').filter(); PF('confirmation').hide()"/>
+                            
+                        <p:commandButton id="decline" value="${msg['es.gossan.core.generic.no']}" onclick="PF('confirmation').hide()" type="button" />
+                    </p:confirmDialog>
+
+                    <p:dataTable
+                    	id="dataTable"
+                    	var="item"
+                    	value="#{managerCodigoPostalGEBean.list}"
+                    	widgetVar="listItem"
+                        emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"
+                        paginator="true"
+                        rows="10"
+                        paginatorPosition="bottom"
+                        paginatorTemplate="{CurrentPageReport}  {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                        currentPageReportTemplate="{currentPage}/{totalPages}"
+                        rowsPerPageTemplate="5,10,15"
+                        selection="#{managerCodigoPostalGEBean.selected}"
+                        selectionMode="single"
+                        rowKey="#{item.codPostal}"
+                        filteredValue="#{managerCodigoPostalGEBean.filters}">
+
+                        <p:column
+                        	id="postalCodeItem"
+                        	filterBy="#{item.codPostal}"
+                        	headerText="#{msg['es.gossan.gosbilling.postal.code.field.postal.code']}"
+                            filterMatchMode="contains">
+                            
+                            <h:outputText value="#{item.codPostal}" />
+                        </p:column>
+                        
+                        <p:column
+                        	id="felixItem"
+                        	filterBy="#{item.felixPRDTO.name}"
+                        	headerText="#{msg['es.gossan.gosbilling.postal.code.field.felix']}"
+							filterMatchMode="contains">
+                            
+                            <h:outputText value="#{item.felixPRDTO.name}" />
+                        </p:column>
+                    </p:dataTable>
+                    
+                    <p:contextMenu for="dataTable">
+                        <p:menuitem
+                        	value="${msg['es.gossan.gosbilling.manager.command.modify']}"
+                        	icon="ui-icon-pencil"
+                            actionListener="#{managerCodigoPostalGEBean.prepareModify}"
+                            update=":formCU:formCUPostalCode"  />
+                            
+                        <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.delete']}" icon="ui-icon-trash" onclick="PF('confirmation').show()" />
+                    </p:contextMenu>
+                </h:form>
+            </div>
+        </div>
+        <h:panelGroup id="botoneraInferior" styleClass="separartor_10" layout="block" style="float:right; width: 100%;" >
+			<div style="float: left;">
+				<p:commandButton
+					value="#{msg['es.gossan.core.generic.button.back']}"
+					process="@this"
+					action="#{managerCodigoPostalGEBean.volver}"
+					immediate="true"
+					icon="ui-icon-arrow-1-w" />
+			</div>
+		</h:panelGroup>
+    </ui:define>
+</ui:composition>

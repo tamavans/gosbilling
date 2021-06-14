@@ -1,0 +1,96 @@
+<ui:composition template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:sec="http://www.springframework.org/security/tags"
+    xmlns:p="http://primefaces.org/ui">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+        <div class="contenido_principal">
+            <h2>${msg['es.gossan.gosbilling.cc.vi.almacen.title']}</h2>
+            <p>${msg['es.gossan.gosbilling.cc.vi.almacen.description']} ${msg['es.gossan.gosbilling.cc.vi.almacen.description.create']}
+                ${msg['es.gossan.gosbilling.cc.vi.almacen.description.modify']}</p>
+            <p:growl id="growl" showDetail="true" life="3000" showSummary="false" />
+
+            <div style="float: left; width: 300px;">
+                <h:form id="formCU">
+                    <!-- formulraio de alta -->
+                    <p:panelGrid columns="2" style="float: left; width: 80%;" id="panelFormCU">
+                        <f:facet name="header">
+                            <f:subview rendered="#{managerIVAlmacenCC.mode}">
+                                #{msg['es.gossan.core.generic.form.create']} 
+                            </f:subview>
+                            <f:subview rendered="#{not managerIVAlmacenCC.mode}">
+                                #{msg['es.gossan.core.generic.form.update']} 
+                            </f:subview>
+                        </f:facet>
+
+                        <h:outputLabel for="ccIVAlmName" value="#{msg['es.gossan.gosbilling.cc.vi.almacen.field.name']}"  styleClass="campo_obligatorio" />
+                        <p:inputText id="ccIVAlmName" value="#{managerIVAlmacenCC.dto.name}" 
+                            label="#{msg['es.gossan.gosbilling.cc.vi.almacen.field.name']}" maxlength="255" />
+
+                        <h:outputLabel for="ccIVAlmDesc" value="#{msg['es.gossan.gosbilling.cc.vi.almacen.field.descr']}" />
+                        <p:inputText id="ccIVAlmDesc" value="#{managerIVAlmacenCC.dto.description}" 
+                            label="#{msg['es.gossan.gosbilling.cc.vi.almacen.field.descr']}" maxlength="255" />
+                            
+                        <f:facet name="footer">
+                            <h:inputHidden id="userid" value="#{managerIVAlmacenCC.dto.id}" />
+                            <p:commandButton value="#{msg['es.gossan.core.generic.search.clean']}"  icon="ui-icon-check" 
+                                            actionListener="#{managerIVAlmacenCC.clean}"
+                                            process="@this" update="@form" immediate="true" />
+                            <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" actionListener="#{managerIVAlmacenCC.saveOrUpdate}"
+                                rendered="#{sec:areAnyGranted('ALTA_ALMACEN') or ( sec:areAnyGranted('EDITAR_ALMACEN') and managerIVAlmacenCC.dto.id != null ) }"
+                                icon="ui-icon-check" update=":growl, :formList:dataTable, :formCU" type="submit" process="@form"   />
+                        </f:facet>
+                    </p:panelGrid>
+
+                </h:form>
+            </div>
+            <div style="float: right; width: 600px;">
+                <h:form id="formList">
+                    
+
+                    <p:confirmDialog id="confirmDialog" message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
+                        rendered="#{sec:areAnyGranted('ELIMINAR_ALMACEN')}"
+                        header="${msg['es.gossan.core.generic.panel.confirmation.title']}" severity="alert" widgetVar="confirmation">
+                        <p:commandButton id="confirm" value="${msg['es.gossan.core.generic.si']}" 
+                                update="dataTable, :formCU,:growl, :messages" onclick=" PF('confirmation').hide();"
+                            actionListener="#{managerIVAlmacenCC.delete}"  />
+                        <p:commandButton id="decline" value="${msg['es.gossan.core.generic.no']}" onclick="PF('confirmation').hide()" type="button" />
+                    </p:confirmDialog>
+
+                    <p:dataTable id="dataTable" var="item" value="#{managerIVAlmacenCC.list}" widgetVar="listItem"
+                        emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}" paginator="true" rows="10" paginatorPosition="bottom"
+                        paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                        currentPageReportTemplate="{currentPage}/{totalPages}" rowsPerPageTemplate="5,10,15" selection="#{managerIVAlmacenCC.selected}" selectionMode="single"
+                        rowKey="#{item.id}">
+
+                        <p:column id="nameItem" headerText="#{msg['es.gossan.gosbilling.cc.vi.almacen.field.name']}">
+                            <h:outputText value="#{item.name}" />
+                        </p:column>
+
+                        <p:column id="descriptionItem" headerText="#{msg['es.gossan.gosbilling.cc.vi.almacen.field.descr']}">
+                            <h:outputText value="#{item.description}" />
+                        </p:column>
+                    </p:dataTable>
+                    <p:contextMenu for="dataTable" rendered="#{sec:areAnyGranted('EDITAR_ALMACEN, ELIMINAR_ALMACEN, ALTA_ORDEN_ALMACEN, BUSCAR_ORDEN')}">
+                        <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.modify']}" icon="ui-icon-pencil"
+                            actionListener="#{managerIVAlmacenCC.prepareModify}" update=":formCU:panelFormCU" 
+                            rendered="#{sec:areAnyGranted('EDITAR_ALMACEN')}"/>
+                        <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.delete']}" icon="ui-icon-trash" onclick="PF('confirmation').show()" 
+                            rendered="#{sec:areAnyGranted('ELIMINAR_ALMACEN')}"/>
+                        <p:menuitem value="${msg['es.gossan.gosbilling.cc.vi.proveedor.button.orden']}" icon="ui-icon-document-b" action="#{managerIVAlmacenCC.prepareCeateOrden()}" ajax="false"
+                             rendered="#{sec:areAnyGranted('ALTA_ORDEN_ALMACEN')}" />
+                        <p:menuitem value="${msg['es.gossan.gosbilling.cc.vi.proveedor.button.search_orden']}" icon="ui-icon-note" action="#{managerIVAlmacenCC.prepareSearchOrden()}" ajax="false" 
+                             rendered="#{sec:areAnyGranted('BUSCAR_ORDEN')}"/>
+                    </p:contextMenu>
+                </h:form>
+            </div>
+        </div>
+    </ui:define>
+
+</ui:composition>
+
+

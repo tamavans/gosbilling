@@ -1,0 +1,53 @@
+<ui:composition template="../../layout/template-view.xhtml" xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" xmlns:h="http://java.sun.com/jsf/html" xmlns:p="http://primefaces.org/ui">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+
+        <p:growl id="growl" showDetail="true" life="3000" showSummary="false" />
+
+        <div class="contenido_principal">
+            <h2>
+                <h:outputText value="${msg['es.gossan.gosbilling.alta.ciclo.title']}" rendered="#{crearCiclosBean.alta}"/>
+                <h:outputText value="${msg['es.gossan.gosbilling.modificar.ciclo.title']}" rendered="#{not crearCiclosBean.alta}"/>
+            </h2>
+
+            <h:form>
+                <p:panelGrid columns="2" style="width: 100%">
+                    <h:outputText  value="${msg['es.gossan.gosbilling.modificar.ciclo.field.name']}" 
+                                    styleClass="campo_obligatorio" />
+                    <p:inputText id="nombreCiclo" value="#{crearCiclosBean.dto.name}"
+                                required="true" 
+                                label="${msg['es.gossan.gosbilling.modificar.ciclo.field.name']}" maxlength="100"/>
+
+                    <h:outputText value="${msg['es.gossan.gosbilling.modificar.ciclo.field.periodicidad']}" 
+                                  styleClass="campo_obligatorio"/>
+                    <p:selectOneMenu id="periodicidad" value="#{crearCiclosBean.dto.periodicidad}"
+                        label="${msg['es.gossan.gosbilling.modificar.ciclo.field.periodicidad']}"
+                        required="true" 
+                        styleClass="width_270_combo_force">
+                        <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
+                        <f:selectItems value="#{crearCiclosBean.periodicidad}" />
+                    </p:selectOneMenu>
+                </p:panelGrid>
+    
+                <h:panelGroup layout="block" styleClass="separartor_10 botonera">
+                    <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" 
+                        action="#{crearCiclosBean.crear}" icon="ui-icon-check" update=":messages, :growl" rendered="#{crearCiclosBean.alta}" />
+                    <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" 
+                        action="#{crearCiclosBean.modificar}" icon="ui-icon-check" update=":messages, :growl" rendered="#{not crearCiclosBean.alta}" />
+                    <p:commandButton value="${msg['es.gossan.core.generic.button.back']}" 
+                            action="#{crearCiclosBean.volver}"
+                            rendered="#{not crearCiclosBean.alta}"  
+                            icon="ui-icon-arrow-1-w" />
+                            
+                </h:panelGroup>
+            </h:form>
+        </div>
+
+    </ui:define>
+
+</ui:composition>
+
+
+

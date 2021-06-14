@@ -1,0 +1,105 @@
+<ui:fragment xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets" xmlns:f="http://java.sun.com/jsf/core"
+    xmlns:h="http://java.sun.com/jsf/html" xmlns:p="http://primefaces.org/ui" xmlns:c="http://java.sun.com/jsp/jstl/core">
+
+    <p:dialog id="genImpresionDialog" header="${msg['es.gossan.gosbilling.gen.impresion.title']}" modal="true"
+         visible="#{genImpresionBean.visible}" draggable="false" resizable="false" closable="false">
+
+        <h:outputText value="${msg['es.gossan.gosbilling.gen.impresion.title']}" />
+
+        <p:messages id="mssgImp" showDetail="true" autoUpdate="true" globalOnly="true" severity="info, warn, error" />
+
+        <h:form rendered="#{empty genImpresionBean.items}">
+            <p:panelGrid columns="2">
+                <h:outputLabel for="codPeriodo" value="${msg['es.gossan.gosbilling.gen.impresion.field.periodos']}" />
+                <p:selectOneMenu id="codPeriodo" value="#{genImpresionBean.codPeriodo}" styleClass="width_270_combo_force"
+                    label="${msg['es.gossan.gosbilling.gen.impresion.field.periodos']}">
+                    <f:selectItems value="#{genImpresionBean.periodos}" />
+                </p:selectOneMenu>
+
+                <h:outputLabel for="codImpresion" value="${msg['es.gossan.gosbilling.gen.impresion.field.tipos.impresion']}" />
+                <p:selectOneMenu id="codImpresion" value="#{genImpresionBean.codImpresion}" styleClass="width_270_combo_force"
+                    label="${msg['es.gossan.gosbilling.gen.impresion.field.tipos.impresion']}">
+                    <f:selectItems value="#{genImpresionBean.tipoImpresion}" />
+                </p:selectOneMenu>
+                
+                <h:outputLabel for="codFpago" value="${msg['es.gossan.gosbilling.gen.impresion.field.fpago']}" 
+                            rendered="#{genImpresionBean.envioPorFormaPago}"/>
+                <p:selectOneMenu id="codFpago" value="#{genImpresionBean.codFormaPago}" 
+                        styleClass="width_270_combo_force"
+                        label="${msg['es.gossan.gosbilling.gen.impresion.field.fpago']}"
+                        rendered="#{genImpresionBean.envioPorFormaPago}">
+                    <f:selectItems value="#{genImpresionBean.formasPago}" />
+                </p:selectOneMenu>
+                
+                <c:forEach var="ele" items="#{genImpresionBean.list}">
+                    <!-- 0= texto, 1 = Entero, 2= Decimal, 3 = Fecha, 4 = bool 5 = combo -->
+                    <h:outputText value="#{ele.label}" />
+
+                    <h:panelGroup layout="block" rendered="#{ele.mode == 0 or ele.mode == 1}">
+                        <p:inputText label="#{ele.label}" value="#{ele.value}"  maxlength="100"/>
+                    </h:panelGroup>
+
+                    <h:panelGroup layout="block" rendered="#{ele.mode == 2}">
+                        <p:inputText label="#{ele.label}" value="#{ele.value}" validator="es.gossan.validator.decimal"  maxlength="10"/>
+                    </h:panelGroup>
+
+                    <h:panelGroup layout="block" rendered="#{ele.mode == 3}">
+                        <p:calendar locale="#{localeManager.language}" value="#{ele.dvalue}" showOn="button" pattern="dd/MM/yyyy"
+                            styleClass="ancho_fecha_100" />
+                    </h:panelGroup>
+
+                    <h:panelGroup layout="block" rendered="#{ele.mode == 4}">
+                        <p:selectOneMenu value="#{ele.value}" styleClass="width_270_combo_force" label="#{ele.label}">
+                            <f:selectItem itemValue="1" itemLabel="${msg['es.gossan.core.generic.si']}" />
+                            <f:selectItem itemValue="0" itemLabel="${msg['es.gossan.core.generic.no']}" />
+                        </p:selectOneMenu>
+                    </h:panelGroup>
+
+                    <h:panelGroup layout="block" rendered="#{ele.mode == 5}">
+                        <p:selectOneMenu value="#{ele.value}" styleClass="width_270_combo_force" label="#{ele.label}">
+                            <f:selectItems value="#{ele.list}" />
+                        </p:selectOneMenu>
+                    </h:panelGroup>
+                </c:forEach>
+                <h:outputText value="${msg['es.gossan.gosbilling.gen.impresion.field.fichero']}" />
+                <p:inputText value="#{genImpresionBean.fichero}"  maxlength="100" />
+
+                <h:outputText value="${msg['es.gossan.gosbilling.gen.impresion.field.eMail']}" />
+                <p:inputText value="#{genImpresionBean.email}" validator="es.gossan.validator.email"  maxlength="100" />
+
+            </p:panelGrid>
+
+            <div style="float: left;" class="botonera">
+                <p:commandButton
+                	actionListener="#{genImpresionBean.lanzarAccion}"
+                	value="${msg['es.gossan.core.generic.button.send']}"
+                    update=":viewProcesosSistema:mssgImp, :viewProcesosSistema:genImpresionDialog"
+                    widgetVar="bntLanzarAccionGenImpresion"
+                    onclick="PF('bntLanzarAccionGenImpresion').disable();"
+                    oncomplete="PF('bntLanzarAccionGenImpresion').enable();" />
+                <p:commandButton
+                	actionListener="#{genImpresionBean.cerrar()}"
+                	immediate="true"
+                	value="${msg['es.gossan.core.generic.button.cancel']}"
+                    update=":viewProcesosSistema:genImpresionDialog"
+                    widgetVar="bntCerrarClienteGenImpresion"
+					onclick="PF('bntCerrarClienteGenImpresion').disable();" />
+            </div>
+        </h:form>
+        
+        <h:panelGroup layout="block" rendered="#{not empty genImpresionBean.items}" styleClass="separartor_10 separartor_bajo_10">
+            <c:forEach var="it" items="#{genImpresionBean.items}" varStatus="status">
+                <a href="#{it.label}" target="_blank" style="clear: both; display: block; margin-top: 5px;"><img src="../../img/procesos/file.png" alt="fichero" />#{it.value}</a>
+                <h:panelGroup layout="block" rendered="#{status.index == 0}">
+                    <hr />
+                </h:panelGroup>
+            </c:forEach>
+            <h:form>
+                <div style="float: left;">
+                    <p:commandButton actionListener="#{genImpresionBean.cerrar()}" value="${msg['es.gossan.core.generic.button.cerrar']}" update=":viewProcesosSistema:pasoCobroContabilidadDialog" />
+                </div>
+            </h:form>
+        </h:panelGroup>
+    </p:dialog>
+
+</ui:fragment>

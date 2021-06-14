@@ -1,0 +1,133 @@
+package es.gossan.gosbilling.clientes.cc.business;
+
+import java.sql.SQLException;
+import java.util.List;
+import java.util.Optional;
+
+import es.gossan.core.business.IBasicBusiness;
+import es.gossan.core.business.exception.BusinessException;
+import es.gossan.core.business.exception.RuleException;
+import es.gossan.core.mapper.exception.GossanMapperException;
+import es.gossan.core.user.bean.DomainDTO;
+import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
+import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
+import es.gossan.gosbilling.clientes.cc.mapper.ClienteCCMapper;
+
+/**
+ * Definición de las operaciones de negocio específicas sobre el dominio CCCLiente.
+ * 
+ * @author jmsanchezmartagon
+ * 
+ */
+public interface IClienteCCBusiness extends IBasicBusiness<ClienteCCDTO, ClienteCCMapper> {
+
+    /**
+     * Historico del cliente, si el id o el dto es null devuelve excepcion businessEx.
+     * 
+     * @param dto
+     * @return
+     * @throws BusinessException
+     */
+    List<ClienteCCDTO> obtenerHistoricoCliente(ClienteCCDTO dto) throws BusinessException;
+
+    /**
+     * Devuelve el listado jerarquico completo del nodo seleccionado
+     * 
+     * @param dto
+     * @return
+     * @throws SQLException
+     * @throws GossanMapperException
+     */
+    List<ClienteCCDTO> obtenerJerarquiaTotal(ClienteCCDTO dto) throws BusinessException;
+
+    /**
+     * Devuelve los nodos inferiores al nodo seleccionado.
+     * 
+     * @param dto
+     * @return
+     * @throws SQLException
+     * @throws GossanMapperException
+     */
+    List<ClienteCCDTO> obtenerHijos(ClienteCCDTO dto) throws BusinessException;
+
+    /**
+     * Aplica la baja logica sobre un cliente.
+     * 
+     * @param dto
+     * @throws BusinessException
+     */
+    void bajaLogicaCliente(ClienteCCDTO dto) throws BusinessException, RuleException;
+
+    /**
+     * Rehabilita al cliente.
+     * 
+     * @param dto
+     * @throws BusinessException
+     */
+    void rehabilitarClienteEnBaja(ClienteCCDTO dto) throws BusinessException, RuleException;
+
+    // indica si el nombre es unico o no,
+    @Deprecated
+    Boolean nombreUnico(ClienteCCDTO dto) throws BusinessException;
+
+    void validarCodigo(ClienteCCDTO dto) throws RuleException, BusinessException;
+
+    Long siguienteCliente(ClienteCCDTO dto) throws BusinessException;
+
+    Long anteriorCliente(ClienteCCDTO dto) throws BusinessException;
+
+    // metdoso para validar el clientes
+    List<Long> buscarNombreUnico(ClienteCCDTO dto) throws BusinessException;
+
+    List<Long> buscarTelefono1Unico(ClienteCCDTO dto) throws BusinessException;
+
+    List<Long> buscarTelefono2Unico(ClienteCCDTO dto) throws BusinessException;
+
+    List<Long> buscarDNIUnico(ClienteCCDTO dto) throws BusinessException;
+
+    List<Long> buscarCCCUnico(ClienteCCDTO dto) throws BusinessException;
+
+    List<Long> buscarMAILUnico(ClienteCCDTO dto) throws BusinessException;
+
+    void eliminarReferenciasSEPA(ClienteCCDTO dto) throws BusinessException;
+
+    List<ClienteCCDTO> obtenerClientesHijos(ClienteCCDTO dto) throws BusinessException;
+
+    boolean perteneceAUnaJerarquia(ClienteCCDTO cliente) throws BusinessException;
+
+    void deshacerJerarquia(ClienteCCDTO cliente) throws BusinessException;
+
+    Long obtenerCodPassToken(ClienteCCDTO dto) throws BusinessException;
+
+    List<ClienteCCDTO> existeClientePotencial(ClienteCCDTO dto) throws BusinessException;
+
+    List<ClienteCCDTO> existeDireccionClientePotencial(ClienteCCDTO dto) throws BusinessException;
+
+    void altaClientePotencial(ClienteCCDTO dto) throws BusinessException, RuleException;
+
+    List<ClienteCCDTO> threadFind(ClienteCCDTO dto) throws BusinessException;
+
+    ClienteCCDTO clienteBasicoPorID(ClienteCCDTO dto) throws BusinessException;
+
+    Boolean clienteConPaqueteSeleccionado(ClienteCCDTO dto) throws BusinessException;
+
+    String obtenerLocale(ClienteCCDTO cliente);
+
+    List<AbonadosCCDTO> obtenerAbonadosPaquetesBuscador(ClienteCCDTO cliente) throws BusinessException;
+
+    ClienteCCDTO obtenerClienteMail(ClienteCCDTO cliente) throws BusinessException;
+
+    Long obtenerCategoriaImpostiva(ClienteCCDTO cliente) throws BusinessException;
+
+    Long obtenerZonaImpostiva(ClienteCCDTO cliente) throws BusinessException;
+
+    boolean esClientePotencial(ClienteCCDTO cliente) throws BusinessException, RuleException;
+
+    void updateVisible(ClienteCCDTO cliente) throws BusinessException;
+
+    Optional<DomainDTO> obtenerDominio(ClienteCCDTO cliente) throws BusinessException;
+
+    Long minCliente() throws BusinessException;
+
+    Long maxCliente() throws BusinessException;
+}

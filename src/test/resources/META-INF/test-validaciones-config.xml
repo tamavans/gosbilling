@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+
+    <bean id="contextoValidacion" class="es.gossan.gosbilling.validaciones.cc.ContextoValidacion"
+            lazy-init="true">
+
+        <property name="factoriesCliente">
+            <map>
+                <entry key="Almansa">
+                    <ref bean="validarClienteAlmansa" />
+                </entry>
+                <entry key="Polaris">
+                    <ref bean="validarClientePolaris" />
+                </entry>
+                <entry key="OnlyCable">
+                    <ref bean="validarClienteOnly" />
+                </entry>
+            </map>
+        </property>
+        
+        <property name="factoriesAbonado">
+            <map>
+                <entry key="OnlyCable">
+                    <ref bean="validarAbonadoOnly" />
+                </entry>
+            </map>
+        </property>
+        
+    </bean>
+
+    <!-- estrategias cliente -->
+    <bean lazy-init="true" id="validarClienteAlmansa" 
+                class="es.gossan.gosbilling.validaciones.cc.clientes.ValidarClienteAlmansa">
+                <property name="dao" ref="clienteCCDAO" />
+    </bean>
+    <bean lazy-init="true" id="validarClientePolaris" 
+                class="es.gossan.gosbilling.validaciones.cc.clientes.ValidarClientePolaris">
+    </bean>
+    <bean lazy-init="true" id="validarClienteOnly" 
+                class="es.gossan.gosbilling.validaciones.cc.clientes.ValidarClienteOnly">
+    </bean>
+    
+    <!-- estrategias abonados -->
+    <bean lazy-init="true" id="validarAbonadoOnly" 
+                class="es.gossan.gosbilling.validaciones.cc.abonado.ValidarAbonadoOnly">
+    </bean>
+</beans>
+    

@@ -1,0 +1,386 @@
+<ui:composition template="../../layout/template-view.xhtml"
+    xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core"
+    xmlns:h="http://java.sun.com/jsf/html"
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core"
+    xmlns:sec="http://www.springframework.org/security/tags"
+    xmlns:gos="http://java.sun.com/jsf/composite/components/facturacion">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+        <p:growl id="growl" showDetail="true" life="20000"
+            showSummary="false" />
+
+        <f:subview id="viewFInmediataRaiz"
+            rendered="#{not empty facturaInmediata.dto}">
+
+            <div class="contenido_principal" style="min-height: 750px">
+
+                <h2>
+                    <h:outputText
+                        value="${msg['es.gossan.gosbilling.bi.factura.inmediata.title']}" />
+                </h2>
+                <p>${msg['es.gossan.gosbilling.bi.factura.inmediata.description']}</p>
+
+                <div style="width: 100%; clear: both;">
+                    <h:form id="cuForm"
+                        onkeypress="return checkEnter(event)">
+                        <p:panelGrid columns="4"
+                            columnClasses="column_25,column_25,column_25,column_25"
+                            styleClass="tabla_100">
+
+                            <h:outputText
+                                value="${msg['es.gossan.gosbilling.bi.factura.inmediata.field.finmediata']}"
+                                styleClass="campo_obligatorio" />
+                            <p:inputText
+                                value="#{facturaInmediata.factura.numFactura}"
+                                label="${msg['es.gossan.gosbilling.bi.factura.inmediata.field.finmediata']}"
+                                style="width: 172px"
+                                disabled="#{not sec:areAllGranted('FACTURAI_EDITAR_NUMERO') }"
+                                onkeyup="return event.keyCode != 13"
+                                maxlength="20" />
+
+                            <h:outputText value=" " rendered="#{facturaInmediata.alta  and not empty facturaInmediata.series}"/>
+                            <h:outputText value=" " rendered="#{facturaInmediata.alta  and not empty facturaInmediata.series}"/>
+                            
+                            <h:outputText value="${msg['es.gossan.gosbilling.bi.factura.inmediata.field.numSeries']}" styleClass="campo_obligatorio"
+                                        rendered="#{facturaInmediata.alta  and not empty facturaInmediata.series}" />
+                            <p:selectOneMenu id="numSerieInmediata"
+                                value="#{facturaInmediata.factura.numSerieBIDTO.id}"
+                                style="width: 180px"
+                                label="#{msg['es.gossan.gosbilling.bi.factura.inmediata.field.numSerie']}"
+                                effect="fade" required="false" rendered="#{facturaInmediata.alta  and not empty facturaInmediata.series}">
+                                <f:selectItem  itemValue="" itemLabel="${msg['es.gossan.core.generic.default']}"/>
+                                <f:selectItems value="#{facturaInmediata.series}" var="item" itemLabel="#{item.name}" itemValue="#{item.id}" />
+                            </p:selectOneMenu>
+                            
+                            <h:outputText
+                                value="${msg['es.gossan.gosbilling.bi.factura.inmediata.field.nombre']}"
+                                styleClass="campo_obligatorio" />
+                            <p:inputText
+                                label="${msg['es.gossan.gosbilling.bi.factura.inmediata.field.nombre']}"
+                                value="#{facturaInmediata.dto.txtNombre}"
+                                required="true" maxlength="100" />
+
+                            <h:outputText
+                                value="${msg['es.gossan.gosbilling.bi.factura.inmediata.field.fpago']}"
+                                styleClass="campo_obligatorio" />
+                            <h:panelGroup>
+                                <p:selectOneMenu id="conceptCargo"
+                                    value="#{facturaInmediata.dto.formapago.id}"
+                                    style="width: 180px"
+                                    label="#{msg['es.gossan.gosbilling.bi.factura.inmediata.field.fpago']}"
+                                    effect="fade" required="true">
+
+                                    <f:ajax render="subViewFormaPagoIn"
+                                        listener="#{facturaInmediata.handlePago}" />
+                                    <!-- 
+                                    <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
+                                    -->
+                                    <f:selectItems
+                                        value="#{facturaInmediata.formasPago}"
+                                        var="item"
+                                        itemLabel="#{item.label}"
+                                        itemValue="#{item.value}" />
+                                </p:selectOneMenu>
+                                <h:panelGroup id="subViewFormaPagoIn">
+                                    <p:inputMask id="formaPagoIn"
+                                        value="#{facturaInmediata.dto.txtNumformatopago}"
+                                        maxlength="40"
+                                        disabled="#{not facturaInmediata.pagoBancario}"
+                                        style="margin-top: 5px; width: 172px" />
+                                </h:panelGroup>
+                            </h:panelGroup>
+
+                            <h:outputText
+                                value="${msg['es.gossan.gosbilling.bi.factura.inmediata.field.pApellido']}" />
+                            <p:inputText
+                                label="${msg['es.gossan.gosbilling.bi.factura.inmediata.field.pApellido']}"
+                                value="#{facturaInmediata.dto.txtApellido}"
+                                maxlength="100" />
+
+                            <h:outputText
+                                value="${msg['es.gossan.gosbilling.bi.factura.inmediata.field.tipo']}"
+                                styleClass="campo_obligatorio" />
+                            <p:selectOneMenu id="modofactura"
+                                value="#{facturaInmediata.modoFactura}"
+                                style="width: 180px"
+                                label="#{msg['es.gossan.gosbilling.bi.factura.inmediata.field.tipo']}"
+                                effect="fade" required="true"
+                                rendered="#{facturaInmediata.alta}">
+                                <f:selectItems
+                                    value="#{combosBean.modoFactura}"
+                                    var="item" itemLabel="#{item.label}"
+                                    itemValue="#{item.value}" />
+                            </p:selectOneMenu>
+                            <h:outputText
+                                value="#{facturaInmediata.factura.sTipoDocumento}"
+                                rendered="#{not facturaInmediata.alta}" />
+
+                            <h:outputText
+                                value="${msg['es.gossan.gosbilling.bi.factura.inmediata.field.sApellido']}" />
+                            <p:inputText
+                                label="${msg['es.gossan.gosbilling.bi.factura.inmediata.field.sApellido']}"
+                                value="#{facturaInmediata.dto.txtLastApellido}"
+                                maxlength="100" />
+
+                            <h:outputText
+                                value="${msg['es.gossan.gosbilling.bi.factura.inmediata.field.femision']}"
+                                styleClass="campo_obligatorio" />
+                            <p:calendar
+                                locale="#{localeManager.language}"
+                                value="#{facturaInmediata.factura.fecEmision}"
+                                rendered="#{sec:areAllGranted('FACTURAI_EDITAR_FECHA') }"
+                                showOn="button" pattern="dd/MM/yyyy"
+                                styleClass="ancho_fecha_100"
+                                required="true" />
+                            <h:outputText value="#{facturaInmediata.factura.fecEmision}" rendered="#{not sec:areAllGranted('FACTURAI_EDITAR_FECHA') }">
+                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                            </h:outputText>
+
+                            <!-- 
+                            <h:outputText value="${msg['es.gossan.gosbilling.bi.factura.inmediata.field.impr']}" />
+                            <p:selectBooleanButton value="#{facturaInmediata.factura.bindImpresion}" onLabel="${msg['es.gossan.core.generic.si']}" offLabel="${msg['es.gossan.core.generic.no']}" onIcon="ui-icon-check" offIcon="ui-icon-close" />
+                             -->
+
+                            <h:outputText
+                                value="${msg['es.gossan.gosbilling.bi.factura.inmediata.field.nifCif']}"
+                                required="true"
+                                styleClass="campo_obligatorio" />
+                            <p:inputText
+                                label="${msg['es.gossan.gosbilling.bi.factura.inmediata.field.nifCif']}"
+                                value="#{facturaInmediata.dto.txtIndfiscal}"
+                                maxlength="100" />
+
+                            <h:outputText
+                                value="${msg['es.gossan.gosbilling.bi.factura.inmediata.field.numdiasvenc']}" />
+                            <h:inputText
+                                value="#{facturaInmediata.dto.numDiasvenc}"
+                                maxlength="10" />
+
+                            <h:outputText
+                                value="${msg['es.gossan.gosbilling.bi.factura.inmediata.field.direccion']}" />
+                            <h:panelGroup>
+                                <pre>
+                                    <h:outputText
+                                        value="#{facturaInmediata.direccion}"
+                                        converter="es.gossan.converter.DireccionCC" />
+                                </pre>
+                            </h:panelGroup>
+
+                        </p:panelGrid>
+                        
+                        <div class="ui-fluid" style="margin-top:10px">
+                            <p:panelGrid columns="2" columnClasses="ui-grid-col-2,ui-grid-col-10" layout="grid">
+                                <h:outputText value="${msg['es.gossan.gosbilling.bi.factura.inmediata.field.observaciones']}" />
+                                <p:inputTextarea id="area" value="#{facturaInmediata.factura.txtObsFactura}" maxlength="200" autoResize="false" style="height: 80px"/>
+                            </p:panelGrid>
+                        </div>
+
+                        <p:messages showDetail="true" autoUpdate="true" severity="info, warn, error" redisplay="true" for="avisosDuplicarFactura"  closable="true"/>
+                        <!-- Real -->
+                        <p:dataTable id="listadoConceptos" var="item"
+                            value="#{facturaInmediata.conceptos}"
+                            styleClass="separartor_10"
+                            emptyMessage="#{msg['es.gossan.core.generic.search.sinDatos']}">
+
+                            <p:column
+                                headerText="${msg['es.gossan.gosbilling.bi.factura.inmediata.list.field.concepto']}">
+                                <p:commandButton icon="ui-icon-search"
+                                    actionListener="#{facturaInmediata.abrirBuscadorConceptos}"
+                                    update=":growl,:viewFInmediataRaiz:popupConceptos"
+                                    ajax="true"
+                                    rendered="#{(empty item.optTrafico or item.optTrafico ne 1 ) and facturaInmediata.factura.tipDocum ne 6}"
+                                    process=":viewFInmediataRaiz:cuForm:listadoConceptos"
+                                    type="submit">
+                                    <f:attribute name="ele"
+                                        value="#{item}" />
+                                </p:commandButton>
+                                <p:inputText value="#{item.desConcepto}"
+                                    styleClass="separador_izq_10 ancho_350"
+                                    maxlength="1000"
+                                    rendered="#{ (empty item.optTrafico or item.optTrafico ne 1) and facturaInmediata.factura.tipDocum ne 6}"
+                                    disabled="#{empty item.codConcepto}" />
+                                <h:outputText
+                                    value="#{item.desConcepto}"
+                                    style="margin-left: 60px"
+                                    rendered="#{(not empty item.optTrafico and item.optTrafico eq 1)  or facturaInmediata.factura.tipDocum eq 6}" />
+                            </p:column>
+
+                            <p:column
+                                headerText="${msg['es.gossan.gosbilling.bi.factura.inmediata.list.field.unidad']}"
+                                styleClass="ancho_200 texto_numerico">
+                                <p:inputText value="#{item.numUnidades}"
+                                    maxlength="10"
+                                    label="${msg['es.gossan.gosbilling.bi.factura.inmediata.list.field.unidad']}"
+                                    styleClass="texto_numerico"
+                                    rendered="#{(empty item.optTrafico or item.optTrafico ne 1 ) and facturaInmediata.factura.tipDocum ne 6}"
+                                    immediate="true">
+                                    <f:validateDoubleRange minimum="0"
+                                        maximum="999999" />
+                                </p:inputText>
+                                <h:outputText
+                                    value="#{item.numUnidades}"
+                                    rendered="#{ ( not empty item.optTrafico and item.optTrafico eq 1 ) or facturaInmediata.factura.tipDocum eq 6}">
+                                </h:outputText>
+                            </p:column>
+
+                            <p:column
+                                headerText="${msg['es.gossan.gosbilling.bi.factura.inmediata.list.field.precio']}"
+                                styleClass="ancho_200  texto_numerico">
+                                <p:inputText value="#{item.impConcepto}"
+                                    label="${msg['es.gossan.gosbilling.bi.factura.inmediata.list.field.precio']}"
+                                    rendered="#{ (empty item.optTrafico or item.optTrafico ne 1 ) and facturaInmediata.factura.tipDocum ne 6}"
+                                    styleClass="texto_numerico"
+                                    immediate="true" maxlength="15"
+                                    onkeyup="cambiarPuntosPorComa(this);">
+                                    <f:converter
+                                        converterId="es.gossan.converter.cinco.decimales" />
+                                </p:inputText>
+                                <h:outputText
+                                    value="#{item.impConcepto}"
+                                    rendered="#{(not empty item.optTrafico and item.optTrafico eq 1 ) or facturaInmediata.factura.tipDocum eq 6}">
+                                    <f:converter
+                                        converterId="es.gossan.converter.cinco.decimales" />
+                                </h:outputText>
+                            </p:column>
+
+                            <p:column styleClass="ancho_50">
+                                <p:commandLink
+                                    actionListener="#{facturaInmediata.prepareAction}"
+                                    onclick="PF('confirmation').show()"
+                                    process="@this"
+                                    rendered="#{facturaInmediata.factura.tipDocum ne 6}">
+                                    <span class="ui-icon ui-icon-trash"></span>
+                                    <f:attribute name="ele"
+                                        value="#{item}" />
+                                </p:commandLink>
+                            </p:column>
+
+                            <f:facet name="footer">
+                                <p:commandButton icon="ui-icon-plus"
+                                    actionListener="#{facturaInmediata.anadirConcepto}"
+                                    value="${msg['es.gossan.gosbilling.manager.command.anadir']}"
+                                    update=":growl,:viewFInmediataRaiz:cuForm:listadoConceptos"
+                                    process=":viewFInmediataRaiz:cuForm:listadoConceptos"
+                                    rendered="#{facturaInmediata.factura.tipDocum ne 6}"
+                                    type="submit">
+                                </p:commandButton>
+                            </f:facet>
+
+                        </p:dataTable>
+
+						<p:confirmDialog
+                            message="${msg['es.gossan.gosbilling.bi.factura.inmediata.aviso.factura.negativa']}"
+                            header="${msg['es.gossan.core.generic.panel.advertencia.title']}"
+                            severity="alert"
+                            visible="#{facturaInmediata.mostrarAvisoFacturaNegativa}"
+                            closable="false" >
+                            
+                            <p:commandButton
+                                value="${msg['es.gossan.core.generic.button.continuar']}"
+                                action="#{facturaInmediata.volver}" />
+                        </p:confirmDialog>
+
+                        <p:confirmDialog id="confirmDialog"
+                            message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
+                            header="${msg['es.gossan.core.generic.panel.confirmation.title']}"
+                            severity="alert" widgetVar="confirmation">
+                            <p:commandButton id="confirm"
+                                value="${msg['es.gossan.core.generic.si']}"
+                                update=":viewFInmediataRaiz:cuForm:listadoConceptos, :growl"
+                                oncomplete="PF('confirmation').hide()"
+                                actionListener="#{facturaInmediata.eliminarConcepto}" />
+                            <p:commandButton id="decline"
+                                value="${msg['es.gossan.core.generic.no']}"
+                                onclick="PF('confirmation').hide()"
+                                type="button" />
+                        </p:confirmDialog>
+
+
+                        <div class="float_left separartor_10"
+                            style="clear: both;">
+                            <div style="float: left;">
+                                <p:commandButton
+                                    value="#{msg['es.gossan.core.generic.button.back']}"
+                                    action="#{facturaInmediata.volver}"
+                                    icon="ui-icon-arrow-1-w" />
+
+                                <p:commandButton
+                                    widgetVar="btnEnviarInmediata"
+                                    type="submit"
+                                    value="#{msg['es.gossan.core.generic.button.send']}"
+                                    action="#{facturaInmediata.enviar}"
+                                    styleClass="separartor_bajo_10"
+                                    onclick="PF('btnEnviarInmediata').disable();"
+                                    onerror="PF('btnEnviarInmediata').enable();"
+                                    icon="ui-icon-check"
+                                    update=":growl,:viewFInmediataRaiz:cuForm"
+                                    process=":viewFInmediataRaiz"
+                                    ajax="true" />
+                            </div>
+                            <div style="float: left;">
+                                <p:ajaxStatus
+                                    style="width:16px;height:16px; margin-top: 3px; margin-left: 5px"
+                                    id="ajaxStatusPanel">
+                                    <f:facet name="start">
+                                        <h:graphicImage
+                                            value="/img/ajax-loader.gif" />
+                                    </f:facet>
+
+                                    <f:facet name="complete">
+                                        <h:outputText value="" />
+                                    </f:facet>
+                                </p:ajaxStatus>
+                            </div>
+                        </div>
+                    </h:form>
+                </div>
+
+                <h:panelGroup id="popupConceptos">
+                    <gos:popupconcepto
+                        update=":viewFInmediataRaiz:cuForm:listadoConceptos" />
+                </h:panelGroup>
+
+                <h:panelGroup id="popupCarga" layout="block">
+                    <p:dialog modal="true" width="400" resizable="false"
+                        closable="false" draggable="false"
+                        header="${msg['es.gossan.gosbilling.bi.factura.inmediata.arrancar.proceso.title']}"
+                        widgetVar="wvDialogCargar"
+                        rendered="#{not facturaInmediata.procesoActivo}"
+                        visible="true">
+
+                        <h:panelGrid columns="2">
+                            <h:graphicImage value="/img/ajax-loader.gif" />
+                            <h:outputText
+                                value="${msg['es.gossan.gosbilling.bi.factura.inmediata.arrancar.proceso.cargando']}" />
+                        </h:panelGrid>
+
+                        <p:commandButton styleClass="wcmbtton"
+                            style="display:none;" value="carga"
+                            oncomplete="handleBtnProcess(xhr, status, args)"
+                            actionListener="#{facturaInmediata.arrancarProceso}"
+                            update=":growl" />
+                        <script type="text/javascript">
+                                                                                                    jQuery(
+                                                                                                            '.wcmbtton')
+                                                                                                            .click();
+                                                                                                    function handleBtnProcess(
+                                                                                                            xhr,
+                                                                                                            status,
+                                                                                                            args) {
+                                                                                                        PF(
+                                                                                                                'wvDialogCargar')
+                                                                                                                .hide();
+                                                                                                    }
+                                                                                                </script>
+                    </p:dialog>
+                </h:panelGroup>
+            </div>
+
+        </f:subview>
+    </ui:define>
+</ui:composition>
+

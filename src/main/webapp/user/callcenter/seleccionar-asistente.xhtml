@@ -1,0 +1,64 @@
+<ui:composition template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core"
+    xmlns:gos="http://java.sun.com/jsf/composite/components/clientes">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+        <div class="contenido_principal">
+        
+            <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
+            <H2>${msg['es.gossan.gosbilling.seleccionar.asistente.title']}</H2>
+            
+            <f:subview id="seleccionarAsistenteView" rendered="#{not empty seleccionarAsistente.cliente}">
+                <h:form>
+                    <h:panelGroup layout="block" style="margin-bottom: 15px">
+                        <p:accordionPanel activeIndex="">
+                                <p:tab title="#{seleccionarAsistente.cliente.id} - #{seleccionarAsistente.cliente.name}" >
+                                    <gos:vercliente bean="#{seleccionarAsistente.cliente}"  
+                                                showActions="false" />
+                                </p:tab>
+                        </p:accordionPanel>
+                    </h:panelGroup>
+                </h:form>
+                <h:form id="formSelecAsistente">
+                    <h:panelGroup layout="block"  style="margin-bottom: 15px">
+                        <p:inputText maxlength="50" value="#{seleccionarAsistente.filtro}" style="margin-right: 5px;"/>
+                        <p:commandButton value="${msg['es.gossan.core.generic.search.command']}" 
+                                        actionListener="#{seleccionarAsistente.buscar}"
+                                        update="listadoDatos" />
+                    </h:panelGroup>
+                    
+                    <h:panelGroup layout="block" id="listadoDatos">
+                        <p:dataTable var="item" value="#{seleccionarAsistente.list}" 
+                                 emptyMessage="${msg['es.gossan.core.generic.search.noResult']}"
+                                 paginator="true" rows="100" paginatorPosition="bottom" 
+                                 currentPageReportTemplate="{currentPage}/{totalPages}" 
+                                 paginatorTemplate="{PreviousPageLink} {PageLinks} {NextPageLink}"
+                                 paginatorAlwaysVisible="false">
+                            <p:column
+                                headerText="${msg['es.gossan.gosbilling.seleccionar.asistente.dtable.asistente']}">
+                                <p:commandLink value="#{item.txtNombre}" 
+                                    actionListener="#{seleccionarAsistente.preparaAsistente}" 
+                                    action="#{seleccionarAsistente.lanzarAsistente}">
+                                    <f:attribute name="ele" value="#{item}"/>
+                                </p:commandLink>
+                            </p:column>
+                        </p:dataTable>
+                    </h:panelGroup>
+                </h:form>
+            </f:subview>
+            <f:subview rendered="#{empty seleccionarAsistente.cliente}">
+                <p>
+                    <h:outputText value="${msg['es.gossan.gosbilling.seleccionar.asistente.title.empty']}" />
+                </p>
+            </f:subview>
+
+        </div>
+    </ui:define>
+</ui:composition>
+

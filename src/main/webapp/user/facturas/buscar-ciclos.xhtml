@@ -1,0 +1,160 @@
+<ui:composition template="../../layout/template-view.xhtml" xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui">
+    
+      <!-- Contenido principal -->
+    <ui:define name="listado">
+        <div class="contenido_principal">
+            
+            <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
+            
+            <h2>${msg['es.gossan.gosbilling.buscar.ciclos.title']}</h2>
+            <p>${msg['es.gossan.gosbilling.buscar.ciclos.description']}</p>
+            
+            <!-- Filtros -->
+            <h:panelGroup layout="block" style="display: block;"> 
+            
+            <h:form id="filterform" >
+                    <p:accordionPanel multiple="true">
+                        <p:tab title="${msg['es.gossan.gosbilling.buscar.ciclos.filtros']}">
+                            <h:panelGrid columns="2" cellpadding="5" width="100%" columnClasses="ancho_150, ">
+                                <p:outputLabel for="nombre" value="${msg['es.gossan.gosbilling.buscar.ciclos.filter.nombre']}" />
+                                <p:inputText id="nombre" value="#{buscarCiclosBean.filtro.name}" maxlength="100" />
+
+                                <p:outputLabel for="periodicidad" value="${msg['es.gossan.gosbilling.buscar.ciclos.filter.periodicidad']}" />
+                                <p:selectOneMenu id="periodicidad" value="#{buscarCiclosBean.filtro.periodicidad}" styleClass="width_270_combo_force">
+                                    <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
+                                    <f:selectItems value="#{buscarCiclosBean.periodicidad}" />
+                                </p:selectOneMenu>
+                            </h:panelGrid>
+                        </p:tab>
+                    </p:accordionPanel>
+                    <h:panelGroup id="botonera" styleClass="separartor_10" layout="block">
+                    <h:panelGrid columns="2">
+                        <p:commandButton value="#{msg['es.gossan.core.generic.search.command']}" actionListener="#{buscarCiclosBean.buscar}"
+                                    icon="ui-icon-search"  update=":panelResultados:listadoItem, :growl" />
+
+                        <p:ajaxStatus style="width:16px;height:16px; margin-top: -10px; margin-left: 5px" id="ajaxStatusPanel">
+                            <f:facet name="start">
+                                <h:graphicImage value="/img/ajax-loader.gif" />
+                            </f:facet>
+                                    
+                            <f:facet name="complete">
+                                <h:outputText value="" />
+                            </f:facet>
+                        </p:ajaxStatus>
+                    </h:panelGrid>
+                </h:panelGroup>
+            </h:form>
+            
+            </h:panelGroup>
+            <h:panelGroup layout="block" styleClass="separartor_10" style="clear:both;">
+                <!-- Listado -->
+                <h:form  id="panelResultados">
+                     
+                     <p:confirmDialog id="confirmDialog" message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
+                            header="${msg['es.gossan.core.generic.panel.confirmation.title']}" severity="alert" widgetVar="confirmation">
+                            <p:commandButton id="confirm" value="${msg['es.gossan.core.generic.si']}" update="@form"
+                                oncomplete="PF('confirmation').hide()" actionListener="#{buscarCiclosBean.eliminar}"
+                                process="@form" />
+                            <p:commandButton id="decline" value="${msg['es.gossan.core.generic.no']}" onclick="PF('confirmation').hide()" type="button" />
+                     </p:confirmDialog>
+                     
+                     <p:dataTable id="listadoItem" var="item" value="#{buscarCiclosBean.list}" 
+                                selection="#{buscarCiclosBean.selected}"
+                                paginator="true" rows="10" paginatorPosition="bottom" currentPageReportTemplate="{currentPage}/{totalPages}" 
+                                paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                                emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}" paginatorAlwaysVisible="true"
+                                selectionMode="single" rowKey="#{item.id}">
+
+                            <p:column headerText="${msg['es.gossan.gosbilling.buscar.ciclos.filter.nombre']}">
+                                <h:outputText value="#{item.name}" />
+                            </p:column>
+
+                            <p:column headerText="${msg['es.gossan.gosbilling.buscar.ciclos.filter.periodicidad']}">
+                                <h:outputText value="#{item.txtPeriocidad}" />
+                            </p:column>
+                    </p:dataTable>
+                    <p:contextMenu for="listadoItem" style="width: 320px;">
+                            <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.add']}" icon="ui-icon-plus" 
+                                action="#{buscarCiclosBean.alta}"  update=":growl" />
+                            <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.modify']}" icon="ui-icon-pencil"
+                                action="#{buscarCiclosBean.modificar}"  update=":growl" />
+                            <p:menuitem value="${msg['es.gossan.gosbilling.buscar.ciclos.command.mostrar.periodos']}" icon="ui-icon-link"
+                                actionListener="#{buscarCiclosBean.mostrarPeriodos}"  update=":growl, :panelPeriodos"
+                                oncomplete="PF('wvPeriodos').show()"  />
+                                
+                            <p:menuitem value="${msg['es.gossan.gosbilling.buscar.ciclos.command.editar.periodos']}" icon="ui-icon-pencil"
+                                action="#{buscarCiclosBean.editarPeriodos}" />
+                                
+                            <p:menuitem value="${msg['es.gossan.gosbilling.buscar.ciclos.generar.periodos']}" icon="ui-icon-gear"
+                                action="#{buscarCiclosBean.generarPeriodo}"  update=":growl" />
+                            <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.delete']}" icon="ui-icon-trash"
+                                onclick="PF('confirmation').show()" process="@form" />
+                     </p:contextMenu>
+                    <div class="separartor_10">   </div>
+                </h:form> 
+            </h:panelGroup>
+            
+            <h:panelGroup id="panelPeriodos" layout="block">
+                <p:dialog id="dPeriodos" header="${msg['es.gossan.gosbilling.buscar.ciclos.dialog.titulo']}" 
+                        widgetVar="wvPeriodos" modal="true" closable="true" 
+                        width="900" resizable="false">
+                        
+                    <h:panelGroup layout="block">
+                        <p:dataTable var="item" value="#{buscarCiclosBean.periodosSeleccionado}"
+                                     paginator="true" rows="10" paginatorPosition="bottom" currentPageReportTemplate="{currentPage}/{totalPages}" 
+                                     paginatorTemplate=" {PreviousPageLink} {PageLinks} {NextPageLink} "
+                                     emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}" paginatorAlwaysVisible="false">
+                                     
+                            <p:column headerText="${msg['es.gossan.gosbilling.buscar.ciclos.field.fdesde']}" styleClass="salto_linea">
+                                <h:outputText value="#{item.fecDesde}">
+                                    <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                </h:outputText>
+                            </p:column>
+                            <p:column headerText="${msg['es.gossan.gosbilling.buscar.ciclos.field.fhasta']}"  styleClass="salto_linea">
+                                <h:outputText value="#{item.fecHasta}">
+                                    <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                </h:outputText>
+                            </p:column>
+                            <p:column headerText="${msg['es.gossan.gosbilling.buscar.ciclos.field.fdesde.fact']}"  styleClass="salto_linea">
+                                <h:outputText value="#{item.fecDesdeFact}">
+                                    <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                </h:outputText>
+                            </p:column>
+                            <p:column headerText="${msg['es.gossan.gosbilling.buscar.ciclos.field.fhasta.fact']}"  styleClass="salto_linea">
+                                <h:outputText value="#{item.fecHastaFact}">
+                                    <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                </h:outputText>
+                            </p:column>
+                            <p:column headerText="${msg['es.gossan.gosbilling.buscar.ciclos.field.fdesde.movil']}"  styleClass="salto_linea">
+                                <h:outputText value="#{item.fecDesdeMovil}">
+                                    <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                </h:outputText>
+                            </p:column>
+                            <p:column headerText="${msg['es.gossan.gosbilling.buscar.ciclos.field.fhasta.movil']}"  styleClass="salto_linea">
+                                <h:outputText value="#{item.fecHastaMovil}">
+                                    <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                </h:outputText>
+                            </p:column>
+                            <p:column headerText="${msg['es.gossan.gosbilling.buscar.ciclos.field.fvencimiento']}"  styleClass="salto_linea">
+                                <h:outputText value="#{item.fecVencimiento}">
+                                    <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                </h:outputText>
+                            </p:column>
+                            <p:column headerText="${msg['es.gossan.gosbilling.buscar.ciclos.field.facturado']}">
+                                <h:outputText value="${msg['es.gossan.core.generic.si']}" rendered="#{item.indFacturado == 1}" />
+                                <h:outputText value="${msg['es.gossan.core.generic.no']}" rendered="#{item.indFacturado == 0}" />
+                            </p:column>
+                            <p:column headerText="${msg['es.gossan.gosbilling.buscar.ciclos.field.mostrar']}">
+                                <h:outputText value="${msg['es.gossan.core.generic.si']}" rendered="#{item.indMostrar == 1}" />
+                                <h:outputText value="${msg['es.gossan.core.generic.no']}" rendered="#{item.indMostrar == 0}" />
+                            </p:column>
+                        </p:dataTable>
+                    </h:panelGroup>
+                </p:dialog>
+            </h:panelGroup>
+            
+        </div>
+    </ui:define>
+</ui:composition>

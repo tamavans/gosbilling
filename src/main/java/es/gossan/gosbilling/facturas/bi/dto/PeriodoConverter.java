@@ -1,0 +1,36 @@
+package es.gossan.gosbilling.facturas.bi.dto;
+
+import java.text.SimpleDateFormat;
+
+import javax.faces.component.UIComponent;
+import javax.faces.context.FacesContext;
+import javax.faces.convert.Converter;
+import javax.faces.convert.FacesConverter;
+
+import es.gossan.core.utils.FinalKeyPropertiesEnum;
+import es.gossan.core.utils.UtilsMessagesEnum;
+
+@FacesConverter("es.gossan.gosbilling.converter.periodo.nombre")
+public class PeriodoConverter implements Converter {
+
+    @Override
+    public Object getAsObject(FacesContext context, UIComponent component, String value) {
+        return null;
+    }
+
+    @Override
+    public String getAsString(FacesContext context, UIComponent component, Object value) {
+        String name = null;
+        PeriodosBIDTO periodos = null;
+        if (value != null && value instanceof PeriodosBIDTO) {
+            periodos = (PeriodosBIDTO) value;
+            if (periodos.getCodCiclo() != null && periodos.getFecDesde() != null && periodos.getFecHasta() != null) {
+                SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+                name = UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CARGOS_EXTRA_CICLOS_PERIODOS,
+                        String.valueOf(periodos.getCodCiclo()), sdf.format(periodos.getFecDesde()), sdf.format(periodos.getFecHasta()));
+            }
+        }
+        return name;
+    }
+
+}

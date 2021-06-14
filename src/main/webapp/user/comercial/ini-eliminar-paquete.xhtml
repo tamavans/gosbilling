@@ -1,0 +1,24 @@
+<ui:composition template="wizard-ocomercial.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core">
+
+    
+    <ui:define name="wizardLoad">
+        <f:event listener="#{iniEliminarPaqueteBean.onload}" type="preRenderView" />
+    </ui:define>
+    
+    <!-- Contenido principal -->
+    <ui:define name="wizardBody">
+        <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.ini.eliminar.paquete.txt']}" />
+        <br />
+        <br />
+        <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.pulsar.siguiente']}" styleClass="separartor_bajo_10"/>
+    </ui:define>
+
+</ui:composition>
+
+

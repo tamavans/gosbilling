@@ -1,0 +1,25 @@
+<ui:composition template="../user/home.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui">
+
+    <!-- BODY -->
+    <ui:define name="menu_principal">
+    </ui:define>
+    
+    <ui:define name="contenido_principal">
+        <h:panelGroup layout="block" style="width: 100%">
+            <p style="text-align: center">
+                <b> ${msg['es.gossan.core.generic.messages.error.403']} </b>
+            </p>
+            <h:form>
+                <center>
+                    <p:commandButton value="${msg['es.gossan.core.generic.button.ini']}" action="/user/home?faces-redirect=true" ajax="false" />
+                </center>
+            </h:form>
+        </h:panelGroup>
+    </ui:define>
+
+</ui:composition>

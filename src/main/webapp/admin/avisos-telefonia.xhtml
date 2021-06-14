@@ -1,0 +1,71 @@
+<ui:composition template="../layout/template-view.xhtml" xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" xmlns:h="http://java.sun.com/jsf/html" xmlns:p="http://primefaces.org/ui">
+
+
+    <ui:define name="_sticky_section">
+    </ui:define>
+    
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+        
+        <div class="contenido_principal">
+            <h2>#{msg['es.gossan.gosbilling.aviso.telefonia.title']}</h2>
+    
+            <p:growl id="growl" showDetail="true" life="3000" showSummary="false" />
+            <h:panelGroup layout="block">
+                <p:dataList value="#{avisosTelefoniaBean.checkLlamadas()}" var="item"  type="unordered" itemType="none">
+                    <f:facet name="header">
+                        #{msg['es.gossan.gosbilling.aviso.telefonia.lista.title']}
+                    </f:facet>
+                    <i class="fa fa-times-circle" style="color:#b94a48;"></i><h:outputText value=" #{item}"  style="maring: 5px 5px"/>
+                </p:dataList>
+            </h:panelGroup>
+            
+            <h:form>
+                <h:panelGroup styleClass="botonera" layout="block">
+                    <p:button value="#{msg['es.gossan.gosbilling.aviso.btn.verificar']}" 
+                        href="/user/general/proceso-verificacion.xhtml?proc=#{avisosTelefoniaBean.procesoVerificacionLlamadas}"
+                        target="_blank"  onclick="clearMessages()" >
+                        </p:button>
+                     <p:remoteCommand name="clearMessages"  action="#{avisosTelefoniaBean.clearMessages()}" />
+                </h:panelGroup>
+            </h:form>
+            <h:form>
+                <h:panelGroup styleClass="separator" layout="block" style="float: left;">
+                    <p> #{msg['es.gossan.gosbilling.aviso.telefonia.ayuda']}</p>
+                    <p:panelGrid columns="3" layout="grid" columnClasses="ui-grid-col-3,ui-grid-col-4,">
+                        <h:outputText value="#{msg['es.gossan.gosbilling.aviso.fecha_correcion']}: " /> 
+                        <p:calendar id="fechaCorreccion"
+                                    locale="#{localeManager.language}" value="#{avisosTelefoniaBean.fechaCorrecion}"
+                                        showOn="button" pattern="dd/MM/yyyy"   />
+                        <h:panelGroup layout="block">
+                            <div style="float: left;">
+                                <p:commandButton  value="#{msg['es.gossan.core.generic.button.confirmar']}" widgetVar="btn_confirmar"
+                                    process="@form"
+                                    actionListener="#{avisosTelefoniaBean.confirmar()}" update=":growl, :messages,fecha_actual" 
+                                    onclick="PF('btn_confirmar').disable();" oncomplete="PF('btn_confirmar').enable();"/>
+                            </div>
+                            <div style="float: left;">
+                                <p:ajaxStatus style="width:16px;height:16px; margin-left: 5px" id="ajaxStatusPanel">
+                                    <f:facet name="start">
+                                        <h:graphicImage value="/img/ajax-loader.gif" />
+                                    </f:facet>
+                                            
+                                    <f:facet name="complete">
+                                        <h:outputText value="" />
+                                    </f:facet>
+                                </p:ajaxStatus>
+                            </div>
+                        </h:panelGroup>
+                        
+                    </p:panelGrid>
+                    <h:outputText value="#{msg['es.gossan.gosbilling.aviso.valido_hasta']}: #{avisosTelefoniaBean.obtenerFechCorrecion()}" styleClass="nota_descriptiva" 
+                            id="fecha_actual"/>
+                </h:panelGroup>
+            </h:form>
+        </div>
+    </ui:define>
+
+</ui:composition>
+
+

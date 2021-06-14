@@ -1,0 +1,133 @@
+package es.gossan.gosbilling.facturas.bi.dto;
+
+import java.text.DecimalFormat;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+
+import org.apache.commons.lang3.StringUtils;
+
+import es.gossan.core.dto.BasicDTO;
+
+public class ClienteDescuentoTotalBIDTO extends BasicDTO {
+
+    /**
+     * serial uid
+     */
+    private static final long serialVersionUID = -1693451239553797534L;
+
+    private Long id;
+    private Long codCliente;
+    private Long codConcepto;
+    private String txtConcepto;
+    private String txtConceptoOrig;
+    private Integer indTipo;
+    private Double numCantidad;
+    private Date fecDesde;
+    private Date fecHasta;
+
+    public ClienteDescuentoTotalBIDTO() {
+    }
+
+    public ClienteDescuentoTotalBIDTO setCodClienteObject(long codCliente) {
+        this.codCliente = codCliente;
+        return this;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public Long getCodCliente() {
+        return codCliente;
+    }
+
+    public void setCodCliente(Long codCliente) {
+        this.codCliente = codCliente;
+    }
+
+    public Long getCodConcepto() {
+        return codConcepto;
+    }
+
+    public void setCodConcepto(Long codConcepto) {
+        this.codConcepto = codConcepto;
+    }
+
+    public String getTxtConcepto() {
+        return txtConcepto;
+    }
+
+    public void setTxtConcepto(String txtConcepto) {
+        this.txtConcepto = txtConcepto;
+    }
+
+    public Integer getIndTipo() {
+        return indTipo;
+    }
+
+    public void setIndTipo(Integer indTipo) {
+        this.indTipo = indTipo;
+    }
+
+    public Double getNumCantidad() {
+        return numCantidad;
+    }
+
+    public void setNumCantidad(Double numCantidad) {
+        this.numCantidad = numCantidad;
+    }
+
+    public Date getFecDesde() {
+        return fecDesde;
+    }
+
+    public void setFecDesde(Date fecDesde) {
+        this.fecDesde = fecDesde;
+    }
+
+    public Date getFecHasta() {
+        return fecHasta;
+    }
+
+    public void setFecHasta(Date fecHasta) {
+        this.fecHasta = fecHasta;
+    }
+
+    public String getTxtConceptoOrig() {
+        return txtConceptoOrig;
+    }
+
+    public void setTxtConceptoOrig(String txtConceptoOrig) {
+        this.txtConceptoOrig = txtConceptoOrig;
+    }
+
+    @Override
+    public String toString() {
+        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+        StringBuilder sbuild = new StringBuilder();
+        sbuild.append("{");
+        sbuild.append("id:").append(id != null ? String.valueOf(id) : "null").append(",");
+        sbuild.append("codCliente:").append(codCliente != null ? String.valueOf(codCliente) : "null").append(",");
+        sbuild.append("codConcepto:").append(codConcepto != null ? String.valueOf(codConcepto) : "null").append(",");
+        sbuild.append("txtConcepto:");
+        if (StringUtils.isBlank(txtConcepto)) {
+            sbuild.append("null").append(",");
+        } else {
+            sbuild.append("\"").append(txtConcepto).append("\",");
+        }
+
+        sbuild.append("indTipo:").append(indTipo != null ? String.valueOf(indTipo) : "null").append(",");
+        sbuild.append("numCantidad:")
+                .append(numCantidad != null ? StringUtils.replace((new DecimalFormat("#0.00").format(numCantidad)), ",", ".") : "null").append(",");
+        sbuild.append("fecDesde:").append(fecDesde != null ? sdf.format(fecDesde) : "null").append(",");
+        sbuild.append("fecHasta:").append(fecHasta != null ? sdf.format(fecHasta) : "null");
+
+        sbuild.append("}");
+        return sbuild.toString();
+    }
+
+}

@@ -1,0 +1,38 @@
+<ui:composition template="../../layout/template-view.xhtml" xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" xmlns:h="http://java.sun.com/jsf/html" xmlns:p="http://primefaces.org/ui">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+
+        <p:growl id="growl" showDetail="true" life="3000" showSummary="false" />
+
+        <div class="contenido_principal">
+            <h2>${msg['es.gossan.gosbilling.gestion.cajas.alta.title']}</h2>
+
+            <h:form>
+                <p:panelGrid columns="2">
+                    <h:outputText value="${msg['es.gossan.gosbilling.gestion.cajas.field.nombre']}" styleClass="campo_obligatorio" />
+                    <p:inputText value="#{managerCajaBean.dto.name}" label="${msg['es.gossan.gosbilling.gestion.cajas.field.nombre']}" maxlength="100"/>
+
+                    <h:outputText value="${msg['es.gossan.gosbilling.gestion.cajas.field.descripcion']}" />
+                    <p:inputTextarea value="#{managerCajaBean.dto.description}" autoResize="false" rows="5" cols="70" maxlength="500"/>
+                    
+                    <h:outputText value="${msg['es.gossan.gosbilling.gestion.cajas.field.orden']}" />
+                    <p:inputText value="#{managerCajaBean.dto.indDefecto}" label="${msg['es.gossan.gosbilling.gestion.cajas.field.orden']}" maxlength="3">
+                        <f:validateLongRange minimum="0" maximum="999"/>
+                    </p:inputText>
+                    
+                </p:panelGrid>
+    
+                <h:panelGroup layout="block" styleClass="separartor_10 separartor_bajo_10">
+                    <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" actionListener="#{managerCajaBean.saveOrUpdate}"
+                        action="#{managerCajaBean.navigateTo}" icon="ui-icon-check" update=":messages, :growl" />
+                </h:panelGroup>
+            </h:form>
+        </div>
+
+    </ui:define>
+
+</ui:composition>
+
+

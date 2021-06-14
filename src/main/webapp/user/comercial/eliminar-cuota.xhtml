@@ -1,0 +1,35 @@
+<ui:composition template="wizard-ocomercial.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core">
+
+    <ui:define name="wizardLoad">
+        <f:event listener="#{eliminarCuotaBean.onload}" type="preRenderView" />
+    </ui:define>
+
+    <!-- Contenido principal -->
+    <ui:define name="wizardBody">
+        
+        <p:selectOneRadio value="#{eliminarCuotaBean.valor}" layout="pageDirection">
+            <f:selectItem itemLabel="${msg['es.gossan.gosbilling.oferta.comercial.wizard.eliminar.cuota.vigencia.si']}" itemValue="0" />
+            <f:selectItem itemLabel="${msg['es.gossan.gosbilling.oferta.comercial.wizard.eliminar.cuota.vigencia.no']}" itemValue="1" />
+            <p:ajax  update="vigenciaPanel" />
+        </p:selectOneRadio>
+        
+        <h:panelGroup id="vigenciaPanel" layout="block" styleClass="separador_izq_15">
+            <h:panelGrid  columns="2" rendered="#{not empty eliminarCuotaBean.valor and eliminarCuotaBean.valor == 1}" styleClass="noBorder separador_izq_15" >
+                <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.eliminar.cuota.field.baja']}" />
+                <p:calendar locale="#{localeManager.language}" value="#{eliminarCuotaBean.fecBaja}" 
+                                showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100"
+                                label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.eliminar.cuota.field.baja']}" />
+            </h:panelGrid>
+        </h:panelGroup>
+        
+    </ui:define>
+
+</ui:composition>
+
+

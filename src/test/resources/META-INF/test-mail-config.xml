@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+<!-- bean de comunicación con el usuario -->
+    <bean id="mailSender" class="org.springframework.mail.javamail.JavaMailSenderImpl">
+        <!-- property name="username" value="errores_produccion@gossan.es" / -->
+        <property name="host" value="${goss.app.email.host}" />
+        <property name="username" value="${goss.app.email.usr}" />
+        <property name="password" value="${goss.app.email.pass}" />
+    </bean>
+    
+    <!-- bean uso comunicación con el cliente de la aplicación -->
+    <bean id="clienteMailSender"  class="org.springframework.mail.javamail.JavaMailSenderImpl">
+        <property name="host"      value="${goss.app.cliente.email.host}" />
+        <property name="port"      value="${goss.app.cliente.email.port}" />
+        <property name="username"  value="${goss.app.cliente.email.usr}" />
+        <property name="password"  value="${goss.app.cliente.email.pass}" />
+        <property name="protocol"  value="${goss.app.cliente.email.protocolo}" />
+    </bean>
+    
+    <!-- 
+        <prop key="">${webapp.root}/WEB-INF/velocity</prop>
+     -->
+    
+    <bean id="mailBusiness" class="es.gossan.core.mail.business.MailBusiness">
+        <property name="mailSender" ref="mailSender"/>
+    </bean>
+    
+    <bean id="clienteMailBusiness" class="es.gossan.core.mail.business.ClienteMailBusiness">
+        <property name="clienteMailSender" ref="clienteMailSender"/>
+    </bean>
+    
+    <bean id="envioFacturasMailBusiness" class="es.gossan.core.mail.business.EnvioFacturasMailBusiness">
+    </bean>
+
+</beans>

@@ -1,0 +1,200 @@
+<ui:composition template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:c="http://java.sun.com/jsp/jstl/core" 
+    xmlns:sec="http://www.springframework.org/security/tags">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+        <div class="contenido_principal">
+
+            <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
+            
+            <h1>${msg['es.gossan.provision.krill.title']}</h1>
+            <hr />
+            
+            <h:form id="formCustCPE" rendered="#{not empty provisionKrill.dto}" >
+                <h:panelGroup layout="block" styleClass="ui-fluid">
+                       <h2>${msg['es.gossan.provision.krill.customer']}</h2>
+                       <p:panelGrid columns="4" layout="grid" columnClasses="ui-g-2, ui-g-4, ui-g-2, ui-g-4" id="cliOriginal">
+                            <h:outputText value="${msg['es.gossan.provision.krill.nombre']}"/>
+                            <h:outputText value="#{provisionKrill.dto.customer.name}" />
+                            
+                            <h:outputText value="${msg['es.gossan.provision.krill.apellidos']}"/>
+                            <h:outputText value="#{provisionKrill.dto.customer.surname}" />
+                            
+<!--                             <h:outputText value="${msg['es.gossan.provision.krill.comentario']}"/> -->
+<!--                             <h:outputText value="#{provisionKrill.dto.customer.comment}" /> -->
+                            
+                            
+                            <h:outputText value="${msg['es.gossan.provision.krill.fecCre']}"/>
+                            <h:outputText value="#{provisionKrill.dto.customer.created}" />
+                            
+                            <h:outputText value="${msg['es.gossan.provision.krill.fecAct']}"/>
+                            <h:outputText value="#{provisionKrill.dto.customer.updated}" />
+                            
+                            <h:outputText value="${msg['es.gossan.provision.krill.direccion']}"/>
+                            <h:panelGroup layout="block">
+                                <h:outputText value="#{provisionKrill.dto.customer.address} " />
+                                <br />
+                                <h:outputText value="#{provisionKrill.dto.customer.city} #{provisionKrill.dto.customer.postalcode} " />
+                                <br />
+                                <h:outputText value="#{provisionKrill.dto.customer.country}" />
+                            </h:panelGroup>
+                            
+                       </p:panelGrid>
+                       
+                        
+                       <h:panelGroup layout="block" id="gosCli">
+                           <h:panelGrid width="100%" columns="1" rendered="#{provisionKrill.infoCli}" style="padding-left: 7px;">
+                               <h3>${msg['es.gossan.provision.krill.customer']} Gossan</h3>
+                               <p:panelGrid columns="2" layout="grid" columnClasses="ui-g-2, ui-g-8" >
+                                    <h:outputText value="${msg['es.gossan.provision.krill.nombre']}"/>
+                                    <h:outputText value="#{provisionKrill.cliente.name}" />
+                                    
+                                    <h:outputText value="${msg['es.gossan.provision.krill.direccion']}"/>
+                                    <h:panelGroup layout="block">
+                                        <pre><h:outputText value="#{provisionKrill.cliente.direccion}" converter="es.gossan.converter.DireccionCC" /></pre>
+                                    </h:panelGroup>
+                               </p:panelGrid>
+                               <h:panelGroup layout="block" styleClass="botonera" > 
+                                    <p:commandButton actionListener="#{provisionKrill.hideInfoCli()}" 
+                                                    icon="ui-icon-close"
+                                                    style="width: 120px"
+                                                    value="${msg['es.gossan.core.generic.button.cancel']}" 
+                                                    update=":formCustCPE:gosCli">
+                                    </p:commandButton>
+                                    <p:commandButton actionListener="#{provisionKrill.updateCustomer()}" 
+                                                    icon="ui-icon-check"
+                                                    style="width: 120px"
+                                                    value="${msg['es.gossan.core.generic.button.confirmar']}" 
+                                                    update=":formCustCPE:gosCli, :growl, :formCustCPE:cliOriginal">
+                                    </p:commandButton>
+                               </h:panelGroup>
+                           </h:panelGrid>
+                       </h:panelGroup>
+                       
+                       
+                       <h:panelGroup styleClass="botonera" layout="block" > 
+                            <p:menuButton value="${msg['es.gossan.core.generic.button.operaciones']}" >  
+                                <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.alta.ont.krill']}" icon="ui-icon-close" 
+                                            action="#{provisionKrill.altaOnt()}"/>  
+                                
+                                <p:menuitem value="${msg['es.gossan.core.generic.button.update']}" icon="ui-icon-disk" 
+                                            update=":formCustCPE:gosCli" 
+                                            actionListener="#{provisionKrill.showInfoCli()}" />  
+                                            
+                                <p:menuitem value="${msg['es.gossan.core.generic.button.delete']}" icon="ui-icon-close" 
+                                            onclick="PF('confirmation').show();"/>  
+                                            
+                            </p:menuButton> 
+                       </h:panelGroup>
+
+                        <br />
+                       <h2 style="padding-top:20px">CPEs</h2>
+                       <c:forEach var="item" items="#{provisionKrill.dto.cpes}">
+                            <h:panelGroup layout="block" styleClass="separartor_20" >
+                                
+                                <h:panelGrid columns="3">
+                                    <h:outputText value="CPE #{item.cpe.id}" styleClass="resaltar"/>
+                                    <p:commandButton
+                                                    actionListener="#{provisionKrill.perparedEditCPE}"
+                                                    action="#{provisionKrill.editCPE}"
+                                                    icon="ui-icon-pencil">
+                                                    <f:attribute name="ele" value="#{item}"/>
+                                     </p:commandButton>
+                                     <p:button target="_blank" href="#{provisionKrill.urlExternalKrill}#{item.cpe.updated}" icon="ui-icon-extlink"
+                                                value="${msg['es.gossan.provision.krill.info.out']}" 
+                                               rendered="#{not empty provisionKrill.urlExternalKrill}" />
+                                </h:panelGrid>
+                                
+                                <h:panelGroup layout="block" style="padding: 10px 10px;">
+                                        <i class="fa fa-home" aria-hidden="true" style="font-size: 20px;"> </i>
+                                        <h:outputText value="#{item.cpe.address} - #{item.cpe.postalcode} - #{item.cpe.city} - #{item.cpe.country} "  style="padding-left: 5px"/>
+                                </h:panelGroup>
+                                
+                                <p:panelGrid columns="4" layout="grid" columnClasses="ui-g-2, ui-g-4, ui-g-2, ui-g-4">
+                                        <h:outputText value="${msg['es.gossan.provision.krill.tech']}" />
+                                        <h:outputText value="#{item.cpe.tech}" />
+                                        
+                                        <h:outputText value="MAC" />
+                                        <h:outputText value="#{item.cpe.mac}" />
+                                        
+                                        <h:outputText value="${msg['es.gossan.provision.krill.model']}" />
+                                        <h:outputText value="#{item.cpe.model}" />
+                                        
+                                        <h:outputText value="${msg['es.gossan.provision.krill.sn']}" />
+                                        <h:outputText value="#{item.cpe.sn}" />
+                                        
+                                        <h:outputText value="${msg['es.gossan.provision.krill.profile']}" />
+                                        <h:outputText value="#{item.cpe.profile}" />
+                                        
+                                        <h:outputText value="${msg['es.gossan.provision.krill.active']}" />
+                                        <h:outputText value="${msg['es.gossan.core.generic.si']}" rendered="#{item.cpe.active}"/>
+                                        <h:outputText value="${msg['es.gossan.core.generic.no']}" rendered="#{not item.cpe.active}"/>
+                                        
+                                        <h:outputText value="${msg['es.gossan.provision.krill.access']}" />
+                                        <h:outputText value="${msg['es.gossan.core.generic.si']}" rendered="#{item.cpe.access}"/>
+                                        <h:outputText value="${msg['es.gossan.core.generic.no']}" rendered="#{not item.cpe.access}"/>
+                                        
+                                        <h:outputText value="${msg['es.gossan.provision.krill.line_profile']}" />
+                                        <h:outputText value="#{item.cpe.line_profile}" />
+                                        
+                                        <h:outputText value="${msg['es.gossan.provision.krill.tv_profile']}" />
+                                        <h:outputText value="#{item.cpe.tv_profile}" />
+                                </p:panelGrid>
+                                
+                                <h:panelGroup layout="block" rendered="#{not empty item.potses}">
+                                    <h4>${msg['es.gossan.provision.krill.lines']}</h4>
+                                    <p:dataTable var="pot" value="#{item.potses}">
+                                    
+                                        <p:column headerText="Id">
+                                                <h:outputText value="#{pot.lineid}" />
+                                        </p:column>
+                                        <p:column headerText="${msg['es.gossan.provision.krill.line.phone']}">
+                                                <h:outputText value="#{pot.cli}" />
+                                        </p:column>
+                                     
+                                        <p:column headerText="PBX">
+                                                <h:outputText value="#{pot.pbx}" />
+                                        </p:column>
+                                     
+                                        <p:column headerText="${msg['es.gossan.provision.krill.line.context']}">
+                                            <h:outputText value="#{pot.context}" />
+                                        </p:column>
+                                        
+                                        <p:column headerText="${msg['es.gossan.provision.krill.active']}">
+                                            <h:outputText value="${msg['es.gossan.core.generic.si']}" rendered="#{pot.active}" />
+                                            <h:outputText value="${msg['es.gossan.core.generic.no']}" rendered="#{not pot.active}" />
+                                        </p:column>
+                                        
+                                    </p:dataTable>
+                                    
+                                </h:panelGroup>
+                                  
+                            </h:panelGroup>
+                       </c:forEach>
+                </h:panelGroup>
+                <h:panelGroup styleClass="botonera" layout="block" >
+                    <p:commandButton action="#{provisionKrill.volver}"  icon="ui-icon-arrow-1-w"
+                            value="${msg['es.gossan.core.generic.button.back']}" />
+                </h:panelGroup>
+                
+                <p:confirmDialog    id="confirmDialog" 
+                                    message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
+                                    header="${msg['es.gossan.core.generic.panel.confirmation.title']}" 
+                                    severity="alert" widgetVar="confirmation">
+                                    
+                        <p:commandButton id="confirm" value="${msg['es.gossan.core.generic.si']}" 
+                                    oncomplete="PF('confirmation').hide()"
+                                    action="#{provisionKrill.deleteCustomer}" />
+                        <p:commandButton value="${msg['es.gossan.core.generic.no']}" 
+                                            onclick="PF('confirmation').hide()" type="button" />
+                </p:confirmDialog>
+            </h:form>
+        </div>
+    </ui:define>
+</ui:composition>
