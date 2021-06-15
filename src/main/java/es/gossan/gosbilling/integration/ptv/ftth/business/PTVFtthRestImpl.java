@@ -33,7 +33,7 @@ public class PTVFtthRestImpl implements Serializable, PTVFtthBusiness {
         try {
             if (pTVFtthConnector != null) {
                 RequestGetRates requestGetRate = new RequestGetRates();
-                requestGetRate.setContract("00000");
+                requestGetRate.setContract(pTVFtthConnector.getContrato());
                 return Optional.of(subscripcionesApi.getRates(requestGetRate, pTVFtthConnector.getAuth()));
             }
 
