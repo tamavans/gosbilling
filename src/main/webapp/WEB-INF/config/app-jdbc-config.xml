@@ -12,34 +12,18 @@
        http://www.springframework.org/schema/tx http://www.springframework.org/schema/tx/spring-tx-3.0.xsd
        http://www.springframework.org/schema/task http://www.springframework.org/schema/task/spring-task-3.0.xsd">
 
-    <!-- alternativas bonecp, c3p0 -->
     <!-- conexión por defecto -->
     <bean id="baseDS"
-        class="com.mchange.v2.c3p0.ComboPooledDataSource" destroy-method="close">
-        <property name="initialPoolSize"><value>${jdbc.pool.init.conn}</value></property>
-        <property name="minPoolSize"><value>${jdbc.pool.min.conn}</value></property>
-        <property name="maxPoolSize"><value>${jdbc.pool.max.conn}</value></property>
-        
-        <property name="maxConnectionAge"><value>3600</value></property>
-        <property name="preferredTestQuery"><value>SELECT 1 from dual</value></property> 
-        <property name="testConnectionOnCheckin"><value>true</value></property> 
-        <property name="idleConnectionTestPeriod"><value>200</value></property> 
-        <property name="acquireIncrement"><value>1</value></property>
-        <property name="numHelperThreads"><value>3</value></property>  <!-- 3 is default --> 
-        <property name="driverClass" value="${spring.jdbc.default.driverClassName}" />
-        <property name="maxStatements"><value>0</value></property>  <!-- 0 means: statement caching is turned off.  -->
-        <property name="connectionCustomizerClassName" value="es.gossan.core.mapper.ConnectionGosBilling" />
-        ${datasource.properties}
-        <!-- 
-        <property name="maxStatementsPerConnection"><value>10</value></property>  
-        <property name="statementCacheNumDeferredCloseThreads" value="1"/>
-         evita APPARENT DEADLOCKS 
-         -->
+        class="com.zaxxer.hikari.HikariDataSource" destroy-method="close">
+        <property name="driverClassName" value="oracle.jdbc.OracleDriver" />
+		<property name="maximumPoolSize"><value>${jdbc.pool.max.conn}</value></property>
+        <property name="connectionInitSql" value="alter session set nls_comp=linguistic nls_sort=binary_ai" />
+       
     </bean>
     
     <bean id="def_dataSource" parent="baseDS" destroy-method="close">
         <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
-        <property name="user" value="${spring.jdbc.default.username}" />
+        <property name="username" value="${spring.jdbc.default.username}" />
         <property name="password" value="${spring.jdbc.default.password}" />
     </bean>
     

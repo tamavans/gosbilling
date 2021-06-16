@@ -16,7 +16,6 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.primefaces.model.StreamedContent;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.jdbc.support.nativejdbc.C3P0NativeJdbcExtractor;
 
 import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
@@ -462,19 +461,14 @@ public class ReportingBusiness implements IReportingBusiness, Serializable {
 
         InputStream is = null;
         Connection conn = null;
-        Connection connNative = null;
         LogReportDTO log = new LogReportDTO();
         log.setError(1);
 
         if (dto != null && dto.getIstream() != null && dto.getTipo() != null) {
             try {
                 conn = dsManager.getDataSource().getConnection();
-                connNative = new C3P0NativeJdbcExtractor().getNativeConnection(C3P0NativeJdbcExtractor.getRawConnection(conn));
+                // connNative = new C3P0NativeJdbcExtractor().getNativeConnection(C3P0NativeJdbcExtractor.getRawConnection(conn));
 
-                // if (dsManager.getDataSource() instanceof BasicDataSource) {
-                // DelegatingConnection dcon = new DelegatingConnection(conn);
-                // conn = dcon.getInnermostDelegate();
-                // }
                 log.setTxtNombre(dto.getName());
                 log.setNumIni(String.valueOf(System.currentTimeMillis()));
                 log.setTxtUser(JSFUtils.instance.getUser() != null ? JSFUtils.instance.getUser().getUsername() : null);
@@ -482,9 +476,8 @@ public class ReportingBusiness implements IReportingBusiness, Serializable {
 
                 anyadirDominio(dto);
 
-                is = ReportingParserFacade.instance.getParser(dto.getIstream()).generar(connNative, dto.getTipo(), dto.getFieldItem());
+                is = ReportingParserFacade.instance.getParser(dto.getIstream()).generar(conn, dto.getTipo(), dto.getFieldItem());
 
-                connNative = null;
                 log.setError(is != null && is.available() > 0 ? 0 : 1);
             } catch (ReportingException e) {
                 throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), new Exception("Message: " + e.getMessage() + "; Informe: "
@@ -492,12 +485,11 @@ public class ReportingBusiness implements IReportingBusiness, Serializable {
             } catch (Exception e) {
                 throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
             } finally {
-                connNative = null;
                 if (conn != null) {
                     try {
                         conn.close();
                     } catch (Exception ex) {
-                        throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+                        logger.error(ex.getMessage(), ex);
                     }
                 }
                 try {

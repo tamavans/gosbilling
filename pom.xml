@@ -237,11 +237,12 @@
             <version>2.2.8 </version>
         </dependency>
 
-        <dependency>
-            <groupId>c3p0</groupId>
-            <artifactId>c3p0</artifactId>
-            <version>0.9.1.2</version>
-        </dependency>
+		<dependency>
+			<groupId>com.zaxxer</groupId>
+			<artifactId>HikariCP</artifactId>
+			<version>4.0.3</version>
+		</dependency>
+
 
         <!-- <dependency> <groupId>commons-dbcp</groupId> <artifactId>commons-dbcp</artifactId> 
             <version>1.4</version> </dependency> -->
@@ -842,13 +843,6 @@
 
         <goss.app.editar.abonado.hitorico>false</goss.app.editar.abonado.hitorico>
 
-        <datasource.properties>
-            <![CDATA[
-                <property name="debugUnreturnedConnectionStackTraces"><value>true</value></property>
-                <property name="unreturnedConnectionTimeout"><value>360</value></property>
-            ]]>
-        </datasource.properties>
-
 
         <!-- jdbc pool -->
         <jdbc.pool.init.conn>1</jdbc.pool.init.conn>
@@ -996,6 +990,7 @@
     </properties>
 
     <profiles>
+        
         <profile>
             <id>localhost</id>
             <properties>
@@ -9515,16 +9510,16 @@
                 
                 <jdbc.pool.init.conn>0</jdbc.pool.init.conn>
                 <jdbc.pool.min.conn>0</jdbc.pool.min.conn>
-                <jdbc.pool.max.conn>12</jdbc.pool.max.conn>
+                <jdbc.pool.max.conn>16</jdbc.pool.max.conn>
 
                 <!-- datasources -->
+                
                 <datasource.uno>
                     <![CDATA[
                          <bean id="def_dataSourceUno" parent="baseDS" destroy-method="close">
                             <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
-                            <property name="user" value="${spring.jdbc.uno.username}" />
+                            <property name="username" value="${spring.jdbc.uno.username}" />
                             <property name="password" value="${spring.jdbc.uno.password}" />
-                            <property name="maxPoolSize"><value>3</value></property>
                         </bean>
                         <bean id="txm01"
                             class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
@@ -9538,9 +9533,8 @@
                     <![CDATA[
                         <bean id="def_dataSourceDos" parent="baseDS" destroy-method="close">
                             <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
-                            <property name="user" value="${spring.jdbc.dos.username}" />
+                            <property name="username" value="${spring.jdbc.dos.username}" />
                             <property name="password" value="${spring.jdbc.dos.password}" />
-                            <property name="maxPoolSize"><value>3</value></property>
                         </bean>
                         <bean id="txm02"
                             class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
@@ -9554,7 +9548,7 @@
                     <![CDATA[
                     <bean id="def_dataSourceTres" parent="baseDS" destroy-method="close">
                         <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
-                        <property name="user" value="${spring.jdbc.tres.username}" />
+                        <property name="username" value="${spring.jdbc.tres.username}" />
                         <property name="password" value="${spring.jdbc.tres.password}" />
                     </bean>
                     <bean id="txm03"
@@ -9569,7 +9563,7 @@
                     <![CDATA[
                     <bean id="def_dataSourceCuatro" parent="baseDS" destroy-method="close">
                         <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
-                        <property name="user" value="${spring.jdbc.cuatro.username}" />
+                        <property name="username" value="${spring.jdbc.cuatro.username}" />
                         <property name="password" value="${spring.jdbc.cuatro.password}" />
                     </bean>
                     <bean id="txm04"
@@ -9584,7 +9578,7 @@
                     <![CDATA[
                     <bean id="def_dataSourceCinco" parent="baseDS" destroy-method="close">
                         <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
-                        <property name="user" value="${spring.jdbc.cinco.username}" />
+                        <property name="username" value="${spring.jdbc.cinco.username}" />
                         <property name="password" value="${spring.jdbc.cinco.password}" />
                     </bean>
                     <bean id="txm05"
@@ -9599,7 +9593,7 @@
                     <![CDATA[
                     <bean id="def_dataSourceSeis" parent="baseDS" destroy-method="close">
                         <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
-                        <property name="user" value="${spring.jdbc.seis.username}" />
+                        <property name="username" value="${spring.jdbc.seis.username}" />
                         <property name="password" value="${spring.jdbc.seis.password}" />
                     </bean>
                     <bean id="txm06"
@@ -9614,7 +9608,7 @@
                     <![CDATA[
                     <bean id="def_dataSourceSiete" parent="baseDS" destroy-method="close">
                         <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
-                        <property name="user" value="${spring.jdbc.siete.username}" />
+                        <property name="username" value="${spring.jdbc.siete.username}" />
                         <property name="password" value="${spring.jdbc.siete.password}" />
                     </bean>
                     <bean id="txm07"
@@ -9629,7 +9623,7 @@
                     <![CDATA[
                     <bean id="def_dataSourceOcho" parent="baseDS" destroy-method="close">
                         <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
-                        <property name="user" value="${spring.jdbc.ocho.username}" />
+                        <property name="username" value="${spring.jdbc.ocho.username}" />
                         <property name="password" value="${spring.jdbc.ocho.password}" />
                     </bean>
                     <bean id="txm08"
@@ -9644,7 +9638,7 @@
                     <![CDATA[
                     <bean id="def_dataSourceNueve" parent="baseDS" destroy-method="close">
                         <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
-                        <property name="user" value="${spring.jdbc.nueve.username}" />
+                        <property name="username" value="${spring.jdbc.nueve.username}" />
                         <property name="password" value="${spring.jdbc.nueve.password}" />
                     </bean>
                     <bean id="txm09"

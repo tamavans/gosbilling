@@ -33,7 +33,7 @@ public class OperacionesLogGEBusiness extends AdapterBasicBusiness<OperacionesLo
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.SUPPORTS)
-    public synchronized void addOperacion(USERTASK... operations) {
+    public void addOperacion(USERTASK... operations) {
 
         if (isEnable()) {
 
