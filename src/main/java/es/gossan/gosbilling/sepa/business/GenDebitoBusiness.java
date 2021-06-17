@@ -50,7 +50,6 @@ import es.gossan.gosbilling.ge.dto.BancosGEDTO;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
-import es.gossan.gosbilling.sepa.dto.AddressType2Code;
 import es.gossan.gosbilling.sepa.dto.ChargeBearerType1Code;
 import es.gossan.gosbilling.sepa.dto.DirectDebitTransactionInformation9;
 import es.gossan.gosbilling.sepa.dto.Document;
@@ -541,17 +540,11 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
                             if (StringUtils.startsWithIgnoreCase(cartera.getTxtNumformatopago(), "GB")) {
                                 cobro.getDbtr().setPstlAdr(objectFactory.createPostalAddress6());
                                 cobro.getDbtr().getPstlAdr().setCtry("GB");
-                                cobro.getDbtr().getPstlAdr().setAdrTp(AddressType2Code.HOME);
-                                cobro.getDbtr().getPstlAdr().setPstCd("SW1X");
-                                cobro.getDbtr().getPstlAdr().setStrtNm("WILLIAM ST");
-                                cobro.getDbtr().getPstlAdr().setTwnNm("LONDON");
+                                cobro.getDbtr().getPstlAdr().getAdrLine().add("WILLIAM ST");
                             } else if (StringUtils.startsWithIgnoreCase(cartera.getTxtNumformatopago(), "GI")) {
                                 cobro.getDbtr().setPstlAdr(objectFactory.createPostalAddress6());
                                 cobro.getDbtr().getPstlAdr().setCtry("GI");
-                                cobro.getDbtr().getPstlAdr().setAdrTp(AddressType2Code.HOME);
-                                cobro.getDbtr().getPstlAdr().setPstCd("GX11 1AA");
-                                cobro.getDbtr().getPstlAdr().setStrtNm("LINE WALL RD");
-                                cobro.getDbtr().getPstlAdr().setTwnNm("GIBRALTAR");
+                                cobro.getDbtr().getPstlAdr().getAdrLine().add("WILLIAM ST");
                             }
 
                             if (!simular) {
