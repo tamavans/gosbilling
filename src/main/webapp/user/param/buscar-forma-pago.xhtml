@@ -17,6 +17,20 @@
                             <p:tab title="${msg['es.gossan.gosbilling.buscar.ciclos.filtros']}">
                                 <h:panelGrid columns="2" cellpadding="5" width="100%" columnClasses="ancho_150, ">
                                 
+                                	<p:outputLabel
+                                		for="empresa"
+                                		value="${msg['es.gossan.gosbilling.buscar.forma.pago.filtro.empresa']}"
+                                		rendered="#{not empty formaPagoCRUDBean.comboEmpresas}" />
+                                    <p:selectOneMenu
+                                    	id="empresa"
+                                    	value="#{formaPagoCRUDBean.criteria.empresa.id}"
+                                    	styleClass="width_270_combo_force"
+                                    	rendered="#{not empty formaPagoCRUDBean.comboEmpresas}" >
+                                    	
+                                        <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"/>
+                                        <f:selectItems value="#{formaPagoCRUDBean.comboEmpresas}" />
+                                    </p:selectOneMenu>
+                                
                                     <p:outputLabel for="nombre" value="${msg['es.gossan.gosbilling.buscar.forma.pago.filtro.nombre']}" />
                                     <p:inputText id="nombre" value="#{formaPagoCRUDBean.criteria.name}" maxlength="100" />
     
@@ -68,6 +82,13 @@
                                 emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}" 
                                 paginatorAlwaysVisible="false"
                                 selectionMode="single" rowKey="#{item.id}">
+
+                            <p:column
+                            	headerText="${msg['es.gossan.gosbilling.buscar.forma.pago.filtro.empresa']}"
+                            	rendered="#{not empty formaPagoCRUDBean.comboEmpresas}">
+                            	
+                                <h:outputText value="#{item.empresa.name}" />
+                            </p:column>
 
                             <p:column headerText="${msg['es.gossan.gosbilling.buscar.forma.pago.filtro.nombre']}">
                                 <h:outputText value="#{item.name}" />

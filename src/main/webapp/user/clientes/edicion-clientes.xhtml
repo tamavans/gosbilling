@@ -287,38 +287,20 @@
                                     <p:outputLabel for="numSerie" value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.facturacion.numserie']}"  styleClass="campo_obligatorio" />
                                 </p:column>
                                 <p:column colspan="2">
-                                    <p:selectOneMenu id="numSerie" required="false" value="#{editarClienteBean.dto.numSerie.id}"  styleClass="width_combo_force"
-                                         rendered="#{ ( ( sec:areAnyGranted('ALTA_CLIENTE') and editarClienteBean.alta ) or sec:areAnyGranted('EDITAR_CLIENTE') ) and (not editarClienteBean.dto.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO'))}">
-                                        <f:selectItems value="#{editarClienteBean.series}" var="item" itemLabel="#{item.name}" itemValue="#{item.id}" />  
+                                    <p:selectOneMenu 
+                                    	id="numSerie"
+                                    	required="false"
+                                    	value="#{editarClienteBean.dto.numSerie.id}"
+                                    	styleClass="width_combo_force"
+                                        rendered="#{ ( ( sec:areAnyGranted('ALTA_CLIENTE') and editarClienteBean.alta ) or sec:areAnyGranted('EDITAR_CLIENTE') ) and (not editarClienteBean.dto.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO'))}" >
+                                        
+										<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
+                                        <f:selectItems value="#{editarClienteBean.series}" var="item" itemLabel="#{item.label}" itemValue="#{item.value}" />                                          
+										<f:ajax listener="#{editarClienteBean.handleNumSerie()}" render="formaPagoCbo" />
                                     </p:selectOneMenu>
-                                    <h:outputText value="#{editarClienteBean.dto.numSerie.name}" 
+                                    <h:outputText
+                                    	value="#{editarClienteBean.dto.numSerie.name}" 
                                         rendered="#{ ( ( not sec:areAnyGranted('ALTA_CLIENTE,EDITAR_CLIENTE') ) or ( sec:areAnyGranted('ALTA_CLIENTE') and not  sec:areAnyGranted('EDITAR_CLIENTE') and not editarClienteBean.alta ) ) or (editarClienteBean.dto.bloqueado and not sec:areAllGranted('EDITAR_EN_BLOQUEO') )}" />
-                                </p:column>
-                            </p:row>
-                        
-                            <p:row>
-                                <p:column>
-                                    <p:outputLabel for="categoriaCliente" value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.facturacion.cateogoria']}"  styleClass="campo_obligatorio"  />
-                                </p:column>
-                                <p:column colspan="2">
-                                    <p:selectOneMenu id="categoriaCliente" required="false" value="#{editarClienteBean.dto.catCliente.id}"  styleClass="width_combo_force"
-                                        rendered="#{ editarClienteBean.categoriaClienteVisible and ( ( sec:areAnyGranted('ALTA_CLIENTE') and editarClienteBean.alta ) or sec:areAnyGranted('EDITAR_CLIENTE') ) and ( not editarClienteBean.dto.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO'))}">
-                                        <f:selectItems value="#{editarClienteBean.catCliente}" var="item" itemLabel="#{item.label}" itemValue="#{item.value}" />  
-                                    </p:selectOneMenu>
-                                    <p:selectOneMenu id="categoriaClienteChange"
-                                                     required="false"
-                                                     value="#{editarClienteBean.dto.catCliente.id}"
-                                                     styleClass="width_combo_force"
-                                                     rendered="#{ editarClienteBean.categoriaClienteChangeVisible and ( ( sec:areAnyGranted('ALTA_CLIENTE') and editarClienteBean.alta ) or sec:areAnyGranted('EDITAR_CLIENTE') ) and ( not editarClienteBean.dto.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO'))}"
-                                                     valueChangeListener="#{editarClienteBean.categoriaClienteChange}" >
-                                        <f:selectItems value="#{editarClienteBean.catCliente}"
-                                                       var="item"
-                                                       itemLabel="#{item.label}"
-                                                       itemValue="#{item.value}" />
-                                        <p:ajax update="vencimiento" />
-                                    </p:selectOneMenu>
-                                    <h:outputText value="#{editarClienteBean.dto.catCliente.name}" 
-                                            rendered="#{(( not sec:areAnyGranted('ALTA_CLIENTE,EDITAR_CLIENTE') ) or ( sec:areAnyGranted('ALTA_CLIENTE') and not  sec:areAnyGranted('EDITAR_CLIENTE') and not editarClienteBean.alta ) ) or ( editarClienteBean.dto.bloqueado and not sec:areAllGranted('EDITAR_EN_BLOQUEO') )}" />
                                 </p:column>
                             </p:row>
                             
@@ -329,6 +311,7 @@
                                 <p:column>
                                     <p:selectOneMenu id="formaPagoCbo" required="false" value="#{editarClienteBean.dto.formapago.id}"  styleClass="width_combo_force"
                                             rendered="#{ ( ( sec:areAnyGranted('ALTA_CLIENTE') and editarClienteBean.alta ) or sec:areAnyGranted('EDITAR_CLIENTE') ) and ( not editarClienteBean.dto.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO'))}">
+											<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
                                         <f:selectItems value="#{editarClienteBean.formaPago}" var="item" itemLabel="#{item.label}" itemValue="#{item.value}" />  
                                         <f:ajax render=":formCU:tabCliente:subViewFormaPagoIn" listener="#{editarClienteBean.handleFormaPago(false)}" />
                                     </p:selectOneMenu>
@@ -366,6 +349,32 @@
                                                     rendered="#{ ( ( sec:areAnyGranted('ALTA_CLIENTE') and editarClienteBean.alta ) or sec:areAnyGranted('EDITAR_CLIENTE') ) and (not editarClienteBean.dto.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO'))}"/>
                                     <h:outputText value="#{editarClienteBean.dto.txtTitular}" 
                                                     rendered="#{ ( ( not sec:areAnyGranted('ALTA_CLIENTE,EDITAR_CLIENTE') ) or ( sec:areAnyGranted('ALTA_CLIENTE') and not  sec:areAnyGranted('EDITAR_CLIENTE') and not editarClienteBean.alta ) ) or ( editarClienteBean.dto.bloqueado and not sec:areAllGranted('EDITAR_EN_BLOQUEO'))}" />
+                                </p:column>
+                            </p:row>
+                            
+                            <p:row>
+                                <p:column>
+                                    <p:outputLabel for="categoriaCliente" value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.facturacion.cateogoria']}"  styleClass="campo_obligatorio"  />
+                                </p:column>
+                                <p:column colspan="2">
+                                    <p:selectOneMenu id="categoriaCliente" required="false" value="#{editarClienteBean.dto.catCliente.id}"  styleClass="width_combo_force"
+                                        rendered="#{ editarClienteBean.categoriaClienteVisible and ( ( sec:areAnyGranted('ALTA_CLIENTE') and editarClienteBean.alta ) or sec:areAnyGranted('EDITAR_CLIENTE') ) and ( not editarClienteBean.dto.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO'))}">
+                                        <f:selectItems value="#{editarClienteBean.catCliente}" var="item" itemLabel="#{item.label}" itemValue="#{item.value}" />  
+                                    </p:selectOneMenu>
+                                    <p:selectOneMenu id="categoriaClienteChange"
+                                                     required="false"
+                                                     value="#{editarClienteBean.dto.catCliente.id}"
+                                                     styleClass="width_combo_force"
+                                                     rendered="#{ editarClienteBean.categoriaClienteChangeVisible and ( ( sec:areAnyGranted('ALTA_CLIENTE') and editarClienteBean.alta ) or sec:areAnyGranted('EDITAR_CLIENTE') ) and ( not editarClienteBean.dto.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO'))}"
+                                                     valueChangeListener="#{editarClienteBean.categoriaClienteChange}" >
+                                        <f:selectItems value="#{editarClienteBean.catCliente}"
+                                                       var="item"
+                                                       itemLabel="#{item.label}"
+                                                       itemValue="#{item.value}" />
+                                        <p:ajax update="vencimiento" />
+                                    </p:selectOneMenu>
+                                    <h:outputText value="#{editarClienteBean.dto.catCliente.name}" 
+                                            rendered="#{(( not sec:areAnyGranted('ALTA_CLIENTE,EDITAR_CLIENTE') ) or ( sec:areAnyGranted('ALTA_CLIENTE') and not  sec:areAnyGranted('EDITAR_CLIENTE') and not editarClienteBean.alta ) ) or ( editarClienteBean.dto.bloqueado and not sec:areAllGranted('EDITAR_EN_BLOQUEO') )}" />
                                 </p:column>
                             </p:row>
                             

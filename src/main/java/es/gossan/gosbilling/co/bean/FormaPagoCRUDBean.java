@@ -17,9 +17,11 @@ import es.gossan.core.jsf.utils.AttributeEnum;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.jsf.utils.StaticRed;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
+import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.co.business.IFormaPagoCOBusiness;
 import es.gossan.gosbilling.co.dto.FormaPagoCODTO;
+import es.gossan.gosbilling.facturas.bi.business.IEmpresaBIBusiness;
 
 public class FormaPagoCRUDBean extends CRUDBean<FormaPagoCODTO, IFormaPagoCOBusiness> {
 
@@ -29,44 +31,56 @@ public class FormaPagoCRUDBean extends CRUDBean<FormaPagoCODTO, IFormaPagoCOBusi
     private static final long serialVersionUID = -625025876654672458L;
     private static Logger logger = Logger.getLogger(FormaPagoCRUDBean.class);
 
+    private IEmpresaBIBusiness empresaBIBusiness;
+
     private List<SelectItem> comboN19;
     private boolean edicion = false;
-    private List<SelectItem> listIndTipo;
+    private List<SelectItem> comboIndTipo;
+    private List<SelectItem> comboEmpresas;
 
     @Override
     public void init() {
-        setDto(processRequest());
+        try {
+            setDto(processRequest());
 
-        if (getDto() != null) {
-            try {
+            if (getDto() != null) {
                 setDto(getBusiness().findById(getDto()));
-            } catch (BusinessException e) {
-                // Error de sistema
-                logger.error(e.getMessage(), e);
-                FacesContext.getCurrentInstance().addMessage(null,
-                        new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
-            } catch (RuleException e) {
-                // Error de sistema
-                logger.debug(e.getMessage(), e);
-                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
-            }
-            edicion = true;
-        } else {
-            setDto(new FormaPagoCODTO());
-            getDto().setIndTipo(FormaPagoEnum.DEFECTO.getId());
-        }
 
-        comboN19 = new ArrayList<SelectItem>();
+                edicion = true;
+            } else {
+                setDto(new FormaPagoCODTO());
+                getDto().setIndTipo(FormaPagoEnum.DEFECTO.getId());
+            }
+
+            cargarComboN19();
+
+            cargarComboIndTipo();
+
+            comboEmpresas = UtilsEnum.instance.parser2SelectItem(empresaBIBusiness.findAll(null));
+
+            setCriteria(new FormaPagoCODTO());
+        } catch (BusinessException e) {
+            logger.error(e.getMessage(), e);
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
+        } catch (RuleException e) {
+            logger.debug(e.getMessage(), e);
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+        }
+    }
+
+    private void cargarComboN19() {
+        comboN19 = new ArrayList<>();
         comboN19.add(new SelectItem(0, UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_FORMA_PAGO_COMBO_N19 + "0")));
         comboN19.add(new SelectItem(1, "COR1 -NO USAR-"));
         comboN19.add(new SelectItem(4, "CORE"));
         comboN19.add(new SelectItem(5, "B2B"));
+    }
 
-        setCriteria(new FormaPagoCODTO());
-
-        listIndTipo = new ArrayList<>();
+    private void cargarComboIndTipo() {
+        comboIndTipo = new ArrayList<>();
         for (FormaPagoEnum formaPagoEnum : FormaPagoEnum.values()) {
-            listIndTipo.add(new SelectItem(formaPagoEnum.getId(),
+            comboIndTipo.add(new SelectItem(formaPagoEnum.getId(),
                     UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_FORMA_PAGO_COMBO_IND_TIPO + formaPagoEnum.getId())));
         }
     }
@@ -112,8 +126,7 @@ public class FormaPagoCRUDBean extends CRUDBean<FormaPagoCODTO, IFormaPagoCOBusi
 
     public String redireccionaUpdate() {
         if (getSelected() != null) {
-            return StaticRed.EDICION_FORMA_PAGO + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.ID.name().toLowerCase() + "="
-                    + String.valueOf(getSelected().getId());
+            return StaticRed.EDICION_FORMA_PAGO + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.ID.name().toLowerCase() + "=" + getSelected().getId();
         }
         return null;
     }
@@ -124,6 +137,7 @@ public class FormaPagoCRUDBean extends CRUDBean<FormaPagoCODTO, IFormaPagoCOBusi
 
     @Override
     public void fail(es.gossan.core.bean.CRUDBean.OPERATIONS ope) {
+        // No hacemos nada
     }
 
     @Override
@@ -161,11 +175,23 @@ public class FormaPagoCRUDBean extends CRUDBean<FormaPagoCODTO, IFormaPagoCOBusi
         this.edicion = edicion;
     }
 
-    public List<SelectItem> getListIndTipo() {
-        return listIndTipo;
+    public List<SelectItem> getComboIndTipo() {
+        return comboIndTipo;
     }
 
-    public void setListIndTipo(List<SelectItem> listIndTipo) {
-        this.listIndTipo = listIndTipo;
+    public void setComboIndTipo(List<SelectItem> comboIndTipo) {
+        this.comboIndTipo = comboIndTipo;
+    }
+
+    public void setEmpresaBIBusiness(IEmpresaBIBusiness empresaBIBusiness) {
+        this.empresaBIBusiness = empresaBIBusiness;
+    }
+
+    public List<SelectItem> getComboEmpresas() {
+        return comboEmpresas;
+    }
+
+    public void setComboEmpresas(List<SelectItem> comboEmpresas) {
+        this.comboEmpresas = comboEmpresas;
     }
 }

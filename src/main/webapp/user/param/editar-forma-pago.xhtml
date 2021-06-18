@@ -21,6 +21,18 @@
 
             <h:form id="formFP">
             	<p:panelGrid columns="2" style="width: 100%" columnClasses="ancho_250,">
+            		<h:outputText
+            			value="${msg['es.gossan.gosbilling.edicion.forma.pago.field.empresa']}"
+            			rendered="#{not empty formaPagoCRUDBean.comboEmpresas}" />
+            		<p:selectOneMenu
+            			value="#{formaPagoCRUDBean.dto.empresa.id}"
+            			styleClass="width_260_combo_force"
+            			rendered="#{not empty formaPagoCRUDBean.comboEmpresas}">
+            			
+            			<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
+                        <f:selectItems value="#{formaPagoCRUDBean.comboEmpresas}"/>
+                    </p:selectOneMenu>
+                    
             		<h:outputText value="${msg['es.gossan.gosbilling.edicion.forma.pago.field.nombre']}" styleClass="campo_obligatorio" />
                     <p:inputText value="#{formaPagoCRUDBean.dto.name}" styleClass="ancho_250" maxlength="255"/>
                     
@@ -33,7 +45,7 @@
                     
                     <h:outputText value="${msg['es.gossan.gosbilling.edicion.forma.pago.field.indTipo']}" styleClass="campo_obligatorio" />
                     <p:selectOneMenu value="#{formaPagoCRUDBean.dto.indTipo}" styleClass="width_260_combo_force">
-                        <f:selectItems value="#{formaPagoCRUDBean.listIndTipo}"/>
+                        <f:selectItems value="#{formaPagoCRUDBean.comboIndTipo}"/>
 						<p:ajax update=":formFP:config :formFP:configPresentador :formFP:tituloConfigPresentador :formFP:tituloConfig" />
                     </p:selectOneMenu>
                     

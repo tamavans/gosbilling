@@ -1134,7 +1134,8 @@
     </bean>
     
     <bean class="es.gossan.gosbilling.co.bean.FormaPagoCRUDBean" id="formaPagoCRUDBean" init-method="init" scope="view">
-       <property name="business" ref="formaPagoCOBusiness"/>
+       <property name="business"          	ref="formaPagoCOBusiness"/>
+       <property name="empresaBIBusiness" 	ref="empresaBIBusiness"/>
     </bean>
     
     <bean class="es.gossan.gosbilling.query.ge.bean.QueryCRUDBean" id="queryCRUDBean" init-method="init" scope="view">

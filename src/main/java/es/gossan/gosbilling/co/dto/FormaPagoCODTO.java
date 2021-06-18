@@ -4,6 +4,7 @@
 package es.gossan.gosbilling.co.dto;
 
 import es.gossan.core.dto.BasicDTO;
+import es.gossan.gosbilling.facturas.bi.dto.EmpresaBIDTO;
 
 /**
  * @author jmsanchezmartagon
@@ -49,10 +50,14 @@ public class FormaPagoCODTO extends BasicDTO {
 
     private Integer indOrden;
 
+    private EmpresaBIDTO empresa;
+
     public FormaPagoCODTO() {
+        empresa = new EmpresaBIDTO();
     }
 
     public FormaPagoCODTO(Long id) {
+        this();
         super.setId(id);
     }
 
@@ -313,5 +318,13 @@ public class FormaPagoCODTO extends BasicDTO {
 
     public void setIndOrden(Integer indOrden) {
         this.indOrden = indOrden;
+    }
+
+    public EmpresaBIDTO getEmpresa() {
+        return empresa;
+    }
+
+    public void setEmpresa(EmpresaBIDTO empresa) {
+        this.empresa = empresa;
     }
 }

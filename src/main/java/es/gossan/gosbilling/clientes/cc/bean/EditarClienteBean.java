@@ -67,6 +67,7 @@ import es.gossan.gosbilling.facturas.bi.business.ICiclosBIBusiness;
 import es.gossan.gosbilling.facturas.bi.business.INumSerieBIBusiness;
 import es.gossan.gosbilling.facturas.bi.dto.CatImpositivaBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.CiclosBIDTO;
+import es.gossan.gosbilling.facturas.bi.dto.EmpresaBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.NumSerieBIDTO;
 import es.gossan.gosbilling.ge.business.ITipoImpresionGEBusiness;
 import es.gossan.gosbilling.param.cc.business.Constantes;
@@ -142,7 +143,7 @@ public class EditarClienteBean extends BasicBean {
     private List<SelectItem> agrupaciones;
     private List<PaisGEDTO> nacionalidades;
     private List<DomainDTO> dominios = null;
-    private List<NumSerieBIDTO> series; // series de facturacion;
+    private List<SelectItem> series; // series de facturacion;
     private Map<Long, TipoDireccionCCDTO> cacheDir = null;
 
     private ManagerDireccionCCBean managerDireccionCC;
@@ -154,6 +155,8 @@ public class EditarClienteBean extends BasicBean {
     private List<AtributosDTO> filteredAtribValue; // lista de atributos filtrados
     private boolean codCuenta; // indica si mostramos el código de cuenta (true)
     private List<FormaPagoCODTO> listFormaPago; // contiene la forma de pago con los datos de bbdd
+    private List<NumSerieBIDTO> listNumSerie; // contiene las series con los datos de bbdd
+    private boolean formaPagoPorEmpresa = false;
     private String messageValidarCodCliente = "";
     private Long oldCodCiclo = null;
 
@@ -232,21 +235,15 @@ public class EditarClienteBean extends BasicBean {
                 }
             }
 
-            param = null;
-
             // Cargar los combos
             tipoIdentificador = UtilsEnum.instance.parser2SelectItem(tipoIdentificadorCCBusiness.findAll(null));
             catCliente = UtilsEnum.instance.parser2SelectItem(catClienteBusiness.findAll(null));
-
-            // formaPago = UtilsEnum.instance.parser2SelectItem(listFormaPago);
-            listFormaPago = formaPagoCOBusiness.findAll(null);
             catImpositiva = UtilsEnum.instance.parser2SelectItem(catImpositivaBIBusiness.findAll(null));
             ciclos = UtilsEnum.instance.parser2SelectItem(ciclosBIBusiness.findAll(null));
             grupoImpresion = UtilsEnum.instance.parser2SelectItem(grpImpresionBusiness.findAll(null));
             tipoImpresion = UtilsEnum.instance.parser2SelectItem(tipoImpresionGEBusiness.findAll(null));
             agrupaciones = UtilsEnum.instance
                     .parser2SelectItem(agrupacionesMKBusiness.find(new AgrupacionesMKDTO(null, null, TipoAgrupacionesEnum.CLIENTES.getValue())));
-            series = numSerieBIBusiness.findAll(null);
 
             Map<Long, ClienteAtributoCCDTO> clienteAtributos = new HashMap<>();
 
@@ -260,6 +257,9 @@ public class EditarClienteBean extends BasicBean {
             // Crear / buscar la entidad
             if (!alta) {
                 dto = clienteCCBusiness.findById(dto);
+
+                cargarSeries();
+
                 ClienteAtributoCCDTO filtro = new ClienteAtributoCCDTO();
                 filtro.setCliente(dto);
                 // Añadir los atributos asociados al cliente.
@@ -273,14 +273,6 @@ public class EditarClienteBean extends BasicBean {
                     oldCodCiclo = dto.getCiclo().getId();
                 }
 
-                if (listFormaPago != null && !listFormaPago.isEmpty() && dto.getFormapago() != null && dto.getFormapago().getId() != null) {
-                    for (FormaPagoCODTO item : listFormaPago) {
-                        if (item.getId().equals(dto.getFormapago().getId())) {
-                            dto.setFormapago(UtilsEnum.instance.clone(item));
-                            break;
-                        }
-                    }
-                }
                 dto.setBloqueado(clienteBloqueoCCBusiness.bloqueado(new ClienteBloqueoCCDTO(dto.getId())) >= 1);
 
             } else {
@@ -292,12 +284,7 @@ public class EditarClienteBean extends BasicBean {
                 dto.setCensado(true);
                 dto.setNumSerie(new NumSerieBIDTO());
 
-                for (FormaPagoCODTO itemPago : listFormaPago) {
-                    if (Boolean.TRUE.equals(itemPago.getBindVisible())) {
-                        dto.getFormapago().setId(itemPago.getId());
-                        break;
-                    }
-                }
+                cargarSeries();
 
                 if (dto.getCodClienteP() != null) {
                     padre = new ClienteCCDTO();
@@ -313,24 +300,7 @@ public class EditarClienteBean extends BasicBean {
                         || TipoIdentificacionEnum.NIF.getValue() == dto.getTipoIdentificador().getId().longValue()) {
                     dto.setNacionalidad(paisPorDefecto());
                 }
-
             }
-
-            List<NumSerieBIDTO> nserieVisibles = new ArrayList<>(series.size());
-            if (dto.getNumSerie() == null) {
-                dto.setNumSerie(new NumSerieBIDTO());
-            }
-
-            for (NumSerieBIDTO item : series) {
-                if (item.getIndVisible() != null && item.getIndVisible().intValue() == Constantes.ACTIVE
-                        || dto.getNumSerie().getId() != null && item.getId().equals(dto.getNumSerie().getId())) {
-                    if (dto.getNumSerie().getId() != null && item.getId().equals(dto.getNumSerie().getId())) {
-                        dto.getNumSerie().setName(item.getName());
-                    }
-                    nserieVisibles.add(item);
-                }
-            }
-            series = nserieVisibles;
 
             if (dto.getNacionalidad() == null) {
                 if (TipoIdentificacionEnum.CIF.getValue() == dto.getTipoIdentificador().getId().longValue()
@@ -341,14 +311,6 @@ public class EditarClienteBean extends BasicBean {
                 } else {
                     dto.setNacionalidad(new PaisGEDTO());
                 }
-            }
-
-            // despues de cargar el cliente, para añadir su forma de pago
-            // (new FormaPagoCODTO().setIndVisibleObject(1));
-            formaPago = new ArrayList<>();
-            for (FormaPagoCODTO ele : listFormaPago) {
-                if (ele.getBindVisible() || (dto.getFormapago() != null && ele.getId().equals(dto.getFormapago().getId())))
-                    formaPago.add(new SelectItem(ele.getId(), ele.getName()));
             }
 
             if (!Boolean.TRUE.equals(dto.getBloqueado()) || GosPermisosEnum.tienePermiso(GosPermisosEnum.EDITAR_EN_BLOQUEO)) {
@@ -435,6 +397,10 @@ public class EditarClienteBean extends BasicBean {
 
             nacionalidades = paisGEBusiness.findAll(null);
 
+            listFormaPago = formaPagoCOBusiness.findAll(null);
+            configFormaPagoPorEmpresa();
+            cargarFormaPago();
+
         } catch (BusinessException e) {
             dto = null;
             logger.error(e.getMessage(), e);
@@ -446,6 +412,111 @@ public class EditarClienteBean extends BasicBean {
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
         }
 
+    }
+
+    private void cargarSeries() throws BusinessException, RuleException {
+        listNumSerie = numSerieBIBusiness.findAll(null);
+        List<NumSerieBIDTO> nserieVisibles = new ArrayList<>(listNumSerie.size());
+        if (dto.getNumSerie() == null) {
+            dto.setNumSerie(new NumSerieBIDTO());
+        }
+
+        for (NumSerieBIDTO item : listNumSerie) {
+            if (item.getIndVisible() != null && item.getIndVisible().intValue() == Constantes.ACTIVE
+                    || dto.getNumSerie().getId() != null && item.getId().equals(dto.getNumSerie().getId())) {
+                if (dto.getNumSerie().getId() != null && item.getId().equals(dto.getNumSerie().getId())) {
+                    dto.getNumSerie().setName(item.getName());
+                }
+                nserieVisibles.add(item);
+            }
+        }
+        series = UtilsEnum.instance.parser2SelectItem(nserieVisibles);
+    }
+
+    /*
+     * Si al menos hay una forma de pago asociada a una empresa, se establece que las forma de pago disponible dependeran la la empresa asociada a la
+     * serie
+     */
+    private void configFormaPagoPorEmpresa() {
+        for (FormaPagoCODTO iFormaPago : listFormaPago) {
+            if (iFormaPago.getEmpresa() != null && iFormaPago.getEmpresa().getId() != null) {
+                formaPagoPorEmpresa = true;
+            }
+        }
+    }
+
+    private void cargarFormaPago() {
+        List<FormaPagoCODTO> localListFormaPago = new ArrayList<>();
+        formaPago = new ArrayList<>();
+
+        // Filtro las formas de pago si las formas de pago a mostrar depende de la empresa
+        if (formaPagoPorEmpresa) {
+            if (dto.getNumSerie() != null && dto.getNumSerie().getId() != null) {
+
+                EmpresaBIDTO empresa = null;
+
+                for (NumSerieBIDTO iSerie : listNumSerie) {
+                    if (iSerie.getId().equals(dto.getNumSerie().getId())) {
+                        empresa = iSerie.getEmpresa();
+                        break;
+                    }
+                }
+
+                if (empresa != null) {
+                    for (FormaPagoCODTO iFormaPago : listFormaPago) {
+                        if (iFormaPago.getEmpresa() != null && iFormaPago.getEmpresa().getId() != null
+                                && iFormaPago.getEmpresa().getId().equals(empresa.getId())) {
+                            localListFormaPago.add(iFormaPago);
+                        }
+                    }
+                }
+            }
+        } else {
+            localListFormaPago = listFormaPago;
+        }
+
+        if (localListFormaPago != null && !localListFormaPago.isEmpty()) {
+            if (dto.getFormapago() != null && dto.getFormapago().getId() != null) {
+                FormaPagoCODTO newFormaPago = null;
+
+                for (FormaPagoCODTO item : localListFormaPago) {
+                    if (item.getId().equals(dto.getFormapago().getId())) {
+                        newFormaPago = UtilsEnum.instance.clone(item);
+                        break;
+                    }
+                }
+
+                if (newFormaPago != null) {
+                    dto.setFormapago(newFormaPago);
+                } else {
+                    dto.setFormapago(new FormaPagoCODTO());
+                }
+            } else {
+                dto.setFormapago(new FormaPagoCODTO());
+
+                // Establecemos por defecto la primera forma de pago visible, pero sólo si no trabajamos por empresas
+                if (!formaPagoPorEmpresa) {
+                    for (FormaPagoCODTO itemPago : localListFormaPago) {
+                        if (Boolean.TRUE.equals(itemPago.getBindVisible())) {
+                            dto.getFormapago().setId(itemPago.getId());
+                            break;
+                        }
+                    }
+                }
+            }
+
+            for (FormaPagoCODTO ele : localListFormaPago) {
+                if (ele.getBindVisible() || (dto.getFormapago() != null && ele.getId().equals(dto.getFormapago().getId()))) {
+                    formaPago.add(new SelectItem(ele.getId(), ele.getName()));
+                }
+            }
+        } else {
+            dto.setFormapago(new FormaPagoCODTO());
+        }
+    }
+
+    public void handleNumSerie() {
+        cargarFormaPago();
     }
 
     public PaisGEDTO paisPorDefecto() {
@@ -2395,11 +2466,11 @@ public class EditarClienteBean extends BasicBean {
         this.numSerieBIBusiness = numSerieBIBusiness;
     }
 
-    public List<NumSerieBIDTO> getSeries() {
+    public List<SelectItem> getSeries() {
         return series;
     }
 
-    public void setSeries(List<NumSerieBIDTO> series) {
+    public void setSeries(List<SelectItem> series) {
         this.series = series;
     }
 
