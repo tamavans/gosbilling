@@ -72,6 +72,7 @@ public class ServiciosClienteSageBean extends BasicBean {
         try {
             String urlService = null;
             String userKey = null;
+            String societat;
 
             param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.INTEGRACION_SAGE_URL_SERVICE);
             if (param != null && !StringUtils.isBlank(param.getValor())) {
@@ -83,7 +84,14 @@ public class ServiciosClienteSageBean extends BasicBean {
                     userKey = param.getValor();
                 }
 
-                sageContext = new GSContextImpl(urlService, userKey);
+                param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.INTEGRACION_SAGE_SOCIETAT);
+                if (param == null || StringUtils.isBlank(param.getValor())) {
+                    societat = "RFER";
+                } else {
+                    societat = param.getValor();
+                }
+
+                sageContext = new GSContextImpl(urlService, userKey, societat);
             }
 
         } catch (BusinessException e) {

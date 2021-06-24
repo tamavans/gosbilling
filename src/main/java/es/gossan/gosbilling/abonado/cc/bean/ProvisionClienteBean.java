@@ -250,8 +250,15 @@ public class ProvisionClienteBean extends BasicBean {
             String nContratoSAGE = "";
             ParamGSDTO urlService = paramGSBusiness.obtenerParametro(FinalParamGSEnum.INTEGRACION_SAGE_URL_SERVICE);
             ParamGSDTO userKey = paramGSBusiness.obtenerParametro(FinalParamGSEnum.INTEGRACION_SAGE_KEY);
+            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.INTEGRACION_SAGE_SOCIETAT);
+            String societat;
+            if (param == null || StringUtils.isBlank(param.getValor())) {
+                societat = "RFER";
+            } else {
+                societat = param.getValor();
+            }
 
-            GSContext sageContext = new GSContextImpl(urlService.getValor(), userKey.getValor());
+            GSContext sageContext = new GSContextImpl(urlService.getValor(), userKey.getValor(), societat);
             SClienteDTO sageClient = new SClienteDTO();
             sageClient.setCodCliente(clienteDTO.getId());
 

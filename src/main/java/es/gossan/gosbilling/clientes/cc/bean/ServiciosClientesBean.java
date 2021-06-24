@@ -1699,13 +1699,21 @@ public class ServiciosClientesBean extends BasicBean {
 
                     String urlService = param.getValor();
                     String userKey = null;
+                    String societat;
 
                     param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.INTEGRACION_SAGE_KEY);
                     if (param != null && !StringUtils.isBlank(param.getValor())) {
                         userKey = param.getValor();
                     }
 
-                    sageContext = new GSContextImpl(urlService, userKey);
+                    param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.INTEGRACION_SAGE_SOCIETAT);
+                    if (param == null || StringUtils.isBlank(param.getValor())) {
+                        societat = "RFER";
+                    } else {
+                        societat = param.getValor();
+                    }
+
+                    sageContext = new GSContextImpl(urlService, userKey, societat);
                     sageClient = new SClienteDTO();
                     sageClient.setCodCliente(clienteDTO.getId());
 
