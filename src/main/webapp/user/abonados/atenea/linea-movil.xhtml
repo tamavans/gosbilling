@@ -31,7 +31,7 @@
                     updateOnSelectPackage="@form:additionalLineSection, optServices" />
                 
                 <h:panelGroup id="additionalLineSection" >
-                    <h:panelGroup rendered="#{abonadoCrearLineaMovil.showBttnAdditonalLine}" layout="block" styleClass="separartor_20 ui-g">
+                    <h:panelGroup rendered="#{abonadoCrearLineaMovil.showBttnAdditonalLine and not abonadoCrearLineaMovil.linePrincipal.migrationMode}" layout="block" styleClass="separartor_20 ui-g">
                         <h:panelGroup styleClass="separartor_10, botonera" layout="block">
       
                             <p:commandButton  value="#{msg['es.gossan.gosbilling.cc.abonado.create.mobile.btn.addAddtionalLine']}" 

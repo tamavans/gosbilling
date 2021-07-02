@@ -327,6 +327,7 @@ public class AteneaLineMobileAction implements Serializable {
     public boolean isMigrable() {
         AbonadosCCDTO subscriber = getSubscriberFromContext(FacesContext.getCurrentInstance());
         return subscriber.getFecBaja() == null && subscriber.getFecInstalacion() != null
+                && !subscriber.getFecInstalacion().after(new Date())
                 && UtilsEnum.instance.esTelefonoMovil(subscriber.getTxtTerminal()) && !isProvisionAtenea(subscriber)
                 && (subscriber.getLockStatus() == null || subscriber.getLockStatus().intValue() == 0);
     }
