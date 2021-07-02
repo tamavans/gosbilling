@@ -7388,10 +7388,14 @@
                 <jdbc.diez.username>FCALDERONA</jdbc.diez.username>
                 <jdbc.diez.password>FCALDERONA_052021</jdbc.diez.password>
                 
+                <!-- TELEPLAY -->
+                <jdbc.once.username>TELEPLAY</jdbc.once.username>
+                <jdbc.once.password>TELEPLAY_072021</jdbc.once.password>
+                
              
                 <!-- # indica el numero de perfiles habilitados ademas del por defecto, 
                     si pone un dos están default, uno y dos -->
-                <goss.app.perfiles.conexion.habilitados>10</goss.app.perfiles.conexion.habilitados>
+                <goss.app.perfiles.conexion.habilitados>11</goss.app.perfiles.conexion.habilitados>
 
                 <!-- huelva video canal -->
                 <goss.app.context.cliente.id>Massmedia</goss.app.context.cliente.id>
@@ -7563,6 +7567,20 @@
                     ]]>
                 </datasource.diez>
 
+                <datasource.once>
+                    <![CDATA[
+                    <bean id="def_dataSourceOnce" parent="baseDS" destroy-method="close">
+                        <property name="jdbcUrl" value="jdbc:oracle:thin:@GOSSAN?TNS_ADMIN=/home/gossan/resources/config" />
+                        <property name="username" value="${spring.jdbc.once.username}" />
+                        <property name="password" value="${spring.jdbc.once.password}" />
+                    </bean>
+                    <bean id="txm11"
+                            class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
+                            lazy-init="false">
+                            <property name="dataSource" ref="def_dataSourceOnce" />
+                    </bean>
+                    ]]>
+                </datasource.once>
                                 
                 <!-- sesion factories -->
                 <sqlSession.uno>
@@ -7664,7 +7682,17 @@
                         </bean>
                     ]]>
                 </sqlSession.diez>
-                              
+
+                <sqlSession.once>
+                    <![CDATA[
+                        <bean id="sqlSessionFactoryOnce" class="org.mybatis.spring.SqlSessionFactoryBean">
+                            <property name="dataSource" ref="def_dataSourceOnce" />
+                            <property name="mapperLocations" value="classpath:es/gossan/gosbilling/mappers/**/*.xml" />
+                            <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+                        </bean>
+                    ]]>
+                </sqlSession.once>
+                
                 <goss.app.proceso.comunicacion.sheduled>
                         <![CDATA[
                             <task:scheduled ref="envioAlarmasRADE" method="run" cron="0 0 */1 * * ?" />
