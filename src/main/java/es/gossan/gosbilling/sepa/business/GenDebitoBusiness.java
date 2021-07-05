@@ -15,7 +15,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
-import java.util.Set;
 
 import javax.xml.bind.JAXBContext;
 import javax.xml.bind.Marshaller;
@@ -152,7 +151,6 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
     private DecimalFormat formatoCodigoVerificacionIDSEPA = new DecimalFormat("00");
     private SimpleDateFormat formatoFechaFactura = new SimpleDateFormat(UtilsEnum.instance.DATE_FORMAT);
     private Map<String, String> bancos = null;
-    private Set<String> sepaNoUEBank = null;
 
     @Override
     public void init() {
@@ -167,11 +165,6 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
 
             p = paramGSBusiness.obtenerParametro(FinalParamGSEnum.CO_GENDEBITO_FORCE_RCURR);
             forceRECURR = (p != null && !StringUtils.isBlank(p.getValor()));
-
-            p = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GO_SEPA_NO_UE_ACCOUNT);
-            if (p.getValor() != null && !StringUtils.isBlank(p.getValor())) {
-
-            }
 
             nombreFichero = StringUtils.EMPTY;
             username = StringUtils.EMPTY;
@@ -544,7 +537,15 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
                             cobro.getDbtr().setCtctDtls(objectFactory.createContactDetails2());
 
                             // añadir direccion de cliente para reino unido
-                            noSepaAccount(objectFactory, cobro, cartera);
+                            if (StringUtils.startsWithIgnoreCase(cartera.getTxtNumformatopago(), "GB")) {
+                                cobro.getDbtr().setPstlAdr(objectFactory.createPostalAddress6());
+                                cobro.getDbtr().getPstlAdr().setCtry("GB");
+                                cobro.getDbtr().getPstlAdr().getAdrLine().add("WILLIAM ST");
+                            } else if (StringUtils.startsWithIgnoreCase(cartera.getTxtNumformatopago(), "GI")) {
+                                cobro.getDbtr().setPstlAdr(objectFactory.createPostalAddress6());
+                                cobro.getDbtr().getPstlAdr().setCtry("GI");
+                                cobro.getDbtr().getPstlAdr().getAdrLine().add("WILLIAM ST");
+                            }
 
                             if (!simular) {
                                 CollectionsCODTO pago = new CollectionsCODTO();
@@ -747,18 +748,6 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
 
             logger.info("GENDEBITO-GB Finalizado");
             logger.info("GENDEBITO-GB TIEMPO TOTAL (s): " + String.valueOf((double) (System.currentTimeMillis() - time) / 1000));
-        }
-    }
-
-    private void noSepaAccount(ObjectFactory objectFactory, DirectDebitTransactionInformation9 cobro, CarteraCODTO cartera) {
-        if (StringUtils.startsWithIgnoreCase(cartera.getTxtNumformatopago(), "GB")) {
-            cobro.getDbtr().setPstlAdr(objectFactory.createPostalAddress6());
-            cobro.getDbtr().getPstlAdr().setCtry("GB");
-            cobro.getDbtr().getPstlAdr().getAdrLine().add("WILLIAM ST");
-        } else if (StringUtils.startsWithIgnoreCase(cartera.getTxtNumformatopago(), "GI")) {
-            cobro.getDbtr().setPstlAdr(objectFactory.createPostalAddress6());
-            cobro.getDbtr().getPstlAdr().setCtry("GI");
-            cobro.getDbtr().getPstlAdr().getAdrLine().add("WILLIAM ST");
         }
     }
 
