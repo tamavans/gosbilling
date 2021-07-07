@@ -58,6 +58,27 @@
                                     </p:selectOneMenu>
                                 </p:column>
                               </p:row>
+                              <p:row>
+                            	<p:column>
+                                    <p:outputLabel for="tipoCliente" value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.dpersonal.tipoCliente']}" />
+                                </p:column>
+                                <p:column colspan="3">
+                                
+                            		<p:selectOneMenu  id="tipoCliente" 
+                            		required="false" 
+                            		value="#{editarClienteBean.dto.codTipcliente}" 
+                            		styleClass="width_combo_force"
+                            		disabled=" #{not editarClienteBean.alta}"
+                                    rendered="#{ ( ( sec:areAnyGranted('ALTA_CLIENTE') and editarClienteBean.alta ) or sec:areAnyGranted('EDITAR_CLIENTE') ) and ( not editarClienteBean.dto.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO')) }">
+                                 
+                                        <f:selectItems value="#{editarClienteBean.tipoClienteList}" var="item" itemLabel="#{item.name}" itemValue="#{item.id}" />  
+                                    </p:selectOneMenu>
+                               
+                                    <h:outputText value="#{editarClienteBean.dto.codTipcliente}"  
+                                                rendered="#{( ( not sec:areAnyGranted('ALTA_CLIENTE,EDITAR_CLIENTE') ) or ( sec:areAnyGranted('ALTA_CLIENTE') and not  sec:areAnyGranted('EDITAR_CLIENTE') and not editarClienteBean.alta ) ) or ( editarClienteBean.dto.bloqueado and not sec:areAllGranted('EDITAR_EN_BLOQUEO') )}"/>
+                                </p:column>
+							</p:row>
+			  
                             <p:row rendered="#{editarClienteBean.alta}">
                                 <p:column>
                                     <p:outputLabel value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.dpersonal.codigo']}" styleClass="campo_obligatorio" />

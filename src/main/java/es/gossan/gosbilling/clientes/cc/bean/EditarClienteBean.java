@@ -141,6 +141,7 @@ public class EditarClienteBean extends BasicBean {
     private List<SelectItem> grupoImpresion;
     private List<SelectItem> tipoImpresion;
     private List<SelectItem> agrupaciones;
+    private List<SelectItem> tipoClienteList = null;
     private List<PaisGEDTO> nacionalidades;
     private List<DomainDTO> dominios = null;
     private List<SelectItem> series; // series de facturacion;
@@ -244,7 +245,9 @@ public class EditarClienteBean extends BasicBean {
             tipoImpresion = UtilsEnum.instance.parser2SelectItem(tipoImpresionGEBusiness.findAll(null));
             agrupaciones = UtilsEnum.instance
                     .parser2SelectItem(agrupacionesMKBusiness.find(new AgrupacionesMKDTO(null, null, TipoAgrupacionesEnum.CLIENTES.getValue())));
-
+            tipoClienteList = new ArrayList<>();
+            tipoClienteList.add(new SelectItem(TipoCliente.SIN_HIJOS.getValue(), "normal"));
+            tipoClienteList.add(new SelectItem( TipoCliente.CON_HIJOS.getValue(), "padre"));       
             Map<Long, ClienteAtributoCCDTO> clienteAtributos = new HashMap<>();
 
             dto.setAtributos(new ArrayList<>());
@@ -300,6 +303,7 @@ public class EditarClienteBean extends BasicBean {
                         || TipoIdentificacionEnum.NIF.getValue() == dto.getTipoIdentificador().getId().longValue()) {
                     dto.setNacionalidad(paisPorDefecto());
                 }
+                dto.setCodTipcliente(TipoCliente.SIN_HIJOS.getValue());
             }
 
             if (dto.getNacionalidad() == null) {
@@ -2472,6 +2476,14 @@ public class EditarClienteBean extends BasicBean {
 
     public void setSeries(List<SelectItem> series) {
         this.series = series;
+    }
+    
+    public List<SelectItem> getTipoClienteList() {
+        return tipoClienteList;
+    }
+
+    public void setTipoClienteList(List<SelectItem> tipoClienteList) {
+        this.tipoClienteList = tipoClienteList;
     }
 
 }
