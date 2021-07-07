@@ -9,12 +9,15 @@ import java.nio.file.Paths;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Set;
+import java.util.TreeSet;
 
 import javax.xml.bind.JAXBContext;
 import javax.xml.bind.Marshaller;
@@ -151,20 +154,31 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
     private DecimalFormat formatoCodigoVerificacionIDSEPA = new DecimalFormat("00");
     private SimpleDateFormat formatoFechaFactura = new SimpleDateFormat(UtilsEnum.instance.DATE_FORMAT);
     private Map<String, String> bancos = null;
+    private Set<String> noUEAccounts = Collections.emptySet();
 
     @Override
     public void init() {
         try {
             ParamGSDTO p = paramGSBusiness.obtenerParametro(FinalParamGSEnum.CO_GENDEBITO_AGRP_CLI);
             agruparClientes = (p != null && StringUtils.equals("1", p.getValor()));
+
             p = paramGSBusiness.obtenerParametro(FinalParamGSEnum.CO_GENDEBITO_TIPODOCUM_8);
             tipDocum8 = (p != null && StringUtils.equals("1", p.getValor()));
+
             p = paramGSBusiness.obtenerParametro(FinalParamGSEnum.CO_DIR_GENDEBITO);
             if (p != null)
                 directorioBase = StringUtils.trim(p.getValor());
 
             p = paramGSBusiness.obtenerParametro(FinalParamGSEnum.CO_GENDEBITO_FORCE_RCURR);
             forceRECURR = (p != null && !StringUtils.isBlank(p.getValor()));
+
+            p = paramGSBusiness.obtenerParametro(FinalParamGSEnum.CO_GENDEBITO_NO_UE_ACCOUNT);
+            if (p != null && StringUtils.isNotBlank(p.getValor())) {
+                noUEAccounts = new TreeSet<String>();
+                for (String value : UtilsEnum.instance.tokenizer(p.getValor())) {
+                    noUEAccounts.add(value);
+                }
+            }
 
             nombreFichero = StringUtils.EMPTY;
             username = StringUtils.EMPTY;
@@ -536,16 +550,7 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
                                     .setNm(StringUtils.replaceChars(StringUtils.replaceChars(StringUtils.upperCase(txtNm), "Ñ", "N"), "Ç", "C"));
                             cobro.getDbtr().setCtctDtls(objectFactory.createContactDetails2());
 
-                            // añadir direccion de cliente para reino unido
-                            if (StringUtils.startsWithIgnoreCase(cartera.getTxtNumformatopago(), "GB")) {
-                                cobro.getDbtr().setPstlAdr(objectFactory.createPostalAddress6());
-                                cobro.getDbtr().getPstlAdr().setCtry("GB");
-                                cobro.getDbtr().getPstlAdr().getAdrLine().add("WILLIAM ST");
-                            } else if (StringUtils.startsWithIgnoreCase(cartera.getTxtNumformatopago(), "GI")) {
-                                cobro.getDbtr().setPstlAdr(objectFactory.createPostalAddress6());
-                                cobro.getDbtr().getPstlAdr().setCtry("GI");
-                                cobro.getDbtr().getPstlAdr().getAdrLine().add("WILLIAM ST");
-                            }
+                            addNoUEAccount(objectFactory, cobro, cartera);
 
                             if (!simular) {
                                 CollectionsCODTO pago = new CollectionsCODTO();
@@ -748,6 +753,16 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
 
             logger.info("GENDEBITO-GB Finalizado");
             logger.info("GENDEBITO-GB TIEMPO TOTAL (s): " + String.valueOf((double) (System.currentTimeMillis() - time) / 1000));
+        }
+    }
+
+    private void addNoUEAccount(ObjectFactory objectFactory, DirectDebitTransactionInformation9 cobro, CarteraCODTO cartera) {
+        // añadir direccion de cliente para reino unido
+        String country = StringUtils.substring(cartera.getTxtNumformatopago(), 0, 2);
+        if (noUEAccounts.contains(country)) {
+            cobro.getDbtr().setPstlAdr(objectFactory.createPostalAddress6());
+            cobro.getDbtr().getPstlAdr().setCtry(country);
+            cobro.getDbtr().getPstlAdr().getAdrLine().add("WILLIAM ST");
         }
     }
 
