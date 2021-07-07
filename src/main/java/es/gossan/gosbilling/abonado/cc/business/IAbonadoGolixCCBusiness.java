@@ -1,0 +1,20 @@
+package es.gossan.gosbilling.abonado.cc.business;
+
+import es.gossan.core.business.IBasicBusiness;
+import es.gossan.core.business.exception.BusinessException;
+import es.gossan.core.business.exception.RuleException;
+import es.gossan.gosbilling.abonado.cc.dto.AbonadoGolixCCDTO;
+import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
+import es.gossan.gosbilling.abonado.cc.mapper.AbonadoGolixCCMapper;
+
+public interface IAbonadoGolixCCBusiness extends IBasicBusiness<AbonadoGolixCCDTO, AbonadoGolixCCMapper> {
+
+    void abonadosCCBusinessBeforeCreate(AbonadosCCDTO dto) throws BusinessException, RuleException;
+
+    void abonadosCCBusinessBeforeModify(AbonadosCCDTO dto, AbonadosCCDTO dtoOld) throws BusinessException, RuleException;
+
+    void abonadosBusinessBeforeDelete(AbonadosCCDTO dto) throws BusinessException, RuleException;
+
+    void abonadosBusinessAfterFindById(AbonadosCCDTO dto) throws BusinessException, RuleException;
+
+}

@@ -1,0 +1,210 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+   "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="http://java.sun.com/jsf/html" xmlns:f="http://java.sun.com/jsf/core"
+    xmlns:ui="http://java.sun.com/jsf/facelets" xmlns:p="http://primefaces.org/ui" xmlns:composite="http://java.sun.com/jsf/composite">
+
+	<h:head>
+	    <title>Componente Popup Dirección para Golix</title>
+	</h:head>
+	
+	<h:body>
+	    <composite:interface displayName="Input text field with label, input and message components">
+	        <composite:attribute name="bean" required="true" />
+	        <composite:attribute name="update" required="true" />
+	        <composite:attribute name="width" required="false" default="570" />
+	        <composite:attribute name="title" required="false" default="#{msg['es.gossan.core.generic.messages.gosdir.title']}" />
+	        <composite:attribute name="modal" required="false" default="true" />
+	    </composite:interface>
+	
+	    <composite:implementation>
+	        <p:dialog
+	        	id="popupDireccionGolix"
+	        	header="#{cc.attrs.title}"
+	        	widgetVar="popupDireccionGolix"
+	        	modal="#{cc.attrs.modal}" 
+	            width="#{cc.attrs.width}"
+	            visible="#{cc.attrs.bean.visible}"
+	            draggable="false"
+	            resizable="false"
+	            maximizable="true">
+	            
+	            <p:ajax event="close" listener="#{cc.attrs.bean.cerrar()}" />
+	            
+	            <h:form id="formPopupDireccionGolix" onkeypress="return checkEnter(event)">
+	                
+	                <p:messages autoUpdate="true" showSummary="false" showDetail="true" />
+	                
+	                <p:panelGrid style="float: left; width: 100%;" id="panelFormCU">
+	                    <p:row>
+	                        <p:column>
+	                            <h:outputLabel
+	                            	for="formPopupDireccionGolixProvincia"
+	                            	value="#{msg['es.gossan.gosbilling.cc.direcciones.field.prov']}"
+	                            	styleClass="campo_obligatorio" />
+	                        </p:column>
+	                        <p:column>
+	                            <p:autoComplete 
+	                            	tabindex="1"
+	                            	id="formPopupDireccionGolixProvincia"
+	                            	dropdown="true"
+	                            	value="#{cc.attrs.bean.provinciaSelected}"
+	                            	scrollHeight="200"
+	                                maxlength="100"
+	                                completeMethod="#{cc.attrs.bean.completeProvincia}"
+	                                forceSelection="true"
+	                                process="@form"
+	                                size="35">
+	                            	
+	                            	<p:ajax event="itemSelect" listener="#{cc.attrs.bean.itemSelectProvincia()}" update="formPopupDireccionGolix, :growl" process="@form" />
+	                            </p:autoComplete>
+	                        </p:column>
+	                    </p:row>
+						<p:row>
+	 						<p:column>
+	                            <h:outputLabel
+	                            	for="formPopupDireccionGolixPoblacion"
+	                            	value="#{msg['es.gossan.gosbilling.cc.direcciones.field.loc']}"
+	                            	styleClass="campo_obligatorio" />
+	                        </p:column>
+	                        <p:column>
+	                            <p:autoComplete
+	                            	tabindex="2"
+	                            	id="formPopupDireccionGolixPoblacion"
+	                            	dropdown="true"
+	                            	value="#{cc.attrs.bean.poblacionSelected}"
+	                            	scrollHeight="200"
+	                                maxlength="100"
+	                                completeMethod="#{cc.attrs.bean.completePoblacion}"
+	                                forceSelection="true"
+	                                process="@form"
+	                                size="35">
+	                                
+	                                <p:ajax event="itemSelect" listener="#{cc.attrs.bean.itemSelectPoblacion()}" update="formPopupDireccionGolix, :growl" process="@form" />
+	                            </p:autoComplete>
+	                        </p:column>
+	                    </p:row>
+						<p:row>
+	                        <p:column>
+	                            <h:outputText
+	                            	for="formPopupDireccionGolixTipoVia"
+	                            	value="#{msg['es.gossan.gosbilling.cc.direcciones.field.tipo_direc']}"
+	                            	styleClass="campo_obligatorio" />
+	                        </p:column>
+	                        <p:column>
+		                        <p:autoComplete
+		                        	tabindex="3"
+		                        	id="formPopupDireccionGolixTipoVia"
+		                        	dropdown="true"
+		                        	value="#{cc.attrs.bean.tipoViaSelected}" 
+		                        	scrollHeight="100"
+		                            maxlength="200"
+		                            completeMethod="#{cc.attrs.bean.completeTipoVia}"
+		                            forceSelection="true"
+		                            process="@form"
+		                            size="35">
+		                            
+		                            <p:ajax event="itemSelect" listener="#{cc.attrs.bean.itemSelectTipoVia()}" update="formPopupDireccionGolix, :growl" process="@form" />
+		                        </p:autoComplete>
+	                        </p:column>
+	                    </p:row>
+						<p:row>
+	                        <p:column>
+	                            <h:outputText
+	                            	for="formPopupDireccionGolixCalle"
+	                            	value="#{msg['es.gossan.gosbilling.cc.direcciones.field.calle']}"
+	                            	styleClass="campo_obligatorio" />
+	                        </p:column>
+	                        <p:column>
+		                        <p:autoComplete
+		                        	tabindex="4"
+		                        	id="formPopupDireccionGolixCalle"
+		                        	dropdown="true"
+		                        	value="#{cc.attrs.bean.calleSelected}" 
+		                        	scrollHeight="100"
+		                            maxlength="200"
+		                            completeMethod="#{cc.attrs.bean.completeCalle}"
+		                            forceSelection="true"
+		                            process="@form"
+		                            size="35">
+		                        
+		                        	<p:ajax event="itemSelect" listener="#{cc.attrs.bean.itemSelectCalle()}" update="formPopupDireccionGolix, :growl" process="@form" />
+		                        </p:autoComplete>
+	                        </p:column>
+	                    </p:row>
+						<p:row>
+	                        <p:column>
+	                            <h:outputLabel
+	                            	for="formPopupDireccionGolixFormNumero"
+	                            	value="#{msg['es.gossan.gosbilling.cc.direcciones.field.numero']}"
+	                            	styleClass="campo_obligatorio" />
+	                        </p:column>
+	                        <p:column>
+		                        <p:autoComplete
+		                        	tabindex="5"
+		                        	id="formPopupDireccionGolixFormNumero"
+		                        	dropdown="true"
+		                        	value="#{cc.attrs.bean.numeroSelected}" 
+		                        	scrollHeight="100"
+		                            maxlength="200"
+		                            completeMethod="#{cc.attrs.bean.completeNumero}"
+		                            forceSelection="true"
+		                            process="@form"
+		                            size="35">
+		                            
+		                            <p:ajax event="itemSelect" listener="#{cc.attrs.bean.itemSelectNumero()}" update="formPopupDireccionGolix, :growl" process="@form" />
+		                        </p:autoComplete>
+	                        </p:column>
+	                    </p:row>
+						<p:row>
+	                        <p:column>
+	                            <h:outputLabel
+	                            	for="formPopupDireccionGolixFormUnidad"
+	                            	value="#{msg['es.gossan.gosbilling.cc.direcciones.field.planta']}"
+	                            	styleClass="campo_obligatorio" />
+	                        </p:column>
+	                        <p:column>
+		                        <p:autoComplete
+		                        	tabindex="5"
+		                        	id="formPopupDireccionGolixFormUnidad"
+		                        	dropdown="true"
+		                        	value="#{cc.attrs.bean.unidadSelected}" 
+		                        	scrollHeight="100"
+		                            maxlength="200"
+		                            completeMethod="#{cc.attrs.bean.completeUnidad}"
+		                            forceSelection="true"
+		                            process="@form"
+		                            size="35">
+		                            
+		                        </p:autoComplete>
+	                        </p:column>
+	                    </p:row>
+	                </p:panelGrid>
+	                
+	                <h:panelGroup layout="block" style="display: block; clear: both; padding-top: 10px;">
+	                    <p:commandButton
+	                    	tabindex="16"
+	                    	value="#{msg['es.gossan.core.generic.button.save']}"
+	                    	actionListener="#{cc.attrs.bean.guardarDireccion}"
+	                        ajax="true"
+	                        icon="ui-icon-check"
+	                        update=":growl, #{cc.attrs.update}"
+	                        type="submit"
+	                        process="@form"
+	                        oncomplete="formPopupDireccionGolixSaveOnComplete(xhr, status, args)" />
+	                        
+	                </h:panelGroup>
+	            </h:form>
+	        </p:dialog>
+	
+	        <script type="text/javascript">  
+		        function formPopupDireccionGolixSaveOnComplete(xhr, status, args) {  
+		            if(args.validationFailed || args.errorValidacion) { 
+		                
+		            }  else { 
+		            	PF('popupDireccionGolix').hide();
+		            }
+		        }
+	    	</script>
+	    </composite:implementation>
+	</h:body>
+</html>

@@ -157,6 +157,8 @@ public class AbonadosCCDTO extends BasicDTO {
 
     private Boolean propagateMQ = null;
 
+    private AbonadoGolixCCDTO abonadoGolix;
+
     public AbonadosCCDTO() {
         setCiclo(new CiclosBIDTO());
         setDescuentoTarifario(new PatDescuLlamMKRADTO());
@@ -1534,6 +1536,14 @@ public class AbonadosCCDTO extends BasicDTO {
 
     public void setLockStatus(Integer lockStatus) {
         this.lockStatus = lockStatus;
+    }
+
+    public AbonadoGolixCCDTO getAbonadoGolix() {
+        return abonadoGolix;
+    }
+
+    public void setAbonadoGolix(AbonadoGolixCCDTO abonadoGolix) {
+        this.abonadoGolix = abonadoGolix;
     }
 
 }

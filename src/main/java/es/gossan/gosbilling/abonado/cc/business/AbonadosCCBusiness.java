@@ -161,6 +161,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     private IPenalizacionAbonadoCCBusiness penalizacionAbonadoCCBusiness;
 
     private IMessageMQBusiness messageMQBusiness;
+    private IAbonadoGolixCCBusiness abonadoGolixCCBusiness;
 
     private boolean activeAleaOnOff = false;
 
@@ -331,6 +332,8 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         dto.setFecInstalacion(UtilsEnum.instance.limpiarFecha(dto.getFecInstalacion()));
 
         dto.setCodPassTokenSave(System.currentTimeMillis());
+
+        abonadoGolixCCBusiness.abonadosCCBusinessBeforeCreate(dto);
     }
 
     /**
@@ -631,6 +634,15 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     protected void beforeModify(AbonadosCCDTO dto) throws RuleException, BusinessException {
         super.beforeModify(dto);
 
+        AbonadosCCDTO abonadoOld = null;
+        try {
+            abonadoOld = new AbonadosCCDTO();
+            abonadoOld.setId(dto.getId());
+            abonadoOld = getDao().getById(abonadoOld);
+        } catch (Exception ex) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+        }
+
         validar(dto);
 
         contextoValidacion.obtenerValidadorAbonado().validar(dto);
@@ -675,6 +687,8 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         dto.setFecInstalacion(UtilsEnum.instance.limpiarFecha(dto.getFecInstalacion()));
 
         dto.setCodPassTokenSave(System.currentTimeMillis());
+
+        abonadoGolixCCBusiness.abonadosCCBusinessBeforeModify(dto, abonadoOld);
     }
 
     @Override
@@ -1262,6 +1276,8 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         checkBeforeDelete(dto);
 
         deleteSubscriberRel(dto);
+
+        abonadoGolixCCBusiness.abonadosBusinessBeforeDelete(dto);
     }
 
     public void checkBeforeDelete(AbonadosCCDTO abonado) throws RuleException, BusinessException {
@@ -1375,6 +1391,8 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         if (penalizaciones != null && !penalizaciones.isEmpty()) {
             dto.setPenalizacion(penalizaciones.get(0));
         }
+
+        abonadoGolixCCBusiness.abonadosBusinessAfterFindById(dto);
     }
 
     /**
@@ -3324,6 +3342,10 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
     public void setMessageMQBusiness(IMessageMQBusiness messageMQBusiness) {
         this.messageMQBusiness = messageMQBusiness;
+    }
+
+    public void setAbonadoGolixCCBusiness(IAbonadoGolixCCBusiness abonadoGolixCCBusiness) {
+        this.abonadoGolixCCBusiness = abonadoGolixCCBusiness;
     }
 
 }

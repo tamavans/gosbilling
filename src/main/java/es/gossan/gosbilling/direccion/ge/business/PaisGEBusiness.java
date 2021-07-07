@@ -131,4 +131,13 @@ public class PaisGEBusiness extends AdapterBasicBusiness<PaisGEDTO, PaisGEMapper
     public void setSshBusiness(ISSHBusiness sshBusiness) {
         this.sshBusiness = sshBusiness;
     }
+
+    @Override
+    public List<PaisGEDTO> obtenerPaisDefault() throws BusinessException {
+        try {
+            return getDao().obtenerPaisDefault();
+        } catch (Exception ex) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+        }
+    }
 }

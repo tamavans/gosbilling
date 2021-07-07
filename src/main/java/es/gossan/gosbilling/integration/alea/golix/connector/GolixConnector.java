@@ -6,6 +6,7 @@ import org.apache.log4j.Logger;
 import es.gossan.it.golix.client.ApiClient;
 import es.gossan.it.golix.client.api.ControllerRestLoginApi;
 import es.gossan.it.golix.client.model.AuthenticationRequest;
+import es.gossan.it.golix.client.model.AuthenticationResponse;
 
 public class GolixConnector {
 
@@ -40,11 +41,12 @@ public class GolixConnector {
         ControllerRestLoginApi controllerRestLoginApi;
         ApiClient apiClient;
         AuthenticationRequest authenticationRequest;
-        Object response;
+        AuthenticationResponse response;
 
         try {
             apiClient = new ApiClient();
             apiClient.setBasePath(this.url);
+            apiClient.setVerifyingSsl(false);
 
             controllerRestLoginApi = new ControllerRestLoginApi(apiClient);
 
@@ -53,7 +55,7 @@ public class GolixConnector {
             authenticationRequest.setPassword(this.passwd);
 
             response = controllerRestLoginApi.createAuthenticationTokenUsingPOST(authenticationRequest);
-            token = (String) response;
+            token = response.getToken();
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
         }

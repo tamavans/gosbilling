@@ -134,15 +134,25 @@
                              
                              <p:outputLabel for="cProvision" value="${msg['es.gossan.gosbilling.cc.abonado.edit.abono.field.provision']}" 
                                 rendered="#{not empty editarAbonado.provision}"/>
-                             <p:selectOneMenu id="cProvision" value="#{editarAbonado.dto.codProvision}" styleClass="width_combo_force"
-                                disabled="#{editarAbonado.readOnly}"
-                                rendered="#{not empty editarAbonado.provision}">
-                                <f:selectItem
-                                    itemLabel="${msg['es.gossan.gosbilling.cc.abonado.edit.abono.field.provision.sin']}"
-                                    itemValue="" />  
-                                <f:selectItems value="#{editarAbonado.provision}" />  
-                             </p:selectOneMenu>
-                             
+							 <h:panelGroup>
+	                             <p:selectOneMenu id="cProvision" value="#{editarAbonado.dto.codProvision}" styleClass="width_combo_force"
+	                                disabled="#{editarAbonado.readOnly}"
+	                                rendered="#{not empty editarAbonado.provision}">
+	                                <p:ajax event="change" process="@this" update=":formCU:tabAbonado" />
+	                                <p:ajax event="itemSelect" listener="#{editarAbonado.provisionItemSelected()}" />
+	                                <f:selectItem
+	                                    itemLabel="${msg['es.gossan.gosbilling.cc.abonado.edit.abono.field.provision.sin']}"
+	                                    itemValue="" />  
+	                                <f:selectItems value="#{editarAbonado.provision}" />  
+	                             </p:selectOneMenu>
+								 <h:panelGroup 
+									id="golix"
+									layout="block"
+									rendered="#{editarAbonado.dto.codProvision eq 9}" >
+									
+									<gosabo:golix bean="#{editarAbonado}"  />
+								 </h:panelGroup>
+                             </h:panelGroup>
                              
                              <p:outputLabel
                              	for="cComerciales"
@@ -244,7 +254,7 @@
                             				updateHistorico=":formCU:historicoAtributoPanel" updateDelete=":formCU:tabAbonado" />
                         </h:panelGroup>                    
                     </p:tab>  
-                    
+					
                     <p:tab id="pfacturacion" title="${msg['es.gossan.gosbilling.cc.abonado.edit.pestana.facturas']}">
                         <h:panelGroup id="bloqueDeFacturacion">
                             
@@ -581,7 +591,7 @@
                                                     icon="ui-icon-plus" styleClass="separartor_10" update=":growl, :edcAbonadosAtrib"  process=":formCU:tabAbonado:patributos" />
                         </h:panelGroup>
                     </p:tab>
-                     
+					
                 </p:accordionPanel>
                 
                 <h:panelGroup id="historicoAtributoPanel" layout="block">
@@ -693,7 +703,8 @@
             </h:panelGroup>
             
             <h:panelGroup id="ccdireccion">
-                    <gos:popupdirecciones bean="#{managerDireccionCC}" update=":formCU:tabAbonado:registroDeInstalacion" />
+				<gos:popupdirecciones bean="#{managerDireccionCC}" update=":formCU:tabAbonado:registroDeInstalacion" />
+				<gos:popupDireccionGolix bean="#{managerDireccionGolix}" update=":formCU:tabAbonado:registroDeInstalacion, :formCU:tabAbonado:golix" />
             </h:panelGroup>
             
             <h:panelGroup id="abAsociarTelefono">

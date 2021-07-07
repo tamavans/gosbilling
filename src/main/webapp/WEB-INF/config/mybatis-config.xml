@@ -82,6 +82,7 @@
         <typeAlias type="es.gossan.gosbilling.abonado.cc.dto.AbonadoConsumoMinimoCCDTO"     alias="AbonadoConsumoMinimoCCDTO" />
         <typeAlias type="es.gossan.gosbilling.abonado.cc.dto.PenalizacionCCDTO"     		alias="PenalizacionCCDTO" />
         <typeAlias type="es.gossan.gosbilling.abonado.cc.dto.PenalizacionAbonadoCCDTO"      alias="PenalizacionAbonadoCCDTO" />
+        <typeAlias type="es.gossan.gosbilling.abonado.cc.dto.AbonadoGolixCCDTO"      		alias="AbonadoGolixCCDTO" />
         
         <typeAlias type="es.gossan.gosbilling.ge.dto.BancosGEDTO"                       alias="BancosGEDTO" />
         <typeAlias type="es.gossan.gosbilling.ge.dto.TecnologiaGEDTO"                   alias="TecnologiaGEDTO" />

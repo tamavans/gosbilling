@@ -21,6 +21,9 @@
     <composite:implementation>
         <p:dialog id="gosPopupDir" header="#{cc.attrs.title}" widgetVar="popupDireccionDlg" modal="#{cc.attrs.modal}" 
             width="#{cc.attrs.width}" visible="#{cc.attrs.bean.visible}" draggable="false" resizable="false" maximizable="true">
+            
+            <p:ajax event="close" listener="#{cc.attrs.bean.cerrar()}" />
+            
             <h:form id="formCUGosPopupDir" onkeypress="return checkEnter(event)">
                 <p:messages autoUpdate="true" showSummary="false" showDetail="true" />
                 <p:panelGrid style="float: left; width: 100%;" id="panelFormCU">

@@ -250,6 +250,7 @@ public final class FinalKeyPropertiesEnum {
     public static final String MESSAGE_DIRECCION_CC_VAL_LOC = "es.gossan.gosbilling.cc.direcciones.validate.loc";
     public static final String MESSAGE_DIRECCION_CC_VAL_CALL = "es.gossan.gosbilling.cc.direcciones.validate.calle";
     public static final String MESSAGE_DIRECCION_CC_VAL_CP = "es.gossan.gosbilling.cc.direcciones.validate.cp";
+    public static final String MESSAGE_DIRECCION_CC_VAL_PLANTA = "es.gossan.gosbilling.cc.direcciones.validate.planta";
     public static final String MESSAGE_DIRECCION_CC_ABREV_NUM = "es.gossan.gosbilling.cc.direcciones.abrev.num";
     public static final String MESSAGE_DIRECCION_CC_ABREV_BLQ = "es.gossan.gosbilling.cc.direcciones.abrev.bloq";
     public static final String MESSAGE_DIRECCION_CC_ABREV_PIS = "es.gossan.gosbilling.cc.direcciones.abrev.piso";
@@ -1760,4 +1761,7 @@ public final class FinalKeyPropertiesEnum {
     public static final String MESSAGES_ATENEA_NOT_AVAILABLE = "es.gossan.gosbilling.atenea.not_available";
 
     public static final String MESSAGES_MAIL_NOT_CONFIG = "es.gossan.gosbilling.mail.no_config";
+
+    public static final String MESSAGES_PROVISION_GOLIX_VALIDATION_SERIAL_NUMBER = "es.gossan.gosbilling.cc.abonado.edit.provision.golix.validation.serialNumber";
+    public static final String MESSAGES_PROVISION_GOLIX_VALIDATION_ID_HOGAR = "es.gossan.gosbilling.cc.abonado.edit.provision.golix.validation.idHogar";
 }

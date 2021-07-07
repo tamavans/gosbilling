@@ -336,6 +336,7 @@
     
     <bean class="es.gossan.gosbilling.abonado.cc.bean.EditarAbonadoBean" id="editarAbonado" init-method="init" scope="view">
         <property name="managerDireccionCC"                     ref="managerDireccionCC"/>
+        <property name="managerDireccionGolix"                  ref="managerDireccionGolix"/>
         <property name="abonadosCCBusiness"                     ref="abonadosCCBusiness"/>
         <property name="ciclosBIBusiness"                       ref="ciclosBIBusiness"/>
         <property name="planTarifRABusiness"                    ref="planTarifRABusiness"/>
@@ -1882,6 +1883,12 @@
         <property name="createAteneaFactory"            ref="createAteneaFactory" />
      </bean>
      
-     
+    <bean class="es.gossan.gosbilling.direccion.cc.bean.ManagerDireccionGolixBean" id="managerDireccionGolix" init-method="init" scope="view">
+        <property name="golixBusiness"				ref="golixBusiness" />
+        <property name="paisGEBusiness"				ref="paisGEBusiness" />
+        <property name="provinciaGEBusiness"		ref="provinciaGEBusiness" />
+        <property name="localidadGEBusiness"		ref="localidadGEBusiness" />
+        <property name="tipoCalleCCBusiness"		ref="tipoCalleCCBusiness" />
+    </bean>
     
 </beans>

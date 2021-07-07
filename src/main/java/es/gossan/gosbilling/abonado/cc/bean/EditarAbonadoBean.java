@@ -42,6 +42,7 @@ import es.gossan.gosbilling.abonado.cc.business.IPenalizacionCCBusiness;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoArticuloCCDTO;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoAtributoCCDTO;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoAttributoComparator;
+import es.gossan.gosbilling.abonado.cc.dto.AbonadoGolixCCDTO;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoLockStatus;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoServicioCCDTO;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
@@ -72,7 +73,9 @@ import es.gossan.gosbilling.comercial.mk.dto.AgrupacionesMKDTO;
 import es.gossan.gosbilling.comercial.mk.dto.PaqueteServicioMKDTO;
 import es.gossan.gosbilling.comercial.mk.dto.PaquetesMKDTO;
 import es.gossan.gosbilling.direccion.cc.bean.ListenerDireccionCC;
+import es.gossan.gosbilling.direccion.cc.bean.ListenerDireccionGolix;
 import es.gossan.gosbilling.direccion.cc.bean.ManagerDireccionCCBean;
+import es.gossan.gosbilling.direccion.cc.bean.ManagerDireccionGolixBean;
 import es.gossan.gosbilling.direccion.cc.constantes.TipoDireccionEnum;
 import es.gossan.gosbilling.direccion.cc.converter.DireccionCCConverter;
 import es.gossan.gosbilling.direccion.cc.dto.DireccionCCDTO;
@@ -120,6 +123,7 @@ public class EditarAbonadoBean extends BasicBean {
 
     // Acceso a negocio y datos.
     private ManagerDireccionCCBean managerDireccionCC;
+    private ManagerDireccionGolixBean managerDireccionGolix;
     private IAbonadosCCBusiness abonadosCCBusiness;
     private ICiclosBIBusiness ciclosBIBusiness;
     private IPlanTarifRABusiness planTarifRABusiness;
@@ -1017,31 +1021,53 @@ public class EditarAbonadoBean extends BasicBean {
     }
 
     public void editarDireccion(ActionEvent event) {
-        managerDireccionCC.inicializarDireccion(direccionCliente ? UtilsEnum.instance.clone(dto.getDireccion()) : dto.getDireccion(),
-                new ListenerDireccionCC() {
+        if (dto.getCodProvision() != null && dto.getCodProvision() == ProvisionEnum.GOLIX.getValue()) {
+            managerDireccionGolix.inicializarDireccion(direccionCliente ? UtilsEnum.instance.clone(dto.getDireccion()) : dto.getDireccion(),
+                    dto.getAbonadoGolix().getIdHogar(), new ListenerDireccionGolix() {
 
-                    @Override
-                    public void guardarDireccion(DireccionCCDTO dir) {
+                        @Override
+                        public void guardarDireccion(DireccionCCDTO dir, String idHogar) {
+                            if (direccionCliente) {
+                                dir.setId(null);
+                                dto.setDireccion(dir);
+                            }
 
-                        DireccionCCConverter conv = new DireccionCCConverter();
-
-                        if (direccionCliente && (!StringUtils.equalsIgnoreCase(conv.getAsString(FacesContext.getCurrentInstance(), null, dir),
-                                conv.getAsString(FacesContext.getCurrentInstance(), null, dto.getDireccion()))
-                                || !StringUtils.equalsIgnoreCase(dto.getDireccion().getTxtCoordenadasX(), dir.getTxtCoordenadasX())
-                                || !StringUtils.equalsIgnoreCase(dto.getDireccion().getTxtCoordenadasY(), dir.getTxtCoordenadasY()))) {
-                            direccionCliente = false;
-                            dir.setId(null);
-                            dto.setDireccion(dir);
+                            dto.getAbonadoGolix().setIdHogar(idHogar);
                         }
-                    }
 
-                    @Override
-                    public long getIDBean() {
-                        return EditarAbonadoBean.serialVersionUID;
-                    }
-                });
-        managerDireccionCC.mostrar(false);
-        managerDireccionCC.setBloqueo(true);
+                        @Override
+                        public long getIDBean() {
+                            return EditarAbonadoBean.serialVersionUID;
+                        }
+                    });
+            managerDireccionGolix.mostrar();
+        } else {
+            managerDireccionCC.inicializarDireccion(direccionCliente ? UtilsEnum.instance.clone(dto.getDireccion()) : dto.getDireccion(),
+                    new ListenerDireccionCC() {
+
+                        @Override
+                        public void guardarDireccion(DireccionCCDTO dir) {
+
+                            DireccionCCConverter conv = new DireccionCCConverter();
+
+                            if (direccionCliente && (!StringUtils.equalsIgnoreCase(conv.getAsString(FacesContext.getCurrentInstance(), null, dir),
+                                    conv.getAsString(FacesContext.getCurrentInstance(), null, dto.getDireccion()))
+                                    || !StringUtils.equalsIgnoreCase(dto.getDireccion().getTxtCoordenadasX(), dir.getTxtCoordenadasX())
+                                    || !StringUtils.equalsIgnoreCase(dto.getDireccion().getTxtCoordenadasY(), dir.getTxtCoordenadasY()))) {
+                                direccionCliente = false;
+                                dir.setId(null);
+                                dto.setDireccion(dir);
+                            }
+                        }
+
+                        @Override
+                        public long getIDBean() {
+                            return EditarAbonadoBean.serialVersionUID;
+                        }
+                    });
+            managerDireccionCC.mostrar(false);
+            managerDireccionCC.setBloqueo(true);
+        }
     }
 
     public void abrirAtributos(ActionEvent evt) {
@@ -1929,6 +1955,14 @@ public class EditarAbonadoBean extends BasicBean {
 
     public void eliminarPenalizacion() {
         this.dto.getPenalizacion().setEliminar(Boolean.TRUE);
+    }
+
+    public void provisionItemSelected() {
+        if (dto.getCodProvision() == ProvisionEnum.GOLIX.getValue()) {
+            dto.setAbonadoGolix(new AbonadoGolixCCDTO());
+        } else {
+            dto.setAbonadoGolix(null);
+        }
     }
 
     /**
@@ -2857,6 +2891,14 @@ public class EditarAbonadoBean extends BasicBean {
 
     public boolean isReadOnly() {
         return readOnly;
+    }
+
+    public ManagerDireccionGolixBean getManagerDireccionGolix() {
+        return managerDireccionGolix;
+    }
+
+    public void setManagerDireccionGolix(ManagerDireccionGolixBean managerDireccionGolix) {
+        this.managerDireccionGolix = managerDireccionGolix;
     }
 
 }
