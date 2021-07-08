@@ -16,6 +16,7 @@ public class CacheGSParamServiceImpl implements CacheGSParamService {
         this.cacheParams = cacheParams;
     }
 
+    @Override
     public Optional<ParamGSDTO> getParam(String paramId) {
         if (cacheParams != null) {
             ParamGSDTO param = cacheParams.get(paramId);
@@ -24,6 +25,17 @@ public class CacheGSParamServiceImpl implements CacheGSParamService {
         }
 
         return Optional.empty();
+    }
+
+    @Override
+    public void setParam(ParamGSDTO value) {
+        if (cacheParams != null) {
+            if (cacheParams.containsKey(value.getKey())) {
+                cacheParams.replace(value.getKey(), of(value));
+            } else {
+                cacheParams.put(value.getKey(), of(value));
+            }
+        }
     }
 
     private ParamGSDTO of(ParamGSDTO cache) {

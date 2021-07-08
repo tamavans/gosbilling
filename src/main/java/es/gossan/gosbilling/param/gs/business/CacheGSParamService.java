@@ -10,4 +10,6 @@ public interface CacheGSParamService extends Serializable {
 
     Optional<ParamGSDTO> getParam(String paramId);
 
+    void setParam(ParamGSDTO value);
+
 }

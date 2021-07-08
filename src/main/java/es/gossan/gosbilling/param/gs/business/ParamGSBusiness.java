@@ -58,6 +58,13 @@ public class ParamGSBusiness extends AdapterBasicBusiness<ParamGSDTO, ParamGSMap
     }
 
     @Override
+    protected void afterModify(ParamGSDTO dto) throws RuleException, BusinessException {
+        super.afterModify(dto);
+
+        cacheGSParamService.setParam(dto);
+    }
+
+    @Override
     public ParamGSDTO obtenerParametro(final FinalParamGSEnum parametro) throws BusinessException {
         if (parametro == null) {
             throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), "No se ha informodo la key del parametro");

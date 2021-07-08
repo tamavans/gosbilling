@@ -53,6 +53,9 @@ public class AvisosTelefoniaBean extends BasicBean {
     private ILogCCBusiness logCCBusiness;
     private Date fechaCorrecion = null;
 
+    private List<String> lazyAvisos;
+    private boolean lazyAvisosLoaded = false;
+
     @Override
     public void init() {
         GregorianCalendar gc = new GregorianCalendar();
@@ -62,6 +65,15 @@ public class AvisosTelefoniaBean extends BasicBean {
             gc.set(GregorianCalendar.DAY_OF_MONTH, 1);
         }
         fechaCorrecion = gc.getTime();
+    }
+
+    public void loadLazyAvisos() {
+        try {
+            lazyAvisos = checkLlamadas();
+            lazyAvisosLoaded = true;
+        } catch (BusinessException e) {
+            logger.error(e.getMessage(), e);
+        }
     }
 
     private int diasMesCurso() {
@@ -414,6 +426,22 @@ public class AvisosTelefoniaBean extends BasicBean {
 
     public void setLogCCBusiness(ILogCCBusiness logCCBusiness) {
         this.logCCBusiness = logCCBusiness;
+    }
+
+    public List<String> getLazyAvisos() {
+        return lazyAvisos;
+    }
+
+    public void setLazyAvisos(List<String> lazyAvisos) {
+        this.lazyAvisos = lazyAvisos;
+    }
+
+    public boolean isLazyAvisosLoaded() {
+        return lazyAvisosLoaded;
+    }
+
+    public void setLazyAvisosLoaded(boolean lazyAvisosLoaded) {
+        this.lazyAvisosLoaded = lazyAvisosLoaded;
     }
 
 }

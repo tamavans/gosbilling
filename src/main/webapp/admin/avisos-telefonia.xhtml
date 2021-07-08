@@ -12,8 +12,28 @@
             <h2>#{msg['es.gossan.gosbilling.aviso.telefonia.title']}</h2>
     
             <p:growl id="growl" showDetail="true" life="3000" showSummary="false" />
-            <h:panelGroup layout="block">
-                <p:dataList value="#{avisosTelefoniaBean.checkLlamadas()}" var="item"  type="unordered" itemType="none">
+            
+            <h:form>
+	            <p:remoteCommand
+	            	name="loadLazyAvisos"
+					async="true"
+					update="lazyAvisos"
+					actionListener="#{avisosTelefoniaBean.loadLazyAvisos()}"
+					autoRun="true" />
+			</h:form>
+            
+            <h:panelGroup layout="block" id="lazyAvisos">
+            	<h:panelGroup
+            		layout="block"
+            		rendered="#{not avisosTelefoniaBean.lazyAvisosLoaded}">
+            		
+                    <center>
+                        <h:graphicImage value="/img/ajax-loader.gif" />
+                        <h:outputText value="#{msg['es.gossan.gosbilling.bi.factura.inmediata.arrancar.proceso.cargando']}" />
+                    </center>
+                </h:panelGroup>
+                                
+                <p:dataList rendered="#{avisosTelefoniaBean.lazyAvisosLoaded}" value="#{avisosTelefoniaBean.lazyAvisos}" var="item"  type="unordered" itemType="none">
                     <f:facet name="header">
                         #{msg['es.gossan.gosbilling.aviso.telefonia.lista.title']}
                     </f:facet>
