@@ -7601,10 +7601,26 @@
                 <jdbc.once.username>TELEPLAY</jdbc.once.username>
                 <jdbc.once.password>TELEPLAY_072021</jdbc.once.password>
                 
+                <!-- WIFICONECTA -->
+                <jdbc.doce.username>WIFICONECTA</jdbc.doce.username>
+                <jdbc.doce.password>WIFICONECTA_072021</jdbc.doce.password>
+                
+                <!-- TRAMUNTANET -->
+                <jdbc.trece.username>TRAMUNTANET</jdbc.trece.username>
+                <jdbc.trece.password>TRAMUNTANET_072021</jdbc.trece.password>
+                
+                <!-- CWIFI -->
+                <jdbc.catorce.username>CWIFI</jdbc.catorce.username>
+                <jdbc.catorce.password>CWIFI_072021</jdbc.catorce.password>
+                
+                <!-- EVERBIT -->
+                <jdbc.quince.username>EVERBIT</jdbc.quince.username>
+                <jdbc.quince.password>EVERBIT_072021</jdbc.quince.password>
+                
              
                 <!-- # indica el numero de perfiles habilitados ademas del por defecto, 
                     si pone un dos están default, uno y dos -->
-                <goss.app.perfiles.conexion.habilitados>11</goss.app.perfiles.conexion.habilitados>
+                <goss.app.perfiles.conexion.habilitados>15</goss.app.perfiles.conexion.habilitados>
 
                 <!-- huelva video canal -->
                 <goss.app.context.cliente.id>Massmedia</goss.app.context.cliente.id>
@@ -7790,6 +7806,67 @@
                     </bean>
                     ]]>
                 </datasource.once>
+
+                <datasource.doce>
+                    <![CDATA[
+                    <bean id="def_dataSourceDoce" parent="baseDS" destroy-method="close">
+                        <property name="jdbcUrl" value="jdbc:oracle:thin:@GOSSAN?TNS_ADMIN=/home/gossan/resources/config" />
+                        <property name="username" value="${spring.jdbc.doce.username}" />
+                        <property name="password" value="${spring.jdbc.doce.password}" />
+                    </bean>
+                    <bean id="txm12"
+                            class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
+                            lazy-init="false">
+                            <property name="dataSource" ref="def_dataSourceDoce" />
+                    </bean>
+                    ]]>
+                </datasource.doce>
+
+                <datasource.trece>
+                    <![CDATA[
+                    <bean id="def_dataSourceTrece" parent="baseDS" destroy-method="close">
+                        <property name="jdbcUrl" value="jdbc:oracle:thin:@GOSSAN?TNS_ADMIN=/home/gossan/resources/config" />
+                        <property name="username" value="${spring.jdbc.trece.username}" />
+                        <property name="password" value="${spring.jdbc.trece.password}" />
+                    </bean>
+                    <bean id="txm13"
+                            class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
+                            lazy-init="false">
+                            <property name="dataSource" ref="def_dataSourceTrece" />
+                    </bean>
+                    ]]>
+                </datasource.trece>
+
+                <datasource.catorce>
+                    <![CDATA[
+                    <bean id="def_dataSourceCatorce" parent="baseDS" destroy-method="close">
+                        <property name="jdbcUrl" value="jdbc:oracle:thin:@GOSSAN?TNS_ADMIN=/home/gossan/resources/config" />
+                        <property name="username" value="${spring.jdbc.catorce.username}" />
+                        <property name="password" value="${spring.jdbc.catorce.password}" />
+                    </bean>
+                    <bean id="txm14"
+                            class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
+                            lazy-init="false">
+                            <property name="dataSource" ref="def_dataSourceCatorce" />
+                    </bean>
+                    ]]>
+                </datasource.catorce>
+
+                <datasource.quince>
+                    <![CDATA[
+                    <bean id="def_dataSourceQuince" parent="baseDS" destroy-method="close">
+                        <property name="jdbcUrl" value="jdbc:oracle:thin:@GOSSAN?TNS_ADMIN=/home/gossan/resources/config" />
+                        <property name="username" value="${spring.jdbc.quince.username}" />
+                        <property name="password" value="${spring.jdbc.quince.password}" />
+                    </bean>
+                    <bean id="txm15"
+                            class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
+                            lazy-init="false">
+                            <property name="dataSource" ref="def_dataSourceQuince" />
+                    </bean>
+                    ]]>
+                </datasource.quince>
+
                                 
                 <!-- sesion factories -->
                 <sqlSession.uno>
@@ -7901,6 +7978,46 @@
                         </bean>
                     ]]>
                 </sqlSession.once>
+                
+                <sqlSession.doce>
+                    <![CDATA[
+                        <bean id="sqlSessionFactoryDoce" class="org.mybatis.spring.SqlSessionFactoryBean">
+                            <property name="dataSource" ref="def_dataSourceDoce" />
+                            <property name="mapperLocations" value="classpath:es/gossan/gosbilling/mappers/**/*.xml" />
+                            <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+                        </bean>
+                    ]]>
+                </sqlSession.doce>
+                
+                <sqlSession.trece>
+                    <![CDATA[
+                        <bean id="sqlSessionFactoryTrece" class="org.mybatis.spring.SqlSessionFactoryBean">
+                            <property name="dataSource" ref="def_dataSourceTrece" />
+                            <property name="mapperLocations" value="classpath:es/gossan/gosbilling/mappers/**/*.xml" />
+                            <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+                        </bean>
+                    ]]>
+                </sqlSession.trece>
+                
+                <sqlSession.catorce>
+                    <![CDATA[
+                        <bean id="sqlSessionFactoryCatorce" class="org.mybatis.spring.SqlSessionFactoryBean">
+                            <property name="dataSource" ref="def_dataSourceCatorce" />
+                            <property name="mapperLocations" value="classpath:es/gossan/gosbilling/mappers/**/*.xml" />
+                            <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+                        </bean>
+                    ]]>
+                </sqlSession.catorce>
+                
+                <sqlSession.quince>
+                    <![CDATA[
+                        <bean id="sqlSessionFactoryQuince" class="org.mybatis.spring.SqlSessionFactoryBean">
+                            <property name="dataSource" ref="def_dataSourceQuince" />
+                            <property name="mapperLocations" value="classpath:es/gossan/gosbilling/mappers/**/*.xml" />
+                            <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+                        </bean>
+                    ]]>
+                </sqlSession.quince>
                 
                 <goss.app.proceso.comunicacion.sheduled>
                         <![CDATA[
