@@ -1840,7 +1840,7 @@
                             <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
                             <property name="username" value="${spring.jdbc.once.username}" />
                             <property name="password" value="${spring.jdbc.once.password}" />
-                            <property name="maxPoolSize"><value>1</value></property>
+                            <property name="maximumPoolSize"><value>1</value></property>
                         </bean>
                         <bean id="txm11"
                                 class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
@@ -2647,7 +2647,7 @@
                             <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
                             <property name="username" value="${spring.jdbc.uno.username}" />
                             <property name="password" value="${spring.jdbc.uno.password}" />
-                            <property name="maxPoolSize"><value>1</value></property>
+                            <property name="maximumPoolSize"><value>1</value></property>
                         </bean>
                         <bean id="txm01"
                             class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
@@ -2663,7 +2663,7 @@
                         <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
                         <property name="username" value="${spring.jdbc.dos.username}" />
                         <property name="password" value="${spring.jdbc.dos.password}" />
-                        <property name="maxPoolSize"><value>3</value></property>
+                        <property name="maximumPoolSize"><value>3</value></property>
                     </bean>
                     <bean id="txm02"
                             class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
@@ -2679,7 +2679,7 @@
                         <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
                         <property name="username" value="${spring.jdbc.tres.username}" />
                         <property name="password" value="${spring.jdbc.tres.password}" />
-                        <property name="maxPoolSize"><value>3</value></property>
+                        <property name="maximumPoolSize"><value>3</value></property>
                     </bean>
                     <bean id="txm03"
                             class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
@@ -2695,7 +2695,7 @@
                         <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
                         <property name="username" value="${spring.jdbc.cuatro.username}" />
                         <property name="password" value="${spring.jdbc.cuatro.password}" />
-                        <property name="maxPoolSize"><value>1</value></property>
+                        <property name="maximumPoolSize"><value>1</value></property>
                     </bean>
                         <bean id="txm04"
                                 class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
@@ -2711,7 +2711,7 @@
                         <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
                         <property name="username" value="${spring.jdbc.cinco.username}" />
                         <property name="password" value="${spring.jdbc.cinco.password}" />
-                        <property name="maxPoolSize"><value>3</value></property>
+                        <property name="maximumPoolSize"><value>3</value></property>
                     </bean>
                         <bean id="txm05"
                                 class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
@@ -2727,7 +2727,7 @@
                         <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
                         <property name="username" value="${spring.jdbc.seis.username}" />
                         <property name="password" value="${spring.jdbc.seis.password}" />
-                        <property name="maxPoolSize"><value>2</value></property>
+                        <property name="maximumPoolSize"><value>2</value></property>
                     </bean>
                         <bean id="txm06"
                                 class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
@@ -2743,7 +2743,7 @@
                             <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
                             <property name="username" value="${spring.jdbc.siete.username}" />
                             <property name="password" value="${spring.jdbc.siete.password}" />
-                            <property name="maxPoolSize"><value>1</value></property>
+                            <property name="maximumPoolSize"><value>1</value></property>
                         </bean>
                         <bean id="txm07"
                                 class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
@@ -2759,7 +2759,7 @@
                             <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
                             <property name="username" value="${spring.jdbc.ocho.username}" />
                             <property name="password" value="${spring.jdbc.ocho.password}" />
-                            <property name="maxPoolSize"><value>6</value></property>
+                            <property name="maximumPoolSize"><value>6</value></property>
                         </bean>
                         <bean id="txm08"
                                 class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
@@ -2775,7 +2775,7 @@
                             <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
                             <property name="username" value="${spring.jdbc.nueve.username}" />
                             <property name="password" value="${spring.jdbc.nueve.password}" />
-                            <property name="maxPoolSize"><value>1</value></property>
+                            <property name="maximumPoolSize"><value>1</value></property>
                         </bean>
                         <bean id="txm09"
                                 class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
@@ -2791,7 +2791,7 @@
                             <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
                             <property name="username" value="${spring.jdbc.diez.username}" />
                             <property name="password" value="${spring.jdbc.diez.password}" />
-                            <property name="maxPoolSize"><value>2</value></property>
+                            <property name="maximumPoolSize"><value>2</value></property>
                         </bean>
                         <bean id="txm10"
                                 class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
@@ -2807,7 +2807,7 @@
                             <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
                             <property name="username" value="${spring.jdbc.once.username}" />
                             <property name="password" value="${spring.jdbc.once.password}" />
-                            <property name="maxPoolSize"><value>1</value></property>
+                            <property name="maximumPoolSize"><value>1</value></property>
                         </bean>
                         <bean id="txm11"
                                 class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
@@ -2823,7 +2823,7 @@
                             <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
                             <property name="username" value="${spring.jdbc.doce.username}" />
                             <property name="password" value="${spring.jdbc.doce.password}" />
-                            <property name="maxPoolSize"><value>3</value></property>
+                            <property name="maximumPoolSize"><value>3</value></property>
                         </bean>
                         <bean id="txm12"
                                 class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
@@ -2839,7 +2839,7 @@
                             <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
                             <property name="username" value="${spring.jdbc.trece.username}" />
                             <property name="password" value="${spring.jdbc.trece.password}" />
-                            <property name="maxPoolSize"><value>2</value></property>
+                            <property name="maximumPoolSize"><value>2</value></property>
                         </bean>
                         <bean id="txm13"
                                 class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
@@ -2857,7 +2857,7 @@
                             <property name="password" value="${spring.jdbc.catorce.password}" />
                             <property name="initialPoolSize"><value>0</value></property>
                             <property name="minPoolSize"><value>0</value></property>
-                            <property name="maxPoolSize"><value>3</value></property>
+                            <property name="maximumPoolSize"><value>3</value></property>
                         </bean>
                         <bean id="txm14"
                                 class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
@@ -2873,7 +2873,7 @@
                             <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
                             <property name="username" value="${spring.jdbc.quince.username}" />
                             <property name="password" value="${spring.jdbc.quince.password}" />
-                            <property name="maxPoolSize"><value>3</value></property>
+                            <property name="maximumPoolSize"><value>3</value></property>
                         </bean>
                         <bean id="txm15"
                                 class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
@@ -3302,7 +3302,7 @@
                         <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
                         <property name="username" value="${spring.jdbc.dos.username}" />
                         <property name="password" value="${spring.jdbc.dos.password}" />
-                        <property name="maxPoolSize"><value>3</value></property>
+                        <property name="maximumPoolSize"><value>3</value></property>
                     </bean>
                     <bean id="txm02"
                             class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
@@ -4869,7 +4869,7 @@
                             <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
                             <property name="username" value="${spring.jdbc.uno.username}" />
                             <property name="password" value="${spring.jdbc.uno.password}" />
-                            <property name="maxPoolSize"><value>1</value></property>
+                            <property name="maximumPoolSize"><value>1</value></property>
                         </bean>
                         <bean id="txm01"
                             class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
@@ -9602,7 +9602,7 @@
                             <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
                             <property name="username" value="${spring.jdbc.uno.username}" />
                             <property name="password" value="${spring.jdbc.uno.password}" />
-                            <property name="maxPoolSize"><value>3</value></property>
+                            <property name="maximumPoolSize"><value>3</value></property>
                         </bean>
                         <bean id="txm01"
                             class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
@@ -9729,7 +9729,7 @@
                             <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
                             <property name="username" value="${spring.jdbc.uno.username}" />
                             <property name="password" value="${spring.jdbc.uno.password}" />
-                            <property name="maxPoolSize"><value>3</value></property>
+                            <property name="maximumPoolSize"><value>3</value></property>
                         </bean>
                         <bean id="txm01"
                             class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
@@ -9745,7 +9745,7 @@
                             <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
                             <property name="username" value="${spring.jdbc.dos.username}" />
                             <property name="password" value="${spring.jdbc.dos.password}" />
-                            <property name="maxPoolSize"><value>3</value></property>
+                            <property name="maximumPoolSize"><value>3</value></property>
                         </bean>
                         <bean id="txm02"
                             class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
@@ -9863,7 +9863,7 @@
                             <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
                             <property name="username" value="${spring.jdbc.uno.username}" />
                             <property name="password" value="${spring.jdbc.uno.password}" />
-                            <property name="maxPoolSize"><value>1</value></property>
+                            <property name="maximumPoolSize"><value>1</value></property>
                         </bean>
                         <bean id="txm01"
                             class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
@@ -9879,7 +9879,7 @@
                             <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
                             <property name="username" value="${spring.jdbc.dos.username}" />
                             <property name="password" value="${spring.jdbc.dos.password}" />
-                            <property name="maxPoolSize"><value>3</value></property>
+                            <property name="maximumPoolSize"><value>3</value></property>
                         </bean>
                         <bean id="txm02"
                             class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
@@ -9895,7 +9895,7 @@
                         <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
                         <property name="username" value="${spring.jdbc.tres.username}" />
                         <property name="password" value="${spring.jdbc.tres.password}" />
-                        <property name="maxPoolSize"><value>2</value></property>
+                        <property name="maximumPoolSize"><value>2</value></property>
                     </bean>
                     <bean id="txm03"
                             class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
@@ -9911,7 +9911,7 @@
                         <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
                         <property name="username" value="${spring.jdbc.cuatro.username}" />
                         <property name="password" value="${spring.jdbc.cuatro.password}" />
-                        <property name="maxPoolSize"><value>2</value></property>
+                        <property name="maximumPoolSize"><value>2</value></property>
                     </bean>
                     <bean id="txm04"
                             class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
@@ -9927,7 +9927,7 @@
                         <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
                         <property name="username" value="${spring.jdbc.cinco.username}" />
                         <property name="password" value="${spring.jdbc.cinco.password}" />
-                        <property name="maxPoolSize"><value>5</value></property>
+                        <property name="maximumPoolSize"><value>5</value></property>
                     </bean>
                     <bean id="txm05"
                             class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
@@ -9943,7 +9943,7 @@
                         <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
                         <property name="username" value="${spring.jdbc.seis.username}" />
                         <property name="password" value="${spring.jdbc.seis.password}" />
-                        <property name="maxPoolSize"><value>2</value></property>
+                        <property name="maximumPoolSize"><value>2</value></property>
                     </bean>
                     <bean id="txm06"
                             class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
@@ -9959,7 +9959,7 @@
                         <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
                         <property name="username" value="${spring.jdbc.siete.username}" />
                         <property name="password" value="${spring.jdbc.siete.password}" />
-                        <property name="maxPoolSize"><value>2</value></property>
+                        <property name="maximumPoolSize"><value>2</value></property>
                     </bean>
                     <bean id="txm07"
                             class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
@@ -9975,7 +9975,7 @@
                         <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
                         <property name="username" value="${spring.jdbc.ocho.username}" />
                         <property name="password" value="${spring.jdbc.ocho.password}" />
-                        <property name="maxPoolSize"><value>3</value></property>
+                        <property name="maximumPoolSize"><value>3</value></property>
                     </bean>
                     <bean id="txm08"
                             class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
@@ -9991,7 +9991,7 @@
                         <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
                         <property name="username" value="${spring.jdbc.nueve.username}" />
                         <property name="password" value="${spring.jdbc.nueve.password}" />
-                        <property name="maxPoolSize"><value>2</value></property>
+                        <property name="maximumPoolSize"><value>2</value></property>
                     </bean>
                     <bean id="txm09"
                             class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
@@ -10361,7 +10361,7 @@
                             <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
                             <property name="username" value="${spring.jdbc.uno.username}" />
                             <property name="password" value="${spring.jdbc.uno.password}" />
-                            <property name="maxPoolSize"><value>3</value></property>
+                            <property name="maximumPoolSize"><value>3</value></property>
                         </bean>
                         <bean id="txm01"
                             class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
