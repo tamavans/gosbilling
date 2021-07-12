@@ -2855,8 +2855,6 @@
                             <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
                             <property name="username" value="${spring.jdbc.catorce.username}" />
                             <property name="password" value="${spring.jdbc.catorce.password}" />
-                            <property name="initialPoolSize"><value>0</value></property>
-                            <property name="minPoolSize"><value>0</value></property>
                             <property name="maximumPoolSize"><value>3</value></property>
                         </bean>
                         <bean id="txm14"
