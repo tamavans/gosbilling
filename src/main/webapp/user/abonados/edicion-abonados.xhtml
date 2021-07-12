@@ -134,7 +134,7 @@
                              
                              <p:outputLabel for="cProvision" value="${msg['es.gossan.gosbilling.cc.abonado.edit.abono.field.provision']}" 
                                 rendered="#{not empty editarAbonado.provision}"/>
-							 <h:panelGroup>
+							 <h:panelGroup rendered="#{not empty editarAbonado.provision}">
 	                             <p:selectOneMenu id="cProvision" value="#{editarAbonado.dto.codProvision}" styleClass="width_combo_force"
 	                                disabled="#{editarAbonado.readOnly}"
 	                                rendered="#{not empty editarAbonado.provision}">
