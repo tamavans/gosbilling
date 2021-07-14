@@ -20,14 +20,21 @@ public class GolixConnector {
 
     private String token;
 
-    public GolixConnector(String url, String user, String passwd) {
+    private String perfil;
+
+    public GolixConnector(String url, String user, String passwd, String perfil) {
         this.url = url;
         this.user = user;
         this.passwd = passwd;
+        this.perfil = perfil;
     }
 
-    public String urlContextService() {
+    public String getUrl() {
         return url;
+    }
+
+    public String getPerfil() {
+        return perfil;
     }
 
     public String getToken() {

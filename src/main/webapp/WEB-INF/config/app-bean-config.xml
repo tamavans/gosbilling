@@ -1891,4 +1891,8 @@
         <property name="tipoCalleCCBusiness"		ref="tipoCalleCCBusiness" />
     </bean>
     
+    <bean class="es.gossan.gosbilling.abonado.cc.bean.AbonadoMenuGolixBean" id="abonadoMenuGolixBean" init-method="init" scope="view">
+		<property name="golixBusiness"		ref="golixBusiness" />
+    </bean>
+    
 </beans>

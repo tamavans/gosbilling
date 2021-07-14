@@ -3,7 +3,11 @@ package es.gossan.gosbilling.integration.alea.golix.business;
 import java.util.List;
 
 import es.gossan.core.business.exception.BusinessException;
+import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
 import es.gossan.it.golix.client.model.CadenaId;
+import es.gossan.it.golix.client.model.Cliente;
+import es.gossan.it.golix.client.model.ClienteDTO;
+import es.gossan.it.golix.client.model.DeviceConfiguration;
 
 public interface IGolixBusiness {
 
@@ -20,5 +24,13 @@ public interface IGolixBusiness {
     List<String> sugiereNumeros(String provincia, String poblacion, String tipoVia, String calle) throws BusinessException;
 
     List<CadenaId> sugiereUnidad(String provincia, String poblacion, String tipoVia, String calle, String numero) throws BusinessException;
+
+    Cliente confirmarReserva(DeviceConfiguration deviceConfiguration) throws BusinessException;
+
+    List<Cliente> buscarCliente(ClienteDTO cliente) throws BusinessException;
+
+    void cancelarReserva(Integer clienteId) throws BusinessException;
+
+    String generarIdExterno(AbonadosCCDTO abonado);
 
 }

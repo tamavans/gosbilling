@@ -1,0 +1,50 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+   "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" 
+      xmlns:h="http://java.sun.com/jsf/html" 
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:ui="http://java.sun.com/jsf/facelets" 
+      xmlns:p="http://primefaces.org/ui" 
+      xmlns:sec="http://www.springframework.org/security/tags"
+      xmlns:composite="http://java.sun.com/jsf/composite">
+	
+	<h:body>
+	    <composite:interface>
+	        <composite:attribute name="bean" required="true" />
+	    </composite:interface>
+
+    	<composite:implementation>
+			<p:menuButton
+				value="Golix"
+    			rendered="#{    cc.attrs.bean.codProvision != null 
+                            and cc.attrs.bean.codProvision eq 9
+                            and not cc.attrs.bean.cliente.bloqueado 
+         	                and (    cc.attrs.bean.fecBaja == null
+         	                      or cc.attrs.bean.fecBaja != null
+         	                     and cc.attrs.bean.fecInstalacion == null) }">
+         
+    			<p:menuitem
+    				value="Confirmar reserva"
+        			actionListener="#{abonadoMenuGolixBean.confirmarReserva()}" 
+        			rendered="#{    (   (    sec:areAllGranted('CONSULTA_ABONADO')
+        			                     and sec:areAnyGranted('EDITAR_ABONADO,EDITAR_ABONADO_SIN_INSTALAR')
+        			                     and empty cc.attrs.bean.fecBaja)
+        			                 or (    not empty cc.attrs.bean.fecBaja
+        			                     and sec:areAllGranted('EDITAR_BAJA_ABONADO')))
+                                and cc.attrs.bean.fecBaja == null }">
+    			</p:menuitem>
+    			
+    			<p:menuitem
+    				value="Cancelar reserva"
+        			actionListener="#{abonadoMenuGolixBean.cancelarReserva()}" 
+        			rendered="#{    (   (    sec:areAllGranted('CONSULTA_ABONADO')
+        			                     and sec:areAnyGranted('EDITAR_ABONADO,EDITAR_ABONADO_SIN_INSTALAR')
+        			                     and empty cc.attrs.bean.fecBaja)
+        			                 or (    not empty cc.attrs.bean.fecBaja
+        			                     and sec:areAllGranted('EDITAR_BAJA_ABONADO')))
+                                and cc.attrs.bean.fecBaja == null }">
+    			</p:menuitem>
+			</p:menuButton>
+    	</composite:implementation>
+	</h:body>
+</html>

@@ -4,13 +4,20 @@ import java.io.Serializable;
 import java.util.Collections;
 import java.util.List;
 
+import org.apache.commons.lang3.StringUtils;
+
 import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
+import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
 import es.gossan.gosbilling.integration.alea.golix.connector.GolixConnector;
 import es.gossan.it.golix.client.ApiException;
 import es.gossan.it.golix.client.api.ControlerJsonUsarSiempreEnOrdenCorrectoProvinciaPoblacionTipoviaCalleNumerosUnidadApi;
+import es.gossan.it.golix.client.api.ControllerRestClienteApi;
 import es.gossan.it.golix.client.api.ControllerRestOrquestadorApi;
 import es.gossan.it.golix.client.model.CadenaId;
+import es.gossan.it.golix.client.model.Cliente;
+import es.gossan.it.golix.client.model.ClienteDTO;
+import es.gossan.it.golix.client.model.DeviceConfiguration;
 
 public class GolixRestImpl implements Serializable, IGolixBusiness {
 
@@ -19,21 +26,36 @@ public class GolixRestImpl implements Serializable, IGolixBusiness {
      */
     private static final long serialVersionUID = -2149444470616155093L;
 
+    private static final String TOKEN_ID_SEPARATOR = "#";
+
     private GolixConnector golixConnector;
     private ControllerRestOrquestadorApi controllerRestOrquestadorApi;
     private ControlerJsonUsarSiempreEnOrdenCorrectoProvinciaPoblacionTipoviaCalleNumerosUnidadApi controlerJsonUsarSiempreEnOrdenCorrectoProvinciaPoblacionTipoviaCalleNumerosUnidadApi;
+    private ControllerRestClienteApi controllerRestClienteApi;
 
     public void init() {
         if (golixConnector != null) {
             controllerRestOrquestadorApi.getApiClient().setApiKey(golixConnector.getToken());
-            controllerRestOrquestadorApi.getApiClient().setBasePath(golixConnector.urlContextService());
+            controllerRestOrquestadorApi.getApiClient().setBasePath(golixConnector.getUrl());
             controllerRestOrquestadorApi.getApiClient().setVerifyingSsl(false);
 
             controlerJsonUsarSiempreEnOrdenCorrectoProvinciaPoblacionTipoviaCalleNumerosUnidadApi.getApiClient().setApiKey(golixConnector.getToken());
-            controlerJsonUsarSiempreEnOrdenCorrectoProvinciaPoblacionTipoviaCalleNumerosUnidadApi.getApiClient()
-                    .setBasePath(golixConnector.urlContextService());
+            controlerJsonUsarSiempreEnOrdenCorrectoProvinciaPoblacionTipoviaCalleNumerosUnidadApi.getApiClient().setBasePath(golixConnector.getUrl());
             controlerJsonUsarSiempreEnOrdenCorrectoProvinciaPoblacionTipoviaCalleNumerosUnidadApi.getApiClient().setVerifyingSsl(false);
+
+            controllerRestClienteApi.getApiClient().setApiKey(golixConnector.getToken());
+            controllerRestClienteApi.getApiClient().setBasePath(golixConnector.getUrl());
+            controllerRestClienteApi.getApiClient().setVerifyingSsl(false);
         }
+    }
+
+    @Override
+    public String generarIdExterno(AbonadosCCDTO abonado) {
+        if (golixConnector != null) {
+            return new StringBuilder(golixConnector.getPerfil()).append(TOKEN_ID_SEPARATOR).append(abonado.getId()).toString();
+        }
+
+        return StringUtils.EMPTY;
     }
 
     @Override
@@ -146,6 +168,49 @@ public class GolixRestImpl implements Serializable, IGolixBusiness {
         }
     }
 
+    @Override
+    public Cliente confirmarReserva(DeviceConfiguration deviceConfiguration) throws BusinessException {
+        try {
+            if (golixConnector != null) {
+                return controllerRestOrquestadorApi.altaReservaUsingPOST(deviceConfiguration);
+            }
+
+            return null;
+        } catch (ApiException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e.getResponseBody());
+        } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        }
+    }
+
+    @Override
+    public void cancelarReserva(Integer clienteId) throws BusinessException {
+        try {
+            if (golixConnector != null) {
+                controllerRestOrquestadorApi.cancelarReservaUsingPOST(clienteId.toString());
+            }
+        } catch (ApiException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e.getResponseBody());
+        } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        }
+    }
+
+    @Override
+    public List<Cliente> buscarCliente(ClienteDTO cliente) throws BusinessException {
+        try {
+            if (golixConnector != null) {
+                return controllerRestClienteApi.buscarClientesUsingPOST(cliente);
+            }
+
+            return Collections.emptyList();
+        } catch (ApiException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e.getResponseBody());
+        } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        }
+    }
+
     public void setGolixConnector(GolixConnector golixConnector) {
         this.golixConnector = golixConnector;
     }
@@ -157,5 +222,9 @@ public class GolixRestImpl implements Serializable, IGolixBusiness {
     public void setControlerJsonUsarSiempreEnOrdenCorrectoProvinciaPoblacionTipoviaCalleNumerosUnidadApi(
             ControlerJsonUsarSiempreEnOrdenCorrectoProvinciaPoblacionTipoviaCalleNumerosUnidadApi controlerJsonUsarSiempreEnOrdenCorrectoProvinciaPoblacionTipoviaCalleNumerosUnidadApi) {
         this.controlerJsonUsarSiempreEnOrdenCorrectoProvinciaPoblacionTipoviaCalleNumerosUnidadApi = controlerJsonUsarSiempreEnOrdenCorrectoProvinciaPoblacionTipoviaCalleNumerosUnidadApi;
+    }
+
+    public void setControllerRestClienteApi(ControllerRestClienteApi controllerRestClienteApi) {
+        this.controllerRestClienteApi = controllerRestClienteApi;
     }
 }

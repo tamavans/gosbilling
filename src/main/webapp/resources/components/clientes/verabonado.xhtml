@@ -6,7 +6,8 @@
       xmlns:ui="http://java.sun.com/jsf/facelets" 
       xmlns:p="http://primefaces.org/ui" 
       xmlns:sec="http://www.springframework.org/security/tags"
-      xmlns:composite="http://java.sun.com/jsf/composite">
+      xmlns:composite="http://java.sun.com/jsf/composite"
+      xmlns:gos="http://java.sun.com/jsf/composite/components/clientes">
       
 <h:head>
     <title>Componente Ver Cliente</title>
@@ -513,6 +514,8 @@
                                    value="${msg['es.gossan.gosbilling.cc.vi.ordenes.command.opciones.impresion']}" 
                                    style="float: right; margin-left: 10px" />
                 </f:subview>
+                
+				<gos:verabonadoMenuGolix bean="#{cc.attrs.bean}" />
                 
                 <p:menuButton value="Atenea"
                     rendered="#{sec:areAllGranted('PROVISION_ATENEA') and cc.attrs.bean.codProvision != null 

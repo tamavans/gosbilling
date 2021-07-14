@@ -51,6 +51,7 @@ public class GolixConnectionFactory {
                 String url = param.getValor();
                 String username = null;
                 String passwd = null;
+                String perfil = null;
 
                 param = paramBusiness.obtenerParametro(FinalParamGSEnum.GOLIX_USERNAME);
                 if (param != null && !StringUtils.isBlank(param.getValor())) {
@@ -62,7 +63,12 @@ public class GolixConnectionFactory {
                     passwd = param.getValor();
                 }
 
-                conn = new GolixConnector(url, username, passwd);
+                param = paramBusiness.obtenerParametro(FinalParamGSEnum.GOLIX_PERFIL);
+                if (param != null && !StringUtils.isBlank(param.getValor())) {
+                    perfil = param.getValor();
+                }
+
+                conn = new GolixConnector(url, username, passwd, perfil);
             }
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
