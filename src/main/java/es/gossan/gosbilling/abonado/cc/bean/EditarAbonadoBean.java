@@ -1,5 +1,6 @@
 package es.gossan.gosbilling.abonado.cc.bean;
 
+import java.io.IOException;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -15,6 +16,7 @@ import java.util.Map;
 import java.util.Set;
 
 import javax.faces.application.FacesMessage;
+import javax.faces.context.ExternalContext;
 import javax.faces.context.FacesContext;
 import javax.faces.event.ActionEvent;
 import javax.faces.model.SelectItem;
@@ -418,44 +420,60 @@ public class EditarAbonadoBean extends BasicBean {
                         articuloTelefono = new AbonadoArticuloCCDTO();
                     l = null;
                 }
-
-                if (dto.getTecnologia() == null) {
-                    dto.setTecnologia(new TecnologiaGEDTO());
-                }
-                cliente.setBloqueado(clienteBloqueoCCBusiness.bloqueado(new ClienteBloqueoCCDTO(cliente.getId())) >= 1);
-
-                if ((!Boolean.TRUE.equals(cliente.getBloqueado()) || GosPermisosEnum.tienePermiso(GosPermisosEnum.EDITAR_EN_BLOQUEO))
-                        && (dto.getFecBaja() == null || GosPermisosEnum.tienePermiso(GosPermisosEnum.EDITAR_BAJA_ABONADO))) {
-                    List<AtributosDTO> visibles = atributosCCBusiness
-                            .find(new AtributosDTO().setIndVisibleObject(1).setTipoObject(TiposAtributoCCEnum.ABONADOS.getValue()));
-                    if (visibles != null) {
-                        for (AtributosDTO a : visibles) {
-                            if (!abonadoAtributos.containsKey(a.getId()))
-                                addAtribute(new AbonadoAtributoCCDTO(dto, a));
-                        }
+                
+                if (dto.getCodProvision() != null && dto.getCodProvision() == 8 && !GosPermisosEnum.tienePermiso(GosPermisosEnum.EDITAR_ABONADO_ATENEA) ){
+                    FacesContext fContext = FacesContext.getCurrentInstance();
+                    ExternalContext extContext = fContext.getExternalContext();
+                    try {
+                        StringBuilder redirect = new StringBuilder(StaticRed.EDITAR_ABONADO_ATENEA).append(StaticRed.HTTP_STATIC_REDIRECT)
+                                .append(AttributeEnum.COD_ABONADO.name().toLowerCase()).append("=").append(dto.getId());
+                        extContext.redirect(extContext.getRequestContextPath() + redirect.toString() );
+                    } catch (IOException e) {
+                        // TODO Auto-generated catch block
+                        e.printStackTrace();
+                    } 
+                }else {
+                    if (dto.getTecnologia() == null) {
+                        dto.setTecnologia(new TecnologiaGEDTO());
                     }
-                    visibles = null;
+                    cliente.setBloqueado(clienteBloqueoCCBusiness.bloqueado(new ClienteBloqueoCCDTO(cliente.getId())) >= 1);
+
+                    if ((!Boolean.TRUE.equals(cliente.getBloqueado()) || GosPermisosEnum.tienePermiso(GosPermisosEnum.EDITAR_EN_BLOQUEO))
+                            && (dto.getFecBaja() == null || GosPermisosEnum.tienePermiso(GosPermisosEnum.EDITAR_BAJA_ABONADO))) {
+                        List<AtributosDTO> visibles = atributosCCBusiness
+                                .find(new AtributosDTO().setIndVisibleObject(1).setTipoObject(TiposAtributoCCEnum.ABONADOS.getValue()));
+                        if (visibles != null) {
+                            for (AtributosDTO a : visibles) {
+                                if (!abonadoAtributos.containsKey(a.getId()))
+                                    addAtribute(new AbonadoAtributoCCDTO(dto, a));
+                            }
+                        }
+                        visibles = null;
+                    }
+                    inicializarCombos();
+
+                    // String modoHist = GosSystemEnum.instance.value(GosSystemEnum.MODO_HISTORICO_ABONADO);
+                    // dto.setHistorico(!StringUtils.isBlank(modoHist) && Boolean.parseBoolean(modoHist) && dto.getFecBaja() == null);
+                    // modoHist = null;
+
+                    visibleAtributos = false;
+
+                    dto.setCliente(cliente);
+                    incializaAcciones();
+                    this.selPaqueteServiciosBean.inicializaPaquetes(cliente);
+
+                    if (dto.getPenalizacion() == null) {
+                        dto.setPenalizacion(new PenalizacionAbonadoCCDTO());
+                        dto.getPenalizacion().setPenalizacion(new PenalizacionCCDTO());
+                        penalizaciones = UtilsEnum.instance.parser2SelectItem(penalizacionCCBusiness.findAll(null));
+                    } else {
+                        onlyReadPenalizacion = true;
+                    }
                 }
-                inicializarCombos();
 
-                // String modoHist = GosSystemEnum.instance.value(GosSystemEnum.MODO_HISTORICO_ABONADO);
-                // dto.setHistorico(!StringUtils.isBlank(modoHist) && Boolean.parseBoolean(modoHist) && dto.getFecBaja() == null);
-                // modoHist = null;
+             
 
-                visibleAtributos = false;
-
-                dto.setCliente(cliente);
-                incializaAcciones();
-
-                this.selPaqueteServiciosBean.inicializaPaquetes(cliente);
-
-                if (dto.getPenalizacion() == null) {
-                    dto.setPenalizacion(new PenalizacionAbonadoCCDTO());
-                    dto.getPenalizacion().setPenalizacion(new PenalizacionCCDTO());
-                    penalizaciones = UtilsEnum.instance.parser2SelectItem(penalizacionCCBusiness.findAll(null));
-                } else {
-                    onlyReadPenalizacion = true;
-                }
+              
             } else {
                 dto = null;
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
