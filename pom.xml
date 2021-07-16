@@ -9816,8 +9816,8 @@
                 <jdbc.dos.password>SURANDE</jdbc.dos.password>
                 <jdbc.tres.username>AVATEL_CANARIAS</jdbc.tres.username><!-- AVATEL_CANARIAS -->
                 <jdbc.tres.password>AVATEL_CANARIAS</jdbc.tres.password>
-                <jdbc.cuatro.username>INTERLIBRE</jdbc.cuatro.username><!-- INTERLIBRE -->
-                <jdbc.cuatro.password>INTERLIBRE</jdbc.cuatro.password>
+                <jdbc.cuatro.username>INTERLIBREPRE</jdbc.cuatro.username><!-- INTERLIBRE -->
+                <jdbc.cuatro.password>INTERLIBREPRE_072021</jdbc.cuatro.password>
                 <jdbc.cinco.username>HECANET</jdbc.cinco.username><!-- HECANET -->
                 <jdbc.cinco.password>HECANET</jdbc.cinco.password>
                 <jdbc.seis.username>ZIPMULTICOM</jdbc.seis.username><!-- ZIPMULTICOM -->
