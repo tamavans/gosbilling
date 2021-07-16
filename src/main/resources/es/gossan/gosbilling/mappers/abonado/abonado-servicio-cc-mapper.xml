@@ -125,7 +125,7 @@
     <delete id="eliminarSuspensionesVigenteYFuturas" parameterType="AbonadoServicioCCDTO">
         delete from cc_abonado_servicio 
         where cod_servicio = -999 and cod_abonado = #{abonado.id}
-            and fec_hasta is null or fec_hasta>= trunc(sysdate)
+            and (fec_hasta is null or fec_hasta>= trunc(sysdate))
     </delete>
     
     
