@@ -421,16 +421,17 @@ public class EditarAbonadoBean extends BasicBean {
                     l = null;
                 }
                 
-                if (dto.getCodProvision() != null && dto.getCodProvision() == 8 && !GosPermisosEnum.tienePermiso(GosPermisosEnum.EDITAR_ABONADO_ATENEA) ){
+                if (dto.getCodProvision() != null && dto.getCodProvision() == ProvisionEnum.ATENEA.getValue() && !GosPermisosEnum.tienePermiso(GosPermisosEnum.EDITAR_ABONADO_ATENEA) ){
                     FacesContext fContext = FacesContext.getCurrentInstance();
                     ExternalContext extContext = fContext.getExternalContext();
                     try {
-                        StringBuilder redirect = new StringBuilder(StaticRed.EDITAR_ABONADO_ATENEA).append(StaticRed.HTTP_STATIC_REDIRECT)
+                        StringBuilder url = new StringBuilder(StaticRed.EDITAR_ABONADO_ATENEA).append(StaticRed.HTTP_STATIC_REDIRECT)
                                 .append(AttributeEnum.COD_ABONADO.name().toLowerCase()).append("=").append(dto.getId());
-                        extContext.redirect(extContext.getRequestContextPath() + redirect.toString() );
+                        extContext.redirect(extContext.getRequestContextPath() + url.toString() );
                     } catch (IOException e) {
-                        // TODO Auto-generated catch block
-                        e.printStackTrace();
+                        dto = null;
+                        logger.debug(e.getMessage(), e);
+                        FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, e.getMessage()));
                     } 
                 }else {
                     if (dto.getTecnologia() == null) {
