@@ -247,7 +247,7 @@ public class EditarClienteBean extends BasicBean {
                     .parser2SelectItem(agrupacionesMKBusiness.find(new AgrupacionesMKDTO(null, null, TipoAgrupacionesEnum.CLIENTES.getValue())));
             tipoClienteList = new ArrayList<>();
             tipoClienteList.add(new SelectItem(TipoCliente.SIN_HIJOS.getValue(), "normal"));
-            tipoClienteList.add(new SelectItem( TipoCliente.CON_HIJOS.getValue(), "padre"));       
+            tipoClienteList.add(new SelectItem(TipoCliente.CON_HIJOS.getValue(), "padre"));
             Map<Long, ClienteAtributoCCDTO> clienteAtributos = new HashMap<>();
 
             dto.setAtributos(new ArrayList<>());
@@ -434,6 +434,11 @@ public class EditarClienteBean extends BasicBean {
                 nserieVisibles.add(item);
             }
         }
+
+        if (alta && nserieVisibles.size() == 1) {
+            dto.setNumSerie(nserieVisibles.get(0));
+        }
+
         series = UtilsEnum.instance.parser2SelectItem(nserieVisibles);
     }
 
@@ -1437,6 +1442,13 @@ public class EditarClienteBean extends BasicBean {
                 }
             }
         }
+
+        if (!series.isEmpty() && (dto.getNumSerie() == null || dto.getNumSerie().getId() == null)) {
+            valido = false;
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_VALID_NUMSERIE_OBLIGATORIO)));
+        }
+
         // if (codCuenta) {
         // Long val = null;
         // try {
@@ -2477,7 +2489,7 @@ public class EditarClienteBean extends BasicBean {
     public void setSeries(List<SelectItem> series) {
         this.series = series;
     }
-    
+
     public List<SelectItem> getTipoClienteList() {
         return tipoClienteList;
     }
