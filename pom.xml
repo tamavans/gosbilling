@@ -992,16 +992,17 @@
                 <jdbc.default.url>jdbc:oracle:thin:@localhost:6161:xe</jdbc.default.url>
                 <jdbc.default.url>jdbc:oracle:thin:@localhost:1522/GNORTE_DGMGRL_W</jdbc.default.url>
                 <jdbc.default.url>jdbc:oracle:thin:@localhost:1521:xe</jdbc.default.url>
-<!-- 
+                <jdbc.default.url>jdbc:oracle:thin:@localhost:6018:GOSSPD1</jdbc.default.url> 
+ 
 
- -->
                 <jdbc.default.username>BILLING</jdbc.default.username> 
                 <jdbc.default.password>BILLING</jdbc.default.password> 
-<!--                 <jdbc.uno.username>HOLAFIBRA</jdbc.uno.username>  -->
-<!--                 <jdbc.uno.password>HOLAFIBRA</jdbc.uno.password>  -->
 
+<!--
+                <jdbc.default.username>VOZPLUS</jdbc.default.username> 
+                <jdbc.default.password>VOZPLUS</jdbc.default.password> 
+-->
                 <!-- 
-                <jdbc.default.url>jdbc:oracle:thin:@localhost:6018:GOSSPD1</jdbc.default.url> 
                 <jdbc.default.username>HECANET</jdbc.default.username> 
                 <jdbc.default.password>HECANET</jdbc.default.password> 
                  -->
@@ -9815,8 +9816,8 @@
                 <jdbc.dos.password>SURANDE</jdbc.dos.password>
                 <jdbc.tres.username>AVATEL_CANARIAS</jdbc.tres.username><!-- AVATEL_CANARIAS -->
                 <jdbc.tres.password>AVATEL_CANARIAS</jdbc.tres.password>
-                <jdbc.cuatro.username>INTERLIBRE</jdbc.cuatro.username><!-- INTERLIBRE -->
-                <jdbc.cuatro.password>INTERLIBRE</jdbc.cuatro.password>
+                <jdbc.cuatro.username>INTERLIBREPRE</jdbc.cuatro.username><!-- INTERLIBRE -->
+                <jdbc.cuatro.password>INTERLIBREPRE_072021</jdbc.cuatro.password>
                 <jdbc.cinco.username>HECANET</jdbc.cinco.username><!-- HECANET -->
                 <jdbc.cinco.password>HECANET</jdbc.cinco.password>
                 <jdbc.seis.username>ZIPMULTICOM</jdbc.seis.username><!-- ZIPMULTICOM -->
