@@ -80,17 +80,23 @@ public class AEATGenerarSII implements IAEATGenerarSII {
 
         LRfacturasEmitidasType facturaXML = null;
         for (FacturaBIDTO facturaGossan : facturas) {
+            try {
+                facturaXML = crearFactura(suministro, facturaGossan);
+                facturaXML.getFacturaExpedida().setTipoDesglose(siiObjectFactory.createFacturaExpedidaTypeTipoDesglose());
 
-            facturaXML = crearFactura(suministro, facturaGossan);
-            facturaXML.getFacturaExpedida().setTipoDesglose(siiObjectFactory.createFacturaExpedidaTypeTipoDesglose());
+                incluirContraParte(facturaXML, facturaGossan);
 
-            incluirContraParte(facturaXML, facturaGossan);
+                incluirDetalleImpuestos(facturaXML, facturaGossan);
 
-            incluirDetalleImpuestos(facturaXML, facturaGossan);
+                suministro.getRegistroLRFacturasEmitidas().add(facturaXML);
 
-            suministro.getRegistroLRFacturasEmitidas().add(facturaXML);
+                actualizarFactura(facturaGossan, idFicheroSii);
+            } catch (Exception ex) {
+                logger.error(facturaGossan.getId());
+                logger.error(ex.getMessage());
+                throw ex;
+            }
 
-            actualizarFactura(facturaGossan, idFicheroSii);
         }
 
         return suministro;
