@@ -32,9 +32,16 @@
                         <h:panelGroup layout="block" styleClass="botonera">
                             <p:button class="separador_izq_10" href="#{pagoAceptadoRechazado.url}" value="${msg['es.gossan.core.generic.button.continuar']}"/>
 							<p:button
+							    class="separador_izq_10"
 								value="${msg['es.gossan.gosbilling.bi.factura.cliente.acciones.mostrar.factura']}"
 								icon="ui-icon-note"
 								href="/user/facturas/descarga-factura.xhtml?id=#{pagoAceptadoRechazado.introCartera.factura.id}&amp;name=#{pagoAceptadoRechazado.introCartera.factura.numFactura}.pdf"
+								target="_blank">
+							</p:button>
+							<p:button
+								value="${msg['es.gossan.gosbilling.bi.factura.imprimir.recibo']}"
+								icon="ui-icon-note"
+								href="#{pagoAceptadoRechazado.urlRecibo}"
 								target="_blank">
 							</p:button>
                         </h:panelGroup>

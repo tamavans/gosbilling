@@ -1638,6 +1638,10 @@
        <property name="informesREBusiness"     ref="informesREBusiness" />
        <property name="reportingBusiness"      ref="reportingBusiness"/>
     </bean>
+         
+    <bean class="es.gossan.gosbilling.param.re.bean.DescargaReciboBean" id="descargaReciboBean" init-method="init" scope="view">
+       <property name="reportingBusiness"      ref="reportingBusiness"/>
+    </bean>
                                                             
     <bean class="es.gossan.gosbilling.integracion.telefonia.bean.AireGestionDocumentalBean" id="aireGestionDocumentalBean" init-method="init" scope="view">
        <property name="gestionDocumentalCCBusiness"     ref="gestionDocumentalCCBusiness"/>

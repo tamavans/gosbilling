@@ -214,6 +214,7 @@ public class StaticRed {
 
     // Informes
     public static final String INFORMES_DESCARGA = "/user/informes/descarga-informe";
+    public static final String DESCARGA_RECIBO = "/user/informes/descarga-recibo";
 
     // Procesos del sistema
     public static final String RECEPCION_CSB = "/user/general/recepcion-csb";

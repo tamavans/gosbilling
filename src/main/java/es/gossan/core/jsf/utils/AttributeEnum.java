@@ -181,5 +181,7 @@ public enum AttributeEnum {
 
     COD_INTROCARTERA,
 
+    NUM_FACTINTERNO,
+
     ;
 }

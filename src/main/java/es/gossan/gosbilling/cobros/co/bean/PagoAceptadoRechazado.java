@@ -21,6 +21,7 @@ public class PagoAceptadoRechazado extends BasicBean {
     private IIntroCarteraCOBusiness introCarteraCOBusiness;
 
     private String url;
+    private String urlRecibo;
     private IntroCarteraCODTO introCartera;
 
     public PagoAceptadoRechazado() {
@@ -60,6 +61,17 @@ public class PagoAceptadoRechazado extends BasicBean {
         } else {
             url = StaticRed.GESTION_COBROS + StaticRed.HTTP_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "=" + scod;
         }
+
+        if (introCartera != null)
+            generarUrlDescargaRecibo(introCartera.getFactura().getId(), introCartera.getFactura().getNumFactura());
+    }
+
+    private void generarUrlDescargaRecibo(Long numFactInterno, String numFactura) {
+        StringBuilder sbuild = new StringBuilder();
+        sbuild.append(StaticRed.DESCARGA_RECIBO).append(StaticRed.HTTP_STATIC_REDIRECT);
+        sbuild.append(AttributeEnum.NUM_FACTINTERNO.name().toLowerCase()).append("=").append(String.valueOf(numFactInterno));
+        sbuild.append("&").append(AttributeEnum.NUM_FACT.name().toLowerCase()).append("=").append(String.valueOf(numFactura));
+        urlRecibo = sbuild.toString();
     }
 
     public String getUrl() {
@@ -80,6 +92,14 @@ public class PagoAceptadoRechazado extends BasicBean {
 
     public void setIntroCartera(IntroCarteraCODTO introCartera) {
         this.introCartera = introCartera;
+    }
+
+    public String getUrlRecibo() {
+        return urlRecibo;
+    }
+
+    public void setUrlRecibo(String urlRecibo) {
+        this.urlRecibo = urlRecibo;
     }
 
 }
