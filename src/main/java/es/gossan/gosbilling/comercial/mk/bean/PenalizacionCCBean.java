@@ -92,6 +92,7 @@ public class PenalizacionCCBean extends BasicBean {
         if (valido()) {
             try {
                 dto.setCodConcepto(concepto.getId());
+                dto.setIndVisible(1);
                 if (dto.getId() != null && dto.getId().longValue() > 0) {
                     penalizacionCCBusiness.modify(dto);
                 } else {
