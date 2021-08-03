@@ -18,6 +18,7 @@ public class PenalizacionCCDTO extends BasicDTO {
     private Long numDuracion;
     private Long codConcepto;
     private Integer indTipo; // tipo de duración 0 dias ; 1 meses
+    private Integer indVisible; // 0 invisible ; 1 visible
 
     public PenalizacionCCDTO() {
     }
@@ -64,6 +65,14 @@ public class PenalizacionCCDTO extends BasicDTO {
 
     public void setIndTipo(Integer indTipo) {
         this.indTipo = indTipo;
+    }
+
+    public Integer getIndVisible() {
+        return indVisible;
+    }
+
+    public void setIndVisible(Integer indVisible) {
+        this.indVisible = indVisible;
     }
 
 }
