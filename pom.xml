@@ -988,11 +988,13 @@
                 
                 <!-- Acceso a datos --> 
                 <jdbc.default.driverClassName>oracle.jdbc.OracleDriver</jdbc.default.driverClassName>
+                <!--  
                 <jdbc.default.url>jdbc:oracle:thin:@localhost:6161:xe</jdbc.default.url>
                 <jdbc.default.url>jdbc:oracle:thin:@localhost:6161:xe</jdbc.default.url>
                 <jdbc.default.url>jdbc:oracle:thin:@localhost:1522/GNORTE_DGMGRL_W</jdbc.default.url>
-                <jdbc.default.url>jdbc:oracle:thin:@localhost:1521:xe</jdbc.default.url>
                 <jdbc.default.url>jdbc:oracle:thin:@localhost:6018:GOSSPD1</jdbc.default.url> 
+                -->
+                <jdbc.default.url>jdbc:oracle:thin:@localhost:1521:xe</jdbc.default.url>
  
 
                 <jdbc.default.username>BILLING</jdbc.default.username> 
@@ -1019,10 +1021,6 @@
                 <jdbc.default.username>BILLING</jdbc.default.username>
                 <jdbc.default.password>viso2006</jdbc.default.password>
                 -->
-                
-                 
-                
-                
                 
                 <goss.app.perfiles.conexion.habilitados>1</goss.app.perfiles.conexion.habilitados>
 
