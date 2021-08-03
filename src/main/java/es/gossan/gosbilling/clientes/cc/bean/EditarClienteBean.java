@@ -348,7 +348,7 @@ public class EditarClienteBean extends BasicBean {
                 }
                 visibles = null;
             }
-            handleFormaPago(true);
+
             visibleAtributos = false;
 
             /**
@@ -404,6 +404,7 @@ public class EditarClienteBean extends BasicBean {
             listFormaPago = formaPagoCOBusiness.findAll(null);
             configFormaPagoPorEmpresa();
             cargarFormaPago();
+            handleFormaPago(true);
 
         } catch (BusinessException e) {
             dto = null;
@@ -507,7 +508,7 @@ public class EditarClienteBean extends BasicBean {
                 if (!formaPagoPorEmpresa) {
                     for (FormaPagoCODTO itemPago : localListFormaPago) {
                         if (Boolean.TRUE.equals(itemPago.getBindVisible())) {
-                            dto.getFormapago().setId(itemPago.getId());
+                            dto.setFormapago(UtilsEnum.instance.clone(itemPago));
                             break;
                         }
                     }
@@ -671,7 +672,7 @@ public class EditarClienteBean extends BasicBean {
                             indTipo = FormaPagoEnum.DOMICILIACION.getId();
                         }
 
-                        if (indTipo == this.formaPagoIndTipoOriginal) {
+                        if (indTipo.equals(this.formaPagoIndTipoOriginal)) {
                             dto.setTxtNumformatopago(this.txtNumformatopagoOriginal);
                             dto.setFecHastaNumFormatoPago(this.fecHastaNumFormatoPagoOriginal);
                         } else {
