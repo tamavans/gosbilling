@@ -430,7 +430,7 @@ public class EditarAbonadoBean extends BasicBean {
                         extContext.redirect(extContext.getRequestContextPath() + url.toString() );
                     } catch (IOException e) {
                         dto = null;
-                        logger.debug(e.getMessage(), e);
+                        logger.error(e.getMessage(), e);
                         FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, e.getMessage()));
                     } 
                 }else {
