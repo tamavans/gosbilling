@@ -379,6 +379,9 @@ public class EditarPPGFelixBean extends BasicBean {
                 customer.getTechnical_data().setIptv(new IPTVDataDTO());
                 customer.getTechnical_data().getIptv().setBouquets(new ArrayList<>());
             }
+            if (customer.getProduct_package_group_notes() == null) {
+                customer.setProduct_package_group_notes(dto.getNotes());
+            }
         }
     }
 
