@@ -119,7 +119,7 @@ public class ContratoBean extends BasicBean {
                     }
 
                     if (lleidaNetConfigListSelectItem.size() == 1) {
-                        lleidaNetConfigId = (Integer) lleidaNetConfigListSelectItem.get(0).getValue();
+                        lleidaNetConfigId = Integer.parseInt(lleidaNetConfigListSelectItem.get(0).getValue().toString());
                     }
                 }
             }
@@ -141,7 +141,7 @@ public class ContratoBean extends BasicBean {
             FacesContext.getCurrentInstance().addMessage(null,
                     new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
         } catch (Exception e) {
-            logger.debug(e.getMessage(), e);
+            logger.error(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
         }
     }
