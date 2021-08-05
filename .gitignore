@@ -29,4 +29,5 @@ makeGos
 .project
 .settings/
 
-
+log_actualizaciones
+makegos
