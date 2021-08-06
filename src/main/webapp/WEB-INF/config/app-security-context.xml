@@ -151,6 +151,7 @@
         <sec:intercept-url pattern="/user/param/buscar-query.xhtml"                 access="hasRole('GESTION_INFORMES')" />
         <sec:intercept-url pattern="/user/informes/informes-consultas.xhtml"        access="hasRole('GENERAR_INFORME')" />
         <sec:intercept-url pattern="/user/informes/descarga-informe.xhtml"          access="hasRole('GENERAR_INFORME')" />
+        <sec:intercept-url pattern="/user/informes/descarga-recibo.xhtml"           access="hasRole('GENERAR_INFORME')" />
         
         <sec:intercept-url pattern="/user/cajas/alta-cajas.xhtml"                  access="hasRole('GESTION_CAJAS')" />
         <sec:intercept-url pattern="/user/cajas/buscar-cajas.xhtml"                access="hasRole('GESTION_CAJAS')" />
