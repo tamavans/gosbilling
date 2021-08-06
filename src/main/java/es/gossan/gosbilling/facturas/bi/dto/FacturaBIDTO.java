@@ -86,6 +86,7 @@ public class FacturaBIDTO extends BasicDTO {
     private Date fecEmisionHasta;
     private Date fecVencimientoDesde;
     private Date fecVencimientoHasta;
+    private Date fecEnvio;
 
     private List<FacturaConceptoBIDTO> conceptos;
 
@@ -932,6 +933,21 @@ public class FacturaBIDTO extends BasicDTO {
      */
     public void setFecVencimientoDesde(Date fecVencimientoDesde) {
         this.fecVencimientoDesde = fecVencimientoDesde;
+    }
+
+    /**
+     * @return the fecEnvio
+     */
+    public Date getFecEnvio() {
+        return fecEnvio;
+    }
+
+    /**
+     * @param fecEnvio
+     *            the fecEnvio to set
+     */
+    public void setFecEnvio(Date fecEnvio) {
+        this.fecEnvio = fecEnvio;
     }
 
     /**

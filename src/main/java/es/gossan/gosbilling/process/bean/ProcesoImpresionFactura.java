@@ -43,6 +43,7 @@ import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.clientes.cc.business.IClienteAtributoCCBusiness;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteAtributoCCDTO;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
+import es.gossan.gosbilling.facturas.bi.business.IFacturaBIBusiness;
 import es.gossan.gosbilling.facturas.bi.dto.FacturaBIDTO;
 import es.gossan.gosbilling.facturas.impresion.OrigenPeticionEnum;
 import es.gossan.gosbilling.param.cc.business.Constantes;
@@ -65,6 +66,7 @@ public class ProcesoImpresionFactura extends Thread {
     private IParamGSBusiness paramGSBusiness;
     private JavaMailSender mailSender;
     private IClienteAtributoCCBusiness clienteAtributoCCBusiness;
+    private IFacturaBIBusiness facturaBIBusiness;
 
     private Map<String, String> configMail;
 
@@ -102,6 +104,8 @@ public class ProcesoImpresionFactura extends Thread {
                     .getBean(Constantes.ContextObjectName.GS_PARAM_BUSINESS);
             clienteAtributoCCBusiness = (IClienteAtributoCCBusiness) ContextLoader.getCurrentWebApplicationContext()
                     .getBean(Constantes.ContextObjectName.CLIENTE_ATRIBUTO_BUSINESS);
+            facturaBIBusiness = (IFacturaBIBusiness) ContextLoader.getCurrentWebApplicationContext()
+                    .getBean(Constantes.ContextObjectName.FACTURAS_BUSINESS);
         }
 
         if (configMail.containsKey("origenPeticion")) {
@@ -426,6 +430,14 @@ public class ProcesoImpresionFactura extends Thread {
                                         if (pw != null)
                                             pw.println("OK" + tokenInfo);
                                         logger.info("Factura Enviada: " + String.valueOf(f.getId()));
+
+                                        if (facturaBIBusiness != null) {
+                                            facturaBIBusiness.actualizarFechaEnvio(f);
+                                        } else {
+                                            logger.error(
+                                                    "Es null facturaBIBusiness, no update de fecha envio para factura:" + String.valueOf(f.getId()));
+                                        }
+
                                         if (delay != null) {
                                             Thread.sleep(delay);
                                         }

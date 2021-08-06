@@ -117,6 +117,12 @@
     <!-- WHERE A.num_factinterno = #{id} -->
     <!-- </update> -->
     
+    <update id="actualizarFechaEnvio" parameterType="FacturaBIDTO">
+        UPDATE BI_FACTURA 
+        SET FEC_ENVIO = SYSDATE 
+        WHERE
+            num_factinterno = #{id}
+    </update>
     
     <update id="actualizarFacturasFormatoM340" parameterType="FacturaBIDTO">
         UPDATE bi_factura 
