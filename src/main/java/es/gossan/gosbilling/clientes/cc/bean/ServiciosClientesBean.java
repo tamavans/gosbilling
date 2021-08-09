@@ -77,6 +77,7 @@ import es.gossan.gosbilling.abonado.cc.business.IAbonadoObsCCBusiness;
 import es.gossan.gosbilling.abonado.cc.business.IAbonadoServicioCCBusiness;
 import es.gossan.gosbilling.abonado.cc.business.IAbonadosCCBusiness;
 import es.gossan.gosbilling.abonado.cc.business.IPenalizacionAbonadoCCBusiness;
+import es.gossan.gosbilling.abonado.cc.business.atenea.AnularBajaAteneaSubscriberBusiness;
 import es.gossan.gosbilling.abonado.cc.business.atenea.DeleteAteneaSubscriberBusiness;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoArticuloCCDTO;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoAtributoCCDTO;
@@ -126,6 +127,7 @@ import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 import es.gossan.gosbilling.permisos.GosPermisosEnum;
+import es.gossan.gosbilling.provision.pr.bean.ProvisionEnum;
 import es.gossan.gosbilling.provision.pr.business.ICalixPRBusiness;
 import es.gossan.gosbilling.provision.pr.business.IIPTVPRBusiness;
 import es.gossan.gosbilling.provision.pr.dto.IPTVPRDTO;
@@ -192,6 +194,9 @@ public class ServiciosClientesBean extends BasicBean {
     private ITVPlusBusiness tvPlusBusiness;
     private IMasMovilBusiness masMovilBusiness;
     private DeleteAteneaSubscriberBusiness deleteAteneaSubscriberBusiness;
+    private AnularBajaAteneaSubscriberBusiness anularBajaAteneaSubscriberBusiness;
+
+
 
     private Boolean mostrarConfirmacionEliminarAbonado = null;
     private Boolean ateneaEliminarAbonado = null;
@@ -3111,7 +3116,12 @@ public class ServiciosClientesBean extends BasicBean {
             try {
                 validarOnlyBonificacion(abonado);
                 abonado.setIdProvision(abonado.getPPGID());
-                abonadosCCBusiness.anularBajaAbonado(abonado);
+                if (abonado.getCodProvision() != null && abonado.getCodProvision().intValue() == ProvisionEnum.ATENEA.getValue()) { 
+                    anularBajaAteneaSubscriberBusiness.anularBajaAbonado(abonado);
+                } else {
+                    abonadosCCBusiness.anularBajaAbonado(abonado);
+                }
+                
                 abonado.setFecBaja(null);
                 abonado.setFecHasta(null);
                 FacesContext.getCurrentInstance().addMessage(null,
@@ -5268,5 +5278,13 @@ public class ServiciosClientesBean extends BasicBean {
 
     public void setDeleteAteneaSubscriberBusiness(DeleteAteneaSubscriberBusiness deleteAteneaSubscriberBusiness) {
         this.deleteAteneaSubscriberBusiness = deleteAteneaSubscriberBusiness;
+    }
+    
+    public AnularBajaAteneaSubscriberBusiness getAnularBajaAteneaSubscriberBusiness() {
+        return anularBajaAteneaSubscriberBusiness;
+    }
+
+    public void setAnularBajaAteneaSubscriberBusiness(AnularBajaAteneaSubscriberBusiness anularBajaAteneaSubscriberBusiness) {
+        this.anularBajaAteneaSubscriberBusiness = anularBajaAteneaSubscriberBusiness;
     }
 }

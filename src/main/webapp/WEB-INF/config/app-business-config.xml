@@ -1595,6 +1595,11 @@
         <property name="abonadosCCBusiness"             ref="abonadosCCBusiness" />
         <property name="clienteCCBusiness"              ref="clienteCCBusiness" />
     </bean>
+    <bean id="anularBajaAteneaSubscriberBusiness" class="es.gossan.gosbilling.abonado.cc.business.atenea.AnularBajaAteneaSubscriberBusinessImpl" scope="prototype" > 
+        <property name="createAteneaFactory"            ref="createAteneaFactory" />
+        <property name="abonadosCCBusiness"             ref="abonadosCCBusiness" />
+        <property name="clienteCCBusiness"              ref="clienteCCBusiness" />
+    </bean>
     
     
     

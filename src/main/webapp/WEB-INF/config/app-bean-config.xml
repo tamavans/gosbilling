@@ -292,6 +292,7 @@
         <property name="tvPlusBusiness"                     ref="tvPlusBusiness" />
         <property name="masMovilBusiness"                   ref="masMovilBusiness" />
         <property name="deleteAteneaSubscriberBusiness"     ref="deleteAteneaSubscriberBusiness" />
+        <property name="anularBajaAteneaSubscriberBusiness"     ref="anularBajaAteneaSubscriberBusiness" />
     </bean>
     
     <bean class="es.gossan.gosbilling.clientes.cc.bean.ServiciosClienteSageBean" id="serviciosClienteSage" init-method="init" scope="view">
