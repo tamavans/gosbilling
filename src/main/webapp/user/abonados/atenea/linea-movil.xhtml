@@ -31,26 +31,40 @@
                     updateOnSelectPackage="@form:additionalLineSection, optServices" />
                 
                 <h:panelGroup id="additionalLineSection" >
-                    <h:panelGroup rendered="#{abonadoCrearLineaMovil.showBttnAdditonalLine and not abonadoCrearLineaMovil.linePrincipal.migrationMode}" layout="block" styleClass="separartor_20 ui-g">
+                    <h:panelGroup rendered="#{abonadoCrearLineaMovil.showBttnAdditonalLine and not abonadoCrearLineaMovil.linePrincipal.migrationMode}" 
+                                  layout="block" styleClass="separartor_20 ui-g">
+                        
+                        
+                        <ui:repeat var="lineShare" value="#{abonadoCrearLineaMovil.linesAdditionals}" varStatus="status">
+                            <h:panelGroup styleClass="separartor_10" layout="block" rendered="#{abonadoCrearLineaMovil.showAdditonalLine}">
+                               <h3>${msg['es.gossan.gosbilling.cc.abonado.create.mobile.adicional.title']} #{status.index}</h3>
+                               <gos:line-component lineController="#{lineShare}"  />
+                            </h:panelGroup>
+                            
+                            <h:panelGroup styleClass="separartor_10, botonera" layout="block">
+                            <p:commandButton value="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.btn.cancelAdditionalLine']}" 
+                                        icon="ui-icon-minus"   
+                                        actionListener="#{abonadoCrearLineaMovil.removeAdditionalLine}"
+                                        update=":formCreateMobileSubscriber:additionalLineSection">
+                                         <f:attribute name="index-id" value="#{status.index}"/>
+                             </p:commandButton>
+                                        
+                            </h:panelGroup>
+                        </ui:repeat>
+                        
                         <h:panelGroup styleClass="separartor_10, botonera" layout="block">
       
                             <p:commandButton  value="#{msg['es.gossan.gosbilling.cc.abonado.create.mobile.btn.addAddtionalLine']}" 
                                         icon="ui-icon-plus" 
-                                        rendered="#{not abonadoCrearLineaMovil.showAdditonalLine}"
+                                        rendered="#{abonadoCrearLineaMovil.isContractableAdditionalLine()}"
                                         actionListener="#{abonadoCrearLineaMovil.addAdditionalLine()}"
                                         update="additionalLineSection" />
-                            <p:commandButton value="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.btn.cancelAdditionalLine']}" 
-                                        icon="ui-icon-minus"   
-                                        rendered="#{abonadoCrearLineaMovil.showAdditonalLine}"
-                                        actionListener="#{abonadoCrearLineaMovil.removeAdditionalLine()}"
-                                        update="additionalLineSection"/>
+<!--                             <p:commandButton value="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.btn.cancelAdditionalLine']}"  -->
+<!--                                         icon="ui-icon-minus"    -->
+<!--                                         rendered="#{abonadoCrearLineaMovil.showAdditonalLine}" -->
+<!--                                         actionListener="#{abonadoCrearLineaMovil.removeAdditionalLine()}" -->
+<!--                                         update="additionalLineSection"/> -->
                         </h:panelGroup>
-                        
-                        <h:panelGroup styleClass="separartor_10" layout="block" rendered="#{abonadoCrearLineaMovil.showAdditonalLine}">
-                           <h3>${msg['es.gossan.gosbilling.cc.abonado.create.mobile.adicional.title']}</h3>
-                           <gos:line-component lineController="#{abonadoCrearLineaMovil.lineAdditional}"  />
-                        </h:panelGroup>
-                        
                     </h:panelGroup>
                 </h:panelGroup>
                 

@@ -3,7 +3,6 @@ package es.gossan.gosbilling.abonado.cc.bean.atenea;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -12,6 +11,7 @@ import java.util.function.Consumer;
 
 import javax.faces.application.FacesMessage;
 import javax.faces.context.FacesContext;
+import javax.faces.event.ActionEvent;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
@@ -99,7 +99,9 @@ public class AbonadoCrearLineaMovil implements Serializable {
     private Long fatherId;
 
     private LineComponent linePrincipal;
-    private LineComponent lineAdditional;
+    private List<LineComponent> linesAdditionals;
+    private int maxShareLine = 0;
+    private Long shareOfferId = null;
     private boolean showBttnAdditonalLine = false;
     private boolean showAdditonalLine = false;
 
@@ -240,6 +242,23 @@ public class AbonadoCrearLineaMovil implements Serializable {
         showAdditonalLine = false;
 
         showBttnAdditonalLine = isSharePackage(packageId);
+        if (showBttnAdditonalLine) {
+            try {
+                List<PaqueteRelacionMKDTO> availablesPackages = paqueteRelacionMKBusiness.find(new PaqueteRelacionMKDTO(packageId));
+                if (availablesPackages == null || availablesPackages.isEmpty())
+                    throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CREATELINE_REQUIRED_PACK_RELATION));
+
+                PaqueteRelacionMKDTO additionalPackage = availablesPackages.get(0);
+
+                shareOfferId = additionalPackage.getCodPaqueteRelacion();
+                maxShareLine = additionalPackage.getNumMaxRel();
+            } catch (RuleException | BusinessException re) {
+                logger.error(re.getMessage(), re);
+                showBttnAdditonalLine = false;
+                showAdditonalLine = false;
+                showBttnAdditonalLine = false;
+            }
+        }
     }
 
     private boolean isSharePackage(Long packageId) {
@@ -290,14 +309,23 @@ public class AbonadoCrearLineaMovil implements Serializable {
 
     public void addAdditionalLine() throws RuleException, BusinessException {
         showAdditonalLine = true;
-        lineAdditional = new LineComponent(serviciosAteneaPRBusiness, ateneaServiceFactory, paqueteServicioMKBusiness, tipoIdentificadorCCBusiness,
-                paisGEBusiness, packagesList, customerId, comercialMKBusiness.findAll(null), loadAttributes());
-        lineAdditional.setShareLine(true);
+        LineComponent line = new LineComponent(serviciosAteneaPRBusiness, ateneaServiceFactory, paqueteServicioMKBusiness,
+                tipoIdentificadorCCBusiness, paisGEBusiness, packagesList, customerId, comercialMKBusiness.findAll(null), loadAttributes());
+        line.setShareLine(true);
+
+        if (linesAdditionals == null)
+            linesAdditionals = new ArrayList<>();
+
+        linesAdditionals.add(line);
     }
 
-    public void removeAdditionalLine() {
-        showAdditonalLine = false;
-        lineAdditional = null;
+    public boolean isContractableAdditionalLine() {
+        return linesAdditionals == null || linesAdditionals.size() < maxShareLine;
+    }
+
+    public void removeAdditionalLine(ActionEvent event) {
+        Integer index = (Integer) event.getComponent().getAttributes().get("index-id");
+        linesAdditionals.remove(index.intValue());
     }
 
     public String save() {
@@ -333,7 +361,18 @@ public class AbonadoCrearLineaMovil implements Serializable {
     }
 
     private boolean validConfigurationLineComponent() {
-        return linePrincipal.isValid() && (lineAdditional == null || lineAdditional.isValid());
+
+        if (linePrincipal.isValid()) {
+            if (linesAdditionals != null) {
+                for (LineComponent item : linesAdditionals) {
+                    if (!item.isValid())
+                        return false;
+                }
+            }
+            return true;
+        }
+
+        return false;
     }
 
     private AbonadosCCDTO createSubscriberLine() throws BusinessException, RuleException {
@@ -411,30 +450,35 @@ public class AbonadoCrearLineaMovil implements Serializable {
     }
 
     private void addShareLine(SubscriberLine ateneaLine, AbonadosCCDTO subscriber) throws BusinessException, RuleException {
-        if (isSharePackage(subscriber.getPaquete().getId()) && lineAdditional != null) {
-            List<PaqueteRelacionMKDTO> availablesPackages = paqueteRelacionMKBusiness.find(new PaqueteRelacionMKDTO(subscriber.getPaquete().getId()));
-            if (availablesPackages == null || availablesPackages.isEmpty())
-                throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CREATELINE_REQUIRED_PACK_RELATION));
+        if (isSharePackage(subscriber.getPaquete().getId()) && linesAdditionals != null && !linesAdditionals.isEmpty()) {
 
-            PaqueteRelacionMKDTO additionalPackage = availablesPackages.get(0);
-            lineAdditional.setOfferId(additionalPackage.getCodPaqueteRelacion());
+            subscriber.setSubscribersChild(new ArrayList<>());
+            ateneaLine.setShared(new ArrayList<>());
 
-            subscriber.setSubscribersChild(Collections.singletonList(lineAdditional.buildSubscriber(customerGossan)));
+            for (LineComponent shareLine : linesAdditionals) {
+                shareLine.setOfferId(shareOfferId);
 
-            ateneaLine.setShared(Collections.singletonList(lineAdditional.buildAteneaShareLine()));
+                subscriber.getSubscribersChild().add(shareLine.buildSubscriber(customerGossan));
+
+                ateneaLine.getShared().add(shareLine.buildAteneaShareLine());
+            }
         }
     }
 
     private boolean validateConfigurationSubscriber(AbonadosCCDTO subscriber) throws BusinessException {
 
-        boolean passValidation = true;
+        boolean isValid = true;
         FacesContext context = FacesContext.getCurrentInstance();
 
-        passValidation = isValidCustomer();
+        isValid = isValidCustomer();
 
-        passValidation = passValidation && isValidSubscriber(subscriber, context);
+        isValid = isValid && isValidSubscriber(subscriber, context);
 
-        return passValidation;
+        if (isValid && subscriber.getSubscribersChild() != null && !subscriber.getSubscribersChild().isEmpty()) {
+            for (AbonadosCCDTO ele : subscriber.getSubscribersChild())
+                isValid = isValid && isValidSubscriber(ele, context);
+        }
+        return isValid;
     }
 
     private boolean isValidSubscriber(AbonadosCCDTO subscriber, FacesContext context) throws BusinessException {
@@ -538,8 +582,8 @@ public class AbonadoCrearLineaMovil implements Serializable {
         return linePrincipal;
     }
 
-    public LineComponent getLineAdditional() {
-        return lineAdditional;
+    public List<LineComponent> getLinesAdditionals() {
+        return linesAdditionals;
     }
 
     public void setClienteCCBusiness(IClienteCCBusiness clienteCCBusiness) {
