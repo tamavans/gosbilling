@@ -945,6 +945,12 @@ public class EditarAbonadoBean extends BasicBean {
                 // descuentosTarifarios = UtilsEnum.instance.parser2SelectItem(patDescuLlamMKRABusiness.find(filtro));
                 // TODO : descuento tarifario aquí
                 descuentos = patDescuLlamMKRABusiness.find(filtro);
+
+                for (PatDescuLlamMKRADTO descuentoLoop : descuentos) {
+                    if (Boolean.FALSE.equals(descuentoLoop.getbVisible()) && !descuentosSelect.contains(descuentoLoop.getId().toString())) {
+                        descuentos.remove(descuentoLoop);
+                    }
+                }
             }
         }
 
@@ -1024,6 +1030,7 @@ public class EditarAbonadoBean extends BasicBean {
             if (!StringUtils.isBlank(dto.getPlanTarifario().getCodPlantarif())) {
                 PatDescuLlamMKRADTO filtro = new PatDescuLlamMKRADTO();
                 filtro.setPlanTarifario(dto.getPlanTarifario());
+                filtro.setbVisible(true);
                 descuentos = patDescuLlamMKRABusiness.find(filtro);
             } else {
                 descuentos = new ArrayList<PatDescuLlamMKRADTO>();

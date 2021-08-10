@@ -55,6 +55,7 @@ public class BuscarDescuentoTarifarioBean extends BasicBean {
         selected = null;
         filtro = new PatDescuLlamMKRADTO();
         filtro.setPlanTarifario(new PlanTarifRADTO());
+        filtro.setbVisible(true);
         try {
             List<PlanTarifRADTO> aux = null;
             list = patDescuLlamMKRABusiness.find(filtro);
@@ -82,10 +83,8 @@ public class BuscarDescuentoTarifarioBean extends BasicBean {
     private int siguiente() {
         int outcome = -1;
         if (selected == null) {
-            FacesContext.getCurrentInstance().addMessage(
-                    null,
-                    new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                            .getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_SELECCIONAR_ELEMENTO)));
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_SELECCIONAR_ELEMENTO)));
         } else {
             tarificacionWorkFlow.setPatDescuento(selected);
             outcome = 0;

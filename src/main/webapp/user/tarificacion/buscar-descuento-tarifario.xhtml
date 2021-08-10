@@ -26,6 +26,13 @@
                     <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
                     <f:selectItems value="#{buscarDescuentoTarifarioBean.planTarifario}" />
                 </p:selectOneMenu>
+                
+                <h:outputText value="${msg['es.gossan.gosbilling.crear.descuento.tarifario.campo.indVisible']}" />
+	            <p:selectOneRadio value="#{buscarDescuentoTarifarioBean.filtro.indVisible}">
+	            	<f:selectItem itemLabel="${msg['es.gossan.gosbilling.search.clientes.nofiltrar']}" itemValue="" />
+	            	<f:selectItem itemLabel="${msg['es.gossan.core.generic.si']}" itemValue="1" />
+	            	<f:selectItem itemLabel="${msg['es.gossan.core.generic.no']}" itemValue="0" />
+	        	</p:selectOneRadio>
             </p:panelGrid>
 
 
@@ -60,6 +67,10 @@
 
                     <p:column headerText="${msg['es.gossan.gosbilling.buscar.descuento.tarifario.list.plan.tarif']}">
                         <h:outputText value="#{item.planTarifario.name}" />
+                    </p:column>
+
+                    <p:column headerText="${msg['es.gossan.gosbilling.buscar.descuento.tarifario.list.indVisible']}">
+                        <p:selectBooleanCheckbox value="#{item.bVisible}" disabled="true" />
                     </p:column>
 
                 </p:dataTable>

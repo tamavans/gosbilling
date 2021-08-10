@@ -26,6 +26,7 @@ public class PatDescuLlamMKRADTO extends BasicDTO {
      */
     // Es lo que se usa en IBI para decir cuanto cuesta ese descuento tarifario, un dato estadístico.
     private Double impPrecio;
+    private Integer indVisible;
     /**
      * se marca como transiente para evitar ciclos.
      */
@@ -86,4 +87,23 @@ public class PatDescuLlamMKRADTO extends BasicDTO {
         this.impPrecio = impPrecio;
     }
 
+    public Integer getIndVisible() {
+        return indVisible;
+    }
+
+    public void setIndVisible(Integer indVisible) {
+        this.indVisible = indVisible;
+    }
+
+    public Boolean getbVisible() {
+        return indVisible != null && indVisible.intValue() == 1;
+    }
+
+    /**
+     * @param bMostrar
+     *            the bMostrar to set
+     */
+    public void setbVisible(Boolean bVisible) {
+        this.indVisible = Boolean.TRUE.equals(bVisible) ? 1 : 0;
+    }
 }

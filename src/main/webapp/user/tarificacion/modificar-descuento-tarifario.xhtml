@@ -31,6 +31,16 @@
                                 onkeyup="cambiarPuntosPorComa(this);"
                                 converter="es.gossan.converter.cuatro.decimales" maxlength="15"/>
               
+             <h:outputLabel
+             	value="${msg['es.gossan.gosbilling.crear.descuento.tarifario.campo.indVisible']}"
+             	styleClass="campo_obligatorio" />
+             <p:selectBooleanButton
+             	value="#{modificarDescuentoTarifarioBean.dto.bVisible}"
+				onLabel="${msg['es.gossan.core.generic.si']}"
+				offLabel="${msg['es.gossan.core.generic.no']}"
+				onIcon="ui-icon-check"
+				offIcon="ui-icon-close"
+				label="${msg['es.gossan.gosbilling.crear.descuento.tarifario.campo.indVisible']}" />
         </p:panelGrid>
     </ui:define>
 
