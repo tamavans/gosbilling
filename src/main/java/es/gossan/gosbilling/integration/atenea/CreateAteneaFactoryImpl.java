@@ -3,6 +3,7 @@ package es.gossan.gosbilling.integration.atenea;
 import java.util.Optional;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.log4j.Logger;
 
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.user.bean.DomainDTO;
@@ -19,6 +20,7 @@ public class CreateAteneaFactoryImpl implements CreateAteneaFactory {
      * 
      */
     private static final long serialVersionUID = 6267284501701753740L;
+    private static final Logger LOGGER = Logger.getLogger(CreateAteneaFactoryImpl.class);
     private IParamGSBusiness paramGSBusiness;
 
     public Optional<AteneaServiceFactory> getInstance(Optional<DomainDTO> domain) throws BusinessException {
@@ -47,7 +49,15 @@ public class CreateAteneaFactoryImpl implements CreateAteneaFactory {
             authData.setClientSecret(paramGSBusiness.obtenerParametro(FinalParamGSEnum.ATENEA_AUTH_CLI_SECRET + suffix).getValor());
             authData.setScope(paramGSBusiness.obtenerParametro(FinalParamGSEnum.ATENEA_AUTH_SCOPE + suffix).getValor());
 
-            return new AteneaServiceFactoryImpl(urlService.getValor(), authData, true);
+            return new AteneaServiceFactoryImpl(urlService.getValor(), authData, Optional.of(new es.gossan.it.connection.ConnectionLogger() {
+
+                private final String profile = authData.getUsername();
+
+                @Override
+                public void log(String message) {
+                    LOGGER.info(String.format("[%s]: %s", profile, message));
+                }
+            }));
         }
         return null;
     }
