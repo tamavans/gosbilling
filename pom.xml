@@ -8035,6 +8035,224 @@
             </properties>
         </profile>
 
+        <profile>
+            <id>avatel-operadores2</id>
+            <properties>
+                <jdbc.default.driverClassName>oracle.jdbc.OracleDriver</jdbc.default.driverClassName>
+                <jdbc.default.url>jdbc:oracle:thin:@GOSSAN?TNS_ADMIN=/home/gossan/resources/config</jdbc.default.url>
+                <jdbc.default.username>LECOMXODAR</jdbc.default.username>
+                <jdbc.default.password>LECOMXODAR_072021</jdbc.default.password>
+
+                <!-- MAIMONA -->
+                <jdbc.uno.username>MAIMONA</jdbc.uno.username>
+                <jdbc.uno.password>MAIMONA_072021</jdbc.uno.password>
+
+                <!-- GESINTEL -->
+                <jdbc.dos.username>GESINTEL</jdbc.dos.username>
+                <jdbc.dos.password>GESINTEL_072021</jdbc.dos.password>
+
+                <!-- ENEBRO -->
+                <jdbc.tres.username>ENEBRO</jdbc.tres.username>
+                <jdbc.tres.password>ENEBRO_072021</jdbc.tres.password>
+
+                <!-- REDBLANCA -->
+                <jdbc.cuatro.username>REDBLANCA</jdbc.cuatro.username>
+                <jdbc.cuatro.password>REDBLANCA_072021</jdbc.cuatro.password>
+
+                <!-- WIFIBYTES -->
+                <jdbc.cinco.username>WIFIBYTES</jdbc.cinco.username>
+                <jdbc.cinco.password>WIFIBYTES_072021</jdbc.cinco.password>
+                
+                <!-- SATELVEX -->
+                <jdbc.seis.username>SATELVEX</jdbc.seis.username>
+                <jdbc.seis.password>SATELVEX_072021</jdbc.seis.password>
+                
+
+                <!-- # indica el numero de perfiles habilitados ademas del por defecto, 
+                    si pone un dos están default, uno y dos -->
+                <goss.app.perfiles.conexion.habilitados>6</goss.app.perfiles.conexion.habilitados>
+
+                <!-- huelva video canal -->
+                <goss.app.context.cliente.id>Massmedia</goss.app.context.cliente.id>
+                <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
+
+                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
+                    por tanto se informa con la clave del messages.properties -->
+                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
+
+                <!--logos -->
+                <goss.app.logo.default>img/clientes/logo_wikiker.png</goss.app.logo.default>
+                <goss.app.logo.perfil_uno>img/clientes/logo_wikiker.png</goss.app.logo.perfil_uno>
+                <goss.app.logo.perfil_tres>img/clientes/logo_wikiker.png</goss.app.logo.perfil_tres>
+
+
+                <jdbc.pool.init.conn>0</jdbc.pool.init.conn>
+                <jdbc.pool.min.conn>0</jdbc.pool.min.conn>
+                <jdbc.pool.max.conn>10</jdbc.pool.max.conn>
+
+                <!-- datasources -->
+                <datasource.uno>
+                    <![CDATA[
+                         <bean id="def_dataSourceUno" parent="baseDS" destroy-method="close">
+                            <property name="jdbcUrl" value="jdbc:oracle:thin:@GOSSAN?TNS_ADMIN=/home/gossan/resources/config" />
+                            <property name="username" value="${spring.jdbc.uno.username}" />
+                            <property name="password" value="${spring.jdbc.uno.password}" />
+                        </bean>
+                        <bean id="txm01"
+                                class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
+                                lazy-init="false">
+                                <property name="dataSource" ref="def_dataSourceUno" />
+                        </bean>
+                    ]]>
+                </datasource.uno>
+
+                <datasource.dos>
+                    <![CDATA[
+                    <bean id="def_dataSourceDos" parent="baseDS" destroy-method="close">
+                        <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
+                        <property name="username" value="${spring.jdbc.dos.username}" />
+                        <property name="password" value="${spring.jdbc.dos.password}" />
+                    </bean>
+                    <bean id="txm02"
+                            class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
+                            lazy-init="false">
+                            <property name="dataSource" ref="def_dataSourceDos" />
+                    </bean>
+                    ]]>
+                </datasource.dos>
+                
+                <datasource.tres>
+                    <![CDATA[
+                    <bean id="def_dataSourceTres" parent="baseDS" destroy-method="close">
+                        <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
+                        <property name="username" value="${spring.jdbc.tres.username}" />
+                        <property name="password" value="${spring.jdbc.tres.password}" />
+                    </bean>
+                    <bean id="txm03"
+                            class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
+                            lazy-init="false">
+                            <property name="dataSource" ref="def_dataSourceTres" />
+                    </bean>
+                    ]]>
+                </datasource.tres>
+
+                <datasource.cuatro>
+                    <![CDATA[
+                    <bean id="def_dataSourceCuatro" parent="baseDS" destroy-method="close">
+                        <property name="jdbcUrl" value="jdbc:oracle:thin:@GOSSAN?TNS_ADMIN=/home/gossan/resources/config" />
+                        <property name="username" value="${spring.jdbc.cuatro.username}" />
+                        <property name="password" value="${spring.jdbc.cuatro.password}" />
+                    </bean>
+                    <bean id="txm04"
+                            class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
+                            lazy-init="false">
+                            <property name="dataSource" ref="def_dataSourceCuatro" />
+                    </bean>
+                    ]]>
+                </datasource.cuatro>
+                
+                <datasource.cinco>
+                    <![CDATA[
+                    <bean id="def_dataSourceCinco" parent="baseDS" destroy-method="close">
+                        <property name="jdbcUrl" value="jdbc:oracle:thin:@GOSSAN?TNS_ADMIN=/home/gossan/resources/config" />
+                        <property name="username" value="${spring.jdbc.cinco.username}" />
+                        <property name="password" value="${spring.jdbc.cinco.password}" />
+                    </bean>
+                    <bean id="txm05"
+                            class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
+                            lazy-init="false">
+                            <property name="dataSource" ref="def_dataSourceCinco" />
+                    </bean>
+                    ]]>
+                </datasource.cinco>
+                
+                <datasource.seis>
+                    <![CDATA[
+                    <bean id="def_dataSourceSeis" parent="baseDS" destroy-method="close">
+                        <property name="jdbcUrl" value="jdbc:oracle:thin:@GOSSAN?TNS_ADMIN=/home/gossan/resources/config" />
+                        <property name="username" value="${spring.jdbc.seis.username}" />
+                        <property name="password" value="${spring.jdbc.seis.password}" />
+                    </bean>
+                    <bean id="txm06"
+                            class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
+                            lazy-init="false">
+                            <property name="dataSource" ref="def_dataSourceSeis" />
+                    </bean>
+                    ]]>
+                </datasource.seis>
+                                
+                <!-- sesion factories -->
+                <sqlSession.uno>
+                    <![CDATA[
+                        <bean id="sqlSessionFactoryUno" class="org.mybatis.spring.SqlSessionFactoryBean">
+                            <property name="dataSource" ref="def_dataSourceUno" />
+                            <property name="mapperLocations" value="classpath:es/gossan/gosbilling/mappers/**/*.xml" />
+                            <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+                        </bean>
+                    ]]>
+                </sqlSession.uno>
+
+                <sqlSession.dos>
+                    <![CDATA[
+                        <bean id="sqlSessionFactoryDos" class="org.mybatis.spring.SqlSessionFactoryBean">
+                            <property name="dataSource" ref="def_dataSourceDos" />
+                            <property name="mapperLocations" value="classpath:es/gossan/gosbilling/mappers/**/*.xml" />
+                            <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+                        </bean>
+                    ]]>
+                </sqlSession.dos>
+                
+                <sqlSession.tres>
+                    <![CDATA[
+                        <bean id="sqlSessionFactoryTres" class="org.mybatis.spring.SqlSessionFactoryBean">
+                            <property name="dataSource" ref="def_dataSourceTres" />
+                            <property name="mapperLocations" value="classpath:es/gossan/gosbilling/mappers/**/*.xml" />
+                            <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+                        </bean>
+                    ]]>
+                </sqlSession.tres>
+
+                <sqlSession.cuatro>
+                    <![CDATA[
+                        <bean id="sqlSessionFactoryCuatro" class="org.mybatis.spring.SqlSessionFactoryBean">
+                            <property name="dataSource" ref="def_dataSourceCuatro" />
+                            <property name="mapperLocations" value="classpath:es/gossan/gosbilling/mappers/**/*.xml" />
+                            <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+                        </bean>
+                    ]]>
+                </sqlSession.cuatro>
+
+                <sqlSession.cinco>
+                    <![CDATA[
+                        <bean id="sqlSessionFactoryCinco" class="org.mybatis.spring.SqlSessionFactoryBean">
+                            <property name="dataSource" ref="def_dataSourceCinco" />
+                            <property name="mapperLocations" value="classpath:es/gossan/gosbilling/mappers/**/*.xml" />
+                            <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+                        </bean>
+                    ]]>
+                </sqlSession.cinco>
+                
+                <sqlSession.seis>
+                    <![CDATA[
+                        <bean id="sqlSessionFactorySeis" class="org.mybatis.spring.SqlSessionFactoryBean">
+                            <property name="dataSource" ref="def_dataSourceSeis" />
+                            <property name="mapperLocations" value="classpath:es/gossan/gosbilling/mappers/**/*.xml" />
+                            <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+                        </bean>
+                    ]]>
+                </sqlSession.seis>
+                
+                <goss.app.cliente.email.host>mail.avatel.es</goss.app.cliente.email.host>
+                <goss.app.cliente.email.port>2525</goss.app.cliente.email.port>
+                <goss.app.cliente.email.usr>facturas@avatel.es</goss.app.cliente.email.usr>
+                <goss.app.cliente.email.pass>KL79RagaweQrzP</goss.app.cliente.email.pass>
+                <goss.app.cliente.email.protocolo>smtp</goss.app.cliente.email.protocolo>
+                <goss.app.cliente.email.from>facturas@avatel.es</goss.app.cliente.email.from>
+                <goss.app.cliente.email.from.name>Avatel Norte</goss.app.cliente.email.from.name>
+                <goss.app.cliente.email.reply>facturas@avatel.es</goss.app.cliente.email.reply>
+                
+            </properties>
+        </profile>
 
         <profile>
             <id>massmedia</id>
