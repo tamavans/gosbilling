@@ -636,6 +636,12 @@
                                 url="/user/abonados/atenea/linea-movil.xhtml?cod_cliente=#{cc.attrs.bean.cliente.id}&amp;migrar=#{cc.attrs.bean.id}"
                                 rendered="#{sec:areAllGranted('PROVISION_ATENEA') and ateneaLineMobileAction.isMigrable()}">
                     </p:menuitem>  
+                    
+                    <p:menuitem value="Fix Migrar Atenea * "
+                                url="/user/abonados/atenea/linea-movil.xhtml?cod_cliente=#{cc.attrs.bean.cliente.id}&amp;migrar=#{cc.attrs.bean.id}&amp;fix=true"
+                                rendered="#{sec:areAllGranted('PROVISION_ATENEA') and sec:areAllGranted('EDITAR_ABONADO_ATENEA') and ateneaLineMobileAction.isMigrable()}">
+                    </p:menuitem>  
+                    
                     <p:menuitem value="Cancelar Migrar Atenea"
                                 actionListener="#{ateneaLineMobileAction.cancelMigration()}"
                                 update="#{cc.attrs.updateGeneral}"
