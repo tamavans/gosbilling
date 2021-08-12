@@ -51,6 +51,7 @@ import es.gossan.gosbilling.param.cc.dto.AtributosDTO;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
+import es.gossan.gosbilling.permisos.GosPermisosEnum;
 import es.gossan.gosbilling.provision.pr.business.IServiciosAteneaPRBusiness;
 import es.gossan.it.atenea.AteneaServiceFactory;
 import es.gossan.it.atenea.model.customer.AteneaDocumentType;
@@ -109,6 +110,9 @@ public class AbonadoCrearLineaMovil implements Serializable {
 
     private AbonadosCCDTO subscriberMigra = null;
 
+    private boolean fix = false;
+    private String fixedOrderId = null;
+
     public void init() {
         try {
 
@@ -141,6 +145,9 @@ public class AbonadoCrearLineaMovil implements Serializable {
         if (StringUtils.isNotBlank(migrar)) {
             subscriberMigra = abonadosCCBusiness.findById(new AbonadosCCDTO(Long.parseLong(migrar)));
         }
+
+        String fixParam = JSFUtils.instance.getParameter("fix");
+        fix = StringUtils.isNotBlank(fixParam) && GosPermisosEnum.tienePermiso(GosPermisosEnum.EDITAR_ABONADO_ATENEA);
     }
 
     private void settingCustomer() throws RuleException, BusinessException {
@@ -341,10 +348,17 @@ public class AbonadoCrearLineaMovil implements Serializable {
                 addShareLine(ateneaLine.getSubscribers(), subscriber);
 
                 if (validateConfigurationSubscriber(subscriber) && validateConfigurationAtenea(ateneaLine.getSubscribers())) {
-
-                    createSubscriberAteneaBusiness.create(subscriber, ateneaLine);
+                    if (fix) {
+                        if (StringUtils.isBlank(fixedOrderId))
+                            throw new RuleException(
+                                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "OrderId"));
+                        createSubscriberAteneaBusiness.fixSubscriber(subscriber, fixedOrderId);
+                    } else {
+                        createSubscriberAteneaBusiness.create(subscriber, ateneaLine);
+                    }
                     outcome = new StringBuilder(StaticRed.SERVICIOS_CLIENTE).append(StaticRed.JSF_STATIC_REDIRECT)
                             .append(AttributeEnum.COD_CLIENTE.name().toLowerCase()).append("=").append(customerId).toString();
+
                     JSFUtils.instance.addResponseParam(FinalResponseParamEnum.SUCCESS, Boolean.TRUE);
                 }
             }
@@ -664,6 +678,22 @@ public class AbonadoCrearLineaMovil implements Serializable {
 
     public void setCreateSubscriberAteneaBusiness(CreateSubscriberAteneaBusiness createSubscriberAteneaBusiness) {
         this.createSubscriberAteneaBusiness = createSubscriberAteneaBusiness;
+    }
+
+    public boolean isFix() {
+        return fix;
+    }
+
+    public void setFix(boolean fix) {
+        this.fix = fix;
+    }
+
+    public String getFixedOrderId() {
+        return fixedOrderId;
+    }
+
+    public void setFixedOrderId(String fixedOrderId) {
+        this.fixedOrderId = fixedOrderId;
     }
 
 }

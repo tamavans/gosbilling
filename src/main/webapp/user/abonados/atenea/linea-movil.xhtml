@@ -26,6 +26,14 @@
                     </div>
                 </h:panelGroup>
                 
+                <h:panelGroup id="fixedSection" >
+                    <h:panelGroup rendered="#{abonadoCrearLineaMovil.fix}" 
+                                  layout="block" styleClass="separartor_20 ui-g ui-messages-error ui-corner-all">
+                        <p:outputLabel value="OrderId" styleClass="ui-g-2  resaltar"/>
+                        <p:inputText value="#{abonadoCrearLineaMovil.fixedOrderId}"  maxlength="100" styleClass="ui-g-4" />
+                    </h:panelGroup>
+                </h:panelGroup>
+                        
                 
                 <gos:line-component lineController="#{abonadoCrearLineaMovil.linePrincipal}" 
                     updateOnSelectPackage="@form:additionalLineSection, optServices" />
