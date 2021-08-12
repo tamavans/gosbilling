@@ -149,7 +149,7 @@ public class LineComponent implements Serializable {
         line.getRestrictions().setDisablePremiumEntertainmentNumbers(true);
         line.getRestrictions().setDisablePremiumSms(true);
         line.getRestrictions().setDisableInternationalFordwarding(true);
-        line.getRestrictions().setDisableGlobalRoaming(true);
+        line.getRestrictions().setZonesRoaming(true);
         line.setLimits(new Limits());
         line.getLimits().setSendSmsBehavior(false);
 
