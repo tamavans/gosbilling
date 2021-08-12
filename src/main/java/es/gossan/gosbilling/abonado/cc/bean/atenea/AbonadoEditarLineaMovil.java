@@ -106,7 +106,7 @@ public class AbonadoEditarLineaMovil implements Serializable {
         subscriber = abonadosCCBusiness.findById(new AbonadosCCDTO(codAbonado));
 
         dismissDate = subscriber.getFecBaja();
-        subscriber.setAtributos(abonadoAtributoCCBusiness.find(new AbonadoAtributoCCDTO(new AbonadosCCDTO(codAbonado))));
+        subscriber.setAtributos(abonadoAtributoCCBusiness.obtenerAtributosAbonado(new AbonadoAtributoCCDTO(new AbonadosCCDTO(codAbonado))));
 
         List<AbonadoServicioCCDTO> opcionales = abonadoServicioCCBusiness
                 .obtenerServiciosVigentesAbonados(new AbonadoServicioCCDTO(new AbonadosCCDTO(subscriber.getId())));
