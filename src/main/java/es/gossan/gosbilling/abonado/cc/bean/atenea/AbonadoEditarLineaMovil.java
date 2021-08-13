@@ -84,6 +84,8 @@ public class AbonadoEditarLineaMovil implements Serializable {
     private LineComponent line;
     private List<PaquetesMKDTO> packagesList;
 
+    private PaquetesMKDTO packageOrigin = null;
+
     public void init() {
         try {
             loadSubscriber();
@@ -123,6 +125,9 @@ public class AbonadoEditarLineaMovil implements Serializable {
         } else {
             availablesPrincipalLines = availableSubscriberPrincipaLine();
         }
+
+        packageOrigin = new PaquetesMKDTO(subscriber.getPaquete().getId());
+        packageOrigin.setName(subscriber.getPaquete().getName());
     }
 
     private AbonadoPaqueteRelacionados getFatherRelPackages() throws RuleException, BusinessException {
@@ -172,13 +177,22 @@ public class AbonadoEditarLineaMovil implements Serializable {
 
         packagesList = new ArrayList<>();
         List<PaquetesMKDTO> entityList = paquetesMKBusiness.find(packFilter);
+
+        boolean hasOriginalPackage = false;
         if (entityList != null && !entityList.isEmpty()) {
             for (PaquetesMKDTO item : entityList) {
                 if (!principalPackage.isPresent()
                         || principalPackage.get().getRelPackagesId() != null && principalPackage.get().getRelPackagesId().contains(item.getId())) {
                     packagesList.add(item);
                 }
+                if (!hasOriginalPackage) {
+                    hasOriginalPackage = item.getId().equals(packageOrigin.getId());
+                }
             }
+        }
+
+        if (!hasOriginalPackage) {
+            packagesList.add(packageOrigin);
         }
     }
 
@@ -454,6 +468,10 @@ public class AbonadoEditarLineaMovil implements Serializable {
             logger.debug(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
         }
+    }
+
+    public boolean isActiveUnlik() {
+        return subscriber.getFecBaja() == null && subscriber.getFecInstalacion() != null;
     }
 
     // getter && setter
