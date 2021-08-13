@@ -46,17 +46,11 @@
 					value="${msg['es.gossan.gosbilling.cc.abonado.edit.provision.golix.field.processStatus']}"
 					rendered="#{not empty  cc.attrs.bean.dto.abonadoGolix.processStatus}" />
 				<h:outputText
-					value="${msg['es.gossan.gosbilling.provision.status.in_progress']}"
+					value="${msg['es.gossan.gosbilling.provision.golix.status.reservation_made']}"
 					rendered="#{cc.attrs.bean.dto.abonadoGolix.processStatus eq 0}" />
 				<h:outputText
-					value="${msg['es.gossan.gosbilling.provision.status.rejected']}"
+					value="${msg['es.gossan.gosbilling.provision.golix.status.reservation_confirmed']}"
 					rendered="#{cc.attrs.bean.dto.abonadoGolix.processStatus eq 1}" />
-				<h:outputText
-					value="${msg['es.gossan.gosbilling.provision.status.error']}"
-					rendered="#{cc.attrs.bean.dto.abonadoGolix.processStatus eq 2}" />
-				<h:outputText
-					value="#${msg['es.gossan.gosbilling.provision.status.finished']}"
-					rendered="#{cc.attrs.bean.dto.abonadoGolix.processStatus eq 3}" />
 				
 				<p:outputLabel
 					value="${msg['es.gossan.gosbilling.cc.abonado.edit.provision.golix.field.processStatusDetail']}"
