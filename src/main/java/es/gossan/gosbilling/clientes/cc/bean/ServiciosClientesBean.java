@@ -77,7 +77,6 @@ import es.gossan.gosbilling.abonado.cc.business.IAbonadoObsCCBusiness;
 import es.gossan.gosbilling.abonado.cc.business.IAbonadoServicioCCBusiness;
 import es.gossan.gosbilling.abonado.cc.business.IAbonadosCCBusiness;
 import es.gossan.gosbilling.abonado.cc.business.IPenalizacionAbonadoCCBusiness;
-import es.gossan.gosbilling.abonado.cc.business.atenea.AnularBajaAteneaSubscriberBusiness;
 import es.gossan.gosbilling.abonado.cc.business.atenea.DeleteAteneaSubscriberBusiness;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoArticuloCCDTO;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoAtributoCCDTO;
@@ -194,7 +193,6 @@ public class ServiciosClientesBean extends BasicBean {
     private ITVPlusBusiness tvPlusBusiness;
     private IMasMovilBusiness masMovilBusiness;
     private DeleteAteneaSubscriberBusiness deleteAteneaSubscriberBusiness;
-    private AnularBajaAteneaSubscriberBusiness anularBajaAteneaSubscriberBusiness;
 
 
 
@@ -3116,11 +3114,7 @@ public class ServiciosClientesBean extends BasicBean {
             try {
                 validarOnlyBonificacion(abonado);
                 abonado.setIdProvision(abonado.getPPGID());
-                if (abonado.getCodProvision() != null && abonado.getCodProvision().intValue() == ProvisionEnum.ATENEA.getValue()) { 
-                    anularBajaAteneaSubscriberBusiness.anularBajaAbonado(abonado);
-                } else {
-                    abonadosCCBusiness.anularBajaAbonado(abonado);
-                }
+                abonadosCCBusiness.anularBajaAbonado(abonado);
                 
                 abonado.setFecBaja(null);
                 abonado.setFecHasta(null);
@@ -5278,13 +5272,5 @@ public class ServiciosClientesBean extends BasicBean {
 
     public void setDeleteAteneaSubscriberBusiness(DeleteAteneaSubscriberBusiness deleteAteneaSubscriberBusiness) {
         this.deleteAteneaSubscriberBusiness = deleteAteneaSubscriberBusiness;
-    }
-    
-    public AnularBajaAteneaSubscriberBusiness getAnularBajaAteneaSubscriberBusiness() {
-        return anularBajaAteneaSubscriberBusiness;
-    }
-
-    public void setAnularBajaAteneaSubscriberBusiness(AnularBajaAteneaSubscriberBusiness anularBajaAteneaSubscriberBusiness) {
-        this.anularBajaAteneaSubscriberBusiness = anularBajaAteneaSubscriberBusiness;
     }
 }
