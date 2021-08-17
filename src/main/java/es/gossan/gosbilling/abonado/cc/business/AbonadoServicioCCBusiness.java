@@ -347,12 +347,6 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
             sbi.setCodAbonado(dto.getAbonado().getId());
             sbi.setFecDesde(dto.getFecDesde());
             sbi.setFecHasta(dto.getFecHasta());
-            sbi.setCodServicio(SUSPENSION_ABONADO);
-            sbi.setImpServicio(0d);
-            sbi.setNumCiclosAplicarServicio(null);
-            sbi.setNumContadorDesc(1l);
-            sbi.setNumContadorOrig(1l);
-            sbi.setIndProrrate(0);
             abonadosServicioBIBusiness.altaSuspension(sbi);
         }
 
@@ -831,6 +825,7 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
         } catch (Exception ex) {
             throw new BusinessException(ex.getMessage(), ex);
         }
+        abonadosServicioBIBusiness.eliminarSuspensionesVigenteYFuturas(new AbonadosServicioBIDTO().setCodAbonadoObject(dto.getAbonado().getId()));
     }
 
     @Override
@@ -843,6 +838,8 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
         } catch (Exception ex) {
             throw new BusinessException(ex.getMessage(), ex);
         }
+
+        abonadosServicioBIBusiness.cerrarSuspension(new AbonadosServicioBIDTO().setCodAbonadoObject(dto.getAbonado().getId()));
     }
 
     /**

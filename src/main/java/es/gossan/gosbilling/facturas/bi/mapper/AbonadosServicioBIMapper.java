@@ -58,7 +58,7 @@ public interface AbonadosServicioBIMapper extends BaseMapperInterface<AbonadosSe
      * Comprueba que el servicio exista y no esté en baja
      * 
      * @param dto
-     * @return devuelve un valor mayor que cero si existe y está activo (fec_hasta null ) en otro caso 0
+     * @return devuelve un valor mayor que cero si existe y está activo (fec_h asta null ) en otro caso 0
      * @throws SQLException
      * @throws GossanMapperException
      */
@@ -71,4 +71,9 @@ public interface AbonadosServicioBIMapper extends BaseMapperInterface<AbonadosSe
     void deleteServiciosNoVinculados(AbonadosServicioBIDTO dto) throws SQLException, GossanMapperException;
 
     List<AbonadosServicioBIDTO> findCCMatch(AbonadosServicioBIDTO dto) throws SQLException, GossanMapperException;
+
+    void eliminarSuspensionesVigenteYFuturas(AbonadosServicioBIDTO dto) throws SQLException, GossanMapperException;
+
+    void cerrarSuspension(AbonadosServicioBIDTO dto) throws SQLException, GossanMapperException;
+
 }
