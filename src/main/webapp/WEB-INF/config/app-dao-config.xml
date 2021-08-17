@@ -324,8 +324,8 @@
         <property name="mapperInterface" value="es.gossan.gosbilling.comercial.mk.mapper.PaqueteServicioMKMapper" />
     </bean>
     
-    <bean id="paqueteServicioGolixPRDAO" parent="baseMapper" >
-        <property name="mapperInterface" value="es.gossan.gosbilling.provision.pr.mapper.PaqueteServicioGolixPRMapper" />
+    <bean id="servicioGolixPRDAO" parent="baseMapper" >
+        <property name="mapperInterface" value="es.gossan.gosbilling.provision.pr.mapper.ServicioGolixPRMapper" />
     </bean>
     
     <bean id="servicioPTVMovilPRDAO" parent="baseMapper" >

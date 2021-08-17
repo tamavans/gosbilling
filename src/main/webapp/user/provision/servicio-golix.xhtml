@@ -1,0 +1,219 @@
+<ui:composition template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:sec="http://www.springframework.org/security/tags">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+		<style type="text/css">
+			.selectOneMenuFilter{
+				min-width: max-content !important
+			}
+		</style>
+	
+        <div class="contenido_principal">
+            <h2>${msg['es.gossan.gosbilling.pr.servicio.golix.title']}</h2>
+            
+            <p:growl id="growl" showDetail="true" life="3000" showSummary="false" />
+
+            <h:panelGroup layout="block">            	
+                <h:form id="formTable">
+                    <p:dataTable
+						value="#{servicioGolixBean.list}"
+                    	var="item"
+						emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"
+						widgetVar="servicoGolixTable"
+						paginator="true"
+						rows="25"
+						rowsPerPageTemplate="25,50,75,100"
+						paginatorPosition="bottom"
+                        paginatorTemplate="{CurrentPageReport}  {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                        currentPageReportTemplate="{currentPage}/{totalPages}"
+                        paginatorAlwaysVisible="false"
+                        filteredValue="#{servicioGolixBean.filteredItems}" >
+						
+						<p:column
+							headerText="${msg['es.gossan.gosbilling.pr.servicio.golix.field.servicio']}"
+							styleClass="column_25"
+							sortBy="#{item.servicio.name}"
+							filterBy="#{item.servicio.name}"
+							filterMatchMode="contains">
+							
+							<h:outputText value="#{item.servicio.name}" />
+						</p:column>
+						
+						<p:column
+							autoWidth="false"
+							styleClass="column_25"
+							headerText="${msg['es.gossan.gosbilling.pr.servicio.golix.field.template']}"
+							style="text-align: center;"
+							sortBy="#{item.template}"
+							filterBy="#{item.template}"
+							filterMatchMode="exact">
+							
+							<f:facet name="filter">
+								<p:selectOneMenu onchange="PF('servicoGolixTable').filter()" styleClass="custom-filter">
+									<f:selectItem itemLabel="" itemValue="" noSelectionOption="true" />
+									<f:selectItems
+										value="#{servicioGolixBean.templates}"
+										var="valueTemplate"
+										itemLabel="#{valueTemplate}"
+										itemValue="#{valueTemplate}"/>
+								</p:selectOneMenu>
+							</f:facet>
+							
+							<p:selectOneMenu value="#{item.template}" style="width: calc(100% - 40px)">
+								<f:selectItem itemLabel="" itemValue="" />
+		                       	<f:selectItems
+		                        	value="#{servicioGolixBean.templates}"
+		                        	var="valueTemplate"
+		                        	itemLabel="#{valueTemplate}"
+		                        	itemValue="#{valueTemplate}"/>
+								<p:ajax event="change" process="@this" />
+	                   		</p:selectOneMenu>
+						</p:column>						
+						
+						<p:column
+							styleClass="column_8"
+							headerText="CATV"
+							style="text-align: center;"
+							sortBy="#{item.bCatv}"
+							filterBy="#{item.bCatv}"
+							filterMatchMode="exact">
+							
+							<f:facet name="filter">
+								<p:selectOneMenu onchange="PF('servicoGolixTable').filter()" styleClass="custom-filter selectOneMenuFilter">
+									<f:selectItem itemLabel="" itemValue="" noSelectionOption="true" />
+									<f:selectItem itemLabel="#{msg['es.gossan.core.generic.si']}" itemValue="true" />
+									<f:selectItem itemLabel="#{msg['es.gossan.core.generic.no']}" itemValue="false" />
+								</p:selectOneMenu>
+							</f:facet>
+							
+							<p:selectBooleanCheckbox value="#{item.bCatv}">
+								<p:ajax event="change" process="@this" />
+							</p:selectBooleanCheckbox>
+						</p:column>
+						
+						<p:column
+							styleClass="column_8"
+							headerText="IPTV"
+							style="text-align: center;"
+							sortBy="#{item.bIptv}"
+							filterBy="#{item.bIptv}"
+							filterMatchMode="exact">
+							
+							<f:facet name="filter">
+								<p:selectOneMenu onchange="PF('servicoGolixTable').filter()" styleClass="custom-filter selectOneMenuFilter">
+									<f:selectItem itemLabel="" itemValue="" noSelectionOption="true" />
+									<f:selectItem itemLabel="#{msg['es.gossan.core.generic.si']}" itemValue="true" />
+									<f:selectItem itemLabel="#{msg['es.gossan.core.generic.no']}" itemValue="false" />
+								</p:selectOneMenu>
+							</f:facet>
+							
+							<p:selectBooleanCheckbox value="#{item.bIptv}">
+								<p:ajax event="change" process="@this" />
+							</p:selectBooleanCheckbox>
+						</p:column>
+						
+						<p:column
+							styleClass="column_8"
+							headerText="VOIP"
+							style="text-align: center;"
+							sortBy="#{item.bVoip}"
+							filterBy="#{item.bVoip}"
+							filterMatchMode="exact">
+							
+							<f:facet name="filter">
+								<p:selectOneMenu onchange="PF('servicoGolixTable').filter()" styleClass="custom-filter selectOneMenuFilter">
+									<f:selectItem itemLabel="" itemValue="" noSelectionOption="true" />
+									<f:selectItem itemLabel="#{msg['es.gossan.core.generic.si']}" itemValue="true" />
+									<f:selectItem itemLabel="#{msg['es.gossan.core.generic.no']}" itemValue="false" />
+								</p:selectOneMenu>
+							</f:facet>
+							
+							<p:selectBooleanCheckbox value="#{item.bVoip}">
+								<p:ajax event="change" process="@this" />
+							</p:selectBooleanCheckbox>
+						</p:column>
+						
+						<p:column
+							styleClass="column_8"
+							headerText="Custom 1"
+							style="text-align: center;"
+							sortBy="#{item.bCustom1}"
+							filterBy="#{item.bCustom1}"
+							filterMatchMode="exact">
+							
+							<f:facet name="filter">
+								<p:selectOneMenu onchange="PF('servicoGolixTable').filter()" styleClass="custom-filter selectOneMenuFilter">
+									<f:selectItem itemLabel="" itemValue="" noSelectionOption="true" />
+									<f:selectItem itemLabel="#{msg['es.gossan.core.generic.si']}" itemValue="true" />
+									<f:selectItem itemLabel="#{msg['es.gossan.core.generic.no']}" itemValue="false" />
+								</p:selectOneMenu>
+							</f:facet>
+							
+							<p:selectBooleanCheckbox value="#{item.bCustom1}">
+								<p:ajax event="change" process="@this" />
+							</p:selectBooleanCheckbox>
+						</p:column>
+						
+						<p:column
+							styleClass="column_8"
+							headerText="Custom 2"
+							style="text-align: center;"
+							sortBy="#{item.bCustom2}"
+							filterBy="#{item.bCustom2}"
+							filterMatchMode="exact">
+							
+							<f:facet name="filter">
+								<p:selectOneMenu onchange="PF('servicoGolixTable').filter()" styleClass="custom-filter selectOneMenuFilter">
+									<f:selectItem itemLabel="" itemValue="" noSelectionOption="true" />
+									<f:selectItem itemLabel="#{msg['es.gossan.core.generic.si']}" itemValue="true" />
+									<f:selectItem itemLabel="#{msg['es.gossan.core.generic.no']}" itemValue="false" />
+								</p:selectOneMenu>
+							</f:facet>
+							
+							<p:selectBooleanCheckbox value="#{item.bCustom2}">
+								<p:ajax event="change" process="@this" />
+							</p:selectBooleanCheckbox>
+						</p:column>
+						
+						<p:column
+							styleClass="column_8"
+							headerText="Custom 3"
+							style="text-align: center;"
+							sortBy="#{item.bCustom3}"
+							filterBy="#{item.bCustom3}"
+							filterMatchMode="exact">
+							
+							<f:facet name="filter">
+								<p:selectOneMenu onchange="PF('servicoGolixTable').filter()" styleClass="custom-filter selectOneMenuFilter">
+									<f:selectItem itemLabel="" itemValue="" noSelectionOption="true" />
+									<f:selectItem itemLabel="#{msg['es.gossan.core.generic.si']}" itemValue="true" />
+									<f:selectItem itemLabel="#{msg['es.gossan.core.generic.no']}" itemValue="false" />
+								</p:selectOneMenu>
+							</f:facet>
+							
+							<p:selectBooleanCheckbox value="#{item.bCustom3}">
+								<p:ajax event="change" process="@this" />
+							</p:selectBooleanCheckbox>
+						</p:column>
+                    </p:dataTable>   
+
+					<h:panelGroup layout="block" style="width: 100%;">
+                        <h:panelGroup layout="block" styleClass="botonera">
+                            <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}"
+                                    actionListener="#{servicioGolixBean.guardar}"
+                                    process="@form" 
+                                    update=":growl"
+                                    icon="ui-icon-plus" />
+                        </h:panelGroup>
+                    </h:panelGroup>
+                </h:form>
+            </h:panelGroup>
+        </div>
+    </ui:define>
+</ui:composition>

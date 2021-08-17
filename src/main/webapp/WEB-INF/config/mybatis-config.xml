@@ -228,7 +228,7 @@
         <typeAlias type="es.gossan.gosbilling.provision.pr.dto.EjecucionesPRDTO"            alias="EjecucionesPRDTO" />
         <typeAlias type="es.gossan.gosbilling.provision.pr.dto.MikrokitConnPRDTO"           alias="MikrokitConnPRDTO" />
         <typeAlias type="es.gossan.gosbilling.provision.pr.dto.AccionesProgramadasPRDTO"    alias="AccionesProgramadasPRDTO" />
-        <typeAlias type="es.gossan.gosbilling.provision.pr.dto.PaqueteServicioGolixPRDTO"   alias="PaqueteServicioGolixPRDTO" />
+        <typeAlias type="es.gossan.gosbilling.provision.pr.dto.ServicioGolixPRDTO"          alias="ServicioGolixPRDTO" />
         <typeAlias type="es.gossan.gosbilling.provision.pr.dto.ServicioPTVMovilPRDTO"       alias="ServicioPTVMovilPRDTO" />
         <typeAlias type="es.gossan.gosbilling.provision.pr.dto.ServicioPTVFijoPRDTO"        alias="ServicioPTVFijoPRDTO" />
         <typeAlias type="es.gossan.gosbilling.provision.pr.dto.ServicioPTVFtthPRDTO"        alias="ServicioPTVFtthPRDTO" />

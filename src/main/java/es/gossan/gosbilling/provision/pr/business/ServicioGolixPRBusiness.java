@@ -11,12 +11,11 @@ import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.BusinessInternalException;
 import es.gossan.core.business.exception.RuleException;
-import es.gossan.gosbilling.provision.pr.dto.PaqueteServicioGolixPRDTO;
-import es.gossan.gosbilling.provision.pr.mapper.PaqueteServicioGolixPRMapper;
+import es.gossan.gosbilling.provision.pr.dto.ServicioGolixPRDTO;
+import es.gossan.gosbilling.provision.pr.mapper.ServicioGolixPRMapper;
 
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
-public class PaqueteServicioGolixPRBusiness extends AdapterBasicBusiness<PaqueteServicioGolixPRDTO, PaqueteServicioGolixPRMapper>
-        implements IPaqueteServicioGolixPRBusiness {
+public class ServicioGolixPRBusiness extends AdapterBasicBusiness<ServicioGolixPRDTO, ServicioGolixPRMapper> implements IServicioGolixPRBusiness {
 
     /**
      * 
@@ -29,11 +28,7 @@ public class PaqueteServicioGolixPRBusiness extends AdapterBasicBusiness<Paquete
 
     }
 
-    private void validar(PaqueteServicioGolixPRDTO dto) throws BusinessException {
-        if (dto.getPaquete() == null || dto.getPaquete().getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Indique el paquete");
-        }
-
+    private void validar(ServicioGolixPRDTO dto) throws BusinessException {
         if (dto.getServicio() == null || dto.getServicio().getId() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Indique el servicio");
         }
@@ -46,14 +41,14 @@ public class PaqueteServicioGolixPRBusiness extends AdapterBasicBusiness<Paquete
     }
 
     @Override
-    protected void beforeCreate(PaqueteServicioGolixPRDTO dto) throws RuleException, BusinessException {
+    protected void beforeCreate(ServicioGolixPRDTO dto) throws RuleException, BusinessException {
         super.beforeCreate(dto);
 
         validar(dto);
     }
 
     @Override
-    protected void beforeModify(PaqueteServicioGolixPRDTO dto) throws RuleException, BusinessException {
+    protected void beforeModify(ServicioGolixPRDTO dto) throws RuleException, BusinessException {
         super.beforeModify(dto);
 
         validar(dto);
@@ -61,9 +56,9 @@ public class PaqueteServicioGolixPRBusiness extends AdapterBasicBusiness<Paquete
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void modifyAll(List<PaqueteServicioGolixPRDTO> dto) throws BusinessException, RuleException {
+    public void modifyAll(List<ServicioGolixPRDTO> dto) throws BusinessException, RuleException {
         if (dto != null && !dto.isEmpty()) {
-            for (PaqueteServicioGolixPRDTO item : dto) {
+            for (ServicioGolixPRDTO item : dto) {
                 modify(item);
             }
         }
@@ -71,10 +66,20 @@ public class PaqueteServicioGolixPRBusiness extends AdapterBasicBusiness<Paquete
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void createAll(List<PaqueteServicioGolixPRDTO> dto) throws BusinessException, RuleException {
+    public void createAll(List<ServicioGolixPRDTO> dto) throws BusinessException, RuleException {
         if (dto != null && !dto.isEmpty()) {
-            for (PaqueteServicioGolixPRDTO item : dto) {
+            for (ServicioGolixPRDTO item : dto) {
                 create(item);
+            }
+        }
+    }
+
+    @Override
+    @Transactional(rollbackFor = BusinessInternalException.class)
+    public void deleteAll(List<ServicioGolixPRDTO> dto) throws BusinessException, RuleException {
+        if (dto != null && !dto.isEmpty()) {
+            for (ServicioGolixPRDTO item : dto) {
+                delete(item);
             }
         }
     }

@@ -1,17 +1,17 @@
 package es.gossan.gosbilling.provision.pr.dto;
 
+import java.util.Objects;
+
 import es.gossan.core.dto.BasicDTO;
-import es.gossan.gosbilling.comercial.mk.dto.PaquetesMKDTO;
 import es.gossan.gosbilling.comercial.mk.dto.ServiciosMKDTO;
 
-public class PaqueteServicioGolixPRDTO extends BasicDTO {
+public class ServicioGolixPRDTO extends BasicDTO {
 
     /**
      * 
      */
     private static final long serialVersionUID = 5444999725986639035L;
 
-    private PaquetesMKDTO paquete;
     private ServiciosMKDTO servicio;
     private String template;
     private Integer voip;
@@ -21,12 +21,27 @@ public class PaqueteServicioGolixPRDTO extends BasicDTO {
     private Integer custom2;
     private Integer custom3;
 
-    public PaquetesMKDTO getPaquete() {
-        return paquete;
-    }
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
 
-    public void setPaquete(PaquetesMKDTO paquete) {
-        this.paquete = paquete;
+        if (obj == null || getClass() != obj.getClass()) {
+            return false;
+        }
+
+        ServicioGolixPRDTO fobj = (ServicioGolixPRDTO) obj;
+
+        return Objects.equals(servicio.getId(), fobj.getServicio().getId()) // Dado que ServiciosMKDTO no tiene implementado equals comparamos sólo
+                                                                            // el id
+                && Objects.equals(template, fobj.getTemplate()) //
+                && Objects.equals(voip, fobj.getVoip()) //
+                && Objects.equals(iptv, fobj.getIptv()) //
+                && Objects.equals(catv, fobj.getCatv()) //
+                && Objects.equals(custom1, fobj.getCustom1()) //
+                && Objects.equals(custom2, fobj.getCustom2()) //
+                && Objects.equals(custom3, fobj.getCustom3());
     }
 
     public ServiciosMKDTO getServicio() {
@@ -130,7 +145,7 @@ public class PaqueteServicioGolixPRDTO extends BasicDTO {
     }
 
     public void setbCustom2(boolean custom2) {
-        this.custom1 = Boolean.TRUE.equals(custom2) ? 1 : 0;
+        this.custom2 = Boolean.TRUE.equals(custom2) ? 1 : 0;
     }
 
     public boolean getbCustom3() {

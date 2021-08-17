@@ -103,7 +103,7 @@
         <sec:intercept-url pattern="/user/provision/provision-ont-krill.xhtml"           access="hasRole('KRILL')" />
         <sec:intercept-url pattern="/user/provision/provision-calix.xhtml"               access="hasRole('CALIX')" />
         <sec:intercept-url pattern="/user/provision/provision-abonado.xhtml"             access="hasRole('PROVISION_SFVIEW')" />
-        <sec:intercept-url pattern="/user/provision/paquete-servicio-golix.xhtml"        access="hasRole('GESTION_SERVICIOS_GOLIX')" />
+        <sec:intercept-url pattern="/user/provision/servicio-golix.xhtml"                access="hasRole('GESTION_SERVICIOS_GOLIX')" />
         <sec:intercept-url pattern="/user/provision/servicios-ptv-fijo.xhtml"        	 access="hasRole('GESTION_SERVICIOS_PTV_FIJO')" />
         <sec:intercept-url pattern="/user/provision/servicios-ptv-movil.xhtml"           access="hasRole('GESTION_SERVICIOS_PTV_MOVIL')" />
         <sec:intercept-url pattern="/user/provision/servicios-ptv-ftth.xhtml"            access="hasRole('GESTION_SERVICIOS_PTV_FTTH')" />

@@ -500,9 +500,9 @@
             <property name="serviciosMKBusiness" ref="serviciosMKBusiness" />
     </bean>
     
-    <bean id="paqueteServicioGolixPRBusiness" class="es.gossan.gosbilling.provision.pr.business.PaqueteServicioGolixPRBusiness" 
+    <bean id="servicioGolixPRBusiness" class="es.gossan.gosbilling.provision.pr.business.ServicioGolixPRBusiness" 
              scope="prototype" init-method="init">
-            <property name="dao" ref="paqueteServicioGolixPRDAO" />
+            <property name="dao" ref="servicioGolixPRDAO" />
     </bean>
     
     <bean id="servicioPTVMovilPRBusiness" class="es.gossan.gosbilling.provision.pr.business.ServicioPTVMovilPRBusiness" 

@@ -1728,10 +1728,9 @@
        <property name="paqueteCategoriaClienteMKBusiness"   ref="paqueteCategoriaClienteMKBusiness"/>
     </bean>
     
-    <bean class="es.gossan.gosbilling.provision.pr.bean.PaqueteServicioGolixBean" id="paqueteServicioGolixBean" init-method="init" scope="view">
-       <property name="paqueteServicioGolixPRBusiness"        ref="paqueteServicioGolixPRBusiness"/>
-       <property name="paquetesMKBusiness"                  ref="paquetesMKBusiness"/>
-       <property name="paqueteServicioMKBusiness"            ref="paqueteServicioMKBusiness"/>
+    <bean class="es.gossan.gosbilling.provision.pr.bean.ServicioGolixBean" id="servicioGolixBean" init-method="init" scope="view">
+       <property name="servicioGolixPRBusiness"              ref="servicioGolixPRBusiness"/>
+       <property name="serviciosMKBusiness"                  ref="serviciosMKBusiness"/>
        <property name="golixBusiness"                        ref="golixBusiness"/>
     </bean>
     
