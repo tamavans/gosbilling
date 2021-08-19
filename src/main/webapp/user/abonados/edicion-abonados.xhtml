@@ -29,7 +29,7 @@
                     </h:panelGroup>
                 </h:panelGrid>
                 <h:panelGrid columns="2" rendered="#{editarAbonado.father != null}">
-                    <h:outputText value="${msg['es.gossan.gosbilling.cc.abonado.edit.abono.field.father']}" />
+                    <h:outputText value="${msg['es.gossan.gosbilling.cc.abonado.edit.abono.field.father']}:" />
                     <p:commandLink action="#{'/user/abonados/edicion-abonados?faces-redirect=true&amp;id='.concat(editarAbonado.father.id)}" immediate="true" >
                         <h:outputText value="#{editarAbonado.father.txtTerminal}" />
                     </p:commandLink>
@@ -169,6 +169,20 @@
                                     itemLabel=""
                                     itemValue="" />  
                                 <f:selectItems value="#{editarAbonado.comerciales}" />  
+                             </p:selectOneMenu>
+                             
+                             <p:outputLabel
+                             	for="cListFathers"
+                             	value="${msg['es.gossan.gosbilling.cc.abonado.edit.abono.field.father']}" 
+                                rendered="#{not empty editarAbonado.listFather}" />
+                             <p:selectOneMenu
+                             	id="cListFathers"
+                             	value="#{editarAbonado.dto.codAbonadoPadre}"
+                             	styleClass="width_combo_force"
+                                disabled="#{editarAbonado.readOnly}"
+                                rendered="#{not empty editarAbonado.listFather}" >
+                                <f:selectItem itemLabel="" itemValue="" />  
+                                <f:selectItems value="#{editarAbonado.listFather}" var="ele" itemLabel="#{ele.txtTerminal}" itemValue="#{ele.id}" />  
                              </p:selectOneMenu>
                         </p:panelGrid>
                         

@@ -13,6 +13,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 import javax.faces.application.FacesMessage;
@@ -245,6 +246,7 @@ public class EditarAbonadoBean extends BasicBean {
 
     private boolean readOnly = false;
 
+    private List<AbonadosCCDTO> listFather;
     private AbonadosCCDTO father;
 
     @Override
@@ -420,20 +422,22 @@ public class EditarAbonadoBean extends BasicBean {
                         articuloTelefono = new AbonadoArticuloCCDTO();
                     l = null;
                 }
-                
-                if (dto.getCodProvision() != null && dto.getCodProvision() == ProvisionEnum.ATENEA.getValue() && !GosPermisosEnum.tienePermiso(GosPermisosEnum.EDITAR_ABONADO_ATENEA) ){
+
+                if (dto.getCodProvision() != null && dto.getCodProvision() == ProvisionEnum.ATENEA.getValue()
+                        && !GosPermisosEnum.tienePermiso(GosPermisosEnum.EDITAR_ABONADO_ATENEA)) {
                     FacesContext fContext = FacesContext.getCurrentInstance();
                     ExternalContext extContext = fContext.getExternalContext();
                     try {
                         StringBuilder url = new StringBuilder(StaticRed.EDITAR_ABONADO_ATENEA).append(StaticRed.HTTP_STATIC_REDIRECT)
                                 .append(AttributeEnum.COD_ABONADO.name().toLowerCase()).append("=").append(dto.getId());
-                        extContext.redirect(extContext.getRequestContextPath() + url.toString() );
+                        extContext.redirect(extContext.getRequestContextPath() + url.toString());
                     } catch (IOException e) {
                         dto = null;
                         logger.error(e.getMessage(), e);
-                        FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, e.getMessage()));
-                    } 
-                }else {
+                        FacesContext.getCurrentInstance().addMessage(null,
+                                new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, e.getMessage()));
+                    }
+                } else {
                     if (dto.getTecnologia() == null) {
                         dto.setTecnologia(new TecnologiaGEDTO());
                     }
@@ -472,9 +476,6 @@ public class EditarAbonadoBean extends BasicBean {
                     }
                 }
 
-             
-
-              
             } else {
                 dto = null;
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
@@ -508,6 +509,8 @@ public class EditarAbonadoBean extends BasicBean {
             if (zonaDefault != null)
                 Collections.sort(zonaDefault, AbonadoAttributoComparator.instance);
 
+            loadListAbonadosPadres();
+
             settingReadOnly();
         } catch (BusinessException e) {
             dto = null;
@@ -519,6 +522,28 @@ public class EditarAbonadoBean extends BasicBean {
             logger.debug(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, e.getMessage()));
         }
+    }
+
+    private void loadListAbonadosPadres() throws BusinessException, RuleException {
+        AbonadosCCDTO abonado = new AbonadosCCDTO();
+        abonado.setCliente(new ClienteCCDTO(dto.getCliente().getId()));
+
+        List<AbonadosCCDTO> listAbonados = abonadosCCBusiness.find(abonado);
+
+        listFather = new ArrayList<>();
+
+        for (AbonadosCCDTO abonadoLoop : listAbonados) {
+            if (!(Objects.equals(abonadoLoop.getId(), dto.getId()) || abonadoLoop.getFecBaja() != null)) {
+                listFather.add(abonadoLoop);
+            }
+        }
+
+        Collections.sort(listFather, new Comparator<AbonadosCCDTO>() {
+            @Override
+            public int compare(AbonadosCCDTO abonado1, AbonadosCCDTO abonado2) {
+                return abonado1.getTxtTerminal().compareToIgnoreCase(abonado2.getTxtTerminal());
+            }
+        });
     }
 
     private void addAtribute(AbonadoAtributoCCDTO item) {
@@ -2925,6 +2950,14 @@ public class EditarAbonadoBean extends BasicBean {
 
     public void setManagerDireccionGolix(ManagerDireccionGolixBean managerDireccionGolix) {
         this.managerDireccionGolix = managerDireccionGolix;
+    }
+
+    public List<AbonadosCCDTO> getListFather() {
+        return listFather;
+    }
+
+    public void setListFather(List<AbonadosCCDTO> listFather) {
+        this.listFather = listFather;
     }
 
 }
