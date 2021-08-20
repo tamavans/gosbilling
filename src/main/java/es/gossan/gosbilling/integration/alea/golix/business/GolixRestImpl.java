@@ -8,16 +8,19 @@ import org.apache.commons.lang3.StringUtils;
 
 import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
+import es.gossan.core.business.exception.RuleException;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
 import es.gossan.gosbilling.integration.alea.golix.connector.GolixConnector;
 import es.gossan.it.golix.client.ApiException;
 import es.gossan.it.golix.client.api.ControlerJsonUsarSiempreEnOrdenCorrectoProvinciaPoblacionTipoviaCalleNumerosUnidadApi;
 import es.gossan.it.golix.client.api.ControllerRestClienteApi;
+import es.gossan.it.golix.client.api.ControllerRestFelixApi;
 import es.gossan.it.golix.client.api.ControllerRestOrquestadorApi;
 import es.gossan.it.golix.client.model.CadenaId;
 import es.gossan.it.golix.client.model.Cliente;
 import es.gossan.it.golix.client.model.ClienteDTO;
 import es.gossan.it.golix.client.model.DeviceConfiguration;
+import es.gossan.it.golix.client.model.ProductPackageTemplateDTO;
 
 public class GolixRestImpl implements Serializable, IGolixBusiness {
 
@@ -32,6 +35,7 @@ public class GolixRestImpl implements Serializable, IGolixBusiness {
     private ControllerRestOrquestadorApi controllerRestOrquestadorApi;
     private ControlerJsonUsarSiempreEnOrdenCorrectoProvinciaPoblacionTipoviaCalleNumerosUnidadApi controlerJsonUsarSiempreEnOrdenCorrectoProvinciaPoblacionTipoviaCalleNumerosUnidadApi;
     private ControllerRestClienteApi controllerRestClienteApi;
+    private ControllerRestFelixApi controllerRestFelixApi;
 
     public void init() {
         if (golixConnector != null) {
@@ -46,6 +50,10 @@ public class GolixRestImpl implements Serializable, IGolixBusiness {
             controllerRestClienteApi.getApiClient().setApiKey(golixConnector.getToken());
             controllerRestClienteApi.getApiClient().setBasePath(golixConnector.getUrl());
             controllerRestClienteApi.getApiClient().setVerifyingSsl(false);
+
+            controllerRestFelixApi.getApiClient().setApiKey(golixConnector.getToken());
+            controllerRestFelixApi.getApiClient().setBasePath(golixConnector.getUrl());
+            controllerRestFelixApi.getApiClient().setVerifyingSsl(false);
         }
     }
 
@@ -169,7 +177,7 @@ public class GolixRestImpl implements Serializable, IGolixBusiness {
     }
 
     @Override
-    public Cliente confirmarReserva(DeviceConfiguration deviceConfiguration) throws BusinessException {
+    public Cliente confirmarReserva(DeviceConfiguration deviceConfiguration) throws BusinessException, RuleException {
         try {
             if (golixConnector != null) {
                 return controllerRestOrquestadorApi.altaReservaUsingPOST(deviceConfiguration);
@@ -177,20 +185,20 @@ public class GolixRestImpl implements Serializable, IGolixBusiness {
 
             return null;
         } catch (ApiException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e.getResponseBody());
+            throw new RuleException(e.getResponseBody());
         } catch (Exception e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
         }
     }
 
     @Override
-    public void cancelarReserva(Integer clienteId) throws BusinessException {
+    public void cancelarReserva(Integer clienteId) throws BusinessException, RuleException {
         try {
             if (golixConnector != null) {
                 controllerRestOrquestadorApi.cancelarReservaUsingPOST(clienteId.toString());
             }
         } catch (ApiException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e.getResponseBody());
+            throw new RuleException(e.getResponseBody());
         } catch (Exception e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
         }
@@ -204,6 +212,41 @@ public class GolixRestImpl implements Serializable, IGolixBusiness {
             }
 
             return Collections.emptyList();
+        } catch (ApiException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e.getResponseBody());
+        } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        }
+    }
+
+    @Override
+    public void origitalTemplate(Cliente cliente) throws BusinessException {
+        try {
+            if (golixConnector != null) {
+                controllerRestOrquestadorApi.originalTemplateUsingPOST(cliente, cliente.getOpTemplate());
+            }
+        } catch (ApiException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e.getResponseBody());
+        } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        }
+    }
+
+    @Override
+    public Cliente obtenerCliente(Integer id) throws BusinessException {
+        try {
+            return controllerRestClienteApi.obtenerClienteUsingGET(id);
+        } catch (ApiException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e.getResponseBody());
+        } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        }
+    }
+
+    @Override
+    public List<ProductPackageTemplateDTO> felixProductPackageTemplate() throws BusinessException {
+        try {
+            return controllerRestFelixApi.obtenerProductPackageTemplateUsingGET();
         } catch (ApiException e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e.getResponseBody());
         } catch (Exception e) {
@@ -226,5 +269,9 @@ public class GolixRestImpl implements Serializable, IGolixBusiness {
 
     public void setControllerRestClienteApi(ControllerRestClienteApi controllerRestClienteApi) {
         this.controllerRestClienteApi = controllerRestClienteApi;
+    }
+
+    public void setControllerRestFelixApi(ControllerRestFelixApi controllerRestFelixApi) {
+        this.controllerRestFelixApi = controllerRestFelixApi;
     }
 }

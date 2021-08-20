@@ -1497,12 +1497,14 @@
     <bean id="golixControllerRestOrquestadorApi" class="es.gossan.it.golix.client.api.ControllerRestOrquestadorApi" scope="prototype" />
     <bean id="golixControlerJsonUsarSiempreEnOrdenCorrectoProvinciaPoblacionTipoviaCalleNumerosUnidadApi" class="es.gossan.it.golix.client.api.ControlerJsonUsarSiempreEnOrdenCorrectoProvinciaPoblacionTipoviaCalleNumerosUnidadApi" scope="prototype" />
     <bean id="golixControllerRestClienteApi" class="es.gossan.it.golix.client.api.ControllerRestClienteApi" scope="prototype" />
+    <bean id="golixControllerRestFelixApi" class="es.gossan.it.golix.client.api.ControllerRestFelixApi" scope="prototype" />
     
     <bean id="golixBusiness" class="es.gossan.gosbilling.integration.alea.golix.business.GolixRestImpl" init-method="init" scope="prototype"> 
         <property name="golixConnector" ref="golixConnector" />
         <property name="controllerRestOrquestadorApi" ref="golixControllerRestOrquestadorApi" />
         <property name="controlerJsonUsarSiempreEnOrdenCorrectoProvinciaPoblacionTipoviaCalleNumerosUnidadApi" ref="golixControlerJsonUsarSiempreEnOrdenCorrectoProvinciaPoblacionTipoviaCalleNumerosUnidadApi" />
         <property name="controllerRestClienteApi" ref="golixControllerRestClienteApi" />
+        <property name="controllerRestFelixApi" ref="golixControllerRestFelixApi" />
     </bean>
     
     <bean id="serviciosAteneaPRBusiness" class="es.gossan.gosbilling.provision.pr.business.ServiciosAteneaPRBusiness" init-method="init" scope="prototype">

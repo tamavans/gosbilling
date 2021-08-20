@@ -817,6 +817,19 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
+    public List<AbonadoServicioCCDTO> findRequiredServices(AbonadoServicioCCDTO dto) throws BusinessException {
+        if (dto == null || dto.getAbonado() == null || dto.getAbonado().getId() == null) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
+        }
+        try {
+            return getDao().findRequiredServices(dto);
+        } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        }
+    }
+
+    @Override
+    @Transactional(rollbackFor = BusinessInternalException.class)
     public void eliminarSuspensionesVigenteYFuturas(AbonadoServicioCCDTO dto) throws BusinessException {
         if (dto == null || dto.getAbonado() == null || dto.getAbonado().getId() == null)
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan datos");

@@ -1895,7 +1895,10 @@
     </bean>
     
     <bean class="es.gossan.gosbilling.abonado.cc.bean.AbonadoMenuGolixBean" id="abonadoMenuGolixBean" init-method="init" scope="view">
-		<property name="golixBusiness"		ref="golixBusiness" />
+		<property name="golixBusiness"					ref="golixBusiness" />
+		<property name="abonadosCCBusiness"				ref="abonadosCCBusiness" />
+		<property name="servicioGolixPRBusiness"		ref="servicioGolixPRBusiness" />
+		<property name="abonadoServicioCCBusiness"		ref="abonadoServicioCCBusiness" />
     </bean>
     
 </beans>

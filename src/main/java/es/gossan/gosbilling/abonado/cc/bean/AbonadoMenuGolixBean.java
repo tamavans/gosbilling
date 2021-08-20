@@ -1,6 +1,9 @@
 package es.gossan.gosbilling.abonado.cc.bean;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.faces.application.FacesMessage;
 import javax.faces.context.FacesContext;
@@ -9,16 +12,25 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
 import es.gossan.core.bean.BasicBean;
+import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
+import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
+import es.gossan.gosbilling.abonado.cc.business.IAbonadoServicioCCBusiness;
+import es.gossan.gosbilling.abonado.cc.business.IAbonadosCCBusiness;
+import es.gossan.gosbilling.abonado.cc.dto.AbonadoServicioCCDTO;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadosSClientesDTO;
 import es.gossan.gosbilling.integration.alea.golix.business.IGolixBusiness;
+import es.gossan.gosbilling.provision.pr.business.IServicioGolixPRBusiness;
+import es.gossan.gosbilling.provision.pr.dto.ServicioGolixPRDTO;
 import es.gossan.it.golix.client.model.Cliente;
 import es.gossan.it.golix.client.model.ClienteDTO;
 import es.gossan.it.golix.client.model.DeviceConfiguration;
+import es.gossan.it.golix.client.model.LineDTO;
+import es.gossan.it.golix.client.model.ProductPackageTemplateDTO;
 
 public final class AbonadoMenuGolixBean extends BasicBean {
 
@@ -28,7 +40,12 @@ public final class AbonadoMenuGolixBean extends BasicBean {
     private static final long serialVersionUID = -8868950529257737717L;
     private static Logger logger = Logger.getLogger(AbonadoMenuGolixBean.class);
 
+    private static final String TECHNOLOGY_VOIP = "VOIP";
+
     private IGolixBusiness golixBusiness;
+    private IAbonadosCCBusiness abonadosCCBusiness;
+    private IServicioGolixPRBusiness servicioGolixPRBusiness;
+    private IAbonadoServicioCCBusiness abonadoServicioCCBusiness;
 
     private AbonadoMenuGolixBean() {
 
@@ -56,14 +73,73 @@ public final class AbonadoMenuGolixBean extends BasicBean {
             List<Cliente> listCliente = golixBusiness.buscarCliente(cliente);
 
             if (listCliente == null || listCliente.isEmpty()) {
-                throw new RuleException("No se ha encontrado el cliente en Golix");
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "No se ha encontrado el cliente en Golix");
             }
 
             if (listCliente.size() > 1) {
-                throw new RuleException("Se ha econtrado más de un cliente en Golix para el mismo identificador");
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+                        "Se ha econtrado más de un cliente en Golix para el mismo identificador");
             }
 
             DeviceConfiguration deviceConfiguration = new DeviceConfiguration();
+            ServicioGolixPRDTO servicioGolix = null;
+
+            Map<Long, ServicioGolixPRDTO> serviciosDisponibles = mapServicioGolix();
+
+            List<AbonadoServicioCCDTO> listAbonadoServicios = serviciosVigentesObligatoriosYOpcionales(abonado.getId());
+
+            for (AbonadoServicioCCDTO servicioContratadoLoop : listAbonadoServicios) {
+                if (serviciosDisponibles.containsKey(servicioContratadoLoop.getServicio().getId())) {
+                    servicioGolix = serviciosDisponibles.get(servicioContratadoLoop.getServicio().getId());
+                }
+            }
+
+            if (servicioGolix == null) {
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+                        "Servicio Golix no encontrado para el abonado " + abonado.getId());
+            }
+
+            if (servicioGolix.getbVoip()) {
+                List<AbonadosCCDTO> listAbonadosChilds = abonadosCCBusiness.getChilds(abonado);
+
+                if (listAbonadosChilds.isEmpty()) {
+                    throw new RuleException("Tiene que crear los abonados de telefonía que corresponda asociados a este abonado");
+                } else {
+                    deviceConfiguration.setVoip(true);
+                    deviceConfiguration.setLinesVoip(new ArrayList<>());
+
+                    List<ProductPackageTemplateDTO> listPlantillasVoip = plantillasVoip();
+                    ProductPackageTemplateDTO plantillaVoip = null;
+
+                    for (ProductPackageTemplateDTO plantillaVoipLoop : listPlantillasVoip) {
+                        if (plantillaVoipLoop.getNumberOfLines().equals(listAbonadosChilds.size())) {
+                            plantillaVoip = plantillaVoipLoop;
+                            break;
+                        }
+                    }
+
+                    if (plantillaVoip == null) {
+                        throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+                                "No se ha encontrado la plantilla Voip para el abonado " + abonado.getId());
+                    }
+
+                    deviceConfiguration.setVoipTemplate(plantillaVoip.getId());
+
+                    LineDTO linea;
+
+                    for (AbonadosCCDTO abonadoLoop : listAbonadosChilds) {
+                        if (!UtilsEnum.instance.esTelefonoFijo(abonadoLoop.getTxtTerminal()))
+                            throw new RuleException(
+                                    "El identificador de abonado " + abonadoLoop.getTxtTerminal() + " no es un número de teléfono fijo");
+
+                        linea = new LineDTO();
+                        linea.setCli(abonadoLoop.getTxtTerminal());
+                        linea.setDialContext(null); // En la web de golix indica que es obligatorio
+
+                        deviceConfiguration.getLinesVoip().add(linea);
+                    }
+                }
+            }
 
             deviceConfiguration.setCliente(listCliente.get(0));
 
@@ -114,8 +190,61 @@ public final class AbonadoMenuGolixBean extends BasicBean {
         }
     }
 
+    private List<ProductPackageTemplateDTO> plantillasVoip() throws BusinessException {
+        List<ProductPackageTemplateDTO> listPlantillas = golixBusiness.felixProductPackageTemplate();
+        List<ProductPackageTemplateDTO> listPlantillasVoip = new ArrayList<>();
+
+        for (ProductPackageTemplateDTO plantillaLoop : listPlantillas) {
+            if (StringUtils.equalsIgnoreCase(TECHNOLOGY_VOIP, plantillaLoop.getTechnology())) {
+                listPlantillasVoip.add(plantillaLoop);
+            }
+        }
+
+        return listPlantillasVoip;
+    }
+
+    private Map<Long, ServicioGolixPRDTO> mapServicioGolix() throws BusinessException, RuleException {
+        Map<Long, ServicioGolixPRDTO> map = new HashMap<>();
+        List<ServicioGolixPRDTO> listServicioGolix = servicioGolixPRBusiness.findAll(null);
+        if (listServicioGolix != null && !listServicioGolix.isEmpty()) {
+            for (ServicioGolixPRDTO servicioGolixLoop : listServicioGolix) {
+                map.put(servicioGolixLoop.getServicio().getId(), servicioGolixLoop);
+            }
+        }
+        return map;
+    }
+
+    private List<AbonadoServicioCCDTO> serviciosVigentesObligatoriosYOpcionales(long codAbonado) throws BusinessException, RuleException {
+        List<AbonadoServicioCCDTO> list = new ArrayList<>();
+
+        List<AbonadoServicioCCDTO> servicioObligatorios = abonadoServicioCCBusiness
+                .findRequiredServices(new AbonadoServicioCCDTO(new AbonadosCCDTO(codAbonado)));
+        if (servicioObligatorios != null && !servicioObligatorios.isEmpty()) {
+            list.addAll(servicioObligatorios);
+        }
+
+        List<AbonadoServicioCCDTO> servicioOpcionales = abonadoServicioCCBusiness
+                .obtenerServiciosVigentesAbonados(new AbonadoServicioCCDTO(new AbonadosCCDTO(codAbonado)));
+        if (servicioOpcionales != null && !servicioOpcionales.isEmpty()) {
+            list.addAll(servicioOpcionales);
+        }
+
+        return list;
+    }
+
     public void setGolixBusiness(IGolixBusiness golixBusiness) {
         this.golixBusiness = golixBusiness;
     }
 
+    public void setAbonadosCCBusiness(IAbonadosCCBusiness abonadosCCBusiness) {
+        this.abonadosCCBusiness = abonadosCCBusiness;
+    }
+
+    public void setServicioGolixPRBusiness(IServicioGolixPRBusiness servicioGolixPRBusiness) {
+        this.servicioGolixPRBusiness = servicioGolixPRBusiness;
+    }
+
+    public void setAbonadoServicioCCBusiness(IAbonadoServicioCCBusiness abonadoServicioCCBusiness) {
+        this.abonadoServicioCCBusiness = abonadoServicioCCBusiness;
+    }
 }

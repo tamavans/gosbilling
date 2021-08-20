@@ -130,4 +130,6 @@ public interface IAbonadoServicioCCBusiness extends IBasicBusiness<AbonadoServic
      */
     void eliminarSuspensiones(AbonadoServicioCCDTO dto) throws BusinessException;
 
+    List<AbonadoServicioCCDTO> findRequiredServices(AbonadoServicioCCDTO dto) throws BusinessException;
+
 }

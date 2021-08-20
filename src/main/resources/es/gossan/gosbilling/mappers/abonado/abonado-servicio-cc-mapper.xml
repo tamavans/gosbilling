@@ -336,6 +336,41 @@
         ORDER BY abs.FEC_DESDE, abs.TXT_CONCEPTO, serv.TXT_SERVICIO
     </select>
     
+    <select id="findRequiredServices" parameterType="AbonadoServicioCCDTO" resultMap="mapAbonadoServicio">
+        SELECT 
+            serv.COD_SERVICIO,
+            serv.TXT_SERVICIO,
+            serv.COD_PRODUCTO,
+            serv.COD_CONCEPTO_CARGO,
+            serv.COD_CONCEPTO_DEVOLUCION,
+            serv.COD_CONCEPTO_DESCUENTO,
+            serv.COD_CONCEPTO_DEV_DESCUENTO,
+            serv.IND_FACTURACION,
+            serv.IND_PROVISONABLE,
+            serv.IND_ACTIVO,
+            serv.FEC_DESDE,
+            serv.FEC_HASTA,
+            serv.TXT_CLASE_PROVISION
+        FROM MK_SERVICIOS serv INNER JOIN MK_PAQUETE_SERVICIO ps ON (serv.cod_servicio = ps.cod_servicio)
+        WHERE
+            ps.cod_paquete = ANY (
+                SELECT COD_PAQUETE 
+                FROM CC_ABONADOS abs
+                WHERE 
+                     abs.COD_ABONADO = #{abonado.id}
+                     <![CDATA[
+                     and (fec_baja is null or sysdate <= TRUNC(fec_baja))
+                     and ( cod_sec>1 and sysdate >= TRUNC(abs.fec_desde)
+                            or cod_sec = 1 and (
+                                abs.FEC_INSTALACION is null and sysdate >= TRUNC(abs.fec_desde) 
+                                or  abs.FEC_INSTALACION is not null and sysdate >= TRUNC(abs.FEC_INSTALACION) 
+                             )
+                         )  
+                     and (abs.fec_hasta is null or TRUNC(sysdate) <= TRUNC(abs.fec_hasta))
+                     ]]>
+            )
+            and ps.IND_OPCIONAL=0
+    </select>
     
     <select id="obtenerServiciosVigentesAbonados"  parameterType="AbonadoServicioCCDTO" resultMap="mapAbonadoServicio">
         SELECT 

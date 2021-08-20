@@ -3,11 +3,13 @@ package es.gossan.gosbilling.integration.alea.golix.business;
 import java.util.List;
 
 import es.gossan.core.business.exception.BusinessException;
+import es.gossan.core.business.exception.RuleException;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
 import es.gossan.it.golix.client.model.CadenaId;
 import es.gossan.it.golix.client.model.Cliente;
 import es.gossan.it.golix.client.model.ClienteDTO;
 import es.gossan.it.golix.client.model.DeviceConfiguration;
+import es.gossan.it.golix.client.model.ProductPackageTemplateDTO;
 
 public interface IGolixBusiness {
 
@@ -25,12 +27,18 @@ public interface IGolixBusiness {
 
     List<CadenaId> sugiereUnidad(String provincia, String poblacion, String tipoVia, String calle, String numero) throws BusinessException;
 
-    Cliente confirmarReserva(DeviceConfiguration deviceConfiguration) throws BusinessException;
+    Cliente confirmarReserva(DeviceConfiguration deviceConfiguration) throws BusinessException, RuleException;
 
     List<Cliente> buscarCliente(ClienteDTO cliente) throws BusinessException;
 
-    void cancelarReserva(Integer clienteId) throws BusinessException;
+    void cancelarReserva(Integer clienteId) throws BusinessException, RuleException;
 
     String generarIdExterno(AbonadosCCDTO abonado);
+
+    void origitalTemplate(Cliente cliente) throws BusinessException;
+
+    Cliente obtenerCliente(Integer id) throws BusinessException;
+
+    List<ProductPackageTemplateDTO> felixProductPackageTemplate() throws BusinessException;
 
 }
