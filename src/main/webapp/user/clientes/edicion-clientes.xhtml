@@ -43,32 +43,32 @@
                          
                         <p:panelGrid style="width: 100%;" >
                              <p:row rendered="#{    not empty editarClienteBean.dominios
-							                    and ((editarClienteBean.alta and sec:areAnyGranted('ASIGNAR_DOMINIOS_CLIENTES')) or not editarClienteBean.alta)}">
+                                                and ((editarClienteBean.alta and sec:areAnyGranted('ASIGNAR_DOMINIOS_CLIENTES')) or not editarClienteBean.alta)}">
                                 <p:column>
                                     <p:outputLabel value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.dpersonal.dominio']}" styleClass="campo_obligatorio" />
                                 </p:column>
                                 <p:column colspan="3">
                                     <p:selectOneMenu
-                                    	required="false"
-                                    	value="#{editarClienteBean.dto.domain}"
-                                    	styleClass="width_combo_force"
-                                    	disabled="#{not sec:areAnyGranted('ASIGNAR_DOMINIOS_CLIENTES')}">
+                                        required="false"
+                                        value="#{editarClienteBean.dto.domain}"
+                                        styleClass="width_combo_force"
+                                        disabled="#{not sec:areAnyGranted('ASIGNAR_DOMINIOS_CLIENTES')}">
                                         <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" />
                                         <f:selectItems value="#{editarClienteBean.dominios}" var="item" itemLabel="#{item.name}" itemValue="#{item.id}" />
                                     </p:selectOneMenu>
                                 </p:column>
                               </p:row>
                               <p:row>
-                            	<p:column>
+                                <p:column>
                                     <p:outputLabel for="tipoCliente" value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.dpersonal.tipoCliente']}" />
                                 </p:column>
                                 <p:column colspan="3">
                                 
-                            		<p:selectOneMenu  id="tipoCliente" 
-                            		required="false" 
-                            		value="#{editarClienteBean.dto.codTipcliente}" 
-                            		styleClass="width_combo_force"
-                            		disabled=" #{not editarClienteBean.alta}"
+                                    <p:selectOneMenu  id="tipoCliente" 
+                                    required="false" 
+                                    value="#{editarClienteBean.dto.codTipcliente}" 
+                                    styleClass="width_combo_force"
+                                    disabled=" #{not editarClienteBean.alta}"
                                     rendered="#{ ( ( sec:areAnyGranted('ALTA_CLIENTE') and editarClienteBean.alta ) or sec:areAnyGranted('EDITAR_CLIENTE') ) and ( not editarClienteBean.dto.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO')) }">
                                  
                                         <f:selectItems value="#{editarClienteBean.tipoClienteList}" var="item" itemLabel="#{item.name}" itemValue="#{item.id}" />  
@@ -77,8 +77,8 @@
                                     <h:outputText value="#{editarClienteBean.dto.codTipcliente}"  
                                                 rendered="#{( ( not sec:areAnyGranted('ALTA_CLIENTE,EDITAR_CLIENTE') ) or ( sec:areAnyGranted('ALTA_CLIENTE') and not  sec:areAnyGranted('EDITAR_CLIENTE') and not editarClienteBean.alta ) ) or ( editarClienteBean.dto.bloqueado and not sec:areAllGranted('EDITAR_EN_BLOQUEO') )}"/>
                                 </p:column>
-							</p:row>
-			  
+                            </p:row>
+              
                             <p:row rendered="#{editarClienteBean.alta}">
                                 <p:column>
                                     <p:outputLabel value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.dpersonal.codigo']}" styleClass="campo_obligatorio" />
@@ -175,8 +175,8 @@
                                             rendered="#{ ( ( sec:areAnyGranted('ALTA_CLIENTE') and editarClienteBean.alta ) or sec:areAnyGranted('EDITAR_CLIENTE') ) and ( not editarClienteBean.dto.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO')) }">
                                         <f:selectItems value="#{editarClienteBean.tipoIdentificador}" var="item" itemLabel="#{item.label}" itemValue="#{item.value}" />
                                         <p:ajax 
-                                        		update=":growl, :messages, usrCensado, pdpd1apel, pdpd2apel, nacionalidad"
-                                        		listener="#{editarClienteBean.handleDNI}" 
+                                                update=":growl, :messages, usrCensado, pdpd1apel, pdpd2apel, nacionalidad"
+                                                listener="#{editarClienteBean.handleDNI}" 
                                                 process="@this, pdpd1apel, pdpd2apel"/>  
                                     </p:selectOneMenu>
                                     <h:outputText value="#{editarClienteBean.dto.tipoIdentificador.name}" 
@@ -189,19 +189,19 @@
                                             rendered="#{ ( ( not sec:areAnyGranted('ALTA_CLIENTE,EDITAR_CLIENTE') ) or ( sec:areAnyGranted('ALTA_CLIENTE') and not  sec:areAnyGranted('EDITAR_CLIENTE') and not editarClienteBean.alta ) ) or (editarClienteBean.dto.bloqueado and not sec:areAllGranted('EDITAR_EN_BLOQUEO') )}" />
                                 </p:column>
                                 <p:column>
-							        <p:selectBooleanButton id="usrCensado" value="#{editarClienteBean.dto.censado}" 
-							        		onLabel="${msg['es.gossan.gosbilling.cc.clientes.edit.field.dpersonal.censado']}" 
-							        		offLabel="${msg['es.gossan.gosbilling.cc.clientes.edit.field.dpersonal.censado.no']}"
-							        		onIcon="ui-icon-check" offIcon="ui-icon-close" 
-							        		disabled="#{ ( ( not sec:areAnyGranted('ALTA_CLIENTE,EDITAR_CLIENTE') ) or ( sec:areAnyGranted('ALTA_CLIENTE') and not  sec:areAnyGranted('EDITAR_CLIENTE') and not editarClienteBean.alta ) ) or ( editarClienteBean.dto.bloqueado and not sec:areAllGranted('EDITAR_EN_BLOQUEO'))}" />
-					        	</p:column>
+                                    <p:selectBooleanButton id="usrCensado" value="#{editarClienteBean.dto.censado}" 
+                                            onLabel="${msg['es.gossan.gosbilling.cc.clientes.edit.field.dpersonal.censado']}" 
+                                            offLabel="${msg['es.gossan.gosbilling.cc.clientes.edit.field.dpersonal.censado.no']}"
+                                            onIcon="ui-icon-check" offIcon="ui-icon-close" 
+                                            disabled="#{ ( ( not sec:areAnyGranted('ALTA_CLIENTE,EDITAR_CLIENTE') ) or ( sec:areAnyGranted('ALTA_CLIENTE') and not  sec:areAnyGranted('EDITAR_CLIENTE') and not editarClienteBean.alta ) ) or ( editarClienteBean.dto.bloqueado and not sec:areAllGranted('EDITAR_EN_BLOQUEO'))}" />
+                                </p:column>
                             </p:row>
                             <p:row>
-                            	<p:column>
+                                <p:column>
                                     <p:outputLabel for="nacionalidad" value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.dpersonal.nacionalidad']}" />
                                 </p:column>
                                 <p:column colspan="3">
-                            		<p:selectOneMenu id="nacionalidad" required="false" value="#{editarClienteBean.dto.nacionalidad.id}" styleClass="width_combo_force"
+                                    <p:selectOneMenu id="nacionalidad" required="false" value="#{editarClienteBean.dto.nacionalidad.id}" styleClass="width_combo_force"
                                             rendered="#{ ( ( sec:areAnyGranted('ALTA_CLIENTE') and editarClienteBean.alta ) or sec:areAnyGranted('EDITAR_CLIENTE') ) and ( not editarClienteBean.dto.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO')) }">
                                             <f:selectItem itemLabel="" itemValue=""/>
                                         <f:selectItems value="#{editarClienteBean.nacionalidades}" var="item" itemLabel="#{item.name}" itemValue="#{item.id}" />  
@@ -209,21 +209,21 @@
                                 </p:column>
                             </p:row>
                             <p:row>
-                            	<p:column>
+                                <p:column>
                                     <p:outputLabel for="dpFecNac" value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.dpersonal.fec_nacimiento']}" />
                                 </p:column>
                                 <p:column colspan="3">
                                     <p:calendar  id="dpFecNac"  value="#{editarClienteBean.dto.fecNacimiento}"  locale="#{localeManager.language}"  showOn="button" pattern="dd/MM/yyyy" styleClass="ancho_fecha_100"
-                        						rendered="#{ (( sec:areAnyGranted('ALTA_CLIENTE') and editarClienteBean.alta ) or sec:areAnyGranted('EDITAR_CLIENTE') ) and ( not editarClienteBean.dto.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO'))}"/>
+                                                rendered="#{ (( sec:areAnyGranted('ALTA_CLIENTE') and editarClienteBean.alta ) or sec:areAnyGranted('EDITAR_CLIENTE') ) and ( not editarClienteBean.dto.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO'))}"/>
                                                         
-	                            	<h:outputText value="#{editarClienteBean.dto.fecNacimiento}"
-	                            		rendered="#{ (( not sec:areAnyGranted('ALTA_CLIENTE,EDITAR_CLIENTE') ) or ( sec:areAnyGranted('ALTA_CLIENTE') and not  sec:areAnyGranted('EDITAR_CLIENTE') and not editarClienteBean.alta ) ) or ( editarClienteBean.dto.bloqueado and not sec:areAllGranted('EDITAR_EN_BLOQUEO') ) }" >
-	                                	<f:convertDateTime pattern="dd/MM/yyyy"/>
-	                                </h:outputText>  
+                                    <h:outputText value="#{editarClienteBean.dto.fecNacimiento}"
+                                        rendered="#{ (( not sec:areAnyGranted('ALTA_CLIENTE,EDITAR_CLIENTE') ) or ( sec:areAnyGranted('ALTA_CLIENTE') and not  sec:areAnyGranted('EDITAR_CLIENTE') and not editarClienteBean.alta ) ) or ( editarClienteBean.dto.bloqueado and not sec:areAllGranted('EDITAR_EN_BLOQUEO') ) }" >
+                                        <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                    </h:outputText>  
                                 </p:column>
                             </p:row>
                             <p:row>
-                            	<p:column>
+                                <p:column>
                                     <p:outputLabel for="dpGenero" value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.dpersonal.genero']}" />
                                 </p:column>
                                 <p:column colspan="3">
@@ -236,20 +236,20 @@
                                     </p:selectOneMenu>
                                     <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.dpersonal.genero.1']}" 
                                             rendered="#{ ( ( not sec:areAnyGranted('ALTA_CLIENTE,EDITAR_CLIENTE') ) or ( sec:areAnyGranted('ALTA_CLIENTE') and not  sec:areAnyGranted('EDITAR_CLIENTE') and not editarClienteBean.alta ) ) or (editarClienteBean.dto.bloqueado and not sec:areAllGranted('EDITAR_EN_BLOQUEO')) 
-                                            				and not empty editarClienteBean.dto.indGenero and editarClienteBean.dto.indGenero eq 1 }" />
+                                                            and not empty editarClienteBean.dto.indGenero and editarClienteBean.dto.indGenero eq 1 }" />
                                     <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.dpersonal.genero.2']}" 
                                             rendered="#{ ( ( not sec:areAnyGranted('ALTA_CLIENTE,EDITAR_CLIENTE') ) or ( sec:areAnyGranted('ALTA_CLIENTE') and not  sec:areAnyGranted('EDITAR_CLIENTE') and not editarClienteBean.alta ) ) or (editarClienteBean.dto.bloqueado and not sec:areAllGranted('EDITAR_EN_BLOQUEO')) 
-                                            				and not empty editarClienteBean.dto.indGenero and editarClienteBean.dto.indGenero eq 2 }" />  
+                                                            and not empty editarClienteBean.dto.indGenero and editarClienteBean.dto.indGenero eq 2 }" />  
                                 </p:column>
                             </p:row>
                         </p:panelGrid>
                                                   
-	                    <h:panelGroup id="attribZona0" styleClass="mostrarArticulos" layout="block">
-	                      	<goscli:verAtributos atributos="#{editarClienteBean.zona0}" 
-                            				controller="#{editarClienteBean}" 
-                            				mostrar="#{( ( sec:areAnyGranted('ALTA_CLIENTE') and editarClienteBean.alta ) or sec:areAnyGranted('EDITAR_CLIENTE') )  and ( not editarClienteBean.dto.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO'))}" 
-                            				updateHistorico=":formCU:historicoAtributoPanel" updateDelete=":formCU:tabCliente" />
-	                    </h:panelGroup>  
+                        <h:panelGroup id="attribZona0" styleClass="mostrarArticulos" layout="block">
+                              <goscli:verAtributos atributos="#{editarClienteBean.zona0}" 
+                                            controller="#{editarClienteBean}" 
+                                            mostrar="#{( ( sec:areAnyGranted('ALTA_CLIENTE') and editarClienteBean.alta ) or sec:areAnyGranted('EDITAR_CLIENTE') )  and ( not editarClienteBean.dto.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO'))}" 
+                                            updateHistorico=":formCU:historicoAtributoPanel" updateDelete=":formCU:tabCliente" />
+                        </h:panelGroup>  
                     </p:tab>  
                     
                     <p:tab id="pdirecciones" title="${msg['es.gossan.gosbilling.cc.clientes.edit.pestana.direccion']}">
@@ -293,12 +293,12 @@
                                             rendered="#{ ( ( sec:areAnyGranted('ALTA_CLIENTE') and editarClienteBean.alta ) or sec:areAnyGranted('EDITAR_CLIENTE') ) and (not editarClienteBean.dto.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') )}"/>
                                             
                           
-	                      <h:panelGroup  id="attribZona1"  styleClass="mostrarArticulos" layout="block">
-	                      	<goscli:verAtributos atributos="#{editarClienteBean.zona1}" 
-                            				controller="#{editarClienteBean}" 
-                            				mostrar="#{( ( sec:areAnyGranted('ALTA_CLIENTE') and editarClienteBean.alta ) or sec:areAnyGranted('EDITAR_CLIENTE') )  and ( not editarClienteBean.dto.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO'))}" 
-                            				updateHistorico=":formCU:historicoAtributoPanel" updateDelete=":formCU:tabCliente"  />
-	                      </h:panelGroup>  
+                          <h:panelGroup  id="attribZona1"  styleClass="mostrarArticulos" layout="block">
+                              <goscli:verAtributos atributos="#{editarClienteBean.zona1}" 
+                                            controller="#{editarClienteBean}" 
+                                            mostrar="#{( ( sec:areAnyGranted('ALTA_CLIENTE') and editarClienteBean.alta ) or sec:areAnyGranted('EDITAR_CLIENTE') )  and ( not editarClienteBean.dto.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO'))}" 
+                                            updateHistorico=":formCU:historicoAtributoPanel" updateDelete=":formCU:tabCliente"  />
+                          </h:panelGroup>  
                     </p:tab>  
                     
                     <p:tab id="pdfacturacion" title="${msg['es.gossan.gosbilling.cc.clientes.edit.pestana.facturas']}">
@@ -309,18 +309,18 @@
                                 </p:column>
                                 <p:column colspan="2">
                                     <p:selectOneMenu 
-                                    	id="numSerie"
-                                    	required="false"
-                                    	value="#{editarClienteBean.dto.numSerie.id}"
-                                    	styleClass="width_combo_force"
+                                        id="numSerie"
+                                        required="false"
+                                        value="#{editarClienteBean.dto.numSerie.id}"
+                                        styleClass="width_combo_force"
                                         rendered="#{ ( ( sec:areAnyGranted('ALTA_CLIENTE') and editarClienteBean.alta ) or sec:areAnyGranted('EDITAR_CLIENTE') ) and (not editarClienteBean.dto.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO'))}" >
                                         
-										<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
+                                        <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
                                         <f:selectItems value="#{editarClienteBean.series}" var="item" itemLabel="#{item.label}" itemValue="#{item.value}" />                                          
-										<f:ajax listener="#{editarClienteBean.handleNumSerie()}" render="formaPagoCbo" />
+                                        <f:ajax listener="#{editarClienteBean.handleNumSerie()}" render="formaPagoCbo" />
                                     </p:selectOneMenu>
                                     <h:outputText
-                                    	value="#{editarClienteBean.dto.numSerie.name}" 
+                                        value="#{editarClienteBean.dto.numSerie.name}" 
                                         rendered="#{ ( ( not sec:areAnyGranted('ALTA_CLIENTE,EDITAR_CLIENTE') ) or ( sec:areAnyGranted('ALTA_CLIENTE') and not  sec:areAnyGranted('EDITAR_CLIENTE') and not editarClienteBean.alta ) ) or (editarClienteBean.dto.bloqueado and not sec:areAllGranted('EDITAR_EN_BLOQUEO') )}" />
                                 </p:column>
                             </p:row>
@@ -332,7 +332,7 @@
                                 <p:column>
                                     <p:selectOneMenu id="formaPagoCbo" required="false" value="#{editarClienteBean.dto.formapago.id}"  styleClass="width_combo_force"
                                             rendered="#{ ( ( sec:areAnyGranted('ALTA_CLIENTE') and editarClienteBean.alta ) or sec:areAnyGranted('EDITAR_CLIENTE') ) and ( not editarClienteBean.dto.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO'))}">
-											<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
+                                            <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
                                         <f:selectItems value="#{editarClienteBean.formaPago}" var="item" itemLabel="#{item.label}" itemValue="#{item.value}" />  
                                         <f:ajax render=":formCU:tabCliente:subViewFormaPagoIn" listener="#{editarClienteBean.handleFormaPago(false)}" />
                                     </p:selectOneMenu>
@@ -340,23 +340,23 @@
                                             rendered="#{ ( ( not sec:areAnyGranted('ALTA_CLIENTE,EDITAR_CLIENTE') ) or ( sec:areAnyGranted('ALTA_CLIENTE') and not  sec:areAnyGranted('EDITAR_CLIENTE') and not editarClienteBean.alta ) ) or (editarClienteBean.dto.bloqueado and not sec:areAllGranted('EDITAR_EN_BLOQUEO'))}" />
                                 </p:column>
                                 <p:column>
-                                	<h:panelGroup id="subViewFormaPagoIn">
-	                                    <h:outputText rendered="#{editarClienteBean.dto.formapago.indTipo ne 5}" value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.facturacion.ccc']}" />
-	                                    
-	                                    <h:panelGroup rendered="#{editarClienteBean.dto.formapago.indTipo ne 5 and ( ( sec:areAnyGranted('ALTA_CLIENTE') and editarClienteBean.alta ) or sec:areAnyGranted('EDITAR_CLIENTE') ) and (not editarClienteBean.dto.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO'))}">
-	                                        <p:inputText value="#{editarClienteBean.dto.txtNumformatopago}" maxlength="40" rendered="#{editarClienteBean.codCuenta}" styleClass="ancho_200" style="margin-left: 5px; text-transform: uppercase;" />
-	                                        <p:inputText value="#{editarClienteBean.dto.txtNumformatopago}" maxlength="400" rendered="#{not editarClienteBean.codCuenta}" styleClass="ancho_200" style="margin-left: 5px; text-transform: uppercase;" />
-	                                    </h:panelGroup>
-	                                    <h:panelGroup rendered="#{editarClienteBean.dto.formapago.indTipo ne 5 and (( ( not sec:areAnyGranted('ALTA_CLIENTE,EDITAR_CLIENTE') ) or ( sec:areAnyGranted('ALTA_CLIENTE') and not  sec:areAnyGranted('EDITAR_CLIENTE') and not editarClienteBean.alta ) ) or ( editarClienteBean.dto.bloqueado and not sec:areAllGranted('EDITAR_EN_BLOQUEO') ))}">
-	                                        <h:outputText value="#{editarClienteBean.dto.txtNumformatopago}" rendered="#{sec:areAnyGranted('VER_CCC')}" style="margin-left: 5px;" />
-	                                        <h:outputText value="#{msg['es.gossan.gosbilling.cc.clientes.edit.field.ccc.not.perm']}" rendered="#{not sec:areAnyGranted('VER_CCC')}" style="margin-left: 5px;" />
-	                                    </h:panelGroup>
-	                                    
-	                                    <h:outputText rendered="#{editarClienteBean.dto.formapago.indTipo eq 5 and editarClienteBean.dto.fecHastaNumFormatoPago ne null}" value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.facturacion.validez.tarjeta']}" />
-	                                    <h:outputText rendered="#{editarClienteBean.dto.formapago.indTipo eq 5 and editarClienteBean.dto.fecHastaNumFormatoPago ne null}" value="#{editarClienteBean.dto.fecHastaNumFormatoPago}" style="margin-left: 5px;">
-	                                    	<f:convertDateTime pattern="dd/MM/yyyy"/>
-	                                    </h:outputText>
-	                                    <h:outputText rendered="#{editarClienteBean.dto.formapago.indTipo eq 5 and editarClienteBean.dto.fecHastaNumFormatoPago eq null}" value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.facturacion.tarjeta.no.configurada']}" />
+                                    <h:panelGroup id="subViewFormaPagoIn">
+                                        <h:outputText rendered="#{editarClienteBean.dto.formapago.indTipo ne 5}" value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.facturacion.ccc']}" />
+                                        
+                                        <h:panelGroup rendered="#{editarClienteBean.dto.formapago.indTipo ne 5 and ( ( sec:areAnyGranted('ALTA_CLIENTE') and editarClienteBean.alta ) or sec:areAnyGranted('EDITAR_CLIENTE') ) and (not editarClienteBean.dto.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO'))}">
+                                            <p:inputText value="#{editarClienteBean.dto.txtNumformatopago}" maxlength="40" rendered="#{editarClienteBean.codCuenta}" styleClass="ancho_200" style="margin-left: 5px; text-transform: uppercase;" />
+                                            <p:inputText value="#{editarClienteBean.dto.txtNumformatopago}" maxlength="400" rendered="#{not editarClienteBean.codCuenta}" styleClass="ancho_200" style="margin-left: 5px; text-transform: uppercase;" />
+                                        </h:panelGroup>
+                                        <h:panelGroup rendered="#{editarClienteBean.dto.formapago.indTipo ne 5 and (( ( not sec:areAnyGranted('ALTA_CLIENTE,EDITAR_CLIENTE') ) or ( sec:areAnyGranted('ALTA_CLIENTE') and not  sec:areAnyGranted('EDITAR_CLIENTE') and not editarClienteBean.alta ) ) or ( editarClienteBean.dto.bloqueado and not sec:areAllGranted('EDITAR_EN_BLOQUEO') ))}">
+                                            <h:outputText value="#{editarClienteBean.dto.txtNumformatopago}" rendered="#{sec:areAnyGranted('VER_CCC')}" style="margin-left: 5px;" />
+                                            <h:outputText value="#{msg['es.gossan.gosbilling.cc.clientes.edit.field.ccc.not.perm']}" rendered="#{not sec:areAnyGranted('VER_CCC')}" style="margin-left: 5px;" />
+                                        </h:panelGroup>
+                                        
+                                        <h:outputText rendered="#{editarClienteBean.dto.formapago.indTipo eq 5 and editarClienteBean.dto.fecHastaNumFormatoPago ne null}" value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.facturacion.validez.tarjeta']}" />
+                                        <h:outputText rendered="#{editarClienteBean.dto.formapago.indTipo eq 5 and editarClienteBean.dto.fecHastaNumFormatoPago ne null}" value="#{editarClienteBean.dto.fecHastaNumFormatoPago}" style="margin-left: 5px;">
+                                            <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                        </h:outputText>
+                                        <h:outputText rendered="#{editarClienteBean.dto.formapago.indTipo eq 5 and editarClienteBean.dto.fecHastaNumFormatoPago eq null}" value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.facturacion.tarjeta.no.configurada']}" />
                                     </h:panelGroup>
                                 </p:column>
                             </p:row>
@@ -517,9 +517,9 @@
                         
                         <h:panelGroup  id="attribZona2" styleClass="mostrarArticulos">
                             <goscli:verAtributos atributos="#{editarClienteBean.zona2}" 
-                            				controller="#{editarClienteBean}" 
-                            				mostrar="#{( ( sec:areAnyGranted('ALTA_CLIENTE') and editarClienteBean.alta ) or sec:areAnyGranted('EDITAR_CLIENTE') )  and ( not editarClienteBean.dto.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO'))}" 
-                            				updateHistorico=":formCU:historicoAtributoPanel" updateDelete=":formCU:tabCliente"  />
+                                            controller="#{editarClienteBean}" 
+                                            mostrar="#{( ( sec:areAnyGranted('ALTA_CLIENTE') and editarClienteBean.alta ) or sec:areAnyGranted('EDITAR_CLIENTE') )  and ( not editarClienteBean.dto.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO'))}" 
+                                            updateHistorico=":formCU:historicoAtributoPanel" updateDelete=":formCU:tabCliente"  />
                         </h:panelGroup>
                     </p:tab>  
                     
@@ -539,11 +539,11 @@
                                 rendered="#{ ( ( not sec:areAnyGranted('ALTA_CLIENTE,EDITAR_CLIENTE') ) or ( sec:areAnyGranted('ALTA_CLIENTE') and not  sec:areAnyGranted('EDITAR_CLIENTE') and not editarClienteBean.alta ) ) or ( editarClienteBean.dto.bloqueado and not sec:areAllGranted('EDITAR_EN_BLOQUEO'))}" />
                             
                             <p:outputLabel for="usrBlockIntr" value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.odatos.usuario.bloqueado']}" />
-					        <p:selectBooleanButton id="usrBlockIntr" value="#{editarClienteBean.dto.indBloqueoWeb}" 
-					        		onLabel="${msg['es.gossan.core.generic.si']}" 
-					        		offLabel="${msg['es.gossan.core.generic.no']}"
-					        		onIcon="ui-icon-check" offIcon="ui-icon-close" style="width:60px"
-					        		disabled="#{ ( ( not sec:areAnyGranted('ALTA_CLIENTE,EDITAR_CLIENTE') ) or ( sec:areAnyGranted('ALTA_CLIENTE') and not  sec:areAnyGranted('EDITAR_CLIENTE') and not editarClienteBean.alta ) ) or ( editarClienteBean.dto.bloqueado and not sec:areAllGranted('EDITAR_EN_BLOQUEO'))}" />
+                            <p:selectBooleanButton id="usrBlockIntr" value="#{editarClienteBean.dto.indBloqueoWeb}" 
+                                    onLabel="${msg['es.gossan.core.generic.si']}" 
+                                    offLabel="${msg['es.gossan.core.generic.no']}"
+                                    onIcon="ui-icon-check" offIcon="ui-icon-close" style="width:60px"
+                                    disabled="#{ ( ( not sec:areAnyGranted('ALTA_CLIENTE,EDITAR_CLIENTE') ) or ( sec:areAnyGranted('ALTA_CLIENTE') and not  sec:areAnyGranted('EDITAR_CLIENTE') and not editarClienteBean.alta ) ) or ( editarClienteBean.dto.bloqueado and not sec:areAllGranted('EDITAR_EN_BLOQUEO'))}" />
 
                             <p:outputLabel for="telefNum1" value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.odatos.telef1']}" />
                             <h:panelGroup>
@@ -615,18 +615,18 @@
                         
                         <h:panelGroup  id="attribZona3" styleClass="mostrarArticulos" layout="block">
                             <goscli:verAtributos atributos="#{editarClienteBean.zona3}" 
-                            				controller="#{editarClienteBean}" 
-                            				mostrar="#{( ( sec:areAnyGranted('ALTA_CLIENTE') and editarClienteBean.alta ) or sec:areAnyGranted('EDITAR_CLIENTE') )  and ( not editarClienteBean.dto.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO'))}" 
-                            				updateHistorico=":formCU:historicoAtributoPanel" updateDelete=":formCU:tabCliente"  />
+                                            controller="#{editarClienteBean}" 
+                                            mostrar="#{( ( sec:areAnyGranted('ALTA_CLIENTE') and editarClienteBean.alta ) or sec:areAnyGranted('EDITAR_CLIENTE') )  and ( not editarClienteBean.dto.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO'))}" 
+                                            updateHistorico=":formCU:historicoAtributoPanel" updateDelete=":formCU:tabCliente"  />
                         </h:panelGroup>
                     </p:tab>
                      
                     <p:tab id="cliAtributos" title="${msg['es.gossan.gosbilling.cc.clientes.edit.pestana.atributos']}">
                         <h:panelGroup  layout="block">
                             <goscli:verAtributos atributos="#{editarClienteBean.zonaDefault}"
-                            				controller="#{editarClienteBean}" 
-                            				mostrar="#{( ( sec:areAnyGranted('ALTA_CLIENTE') and editarClienteBean.alta ) or sec:areAnyGranted('EDITAR_CLIENTE') )  and ( not editarClienteBean.dto.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO'))}"
-                            				updateHistorico=":formCU:historicoAtributoPanel" updateDelete=":formCU:tabCliente" />
+                                            controller="#{editarClienteBean}" 
+                                            mostrar="#{( ( sec:areAnyGranted('ALTA_CLIENTE') and editarClienteBean.alta ) or sec:areAnyGranted('EDITAR_CLIENTE') )  and ( not editarClienteBean.dto.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO'))}"
+                                            updateHistorico=":formCU:historicoAtributoPanel" updateDelete=":formCU:tabCliente" />
                             
                             <p:commandButton value="${msg['es.gossan.gosbilling.manager.command.anadir']}" actionListener="#{editarClienteBean.abrirAtributos}" icon="ui-icon-plus" styleClass="separartor_10" update=":growl, :edcClientesAtrib"
                                 rendered="#{ ( ( sec:areAnyGranted('ALTA_CLIENTE') and editarClienteBean.alta ) or sec:areAnyGranted('EDITAR_CLIENTE') ) and (not editarClienteBean.dto.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') )}"  />

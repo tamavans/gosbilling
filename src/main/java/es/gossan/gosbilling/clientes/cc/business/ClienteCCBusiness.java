@@ -26,6 +26,7 @@ import es.gossan.core.utils.GosSystemEnum;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.core.utils.validate.ValidateCCCIBAN;
+import es.gossan.gosbilling.abonado.cc.bean.atenea.GetUpdateCustomerRequest;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
 import es.gossan.gosbilling.alarmas.ra.business.IAlarmasRABusiness;
 import es.gossan.gosbilling.alarmas.ra.dto.AlarmasRADTO;
@@ -55,6 +56,7 @@ import es.gossan.gosbilling.facturas.bi.dto.ClientesBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.PeriodosBIDTO;
 import es.gossan.gosbilling.ge.business.IOperacionesLogGEBusiness;
 import es.gossan.gosbilling.ge.dto.TipoImpresionGEDTO;
+import es.gossan.gosbilling.integration.atenea.CreateAteneaFactory;
 import es.gossan.gosbilling.integration.intranet.business.IUserIntranetBusiness;
 import es.gossan.gosbilling.integration.mq.business.IMessageMQBusiness;
 import es.gossan.gosbilling.integration.mq.dto.ConstantesMQ;
@@ -72,7 +74,11 @@ import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 import es.gossan.gosbilling.permisos.GosPermisosEnum;
+import es.gossan.gosbilling.provision.pr.bean.IProvisionStatus;
+import es.gossan.gosbilling.provision.pr.bean.ProvisionEnum;
 import es.gossan.gosbilling.validaciones.cc.ContextoValidacion;
+import es.gossan.it.atenea.AteneaDataException;
+import es.gossan.it.atenea.AteneaServiceFactory;
 
 public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, ClienteCCMapper> implements IClienteCCBusiness {
 
@@ -96,6 +102,8 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     private IFormaPagoCOBusiness formaPagoCOBusiness;
     private ICarteraCOBusiness carteraCOBusiness;
     private IUserIntranetBusiness userIntranetBusiness;
+    private CreateAteneaFactory createAteneaFactory;
+    private IProvisionStatus provisionStatus;
 
     private IGosLuceneBusiness gosLuceneBusiness; // operacionesLogGEBusiness
     private IMessageMQBusiness messageMQBusiness;
@@ -613,6 +621,17 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
             }
         }
 
+        if (provisionStatus.isActive(ProvisionEnum.ATENEA) && esClienteAtenea(dto)) {
+            try {
+                Optional<AteneaServiceFactory> ateneafactory = createAteneaFactory.getInstance(Optional.of(new DomainDTO(dto.getDomain())));
+                if (!ateneafactory.isPresent())
+                    throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGES_ATENEA_NOT_CONFIG));
+                ateneafactory.get().createCustomerService().updateCustomer(GetUpdateCustomerRequest.from.customer(dto));
+            } catch (AteneaDataException adex) {
+                throw new RuleException(adex.getMessage());
+            }
+        }
+
         LogCCDTO logDTO = LogCCBusiness.getClienteASLogCCBusiness(dto);
         logDTO.setClase(ClienteCCBusiness.class);
         logDTO.setTxtOperacion(LogCCBusiness.OPERACION.MODIFICAR.name());
@@ -637,6 +656,18 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
                     userIntranetBusiness.create(this.userIntranetNew);
                 }
             }
+        }
+    }
+
+    public boolean esClienteAtenea(ClienteCCDTO dto) throws BusinessException {
+        if (dto == null || dto.getId() == null) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan datos del cliente");
+        }
+
+        try {
+            return getDao().tieneAbonadosAtenea(new ClienteCCDTO(dto.getId())) > 0;
+        } catch (Exception ex) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
         }
     }
 
@@ -1677,6 +1708,14 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
 
     public void setMessageMQBusiness(IMessageMQBusiness messageMQBusiness) {
         this.messageMQBusiness = messageMQBusiness;
+    }
+
+    public void setCreateAteneaFactory(CreateAteneaFactory createAteneaFactory) {
+        this.createAteneaFactory = createAteneaFactory;
+    }
+
+    public void setProvisionStatus(IProvisionStatus provisionStatus) {
+        this.provisionStatus = provisionStatus;
     }
 
 }

@@ -1,7 +1,11 @@
 package es.gossan.gosbilling.clientes.cc.bean;
 
 public enum TipoCliente {
-    CON_HIJOS(1), SIN_HIJOS(0);
+    // -- PADRE
+    CON_HIJOS(1),
+
+    //
+    SIN_HIJOS(0);
 
     private long value;
 

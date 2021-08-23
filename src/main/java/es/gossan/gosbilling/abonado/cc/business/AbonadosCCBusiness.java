@@ -2441,35 +2441,49 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parámetros");
         }
 
-        AbonadosCCDTO original = findById(dto);
+        Long codAbonado = dto.getId();
+        Long codClienteDestino = dto.getCliente().getId();
+        Long codCiclo = dto.getCiclo() != null ? dto.getCiclo().getId() : null;
+
+        AbonadosCCDTO original = findById(new AbonadosCCDTO(codAbonado));
 
         if (original.getCodAbonadoPadre() != null) {
             throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CHANGE_CUSTOMER_SUBSCRIBER_REQUIRED_FATHER));
         }
 
-        dto.setOldCodCliente(original.getCliente().getId());
+        Long codClienteOrigen = original.getCliente().getId();
+
+        cambiarAbonadoClienteConHijos(original, codClienteOrigen, codClienteDestino, codCiclo);
+
+    }
+
+    private void cambiarAbonadoClienteConHijos(AbonadosCCDTO original, Long codClienteOrigen, Long codClienteDestino, Long codCiclo)
+            throws BusinessException, RuleException {
+
         if (debePasarBI(original)) {
             AbonadosBIDTO ab = new AbonadosBIDTO();
-            ab.setId(dto.getId());
-            ab.setCodCliente(dto.getCliente().getId());
+            ab.setId(original.getId());
+            ab.setCodCliente(codClienteDestino);
             ab.setFecDesde(original.getFecInstalacion());
-            ab.setCodCiclo(dto.getCiclo() != null ? dto.getCiclo().getId() : null);
+            ab.setCodCiclo(codCiclo);
             abonadosBIBusiness.cambiarAbonoCliente(ab);
         }
 
         CargosBIDTO cargos = new CargosBIDTO();
-        cargos.setCodAbonado(dto.getId());
-        cargos.setCodCliente(dto.getCliente().getId());
+        cargos.setCodAbonado(original.getId());
+        cargos.setCodCliente(codClienteDestino);
         cargosBIBusiness.cambiarAbonoCliente(cargos);
         cargos = null;
 
         try {
-            getDao().cambiarAbonoCliente(dto);
+            AbonadosCCDTO cambioCC = new AbonadosCCDTO(original.getId());
+            cambioCC.setCliente(new ClienteCCDTO(codClienteDestino));
+            getDao().cambiarAbonoCliente(cambioCC);
             // vemos si usa la dirección del cliente
-            Long total = getDao().consultaDireccionAbonado(dto);
+            Long total = getDao().consultaDireccionAbonado(new AbonadosCCDTO(original.getId()));
             if (total != null && total.longValue() > 0) {
                 // usa la direcciondel cliente --> actualizar con la dirección del cliente del cambio
-                getDao().acutalizarDireccionCambioCliente(dto);
+                getDao().acutalizarDireccionCambioCliente(cambioCC);
             }
         } catch (Exception ex) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
@@ -2477,33 +2491,32 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
         // las llamadas antes xq filtramos por los registros que moveremos de ra acumulado.
         LlamadaRADTO llamada = new LlamadaRADTO();
-        llamada.setCodAbonado(dto.getId());
-        llamada.setCodCliente(dto.getCliente().getId());
+        llamada.setCodAbonado(original.getId());
+        llamada.setCodCliente(codClienteDestino);
         llamadaRABusiness.cambiarAbonoCliente(llamada);
         llamada = null;
 
         AcumuladoRADTO acum = new AcumuladoRADTO();
-        acum.setCodAbonado(dto.getId());
-        acum.setCodCliente(dto.getCliente().getId());
+        acum.setCodAbonado(original.getId());
+        acum.setCodCliente(codClienteDestino);
         acumuladoRABusiness.cambiarAbonoCliente(acum);
         acum = null;
 
         IncidenciasSPDTO incidencia = new IncidenciasSPDTO();
-        incidencia.setAbonado(dto);
-        incidencia.setCliente(dto.getCliente());
+        incidencia.setAbonado(new AbonadosCCDTO(original.getId()));
+        incidencia.setCliente(new ClienteCCDTO(codClienteDestino));
         incidenciasSPBusiness.cambiarAbonoCliente(incidencia);
         incidencia = null;
 
         AbonadoConsumoMinimoCCDTO consumoMinimo = new AbonadoConsumoMinimoCCDTO();
-        consumoMinimo.setCodAbonado(dto.getId());
-        consumoMinimo.setCodCliente(dto.getCliente().getId());
+        consumoMinimo.setCodAbonado(original.getId());
+        consumoMinimo.setCodCliente(codClienteDestino);
         abonadoConsumoMinimoCCBusiness.cambiarAbonadoCliente(consumoMinimo);
         consumoMinimo = null;
 
-        LogCCDTO entrada = LogCCBusiness.getAbonadoASLogCCBusiness(dto);
+        LogCCDTO entrada = LogCCBusiness.getAbonadoASLogCCBusiness(original);
         entrada.setTxtOperacion(LogCCBusiness.OPERACION.CAMBIAR_ABONADO_CLIENTE.name());
-        entrada.setTxtDetalle(
-                "Cliente viejo:" + String.valueOf(dto.getOldCodCliente()) + " -> Cliente Nuevo: " + String.valueOf(dto.getCliente().getId()));
+        entrada.setTxtDetalle("Cliente viejo:" + String.valueOf(codClienteOrigen) + " -> Cliente Nuevo: " + String.valueOf(codClienteDestino));
         entrada.setClase(AbonadosCCBusiness.class);
         try {
             logCCBusiness.create(entrada);
@@ -2512,6 +2525,13 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         }
 
         operacionesLogGEBusiness.addOperacion(IOperacionesLogGEBusiness.USERTASK.CAMBIAR_CLIENTE);
+
+        List<AbonadosCCDTO> childs = getChilds(new AbonadosCCDTO(original.getId()));
+        if (childs != null && !childs.isEmpty()) {
+            for (AbonadosCCDTO item : childs) {
+                cambiarAbonadoClienteConHijos(item, codClienteOrigen, codClienteDestino, codCiclo);
+            }
+        }
     }
 
     @Override

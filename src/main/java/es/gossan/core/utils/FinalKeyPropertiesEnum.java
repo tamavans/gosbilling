@@ -405,6 +405,7 @@ public final class FinalKeyPropertiesEnum {
     public static final String MESSAGE_CLIENTE_FACTURA_CAMBIO_CLIENTE_VAL_DEUDA_CANCELADA = "es.gossan.gosbilling.bi.factura.datos.factura.cambio.cliente.val.deuda.cancelada";
     public static final String MESSAGE_CLIENTE_FACTURA_CAMBIO_CLIENTE_VAL_INMEDIATA = "es.gossan.gosbilling.bi.factura.datos.factura.cambio.cliente.val.inmediata";
     public static final String MESSAGE_CLIENTE_FACTURA_CAMBIO_CLIENTE_EXITO = "es.gossan.gosbilling.bi.factura.datos.factura.cambio.cliente.exito";
+    public static final String MESSAGES_ABONADO_CAMBIO_CLIENTE_DIFERENTES_DOMINIOS = "es.gossan.gosbilling.bi.factura.datos.factura.cambio.cliente.val.dominio";
 
     /** SERVICIOS CLIENTES */
     public static final String MESSAGE_CLIENTE_SERVICE_FAIL_LOAD = "es.gossan.gosbilling.cc.clientes.servicios.validacion.carga";

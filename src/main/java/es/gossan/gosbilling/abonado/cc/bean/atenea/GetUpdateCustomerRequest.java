@@ -11,11 +11,25 @@ import es.gossan.it.atenea.model.customer.UpdateCustomer;
 public enum GetUpdateCustomerRequest {
     from;
 
+    public UpdateCustomer customer(ClienteCCDTO customer) {
+        UpdateCustomer updateCustomer = new UpdateCustomer();
+
+        updateCustomer.setNewOwner(createOwner(customer));
+
+        return updateCustomer;
+    }
+
     public UpdateCustomer customer(ClienteCCDTO customer, AbonadosCCDTO subscriber) {
         UpdateCustomer updateCustomer = new UpdateCustomer();
 
         updateCustomer.setMsisdn(subscriber.getTxtTerminal());
 
+        updateCustomer.setNewOwner(createOwner(customer));
+
+        return updateCustomer;
+    }
+
+    private NewOwner createOwner(ClienteCCDTO customer) {
         NewOwner owner = new NewOwner();
         owner.setCustomerId(customer.getId());
 
@@ -37,10 +51,7 @@ public enum GetUpdateCustomerRequest {
         } else {
             owner.setNacionalidad("");
         }
-
-        updateCustomer.setNewOwner(owner);
-
-        return updateCustomer;
+        return owner;
     }
 
     private int getFiscalType(ClienteCCDTO dto) {
