@@ -31,7 +31,7 @@ public enum GetUpdateCustomerRequest {
 
     private NewOwner createOwner(ClienteCCDTO customer) {
         NewOwner owner = new NewOwner();
-        owner.setCustomerId(customer.getId());
+        owner.setCustomerId(String.valueOf(customer.getId()));
 
         owner.setDocument(customer.getTxtIndfiscal());
         owner.setDocumentType(getFiscalType(customer));
