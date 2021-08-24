@@ -129,4 +129,6 @@ public interface IAbonadosCCBusiness extends IBasicBusiness<AbonadosCCDTO, Abona
 
     Optional<DomainDTO> obtenerDominio(AbonadosCCDTO dto) throws BusinessException;
 
+    List<AbonadosCCDTO> findServiciosClientes(AbonadosCCDTO dto) throws BusinessException;
+
 }

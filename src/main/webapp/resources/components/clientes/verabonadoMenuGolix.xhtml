@@ -21,7 +21,8 @@
                             and not cc.attrs.bean.cliente.bloqueado 
          	                and (    cc.attrs.bean.fecBaja == null
          	                      or cc.attrs.bean.fecBaja != null
-         	                     and cc.attrs.bean.fecInstalacion == null) }">
+         	                     and cc.attrs.bean.fecInstalacion == null)
+         	                and (cc.attrs.bean.golixProvisionStatus.value eq 0) }">
          
     			<p:menuitem
     				value="Confirmar reserva"
@@ -31,7 +32,8 @@
         			                     and empty cc.attrs.bean.fecBaja)
         			                 or (    not empty cc.attrs.bean.fecBaja
         			                     and sec:areAllGranted('EDITAR_BAJA_ABONADO')))
-                                and cc.attrs.bean.fecBaja == null }">
+                                and cc.attrs.bean.fecBaja == null
+                                and cc.attrs.bean.golixProvisionStatus.value eq 0 }">
     			</p:menuitem>
     			
     			<p:menuitem
@@ -42,7 +44,8 @@
         			                     and empty cc.attrs.bean.fecBaja)
         			                 or (    not empty cc.attrs.bean.fecBaja
         			                     and sec:areAllGranted('EDITAR_BAJA_ABONADO')))
-                                and cc.attrs.bean.fecBaja == null }">
+                                and cc.attrs.bean.fecBaja == null
+                                and cc.attrs.bean.golixProvisionStatus.value eq 0 }">
     			</p:menuitem>
 			</p:menuButton>
     	</composite:implementation>

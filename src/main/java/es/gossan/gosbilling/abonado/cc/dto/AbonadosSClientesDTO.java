@@ -8,6 +8,7 @@ import org.apache.commons.beanutils.BeanUtils;
 import org.apache.log4j.Logger;
 import org.primefaces.model.menu.MenuModel;
 
+import es.gossan.gosbilling.provision.pr.bean.GolixStatusEnum;
 import es.gossan.services.dto.calix.cms.GPONONTDTO;
 import es.gossan.services.dto.krillws.KrillCPEDTO;
 
@@ -70,6 +71,8 @@ public class AbonadosSClientesDTO extends AbonadosCCDTO {
     private String contratoPortabilidad;
 
     private boolean zapi = false;
+
+    private GolixStatusEnum golixProvisionStatus = null;
 
     public AbonadosSClientesDTO() {
         envioSMS = false;
@@ -519,5 +522,13 @@ public class AbonadosSClientesDTO extends AbonadosCCDTO {
 
     public void setZapi(boolean zapi) {
         this.zapi = zapi;
+    }
+
+    public GolixStatusEnum getGolixProvisionStatus() {
+        return golixProvisionStatus;
+    }
+
+    public void setGolixProvisionStatus(GolixStatusEnum golixProvisionStatus) {
+        this.golixProvisionStatus = golixProvisionStatus;
     }
 }

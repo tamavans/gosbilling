@@ -11,6 +11,7 @@ import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
 import es.gossan.gosbilling.integration.alea.golix.connector.GolixConnector;
+import es.gossan.gosbilling.provision.pr.bean.GolixStatusEnum;
 import es.gossan.it.golix.client.ApiException;
 import es.gossan.it.golix.client.api.ControlerJsonUsarSiempreEnOrdenCorrectoProvinciaPoblacionTipoviaCalleNumerosUnidadApi;
 import es.gossan.it.golix.client.api.ControllerRestClienteApi;
@@ -252,6 +253,31 @@ public class GolixRestImpl implements Serializable, IGolixBusiness {
         } catch (Exception e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
         }
+    }
+
+    @Override
+    public GolixStatusEnum provisionStatus(String idExterno) throws BusinessException {
+        ClienteDTO clienteDto = new ClienteDTO();
+        clienteDto.setIdExterno(idExterno);
+
+        List<Cliente> listClientes = buscarCliente(clienteDto);
+
+        if (listClientes != null && !listClientes.isEmpty() && listClientes.size() == 1) {
+
+            if (listClientes.get(0).getStatusOptare().equals("0") && listClientes.get(0).getStatusAlea().equals("0")) {
+                return GolixStatusEnum.RESERVATION_EMPTY;
+            } else if (listClientes.get(0).getStatusOptare().equals("0") && listClientes.get(0).getStatusAlea().equals("1")) {
+                return GolixStatusEnum.RGW_OK;
+            } else if (listClientes.get(0).getStatusOptare().equals("1")) {
+                return GolixStatusEnum.RESERVATION_OK;
+            } else if (listClientes.get(0).getStatusOptare().equals("2") && listClientes.get(0).getStatusAlea().equals("1")) {
+                return GolixStatusEnum.CONFIRMED_OK;
+            } else if (listClientes.get(0).getStatusOptare().equals("2") && !listClientes.get(0).getStatusAlea().equals("1")) {
+                return GolixStatusEnum.ERROR;
+            }
+        }
+
+        return null;
     }
 
     public void setGolixConnector(GolixConnector golixConnector) {

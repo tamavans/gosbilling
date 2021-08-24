@@ -274,6 +274,7 @@
         <property name="aleaBusiness"                       ref="aleaBusiness"/>
         <property name="abonadoServicioCCBusiness"          ref="abonadoServicioCCBusiness"/>
         <property name="radiusBusiness"                     ref="radiusBusiness"/>
+        <property name="golixBusiness"                      ref="golixBusiness"/>
         <property name="abonadoAtributoCCBusiness"          ref="abonadoAtributoCCBusiness"/>
         <property name="abonadoArticuloCCBusiness"          ref="abonadoArticuloCCBusiness"/>
         <property name="gestionDocumentalCCBusiness"        ref="gestionDocumentalCCBusiness"/>
@@ -292,6 +293,7 @@
         <property name="tvPlusBusiness"                     ref="tvPlusBusiness" />
         <property name="masMovilBusiness"                   ref="masMovilBusiness" />
         <property name="deleteAteneaSubscriberBusiness"     ref="deleteAteneaSubscriberBusiness" />
+        <property name="provisionStatus"                    ref="provisionStatus" />
     </bean>
     
     <bean class="es.gossan.gosbilling.clientes.cc.bean.ServiciosClienteSageBean" id="serviciosClienteSage" init-method="init" scope="view">

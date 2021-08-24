@@ -5,6 +5,7 @@ import java.util.List;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
+import es.gossan.gosbilling.provision.pr.bean.GolixStatusEnum;
 import es.gossan.it.golix.client.model.CadenaId;
 import es.gossan.it.golix.client.model.Cliente;
 import es.gossan.it.golix.client.model.ClienteDTO;
@@ -40,5 +41,7 @@ public interface IGolixBusiness {
     Cliente obtenerCliente(Integer id) throws BusinessException;
 
     List<ProductPackageTemplateDTO> felixProductPackageTemplate() throws BusinessException;
+
+    GolixStatusEnum provisionStatus(String idExterno) throws BusinessException;
 
 }

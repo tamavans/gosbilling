@@ -116,6 +116,7 @@ import es.gossan.gosbilling.integracion.telefonia.IAireBusiness;
 import es.gossan.gosbilling.integracion.tvplus.business.ITVPlusBusiness;
 import es.gossan.gosbilling.integracion.tvplus.dto.UserTVPlusReadDTO;
 import es.gossan.gosbilling.integration.alea.felix.business.IAleaBusiness;
+import es.gossan.gosbilling.integration.alea.golix.business.IGolixBusiness;
 import es.gossan.gosbilling.integration.iptv.business.IIPTVIntegrationBusiness;
 import es.gossan.gosbilling.integration.iptv.dto.IPTVIntegrationDTO;
 import es.gossan.gosbilling.integration.radius.business.IRadiusBusiness;
@@ -126,6 +127,7 @@ import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 import es.gossan.gosbilling.permisos.GosPermisosEnum;
+import es.gossan.gosbilling.provision.pr.bean.IProvisionStatus;
 import es.gossan.gosbilling.provision.pr.bean.ProvisionEnum;
 import es.gossan.gosbilling.provision.pr.business.ICalixPRBusiness;
 import es.gossan.gosbilling.provision.pr.business.IIPTVPRBusiness;
@@ -173,6 +175,7 @@ public class ServiciosClientesBean extends BasicBean {
     private IParamGSBusiness paramGSBusiness;
     private IAleaBusiness aleaBusiness;
     private IRadiusBusiness radiusBusiness;
+    private IGolixBusiness golixBusiness;
     private IAbonadoAtributoCCBusiness abonadoAtributoCCBusiness;
     private IAbonadoArticuloCCBusiness abonadoArticuloCCBusiness;
     private IGestionDocumentalCCBusiness gestionDocumentalCCBusiness;
@@ -193,8 +196,7 @@ public class ServiciosClientesBean extends BasicBean {
     private ITVPlusBusiness tvPlusBusiness;
     private IMasMovilBusiness masMovilBusiness;
     private DeleteAteneaSubscriberBusiness deleteAteneaSubscriberBusiness;
-
-
+    private IProvisionStatus provisionStatus;
 
     private Boolean mostrarConfirmacionEliminarAbonado = null;
     private Boolean ateneaEliminarAbonado = null;
@@ -618,7 +620,7 @@ public class ServiciosClientesBean extends BasicBean {
 
                 dto = new AbonadosCCDTO();
                 dto.setCliente(clienteDTO);
-                list = AbonadosSClientesDTO.toAbonadosSClientes(abonadosCCBusiness.find(dto));
+                list = AbonadosSClientesDTO.toAbonadosSClientes(abonadosCCBusiness.findServiciosClientes(dto));
                 costeTotalCliente = 0d;
                 param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.MOSTRAR_ATRIBUTOS_ABONADOS);
                 boolean mostrarAtributosAbonados = param != null && !StringUtils.isBlank(param.getValor());
@@ -863,11 +865,20 @@ public class ServiciosClientesBean extends BasicBean {
                     boolean seaFileActivo = (param != null && !StringUtils.isBlank(param.getValor()));
                     llamarServiciosSegundoPlano =
                             // Servicios que dependen de los abonados para sinc
-                            (list != null && !list.isEmpty()
-                                    && (radiusActivo || !StringUtils.isBlank(xemaActivo) || seaFileActivo || !StringUtils.isBlank(tvplusActivo)))
+                            (list != null //
+                                    && !list.isEmpty() //
+                                    && (radiusActivo //
+                                            || !StringUtils.isBlank(xemaActivo) //
+                                            || seaFileActivo //
+                                            || !StringUtils.isBlank(tvplusActivo) //
+                                            || provisionStatus.isActive(ProvisionEnum.GOLIX)))//
                                     // sincronizar siempre
-                                    || sageActivo || Boolean.TRUE.equals(clienteDTO.getActiveFelix()) || aireActive || !StringUtils.isBlank(idCalix)
-                                    || kwsOn || mmActive;
+                                    || sageActivo //
+                                    || Boolean.TRUE.equals(clienteDTO.getActiveFelix()) //
+                                    || aireActive //
+                                    || !StringUtils.isBlank(idCalix) //
+                                    || kwsOn //
+                                    || mmActive;
                 }
 
                 if (Boolean.TRUE.equals(clienteDTO.getActiveFelix())) {
@@ -1374,11 +1385,19 @@ public class ServiciosClientesBean extends BasicBean {
         }
         // END KRILL
 
-        if (list != null && !list.isEmpty() && (radiusActivo || !StringUtils.isBlank(xemaActivo) || Boolean.TRUE.equals(clienteDTO.getActiveFelix())
-                || Boolean.TRUE.equals(existAire) || calixActivo || krillActivo || !StringUtils.isBlank(tvplusActivo) || mmActive)) {
+        if (list != null //
+                && !list.isEmpty() //
+                && (radiusActivo //
+                        || !StringUtils.isBlank(xemaActivo) //
+                        || Boolean.TRUE.equals(clienteDTO.getActiveFelix())//
+                        || Boolean.TRUE.equals(existAire) //
+                        || calixActivo //
+                        || krillActivo //
+                        || !StringUtils.isBlank(tvplusActivo) //
+                        || mmActive //
+                        || provisionStatus.isActive(ProvisionEnum.GOLIX))) {
 
             RadiusDTO rdto = null;
-            AbonadoAtributoCCDTO filtro = null;
             Map<String, ProductPackageGroupDTO> cachep = new HashMap<>();
             List<AbonadoAtributoCCDTO> atributos = null;
             AbonadoAtributoCCDTO contrato = null;
@@ -1387,6 +1406,17 @@ public class ServiciosClientesBean extends BasicBean {
             LineaTelefonicaDTO linea = null;
 
             for (AbonadosSClientesDTO item : list) {
+
+                if (item.getCodProvision() != null && item.getCodProvision() == ProvisionEnum.GOLIX.getValue()
+                        && provisionStatus.isActive(ProvisionEnum.GOLIX)) {
+                    try {
+                        item.setGolixProvisionStatus(golixBusiness.provisionStatus(golixBusiness.generarIdExterno(item)));
+                    } catch (BusinessException e) {
+                        logger.error(e.getMessage(), e);
+                        FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
+                                UtilsMessagesEnum.instance.getError(e.getMessage())));
+                    }
+                }
 
                 if (radiusActivo) {
                     try {
@@ -3115,7 +3145,7 @@ public class ServiciosClientesBean extends BasicBean {
                 validarOnlyBonificacion(abonado);
                 abonado.setIdProvision(abonado.getPPGID());
                 abonadosCCBusiness.anularBajaAbonado(abonado);
-                
+
                 abonado.setFecBaja(null);
                 abonado.setFecHasta(null);
                 FacesContext.getCurrentInstance().addMessage(null,
@@ -5272,5 +5302,13 @@ public class ServiciosClientesBean extends BasicBean {
 
     public void setDeleteAteneaSubscriberBusiness(DeleteAteneaSubscriberBusiness deleteAteneaSubscriberBusiness) {
         this.deleteAteneaSubscriberBusiness = deleteAteneaSubscriberBusiness;
+    }
+
+    public void setProvisionStatus(IProvisionStatus provisionStatus) {
+        this.provisionStatus = provisionStatus;
+    }
+
+    public void setGolixBusiness(IGolixBusiness golixBusiness) {
+        this.golixBusiness = golixBusiness;
     }
 }

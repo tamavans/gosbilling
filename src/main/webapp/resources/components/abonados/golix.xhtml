@@ -41,23 +41,6 @@
 				<h:outputText
 					value="${msg['es.gossan.gosbilling.cc.abonado.edit.provision.golix.field.help.idHogar']}"
 					rendered="#{empty cc.attrs.bean.dto.abonadoGolix.idHogar}" />
-				
-				<p:outputLabel
-					value="${msg['es.gossan.gosbilling.cc.abonado.edit.provision.golix.field.processStatus']}"
-					rendered="#{not empty  cc.attrs.bean.dto.abonadoGolix.processStatus}" />
-				<h:outputText
-					value="${msg['es.gossan.gosbilling.provision.golix.status.reservation_made']}"
-					rendered="#{cc.attrs.bean.dto.abonadoGolix.processStatus eq 0}" />
-				<h:outputText
-					value="${msg['es.gossan.gosbilling.provision.golix.status.reservation_confirmed']}"
-					rendered="#{cc.attrs.bean.dto.abonadoGolix.processStatus eq 1}" />
-				
-				<p:outputLabel
-					value="${msg['es.gossan.gosbilling.cc.abonado.edit.provision.golix.field.processStatusDetail']}"
-					rendered="#{not empty cc.attrs.bean.dto.abonadoGolix.processStatusDetail}" />
-				<h:outputText
-					value="#{cc.attrs.bean.dto.abonadoGolix.processStatusDetail}"
-					rendered="#{not empty cc.attrs.bean.dto.abonadoGolix.processStatusDetail}" />
 			</p:panelGrid>
 	    </composite:implementation>
 	</h:body>

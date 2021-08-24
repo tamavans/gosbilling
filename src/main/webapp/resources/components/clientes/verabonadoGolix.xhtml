@@ -1,0 +1,83 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+   "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" 
+      xmlns:h="http://java.sun.com/jsf/html" 
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:ui="http://java.sun.com/jsf/facelets" 
+      xmlns:p="http://primefaces.org/ui" 
+      xmlns:sec="http://www.springframework.org/security/tags"
+      xmlns:composite="http://java.sun.com/jsf/composite">
+	
+	<h:body>
+	    <composite:interface>
+	        <composite:attribute name="bean" required="true" />
+	    </composite:interface>
+
+    	<composite:implementation>
+                <p:row rendered="#{    not empty cc.attrs.bean.codProvision
+                                   and cc.attrs.bean.codProvision eq 9
+                                   and not empty cc.attrs.bean.golixProvisionStatus}">
+                                   
+                    <p:column colspan="2">
+						<h:panelGroup layout="block" style="float: left; margin-top: 2px">
+							<span class="ui-icon ui-icon-transfer-e-w" title="On"> </span>
+						</h:panelGroup>
+						<h:outputText value="&nbsp;GOLIX&nbsp;" />
+						<h:outputText
+							value="- ${msg['es.gossan.gosbilling.provision.golix.status.reservation_ok']}"
+							rendered="#{cc.attrs.bean.golixProvisionStatus.value eq 0}" />
+						<h:outputText
+							value="- ${msg['es.gossan.gosbilling.provision.golix.status.confirmation_ok']}"
+							rendered="#{cc.attrs.bean.golixProvisionStatus.value eq 1}" />
+						<h:outputText
+							value="- ${msg['es.gossan.gosbilling.provision.golix.status.rgw_ok']}"
+							rendered="#{cc.attrs.bean.golixProvisionStatus.value eq 2}" />
+						<h:outputText
+							value="- ${msg['es.gossan.gosbilling.provision.golix.status.error']}"
+							rendered="#{cc.attrs.bean.golixProvisionStatus.value eq 3}" />
+						<h:outputText
+							value="- ${msg['es.gossan.gosbilling.provision.golix.status.reservation_empty']}"
+							rendered="#{cc.attrs.bean.golixProvisionStatus.value eq 4}" />
+                    </p:column>
+                </p:row>
+                
+                <p:row rendered="#{    not empty cc.attrs.bean.codProvision
+                                   and cc.attrs.bean.codProvision eq 9
+                                   and empty cc.attrs.bean.golixProvisionStatus}">
+                                   
+                    <p:column colspan="2">
+						<h:panelGroup layout="block" style="float: left; margin-top: 2px">
+							<span class="ui-icon ui-icon-cancel" title="Off"> </span>
+						</h:panelGroup>
+						<h:outputText
+							value="&nbsp;GOLIX&nbsp;"
+							style="float: left;" />
+						<h:outputText
+							value="- ${msg['es.gossan.gosbilling.provision.golix.status.reservation_ok']}"
+							rendered="#{cc.attrs.bean.abonadoGolix.processStatus eq 0}"
+							style="float: left;" />
+						<h:outputText
+							value="- ${msg['es.gossan.gosbilling.provision.golix.status.error']}"
+							rendered="#{cc.attrs.bean.abonadoGolix.processStatus eq 3}"
+							style="float: left;" />
+						<h:outputText
+							value="- ${msg['es.gossan.gosbilling.provision.golix.status.processing_reservation']}"
+							rendered="#{cc.attrs.bean.abonadoGolix.processStatus eq 5}"
+							style="float: left;" />
+						<h:panelGroup
+							id="golixProcessStatusDetail"
+							styleClass="ui-button-icon-left ui-icon ui-icon-comment"
+                            rendered="#{cc.attrs.bean.abonadoGolix.processStatus eq 3 and not empty cc.attrs.bean.abonadoGolix.processStatusDetail}"
+                            style="float: left;" />
+						<p:tooltip
+							for="golixProcessStatusDetail"
+							style="width: 200px"
+							rendered="#{cc.attrs.bean.abonadoGolix.processStatus eq 3 and not empty cc.attrs.bean.abonadoGolix.processStatusDetail}">
+							
+							<h:outputText value="#{cc.attrs.bean.abonadoGolix.processStatusDetail}" />
+						</p:tooltip>
+					</p:column>
+                </p:row>
+    	</composite:implementation>
+	</h:body>
+</html>

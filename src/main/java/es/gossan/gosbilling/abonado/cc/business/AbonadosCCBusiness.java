@@ -33,6 +33,7 @@ import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoArticuloCCDTO;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoAtributoCCDTO;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoConsumoMinimoCCDTO;
+import es.gossan.gosbilling.abonado.cc.dto.AbonadoGolixCCDTO;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoLockStatus;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoPaqueteRelacionados;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoServicioCCDTO;
@@ -107,6 +108,7 @@ import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 import es.gossan.gosbilling.param.sp.bean.EstadosSPEnum;
 import es.gossan.gosbilling.param.sp.dto.EstadosSPDTO;
 import es.gossan.gosbilling.permisos.GosPermisosEnum;
+import es.gossan.gosbilling.provision.pr.bean.ProvisionEnum;
 import es.gossan.gosbilling.provision.pr.bean.TipoAccionProgramada;
 import es.gossan.gosbilling.provision.pr.business.IAccionesProgramadasPRBusiness;
 import es.gossan.gosbilling.provision.pr.dto.AccionesProgramadasPRDTO;
@@ -2894,6 +2896,26 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             return getDao().abonadosConPaquetesRelacinados(dto);
         } catch (Exception e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        }
+    }
+
+    @Override
+    @Transactional(rollbackFor = BusinessInternalException.class)
+    public List<AbonadosCCDTO> findServiciosClientes(AbonadosCCDTO dto) throws BusinessException {
+        try {
+            List<AbonadosCCDTO> listAbonados = getDao().find(dto);
+
+            for (AbonadosCCDTO abonadoLoop : listAbonados) {
+                if (abonadoLoop.getCodProvision() != null && abonadoLoop.getCodProvision() == ProvisionEnum.GOLIX.getValue()) {
+                    AbonadoGolixCCDTO abonadoGolix = new AbonadoGolixCCDTO();
+                    abonadoGolix.setAbonado(abonadoLoop);
+                    abonadoLoop.setAbonadoGolix(abonadoGolixCCBusiness.findById(abonadoGolix));
+                }
+            }
+
+            return listAbonados;
+        } catch (Exception ex) {
+            throw new BusinessException(ex.getMessage(), ex);
         }
     }
 
