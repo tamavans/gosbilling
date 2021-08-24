@@ -16,7 +16,7 @@
             
             <h:form id="formCreateMobileSubscriber" onkeypress="return checkEnter(event)"> 
                 
-                <h:panelGroup layout="block" styleClass="ui-g" rendered="#{abonadoEditarLineaMovil.father != null}">
+                <h:panelGroup layout="block" styleClass="ui-g" rendered="#{abonadoEditarLineaMovil.isChild()}">
                     <h:outputLabel value="${msg['es.gossan.gosbilling.atenea.edit.line.subscriber.rel']}" styleClass="ui-g-2" />
                     <h:outputLabel value="#{abonadoEditarLineaMovil.father.txtTerminal}" styleClass="#{abonadoEditarLineaMovil.isUnlink() ? 'ui-g-2 tachado':'ui-g-2'}" />
                     <h:panelGroup  layout="block" styleClass="ui-g-2">
@@ -44,13 +44,22 @@
                          </p:selectOneMenu>
                     </div>
                 </h:panelGroup>
-                
                 <gos:line-component lineController="#{abonadoEditarLineaMovil.line}" 
                     mode="#{abonadoEditarLineaMovil.subscriber.fecInstalacion != null ? 'install' : 'edit'}"
                     showOptionalServices="true"
                     dismiss="#{abonadoEditarLineaMovil.dismissDate != null}"
                     updateOnSelectPackage="optServices" />
-                
+                    <br />
+                    <br />
+                 <ui:repeat var="line" value="#{abonadoEditarLineaMovil.linesAdditionals}" varStatus="status">
+                 <gos:line-component lineController="#{line}" 
+                    mode="#{abonadoEditarLineaMovil.subscriber.fecInstalacion != null ? 'install' : 'edit'}"
+                    showOptionalServices="true"
+                    dismiss="#{abonadoEditarLineaMovil.dismissDate != null}"
+                    updateOnSelectPackage="optServices" />
+                    <br />
+                    <br />
+                  </ui:repeat>
                 <h:panelGroup styleClass="separartor_10, botonera" layout="block">
                     <p:commandButton    id="saveBtn"
                                         value="${msg['es.gossan.core.generic.button.update']}" 

@@ -43,6 +43,7 @@ import es.gossan.gosbilling.comercial.mk.dto.PaquetesMKDTO;
 import es.gossan.gosbilling.direccion.ge.business.IPaisGEBusiness;
 import es.gossan.gosbilling.integration.atenea.CreateAteneaFactory;
 import es.gossan.gosbilling.param.cc.business.Constantes;
+import es.gossan.gosbilling.param.cc.dto.AtributosDTO;
 import es.gossan.gosbilling.provision.pr.business.IServiciosAteneaPRBusiness;
 import es.gossan.gosbilling.provision.pr.dto.ServiciosAteneaPRDTO;
 import es.gossan.it.atenea.AteneaDataException;
@@ -76,12 +77,16 @@ public class AbonadoEditarLineaMovil implements Serializable {
     private AbonadoPaqueteRelacionados father;
     private Long fatherId;
     private List<AbonadoPaqueteRelacionados> availablesPrincipalLines;
+    private List<AbonadosCCDTO> childs = null;
+    private AbonadoAtributoCCDTO orderId = null;
 
     private boolean unlink = false;
+    private boolean instalado = false;
 
     private Date dismissDate = null;
 
     private LineComponent line;
+    private List<LineComponent> linesAdditionals = null;
     private List<PaquetesMKDTO> packagesList;
 
     private PaquetesMKDTO packageOrigin = null;
@@ -106,10 +111,23 @@ public class AbonadoEditarLineaMovil implements Serializable {
         Long codAbonado = Long.parseLong(JSFUtils.instance.getParameter(AttributeEnum.COD_ABONADO.name().toLowerCase()));
 
         subscriber = abonadosCCBusiness.findById(new AbonadosCCDTO(codAbonado));
-
+        checkNoInstalledFather();
+        if (subscriber.getCodAbonadoPadre() != null) {
+            father = getFatherRelPackages(subscriber);
+        } else {
+            availablesPrincipalLines = availableSubscriberPrincipaLine();
+        }
+        
         dismissDate = subscriber.getFecBaja();
-        subscriber.setAtributos(abonadoAtributoCCBusiness.obtenerAtributosAbonado(new AbonadoAtributoCCDTO(new AbonadosCCDTO(codAbonado))));
+        getAtributes(subscriber);
+        orderId = getOrder(subscriber);
+        packageOrigin = paquetesMKBusiness.findById(new PaquetesMKDTO(subscriber.getPaquete().getId()));
 
+    }
+
+
+    private void getAtributes(AbonadosCCDTO subscriber) throws RuleException, BusinessException {
+        subscriber.setAtributos(abonadoAtributoCCBusiness.obtenerAtributosAbonado(new AbonadoAtributoCCDTO(new AbonadosCCDTO(subscriber.getId()))));
         List<AbonadoServicioCCDTO> opcionales = abonadoServicioCCBusiness
                 .obtenerServiciosVigentesAbonados(new AbonadoServicioCCDTO(new AbonadosCCDTO(subscriber.getId())));
         if (opcionales != null && !opcionales.isEmpty()) {
@@ -119,18 +137,21 @@ public class AbonadoEditarLineaMovil implements Serializable {
                     subscriber.getServicios().add(servicio);
             }
         }
-
+    }
+    
+    private void checkNoInstalledFather() throws BusinessException, RuleException {
         if (subscriber.getCodAbonadoPadre() != null) {
-            father = getFatherRelPackages();
-        } else {
-            availablesPrincipalLines = availableSubscriberPrincipaLine();
+            AbonadosCCDTO subscriberFather = abonadosCCBusiness.findById(new AbonadosCCDTO(subscriber.getCodAbonadoPadre()));           
+             
+            instalado = subscriberFather.getFecInstalacion() != null && ((subscriberFather.getPaquete() != null && subscriberFather.getPaquete().getId() != null)
+                        || (subscriberFather.getPlanTarifario() != null && !StringUtils.isBlank(subscriberFather.getPlanTarifario().getCodPlantarif())));
+            if(!instalado && isSharePackage(subscriberFather.getPaquete().getId()) ) {
+                subscriber = subscriberFather;
+            } 
         }
-
-        packageOrigin = new PaquetesMKDTO(subscriber.getPaquete().getId());
-        packageOrigin.setName(subscriber.getPaquete().getName());
     }
 
-    private AbonadoPaqueteRelacionados getFatherRelPackages() throws RuleException, BusinessException {
+    private AbonadoPaqueteRelacionados getFatherRelPackages(AbonadosCCDTO subscriber) throws RuleException, BusinessException {
         AbonadoPaqueteRelacionados fatherSubscriberRelPackages = null;
         AbonadosCCDTO entityFather = abonadosCCBusiness.getMinimalById(new AbonadosCCDTO(subscriber.getCodAbonadoPadre()));
 
@@ -203,12 +224,45 @@ public class AbonadoEditarLineaMovil implements Serializable {
 
         line = new LineComponent(serviciosAteneaPRBusiness, service.get(), paqueteServicioMKBusiness, tipoIdentificadorCCBusiness, paisGEBusiness,
                 packagesList, comercialMKBusiness.findAll(null), subscriber);
+       
+        if(!instalado) {
+           getLineChilds(subscriber);
+        }
     }
 
     private List<AbonadoPaqueteRelacionados> availableSubscriberPrincipaLine() throws RuleException, BusinessException {
         AbonadosCCDTO filterSubscriberPrincipalLine = new AbonadosCCDTO(subscriber.getId());
         filterSubscriberPrincipalLine.setCliente(new ClienteCCDTO(subscriber.getCliente().getId()));
         return abonadosCCBusiness.abonadosConPaquetesRelacinados(filterSubscriberPrincipalLine);
+    }
+    
+    private void getLineChilds(AbonadosCCDTO subscriber) throws BusinessException, RuleException {
+        childs = abonadosCCBusiness.getChilds(new AbonadosCCDTO(subscriber.getId()));
+        if (childs != null && !childs.isEmpty()) {
+            if (linesAdditionals == null)
+                linesAdditionals = new ArrayList<>();
+            Optional<AteneaServiceFactory> service = createAteneaFactory
+                    .getInstance(abonadosCCBusiness.obtenerDominio(new AbonadosCCDTO(subscriber.getId())));
+            AbonadoAtributoCCDTO childOrderId = null;
+            
+            for (AbonadosCCDTO child : childs) {
+                child  = abonadosCCBusiness.findById(new AbonadosCCDTO(child.getId()));
+                getAtributes(child);
+                packageOrigin = paquetesMKBusiness.findById(new PaquetesMKDTO(child.getPaquete().getId()));
+                if(father == null) {
+                    father = getFatherRelPackages(child); 
+                }
+                loadPackages(Optional.of(father));
+                childOrderId = getOrder(child);
+                if (childOrderId
+                        != null && !StringUtils.isBlank(childOrderId.getValue()) && childOrderId.getValue().equals(orderId.getValue())) {
+                    LineComponent line =new LineComponent(serviciosAteneaPRBusiness, service.get(), paqueteServicioMKBusiness, tipoIdentificadorCCBusiness, paisGEBusiness,
+                            packagesList, comercialMKBusiness.findAll(null), child);
+                    line.setShareLine(true);
+                    linesAdditionals.add(line);
+                }   
+            }
+        } 
     }
 
     // end init //
@@ -219,7 +273,7 @@ public class AbonadoEditarLineaMovil implements Serializable {
 
         try {
 
-            if (validateLine()) {
+            if (validateLines()) {
 
                 UpdateLine updatePackageAtenea = null;
                 if (subscriber.getFecInstalacion() != null) {
@@ -243,6 +297,7 @@ public class AbonadoEditarLineaMovil implements Serializable {
 
                 } else {
                     subscriber.setAtributos(line.buildSubscriber(subscriber.getCliente()).getAtributos());
+                    updateAttributesChilds();      
                 }
 
                 updateSubscriberAteneaBusiness.update(subscriber, updatePackageAtenea);
@@ -262,15 +317,45 @@ public class AbonadoEditarLineaMovil implements Serializable {
         return outcome;
     }
 
+    private void updateAttributesChilds() throws BusinessException, RuleException {
+        if (linesAdditionals != null && !linesAdditionals.isEmpty()) {
+            subscriber.setSubscribersChild(new ArrayList<>());
+            if (childs != null && !childs.isEmpty()) {
+                for (AbonadosCCDTO child : childs) {
+                    for (LineComponent shareLine: linesAdditionals) {
+                        if (child.getTxtTerminal().equals(shareLine.getLine().getMsisdn())) {
+                            child.setAtributos(shareLine.buildSubscriber(child.getCliente()).getAtributos());
+                            subscriber.getSubscribersChild().add(child);  
+                         }
+                    }  
+                 }   
+             }
+          } 
+    }
     private boolean validateLine() throws BusinessException {
         FacesContext context = FacesContext.getCurrentInstance();
         if (subscriber.getFecInstalacion() != null) {
-            return checkHasChilds(context);
+            return checkNoChangePackageWhenChilds(context);
         }
-        return line.isValid() && checkHasChilds(context) && checkNoChangePackageWhenSubscriberNotInstall(context);
+        return line.isValid() && checkNoChangePackageWhenChilds(context) && checkNoChangePackageWhenSubscriberNotInstall(context);
     }
 
-    private boolean checkHasChilds(FacesContext context) throws BusinessException {
+    
+    private boolean validateLines() throws BusinessException {
+
+        if (validateLine()) {
+            if (linesAdditionals != null) {
+                for (LineComponent item : linesAdditionals) {
+                    if (!item.isValid())
+                        return false;
+                }
+            }
+            return true;
+        }
+        return false;
+    }
+
+    private boolean checkNoChangePackageWhenChilds(FacesContext context) throws BusinessException {
 
         if (!line.getOfferId().equals(subscriber.getPaquete().getId())) {
 
@@ -473,11 +558,33 @@ public class AbonadoEditarLineaMovil implements Serializable {
     public boolean isActiveUnlik() {
         return subscriber.getFecBaja() == null && subscriber.getFecInstalacion() != null;
     }
+    
+    
+    public boolean isChild() {
+        return subscriber.getCodAbonadoPadre() != null && !instalado && father.getProductId() != Constantes.PRODUCTO_ATENEA_MOVIL_COMPARTIDO ; 
+    }
+    
+    private boolean isSharePackage(Long packageId) throws BusinessException, RuleException {
+        if (packageId != null) {
+            PaquetesMKDTO pack = paquetesMKBusiness.findById(new PaquetesMKDTO(packageId));
+                    return pack.getProducto().getId() == Constantes.PRODUCTO_ATENEA_MOVIL_COMPARTIDO;
+        }
+            
+        return false;
+    }
+    private AbonadoAtributoCCDTO getOrder(AbonadosCCDTO subscriber) throws BusinessException, RuleException {
+        return abonadoAtributoCCBusiness
+                .findById(new AbonadoAtributoCCDTO(new AbonadosCCDTO(subscriber.getId()), new AtributosDTO(Constantes.ATRIBUTO_MOVIL_ORDEN_ID)));
+    }
 
     // getter && setter
 
     public LineComponent getLine() {
         return line;
+    }
+    
+    public List<LineComponent> getLinesAdditionals() {
+        return linesAdditionals;
     }
 
     public void setAbonadosCCBusiness(IAbonadosCCBusiness abonadosCCBusiness) {

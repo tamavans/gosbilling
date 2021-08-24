@@ -70,10 +70,77 @@ public class UpdateSubscriberAteneaBusinessImpl implements UpdateSubscriberAtene
                 throw new RuleException(e.getMessage(), e);
             }
         } else {
+            if(subscriber.getSubscribersChild()!= null && subscriber.getSubscribersChild().size()>0) {
+                for(AbonadosCCDTO child :subscriber.getSubscribersChild()) {
+                    updateAtributosChilds(child);
+                }
+            }
             retryCreateLineAteneaBusiness.send(subscriber.getCliente().getId(), subscriber.getId());
         }
     }
 
+    
+    private void updateAtributosChilds(AbonadosCCDTO child) throws BusinessException, RuleException {
+        List<AbonadoAtributoCCDTO> attr = abonadoAtributoCCBusiness.find(new AbonadoAtributoCCDTO(new AbonadosCCDTO(child.getId())));
+        
+        if (attr != null) {
+            Set<Long> selectedIdAttr = child.getAttributeMap().keySet();
+            child.setAtributosEliminar(new ArrayList<AbonadoAtributoCCDTO>());
+            for (AbonadoAtributoCCDTO item : attr) {
+                if (!selectedIdAttr.contains(item.getAtributo().getId())) {
+                    child.getAtributosEliminar().add(item);
+                }
+            }
+
+        }
+        actualizarAtributos(child);
+    }
+    
+    
+    /**
+     * @param dto
+     * @throws BusinessException
+     * @throws RuleException
+     */
+    private void actualizarAtributos(AbonadosCCDTO dto) throws BusinessException, RuleException {
+        AbonadoAtributoCCDTO filtro = new AbonadoAtributoCCDTO();
+        filtro.setAbonado(dto);
+        AbonadoAtributoCCDTO aux = null;
+        List<AbonadoAtributoCCDTO> atribOrig = abonadoAtributoCCBusiness.obtenerAtributosAbonado(filtro);
+        if (dto.getAtributos() != null && !dto.getAtributos().isEmpty()) {
+            for (AbonadoAtributoCCDTO atrib : dto.getAtributos()) {
+
+                // comprobamos que no se genere registros historicos inutiles.
+                if (atrib.getAtributo().getHistorico() != null && atrib.getAtributo().getHistorico().equals(1) && atribOrig != null
+                        && !atribOrig.isEmpty()) {
+                    aux = null;
+                    for (AbonadoAtributoCCDTO item : atribOrig) {
+                        if (item.getAtributo().getId().equals(atrib.getAtributo().getId())) {
+                            aux = item;
+                            break;
+                        }
+                    }
+
+                    // Si ya existe en bbdd sólo modificamos si han cambiado sus valores.
+                    if (aux != null) {
+                        if (!StringUtils.equals(aux.getName(), atrib.getName())
+                                || (aux.getFecValor() != null && !aux.getFecValor().equals(atrib.getFecValor()))
+                                || aux.getFecValor() == null && atrib.getFecValor() != null) {
+                            atrib.setAbonado(dto);
+                            abonadoAtributoCCBusiness.persistir(atrib);
+                        }
+                    } else {
+                        atrib.setAbonado(dto);
+                        abonadoAtributoCCBusiness.persistir(atrib);
+                    }
+                } else {
+                    atrib.setAbonado(dto);
+                    abonadoAtributoCCBusiness.persistir(atrib);
+                }
+            }
+        }
+    }
+    
     public void setAbonadoAtributoCCBusiness(IAbonadoAtributoCCBusiness abonadoAtributoCCBusiness) {
         this.abonadoAtributoCCBusiness = abonadoAtributoCCBusiness;
     }
