@@ -984,7 +984,7 @@
             <id>localhost</id>
             <properties>
 
-                <session.time.out>3</session.time.out>
+                <session.time.out>60</session.time.out>
                 
                 <!-- Acceso a datos --> 
                 <jdbc.default.driverClassName>oracle.jdbc.OracleDriver</jdbc.default.driverClassName>
