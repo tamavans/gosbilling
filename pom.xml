@@ -10925,6 +10925,14 @@
 
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
+
+                <goss.app.proceso.comunicacion.sheduled>
+                        <![CDATA[
+                            <task:scheduled ref="envioAlarmasRADE" method="run" cron="0 0 */1 * * ?" />
+                            <task:scheduled ref="procesoAvanzarIncidenciasAutomatico" method="doTaskNow" cron="0 2 0 * * ?" />
+                        ]]>
+                </goss.app.proceso.comunicacion.sheduled>
+
             </properties>
         </profile>
         
