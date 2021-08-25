@@ -10916,7 +10916,7 @@
                 <goss.app.perfiles.conexion.habilitados>0</goss.app.perfiles.conexion.habilitados>
 
                 <!-- Cliente -->
-                <goss.app.context.cliente.id>avatel-correos</goss.app.context.cliente.id>
+                <goss.app.context.cliente.id>Wikiker</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
                 <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
