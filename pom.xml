@@ -990,12 +990,9 @@
                 <jdbc.default.driverClassName>oracle.jdbc.OracleDriver</jdbc.default.driverClassName>
                 <!--  
                 <jdbc.default.url>jdbc:oracle:thin:@localhost:6161:xe</jdbc.default.url>
-                <jdbc.default.url>jdbc:oracle:thin:@localhost:6161:xe</jdbc.default.url>
                 <jdbc.default.url>jdbc:oracle:thin:@localhost:1522/GNORTE_DGMGRL_W</jdbc.default.url>
-                <jdbc.default.url>jdbc:oracle:thin:@localhost:6018:GOSSPD1</jdbc.default.url> 
                 -->
                 <jdbc.default.url>jdbc:oracle:thin:@localhost:1521:xe</jdbc.default.url>
- 
 
                 <jdbc.default.username>BILLING</jdbc.default.username> 
                 <jdbc.default.password>BILLING</jdbc.default.password> 
@@ -7087,7 +7084,8 @@
                 <jdbc.cinco.username>RUSCABLE</jdbc.cinco.username>
                 <jdbc.cinco.password>RUSCABLE</jdbc.cinco.password>
                 
-                <!-- INTERLIBRE -->
+                <!-- 
+ -->
                 <jdbc.seis.username>INTERLIBRE</jdbc.seis.username>
                 <jdbc.seis.password>INTERLIBRE</jdbc.seis.password>
                 

@@ -4,7 +4,10 @@ import java.io.Serializable;
 import java.net.ConnectException;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Map.Entry;
 import java.util.Properties;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
 
 import javax.mail.internet.MimeMessage;
 
@@ -44,6 +47,10 @@ public class ClienteMailBusiness implements IClienteMailBusiness, Serializable {
     public static final String TEMPLATE_MAIL_ERROR_PROCESO_IMPAGADO = "envio_error_proceso_impagado.vm";
     public static final String TEMPLATE_MAIL_GESTOR_DOCUMENTAL = "envio_gestor_documental.vm";
     public static final String TEMPLATE_MAIL_NOTIFICACION_PAGO = "notificacion_pago.vm";
+
+    private static final Executor executor = Executors.newSingleThreadExecutor();
+    private static boolean SEND_ASYNC = true;
+    private static boolean SEND_SYNC = false;
 
     private IParamGSBusiness paramGSBusiness;
     private JavaMailSender clienteMailSender;
@@ -197,14 +204,23 @@ public class ClienteMailBusiness implements IClienteMailBusiness, Serializable {
     }
 
     @Override
+    public void sendMailAsync(final MailDTO dto, final Map<String, ?> params, final AttachementDTO... attachements) throws MailBusinessException {
+        this.sendMail(dto, params, fromName, from, SEND_ASYNC, attachements);
+    }
+
+    @Override
     public void sendMail(final MailDTO dto, final Map<String, ?> params, final AttachementDTO... attachements) throws MailBusinessException {
-        this.sendMail(dto, params, fromName, from, attachements);
+        this.sendMail(dto, params, fromName, from, SEND_SYNC, attachements);
+    }
+
+    public void sendMail(final MailDTO dto, final Map<String, ?> params, final String fname, final String frommail,
+            final AttachementDTO... attachements) throws MailBusinessException {
+        this.sendMail(dto, params, fname, frommail, SEND_SYNC, attachements);
     }
 
     // fromName --> fname
     // fromail --> from
-    @Override
-    public void sendMail(final MailDTO dto, final Map<String, ?> params, final String fname, final String frommail,
+    private void sendMail(final MailDTO dto, final Map<String, ?> params, final String fname, final String frommail, boolean sendInBackground,
             final AttachementDTO... attachements) throws MailBusinessException {
         if (dto == null || StringUtils.isEmpty(dto.getTemplate())) {
             throw new MailBusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), "Faltan parámetros");
@@ -262,9 +278,8 @@ public class ClienteMailBusiness implements IClienteMailBusiness, Serializable {
                             message.setBcc(dto.getBccmails().toArray(new String[dto.getBccmails().size()]));
 
                         if (params != null) {
-                            // Informamos los parametros
-                            for (String key : params.keySet()) {
-                                model.put(key, params.get(key));
+                            for (Entry<String, ?> entryValue : params.entrySet()) {
+                                model.put(entryValue.getKey(), entryValue.getValue());
                             }
                         }
 
@@ -273,29 +288,48 @@ public class ClienteMailBusiness implements IClienteMailBusiness, Serializable {
                         message.setText(text, true);
                     }
                 };
-                logger.debug("Enviando mail...");
-                try {
-                    this.clienteMailSender.send(preparator);
-                    if (dto.getMails() != null && !dto.getMails().isEmpty())
-                        logger.debug("Mail enviado: " + dto.getMails().toString());
-                    if (dto.getCcmails() != null && !dto.getCcmails().isEmpty())
-                        logger.debug("Mail CC enviado: " + dto.getCcmails().toString());
-                    if (dto.getBccmails() != null && !dto.getBccmails().isEmpty())
-                        logger.debug("Mail BCC enviado: " + dto.getBccmails().toString());
-                } catch (MailException me) {
-                    if (me.getRootCause() instanceof ConnectException) {
-                        logger.info("reintento de envio...");
-                        clienteMailSender.send(preparator);
-                        logger.debug("Mail enviado: " + dto.getMails().toString());
-                    } else {
-                        throw me;
-                    }
+
+                if (sendInBackground) {
+                    submitBackground(dto, preparator);
+                } else {
+                    submit(dto, preparator);
                 }
             }
         } catch (Throwable ex) {
             throw new MailBusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
         }
 
+    }
+
+    private void submit(final MailDTO dto, MimeMessagePreparator preparator) {
+        logger.debug("Enviando mail...");
+
+        try {
+            this.clienteMailSender.send(preparator);
+            if (dto.getMails() != null && !dto.getMails().isEmpty())
+                logger.debug("Mail enviado: " + dto.getMails().toString());
+            if (dto.getCcmails() != null && !dto.getCcmails().isEmpty())
+                logger.debug("Mail CC enviado: " + dto.getCcmails().toString());
+            if (dto.getBccmails() != null && !dto.getBccmails().isEmpty())
+                logger.debug("Mail BCC enviado: " + dto.getBccmails().toString());
+        } catch (MailException me) {
+            if (me.getRootCause() instanceof ConnectException) {
+                logger.info("reintento de envio...");
+                clienteMailSender.send(preparator);
+                logger.debug("Mail enviado: " + dto.getMails().toString());
+            } else {
+                throw me;
+            }
+        }
+    }
+
+    private void submitBackground(final MailDTO dto, MimeMessagePreparator preparator) {
+        executor.execute(new Runnable() {
+            @Override
+            public void run() {
+                submit(dto, preparator);
+            }
+        });
     }
 
     /**

@@ -13,6 +13,8 @@ public interface IClienteMailBusiness {
 
     void enviarAlarmas(final MailDTO dto, final Map<String, ?> params) throws MailBusinessException;
 
+    void sendMailAsync(final MailDTO dto, final Map<String, ?> params, final AttachementDTO... attachements) throws MailBusinessException;
+
     void sendMail(final MailDTO dto, final Map<String, ?> params, final AttachementDTO... attachements) throws MailBusinessException;
 
     void sendMail(final MailDTO dto, final Map<String, ?> params, final String fname, final String frommail, final AttachementDTO... attachements)

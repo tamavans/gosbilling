@@ -1078,6 +1078,9 @@
         c.IND_NUM_INTENTOS_WEB, 
         c.FEC_NACIMIENTO, 
         c.COD_NACIONALIDAD,
+        c.COD_EMPRESA,
+        c.IND_CENSADO,
+        c.COD_NUM_SERIE,
         c.IND_GENERO
         FROM CC_CLIENTES c
         WHERE cod_cliente = #{id}

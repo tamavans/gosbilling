@@ -1,5 +1,6 @@
 package es.gossan.gosbilling.provision.pr.bean;
 
+import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 
@@ -7,6 +8,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
 import es.gossan.core.business.exception.BusinessException;
+import es.gossan.core.business.exception.RuleException;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
@@ -30,8 +32,7 @@ public class ProvisionStatusImpl implements IProvisionStatus {
             if (param != null && !StringUtils.isBlank(param.getValor()))
                 provisionesActivas.add(ProvisionEnum.KRILL);
 
-            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.ATENEA_AUTH_URL);
-            if (param != null && !StringUtils.isBlank(param.getValor()))
+            if (isActive(FinalParamGSEnum.ATENEA_AUTH_URL))
                 provisionesActivas.add(ProvisionEnum.ATENEA);
 
             param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.AIRE_MOVIL_WSDL);
@@ -42,9 +43,17 @@ public class ProvisionStatusImpl implements IProvisionStatus {
             if (param != null && !StringUtils.isBlank(param.getValor()))
                 provisionesActivas.add(ProvisionEnum.GOLIX);
 
-        } catch (BusinessException e) {
+        } catch (RuleException | BusinessException e) {
             logger.error(e.getMessage(), e);
         }
+    }
+
+    public boolean isActive(FinalParamGSEnum key) throws RuleException, BusinessException {
+        ParamGSDTO filterKey = new ParamGSDTO();
+        filterKey.setKey(String.format("%s%%", key.name()));
+        List<ParamGSDTO> list = paramGSBusiness.find(filterKey);
+
+        return list != null && !list.isEmpty();
     }
 
     @Override

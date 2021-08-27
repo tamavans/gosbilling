@@ -144,10 +144,11 @@ public class CambiarAbonadoClienteBean extends BasicBean {
                             JSFUtils.instance.addResponseParam(FinalResponseParamEnum.CONFIRMACION, true);
                         } else {
 
-                            if (provisionStatus.isActive(ProvisionEnum.ATENEA))
+                            if (provisionStatus.isActive(ProvisionEnum.ATENEA)) {
                                 changeSubscriberAteneaBusiness.changeCustomer(abonado);
-                            else
+                            } else {
                                 abonadosCCBusiness.cambiarAbonoCliente(abonado);
+                            }
 
                             mostrarConfirmacion = false;
                             FacesContext.getCurrentInstance().addMessage(null,

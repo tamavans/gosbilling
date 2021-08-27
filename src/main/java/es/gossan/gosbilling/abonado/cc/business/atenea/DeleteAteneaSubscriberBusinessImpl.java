@@ -48,7 +48,7 @@ public class DeleteAteneaSubscriberBusinessImpl implements DeleteAteneaSubscribe
 
     private void checkMSISDNAtenea(ServicesLineService servicesLineService, String msisdn) throws RuleException {
         try {
-            Optional<String> transaction = servicesLineService.hasActiveTransaction(msisdn);
+            Optional<String> transaction = servicesLineService.hasActiveTransactionOrIsActive(msisdn);
 
             if (transaction.isPresent()) {
                 throw new RuleException(String.format("Atenea: %s", transaction.get()));

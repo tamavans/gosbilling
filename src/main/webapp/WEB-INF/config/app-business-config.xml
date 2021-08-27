@@ -1592,6 +1592,8 @@
         <property name="createAteneaFactory"            ref="createAteneaFactory" />
         <property name="abonadosCCBusiness"             ref="abonadosCCBusiness" />
         <property name="clienteCCBusiness"              ref="clienteCCBusiness" />
+        <property name="clienteMailBusiness"            ref="clienteMailBusiness" />
+        <property name="paramGSBusiness"                ref="paramGSBusiness" />
     </bean>
     
     <bean id="deleteAteneaSubscriberBusiness" class="es.gossan.gosbilling.abonado.cc.business.atenea.DeleteAteneaSubscriberBusinessImpl" scope="prototype" > 

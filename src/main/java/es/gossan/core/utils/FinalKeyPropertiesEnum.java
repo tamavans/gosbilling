@@ -1762,6 +1762,8 @@ public final class FinalKeyPropertiesEnum {
     public static final String MESSAGES_ATENEA_NOT_CONFIG = "es.gossan.gosbilling.atenea.no_config";
     public static final String MESSAGES_ATENEA_NOT_AVAILABLE = "es.gossan.gosbilling.atenea.not_available";
 
+    public static final String MESSAGES_ATENEA_CANCEL_ACTION_TX_IN_PROGRESS = "es.gossan.gosbilling.atenea.generic.messages.validate.tx";
+
     public static final String MESSAGES_MAIL_NOT_CONFIG = "es.gossan.gosbilling.mail.no_config";
 
     public static final String MESSAGES_PROVISION_GOLIX_VALIDATION_SERIAL_NUMBER = "es.gossan.gosbilling.cc.abonado.edit.provision.golix.validation.serialNumber";
