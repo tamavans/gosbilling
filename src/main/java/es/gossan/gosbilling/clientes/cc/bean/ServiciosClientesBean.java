@@ -2673,7 +2673,13 @@ public class ServiciosClientesBean extends BasicBean {
             ParamGSDTO p = paramGSBusiness.obtenerParametro(FinalParamGSEnum.FECHA_BAJA_MINMES);
             validarFechaBajaMes = p != null && !StringUtils.isBlank(p.getValor());
 
-            showChildsWarningMessage(abonado);
+            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.BAJA_ABONADO_CON_HIJOS);
+
+            if (param != null && !StringUtils.isBlank(param.getValor()) && param.getValor().equals("1")) {
+
+                showChildsWarningMessage(abonado);
+
+            }
 
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);
@@ -2721,7 +2727,7 @@ public class ServiciosClientesBean extends BasicBean {
     public void bajaAbonado(ActionEvent event) {
 
         try {
-            boolean valido = validarFormularioBaja();
+            boolean valido = validarAbonadoBaja();
 
             if (valido) {
                 AbonadosCCDTO abn = new AbonadosCCDTO();
@@ -2939,8 +2945,38 @@ public class ServiciosClientesBean extends BasicBean {
         return permanencia;
     }
 
-    private boolean validarFormularioBaja() throws BusinessException {
+    private boolean validarAbonadoBaja() throws BusinessException {
         boolean valido = true;
+
+        ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.BAJA_ABONADO_CON_HIJOS);
+
+        if (param == null || (param != null && !StringUtils.isBlank(param.getValor()) && !param.getValor().equals("1"))) {
+
+            StringBuilder abonadosAsociados = new StringBuilder();
+
+            AbonadosCCDTO rootSubscriber = new AbonadosCCDTO(abonado.getId());
+            rootSubscriber.setTxtTerminal(abonado.getTxtTerminal());
+
+            try {
+
+                writeTxtTerminalChilds(abonadosAsociados, rootSubscriber);
+
+                if (abonadosAsociados.length() > 0) {
+                    valido = false;
+
+                    FacesContext.getCurrentInstance().addMessage("messagesBajaAbonado",
+                            new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getMessage(
+                                    FinalKeyPropertiesEnum.MESSAGE_ABONADO_VALIDAR_BAJA_PADRE_CON_HIJOS_ACTIVOS, abonadosAsociados.substring(2))));
+
+                }
+
+            } catch (Exception ex) {
+
+                logger.error(ex.getMessage(), ex);
+            }
+
+        }
+
         if (fecBaja == null) {
             // El campo fecha de baja es obligatorio
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,

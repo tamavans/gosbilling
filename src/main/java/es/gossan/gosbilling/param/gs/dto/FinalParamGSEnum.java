@@ -1188,6 +1188,8 @@ public enum FinalParamGSEnum {
 
     FUNC_ACTIVE_ATENEA_CHANGE("FUNC_ACTIVE_ATENEA_CHANGE")
 
+    BAJA_ABONADO_CON_HIJOS("BAJA_ABONADO_CON_HIJOS")
+
     ;
 
     private String key;
