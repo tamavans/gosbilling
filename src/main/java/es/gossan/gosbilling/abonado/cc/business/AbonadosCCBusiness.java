@@ -2455,6 +2455,8 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
         cambiarAbonadoClienteConHijos(original, codClienteOrigen, codClienteDestino, codCiclo);
 
+        gosLuceneBusiness.indexarClienteModificado(new ClienteCCDTO(codClienteOrigen));
+        gosLuceneBusiness.indexarClienteModificado(new ClienteCCDTO(codClienteDestino));
     }
 
     private void cambiarAbonadoClienteConHijos(AbonadosCCDTO original, Long codClienteOrigen, Long codClienteDestino, Long codCiclo)

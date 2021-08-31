@@ -1590,11 +1590,19 @@
     
     <bean id="changeSubscriberAteneaBusiness" class="es.gossan.gosbilling.abonado.cc.business.atenea.ChangeSubscriberAteneaBusinessImpl" scope="prototype" > 
         <property name="createAteneaFactory"            ref="createAteneaFactory" />
+        <property name="clienteMailBusiness"            ref="clienteMailBusiness" />
         <property name="abonadosCCBusiness"             ref="abonadosCCBusiness" />
         <property name="clienteCCBusiness"              ref="clienteCCBusiness" />
-        <property name="clienteMailBusiness"            ref="clienteMailBusiness" />
         <property name="paramGSBusiness"                ref="paramGSBusiness" />
+        <property name="rollbackIndexChangeSubscriberAtenea"                ref="rollbackIndexChangeSubscriberAtenea" />
     </bean>
+    
+    
+    <bean id="rollbackIndexChangeSubscriberAtenea" class="es.gossan.gosbilling.abonado.cc.business.atenea.RollbackIndexChangeSubscriberAteneaImpl" scope="prototype" > 
+        <property name="provisionStatus"              ref="provisionStatus" />
+        <property name="gosLuceneBusiness"                ref="gosLuceneBusiness" />
+    </bean>
+    
     
     <bean id="deleteAteneaSubscriberBusiness" class="es.gossan.gosbilling.abonado.cc.business.atenea.DeleteAteneaSubscriberBusinessImpl" scope="prototype" > 
         <property name="createAteneaFactory"            ref="createAteneaFactory" />

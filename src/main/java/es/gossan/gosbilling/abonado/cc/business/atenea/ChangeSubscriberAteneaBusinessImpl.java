@@ -52,6 +52,7 @@ public class ChangeSubscriberAteneaBusinessImpl implements ChangeSubscriberAtene
     private IAbonadosCCBusiness abonadosCCBusiness;
     private IClienteCCBusiness clienteCCBusiness;
     private IClienteMailBusiness clienteMailBusiness;
+    private RollbackIndexChangeSubscriberAtenea rollbackIndexChangeSubscriberAtenea;
 
     private IParamGSBusiness paramGSBusiness;
 
@@ -136,10 +137,13 @@ public class ChangeSubscriberAteneaBusinessImpl implements ChangeSubscriberAtene
                 ateneaLineChangeCustomerService
                         .update(Collections.singletonList(GetUpdateCustomerRequest.from.customer(destinoCustomer, origenSubscriber)));
             } else {
-                ateneaLineChangeCustomerService.update(getUpdateCustomers(destinoCustomer, listChilds));
+                List<UpdateCustomer> updateLineCustomer = getUpdateCustomers(destinoCustomer, listChilds);
+                if (!updateLineCustomer.isEmpty()) {
+                    ateneaLineChangeCustomerService.update(updateLineCustomer);
+                }
             }
-
         } catch (AteneaDataException e) {
+            rollbackIndexChangeSubscriberAtenea.rollbackIndexlucene(origenSubscriber.getCliente().getId(), destinoCustomer.getId());
             throw new RuleException(e.getMessage(), e);
         }
     }
@@ -236,4 +240,9 @@ public class ChangeSubscriberAteneaBusinessImpl implements ChangeSubscriberAtene
     public void setParamGSBusiness(IParamGSBusiness paramGSBusiness) {
         this.paramGSBusiness = paramGSBusiness;
     }
+
+    public void setRollbackIndexChangeSubscriberAtenea(RollbackIndexChangeSubscriberAtenea rollbackIndexChangeSubscriberAtenea) {
+        this.rollbackIndexChangeSubscriberAtenea = rollbackIndexChangeSubscriberAtenea;
+    }
+
 }
