@@ -38,6 +38,10 @@
 						<h:outputText
 							value="- ${msg['es.gossan.gosbilling.provision.golix.status.reservation_empty']}"
 							rendered="#{cc.attrs.bean.golixProvisionStatus.value eq 4}" />
+						<h:outputText
+							value=" - ${msg['es.gossan.gosbilling.provision.golix.status.background_processing']}"
+							rendered="#{cc.attrs.bean.abonadoGolix.processStatus eq 5}"
+							style="float: left;" />
                     </p:column>
                 </p:row>
                 
@@ -61,7 +65,7 @@
 							rendered="#{cc.attrs.bean.abonadoGolix.processStatus eq 3}"
 							style="float: left;" />
 						<h:outputText
-							value="- ${msg['es.gossan.gosbilling.provision.golix.status.processing_reservation']}"
+							value="- ${msg['es.gossan.gosbilling.provision.golix.status.background_processing']}"
 							rendered="#{cc.attrs.bean.abonadoGolix.processStatus eq 5}"
 							style="float: left;" />
 						<h:panelGroup

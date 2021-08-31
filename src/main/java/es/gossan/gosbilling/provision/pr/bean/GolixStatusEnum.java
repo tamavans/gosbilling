@@ -12,7 +12,7 @@ public enum GolixStatusEnum {
 
     RESERVATION_EMPTY(4),
 
-    PROCESSING_RESERVATION(5);
+    BACKGROUND_PROCESSING(5);
 
     private int v;
 

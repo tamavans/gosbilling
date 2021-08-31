@@ -2012,7 +2012,7 @@ public class EditarAbonadoBean extends BasicBean {
     public void provisionItemSelected() {
         if (dto.getCodProvision() == ProvisionEnum.GOLIX.getValue()) {
             dto.setAbonadoGolix(new AbonadoGolixCCDTO());
-            dto.getAbonadoGolix().setProcessStatus(GolixStatusEnum.PROCESSING_RESERVATION.getValue());
+            dto.getAbonadoGolix().setProcessStatus(GolixStatusEnum.BACKGROUND_PROCESSING.getValue());
         } else {
             dto.setAbonadoGolix(null);
         }
