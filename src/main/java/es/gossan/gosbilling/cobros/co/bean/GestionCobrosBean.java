@@ -1304,27 +1304,8 @@ public class GestionCobrosBean extends BasicBean {
     }
 
     public void pagoTarjeta() {
-        if (ControladorCajasEnum.instance.estaBloqueada(idCaja)) {
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
-                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSINESS_OPERACIONES_CAJA_AVISO_BLOQUEO)));
-        } else {
+        if (selectedCartera != null) {
             try {
-                Long codCabeceraCaja = null;
-                CabecerasCajaCODTO cabecera = new CabecerasCajaCODTO();
-                cabecera.setCaja(new CajasCODTO(idCaja));
-                cabecera.setActiva(true);
-                List<CabecerasCajaCODTO> clist = cabecerasCajaCOBusiness.find(cabecera);
-                if (clist != null && !clist.isEmpty()) {
-                    codCabeceraCaja = clist.get(0).getId();
-                } else {
-                    codCabeceraCaja = null;
-                }
-
-                dtoCO.setCodProceso(CodigoProcesoPagoEnum.PAGO_TARJETA.getId());
-                dtoCO.setCodCabeceraCaja(codCabeceraCaja);
-
-                collectionCOBusiness.vfnPagos(dtoCO);
-
                 pasarelaPagoCOBusiness.sendCharge(selectedCartera);
 
                 inicializarCartera();
