@@ -161,7 +161,7 @@ public class FacturaAbonoBean extends BasicBean {
                     new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
         } catch (RuleException e) {
             dto = null;
-            logger.debug(e.getMessage(), e);
+            logger.warn(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
         }
 

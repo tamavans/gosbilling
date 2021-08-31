@@ -801,7 +801,7 @@
         <jsf.project.stage>Production</jsf.project.stage>
         <gossan.default.locale>es_ES</gossan.default.locale>
         <goss.app.context.language>0</goss.app.context.language> <!-- Es = 0, EN = 1 ver properties messages -->
-        <session.time.out>15</session.time.out>
+        <session.time.out>30</session.time.out>
 
         <!-- usuario aplicación -->
         <jdbc.user.db.driverClassName>org.hsqldb.jdbcDriver</jdbc.user.db.driverClassName>
