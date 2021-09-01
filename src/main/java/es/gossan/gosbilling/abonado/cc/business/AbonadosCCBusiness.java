@@ -645,6 +645,9 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
         }
 
+        // ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DESC_TARIF_COMPATIBLE);
+        // dto.setModoCompatibilidad(param != null && !StringUtils.isBlank(param.getValor()) && "1".equalsIgnoreCase(param.getValor().trim()));
+
         validar(dto);
 
         contextoValidacion.obtenerValidadorAbonado().validar(dto);
@@ -2958,6 +2961,22 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
         }
         return Optional.empty();
+    }
+
+    @Override
+    @Transactional(rollbackFor = BusinessInternalException.class)
+    public void updateMigraManual(AbonadosCCDTO dto) throws BusinessException {
+        if (dto == null || dto.getId() == null) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parámetro");
+        }
+        try {
+            AbonadosCCDTO subscriberToLock = new AbonadosCCDTO(dto.getId());
+            subscriberToLock.setLockStatus(AbonadoLockStatus.MIGRATING.value());
+            subscriberToLock.setCodComercial(dto.getCodComercial());
+            getDao().updateMigraManual(subscriberToLock);
+        } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        }
     }
 
     /**
