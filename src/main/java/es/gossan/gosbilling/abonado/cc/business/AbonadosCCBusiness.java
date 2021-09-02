@@ -645,12 +645,12 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
         }
 
-        // ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DESC_TARIF_COMPATIBLE);
-        // dto.setModoCompatibilidad(param != null && !StringUtils.isBlank(param.getValor()) && "1".equalsIgnoreCase(param.getValor().trim()));
-
         validar(dto);
 
         contextoValidacion.obtenerValidadorAbonado().validar(dto);
+
+        ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DESC_TARIF_COMPATIBLE);
+        dto.setModoCompatibilidad(param != null && !StringUtils.isBlank(param.getValor()) && "1".equalsIgnoreCase(param.getValor().trim()));
 
         Date fecDesde = dto.getFecDesde();
         if (dto.getFecInstalacion() != null && UtilsEnum.instance.compararFechas(dto.getFecInstalacion(), dto.getFecDesde()) < 0) {
@@ -1397,8 +1397,15 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             dto.setPenalizacion(penalizaciones.get(0));
         }
 
-        if (dto.getPlanTarifario() != null && !StringUtils.isBlank(dto.getPlanTarifario().getCodPlantarif())) {
-            dto.setDescuentosTarif(abonadosDescTarifCCBusiness.find(new AbonadosDescTarifCCDTO(new AbonadosCCDTO(dto.getId()), null)));
+        ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DESC_TARIF_COMPATIBLE);
+        if (param != null && !StringUtils.isBlank(param.getValor()) && "1".equalsIgnoreCase(param.getValor().trim())) {
+            AbonadosDescTarifCCDTO descuento = new AbonadosDescTarifCCDTO(new AbonadosCCDTO(dto.getId()), dto.getDescuentoTarifario());
+            dto.setDescuentosTarif(new ArrayList<>());
+            dto.getDescuentosTarif().add(descuento);
+        } else {
+            if (dto.getPlanTarifario() != null && !StringUtils.isBlank(dto.getPlanTarifario().getCodPlantarif())) {
+                dto.setDescuentosTarif(abonadosDescTarifCCBusiness.find(new AbonadosDescTarifCCDTO(new AbonadosCCDTO(dto.getId()), null)));
+            }
         }
 
         abonadoGolixCCBusiness.abonadosBusinessAfterFindById(dto);
@@ -1410,8 +1417,8 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
      * @throws RuleException
      */
     public void modificarArticulosAbonados(AbonadosCCDTO dto) throws BusinessException, RuleException {
-        Map<Long, IVOrdenesCCDTO> almacenCliente = new HashMap<Long, IVOrdenesCCDTO>();
-        Map<Long, IVOrdenesCCDTO> clienteAlmacen = new HashMap<Long, IVOrdenesCCDTO>();
+        Map<Long, IVOrdenesCCDTO> almacenCliente = new HashMap<>();
+        Map<Long, IVOrdenesCCDTO> clienteAlmacen = new HashMap<>();
 
         IVOrdenesCCDTO orden = null;
         IVOrdenListaCCDTO articulo = null;
