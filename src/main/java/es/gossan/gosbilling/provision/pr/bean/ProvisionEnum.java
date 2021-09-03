@@ -20,7 +20,11 @@ public enum ProvisionEnum {
 
     ATENEA(8),
 
-    GOLIX(9);
+    GOLIX(9),
+
+    PTV_MOVIL(10),
+
+    ;
 
     private int v;
 
