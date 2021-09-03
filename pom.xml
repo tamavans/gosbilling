@@ -5405,12 +5405,10 @@
                 <jdbc.tres.password>BILLING3</jdbc.tres.password>
                 <jdbc.cuatro.username>DIITSEGURIDAD</jdbc.cuatro.username>
                 <jdbc.cuatro.password>DIITSEGURIDAD</jdbc.cuatro.password>
-                <jdbc.cinco.username>CABLEHOGAR</jdbc.cinco.username>
-                <jdbc.cinco.password>CABLEHOGAR</jdbc.cinco.password>
                 
                 <!-- # indica el numero de perfiles habilitados ademas del por defecto, 
                     si pone un dos están default, uno y dos -->
-                <goss.app.perfiles.conexion.habilitados>5</goss.app.perfiles.conexion.habilitados>
+                <goss.app.perfiles.conexion.habilitados>4</goss.app.perfiles.conexion.habilitados>
 
                 <!-- Cliente -->
                 <goss.app.context.cliente.id>Abaran</goss.app.context.cliente.id>
@@ -5498,21 +5496,6 @@
                     ]]>
                 </datasource.cuatro>
 
-                <datasource.cinco>
-                    <![CDATA[
-                    <bean id="def_dataSourceCinco" parent="baseDS" destroy-method="close">
-                        <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
-                        <property name="username" value="${spring.jdbc.cinco.username}" />
-                        <property name="password" value="${spring.jdbc.cinco.password}" />
-                    </bean>
-                    <bean id="txm05"
-                            class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
-                            lazy-init="false">
-                            <property name="dataSource" ref="def_dataSourceCinco" />
-                    </bean>
-                    ]]>
-                </datasource.cinco>
-
                 <!-- sesion factories -->
                 <sqlSession.uno>
                     <![CDATA[
@@ -5553,16 +5536,6 @@
                         </bean>
                     ]]>
                 </sqlSession.cuatro>
-                
-                <sqlSession.cinco>
-                    <![CDATA[
-                        <bean id="sqlSessionFactoryCinco" class="org.mybatis.spring.SqlSessionFactoryBean">
-                            <property name="dataSource" ref="def_dataSourceCinco" />
-                            <property name="mapperLocations" value="classpath:es/gossan/gosbilling/mappers/**/*.xml" />
-                            <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
-                        </bean>
-                    ]]>
-                </sqlSession.cinco>
                 
                 <goss.app.proceso.comunicacion.sheduled>
                     <![CDATA[
@@ -9947,10 +9920,12 @@
                 <jdbc.dos.password>BILLING3</jdbc.dos.password>
                 <jdbc.tres.username>BILLING</jdbc.tres.username>
                 <jdbc.tres.password>BILLING</jdbc.tres.password>
+                <jdbc.cuatro.username>CABLEHOGAR</jdbc.cuatro.username>
+                <jdbc.cuatro.password>CABLEHOGAR</jdbc.cuatro.password>
 
                 <!-- # indica el numero de perfiles habilitados ademas del por defecto, 
                     si pone un dos están default, uno y dos -->
-                <goss.app.perfiles.conexion.habilitados>3</goss.app.perfiles.conexion.habilitados>
+                <goss.app.perfiles.conexion.habilitados>4</goss.app.perfiles.conexion.habilitados>
 
                 <goss.app.context.cliente.id>cablemula-abaran</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
@@ -10010,6 +9985,21 @@
                     ]]>
                 </datasource.tres>
                 
+                <datasource.cuatro>
+                    <![CDATA[
+                    <bean id="def_dataSourceCuatro" parent="baseDS" destroy-method="close">
+                        <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
+                        <property name="username" value="${spring.jdbc.cuatro.username}" />
+                        <property name="password" value="${spring.jdbc.cuatro.password}" />
+                    </bean>
+                    <bean id="txm04"
+                            class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
+                            lazy-init="false">
+                            <property name="dataSource" ref="def_dataSourceCuatro" />
+                    </bean>
+                    ]]>
+                </datasource.cuatro>
+                
                 <!-- sesion factories -->
                 <sqlSession.uno>
                     <![CDATA[
@@ -10040,6 +10030,16 @@
                         </bean>
                     ]]>
                 </sqlSession.tres>
+                
+                <sqlSession.cuatro>
+                    <![CDATA[
+                        <bean id="sqlSessionFactoryCuatro" class="org.mybatis.spring.SqlSessionFactoryBean">
+                            <property name="dataSource" ref="def_dataSourceCuatro" />
+                            <property name="mapperLocations" value="classpath:es/gossan/gosbilling/mappers/**/*.xml" />
+                            <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+                        </bean>
+                    ]]>
+                </sqlSession.cuatro>
             </properties>
         </profile>
         <profile>
