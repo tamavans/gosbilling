@@ -3,6 +3,9 @@ package es.gossan.gosbilling.lucene.business;
 import java.io.File;
 import java.io.IOException;
 import java.io.Serializable;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.sql.SQLException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -31,7 +34,6 @@ import org.apache.lucene.search.TopDocs;
 import org.apache.lucene.store.Directory;
 import org.apache.lucene.store.FSDirectory;
 import org.apache.lucene.store.LockObtainFailedException;
-import org.apache.lucene.util.Version;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.AuthorityUtils;
@@ -94,7 +96,7 @@ public class GosLuceneBusiness implements IGosLuceneBusiness, Serializable {
                     } else {
                         directorio.mkdirs();
                     }
-                    indexar(directorio, clientes);
+                    indexar(directorio.toPath(), clientes);
                 }
             }
         } catch (Exception e) {
@@ -138,8 +140,8 @@ public class GosLuceneBusiness implements IGosLuceneBusiness, Serializable {
         cliente.setArticulosAbonados(dao.getRefSerieForIndex(filterCodCliente));
     }
 
-    private void indexar(File indexDir, List<ClienteCCDTO> clientes) throws BusinessException {
-        IndexWriterConfig indexWriterConfig = new IndexWriterConfig(Version.LUCENE_41, new SimpleAnalyzer(Version.LUCENE_41));
+    private void indexar(Path indexDir, List<ClienteCCDTO> clientes) throws BusinessException {
+        IndexWriterConfig indexWriterConfig = new IndexWriterConfig(new SimpleAnalyzer());
         IndexWriter indexWriter = null;
         Directory d = null;
         try {
@@ -205,10 +207,10 @@ public class GosLuceneBusiness implements IGosLuceneBusiness, Serializable {
         IndexWriter writer = null;
         try {
 
-            IndexWriterConfig indexWriterConfig = new IndexWriterConfig(Version.LUCENE_41, new SimpleAnalyzer(Version.LUCENE_41));
+            IndexWriterConfig indexWriterConfig = new IndexWriterConfig(new SimpleAnalyzer());
             logger.info("Comienza la indexación del cliente");
             // recupera la dirección del indice e intenta indexar.
-            writer = new IndexWriter(FSDirectory.open(new File(GosSystemEnum.instance.value(GosSystemEnum.LUCENE_URL_INDEX)
+            writer = new IndexWriter(FSDirectory.open(Paths.get(GosSystemEnum.instance.value(GosSystemEnum.LUCENE_URL_INDEX)
                     + System.getProperty("file.separator") + JSFUtils.instance.getUser().getSessionProfile().name())), indexWriterConfig);
 
             IndexClienteCCMapper dao = (IndexClienteCCMapper) ContextLoader.getCurrentWebApplicationContext()
@@ -261,16 +263,15 @@ public class GosLuceneBusiness implements IGosLuceneBusiness, Serializable {
         IndexWriter writer = null;
         if (cliente != null && cliente.getId() != null) {
             try {
-                IndexWriterConfig indexWriterConfig = new IndexWriterConfig(Version.LUCENE_41, new SimpleAnalyzer(Version.LUCENE_41));
+                IndexWriterConfig indexWriterConfig = new IndexWriterConfig(new SimpleAnalyzer());
                 logger.info("Comienza la indexación del cliente");
                 // recupera la dirección del indice e intenta indexar.
-                writer = new IndexWriter(FSDirectory.open(new File(GosSystemEnum.instance.value(GosSystemEnum.LUCENE_URL_INDEX)
+                writer = new IndexWriter(FSDirectory.open(Paths.get(GosSystemEnum.instance.value(GosSystemEnum.LUCENE_URL_INDEX)
                         + System.getProperty("file.separator") + JSFUtils.instance.getUser().getSessionProfile().name())), indexWriterConfig);
 
-                MultiFieldQueryParser queryParser = new MultiFieldQueryParser(Version.LUCENE_41, new String[] { GosLuCliente.COD_CLIENTE.getValue() },
-                        new StandardAnalyzer(Version.LUCENE_41));
+                MultiFieldQueryParser queryParser = new MultiFieldQueryParser(new String[] { GosLuCliente.COD_CLIENTE.getValue() },
+                        new StandardAnalyzer());
                 queryParser.setPhraseSlop(0);
-                queryParser.setLowercaseExpandedTerms(true);
                 Query query = queryParser.parse(String.valueOf(cliente.getId()));
                 writer.deleteDocuments(query);
 
@@ -388,13 +389,13 @@ public class GosLuceneBusiness implements IGosLuceneBusiness, Serializable {
 
     @Override
     public List<GosLuceneDataDTO> search(GosLuceneQueryDTO queryDTO, String[] fields) throws RuleException, BusinessException {
-        File file = new File(GosSystemEnum.instance.value(GosSystemEnum.LUCENE_URL_INDEX) + System.getProperty("file.separator")
+        Path file = Paths.get(GosSystemEnum.instance.value(GosSystemEnum.LUCENE_URL_INDEX) + System.getProperty("file.separator")
                 + JSFUtils.instance.getUser().getSessionProfile().name());
 
         List<GosLuceneDataDTO> resultados = new ArrayList<GosLuceneDataDTO>();
 
         // comprobamos q existe indice
-        if (file.exists() && file.isDirectory()) {
+        if (Files.exists(file) && Files.isDirectory(file)) {
             // comprobamos que se ha informado una query string
             if (queryDTO != null && !StringUtils.isBlank(queryDTO.getQueryString())) {
                 try {
@@ -407,7 +408,7 @@ public class GosLuceneBusiness implements IGosLuceneBusiness, Serializable {
                     // Version.LUCENE_41));
 
                     // StandardAnalyzer
-                    MultiFieldQueryParser queryParser = new MultiFieldQueryParser(Version.LUCENE_41, fields, new ClassicAnalyzer(Version.LUCENE_41));
+                    MultiFieldQueryParser queryParser = new MultiFieldQueryParser(fields, new ClassicAnalyzer());
                     queryParser.setAllowLeadingWildcard(true);
 
                     // FuzzyQuery

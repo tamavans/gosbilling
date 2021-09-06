@@ -1,6 +1,6 @@
 package es.gossan.gosbilling.lucene.business;
 
-import java.io.File;
+import java.nio.file.Path;
 
 import org.apache.log4j.Logger;
 import org.apache.lucene.analysis.core.SimpleAnalyzer;
@@ -11,7 +11,6 @@ import org.apache.lucene.queryparser.classic.MultiFieldQueryParser;
 import org.apache.lucene.search.Query;
 import org.apache.lucene.store.Directory;
 import org.apache.lucene.store.FSDirectory;
-import org.apache.lucene.util.Version;
 
 import es.gossan.gosbilling.incidencias.sp.dto.IncidenciasPasosSPDTO;
 import es.gossan.gosbilling.lucene.bean.IncidenciaFieldsLuceneDocument;
@@ -20,10 +19,10 @@ public class UpdateIncidenceLuceneRunnableImpl implements Runnable {
 
     private static final Logger logger = Logger.getLogger(UpdateIncidenceLuceneRunnableImpl.class);
 
-    private File pathDirectory;
+    private Path pathDirectory;
     private IncidenciasPasosSPDTO incidence;
 
-    public UpdateIncidenceLuceneRunnableImpl(File pathDirectory, IncidenciasPasosSPDTO incidence) {
+    public UpdateIncidenceLuceneRunnableImpl(Path pathDirectory, IncidenciasPasosSPDTO incidence) {
         this.pathDirectory = pathDirectory;
         this.incidence = incidence;
     }
@@ -32,13 +31,12 @@ public class UpdateIncidenceLuceneRunnableImpl implements Runnable {
     public void run() {
 
         try (Directory indexDirectory = FSDirectory.open(pathDirectory);
-                IndexWriter indexWriter = new IndexWriter(indexDirectory,
-                        new IndexWriterConfig(Version.LUCENE_41, new SimpleAnalyzer(Version.LUCENE_41)))) {
+                IndexWriter indexWriter = new IndexWriter(indexDirectory, new IndexWriterConfig(new SimpleAnalyzer()))) {
 
-            MultiFieldQueryParser queryParser = new MultiFieldQueryParser(Version.LUCENE_41,
-                    new String[] { IncidenciaFieldsLuceneDocument.ID.name() }, new StandardAnalyzer(Version.LUCENE_41));
+            MultiFieldQueryParser queryParser = new MultiFieldQueryParser(new String[] { IncidenciaFieldsLuceneDocument.ID.name() },
+                    new StandardAnalyzer());
             queryParser.setPhraseSlop(0);
-            queryParser.setLowercaseExpandedTerms(true);
+            // queryParser.setLowercaseExpandedTerms(true);
             Query query = queryParser.parse(incidence.getIncidencia().getId().toString());
             indexWriter.deleteDocuments(query);
 

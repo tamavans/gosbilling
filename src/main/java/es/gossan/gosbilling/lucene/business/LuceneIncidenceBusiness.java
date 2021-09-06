@@ -3,6 +3,9 @@ package es.gossan.gosbilling.lucene.business;
 import java.io.File;
 import java.io.IOException;
 import java.io.Serializable;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Executor;
@@ -27,7 +30,6 @@ import org.apache.lucene.search.SortField.Type;
 import org.apache.lucene.search.TopDocs;
 import org.apache.lucene.store.Directory;
 import org.apache.lucene.store.FSDirectory;
-import org.apache.lucene.util.Version;
 import org.springframework.web.context.ContextLoader;
 
 import es.gossan.core.business.error.BusinessErrorCode;
@@ -68,8 +70,9 @@ public class LuceneIncidenceBusiness implements SearchLuceneIncidence, IndexLuce
                 listadoIndexar = incidenciasPasosSPBusiness.find(new IncidenciasPasosSPDTO());
 
                 if (listadoIndexar != null && !listadoIndexar.isEmpty()) {
-                    File indexPath = createNewIndexPath();
-                    indexIncidenceList(indexPath, incidenciasPasosSPBusiness, listadoIndexar);
+                    Path indexPath = createNewIndexPath();
+                    if (indexPath != null)
+                        indexIncidenceList(indexPath, incidenciasPasosSPBusiness, listadoIndexar);
                 }
             } catch (Exception e) {
                 logger.error(e.getMessage(), e);
@@ -91,25 +94,28 @@ public class LuceneIncidenceBusiness implements SearchLuceneIncidence, IndexLuce
         return true;
     }
 
-    private File createNewIndexPath() {
-        File pathDirectory = pathDirectoryIndex();
-        if (pathDirectory.exists()) {
-            for (File oldIndice : pathDirectory.listFiles()) {
-                oldIndice.delete();
+    private Path createNewIndexPath() {
+        Path pathDirectory = pathDirectoryIndex();
+        if (pathDirectory != null) {
+            File directory = pathDirectory.toFile();
+            if (directory.exists()) {
+                for (File oldIndice : directory.listFiles()) {
+                    oldIndice.delete();
+                }
+            } else {
+                directory.mkdirs();
             }
-        } else {
-            pathDirectory.mkdirs();
         }
         return pathDirectory;
     }
 
-    private File pathDirectoryIndex() {
+    private Path pathDirectoryIndex() {
         try {
             IParamGSBusiness paramGSBusiness = ContextLoader.getCurrentWebApplicationContext().getBean(Constantes.ContextObjectName.GS_PARAM_BUSINESS,
                     IParamGSBusiness.class);
             ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.LUCENE_INCIDENCIA_URL);
             if (param != null && !StringUtils.isBlank(param.getValor())) {
-                return new File(param.getValor());
+                return Paths.get(param.getValor());
             }
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
@@ -117,12 +123,11 @@ public class LuceneIncidenceBusiness implements SearchLuceneIncidence, IndexLuce
         return null;
     }
 
-    private void indexIncidenceList(File pathDirectory, IIncidenciasPasosSPBusiness incidenciasPasosSPBusiness,
+    private void indexIncidenceList(Path pathDirectory, IIncidenciasPasosSPBusiness incidenciasPasosSPBusiness,
             List<IncidenciasPasosSPDTO> listadoIndexar) throws Exception {
         try (Directory indexDirectory = FSDirectory.open(pathDirectory)) {
 
-            try (IndexWriter indexWriter = new IndexWriter(indexDirectory,
-                    new IndexWriterConfig(Version.LUCENE_41, new SimpleAnalyzer(Version.LUCENE_41)))) {
+            try (IndexWriter indexWriter = new IndexWriter(indexDirectory, new IndexWriterConfig(new SimpleAnalyzer()))) {
                 int contador = 100;
                 for (int i = 0, max = listadoIndexar.size(); i < max; i++) {
                     if (i != 0 && i % 100 == 0) {
@@ -148,9 +153,9 @@ public class LuceneIncidenceBusiness implements SearchLuceneIncidence, IndexLuce
 
         List<IncidenciasPasosSPDTO> resultados = new ArrayList<>();
 
-        File file = pathDirectoryIndex();
+        Path file = pathDirectoryIndex();
 
-        if (file.exists() && file.isDirectory()) {
+        if (file != null && Files.exists(file) && Files.isDirectory(file)) {
             try {
                 try (Directory directory = FSDirectory.open(file); DirectoryReader dr = DirectoryReader.open(directory);) {
 
@@ -159,9 +164,9 @@ public class LuceneIncidenceBusiness implements SearchLuceneIncidence, IndexLuce
                     LuceneQuery incidenceQuery = LuceneParserIncidence.get.queryFromIncidence(incidence);
 
                     // StandardAnalyzer
-                    MultiFieldQueryParser queryParser = new MultiFieldQueryParser(Version.LUCENE_41,
+                    MultiFieldQueryParser queryParser = new MultiFieldQueryParser(
                             // IncidenciaFieldsLuceneDocument.valuesAsString()
-                            incidenceQuery.getFields().toArray(new String[] {}), new ClassicAnalyzer(Version.LUCENE_41));
+                            incidenceQuery.getFields().toArray(new String[] {}), new ClassicAnalyzer());
                     queryParser.setAllowLeadingWildcard(true);
 
                     Query query = queryParser.parse(incidenceQuery.getQueryString());
@@ -200,9 +205,9 @@ public class LuceneIncidenceBusiness implements SearchLuceneIncidence, IndexLuce
     public List<IncidenciasPasosSPDTO> search(GosLuceneQueryDTO queryDTO, String[] fields) throws RuleException, BusinessException {
         List<IncidenciasPasosSPDTO> resultados = new ArrayList<>();
 
-        File file = pathDirectoryIndex();
+        Path file = pathDirectoryIndex();
         // comprobamos q existe indice
-        if (file.exists() && file.isDirectory()) {
+        if (file != null && Files.exists(file) && Files.isDirectory(file)) {
             // comprobamos que se ha informado una query string
             if (queryDTO != null && !StringUtils.isBlank(queryDTO.getQueryString())) {
                 try {
@@ -211,8 +216,7 @@ public class LuceneIncidenceBusiness implements SearchLuceneIncidence, IndexLuce
                         IndexSearcher searcher = new IndexSearcher(dr);
 
                         // StandardAnalyzer
-                        MultiFieldQueryParser queryParser = new MultiFieldQueryParser(Version.LUCENE_41, fields,
-                                new ClassicAnalyzer(Version.LUCENE_41));
+                        MultiFieldQueryParser queryParser = new MultiFieldQueryParser(fields, new ClassicAnalyzer());
                         queryParser.setAllowLeadingWildcard(true);
 
                         Query query = queryParser.parse(queryDTO.getQueryString());
@@ -247,7 +251,7 @@ public class LuceneIncidenceBusiness implements SearchLuceneIncidence, IndexLuce
     @Override
     public void createDocument(IncidenciasPasosSPDTO incidence) {
 
-        File pathDirectory = pathDirectoryIndex();
+        Path pathDirectory = pathDirectoryIndex();
         if (pathDirectory != null) {
             try {
                 executor.execute(new CreateIncidenceLuceneRunnableImpl(pathDirectory, getEntity(incidence)));
@@ -269,7 +273,7 @@ public class LuceneIncidenceBusiness implements SearchLuceneIncidence, IndexLuce
     public void updateDocument(IncidenciasPasosSPDTO incidence) {
 
         try {
-            File pathDirectory = pathDirectoryIndex();
+            Path pathDirectory = pathDirectoryIndex();
             if (pathDirectory != null) {
                 executor.execute(new UpdateIncidenceLuceneRunnableImpl(pathDirectory, getEntity(incidence)));
             }
@@ -281,7 +285,7 @@ public class LuceneIncidenceBusiness implements SearchLuceneIncidence, IndexLuce
 
     @Override
     public void deleteDocument(IncidenciasPasosSPDTO incidence) {
-        File pathDirectory = pathDirectoryIndex();
+        Path pathDirectory = pathDirectoryIndex();
         if (pathDirectory != null) {
             executor.execute(new DeleteIncidenceLuceneRunnableImpl(pathDirectory, incidence));
         }
