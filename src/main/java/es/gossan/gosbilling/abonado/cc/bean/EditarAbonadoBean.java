@@ -89,6 +89,7 @@ import es.gossan.gosbilling.ge.business.ITecnologiaGEBusiness;
 import es.gossan.gosbilling.ge.dto.TecnologiaGEDTO;
 import es.gossan.gosbilling.incidencias.sp.business.IIncidenciasPasosSPBusiness;
 import es.gossan.gosbilling.incidencias.sp.dto.IncidenciasPasosSPDTO;
+import es.gossan.gosbilling.param.cc.business.Constantes;
 import es.gossan.gosbilling.param.cc.business.IAtributosBusiness;
 import es.gossan.gosbilling.param.cc.dto.AtributosDTO;
 import es.gossan.gosbilling.param.cc.dto.TiposAtributoCCEnum;
@@ -950,15 +951,17 @@ public class EditarAbonadoBean extends BasicBean {
     }
 
     private void inicializarCombos() throws BusinessException, RuleException {
-        List<PlanTarifRADTO> list = null;
         ciclos = UtilsEnum.instance.parser2SelectItem(ciclosBIBusiness.findAll(null));
         descuentos = new ArrayList<PatDescuLlamMKRADTO>();
         planTarifarios = new ArrayList<SelectItem>();
 
-        list = planTarifRABusiness.findAll(null);
+        List<PlanTarifRADTO> list = planTarifRABusiness.findAll(null);
         if (list != null && !list.isEmpty()) {
             for (PlanTarifRADTO item : list) {
-                planTarifarios.add(new SelectItem(item.getCodPlantarif(), item.getName()));
+                if (item.getIndVisible() != null && item.getIndVisible().intValue() == Constantes.ACTIVE
+                        || (dto.getPlanTarifario() != null && item.getCodPlantarif().equals(dto.getPlanTarifario().getCodPlantarif()))) {
+                    planTarifarios.add(new SelectItem(item.getCodPlantarif(), item.getName()));
+                }
             }
 
             if (!StringUtils.isBlank(dto.getPlanTarifario().getCodPlantarif())) {
@@ -970,11 +973,13 @@ public class EditarAbonadoBean extends BasicBean {
                 }
                 // descuentosTarifarios = UtilsEnum.instance.parser2SelectItem(patDescuLlamMKRABusiness.find(filtro));
                 // TODO : descuento tarifario aquí
-                descuentos = patDescuLlamMKRABusiness.find(filtro);
 
-                for (PatDescuLlamMKRADTO descuentoLoop : descuentos) {
-                    if (Boolean.FALSE.equals(descuentoLoop.getbVisible()) && !descuentosSelect.contains(descuentoLoop.getId().toString())) {
-                        descuentos.remove(descuentoLoop);
+                List<PatDescuLlamMKRADTO> todosDescuentos = patDescuLlamMKRABusiness.find(filtro);
+
+                descuentos = new ArrayList<>();
+                for (PatDescuLlamMKRADTO item : todosDescuentos) {
+                    if (Boolean.TRUE.equals(item.getbVisible()) || descuentosSelect.contains(item.getId().toString())) {
+                        descuentos.add(item);
                     }
                 }
             }

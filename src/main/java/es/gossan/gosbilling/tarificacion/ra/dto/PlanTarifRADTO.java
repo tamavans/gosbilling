@@ -42,6 +42,8 @@ public class PlanTarifRADTO extends BasicDTO {
     private TipPlanTarifRADTO tipPlanTarifRADTO; // TIP_PLANTARIF No VARCHAR2(10 BYTE) 4 Tipo de Plan Tarifario.
     private String tipUnidades; // def= T # Indicador para el tipo de unidades.
 
+    private Integer indVisible;
+
     public PlanTarifRADTO() {
     }
 
@@ -227,5 +229,13 @@ public class PlanTarifRADTO extends BasicDTO {
      */
     public void setFecHastaHasta(Date fecHastaHasta) {
         this.fecHastaHasta = fecHastaHasta;
+    }
+
+    public Integer getIndVisible() {
+        return indVisible;
+    }
+
+    public void setIndVisible(Integer indVisible) {
+        this.indVisible = indVisible;
     }
 }
