@@ -33,6 +33,9 @@ import es.gossan.gosbilling.param.cc.business.Constantes;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
+import es.gossan.gosbilling.permisos.GosPermisosEnum;
+import es.gossan.gosbilling.provision.pr.bean.IProvisionStatus;
+import es.gossan.gosbilling.provision.pr.bean.ProvisionEnum;
 
 /**
  * Permite la selección de un paquete, descuento y los correspodientes servicios.
@@ -53,6 +56,7 @@ public class SelPaqueteServiciosBean extends BasicBean {
     private IPaqueteServicioMKBusiness paqueteServicioMKBusiness;
     private IAgrupacionesMKBusiness agrupacionesMKBusiness;
     private IParamGSBusiness paramGSBusiness;
+    private IProvisionStatus provisionStatus;
 
     // indican si el componente está visible.
     private boolean visible;
@@ -147,7 +151,6 @@ public class SelPaqueteServiciosBean extends BasicBean {
     }
 
     private List<PaquetesMKDTO> getPackagesList(ClienteCCDTO cliente) throws BusinessException, RuleException {
-        List<PaquetesMKDTO> packagesNoAtenea = new ArrayList<>();
 
         PaquetesMKDTO pfiltro = new PaquetesMKDTO(null, null, null, null, null, 1);
         ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PAQUETE_GRP_IMPRESION_ACTIVO);
@@ -172,14 +175,20 @@ public class SelPaqueteServiciosBean extends BasicBean {
 
         List<PaquetesMKDTO> allpackages = paquetesMKBusiness.find(pfiltro);
 
-        for (PaquetesMKDTO item : allpackages) {
-            if (item.getProducto() == null || !item.getProducto().getId().equals(Constantes.PRODUCTO_ATENEA_MOVIL)
-                    && !item.getProducto().getId().equals(Constantes.PRODUCTO_ATENEA_MOVIL_COMPARTIDO)) {
-                packagesNoAtenea.add(item);
+        List<PaquetesMKDTO> packagesForSelect = new ArrayList<>();
+
+        if (!GosPermisosEnum.tienePermiso(GosPermisosEnum.EDITAR_ABONADO_ATENEA) && provisionStatus.isActive(ProvisionEnum.ATENEA)) {
+            for (PaquetesMKDTO item : allpackages) {
+                if (item.getProducto() == null || !item.getProducto().getId().equals(Constantes.PRODUCTO_ATENEA_MOVIL)
+                        && !item.getProducto().getId().equals(Constantes.PRODUCTO_ATENEA_MOVIL_COMPARTIDO)) {
+                    packagesForSelect.add(item);
+                }
             }
+        } else {
+            packagesForSelect = allpackages;
         }
 
-        return packagesNoAtenea;
+        return packagesForSelect;
     }
 
     public void inicilizar(Date workFec, PaquetesMKDTO pkSelect, AgrupacionesMKDTO descSelect, List<AbonadoServicioCCDTO> serviciosOpcionales,
@@ -741,6 +750,10 @@ public class SelPaqueteServiciosBean extends BasicBean {
 
     public void setMostrarDescuento(boolean mostrarDescuento) {
         this.mostrarDescuento = mostrarDescuento;
+    }
+
+    public void setProvisionStatus(IProvisionStatus provisionStatus) {
+        this.provisionStatus = provisionStatus;
     }
 
 }

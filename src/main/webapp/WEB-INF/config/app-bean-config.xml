@@ -375,6 +375,7 @@
         <property name="paqueteServicioMKBusiness"      ref="paqueteServicioMKBusiness"/>
         <property name="agrupacionesMKBusiness"         ref="agrupacionesMKBusiness"/>
         <property name="paramGSBusiness"                ref="paramGSBusiness"/>
+        <property name="provisionStatus"                ref="provisionStatus"/>
     </bean>
     
     
