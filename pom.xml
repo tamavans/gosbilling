@@ -6841,7 +6841,7 @@
 
                 <jdbc.pool.init.conn>0</jdbc.pool.init.conn>
                 <jdbc.pool.min.conn>0</jdbc.pool.min.conn>
-                <jdbc.pool.max.conn>10</jdbc.pool.max.conn>
+                <jdbc.pool.max.conn>3</jdbc.pool.max.conn>
 
                 <!-- datasources -->
                 <datasource.uno>
@@ -7332,7 +7332,7 @@
 
                 <jdbc.pool.init.conn>0</jdbc.pool.init.conn>
                 <jdbc.pool.min.conn>0</jdbc.pool.min.conn>
-                <jdbc.pool.max.conn>10</jdbc.pool.max.conn>
+                <jdbc.pool.max.conn>3</jdbc.pool.max.conn>
 
                 <!-- datasources -->
                 <datasource.uno>
@@ -7789,7 +7789,7 @@
 
                 <jdbc.pool.init.conn>0</jdbc.pool.init.conn>
                 <jdbc.pool.min.conn>0</jdbc.pool.min.conn>
-                <jdbc.pool.max.conn>10</jdbc.pool.max.conn>
+                <jdbc.pool.max.conn>3</jdbc.pool.max.conn>
 
                 <!-- datasources -->
                 <datasource.uno>
