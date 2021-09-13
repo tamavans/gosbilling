@@ -3,7 +3,10 @@ package es.gossan.gosbilling.abonado.cc.bean.atenea;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
@@ -110,6 +113,8 @@ public class AbonadoCrearLineaMovil implements Serializable {
 
     private AbonadosCCDTO subscriberMigra = null;
 
+    private Map<Long, PaquetesMKDTO> cacheSharePackage = null;
+
     private boolean fix = false;
     private String fixedOrderId = null;
 
@@ -211,9 +216,9 @@ public class AbonadoCrearLineaMovil implements Serializable {
         PaquetesMKDTO packFilter = new PaquetesMKDTO();
         packFilter.setIndMostrar(Constantes.ACTIVE);
         packFilter.setVigenteSoloEntreFecha(true);
-        if (relationPackage.isPresent())
+        if (relationPackage.isPresent()) {
             packFilter.setFilterRelPackage(relationPackage.get().getPackageId());
-        else {
+        } else {
             packFilter.setFilterRelPackage(0l);
         }
         packFilter.setFilterProducts(Arrays.asList(Constantes.PRODUCTO_ATENEA_MOVIL, Constantes.PRODUCTO_ATENEA_MOVIL_COMPARTIDO));
@@ -263,7 +268,6 @@ public class AbonadoCrearLineaMovil implements Serializable {
                 logger.error(re.getMessage(), re);
                 showBttnAdditonalLine = false;
                 showAdditonalLine = false;
-                showBttnAdditonalLine = false;
             }
         }
     }
@@ -316,14 +320,34 @@ public class AbonadoCrearLineaMovil implements Serializable {
 
     public void addAdditionalLine() throws RuleException, BusinessException {
         showAdditonalLine = true;
+
+        PaquetesMKDTO sharePackageProduct = loadSharePackageInfo();
         LineComponent line = new LineComponent(serviciosAteneaPRBusiness, ateneaServiceFactory, paqueteServicioMKBusiness,
-                tipoIdentificadorCCBusiness, paisGEBusiness, packagesList, customerId, comercialMKBusiness.findAll(null), loadAttributes());
+                tipoIdentificadorCCBusiness, paisGEBusiness, Collections.singletonList(sharePackageProduct), customerId,
+                comercialMKBusiness.findAll(null), loadAttributes());
         line.setShareLine(true);
+        line.setOfferId(shareOfferId);
 
         if (linesAdditionals == null)
             linesAdditionals = new ArrayList<>();
 
         linesAdditionals.add(line);
+    }
+
+    private PaquetesMKDTO loadSharePackageInfo() throws BusinessException, RuleException {
+
+        if (cacheSharePackage == null)
+            cacheSharePackage = new HashMap<>();
+
+        if (cacheSharePackage.containsKey(shareOfferId)) {
+            return cacheSharePackage.get(shareOfferId);
+        }
+
+        PaquetesMKDTO entitySharePackage = paquetesMKBusiness.findById(new PaquetesMKDTO(shareOfferId));
+        if (entitySharePackage != null) {
+            cacheSharePackage.put(shareOfferId, entitySharePackage);
+        }
+        return entitySharePackage;
     }
 
     public boolean isContractableAdditionalLine() {

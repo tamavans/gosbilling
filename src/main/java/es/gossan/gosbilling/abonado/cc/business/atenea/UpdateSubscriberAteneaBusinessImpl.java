@@ -70,8 +70,8 @@ public class UpdateSubscriberAteneaBusinessImpl implements UpdateSubscriberAtene
                 throw new RuleException(e.getMessage(), e);
             }
         } else {
-            if(subscriber.getSubscribersChild()!= null && subscriber.getSubscribersChild().size()>0) {
-                for(AbonadosCCDTO child :subscriber.getSubscribersChild()) {
+            if (subscriber.getSubscribersChild() != null && subscriber.getSubscribersChild().size() > 0) {
+                for (AbonadosCCDTO child : subscriber.getSubscribersChild()) {
                     updateAtributosChilds(child);
                 }
             }
@@ -79,10 +79,9 @@ public class UpdateSubscriberAteneaBusinessImpl implements UpdateSubscriberAtene
         }
     }
 
-    
     private void updateAtributosChilds(AbonadosCCDTO child) throws BusinessException, RuleException {
         List<AbonadoAtributoCCDTO> attr = abonadoAtributoCCBusiness.find(new AbonadoAtributoCCDTO(new AbonadosCCDTO(child.getId())));
-        
+
         if (attr != null) {
             Set<Long> selectedIdAttr = child.getAttributeMap().keySet();
             child.setAtributosEliminar(new ArrayList<AbonadoAtributoCCDTO>());
@@ -95,8 +94,7 @@ public class UpdateSubscriberAteneaBusinessImpl implements UpdateSubscriberAtene
         }
         actualizarAtributos(child);
     }
-    
-    
+
     /**
      * @param dto
      * @throws BusinessException
@@ -140,7 +138,7 @@ public class UpdateSubscriberAteneaBusinessImpl implements UpdateSubscriberAtene
             }
         }
     }
-    
+
     public void setAbonadoAtributoCCBusiness(IAbonadoAtributoCCBusiness abonadoAtributoCCBusiness) {
         this.abonadoAtributoCCBusiness = abonadoAtributoCCBusiness;
     }

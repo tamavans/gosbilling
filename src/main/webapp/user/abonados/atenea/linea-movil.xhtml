@@ -36,7 +36,7 @@
                         
                 
                 <gos:line-component lineController="#{abonadoCrearLineaMovil.linePrincipal}" 
-                    updateOnSelectPackage="@form:additionalLineSection, optServices" />
+                    updateOnSelectPackage="@form:additionalLineSection, configProduct" />
                 
                 <h:panelGroup id="additionalLineSection" >
                     <h:panelGroup rendered="#{abonadoCrearLineaMovil.showBttnAdditonalLine and not abonadoCrearLineaMovil.linePrincipal.migrationMode}" 
@@ -67,11 +67,6 @@
                                         rendered="#{abonadoCrearLineaMovil.isContractableAdditionalLine()}"
                                         actionListener="#{abonadoCrearLineaMovil.addAdditionalLine()}"
                                         update="additionalLineSection" />
-<!--                             <p:commandButton value="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.btn.cancelAdditionalLine']}"  -->
-<!--                                         icon="ui-icon-minus"    -->
-<!--                                         rendered="#{abonadoCrearLineaMovil.showAdditonalLine}" -->
-<!--                                         actionListener="#{abonadoCrearLineaMovil.removeAdditionalLine()}" -->
-<!--                                         update="additionalLineSection"/> -->
                         </h:panelGroup>
                     </h:panelGroup>
                 </h:panelGroup>

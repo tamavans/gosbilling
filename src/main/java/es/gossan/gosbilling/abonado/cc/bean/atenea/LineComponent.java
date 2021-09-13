@@ -4,6 +4,7 @@ import java.io.Serializable;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -25,6 +26,7 @@ import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.abonado.cc.bean.AbonadoCCUtils;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoAtributoCCDTO;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoPRStatus;
+import es.gossan.gosbilling.abonado.cc.dto.AbonadoServicioCCDTO;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
 import es.gossan.gosbilling.abonado.cc.dto.atenea.Limits;
 import es.gossan.gosbilling.abonado.cc.dto.atenea.Line;
@@ -83,7 +85,9 @@ public class LineComponent implements Serializable {
 
     private List<PaquetesMKDTO> packagesList;
     private List<PaqueteServicioMKDTO> allPackServices;
+    private List<ServiciosMKDTO> servicesAteneaAvailables;
     private List<ServiciosMKDTO> servicesAvailables;
+    private List<ServiciosMKDTO> servicesIncluded;
     private List<TipoIdentificadorCCDTO> typesFiscalAvailables;
     private List<TipoIdentificadorCCDTO> typesFiscals;
     private List<PaisGEDTO> nations;
@@ -102,7 +106,9 @@ public class LineComponent implements Serializable {
     private int typeNumber;
     private CacheMsisdn cacheMsisdn;
 
+    private Long[] selectedIncludedServices = new Long[] {};
     private Long[] selectedOptionalServices = new Long[] {};
+    private Long[] selectedAteneaOptionalServices = new Long[] {};
 
     private Consumer<Long> consumerOnSelectPackage = null;
 
@@ -217,11 +223,29 @@ public class LineComponent implements Serializable {
             handleSelectedProduct();
 
             if (subscriber.getServicios() != null && !subscriber.getServicios().isEmpty()) {
-                selectedOptionalServices = new Long[subscriber.getServicios().size()];
+                List<Long> tempOptionalService = new ArrayList<Long>(subscriber.getServicios().size());
+                List<Long> tempAteneaOptionalService = new ArrayList<Long>(subscriber.getServicios().size());
 
-                for (int i = 0, max = subscriber.getServicios().size(); i < max; i++) {
-                    selectedOptionalServices[i] = subscriber.getServicios().get(i).getServicio().getId();
+                final Comparator<ServiciosMKDTO> comparaServicios = new Comparator<ServiciosMKDTO>() {
+                    @Override
+                    public int compare(ServiciosMKDTO o1, ServiciosMKDTO o2) {
+                        if (o1 != o2)
+                            return o1.getId().compareTo(o2.getId());
+                        return 0;
+                    }
+                };
+
+                for (AbonadoServicioCCDTO item : subscriber.getServicios()) {
+                    if (servicesAteneaAvailables != null
+                            && UtilsEnum.instance.contains(servicesAteneaAvailables, item.getServicio(), comparaServicios)) {
+                        tempAteneaOptionalService.add(item.getServicio().getId());
+                    } else {
+                        tempOptionalService.add(item.getServicio().getId());
+                    }
                 }
+
+                selectedOptionalServices = tempOptionalService.toArray(new Long[] {});
+                selectedAteneaOptionalServices = tempAteneaOptionalService.toArray(new Long[] {});
             }
 
             attributes = new ArrayList<>();
@@ -342,7 +366,6 @@ public class LineComponent implements Serializable {
     }
 
     public void handleSelectedProduct() {
-        servicesAvailables = new ArrayList<>();
 
         loadServices();
 
@@ -352,6 +375,11 @@ public class LineComponent implements Serializable {
     }
 
     private void loadServices() {
+
+        servicesIncluded = new ArrayList<>();
+        servicesAvailables = new ArrayList<>();
+        servicesAteneaAvailables = new ArrayList<>();
+
         if (offerId != null) {
 
             try {
@@ -359,9 +387,30 @@ public class LineComponent implements Serializable {
                 allPackServices = paqueteServicioMKBusiness.find(new PaqueteServicioMKDTO(new PaquetesMKDTO(offerId)));
                 if (allPackServices != null) {
                     servicesAvailables = new ArrayList<>();
-                    for (PaqueteServicioMKDTO packService : allPackServices)
-                        if (packService.getbIndOpcional() && !packService.isDefaultSelected())
-                            servicesAvailables.add(packService.getServicio());
+                    for (PaqueteServicioMKDTO packService : allPackServices) {
+                        if (Boolean.TRUE.equals(packService.getbIndOpcional()) && !packService.isDefaultSelected()) {
+                            if (packService.getServicio().getProducto() != null && packService.getServicio().getProducto().getId() != null
+                                    && (packService.getServicio().getProducto().getId().equals(Constantes.PRODUCTO_ATENEA_MOVIL)
+                                            || packService.getServicio().getProducto().getId().equals(Constantes.PRODUCTO_ATENEA_MOVIL_BONUS)
+                                            || packService.getServicio().getProducto().getId().equals(Constantes.PRODUCTO_ATENEA_MOVIL_COMPARTIDO))) {
+                                servicesAteneaAvailables.add(packService.getServicio());
+                            } else {
+                                servicesAvailables.add(packService.getServicio());
+                            }
+                        } else if (Boolean.FALSE.equals(packService.getbIndOpcional())) {
+                            servicesIncluded.add(packService.getServicio());
+                        }
+                    }
+
+                    if (!servicesIncluded.isEmpty()) {
+                        int index = 0;
+                        selectedIncludedServices = new Long[servicesIncluded.size()];
+                        for (ServiciosMKDTO servicio : servicesIncluded) {
+                            selectedIncludedServices[index++] = servicio.getId().longValue();
+                        }
+                    } else {
+                        selectedIncludedServices = new Long[] {};
+                    }
                 }
             } catch (BusinessException | RuleException e) {
                 logger.error(e.getMessage(), e);
@@ -451,26 +500,8 @@ public class LineComponent implements Serializable {
 
         subscriber.setServicios(new ArrayList<>());
 
-        List<PaqueteServicioMKDTO> optionalServices = paqueteServicioMKBusiness.find(new PaqueteServicioMKDTO(new PaquetesMKDTO(offerId)));
-        if (optionalServices != null) {
-            if (selectedOptionalServices != null && selectedOptionalServices.length > 0) {
-                for (Long serviceId : selectedOptionalServices) {
-                    for (PaqueteServicioMKDTO serviceItem : optionalServices) {
-                        if (serviceItem.getId().equals(serviceId)) {
-                            subscriber.getServicios().add(AbonadoCCUtils.createOptionalService(subscriber, serviceItem));
-                        }
-                    }
-                }
-            }
+        addServices(subscriber);
 
-            if (optionalServices != null) {
-                for (PaqueteServicioMKDTO serviceItem : optionalServices) {
-                    if (serviceItem.isDefaultSelected()) {
-                        subscriber.getServicios().add(AbonadoCCUtils.createOptionalService(subscriber, serviceItem));
-                    }
-                }
-            }
-        }
         subscriber.addAttribute(Constantes.ATRIBUTO_MOVIL_ICCID, line.getIccid());
 
         if (!newLine) {
@@ -489,6 +520,40 @@ public class LineComponent implements Serializable {
         if (attributes != null && !attributes.isEmpty())
             subscriber.getAtributos().addAll(attributes);
         return subscriber;
+    }
+
+    private void addServices(AbonadosCCDTO subscriber) throws BusinessException, RuleException {
+        List<PaqueteServicioMKDTO> optionalServices = paqueteServicioMKBusiness.find(new PaqueteServicioMKDTO(new PaquetesMKDTO(offerId)));
+        if (optionalServices != null) {
+
+            if (selectedOptionalServices != null && selectedOptionalServices.length > 0) {
+                for (Long serviceId : selectedOptionalServices) {
+                    for (PaqueteServicioMKDTO serviceItem : optionalServices) {
+                        if (serviceItem.getServicio().getId().equals(serviceId)) {
+                            subscriber.getServicios().add(AbonadoCCUtils.createOptionalService(subscriber, serviceItem));
+                        }
+                    }
+                }
+            }
+
+            if (selectedAteneaOptionalServices != null && selectedAteneaOptionalServices.length > 0) {
+                for (Long serviceId : selectedAteneaOptionalServices) {
+                    for (PaqueteServicioMKDTO serviceItem : optionalServices) {
+                        if (serviceItem.getServicio().getId().equals(serviceId)) {
+                            subscriber.getServicios().add(AbonadoCCUtils.createOptionalService(subscriber, serviceItem));
+                        }
+                    }
+                }
+            }
+
+            if (optionalServices != null) {
+                for (PaqueteServicioMKDTO serviceItem : optionalServices) {
+                    if (serviceItem.isDefaultSelected()) {
+                        subscriber.getServicios().add(AbonadoCCUtils.createOptionalService(subscriber, serviceItem));
+                    }
+                }
+            }
+        }
     }
 
     private void addPortabilityConfig(AbonadosCCDTO subscriber) {
@@ -588,6 +653,13 @@ public class LineComponent implements Serializable {
             throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ATENEA_VALIDA_PRODUCT_NO_CONFIG));
         }
         ateneaLine.setOfferId(ateneaProduct.get());
+
+        List<Integer> bonus = getAteneaBonus();
+
+        if (bonus != null && !bonus.isEmpty()) {
+            ateneaLine.setBonusId(bonus);
+        }
+
         if (!newLine) {
             ateneaLine.setPortability(new es.gossan.it.atenea.model.line.create.Portability());
             ateneaLine.getPortability().setChangeWindow(this.line.getPortability().getCahngeTime());
@@ -669,6 +741,21 @@ public class LineComponent implements Serializable {
         return Optional.empty();
     }
 
+    private List<Integer> getAteneaBonus() throws BusinessException {
+        List<Integer> bonus = new ArrayList<>();
+
+        if (selectedAteneaOptionalServices != null) {
+            Map<Long, ServiciosAteneaPRDTO> mapServiciosAteneaProduct = serviciosAteneaPRBusiness.mapServicicesByPackage(offerId);
+
+            for (Long selecteService : selectedAteneaOptionalServices) {
+                if (mapServiciosAteneaProduct.containsKey(selecteService)) {
+                    bonus.add(Integer.parseInt(mapServiciosAteneaProduct.get(selecteService).getCodAtenea()));
+                }
+            }
+        }
+        return bonus;
+    }
+
     public ShareLine buildAteneaShareLine() throws BusinessException, RuleException {
         if (!shareLine)
             throw new IllegalAccessError();
@@ -735,6 +822,14 @@ public class LineComponent implements Serializable {
         this.selectedOptionalServices = selectedOptionalServices;
     }
 
+    public Long[] getSelectedAteneaOptionalServices() {
+        return selectedAteneaOptionalServices;
+    }
+
+    public void setSelectedAteneaOptionalServices(Long[] selectedAteneaOptionalServices) {
+        this.selectedAteneaOptionalServices = selectedAteneaOptionalServices;
+    }
+
     public List<PaquetesMKDTO> getPackagesList() {
         return packagesList;
     }
@@ -789,6 +884,22 @@ public class LineComponent implements Serializable {
 
     public boolean isMigrationMode() {
         return subscriberMigrationId != null;
+    }
+
+    public List<ServiciosMKDTO> getServicesAteneaAvailables() {
+        return servicesAteneaAvailables;
+    }
+
+    public List<ServiciosMKDTO> getServicesIncluded() {
+        return servicesIncluded;
+    }
+
+    public void setServicesIncluded(List<ServiciosMKDTO> servicesIncluded) {
+        this.servicesIncluded = servicesIncluded;
+    }
+
+    public Long[] getSelectedIncludedServices() {
+        return selectedIncludedServices;
     }
 
 }

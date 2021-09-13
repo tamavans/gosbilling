@@ -18,9 +18,8 @@
     <composite:interface displayName="Interfaz para gestionar alta de linea">
 
         <composite:attribute name="lineController"  required="true" />
-        <composite:attribute name="updateOnSelectPackage"  required="false" value="optServices" />
+        <composite:attribute name="updateOnSelectPackage"  required="false" value="configProduct" />
         <composite:attribute name="mode"  required="false" value="new" default="new" />
-        <composite:attribute name="showOptionalServices"  required="false" value="false" default="false" />
         <composite:attribute name="dismiss"  required="false" value="false" default="false" />
         
     </composite:interface>
@@ -230,19 +229,34 @@
                 </h:panelGroup>
                 
                 <p:panel header="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.configure.product']}" styleClass="ui-g-12 separartor_20"
-                    rendered="#{not cc.attrs.lineController.shareLine}">
+                     id="configProduct">
                     <p:outputLabel value="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.product']}"  styleClass="ui-g-2"/>
                     <div class="ui-g-10">
-                         <p:selectOneMenu value="#{cc.attrs.lineController.offerId}" style="width:90%" disabled="#{cc.attrs.mode eq 'edit' or cc.attrs.dismiss}">
+                         <p:selectOneMenu value="#{cc.attrs.lineController.offerId}" style="width:90%" disabled="#{cc.attrs.mode eq 'edit' or cc.attrs.dismiss or cc.attrs.lineController.shareLine}">
                                 <f:selectItems value="#{cc.attrs.lineController.packagesList}" var="pack" itemValue="#{pack.id}" itemLabel="#{pack.name}" />
                                 <p:ajax update="#{cc.attrs.updateOnSelectPackage}" event="itemSelect" listener="#{cc.attrs.lineController.handleSelectedProduct()}"/>
                          </p:selectOneMenu>
                     </div>
                     
-                    <p:outputLabel value="" styleClass="ui-g-2" />
-                    <h:panelGroup class="ui-g-10" id="optServices">
-                        <p:selectManyCheckbox  value="#{cc.attrs.lineController.selectedOptionalServices}" layout="responsive" columns="2" disabled="#{cc.attrs.mode eq 'edit' or cc.attrs.dismiss}" 
-                            rendered="#{cc.attrs.showOptionalServices}">
+                    
+                    <p:outputLabel value="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.product.included']}" styleClass="ui-g-2"  rendered="#{not empty cc.attrs.lineController.servicesIncluded}"/>
+                    <h:panelGroup class="ui-g-10" id="includedServices" rendered="#{not empty cc.attrs.lineController.servicesIncluded}">
+                        <p:selectManyCheckbox value="#{cc.attrs.lineController.selectedIncludedServices}"   layout="responsive" columns="2" disabled="true" >
+                            <f:selectItems value="#{cc.attrs.lineController.servicesIncluded}" var="service" itemLabel="#{service.name}" itemValue="#{service.id}"  />
+                        </p:selectManyCheckbox>
+                    </h:panelGroup>
+                    
+                    
+                    <p:outputLabel value="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.product.movil']}" styleClass="ui-g-2"  rendered="#{not empty cc.attrs.lineController.servicesAteneaAvailables}"/>
+                    <h:panelGroup class="ui-g-10" id="optServicesAtenea" rendered="#{not empty cc.attrs.lineController.servicesAteneaAvailables}"> 
+                        <p:selectManyCheckbox  value="#{cc.attrs.lineController.selectedAteneaOptionalServices}" layout="responsive" columns="2" disabled="#{cc.attrs.mode eq 'edit' or cc.attrs.dismiss}">
+                            <f:selectItems value="#{cc.attrs.lineController.servicesAteneaAvailables}" var="service" itemLabel="#{service.name}" itemValue="#{service.id}"  />
+                        </p:selectManyCheckbox>
+                    </h:panelGroup>
+                    
+                    <p:outputLabel value="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.product.optional']}" styleClass="ui-g-2" rendered="#{not empty cc.attrs.lineController.servicesAvailables}" />
+                    <h:panelGroup class="ui-g-10" id="optServices" rendered="#{not empty cc.attrs.lineController.servicesAvailables}" >
+                        <p:selectManyCheckbox  value="#{cc.attrs.lineController.selectedOptionalServices}" layout="responsive" columns="2" disabled="#{cc.attrs.mode eq 'edit' or cc.attrs.dismiss}">
                             <f:selectItems value="#{cc.attrs.lineController.servicesAvailables}" var="service" itemLabel="#{service.name}" itemValue="#{service.id}"  />
                         </p:selectManyCheckbox>
                     </h:panelGroup>
@@ -303,11 +317,6 @@
                                         value="#{cc.attrs.lineController.line.restrictions.dataRoaming}" 
                                         itemLabel="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.enable.DataRoamin']}"
                                         />
-<!--                              <p:selectBooleanCheckbox  -->
-<!--                                         styleClass="ui-g-6" -->
-<!--                                         value="#{cc.attrs.lineController.line.restrictions.voiceRoaming}"  -->
-<!--                                         itemLabel="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.restric.voiceRoaming']}" -->
-<!--                                         /> -->
                                         
                             <p:selectBooleanCheckbox 
                                         styleClass="ui-g-6"
