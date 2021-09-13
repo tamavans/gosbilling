@@ -2750,6 +2750,7 @@ public class ServiciosClientesBean extends BasicBean {
                 abn.getAbonadoObs().setTxtObservacion(observaciones);
                 abn.setIdProvision(abonado.getPPGID());
                 abn.setCodProvision(abonado.getCodProvision());
+                abn.setCodAbonadoPadre(abonado.getCodAbonadoPadre());
 
                 Long codSecMin = null;
                 boolean saltarValidacionVersionesAFuturo = false;

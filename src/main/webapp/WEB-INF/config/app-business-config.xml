@@ -340,12 +340,16 @@
             <property name="ivArticulosCCBusiness"              ref="ivArticulosCCBusiness" />
             <property name="agrupacionesMKBusiness"             ref="agrupacionesMKBusiness" />
             <property name="accionesProgramadasPRBusiness"      ref="accionesProgramadasPRBusiness" />
-            <property name="ivCTOAbonadoCCBusiness"              ref="ivCTOAbonadoCCBusiness" />
+            <property name="ivCTOAbonadoCCBusiness"             ref="ivCTOAbonadoCCBusiness" />
             <property name="penalizacionAbonadoCCBusiness"      ref="penalizacionAbonadoCCBusiness" />
-            <property name="clientesBIBusiness"                  ref="clientesBIBusiness" />
+            <property name="clientesBIBusiness"                 ref="clientesBIBusiness" />
             <property name="facturaBIBusiness"                  ref="facturaBIBusiness" />
             <property name="messageMQBusiness"                  ref="messageMQBusiness" />
-            <property name="abonadoGolixCCBusiness"              ref="abonadoGolixCCBusiness" />
+            <property name="abonadoGolixCCBusiness"             ref="abonadoGolixCCBusiness" />
+            <property name="createAteneaFactory"                ref="createAteneaFactory"/>
+            <property name="provisionStatus"                    ref="provisionStatus"/>
+            
+            
     </bean>
     
     <bean id="abonadoGolixCCBusiness" class="es.gossan.gosbilling.abonado.cc.business.AbonadoGolixCCBusiness" scope="prototype" init-method="init">
