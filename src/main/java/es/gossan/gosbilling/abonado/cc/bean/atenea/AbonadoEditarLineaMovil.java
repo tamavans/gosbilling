@@ -426,7 +426,7 @@ public class AbonadoEditarLineaMovil implements Serializable {
     private void addBonus(UpdateLine updatePackageAtenea) throws BusinessException {
 
         updatePackageAtenea.setBonus(new ArrayList<>());
-        if (line.getSelectedOptionalServices() != null && line.getSelectedOptionalServices().length > 0) {
+        if (line.getSelectedAteneaOptionalServices() != null && line.getSelectedAteneaOptionalServices().length > 0) {
             Map<Long, ServiciosAteneaPRDTO> mapService = serviciosAteneaPRBusiness.mapServicicesByPackage(line.getOfferId());
 
             for (Long optionalService : line.getSelectedAteneaOptionalServices()) {
@@ -441,9 +441,15 @@ public class AbonadoEditarLineaMovil implements Serializable {
         subscriber.getPaquete().setId(line.getOfferId());
 
         Map<Long, AbonadoServicioCCDTO> actualService = new TreeMap<>();
-        if (subscriber.getServicios() != null && !subscriber.getServicios().isEmpty()) {
-            for (AbonadoServicioCCDTO abs : subscriber.getServicios())
-                actualService.put(abs.getServicio().getId(), abs);
+        List<AbonadoServicioCCDTO> entityAbonadoService = abonadoServicioCCBusiness
+                .obtenerServiciosVigentesAbonados(new AbonadoServicioCCDTO(new AbonadosCCDTO(subscriber.getId())));
+        if (entityAbonadoService != null && !entityAbonadoService.isEmpty()) {
+            // casos activos dado que la pantalla es sólo un check, fec = null
+            for (AbonadoServicioCCDTO abs : entityAbonadoService) {
+                if (abs.getFecHasta() == null) {
+                    actualService.put(abs.getServicio().getId(), abs);
+                }
+            }
         }
 
         List<Long> selectedOptinalServices = new ArrayList<>();
