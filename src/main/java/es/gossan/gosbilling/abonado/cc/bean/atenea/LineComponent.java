@@ -647,18 +647,7 @@ public class LineComponent implements Serializable {
         ateneaLine.setIccid(this.line.getIccid());
         ateneaLine.setMsisdn(this.line.getMsisdn());
 
-        Optional<Long> ateneaProduct = getAteneaProduct();
-
-        if (!ateneaProduct.isPresent()) {
-            throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ATENEA_VALIDA_PRODUCT_NO_CONFIG));
-        }
-        ateneaLine.setOfferId(ateneaProduct.get());
-
-        List<Integer> bonus = getAteneaBonus();
-
-        if (bonus != null && !bonus.isEmpty()) {
-            ateneaLine.setBonusId(bonus);
-        }
+        configureProductForAteneaBuilder(ateneaLine);
 
         if (!newLine) {
             ateneaLine.setPortability(new es.gossan.it.atenea.model.line.create.Portability());
@@ -716,6 +705,22 @@ public class LineComponent implements Serializable {
         return ateneaLine;
     }
 
+    private void configureProductForAteneaBuilder(es.gossan.it.atenea.model.line.create.Line ateneaLine) throws BusinessException, RuleException {
+        Map<Long, ServiciosAteneaPRDTO> mapServiciosAteneaProduct = serviciosAteneaPRBusiness.mapServicicesByPackage(offerId);
+
+        Optional<Long> ateneaProduct = getAteneaProductWithMap(mapServiciosAteneaProduct);
+
+        if (!ateneaProduct.isPresent()) {
+            throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ATENEA_VALIDA_PRODUCT_NO_CONFIG));
+        }
+        ateneaLine.setOfferId(ateneaProduct.get());
+
+        List<Integer> bonus = getAteneaBonus(mapServiciosAteneaProduct);
+        if (!bonus.isEmpty()) {
+            ateneaLine.setBonusIds(bonus);
+        }
+    }
+
     private String getSelectedNationName() {
         if (this.line.getPortability().getTitular().getNacionalidad() == null)
             return null;
@@ -731,6 +736,11 @@ public class LineComponent implements Serializable {
 
     public Optional<Long> getAteneaProduct() throws BusinessException, RuleException {
         Map<Long, ServiciosAteneaPRDTO> mapServiciosAteneaProduct = serviciosAteneaPRBusiness.mapServicicesByPackage(offerId);
+        return getAteneaProductWithMap(mapServiciosAteneaProduct);
+    }
+
+    private Optional<Long> getAteneaProductWithMap(Map<Long, ServiciosAteneaPRDTO> mapServiciosAteneaProduct)
+            throws BusinessException, RuleException {
         ServiciosAteneaPRDTO serviceAtenea = null;
         List<PaqueteServicioMKDTO> packServices = paqueteServicioMKBusiness.find(new PaqueteServicioMKDTO(new PaquetesMKDTO(offerId)));
         for (PaqueteServicioMKDTO service : packServices) {
@@ -741,15 +751,18 @@ public class LineComponent implements Serializable {
         return Optional.empty();
     }
 
-    private List<Integer> getAteneaBonus() throws BusinessException {
+    private List<Integer> getAteneaBonus(Map<Long, ServiciosAteneaPRDTO> mapServiciosAteneaProduct) throws BusinessException {
         List<Integer> bonus = new ArrayList<>();
 
         if (selectedAteneaOptionalServices != null) {
-            Map<Long, ServiciosAteneaPRDTO> mapServiciosAteneaProduct = serviciosAteneaPRBusiness.mapServicicesByPackage(offerId);
 
+            ServiciosAteneaPRDTO ateneaService = null;
             for (Long selecteService : selectedAteneaOptionalServices) {
                 if (mapServiciosAteneaProduct.containsKey(selecteService)) {
-                    bonus.add(Integer.parseInt(mapServiciosAteneaProduct.get(selecteService).getCodAtenea()));
+                    ateneaService = mapServiciosAteneaProduct.get(selecteService);
+                    if (ateneaService.getIndTipo() != null && ateneaService.getIndTipo().intValue() == 1) {
+                        bonus.add(Integer.parseInt(ateneaService.getCodAtenea()));
+                    }
                 }
             }
         }

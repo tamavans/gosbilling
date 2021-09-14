@@ -18,8 +18,10 @@ import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.abonado.cc.business.IAbonadoAtributoCCBusiness;
+import es.gossan.gosbilling.abonado.cc.business.IAbonadoServicioCCBusiness;
 import es.gossan.gosbilling.abonado.cc.business.IAbonadosCCBusiness;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoAtributoCCDTO;
+import es.gossan.gosbilling.abonado.cc.dto.AbonadoServicioCCDTO;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
 import es.gossan.gosbilling.clientes.cc.bean.TipoIdentificacionEnum;
 import es.gossan.gosbilling.clientes.cc.business.IClienteCCBusiness;
@@ -60,6 +62,7 @@ public class RetryCreateLineAteneaBusinessImpl implements RetryCreateLineAteneaB
     private IClienteCCBusiness clienteCCBusiness;
     private IAbonadosCCBusiness abonadosCCBusiness;
     private IAbonadoAtributoCCBusiness abonadoAtributoCCBusiness;
+    private IAbonadoServicioCCBusiness abonadoServicioCCBusiness;
     private IPaisGEBusiness paisGEBusiness;
     private IServiciosAteneaPRBusiness serviciosAteneaPRBusiness;
     private IPaqueteServicioMKBusiness paqueteServicioMKBusiness;
@@ -69,6 +72,8 @@ public class RetryCreateLineAteneaBusinessImpl implements RetryCreateLineAteneaB
 
         ClienteCCDTO customer = clienteCCBusiness.clienteBasicoPorID(new ClienteCCDTO(codCliente));
         AbonadosCCDTO subscriber = abonadosCCBusiness.getMinimalById(new AbonadosCCDTO(codAbonado));
+        subscriber.setServicios(abonadoServicioCCBusiness.obtenerServiciosVigentesAbonados(new AbonadoServicioCCDTO(new AbonadosCCDTO(codAbonado))));
+
         boolean modeAddtionalLine = false;
         String fatherMsisdn = "";
 
@@ -167,7 +172,7 @@ public class RetryCreateLineAteneaBusinessImpl implements RetryCreateLineAteneaB
         SubscriberLine principalLine = new SubscriberLine();
         principalLine.setMsisdn(subscriber.getTxtTerminal());
 
-        configureOfferId(principalLine, subscriber.getPaquete().getId());
+        configureOfferId(principalLine, subscriber.getPaquete().getId(), subscriber.getServicios());
 
         Map<Long, String> attributes = subscriber.getAttributeMap();
         principalLine.setIccid(attributes.get(Constantes.ATRIBUTO_MOVIL_ICCID));
@@ -181,17 +186,46 @@ public class RetryCreateLineAteneaBusinessImpl implements RetryCreateLineAteneaB
         return principalLine;
     }
 
-    private void configureOfferId(Line line, Long gossanOfferId) throws RuleException {
-        Optional<Long> ateneaProduct = getAteneaProduct(gossanOfferId);
-        if (!ateneaProduct.isPresent()) {
-            throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGES_ATENEA_VALIDA_PACKAGE_NOT_CONFIG));
-        }
-        line.setOfferId(ateneaProduct.get());
-    }
-
-    private Optional<Long> getAteneaProduct(Long gossanOfferId) throws RuleException {
+    private void configureOfferId(Line line, Long gossanOfferId, List<AbonadoServicioCCDTO> abonadoServicios) throws RuleException {
         try {
             Map<Long, ServiciosAteneaPRDTO> mapServiciosAteneaProduct = serviciosAteneaPRBusiness.mapServicicesByPackage(gossanOfferId);
+
+            Optional<Long> ateneaProduct = getAteneaProduct(mapServiciosAteneaProduct, gossanOfferId);
+            if (!ateneaProduct.isPresent()) {
+                throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGES_ATENEA_VALIDA_PACKAGE_NOT_CONFIG));
+            }
+
+            line.setOfferId(ateneaProduct.get());
+
+            List<Integer> bonus = getAteneaBonus(mapServiciosAteneaProduct, abonadoServicios);
+            if (!bonus.isEmpty()) {
+                line.setBonusIds(bonus);
+            }
+        } catch (BusinessException be) {
+            logger.error(be.getMessage(), be);
+            throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGES_ATENEA_VALIDA_PACKAGE_NOT_CONFIG));
+        }
+    }
+
+    private List<Integer> getAteneaBonus(Map<Long, ServiciosAteneaPRDTO> mapServiciosAteneaProduct, List<AbonadoServicioCCDTO> abonadoServicios) {
+        List<Integer> bonus = new ArrayList<>();
+
+        if (abonadoServicios != null) {
+            ServiciosAteneaPRDTO ateneaService = null;
+            for (AbonadoServicioCCDTO selecteService : abonadoServicios) {
+                if (mapServiciosAteneaProduct.containsKey(selecteService.getServicio().getId())) {
+                    ateneaService = mapServiciosAteneaProduct.get(selecteService.getServicio().getId());
+                    if (ateneaService.getIndTipo() != null && ateneaService.getIndTipo().intValue() == 1) {
+                        bonus.add(Integer.parseInt(ateneaService.getCodAtenea()));
+                    }
+                }
+            }
+        }
+        return bonus;
+    }
+
+    private Optional<Long> getAteneaProduct(Map<Long, ServiciosAteneaPRDTO> mapServiciosAteneaProduct, Long gossanOfferId) throws RuleException {
+        try {
             ServiciosAteneaPRDTO serviceAtenea = null;
             List<PaqueteServicioMKDTO> packServices = paqueteServicioMKBusiness.find(new PaqueteServicioMKDTO(new PaquetesMKDTO(gossanOfferId)));
             for (PaqueteServicioMKDTO service : packServices) {
@@ -300,7 +334,7 @@ public class RetryCreateLineAteneaBusinessImpl implements RetryCreateLineAteneaB
             for (AbonadosCCDTO child : subscriber.getSubscribersChild()) {
                 ShareLine shareLine = new ShareLine();
                 shareLine.setMsisdn(child.getTxtTerminal());
-                configureOfferId(shareLine, child.getPaquete().getId());
+                configureOfferId(shareLine, child.getPaquete().getId(), subscriber.getServicios());
 
                 Map<Long, String> childAttributes = child.getAttributeMap();
                 shareLine.setIccid(childAttributes.get(Constantes.ATRIBUTO_MOVIL_ICCID));
@@ -361,6 +395,10 @@ public class RetryCreateLineAteneaBusinessImpl implements RetryCreateLineAteneaB
 
     public void setDoAteneaRetryRequest(DoAteneaRetryRequest doAteneaRetryRequest) {
         this.doAteneaRetryRequest = doAteneaRetryRequest;
+    }
+
+    public void setAbonadoServicioCCBusiness(IAbonadoServicioCCBusiness abonadoServicioCCBusiness) {
+        this.abonadoServicioCCBusiness = abonadoServicioCCBusiness;
     }
 
 }

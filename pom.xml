@@ -994,10 +994,16 @@
                 <jdbc.default.url>jdbc:oracle:thin:@localhost:6161:xe</jdbc.default.url>
                 <jdbc.default.url>jdbc:oracle:thin:@localhost:1522/GNORTE_DGMGRL_W</jdbc.default.url>
                 -->
+                
                 <jdbc.default.url>jdbc:oracle:thin:@localhost:1521:xe</jdbc.default.url>
-
                 <jdbc.default.username>BILLING</jdbc.default.username> 
                 <jdbc.default.password>BILLING</jdbc.default.password> 
+                
+                <!-- CORREOS 
+                <jdbc.default.url>jdbc:oracle:thin:@localhost:1524/GOSSAN_DGMGRL_W</jdbc.default.url>
+                <jdbc.default.username>CORREOS</jdbc.default.username> 
+                <jdbc.default.password>CORREOS_062021</jdbc.default.password> 
+-->
 
 <!--
                 <jdbc.default.username>VOZPLUS</jdbc.default.username> 

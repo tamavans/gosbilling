@@ -1550,6 +1550,7 @@
         <property name="serviciosAteneaPRBusiness"    ref="serviciosAteneaPRBusiness" />
         <property name="paqueteServicioMKBusiness"    ref="paqueteServicioMKBusiness" />
         <property name="doAteneaRetryRequest"         ref="doAteneaRetryRequest" />
+        <property name="abonadoServicioCCBusiness"    ref="abonadoServicioCCBusiness" />
     </bean>
     
     <bean id="doAteneaRetryRequest" class="es.gossan.gosbilling.abonado.cc.business.atenea.DoAteneaRetryRequestImpl" scope="prototype" > 
