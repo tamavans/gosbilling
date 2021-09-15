@@ -93,6 +93,7 @@ public final class Constantes {
     public static final long ATRIBUTO_MOVIL_TIPO_ALTA = 9000242l;
     public static final long ATRIBUTO_MOVIL_ORIGEN_ALTA = 9000246l;
     public static final long ATRIBUTO_MOVIL_MIGRATED_OFFER_ID = 9000259l;
+    public static final long ATRIBUTO_MOVIL_MIGRATED_SERVICES_ID = 9000263l;
 
     public static final String TIPO_ALTA_MOVIL_LINEA_NUEVA = "NUEVA";
     public static final String TIPO_ALTA_MOVIL_PORTABILIDAD = "PORTABILIDAD";
