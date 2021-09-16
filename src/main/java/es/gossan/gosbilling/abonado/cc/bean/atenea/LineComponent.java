@@ -290,6 +290,27 @@ public class LineComponent implements Serializable {
         }
     }
 
+    /**
+     * 
+     */
+    public void checkICCID() {
+
+        if (line.getPortability() != null && line.getPortability().getIccidOrigin() != null
+                && isICCIDAvatel(line.getPortability().getIccidOrigin())) {
+
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CREATELINE_REQUIRED_NOT_ICCID_ORIGIN_VALID,
+                                    (StringUtils.isBlank(line.getPortability().getIccidOrigin())) ? "" : line.getPortability().getIccidOrigin())));
+
+        }
+
+    }
+
+    public boolean isICCIDAvatel(String ICCD) {
+        return ICCD != null && !StringUtils.isBlank(ICCD) && ICCD.trim().startsWith(Constantes.NUMERACION_INICIO_ICCID_AVATEL);
+    }
+
     public void refreshPackageList(List<PaquetesMKDTO> packageList) {
         this.packagesList = packageList;
         settingDefaultProduct();

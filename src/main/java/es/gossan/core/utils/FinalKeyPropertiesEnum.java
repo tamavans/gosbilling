@@ -1738,6 +1738,7 @@ public final class FinalKeyPropertiesEnum {
     public static final String MESSAGE_CREATELINE_REQUIRED_MSISDN_NOT_SAME = "es.gossan.gosbilling.cc.abonado.create.mobile.valid.required.msisdn.notsame";
     public static final String MESSAGE_CREATELINE_REQUIRED_ICCID_NOT_SAME = "es.gossan.gosbilling.cc.abonado.create.mobile.valid.required.sim.notsame";
     public static final String MESSAGE_CREATELINE_REQUIRED_NOT_MSISDN = "es.gossan.gosbilling.cc.abonado.create.mobile.valid.required.not.msisdn";
+    public static final String MESSAGE_CREATELINE_REQUIRED_NOT_ICCID_ORIGIN_VALID = "es.gossan.gosbilling.cc.abonado.create.mobile.valid.required.not.iccidAteneaValid";
     public static final String MESSAGE_CREATELINE_REQUIRED_FUTURE_DATE = "es.gossan.gosbilling.cc.abonado.create.mobile.valid.required.future.date";
 
     public static final String MESSAGE_CREATELINE_REQUIRED_NATION_PASS = "es.gossan.gosbilling.atenea.create.line.valid.customer.pasaporte_sin_nacionalidad";

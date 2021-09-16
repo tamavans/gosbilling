@@ -97,6 +97,7 @@ public final class Constantes {
 
     public static final String TIPO_ALTA_MOVIL_LINEA_NUEVA = "NUEVA";
     public static final String TIPO_ALTA_MOVIL_PORTABILIDAD = "PORTABILIDAD";
+    public static final String NUMERACION_INICIO_ICCID_AVATEL = "893414";
 
     public static final long PRODUCTO_ATENEA_MOVIL = 200_000l;
     public static final long PRODUCTO_ATENEA_MOVIL_COMPARTIDO = 200_001l;
@@ -258,4 +259,5 @@ public final class Constantes {
     public static abstract class Values {
         public static final String[] CONFIRMACION_POSITIVA = new String[] { "SÍ", "SI", "S", "Y", "YES", "true" };
     }
+
 }

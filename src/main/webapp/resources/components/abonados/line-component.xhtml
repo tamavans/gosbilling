@@ -125,7 +125,7 @@
                         <div class="ui-g-4">
                             <p:inputText id="iccidOrigin" 
                                     disabled="#{ not cc.attrs.lineController.line.portability.prepay}"
-                                    value="#{cc.attrs.lineController.line.portability.iccidOrigin}"> </p:inputText>
+                                    value="#{cc.attrs.lineController.line.portability.iccidOrigin}"> <p:ajax event="blur" listener="#{cc.attrs.lineController.checkICCID()}" /> </p:inputText>
                         </div>
                         
                         <p:outputLabel value="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.date_port']}" styleClass="ui-g-2"/>
