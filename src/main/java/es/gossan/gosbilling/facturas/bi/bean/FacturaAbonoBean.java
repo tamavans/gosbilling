@@ -111,7 +111,11 @@ public class FacturaAbonoBean extends BasicBean {
                             UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_FACTURA_ABONO_ERROR_TIP_DOCUM));
             }
 
-            dto.setConceptos(facturaConceptoBIBusiness.find(new FacturaConceptoBIDTO(dto.getId())));
+            if (esClienteOMV()) {
+                dto.setConceptos(agruparConceptos(facturaConceptoBIBusiness.find(new FacturaConceptoBIDTO(dto.getId()))));
+            } else {
+                dto.setConceptos(facturaConceptoBIBusiness.find(new FacturaConceptoBIDTO(dto.getId())));
+            }
 
             abonos = facturaBIBusiness.obtenerAbonos(new FacturaBIDTO().setNumFactref(dto.getId()));
             if (dto != null) {
@@ -165,6 +169,49 @@ public class FacturaAbonoBean extends BasicBean {
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
         }
 
+    }
+
+    private boolean esClienteOMV() {
+        return (GosSystemEnum.instance.value(GosSystemEnum.CLIENTE_ID) != null
+                && GosSystemEnum.instance.value(GosSystemEnum.CLIENTE_ID).equals("avatel-omv")) ? true : false;
+    }
+
+    private List<FacturaConceptoBIDTO> agruparConceptos(List<FacturaConceptoBIDTO> listadoConceptos) {
+        List<FacturaConceptoBIDTO> listaAgrupadaConceptos = new ArrayList<FacturaConceptoBIDTO>();
+        if (listadoConceptos != null && !listadoConceptos.isEmpty()) {
+            for (FacturaConceptoBIDTO concepto : listadoConceptos) {
+                if (!existeConceptoEnLista(concepto, listaAgrupadaConceptos)) {
+                    listaAgrupadaConceptos.add(concepto);
+                } else {
+                    acumularImporteFact(concepto, listaAgrupadaConceptos);
+                }
+            }
+        }
+        return listaAgrupadaConceptos;
+    }
+
+    private void acumularImporteFact(FacturaConceptoBIDTO concepto, List<FacturaConceptoBIDTO> listado) {
+        if (concepto.getImpFacturable() != null && concepto.getImpFacturable().doubleValue() > 0D) {
+            for (int i = 0; i < listado.size(); i++) {
+                if (listado.get(i).getCodConcepto() != null && listado.get(i).getCodConcepto().equals(concepto.getCodConcepto())) {
+                    listado.get(i).setImpFacturable(listado.get(i).getImpFacturable() + concepto.getImpConcepto());
+                    break;
+                }
+            }
+        }
+    }
+
+    private boolean existeConceptoEnLista(FacturaConceptoBIDTO concepto, List<FacturaConceptoBIDTO> listado) {
+        boolean conceptoExistente = false;
+        if (listado != null && !listado.isEmpty()) {
+            for (FacturaConceptoBIDTO facturaDTO : listado) {
+                if (facturaDTO.getCodConcepto() != null && facturaDTO.getCodConcepto().equals(concepto.getCodConcepto())) {
+                    conceptoExistente = true;
+                    break;
+                }
+            }
+        }
+        return conceptoExistente;
     }
 
     /**
