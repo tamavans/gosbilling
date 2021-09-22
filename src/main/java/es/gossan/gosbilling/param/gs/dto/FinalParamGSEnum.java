@@ -1154,6 +1154,8 @@ public enum FinalParamGSEnum {
 
     PTV_TOKEN("PTV_TOKEN"),
 
+    PTV_CONTRATO("PTV_CONTRATO"),
+
     PTV_FTTH_URL("PTV_FTTH_URL"),
 
     PTV_FTTH_USR("PTV_FTTH_USR"),

@@ -1,5 +1,6 @@
 package es.gossan.gosbilling.integration.ptv.connector;
 
+import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.LogManager;
 import org.apache.log4j.Logger;
 
@@ -17,12 +18,14 @@ public class PTVConnector {
     private String httpPassword;
     private PTVAuth auth;
     private PTVCredential credential;
+    private String contrato;
 
-    public PTVConnector(String url, String httpUsername, String httpPassword, String user, String passwd, String token) {
+    public PTVConnector(String url, String httpUsername, String httpPassword, String user, String passwd, String token, String contrato) {
         this.url = url;
         this.httpUsername = httpUsername;
         this.httpPassword = httpPassword;
         auth = new PTVAuth(user, passwd, token);
+        this.contrato = contrato;
     }
 
     public PTVCredential getCredential() {
@@ -37,6 +40,10 @@ public class PTVConnector {
             PTVCredentialService pTVCredentialServiceImpl = new PTVCredentialServiceImpl(url, httpUsername, httpPassword, auth);
 
             credential = pTVCredentialServiceImpl.getCredential();
+
+            if (StringUtils.isNotBlank(contrato))
+                credential.setContract(contrato);
+
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
         }

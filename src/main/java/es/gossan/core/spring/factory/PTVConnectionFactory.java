@@ -53,6 +53,7 @@ public class PTVConnectionFactory {
                 String username = null;
                 String passwd = null;
                 String token = null;
+                String contrato = null;
 
                 param = paramBusiness.obtenerParametro(FinalParamGSEnum.PTV_HTTP_USR);
                 if (param != null && !StringUtils.isBlank(param.getValor())) {
@@ -79,7 +80,12 @@ public class PTVConnectionFactory {
                     token = param.getValor();
                 }
 
-                conn = new PTVConnector(url, httpUsername, httpPasswd, username, passwd, token);
+                param = paramBusiness.obtenerParametro(FinalParamGSEnum.PTV_CONTRATO);
+                if (param != null && !StringUtils.isBlank(param.getValor())) {
+                    contrato = param.getValor();
+                }
+
+                conn = new PTVConnector(url, httpUsername, httpPasswd, username, passwd, token, contrato);
             }
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
