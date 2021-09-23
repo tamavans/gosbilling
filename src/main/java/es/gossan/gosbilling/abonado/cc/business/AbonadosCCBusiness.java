@@ -665,10 +665,15 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             fecDesde = dto.getFecInstalacion();
         }
 
-        if (dto.isHistorico() && UtilsEnum.instance.compararFechas(fecDesde, dto.getFechaOperacion()) >= 0) {
-            SimpleDateFormat sdf = new SimpleDateFormat(UtilsEnum.instance.DATE_FORMAT);
-            throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_FEC_DESDE_OPERACION,
-                    sdf.format(dto.getFecDesde())));
+        if (dto.isHistorico()) {
+            if (abonadoOld.getFecBaja() != null) {
+                dto.setHistorico(false);
+                dto.setFechaOperacion(null);
+            } else if (UtilsEnum.instance.compararFechas(fecDesde, dto.getFechaOperacion()) >= 0) {
+                SimpleDateFormat sdf = new SimpleDateFormat(UtilsEnum.instance.DATE_FORMAT);
+                throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_FEC_DESDE_OPERACION,
+                        sdf.format(dto.getFecDesde())));
+            }
         }
 
         if (dto.getPaquete() != null && dto.getPaquete().getId() != null && dto.getPaquete().getBoolTelefonia()
@@ -1098,28 +1103,27 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                     abdto.setCodPrepago(dto.getCodPrepago());
                     abdto.setTxtTerminal(StringUtils.trim(dto.getTxtTerminal()));
 
-                    if (dto.getFecBaja() == null) {
-                        if (dto.getPaquete() != null) {
-                            abdto.setCodPaqueteservicio(dto.getPaquete().getId());
-                        } else {
-                            abdto.setCodPaqueteservicio(null);
-                        }
-                        if (dto.getAgrupaciones() != null) {
-                            abdto.setCodAgrupaciondescuentos(dto.getAgrupaciones().getId());
-                        } else {
-                            abdto.setCodAgrupaciondescuentos(null);
-                        }
-                        if (dto.getPlanTarifario() != null) {
-                            abdto.setCodPatrontasable(dto.getPlanTarifario().getCodPlantarif());
-                        } else {
-                            abdto.setCodPatrontasable(null);
-                        }
-                        if (dto.getDescuentosTarif() != null && !dto.getDescuentosTarif().isEmpty()) {
-                            abdto.setCodPatrontasableDescuento(dto.getDescuentosTarif().get(0).getDescuento().getId());
-                        } else {
-                            abdto.setCodPatrontasableDescuento(null);
-                        }
+                    if (dto.getPaquete() != null) {
+                        abdto.setCodPaqueteservicio(dto.getPaquete().getId());
+                    } else {
+                        abdto.setCodPaqueteservicio(null);
                     }
+                    if (dto.getAgrupaciones() != null) {
+                        abdto.setCodAgrupaciondescuentos(dto.getAgrupaciones().getId());
+                    } else {
+                        abdto.setCodAgrupaciondescuentos(null);
+                    }
+                    if (dto.getPlanTarifario() != null) {
+                        abdto.setCodPatrontasable(dto.getPlanTarifario().getCodPlantarif());
+                    } else {
+                        abdto.setCodPatrontasable(null);
+                    }
+                    if (dto.getDescuentosTarif() != null && !dto.getDescuentosTarif().isEmpty()) {
+                        abdto.setCodPatrontasableDescuento(dto.getDescuentosTarif().get(0).getDescuento().getId());
+                    } else {
+                        abdto.setCodPatrontasableDescuento(null);
+                    }
+
                     if (dto.isHistorico()) {
                         abdto.setFecOperacion(dto.getFechaOperacion());
                         abdto.setIndActuacion(IndicadorActuacion.FACTURACION_NORMAL.getValue());
