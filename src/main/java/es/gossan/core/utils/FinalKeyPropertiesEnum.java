@@ -1050,6 +1050,7 @@ public final class FinalKeyPropertiesEnum {
      * CAMBIAR ABONADO CLIENTE
      */
     public static final String MESSAGE_CAMBIAR_ABONADO_CLIENTE_OBL = "es.gossan.gosbilling.cambiar.abonado.cliente.cli.obl";
+    public static final String MESSAGE_SUBSCRIBER_IS_LOCKED = "es.gossan.gosbilling.cambiar.abonado.cliente.cli.locked";
     public static final String MESSAGE_CAMBIAR_ABONADO_CLIENTE_INFO = "es.gossan.gosbilling.cambiar.abonado.cliente.info";
     public static final String MESSAGE_CAMBIAR_ABONADO_CLIENTE_ORIG_FACT = "es.gossan.gosbilling.cambiar.abonado.cliente.orig_fact";
     public static final String MESSAGE_CAMBIAR_ABONADO_CLIENTE_DEST_FACT = "es.gossan.gosbilling.cambiar.abonado.cliente.dest_fact";

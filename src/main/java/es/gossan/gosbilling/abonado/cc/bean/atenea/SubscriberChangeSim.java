@@ -22,6 +22,7 @@ import es.gossan.core.utils.FinalResponseParamEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.abonado.cc.business.IAbonadosCCBusiness;
 import es.gossan.gosbilling.abonado.cc.business.atenea.ChangeSimAteneaBusiness;
+import es.gossan.gosbilling.abonado.cc.dto.AbonadoLockStatus;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
 import es.gossan.gosbilling.clientes.cc.business.IClienteCheckDomainBusiness;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
@@ -88,14 +89,29 @@ public class SubscriberChangeSim implements Serializable {
         String outcome = null;
 
         if (codAbonado != null) {
+
             try {
-                changeSimAteneaBusiness.changeSIM(codAbonado, newIccid, Boolean.TRUE.equals(charge));
 
-                outcome = new StringBuilder(StaticRed.SERVICIOS_CLIENTE).append(StaticRed.JSF_STATIC_REDIRECT)
-                        .append(AttributeEnum.COD_CLIENTE.name().toLowerCase()).append("=").append(codCliente).append(StaticRed.AND)
-                        .append(AttributeEnum.SUCCESS.name().toLowerCase()).append("=true").toString();
+                // miramos que el abonado no esté bloqueado
+                AbonadosCCDTO suscriberDto = abonadosCCBusiness.findById(new AbonadosCCDTO(codAbonado));
 
-                JSFUtils.instance.addResponseParam(FinalResponseParamEnum.SUCCESS, Boolean.TRUE);
+                if (suscriberDto != null && suscriberDto.getLockStatus() != null
+                        && suscriberDto.getLockStatus().equals(AbonadoLockStatus.MIGRATING.ordinal())) {
+
+                    FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_SUBSCRIBER_IS_LOCKED)));
+
+                } else {
+
+                    changeSimAteneaBusiness.changeSIM(codAbonado, newIccid, Boolean.TRUE.equals(charge));
+
+                    outcome = new StringBuilder(StaticRed.SERVICIOS_CLIENTE).append(StaticRed.JSF_STATIC_REDIRECT)
+                            .append(AttributeEnum.COD_CLIENTE.name().toLowerCase()).append("=").append(codCliente).append(StaticRed.AND)
+                            .append(AttributeEnum.SUCCESS.name().toLowerCase()).append("=true").toString();
+
+                    JSFUtils.instance.addResponseParam(FinalResponseParamEnum.SUCCESS, Boolean.TRUE);
+
+                }
 
             } catch (BusinessException e) {
                 logger.error(e.getMessage(), e);

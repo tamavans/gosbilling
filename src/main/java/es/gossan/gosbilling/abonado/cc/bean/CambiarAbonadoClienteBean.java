@@ -19,6 +19,7 @@ import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.core.utils.bean.CallBackAction;
 import es.gossan.gosbilling.abonado.cc.business.IAbonadosCCBusiness;
 import es.gossan.gosbilling.abonado.cc.business.atenea.ChangeSubscriberAteneaBusiness;
+import es.gossan.gosbilling.abonado.cc.dto.AbonadoLockStatus;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
 import es.gossan.gosbilling.clientes.cc.business.IClienteCCBusiness;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
@@ -112,77 +113,94 @@ public class CambiarAbonadoClienteBean extends BasicBean {
                         UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CHANGE_CUSTOMER_SUBSCRIBER_REQUIRED_FATHER)));
             } else {
 
-                try {
+                if (!isSubscriberLocked(origenSubscriber)) {
 
-                    AbonadosCCDTO abonado = new AbonadosCCDTO();
-                    abonado.setId(origenSubscriber.getId());
-                    abonado.setCliente(selected.getCliente());
-                    boolean origenFacturado = false;
-                    boolean destinoFacturado = false;
+                    try {
 
-                    ClienteCCDTO destinoCustomer = clienteCCBusiness.findById(selected.getCliente());
-                    abonado.setCiclo(destinoCustomer.getCiclo());
+                        AbonadosCCDTO abonado = new AbonadosCCDTO();
+                        abonado.setId(origenSubscriber.getId());
+                        abonado.setCliente(selected.getCliente());
+                        boolean origenFacturado = false;
+                        boolean destinoFacturado = false;
 
-                    origenFacturado = clientesBIBusiness.estaFacturadoElPeriodoActual(origenCustomer);
+                        ClienteCCDTO destinoCustomer = clienteCCBusiness.findById(selected.getCliente());
+                        abonado.setCiclo(destinoCustomer.getCiclo());
 
-                    destinoFacturado = clientesBIBusiness.estaFacturadoElPeriodoActual(destinoCustomer);
+                        origenFacturado = clientesBIBusiness.estaFacturadoElPeriodoActual(origenCustomer);
 
-                    if (!mostrarConfirmacion && origenFacturado && !destinoFacturado) {
-                        // Aviso Confirmación: Este abonado ha sido facturado y está apunto de moverlo a un cliente que no ha sido facturado. Si
-                        // continua
-                        // y factura el cliente en el periodo actual se volverá a facturar el abonado.
-                        messageConfirmacion = UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CAMBIAR_ABONADO_CLIENTE_ORIG_FACT);
-                        mostrarConfirmacion = true;
-                        JSFUtils.instance.addResponseParam(FinalResponseParamEnum.CONFIRMACION, true);
-                    } else {
-                        if (!mostrarConfirmacion && !origenFacturado && destinoFacturado) {
-                            // Aviso Confirmación: Este abonado no ha sido facturado y está apunto de moverlo a un cliente que ha sido facturado. Si
-                            // continua, el abonado no se facturará para el periodo actual.
+                        destinoFacturado = clientesBIBusiness.estaFacturadoElPeriodoActual(destinoCustomer);
+
+                        if (!mostrarConfirmacion && origenFacturado && !destinoFacturado) {
+                            // Aviso Confirmación: Este abonado ha sido facturado y está apunto de moverlo a un cliente que no ha sido facturado. Si
+                            // continua
+                            // y factura el cliente en el periodo actual se volverá a facturar el abonado.
                             messageConfirmacion = UtilsMessagesEnum.instance
-                                    .getMessage(FinalKeyPropertiesEnum.MESSAGE_CAMBIAR_ABONADO_CLIENTE_DEST_FACT);
+                                    .getMessage(FinalKeyPropertiesEnum.MESSAGE_CAMBIAR_ABONADO_CLIENTE_ORIG_FACT);
                             mostrarConfirmacion = true;
                             JSFUtils.instance.addResponseParam(FinalResponseParamEnum.CONFIRMACION, true);
                         } else {
-
-                            if (provisionStatus.isActive(ProvisionEnum.ATENEA)) {
-                                changeSubscriberAteneaBusiness.changeCustomer(abonado);
+                            if (!mostrarConfirmacion && !origenFacturado && destinoFacturado) {
+                                // Aviso Confirmación: Este abonado no ha sido facturado y está apunto de moverlo a un cliente que ha sido facturado.
+                                // Si
+                                // continua, el abonado no se facturará para el periodo actual.
+                                messageConfirmacion = UtilsMessagesEnum.instance
+                                        .getMessage(FinalKeyPropertiesEnum.MESSAGE_CAMBIAR_ABONADO_CLIENTE_DEST_FACT);
+                                mostrarConfirmacion = true;
+                                JSFUtils.instance.addResponseParam(FinalResponseParamEnum.CONFIRMACION, true);
                             } else {
-                                abonadosCCBusiness.cambiarAbonoCliente(abonado);
-                            }
 
-                            mostrarConfirmacion = false;
-                            FacesContext.getCurrentInstance().addMessage(null,
-                                    new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
-                                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CAMBIAR_ABONADO_CLIENTE_INFO,
-                                                    selected.getCliente().getTxtNombre()
-                                                            + (!StringUtils.isBlank(selected.getCliente().getTxtApellido())
-                                                                    ? " " + selected.getCliente().getTxtApellido()
-                                                                    : "")
-                                                            + (!StringUtils.isBlank(selected.getCliente().getTxtLastApellido())
-                                                                    ? " " + selected.getCliente().getTxtLastApellido()
-                                                                    : ""))));
-                            JSFUtils.instance.addResponseParam(FinalResponseParamEnum.SUCCESS, true);
-                            if (cba != null) {
-                                cba.action();
+                                if (provisionStatus.isActive(ProvisionEnum.ATENEA)) {
+                                    changeSubscriberAteneaBusiness.changeCustomer(abonado);
+                                } else {
+                                    abonadosCCBusiness.cambiarAbonoCliente(abonado);
+                                }
+
+                                mostrarConfirmacion = false;
+                                FacesContext.getCurrentInstance().addMessage(null,
+                                        new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
+                                                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CAMBIAR_ABONADO_CLIENTE_INFO,
+                                                        selected.getCliente().getTxtNombre()
+                                                                + (!StringUtils.isBlank(selected.getCliente().getTxtApellido())
+                                                                        ? " " + selected.getCliente().getTxtApellido()
+                                                                        : "")
+                                                                + (!StringUtils.isBlank(selected.getCliente().getTxtLastApellido())
+                                                                        ? " " + selected.getCliente().getTxtLastApellido()
+                                                                        : ""))));
+                                JSFUtils.instance.addResponseParam(FinalResponseParamEnum.SUCCESS, true);
+                                if (cba != null) {
+                                    cba.action();
+                                }
+                                mostrar = false;
                             }
-                            mostrar = false;
                         }
+
+                    } catch (BusinessException e) {
+                        logger.error(e.getMessage(), e);
+                        FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
+                                UtilsMessagesEnum.instance.getError(e.getMessage())));
+                    } catch (RuleException e) {
+                        FacesContext.getCurrentInstance().addMessage(null,
+                                new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
                     }
 
-                } catch (BusinessException e) {
-                    logger.error(e.getMessage(), e);
-                    FacesContext.getCurrentInstance().addMessage(null,
-                            new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
-                } catch (RuleException e) {
-                    FacesContext.getCurrentInstance().addMessage(null,
-                            new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+                } else {
+
+                    FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_SUBSCRIBER_IS_LOCKED)));
+
                 }
+
             }
         } else {
             // Es obligatorio seleccionar el cliente
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                     UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CAMBIAR_ABONADO_CLIENTE_OBL)));
         }
+    }
+
+    private boolean isSubscriberLocked(AbonadosCCDTO origenSubscriber) {
+        return origenSubscriber != null && origenSubscriber.getLockStatus() != null
+                && origenSubscriber.getLockStatus().equals(AbonadoLockStatus.MIGRATING.ordinal());
     }
 
     public void cancelarCambioAbonado(ActionEvent evt) {
