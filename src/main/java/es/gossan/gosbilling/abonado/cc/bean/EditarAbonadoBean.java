@@ -952,8 +952,8 @@ public class EditarAbonadoBean extends BasicBean {
 
     private void inicializarCombos() throws BusinessException, RuleException {
         ciclos = UtilsEnum.instance.parser2SelectItem(ciclosBIBusiness.findAll(null));
-        descuentos = new ArrayList<PatDescuLlamMKRADTO>();
-        planTarifarios = new ArrayList<SelectItem>();
+        descuentos = new ArrayList<>();
+        planTarifarios = new ArrayList<>();
 
         List<PlanTarifRADTO> list = planTarifRABusiness.findAll(null);
         if (list != null && !list.isEmpty()) {
@@ -971,8 +971,6 @@ public class EditarAbonadoBean extends BasicBean {
                 } else {
                     filtro.setPlanTarifario(list.get(0));
                 }
-                // descuentosTarifarios = UtilsEnum.instance.parser2SelectItem(patDescuLlamMKRABusiness.find(filtro));
-                // TODO : descuento tarifario aquí
 
                 List<PatDescuLlamMKRADTO> todosDescuentos = patDescuLlamMKRABusiness.find(filtro);
 
@@ -985,15 +983,24 @@ public class EditarAbonadoBean extends BasicBean {
             }
         }
 
-        facturas = new ArrayList<SelectItem>();
+        facturas = new ArrayList<>();
+        List<Integer> listFacturasContador = new ArrayList<>();
         ClienteFacturasCCDTO filtroFc = new ClienteFacturasCCDTO();
         filtroFc.setCliente(cliente);
         List<ClienteFacturasCCDTO> listFact = clienteFacturasCCBusiness.find(filtroFc);
         if (listFact != null && !listFact.isEmpty()) {
             for (ClienteFacturasCCDTO item : listFact) {
+                listFacturasContador.add(item.getContador());
                 facturas.add(new SelectItem(item.getContador(), item.getName()));
             }
         }
+        /*
+         * En Avatel hay clientes que son hijos de otros y los abonados de los hijos tienen asignado una ctaFactura del cliente padre, por tanto para
+         * que no se pierda el valor al editar los abonados de los hijos se añade al listado de ctaFacturables el valor asignado al abonado si dicho
+         * valor no existe en las ctaFacturables disponibles
+         */
+        if (dto.getIndCtafacturable() > 1 && !listFacturasContador.contains(dto.getIndCtafacturable()))
+            facturas.add(new SelectItem(dto.getIndCtafacturable(), dto.getIndCtafacturable().toString()));
 
         tecnologias = UtilsEnum.instance.parser2SelectItem(tecnologiaGEBusiness.findAll(null));
 
