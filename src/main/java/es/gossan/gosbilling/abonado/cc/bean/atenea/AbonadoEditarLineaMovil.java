@@ -33,6 +33,7 @@ import es.gossan.gosbilling.abonado.cc.dto.AbonadoAtributoCCDTO;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoPaqueteRelacionados;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoServicioCCDTO;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
+import es.gossan.gosbilling.clientes.cc.business.IClienteFacturasCCBusiness;
 import es.gossan.gosbilling.clientes.cc.business.ITipoIdentificadorCCBusiness;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
 import es.gossan.gosbilling.comercial.mk.business.IComercialMKBusiness;
@@ -63,6 +64,7 @@ public class AbonadoEditarLineaMovil implements Serializable {
     private IAbonadoAtributoCCBusiness abonadoAtributoCCBusiness;
     private IAbonadoServicioCCBusiness abonadoServicioCCBusiness;
     private IServiciosAteneaPRBusiness serviciosAteneaPRBusiness;
+    private IClienteFacturasCCBusiness clienteFacturasCCBusiness;
     private CreateAteneaFactory createAteneaFactory;
     private UpdateSubscriberAteneaBusiness updateSubscriberAteneaBusiness;
 
@@ -222,8 +224,8 @@ public class AbonadoEditarLineaMovil implements Serializable {
         Optional<AteneaServiceFactory> service = createAteneaFactory
                 .getInstance(abonadosCCBusiness.obtenerDominio(new AbonadosCCDTO(subscriber.getId())));
 
-        line = new LineComponent(serviciosAteneaPRBusiness, service.get(), paqueteServicioMKBusiness, tipoIdentificadorCCBusiness, paisGEBusiness,
-                packagesList, comercialMKBusiness.findAll(null), subscriber);
+        line = new LineComponent(clienteFacturasCCBusiness, serviciosAteneaPRBusiness, service.get(), paqueteServicioMKBusiness,
+                tipoIdentificadorCCBusiness, paisGEBusiness, packagesList, comercialMKBusiness.findAll(null), subscriber);
 
         if (!instalado) {
             getLineChilds(subscriber);
@@ -255,8 +257,9 @@ public class AbonadoEditarLineaMovil implements Serializable {
                 loadPackages(Optional.of(father));
                 childOrderId = getOrder(child);
                 if (childOrderId != null && !StringUtils.isBlank(childOrderId.getValue()) && childOrderId.getValue().equals(orderId.getValue())) {
-                    LineComponent line = new LineComponent(serviciosAteneaPRBusiness, service.get(), paqueteServicioMKBusiness,
-                            tipoIdentificadorCCBusiness, paisGEBusiness, packagesList, comercialMKBusiness.findAll(null), child);
+                    LineComponent line = new LineComponent(clienteFacturasCCBusiness, serviciosAteneaPRBusiness, service.get(),
+                            paqueteServicioMKBusiness, tipoIdentificadorCCBusiness, paisGEBusiness, packagesList, comercialMKBusiness.findAll(null),
+                            child);
                     line.setShareLine(true);
                     linesAdditionals.add(line);
                 }
@@ -293,6 +296,12 @@ public class AbonadoEditarLineaMovil implements Serializable {
                     }
 
                     subscriber.setFechaOperacion(UtilsEnum.instance.limpiarFecha(new Date()));
+
+                    if (line.getIndCtafacturable() == null) {
+                        subscriber.setIndCtafacturable(1);
+                    } else {
+                        subscriber.setIndCtafacturable(line.getIndCtafacturable());
+                    }
 
                 } else {
                     subscriber.setAtributos(line.buildSubscriber(subscriber.getCliente()).getAtributos());
@@ -669,6 +678,14 @@ public class AbonadoEditarLineaMovil implements Serializable {
 
     public void setCreateAteneaFactory(CreateAteneaFactory createAteneaFactory) {
         this.createAteneaFactory = createAteneaFactory;
+    }
+
+    public IClienteFacturasCCBusiness getClienteFacturasCCBusiness() {
+        return clienteFacturasCCBusiness;
+    }
+
+    public void setClienteFacturasCCBusiness(IClienteFacturasCCBusiness clienteFacturasCCBusiness) {
+        this.clienteFacturasCCBusiness = clienteFacturasCCBusiness;
     }
 
 }

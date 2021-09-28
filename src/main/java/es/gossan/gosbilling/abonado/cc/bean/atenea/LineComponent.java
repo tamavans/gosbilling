@@ -34,8 +34,10 @@ import es.gossan.gosbilling.abonado.cc.dto.atenea.Portability;
 import es.gossan.gosbilling.abonado.cc.dto.atenea.Restrictions;
 import es.gossan.gosbilling.abonado.cc.dto.atenea.Titular;
 import es.gossan.gosbilling.clientes.cc.bean.TipoIdentificacionEnum;
+import es.gossan.gosbilling.clientes.cc.business.IClienteFacturasCCBusiness;
 import es.gossan.gosbilling.clientes.cc.business.ITipoIdentificadorCCBusiness;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
+import es.gossan.gosbilling.clientes.cc.dto.ClienteFacturasCCDTO;
 import es.gossan.gosbilling.clientes.cc.dto.TipoIdentificadorCCDTO;
 import es.gossan.gosbilling.comercial.mk.business.IPaqueteServicioMKBusiness;
 import es.gossan.gosbilling.comercial.mk.dto.ComercialMKDTO;
@@ -77,6 +79,7 @@ public class LineComponent implements Serializable {
     private AteneaServiceFactory ateneaServiceFactory;
     private IPaqueteServicioMKBusiness paqueteServicioMKBusiness;
     private ITipoIdentificadorCCBusiness tipoIdentificadorCCBusiness;
+    private IClienteFacturasCCBusiness clienteFacturasCCBusiness;
     private IPaisGEBusiness paisGEBusiness;
     private SIMServices simService;
     private MSISDNServices msisdnService;
@@ -97,6 +100,20 @@ public class LineComponent implements Serializable {
     private int selectedTimeZones;
     private String selectedMailBox;
     private Long commercialId;
+
+    /*
+     * El valor por defecto deberá ser 1, esta campo vincula el abonado con la factura correspondiente de indicada en clientes_facturas. Será un valor
+     * seleccionable del combo.
+     * 
+     * Si el usuario no selecciona o bien no hay valores para seleccionar debmeos guardar un 1. Esto se creó para que un cliente pudiese generar
+     * varias facturas, cada factura se relaciona con el cliente por la tabla cc_clientes_facturas y el campo que relacion el abonado con la facura en
+     * la que se va cobrar es este.
+     * 
+     * Para obtener el listado del combo lanzaremos una query de este tipo: SELECT COD_CLIENTE,IND_CONT,TXT_DESCRIPCION FROM CC_CLIENTE_FACTURAS WHERE
+     * COD_CLIENTE=" + sCodCliente + " ORDER BY IND_CONT
+     */
+    private Integer indCtafacturable = 1;
+    private List<ClienteFacturasCCDTO> facturas;
 
     private Line line;
     // true: newlinew, false: port
@@ -183,10 +200,12 @@ public class LineComponent implements Serializable {
         subscriberMigrationId = subscriberMigra.getId();
     }
 
-    public LineComponent(IServiciosAteneaPRBusiness serviciosAteneaPRBusiness, AteneaServiceFactory ateneaServiceFactory,
-            IPaqueteServicioMKBusiness paqueteServicioMKBusiness, ITipoIdentificadorCCBusiness tipoIdentificadorCCBusiness,
-            IPaisGEBusiness paisGEBusiness, List<PaquetesMKDTO> packagesList, List<ComercialMKDTO> commercialList, AbonadosCCDTO subscriber) {
+    public LineComponent(IClienteFacturasCCBusiness clienteFacturasCCBusiness, IServiciosAteneaPRBusiness serviciosAteneaPRBusiness,
+            AteneaServiceFactory ateneaServiceFactory, IPaqueteServicioMKBusiness paqueteServicioMKBusiness,
+            ITipoIdentificadorCCBusiness tipoIdentificadorCCBusiness, IPaisGEBusiness paisGEBusiness, List<PaquetesMKDTO> packagesList,
+            List<ComercialMKDTO> commercialList, AbonadosCCDTO subscriber) {
 
+        this.clienteFacturasCCBusiness = clienteFacturasCCBusiness;
         this.paqueteServicioMKBusiness = paqueteServicioMKBusiness;
         this.tipoIdentificadorCCBusiness = tipoIdentificadorCCBusiness;
         this.paisGEBusiness = paisGEBusiness;
@@ -198,6 +217,7 @@ public class LineComponent implements Serializable {
         loadFromSubscriber(subscriber);
 
         configureAteneaServices();
+
     }
 
     private void loadFromSubscriber(AbonadosCCDTO subscriber) {
@@ -265,6 +285,11 @@ public class LineComponent implements Serializable {
             }
 
             commercialId = subscriber.getCodComercial();
+            indCtafacturable = subscriber.getIndCtafacturable();
+
+            ClienteFacturasCCDTO filtroFc = new ClienteFacturasCCDTO();
+            filtroFc.setCliente(subscriber.getCliente());
+            facturas = clienteFacturasCCBusiness.find(filtroFc);
 
         } catch (RuleException re) {
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "", re.getMessage()));
@@ -518,6 +543,12 @@ public class LineComponent implements Serializable {
         subscriber.setCodProvision(ProvisionEnum.ATENEA.getValue());
 
         subscriber.setCodComercial(commercialId);
+
+        if (indCtafacturable == null) {
+            subscriber.setIndCtafacturable(1);
+        } else {
+            subscriber.setIndCtafacturable(indCtafacturable);
+        }
 
         subscriber.setServicios(new ArrayList<>());
 
@@ -934,6 +965,22 @@ public class LineComponent implements Serializable {
 
     public Long[] getSelectedIncludedServices() {
         return selectedIncludedServices;
+    }
+
+    public Integer getIndCtafacturable() {
+        return indCtafacturable;
+    }
+
+    public void setIndCtafacturable(Integer indCtafacturable) {
+        this.indCtafacturable = indCtafacturable;
+    }
+
+    public List<ClienteFacturasCCDTO> getFacturas() {
+        return facturas;
+    }
+
+    public void setFacturas(List<ClienteFacturasCCDTO> facturas) {
+        this.facturas = facturas;
     }
 
 }

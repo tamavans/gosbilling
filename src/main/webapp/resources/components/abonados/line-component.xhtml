@@ -213,6 +213,17 @@
                
                 <h:panelGroup  layout="block">
                    <p:panel header="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.other_info']}" styleClass="ui-g-12 separartor_20">
+                   
+                  <div class="ui-g ui-fluid">           
+                    <p:outputLabel for="cfacturas" styleClass="ui-g-2" value="${msg['es.gossan.gosbilling.cc.abonado.edit.abono.field.factura']}" rendered="#{not empty cc.attrs.lineController.facturas}" />
+                    <div class="ui-g-4">
+                       <p:selectOneMenu id="cfacturas" value="#{cc.attrs.lineController.indCtafacturable}"  styleClass="width_combo_force" rendered="#{not empty cc.attrs.lineController.facturas}" disabled="#{cc.attrs.dismiss}" >
+                             <f:selectItem itemLabel="${msg['es.gossan.gosbilling.cc.abonado.edit.abono.field.factura.generica']}" itemValue="" />  
+                             <f:selectItems value="#{cc.attrs.lineController.facturas}"  var="factura" itemLabel="#{factura.name}" itemValue="#{factura.contador}"  />  
+                       </p:selectOneMenu>               
+                    </div>
+                  </div>
+                   
                         <div class="ui-g ui-fluid">
                             <h:outputText value="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.comercial']}" styleClass="ui-g-2"/>
                             <div class="ui-g-4">

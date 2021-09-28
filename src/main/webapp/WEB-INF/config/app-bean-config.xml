@@ -1856,6 +1856,7 @@
        <property name="serviciosAteneaPRBusiness"       ref="serviciosAteneaPRBusiness" />
        <property name="createAteneaFactory"             ref="createAteneaFactory" />
        <property name="updateSubscriberAteneaBusiness"  ref="updateSubscriberAteneaBusiness" />
+       <property name="clienteFacturasCCBusiness"       ref="clienteFacturasCCBusiness"/>
     </bean>
     
     
