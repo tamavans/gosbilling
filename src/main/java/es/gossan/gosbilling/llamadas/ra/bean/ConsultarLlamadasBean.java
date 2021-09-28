@@ -49,6 +49,8 @@ import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
  */
 public class ConsultarLlamadasBean extends BasicBean {
 
+    private static final int OPERADOR_ATENEA = 35;
+
     /**
      * serial uid
      */
@@ -170,15 +172,18 @@ public class ConsultarLlamadasBean extends BasicBean {
                     AcumuladoRADTO ele = null;
                     for (AcumuladoRADTO item : acumulados) {
                         laux.add(item);
-                        if (item.getTipoLlamada() != null && item.getTipoLlamada().getId() != null
-                                && (item.getTipoLlamada().getId() == 10 || item.getTipoLlamada().getId() == 11 || item.getTipoLlamada().getId() == 13)
-                                && item.getNumConexiones() != null && item.getNumConexiones().longValue() > 0) {
-                            ele = UtilsEnum.instance.clone(item);
-                            ele.setImpLlamada(0d);
-                            item.setNumConexiones(null);
-                            laux.add(ele);
-                        } else {
-                            item.setNumConexiones(null);
+                        if (item.getCodOperador() != OPERADOR_ATENEA) {
+                            if (item.getTipoLlamada() != null && item.getTipoLlamada().getId() != null
+                                    && (item.getTipoLlamada().getId() == 10 || item.getTipoLlamada().getId() == 11
+                                            || item.getTipoLlamada().getId() == 13)
+                                    && item.getNumConexiones() != null && item.getNumConexiones().longValue() > 0) {
+                                ele = UtilsEnum.instance.clone(item);
+                                ele.setImpLlamada(0d);
+                                item.setNumConexiones(null);
+                                laux.add(ele);
+                            } else {
+                                item.setNumConexiones(null);
+                            }
                         }
                     }
                     acumulados = laux;

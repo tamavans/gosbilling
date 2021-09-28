@@ -70,32 +70,90 @@
                                          <h:outputText value="#{item.frajaHoraria.name}" />
                                     </p:column>  
                                     
-                                    <p:column headerText="${msg['es.gossan.gosbilling.consultar.llamadas.acumulado.num']}"  styleClass="texto_numerico">
+                                    <p:column headerText="${msg['es.gossan.gosbilling.consultar.llamadas.acumulado.num']}" styleClass="texto_numerico">
                                          <h:outputText value="#{item.numConexiones}" 
-                                                    rendered="#{( item.tipoLlamada.id eq 13 and not empty item.numConexiones ) 
-                                                            or ( item.tipoLlamada.id eq 11 and not empty item.numConexiones ) 
-                                                            or ( item.tipoLlamada.id eq 10 and not empty item.numConexiones ) }" />
+                                                    rendered="#{    item.codOperador == 35
+													            and item.tipoLlamada.id == 8 }"
+										 />
                                                     
                                          <h:outputText value="#{item.numLlamadas}"
-                                                    rendered="#{not ( item.tipoLlamada.id eq 13 and not empty item.numConexiones )
-                                                            and not ( item.tipoLlamada.id eq 11 and not empty item.numConexiones )
-                                                            and not ( item.tipoLlamada.id eq 10 and not empty item.numConexiones ) }" />
+                                                    rendered="#{    item.codOperador == 35
+													            and item.tipoLlamada.id != 8 }"
+										 />
+										 
+                                         <h:outputText value="#{item.numConexiones}" 
+                                                    rendered="#{    item.codOperador != 35
+													            and     (    (    item.tipoLlamada.id eq 13
+													                          and not empty item.numConexiones
+																	         ) 
+                                                                          or (    item.tipoLlamada.id eq 11
+																	          and not empty item.numConexiones
+																	    	 ) 
+                                                                          or (    item.tipoLlamada.id eq 10
+																	          and not empty item.numConexiones
+																	    	 )
+																	    ) }"
+										 />
+                                                    
+                                         <h:outputText value="#{item.numLlamadas}"
+                                                    rendered="#{    item.codOperador != 35
+													            and not (    (    item.tipoLlamada.id eq 13
+													                          and not empty item.numConexiones
+																	         ) 
+                                                                          or (    item.tipoLlamada.id eq 11
+																	          and not empty item.numConexiones
+																	    	 ) 
+                                                                          or (    item.tipoLlamada.id eq 10
+																	          and not empty item.numConexiones
+																	    	 )
+																	    ) }"
+										 />
                                     </p:column>  
                                     
-                                    <p:column headerText="${msg['es.gossan.gosbilling.consultar.llamadas.acumulado.duracion']}"  styleClass="texto_numerico">
-                                         <h:outputText value="#{item.durLlamadas2}" styleClass="texto_numerico"
-                                                    rendered="#{item.tipoLlamada.id eq 8 or item.tipoLlamada.id eq 7
-                                                            or ( item.tipoLlamada.id eq 13 and not empty item.numConexiones ) 
-                                                            or ( item.tipoLlamada.id eq 11 and not empty item.numConexiones ) 
-                                                            or ( item.tipoLlamada.id eq 10 and not empty item.numConexiones ) 
-                                                                }" />
+                                    <p:column headerText="${msg['es.gossan.gosbilling.consultar.llamadas.acumulado.duracion']}"  styleClass="texto_numerico">	
+                                         <h:outputText value="#{item.durLlamadas2}"
+                                                    rendered="#{    item.codOperador == 35
+													            and item.tipoLlamada.id == 7}"
+										 />
+
+                                         <h:outputText value="#{item.durLlamadas2}"
+                                                    rendered="#{    item.codOperador == 35
+													            and item.tipoLlamada.id == 8}"
+													converter="es.gossan.converter.trafico.datos" />
+
+                                         <h:outputText value="#{item.durLlamadas2}"
+                                                    rendered="#{    item.codOperador == 35
+													            and item.tipoLlamada.id != 8
+													            and item.tipoLlamada.id != 7}"
+                                                    converter="es.gossan.converter.horas.minutos.segundos" />
+
+                                         <h:outputText value="#{item.durLlamadas2}"
+                                                    rendered="#{    item.codOperador != 35
+													            and     (    item.tipoLlamada.id eq 8
+													                      or item.tipoLlamada.id eq 7
+                                                                          or (    item.tipoLlamada.id eq 13
+  																	          and not empty item.numConexiones
+																		     ) 
+                                                                          or (    item.tipoLlamada.id eq 11
+																	          and not empty item.numConexiones) 
+                                                                          or (    item.tipoLlamada.id eq 10
+																	          and not empty item.numConexiones)
+																	    )}"
+													converter="es.gossan.converter.trafico.datos" />
                                                     
                                          <h:outputText value="#{item.numSegundos}"
-                                                    rendered="#{item.tipoLlamada.id ne 8 and item.tipoLlamada.id ne 7
-                                                            and not ( item.tipoLlamada.id eq 13 and not empty item.numConexiones )
-                                                            and not ( item.tipoLlamada.id eq 11 and not empty item.numConexiones )
-                                                            and not ( item.tipoLlamada.id eq 10 and not empty item.numConexiones ) }" 
-                                                    converter="es.gossan.converter.horas.minutos.segundos" styleClass="texto_numerico" />
+                                                    rendered="#{    item.codOperador != 35
+													            and not (    item.tipoLlamada.id eq 8
+													                      or item.tipoLlamada.id eq 7
+                                                                          or (    item.tipoLlamada.id eq 13
+  																	          and not empty item.numConexiones
+																		     ) 
+                                                                          or (    item.tipoLlamada.id eq 11
+																	          and not empty item.numConexiones) 
+                                                                          or (    item.tipoLlamada.id eq 10
+																	          and not empty item.numConexiones)
+																	    )}"
+                                                    converter="es.gossan.converter.horas.minutos.segundos" />
                                     </p:column>  
                                     
                                     <p:column headerText="${msg['es.gossan.gosbilling.consultar.llamadas.acumulado.importe']}" styleClass="texto_numerico">
@@ -127,20 +185,55 @@
                                     
                                     <p:column headerText="${msg['es.gossan.gosbilling.consultar.llamadas.llamadas.duracion']}" >
                                         <center>
+                                             <h:outputText value="#{item.durLlamada2}" converter="es.gossan.converter.horas.minutos.segundos" 
+                                                    rendered="#{    item.codCarrier == 35
+													            and not (    item.tipoLlamada.id == 8
+																	      or item.tipoLlamada.id == 7
+																	    ) }" />
+
+                                             <h:outputText value="#{item.durLlamada2}" converter="es.gossan.converter.trafico.datos" 
+                                                    rendered="#{    item.codCarrier == 35
+													            and     (    item.tipoLlamada.id == 8
+																	      or item.tipoLlamada.id == 7
+																	    ) }" />
+
                                              <h:outputText value="#{item.durLlamada}" converter="es.gossan.converter.concatenar.horas.minutos.segundos" 
-                                                    rendered="#{ not ( ( ( item.durLlamada eq '000000' or empty item.durLlamada ) and item.durLlamada2 gt 0 )
-                                                                            or ( ( item.durLlamada eq '000000' or empty item.durLlamada ) and (item.durLlamada2 eq 0 or empty item.durLlamada2)
-                                                                                    and (empty item.desDestino or not item.desDestino.toUpperCase().contains('SMS'))
-                                                                                )  )
-                                                                        }" />
-                                                
-                                             
-                                             <h:outputText value="#{item.durLlamada2}" 
-                                                            rendered="#{ ( ( item.durLlamada eq '000000' or empty item.durLlamada ) and item.durLlamada2 gt 0 )
-                                                                            or ( ( item.durLlamada eq '000000' or empty item.durLlamada ) and (item.durLlamada2 eq 0 or empty item.durLlamada2)
-                                                                                    and (empty item.desDestino or not item.desDestino.toUpperCase().contains('SMS'))
-                                                                                )
-                                                                        }" />
+                                                    rendered="#{    item.codCarrier != 35
+													            and not (    (     (    item.durLlamada eq '000000'
+																		             or empty item.durLlamada
+																			       )
+																			  and item.durLlamada2 gt 0
+																		     )
+                                                                          or (     (    item.durLlamada eq '000000'
+																		            or empty item.durLlamada
+																				   )
+																			  and (    item.durLlamada2 eq 0
+																			        or empty item.durLlamada2
+																				  )
+                                                                              and (    empty item.desDestino
+																			        or not item.desDestino.toUpperCase().contains('SMS')
+																				  )
+																		     )
+																	    ) }" />
+
+                                             <h:outputText value="#{item.durLlamada2}" converter="es.gossan.converter.trafico.datos" 
+                                                    rendered="#{    item.codCarrier != 35
+													            and     (    (     (    item.durLlamada eq '000000'
+																		             or empty item.durLlamada
+																			       )
+																			  and item.durLlamada2 gt 0
+																		     )
+                                                                          or (     (    item.durLlamada eq '000000'
+																		            or empty item.durLlamada
+																				   )
+																			  and (    item.durLlamada2 eq 0
+																			        or empty item.durLlamada2
+																				  )
+                                                                              and (    empty item.desDestino
+																			        or not item.desDestino.toUpperCase().contains('SMS')
+																				  )
+																		     )
+																	    ) }" />
                                         </center>
                                     </p:column>  
                                     
