@@ -16,7 +16,7 @@
             
             <h:form id="formCreateMobileSubscriber" onkeypress="return checkEnter(event)"> 
                 
-                <h:panelGroup layout="block" styleClass="ui-g" rendered="#{abonadoEditarLineaMovil.isChild()}">
+                <h:panelGroup layout="block" styleClass="ui-g" rendered="#{abonadoEditarLineaMovil.father != null}">
                     <h:outputLabel value="${msg['es.gossan.gosbilling.atenea.edit.line.subscriber.rel']}" styleClass="ui-g-2" />
                     <h:outputLabel value="#{abonadoEditarLineaMovil.father.txtTerminal}" styleClass="#{abonadoEditarLineaMovil.isUnlink() ? 'ui-g-2 tachado':'ui-g-2'}" />
                     <h:panelGroup  layout="block" styleClass="ui-g-2">

@@ -999,6 +999,7 @@
                 <jdbc.default.username>BILLING</jdbc.default.username> 
                 <jdbc.default.password>BILLING</jdbc.default.password> 
                 
+                
                 <!-- CORREOS 
                 <jdbc.default.url>jdbc:oracle:thin:@localhost:1524/GOSSAN_DGMGRL_W</jdbc.default.url>
                 <jdbc.default.username>CORREOS</jdbc.default.username> 

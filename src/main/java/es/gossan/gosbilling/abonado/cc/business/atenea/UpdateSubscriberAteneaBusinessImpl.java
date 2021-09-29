@@ -50,7 +50,7 @@ public class UpdateSubscriberAteneaBusinessImpl implements UpdateSubscriberAtene
         List<AbonadoAtributoCCDTO> attr = abonadoAtributoCCBusiness.find(new AbonadoAtributoCCDTO(new AbonadosCCDTO(subscriber.getId())));
         if (attr != null) {
             Set<Long> selectedIdAttr = subscriber.getAttributeMap().keySet();
-            subscriber.setAtributosEliminar(new ArrayList<AbonadoAtributoCCDTO>());
+            subscriber.setAtributosEliminar(new ArrayList<>());
             for (AbonadoAtributoCCDTO item : attr) {
                 if (!selectedIdAttr.contains(item.getAtributo().getId())) {
                     subscriber.getAtributosEliminar().add(item);
@@ -84,7 +84,7 @@ public class UpdateSubscriberAteneaBusinessImpl implements UpdateSubscriberAtene
 
         if (attr != null) {
             Set<Long> selectedIdAttr = child.getAttributeMap().keySet();
-            child.setAtributosEliminar(new ArrayList<AbonadoAtributoCCDTO>());
+            child.setAtributosEliminar(new ArrayList<>());
             for (AbonadoAtributoCCDTO item : attr) {
                 if (!selectedIdAttr.contains(item.getAtributo().getId())) {
                     child.getAtributosEliminar().add(item);

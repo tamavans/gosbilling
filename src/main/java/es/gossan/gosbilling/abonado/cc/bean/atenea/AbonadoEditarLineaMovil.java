@@ -144,11 +144,14 @@ public class AbonadoEditarLineaMovil implements Serializable {
         if (subscriber.getCodAbonadoPadre() != null) {
             AbonadosCCDTO subscriberFather = abonadosCCBusiness.findById(new AbonadosCCDTO(subscriber.getCodAbonadoPadre()));
 
-            instalado = subscriberFather.getFecInstalacion() != null && ((subscriberFather.getPaquete() != null
-                    && subscriberFather.getPaquete().getId() != null)
-                    || (subscriberFather.getPlanTarifario() != null && !StringUtils.isBlank(subscriberFather.getPlanTarifario().getCodPlantarif())));
-            if (!instalado && isSharePackage(subscriberFather.getPaquete().getId())) {
-                subscriber = subscriberFather;
+            if (subscriber.getFecInstalacion() == null) {
+                instalado = subscriberFather.getFecInstalacion() != null
+                        && ((subscriberFather.getPaquete() != null && subscriberFather.getPaquete().getId() != null)
+                                || (subscriberFather.getPlanTarifario() != null
+                                        && !StringUtils.isBlank(subscriberFather.getPlanTarifario().getCodPlantarif())));
+                if (!instalado && isSharePackage(subscriberFather.getPaquete().getId())) {
+                    subscriber = subscriberFather;
+                }
             }
         }
     }
@@ -476,7 +479,7 @@ public class AbonadoEditarLineaMovil implements Serializable {
         if (servicesAvailable != null && !servicesAvailable.isEmpty()) {
             for (PaqueteServicioMKDTO packService : servicesAvailable) {
                 servicesAvailables.put(packService.getServicio().getId(), packService);
-                if (packService.isDefaultSelected()) {
+                if (packService.isDefaultSelected() && !selectedOptinalServices.contains(packService.getServicio().getId())) {
                     selectedOptinalServices.add(packService.getServicio().getId());
                 }
             }
@@ -514,6 +517,8 @@ public class AbonadoEditarLineaMovil implements Serializable {
                 subscriber.getServicios().add(servicioBaja);
             }
         }
+
+        subscriber.setCodComercial(line.getCommercialId());
     }
 
     private AbonadoServicioCCDTO createOptionalService(AbonadosCCDTO abonado, PaqueteServicioMKDTO service) {

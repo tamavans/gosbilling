@@ -180,6 +180,8 @@ public interface ClienteCCMapper extends BaseMapperInterface<ClienteCCDTO> {
 
     ClienteCCDTO clienteBasicoPorID(ClienteCCDTO cliente) throws SQLException, GossanMapperException;
 
+    ClienteCCDTO versionAnteriorCliente(ClienteCCDTO cliente) throws SQLException, GossanMapperException;
+
     Long buscarWebUserUnico(ClienteCCDTO cliente) throws SQLException, GossanMapperException;
 
     List<ClienteCCDTO> obtenerClientesHijos(ClienteCCDTO cliente) throws SQLException, GossanMapperException;

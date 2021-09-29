@@ -429,13 +429,14 @@
     <select id="secuenceId" resultType="long">
         select CC_SEQ_CLIENTE.nextval as id from dual
     </select>
-    
+     
     <select id="tieneAbonadosAtenea" resultType="long">
         select count(1) 
         from cc_abonados ab 
         where ab.cod_cliente = #{id} 
             and ab.cod_sec= (select max(sab.cod_sec) from cc_abonados sab where sab.cod_abonado = ab.cod_abonado) 
             and cod_provision=8
+            and fec_baja is null
     </select>
 
     <select id="siguienteCliente" parameterType="ClienteCCDTO" resultType="long">
@@ -1086,6 +1087,34 @@
         WHERE cod_cliente = #{id}
         and cod_sec=(select max(b.cod_sec) from cc_clientes b where b.cod_cliente=c.cod_cliente)
     </select>
+    
+    
+    <select id="versionAnteriorCliente" parameterType="ClienteCCDTO" resultMap="basicCliente">
+        SELECT
+            c.COD_CLIENTE as "codCliente",
+            c.COD_SEC as "codSec",
+            c.COD_CLIENTE_P as "codClienteP",
+            c.TXT_NOMBRE as "txtNombre",
+            c.TXT_APELLIDO as "txtApellido",
+            c.TXT_LAST_APELLIDO as "txtLastApellido",
+            c.COD_TIPINDFISCAL as "codTipindfiscal",
+            c.TXT_INDFISCAL as "txtIndfiscal",
+            c.TXT_NUMTELF1 as "txtNumtelf1",
+            c.TXT_NUMTELF2 as "txtNumtelf2",
+            c.TXT_EMAIL as "txtEmail",
+            c.TXT_USUARIO_WEB as "txtUsuarioWeb",
+            c.TXT_PASSWORD_WEB as "txtPasswordWeb",
+            c.IND_NUM_INTENTOS_WEB, 
+            c.FEC_NACIMIENTO, 
+            c.COD_NACIONALIDAD,
+            c.COD_EMPRESA,
+            c.IND_CENSADO,
+            c.COD_NUM_SERIE,
+            c.IND_GENERO
+        FROM CC_CLIENTES c
+        WHERE cod_cliente = #{id}
+        and cod_sec=(select max(b.cod_sec) -1 from cc_clientes b where b.cod_cliente=c.cod_cliente)
+    </select>
 
     <select id="validarPLOTPolaris" parameterType="ClienteCCDTO" resultType="Long">
         SELECT COUNT (1)
@@ -1148,41 +1177,41 @@
                           WHERE subC.COD_CLIENTE = c.COD_CLIENTE)
             AND (
             <trim prefixOverrides="OR ">
-	            <if test="txtNombre != null and txtApellido != null and txtLastApellido != null">
-	                (    c.txt_nombre like #{txtNombre}
-	                 AND c.txt_apellido like #{txtApellido}
-	                 AND c.txt_last_apellido like #{txtLastApellido} )
-	            </if>
-	            
-	            <if test="txtNombre != null and txtApellido != null and txtLastApellido == null">
-	                (    c.txt_nombre like #{txtNombre}
-	                 AND c.txt_apellido like #{txtApellido} )
-	            </if>
-	            
-	            <if test="txtNombre != null and txtApellido == null and txtLastApellido != null">
-	                (    c.txt_nombre like #{txtNombre}
-	                 AND c.txt_last_apellido like #{txtLastApellido} )
-	            </if>
-	            
-	            <if test="txtNombre != null and txtApellido == null and txtLastApellido == null">
-	                c.txt_nombre like #{txtNombre}
-	            </if>
-	            
-	            <if test="txtIndfiscal != null">
-	                OR c.txt_indfiscal like #{txtIndfiscal}
-	            </if>
-	            
-	            <if test="txtNumtelf1 != null">
-	                OR (c.txt_numtelf1 like #{txtNumtelf1} OR c.txt_numtelf2 like #{txtNumtelf1})
-	            </if>
-	            
-	            <if test="txtNumtelf2 != null">
-	                OR (c.txt_numtelf1 like #{txtNumtelf2} OR c.txt_numtelf2 like #{txtNumtelf2})
-	            </if>
-	            
-	            <if test="txtEmail != null">
-	                OR c.txt_email like #{txtEmail}
-	            </if>
+                <if test="txtNombre != null and txtApellido != null and txtLastApellido != null">
+                    (    c.txt_nombre like #{txtNombre}
+                     AND c.txt_apellido like #{txtApellido}
+                     AND c.txt_last_apellido like #{txtLastApellido} )
+                </if>
+                
+                <if test="txtNombre != null and txtApellido != null and txtLastApellido == null">
+                    (    c.txt_nombre like #{txtNombre}
+                     AND c.txt_apellido like #{txtApellido} )
+                </if>
+                
+                <if test="txtNombre != null and txtApellido == null and txtLastApellido != null">
+                    (    c.txt_nombre like #{txtNombre}
+                     AND c.txt_last_apellido like #{txtLastApellido} )
+                </if>
+                
+                <if test="txtNombre != null and txtApellido == null and txtLastApellido == null">
+                    c.txt_nombre like #{txtNombre}
+                </if>
+                
+                <if test="txtIndfiscal != null">
+                    OR c.txt_indfiscal like #{txtIndfiscal}
+                </if>
+                
+                <if test="txtNumtelf1 != null">
+                    OR (c.txt_numtelf1 like #{txtNumtelf1} OR c.txt_numtelf2 like #{txtNumtelf1})
+                </if>
+                
+                <if test="txtNumtelf2 != null">
+                    OR (c.txt_numtelf1 like #{txtNumtelf2} OR c.txt_numtelf2 like #{txtNumtelf2})
+                </if>
+                
+                <if test="txtEmail != null">
+                    OR c.txt_email like #{txtEmail}
+                </if>
             </trim>
             )
         </where>
@@ -1307,12 +1336,12 @@
     <!-- la usamos para paymill -->
     <select id="obtenerClienteMail" parameterType="ClienteCCDTO" resultMap="basicCliente">
         SELECT
-	        c.COD_CLIENTE as "codCliente",
-	        c.COD_SEC as "codSec",
-	        c.TXT_NOMBRE as "txtNombre",
-	        c.TXT_APELLIDO as "txtApellido",
-	        c.TXT_LAST_APELLIDO as "txtLastApellido",
-	        c.TXT_EMAIL as "txtEmail"
+            c.COD_CLIENTE as "codCliente",
+            c.COD_SEC as "codSec",
+            c.TXT_NOMBRE as "txtNombre",
+            c.TXT_APELLIDO as "txtApellido",
+            c.TXT_LAST_APELLIDO as "txtLastApellido",
+           c.TXT_EMAIL as "txtEmail"
         FROM CC_CLIENTES c 
         <where>
             c.COD_CLIENTE = #{id}
