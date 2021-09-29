@@ -130,16 +130,21 @@ public class CreateSubscriberAteneaBusinessImpl implements CreateSubscriberAtene
 
     private void updateTransactionInfo(AbonadosCCDTO subscriber, ResponseTransaction transaction) throws BusinessException, RuleException {
 
-        abonadoAtributoCCBusiness.persistir(new AbonadoAtributoCCDTO(subscriber.getId(), Constantes.ATRIBUTO_MOVIL_ORDEN_ID,
-                (transaction != null) ? transaction.getTransactionId() : null));
+        if (transaction != null) {
 
-        if (subscriber.getSubscribersChild() != null && !subscriber.getSubscribersChild().isEmpty()) {
-            for (AbonadosCCDTO child : subscriber.getSubscribersChild()) {
-                child.addAttribute(Constantes.ATRIBUTO_MOVIL_ORDEN_ID, (transaction != null) ? transaction.getTransactionId() : null);
-                abonadoAtributoCCBusiness.persistir(new AbonadoAtributoCCDTO(child.getId(), Constantes.ATRIBUTO_MOVIL_ORDEN_ID,
-                        (transaction != null) ? transaction.getTransactionId() : null));
+            abonadoAtributoCCBusiness
+                    .persistir(new AbonadoAtributoCCDTO(subscriber.getId(), Constantes.ATRIBUTO_MOVIL_ORDEN_ID, transaction.getTransactionId()));
+
+            if (subscriber.getSubscribersChild() != null && !subscriber.getSubscribersChild().isEmpty()) {
+                for (AbonadosCCDTO child : subscriber.getSubscribersChild()) {
+                    child.addAttribute(Constantes.ATRIBUTO_MOVIL_ORDEN_ID, transaction.getTransactionId());
+                    abonadoAtributoCCBusiness
+                            .persistir(new AbonadoAtributoCCDTO(child.getId(), Constantes.ATRIBUTO_MOVIL_ORDEN_ID, transaction.getTransactionId()));
+                }
             }
+
         }
+
     }
 
     public void setCreateAteneaFactory(CreateAteneaFactory createAteneaFactory) {
