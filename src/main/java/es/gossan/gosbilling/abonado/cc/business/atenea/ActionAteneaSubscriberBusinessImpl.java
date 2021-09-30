@@ -130,7 +130,10 @@ public class ActionAteneaSubscriberBusinessImpl implements ActionAteneaSubscribe
         if (subscriber.getCodAbonadoPadre() != null) {
             AbonadoAtributoCCDTO fatherOrderId = getOrder(new AbonadosCCDTO(subscriber.getCodAbonadoPadre()));
             if (fatherOrderId != null && StringUtils.isNotBlank(fatherOrderId.getValue()) && fatherOrderId.getValue().equals(orderId.getValue())) {
-                subscriber = abonadosCCBusiness.findById(new AbonadosCCDTO(subscriber.getCodAbonadoPadre()));
+                AbonadosCCDTO abonadoPadre = abonadosCCBusiness.findById(new AbonadosCCDTO(subscriber.getCodAbonadoPadre()));
+                if (abonadoPadre.getFecInstalacion() == null) {
+                    subscriber = abonadoPadre;
+                }
             }
         }
         checkDismiss(subscriber, orderId.getValue());
