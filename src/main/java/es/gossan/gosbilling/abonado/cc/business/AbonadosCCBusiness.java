@@ -896,7 +896,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
         if (dto.getServicios() != null && !dto.getServicios().isEmpty()) {
 
-            if (dto.getFecBaja() == null && debePasarBI(dto) && !instalado) {
+            if (debePasarBI(dto) && !instalado) {
 
                 AbonadosServicioBIDTO asbi = null;
                 // primera iteracion para cambios en bi, xq no cambiamos el dto.
