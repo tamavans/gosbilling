@@ -995,6 +995,7 @@
                 <jdbc.default.url>jdbc:oracle:thin:@localhost:1522/GNORTE_DGMGRL_W</jdbc.default.url>
                 -->
                 
+                
                 <jdbc.default.url>jdbc:oracle:thin:@localhost:1521:xe</jdbc.default.url>
                 <jdbc.default.username>BILLING</jdbc.default.username> 
                 <jdbc.default.password>BILLING</jdbc.default.password> 
@@ -1029,17 +1030,17 @@
                 -->
                 
                 <goss.app.perfiles.conexion.habilitados>1</goss.app.perfiles.conexion.habilitados>
-
+<!-- 
                 <jdbc.user.db.driverClassName>org.hsqldb.jdbcDriver</jdbc.user.db.driverClassName> 
                 <jdbc.user.db.url>jdbc:hsqldb:file:/Users/gossan/app/resources/db/usuarios;ifexists=true</jdbc.user.db.url> 
                 <jdbc.user.db.username>root</jdbc.user.db.username> <jdbc.user.db.password>root</jdbc.user.db.password> 
+-->
 
-<!--                  <jdbc.user.db.driverClassName>oracle.jdbc.OracleDriver</jdbc.user.db.driverClassName>
+                <jdbc.user.db.driverClassName>oracle.jdbc.OracleDriver</jdbc.user.db.driverClassName>
                 <jdbc.user.db.url>jdbc:oracle:thin:@localhost:1521:xe</jdbc.user.db.url>
-                <jdbc.user.db.username>GSUSER</jdbc.user.db.username>
-                <jdbc.user.db.password>GSUSER</jdbc.user.db.password>
-                -->
-
+                <jdbc.user.db.username>BILLING</jdbc.user.db.username>
+                <jdbc.user.db.password>BILLING</jdbc.user.db.password>
+                
 
                 <!-- configuración del sistema -->
                 <jsf.project.stage>Development</jsf.project.stage>

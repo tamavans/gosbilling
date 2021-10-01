@@ -1,5 +1,8 @@
 package es.gossan.gosbilling.abonado.cc.bean.atenea;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
 import es.gossan.gosbilling.clientes.cc.bean.TipoIdentificacionEnum;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
@@ -19,10 +22,14 @@ public enum GetUpdateCustomerRequest {
         return updateCustomer;
     }
 
-    public UpdateCustomer customer(ClienteCCDTO customer, AbonadosCCDTO subscriber) {
+    public UpdateCustomer customer(ClienteCCDTO customer, List<AbonadosCCDTO> subscriber) {
         UpdateCustomer updateCustomer = new UpdateCustomer();
 
-        updateCustomer.setMsisdn(subscriber.getTxtTerminal());
+        List<String> numbers = new ArrayList<>();
+        for (AbonadosCCDTO item : subscriber) {
+            numbers.add(item.getTxtTerminal());
+        }
+        updateCustomer.setNumbers(numbers);
 
         updateCustomer.setNewOwner(createOwner(customer));
 

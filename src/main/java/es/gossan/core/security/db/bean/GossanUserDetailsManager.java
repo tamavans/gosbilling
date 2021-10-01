@@ -245,7 +245,10 @@ public class GossanUserDetailsManager extends JdbcUserDetailsManager implements 
             public DomainDTO mapRow(ResultSet rs, int rowNum) throws SQLException {
                 DomainDTO dto = new DomainDTO();
                 dto.setId(rs.getLong("DOMAIN_ID"));
-                dto.setDf((Integer) rs.getObject("DF"));
+                dto.setDf(rs.getInt("DF"));
+                if (rs.wasNull()) {
+                    dto.setDf(null);
+                }
                 dto.setName(rs.getString("NAME"));
                 return dto;
             }

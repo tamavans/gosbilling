@@ -295,6 +295,7 @@ public final class FinalKeyPropertiesEnum {
     public static final String BUSINESS_EDITAR_CLIENTE_COD_OBLIGATORIO = "es.gossan.gosbilling.cc.clientes.edit.field.dpersonal.codigo.obligatorio";
     public static final String BUSINESS_EDITAR_CLIENTE_DOMINIO_OBLIGATORIO = "es.gossan.gosbilling.cc.clientes.validacion.dominio.obligatorio";
     public static final String BUSINESS_ELIMINAR_CLIENTE_LLAMADAS = "es.gossan.gosbilling.cc.clientes.delete.client.with.call";
+    public static final String BUSINESS_EDITAR_CLIENTE_ATENEA_ABONADO_SIN_INSTALAR = "es.gossan.gosbilling.cc.clientes.edit.abonado.atenea.sin_instalar";
     public static final String BUSINESS_EDITAR_CLIENTE_USU_WEB_UNICO = "es.gossan.gosbilling.cc.clientes.validacion.usuarioweb.unico";
     public static final String MESSAGE_CLIENTES_CC_VALID_REPE_IDFISCAL = "es.gossan.gosbilling.cc.clientes.validacion.repe.id.fiscal";
     public static final String MESSAGE_CLIENTES_CC_VALID_REPE_NOMBRE = "es.gossan.gosbilling.cc.clientes.validacion.repe.nombre";

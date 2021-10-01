@@ -192,6 +192,8 @@ public interface ClienteCCMapper extends BaseMapperInterface<ClienteCCDTO> {
 
     Long perteneceAUnaJerarquia(ClienteCCDTO cliente) throws SQLException, GossanMapperException;
 
+    List<String> tieneAbonadosAteneaSinInstalar(ClienteCCDTO cliente) throws SQLException, GossanMapperException;
+
     void deshacerJerarquiaNodo(ClienteCCDTO cliente) throws SQLException, GossanMapperException;
 
     void deshacerJerarquiaHijos(ClienteCCDTO cliente) throws SQLException, GossanMapperException;

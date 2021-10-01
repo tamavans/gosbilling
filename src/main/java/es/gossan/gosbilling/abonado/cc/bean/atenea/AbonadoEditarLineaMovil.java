@@ -80,7 +80,6 @@ public class AbonadoEditarLineaMovil implements Serializable {
     private Long fatherId;
     private List<AbonadoPaqueteRelacionados> availablesPrincipalLines;
     private List<AbonadosCCDTO> childs = null;
-    private AbonadoAtributoCCDTO orderId = null;
 
     private boolean unlink = false;
     private boolean instalado = false;
@@ -113,7 +112,17 @@ public class AbonadoEditarLineaMovil implements Serializable {
         Long codAbonado = Long.parseLong(JSFUtils.instance.getParameter(AttributeEnum.COD_ABONADO.name().toLowerCase()));
 
         subscriber = abonadosCCBusiness.findById(new AbonadosCCDTO(codAbonado));
-        checkNoInstalledFather();
+
+        instalado = subscriber.getFecInstalacion() != null;
+
+        if (subscriber.getCodAbonadoPadre() != null && !instalado) {
+            AbonadosCCDTO subscriberFather = abonadosCCBusiness.findById(new AbonadosCCDTO(subscriber.getCodAbonadoPadre()));
+
+            if (subscriberFather.getFecInstalacion() == null && isSharePackage(subscriberFather.getPaquete().getId())) {
+                subscriber = subscriberFather;
+            }
+        }
+
         if (subscriber.getCodAbonadoPadre() != null) {
             father = getFatherRelPackages(subscriber);
         } else {
@@ -122,7 +131,7 @@ public class AbonadoEditarLineaMovil implements Serializable {
 
         dismissDate = subscriber.getFecBaja();
         getAtributes(subscriber);
-        orderId = getOrder(subscriber);
+
         packageOrigin = paquetesMKBusiness.findById(new PaquetesMKDTO(subscriber.getPaquete().getId()));
 
     }
@@ -136,22 +145,6 @@ public class AbonadoEditarLineaMovil implements Serializable {
             for (AbonadoServicioCCDTO servicio : opcionales) {
                 if (servicio.getFecHasta() == null)
                     subscriber.getServicios().add(servicio);
-            }
-        }
-    }
-
-    private void checkNoInstalledFather() throws BusinessException, RuleException {
-        if (subscriber.getCodAbonadoPadre() != null) {
-            AbonadosCCDTO subscriberFather = abonadosCCBusiness.findById(new AbonadosCCDTO(subscriber.getCodAbonadoPadre()));
-
-            if (subscriber.getFecInstalacion() == null) {
-                instalado = subscriberFather.getFecInstalacion() != null
-                        && ((subscriberFather.getPaquete() != null && subscriberFather.getPaquete().getId() != null)
-                                || (subscriberFather.getPlanTarifario() != null
-                                        && !StringUtils.isBlank(subscriberFather.getPlanTarifario().getCodPlantarif())));
-                if (!instalado && isSharePackage(subscriberFather.getPaquete().getId())) {
-                    subscriber = subscriberFather;
-                }
             }
         }
     }
@@ -248,6 +241,8 @@ public class AbonadoEditarLineaMovil implements Serializable {
                 linesAdditionals = new ArrayList<>();
             Optional<AteneaServiceFactory> service = createAteneaFactory
                     .getInstance(abonadosCCBusiness.obtenerDominio(new AbonadosCCDTO(subscriber.getId())));
+
+            AbonadoAtributoCCDTO orderId = getOrder(subscriber);
             AbonadoAtributoCCDTO childOrderId = null;
 
             for (AbonadosCCDTO child : childs) {
@@ -543,6 +538,16 @@ public class AbonadoEditarLineaMovil implements Serializable {
         try {
             loadPackages(Optional.empty());
             line.refreshPackageList(packagesList);
+            List<AbonadoPaqueteRelacionados> allAvailable = availableSubscriberPrincipaLine();
+
+            availablesPrincipalLines = new ArrayList<>();
+
+            for (AbonadoPaqueteRelacionados item : allAvailable) {
+                if (!UtilsEnum.instance.esTelefonoMovil(item.getTxtTerminal())) {
+                    availablesPrincipalLines.add(item);
+                }
+            }
+
             unlink = true;
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);
@@ -592,7 +597,8 @@ public class AbonadoEditarLineaMovil implements Serializable {
     private boolean isSharePackage(Long packageId) throws BusinessException, RuleException {
         if (packageId != null) {
             PaquetesMKDTO pack = paquetesMKBusiness.findById(new PaquetesMKDTO(packageId));
-            return pack.getProducto().getId() == Constantes.PRODUCTO_ATENEA_MOVIL_COMPARTIDO;
+            return pack.getProducto() != null && pack.getProducto().getId() != null
+                    && pack.getProducto().getId().equals(Constantes.PRODUCTO_ATENEA_MOVIL_COMPARTIDO);
         }
 
         return false;
