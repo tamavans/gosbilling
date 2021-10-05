@@ -295,14 +295,19 @@ public class AbonadoEditarLineaMovil implements Serializable {
 
                     subscriber.setFechaOperacion(UtilsEnum.instance.limpiarFecha(new Date()));
 
-                    if (line.getIndCtafacturable() == null) {
-                        subscriber.setIndCtafacturable(1);
-                    } else {
+                    if (line.getIndCtafacturable() != null) {
                         subscriber.setIndCtafacturable(line.getIndCtafacturable());
                     }
 
                 } else {
                     subscriber.setAtributos(line.buildSubscriber(subscriber.getCliente()).getAtributos());
+
+                    subscriber.setCodComercial(line.getCommercialId());
+
+                    if (line.getIndCtafacturable() != null) {
+                        subscriber.setIndCtafacturable(line.getIndCtafacturable());
+                    }
+
                     updateAttributesChilds();
                 }
 
