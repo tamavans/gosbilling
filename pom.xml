@@ -10631,7 +10631,7 @@
                 <jdbc.default.driverClassName>oracle.jdbc.OracleDriver</jdbc.default.driverClassName>
                 <jdbc.default.url>jdbc:oracle:thin:@10.45.102.40:1548:pre</jdbc.default.url>
                 <jdbc.default.username>omv_own</jdbc.default.username>
-                <jdbc.default.password>OMV_OWN_pre</jdbc.default.password>
+                <jdbc.default.password>OMV_OWN_PRE</jdbc.default.password>
 
                 <!-- # indica el numero de perfiles habilitados ademas del por defecto,
                                          si pone un dos están default, uno y dos -->
