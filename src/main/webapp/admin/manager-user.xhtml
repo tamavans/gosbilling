@@ -41,11 +41,23 @@
                         </p:selectOneMenu>
                  </p:panelGrid>
                  
-                 <h:panelGroup layout="block" style="margin-bottom: 15px;">  
+                 <h:panelGroup layout="block" style="margin-bottom: 15px;float: left;" >  
                             <p:commandButton value="${msg['es.gossan.core.generic.search.command']}" actionListener="#{userManager.search}"
                                 icon="ui-icon-search" update="list" />
                             <p:commandButton value="${msg['es.gossan.core.generic.search.clean']}" actionListener="#{userManager.clean}"
                                 icon="ui-icon-bookmark" update="filterfield, list" />
+                                
+                 </h:panelGroup>
+                 <h:panelGroup layout="block" style="float: left;">
+                    <p:ajaxStatus style="width:16px;height:16px;" id="ajaxStatusPanel">
+                                <f:facet name="start">
+                                    <h:graphicImage value="/img/ajax-loader.gif" />
+                                </f:facet>
+                                        
+                                <f:facet name="complete">
+                                    <h:outputText value="" />
+                                </f:facet>
+                            </p:ajaxStatus>
                  </h:panelGroup>
 
                    

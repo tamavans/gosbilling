@@ -73,10 +73,10 @@
         <!-- lib externa -->
 
         <dependency>
-		  <groupId>com.oracle.database.jdbc</groupId>
-		  <artifactId>ojdbc8</artifactId>
-		  <version>21.1.0.0</version>
-		</dependency>
+          <groupId>com.oracle.database.jdbc</groupId>
+          <artifactId>ojdbc8</artifactId>
+          <version>21.1.0.0</version>
+        </dependency>
 
         <!-- Spring Conetext -->
         <dependency>
@@ -226,11 +226,11 @@
             <version>2.2.8 </version>
         </dependency>
 
-		<dependency>
-			<groupId>com.zaxxer</groupId>
-			<artifactId>HikariCP</artifactId>
-			<version>4.0.3</version>
-		</dependency>
+        <dependency>
+            <groupId>com.zaxxer</groupId>
+            <artifactId>HikariCP</artifactId>
+            <version>4.0.3</version>
+        </dependency>
 
 
         <!-- <dependency> <groupId>commons-dbcp</groupId> <artifactId>commons-dbcp</artifactId> 
@@ -803,10 +803,18 @@
         <session.time.out>30</session.time.out>
 
         <!-- usuario aplicación -->
-        <jdbc.user.db.driverClassName>org.hsqldb.jdbcDriver</jdbc.user.db.driverClassName>
-        <jdbc.user.db.url>jdbc:hsqldb:file:/home/gossan/resources/db/usuarios;ifexists=true</jdbc.user.db.url>
-        <jdbc.user.db.username>root</jdbc.user.db.username>
-        <jdbc.user.db.password>root</jdbc.user.db.password>
+
+        <securityDataSource>
+        <![CDATA[
+            <bean id="securityDataSource" class="org.springframework.jdbc.datasource.DriverManagerDataSource">
+                <property name="driverClassName" value="org.hsqldb.jdbcDriver" />
+                <property name="url" value="jdbc:hsqldb:file:/home/gossan/resources/db/usuarios;ifexists=true" />
+                <property name="username" value="root" />
+                <property name="password" value="root" />
+            </bean>
+        ]]>
+        </securityDataSource>
+  
 
         <goss.app.context.cliente.img.ico>img/gossan.png</goss.app.context.cliente.img.ico>
         <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
@@ -990,10 +998,6 @@
                 
                 <!-- Acceso a datos --> 
                 <jdbc.default.driverClassName>oracle.jdbc.OracleDriver</jdbc.default.driverClassName>
-                <!--  
-                <jdbc.default.url>jdbc:oracle:thin:@localhost:6161:xe</jdbc.default.url>
-                <jdbc.default.url>jdbc:oracle:thin:@localhost:1522/GNORTE_DGMGRL_W</jdbc.default.url>
-                -->
                 
                 
                 <jdbc.default.url>jdbc:oracle:thin:@localhost:1521:xe</jdbc.default.url>
@@ -1001,46 +1005,28 @@
                 <jdbc.default.password>BILLING</jdbc.default.password> 
                 
                 
-                <!-- CORREOS 
-                <jdbc.default.url>jdbc:oracle:thin:@localhost:1524/GOSSAN_DGMGRL_W</jdbc.default.url>
-                <jdbc.default.username>CORREOS</jdbc.default.username> 
-                <jdbc.default.password>CORREOS_062021</jdbc.default.password> 
--->
-
-<!--
-                <jdbc.default.username>VOZPLUS</jdbc.default.username> 
-                <jdbc.default.password>VOZPLUS</jdbc.default.password> 
--->
-                <!-- 
-                <jdbc.default.username>HECANET</jdbc.default.username> 
-                <jdbc.default.password>HECANET</jdbc.default.password> 
-                 -->
-<!-- avatel pruebas -->
-<!--                 <jdbc.default.url>jdbc:oracle:thin:@localhost:6161:xe</jdbc.default.url> -->
-<!-- avatel bbdd produccion    -->
-<!--           
-                <jdbc.default.username>horadada</jdbc.default.username>
-                <jdbc.default.password>xsj3sgSjsg</jdbc.default.password>
-                -->
-                <!--
-                <jdbc.default.url>jdbc:oracle:thin:@localhost:6103:XE</jdbc.default.url> 
-                <jdbc.default.url>jdbc:oracle:thin:@localhost:6019:GOSSAN</jdbc.default.url>
-                <jdbc.default.username>BILLING</jdbc.default.username>
-                <jdbc.default.password>viso2006</jdbc.default.password>
-                -->
-                
+                <securityDataSource>
+                <![CDATA[
+                    <!--
+                    <bean id="securityDataSource" class="org.springframework.jdbc.datasource.DriverManagerDataSource">
+                        <property name="driverClassName" value="org.hsqldb.jdbcDriver" />
+                        <property name="url" value="jdbc:hsqldb:file:/Users/gossan/app/resources/db/usuarios;ifexists=true" />
+                        <property name="username" value="root" />
+                        <property name="password" value="root" />
+                    </bean>
+                    -->
+                    <bean id="securityDataSource"
+                            class="com.zaxxer.hikari.HikariDataSource" destroy-method="close">
+                            <property name="driverClassName" value="oracle.jdbc.OracleDriver" />
+                            <property name="maximumPoolSize"><value>2</value></property>
+                            <property name="connectionInitSql" value="alter session set nls_comp=linguistic nls_sort=binary_ai" />
+                            <property name="jdbcUrl" value="jdbc:oracle:thin:BILLING/BILLING@localhost:1521:xe" />
+                    </bean>
+                ]]>
+                </securityDataSource>
+  
                 <goss.app.perfiles.conexion.habilitados>1</goss.app.perfiles.conexion.habilitados>
-<!-- 
-                <jdbc.user.db.driverClassName>org.hsqldb.jdbcDriver</jdbc.user.db.driverClassName> 
-                <jdbc.user.db.url>jdbc:hsqldb:file:/Users/gossan/app/resources/db/usuarios;ifexists=true</jdbc.user.db.url> 
-                <jdbc.user.db.username>root</jdbc.user.db.username> <jdbc.user.db.password>root</jdbc.user.db.password> 
--->
-
-                <jdbc.user.db.driverClassName>oracle.jdbc.OracleDriver</jdbc.user.db.driverClassName>
-                <jdbc.user.db.url>jdbc:oracle:thin:@localhost:1521:xe</jdbc.user.db.url>
-                <jdbc.user.db.username>BILLING</jdbc.user.db.username>
-                <jdbc.user.db.password>BILLING</jdbc.user.db.password>
-                
+               
 
                 <!-- configuración del sistema -->
                 <jsf.project.stage>Development</jsf.project.stage>
@@ -1148,10 +1134,17 @@
                 
                 <goss.app.perfiles.conexion.habilitados>1</goss.app.perfiles.conexion.habilitados>
 
-                <jdbc.user.db.driverClassName>org.hsqldb.jdbcDriver</jdbc.user.db.driverClassName> 
-                <jdbc.user.db.url>jdbc:hsqldb:file:C:/Users/Elo/app/resources/db/usuarios;ifexists=true</jdbc.user.db.url> 
-                <jdbc.user.db.username>root</jdbc.user.db.username> <jdbc.user.db.password>root</jdbc.user.db.password> 
-
+                <securityDataSource>
+                <![CDATA[
+                    <bean id="securityDataSource" class="org.springframework.jdbc.datasource.DriverManagerDataSource">
+                        <property name="driverClassName" value="org.hsqldb.jdbcDriver" />
+                        <property name="url" value="jdbc:hsqldb:file:C:/Users/Elo/app/resources/db/usuarios;ifexists=true" />
+                        <property name="username" value="root" />
+                        <property name="password" value="root" />
+                    </bean>
+                    
+                ]]>
+                </securityDataSource>
                 <!-- configuración del sistema -->
                 <jsf.project.stage>Development</jsf.project.stage>
 
@@ -1192,13 +1185,13 @@
                 <velocity.file.resource.loader.path>C:/Users/Elo/app/resources/impresion/MAIL</velocity.file.resource.loader.path>
 
                 <goss.app.scheduled.tasks>
-				            <![CDATA[
-				                <task:scheduled-tasks>
-				                    <task:scheduled ref="gosLuceneBusiness" method="indexar" cron="0 5 4 * * ?" />
-				                </task:scheduled-tasks>
-				            ]]>
-				</goss.app.scheduled.tasks>
-				                
+                            <![CDATA[
+                                <task:scheduled-tasks>
+                                    <task:scheduled ref="gosLuceneBusiness" method="indexar" cron="0 5 4 * * ?" />
+                                </task:scheduled-tasks>
+                            ]]>
+                </goss.app.scheduled.tasks>
+                                
                 <goss.app.context.mail.alerta.error>elohim@gossan.es</goss.app.context.mail.alerta.error>
                 <goss.app.context.mail.from></goss.app.context.mail.from>
                 <goss.app.default.value.search.fdir>4</goss.app.default.value.search.fdir>
@@ -1240,10 +1233,17 @@
 
                 <goss.app.perfiles.conexion.habilitados>0</goss.app.perfiles.conexion.habilitados>
 
-                <jdbc.user.db.driverClassName>org.hsqldb.jdbcDriver</jdbc.user.db.driverClassName>
-                <jdbc.user.db.url>jdbc:hsqldb:file:C:/resources/db/usuarios;ifexists=true</jdbc.user.db.url>
-                <jdbc.user.db.username>root</jdbc.user.db.username>
-                <jdbc.user.db.password>root</jdbc.user.db.password>
+                 <securityDataSource>
+                <![CDATA[
+                    <bean id="securityDataSource" class="org.springframework.jdbc.datasource.DriverManagerDataSource">
+                        <property name="driverClassName" value="org.hsqldb.jdbcDriver" />
+                        <property name="url" value="jdbc:hsqldb:file:C:/resources/db/usuarios;ifexists=true" />
+                        <property name="username" value="root" />
+                        <property name="password" value="root" />
+                    </bean>
+                    
+                ]]>
+                </securityDataSource>
 
                 <!-- configuración del sistema -->
                 <jsf.project.stage>Development</jsf.project.stage>
@@ -1699,11 +1699,7 @@
                     si pone un dos están default, uno y dos -->
                 <goss.app.perfiles.conexion.habilitados>0</goss.app.perfiles.conexion.habilitados>
 
-                <jdbc.user.db.driverClassName>org.hsqldb.jdbcDriver</jdbc.user.db.driverClassName>
-                <jdbc.user.db.url>jdbc:hsqldb:file:/home/gossan/resources/db/usuarios;ifexists=true</jdbc.user.db.url>
-                <jdbc.user.db.username>root</jdbc.user.db.username>
-                <jdbc.user.db.password>root</jdbc.user.db.password>
-
+                
                 <!-- Cliente -->
                 <goss.app.context.cliente.id>Almansa</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/almansa.png</goss.app.context.cliente.img>
@@ -1786,14 +1782,14 @@
 
                 <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente.only</goss.app.context.field.customer.clasificacion>
 
-				<goss.app.scheduled.tasks>
-				            <![CDATA[
-				                <task:scheduled-tasks>
-				                    <task:scheduled ref="gosLuceneBusiness" method="indexar" cron="0 5 4 * * ?" />
+                <goss.app.scheduled.tasks>
+                            <![CDATA[
+                                <task:scheduled-tasks>
+                                    <task:scheduled ref="gosLuceneBusiness" method="indexar" cron="0 5 4 * * ?" />
                                     <task:scheduled ref="procesoAvanzarIncidenciasAutomatico" method="doTaskNow" cron="0 2 0 * * ?" />
-				                </task:scheduled-tasks>
-				            ]]>
-				</goss.app.scheduled.tasks>
+                                </task:scheduled-tasks>
+                            ]]>
+                </goss.app.scheduled.tasks>
                 
             </properties>
         </profile>
@@ -2722,13 +2718,13 @@
                 </sqlSession.quince>
                 
                 <goss.app.scheduled.tasks>
-		            <![CDATA[
-		                <task:scheduled-tasks>
-		                    <task:scheduled ref="gosLuceneBusiness" method="indexar" cron="0 5 4 * * ?" />
-		                    <task:scheduled ref="envioAlarmasRADE" method="run" cron="0 0 */1 * * ?" />
-		                            <task:scheduled ref="procesoAvanzarIncidenciasAutomatico" method="doTaskNow" cron="0 2 0 * * ?" />
-		                </task:scheduled-tasks>
-		            ]]>
+                    <![CDATA[
+                        <task:scheduled-tasks>
+                            <task:scheduled ref="gosLuceneBusiness" method="indexar" cron="0 5 4 * * ?" />
+                            <task:scheduled ref="envioAlarmasRADE" method="run" cron="0 0 */1 * * ?" />
+                                    <task:scheduled ref="procesoAvanzarIncidenciasAutomatico" method="doTaskNow" cron="0 2 0 * * ?" />
+                        </task:scheduled-tasks>
+                    ]]>
                 </goss.app.scheduled.tasks>
 
                 <goss.app.cliente.email.host>mail.avatel.es</goss.app.cliente.email.host>
@@ -5235,13 +5231,13 @@
                 
                 
                 <goss.app.scheduled.tasks>
-				            <![CDATA[
-				                <task:scheduled-tasks>
-				                    <task:scheduled ref="gosLuceneBusiness" method="indexar" cron="0 5 4 * * ?" />
+                            <![CDATA[
+                                <task:scheduled-tasks>
+                                    <task:scheduled ref="gosLuceneBusiness" method="indexar" cron="0 5 4 * * ?" />
                                     <task:scheduled ref="checkPointBean" method="doTaskNow" cron="0 00 21 * * ?" />
-				                </task:scheduled-tasks>
-				            ]]>
-				</goss.app.scheduled.tasks>
+                                </task:scheduled-tasks>
+                            ]]>
+                </goss.app.scheduled.tasks>
 
             </properties>
         </profile>
@@ -5898,7 +5894,7 @@
                 <jdbc.default.url>jdbc:oracle:thin:@localhost:1521:xe</jdbc.default.url>
                 <jdbc.default.username>billing</jdbc.default.username>
                 <jdbc.default.password>BILLING</jdbc.default.password>
-				<jdbc.uno.username>NURACOM</jdbc.uno.username><!-- MEDINATEL -->
+                <jdbc.uno.username>NURACOM</jdbc.uno.username><!-- MEDINATEL -->
                 <jdbc.uno.password>NURACOM</jdbc.uno.password>
                 
                 <!-- # indica el numero de perfiles habilitados ademas del por defecto, 
@@ -5916,7 +5912,7 @@
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
 
-				<!-- datasources -->
+                <!-- datasources -->
                 <datasource.uno>
                     <![CDATA[
                          <bean id="def_dataSourceUno" parent="baseDS" destroy-method="close">
@@ -6744,14 +6740,14 @@
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
 
-				<goss.app.scheduled.tasks>
-				            <![CDATA[
-				                <task:scheduled-tasks>
-				                    <task:scheduled ref="gosLuceneBusiness" method="indexar" cron="0 5 4 * * ?" />
+                <goss.app.scheduled.tasks>
+                            <![CDATA[
+                                <task:scheduled-tasks>
+                                    <task:scheduled ref="gosLuceneBusiness" method="indexar" cron="0 5 4 * * ?" />
                         <task:scheduled ref="checkPointBean" method="doTaskNow" cron="0 30 21 * * ?" />
-				                </task:scheduled-tasks>
-				            ]]>
-				</goss.app.scheduled.tasks>
+                                </task:scheduled-tasks>
+                            ]]>
+                </goss.app.scheduled.tasks>
 
             </properties>
         </profile>
@@ -7230,15 +7226,15 @@
                 </sqlSession.quince>
                                                 
                 <goss.app.scheduled.tasks>
-				            <![CDATA[
-				                <task:scheduled-tasks>
-				                    <task:scheduled ref="gosLuceneBusiness" method="indexar" cron="0 5 4 * * ?" />
-		                            <task:scheduled ref="envioAlarmasRADE" method="run" cron="0 0 */1 * * ?" />
-		                            <task:scheduled ref="procesoAvanzarIncidenciasAutomatico" method="doTaskNow" cron="0 2 0 * * ?" />
-				                </task:scheduled-tasks>
-				            ]]>
-				</goss.app.scheduled.tasks>
-				
+                            <![CDATA[
+                                <task:scheduled-tasks>
+                                    <task:scheduled ref="gosLuceneBusiness" method="indexar" cron="0 5 4 * * ?" />
+                                    <task:scheduled ref="envioAlarmasRADE" method="run" cron="0 0 */1 * * ?" />
+                                    <task:scheduled ref="procesoAvanzarIncidenciasAutomatico" method="doTaskNow" cron="0 2 0 * * ?" />
+                                </task:scheduled-tasks>
+                            ]]>
+                </goss.app.scheduled.tasks>
+                
                 <goss.app.cliente.email.host>mail.avatel.es</goss.app.cliente.email.host>
                 <goss.app.cliente.email.port>2525</goss.app.cliente.email.port>
                 <goss.app.cliente.email.usr>facturas@avatel.es</goss.app.cliente.email.usr>
@@ -7722,14 +7718,14 @@
                 </sqlSession.quince>
                 
                 <goss.app.scheduled.tasks>
-				            <![CDATA[
-				                <task:scheduled-tasks>
-				                    <task:scheduled ref="gosLuceneBusiness" method="indexar" cron="0 5 4 * * ?" />
+                            <![CDATA[
+                                <task:scheduled-tasks>
+                                    <task:scheduled ref="gosLuceneBusiness" method="indexar" cron="0 5 4 * * ?" />
                             <task:scheduled ref="envioAlarmasRADE" method="run" cron="0 0 */1 * * ?" />
                             <task:scheduled ref="procesoAvanzarIncidenciasAutomatico" method="doTaskNow" cron="0 2 0 * * ?" />
-				                </task:scheduled-tasks>
-				            ]]>
-				</goss.app.scheduled.tasks>
+                                </task:scheduled-tasks>
+                            ]]>
+                </goss.app.scheduled.tasks>
 
                 
                 <goss.app.cliente.email.host>mail.avatel.es</goss.app.cliente.email.host>
@@ -8080,15 +8076,15 @@
                 </sqlSession.tres>
                 
                 <goss.app.scheduled.tasks>
-				            <![CDATA[
-				                <task:scheduled-tasks>
-				                    <task:scheduled ref="gosLuceneBusiness" method="indexar" cron="0 5 4 * * ?" />
-		                            <task:scheduled ref="envioAlarmasRADE" method="run" cron="0 0 */1 * * ?" />
-		                            <task:scheduled ref="procesoAvanzarIncidenciasAutomatico" method="doTaskNow" cron="0 2 0 * * ?" />
-				                </task:scheduled-tasks>
-				            ]]>
-				</goss.app.scheduled.tasks>
-				
+                            <![CDATA[
+                                <task:scheduled-tasks>
+                                    <task:scheduled ref="gosLuceneBusiness" method="indexar" cron="0 5 4 * * ?" />
+                                    <task:scheduled ref="envioAlarmasRADE" method="run" cron="0 0 */1 * * ?" />
+                                    <task:scheduled ref="procesoAvanzarIncidenciasAutomatico" method="doTaskNow" cron="0 2 0 * * ?" />
+                                </task:scheduled-tasks>
+                            ]]>
+                </goss.app.scheduled.tasks>
+                
                 <goss.app.cliente.email.host>mail.avatel.es</goss.app.cliente.email.host>
                 <goss.app.cliente.email.port>2525</goss.app.cliente.email.port>
                 <goss.app.cliente.email.usr>facturas@avatel.es</goss.app.cliente.email.usr>
@@ -8225,14 +8221,14 @@
                     por tanto se informa con la clave del messages.properties -->
                 <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
-				<goss.app.scheduled.tasks>
-				            <![CDATA[
-				                <task:scheduled-tasks>
-				                    <task:scheduled ref="gosLuceneBusiness" method="indexar" cron="0 5 4 * * ?" />
-			                        <task:scheduled ref="checkPointBean" method="doTaskNow" cron="0 30 21 * * ?" />
-				                </task:scheduled-tasks>
-				            ]]>
-				</goss.app.scheduled.tasks>
+                <goss.app.scheduled.tasks>
+                            <![CDATA[
+                                <task:scheduled-tasks>
+                                    <task:scheduled ref="gosLuceneBusiness" method="indexar" cron="0 5 4 * * ?" />
+                                    <task:scheduled ref="checkPointBean" method="doTaskNow" cron="0 30 21 * * ?" />
+                                </task:scheduled-tasks>
+                            ]]>
+                </goss.app.scheduled.tasks>
 
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>

@@ -270,12 +270,11 @@
     ${sqlSession.catorce}
     ${sqlSession.quince}
     
+    
 <!-- Data sources bbdd de usuarios. -->
-    <bean id="securityDataSource" class="org.springframework.jdbc.datasource.DriverManagerDataSource">
-        <property name="driverClassName" value="${spring.jdbc.user.db.driverClassName}" />
-        <property name="url" value="${spring.jdbc.user.db.url}" />
-        <property name="username" value="${spring.jdbc.user.db.username}" />
-        <property name="password" value="${spring.jdbc.user.db.password}" />
-    </bean>
+
+    ${securityDataSource}
+    
+    
 
 </beans>

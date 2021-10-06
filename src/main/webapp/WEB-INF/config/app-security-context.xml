@@ -277,14 +277,12 @@
         </sec:authentication-provider>
     </sec:authentication-manager>
 
-    <bean id="gossanUserDetailsManager" class="es.gossan.core.security.db.bean.GossanUserDetailsManager">
-        <property name="dataSource" ref="securityDataSource" />
-        <property name="groupAuthoritiesByUsernameQuery"
-            value="SELECT g.id, g.group_name, ga.authority FROM groups g, group_members gm, group_authorities ga WHERE gm.username = ? AND g.id = ga.group_id AND g.id = gm.group_id " />
-        <property name="authoritiesByUsernameQuery" value="SELECT ua.USERNAME, ua.AUTHORITY  FROM AUTHORITIES ua WHERE ua.username = ? " />
-        <property name="usersByUsernameQuery"
-            value="SELECT username, password, enabled, datasource, personalname FROM users WHERE username = ? " />
+
+    <bean id="gossanUserDetailsManagerFactory" class="es.gossan.core.security.db.bean.GossanUserDetailsManagerFactory">
+        <constructor-arg index="0" ref="securityDataSource"></constructor-arg>
     </bean>
+    <bean id="gossanUserDetailsManager" factory-bean="gossanUserDetailsManagerFactory" factory-method="createUserDetailsManager" scope="singleton"/>
+    
 
 
     <!-- NOTAS spring expression -->
