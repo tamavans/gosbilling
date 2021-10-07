@@ -40,6 +40,32 @@
                     <f:selectItems value="#{lanzadorFacturaClienteBean.formasPago}" />
                 </p:selectOneMenu>
 
+                <h:outputLabel for="numSerie" value="${msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.num.serie']}" />
+                <p:selectOneMenu
+                	id="numSerie"
+                	value="#{lanzadorFacturaClienteBean.codNumSerie}"
+                    styleClass="width_270_combo_force"
+                    label="${msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.num.serie']}">
+                    
+                    <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
+                    <f:selectItems value="#{lanzadorFacturaClienteBean.numSeries}" />
+                </p:selectOneMenu>
+
+                <h:outputLabel
+                	for="clienteFacturaGsParam"
+                	value="${msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.cliente.factura.gs.param']}"
+                	rendered="#{not empty lanzadorFacturaClienteBean.clientesFacturasGsParam}" />
+                <p:selectOneMenu
+                	id="clienteFacturaGsParam"
+                	value="#{lanzadorFacturaClienteBean.codClienteFacturaGsParam}"
+                    styleClass="width_270_combo_force"
+                    label="${msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.cliente.factura.gs.param']}"
+                    rendered="#{not empty lanzadorFacturaClienteBean.clientesFacturasGsParam}" >
+                    
+                    <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
+                    <f:selectItems value="#{lanzadorFacturaClienteBean.clientesFacturasGsParam}" />
+                </p:selectOneMenu>
+
                 <h:outputText value="${msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.cliente']}" />
                 <p:inputText value="#{lanzadorFacturaClienteBean.cliente}" maxlength="10"/>
 

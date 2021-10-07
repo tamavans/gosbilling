@@ -691,6 +691,7 @@
         <property name="paramGSBusiness"                ref="paramGSBusiness" />
         <property name="introCarteraCOBusiness"         ref="introCarteraCOBusiness" />
         <property name="clienteCCBusiness"         		ref="clienteCCBusiness" />
+        <property name="numSerieBIBusiness"         	ref="numSerieBIBusiness" />
     </bean>
     
     <bean class="es.gossan.gosbilling.process.bean.PasoContabilidadClienteBean" id="pasoContabilidadClienteBean" init-method="init" scope="view">

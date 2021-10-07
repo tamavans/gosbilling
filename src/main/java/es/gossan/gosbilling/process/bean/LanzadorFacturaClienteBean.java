@@ -29,8 +29,10 @@ import es.gossan.gosbilling.co.business.IFormaPagoCOBusiness;
 import es.gossan.gosbilling.co.dto.FormaPagoCODTO;
 import es.gossan.gosbilling.cobros.co.business.IIntroCarteraCOBusiness;
 import es.gossan.gosbilling.facturas.bi.business.IFacturaBIBusiness;
+import es.gossan.gosbilling.facturas.bi.business.INumSerieBIBusiness;
 import es.gossan.gosbilling.facturas.bi.business.IPeriodosBIBusiness;
 import es.gossan.gosbilling.facturas.bi.dto.FacturaBIDTO;
+import es.gossan.gosbilling.facturas.bi.dto.NumSerieBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.PeriodosBIDTO;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
@@ -85,12 +87,17 @@ public class LanzadorFacturaClienteBean extends BasicBean {
     private IIntroCarteraCOBusiness introCarteraCOBusiness;
     private IParamGSBusiness paramGSBusiness;
     private IClienteCCBusiness clienteCCBusiness;
+    private INumSerieBIBusiness numSerieBIBusiness;
 
     // valores formulario
     private List<SelectItem> periodos;
     private List<SelectItem> formasPago;
+    private List<SelectItem> numSeries;
+    private List<SelectItem> clientesFacturasGsParam;
     private Long codFormaPago;
     private Long codPeriodo;
+    private Long codNumSerie;
+    private Long codClienteFacturaGsParam;
     private Long cliente;
     private Long clienteDesde;
     private Long clienteHasta;
@@ -136,6 +143,8 @@ public class LanzadorFacturaClienteBean extends BasicBean {
         clienteDesde = null;
         codPeriodo = null;
         codFormaPago = null;
+        codNumSerie = null;
+        codClienteFacturaGsParam = null;
         fecha = null;
         procesosActivos = new AtomicInteger(0);
 
@@ -165,6 +174,8 @@ public class LanzadorFacturaClienteBean extends BasicBean {
                 }
             }
             formasPago = UtilsEnum.instance.parser2SelectItem(formaPagoCOBusiness.find(new FormaPagoCODTO().setIndVisibleObject(1)));
+            numSeries = UtilsEnum.instance.parser2SelectItem(numSerieBIBusiness.findAll(null));
+            loadClientesFacturasGsParam();
 
             ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.BI_FACTURA_CLIENTE_PASO_COBRO);
             biPasoCobro = (param != null && !StringUtils.isBlank(param.getValor()));
@@ -185,6 +196,22 @@ public class LanzadorFacturaClienteBean extends BasicBean {
         } catch (RuleException e) {
             logger.debug(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+        }
+    }
+
+    private void loadClientesFacturasGsParam() throws BusinessException {
+        ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.LANZADOR_FACTURA_CLIENTE_CUENTAS_FACTURABLES);
+        if (param != null && !StringUtils.isBlank(param.getValor())) {
+            clientesFacturasGsParam = new ArrayList<>();
+
+            String[] items = StringUtils.split(param.getValor(), ":");
+
+            for (String item : items) {
+
+                String[] idDescripcion = StringUtils.split(item, "|");
+
+                clientesFacturasGsParam.add(new SelectItem(idDescripcion[0], idDescripcion[1]));
+            }
         }
     }
 
@@ -244,6 +271,12 @@ public class LanzadorFacturaClienteBean extends BasicBean {
                                 dto.setCodClienteHasta(clienteHasta);
                                 dto.setCodPeriodo(codPeriodo);
                                 dto.setIndFormapago(codFormaPago);
+
+                                if (codNumSerie != null) {
+                                    dto.setNumSerieBIDTO(new NumSerieBIDTO());
+                                    dto.getNumSerieBIDTO().setId(codNumSerie);
+                                }
+
                                 facturaSimulacionBIBusiness.deleteCiclo(dto);
                             } else {
                                 FacturaBIDTO dto = new FacturaBIDTO();
@@ -252,6 +285,12 @@ public class LanzadorFacturaClienteBean extends BasicBean {
                                 dto.setCodClienteHasta(clienteHasta);
                                 dto.setCodPeriodo(codPeriodo);
                                 dto.setIndFormapago(codFormaPago);
+
+                                if (codNumSerie != null) {
+                                    dto.setNumSerieBIDTO(new NumSerieBIDTO());
+                                    dto.getNumSerieBIDTO().setId(codNumSerie);
+                                }
+
                                 numFacturasExistentes = facturaBIBusiness.facturasProcesadas(dto);
                             }
 
@@ -305,26 +344,37 @@ public class LanzadorFacturaClienteBean extends BasicBean {
 
         try {
             if (simulacion) {
-                Long valor = 0l;
+                Long valor;
                 FacturaSimulacionBIDTO dto = new FacturaSimulacionBIDTO();
                 dto.setCodCliente(cliente);
                 dto.setCodClienteDesde(clienteDesde);
                 dto.setCodClienteHasta(clienteHasta);
                 dto.setCodPeriodo(codPeriodo);
                 dto.setIndFormapago(codFormaPago);
+
+                if (codNumSerie != null) {
+                    dto.setNumSerieBIDTO(new NumSerieBIDTO());
+                    dto.getNumSerieBIDTO().setId(codNumSerie);
+                }
+
                 valor = facturaSimulacionBIBusiness.facturasProcesadas(dto);
                 if (valor != null) {
                     numFacturasProcesadas = valor - numFacturasExistentes;
                 }
 
             } else {
-                Long valor = 0l;
+                Long valor;
                 FacturaBIDTO dto = new FacturaBIDTO();
                 dto.setCodCliente(cliente);
                 dto.setCodClienteDesde(clienteDesde);
                 dto.setCodClienteHasta(clienteHasta);
                 dto.setCodPeriodo(codPeriodo);
                 dto.setIndFormapago(codFormaPago);
+
+                if (codNumSerie != null) {
+                    dto.setNumSerieBIDTO(new NumSerieBIDTO());
+                    dto.getNumSerieBIDTO().setId(codNumSerie);
+                }
 
                 valor = facturaBIBusiness.facturasProcesadas(dto);
                 if (valor != null) {
@@ -358,6 +408,12 @@ public class LanzadorFacturaClienteBean extends BasicBean {
                     dtoFacturacion.setCodClienteHasta(clienteHasta);
                     dtoFacturacion.setCodPeriodo(codPeriodo);
                     dtoFacturacion.setIndFormapago(codFormaPago);
+
+                    if (codNumSerie != null) {
+                        dtoFacturacion.setNumSerieBIDTO(new NumSerieBIDTO());
+                        dtoFacturacion.getNumSerieBIDTO().setId(codNumSerie);
+                    }
+
                     dtoFacturacion = facturaSimulacionBIBusiness.totalesFacturas(dtoFacturacion);
                     if (dtoFacturacion != null) {
                         maxFactura = dtoFacturacion.getImporteMax();
@@ -377,6 +433,12 @@ public class LanzadorFacturaClienteBean extends BasicBean {
                             dtoFacturacionAnt.setCodClienteDesde(clienteDesde);
                             dtoFacturacionAnt.setCodClienteHasta(clienteHasta);
                             dtoFacturacionAnt.setIndFormapago(codFormaPago);
+
+                            if (codNumSerie != null) {
+                                dtoFacturacionAnt.setNumSerieBIDTO(new NumSerieBIDTO());
+                                dtoFacturacionAnt.getNumSerieBIDTO().setId(codNumSerie);
+                            }
+
                             dtoFacturacionAnt = facturaBIBusiness.totalesFacturas(dtoFacturacionAnt);
                             if (dtoFacturacionAnt != null) {
                                 maxFacturaAnt = dtoFacturacionAnt.getImporteMax();
@@ -394,6 +456,12 @@ public class LanzadorFacturaClienteBean extends BasicBean {
                     dtoFacturacion.setCodClienteHasta(clienteHasta);
                     dtoFacturacion.setCodPeriodo(codPeriodo);
                     dtoFacturacion.setIndFormapago(codFormaPago);
+
+                    if (codNumSerie != null) {
+                        dtoFacturacion.setNumSerieBIDTO(new NumSerieBIDTO());
+                        dtoFacturacion.getNumSerieBIDTO().setId(codNumSerie);
+                    }
+
                     dtoFacturacion = facturaBIBusiness.totalesFacturas(dtoFacturacion);
                     if (dtoFacturacion != null) {
                         maxFactura = dtoFacturacion.getImporteMax();
@@ -412,6 +480,12 @@ public class LanzadorFacturaClienteBean extends BasicBean {
                             dtoFacturacion.setCodClienteHasta(clienteHasta);
                             dtoFacturacion.setCodPeriodo(pold.getId());
                             dtoFacturacion.setIndFormapago(codFormaPago);
+
+                            if (codNumSerie != null) {
+                                dtoFacturacion.setNumSerieBIDTO(new NumSerieBIDTO());
+                                dtoFacturacion.getNumSerieBIDTO().setId(codNumSerie);
+                            }
+
                             dtoFacturacion = facturaBIBusiness.totalesFacturas(dtoFacturacion);
                             if (dtoFacturacion != null) {
                                 maxFacturaAnt = dtoFacturacion.getImporteMax();
@@ -455,6 +529,13 @@ public class LanzadorFacturaClienteBean extends BasicBean {
         factura.setCodClienteHasta(clienteHasta);
         factura.setFecEmision(fecha);
         factura.setIndPacobros(pasoCobro ? 1 : null);
+
+        if (codNumSerie != null) {
+            factura.setNumSerieBIDTO(new NumSerieBIDTO());
+            factura.getNumSerieBIDTO().setId(codNumSerie);
+        }
+
+        factura.setCodClienteFacturaGsParam(codClienteFacturaGsParam);
 
         iniEstadoFacturacion();
 
@@ -803,6 +884,46 @@ public class LanzadorFacturaClienteBean extends BasicBean {
 
     public void setProcesosDisabled(boolean procesosDisabled) {
         this.procesosDisabled = procesosDisabled;
+    }
+
+    public List<SelectItem> getNumSeries() {
+        return numSeries;
+    }
+
+    public void setNumSeries(List<SelectItem> numSeries) {
+        this.numSeries = numSeries;
+    }
+
+    public Long getCodNumSerie() {
+        return codNumSerie;
+    }
+
+    public void setCodNumSerie(Long codNumSerie) {
+        this.codNumSerie = codNumSerie;
+    }
+
+    public List<SelectItem> getClientesFacturasGsParam() {
+        return clientesFacturasGsParam;
+    }
+
+    public void setClientesFacturasGsParam(List<SelectItem> clientesFacturasGsParam) {
+        this.clientesFacturasGsParam = clientesFacturasGsParam;
+    }
+
+    public Long getCodClienteFacturaGsParam() {
+        return codClienteFacturaGsParam;
+    }
+
+    public void setCodClienteFacturaGsParam(Long codClienteFacturaGsParam) {
+        this.codClienteFacturaGsParam = codClienteFacturaGsParam;
+    }
+
+    public INumSerieBIBusiness getNumSerieBIBusiness() {
+        return numSerieBIBusiness;
+    }
+
+    public void setNumSerieBIBusiness(INumSerieBIBusiness numSerieBIBusiness) {
+        this.numSerieBIBusiness = numSerieBIBusiness;
     }
 
 }

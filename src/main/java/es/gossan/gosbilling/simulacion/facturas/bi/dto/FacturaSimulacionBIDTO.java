@@ -5,6 +5,7 @@ import java.util.Date;
 import es.gossan.core.dto.BasicDTO;
 import es.gossan.gosbilling.direccion.ge.dto.LocalidadGEDTO;
 import es.gossan.gosbilling.facturas.bi.dto.CatImpositivaBIDTO;
+import es.gossan.gosbilling.facturas.bi.dto.NumSerieBIDTO;
 
 public class FacturaSimulacionBIDTO extends BasicDTO {
 
@@ -71,6 +72,8 @@ public class FacturaSimulacionBIDTO extends BasicDTO {
     private Date fecEmisionHasta;
     private Date fecVencimientoDesde;
     private Date fecVencimientoHasta;
+
+    private NumSerieBIDTO numSerieBIDTO;
 
     public FacturaSimulacionBIDTO() {
     }
@@ -828,6 +831,14 @@ public class FacturaSimulacionBIDTO extends BasicDTO {
      */
     public void setIndCancelada(Long indCancelada) {
         this.indCancelada = indCancelada;
+    }
+
+    public NumSerieBIDTO getNumSerieBIDTO() {
+        return numSerieBIDTO;
+    }
+
+    public void setNumSerieBIDTO(NumSerieBIDTO numSerieBIDTO) {
+        this.numSerieBIDTO = numSerieBIDTO;
     }
 
 }

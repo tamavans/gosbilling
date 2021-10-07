@@ -101,6 +101,8 @@ public class FacturaBIDTO extends BasicDTO {
 
     private NumSerieBIDTO numSerieBIDTO;
 
+    private Long codClienteFacturaGsParam; // Especial para Avatel para facturar por las cuentas facturas de los cliente
+
     public FacturaBIDTO() {
     }
 
@@ -1083,6 +1085,14 @@ public class FacturaBIDTO extends BasicDTO {
 
     public void setNumSerieBIDTO(NumSerieBIDTO numSerieBIDTO) {
         this.numSerieBIDTO = numSerieBIDTO;
+    }
+
+    public Long getCodClienteFacturaGsParam() {
+        return codClienteFacturaGsParam;
+    }
+
+    public void setCodClienteFacturaGsParam(Long codClienteFacturaGsParam) {
+        this.codClienteFacturaGsParam = codClienteFacturaGsParam;
     }
 
 }
