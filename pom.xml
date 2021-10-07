@@ -1001,8 +1001,9 @@
                 
                 
                 <jdbc.default.url>jdbc:oracle:thin:@localhost:1521:xe</jdbc.default.url>
-                <jdbc.default.username>BILLING</jdbc.default.username> 
-                <jdbc.default.password>BILLING</jdbc.default.password> 
+                <jdbc.default.url>jdbc:oracle:thin:@localhost:1522:GNORTE</jdbc.default.url>
+                <jdbc.default.username>CENTRAL</jdbc.default.username> 
+                <jdbc.default.password>CENTRAL</jdbc.default.password> 
                 
                 
                 <securityDataSource>
@@ -6772,7 +6773,7 @@
                 <jdbc.dos.username>BILLING3</jdbc.dos.username>
                 <jdbc.dos.password>BILLING3</jdbc.dos.password>
 
-                <!-- CENTRAL -->
+                <!-- CENTRAL Mallorca -->
                 <jdbc.tres.username>CENTRAL</jdbc.tres.username>
                 <jdbc.tres.password>CENTRAL</jdbc.tres.password>
 
@@ -7275,7 +7276,7 @@
                 <jdbc.cinco.username>WWMADRIGUERAS</jdbc.cinco.username>
                 <jdbc.cinco.password>WWMADRIGUERAS_052021</jdbc.cinco.password>
                 
-                <!-- WEUROPE -->
+                <!-- WEUROPE WISP-->
                 <jdbc.seis.username>WEUROPE</jdbc.seis.username>
                 <jdbc.seis.password>WEUROPE_052021</jdbc.seis.password>
                 

@@ -1867,16 +1867,6 @@
        <property name="actionAteneaSubscriberBusiness"           ref="actionAteneaSubscriberBusiness" />
     </bean>
     
-     
-<!--     <bean class="es.gossan.gosbilling.abonado.cc.bean.atenea.RetryCreateLineAtenea" id="retryCreateLineAtenea" init-method="init"  scope="prototype"> -->
-<!--        <property name="clienteCCBusiness"               ref="clienteCCBusiness" /> -->
-<!--        <property name="abonadosCCBusiness"              ref="abonadosCCBusiness" /> -->
-<!--        <property name="abonadoAtributoCCBusiness"       ref="abonadoAtributoCCBusiness" /> -->
-<!--        <property name="retryCreateLineAteneaBusiness"   ref="retryCreateLineAteneaBusiness" /> -->
-<!--        <property name="paisGEBusiness"                  ref="paisGEBusiness" /> -->
-<!--        <property name="serviciosAteneaPRBusiness"       ref="serviciosAteneaPRBusiness" /> -->
-<!--        <property name="paqueteServicioMKBusiness"       ref="paqueteServicioMKBusiness" /> -->
-<!--     </bean> -->
     
     <bean class="es.gossan.gosbilling.abonado.cc.bean.atenea.AdditionalBonusBean" id="additionalBonusBean" init-method="init" scope="view">
         <property name="contractAdditionalBonusBusiness"    ref="contractAdditionalBonusBusiness" />
