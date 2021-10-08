@@ -79,22 +79,27 @@ public class RetryCreateLineAteneaBusinessImpl implements RetryCreateLineAteneaB
 
         if (subscriber.getCodAbonadoPadre() != null) {
 
-            AbonadoAtributoCCDTO subscriberIDOrden = abonadoAtributoCCBusiness
-                    .findById(new AbonadoAtributoCCDTO(new AbonadosCCDTO(subscriber.getId()), new AtributosDTO(Constantes.ATRIBUTO_MOVIL_ORDEN_ID)));
-            AbonadoAtributoCCDTO fatherIDOrden = abonadoAtributoCCBusiness.findById(new AbonadoAtributoCCDTO(
-                    new AbonadosCCDTO(subscriber.getCodAbonadoPadre()), new AtributosDTO(Constantes.ATRIBUTO_MOVIL_ORDEN_ID)));
+            AbonadosCCDTO subscriberFather = abonadosCCBusiness.getMinimalById(new AbonadosCCDTO(subscriber.getCodAbonadoPadre()));
 
-            if (subscriberIDOrden != null && fatherIDOrden != null
-                    && StringUtils.equalsIgnoreCase(subscriberIDOrden.getValue(), fatherIDOrden.getValue())) {
-                AbonadosCCDTO subscriberFather = abonadosCCBusiness.getMinimalById(new AbonadosCCDTO(subscriber.getCodAbonadoPadre()));
-                if (subscriberFather.getFecInstalacion() != null) {
-                    modeAddtionalLine = true;
-                    fatherMsisdn = subscriberFather.getTxtTerminal();
-                } else {
+            if (UtilsEnum.instance.esTelefonoMovil(subscriberFather.getTxtTerminal())) {
+                modeAddtionalLine = true;
+                fatherMsisdn = subscriberFather.getTxtTerminal();
+
+                AbonadoAtributoCCDTO subscriberIDOrden = abonadoAtributoCCBusiness.findById(
+                        new AbonadoAtributoCCDTO(new AbonadosCCDTO(subscriber.getId()), new AtributosDTO(Constantes.ATRIBUTO_MOVIL_ORDEN_ID)));
+                AbonadoAtributoCCDTO fatherIDOrden = abonadoAtributoCCBusiness.findById(new AbonadoAtributoCCDTO(
+                        new AbonadosCCDTO(subscriber.getCodAbonadoPadre()), new AtributosDTO(Constantes.ATRIBUTO_MOVIL_ORDEN_ID)));
+
+                // si no está instalado y tiene el mismo orden id, enviamos padre e hijos.
+                if (subscriberIDOrden != null && fatherIDOrden != null
+                        && StringUtils.equalsIgnoreCase(subscriberIDOrden.getValue(), fatherIDOrden.getValue())
+                        && subscriberFather.getFecInstalacion() == null) {
                     subscriber = subscriberFather;
+                    modeAddtionalLine = false;
                 }
             }
         }
+
         subscriber.setSubscribersChild(abonadosCCBusiness.getChilds(new AbonadosCCDTO(subscriber.getId())));
         subscriber.setAtributos(abonadoAtributoCCBusiness.find(new AbonadoAtributoCCDTO(new AbonadosCCDTO(subscriber.getId()))));
         if (subscriber.getSubscribersChild() != null)

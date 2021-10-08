@@ -154,7 +154,7 @@ public class AteneaLineMobileAction implements Serializable {
             Optional<AbonadoAtributoCCDTO> orderId = getAttributeSubscrbier(subscriber, Constantes.ATRIBUTO_MOVIL_ORDEN_ID);
             for (AbonadosCCDTO child : list) {
                 if (child.getCodAbonadoPadre() != null && child.getCodAbonadoPadre().equals(subscriber.getId())
-                        || orderId.isPresent() && hasSameOrderId(child, orderId.get().getValue())) {
+                        || orderId.isPresent() && hasSameOrderId(child, orderId.get().getValue()) && child.getFecInstalacion() == null) {
                     child.setFecBaja(new Date());
                 }
             }
@@ -326,8 +326,7 @@ public class AteneaLineMobileAction implements Serializable {
 
     public boolean isMigrable() {
         AbonadosCCDTO subscriber = getSubscriberFromContext(FacesContext.getCurrentInstance());
-        return subscriber.getFecBaja() == null && subscriber.getFecInstalacion() != null
-                && !subscriber.getFecInstalacion().after(new Date())
+        return subscriber.getFecBaja() == null && subscriber.getFecInstalacion() != null && !subscriber.getFecInstalacion().after(new Date())
                 && UtilsEnum.instance.esTelefonoMovil(subscriber.getTxtTerminal()) && !isProvisionAtenea(subscriber)
                 && (subscriber.getLockStatus() == null || subscriber.getLockStatus().intValue() == 0);
     }

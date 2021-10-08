@@ -1001,9 +1001,14 @@
                 
                 
                 <jdbc.default.url>jdbc:oracle:thin:@localhost:1521:xe</jdbc.default.url>
+                <jdbc.default.username>BILLING</jdbc.default.username> 
+                <jdbc.default.password>BILLING</jdbc.default.password> 
+
+                <!-- 
                 <jdbc.default.url>jdbc:oracle:thin:@localhost:1522:GNORTE</jdbc.default.url>
                 <jdbc.default.username>CENTRAL</jdbc.default.username> 
                 <jdbc.default.password>CENTRAL</jdbc.default.password> 
+                 -->
                 
                 
                 <securityDataSource>
