@@ -794,6 +794,7 @@
         <property name="ivOrdenesCCBusiness"    ref="ivOrdenesCCBusiness" />
         <property name="clientesBIBusiness"     ref="clientesBIBusiness" />
         <property name="periodosBIBusiness"     ref="periodosBIBusiness" />
+        <property name="messageMQBusiness"     	ref="messageMQBusiness" />
     </bean>
     
     

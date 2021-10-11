@@ -28,6 +28,10 @@ import es.gossan.gosbilling.facturas.bi.dto.CiclosBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.ClientesBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.PeriodosBIDTO;
 import es.gossan.gosbilling.facturas.bi.mapper.CargosBIMapper;
+import es.gossan.gosbilling.integration.mq.business.IMessageMQBusiness;
+import es.gossan.gosbilling.integration.mq.dto.ConstantesMQ;
+import es.gossan.gosbilling.integration.mq.dto.MessageMQDTO;
+import es.gossan.gosbilling.integration.mq.dto.QueueMQDTO;
 import es.gossan.gosbilling.log.cc.business.ILogCCBusiness;
 import es.gossan.gosbilling.log.cc.business.LogCCBusiness;
 import es.gossan.gosbilling.log.cc.dto.LogCCDTO;
@@ -44,6 +48,7 @@ public class CargosBIBusiness extends AdapterBasicBusiness<CargosBIDTO, CargosBI
     private IIVOrdenesCCBusiness ivOrdenesCCBusiness;
     private IClientesBIBusiness clientesBIBusiness;
     private IPeriodosBIBusiness periodosBIBusiness;
+    private IMessageMQBusiness messageMQBusiness;
 
     @Override
     public void init() {
@@ -171,6 +176,7 @@ public class CargosBIBusiness extends AdapterBasicBusiness<CargosBIDTO, CargosBI
             ivOrdenesCCBusiness.create(orden);
         }
 
+        createMessage(dto, ConstantesMQ.Queues.CREAR_CARGO_EXTRA);
     }
 
     @Override
@@ -196,6 +202,8 @@ public class CargosBIBusiness extends AdapterBasicBusiness<CargosBIDTO, CargosBI
         if (dto.getConcepto() != null && StringUtils.isBlank(dto.getTxtConcepto())) {
             dto.setTxtConcepto(dto.getConcepto().getName());
         }
+
+        createMessage(dto, ConstantesMQ.Queues.EDITAR_CARGO_EXTRA);
     }
 
     @Override
@@ -238,6 +246,7 @@ public class CargosBIBusiness extends AdapterBasicBusiness<CargosBIDTO, CargosBI
             ivOrdenesCCBusiness.create(orden);
         }
 
+        createMessage(dto, ConstantesMQ.Queues.ELIMINAR_CARGO_EXTRA);
     }
 
     @Override
@@ -274,6 +283,14 @@ public class CargosBIBusiness extends AdapterBasicBusiness<CargosBIDTO, CargosBI
                 create(dto);
             }
         }
+    }
+
+    private void createMessage(CargosBIDTO dto, Long queue) throws BusinessException, RuleException {
+        messageMQBusiness.create(new MessageMQDTO(getBodyMessage(dto), new QueueMQDTO(queue)));
+    }
+
+    private String getBodyMessage(CargosBIDTO dto) {
+        return String.format("{\"%s\": %d}", ConstantesMQ.AttributesJSON.COD_EJECUCION, dto.getId());
     }
 
     /**
@@ -320,6 +337,14 @@ public class CargosBIBusiness extends AdapterBasicBusiness<CargosBIDTO, CargosBI
 
     public void setPeriodosBIBusiness(IPeriodosBIBusiness periodosBIBusiness) {
         this.periodosBIBusiness = periodosBIBusiness;
+    }
+
+    public IMessageMQBusiness getMessageMQBusiness() {
+        return messageMQBusiness;
+    }
+
+    public void setMessageMQBusiness(IMessageMQBusiness messageMQBusiness) {
+        this.messageMQBusiness = messageMQBusiness;
     }
 
 }

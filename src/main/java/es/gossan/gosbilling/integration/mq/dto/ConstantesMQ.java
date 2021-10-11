@@ -28,6 +28,10 @@ public abstract class ConstantesMQ {
         public static final long PAGO = 23l;
         public static final long PAGO_MANUAL_PAYMEFY = 24l;
         public static final long PASO_A_COBROS = 25l;
+        public static final long DIARIA = 26l;
+        public static final long CREAR_CARGO_EXTRA = 27l;
+        public static final long EDITAR_CARGO_EXTRA = 28l;
+        public static final long ELIMINAR_CARGO_EXTRA = 29l;
 
         public static final long MASMOVIL_LINEA_MOVIL_NUEVA = 100l;
 
@@ -42,6 +46,7 @@ public abstract class ConstantesMQ {
         public static final String COD_CONTRATO = "codContrato";
         public static final String COD_CLIENTE = "codCliente";
         public static final String NUM_FACTINTERNO = "numFactInterno";
+        public static final String COD_EJECUCION = "codEjecucion";
     }
 
 }
