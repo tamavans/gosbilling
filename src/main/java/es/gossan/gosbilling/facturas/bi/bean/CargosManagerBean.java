@@ -22,6 +22,7 @@ import es.gossan.core.jsf.utils.AttributeEnum;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.jsf.utils.StaticRed;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
+import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.core.utils.bean.CallBackAction;
 import es.gossan.gosbilling.almacen.cc.bean.IVArticulosSearchComponent;
@@ -68,6 +69,7 @@ public class CargosManagerBean extends BasicBean {
     private Map<Long, PeriodosBIDTO> cachePeriodos = null;
     private List<CargosBIDTO> eliminar;
     private List<CargosBIDTO> cargos;
+    private Map<Long, CargosBIDTO> cargosOriginales;
     private CargosBIDTO selected;
     private boolean showDeshacer;
     // Actualiza el elemento del listado
@@ -121,18 +123,8 @@ public class CargosManagerBean extends BasicBean {
                 periodos = null;
 
                 filtroPeriodos = null;
-                CargosBIDTO filtroCargo = new CargosBIDTO();
-                filtroCargo.setCodCliente(cliente.getId());
-                filtroCargo.setCodAbonado(codAbonado);
-                cargos = cargosBIBusiness.find(filtroCargo);
-                if (cargos != null && !cargos.isEmpty()) {
-                    for (CargosBIDTO item : cargos) {
-                        if (StringUtils.isBlank(item.getTxtConcepto())) {
-                            item.setTxtConcepto(item.getConcepto().getName());
-                        }
-                    }
-                }
-                filtroCargo = null;
+
+                loadCargos();
 
             } catch (BusinessException e) {
                 cliente = null;
@@ -171,6 +163,44 @@ public class CargosManagerBean extends BasicBean {
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                     UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_RECURSO_NO_ENCONTRADO)));
         }
+    }
+
+    private void loadCargos() throws BusinessException, RuleException {
+        cargosOriginales = new HashMap<>();
+        CargosBIDTO filtroCargo = new CargosBIDTO();
+        filtroCargo.setCodCliente(cliente.getId());
+        filtroCargo.setCodAbonado(codAbonado);
+        cargos = cargosBIBusiness.find(filtroCargo);
+        if (cargos != null && !cargos.isEmpty()) {
+            for (CargosBIDTO item : cargos) {
+                if (StringUtils.isBlank(item.getTxtConcepto())) {
+                    item.setTxtConcepto(item.getConcepto().getName());
+                }
+
+                cargosOriginales.put(item.getId(), UtilsEnum.instance.clone(item));
+            }
+        }
+    }
+
+    private boolean cargoModificado(CargosBIDTO cargo) {
+        CargosBIDTO cargoOriginal = cargosOriginales.get(cargo.getId());
+
+        if (!cargo.getPeriodo().getId().equals(cargoOriginal.getPeriodo().getId()))
+            return true;
+
+        if (cargo.getFecCargos().compareTo(cargoOriginal.getFecCargos()) != 0)
+            return true;
+
+        if (!cargo.getConcepto().getId().equals(cargoOriginal.getConcepto().getId()))
+            return true;
+
+        if (!cargo.getImpCargo().equals(cargoOriginal.getImpCargo()))
+            return true;
+
+        if (!cargo.getTxtConcepto().equals(cargoOriginal.getTxtConcepto()))
+            return true;
+
+        return !cargo.getNumUnidades().equals(cargoOriginal.getNumUnidades());
     }
 
     private ClienteCCDTO processRequest() {
@@ -324,7 +354,8 @@ public class CargosManagerBean extends BasicBean {
                             item.setCodAbonado(codAbonado);
                         }
                         if (item.getId() != null) {
-                            cargosBIBusiness.modify(item);
+                            if (cargoModificado(item))
+                                cargosBIBusiness.modify(item);
                         } else {
                             cargosBIBusiness.create(item);
                         }
