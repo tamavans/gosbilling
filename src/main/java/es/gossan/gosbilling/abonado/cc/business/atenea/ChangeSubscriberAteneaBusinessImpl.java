@@ -203,7 +203,7 @@ public class ChangeSubscriberAteneaBusinessImpl implements ChangeSubscriberAtene
                     values.put("MSISDN Afectados: ", txtTerminals.toString());
 
                     try {
-                        clienteMailBusiness.sendMailAsync(mailConfig, values);
+                        clienteMailBusiness.sendMailAsync(mailConfig, data);
                     } catch (MailBusinessException e) {
                         logger.error(e.getMessage(), e);
                     }
