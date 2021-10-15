@@ -210,6 +210,12 @@
             <property name="paramGSBusiness" ref="paramGSBusiness" />
     </bean>
     
+    
+    <bean id="timeOutNotification" class="es.gossan.gosbilling.abonado.cc.business.atenea.TimeOutNotificationImpl" scope="prototype" init-method="init">
+        <property name="clienteMailBusiness"  ref="clienteMailBusiness" />
+        <property name="paramGSBusiness" ref="paramGSBusiness"/>
+    </bean>
+    
     <bean id="ivOrdenListaCCBusiness" class="es.gossan.gosbilling.almacen.cc.business.IVOrdenListaCCBusiness" 
              scope="prototype" init-method="init">
             <property name="dao" ref="ivOrdenListaCCDAO" />
@@ -358,6 +364,7 @@
     
     <bean id="createAteneaFactory" class="es.gossan.gosbilling.integration.atenea.CreateAteneaFactoryImpl"  scope="prototype">
         <property name="paramGSBusiness" ref="paramGSBusiness" />
+        <property name="timeOutNotification" ref="timeOutNotification"/>
     </bean>
     
     <bean id="abonadoObsCCBusiness" class="es.gossan.gosbilling.abonado.cc.business.AbonadoObsCCBusiness" 

@@ -12,6 +12,7 @@ import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 import es.gossan.it.atenea.AteneaServiceFactory;
 import es.gossan.it.atenea.AteneaServiceFactoryImpl;
+import es.gossan.it.atenea.ITimeOutNotification;
 import es.gossan.it.atenea.model.security.AutenticationData;
 
 public class CreateAteneaFactoryImpl implements CreateAteneaFactory {
@@ -22,6 +23,7 @@ public class CreateAteneaFactoryImpl implements CreateAteneaFactory {
     private static final long serialVersionUID = 6267284501701753740L;
     private static final Logger LOGGER = Logger.getLogger(CreateAteneaFactoryImpl.class);
     private IParamGSBusiness paramGSBusiness;
+    private ITimeOutNotification timeOutNotification;
 
     public Optional<AteneaServiceFactory> getInstance(Optional<DomainDTO> domain) throws BusinessException {
 
@@ -57,13 +59,17 @@ public class CreateAteneaFactoryImpl implements CreateAteneaFactory {
                 public void log(String message) {
                     LOGGER.info(String.format("[%s]: %s", profile, message));
                 }
-            }));
+            }), Optional.of(timeOutNotification));
         }
         return null;
     }
 
     public void setParamGSBusiness(IParamGSBusiness paramGSBusiness) {
         this.paramGSBusiness = paramGSBusiness;
+    }
+
+    public void setTimeOutNotification(ITimeOutNotification timeOutNotification) {
+        this.timeOutNotification = timeOutNotification;
     }
 
 }

@@ -1,6 +1,5 @@
 package es.gossan.gosbilling.abonado.cc.business.atenea;
 
-import java.net.SocketTimeoutException;
 import java.util.Optional;
 
 import org.apache.commons.lang3.StringUtils;
@@ -108,7 +107,6 @@ public class CreateSubscriberAteneaBusinessImpl implements CreateSubscriberAtene
 
     private ResponseTransaction sendAteneaLine(CreateLineService ateneaCreateServiceLine, CreateSubscriberLine ateneaLine) throws RuleException {
         ResponseTransaction transaction = null;
-        boolean obtenemosTimeout = false;
         try {
             if (ateneaLine instanceof CreateLine) {
                 transaction = ateneaCreateServiceLine.create((CreateLine) ateneaLine);
@@ -116,15 +114,10 @@ public class CreateSubscriberAteneaBusinessImpl implements CreateSubscriberAtene
                 transaction = ateneaCreateServiceLine.createAdditionalLine((CreateAdditionalLine) ateneaLine);
             }
         } catch (AteneaDataException e) {
-
-            if (e.getCause() instanceof SocketTimeoutException) {
-                obtenemosTimeout = true;
-            } else {
-                throw new RuleException(e.getMessage(), e);
-            }
+            throw new RuleException(e.getMessage(), e);
 
         }
-        if (!obtenemosTimeout && (transaction == null || StringUtils.isBlank(transaction.getTransactionId()))) {
+        if ((transaction == null || StringUtils.isBlank(transaction.getTransactionId()))) {
             throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGES_ATENEA_NOT_AVAILABLE));
         }
         return transaction;
@@ -132,7 +125,7 @@ public class CreateSubscriberAteneaBusinessImpl implements CreateSubscriberAtene
 
     private void updateTransactionInfo(AbonadosCCDTO subscriber, ResponseTransaction transaction) throws BusinessException, RuleException {
 
-        String transactionId = (transaction != null) ? transaction.getTransactionId() : "0"; // Asignamos 0 en caso de obtener TimeOut en ATENEA
+        String transactionId = transaction.getTransactionId();
 
         abonadoAtributoCCBusiness.persistir(new AbonadoAtributoCCDTO(subscriber.getId(), Constantes.ATRIBUTO_MOVIL_ORDEN_ID, transactionId));
 
