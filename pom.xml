@@ -1792,7 +1792,7 @@
                             <![CDATA[
                                 <task:scheduled-tasks>
                                     <task:scheduled ref="gosLuceneBusiness" method="indexar" cron="0 5 4 * * ?" />
-                                    <task:scheduled ref="procesoAvanzarIncidenciasAutomatico" method="doTaskNow" cron="0 2 0 * * ?" />
+                                    <task:scheduled ref="procesoAvanzarIncidenciasAutomatico" method="doTaskNow" cron="15 0 0 * * ?" />
                                 </task:scheduled-tasks>
                             ]]>
                 </goss.app.scheduled.tasks>
@@ -1837,6 +1837,16 @@
                 <goss.app.cliente.email.from>facturacion@telecanal2.net</goss.app.cliente.email.from>
                 <goss.app.cliente.email.from.name>TELECANAL 2 BLANCA S.L.</goss.app.cliente.email.from.name>
                 <goss.app.cliente.email.reply>facturacion@telecanal2.net</goss.app.cliente.email.reply>
+
+<goss.app.scheduled.tasks>
+            <![CDATA[
+                <task:scheduled-tasks>
+                    <task:scheduled ref="gosLuceneBusiness" method="indexar" cron="0 5 4 * * ?" />
+                            <task:scheduled ref="envioAlarmasRADE" method="run" cron="0 0 */1 * * ?" />
+                            <task:scheduled ref="procesoAvanzarIncidenciasAutomatico" method="doTaskNow" cron="15 0 0 * * ?" />
+                </task:scheduled-tasks>
+            ]]>
+</goss.app.scheduled.tasks>
 
             </properties>
         </profile>
@@ -1993,6 +2003,16 @@
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cuervo_ctv.png</goss.app.logo.default>
 
+<goss.app.scheduled.tasks>
+            <![CDATA[
+                <task:scheduled-tasks>
+                    <task:scheduled ref="gosLuceneBusiness" method="indexar" cron="0 5 4 * * ?" />
+                            <task:scheduled ref="envioAlarmasRADE" method="run" cron="0 0 */1 * * ?" />
+                            <task:scheduled ref="procesoAvanzarIncidenciasAutomatico" method="doTaskNow" cron="15 0 0 * * ?" />
+                </task:scheduled-tasks>
+            ]]>
+</goss.app.scheduled.tasks>
+
             </properties>
         </profile>
 
@@ -2024,6 +2044,16 @@
 
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/rute_telelocal.jpg</goss.app.logo.default>
+
+<goss.app.scheduled.tasks>
+            <![CDATA[
+                <task:scheduled-tasks>
+                    <task:scheduled ref="gosLuceneBusiness" method="indexar" cron="0 5 4 * * ?" />
+                            <task:scheduled ref="envioAlarmasRADE" method="run" cron="0 0 */1 * * ?" />
+                            <task:scheduled ref="procesoAvanzarIncidenciasAutomatico" method="doTaskNow" cron="15 0 0 * * ?" />
+                </task:scheduled-tasks>
+            ]]>
+</goss.app.scheduled.tasks>
 
             </properties>
         </profile>
@@ -2067,6 +2097,17 @@
                 <goss.app.cliente.email.from>facturacion@sierrasur.es</goss.app.cliente.email.from>
                 <goss.app.cliente.email.from.name>ELECTRO IMTEL PINEDA , S.L.</goss.app.cliente.email.from.name>
                 <goss.app.cliente.email.reply>facturacion@sierrasur.es</goss.app.cliente.email.reply>
+
+<goss.app.scheduled.tasks>
+            <![CDATA[
+                <task:scheduled-tasks>
+                    <task:scheduled ref="gosLuceneBusiness" method="indexar" cron="0 5 4 * * ?" />
+                            <task:scheduled ref="envioAlarmasRADE" method="run" cron="0 0 */1 * * ?" />
+                            <task:scheduled ref="procesoAvanzarIncidenciasAutomatico" method="doTaskNow" cron="15 0 0 * * ?" />
+                </task:scheduled-tasks>
+            ]]>
+</goss.app.scheduled.tasks>
+
             </properties>
         </profile>
 
@@ -2217,6 +2258,16 @@
                 <goss.app.cliente.email.from>facturacion@telejumilla.com</goss.app.cliente.email.from>
                 <goss.app.cliente.email.from.name>Telecable Jumilla</goss.app.cliente.email.from.name>
                 <goss.app.cliente.email.reply>facturacion@telejumilla.com</goss.app.cliente.email.reply>
+
+<goss.app.scheduled.tasks>
+            <![CDATA[
+                <task:scheduled-tasks>
+                    <task:scheduled ref="gosLuceneBusiness" method="indexar" cron="0 5 4 * * ?" />
+                            <task:scheduled ref="envioAlarmasRADE" method="run" cron="0 0 */1 * * ?" />
+                            <task:scheduled ref="procesoAvanzarIncidenciasAutomatico" method="doTaskNow" cron="15 0 0 * * ?" />
+                </task:scheduled-tasks>
+            ]]>
+</goss.app.scheduled.tasks>
 
                 
             </properties>
@@ -2728,7 +2779,7 @@
                         <task:scheduled-tasks>
                             <task:scheduled ref="gosLuceneBusiness" method="indexar" cron="0 5 4 * * ?" />
                             <task:scheduled ref="envioAlarmasRADE" method="run" cron="0 0 */1 * * ?" />
-                                    <task:scheduled ref="procesoAvanzarIncidenciasAutomatico" method="doTaskNow" cron="0 2 0 * * ?" />
+                                    <task:scheduled ref="procesoAvanzarIncidenciasAutomatico" method="doTaskNow" cron="15 0 0 * * ?" />
                         </task:scheduled-tasks>
                     ]]>
                 </goss.app.scheduled.tasks>
@@ -3351,6 +3402,16 @@
                     /> <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" 
                     /> </bean> ]]> </sqlSession.cinco> -->
 
+<goss.app.scheduled.tasks>
+            <![CDATA[
+                <task:scheduled-tasks>
+                    <task:scheduled ref="gosLuceneBusiness" method="indexar" cron="0 5 4 * * ?" />
+                            <task:scheduled ref="envioAlarmasRADE" method="run" cron="0 0 */1 * * ?" />
+                            <task:scheduled ref="procesoAvanzarIncidenciasAutomatico" method="doTaskNow" cron="15 0 0 * * ?" />
+                </task:scheduled-tasks>
+            ]]>
+</goss.app.scheduled.tasks>
+
             </properties>
         </profile>
 
@@ -3646,6 +3707,17 @@
                         </bean>
                     ]]>
                 </sqlSession.uno>
+
+<goss.app.scheduled.tasks>
+            <![CDATA[
+                <task:scheduled-tasks>
+                    <task:scheduled ref="gosLuceneBusiness" method="indexar" cron="0 5 4 * * ?" />
+                            <task:scheduled ref="envioAlarmasRADE" method="run" cron="0 0 */1 * * ?" />
+                            <task:scheduled ref="procesoAvanzarIncidenciasAutomatico" method="doTaskNow" cron="15 0 0 * * ?" />
+                </task:scheduled-tasks>
+            ]]>
+</goss.app.scheduled.tasks>
+
             </properties>
         </profile>
 
@@ -4125,6 +4197,17 @@
                         </bean>
                     ]]>
                 </datasource.uno>
+
+<goss.app.scheduled.tasks>
+            <![CDATA[
+                <task:scheduled-tasks>
+                    <task:scheduled ref="gosLuceneBusiness" method="indexar" cron="0 5 4 * * ?" />
+                            <task:scheduled ref="envioAlarmasRADE" method="run" cron="0 0 */1 * * ?" />
+                            <task:scheduled ref="procesoAvanzarIncidenciasAutomatico" method="doTaskNow" cron="15 0 0 * * ?" />
+                </task:scheduled-tasks>
+            ]]>
+</goss.app.scheduled.tasks>
+
             </properties>
         </profile>
 
@@ -4200,6 +4283,16 @@
                 <goss.app.context.mail.from>gossan@telealhama.com</goss.app.context.mail.from>
                 <goss.app.email.usr>facturacion@telealhama.com</goss.app.email.usr>
                 <goss.app.email.pass><![CDATA[elgato24]]></goss.app.email.pass>
+
+<goss.app.scheduled.tasks>
+            <![CDATA[
+                <task:scheduled-tasks>
+                    <task:scheduled ref="gosLuceneBusiness" method="indexar" cron="0 5 4 * * ?" />
+                            <task:scheduled ref="envioAlarmasRADE" method="run" cron="0 0 */1 * * ?" />
+                            <task:scheduled ref="procesoAvanzarIncidenciasAutomatico" method="doTaskNow" cron="15 0 0 * * ?" />
+                </task:scheduled-tasks>
+            ]]>
+</goss.app.scheduled.tasks>
 
             </properties>
         </profile>
@@ -4747,6 +4840,16 @@
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
 
+<goss.app.scheduled.tasks>
+            <![CDATA[
+                <task:scheduled-tasks>
+                    <task:scheduled ref="gosLuceneBusiness" method="indexar" cron="0 5 4 * * ?" />
+                            <task:scheduled ref="envioAlarmasRADE" method="run" cron="0 0 */1 * * ?" />
+                            <task:scheduled ref="procesoAvanzarIncidenciasAutomatico" method="doTaskNow" cron="15 0 0 * * ?" />
+                </task:scheduled-tasks>
+            ]]>
+</goss.app.scheduled.tasks>
+
             </properties>
         </profile>
 
@@ -4899,6 +5002,17 @@
                 <goss.app.cliente.email.from>facturacion@electrovideotv.com</goss.app.cliente.email.from>
                 <goss.app.cliente.email.from.name>ELECTROVIDEO VELEZ S.A.</goss.app.cliente.email.from.name>
                 <goss.app.cliente.email.reply>facturacion@electrovideotv.com</goss.app.cliente.email.reply>
+
+<goss.app.scheduled.tasks>
+            <![CDATA[
+                <task:scheduled-tasks>
+                    <task:scheduled ref="gosLuceneBusiness" method="indexar" cron="0 5 4 * * ?" />
+                            <task:scheduled ref="envioAlarmasRADE" method="run" cron="0 0 */1 * * ?" />
+                            <task:scheduled ref="procesoAvanzarIncidenciasAutomatico" method="doTaskNow" cron="15 0 0 * * ?" />
+                </task:scheduled-tasks>
+            ]]>
+</goss.app.scheduled.tasks>
+
             </properties>
         </profile>
 
@@ -5367,6 +5481,16 @@
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
 
+<goss.app.scheduled.tasks>
+            <![CDATA[
+                <task:scheduled-tasks>
+                    <task:scheduled ref="gosLuceneBusiness" method="indexar" cron="0 5 4 * * ?" />
+                            <task:scheduled ref="envioAlarmasRADE" method="run" cron="0 0 */1 * * ?" />
+                            <task:scheduled ref="procesoAvanzarIncidenciasAutomatico" method="doTaskNow" cron="15 0 0 * * ?" />
+                </task:scheduled-tasks>
+            ]]>
+</goss.app.scheduled.tasks>
+
                 
             </properties>
         </profile>
@@ -5726,6 +5850,16 @@
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
 
+<goss.app.scheduled.tasks>
+            <![CDATA[
+                <task:scheduled-tasks>
+                    <task:scheduled ref="gosLuceneBusiness" method="indexar" cron="0 5 4 * * ?" />
+                            <task:scheduled ref="envioAlarmasRADE" method="run" cron="0 0 */1 * * ?" />
+                            <task:scheduled ref="procesoAvanzarIncidenciasAutomatico" method="doTaskNow" cron="15 0 0 * * ?" />
+                </task:scheduled-tasks>
+            ]]>
+</goss.app.scheduled.tasks>
+
             </properties>
         </profile>
 
@@ -5864,6 +5998,17 @@
                         </bean>
                     ]]>
                 </sqlSession.dos>
+
+<goss.app.scheduled.tasks>
+            <![CDATA[
+                <task:scheduled-tasks>
+                    <task:scheduled ref="gosLuceneBusiness" method="indexar" cron="0 5 4 * * ?" />
+                            <task:scheduled ref="envioAlarmasRADE" method="run" cron="0 0 */1 * * ?" />
+                            <task:scheduled ref="procesoAvanzarIncidenciasAutomatico" method="doTaskNow" cron="15 0 0 * * ?" />
+                </task:scheduled-tasks>
+            ]]>
+</goss.app.scheduled.tasks>
+
             </properties>
         </profile>
 
@@ -5889,6 +6034,16 @@
 
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
+
+<goss.app.scheduled.tasks>
+            <![CDATA[
+                <task:scheduled-tasks>
+                    <task:scheduled ref="gosLuceneBusiness" method="indexar" cron="0 5 4 * * ?" />
+                            <task:scheduled ref="envioAlarmasRADE" method="run" cron="0 0 */1 * * ?" />
+                            <task:scheduled ref="procesoAvanzarIncidenciasAutomatico" method="doTaskNow" cron="15 0 0 * * ?" />
+                </task:scheduled-tasks>
+            ]]>
+</goss.app.scheduled.tasks>
 
             </properties>
         </profile>
@@ -7236,7 +7391,7 @@
                                 <task:scheduled-tasks>
                                     <task:scheduled ref="gosLuceneBusiness" method="indexar" cron="0 5 4 * * ?" />
                                     <task:scheduled ref="envioAlarmasRADE" method="run" cron="0 0 */1 * * ?" />
-                                    <task:scheduled ref="procesoAvanzarIncidenciasAutomatico" method="doTaskNow" cron="0 2 0 * * ?" />
+                                    <task:scheduled ref="procesoAvanzarIncidenciasAutomatico" method="doTaskNow" cron="15 0 0 * * ?" />
                                 </task:scheduled-tasks>
                             ]]>
                 </goss.app.scheduled.tasks>
@@ -7728,7 +7883,7 @@
                                 <task:scheduled-tasks>
                                     <task:scheduled ref="gosLuceneBusiness" method="indexar" cron="0 5 4 * * ?" />
                             <task:scheduled ref="envioAlarmasRADE" method="run" cron="0 0 */1 * * ?" />
-                            <task:scheduled ref="procesoAvanzarIncidenciasAutomatico" method="doTaskNow" cron="0 2 0 * * ?" />
+                            <task:scheduled ref="procesoAvanzarIncidenciasAutomatico" method="doTaskNow" cron="15 0 0 * * ?" />
                                 </task:scheduled-tasks>
                             ]]>
                 </goss.app.scheduled.tasks>
@@ -8086,7 +8241,7 @@
                                 <task:scheduled-tasks>
                                     <task:scheduled ref="gosLuceneBusiness" method="indexar" cron="0 5 4 * * ?" />
                                     <task:scheduled ref="envioAlarmasRADE" method="run" cron="0 0 */1 * * ?" />
-                                    <task:scheduled ref="procesoAvanzarIncidenciasAutomatico" method="doTaskNow" cron="0 2 0 * * ?" />
+                                    <task:scheduled ref="procesoAvanzarIncidenciasAutomatico" method="doTaskNow" cron="15 0 0 * * ?" />
                                 </task:scheduled-tasks>
                             ]]>
                 </goss.app.scheduled.tasks>
@@ -8264,6 +8419,17 @@
 
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
+
+<goss.app.scheduled.tasks>
+            <![CDATA[
+                <task:scheduled-tasks>
+                    <task:scheduled ref="gosLuceneBusiness" method="indexar" cron="0 5 4 * * ?" />
+                            <task:scheduled ref="envioAlarmasRADE" method="run" cron="0 0 */1 * * ?" />
+                            <task:scheduled ref="procesoAvanzarIncidenciasAutomatico" method="doTaskNow" cron="15 0 0 * * ?" />
+                </task:scheduled-tasks>
+            ]]>
+</goss.app.scheduled.tasks>
+
             </properties>
         </profile>
 
@@ -8494,6 +8660,17 @@
 
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
+
+<goss.app.scheduled.tasks>
+            <![CDATA[
+                <task:scheduled-tasks>
+                    <task:scheduled ref="gosLuceneBusiness" method="indexar" cron="0 5 4 * * ?" />
+                            <task:scheduled ref="envioAlarmasRADE" method="run" cron="0 0 */1 * * ?" />
+                            <task:scheduled ref="procesoAvanzarIncidenciasAutomatico" method="doTaskNow" cron="15 0 0 * * ?" />
+                </task:scheduled-tasks>
+            ]]>
+</goss.app.scheduled.tasks>
+
             </properties>
         </profile>
 
@@ -9241,6 +9418,17 @@
 
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
+
+<goss.app.scheduled.tasks>
+            <![CDATA[
+                <task:scheduled-tasks>
+                    <task:scheduled ref="gosLuceneBusiness" method="indexar" cron="0 5 4 * * ?" />
+                            <task:scheduled ref="envioAlarmasRADE" method="run" cron="0 0 */1 * * ?" />
+                            <task:scheduled ref="procesoAvanzarIncidenciasAutomatico" method="doTaskNow" cron="15 0 0 * * ?" />
+                </task:scheduled-tasks>
+            ]]>
+</goss.app.scheduled.tasks>
+
             </properties>
         </profile>
                 
@@ -10056,7 +10244,7 @@
                 <task:scheduled-tasks>
                     <task:scheduled ref="gosLuceneBusiness" method="indexar" cron="0 5 4 * * ?" />
                             <task:scheduled ref="envioAlarmasRADE" method="run" cron="0 0 */1 * * ?" />
-                            <task:scheduled ref="procesoAvanzarIncidenciasAutomatico" method="doTaskNow" cron="0 2 0 * * ?" />
+                            <task:scheduled ref="procesoAvanzarIncidenciasAutomatico" method="doTaskNow" cron="15 0 0 * * ?" />
                 </task:scheduled-tasks>
             ]]>
 </goss.app.scheduled.tasks>
@@ -10449,6 +10637,17 @@
 
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
+
+<goss.app.scheduled.tasks>
+            <![CDATA[
+                <task:scheduled-tasks>
+                    <task:scheduled ref="gosLuceneBusiness" method="indexar" cron="0 5 4 * * ?" />
+                            <task:scheduled ref="envioAlarmasRADE" method="run" cron="0 0 */1 * * ?" />
+                            <task:scheduled ref="procesoAvanzarIncidenciasAutomatico" method="doTaskNow" cron="15 0 0 * * ?" />
+                </task:scheduled-tasks>
+            ]]>
+</goss.app.scheduled.tasks>
+
             </properties>
         </profile>
         
@@ -10682,7 +10881,7 @@
                 <task:scheduled-tasks>
                     <task:scheduled ref="gosLuceneBusiness" method="indexar" cron="0 5 4 * * ?" />
                             <task:scheduled ref="envioAlarmasRADE" method="run" cron="0 0 */1 * * ?" />
-                            <task:scheduled ref="procesoAvanzarIncidenciasAutomatico" method="doTaskNow" cron="0 2 0 * * ?" />
+                            <task:scheduled ref="procesoAvanzarIncidenciasAutomatico" method="doTaskNow" cron="15 0 0 * * ?" />
                 </task:scheduled-tasks>
             ]]>
 </goss.app.scheduled.tasks>
