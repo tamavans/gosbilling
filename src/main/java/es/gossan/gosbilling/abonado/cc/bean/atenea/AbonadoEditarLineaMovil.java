@@ -118,7 +118,11 @@ public class AbonadoEditarLineaMovil implements Serializable {
         if (subscriber.getCodAbonadoPadre() != null && !instalado) {
             AbonadosCCDTO subscriberFather = abonadosCCBusiness.findById(new AbonadosCCDTO(subscriber.getCodAbonadoPadre()));
 
-            if (subscriberFather.getFecInstalacion() == null && isSharePackage(subscriberFather.getPaquete().getId())) {
+            AbonadoAtributoCCDTO orderId = getOrder(subscriber);
+            AbonadoAtributoCCDTO orderIdFather = getOrder(subscriberFather);
+
+            if (subscriberFather.getFecInstalacion() == null && isSharePackage(subscriberFather.getPaquete().getId()) && orderId != null
+                    && orderIdFather != null && StringUtils.equalsIgnoreCase(orderId.getValue(), orderIdFather.getValue())) {
                 subscriber = subscriberFather;
             }
         }
@@ -130,6 +134,7 @@ public class AbonadoEditarLineaMovil implements Serializable {
         }
 
         dismissDate = subscriber.getFecBaja();
+
         getAtributes(subscriber);
 
         packageOrigin = paquetesMKBusiness.findById(new PaquetesMKDTO(subscriber.getPaquete().getId()));
@@ -248,11 +253,11 @@ public class AbonadoEditarLineaMovil implements Serializable {
             for (AbonadosCCDTO child : childs) {
                 child = abonadosCCBusiness.findById(new AbonadosCCDTO(child.getId()));
                 getAtributes(child);
-                packageOrigin = paquetesMKBusiness.findById(new PaquetesMKDTO(child.getPaquete().getId()));
-                if (father == null) {
-                    father = getFatherRelPackages(child);
-                }
-                loadPackages(Optional.of(father));
+                // packageOrigin = paquetesMKBusiness.findById(new PaquetesMKDTO(child.getPaquete().getId()));
+                // if (father == null) {
+                // father = getFatherRelPackages(child);
+                // }
+                // loadPackages(Optional.of(father));
                 childOrderId = getOrder(child);
                 if (childOrderId != null && !StringUtils.isBlank(childOrderId.getValue()) && childOrderId.getValue().equals(orderId.getValue())) {
                     LineComponent line = new LineComponent(clienteFacturasCCBusiness, serviciosAteneaPRBusiness, service.get(),
