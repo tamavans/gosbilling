@@ -100,6 +100,7 @@ public class LineComponent implements Serializable {
     private int selectedTimeZones;
     private String selectedMailBox;
     private Long commercialId;
+    private List<Long> listSubscriberServicesId;
 
     /*
      * El valor por defecto deberá ser 1, esta campo vincula el abonado con la factura correspondiente de indicada en clientes_facturas. Será un valor
@@ -155,7 +156,7 @@ public class LineComponent implements Serializable {
         this.attributes = attributes;
         this.ateneaServiceFactory = ateneaServiceFactory;
         this.serviciosAteneaPRBusiness = serviciosAteneaPRBusiness;
-
+        this.listSubscriberServicesId = null;
         settingDefaultLine();
         settingDefaultProduct();
 
@@ -213,11 +214,22 @@ public class LineComponent implements Serializable {
         this.commercialList = commercialList;
         this.ateneaServiceFactory = ateneaServiceFactory;
         this.serviciosAteneaPRBusiness = serviciosAteneaPRBusiness;
-
+        this.listSubscriberServicesId = getServicesListID(subscriber);
         loadFromSubscriber(subscriber);
 
         configureAteneaServices();
 
+    }
+
+    private List<Long> getServicesListID(AbonadosCCDTO subscriber) {
+        if (subscriber != null && subscriber.getServicios() != null && !subscriber.getServicios().isEmpty()) {
+            List<Long> listServicesId = new ArrayList<Long>(subscriber.getServicios().size());
+            for (AbonadoServicioCCDTO servicio : subscriber.getServicios()) {
+                listServicesId.add(servicio.getServicio().getId());
+            }
+            return listServicesId;
+        }
+        return null;
     }
 
     private void loadFromSubscriber(AbonadosCCDTO subscriber) {
@@ -318,18 +330,19 @@ public class LineComponent implements Serializable {
     /**
      * 
      */
-    public void checkICCID() {
-
+    public boolean checkICCID() {
+        boolean isCorrect = true;
         if (line.getPortability() != null && line.getPortability().getIccidOrigin() != null
                 && isICCIDAvatel(line.getPortability().getIccidOrigin())) {
-
+            isCorrect = false;
             FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
                             UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CREATELINE_REQUIRED_NOT_ICCID_ORIGIN_VALID,
                                     (StringUtils.isBlank(line.getPortability().getIccidOrigin())) ? "" : line.getPortability().getIccidOrigin())));
 
         }
 
+        return isCorrect;
     }
 
     public boolean isICCIDAvatel(String ICCD) {
@@ -430,7 +443,14 @@ public class LineComponent implements Serializable {
 
             try {
 
-                allPackServices = paqueteServicioMKBusiness.find(new PaqueteServicioMKDTO(new PaquetesMKDTO(offerId)));
+                PaqueteServicioMKDTO paqueteServicioMkDto = new PaqueteServicioMKDTO(new PaquetesMKDTO(offerId));
+                paqueteServicioMkDto.setVigente(true);
+
+                if (listSubscriberServicesId != null && !listSubscriberServicesId.isEmpty()) {
+                    paqueteServicioMkDto.setListadoServiciosAbonado(listSubscriberServicesId);
+                }
+
+                allPackServices = paqueteServicioMKBusiness.find(paqueteServicioMkDto);
                 if (allPackServices != null) {
                     servicesAvailables = new ArrayList<>();
                     for (PaqueteServicioMKDTO packService : allPackServices) {
@@ -829,8 +849,7 @@ public class LineComponent implements Serializable {
 
     public boolean isValid() {
         FacesContext context = FacesContext.getCurrentInstance();
-
-        return LineComponenteValidation.validate(line, context) && validAttributes(context);
+        return LineComponenteValidation.validate(line, context) && validAttributes(context) && checkICCID();
     }
 
     private boolean validAttributes(FacesContext context) {

@@ -1,6 +1,7 @@
 package es.gossan.gosbilling.comercial.mk.dto;
 
 import java.util.Date;
+import java.util.List;
 
 import es.gossan.core.dto.BasicDTO;
 
@@ -50,6 +51,8 @@ public class PaqueteServicioMKDTO extends BasicDTO {
     private Boolean tiempoAplicacion;// true - siempre numCiclosAplicar = null; false- duarante ...
 
     private boolean vigente; // filtro para buscar los servicios vigente en la fecha actual, sólo si es true
+
+    private List<Long> listadoServiciosAbonado; // filtro para incluir los servicios activos aunque esten no vingentes
 
     /**
      * <p>
@@ -370,6 +373,14 @@ public class PaqueteServicioMKDTO extends BasicDTO {
 
     public void setIndSelected(Integer indSelected) {
         this.indSelected = indSelected;
+    }
+
+    public List<Long> getListadoServiciosAbonado() {
+        return listadoServiciosAbonado;
+    }
+
+    public void setListadoServiciosAbonado(List<Long> listadoServiciosAbonado) {
+        this.listadoServiciosAbonado = listadoServiciosAbonado;
     }
 
 }
