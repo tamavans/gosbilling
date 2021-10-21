@@ -11199,6 +11199,62 @@
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
             </properties>
         </profile>
+
+        <profile>
+            <id>aloracadiz</id>
+            <properties>
+                <jdbc.default.driverClassName>oracle.jdbc.OracleDriver</jdbc.default.driverClassName>
+                <jdbc.default.url>jdbc:oracle:thin:@localhost:1521:xe</jdbc.default.url>
+                <jdbc.default.username>TARIFA</jdbc.default.username>
+                <jdbc.default.password>TARIFA</jdbc.default.password>
+                <jdbc.uno.username>BARBATE</jdbc.uno.username>
+                <jdbc.uno.password>BARBATE</jdbc.uno.password>
+                <!-- # indica el numero de perfiles habilitados ademas del por defecto, 
+                    si pone un dos están default, uno y dos -->
+                <goss.app.perfiles.conexion.habilitados>1</goss.app.perfiles.conexion.habilitados>
+
+                <!-- Cliente -->
+                <goss.app.context.cliente.id>aloracadiz</goss.app.context.cliente.id>
+                <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
+
+                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
+                    por tanto se informa con la clave del messages.properties -->
+                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
+
+                <!-- Logos -->
+                <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
+                
+                <!-- datasources -->
+                
+                <datasource.uno>
+                    <![CDATA[
+                         <bean id="def_dataSourceUno" parent="baseDS" destroy-method="close">
+                            <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
+                            <property name="username" value="${spring.jdbc.uno.username}" />
+                            <property name="password" value="${spring.jdbc.uno.password}" />
+                        </bean>
+                        <bean id="txm01"
+                                class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
+                                lazy-init="false">
+                                <property name="dataSource" ref="def_dataSourceUno" />
+                        </bean>
+                    ]]>
+                </datasource.uno>
+                
+                <!-- sesion factories -->
+                
+                <sqlSession.uno>
+                    <![CDATA[
+                        <bean id="sqlSessionFactoryUno" class="org.mybatis.spring.SqlSessionFactoryBean">
+                            <property name="dataSource" ref="def_dataSourceUno" />
+                            <property name="mapperLocations" value="classpath:es/gossan/gosbilling/mappers/**/*.xml" />
+                            <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+                        </bean>
+                    ]]>
+                </sqlSession.uno>
+                
+            </properties>
+        </profile>
         
     </profiles>
 
