@@ -2,7 +2,7 @@ package es.gossan.gosbilling.provision.pr.dto;
 
 public enum PTVMovilServicioTipoEnum {
 
-    BONO_VOZ, BONO_DATOS, TARIFA;
+    BONO_VOZ, BONO_DATOS, TARIFA, BONO_EXTRA;
 
     private PTVMovilServicioTipoEnum() {
 

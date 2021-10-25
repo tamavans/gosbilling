@@ -20,13 +20,14 @@ import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.comercial.mk.business.IServiciosMKBusiness;
 import es.gossan.gosbilling.comercial.mk.dto.ServiciosMKDTO;
-import es.gossan.gosbilling.integration.ptv.business.PTVBusiness;
+import es.gossan.gosbilling.integration.ptv.movil.business.PTVMovilBusiness;
 import es.gossan.gosbilling.provision.pr.bean.dto.PantallaServicioPTVPRDTO;
 import es.gossan.gosbilling.provision.pr.business.IServicioPTVMovilPRBusiness;
 import es.gossan.gosbilling.provision.pr.dto.PTVMovilServicioTipoEnum;
 import es.gossan.gosbilling.provision.pr.dto.ServicioPTVMovilPRDTO;
-import es.gossan.it.telecom.ptv.model.GetBonosResponse;
-import es.gossan.it.telecom.ptv.model.GetTarifasResponse;
+import es.gossan.it.telecom.ptv.rest.movil.client.model.LineasGetBonusPtvResponse;
+import es.gossan.it.telecom.ptv.rest.movil.client.model.ObjetoModelo;
+import es.gossan.it.telecom.ptv.rest.movil.client.model.Tarifa;
 
 public class ServiciosPTVMovilBean extends BasicBean {
 
@@ -39,28 +40,26 @@ public class ServiciosPTVMovilBean extends BasicBean {
 
     private IServicioPTVMovilPRBusiness servicioPTVMovilPRBusiness;
     private IServiciosMKBusiness serviciosMKBusiness;
-    private PTVBusiness pTVBusiness;
+    private PTVMovilBusiness pTVMovilBusiness;
 
     private List<PantallaServicioPTVPRDTO> listPantallaServicioPTV = null;
     private PantallaServicioPTVPRDTO pantallaServicioPTVSelected = null;
 
     private List<ServiciosMKDTO> listServicio = null;
     private List<SelectItem> listTarifaPTV = null;
-    private List<SelectItem> listBonoVozPTV = null;
-    private List<SelectItem> listBonoDatosPTV = null;
+    private List<SelectItem> listBonoPTV = null;
 
     private Long codServicioSelected;
     private String codTarifaPTVSelected;
     private String codBonoVozPTVSelected;
     private String codBonoDatosPTVSelected;
+    private String codBonoExtraPTVSelected;
 
     private Map<Long, String> mapperTxtServicio = null;
     private Map<String, String> mapperTxtTarifaPTV = null;
-    private Map<String, String> mapperTxtBonoVozPTV = null;
-    private Map<String, String> mapperTxtBonoDatosPTV = null;
+    private Map<String, String> mapperTxtBonoPTV = null;
 
-    private Optional<List<GetTarifasResponse>> tarifas;
-    private Optional<List<GetBonosResponse>> bonos;
+    private Optional<LineasGetBonusPtvResponse> lineasGetBonusPtvResponse;
 
     @Override
     public void init() {
@@ -69,8 +68,7 @@ public class ServiciosPTVMovilBean extends BasicBean {
 
             cargarMapperTxtServicio();
 
-            tarifas = pTVBusiness.getTarifas();
-            bonos = pTVBusiness.getBonos();
+            lineasGetBonusPtvResponse = pTVMovilBusiness.getBonusPtv();
 
             cargarMappersTxtPTV();
 
@@ -109,21 +107,22 @@ public class ServiciosPTVMovilBean extends BasicBean {
 
     private void cargarMappersTxtPTV() {
         mapperTxtTarifaPTV = new HashMap<>();
-        mapperTxtBonoVozPTV = new HashMap<>();
-        mapperTxtBonoDatosPTV = new HashMap<>();
+        mapperTxtBonoPTV = new HashMap<>();
 
-        if (tarifas.isPresent()) {
-            for (GetTarifasResponse iGetTarifasResponse : tarifas.get()) {
-                mapperTxtTarifaPTV.put(iGetTarifasResponse.getDescripcion(), iGetTarifasResponse.getNombre());
+        if (lineasGetBonusPtvResponse.isPresent()) {
+            if (lineasGetBonusPtvResponse.get().getDetalleTarifas() != null
+                    && lineasGetBonusPtvResponse.get().getDetalleTarifas().getTarifa() != null) {
+
+                for (Tarifa iTarifa : lineasGetBonusPtvResponse.get().getDetalleTarifas().getTarifa()) {
+                    mapperTxtTarifaPTV.put(iTarifa.getDescripcion().split("@")[0].trim(), iTarifa.getDescripcion().split("@")[0].trim());
+                }
             }
-        }
 
-        if (bonos.isPresent()) {
-            for (GetBonosResponse iGetBonosResponse : bonos.get()) {
-                if (iGetBonosResponse.getTipoBono().equals("voz")) {
-                    mapperTxtBonoVozPTV.put(iGetBonosResponse.getCodigoBono(), iGetBonosResponse.getNombreBono());
-                } else if (iGetBonosResponse.getTipoBono().equals("datos")) {
-                    mapperTxtBonoDatosPTV.put(iGetBonosResponse.getCodigoBono(), iGetBonosResponse.getNombreBono());
+            if (lineasGetBonusPtvResponse.get().getDetalleBonos() != null
+                    && lineasGetBonusPtvResponse.get().getDetalleBonos().getObjetoModelo() != null) {
+
+                for (ObjetoModelo iObjectoModelo : lineasGetBonusPtvResponse.get().getDetalleBonos().getObjetoModelo()) {
+                    mapperTxtBonoPTV.put(iObjectoModelo.getDescripcion().split("@")[0].trim(), iObjectoModelo.getDescripcion().split("@")[0].trim());
                 }
             }
         }
@@ -137,15 +136,15 @@ public class ServiciosPTVMovilBean extends BasicBean {
     }
 
     private String txtPTV(ServicioPTVMovilPRDTO servicioPTV) {
-        if (servicioPTV.getIndTipo().equals(PTVMovilServicioTipoEnum.BONO_VOZ.ordinal())) {
-            if (mapperTxtBonoVozPTV.containsKey(servicioPTV.getIdPTV())) {
-                return mapperTxtBonoVozPTV.get(servicioPTV.getIdPTV());
-            }
-        } else if (servicioPTV.getIndTipo().equals(PTVMovilServicioTipoEnum.BONO_DATOS.ordinal())) {
-            if (mapperTxtBonoDatosPTV.containsKey(servicioPTV.getIdPTV())) {
-                return mapperTxtBonoDatosPTV.get(servicioPTV.getIdPTV());
+        if (servicioPTV.getIndTipo().equals(PTVMovilServicioTipoEnum.BONO_VOZ.ordinal()) //
+                || servicioPTV.getIndTipo().equals(PTVMovilServicioTipoEnum.BONO_DATOS.ordinal()) //
+                || servicioPTV.getIndTipo().equals(PTVMovilServicioTipoEnum.BONO_EXTRA.ordinal())) {
+
+            if (mapperTxtBonoPTV.containsKey(servicioPTV.getIdPTV())) {
+                return mapperTxtBonoPTV.get(servicioPTV.getIdPTV());
             }
         } else if (servicioPTV.getIndTipo().equals(PTVMovilServicioTipoEnum.TARIFA.ordinal())) {
+
             if (mapperTxtTarifaPTV.containsKey(servicioPTV.getIdPTV())) {
                 return mapperTxtTarifaPTV.get(servicioPTV.getIdPTV());
             }
@@ -155,23 +154,27 @@ public class ServiciosPTVMovilBean extends BasicBean {
 
     private void cargarTarifasPTV() {
         listTarifaPTV = new ArrayList<>();
-        if (tarifas.isPresent()) {
-            for (GetTarifasResponse iGetTarifasResponse : tarifas.get()) {
-                listTarifaPTV.add(new SelectItem(iGetTarifasResponse.getDescripcion(), iGetTarifasResponse.getNombre().trim()));
+
+        if (lineasGetBonusPtvResponse.isPresent() //
+                && lineasGetBonusPtvResponse.get().getDetalleTarifas() != null //
+                && lineasGetBonusPtvResponse.get().getDetalleTarifas().getTarifa() != null) {
+
+            for (Tarifa iTarifa : lineasGetBonusPtvResponse.get().getDetalleTarifas().getTarifa()) {
+                listTarifaPTV.add(new SelectItem(iTarifa.getDescripcion().split("@")[0].trim(), iTarifa.getDescripcion().split("@")[0].trim()));
             }
         }
     }
 
     private void cargarBonosPTV() {
-        listBonoVozPTV = new ArrayList<>();
-        listBonoDatosPTV = new ArrayList<>();
-        if (bonos.isPresent()) {
-            for (GetBonosResponse iGetBonosResponse : bonos.get()) {
-                if (iGetBonosResponse.getTipoBono().equals("voz")) {
-                    listBonoVozPTV.add(new SelectItem(iGetBonosResponse.getCodigoBono(), iGetBonosResponse.getNombreBono()));
-                } else if (iGetBonosResponse.getTipoBono().equals("datos")) {
-                    listBonoDatosPTV.add(new SelectItem(iGetBonosResponse.getCodigoBono(), iGetBonosResponse.getNombreBono()));
-                }
+        listBonoPTV = new ArrayList<>();
+
+        if (lineasGetBonusPtvResponse.isPresent() //
+                && lineasGetBonusPtvResponse.get().getDetalleBonos() != null //
+                && lineasGetBonusPtvResponse.get().getDetalleBonos().getObjetoModelo() != null) {
+
+            for (ObjetoModelo iObjetoModelo : lineasGetBonusPtvResponse.get().getDetalleBonos().getObjetoModelo()) {
+                listBonoPTV.add(
+                        new SelectItem(iObjetoModelo.getDescripcion().split("@")[0].trim(), iObjetoModelo.getDescripcion().split("@")[0].trim()));
             }
         }
     }
@@ -191,6 +194,11 @@ public class ServiciosPTVMovilBean extends BasicBean {
             if (codBonoDatosPTVSelected != null) {
                 servicioPTVMovilPRBusiness.create(
                         new ServicioPTVMovilPRDTO(codServicioSelected, codBonoDatosPTVSelected, PTVMovilServicioTipoEnum.BONO_DATOS.ordinal()));
+            }
+
+            if (codBonoExtraPTVSelected != null) {
+                servicioPTVMovilPRBusiness.create(
+                        new ServicioPTVMovilPRDTO(codServicioSelected, codBonoExtraPTVSelected, PTVMovilServicioTipoEnum.BONO_EXTRA.ordinal()));
             }
 
             cargarListPantallaServicioPTV();
@@ -233,14 +241,6 @@ public class ServiciosPTVMovilBean extends BasicBean {
         this.serviciosMKBusiness = serviciosMKBusiness;
     }
 
-    public PTVBusiness getpTVBusiness() {
-        return pTVBusiness;
-    }
-
-    public void setpTVBusiness(PTVBusiness pTVBusiness) {
-        this.pTVBusiness = pTVBusiness;
-    }
-
     public List<PantallaServicioPTVPRDTO> getListPantallaServicioPTV() {
         return listPantallaServicioPTV;
     }
@@ -271,22 +271,6 @@ public class ServiciosPTVMovilBean extends BasicBean {
 
     public void setListTarifaPTV(List<SelectItem> listTarifaPTV) {
         this.listTarifaPTV = listTarifaPTV;
-    }
-
-    public List<SelectItem> getListBonoVozPTV() {
-        return listBonoVozPTV;
-    }
-
-    public void setListBonoVozPTV(List<SelectItem> listBonoVozPTV) {
-        this.listBonoVozPTV = listBonoVozPTV;
-    }
-
-    public List<SelectItem> getListBonoDatosPTV() {
-        return listBonoDatosPTV;
-    }
-
-    public void setListBonoDatosPTV(List<SelectItem> listBonoDatosPTV) {
-        this.listBonoDatosPTV = listBonoDatosPTV;
     }
 
     public Long getCodServicioSelected() {
@@ -335,5 +319,29 @@ public class ServiciosPTVMovilBean extends BasicBean {
 
     public void setServicioPTVMovilPRBusiness(IServicioPTVMovilPRBusiness servicioPTVMovilPRBusiness) {
         this.servicioPTVMovilPRBusiness = servicioPTVMovilPRBusiness;
+    }
+
+    public List<SelectItem> getListBonoPTV() {
+        return listBonoPTV;
+    }
+
+    public void setListBonoPTV(List<SelectItem> listBonoPTV) {
+        this.listBonoPTV = listBonoPTV;
+    }
+
+    public PTVMovilBusiness getpTVMovilBusiness() {
+        return pTVMovilBusiness;
+    }
+
+    public void setpTVMovilBusiness(PTVMovilBusiness pTVMovilBusiness) {
+        this.pTVMovilBusiness = pTVMovilBusiness;
+    }
+
+    public String getCodBonoExtraPTVSelected() {
+        return codBonoExtraPTVSelected;
+    }
+
+    public void setCodBonoExtraPTVSelected(String codBonoExtraPTVSelected) {
+        this.codBonoExtraPTVSelected = codBonoExtraPTVSelected;
     }
 }

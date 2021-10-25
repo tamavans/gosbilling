@@ -42,17 +42,19 @@
 		                    <h:outputLabel for="selectOneMenuBonoVoz" value="${msg['es.gossan.gosbilling.pr.servicios.ptv.movil.field.bono.voz.ptv']}" />
 				            <p:selectOneMenu id="selectOneMenuBonoVoz" value="#{ServiciosPTVMovilBean.codBonoVozPTVSelected}">
 								<f:selectItem itemLabel="" itemValue="" />
-		                        <f:selectItems value="#{ServiciosPTVMovilBean.listBonoVozPTV}" />
-		                        
-		                        <p:ajax event="change" process="@form" update="@form" listener="#{ServiciosPTVMovilBean.bonoVozChangeListener}" />
+		                        <f:selectItems value="#{ServiciosPTVMovilBean.listBonoPTV}" />
 		                    </p:selectOneMenu>
 		                    
 		                    <h:outputLabel for="selectOneMenuBonoDatos" value="${msg['es.gossan.gosbilling.pr.servicios.ptv.movil.field.bono.datos.ptv']}" />
 				            <p:selectOneMenu id="selectOneMenuBonoDatos" value="#{ServiciosPTVMovilBean.codBonoDatosPTVSelected}">
 								<f:selectItem itemLabel="" itemValue="" />
-		                        <f:selectItems value="#{ServiciosPTVMovilBean.listBonoDatosPTV}" />
-		                        
-		                        <p:ajax event="change" process="@form" update="@form" listener="#{ServiciosPTVMovilBean.bonoDatosChangeListener}" />
+		                        <f:selectItems value="#{ServiciosPTVMovilBean.listBonoPTV}" />
+		                    </p:selectOneMenu>
+		                    
+		                    <h:outputLabel for="selectOneMenuBonoExtra" value="${msg['es.gossan.gosbilling.pr.servicios.ptv.movil.field.bono.extra.ptv']}" />
+				            <p:selectOneMenu id="selectOneMenuBonoExtra" value="#{ServiciosPTVMovilBean.codBonoExtraPTVSelected}">
+								<f:selectItem itemLabel="" itemValue="" />
+		                        <f:selectItems value="#{ServiciosPTVMovilBean.listBonoPTV}" />
 		                    </p:selectOneMenu>
 		                    
 							<f:facet name="footer">

@@ -360,7 +360,7 @@
         
         <dependency>
             <groupId>es.gossan.it</groupId>
-            <artifactId>telecom-ptv</artifactId>
+            <artifactId>telecom-ptv-rest-movil</artifactId>
             <version>1.0.0</version>
         </dependency>
         

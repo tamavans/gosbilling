@@ -8,8 +8,8 @@
     <bean id="golixConnector" factory-bean="golixConnectionFactory" factory-method="connection" scope="prototype"/>
     
     <!-- Factoría para el servicio de PTV móvil -->
-    <bean id="pTVConnectionFactory" class="es.gossan.core.spring.factory.PTVConnectionFactory"/>
-    <bean id="pTVConnector" factory-bean="pTVConnectionFactory" factory-method="connection" scope="prototype"/>
+    <bean id="pTVMovilConnectionFactory" class="es.gossan.core.spring.factory.PTVMovilConnectionFactory"/>
+    <bean id="pTVMovilConnector" factory-bean="pTVMovilConnectionFactory" factory-method="connection" scope="prototype"/>
     
     <!-- Factoría para el servicio de PTV ftth -->
     <bean id="pTVFtthConnectionFactory" class="es.gossan.core.spring.factory.PTVFtthConnectionFactory"/>
@@ -1529,11 +1529,11 @@
         <property name="dao"          ref="conceptosAteneaPRDAO"/>
     </bean>
     
-    <bean id="pTVService" class="es.gossan.it.telecom.ptv.PTVServiceImpl" scope="prototype" /> 
+    <bean id="pTVMovilLineasMovilesApi" class="es.gossan.it.telecom.ptv.rest.movil.client.api.LineasMovilesApi" scope="prototype" /> 
     
-    <bean id="pTVBusiness" class="es.gossan.gosbilling.integration.ptv.business.PTVRestImpl" scope="prototype" init-method="init"> 
-        <property name="pTVConnector" ref="pTVConnector" />
-        <property name="pTVService" ref="pTVService" />
+    <bean id="pTVMovilBusiness" class="es.gossan.gosbilling.integration.ptv.movil.business.PTVMovilRestImpl" scope="prototype" init-method="init"> 
+        <property name="pTVMovilConnector" ref="pTVMovilConnector" />
+        <property name="lineasMovilesApi" ref="pTVMovilLineasMovilesApi" />
     </bean>
     
     <bean id="pTVFtthSubscripcionesApi" class="es.gossan.it.telecom.ptv.ftth.client.api.SubscripcionesApi" scope="prototype" /> 

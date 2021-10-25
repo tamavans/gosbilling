@@ -1741,7 +1741,7 @@
 	<bean class="es.gossan.gosbilling.provision.pr.bean.ServiciosPTVMovilBean" id="ServiciosPTVMovilBean" init-method="init" scope="view">
        <property name="servicioPTVMovilPRBusiness"	ref="servicioPTVMovilPRBusiness"/>
        <property name="serviciosMKBusiness"         ref="serviciosMKBusiness"/>
-       <property name="pTVBusiness"			        ref="pTVBusiness"/>
+       <property name="pTVMovilBusiness"			ref="pTVMovilBusiness"/>
     </bean>
     
 	<bean class="es.gossan.gosbilling.provision.pr.bean.ServiciosPTVFijoBean" id="ServiciosPTVFijoBean" init-method="init" scope="view">
