@@ -166,7 +166,6 @@ public class ChangeSubscriberAteneaBusinessImpl implements ChangeSubscriberAtene
                 ParamGSDTO mailSubject = paramGSBusiness.obtenerParametro(FinalParamGSEnum.CAMBIO_ABONADO_CLIENTE_EN_MIGRA_ATENEA_SUBJECT);
                 ParamGSDTO mailMessage = paramGSBusiness.obtenerParametro(FinalParamGSEnum.CAMBIO_ABONADO_CLIENTE_EN_MIGRA_ATENEA_MESSAGE);
                 ParamGSDTO nombrePerfil = paramGSBusiness.obtenerParametro(FinalParamGSEnum.NOMBRE_PERFIL);
-
                 List<AbonadosCCDTO> list = new ArrayList<>(childs.size() + 1);
                 list.add(subscriber);
                 list.addAll(childs);
@@ -197,10 +196,12 @@ public class ChangeSubscriberAteneaBusinessImpl implements ChangeSubscriberAtene
                     data.put("title", mailMessage.getValor());
                     data.put("values", values);
 
-                    values.put("APPId: ", nombrePerfil.getValor());
+                    if (nombrePerfil != null && StringUtils.isNotBlank(nombrePerfil.getValor())) {
+                        values.put("APPId: ", nombrePerfil.getValor());
+                    }
                     values.put("Cliente origen: ", String.valueOf(origenCustomer.getId()));
                     values.put("Cliente destino: ", String.valueOf(destinoCustomer.getId()));
-                    values.put("MSISDN Afectados: ", txtTerminals.toString());
+                    values.put("MSISDN Afectados: ", txtTerminals.substring(2));
 
                     try {
                         clienteMailBusiness.sendMailAsync(mailConfig, data);
