@@ -502,6 +502,8 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
         }
 
+        dto.setUpdated(Boolean.FALSE);
+
         if (clienteOld.getFecBaja() != null) {
             if (!clienteOld.equals(dto)) {
                 super.doModify(dto);
@@ -518,6 +520,8 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
 
                 // ojo con las fechas
                 clientesBIBusiness.modify(toBIDTO(dto));
+
+                dto.setUpdated(Boolean.TRUE);
             } else {
                 clientesBIBusiness.updateDir(toBIDTO(dto));
             }
@@ -621,7 +625,8 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
             }
         }
 
-        if (provisionStatus.isActive(ProvisionEnum.ATENEA) && esClienteAtenea(dto) && estanModificadosDatosAtenea(dto)) {
+        if (Boolean.TRUE.equals(dto.getUpdated()) && provisionStatus.isActive(ProvisionEnum.ATENEA) && esClienteAtenea(dto)
+                && estanModificadosDatosAtenea(dto)) {
 
             comprobarAbobadosAteneaSinInstalar(dto);
 

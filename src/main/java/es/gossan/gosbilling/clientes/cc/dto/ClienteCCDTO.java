@@ -156,6 +156,8 @@ public class ClienteCCDTO extends BasicDTO {
     private List<AlarmasRADTO> alarmas = null;
 
     private transient Boolean historico = null;
+    
+    private transient Boolean updated = null;
 
     private Date fecHastaNumFormatoPago;
     private Integer indVisible;
@@ -1679,5 +1681,13 @@ public class ClienteCCDTO extends BasicDTO {
         } else {
             indVisible = (visible) ? 1 : 0;
         }
+    }
+
+    public Boolean getUpdated() {
+        return updated;
+    }
+
+    public void setUpdated(Boolean updated) {
+        this.updated = updated;
     }
 }
