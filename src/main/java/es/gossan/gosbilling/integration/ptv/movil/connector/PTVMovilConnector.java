@@ -5,7 +5,7 @@ import org.apache.log4j.Logger;
 
 import es.gossan.it.telecom.ptv.rest.movil.client.ApiException;
 import es.gossan.it.telecom.ptv.rest.movil.client.api.ClienteApi;
-import es.gossan.it.telecom.ptv.rest.movil.client.model.Cliente;
+import es.gossan.it.telecom.ptv.rest.movil.client.model.ClienteGetClienteResponse;
 import es.gossan.it.telecom.ptv.rest.movil.client.model.ClienteGetclienteBody;
 
 public class PTVMovilConnector {
@@ -18,7 +18,7 @@ public class PTVMovilConnector {
     private String token;
     private String contratoProvisional;
     private String contratoOficial;
-    private Cliente cliente;
+    private ClienteGetClienteResponse cliente;
 
     private ClienteApi clienteApi;
 
@@ -34,7 +34,7 @@ public class PTVMovilConnector {
         clienteApi.getApiClient().setBasePath(url).setDebugging(true).setVerifyingSsl(false);
     }
 
-    public Cliente getCredential() {
+    public ClienteGetClienteResponse getCredential() {
         if (cliente == null) {
             requestApiLogin();
         }
