@@ -7961,13 +7961,13 @@
                 <jdbc.trece.username>CIUDADSINCABLES</jdbc.trece.username>
                 <jdbc.trece.password>CIUDADSINCABLES_092021</jdbc.trece.password>
 
-                <!-- WIFINITY -->
-                <jdbc.catorce.username>WIFINITY</jdbc.catorce.username>
-                <jdbc.catorce.password>WIFINITY_092021</jdbc.catorce.password>
+                <!-- ACCENET -->
+                <jdbc.catorce.username>ACCENET</jdbc.catorce.username>
+                <jdbc.catorce.password>DE5C1CE75E</jdbc.catorce.password>
 
-                <!-- FIBREKABLE -->
-                <jdbc.quince.username>FIBREKABLE</jdbc.quince.username>
-                <jdbc.quince.password>FIBREKABLE_082021</jdbc.quince.password>
+                <!-- GUADIATO -->
+                <jdbc.quince.username>GUADIATO</jdbc.quince.username>
+                <jdbc.quince.password>HAN_SOLO7F3N</jdbc.quince.password>
 
                 <!-- # indica el numero de perfiles habilitados ademas del por defecto, 
                     si pone un dos están default, uno y dos -->
