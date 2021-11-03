@@ -155,6 +155,7 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
     private SimpleDateFormat formatoFechaFactura = new SimpleDateFormat(UtilsEnum.instance.DATE_FORMAT);
     private Map<String, String> bancos = null;
     private Set<String> noUEAccounts = Collections.emptySet();
+    private String prefijoRemesaSEPA = null;
 
     @Override
     public void init() {
@@ -178,6 +179,11 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
                 for (String value : UtilsEnum.instance.tokenizer(p.getValor())) {
                     noUEAccounts.add(value);
                 }
+            }
+
+            p = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PREFIJO_REMESA_SEPA);
+            if (p != null && StringUtils.isNotBlank(p.getValor())) {
+                prefijoRemesaSEPA = p.getValor() + "_";
             }
 
             nombreFichero = StringUtils.EMPTY;
@@ -308,7 +314,8 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
                         sepa = objectFactory.createDocument();
                         sepa.setCstmrDrctDbtInitn(objectFactory.createCustomerDirectDebitInitiationV02());
                         sepa.getCstmrDrctDbtInitn().setGrpHdr(objectFactory.createGroupHeader39());
-                        sepa.getCstmrDrctDbtInitn().getGrpHdr().setMsgId(String.valueOf(remesa.getId()));
+                        sepa.getCstmrDrctDbtInitn().getGrpHdr()
+                                .setMsgId(((prefijoRemesaSEPA) != null ? prefijoRemesaSEPA : "") + String.valueOf(remesa.getId()));
                         sepa.getCstmrDrctDbtInitn().getGrpHdr().setCreDtTm(new Date());
 
                         // presentador
@@ -491,6 +498,12 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
                             if (!simular) {
                                 cobro.setDbtrAgt(objectFactory.createBranchAndFinancialInstitutionIdentification4());
                                 cobro.getDbtrAgt().setFinInstnId(objectFactory.createFinancialInstitutionIdentification7());
+
+                                /*
+                                 * Por defecto, dejamos el valor de BIC en NOTPROVIDED. En caso de una forma pago extrangera se sobreescribirá por el
+                                 * BIC correspondiente
+                                 */
+                                cobro.getDbtrAgt().getFinInstnId().setBIC("NOTPROVIDED");
 
                                 if (!StringUtils.startsWithIgnoreCase(cartera.getTxtNumformatopago(), "ES")) {
                                     String bic = "";

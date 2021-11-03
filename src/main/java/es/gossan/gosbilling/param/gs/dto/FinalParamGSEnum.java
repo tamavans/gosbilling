@@ -1211,6 +1211,8 @@ public enum FinalParamGSEnum {
     // Ejemplo de posible valor: 2|Cuenta 2:3|Cuenta 3:...:N|Cuenta N
     LANZADOR_FACTURA_CLIENTE_CUENTAS_FACTURABLES("LANZADOR_FACTURA_CLIENTE_CUENTAS_FACTURABLES"),
 
+    PREFIJO_REMESA_SEPA("PREFIJO_REMESA_SEPA")
+
     ;
 
     private String key;
