@@ -10630,6 +10630,19 @@
 
                 <goss.app.perfiles.conexion.habilitados>0</goss.app.perfiles.conexion.habilitados>
 
+                <securityDataSource>
+	                <![CDATA[
+	                    <bean id="securityDataSource"
+	                            class="com.zaxxer.hikari.HikariDataSource" destroy-method="close">
+	                            <property name="driverClassName" value="oracle.jdbc.OracleDriver" />
+	                            <property name="maximumPoolSize"><value>2</value></property>
+	                            <property name="connectionInitSql" value="alter session set nls_comp=linguistic nls_sort=binary_ai" />
+	                            <property name="jdbcUrl" value="jdbc:oracle:thin:GSUSER/GSUSER@localhost:1521:xe" />
+	                    </bean>
+	                ]]>
+                </securityDataSource>
+  
+  
                 <goss.app.context.cliente.id>avatel-pruebas</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
