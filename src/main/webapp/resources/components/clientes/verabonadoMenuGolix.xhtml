@@ -11,6 +11,7 @@
 	<h:body>
 	    <composite:interface>
 	        <composite:attribute name="bean" required="true" />
+	        <composite:attribute name="updateGeneral" required="true" />
 	    </composite:interface>
 
     	<composite:implementation>
@@ -26,26 +27,30 @@
          
     			<p:menuitem
     				value="Confirmar reserva"
-        			actionListener="#{abonadoMenuGolixBean.confirmarReserva()}" 
         			rendered="#{    (   (    sec:areAllGranted('CONSULTA_ABONADO')
         			                     and sec:areAnyGranted('EDITAR_ABONADO,EDITAR_ABONADO_SIN_INSTALAR')
         			                     and empty cc.attrs.bean.fecBaja)
         			                 or (    not empty cc.attrs.bean.fecBaja
         			                     and sec:areAllGranted('EDITAR_BAJA_ABONADO')))
                                 and cc.attrs.bean.fecBaja == null
-                                and cc.attrs.bean.golixProvisionStatus.value eq 0 }">
+                                and cc.attrs.bean.golixProvisionStatus.value eq 0 }"
+					update="#{cc.attrs.updateGeneral}">
+					<f:actionListener binding="#{abonadoMenuGolixBean.confirmarReserva()}"/>
+    				<f:actionListener binding="#{serviciosClientes.loadServicesGolix()}"/>
     			</p:menuitem>
     			
     			<p:menuitem
     				value="Cancelar reserva"
-        			actionListener="#{abonadoMenuGolixBean.cancelarReserva()}" 
         			rendered="#{    (   (    sec:areAllGranted('CONSULTA_ABONADO')
         			                     and sec:areAnyGranted('EDITAR_ABONADO,EDITAR_ABONADO_SIN_INSTALAR')
         			                     and empty cc.attrs.bean.fecBaja)
         			                 or (    not empty cc.attrs.bean.fecBaja
         			                     and sec:areAllGranted('EDITAR_BAJA_ABONADO')))
                                 and cc.attrs.bean.fecBaja == null
-                                and cc.attrs.bean.golixProvisionStatus.value eq 0 }">
+                                and cc.attrs.bean.golixProvisionStatus.value eq 0 }"
+					update="#{cc.attrs.updateGeneral}">
+					<f:actionListener binding="#{abonadoMenuGolixBean.cancelarReserva()}"/>
+    				<f:actionListener binding="#{serviciosClientes.loadServicesGolix()}"/>
     			</p:menuitem>
 			</p:menuButton>
     	</composite:implementation>

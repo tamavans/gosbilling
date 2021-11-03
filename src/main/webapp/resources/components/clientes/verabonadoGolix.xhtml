@@ -23,6 +23,8 @@
 							<span class="ui-icon ui-icon-transfer-e-w" title="On"> </span>
 						</h:panelGroup>
 						<h:outputText value="&nbsp;GOLIX&nbsp;" />
+						
+						<!-- Mostramos el estado según la información recuperada en golix -->
 						<h:outputText
 							value="- ${msg['es.gossan.gosbilling.provision.golix.status.reservation_ok']}"
 							rendered="#{cc.attrs.bean.golixProvisionStatus.value eq 0}" />
@@ -38,8 +40,10 @@
 						<h:outputText
 							value="- ${msg['es.gossan.gosbilling.provision.golix.status.reservation_empty']}"
 							rendered="#{cc.attrs.bean.golixProvisionStatus.value eq 4}" />
+							
+						<!-- Mostramos información sobre el proceso de provisión -->
 						<h:outputText
-							value=" - ${msg['es.gossan.gosbilling.provision.golix.status.background_processing']}"
+							value=" - ${msg['es.gossan.gosbilling.provision.golix.process.status.background_processing']}"
 							rendered="#{cc.attrs.bean.abonadoGolix.processStatus eq 5}"
 							style="float: left;" />
                     </p:column>
@@ -56,16 +60,14 @@
 						<h:outputText
 							value="&nbsp;GOLIX&nbsp;"
 							style="float: left;" />
+						
+						<!-- Mostramos información sobre el proceso de provisión -->
 						<h:outputText
-							value="- ${msg['es.gossan.gosbilling.provision.golix.status.reservation_ok']}"
-							rendered="#{cc.attrs.bean.abonadoGolix.processStatus eq 0}"
-							style="float: left;" />
-						<h:outputText
-							value="- ${msg['es.gossan.gosbilling.provision.golix.status.error']}"
+							value="- ${msg['es.gossan.gosbilling.provision.golix.process.status.error']}"
 							rendered="#{cc.attrs.bean.abonadoGolix.processStatus eq 3}"
 							style="float: left;" />
 						<h:outputText
-							value="- ${msg['es.gossan.gosbilling.provision.golix.status.background_processing']}"
+							value="- ${msg['es.gossan.gosbilling.provision.golix.process.status.background_processing']}"
 							rendered="#{cc.attrs.bean.abonadoGolix.processStatus eq 5}"
 							style="float: left;" />
 						<h:panelGroup

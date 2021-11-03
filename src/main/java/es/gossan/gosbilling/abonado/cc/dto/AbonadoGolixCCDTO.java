@@ -14,6 +14,7 @@ public class AbonadoGolixCCDTO extends BasicDTO {
     private String idHogar;
     private Integer processStatus;
     private String processStatusDetail;
+    private Integer provide;
 
     public AbonadosCCDTO getAbonado() {
         return abonado;
@@ -53,5 +54,25 @@ public class AbonadoGolixCCDTO extends BasicDTO {
 
     public void setProcessStatusDetail(String processStatusDetail) {
         this.processStatusDetail = processStatusDetail;
+    }
+
+    public Integer getProvide() {
+        return provide;
+    }
+
+    public void setProvide(Integer provide) {
+        this.provide = provide;
+    }
+
+    public boolean getBprovide() {
+        return provide != null && provide == 1;
+    }
+
+    public void setBprovide(boolean bprovide) {
+        this.provide = bprovide ? 1 : 0;
+    }
+
+    public boolean isBprovide() {
+        return provide != null && provide == 1;
     }
 }

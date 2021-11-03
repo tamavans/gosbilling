@@ -1216,6 +1216,25 @@ public class ServiciosClientesBean extends BasicBean {
         return valid;
     }
 
+    private void statusProvisionGolix(AbonadosSClientesDTO abonadosSClientes) {
+        if (abonadosSClientes.getCodProvision() != null && abonadosSClientes.getCodProvision() == ProvisionEnum.GOLIX.getValue()
+                && provisionStatus.isActive(ProvisionEnum.GOLIX)) {
+            try {
+                abonadosSClientes.setGolixProvisionStatus(golixBusiness.provisionStatus(golixBusiness.generarIdExterno(abonadosSClientes)));
+            } catch (BusinessException e) {
+                logger.error(e.getMessage(), e);
+                FacesContext.getCurrentInstance().addMessage(null,
+                        new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
+            }
+        }
+    }
+
+    public void loadServicesGolix() {
+        for (AbonadosSClientesDTO item : list) {
+            statusProvisionGolix(item);
+        }
+    }
+
     public void loadServices() {
         ajaxMessage = "";
         ParamGSDTO param = null;
@@ -1407,16 +1426,7 @@ public class ServiciosClientesBean extends BasicBean {
 
             for (AbonadosSClientesDTO item : list) {
 
-                if (item.getCodProvision() != null && item.getCodProvision() == ProvisionEnum.GOLIX.getValue()
-                        && provisionStatus.isActive(ProvisionEnum.GOLIX)) {
-                    try {
-                        item.setGolixProvisionStatus(golixBusiness.provisionStatus(golixBusiness.generarIdExterno(item)));
-                    } catch (BusinessException e) {
-                        logger.error(e.getMessage(), e);
-                        FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
-                                UtilsMessagesEnum.instance.getError(e.getMessage())));
-                    }
-                }
+                statusProvisionGolix(item);
 
                 if (radiusActivo) {
                     try {

@@ -97,7 +97,7 @@ import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 import es.gossan.gosbilling.permisos.GosPermisosEnum;
-import es.gossan.gosbilling.provision.pr.bean.GolixStatusEnum;
+import es.gossan.gosbilling.provision.pr.bean.GolixProcessStatusEnum;
 import es.gossan.gosbilling.provision.pr.bean.ProvisionEnum;
 import es.gossan.gosbilling.provision.pr.business.ISistemasProvisionPRBusiness;
 import es.gossan.gosbilling.provision.pr.dto.SistemasProvisionPRDTO;
@@ -2024,7 +2024,8 @@ public class EditarAbonadoBean extends BasicBean {
     public void provisionItemSelected() {
         if (dto.getCodProvision() == ProvisionEnum.GOLIX.getValue()) {
             dto.setAbonadoGolix(new AbonadoGolixCCDTO());
-            dto.getAbonadoGolix().setProcessStatus(GolixStatusEnum.BACKGROUND_PROCESSING.getValue());
+            dto.getAbonadoGolix().setProcessStatus(GolixProcessStatusEnum.BACKGROUND_PROCESSING.getValue());
+            dto.getAbonadoGolix().setBprovide(true);
         } else {
             dto.setAbonadoGolix(null);
         }

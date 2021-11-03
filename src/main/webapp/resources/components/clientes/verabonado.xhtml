@@ -517,7 +517,9 @@
                                    style="float: right; margin-left: 10px" />
                 </f:subview>
                 
-				<gos:verabonadoMenuGolix bean="#{cc.attrs.bean}" />
+				<gos:verabonadoMenuGolix
+					bean="#{cc.attrs.bean}"
+					updateGeneral="#{cc.attrs.updateGeneral}" />
                 
                 <p:menuButton value="Atenea"
                     rendered="#{sec:areAllGranted('PROVISION_ATENEA') and cc.attrs.bean.codProvision != null 

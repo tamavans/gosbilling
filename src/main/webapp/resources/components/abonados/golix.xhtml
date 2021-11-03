@@ -39,8 +39,18 @@
 					value="#{cc.attrs.bean.dto.abonadoGolix.idHogar}"
 					rendered="#{not empty cc.attrs.bean.dto.abonadoGolix.idHogar}" />
 				<h:outputText
-					value="${msg['es.gossan.gosbilling.cc.abonado.edit.provision.golix.field.help.idHogar']}"
+					value="${msg['es.gossan.gosbilling.cc.abonado.edit.provision.golix.field.idHogar.help']}"
 					rendered="#{empty cc.attrs.bean.dto.abonadoGolix.idHogar}" />
+				
+				<p:outputLabel value="${msg['es.gossan.gosbilling.cc.abonado.edit.provision.golix.field.provide']}" />
+				<p:selectBooleanButton
+					value="#{cc.attrs.bean.dto.abonadoGolix.bprovide}"
+					onLabel="${msg['es.gossan.core.generic.si']}"
+					offLabel="${msg['es.gossan.core.generic.no']}"
+					onIcon="ui-icon-check"
+					offIcon="ui-icon-close">
+					<f:ajax event="blur"></f:ajax>
+				</p:selectBooleanButton>
 			</p:panelGrid>
 	    </composite:implementation>
 	</h:body>

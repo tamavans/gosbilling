@@ -145,6 +145,9 @@ public final class AbonadoMenuGolixBean extends BasicBean {
 
             golixBusiness.confirmarReserva(deviceConfiguration);
 
+            abonado.getAbonadoGolix().setBprovide(false);
+            abonadosCCBusiness.modify(abonado);
+
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
                     UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_SUCCESS)));
         } catch (BusinessException e) {
