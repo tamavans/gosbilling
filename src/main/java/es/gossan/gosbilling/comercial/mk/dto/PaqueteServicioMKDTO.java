@@ -52,12 +52,9 @@ public class PaqueteServicioMKDTO extends BasicDTO {
 
     private boolean vigente; // filtro para buscar los servicios vigente en la fecha actual, sólo si es true
 
-<<<<<<< Updated upstream
     private List<Long> listadoServiciosAbonado; // filtro para incluir los servicios activos aunque esten no vingentes
-=======
     private Integer numDurUnidades;
     private Integer numDurTipo;
->>>>>>> Stashed changes
 
     /**
      * <p>
@@ -380,14 +377,14 @@ public class PaqueteServicioMKDTO extends BasicDTO {
         this.indSelected = indSelected;
     }
 
-<<<<<<< Updated upstream
     public List<Long> getListadoServiciosAbonado() {
         return listadoServiciosAbonado;
     }
 
     public void setListadoServiciosAbonado(List<Long> listadoServiciosAbonado) {
         this.listadoServiciosAbonado = listadoServiciosAbonado;
-=======
+    }
+
     public Integer getNumDurUnidades() {
         return numDurUnidades;
     }
@@ -402,7 +399,6 @@ public class PaqueteServicioMKDTO extends BasicDTO {
 
     public void setNumDurTipo(Integer numDurTipo) {
         this.numDurTipo = numDurTipo;
->>>>>>> Stashed changes
     }
 
 }

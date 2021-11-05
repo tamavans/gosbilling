@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Optional;
+import java.util.TreeMap;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
@@ -63,9 +64,12 @@ import es.gossan.gosbilling.almacen.cc.dto.IVStocksAtributosCCDTO;
 import es.gossan.gosbilling.almacen.cc.dto.IVStocksCCDTO;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
 import es.gossan.gosbilling.comercial.mk.business.IAgrupacionesMKBusiness;
+import es.gossan.gosbilling.comercial.mk.business.IPaqueteServicioMKBusiness;
 import es.gossan.gosbilling.comercial.mk.dto.AgrupacionesDescuentosMKDTO;
 import es.gossan.gosbilling.comercial.mk.dto.AgrupacionesMKDTO;
 import es.gossan.gosbilling.comercial.mk.dto.CuadrantesDescuentoMKDTO;
+import es.gossan.gosbilling.comercial.mk.dto.PaqueteServicioMKDTO;
+import es.gossan.gosbilling.comercial.mk.dto.PaquetesMKDTO;
 import es.gossan.gosbilling.comercial.mk.dto.RegCuadranteDescuentoMKDTO;
 import es.gossan.gosbilling.direccion.cc.business.IDireccionCCBusiness;
 import es.gossan.gosbilling.direccion.cc.constantes.TipoDireccionEnum;
@@ -153,6 +157,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     private IAgrupacionesMKBusiness agrupacionesMKBusiness;
     private IAccionesProgramadasPRBusiness accionesProgramadasPRBusiness;
     private IIVCTOAbonadoCCBusiness ivCTOAbonadoCCBusiness;
+    private IPaqueteServicioMKBusiness paqueteServicioMKBusiness;
 
     private IClientesBIBusiness clientesBIBusiness;
     private IFacturaBIBusiness facturaBIBusiness;
@@ -364,6 +369,28 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         dto.setCodPassTokenSave(System.currentTimeMillis());
 
         abonadoGolixCCBusiness.abonadosCCBusinessBeforeCreate(dto);
+    }
+
+    public void informarServiciosOpcionalesFechaHastaPorDefecto(AbonadosCCDTO subscriber) throws BusinessException, RuleException {
+        if (subscriber.getServicios() != null && !subscriber.getServicios().isEmpty()) {
+            List<PaqueteServicioMKDTO> paqueteServicio = paqueteServicioMKBusiness
+                    .find(new PaqueteServicioMKDTO(new PaquetesMKDTO(subscriber.getPaquete().getId())));
+            if (paqueteServicio != null && !paqueteServicio.isEmpty()) {
+                Map<Long, PaqueteServicioMKDTO> serviciosConFechaHastaPorDefecto = new TreeMap<>();
+                for (PaqueteServicioMKDTO item : paqueteServicio) {
+                    if (item.getNumDurTipo() != null && item.getNumDurUnidades() != null) {
+                        serviciosConFechaHastaPorDefecto.put(item.getServicio().getId(), item);
+                    }
+                }
+                if (!serviciosConFechaHastaPorDefecto.isEmpty()) {
+                    for (AbonadoServicioCCDTO servicio : subscriber.getServicios()) {
+                        if (servicio.getFecHasta() == null && serviciosConFechaHastaPorDefecto.containsKey(servicio.getServicio().getId())) {
+                            // calcular fecha.
+                        }
+                    }
+                }
+            }
+        }
     }
 
     /**
@@ -3578,6 +3605,10 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
     public void setProvisionStatus(IProvisionStatus provisionStatus) {
         this.provisionStatus = provisionStatus;
+    }
+
+    public void setPaqueteServicioMKBusiness(IPaqueteServicioMKBusiness paqueteServicioMKBusiness) {
+        this.paqueteServicioMKBusiness = paqueteServicioMKBusiness;
     }
 
 }
