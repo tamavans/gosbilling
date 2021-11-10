@@ -423,15 +423,20 @@ public class AbonadoEditarLineaMovil implements Serializable {
         }
         updatePackageAtenea.setNewOffer(String.valueOf(ateneaProduct.get()));
 
-        if (!unlink && fatherId != null) {
-            for (AbonadoPaqueteRelacionados line : availablesPrincipalLines) {
-                if (line.getCodAbonado().equals(fatherId)) {
-                    if (UtilsEnum.instance.esNumero(line.getTxtTerminal()) && line.getProductId() != null
-                            && line.getProductId().longValue() == Constantes.PRODUCTO_ATENEA_MOVIL_COMPARTIDO) {
-                        updatePackageAtenea.setProvider(line.getTxtTerminal());
+        if (!unlink) {
+            if (fatherId != null) {
+                for (AbonadoPaqueteRelacionados line : availablesPrincipalLines) {
+                    if (line.getCodAbonado().equals(fatherId)) {
+                        if (UtilsEnum.instance.esNumero(line.getTxtTerminal()) && line.getProductId() != null
+                                && line.getProductId().longValue() == Constantes.PRODUCTO_ATENEA_MOVIL_COMPARTIDO) {
+                            updatePackageAtenea.setProvider(line.getTxtTerminal());
+                        }
+                        break;
                     }
-                    break;
                 }
+            } else if (father != null && father.getCodAbonado().equals(subscriber.getCodAbonadoPadre())
+                    && UtilsEnum.instance.esNumero(father.getTxtTerminal()) && father.getProductId() == Constantes.PRODUCTO_ATENEA_MOVIL_COMPARTIDO) {
+                updatePackageAtenea.setProvider(father.getTxtTerminal());
             }
         }
 
