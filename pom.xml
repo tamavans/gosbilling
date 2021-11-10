@@ -11042,7 +11042,7 @@
                 <goss.app.perfiles.conexion.habilitados>0</goss.app.perfiles.conexion.habilitados>
 
                 <!-- Cliente -->
-                <goss.app.context.cliente.id>breakfreetelecom</goss.app.context.cliente.id>
+                <goss.app.context.cliente.id>wikiker</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
                 <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
@@ -11051,6 +11051,17 @@
 
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
+                
+                <goss.app.scheduled.tasks>
+                            <![CDATA[
+                                <task:scheduled-tasks>
+                                    <task:scheduled ref="gosLuceneBusiness" method="indexar" cron="0 5 4 * * ?" />
+                                    <task:scheduled ref="envioAlarmasRADE" method="run" cron="0 0 */1 * * ?" />
+                                    <task:scheduled ref="procesoAvanzarIncidenciasAutomatico" method="doTaskNow" cron="15 0 0 * * ?" />
+                                </task:scheduled-tasks>
+                            ]]>
+                </goss.app.scheduled.tasks>
+                
             </properties>
         </profile>
         
@@ -11198,7 +11209,7 @@
                 <goss.app.perfiles.conexion.habilitados>0</goss.app.perfiles.conexion.habilitados>
 
                 <!-- Cliente -->
-                <goss.app.context.cliente.id>wikiker</goss.app.context.cliente.id>
+                <goss.app.context.cliente.id>globetelecom</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
                 <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
@@ -11207,16 +11218,6 @@
 
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
-
-                <goss.app.scheduled.tasks>
-                            <![CDATA[
-                                <task:scheduled-tasks>
-                                    <task:scheduled ref="gosLuceneBusiness" method="indexar" cron="0 5 4 * * ?" />
-                                    <task:scheduled ref="envioAlarmasRADE" method="run" cron="0 0 */1 * * ?" />
-                                    <task:scheduled ref="procesoAvanzarIncidenciasAutomatico" method="doTaskNow" cron="15 0 0 * * ?" />
-                                </task:scheduled-tasks>
-                            ]]>
-                </goss.app.scheduled.tasks>
 
             </properties>
         </profile>
