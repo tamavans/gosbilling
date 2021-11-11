@@ -1,11 +1,13 @@
 package es.gossan.gosbilling.abonado.cc.business;
 
+import java.io.IOException;
 import java.sql.SQLException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -17,6 +19,9 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+
+import com.fasterxml.jackson.annotation.JsonInclude.Include;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import es.gossan.core.business.AdapterBasicBusiness;
 import es.gossan.core.business.error.BusinessErrorCode;
@@ -91,6 +96,7 @@ import es.gossan.gosbilling.integration.mq.business.IMessageMQBusiness;
 import es.gossan.gosbilling.integration.mq.dto.ConstantesMQ;
 import es.gossan.gosbilling.integration.mq.dto.MessageMQDTO;
 import es.gossan.gosbilling.integration.mq.dto.QueueMQDTO;
+import es.gossan.gosbilling.integration.mq.dto.message.MessageAbonadoDTO;
 import es.gossan.gosbilling.llamadas.ra.business.IAcumuladoRABusiness;
 import es.gossan.gosbilling.llamadas.ra.business.IAnomaliaRABusiness;
 import es.gossan.gosbilling.llamadas.ra.business.ILlamadaCableMovilRABusiness;
@@ -187,30 +193,44 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         }
     }
 
-    private void createMessage(AbonadosCCDTO dto, Long queue) throws BusinessException, RuleException {
+    private void createMessage(AbonadosCCDTO dto, AbonadosCCDTO original, Long queue) throws BusinessException, RuleException {
         if (dto.getPropagateMQ() == null || Boolean.TRUE.equals(dto.getPropagateMQ())) {
-            messageMQBusiness.create(new MessageMQDTO(getBodyMessage(dto), new QueueMQDTO(queue)));
+            messageMQBusiness.create(new MessageMQDTO(getBodyMessage(dto, original), new QueueMQDTO(queue)));
         }
     }
 
-    private void createMessageAt(AbonadosCCDTO dto, Long queue, Date dateEx) throws BusinessException, RuleException {
+    private void createMessageAt(AbonadosCCDTO dto, AbonadosCCDTO original, Long queue, Date dateEx) throws BusinessException, RuleException {
         if (dto.getPropagateMQ() == null || Boolean.TRUE.equals(dto.getPropagateMQ())) {
             if (UtilsEnum.instance.compararFechas(dateEx, new Date()) <= 0) {
-                createMessage(dto, queue);
+                createMessage(dto, original, queue);
             } else {
-                messageMQBusiness.create(new MessageMQDTO(getBodyMessage(dto), new QueueMQDTO(queue), dateEx));
+                messageMQBusiness.create(new MessageMQDTO(getBodyMessage(dto, original), new QueueMQDTO(queue), dateEx));
             }
         }
     }
 
-    private String getBodyMessage(AbonadosCCDTO dto) throws RuleException, BusinessException {
+    private String getBodyMessage(AbonadosCCDTO dto, AbonadosCCDTO original) throws BusinessException, RuleException {
+        try {
+            MessageAbonadoDTO messageAbonado = new MessageAbonadoDTO();
 
-        Optional<DomainDTO> domain = obtenerDominio(dto);
-        if (domain.isPresent()) {
-            return String.format("{\"%s\": %d, \"%s\": %d}", ConstantesMQ.AttributesJSON.COD_ABONADO, dto.getId(), ConstantesMQ.AttributesJSON.DOMAIN,
-                    domain.get().getId());
-        } else {
-            return String.format("{\"%s\": %d}", ConstantesMQ.AttributesJSON.COD_ABONADO, dto.getId());
+            messageAbonado.setCodAbonado(dto.getId());
+
+            Optional<DomainDTO> domain = obtenerDominio(dto);
+            if (domain.isPresent()) {
+                messageAbonado.setDomain(domain.get().getId());
+            }
+
+            if (original != null) {
+                messageAbonado.setHayCambioPaquete(hayCambioPaquete(dto, original));
+                messageAbonado.setHayCambioServicios(hayCambioServicio(original));
+            }
+
+            ObjectMapper mapper;
+            mapper = new ObjectMapper();
+            mapper.setSerializationInclusion(Include.NON_NULL);
+            return mapper.writeValueAsString(messageAbonado);
+        } catch (IOException ex) {
+            throw new BusinessException(ex.getMessage(), ex);
         }
     }
 
@@ -576,10 +596,10 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
         contextoAccion.obtenerAccionAlta().realizarAccion(dto);
 
-        createMessage(dto, ConstantesMQ.Queues.CREAR_ABONADO);
+        createMessage(dto, null, ConstantesMQ.Queues.CREAR_ABONADO);
 
         if (dto.getFecInstalacion() != null) {
-            createMessage(dto, ConstantesMQ.Queues.INSTALAR_ABONADO);
+            createMessage(dto, null, ConstantesMQ.Queues.INSTALAR_ABONADO);
         }
 
         if (dto.getSubscribersChild() != null) {
@@ -640,18 +660,8 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         return bi;
     }
 
-    @Override
-    protected void beforeModify(AbonadosCCDTO dto) throws RuleException, BusinessException {
+    private void beforeModify(AbonadosCCDTO dto, AbonadosCCDTO original) throws RuleException, BusinessException {
         super.beforeModify(dto);
-
-        AbonadosCCDTO abonadoOld = null;
-        try {
-            abonadoOld = new AbonadosCCDTO();
-            abonadoOld.setId(dto.getId());
-            abonadoOld = getDao().getById(abonadoOld);
-        } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
-        }
 
         validar(dto);
 
@@ -666,7 +676,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         }
 
         if (dto.isHistorico()) {
-            if (abonadoOld.getFecBaja() != null) {
+            if (original.getFecBaja() != null) {
                 dto.setHistorico(false);
                 dto.setFechaOperacion(null);
             } else if (UtilsEnum.instance.compararFechas(fecDesde, dto.getFechaOperacion()) >= 0) {
@@ -706,13 +716,10 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
         dto.setCodPassTokenSave(System.currentTimeMillis());
 
-        abonadoGolixCCBusiness.abonadosCCBusinessBeforeModify(dto, abonadoOld);
+        abonadoGolixCCBusiness.abonadosCCBusinessBeforeModify(dto, original);
     }
 
-    @Override
-    protected AbonadosCCDTO doModify(AbonadosCCDTO dto) throws BusinessInternalException {
-        AbonadosCCDTO original = null;
-        original = doFindById(new AbonadosCCDTO(dto.getId()));
+    private AbonadosCCDTO doModify(AbonadosCCDTO dto, AbonadosCCDTO original) throws BusinessInternalException {
 
         if (dto.isHistorico()) {
             if (UtilsEnum.instance.compararFechas(original.getFecDesde(), dto.getFechaOperacion()) > 0) {
@@ -770,8 +777,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         return dto;
     }
 
-    @Override
-    protected void afterModify(AbonadosCCDTO dto) throws RuleException, BusinessException {
+    private void afterModify(AbonadosCCDTO dto, AbonadosCCDTO original) throws RuleException, BusinessException {
         super.afterModify(dto);
 
         // se mueve al método afterModify
@@ -881,9 +887,9 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
         operacionesLogGEBusiness.addOperacion(IOperacionesLogGEBusiness.USERTASK.EDITAR_ABONADO);
 
-        createMessage(dto, ConstantesMQ.Queues.EDITAR_ABONADO);
+        createMessage(dto, original, ConstantesMQ.Queues.EDITAR_ABONADO);
         if (instalado) {
-            createMessage(dto, ConstantesMQ.Queues.INSTALAR_ABONADO);
+            createMessage(dto, null, ConstantesMQ.Queues.INSTALAR_ABONADO);
         }
     }
 
@@ -2031,7 +2037,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
         provisionParaBajaAbonado(dto);
 
-    }
+            }
 
     private void bajaHijosAbonado(AbonadosCCDTO dto) throws BusinessException, RuleException {
 
@@ -2059,16 +2065,16 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             accion.setCodProvision(dto.getCodProvision());
             accion.setTxtRequest(createJSONObject(dto));
             accionesProgramadasPRBusiness.create(accion);
-        }
+                    }
 
         if (dto.getPropagateMQ() == null || Boolean.TRUE.equals(dto.getPropagateMQ())) {
             if (provisionStatus.isActive(ProvisionEnum.ATENEA) && esAbonadoAtenea(dto) && esBajaInmediata(dto)) {
                 dismissSubscriber(dto);
             } else {
                 createMessageAt(dto, ConstantesMQ.Queues.BAJA_ABONADO, dto.getFecBaja());
+                }
             }
         }
-    }
 
     private boolean esBajaInmediata(AbonadosCCDTO dto) {
         return UtilsEnum.instance.compararFechas(dto.getFecBaja(), new Date()) <= 0;
@@ -2326,7 +2332,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             accionesProgramadasPRBusiness.create(accion);
         }
 
-        createMessage(dto, ConstantesMQ.Queues.ANULAR_BAJA_ABONADO);
+        createMessage(dto, null, ConstantesMQ.Queues.ANULAR_BAJA_ABONADO);
     }
 
     @Override
@@ -2439,7 +2445,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             accionesProgramadasPRBusiness.create(accion);
         }
 
-        createMessageAt(dto, ConstantesMQ.Queues.REHABILITAR_ABOANDO, dto.getAbonadoObs().getFecOperacion());
+        createMessageAt(dto, null, ConstantesMQ.Queues.REHABILITAR_ABOANDO, dto.getAbonadoObs().getFecOperacion());
     }
 
     /**
@@ -3034,6 +3040,77 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         } catch (AteneaDataException e) {
             throw new RuleException(e.getMessage(), e);
         }
+    }
+
+    @Override
+    public AbonadosCCDTO modify(AbonadosCCDTO dto) throws BusinessException, RuleException {
+        AbonadosCCDTO modify;
+        AbonadosCCDTO original;
+
+        if (dto.getServicios() == null)
+            dto.setServicios(abonadoServicioCCBusiness.find(new AbonadoServicioCCDTO(new AbonadosCCDTO(dto.getId()))));
+
+        try {
+            original = getDao().getById(new AbonadosCCDTO(dto.getId()));
+            original.setServicios(abonadoServicioCCBusiness.find(new AbonadoServicioCCDTO(new AbonadosCCDTO(original.getId()))));
+        } catch (Exception ex) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+        }
+
+        securityModify(dto);
+        beforeModify(dto, original);
+
+        try {
+            modify = doModify(dto, original);
+        } catch (BusinessInternalException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        }
+
+        afterModify(dto, original);
+
+        return modify;
+    }
+
+    private boolean hayCambioPaquete(AbonadosCCDTO dto, AbonadosCCDTO original) {
+        return !dto.getPaquete().getId().equals(original.getPaquete().getId());
+    }
+
+    /**
+     * <p>
+     * Compara el DTO pasado por parámetro con los datos existentenes en la BD. <br>
+     * No se utiliza el DTO con el que se está trabajando ya que no siempre vienen todos los servicios.
+     * </p>
+     */
+    private boolean hayCambioServicio(AbonadosCCDTO original) throws BusinessException, RuleException {
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd");
+
+        List<AbonadoServicioCCDTO> serviciosActuales = abonadoServicioCCBusiness.find(new AbonadoServicioCCDTO(new AbonadosCCDTO(original.getId())));
+
+        if (serviciosActuales.size() != original.getServicios().size())
+            return true;
+
+        List<String> listServiciosActuales = new ArrayList<>();
+
+        for (AbonadoServicioCCDTO abonadoServicio : serviciosActuales) {
+            listServiciosActuales.add(abonadoServicio.getId().toString() + //
+                    "#" + abonadoServicio.getServicio().getId().toString() + //
+                    "#" + sdf.format(abonadoServicio.getFecDesde()) + //
+                    "#" + (abonadoServicio.getFecHasta() == null ? "" : sdf.format(abonadoServicio.getFecHasta())));
+        }
+
+        List<String> listServicioOriginal = new ArrayList<>();
+
+        for (AbonadoServicioCCDTO abonadoServicio : original.getServicios()) {
+            listServicioOriginal.add(abonadoServicio.getId().toString() + //
+                    "#" + abonadoServicio.getServicio().getId().toString() + //
+                    "#" + sdf.format(abonadoServicio.getFecDesde()) + //
+                    "#" + (abonadoServicio.getFecHasta() == null ? "" : sdf.format(abonadoServicio.getFecHasta())));
+        }
+
+        Collections.sort(listServiciosActuales);
+        Collections.sort(listServicioOriginal);
+
+        return !listServiciosActuales.equals(listServicioOriginal);
     }
 
     /**
