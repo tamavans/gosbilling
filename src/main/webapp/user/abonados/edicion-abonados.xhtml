@@ -137,8 +137,8 @@
 							 <h:panelGroup rendered="#{not empty editarAbonado.provision}">
 	                             <p:selectOneMenu id="cProvision" value="#{editarAbonado.dto.codProvision}" styleClass="width_combo_force"
 	                                disabled="#{editarAbonado.readOnly}">
-	                                <p:ajax event="change" process="@this" update=":formCU:tabAbonado" />
-	                                <p:ajax event="itemSelect" listener="#{editarAbonado.provisionItemSelected()}" />
+	                                <!-- <p:ajax event="change" process="@this" update=":formCU:tabAbonado" /> -->
+	                                <p:ajax event="itemSelect" listener="#{editarAbonado.provisionItemSelected()}" update=":formCU:tabAbonado" />
 	                                <f:selectItem
 	                                    itemLabel="${msg['es.gossan.gosbilling.cc.abonado.edit.abono.field.provision.sin']}"
 	                                    itemValue="" />  
