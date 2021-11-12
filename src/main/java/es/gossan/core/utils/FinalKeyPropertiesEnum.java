@@ -1713,6 +1713,7 @@ public final class FinalKeyPropertiesEnum {
     public static final String SERVICIOS_PTV_MOVIL_VALIDACION_IND_TIPO_OBLIGATORIO = "es.gossan.gosbilling.pr.servicios.ptv.movil.validacion.ind.tipo.obligatorio";
     public static final String SERVICIOS_PTV_MOVIL_VALIDACION_IND_TIPO_NO_VALIDO = "es.gossan.gosbilling.pr.servicios.ptv.movil.validacion.ind.tipo.no.valido";
     public static final String SERVICIOS_PTV_MOVIL_VALIDACION_REGISTRO_DUPLICADO = "es.gossan.gosbilling.pr.servicios.ptv.movil.validacion.registro.duplicado";
+    public static final String SERVICIOS_PTV_MOVIL_VALIDACION_UN_SERVICIO_UNA_TARIFA = "es.gossan.gosbilling.pr.servicios.ptv.movil.validacion.un.servicio.una.tarifa";
 
     /**
      * Servicios PTV ftth

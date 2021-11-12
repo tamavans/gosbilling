@@ -56,6 +56,15 @@ public class ServicioPTVMovilPRBusiness extends AdapterBasicBusiness<ServicioPTV
                 throw new RuleException(
                         UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.SERVICIOS_PTV_MOVIL_VALIDACION_REGISTRO_DUPLICADO));
             }
+
+            // Verifico que no haya otro entrada del tipo tarifa para el mismo servicio
+            ServicioPTVMovilPRDTO filter = new ServicioPTVMovilPRDTO(dto.getCodServicio(), null, PTVMovilServicioTipoEnum.TARIFA.ordinal());
+            list = getDao().find(filter);
+
+            if (!list.isEmpty()) {
+                throw new RuleException(
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.SERVICIOS_PTV_MOVIL_VALIDACION_UN_SERVICIO_UNA_TARIFA));
+            }
         } catch (GossanMapperException | SQLException e) {
             throw new BusinessException(e.getMessage(), e);
         }
