@@ -176,7 +176,12 @@ public class AbonadoEditarLineaMovil implements Serializable {
         fatherSubscriberRelPackages.setTxtTerminal(entityFather.getTxtTerminal());
         fatherSubscriberRelPackages.setPackageId(entityFather.getPaquete().getId());
         fatherSubscriberRelPackages.setRelPackagesId(Collections.singletonList(subscriber.getPaquete().getId()));
+
+        PaquetesMKDTO paqueteProduct = paquetesMKBusiness.findById(new PaquetesMKDTO(entityFather.getPaquete().getId()));
+        if (paqueteProduct.getProducto() != null)
+            fatherSubscriberRelPackages.setProductId(paqueteProduct.getProducto().getId());
         return fatherSubscriberRelPackages;
+
     }
 
     private void loadPackages() throws BusinessException, RuleException {
@@ -435,7 +440,8 @@ public class AbonadoEditarLineaMovil implements Serializable {
                     }
                 }
             } else if (father != null && father.getCodAbonado().equals(subscriber.getCodAbonadoPadre())
-                    && UtilsEnum.instance.esNumero(father.getTxtTerminal()) && father.getProductId() == Constantes.PRODUCTO_ATENEA_MOVIL_COMPARTIDO) {
+                    && UtilsEnum.instance.esNumero(father.getTxtTerminal()) && father.getProductId() != null
+                    && father.getProductId() == Constantes.PRODUCTO_ATENEA_MOVIL_COMPARTIDO) {
                 updatePackageAtenea.setProvider(father.getTxtTerminal());
             }
         }
