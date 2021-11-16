@@ -109,6 +109,7 @@ public class PasoCobrosBean extends BasicBean {
                         UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_SUCCESS)));
                 this.cerrar();
             } catch (BusinessException e) {
+                logger.error(e.getMessage(), e);
                 FacesContext.getCurrentInstance().addMessage(null,
                         new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
             }
