@@ -79,6 +79,12 @@ public class PaqueteServicioMKDTO extends BasicDTO {
         this.setPaquete(pack);
     }
 
+    public PaqueteServicioMKDTO(long idPack, long idService) {
+        this();
+        this.setPaquete(new PaquetesMKDTO(idPack));
+        this.setServicio(new ServiciosMKDTO(idService, null));
+    }
+
     public boolean isDefaultSelected() {
         return indSelected != null && indSelected.intValue() == 1;
     }

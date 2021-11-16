@@ -1,6 +1,7 @@
 package es.gossan.gosbilling.abonado.cc.business;
 
 import java.sql.SQLException;
+import java.util.Date;
 import java.util.List;
 
 import es.gossan.core.business.IBasicBusiness;
@@ -131,5 +132,7 @@ public interface IAbonadoServicioCCBusiness extends IBasicBusiness<AbonadoServic
     void eliminarSuspensiones(AbonadoServicioCCDTO dto) throws BusinessException;
 
     List<AbonadoServicioCCDTO> findRequiredServices(AbonadoServicioCCDTO dto) throws BusinessException;
+
+    Date getDefaultFecHasta(AbonadoServicioCCDTO dto) throws BusinessException;
 
 }

@@ -1,7 +1,9 @@
 package es.gossan.gosbilling.facturas.bi.business;
 
 import java.sql.SQLException;
+import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,10 +17,14 @@ import es.gossan.core.mapper.exception.GossanMapperException;
 import es.gossan.core.utils.GosSystemEnum;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.gosbilling.abonado.cc.business.AbonadoServicioCCBusiness;
+import es.gossan.gosbilling.abonado.cc.business.AbonadoServicioCalcularFecha;
 import es.gossan.gosbilling.abonado.cc.dto.TipoDescuentoServicio;
 import es.gossan.gosbilling.comercial.mk.business.IServiciosMKBusiness;
+import es.gossan.gosbilling.comercial.mk.dto.PaqueteServicioMKDTO;
 import es.gossan.gosbilling.comercial.mk.dto.ServiciosMKDTO;
+import es.gossan.gosbilling.facturas.bi.dto.AbonadosBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.AbonadosServicioBIDTO;
+import es.gossan.gosbilling.facturas.bi.mapper.AbonadosBIMapper;
 import es.gossan.gosbilling.facturas.bi.mapper.AbonadosServicioBIMapper;
 
 public class AbonadosServicioBIBusiness extends AdapterBasicBusiness<AbonadosServicioBIDTO, AbonadosServicioBIMapper>
@@ -28,6 +34,8 @@ public class AbonadosServicioBIBusiness extends AdapterBasicBusiness<AbonadosSer
      */
     private static final long serialVersionUID = 2782134382581183899L;
     private IServiciosMKBusiness serviciosMKBusiness;
+    private AbonadoServicioCalcularFecha abonadoServicioCalcularFecha;
+    private AbonadosBIMapper abonadosBIDAO;
 
     @Override
     public void init() {
@@ -47,6 +55,7 @@ public class AbonadosServicioBIBusiness extends AdapterBasicBusiness<AbonadosSer
 
         // / este codigo debe ser igual en cc
         ServiciosMKDTO servicio = serviciosMKBusiness.findById(new ServiciosMKDTO(dto.getCodServicio(), null));
+
         if (servicio != null && servicio.getIndFacturacion() != null && servicio.getIndFacturacion().intValue() == 0) {
             // Alta
             if (dto.getNumCiclosAplicarServicio() == null) {
@@ -75,6 +84,24 @@ public class AbonadosServicioBIBusiness extends AdapterBasicBusiness<AbonadosSer
                 default: // no hya validacioens se supone que han pasado las de cc
                     break;
             }
+        }
+
+        if (dto.getFecHasta() == null) {
+            dto.setFecHasta(getDefaultFecHasta(dto));
+        }
+    }
+
+    private Date getDefaultFecHasta(AbonadosServicioBIDTO dto) throws BusinessException {
+        try {
+
+            AbonadosBIDTO abonado = abonadosBIDAO.getById(new AbonadosBIDTO(dto.getCodAbonado()));
+
+            Optional<Date> fecHasta = abonadoServicioCalcularFecha.obtenerFecha(dto.getFecDesde(),
+                    new PaqueteServicioMKDTO(abonado.getCodPaqueteservicio(), dto.getCodServicio()));
+            return fecHasta.orElse(dto.getFecHasta());
+
+        } catch (SQLException | GossanMapperException e) {
+            throw new BusinessException(e.getMessage(), e);
         }
     }
 
@@ -454,6 +481,14 @@ public class AbonadosServicioBIBusiness extends AdapterBasicBusiness<AbonadosSer
      */
     public void setServiciosMKBusiness(IServiciosMKBusiness serviciosMKBusiness) {
         this.serviciosMKBusiness = serviciosMKBusiness;
+    }
+
+    public void setAbonadoServicioCalcularFecha(AbonadoServicioCalcularFecha abonadoServicioCalcularFecha) {
+        this.abonadoServicioCalcularFecha = abonadoServicioCalcularFecha;
+    }
+
+    public void setAbonadosBIDAO(AbonadosBIMapper abonadosBIDAO) {
+        this.abonadosBIDAO = abonadosBIDAO;
     }
 
 }

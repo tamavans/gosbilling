@@ -193,8 +193,10 @@
     
     <bean id="abonadosServicioBIBusiness" class="es.gossan.gosbilling.facturas.bi.business.AbonadosServicioBIBusiness" 
              scope="prototype" init-method="init">
-            <property name="dao" ref="abonadosServicioBIDAO" />
-            <property name="serviciosMKBusiness" ref="serviciosMKBusiness" />
+            <property name="dao"                            ref="abonadosServicioBIDAO" />
+            <property name="serviciosMKBusiness"            ref="serviciosMKBusiness" />
+            <property name="abonadoServicioCalcularFecha"   ref="abonadoServicioCalcularFecha" />
+            <property name="abonadosBIDAO"                  ref="abonadosBIDAO" />
     </bean>
     
     <bean id="ivAlmacenCCBusiness" class="es.gossan.gosbilling.almacen.cc.business.IVAlmacenCCBusiness" 
@@ -576,7 +578,13 @@
             <property name="abonadosBIBusiness"                 ref="abonadosBIBusiness" />
             <property name="serviciosMKBusiness"                ref="serviciosMKBusiness" />
             <property name="accionesProgramadasPRBusiness"      ref="accionesProgramadasPRBusiness" />
-            <property name="paramGSBusiness"                      ref="paramGSBusiness" />
+            <property name="paramGSBusiness"                    ref="paramGSBusiness" />
+            <property name="abonadoServicioCalcularFecha"       ref="abonadoServicioCalcularFecha" />
+    </bean>
+    
+    <bean id="abonadoServicioCalcularFecha" class="es.gossan.gosbilling.abonado.cc.business.AbonadoServicioCalcularFecha" 
+             scope="prototype">
+            <property name="paqueteServicioMKBusiness"          ref="paqueteServicioMKBusiness" />
     </bean>
     
     <bean id="abonadoArticuloCCBusiness" class="es.gossan.gosbilling.abonado.cc.business.AbonadoArticuloCCBusiness" 

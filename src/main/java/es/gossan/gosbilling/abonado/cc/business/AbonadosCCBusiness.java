@@ -14,7 +14,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Optional;
-import java.util.TreeMap;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
@@ -64,12 +63,9 @@ import es.gossan.gosbilling.almacen.cc.dto.IVStocksAtributosCCDTO;
 import es.gossan.gosbilling.almacen.cc.dto.IVStocksCCDTO;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
 import es.gossan.gosbilling.comercial.mk.business.IAgrupacionesMKBusiness;
-import es.gossan.gosbilling.comercial.mk.business.IPaqueteServicioMKBusiness;
 import es.gossan.gosbilling.comercial.mk.dto.AgrupacionesDescuentosMKDTO;
 import es.gossan.gosbilling.comercial.mk.dto.AgrupacionesMKDTO;
 import es.gossan.gosbilling.comercial.mk.dto.CuadrantesDescuentoMKDTO;
-import es.gossan.gosbilling.comercial.mk.dto.PaqueteServicioMKDTO;
-import es.gossan.gosbilling.comercial.mk.dto.PaquetesMKDTO;
 import es.gossan.gosbilling.comercial.mk.dto.RegCuadranteDescuentoMKDTO;
 import es.gossan.gosbilling.direccion.cc.business.IDireccionCCBusiness;
 import es.gossan.gosbilling.direccion.cc.constantes.TipoDireccionEnum;
@@ -130,6 +126,9 @@ import es.gossan.it.atenea.AteneaDataException;
 import es.gossan.it.atenea.AteneaServiceFactory;
 import es.gossan.it.atenea.service.line.DismissLineService;
 
+/*
+ * @TODO: !importante!! Recfactorizame! 
+ * */
 public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, AbonadosCCMapper> implements IAbonadosCCBusiness {
     /**
      * 
@@ -157,7 +156,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     private IAgrupacionesMKBusiness agrupacionesMKBusiness;
     private IAccionesProgramadasPRBusiness accionesProgramadasPRBusiness;
     private IIVCTOAbonadoCCBusiness ivCTOAbonadoCCBusiness;
-    private IPaqueteServicioMKBusiness paqueteServicioMKBusiness;
 
     private IClientesBIBusiness clientesBIBusiness;
     private IFacturaBIBusiness facturaBIBusiness;
@@ -369,28 +367,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         dto.setCodPassTokenSave(System.currentTimeMillis());
 
         abonadoGolixCCBusiness.abonadosCCBusinessBeforeCreate(dto);
-    }
-
-    public void informarServiciosOpcionalesFechaHastaPorDefecto(AbonadosCCDTO subscriber) throws BusinessException, RuleException {
-        if (subscriber.getServicios() != null && !subscriber.getServicios().isEmpty()) {
-            List<PaqueteServicioMKDTO> paqueteServicio = paqueteServicioMKBusiness
-                    .find(new PaqueteServicioMKDTO(new PaquetesMKDTO(subscriber.getPaquete().getId())));
-            if (paqueteServicio != null && !paqueteServicio.isEmpty()) {
-                Map<Long, PaqueteServicioMKDTO> serviciosConFechaHastaPorDefecto = new TreeMap<>();
-                for (PaqueteServicioMKDTO item : paqueteServicio) {
-                    if (item.getNumDurTipo() != null && item.getNumDurUnidades() != null) {
-                        serviciosConFechaHastaPorDefecto.put(item.getServicio().getId(), item);
-                    }
-                }
-                if (!serviciosConFechaHastaPorDefecto.isEmpty()) {
-                    for (AbonadoServicioCCDTO servicio : subscriber.getServicios()) {
-                        if (servicio.getFecHasta() == null && serviciosConFechaHastaPorDefecto.containsKey(servicio.getServicio().getId())) {
-                            // calcular fecha.
-                        }
-                    }
-                }
-            }
-        }
     }
 
     /**
@@ -810,7 +786,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         // se mueve al método afterModify
         // actualizarAtributos(dto);
         // "instalado" indica si se acaba de instalar el abonado, si ya estaba instalado devuelve false
-        boolean instalado = modificarBIAbonado(dto);
+        boolean instalado = instalarYmodificarBIAbonado(dto);
 
         if (instalado) {
             if (dto.getFecInstalacion() != null) {
@@ -925,11 +901,11 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
      * @throws BusinessException
      * @throws RuleException
      */
-    private void modificarServiciosCCBI(AbonadosCCDTO dto, boolean instalado) throws BusinessException, RuleException {
+    private void modificarServiciosCCBI(AbonadosCCDTO dto, boolean recienInstalado) throws BusinessException, RuleException {
 
         if (dto.getServicios() != null && !dto.getServicios().isEmpty()) {
 
-            if (debePasarBI(dto) && !instalado) {
+            if (debePasarBI(dto) && !recienInstalado) {
 
                 AbonadosServicioBIDTO asbi = null;
                 // primera iteracion para cambios en bi, xq no cambiamos el dto.
@@ -1023,7 +999,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                 asbi = null;
             }
 
-            // segunda iteración cambios en cc
+            // segunda iteración cambios en cc; sólo se hace este if cuando se instala el abonado en esta petición
             for (AbonadoServicioCCDTO item : dto.getServicios()) {
                 item.setAbonado(dto);
                 // si el historico está activado se guarda la información. id de servicio abonado cod_s
@@ -1069,7 +1045,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
      * @throws RuleException
      * @return devuelve instalado a true si acaba de instalar el abonado, si ya estaba devuelve false
      */
-    private boolean modificarBIAbonado(AbonadosCCDTO dto) throws BusinessException, RuleException {
+    private boolean instalarYmodificarBIAbonado(AbonadosCCDTO dto) throws BusinessException, RuleException {
         // aplicamos los cambios en bi
         boolean instalado = false;
         if (debePasarBI(dto)) {
@@ -1078,12 +1054,23 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
             // No existe, lo creamos
             if (abdto == null || abdto.getId() == null) {
+
+                // instalar...
+
                 // existe en bi
                 abdto = toAbonadoBI(dto, IndicadorActuacion.ALTA_ABONADO.getValue(), true);
+
                 if (dto.getServicios() != null && !dto.getServicios().isEmpty()) {
+
                     AbonadosServicioBIDTO abiserv = null;
                     abdto.setServicios(new ArrayList<AbonadosServicioBIDTO>());
+
                     for (AbonadoServicioCCDTO item : dto.getServicios()) {
+                        // es necesario
+                        if (item.getFecHasta() == null) {
+                            item.setFecHasta(abonadoServicioCCBusiness.getDefaultFecHasta(item));
+                        }
+
                         if (item.getIndFacturable() != null && item.getIndFacturable().intValue() == 1) {
                             abiserv = new AbonadosServicioBIDTO();
                             abiserv.setCodAbonado(dto.getId());
@@ -3605,10 +3592,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
     public void setProvisionStatus(IProvisionStatus provisionStatus) {
         this.provisionStatus = provisionStatus;
-    }
-
-    public void setPaqueteServicioMKBusiness(IPaqueteServicioMKBusiness paqueteServicioMKBusiness) {
-        this.paqueteServicioMKBusiness = paqueteServicioMKBusiness;
     }
 
 }

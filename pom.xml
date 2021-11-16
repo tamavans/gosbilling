@@ -59,22 +59,20 @@
         <dependency>
             <groupId>junit</groupId>
             <artifactId>junit</artifactId>
-            <version>4.9</version>
+            <version>4.12</version>
             <scope>test</scope>
         </dependency>
-
         <dependency>
-            <groupId>org.mockito</groupId>
-            <artifactId>mockito-junit-jupiter</artifactId>
-            <version>3.1.0</version>
-            <scope>test</scope>
+          <groupId>org.assertj</groupId>
+          <artifactId>assertj-core</artifactId>
+          <version>3.16.1</version>
+          <scope>test</scope>
         </dependency>
-        
         <dependency>
-            <groupId>org.assertj</groupId>
-            <artifactId>assertj-core</artifactId>
-            <version>3.13.2</version>
-            <scope>test</scope>
+          <groupId>org.mockito</groupId>
+          <artifactId>mockito-core</artifactId>
+          <version>3.3.3</version>
+          <scope>test</scope>
         </dependency>
         
 
@@ -1009,7 +1007,8 @@
                 <jdbc.default.driverClassName>oracle.jdbc.OracleDriver</jdbc.default.driverClassName>
                 
                 
-                <jdbc.default.url>jdbc:oracle:thin:@localhost:1521:xe</jdbc.default.url>
+<!--                 <jdbc.default.url>jdbc:oracle:thin:@localhost:1521:xe</jdbc.default.url> -->
+                <jdbc.default.url>jdbc:oracle:thin:@localhost:6018:GOSSPD1</jdbc.default.url>
                 <jdbc.default.username>BILLING</jdbc.default.username> 
                 <jdbc.default.password>BILLING</jdbc.default.password> 
 

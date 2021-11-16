@@ -3,6 +3,7 @@ package es.gossan.gosbilling.abonado.cc.business;
 import java.sql.SQLException;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
@@ -23,6 +24,7 @@ import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
 import es.gossan.gosbilling.abonado.cc.dto.TipoDescuentoServicio;
 import es.gossan.gosbilling.abonado.cc.mapper.AbonadoServicioCCMapper;
 import es.gossan.gosbilling.comercial.mk.business.IServiciosMKBusiness;
+import es.gossan.gosbilling.comercial.mk.dto.PaqueteServicioMKDTO;
 import es.gossan.gosbilling.comercial.mk.dto.ServiciosMKDTO;
 import es.gossan.gosbilling.facturas.bi.business.IAbonadosBIBusiness;
 import es.gossan.gosbilling.facturas.bi.business.IAbonadosServicioBIBusiness;
@@ -57,6 +59,7 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
     private IServiciosMKBusiness serviciosMKBusiness;
     private IAccionesProgramadasPRBusiness accionesProgramadasPRBusiness;
     private IParamGSBusiness paramGSBusiness;
+    private AbonadoServicioCalcularFecha abonadoServicioCalcularFecha;
 
     private boolean activeAleaOnOff = false;
 
@@ -133,6 +136,26 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
 
         }
 
+        dto.setFecHasta(getDefaultFecHasta(dto));
+    }
+
+    public Date getDefaultFecHasta(AbonadoServicioCCDTO dto) throws BusinessException {
+
+        if (dto.getAbonado().getFecInstalacion() != null && dto.getAbonado().getPaquete() != null && dto.getAbonado().getPaquete().getId() != null
+                && dto.getFecHasta() == null) {
+            Date initDate = null;
+            if (dto.getFecDesde().before(dto.getAbonado().getFecInstalacion())) {
+                initDate = dto.getAbonado().getFecInstalacion();
+            } else {
+                initDate = dto.getFecDesde();
+            }
+
+            Optional<Date> date = abonadoServicioCalcularFecha.obtenerFecha(initDate,
+                    new PaqueteServicioMKDTO(dto.getAbonado().getPaquete().getId(), dto.getServicio().getId()));
+            return date.orElse(dto.getFecHasta());
+        }
+
+        return dto.getFecHasta();
     }
 
     @Override
@@ -929,6 +952,10 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
 
     public void setParamGSBusiness(IParamGSBusiness paramGSBusiness) {
         this.paramGSBusiness = paramGSBusiness;
+    }
+
+    public void setAbonadoServicioCalcularFecha(AbonadoServicioCalcularFecha abonadoServicioCalcularFecha) {
+        this.abonadoServicioCalcularFecha = abonadoServicioCalcularFecha;
     }
 
 }
