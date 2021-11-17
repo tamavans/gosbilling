@@ -78,13 +78,14 @@ class GossanUserOracleDetailsManagerImpl extends JdbcUserDetailsManager implemen
     public GossanUserOracleDetailsManagerImpl() {
         setInsertGroupMemberSql(INSERT_GROUP_MEMBER_SQL);
         setInsertGroupSql(INSERT_GROUP_SQL);
+        setUsersByUsernameQuery("select username,password,enabled from users where UPPER(username) = ?");
     }
 
     /**
      * Se sobreescrbie el metodo cargar usuario para que devuelva los datos necesarios para la aplicación.
      */
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        List<UserDetails> users = loadUsersByUsername(username);
+        List<UserDetails> users = loadUsersByUsername(StringUtils.upperCase(username));
 
         if (users.size() == 0) {
             logger.debug("Query returned no results for user '" + username + "'");
