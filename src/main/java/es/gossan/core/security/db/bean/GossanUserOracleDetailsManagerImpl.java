@@ -78,7 +78,6 @@ class GossanUserOracleDetailsManagerImpl extends JdbcUserDetailsManager implemen
     public GossanUserOracleDetailsManagerImpl() {
         setInsertGroupMemberSql(INSERT_GROUP_MEMBER_SQL);
         setInsertGroupSql(INSERT_GROUP_SQL);
-        setUsersByUsernameQuery("select username,password,enabled from users where UPPER(username) = ?");
     }
 
     /**
