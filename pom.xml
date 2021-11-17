@@ -1007,11 +1007,10 @@
                 <jdbc.default.driverClassName>oracle.jdbc.OracleDriver</jdbc.default.driverClassName>
                 
                 
-<!--                 <jdbc.default.url>jdbc:oracle:thin:@localhost:1521:xe</jdbc.default.url> -->
-                <jdbc.default.url>jdbc:oracle:thin:@localhost:6018:GOSSPD1</jdbc.default.url>
+                <jdbc.default.url>jdbc:oracle:thin:@localhost:1521:xe</jdbc.default.url>
                 <jdbc.default.username>BILLING</jdbc.default.username> 
                 <jdbc.default.password>BILLING</jdbc.default.password> 
-
+                
                 <!-- 
                 <jdbc.default.url>jdbc:oracle:thin:@localhost:1522:GNORTE</jdbc.default.url>
                 <jdbc.default.username>CENTRAL</jdbc.default.username> 
@@ -1073,7 +1072,7 @@
                 <!-- lucene indexing -->
                 <goss.app.lucene.index.url>/Users/gossan/app/resources/lucene/</goss.app.lucene.index.url>
        
-       <goss.app.scheduled.tasks></goss.app.scheduled.tasks>
+                <goss.app.scheduled.tasks></goss.app.scheduled.tasks>
 
                 <datasource.properties></datasource.properties>
 

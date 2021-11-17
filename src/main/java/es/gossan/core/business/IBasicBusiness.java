@@ -30,5 +30,4 @@ public interface IBasicBusiness<E extends BasicDTO, DAO extends BaseMapperInterf
     List<E> findAll(E dto) throws BusinessException, RuleException;
 
     List<E> find(E dto) throws BusinessException, RuleException;
-
 }

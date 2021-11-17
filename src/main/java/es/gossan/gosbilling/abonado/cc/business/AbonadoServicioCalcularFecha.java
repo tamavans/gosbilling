@@ -41,7 +41,7 @@ public class AbonadoServicioCalcularFecha {
         if (listaServicio != null && !listaServicio.isEmpty()) {
             PaqueteServicioMKDTO servicioTipo = listaServicio.get(0);
             if (servicioTipo.getNumDurUnidades() != null && servicioTipo.getNumDurTipo() != null) {
-                if (TipoDuaracion.MES.getValue() == servicioTipo.getNumDurUnidades()) {
+                if (TipoDuaracion.MES.getValue() == servicioTipo.getNumDurTipo()) {
                     return Optional.of(DateUtils.toDate(DateUtils.toLocalDate(initDate).plusMonths(servicioTipo.getNumDurUnidades())));
                 } else {
                     return Optional.of(DateUtils.toDate(DateUtils.toLocalDate(initDate).plusDays(servicioTipo.getNumDurUnidades())));

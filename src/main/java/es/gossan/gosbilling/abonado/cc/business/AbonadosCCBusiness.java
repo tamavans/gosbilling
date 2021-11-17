@@ -1063,11 +1063,13 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                 if (dto.getServicios() != null && !dto.getServicios().isEmpty()) {
 
                     AbonadosServicioBIDTO abiserv = null;
-                    abdto.setServicios(new ArrayList<AbonadosServicioBIDTO>());
+                    abdto.setServicios(new ArrayList<>());
 
                     for (AbonadoServicioCCDTO item : dto.getServicios()) {
                         // es necesario
                         if (item.getFecHasta() == null) {
+                            item.getAbonado().setFecInstalacion(dto.getFecInstalacion());
+                            item.getAbonado().setPaquete(dto.getPaquete());
                             item.setFecHasta(abonadoServicioCCBusiness.getDefaultFecHasta(item));
                         }
 

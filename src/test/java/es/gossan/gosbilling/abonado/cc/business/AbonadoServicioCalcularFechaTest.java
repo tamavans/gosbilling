@@ -75,7 +75,7 @@ public class AbonadoServicioCalcularFechaTest {
 
         final PaqueteServicioMKDTO servicio = new PaqueteServicioMKDTO(1l, 1l);
 
-        LocalDateTime expectedDay = LocalDateTime.now().plusDays(unit);
+        LocalDateTime expectedDay = LocalDateTime.now().plusMonths(unit);
 
         when(paqueteServicioMKBusiness.find(argThat(ps -> ps.getServicio().getId().equals(servicio.getServicio().getId())
                 && ps.getPaquete().getId().equals(servicio.getPaquete().getId())))).thenReturn(Collections.singletonList(entityService));
