@@ -2360,6 +2360,19 @@
                     si pone un dos están default, uno y dos -->
                 <goss.app.perfiles.conexion.habilitados>15</goss.app.perfiles.conexion.habilitados>
 
+
+                <securityDataSource>
+                <![CDATA[
+                    <bean id="securityDataSource"
+                            class="com.zaxxer.hikari.HikariDataSource" destroy-method="close">
+                            <property name="driverClassName" value="oracle.jdbc.OracleDriver" />
+                            <property name="maximumPoolSize"><value>3</value></property>
+                            <property name="connectionInitSql" value="alter session set nls_comp=linguistic nls_sort=binary_ai" />
+                            <property name="jdbcUrl" value="jdbc:oracle:thin:GSUSER/GSUSER@oracle-srv-gossan1-pd.malagadatencer.com:1521:GOSSPD1" />
+                    </bean>
+                ]]>
+                </securityDataSource>
+                
                 <!-- Cliente -->
                 <goss.app.context.cliente.id>Wikiker</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
@@ -2841,6 +2854,18 @@
                 <!-- # indica el numero de perfiles habilitados ademas del por defecto, 
                     si pone un dos están default, uno y dos -->
                 <goss.app.perfiles.conexion.habilitados>10</goss.app.perfiles.conexion.habilitados>
+                
+                <securityDataSource>
+                <![CDATA[
+                    <bean id="securityDataSource"
+                            class="com.zaxxer.hikari.HikariDataSource" destroy-method="close">
+                            <property name="driverClassName" value="oracle.jdbc.OracleDriver" />
+                            <property name="maximumPoolSize"><value>3</value></property>
+                            <property name="connectionInitSql" value="alter session set nls_comp=linguistic nls_sort=binary_ai" />
+                            <property name="jdbcUrl" value="jdbc:oracle:thin:GSUSER/GSUSER@GOSSAN?TNS_ADMIN=/home/gossan/resources/config" />
+                    </bean>
+                ]]>
+                </securityDataSource>
 
                 <!-- Cliente -->
                 <goss.app.context.cliente.id>Wikiker</goss.app.context.cliente.id>
