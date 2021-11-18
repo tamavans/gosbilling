@@ -14,14 +14,20 @@
 	    </composite:interface>
 
     	<composite:implementation>
-                <p:row rendered="#{    not empty cc.attrs.bean.codProvision
-                                   and cc.attrs.bean.codProvision eq 9
-                                   and not empty cc.attrs.bean.golixProvisionStatus}">
-                                   
-                    <p:column colspan="2">
-						<h:panelGroup layout="block" style="float: left; margin-top: 2px">
+			<p:panelGrid>
+                <p:row style="border:0 none;">
+                    <p:column 
+						style="border:0 none; padding: 0;"
+						rendered="#{    not empty cc.attrs.bean.codProvision
+                                    and cc.attrs.bean.codProvision eq 9
+                                    and not empty cc.attrs.bean.golixProvisionStatus}">
+										  
+						<h:panelGroup
+							layout="block"
+							style="float: left; margin-top: 2px">
 							<span class="ui-icon ui-icon-transfer-e-w" title="On"> </span>
 						</h:panelGroup>
+						
 						<h:outputText value="&nbsp;GOLIX&nbsp;" />
 						
 						<!-- Mostramos el estado según la información recuperada en golix -->
@@ -40,41 +46,35 @@
 						<h:outputText
 							value="- ${msg['es.gossan.gosbilling.provision.golix.status.reservation_empty']}"
 							rendered="#{cc.attrs.bean.golixProvisionStatus.value eq 4}" />
-							
-						<!-- Mostramos información sobre el proceso de provisión -->
-						<h:outputText
-							value=" - ${msg['es.gossan.gosbilling.provision.golix.process.status.background_processing']}"
-							rendered="#{cc.attrs.bean.abonadoGolix.processStatus eq 5}"
-							style="float: left;" />
                     </p:column>
-                </p:row>
-                
-                <p:row rendered="#{    not empty cc.attrs.bean.codProvision
-                                   and cc.attrs.bean.codProvision eq 9
-                                   and empty cc.attrs.bean.golixProvisionStatus}">
-                                   
-                    <p:column colspan="2">
+					
+					<p:column
+						style="border:0 none; padding: 0;"
+						rendered="#{    not empty cc.attrs.bean.codProvision
+                                    and cc.attrs.bean.codProvision eq 9
+                                    and empty cc.attrs.bean.golixProvisionStatus}">
 						<h:panelGroup layout="block" style="float: left; margin-top: 2px">
 							<span class="ui-icon ui-icon-cancel" title="Off"> </span>
 						</h:panelGroup>
 						<h:outputText
 							value="&nbsp;GOLIX&nbsp;"
 							style="float: left;" />
-						
+					</p:column>
+					
+                    <p:column
+						style="border:0 none; padding: 0;"
+						rendered="#{    not empty cc.attrs.bean.codProvision
+                                    and cc.attrs.bean.codProvision eq 9
+								    and (   cc.attrs.bean.abonadoGolix.processStatus eq 3)}">						
 						<!-- Mostramos información sobre el proceso de provisión -->
 						<h:outputText
-							value="- ${msg['es.gossan.gosbilling.provision.golix.process.status.error']}"
-							rendered="#{cc.attrs.bean.abonadoGolix.processStatus eq 3}"
-							style="float: left;" />
-						<h:outputText
-							value="- ${msg['es.gossan.gosbilling.provision.golix.process.status.background_processing']}"
-							rendered="#{cc.attrs.bean.abonadoGolix.processStatus eq 5}"
-							style="float: left;" />
+							value="&nbsp;-&nbsp;${msg['es.gossan.gosbilling.provision.golix.process.status.error']}"
+							rendered="#{cc.attrs.bean.abonadoGolix.processStatus eq 3}" />
 						<h:panelGroup
 							id="golixProcessStatusDetail"
 							styleClass="ui-button-icon-left ui-icon ui-icon-comment"
                             rendered="#{cc.attrs.bean.abonadoGolix.processStatus eq 3 and not empty cc.attrs.bean.abonadoGolix.processStatusDetail}"
-                            style="float: left;" />
+							style="display: inline-block; margin-left: 2px; vertical-align: bottom;" />
 						<p:tooltip
 							for="golixProcessStatusDetail"
 							style="width: 200px"
@@ -84,6 +84,7 @@
 						</p:tooltip>
 					</p:column>
                 </p:row>
+			</p:panelGrid>
     	</composite:implementation>
 	</h:body>
 </html>

@@ -6,8 +6,6 @@ public enum GolixProcessStatusEnum {
 
     ERROR(3),
 
-    BACKGROUND_PROCESSING(5),
-
     ;
 
     private int v;
