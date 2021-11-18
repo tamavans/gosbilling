@@ -5253,6 +5253,16 @@
                 <goss.app.cliente.email.from.name>WifiMaxHome</goss.app.cliente.email.from.name>
                 <goss.app.cliente.email.reply>clientes@wifimaxhome.com</goss.app.cliente.email.reply>
 
+<goss.app.scheduled.tasks>
+            <![CDATA[
+                <task:scheduled-tasks>
+                    <task:scheduled ref="gosLuceneBusiness" method="indexar" cron="0 5 4 * * ?" />
+                            <task:scheduled ref="envioAlarmasRADE" method="run" cron="0 0 */1 * * ?" />
+                            <task:scheduled ref="procesoAvanzarIncidenciasAutomatico" method="doTaskNow" cron="15 0 0 * * ?" />
+                </task:scheduled-tasks>
+            ]]>
+</goss.app.scheduled.tasks>
+
             </properties>
         </profile>
 
