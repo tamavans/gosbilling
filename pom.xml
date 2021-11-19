@@ -2844,12 +2844,14 @@
                 <jdbc.ocho.username>HOLAFIBRA</jdbc.ocho.username>
                 <jdbc.ocho.password>XVVSNOWLLA4_</jdbc.ocho.password>
                 <!-- FIBREKABLE -->
-                <jdbc.nueve.username>FIBREKABLE</jdbc.nueve.username>
-                <jdbc.nueve.password>FIBREKABLE_082021</jdbc.nueve.password>
+                <jdbc.nueve.username>AVANT</jdbc.nueve.username>
+                <jdbc.nueve.password>CRUCHIATUS_6574</jdbc.nueve.password>
                 <!-- YINTERNET -->
                 <jdbc.diez.username>YINTERNET</jdbc.diez.username>
                 <jdbc.diez.password>CBJTDG_FFVER</jdbc.diez.password>
-
+                <!-- FIBREKABLE -->
+                <jdbc.once.username>FIBREKABLE</jdbc.once.username>
+                <jdbc.once.password>FIBREKABLE_082021</jdbc.once.password>
 
                 <!-- # indica el numero de perfiles habilitados ademas del por defecto, 
                     si pone un dos están default, uno y dos -->
@@ -2862,7 +2864,7 @@
                             <property name="driverClassName" value="oracle.jdbc.OracleDriver" />
                             <property name="maximumPoolSize"><value>3</value></property>
                             <property name="connectionInitSql" value="alter session set nls_comp=linguistic nls_sort=binary_ai" />
-                            <property name="jdbcUrl" value="jdbc:oracle:thin:GSUSER/GSUSER@GOSSAN?TNS_ADMIN=/home/gossan/resources/config" />
+                            <property name="jdbcUrl" value="jdbc:oracle:thin:GSUSER_SUR/PETRIFICUS_T0TAL3S@GOSSAN?TNS_ADMIN=/home/gossan/resources/config" />
                     </bean>
                 ]]>
                 </securityDataSource>
@@ -3038,7 +3040,22 @@
                     </bean>
                     ]]>
                 </datasource.diez>
-                
+
+                <datasource.once>
+                    <![CDATA[
+                    <bean id="def_dataSourceOnce" parent="baseDS" destroy-method="close">
+                        <property name="jdbcUrl" value="jdbc:oracle:thin:@GOSSAN?TNS_ADMIN=/home/gossan/resources/config" />
+                        <property name="username" value="${spring.jdbc.once.username}" />
+                        <property name="password" value="${spring.jdbc.once.password}" />
+                    </bean>
+                    <bean id="txm11"
+                            class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
+                            lazy-init="false">
+                            <property name="dataSource" ref="def_dataSourceOnce" />
+                    </bean>
+                    ]]>
+                </datasource.once>
+
                 <!-- sesion factories -->
                 <sqlSession.uno>
                     <![CDATA[
@@ -3139,6 +3156,16 @@
                         </bean>
                     ]]>
                 </sqlSession.diez>
+
+                <sqlSession.once>
+                    <![CDATA[
+                        <bean id="sqlSessionFactoryOnce" class="org.mybatis.spring.SqlSessionFactoryBean">
+                            <property name="dataSource" ref="def_dataSourceDiez" />
+                            <property name="mapperLocations" value="classpath:es/gossan/gosbilling/mappers/**/*.xml" />
+                            <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+                        </bean>
+                    ]]>
+                </sqlSession.once>
                 
                 <goss.app.scheduled.tasks>
                     <![CDATA[
