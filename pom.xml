@@ -1142,11 +1142,12 @@
 
                 <securityDataSource>
                 <![CDATA[
-                    <bean id="securityDataSource" class="org.springframework.jdbc.datasource.DriverManagerDataSource">
-                        <property name="driverClassName" value="org.hsqldb.jdbcDriver" />
-                        <property name="url" value="jdbc:hsqldb:file:C:/Users/Elo/app/resources/db/usuarios;ifexists=true" />
-                        <property name="username" value="root" />
-                        <property name="password" value="root" />
+                    <bean id="securityDataSource"
+                            class="com.zaxxer.hikari.HikariDataSource" destroy-method="close">
+                            <property name="driverClassName" value="oracle.jdbc.OracleDriver" />
+                            <property name="maximumPoolSize"><value>2</value></property>
+                            <property name="connectionInitSql" value="alter session set nls_comp=linguistic nls_sort=binary_ai" />
+                            <property name="jdbcUrl" value="jdbc:oracle:thin:BILLING/BILLING@localhost:1521:xe" />
                     </bean>
                     
                 ]]>
