@@ -298,10 +298,8 @@ public class FacturaAbonoBean extends BasicBean {
                 }
             }
         } catch (BusinessException e) {
-            dto = null;
             logger.error(e.getMessage(), e);
         } catch (RuleException e) {
-            dto = null;
             logger.debug(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
         }
