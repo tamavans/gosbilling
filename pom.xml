@@ -9,16 +9,16 @@
     <url>http://www.gossan.es</url>
 
     <repositories>
-
+<!--
         <repository>
             <id>sonatype-oss-public</id>
             <url>https://oss.sonatype.org/content/groups/public/</url>
         </repository>
-
+-->
         <repository>
             <id>prime-repo</id>
             <name>PrimeFaces Maven Repository</name>
-            <url>http://repository.primefaces.org</url>
+            <url>https://repository.primefaces.org</url>
             <layout>default</layout>
         </repository>
 
@@ -33,7 +33,16 @@
             <name>SpringSource Repository</name>
             <url>https://repo.springsource.org/release</url>
         </repository>
+    <repository>
+        <id>jasperreports</id>
+        <url>https://jasperreports.sourceforge.net/maven2</url>
+    </repository>
+    <repository>
+        <id>jaspersoft-third-party</id>
+        <url>https://jaspersoft.artifactoryonline.com/jaspersoft/t‌​hird-party-ce-artifa‌​cts/</url>
+    </repository>
 
+<!--
         <repository>
             <id>central</id>
             <url>https://repo1.maven.org/maven2</url>
@@ -43,7 +52,7 @@
             <id>central2</id>
             <url>https://repo.maven.apache.org/maven2</url>
         </repository>
-
+-->
     </repositories>
 <!-- dep -->
     <dependencies>
