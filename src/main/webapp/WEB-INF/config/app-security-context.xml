@@ -60,15 +60,16 @@
         <sec:intercept-url pattern="/user/alea-felix/felix-seleccion-servicios.xhtml"   access="hasRole('GESTION_PARAMETROS') and hasRole('ALEA_FELIX')" />
         
         
-        <sec:intercept-url pattern="/user/abonados/alta-tvup-emagina.xhtml"         access="hasRole('EMAGINA_TV')" />
-        <sec:intercept-url pattern="/user/abonados/edicion-abonados.xhtml"          access="hasRole('CONSULTA_ABONADO')" />
-        <sec:intercept-url pattern="/user/abonados/historico-abonados.xhtml"        access="hasRole('CONSULTA_ABONADO')" />
-        <sec:intercept-url pattern="/user/abonados/buscar-abonados.xhtml"           access="hasRole('BUSCAR_ABONADO')" />
-        <sec:intercept-url pattern="/user/abonados/alta-telefono-masmovil.xhtml"    access="hasRole('MASMOVIL')" />
-        <sec:intercept-url pattern="/user/abonados/suspension-abonado.xhtml"        access="hasRole('CONSULTA_SUSPENSION')" />
-        <sec:intercept-url pattern="/user/llamadas/consultar-llamadas.xhtml"        access="hasRole('CONSULTA_LLAMADAS')" />
-        <sec:intercept-url pattern="/user/clientes/gestion-documental.xhtml"        access="hasRole('CONSULTA_GESTOR_DOCUMENTAL')" />
-        <sec:intercept-url pattern="/user/clientes/envio-sms-clientes.xhtml"        access="hasRole('ENVIO_SMS')" />
+        <sec:intercept-url pattern="/user/abonados/alta-tvup-emagina.xhtml"         		access="hasRole('EMAGINA_TV')" />
+        <sec:intercept-url pattern="/user/abonados/alta-tvup-emagina-nadal-21.xhtml"		access="hasRole('EMAGINA_TV_NADAL_21')" />
+        <sec:intercept-url pattern="/user/abonados/edicion-abonados.xhtml"					access="hasRole('CONSULTA_ABONADO')" />
+        <sec:intercept-url pattern="/user/abonados/historico-abonados.xhtml"				access="hasRole('CONSULTA_ABONADO')" />
+        <sec:intercept-url pattern="/user/abonados/buscar-abonados.xhtml"					access="hasRole('BUSCAR_ABONADO')" />
+        <sec:intercept-url pattern="/user/abonados/alta-telefono-masmovil.xhtml"			access="hasRole('MASMOVIL')" />
+        <sec:intercept-url pattern="/user/abonados/suspension-abonado.xhtml"				access="hasRole('CONSULTA_SUSPENSION')" />
+        <sec:intercept-url pattern="/user/llamadas/consultar-llamadas.xhtml"				access="hasRole('CONSULTA_LLAMADAS')" />
+        <sec:intercept-url pattern="/user/clientes/gestion-documental.xhtml"				access="hasRole('CONSULTA_GESTOR_DOCUMENTAL')" />
+        <sec:intercept-url pattern="/user/clientes/envio-sms-clientes.xhtml"				access="hasRole('ENVIO_SMS')" />
         
 
         <sec:intercept-url pattern="/user/facturas/cargos-extras.xhtml"                     access="hasRole('CONSULTA_CARGOS_EXTRA')" />

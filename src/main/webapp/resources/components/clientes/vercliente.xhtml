@@ -468,7 +468,12 @@
                                         rendered="#{sec:areAllGranted('EMAGINA_TV')}">
                                         <f:attribute name="doAction" value="EMAGINA_TV"/>
                                     </p:menuitem>
-                                      
+                                    
+                                    <p:menuitem value="${msg['es.gossan.gosbilling.alta.tvup.emagina.nadal.21.title']}"  action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}" 
+                                        rendered="#{sec:areAllGranted('EMAGINA_TV_NADAL_21')}">
+                                        <f:attribute name="doAction" value="EMAGINA_TV_NADAL_21"/>
+                                    </p:menuitem>
+                                    
                                     <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.cargos']}"  action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"
                                         rendered="#{sec:areAllGranted('CONSULTA_CARGOS_EXTRA') }">
                                         <f:attribute name="doAction" value="CARGOS_EXTRAS"/>

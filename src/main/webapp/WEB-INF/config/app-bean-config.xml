@@ -1759,7 +1759,13 @@
        <property name="paramGSBusiness"                     ref="paramGSBusiness"/>
        <property name="clienteCCBusiness"                   ref="clienteCCBusiness"/>
     </bean>
-        
+    
+    <bean class="es.gossan.gosbilling.personalizacion.EmaginaAltaTVUPNadal21Bean" id="emaginaAltaTVUPNadal21Bean" init-method="init" scope="view">
+       <property name="paramGSBusiness"                     ref="paramGSBusiness"/>
+       <property name="clienteCCBusiness"                   ref="clienteCCBusiness"/>
+       <property name="gossanBEConnector"                   ref="gossanBEConnector"/>
+    </bean>
+    
     <bean class="es.gossan.gosbilling.integracion.masmovil.bean.MasMovilNewLineBean" id="masMovilNewLineBean" init-method="init" scope="view">
        <property name="paramGSBusiness"                    ref="paramGSBusiness"/>
        <property name="masMovilBusiness"                   ref="masMovilBusiness"/>

@@ -2094,6 +2094,11 @@ public class ServiciosClientesBean extends BasicBean {
                     + String.valueOf(clienteDTO.getId());
         }
 
+        if (StringUtils.equalsIgnoreCase("EMAGINA_TV_NADAL_21", accion)) {
+            return StaticRed.EMAGINA_TV_NADAL_21 + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "="
+                    + String.valueOf(clienteDTO.getId());
+        }
+
         if (StringUtils.equalsIgnoreCase("OCULTAR_CLIENTE", accion)) {
             this.ocultarCliente();
             return null;

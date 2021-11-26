@@ -19,6 +19,7 @@ public class StaticRed {
     public static final String EDITAR_ABONADO_ATENEA = "/user/abonados/atenea/editar-linea-movil";
     public static final String EDITAR_ABONADO = "/user/abonados/edicion-abonados";
     public static final String EMAGINA_TV = "/user/abonados/alta-tvup-emagina";
+    public static final String EMAGINA_TV_NADAL_21 = "/user/abonados/alta-tvup-emagina-nadal-21";
     public static final String HISTORICO_ABONADO = "/user/abonados/historico-abonados";
     public static final String SUSPENSION_ABONADO = "/user/abonados/suspension-abonado";
     public static final String EDITAR_CLIENTE = "/user/clientes/edicion-clientes";
