@@ -25,7 +25,7 @@
         <repository>
             <id>apache-repo</id>
             <name>Apache Repository</name>
-            <url>https://repository.apache.org</url>
+            <url>https://repository.apache.org</url> 
         </repository>
 
         <repository>
@@ -78,7 +78,6 @@
 
 
         <!-- lib externa -->
-
         <dependency>
           <groupId>com.oracle.database.jdbc</groupId>
           <artifactId>ojdbc8</artifactId>

@@ -4,11 +4,12 @@ import java.io.Serializable;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.function.Consumer;
 
 import javax.faces.application.FacesMessage;
@@ -91,6 +92,8 @@ public class LineComponent implements Serializable {
     private List<ServiciosMKDTO> servicesAteneaAvailables;
     private List<ServiciosMKDTO> servicesAvailables;
     private List<ServiciosMKDTO> servicesIncluded;
+    private Set<Long> fixedMarkDisableService = Collections.emptySet();
+
     private List<TipoIdentificadorCCDTO> typesFiscalAvailables;
     private List<TipoIdentificadorCCDTO> typesFiscals;
     private List<PaisGEDTO> nations;
@@ -258,20 +261,20 @@ public class LineComponent implements Serializable {
                 List<Long> tempOptionalService = new ArrayList<Long>(subscriber.getServicios().size());
                 List<Long> tempAteneaOptionalService = new ArrayList<Long>(subscriber.getServicios().size());
 
-                final Comparator<ServiciosMKDTO> comparaServicios = new Comparator<ServiciosMKDTO>() {
-                    @Override
-                    public int compare(ServiciosMKDTO o1, ServiciosMKDTO o2) {
-                        if (o1 != o2)
-                            return o1.getId().compareTo(o2.getId());
-                        return 0;
-                    }
-                };
+                Map<Long, ServiciosMKDTO> mapServicesAteneaAvailables = UtilsEnum.instance.list2Map(servicesAteneaAvailables);
+                Map<Long, ServiciosMKDTO> mapServicesAvailables = UtilsEnum.instance.list2Map(servicesAvailables);
+                fixedMarkDisableService = new TreeSet<>();
 
                 for (AbonadoServicioCCDTO item : subscriber.getServicios()) {
-                    if (servicesAteneaAvailables != null
-                            && UtilsEnum.instance.contains(servicesAteneaAvailables, item.getServicio(), comparaServicios)) {
+                    if (servicesAteneaAvailables != null && mapServicesAteneaAvailables.containsKey(item.getServicio().getId())) {
+                        if (item.getFecHasta() != null) {
+                            fixedMarkDisableService.add(item.getServicio().getId());
+                        }
                         tempAteneaOptionalService.add(item.getServicio().getId());
-                    } else {
+                    } else if (servicesAvailables != null && mapServicesAvailables.containsKey(item.getServicio().getId())) {
+                        if (item.getFecHasta() != null) {
+                            fixedMarkDisableService.add(item.getServicio().getId());
+                        }
                         tempOptionalService.add(item.getServicio().getId());
                     }
                 }
@@ -1000,6 +1003,10 @@ public class LineComponent implements Serializable {
 
     public void setFacturas(List<ClienteFacturasCCDTO> facturas) {
         this.facturas = facturas;
+    }
+
+    public Set<Long> getFixedMarkDisableService() {
+        return fixedMarkDisableService;
     }
 
 }

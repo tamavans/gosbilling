@@ -260,14 +260,14 @@
                     <p:outputLabel value="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.product.movil']}" styleClass="ui-g-2"  rendered="#{not empty cc.attrs.lineController.servicesAteneaAvailables}"/>
                     <h:panelGroup class="ui-g-10" id="optServicesAtenea" rendered="#{not empty cc.attrs.lineController.servicesAteneaAvailables}"> 
                         <p:selectManyCheckbox  value="#{cc.attrs.lineController.selectedAteneaOptionalServices}" layout="responsive" columns="2" disabled="#{cc.attrs.mode eq 'edit' or cc.attrs.dismiss}">
-                            <f:selectItems value="#{cc.attrs.lineController.servicesAteneaAvailables}" var="service" itemLabel="#{service.name}" itemValue="#{service.id}"  />
+                            <f:selectItems value="#{cc.attrs.lineController.servicesAteneaAvailables}" var="service" itemLabel="#{service.name}" itemValue="#{service.id}" itemDisabled="#{cc.attrs.lineController.fixedMarkDisableService.contains(service.id)}"  />
                         </p:selectManyCheckbox>
                     </h:panelGroup>
                     
                     <p:outputLabel value="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.product.optional']}" styleClass="ui-g-2" rendered="#{not empty cc.attrs.lineController.servicesAvailables}" />
                     <h:panelGroup class="ui-g-10" id="optServices" rendered="#{not empty cc.attrs.lineController.servicesAvailables}" >
                         <p:selectManyCheckbox  value="#{cc.attrs.lineController.selectedOptionalServices}" layout="responsive" columns="2" disabled="#{cc.attrs.mode eq 'edit' or cc.attrs.dismiss}">
-                            <f:selectItems value="#{cc.attrs.lineController.servicesAvailables}" var="service" itemLabel="#{service.name}" itemValue="#{service.id}"  />
+                            <f:selectItems value="#{cc.attrs.lineController.servicesAvailables}" var="service" itemLabel="#{service.name}" itemValue="#{service.id}"  itemDisabled="#{service.fecHasta != null}" />
                         </p:selectManyCheckbox>
                     </h:panelGroup>
                 </p:panel>

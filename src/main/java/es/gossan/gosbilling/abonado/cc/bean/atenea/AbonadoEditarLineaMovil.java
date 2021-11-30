@@ -148,7 +148,7 @@ public class AbonadoEditarLineaMovil implements Serializable {
         if (opcionales != null && !opcionales.isEmpty()) {
             subscriber.setServicios(new ArrayList<>());
             for (AbonadoServicioCCDTO servicio : opcionales) {
-                if (servicio.getFecHasta() == null)
+                if (servicio.getFecHasta() == null || servicio.getFecHasta().after(new Date()))
                     subscriber.getServicios().add(servicio);
             }
         }
