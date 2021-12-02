@@ -913,6 +913,7 @@
             <property name="introCarteraCOBusiness" ref="introCarteraCOBusiness"/>
             <property name="collectionCOBusiness" ref="collectionCOBusiness"/>
             <property name="carteraCOBusiness" ref="carteraCOBusiness"/>
+            <property name="paramGSBusiness" ref="paramGSBusiness"/>
         </bean>
         <bean id="fixDescriptionsDevolucion" class="es.gossan.gosbilling.cobros.devoluciones.co.business.FixDescriptionsDevolucion" 
             scope="prototype" >
