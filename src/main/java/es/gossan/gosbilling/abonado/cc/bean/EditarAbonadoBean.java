@@ -466,7 +466,7 @@ public class EditarAbonadoBean extends BasicBean {
 
                     dto.setCliente(cliente);
                     incializaAcciones();
-                    this.selPaqueteServiciosBean.inicializaPaquetes(cliente);
+                    this.selPaqueteServiciosBean.inicializaPaquetes(cliente, dto.getPaquete());
 
                     if (dto.getPenalizacion() == null) {
                         dto.setPenalizacion(new PenalizacionAbonadoCCDTO());
@@ -1137,7 +1137,7 @@ public class EditarAbonadoBean extends BasicBean {
         try {
             AtributosDTO filtro = new AtributosDTO();
             filtro.setTipo(TiposAtributoCCEnum.ABONADOS.getValue());
-            filtro.setExcluir(new ArrayList<Long>());
+            filtro.setExcluir(new ArrayList<>());
             if (this.dto.getAtributos() != null) {
                 for (AbonadoAtributoCCDTO at : this.dto.getAtributos()) {
                     filtro.getExcluir().add(at.getAtributo().getId());
@@ -1274,6 +1274,7 @@ public class EditarAbonadoBean extends BasicBean {
         // if (this.serviciosVigentes != null && !this.serviciosVigentes.isEmpty()) {
         // serviciosContratados.addAll(this.serviciosVigentes);
         // }
+
         this.selPaqueteServiciosBean.inicilizar(dto.getFechaOperacion(), dto.getPaquete(), dto.getAgrupaciones(), serviciosContratados,
                 historicoServicios, dto.isHistorico(), new CallBackAction() {
                     @Override

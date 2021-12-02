@@ -29,6 +29,7 @@ import es.gossan.gosbilling.comercial.mk.dto.AgrupacionesMKDTO;
 import es.gossan.gosbilling.comercial.mk.dto.PaqueteAgrupacionesMKDTO;
 import es.gossan.gosbilling.comercial.mk.dto.PaqueteServicioMKDTO;
 import es.gossan.gosbilling.comercial.mk.dto.PaquetesMKDTO;
+import es.gossan.gosbilling.ge.dto.ProductoGEDTO;
 import es.gossan.gosbilling.param.cc.business.Constantes;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
@@ -60,6 +61,8 @@ public class SelPaqueteServiciosBean extends BasicBean {
 
     // indican si el componente está visible.
     private boolean visible;
+
+    private Long productId = null;
 
     // Paquete seleccionado
     private PaquetesMKDTO pkSelect;
@@ -122,12 +125,20 @@ public class SelPaqueteServiciosBean extends BasicBean {
 
     }
 
-    public void inicializaPaquetes(ClienteCCDTO cliente) {
+    public void inicializaPaquetes(ClienteCCDTO cliente, PaquetesMKDTO paquete) {
         try {
             // solo mostramos los visibles.
 
             ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.ABONADO_SERVICIO_MOSTRAR_DESCUENTOS);
             mostrarDescuento = (param != null && !StringUtils.isBlank(param.getValor()));
+
+            if (paquete != null && paquete.getId() != null && !GosPermisosEnum.tienePermiso(GosPermisosEnum.EDITAR_ABONADO_ATENEA)) {
+                param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PAQUETE_RESTRICCION_CAMBIO_MISMO_PRODUCTO);
+                if (param != null && !StringUtils.isBlank(param.getValor())) {
+                    PaquetesMKDTO paqueteEntidad = paquetesMKBusiness.findById(new PaquetesMKDTO(paquete.getId()));
+                    productId = paqueteEntidad.getProducto() != null ? paqueteEntidad.getProducto().getId() : null;
+                }
+            }
 
             paquetesItem = getPackagesList(cliente);
 
@@ -173,6 +184,9 @@ public class SelPaqueteServiciosBean extends BasicBean {
                     cliente.getCatCliente() != null && cliente.getCatCliente().getId() != null ? cliente.getCatCliente().getId() : -1L);
         }
 
+        if (productId != null) {
+            pfiltro.setProducto(new ProductoGEDTO(productId));
+        }
         List<PaquetesMKDTO> allpackages = paquetesMKBusiness.find(pfiltro);
 
         List<PaquetesMKDTO> packagesForSelect = new ArrayList<>();

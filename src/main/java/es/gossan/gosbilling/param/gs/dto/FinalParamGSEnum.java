@@ -721,6 +721,8 @@ public enum FinalParamGSEnum {
     // si existe muestra la relacion entre paquete y grp impresion, alta/Editar Paquete y filtro en la selección de paq abonado
     PAQUETE_GRP_IMPRESION_ACTIVO("PAQUETE_GRP_IMPRESION_ACTIVO"),
 
+    PAQUETE_RESTRICCION_CAMBIO_MISMO_PRODUCTO("PAQUETE_RESTRICCION_CAMBIO_MISMO_PRODUCTO"),
+
     // activa el filtro por categoría del cliente en la edición del abonado
     PAQUETE_CAT_CLIENTE_ACTIVO("PAQUETE_CAT_CLIENTE_ACTIVO"),
 
