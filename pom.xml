@@ -10809,8 +10809,8 @@
                 <jdbc.default.password>BILLING</jdbc.default.password>
                 <jdbc.uno.username>BILLING2</jdbc.uno.username>
                 <jdbc.uno.password>BILLING2</jdbc.uno.password>
-                <jdbc.dos.username>CABARA</jdbc.dos.username>
-                <jdbc.dos.password>CABARA</jdbc.dos.password>
+                <jdbc.dos.username>CARABA</jdbc.dos.username>
+                <jdbc.dos.password>CARABA</jdbc.dos.password>
 
                 <!-- # indica el numero de perfiles habilitados ademas del por defecto, 
                     si pone un dos están default, uno y dos -->
