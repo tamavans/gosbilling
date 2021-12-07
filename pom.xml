@@ -2704,7 +2704,7 @@
         </profile>
 
         <profile>
-            <id>visovision</id>
+            <id>viso-avatel</id>
             <properties>
                 <!-- session config -->
                 <session.time.out>600</session.time.out>
