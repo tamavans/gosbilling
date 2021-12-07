@@ -53,6 +53,7 @@ import es.gossan.gosbilling.param.re.reporting.dto.LogReportDTO;
 import es.gossan.gosbilling.param.re.reporting.dto.ReportingDTO;
 import es.gossan.gosbilling.param.re.reporting.parser.FieldTypeParser;
 import es.gossan.gosbilling.param.re.reporting.parser.IReportingParser;
+import es.gossan.gosbilling.param.re.reporting.parser.LockReport;
 import es.gossan.gosbilling.param.re.reporting.parser.ReportingException;
 import es.gossan.gosbilling.param.re.reporting.parser.ReportingParserFacade;
 import es.gossan.gosbilling.param.re.reporting.parser.TipoLogReportingEnum;
@@ -458,7 +459,35 @@ public class ReportingBusiness implements IReportingBusiness, Serializable {
     }
 
     public InputStream generarInforme(ReportingDTO dto) throws BusinessException {
+        InputStream is = null;
 
+        if (isDisableSyncReport(dto.getName())) {
+            is = genReportInner(dto);
+        } else {
+            synchronized (LockReport.class) {
+                is = genReportInner(dto);
+            }
+        }
+        return is;
+    }
+
+    private boolean isDisableSyncReport(String reportName) {
+        if (StringUtils.isNotEmpty(reportName)
+                && (StringUtils.startsWithIgnoreCase(reportName, "PARTE_TRABAJO") || StringUtils.startsWithIgnoreCase(reportName, "RECIBO"))) {
+            return true;
+        }
+        try {
+            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DISABLE_SYNC_REPORTS);
+            return param != null && StringUtils.isNotBlank(param.getValor())
+                    && ("ALL".equals(param.getValor()) || StringUtils.contains(param.getValor(), reportName));
+        } catch (BusinessException e) {
+            logger.error(e.getMessage(), e);
+        }
+
+        return false;
+    }
+
+    private InputStream genReportInner(ReportingDTO dto) throws BusinessException {
         InputStream is = null;
         Connection conn = null;
         LogReportDTO log = new LogReportDTO();
@@ -507,7 +536,6 @@ public class ReportingBusiness implements IReportingBusiness, Serializable {
         } else {
             throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), "ReportingBusiness: generarInforme. Parametros incorrectos.");
         }
-
         return is;
     }
 
@@ -552,9 +580,9 @@ public class ReportingBusiness implements IReportingBusiness, Serializable {
     @Override
     public StreamedContent generarRecibo(Long numFactInterno, String numFactura) throws ReportingException, RuleException, BusinessException {
         InputStream is = null;
-        ReportingDTO repoDto = new ReportingDTO();
         StreamedContent recibo = null;
 
+        ReportingDTO repoDto = new ReportingDTO();
         if (numFactInterno != null) {
 
             InformesREDTO dto = new InformesREDTO();

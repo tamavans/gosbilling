@@ -70,6 +70,7 @@ import es.gossan.gosbilling.param.re.reporting.dto.FieldItemDTO;
 import es.gossan.gosbilling.param.re.reporting.dto.LogReportDTO;
 import es.gossan.gosbilling.param.re.reporting.parser.FieldTypeParser;
 import es.gossan.gosbilling.param.re.reporting.parser.JasperReportsParser;
+import es.gossan.gosbilling.param.re.reporting.parser.LockReport;
 import es.gossan.gosbilling.param.re.reporting.parser.TipoLogReportingEnum;
 import es.gossan.gosbilling.permisos.GosPermisosEnum;
 import es.gossan.gosbilling.query.ge.business.IActionsGEBusiness;
@@ -233,115 +234,136 @@ public class InformesConsultasBean extends BasicBean {
 
     public void ejecutarConsulta(ActionEvent event) {
         if (dto != null && !StringUtils.isBlank(dto.getTxtQuery()) && !StringUtils.isBlank(dto.getTxtField())) {
-            Connection conn = null;
-            Statement stmt = null;
-            ResultSet rs = null;
-            Map<String, String> itMap = null;
-            Integer contador;
-            LogReportDTO log = new LogReportDTO();
+            if (isDisableSyncReport(dto.getTxtQuery())) {
+                executeQueryReport();
+            } else {
+                synchronized (LockReport.class) {
+                    executeQueryReport();
+                }
+            }
+        }
+    }
+
+    private boolean isDisableSyncReport(String query) {
+        try {
+            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DISABLE_SYNC_REPORTS);
+            return param != null && StringUtils.isNotBlank(param.getValor())
+                    && ("ALL".equals(param.getValor()) || StringUtils.contains(param.getValor(), query));
+        } catch (BusinessException e) {
+            logger.error(e.getMessage(), e);
+        }
+        return false;
+    }
+
+    private void executeQueryReport() {
+        Connection conn = null;
+        Statement stmt = null;
+        ResultSet rs = null;
+        Map<String, String> itMap = null;
+        Integer contador;
+        LogReportDTO log = new LogReportDTO();
+
+        try {
+            acciones = cargarAcciones(dto);
+
+            conn = dsManager.getDataSource().getConnection();
+            stmt = conn.createStatement();
 
             try {
-                acciones = cargarAcciones(dto);
+                log.setError(0);
+                log.setTxtNombre(dto.getName());
+                log.setNumIni(String.valueOf(System.currentTimeMillis()));
+                log.setTxtUser(JSFUtils.instance.getUser().getUsername());
+                log.setTipo(TipoLogReportingEnum.QUERY.getValue());
 
-                conn = dsManager.getDataSource().getConnection();
-                stmt = conn.createStatement();
+                logger.info("##### Informe>>  " + String.valueOf(log.getTxtNombre()) + " - " + String.valueOf(dto.getId()));
+                rs = stmt.executeQuery(dto.getTxtQuery());
+            } catch (SQLException e) {
+                log.setError(1);
+                throw e;
+            } finally {
+                log.setNumFin(String.valueOf(System.currentTimeMillis()));
+                if (logInformesDDBB) {
+                    logReportingBusiness.addTrace(log);
+                } else {
+                    logger.info("##### Informe>>  " + String.valueOf(log.getTxtNombre()) + " # error: " + String.valueOf(log.getError()) + " # ini: "
+                            + String.valueOf(log.getNumIni()) + " # fin: " + String.valueOf(log.getNumFin()));
+                }
+            }
+
+            datos = new ArrayList<Map<String, String>>();
+            String[] fields = dto.getTxtField().split(",");
+            String[] fieldsSearch = dto.getTxtField().split(",");
+
+            Arrays.sort(fieldsSearch);
+
+            if (fields != null) {
+                notificarSMS = (Arrays.binarySearch(fieldsSearch, "TELEFONO") >= 0) || (Arrays.binarySearch(fieldsSearch, "TELÉFONO") >= 0);
+                notificarMail = (Arrays.binarySearch(fieldsSearch, "MAIL") >= 0);
+            }
+
+            contador = 0;
+
+            while (rs.next()) {
+                itMap = new HashMap<String, String>();
+                itMap.put("_id_", contador.toString());
+                for (String key : fields) {
+                    key = key.trim();
+                    itMap.put(key, rs.getString(key));
+                }
+                datos.add(itMap);
+                contador++;
+            }
+
+            if (datos != null && !datos.isEmpty()) {
+                columns = new ArrayList<ColumnModel>();
+                for (String key : fields) {
+                    key = key.trim();
+                    columns.add(new ColumnModel(key, key));
+                }
+
+                RequestInformesConsultas request = new RequestInformesConsultas();
+                request.setTipo(TipoParser.INFORMES_CONSULTAS);
+                request.setList(datos);
+                request.setQueryInfo(dto);
+                request.setNameFile(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.EXCEL_FILENAME_INFORME_CONSULTA)
+                        + new SimpleDateFormat("yyyyMMdd").format(new Date()));
 
                 try {
-                    log.setError(0);
-                    log.setTxtNombre(dto.getName());
-                    log.setNumIni(String.valueOf(System.currentTimeMillis()));
-                    log.setTxtUser(JSFUtils.instance.getUser().getUsername());
-                    log.setTipo(TipoLogReportingEnum.QUERY.getValue());
-
-                    logger.info("##### Informe>>  " + String.valueOf(log.getTxtNombre()) + " - " + String.valueOf(dto.getId()));
-                    rs = stmt.executeQuery(dto.getTxtQuery());
+                    file = excelFacade.exportarExcel(request);
+                } catch (ExcelException e) {
+                    logger.error(e.getMessage(), e);
+                }
+            } else {
+                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_SEARCH_EMPTY)));
+            }
+        } catch (SQLException sqle) {
+            logger.error(sqle.getMessage(), sqle);
+        } catch (BusinessException e1) {
+            logger.error(e1.getMessage(), e1);
+        } catch (RuleException e1) {
+            logger.error(e1.getMessage(), e1);
+        } finally {
+            if (rs != null) {
+                try {
+                    rs.close();
                 } catch (SQLException e) {
-                    log.setError(1);
-                    throw e;
-                } finally {
-                    log.setNumFin(String.valueOf(System.currentTimeMillis()));
-                    if (logInformesDDBB) {
-                        logReportingBusiness.addTrace(log);
-                    } else {
-                        logger.info("##### Informe>>  " + String.valueOf(log.getTxtNombre()) + " # error: " + String.valueOf(log.getError())
-                                + " # ini: " + String.valueOf(log.getNumIni()) + " # fin: " + String.valueOf(log.getNumFin()));
-                    }
+                    logger.error(e.getMessage(), e);
                 }
-
-                datos = new ArrayList<Map<String, String>>();
-                String[] fields = dto.getTxtField().split(",");
-                String[] fieldsSearch = dto.getTxtField().split(",");
-
-                Arrays.sort(fieldsSearch);
-
-                if (fields != null) {
-                    notificarSMS = (Arrays.binarySearch(fieldsSearch, "TELEFONO") >= 0) || (Arrays.binarySearch(fieldsSearch, "TELÉFONO") >= 0);
-                    notificarMail = (Arrays.binarySearch(fieldsSearch, "MAIL") >= 0);
+            }
+            if (stmt != null) {
+                try {
+                    stmt.close();
+                } catch (SQLException e) {
+                    logger.error(e.getMessage(), e);
                 }
-
-                contador = 0;
-
-                while (rs.next()) {
-                    itMap = new HashMap<String, String>();
-                    itMap.put("_id_", contador.toString());
-                    for (String key : fields) {
-                        key = key.trim();
-                        itMap.put(key, rs.getString(key));
-                    }
-                    datos.add(itMap);
-                    contador++;
-                }
-
-                if (datos != null && !datos.isEmpty()) {
-                    columns = new ArrayList<ColumnModel>();
-                    for (String key : fields) {
-                        key = key.trim();
-                        columns.add(new ColumnModel(key, key));
-                    }
-
-                    RequestInformesConsultas request = new RequestInformesConsultas();
-                    request.setTipo(TipoParser.INFORMES_CONSULTAS);
-                    request.setList(datos);
-                    request.setQueryInfo(dto);
-                    request.setNameFile(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.EXCEL_FILENAME_INFORME_CONSULTA)
-                            + new SimpleDateFormat("yyyyMMdd").format(new Date()));
-
-                    try {
-                        file = excelFacade.exportarExcel(request);
-                    } catch (ExcelException e) {
-                        logger.error(e.getMessage(), e);
-                    }
-                } else {
-                    FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
-                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_SEARCH_EMPTY)));
-                }
-            } catch (SQLException sqle) {
-                logger.error(sqle.getMessage(), sqle);
-            } catch (BusinessException e1) {
-                logger.error(e1.getMessage(), e1);
-            } catch (RuleException e1) {
-                logger.error(e1.getMessage(), e1);
-            } finally {
-                if (rs != null) {
-                    try {
-                        rs.close();
-                    } catch (SQLException e) {
-                        logger.error(e.getMessage(), e);
-                    }
-                }
-                if (stmt != null) {
-                    try {
-                        stmt.close();
-                    } catch (SQLException e) {
-                        logger.error(e.getMessage(), e);
-                    }
-                }
-                if (conn != null) {
-                    try {
-                        conn.close();
-                    } catch (SQLException e) {
-                        logger.error(e.getMessage(), e);
-                    }
+            }
+            if (conn != null) {
+                try {
+                    conn.close();
+                } catch (SQLException e) {
+                    logger.error(e.getMessage(), e);
                 }
             }
         }
@@ -350,114 +372,124 @@ public class InformesConsultasBean extends BasicBean {
     public void ejecutarConsultaParametrizada(ActionEvent event) {
         try {
             if (dto != null && !StringUtils.isBlank(dto.getTxtQuery()) && !StringUtils.isBlank(dto.getTxtField())) {
-                Map<String, String> itMap = null;
-                NamedParameterJdbcTemplate jdbcTemplate = null;
-                MapSqlParameterSource paramSource = new MapSqlParameterSource();
-                SqlRowSet sqlrs = null;
-                Integer contador;
-                LogReportDTO log = new LogReportDTO();
-
-                try {
-                    acciones = cargarAcciones(dto);
-                } catch (BusinessException | RuleException e1) {
-                    logger.error(e1.getMessage(), e1);
-                }
-
-                jdbcTemplate = new NamedParameterJdbcTemplate(dsManager.getDataSource());
-                if (listParam != null && !listParam.isEmpty()) {
-                    for (FieldItemDTO item : listParam) {
-                        paramSource.addValue(item.getName(), item.getValue());
-                    }
-                }
-
-                if (anadirDominios) {
-                    GosUser gu = JSFUtils.instance.getUser();
-                    if (gu != null && gu.getDominios() != null && !gu.getDominios().isEmpty()) {
-
-                        StringBuilder sbuild = new StringBuilder();
-                        for (DomainDTO d : gu.getDominios()) {
-                            sbuild.append(d.getId()).append(",");
-                        }
-                        paramSource.addValue(ReportingBusiness.PARAMETRO_DOMINIO, sbuild.substring(0, sbuild.length() - 1));
-                    } else {
-                        paramSource.addValue(ReportingBusiness.PARAMETRO_DOMINIO, -1);
-                    }
-                }
-
-                try {
-                    log.setError(0);
-                    log.setTxtNombre(dto.getName());
-                    log.setNumIni(String.valueOf(System.currentTimeMillis()));
-                    log.setTxtUser(JSFUtils.instance.getUser().getUsername());
-                    log.setTipo(TipoLogReportingEnum.QUERY.getValue());
-                    logger.info("##### Informe>>  " + String.valueOf(log.getTxtNombre()) + " - " + String.valueOf(dto.getId()));
-                    // lanzando query ...
-                    sqlrs = jdbcTemplate.queryForRowSet(dto.getTxtQuery(), paramSource);
-                } catch (DataAccessException e) {
-                    log.setError(1);
-                    throw e;
-                } finally {
-                    log.setNumFin(String.valueOf(System.currentTimeMillis()));
-                    if (logInformesDDBB) {
-                        logReportingBusiness.addTrace(log);
-                    } else {
-                        logger.info("##### Informe>>  " + String.valueOf(log.getTxtNombre()) + " # error: " + String.valueOf(log.getError())
-                                + " # ini: " + String.valueOf(log.getNumIni()) + " # fin: " + String.valueOf(log.getNumFin()));
-                    }
-                }
-
-                datos = new ArrayList<Map<String, String>>();
-                String[] fields = dto.getTxtField().split(",");
-                String[] fieldsSearch = dto.getTxtField().split(",");
-
-                Arrays.sort(fieldsSearch);
-
-                if (fields != null) {
-                    notificarSMS = (Arrays.binarySearch(fieldsSearch, "TELEFONO") >= 0) || (Arrays.binarySearch(fieldsSearch, "TELÉFONO") >= 0);
-                    notificarMail = (Arrays.binarySearch(fieldsSearch, "MAIL") >= 0);
-                }
-
-                contador = 0;
-
-                while (sqlrs.next()) {
-                    itMap = new HashMap<String, String>();
-                    itMap.put("_id_", contador.toString());
-                    for (String key : fields) {
-                        key = key.trim();
-                        itMap.put(key, sqlrs.getString(key));
-                    }
-                    datos.add(itMap);
-                    contador++;
-                }
-                // fin recuperación de datos
-
-                if (datos != null && !datos.isEmpty()) {
-                    columns = new ArrayList<ColumnModel>();
-                    for (String key : fields) {
-                        key = key.trim();
-                        columns.add(new ColumnModel(key, key));
-                    }
-
-                    RequestInformesConsultas request = new RequestInformesConsultas();
-                    request.setTipo(TipoParser.INFORMES_CONSULTAS);
-                    request.setList(datos);
-                    request.setQueryInfo(dto);
-                    request.setNameFile(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.EXCEL_FILENAME_INFORME_CONSULTA)
-                            + new SimpleDateFormat("yyyyMMdd").format(new Date()));
-
-                    try {
-                        file = excelFacade.exportarExcel(request);
-                        visibleQueryForm = false;
-                    } catch (Exception e) {
-                        logger.error(e.getMessage(), e);
-                    }
+                if (isDisableSyncReport(dto.getName())) {
+                    executeQueryReportParam();
                 } else {
-                    FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
-                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_SEARCH_EMPTY)));
+                    synchronized (LockReport.class) {
+                        executeQueryReportParam();
+                    }
                 }
             }
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);
+        }
+    }
+
+    private void executeQueryReportParam() throws BusinessException {
+        Map<String, String> itMap = null;
+        NamedParameterJdbcTemplate jdbcTemplate = null;
+        MapSqlParameterSource paramSource = new MapSqlParameterSource();
+        SqlRowSet sqlrs = null;
+        Integer contador;
+        LogReportDTO log = new LogReportDTO();
+
+        try {
+            acciones = cargarAcciones(dto);
+        } catch (BusinessException | RuleException e1) {
+            logger.error(e1.getMessage(), e1);
+        }
+
+        jdbcTemplate = new NamedParameterJdbcTemplate(dsManager.getDataSource());
+        if (listParam != null && !listParam.isEmpty()) {
+            for (FieldItemDTO item : listParam) {
+                paramSource.addValue(item.getName(), item.getValue());
+            }
+        }
+
+        if (anadirDominios) {
+            GosUser gu = JSFUtils.instance.getUser();
+            if (gu != null && gu.getDominios() != null && !gu.getDominios().isEmpty()) {
+
+                StringBuilder sbuild = new StringBuilder();
+                for (DomainDTO d : gu.getDominios()) {
+                    sbuild.append(d.getId()).append(",");
+                }
+                paramSource.addValue(ReportingBusiness.PARAMETRO_DOMINIO, sbuild.substring(0, sbuild.length() - 1));
+            } else {
+                paramSource.addValue(ReportingBusiness.PARAMETRO_DOMINIO, -1);
+            }
+        }
+
+        try {
+            log.setError(0);
+            log.setTxtNombre(dto.getName());
+            log.setNumIni(String.valueOf(System.currentTimeMillis()));
+            log.setTxtUser(JSFUtils.instance.getUser().getUsername());
+            log.setTipo(TipoLogReportingEnum.QUERY.getValue());
+            logger.info("##### Informe>>  " + String.valueOf(log.getTxtNombre()) + " - " + String.valueOf(dto.getId()));
+            // lanzando query ...
+            sqlrs = jdbcTemplate.queryForRowSet(dto.getTxtQuery(), paramSource);
+        } catch (DataAccessException e) {
+            log.setError(1);
+            throw e;
+        } finally {
+            log.setNumFin(String.valueOf(System.currentTimeMillis()));
+            if (logInformesDDBB) {
+                logReportingBusiness.addTrace(log);
+            } else {
+                logger.info("##### Informe>>  " + String.valueOf(log.getTxtNombre()) + " # error: " + String.valueOf(log.getError()) + " # ini: "
+                        + String.valueOf(log.getNumIni()) + " # fin: " + String.valueOf(log.getNumFin()));
+            }
+        }
+
+        datos = new ArrayList<Map<String, String>>();
+        String[] fields = dto.getTxtField().split(",");
+        String[] fieldsSearch = dto.getTxtField().split(",");
+
+        Arrays.sort(fieldsSearch);
+
+        if (fields != null) {
+            notificarSMS = (Arrays.binarySearch(fieldsSearch, "TELEFONO") >= 0) || (Arrays.binarySearch(fieldsSearch, "TELÉFONO") >= 0);
+            notificarMail = (Arrays.binarySearch(fieldsSearch, "MAIL") >= 0);
+        }
+
+        contador = 0;
+
+        while (sqlrs.next()) {
+            itMap = new HashMap<String, String>();
+            itMap.put("_id_", contador.toString());
+            for (String key : fields) {
+                key = key.trim();
+                itMap.put(key, sqlrs.getString(key));
+            }
+            datos.add(itMap);
+            contador++;
+        }
+        // fin recuperación de datos
+
+        if (datos != null && !datos.isEmpty()) {
+            columns = new ArrayList<ColumnModel>();
+            for (String key : fields) {
+                key = key.trim();
+                columns.add(new ColumnModel(key, key));
+            }
+
+            RequestInformesConsultas request = new RequestInformesConsultas();
+            request.setTipo(TipoParser.INFORMES_CONSULTAS);
+            request.setList(datos);
+            request.setQueryInfo(dto);
+            request.setNameFile(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.EXCEL_FILENAME_INFORME_CONSULTA)
+                    + new SimpleDateFormat("yyyyMMdd").format(new Date()));
+
+            try {
+                file = excelFacade.exportarExcel(request);
+                visibleQueryForm = false;
+            } catch (Exception e) {
+                logger.error(e.getMessage(), e);
+            }
+        } else {
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_SEARCH_EMPTY)));
         }
     }
 
