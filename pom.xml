@@ -10874,7 +10874,7 @@
                 <sqlSession.dos>
                     <![CDATA[
                         <bean id="sqlSessionFactoryDos" class="org.mybatis.spring.SqlSessionFactoryBean">
-                            <property name="dataSource" ref="def_dataSourceUno" />
+                            <property name="dataSource" ref="def_dataSourceDos" />
                             <property name="mapperLocations" value="classpath:es/gossan/gosbilling/mappers/**/*.xml" />
                             <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
                         </bean>
