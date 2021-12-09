@@ -308,7 +308,7 @@ class GossanUserOracleDetailsManagerImpl extends JdbcUserDetailsManager implemen
         String where = filtro.getEnable() == null ? WHERE_FILTER_AUTH_GRP_GOSUSER_SQL
                 : WHERE_FILTER_AUTH_GRP_GOSUSER_SQL + ADD_FILTER_ENABLE_GOSUSER_SQL;
         String query = "(" + FIND_FILTER_AUTH_GOSUSER_SQL + where + " ) UNION ( " + FIND_FILTER_GROUP_GOSUSER_SQL + where
-                + " ) ORDER BY GROUP_NAME desc, AUTHORITY";
+                + " ) ORDER BY USERNAME, GROUP_NAME desc, AUTHORITY";
 
         return getJdbcTemplate().query(query, params, new RowMapper<UserNodeData>() {
             public UserNodeData mapRow(ResultSet rs, int rowNum) throws SQLException {
