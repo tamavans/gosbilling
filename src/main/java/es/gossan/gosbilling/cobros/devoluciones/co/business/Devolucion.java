@@ -302,4 +302,8 @@ public class Devolucion implements IDevolucionesBancarias {
         this.carteraCOBusiness = carteraCOBusiness;
     }
 
+    public void setParamGSBusiness(IParamGSBusiness paramGSBusiness) {
+        this.paramGSBusiness = paramGSBusiness;
+    }
+
 }
