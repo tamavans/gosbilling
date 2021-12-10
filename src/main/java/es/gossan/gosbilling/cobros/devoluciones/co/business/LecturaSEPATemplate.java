@@ -30,7 +30,8 @@ public class LecturaSEPATemplate implements ILecturaDevolucionesTemplate {
         // tokens para buscar
 
         try {
-            devoluciones = new LectorSEPAXMLBuilder().fechaDevolucion(dto.getFechaDevolucion()).fileName(dto.getFileName()).xmlStream(dto.getIs())
+            devoluciones = new LectorSEPAXMLBuilder().fechaDevolucion(dto.getFechaDevolucion()).validateCodRemesa(dto.getValidarCodigoRemesa())
+                    .validateRefereciaSEPA(dto.getValidarReferenciaSEPA()).fileName(dto.getFileName()).xmlStream(dto.getIs())
                     .tokensNFactura(tokensNFactura).build().leerDevoluciones();
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
