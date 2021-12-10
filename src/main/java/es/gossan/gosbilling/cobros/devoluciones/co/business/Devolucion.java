@@ -152,7 +152,7 @@ public class Devolucion implements IDevolucionesBancarias {
                         UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_DATA_RECEPCION_INTRO_CARTERA_COD_REMESA_NO_IGUALES));
             }
 
-        } else if (intro.getCodRemesa() != dto.getCodRemesa()) {
+        } else if (!intro.getCodRemesa().equals(dto.getCodRemesa())) {
 
             error = new ErroresRecepcionCSBDTO();
             error.setNombre(dto.getNombre());
