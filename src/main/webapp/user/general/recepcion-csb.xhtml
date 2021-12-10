@@ -33,11 +33,11 @@
                     </h:panelGroup>
                     
                     <p:outputLabel    value="${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.field.validar.referencia']}: " />
-                    <p:selectBooleanButton  value="#{recepcionCSBBean.validarCodigoRemesa}" 
+                    <p:selectBooleanButton  value="#{recepcionCSBBean.validarReferenciaSEPA}" 
                         onLabel="${msg['es.gossan.core.generic.si']}" offLabel="${msg['es.gossan.core.generic.no']}" style="width:60px" />
                     
                     <p:outputLabel   value="${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.field.validar.codigo']}: " />
-                    <p:selectBooleanButton  value="#{recepcionCSBBean.validarReferenciaSEPA}" 
+                    <p:selectBooleanButton  value="#{recepcionCSBBean.validarCodigoRemesa}" 
                         onLabel="${msg['es.gossan.core.generic.si']}" offLabel="${msg['es.gossan.core.generic.no']}" style="width:60px" />
                     
                     <h:outputText value="${msg['es.gossan.gosbilling.procesos.sistema.operaciones.cobros.recepcion.csb.tipofichero']}"  rendered="#{not empty recepcionCSBBean.tiposFichero}" styleClass="resaltar"/>

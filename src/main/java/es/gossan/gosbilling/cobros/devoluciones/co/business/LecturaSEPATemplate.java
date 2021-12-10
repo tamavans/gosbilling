@@ -18,9 +18,11 @@ public class LecturaSEPATemplate implements ILecturaDevolucionesTemplate {
     private static final Logger logger = Logger.getLogger(LecturaSEPATemplate.class);
 
     private List<WrapperDTO<String, String>> tokensNFactura = null;
+    private String prefixCodRemesa = null;
 
-    public LecturaSEPATemplate(List<WrapperDTO<String, String>> tokensNFactura) {
+    public LecturaSEPATemplate(List<WrapperDTO<String, String>> tokensNFactura, String prefixCodRemesa) {
         this.tokensNFactura = tokensNFactura;
+        this.prefixCodRemesa = prefixCodRemesa;
     }
 
     @Override
@@ -30,9 +32,17 @@ public class LecturaSEPATemplate implements ILecturaDevolucionesTemplate {
         // tokens para buscar
 
         try {
-            devoluciones = new LectorSEPAXMLBuilder().fechaDevolucion(dto.getFechaDevolucion()).validateCodRemesa(dto.getValidarCodigoRemesa())
-                    .validateRefereciaSEPA(dto.getValidarReferenciaSEPA()).fileName(dto.getFileName()).xmlStream(dto.getIs())
-                    .tokensNFactura(tokensNFactura).build().leerDevoluciones();
+            devoluciones = new LectorSEPAXMLBuilder().fechaDevolucion(dto.getFechaDevolucion()).fileName(dto.getFileName()).xmlStream(dto.getIs())
+                    .tokensNFactura(tokensNFactura)
+
+                    .prefixCodRemesa(prefixCodRemesa)
+
+                    .validateCodRemesa(Boolean.TRUE.equals(dto.getValidarCodigoRemesa()))
+
+                    .validateRefereciaSEPA(Boolean.TRUE.equals(dto.getValidarReferenciaSEPA()))
+
+                    .build().leerDevoluciones();
+
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
             throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CSB_ERROR_LECTURA));

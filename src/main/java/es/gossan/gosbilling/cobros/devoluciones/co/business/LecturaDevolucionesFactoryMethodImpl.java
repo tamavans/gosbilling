@@ -12,15 +12,20 @@ import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.jsf.utils.WrapperDTO;
 import es.gossan.gosbilling.co.business.IFormaPagoCOBusiness;
 import es.gossan.gosbilling.co.dto.FormaPagoCODTO;
+import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
+import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
+import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 
 public class LecturaDevolucionesFactoryMethodImpl implements ILecturaDevolucionesFactoryMethod {
 
     private static final Logger logger = Logger.getLogger(LecturaDevolucionesFactoryMethodImpl.class);
 
     private IFormaPagoCOBusiness formaPagoCOBusiness;
+    private IParamGSBusiness paramGSBusiness;
 
     public static enum TipoFicheroDevolucion {
         SEPA_XML, SEPA_X9D, SEPA_TXT, N19;
+
         public static TipoFicheroDevolucion fromValue(Integer tipo) {
             if (tipo != null)
                 for (TipoFicheroDevolucion t : TipoFicheroDevolucion.values()) {
@@ -59,12 +64,23 @@ public class LecturaDevolucionesFactoryMethodImpl implements ILecturaDevolucione
 
     private ILecturaDevolucionesTemplate crearLecturaSEPAXML() throws BusinessException {
         List<WrapperDTO<String, String>> tokensNFactura = recuperarNFacturaTemplates();
-        return new LecturaSEPATemplate(tokensNFactura);
+        return new LecturaSEPATemplate(tokensNFactura, getPrefixRemesa());
     }
 
     private ILecturaDevolucionesTemplate crearLecturaSEPAX9D() throws BusinessException {
         List<WrapperDTO<String, String>> tokensNFactura = recuperarNFacturaTemplates();
-        return new LecturaSEPAX9DTemplate(tokensNFactura);
+        return new LecturaSEPAX9DTemplate(tokensNFactura, getPrefixRemesa());
+    }
+
+    private String getPrefixRemesa() {
+        try {
+            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PREFIJO_REMESA_SEPA);
+            if (param != null && StringUtils.isNotBlank(param.getValor()))
+                return param.getValor();
+        } catch (BusinessException e) {
+            logger.error(e.getMessage(), e);
+        }
+        return null;
     }
 
     private List<WrapperDTO<String, String>> recuperarNFacturaTemplates() throws BusinessException {
@@ -95,5 +111,9 @@ public class LecturaDevolucionesFactoryMethodImpl implements ILecturaDevolucione
 
     public void setFormaPagoCOBusiness(IFormaPagoCOBusiness formaPagoCOBusiness) {
         this.formaPagoCOBusiness = formaPagoCOBusiness;
+    }
+
+    public void setParamGSBusiness(IParamGSBusiness paramGSBusiness) {
+        this.paramGSBusiness = paramGSBusiness;
     }
 }

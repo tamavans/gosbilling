@@ -912,6 +912,7 @@
         <bean id="lecturaDevolucionesFactoryMethod" class="es.gossan.gosbilling.cobros.devoluciones.co.business.LecturaDevolucionesFactoryMethodImpl" 
             scope="prototype" >
             <property name="formaPagoCOBusiness" ref="formaPagoCOBusiness"/>
+            <property name="paramGSBusiness"     ref="paramGSBusiness"/>
         </bean>
     <!--  factory  -->
         <bean id="componenteDevoluciones" class="es.gossan.gosbilling.cobros.devoluciones.co.business.DevolucionAbstractFactory" 
@@ -921,7 +922,6 @@
             <property name="introCarteraCOBusiness" ref="introCarteraCOBusiness"/>
             <property name="collectionCOBusiness" ref="collectionCOBusiness"/>
             <property name="carteraCOBusiness" ref="carteraCOBusiness"/>
-            <property name="paramGSBusiness" ref="paramGSBusiness"/>
         </bean>
         <bean id="fixDescriptionsDevolucion" class="es.gossan.gosbilling.cobros.devoluciones.co.business.FixDescriptionsDevolucion" 
             scope="prototype" >

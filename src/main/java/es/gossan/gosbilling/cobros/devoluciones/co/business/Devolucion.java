@@ -20,9 +20,6 @@ import es.gossan.gosbilling.cobros.devoluciones.co.dto.DevolucionDTO;
 import es.gossan.gosbilling.facturas.bi.business.CodigosDesaplicado;
 import es.gossan.gosbilling.facturas.bi.dto.ErroresRecepcionCSBDTO;
 import es.gossan.gosbilling.facturas.bi.dto.FacturaBIDTO;
-import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
-import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
-import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 
 public class Devolucion implements IDevolucionesBancarias {
 
@@ -31,7 +28,6 @@ public class Devolucion implements IDevolucionesBancarias {
     private IIntroCarteraCOBusiness introCarteraCOBusiness;
     private ICollectionCOBusiness collectionCOBusiness;
     private ICarteraCOBusiness carteraCOBusiness;
-    private IParamGSBusiness paramGSBusiness;
 
     @Override
     public void comprobarRequisitos(DevolucionDTO dto) throws RuleException {
@@ -100,7 +96,7 @@ public class Devolucion implements IDevolucionesBancarias {
         return intro;
     }
 
-    private ErroresRecepcionCSBDTO validarMovimientoADesaplicar(DevolucionDTO dto, IntroCarteraCODTO intro) throws BusinessException {
+    private ErroresRecepcionCSBDTO validarMovimientoADesaplicar(DevolucionDTO dto, IntroCarteraCODTO intro) {
         ErroresRecepcionCSBDTO error = null;
         if (intro == null) {
             error = new ErroresRecepcionCSBDTO();
@@ -109,14 +105,13 @@ public class Devolucion implements IDevolucionesBancarias {
             error.setDetalleError(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_DATA_GET_N19_CSB_NO_ENCONTRADO));
         } else {
 
-            if (Boolean.TRUE.equals(dto.getContexto().getValidateCodRemesa())) {
-
-                ParamGSDTO paramGS = null;
-
-                paramGS = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PREFIJO_REMESA_SEPA);
-
-                error = validarCodigoRemesa(dto, intro, error, paramGS);
-
+            if (Boolean.TRUE.equals(dto.getContexto().getValidateCodRemesa())
+                    && (dto.getCodRemesa() == null || intro.getCodRemesa() == null || !intro.getCodRemesa().equals(dto.getCodRemesa()))) {
+                error = new ErroresRecepcionCSBDTO();
+                error.setNombre(dto.getNombre());
+                error.setCodigo(dto.getRefInterna());
+                error.setDetalleError(
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_DATA_RECEPCION_INTRO_CARTERA_COD_REMESA_NO_IGUALES));
             } else {
                 if (Boolean.TRUE.equals(dto.getContexto().getValidateRefereciaSEPA())
                         && !StringUtils.equalsIgnoreCase(intro.getMandato(), dto.getMandato())) {
@@ -135,31 +130,6 @@ public class Devolucion implements IDevolucionesBancarias {
                     }
                 }
             }
-        }
-        return error;
-    }
-
-    private ErroresRecepcionCSBDTO validarCodigoRemesa(DevolucionDTO dto, IntroCarteraCODTO intro, ErroresRecepcionCSBDTO error, ParamGSDTO paramGS) {
-
-        if (paramGS != null && !paramGS.getValor().isEmpty()) {
-
-            if (!(paramGS.getValor() + intro.getCodRemesa()).equals(dto.getCodRemesa())) {
-
-                error = new ErroresRecepcionCSBDTO();
-                error.setNombre(dto.getNombre());
-                error.setCodigo(dto.getRefInterna());
-                error.setDetalleError(
-                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_DATA_RECEPCION_INTRO_CARTERA_COD_REMESA_NO_IGUALES));
-            }
-
-        } else if (!intro.getCodRemesa().equals(dto.getCodRemesa())) {
-
-            error = new ErroresRecepcionCSBDTO();
-            error.setNombre(dto.getNombre());
-            error.setCodigo(dto.getRefInterna());
-            error.setDetalleError(
-                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_DATA_RECEPCION_INTRO_CARTERA_COD_REMESA_NO_IGUALES));
-
         }
         return error;
     }
@@ -300,10 +270,6 @@ public class Devolucion implements IDevolucionesBancarias {
 
     public void setCarteraCOBusiness(ICarteraCOBusiness carteraCOBusiness) {
         this.carteraCOBusiness = carteraCOBusiness;
-    }
-
-    public void setParamGSBusiness(IParamGSBusiness paramGSBusiness) {
-        this.paramGSBusiness = paramGSBusiness;
     }
 
 }
