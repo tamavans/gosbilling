@@ -375,6 +375,7 @@ public final class FinalKeyPropertiesEnum {
     public static final String MESSAGE_ABONADO_VALIDAR_SER_OPC_FECHA = "es.gossan.gosbilling.cc.abonado.validacion.servopc.fecha_desde";
     public static final String MESSAGE_ABONADO_VALIDAR_SER_OPC_IMPORTE = "es.gossan.gosbilling.cc.abonado.validacion.servopc.importe";
     public static final String MESSAGE_ABONADO_VALIDAR_SER_OPC_NUM_UNIDADES = "es.gossan.gosbilling.cc.abonado.validacion.servopc.numunidades";
+    public static final String BUSINESS_ABONADO_REHABILITAR_NO_INSTALADO = "es.gossan.gosbilling.cc.abonado.validacion.rehabilitar.no_instalado";
 
     public static final String MESSAGE_ABONADO_VALIDAR_SER_OPC_FECHAS = "es.gossan.gosbilling.cc.abonados.pselserv.sop.validar.fechas";
     public static final String MESSAGE_ABONADO_VALIDAR_SER_OPC_FECHA_OPERACION = "es.gossan.gosbilling.cc.abonados.pselserv.sop.validar.fecha_operacion";

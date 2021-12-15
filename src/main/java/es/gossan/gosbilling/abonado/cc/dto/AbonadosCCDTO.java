@@ -205,6 +205,11 @@ public class AbonadosCCDTO extends BasicDTO {
         return map;
     }
 
+    public boolean isInstalled() {
+        return fecInstalacion != null
+                && (paquete != null && paquete.getId() != null || planTarifario != null && !StringUtils.isBlank(planTarifario.getCodPlantarif()));
+    }
+
     @Override
     public boolean equals(Object objeto) {
         AbonadosCCDTO abonado = null; // abonado a comparar

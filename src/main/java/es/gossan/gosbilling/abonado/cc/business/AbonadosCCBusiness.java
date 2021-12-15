@@ -1068,6 +1068,9 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                     for (AbonadoServicioCCDTO item : dto.getServicios()) {
                         // es necesario
                         if (item.getFecHasta() == null) {
+                            if (item.getAbonado() == null)
+                                item.setAbonado(new AbonadosCCDTO(dto.getId()));
+
                             item.getAbonado().setFecInstalacion(dto.getFecInstalacion());
                             item.getAbonado().setPaquete(dto.getPaquete());
                             item.setFecHasta(abonadoServicioCCBusiness.getDefaultFecHasta(item));
@@ -2393,10 +2396,15 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         if (origen.getFecBaja() == null) {
             throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_NO_ESTA_DE_BAJA));
         }
+
         // no se pueden permitir rehabilitación el mismo día genera problemas al facturar
         if (UtilsEnum.instance.compararFechas(origen.getFecBaja(), dto.getAbonadoObs().getFecOperacion()) >= 0) {
             throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_REHABILITAR_VALIDA_FECHA,
                     new SimpleDateFormat("dd/MM/yyyy").format(origen.getFecBaja())));
+        }
+
+        if (!origen.isInstalled()) {
+            throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_REHABILITAR_NO_INSTALADO));
         }
 
         dto.setFecBaja(origen.getFecBaja());

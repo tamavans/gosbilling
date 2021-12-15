@@ -673,7 +673,8 @@
     
                     <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.rehabilitar']}" action="#{cc.attrs.action}"
                         actionListener="#{cc.attrs.actionListener}" 
-                        rendered="#{sec:areAllGranted('BAJA_ABONADO') and not empty cc.attrs.bean.fecBaja  and not cc.attrs.bean.cliente.bloqueado }"
+                        rendered="#{sec:areAllGranted('BAJA_ABONADO') and not empty cc.attrs.bean.fecBaja  and not cc.attrs.bean.cliente.bloqueado 
+                                        and cc.attrs.bean.isInstalled()}"
                         update="#{cc.attrs.updateRehabilitar}">
                         <f:attribute name="doAction" value="REHABILITAR_ABONADO" />
                     </p:menuitem>
