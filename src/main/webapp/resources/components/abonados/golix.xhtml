@@ -34,13 +34,18 @@
 					value="#{cc.attrs.bean.dto.abonadoGolix.serialNumber}"
 					rendered="#{cc.attrs.bean.readOnly}" />
 				
-				<p:outputLabel value="${msg['es.gossan.gosbilling.cc.abonado.edit.provision.golix.field.idHogar']}" />
+				<p:outputLabel for="compositveGolixTabIdHogar" value="${msg['es.gossan.gosbilling.cc.abonado.edit.provision.golix.field.idHogar']}" />
+				<p:inputText
+					id="compositveGolixTabIdHogar"
+					value="#{cc.attrs.bean.dto.abonadoGolix.idHogar}"
+					styleClass="width_input_350"
+					maxlength="100"
+					rendered="#{not cc.attrs.bean.readOnly}">
+					<f:ajax event="blur"></f:ajax>
+				</p:inputText>
 				<h:outputText
 					value="#{cc.attrs.bean.dto.abonadoGolix.idHogar}"
-					rendered="#{not empty cc.attrs.bean.dto.abonadoGolix.idHogar}" />
-				<h:outputText
-					value="${msg['es.gossan.gosbilling.cc.abonado.edit.provision.golix.field.idHogar.help']}"
-					rendered="#{empty cc.attrs.bean.dto.abonadoGolix.idHogar}" />
+					rendered="#{cc.attrs.bean.readOnly}" />
 				
 				<p:outputLabel value="${msg['es.gossan.gosbilling.cc.abonado.edit.provision.golix.field.provide']}" />
 				<p:selectBooleanButton
@@ -48,7 +53,8 @@
 					onLabel="${msg['es.gossan.core.generic.si']}"
 					offLabel="${msg['es.gossan.core.generic.no']}"
 					onIcon="ui-icon-check"
-					offIcon="ui-icon-close">
+					offIcon="ui-icon-close"
+					disabled="#{cc.attrs.bean.readOnly}">
 					<f:ajax event="blur"></f:ajax>
 				</p:selectBooleanButton>
 			</p:panelGrid>
