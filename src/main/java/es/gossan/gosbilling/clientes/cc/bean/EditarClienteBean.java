@@ -402,6 +402,8 @@ public class EditarClienteBean extends BasicBean {
             nacionalidades = paisGEBusiness.findAll(null);
 
             listFormaPago = formaPagoCOBusiness.findAll(null);
+            if (listFormaPago != null) {
+            }
             configFormaPagoPorEmpresa();
             cargarFormaPago();
             handleFormaPago(true);

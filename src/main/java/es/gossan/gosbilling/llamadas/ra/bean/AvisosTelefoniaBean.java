@@ -9,6 +9,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Set;
+import java.util.TreeSet;
 
 import javax.faces.application.FacesMessage;
 import javax.faces.context.FacesContext;
@@ -46,6 +48,9 @@ public class AvisosTelefoniaBean extends BasicBean {
 
     private static final double RATION_MIN_DEF = 0.9d;
     private static final Logger logger = Logger.getLogger(AvisosTelefoniaBean.class);
+
+    private static Set<Integer> running = Collections.synchronizedSet(new TreeSet<>());
+
     private IAnomaliaRABusiness anomaliaRABusiness;
     private ILlamadaRABusiness llamadaRABusiness;
     private ManagerAvisosCache managerAvisosCache;
@@ -94,6 +99,7 @@ public class AvisosTelefoniaBean extends BasicBean {
     }
 
     public void check() {
+
         List<AvisoDTO> mensajes = new ArrayList<>();
         try {
             GosUser user = JSFUtils.instance.getUser();
@@ -101,43 +107,44 @@ public class AvisosTelefoniaBean extends BasicBean {
 
                 ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.RA_CHECK_IGNORE_ALL);
                 if (param == null || StringUtils.isBlank(param.getValor())) {
-                    param = null;
-                    String aviso = managerAvisosCache.get(user.getSessionProfile(), TiposAvisos.ANOMALIAS, new IAviso() {
-                        @Override
-                        public String generate() {
-                            try {
-                                return checkAnomalias();
-                            } catch (BusinessException e) {
-                                logger.error(e.getMessage(), e);
+                    if (running.add(user.getSessionProfile().ordinal())) {
+                        param = null;
+                        String aviso = managerAvisosCache.get(user.getSessionProfile(), TiposAvisos.ANOMALIAS, new IAviso() {
+                            @Override
+                            public String generate() {
+                                try {
+                                    return checkAnomalias();
+                                } catch (BusinessException e) {
+                                    logger.error(e.getMessage(), e);
+                                }
+                                return null;
                             }
-                            return null;
+                        });
+                        if (!StringUtils.isBlank(aviso)) {
+                            mensajes.add(new AvisoDTO(aviso, null));
                         }
-                    });
-                    if (!StringUtils.isBlank(aviso)) {
-                        mensajes.add(new AvisoDTO(aviso, null));
-                    }
 
-                    aviso = managerAvisosCache.get(user.getSessionProfile(), TiposAvisos.FALTA_LLAMADAS, new IAviso() {
-                        @Override
-                        public String generate() {
-                            try {
-                                List<String> avisos = checkLlamadas();
-                                return avisos != null && !avisos.isEmpty()
-                                        ? UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_AVISOS_GENERICOS_FALTAN_LLAMADAS)
-                                        : "";
-                            } catch (BusinessException e) {
-                                logger.error(e.getMessage(), e);
+                        aviso = managerAvisosCache.get(user.getSessionProfile(), TiposAvisos.FALTA_LLAMADAS, new IAviso() {
+                            @Override
+                            public String generate() {
+                                try {
+                                    List<String> avisos = checkLlamadas();
+                                    return avisos != null && !avisos.isEmpty()
+                                            ? UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_AVISOS_GENERICOS_FALTAN_LLAMADAS)
+                                            : "";
+                                } catch (BusinessException e) {
+                                    logger.error(e.getMessage(), e);
+                                }
+                                return null;
                             }
-                            return null;
+                        });
+                        if (!StringUtils.isBlank(aviso)) {
+                            mensajes.add(new AvisoDTO(aviso, StaticRed.AVISOS_LLAMADAS + StaticRed.HTTP_STATIC_REDIRECT));
                         }
-                    });
-                    if (!StringUtils.isBlank(aviso)) {
-                        mensajes.add(new AvisoDTO(aviso, StaticRed.AVISOS_LLAMADAS + StaticRed.HTTP_STATIC_REDIRECT));
                     }
                 }
                 param = null;
             }
-
             if (!mensajes.isEmpty()) {
                 JSFUtils.instance.setSessionAttribute(AttributeEnum.ERROR_MSG.name(), mensajes);
             }

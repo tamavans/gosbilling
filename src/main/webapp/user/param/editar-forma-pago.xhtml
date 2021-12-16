@@ -51,6 +51,10 @@
                     
                     <h:outputText value="${msg['es.gossan.gosbilling.edicion.forma.pago.field.orden']}" />
                     <p:inputText value="#{formaPagoCRUDBean.dto.indOrden}" styleClass="ancho_250" maxlength="2"/>
+                    
+                    
+                    <h:outputText value="${msg['es.gossan.gosbilling.perm.user.field.perm']}" />
+                    <p:inputText value="#{formaPagoCRUDBean.dto.txtPermiso}" styleClass="ancho_250" maxlength="50"/>
             	</p:panelGrid>
             	
 				<p:outputPanel deferred="true" id="tituloConfig" >

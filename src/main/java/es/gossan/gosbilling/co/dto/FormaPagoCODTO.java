@@ -50,6 +50,8 @@ public class FormaPagoCODTO extends BasicDTO {
 
     private Integer indOrden;
 
+    private String txtPermiso;
+
     private EmpresaBIDTO empresa;
 
     public FormaPagoCODTO() {
@@ -326,5 +328,13 @@ public class FormaPagoCODTO extends BasicDTO {
 
     public void setEmpresa(EmpresaBIDTO empresa) {
         this.empresa = empresa;
+    }
+
+    public String getTxtPermiso() {
+        return txtPermiso;
+    }
+
+    public void setTxtPermiso(String txtPermiso) {
+        this.txtPermiso = txtPermiso;
     }
 }
