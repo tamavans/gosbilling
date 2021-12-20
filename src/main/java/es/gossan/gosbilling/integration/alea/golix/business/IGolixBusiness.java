@@ -10,6 +10,8 @@ import es.gossan.it.golix.client.model.CadenaId;
 import es.gossan.it.golix.client.model.Cliente;
 import es.gossan.it.golix.client.model.ClienteDTO;
 import es.gossan.it.golix.client.model.DeviceConfiguration;
+import es.gossan.it.golix.client.model.OptareDiagnosticDTO;
+import es.gossan.it.golix.client.model.OptareParam;
 import es.gossan.it.golix.client.model.ProductPackageTemplateDTO;
 
 public interface IGolixBusiness {
@@ -43,5 +45,11 @@ public interface IGolixBusiness {
     List<ProductPackageTemplateDTO> felixProductPackageTemplate() throws BusinessException;
 
     GolixStatusEnum provisionStatus(String idExterno) throws BusinessException;
+
+    List<OptareParam> tiposTest(String idHogar) throws BusinessException;
+
+    OptareDiagnosticDTO test(String tipo, Integer idCliente) throws BusinessException;
+
+    Cliente buscarCliente(String idExterno) throws BusinessException;
 
 }

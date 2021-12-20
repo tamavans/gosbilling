@@ -21,6 +21,8 @@ import es.gossan.it.golix.client.model.CadenaId;
 import es.gossan.it.golix.client.model.Cliente;
 import es.gossan.it.golix.client.model.ClienteDTO;
 import es.gossan.it.golix.client.model.DeviceConfiguration;
+import es.gossan.it.golix.client.model.OptareDiagnosticDTO;
+import es.gossan.it.golix.client.model.OptareParam;
 import es.gossan.it.golix.client.model.ProductPackageTemplateDTO;
 
 public class GolixRestImpl implements Serializable, IGolixBusiness {
@@ -61,7 +63,11 @@ public class GolixRestImpl implements Serializable, IGolixBusiness {
     @Override
     public String generarIdExterno(AbonadosCCDTO abonado) {
         if (golixConnector != null) {
-            return new StringBuilder(golixConnector.getPerfil()).append(TOKEN_ID_SEPARATOR).append(abonado.getId()).toString();
+            if (StringUtils.isBlank(golixConnector.getPerfil())) {
+                return abonado.getId().toString();
+            } else {
+                return new StringBuilder(golixConnector.getPerfil()).append(TOKEN_ID_SEPARATOR).append(abonado.getId()).toString();
+            }
         }
 
         return StringUtils.EMPTY;
@@ -278,6 +284,60 @@ public class GolixRestImpl implements Serializable, IGolixBusiness {
         }
 
         return null;
+    }
+
+    @Override
+    public List<OptareParam> tiposTest(String idHogar) throws BusinessException {
+        try {
+            if (golixConnector != null) {
+                return controllerRestOrquestadorApi.tiposTestUsingGET(idHogar);
+            }
+
+            return Collections.emptyList();
+        } catch (ApiException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e.getResponseBody());
+        } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        }
+    }
+
+    @Override
+    public OptareDiagnosticDTO test(String tipo, Integer idCliente) throws BusinessException {
+        try {
+            if (golixConnector != null) {
+                return controllerRestOrquestadorApi.testUsingGET(tipo, idCliente.toString());
+            }
+
+            return null;
+        } catch (ApiException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e.getResponseBody());
+        } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        }
+    }
+
+    @Override
+    public Cliente buscarCliente(String idExterno) throws BusinessException {
+        try {
+            ClienteDTO cliente = new ClienteDTO();
+
+            cliente.idExterno(idExterno);
+
+            List<Cliente> listCliente = buscarCliente(cliente);
+
+            if (listCliente == null || listCliente.isEmpty()) {
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "No se ha encontrado el cliente en Golix");
+            }
+
+            if (listCliente.size() > 1) {
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+                        "Se ha econtrado más de un cliente en Golix para el mismo identificador");
+            }
+
+            return listCliente.get(0);
+        } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        }
     }
 
     public void setGolixConnector(GolixConnector golixConnector) {

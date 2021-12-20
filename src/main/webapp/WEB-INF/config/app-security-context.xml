@@ -59,6 +59,7 @@
         <sec:intercept-url pattern="/user/alea-felix/perfil-cliente.xhtml"              access="hasRole('CONSULTA_CLIENTE')" />
         <sec:intercept-url pattern="/user/alea-felix/felix-seleccion-servicios.xhtml"   access="hasRole('GESTION_PARAMETROS') and hasRole('ALEA_FELIX')" />
         
+        <sec:intercept-url pattern="/user/alea-golix/golix-info.xhtml"	access="hasRole('CONSULTA_CLIENTE')" />
         
         <sec:intercept-url pattern="/user/abonados/alta-tvup-emagina.xhtml"         		access="hasRole('EMAGINA_TV')" />
         <sec:intercept-url pattern="/user/abonados/alta-tvup-emagina-nadal-21.xhtml"		access="hasRole('EMAGINA_TV_NADAL_21')" />

@@ -1902,4 +1902,9 @@
 		<property name="abonadoServicioCCBusiness"		ref="abonadoServicioCCBusiness" />
     </bean>
     
+    <bean class="es.gossan.gosbilling.integration.alea.golix.bean.GolixInfoBean" id="golixInfoBean" init-method="init" scope="view">
+		<property name="abonadosCCBusiness"				ref="abonadosCCBusiness" />
+		<property name="golixBusiness"					ref="golixBusiness" />
+    </bean>
+    
 </beans>

@@ -66,20 +66,7 @@ public final class AbonadoMenuGolixBean extends BasicBean {
             FacesContext context = FacesContext.getCurrentInstance();
             AbonadosCCDTO abonado = getAbonadoFromContext(context);
 
-            ClienteDTO cliente = new ClienteDTO();
-
-            cliente.setIdExterno(golixBusiness.generarIdExterno(abonado));
-
-            List<Cliente> listCliente = golixBusiness.buscarCliente(cliente);
-
-            if (listCliente == null || listCliente.isEmpty()) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "No se ha encontrado el cliente en Golix");
-            }
-
-            if (listCliente.size() > 1) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
-                        "Se ha econtrado más de un cliente en Golix para el mismo identificador");
-            }
+            Cliente cliente = golixBusiness.buscarCliente(golixBusiness.generarIdExterno(abonado));
 
             DeviceConfiguration deviceConfiguration = new DeviceConfiguration();
             ServicioGolixPRDTO servicioGolix = null;
@@ -141,7 +128,7 @@ public final class AbonadoMenuGolixBean extends BasicBean {
                 }
             }
 
-            deviceConfiguration.setCliente(listCliente.get(0));
+            deviceConfiguration.setCliente(cliente);
 
             golixBusiness.confirmarReserva(deviceConfiguration);
 

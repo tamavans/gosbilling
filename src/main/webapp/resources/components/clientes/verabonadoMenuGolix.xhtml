@@ -17,13 +17,11 @@
     	<composite:implementation>
 			<p:menuButton
 				value="Golix"
-    			rendered="#{    cc.attrs.bean.codProvision != null 
+    			rendered="#{    cc.attrs.bean.codProvision != null
                             and cc.attrs.bean.codProvision eq 9
-                            and not cc.attrs.bean.cliente.bloqueado 
-         	                and (    cc.attrs.bean.fecBaja == null
-         	                      or cc.attrs.bean.fecBaja != null
-         	                     and cc.attrs.bean.fecInstalacion == null)
-         	                and (cc.attrs.bean.golixProvisionStatus.value eq 0) }">
+                            and not cc.attrs.bean.cliente.bloqueado
+         	                and (   cc.attrs.bean.golixProvisionStatus.value eq 0
+         	                     or cc.attrs.bean.golixProvisionStatus.value eq 1) }">
          
     			<p:menuitem
     				value="Confirmar reserva"
@@ -51,6 +49,12 @@
 					update="#{cc.attrs.updateGeneral}">
 					<f:actionListener binding="#{abonadoMenuGolixBean.cancelarReserva()}"/>
     				<f:actionListener binding="#{serviciosClientes.loadServicesGolix()}"/>
+    			</p:menuitem>
+    			
+    			<p:menuitem
+    				value="Info"
+        			rendered="#{ cc.attrs.bean.golixProvisionStatus.value eq 1 }"
+                    url="/user/alea-golix/golix-info.xhtml?cod_abonado=#{cc.attrs.bean.id}">
     			</p:menuitem>
 			</p:menuButton>
     	</composite:implementation>
