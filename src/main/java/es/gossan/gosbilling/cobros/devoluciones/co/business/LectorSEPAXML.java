@@ -68,6 +68,18 @@ class LectorSEPAXML {
             sremesa = xPath.compile("//Document/CstmrPmtStsRpt/OrgnlGrpInfAndSts/OrgnlMsgId").evaluate(doc);
             if (StringUtils.isNotBlank(prefixCodRemesa)) {
                 sremesa = StringUtils.substringAfter(sremesa, prefixCodRemesa);
+                try {
+                    codRemesa = Long.parseLong(sremesa);
+                } catch (Exception ex) {
+                    logger.warn(ex.getMessage());
+                    if (!StringUtils.isBlank(sremesa)) {
+                        try {
+                            codRemesa = Long.parseLong(StringUtils.substring(sremesa, 1));
+                        } catch (Exception e) {
+                            logger.warn(e.getMessage());
+                        }
+                    }
+                }
             }
             codRemesa = Long.parseLong(sremesa);
         } catch (Exception ex) {

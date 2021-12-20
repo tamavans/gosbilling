@@ -183,7 +183,7 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
 
             p = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PREFIJO_REMESA_SEPA);
             if (p != null && StringUtils.isNotBlank(p.getValor())) {
-                prefijoRemesaSEPA = p.getValor() + "_";
+                prefijoRemesaSEPA = p.getValor();
             }
 
             nombreFichero = StringUtils.EMPTY;
