@@ -5303,6 +5303,72 @@
         </profile>
 
         <profile>
+            <id>abaran-huercal</id>
+            <properties>
+                <!-- Acceso a datos -->
+                <jdbc.default.driverClassName>oracle.jdbc.OracleDriver</jdbc.default.driverClassName>
+                <jdbc.default.url>jdbc:oracle:thin:@localhost:1521:xe</jdbc.default.url>
+                
+                <jdbc.default.username>BILLING</jdbc.default.username>
+                <jdbc.default.password>BILLING</jdbc.default.password>
+                
+                <!-- # indica el numero de perfiles habilitados ademas del por defecto, 
+                    si pone un dos están default, uno y dos -->
+                <goss.app.perfiles.conexion.habilitados>0</goss.app.perfiles.conexion.habilitados>
+
+                <securityDataSource>
+                <![CDATA[
+                    <bean id="securityDataSource"
+                            class="com.zaxxer.hikari.HikariDataSource" destroy-method="close">
+                            <property name="driverClassName" value="oracle.jdbc.OracleDriver" />
+                            <property name="maximumPoolSize"><value>3</value></property>
+                            <property name="connectionInitSql" value="alter session set nls_comp=linguistic nls_sort=binary_ai" />
+                            <property name="jdbcUrl" value="jdbc:oracle:thin:GSUSER/GSUSER@localhost:1521:xe" />
+                    </bean>
+                ]]>
+                </securityDataSource>
+
+                <!-- Cliente -->
+                <goss.app.context.cliente.id>Abaran</goss.app.context.cliente.id>
+                <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
+
+                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
+                    por tanto se informa con la clave del messages.properties -->
+                <!-- primero busca en gsparam, sino pues tira de properties -->
+                <goss.app.context.direcciones.pais.defecto>340</goss.app.context.direcciones.pais.defecto>
+                <goss.app.context.direcciones.prov.defecto>29</goss.app.context.direcciones.prov.defecto>
+                <goss.app.context.direcciones.loc.defecto>29500</goss.app.context.direcciones.loc.defecto>
+
+                <!-- Logos -->
+                <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
+
+                <!-- Envio de correo a cliente -->
+                <goss.app.cliente.email.protocolo>smtp</goss.app.cliente.email.protocolo>
+                <goss.app.cliente.email.host>smtp.teleabaran.es</goss.app.cliente.email.host>
+                <goss.app.cliente.email.usr>telea905</goss.app.cliente.email.usr>
+                <goss.app.cliente.email.pass>factu1</goss.app.cliente.email.pass>
+                <goss.app.cliente.email.from>facturacion@teleabaran.es</goss.app.cliente.email.from>
+                <goss.app.cliente.email.from.name>Fibranet Telecomunicaciones</goss.app.cliente.email.from.name>
+                <goss.app.cliente.email.reply>facturacion@teleabaran.es</goss.app.cliente.email.reply>
+
+                <!-- datasources -->
+
+                <!-- sesion factories -->
+                
+                <goss.app.scheduled.tasks>
+                            <![CDATA[
+                                <task:scheduled-tasks>
+                                    <task:scheduled ref="gosLuceneBusiness" method="indexar" cron="0 5 4 * * ?" />
+                                    <task:scheduled ref="checkPointBean" method="doTaskNow" cron="0 00 21 * * ?" />
+                                </task:scheduled-tasks>
+                            ]]>
+                </goss.app.scheduled.tasks>
+
+            </properties>
+        </profile>
+
+
+        <profile>
             <id>laroda</id>
             <properties>
                 <!-- Acceso a datos -->
