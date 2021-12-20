@@ -401,9 +401,8 @@ public class EditarClienteBean extends BasicBean {
 
             nacionalidades = paisGEBusiness.findAll(null);
 
-            listFormaPago = formaPagoCOBusiness.findAll(null);
-            if (listFormaPago != null) {
-            }
+            listFormaPago = obtenerFormasPagoPermisos();
+
             configFormaPagoPorEmpresa();
             cargarFormaPago();
             handleFormaPago(true);
@@ -419,6 +418,22 @@ public class EditarClienteBean extends BasicBean {
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
         }
 
+    }
+
+    private List<FormaPagoCODTO> obtenerFormasPagoPermisos() throws BusinessException, RuleException {
+        List<FormaPagoCODTO> entityList = formaPagoCOBusiness.findAll(null);
+        if (entityList != null) {
+            List<FormaPagoCODTO> listAuthFormaPago = new ArrayList<>(entityList.size());
+            for (FormaPagoCODTO item : entityList) {
+                if (StringUtils.isBlank(item.getTxtPermiso())
+                        || (dto.getFormapago() != null && dto.getFormapago().getId() != null && dto.getFormapago().getId().equals(item.getId()))
+                        || GosPermisosEnum.tienePermiso(item.getTxtPermiso())) {
+                    listAuthFormaPago.add(item);
+                }
+            }
+            return listAuthFormaPago;
+        }
+        return Collections.emptyList();
     }
 
     private void cargarSeries() throws BusinessException, RuleException {
