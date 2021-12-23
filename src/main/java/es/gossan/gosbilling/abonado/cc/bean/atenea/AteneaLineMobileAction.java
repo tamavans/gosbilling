@@ -79,10 +79,8 @@ public class AteneaLineMobileAction implements Serializable {
         AbonadosCCDTO subscriber = getSubscriberFromContext(FacesContext.getCurrentInstance());
 
         Optional<AbonadoAtributoCCDTO> tipoAlta = getAttributeSubscrbier(subscriber, Constantes.ATRIBUTO_MOVIL_ORIGEN_ALTA);
-        Optional<AbonadoAtributoCCDTO> order = getAttributeSubscrbier(subscriber, Constantes.ATRIBUTO_MOVIL_ORDEN_ID);
         return subscriber.getFecInstalacion() == null && subscriber.getFecBaja() == null && UtilsEnum.instance.esNumero(subscriber.getTxtTerminal())
-                && isProvisionAtenea(subscriber) && tipoAlta.isPresent() && StringUtils.isNotEmpty(tipoAlta.get().getValue())
-                && (!order.isPresent() || StringUtils.isBlank(order.get().getValue()));
+                && isProvisionAtenea(subscriber) && tipoAlta.isPresent() && StringUtils.isNotEmpty(tipoAlta.get().getValue());
     }
 
     public boolean isActivePortLineCancellable() {
