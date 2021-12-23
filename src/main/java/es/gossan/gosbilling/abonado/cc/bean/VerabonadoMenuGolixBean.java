@@ -32,13 +32,13 @@ import es.gossan.it.golix.client.model.DeviceConfiguration;
 import es.gossan.it.golix.client.model.LineDTO;
 import es.gossan.it.golix.client.model.ProductPackageTemplateDTO;
 
-public final class AbonadoMenuGolixBean extends BasicBean {
+public final class VerabonadoMenuGolixBean extends BasicBean {
 
     /**
      * 
      */
     private static final long serialVersionUID = -8868950529257737717L;
-    private static Logger logger = Logger.getLogger(AbonadoMenuGolixBean.class);
+    private static Logger logger = Logger.getLogger(VerabonadoMenuGolixBean.class);
 
     private static final String TECHNOLOGY_VOIP = "VOIP";
 
@@ -47,7 +47,7 @@ public final class AbonadoMenuGolixBean extends BasicBean {
     private IServicioGolixPRBusiness servicioGolixPRBusiness;
     private IAbonadoServicioCCBusiness abonadoServicioCCBusiness;
 
-    private AbonadoMenuGolixBean() {
+    private VerabonadoMenuGolixBean() {
 
     }
 
@@ -115,7 +115,7 @@ public final class AbonadoMenuGolixBean extends BasicBean {
                     LineDTO linea;
 
                     for (AbonadosCCDTO abonadoLoop : listAbonadosChilds) {
-                        if (abonadoLoop.getCodProvision() == ProvisionEnum.GOLIX_VOIP.getValue()) {
+                        if (abonadoLoop.getCodProvision() != null && abonadoLoop.getCodProvision() == ProvisionEnum.GOLIX_VOIP.getValue()) {
                             if (!UtilsEnum.instance.esTelefonoFijo(abonadoLoop.getTxtTerminal()))
                                 throw new RuleException(
                                         "El identificador de abonado " + abonadoLoop.getTxtTerminal() + " no es un número de teléfono fijo");

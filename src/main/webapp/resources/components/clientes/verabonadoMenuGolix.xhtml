@@ -33,7 +33,7 @@
                                 and cc.attrs.bean.fecBaja == null
                                 and cc.attrs.bean.golixProvisionStatus.value eq 0 }"
 					update="#{cc.attrs.updateGeneral}">
-					<f:actionListener binding="#{abonadoMenuGolixBean.confirmarReserva()}"/>
+					<f:actionListener binding="#{verabonadoMenuGolixBean.confirmarReserva()}"/>
     				<f:actionListener binding="#{serviciosClientes.loadServicesGolix()}"/>
     			</p:menuitem>
     			
@@ -47,7 +47,7 @@
                                 and cc.attrs.bean.fecBaja == null
                                 and cc.attrs.bean.golixProvisionStatus.value eq 0 }"
 					update="#{cc.attrs.updateGeneral}">
-					<f:actionListener binding="#{abonadoMenuGolixBean.cancelarReserva()}"/>
+					<f:actionListener binding="#{verabonadoMenuGolixBean.cancelarReserva()}"/>
     				<f:actionListener binding="#{serviciosClientes.loadServicesGolix()}"/>
     			</p:menuitem>
     			
