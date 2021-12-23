@@ -151,6 +151,13 @@
 									
 									<gosabo:golix bean="#{editarAbonado}"  />
 								 </h:panelGroup>
+								 <h:panelGroup 
+									id="golixVoip"
+									layout="block"
+									rendered="#{editarAbonado.dto.codProvision eq 11}" >
+									
+									<gosabo:golix-voip bean="#{editarAbonado}"  />
+								 </h:panelGroup>
                              </h:panelGroup>
                              
                              <p:outputLabel

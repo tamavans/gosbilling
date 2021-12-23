@@ -212,6 +212,10 @@
         <property name="mapperInterface" value="es.gossan.gosbilling.abonado.cc.mapper.AbonadoGolixCCMapper" />
     </bean>
     
+    <bean id="abonadoGolixVoipCCDAO" parent="baseMapper" >
+        <property name="mapperInterface" value="es.gossan.gosbilling.abonado.cc.mapper.AbonadoGolixVoipCCMapper" />
+    </bean>
+    
     <bean id="abonadoObsCCDAO" parent="baseMapper" >
         <property name="mapperInterface" value="es.gossan.gosbilling.abonado.cc.mapper.AbonadoObsCCMapper" />
     </bean>

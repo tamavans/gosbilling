@@ -24,6 +24,8 @@ public enum ProvisionEnum {
 
     PTV_MOVIL(10),
 
+    GOLIX_VOIP(11),
+
     ;
 
     private int v;

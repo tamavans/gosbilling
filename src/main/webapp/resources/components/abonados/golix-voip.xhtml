@@ -1,0 +1,124 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+   "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" 
+      xmlns:h="http://java.sun.com/jsf/html" 
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:ui="http://java.sun.com/jsf/facelets" 
+      xmlns:p="http://primefaces.org/ui" 
+      xmlns:c="http://java.sun.com/jsp/jstl/core" 
+      xmlns:sec="http://www.springframework.org/security/tags"
+      xmlns:gos="http://java.sun.com/jsf/composite/components/abonados"
+      xmlns:composite="http://java.sun.com/jsf/composite">
+      
+	<h:head>
+	    <title>Componente para configuración Golix Voip, necesita ir dentro de un formulario</title>
+	</h:head>
+	
+	<h:body>
+	    <composite:interface displayName="Interfaz para gestionar alta en Golix Voip">
+	        <composite:attribute name="bean" required="true" />        
+	    </composite:interface>
+	
+	    <composite:implementation>
+			<p:panelGrid style="width: 100%;" columns="2" columnClasses="ancho_150,">
+				<p:outputLabel for="compositveGolixVoipTabDialContext" value="${msg['es.gossan.gosbilling.cc.abonado.edit.provision.GolixVoip.field.dialContext']}" styleClass="campo_obligatorio" />
+				<p:selectOneMenu
+					id="compositveGolixVoipTabDialContext"
+					value="#{cc.attrs.bean.dto.abonadoGolixVoip.dialContext}"
+					styleClass="width_combo_force"
+					rendered="#{not cc.attrs.bean.readOnly}" >
+                   	
+                   	<f:selectItem itemLabel="" itemValue="" />  
+                   	<f:selectItems value="#{golixVoipBean.listDialContext}" var="ele" itemLabel="#{ele.name}" itemValue="#{ele.id}" />  
+                </p:selectOneMenu>
+				<h:outputText
+					value="#{cc.attrs.bean.dto.abonadoGolixVoip.dialContext}"
+					rendered="#{cc.attrs.bean.readOnly}" />
+				
+				<p:outputLabel value="${msg['es.gossan.gosbilling.cc.abonado.edit.provision.GolixVoip.field.mailboxActive']}" />
+				<p:selectBooleanButton
+					value="#{cc.attrs.bean.dto.abonadoGolixVoip.bmailboxActive}"
+					onLabel="${msg['es.gossan.core.generic.si']}"
+					offLabel="${msg['es.gossan.core.generic.no']}"
+					onIcon="ui-icon-check"
+					offIcon="ui-icon-close"
+					disabled="#{cc.attrs.bean.readOnly}">
+					<f:ajax event="blur"></f:ajax>
+				</p:selectBooleanButton>
+				
+				<p:outputLabel for="compositveGolixVoipTabMailboxPassword" value="${msg['es.gossan.gosbilling.cc.abonado.edit.provision.GolixVoip.field.mailboxPassword']}" />
+				<p:inputText
+					id="compositveGolixVoipTabMailboxPassword"
+					value="#{cc.attrs.bean.dto.abonadoGolixVoip.mailboxPassword}"
+					styleClass="width_input_350"
+					maxlength="100"
+					rendered="#{not cc.attrs.bean.readOnly}">
+				</p:inputText>
+				<h:outputText
+					value="#{cc.attrs.bean.dto.abonadoGolixVoip.mailboxPassword}"
+					rendered="#{cc.attrs.bean.readOnly}" />
+				
+				<p:outputLabel for="compositveGolixVoipTabExternalSipProxyId" value="${msg['es.gossan.gosbilling.cc.abonado.edit.provision.GolixVoip.field.externalSipProxyId']}" />
+				<p:inputText
+					id="compositveGolixVoipTabExternalSipProxyId"
+					value="#{cc.attrs.bean.dto.abonadoGolixVoip.externalSipProxyId}"
+					styleClass="width_input_350"
+					maxlength="100"
+					rendered="#{not cc.attrs.bean.readOnly}">
+				</p:inputText>
+				<h:outputText
+					value="#{cc.attrs.bean.dto.abonadoGolixVoip.externalSipProxyId}"
+					rendered="#{cc.attrs.bean.readOnly}" />
+				
+				<p:outputLabel for="compositveGolixVoipTabSipDomain" value="${msg['es.gossan.gosbilling.cc.abonado.edit.provision.GolixVoip.field.sipDomain']}" />
+				<p:inputText
+					id="compositveGolixVoipTabSipDomain"
+					value="#{cc.attrs.bean.dto.abonadoGolixVoip.sipDomain}"
+					styleClass="width_input_350"
+					maxlength="100"
+					rendered="#{not cc.attrs.bean.readOnly}">
+				</p:inputText>
+				<h:outputText
+					value="#{cc.attrs.bean.dto.abonadoGolixVoip.sipDomain}"
+					rendered="#{cc.attrs.bean.readOnly}" />
+				
+				<p:outputLabel for="compositveGolixVoipTabSipUsername" value="${msg['es.gossan.gosbilling.cc.abonado.edit.provision.GolixVoip.field.sipUsername']}" />
+				<p:inputText
+					id="compositveGolixVoipTabSipUsername"
+					value="#{cc.attrs.bean.dto.abonadoGolixVoip.sipUsername}"
+					styleClass="width_input_350"
+					maxlength="100"
+					rendered="#{not cc.attrs.bean.readOnly}">
+				</p:inputText>
+				<h:outputText
+					value="#{cc.attrs.bean.dto.abonadoGolixVoip.sipUsername}"
+					rendered="#{cc.attrs.bean.readOnly}" />
+					
+				<p:outputLabel for="compositveGolixVoipTabSipPassword" value="${msg['es.gossan.gosbilling.cc.abonado.edit.provision.GolixVoip.field.sipPassword']}" />
+				<p:inputText
+					id="compositveGolixVoipTabSipPassword"
+					value="#{cc.attrs.bean.dto.abonadoGolixVoip.sipPassword}"
+					styleClass="width_input_350"
+					maxlength="100"
+					rendered="#{not cc.attrs.bean.readOnly}">
+				</p:inputText>
+				<h:outputText
+					value="#{cc.attrs.bean.dto.abonadoGolixVoip.sipPassword}"
+					rendered="#{cc.attrs.bean.readOnly}" />
+				
+				<p:outputLabel for="compositveGolixVoipTabRtpInterface" value="${msg['es.gossan.gosbilling.cc.abonado.edit.provision.GolixVoip.field.rtpInterface']}" />
+				<p:inputText
+					id="compositveGolixVoipTabRtpInterface"
+					value="#{cc.attrs.bean.dto.abonadoGolixVoip.rtpInterface}"
+					styleClass="width_input_350"
+					maxlength="100"
+					rendered="#{not cc.attrs.bean.readOnly}">
+				</p:inputText>
+				<h:outputText
+					value="#{cc.attrs.bean.dto.abonadoGolixVoip.rtpInterface}"
+					rendered="#{cc.attrs.bean.readOnly}" />
+				
+			</p:panelGrid>
+	    </composite:implementation>
+	</h:body>
+</html>

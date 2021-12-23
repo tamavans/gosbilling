@@ -1774,4 +1774,6 @@ public final class FinalKeyPropertiesEnum {
 
     public static final String MESSAGES_PROVISION_GOLIX_VALIDATION_SERIAL_NUMBER = "es.gossan.gosbilling.cc.abonado.edit.provision.golix.validation.serialNumber";
     public static final String MESSAGES_PROVISION_GOLIX_VALIDATION_ID_HOGAR = "es.gossan.gosbilling.cc.abonado.edit.provision.golix.validation.idHogar";
+
+    public static final String MESSAGES_PROVISION_GOLIX_VOIP_VALIDATION_DIAL_CONTEXT = "es.gossan.gosbilling.cc.abonado.edit.provision.golix.voip.validation.dialContext";
 }

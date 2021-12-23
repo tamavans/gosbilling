@@ -21,6 +21,7 @@ import es.gossan.it.golix.client.model.CadenaId;
 import es.gossan.it.golix.client.model.Cliente;
 import es.gossan.it.golix.client.model.ClienteDTO;
 import es.gossan.it.golix.client.model.DeviceConfiguration;
+import es.gossan.it.golix.client.model.DialContextDTO;
 import es.gossan.it.golix.client.model.OptareDiagnosticDTO;
 import es.gossan.it.golix.client.model.OptareParam;
 import es.gossan.it.golix.client.model.ProductPackageTemplateDTO;
@@ -254,6 +255,17 @@ public class GolixRestImpl implements Serializable, IGolixBusiness {
     public List<ProductPackageTemplateDTO> felixProductPackageTemplate() throws BusinessException {
         try {
             return controllerRestFelixApi.obtenerProductPackageTemplateUsingGET();
+        } catch (ApiException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e.getResponseBody());
+        } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        }
+    }
+
+    @Override
+    public List<DialContextDTO> felixDialConext() throws BusinessException {
+        try {
+            return controllerRestFelixApi.obtenerDialConextUsingGET();
         } catch (ApiException e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e.getResponseBody());
         } catch (Exception e) {

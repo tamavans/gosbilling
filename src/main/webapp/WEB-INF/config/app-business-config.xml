@@ -354,6 +354,7 @@
             <property name="facturaBIBusiness"                  ref="facturaBIBusiness" />
             <property name="messageMQBusiness"                  ref="messageMQBusiness" />
             <property name="abonadoGolixCCBusiness"             ref="abonadoGolixCCBusiness" />
+            <property name="abonadoGolixVoipCCBusiness"         ref="abonadoGolixVoipCCBusiness" />
             <property name="createAteneaFactory"                ref="createAteneaFactory"/>
             <property name="provisionStatus"                    ref="provisionStatus"/>
             
@@ -362,6 +363,10 @@
     
     <bean id="abonadoGolixCCBusiness" class="es.gossan.gosbilling.abonado.cc.business.AbonadoGolixCCBusiness" scope="prototype" init-method="init">
             <property name="dao"    ref="abonadoGolixCCDAO" />
+    </bean>
+    
+    <bean id="abonadoGolixVoipCCBusiness" class="es.gossan.gosbilling.abonado.cc.business.AbonadoGolixVoipCCBusiness" scope="prototype" init-method="init">
+            <property name="dao"    ref="abonadoGolixVoipCCDAO" />
     </bean>
     
     <bean id="createAteneaFactory" class="es.gossan.gosbilling.integration.atenea.CreateAteneaFactoryImpl"  scope="prototype">

@@ -46,6 +46,7 @@ import es.gossan.gosbilling.abonado.cc.dto.AbonadoArticuloCCDTO;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoAtributoCCDTO;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoAttributoComparator;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoGolixCCDTO;
+import es.gossan.gosbilling.abonado.cc.dto.AbonadoGolixVoipCCDTO;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoLockStatus;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoServicioCCDTO;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
@@ -2022,11 +2023,19 @@ public class EditarAbonadoBean extends BasicBean {
     }
 
     public void provisionItemSelected() {
-        if (dto.getCodProvision() != null && dto.getCodProvision() == ProvisionEnum.GOLIX.getValue()) {
-            dto.setAbonadoGolix(new AbonadoGolixCCDTO());
-            dto.getAbonadoGolix().setBprovide(true);
-        } else {
-            dto.setAbonadoGolix(null);
+        if (dto.getCodProvision() != null) {
+            if (dto.getCodProvision() == ProvisionEnum.GOLIX.getValue()) {
+                dto.setAbonadoGolix(new AbonadoGolixCCDTO());
+                dto.getAbonadoGolix().setBprovide(true);
+            } else {
+                dto.setAbonadoGolix(null);
+            }
+
+            if (dto.getCodProvision() == ProvisionEnum.GOLIX_VOIP.getValue()) {
+                dto.setAbonadoGolixVoip(new AbonadoGolixVoipCCDTO());
+            } else {
+                dto.setAbonadoGolixVoip(null);
+            }
         }
     }
 
