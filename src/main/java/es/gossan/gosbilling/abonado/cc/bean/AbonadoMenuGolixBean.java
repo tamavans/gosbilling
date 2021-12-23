@@ -24,10 +24,10 @@ import es.gossan.gosbilling.abonado.cc.dto.AbonadoServicioCCDTO;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadosSClientesDTO;
 import es.gossan.gosbilling.integration.alea.golix.business.IGolixBusiness;
+import es.gossan.gosbilling.provision.pr.bean.ProvisionEnum;
 import es.gossan.gosbilling.provision.pr.business.IServicioGolixPRBusiness;
 import es.gossan.gosbilling.provision.pr.dto.ServicioGolixPRDTO;
 import es.gossan.it.golix.client.model.Cliente;
-import es.gossan.it.golix.client.model.ClienteDTO;
 import es.gossan.it.golix.client.model.DeviceConfiguration;
 import es.gossan.it.golix.client.model.LineDTO;
 import es.gossan.it.golix.client.model.ProductPackageTemplateDTO;
@@ -93,7 +93,6 @@ public final class AbonadoMenuGolixBean extends BasicBean {
                     throw new RuleException("Tiene que crear los abonados de telefonía que corresponda asociados a este abonado");
                 } else {
                     deviceConfiguration.setVoip(true);
-                    deviceConfiguration.setLinesVoip(new ArrayList<>());
 
                     List<ProductPackageTemplateDTO> listPlantillasVoip = plantillasVoip();
                     ProductPackageTemplateDTO plantillaVoip = null;
@@ -111,19 +110,34 @@ public final class AbonadoMenuGolixBean extends BasicBean {
                     }
 
                     deviceConfiguration.setVoipTemplate(plantillaVoip.getId());
+                    deviceConfiguration.setLinesVoip(new ArrayList<>());
 
                     LineDTO linea;
 
                     for (AbonadosCCDTO abonadoLoop : listAbonadosChilds) {
-                        if (!UtilsEnum.instance.esTelefonoFijo(abonadoLoop.getTxtTerminal()))
-                            throw new RuleException(
-                                    "El identificador de abonado " + abonadoLoop.getTxtTerminal() + " no es un número de teléfono fijo");
+                        if (abonadoLoop.getCodProvision() == ProvisionEnum.GOLIX_VOIP.getValue()) {
+                            if (!UtilsEnum.instance.esTelefonoFijo(abonadoLoop.getTxtTerminal()))
+                                throw new RuleException(
+                                        "El identificador de abonado " + abonadoLoop.getTxtTerminal() + " no es un número de teléfono fijo");
 
-                        linea = new LineDTO();
-                        linea.setCli(abonadoLoop.getTxtTerminal());
-                        linea.setDialContext(null); // En la web de golix indica que es obligatorio
+                            linea = new LineDTO();
+                            linea.setCli(abonadoLoop.getTxtTerminal());
+                            linea.setDialContext(abonadoLoop.getAbonadoGolixVoip().getDialContext());
+                            linea.setMailboxActive(abonadoLoop.getAbonadoGolixVoip().isBmailboxActive());
+                            linea.setMailboxPassword(abonadoLoop.getAbonadoGolixVoip().getMailboxPassword());
+                            linea.setExternalSipProxyId(abonadoLoop.getAbonadoGolixVoip().getExternalSipProxyId());
+                            linea.setSipDomain(abonadoLoop.getAbonadoGolixVoip().getSipDomain());
+                            linea.setSipPassword(abonadoLoop.getAbonadoGolixVoip().getSipPassword());
+                            linea.setSipUsername(abonadoLoop.getAbonadoGolixVoip().getSipUsername());
+                            linea.setRtpInterface(abonadoLoop.getAbonadoGolixVoip().getRtpInterface());
 
-                        deviceConfiguration.getLinesVoip().add(linea);
+                            deviceConfiguration.getLinesVoip().add(linea);
+                        }
+                    }
+
+                    if (deviceConfiguration.getLinesVoip().isEmpty()) {
+                        throw new RuleException(
+                                "Tiene que crear los abonados de telefonía que corresponda asociados a este abonado estableciendo la provisión Golix VOIP");
                     }
                 }
             }
@@ -149,21 +163,9 @@ public final class AbonadoMenuGolixBean extends BasicBean {
             FacesContext context = FacesContext.getCurrentInstance();
             AbonadosCCDTO abonado = getAbonadoFromContext(context);
 
-            ClienteDTO cliente = new ClienteDTO();
+            Cliente cliente = golixBusiness.buscarCliente(golixBusiness.generarIdExterno(abonado));
 
-            cliente.setIdExterno(golixBusiness.generarIdExterno(abonado));
-
-            List<Cliente> listCliente = golixBusiness.buscarCliente(cliente);
-
-            if (listCliente == null || listCliente.isEmpty()) {
-                throw new RuleException("No se ha encontrado el cliente en Golix");
-            }
-
-            if (listCliente.size() > 1) {
-                throw new RuleException("Se ha econtrado más de un cliente en Golix para el mismo identificador");
-            }
-
-            golixBusiness.cancelarReserva(listCliente.get(0).getId());
+            golixBusiness.cancelarReserva(cliente.getId());
 
             abonado.getAbonadoGolix().setBprovide(false);
             abonadosCCBusiness.modify(abonado);
