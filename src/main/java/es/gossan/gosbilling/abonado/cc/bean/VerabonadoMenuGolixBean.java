@@ -1,6 +1,7 @@
 package es.gossan.gosbilling.abonado.cc.bean;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -57,23 +58,23 @@ public final class VerabonadoMenuGolixBean extends BasicBean {
 
     }
 
-    private AbonadosCCDTO getAbonadoFromContext(FacesContext context) {
+    private AbonadosSClientesDTO getAbonadoFromContext(FacesContext context) {
         return context.getApplication().evaluateExpressionGet(context, "#{cc.attrs.bean}", AbonadosSClientesDTO.class);
     }
 
     public void confirmarReserva() {
         try {
             FacesContext context = FacesContext.getCurrentInstance();
-            AbonadosCCDTO abonado = getAbonadoFromContext(context);
+            AbonadosSClientesDTO abonadosSCliente = getAbonadoFromContext(context);
 
-            Cliente cliente = golixBusiness.buscarCliente(golixBusiness.generarIdExterno(abonado));
+            Cliente cliente = golixBusiness.buscarCliente(golixBusiness.generarIdExterno(abonadosSCliente));
 
             DeviceConfiguration deviceConfiguration = new DeviceConfiguration();
             ServicioGolixPRDTO servicioGolix = null;
 
             Map<Long, ServicioGolixPRDTO> serviciosDisponibles = mapServicioGolix();
 
-            List<AbonadoServicioCCDTO> listAbonadoServicios = serviciosVigentesObligatoriosYOpcionales(abonado.getId());
+            List<AbonadoServicioCCDTO> listAbonadoServicios = serviciosVigentesObligatoriosYOpcionales(abonadosSCliente.getId());
 
             for (AbonadoServicioCCDTO servicioContratadoLoop : listAbonadoServicios) {
                 if (serviciosDisponibles.containsKey(servicioContratadoLoop.getServicio().getId())) {
@@ -83,11 +84,11 @@ public final class VerabonadoMenuGolixBean extends BasicBean {
 
             if (servicioGolix == null) {
                 throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
-                        "Servicio Golix no encontrado para el abonado " + abonado.getId());
+                        "Servicio Golix no encontrado para el abonado " + abonadosSCliente.getId());
             }
 
             if (servicioGolix.getbVoip()) {
-                List<AbonadosCCDTO> listAbonadosChilds = abonadosCCBusiness.getChilds(abonado);
+                List<AbonadosCCDTO> listAbonadosChilds = abonadosCCBusiness.getChilds(abonadosSCliente);
 
                 if (listAbonadosChilds.isEmpty()) {
                     throw new RuleException("Tiene que crear los abonados de telefonía que corresponda asociados a este abonado");
@@ -106,7 +107,7 @@ public final class VerabonadoMenuGolixBean extends BasicBean {
 
                     if (plantillaVoip == null) {
                         throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
-                                "No se ha encontrado la plantilla Voip para el abonado " + abonado.getId());
+                                "No se ha encontrado la plantilla Voip para el abonado " + abonadosSCliente.getId());
                     }
 
                     deviceConfiguration.setVoipTemplate(plantillaVoip.getId());
@@ -116,6 +117,10 @@ public final class VerabonadoMenuGolixBean extends BasicBean {
 
                     for (AbonadosCCDTO abonadoLoop : listAbonadosChilds) {
                         if (abonadoLoop.getCodProvision() != null && abonadoLoop.getCodProvision() == ProvisionEnum.GOLIX_VOIP.getValue()) {
+
+                            // La búsqueda de abonados hijos no devuevle la información relacionada con golix
+                            abonadoLoop = abonadosCCBusiness.findById(abonadoLoop);
+
                             if (!UtilsEnum.instance.esTelefonoFijo(abonadoLoop.getTxtTerminal()))
                                 throw new RuleException(
                                         "El identificador de abonado " + abonadoLoop.getTxtTerminal() + " no es un número de teléfono fijo");
@@ -146,6 +151,14 @@ public final class VerabonadoMenuGolixBean extends BasicBean {
 
             golixBusiness.confirmarReserva(deviceConfiguration);
 
+            // Establezco la fecha de instalación del abonado
+            if (abonadosSCliente.getFecInstalacion() == null) {
+                AbonadosCCDTO abonado = abonadosCCBusiness.findById(abonadosSCliente);
+                abonado.setFecInstalacion(UtilsEnum.instance.limpiarFecha(new Date()));
+                abonado = abonadosCCBusiness.modify(abonado);
+                abonadosSCliente.setFecInstalacion(abonado.getFecInstalacion());
+            }
+
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
                     UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_SUCCESS)));
         } catch (BusinessException e) {
@@ -161,14 +174,14 @@ public final class VerabonadoMenuGolixBean extends BasicBean {
     public void cancelarReserva() {
         try {
             FacesContext context = FacesContext.getCurrentInstance();
-            AbonadosCCDTO abonado = getAbonadoFromContext(context);
+            AbonadosSClientesDTO abonadosSCliente = getAbonadoFromContext(context);
 
-            Cliente cliente = golixBusiness.buscarCliente(golixBusiness.generarIdExterno(abonado));
+            Cliente cliente = golixBusiness.buscarCliente(golixBusiness.generarIdExterno(abonadosSCliente));
 
             golixBusiness.cancelarReserva(cliente.getId());
 
-            abonado.getAbonadoGolix().setBprovide(false);
-            abonadosCCBusiness.modify(abonado);
+            abonadosSCliente.getAbonadoGolix().setBprovide(false);
+            abonadosCCBusiness.modify(abonadosSCliente);
 
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
                     UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_SUCCESS)));
