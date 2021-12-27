@@ -9,6 +9,7 @@ import es.gossan.gosbilling.provision.pr.bean.GolixStatusEnum;
 import es.gossan.it.golix.client.model.CadenaId;
 import es.gossan.it.golix.client.model.Cliente;
 import es.gossan.it.golix.client.model.ClienteDTO;
+import es.gossan.it.golix.client.model.ConfigurationVoIpDTO;
 import es.gossan.it.golix.client.model.DeviceConfiguration;
 import es.gossan.it.golix.client.model.DialContextDTO;
 import es.gossan.it.golix.client.model.OptareDiagnosticDTO;
@@ -54,5 +55,7 @@ public interface IGolixBusiness {
     Cliente buscarCliente(String idExterno) throws BusinessException;
 
     List<DialContextDTO> felixDialConext() throws BusinessException;
+
+    ConfigurationVoIpDTO configurationVoIp() throws BusinessException;
 
 }

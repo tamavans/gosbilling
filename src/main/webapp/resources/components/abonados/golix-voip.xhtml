@@ -43,7 +43,6 @@
 					onIcon="ui-icon-check"
 					offIcon="ui-icon-close"
 					disabled="#{cc.attrs.bean.readOnly}">
-					<f:ajax event="blur"></f:ajax>
 				</p:selectBooleanButton>
 				
 				<p:outputLabel for="compositveGolixVoipTabMailboxPassword" value="${msg['es.gossan.gosbilling.cc.abonado.edit.provision.GolixVoip.field.mailboxPassword']}" />
@@ -59,25 +58,29 @@
 					rendered="#{cc.attrs.bean.readOnly}" />
 				
 				<p:outputLabel for="compositveGolixVoipTabExternalSipProxyId" value="${msg['es.gossan.gosbilling.cc.abonado.edit.provision.GolixVoip.field.externalSipProxyId']}" />
-				<p:inputText
+				<p:selectOneMenu
 					id="compositveGolixVoipTabExternalSipProxyId"
 					value="#{cc.attrs.bean.dto.abonadoGolixVoip.externalSipProxyId}"
-					styleClass="width_input_350"
-					maxlength="100"
-					rendered="#{not cc.attrs.bean.readOnly}">
-				</p:inputText>
+					styleClass="width_combo_force"
+					rendered="#{not cc.attrs.bean.readOnly}" >
+                   	
+                   	<f:selectItem itemLabel="" itemValue="" />  
+                   	<f:selectItems value="#{golixVoipBean.configurationVoIp.third_party_system.sip_proxies}" var="ele" itemLabel="#{ele.name}" itemValue="#{ele.id}" />  
+                </p:selectOneMenu>
 				<h:outputText
 					value="#{cc.attrs.bean.dto.abonadoGolixVoip.externalSipProxyId}"
 					rendered="#{cc.attrs.bean.readOnly}" />
 				
 				<p:outputLabel for="compositveGolixVoipTabSipDomain" value="${msg['es.gossan.gosbilling.cc.abonado.edit.provision.GolixVoip.field.sipDomain']}" />
-				<p:inputText
+				<p:selectOneMenu
 					id="compositveGolixVoipTabSipDomain"
 					value="#{cc.attrs.bean.dto.abonadoGolixVoip.sipDomain}"
-					styleClass="width_input_350"
-					maxlength="100"
-					rendered="#{not cc.attrs.bean.readOnly}">
-				</p:inputText>
+					styleClass="width_combo_force"
+					rendered="#{not cc.attrs.bean.readOnly}" >
+                   	
+                   	<f:selectItem itemLabel="" itemValue="" />  
+                   	<f:selectItems value="#{golixVoipBean.configurationVoIp.nivisng.sip_domains}" var="ele" itemLabel="#{ele}" itemValue="#{ele}" />  
+                </p:selectOneMenu>
 				<h:outputText
 					value="#{cc.attrs.bean.dto.abonadoGolixVoip.sipDomain}"
 					rendered="#{cc.attrs.bean.readOnly}" />
@@ -107,13 +110,15 @@
 					rendered="#{cc.attrs.bean.readOnly}" />
 				
 				<p:outputLabel for="compositveGolixVoipTabRtpInterface" value="${msg['es.gossan.gosbilling.cc.abonado.edit.provision.GolixVoip.field.rtpInterface']}" />
-				<p:inputText
+				<p:selectOneMenu
 					id="compositveGolixVoipTabRtpInterface"
 					value="#{cc.attrs.bean.dto.abonadoGolixVoip.rtpInterface}"
-					styleClass="width_input_350"
-					maxlength="100"
-					rendered="#{not cc.attrs.bean.readOnly}">
-				</p:inputText>
+					styleClass="width_combo_force"
+					rendered="#{not cc.attrs.bean.readOnly}" >
+                   	
+                   	<f:selectItem itemLabel="" itemValue="" />  
+                   	<f:selectItems value="#{golixVoipBean.configurationVoIp.nivisng.rtp_interfaces}" var="ele" itemLabel="#{ele.label}" itemValue="#{ele.value}" />  
+                </p:selectOneMenu>
 				<h:outputText
 					value="#{cc.attrs.bean.dto.abonadoGolixVoip.rtpInterface}"
 					rendered="#{cc.attrs.bean.readOnly}" />

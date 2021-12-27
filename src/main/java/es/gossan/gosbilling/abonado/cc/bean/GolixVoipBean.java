@@ -12,6 +12,7 @@ import es.gossan.core.bean.BasicBean;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.integration.alea.golix.business.IGolixBusiness;
+import es.gossan.it.golix.client.model.ConfigurationVoIpDTO;
 import es.gossan.it.golix.client.model.DialContextDTO;
 
 public final class GolixVoipBean extends BasicBean {
@@ -26,6 +27,7 @@ public final class GolixVoipBean extends BasicBean {
     private IGolixBusiness golixBusiness;
 
     private List<DialContextDTO> listDialContext;
+    private ConfigurationVoIpDTO configurationVoIp;
 
     private GolixVoipBean() {
 
@@ -35,6 +37,7 @@ public final class GolixVoipBean extends BasicBean {
     public void init() {
         try {
             listDialContext = golixBusiness.felixDialConext();
+            configurationVoIp = golixBusiness.configurationVoIp();
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null,
@@ -52,5 +55,13 @@ public final class GolixVoipBean extends BasicBean {
 
     public void setListDialContext(List<DialContextDTO> listDialContext) {
         this.listDialContext = listDialContext;
+    }
+
+    public ConfigurationVoIpDTO getConfigurationVoIp() {
+        return configurationVoIp;
+    }
+
+    public void setConfigurationVoIp(ConfigurationVoIpDTO configurationVoIp) {
+        this.configurationVoIp = configurationVoIp;
     }
 }
