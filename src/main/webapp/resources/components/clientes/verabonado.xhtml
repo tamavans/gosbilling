@@ -32,6 +32,7 @@
         <composite:attribute name="clearpassActionListener" method-signature="void actionlistener(javax.faces.event.ActionEvent)" required="false"/>
         <composite:attribute name="actionListener" method-signature="void actionlistener(javax.faces.event.ActionEvent)" required="true"/>
         <composite:attribute name="action" method-signature="java.lang.String action()" required="true"/>
+        <composite:attribute name="servicios" required="true"/>
     </composite:interface>
 
     <composite:implementation>
@@ -519,7 +520,8 @@
                 
 				<gos:verabonadoMenuGolix
 					bean="#{cc.attrs.bean}"
-					updateGeneral="#{cc.attrs.updateGeneral}" />
+					updateGeneral="#{cc.attrs.updateGeneral}"
+					servicios="#{cc.attrs.servicios}" />
                 
                 <p:menuButton value="Atenea"
                     rendered="#{sec:areAllGranted('PROVISION_ATENEA') and cc.attrs.bean.codProvision != null 
