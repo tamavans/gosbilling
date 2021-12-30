@@ -21,7 +21,7 @@
 	
 	    <composite:implementation>
 			<p:panelGrid style="width: 100%;" columns="2" columnClasses="ancho_150,">
-				<p:outputLabel for="compositveGolixVoipTabDialContext" value="${msg['es.gossan.gosbilling.cc.abonado.edit.provision.GolixVoip.field.dialContext']}" styleClass="campo_obligatorio" />
+				<p:outputLabel for="compositveGolixVoipTabDialContext" value="${msg['es.gossan.gosbilling.cc.abonado.edit.provision.golix.voip.field.dialContext']}" styleClass="campo_obligatorio" />
 				<p:selectOneMenu
 					id="compositveGolixVoipTabDialContext"
 					value="#{cc.attrs.bean.dto.abonadoGolixVoip.dialContext}"
@@ -35,7 +35,7 @@
 					value="#{cc.attrs.bean.dto.abonadoGolixVoip.dialContext}"
 					rendered="#{cc.attrs.bean.readOnly}" />
 				
-				<p:outputLabel value="${msg['es.gossan.gosbilling.cc.abonado.edit.provision.GolixVoip.field.mailboxActive']}" />
+				<p:outputLabel value="${msg['es.gossan.gosbilling.cc.abonado.edit.provision.golix.voip.field.mailboxActive']}" />
 				<p:selectBooleanButton
 					value="#{cc.attrs.bean.dto.abonadoGolixVoip.bmailboxActive}"
 					onLabel="${msg['es.gossan.core.generic.si']}"
@@ -45,7 +45,7 @@
 					disabled="#{cc.attrs.bean.readOnly}">
 				</p:selectBooleanButton>
 				
-				<p:outputLabel for="compositveGolixVoipTabMailboxPassword" value="${msg['es.gossan.gosbilling.cc.abonado.edit.provision.GolixVoip.field.mailboxPassword']}" />
+				<p:outputLabel for="compositveGolixVoipTabMailboxPassword" value="${msg['es.gossan.gosbilling.cc.abonado.edit.provision.golix.voip.field.mailboxPassword']}" />
 				<p:inputText
 					id="compositveGolixVoipTabMailboxPassword"
 					value="#{cc.attrs.bean.dto.abonadoGolixVoip.mailboxPassword}"
@@ -57,7 +57,7 @@
 					value="#{cc.attrs.bean.dto.abonadoGolixVoip.mailboxPassword}"
 					rendered="#{cc.attrs.bean.readOnly}" />
 				
-				<p:outputLabel for="compositveGolixVoipTabExternalSipProxyId" value="${msg['es.gossan.gosbilling.cc.abonado.edit.provision.GolixVoip.field.externalSipProxyId']}" />
+				<p:outputLabel for="compositveGolixVoipTabExternalSipProxyId" value="${msg['es.gossan.gosbilling.cc.abonado.edit.provision.golix.voip.field.externalSipProxyId']}" />
 				<p:selectOneMenu
 					id="compositveGolixVoipTabExternalSipProxyId"
 					value="#{cc.attrs.bean.dto.abonadoGolixVoip.externalSipProxyId}"
@@ -71,7 +71,7 @@
 					value="#{cc.attrs.bean.dto.abonadoGolixVoip.externalSipProxyId}"
 					rendered="#{cc.attrs.bean.readOnly}" />
 				
-				<p:outputLabel for="compositveGolixVoipTabSipDomain" value="${msg['es.gossan.gosbilling.cc.abonado.edit.provision.GolixVoip.field.sipDomain']}" />
+				<p:outputLabel for="compositveGolixVoipTabSipDomain" value="${msg['es.gossan.gosbilling.cc.abonado.edit.provision.golix.voip.field.sipDomain']}" />
 				<p:selectOneMenu
 					id="compositveGolixVoipTabSipDomain"
 					value="#{cc.attrs.bean.dto.abonadoGolixVoip.sipDomain}"
@@ -85,7 +85,7 @@
 					value="#{cc.attrs.bean.dto.abonadoGolixVoip.sipDomain}"
 					rendered="#{cc.attrs.bean.readOnly}" />
 				
-				<p:outputLabel for="compositveGolixVoipTabSipUsername" value="${msg['es.gossan.gosbilling.cc.abonado.edit.provision.GolixVoip.field.sipUsername']}" />
+				<p:outputLabel for="compositveGolixVoipTabSipUsername" value="${msg['es.gossan.gosbilling.cc.abonado.edit.provision.golix.voip.field.sipUsername']}" />
 				<p:inputText
 					id="compositveGolixVoipTabSipUsername"
 					value="#{cc.attrs.bean.dto.abonadoGolixVoip.sipUsername}"
@@ -97,7 +97,7 @@
 					value="#{cc.attrs.bean.dto.abonadoGolixVoip.sipUsername}"
 					rendered="#{cc.attrs.bean.readOnly}" />
 					
-				<p:outputLabel for="compositveGolixVoipTabSipPassword" value="${msg['es.gossan.gosbilling.cc.abonado.edit.provision.GolixVoip.field.sipPassword']}" />
+				<p:outputLabel for="compositveGolixVoipTabSipPassword" value="${msg['es.gossan.gosbilling.cc.abonado.edit.provision.golix.voip.field.sipPassword']}" />
 				<p:inputText
 					id="compositveGolixVoipTabSipPassword"
 					value="#{cc.attrs.bean.dto.abonadoGolixVoip.sipPassword}"
@@ -109,7 +109,7 @@
 					value="#{cc.attrs.bean.dto.abonadoGolixVoip.sipPassword}"
 					rendered="#{cc.attrs.bean.readOnly}" />
 				
-				<p:outputLabel for="compositveGolixVoipTabRtpInterface" value="${msg['es.gossan.gosbilling.cc.abonado.edit.provision.GolixVoip.field.rtpInterface']}" />
+				<p:outputLabel for="compositveGolixVoipTabRtpInterface" value="${msg['es.gossan.gosbilling.cc.abonado.edit.provision.golix.voip.field.rtpInterface']}" />
 				<p:selectOneMenu
 					id="compositveGolixVoipTabRtpInterface"
 					value="#{cc.attrs.bean.dto.abonadoGolixVoip.rtpInterface}"
