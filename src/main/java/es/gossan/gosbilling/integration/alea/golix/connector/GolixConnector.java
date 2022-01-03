@@ -1,5 +1,8 @@
 package es.gossan.gosbilling.integration.alea.golix.connector;
 
+import java.util.Date;
+import java.util.GregorianCalendar;
+
 import org.apache.log4j.LogManager;
 import org.apache.log4j.Logger;
 
@@ -12,15 +15,14 @@ public class GolixConnector {
 
     private static final Logger LOGGER = LogManager.getLogger(GolixConnector.class);
 
+    private static final long LIMIT_EXPIRATION = 10800l; // Segundos. Información tomada del proyecto de Golix
+
     private String url;
-
     private String user;
-
     private String passwd;
-
     private String token;
-
     private String perfil;
+    private Date expiration;
 
     public GolixConnector(String url, String user, String passwd, String perfil) {
         this.url = url;
@@ -38,9 +40,18 @@ public class GolixConnector {
     }
 
     public String getToken() {
-        // Al no tener información de la duración del token inicialmente se genera en cada petición
-        loginToken();
+        if (expiration == null) {
+            loginToken();
+        } else {
+            Date now = new Date();
+            GregorianCalendar gc = new GregorianCalendar();
+            gc.setTime(expiration);
+            gc.add(GregorianCalendar.MINUTE, -5);
 
+            if (now.after(gc.getTime())) {
+                loginToken();
+            }
+        }
         return token;
     }
 
@@ -63,6 +74,7 @@ public class GolixConnector {
 
             response = controllerRestLoginApi.createAuthenticationTokenUsingPOST(authenticationRequest);
             token = response.getToken();
+            expiration = new Date((new Date()).getTime() + LIMIT_EXPIRATION * 1000);
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
         }

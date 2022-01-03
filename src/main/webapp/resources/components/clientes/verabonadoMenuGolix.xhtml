@@ -25,7 +25,7 @@
          	                     or cc.attrs.bean.golixProvisionStatus.value eq 1) }">
          
     			<p:menuitem
-    				value="Confirmar reserva"
+    				value="${msg['es.gossan.gosbilling.cc.abonado.edit.provision.golix.menu.confirmarReserva']}"
         			rendered="#{    (   (    sec:areAllGranted('CONSULTA_ABONADO')
         			                     and sec:areAnyGranted('EDITAR_ABONADO,EDITAR_ABONADO_SIN_INSTALAR')
         			                     and empty cc.attrs.bean.fecBaja)
@@ -39,7 +39,7 @@
     			</p:menuitem>
     			
     			<p:menuitem
-    				value="Cancelar reserva"
+    				value="${msg['es.gossan.gosbilling.cc.abonado.edit.provision.golix.menu.cancelarReserva']}"
         			rendered="#{    (   (    sec:areAllGranted('CONSULTA_ABONADO')
         			                     and sec:areAnyGranted('EDITAR_ABONADO,EDITAR_ABONADO_SIN_INSTALAR')
         			                     and empty cc.attrs.bean.fecBaja)
@@ -53,7 +53,7 @@
     			</p:menuitem>
     			
     			<p:menuitem
-    				value="Info"
+    				value="${msg['es.gossan.gosbilling.cc.abonado.edit.provision.golix.menu.info']}"
         			rendered="#{ cc.attrs.bean.golixProvisionStatus.value eq 1 }"
                     url="/user/alea-golix/golix-info.xhtml?cod_abonado=#{cc.attrs.bean.id}">
     			</p:menuitem>

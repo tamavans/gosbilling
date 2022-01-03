@@ -97,28 +97,14 @@ public final class VerabonadoMenuGolixBean extends BasicBean {
                 listAbonadosChilds = abonadosCCBusiness.getChilds(abonadoServicio);
 
                 if (listAbonadosChilds.isEmpty()) {
-                    throw new RuleException("Tiene que crear los abonados de telefonía que corresponda asociados a este abonado");
+                    throw new RuleException(UtilsMessagesEnum.instance
+                            .getMessage(FinalKeyPropertiesEnum.MESSAGES_PROVISION_GOLIX_MENU_CONFIRMAR_RESERVA_VALIDACION_FALTA_ABONADOS_TELEFONIA));
                 } else {
                     deviceConfiguration.setVoip(true);
 
-                    List<ProductPackageTemplateDTO> listPlantillasVoip = plantillasVoip();
-                    ProductPackageTemplateDTO plantillaVoip = null;
-
-                    for (ProductPackageTemplateDTO plantillaVoipLoop : listPlantillasVoip) {
-                        if (plantillaVoipLoop.getNumberOfLines().equals(listAbonadosChilds.size())) {
-                            plantillaVoip = plantillaVoipLoop;
-                            break;
-                        }
-                    }
-
-                    if (plantillaVoip == null) {
-                        throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
-                                "No se ha encontrado la plantilla Voip para el abonado " + abonadoServicio.getId());
-                    }
-
-                    deviceConfiguration.setVoipTemplate(plantillaVoip.getId());
                     deviceConfiguration.setLinesVoip(new ArrayList<>());
 
+                    Boolean conProxy = null;
                     LineDTO linea;
 
                     for (AbonadosCCDTO abonadoLoop : listAbonadosChilds) {
@@ -130,9 +116,19 @@ public final class VerabonadoMenuGolixBean extends BasicBean {
                             // La búsqueda de abonados hijos no devuevle la información relacionada con golix
                             abonadoLoop = abonadosCCBusiness.findById(abonadoLoop);
 
+                            if (conProxy == null) {
+                                conProxy = abonadoLoop.getAbonadoGolixVoip().getExternalSipProxyId() != null;
+                            } else {
+                                if (conProxy != (abonadoLoop.getAbonadoGolixVoip().getExternalSipProxyId() != null)) {
+                                    throw new RuleException(UtilsMessagesEnum.instance.getMessage(
+                                            FinalKeyPropertiesEnum.MESSAGES_PROVISION_GOLIX_MENU_CONFIRMAR_RESERVA_VALIDACION_NO_MISMA_CONFIGURACION_PROXI_ABONADOS_TELEFONIA));
+                                }
+                            }
+
                             if (!UtilsEnum.instance.esTelefonoFijo(abonadoLoop.getTxtTerminal()))
-                                throw new RuleException(
-                                        "El identificador de abonado " + abonadoLoop.getTxtTerminal() + " no es un número de teléfono fijo");
+                                throw new RuleException(UtilsMessagesEnum.instance.getMessage(
+                                        FinalKeyPropertiesEnum.MESSAGES_PROVISION_GOLIX_MENU_CONFIRMAR_RESERVA_VALIDACION_IDENTIFICADOR_ABONADO_NO_NUMERO_TELEFONO,
+                                        abonadoLoop.getTxtTerminal()));
 
                             linea = new LineDTO();
                             linea.setCli(abonadoLoop.getTxtTerminal());
@@ -150,9 +146,26 @@ public final class VerabonadoMenuGolixBean extends BasicBean {
                     }
 
                     if (deviceConfiguration.getLinesVoip().isEmpty()) {
-                        throw new RuleException(
-                                "Tiene que crear los abonados de telefonía que corresponda asociados a este abonado estableciendo la provisión Golix VOIP");
+                        throw new RuleException(UtilsMessagesEnum.instance.getMessage(
+                                FinalKeyPropertiesEnum.MESSAGES_PROVISION_GOLIX_MENU_CONFIRMAR_RESERVA_VALIDACION_FALTA_ABONADOS_TELEFONIA));
                     }
+
+                    List<ProductPackageTemplateDTO> listPlantillasVoip = plantillasVoip(conProxy);
+                    ProductPackageTemplateDTO plantillaVoip = null;
+
+                    for (ProductPackageTemplateDTO plantillaVoipLoop : listPlantillasVoip) {
+                        if (plantillaVoipLoop.getNumberOfLines().equals(deviceConfiguration.getLinesVoip().size())) {
+                            plantillaVoip = plantillaVoipLoop;
+                            break;
+                        }
+                    }
+
+                    if (plantillaVoip == null) {
+                        throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+                                "No se ha encontrado la plantilla Voip para el abonado " + abonadoServicio.getId());
+                    }
+
+                    deviceConfiguration.setVoipTemplate(plantillaVoip.getId());
                 }
             }
 
@@ -232,13 +245,17 @@ public final class VerabonadoMenuGolixBean extends BasicBean {
         }
     }
 
-    private List<ProductPackageTemplateDTO> plantillasVoip() throws BusinessException {
+    private List<ProductPackageTemplateDTO> plantillasVoip(boolean proxy) throws BusinessException {
         List<ProductPackageTemplateDTO> listPlantillas = golixBusiness.felixProductPackageTemplate();
         List<ProductPackageTemplateDTO> listPlantillasVoip = new ArrayList<>();
 
         for (ProductPackageTemplateDTO plantillaLoop : listPlantillas) {
             if (StringUtils.equalsIgnoreCase(TECHNOLOGY_VOIP, plantillaLoop.getTechnology())) {
-                listPlantillasVoip.add(plantillaLoop);
+                if (proxy & plantillaLoop.getService().toLowerCase().contains("proxy")) {
+                    listPlantillasVoip.add(plantillaLoop);
+                } else if (!proxy & !plantillaLoop.getService().toLowerCase().contains("proxy")) {
+                    listPlantillasVoip.add(plantillaLoop);
+                }
             }
         }
 
