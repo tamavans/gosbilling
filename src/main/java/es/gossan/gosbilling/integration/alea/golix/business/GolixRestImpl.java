@@ -21,10 +21,13 @@ import es.gossan.it.golix.client.model.CadenaId;
 import es.gossan.it.golix.client.model.Cliente;
 import es.gossan.it.golix.client.model.ClienteDTO;
 import es.gossan.it.golix.client.model.ConfigurationVoIpDTO;
+import es.gossan.it.golix.client.model.CustomerDTO;
 import es.gossan.it.golix.client.model.DeviceConfiguration;
 import es.gossan.it.golix.client.model.DialContextDTO;
 import es.gossan.it.golix.client.model.OptareDiagnosticDTO;
 import es.gossan.it.golix.client.model.OptareParam;
+import es.gossan.it.golix.client.model.ProductPackageDTO;
+import es.gossan.it.golix.client.model.ProductPackageGroupDTO;
 import es.gossan.it.golix.client.model.ProductPackageTemplateDTO;
 
 public class GolixRestImpl implements Serializable, IGolixBusiness {
@@ -359,6 +362,79 @@ public class GolixRestImpl implements Serializable, IGolixBusiness {
             }
 
             return listCliente.get(0);
+        } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        }
+    }
+
+    @Override
+    public String originalTemplate(Cliente cliente) throws BusinessException {
+        try {
+            if (golixConnector != null) {
+                return controllerRestOrquestadorApi.originalTemplateUsingPOST(cliente, cliente.getOpTemplate());
+            }
+
+            return StringUtils.EMPTY;
+        } catch (ApiException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e.getResponseBody());
+        } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        }
+    }
+
+    @Override
+    public DeviceConfiguration deviceConfiguration(String idExterno) throws BusinessException {
+        try {
+            if (golixConnector != null) {
+                Cliente clienteGolix = buscarCliente(idExterno);
+
+                CustomerDTO customer = controllerRestFelixApi.felixGetCustomerUsingGET(clienteGolix.getId());
+
+                if (customer.getProductPackageGroups().isEmpty()) {
+                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+                            "No se ha encontrado ProductPackage en Felix para el cliente de golix " + clienteGolix.getId());
+                }
+
+                if (customer.getProductPackageGroups().size() > 1) {
+                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+                            "Se ha encontrado más de un ProductPackage en Felix para el cliente de golix " + clienteGolix.getId());
+                }
+
+                ProductPackageGroupDTO productPackageGroup = controllerRestFelixApi
+                        .obtenerPaqueteUsingGET(StringUtils.substringAfterLast(customer.getProductPackageGroups().get(0), "/"));
+
+                DeviceConfiguration deviceConfiguration = new DeviceConfiguration();
+                deviceConfiguration.setCustom1(null); // No he podido identificar como ver el valor
+                deviceConfiguration.setCustom2(null); // No he podido identificar como ver el valor
+                deviceConfiguration.setCustom3(null); // No he podido identificar como ver el valor
+                deviceConfiguration.setCatv(false);
+                deviceConfiguration.setIptv(false);
+                deviceConfiguration.setVoip(false);
+
+                for (ProductPackageDTO productPackage : productPackageGroup.getProductPackages()) {
+                    if (productPackage.getTechnology().equalsIgnoreCase("huawei_gpon")) {
+                        deviceConfiguration.setTemplate(productPackage.getTemplate().getLabel());
+                    } else if (productPackage.getTechnology().equalsIgnoreCase("tv")) {
+                        deviceConfiguration.setCatv(true);
+                    } else if (productPackage.getTechnology().equalsIgnoreCase("iptv")) {
+                        deviceConfiguration.setIptv(true);
+                    } else if (productPackage.getTechnology().equalsIgnoreCase("voip")) {
+                        deviceConfiguration.setVoip(true);
+                        deviceConfiguration.setLinesVoip(deviceConfiguration.getLinesVoip());
+                    }
+                }
+
+                if (StringUtils.isBlank(deviceConfiguration.getTemplate())) {
+                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+                            "No se ha encontrado la plantilla en Felix para el cliente de golix " + clienteGolix.getId());
+                }
+
+                return deviceConfiguration;
+            }
+
+            return null;
+        } catch (ApiException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e.getResponseBody());
         } catch (Exception e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
         }

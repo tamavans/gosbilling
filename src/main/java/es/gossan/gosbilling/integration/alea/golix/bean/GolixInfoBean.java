@@ -13,11 +13,14 @@ import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.jsf.utils.AttributeEnum;
 import es.gossan.core.jsf.utils.JSFUtils;
+import es.gossan.core.jsf.utils.StaticRed;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.abonado.cc.business.IAbonadosCCBusiness;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
 import es.gossan.gosbilling.integration.alea.golix.business.IGolixBusiness;
+import es.gossan.gosbilling.provision.pr.bean.GolixStatusEnum;
 import es.gossan.it.golix.client.model.Cliente;
+import es.gossan.it.golix.client.model.DeviceConfiguration;
 import es.gossan.it.golix.client.model.OptareDiagnosticDTO;
 import es.gossan.it.golix.client.model.OptareParam;
 
@@ -34,17 +37,25 @@ public class GolixInfoBean extends BasicBean {
     private IGolixBusiness golixBusiness;
 
     private AbonadosCCDTO abonado;
+    private String codCliente;
 
     private List<OptareParam> tiposTest;
     private OptareDiagnosticDTO resultadoTest;
 
     private String selectedTest;
 
+    private Cliente clienteGolix;
+    private DeviceConfiguration deviceConfiguration;
+    private GolixStatusEnum golixStatus;
+
     @Override
     public void init() {
         try {
             abonado = abonadosCCBusiness.findById(processRequest());
             tiposTest = golixBusiness.tiposTest(abonado.getAbonadoGolix().getIdHogar());
+            clienteGolix = golixBusiness.buscarCliente(golixBusiness.generarIdExterno(abonado));
+            deviceConfiguration = golixBusiness.deviceConfiguration(golixBusiness.generarIdExterno(abonado));
+            golixStatus = golixBusiness.provisionStatus(golixBusiness.generarIdExterno(abonado));
         } catch (BusinessException e) {
             abonado = null;
             logger.error(e.getMessage(), e);
@@ -65,6 +76,8 @@ public class GolixInfoBean extends BasicBean {
             abonadoLocal.setId(Long.parseLong(JSFUtils.instance.getParameter(AttributeEnum.COD_ABONADO.name().toLowerCase())));
         }
 
+        codCliente = JSFUtils.instance.getParameter(AttributeEnum.COD_CLIENTE.name().toLowerCase());
+
         return abonadoLocal;
     }
 
@@ -78,6 +91,16 @@ public class GolixInfoBean extends BasicBean {
             FacesContext.getCurrentInstance().addMessage(null,
                     new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
         }
+    }
+
+    public String volver() {
+        String outcome = null;
+
+        if (StringUtils.isNoneBlank(codCliente)) {
+            outcome = StaticRed.SERVICIOS_CLIENTE + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "=" + codCliente;
+        }
+
+        return outcome;
     }
 
     public IAbonadosCCBusiness getAbonadosCCBusiness() {
@@ -127,4 +150,29 @@ public class GolixInfoBean extends BasicBean {
     public void setAbonado(AbonadosCCDTO abonado) {
         this.abonado = abonado;
     }
+
+    public Cliente getClienteGolix() {
+        return clienteGolix;
+    }
+
+    public void setClienteGolix(Cliente clienteGolix) {
+        this.clienteGolix = clienteGolix;
+    }
+
+    public DeviceConfiguration getDeviceConfiguration() {
+        return deviceConfiguration;
+    }
+
+    public void setDeviceConfiguration(DeviceConfiguration deviceConfiguration) {
+        this.deviceConfiguration = deviceConfiguration;
+    }
+
+    public GolixStatusEnum getGolixStatus() {
+        return golixStatus;
+    }
+
+    public void setGolixStatus(GolixStatusEnum golixStatus) {
+        this.golixStatus = golixStatus;
+    }
+
 }

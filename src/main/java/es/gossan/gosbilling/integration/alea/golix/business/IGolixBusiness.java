@@ -58,4 +58,8 @@ public interface IGolixBusiness {
 
     ConfigurationVoIpDTO configurationVoIp() throws BusinessException;
 
+    String originalTemplate(Cliente cliente) throws BusinessException;
+
+    DeviceConfiguration deviceConfiguration(String idExterno) throws BusinessException;
+
 }

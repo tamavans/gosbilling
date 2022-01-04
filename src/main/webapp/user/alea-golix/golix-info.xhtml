@@ -11,6 +11,7 @@
     
 	<!-- Contenido principal -->
     <ui:define name="centro" rendered="#{not empty golixInfoBean.abonado}">
+		
         <div class="contenido_principal">
             
             <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
@@ -19,9 +20,83 @@
             	<h2>${msg['es.gossan.gosiblling.integration.alea.golix.info.title']}</h2>
             </f:subview>
 			
+			<p:commandButton
+				value="#{msg['es.gossan.core.generic.button.back']}"
+				action="#{golixInfoBean.volver}"
+				icon="ui-icon-arrow-1-w"
+				class="separartor_bajo_10" />
+			
 			<h:form id="form">
-				<p:accordionPanel id="accordionPanel" multiple="true">
-					<p:tab id="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.title']}" title="Test">
+				<p:accordionPanel id="accordionPanel" multiple="true" activeIndex="0,1,2,3">
+					<p:tab
+						id="datosCliente"
+						title="${msg['es.gossan.gosiblling.integration.alea.golix.info.datosCliente.title']}"
+						rendered="#{ golixInfoBean.golixStatus.value eq 0 or golixInfoBean.golixStatus.value eq 1 or golixInfoBean.golixStatus.value eq 4 }">
+						
+						<p:panelGrid style="width: 100%;" columns="2" columnClasses="ancho_150,">
+							<p:outputLabel value="${msg['es.gossan.gosiblling.integration.alea.golix.info.datosCliente.label.nombre']}" />
+							<h:outputText value="#{golixInfoBean.clienteGolix.nombre}"/>
+							
+							<p:outputLabel value="${msg['es.gossan.gosiblling.integration.alea.golix.info.datosCliente.label.apellidos']}" />
+							<h:outputText value="#{golixInfoBean.clienteGolix.apellidos}"/>
+							
+							<p:outputLabel value="${msg['es.gossan.gosiblling.integration.alea.golix.info.datosCliente.label.direccion']}" />
+							<h:outputText value="#{golixInfoBean.clienteGolix.hogar.tipovia} #{golixInfoBean.clienteGolix.hogar.nombrevia} #{golixInfoBean.clienteGolix.hogar.numero} #{golixInfoBean.clienteGolix.hogar.planta} - #{golixInfoBean.clienteGolix.hogar.poblacion} (#{golixInfoBean.clienteGolix.hogar.provincia}) #{golixInfoBean.clienteGolix.hogar.codigopostal}"/>
+						</p:panelGrid>
+					</p:tab>
+					<p:tab
+						id="detallesTecnicos"
+						title="${msg['es.gossan.gosiblling.integration.alea.golix.info.detallesTecnicos.title']}"
+						rendered="#{ golixInfoBean.golixStatus.value eq 0 or golixInfoBean.golixStatus.value eq 1 }">
+						
+						<p:panelGrid style="width: 100%;" columns="2" columnClasses="ancho_150,">
+							<p:outputLabel value="${msg['es.gossan.gosiblling.integration.alea.golix.info.detallesTecnicos.label.tipoCTO']}" />
+							<h:outputText value="#{golixInfoBean.clienteGolix.tipoCTO}"/>
+							
+							<p:outputLabel value="${msg['es.gossan.gosiblling.integration.alea.golix.info.detallesTecnicos.label.codigoCTO']}" />
+							<h:outputText value="#{golixInfoBean.clienteGolix.codigoCTO}"/>
+							
+							<p:outputLabel value="${msg['es.gossan.gosiblling.integration.alea.golix.info.detallesTecnicos.label.direccionCTO']}" />
+							<h:outputText value="#{golixInfoBean.clienteGolix.direccionCTO}"/>
+							
+							<p:outputLabel value="${msg['es.gossan.gosiblling.integration.alea.golix.info.detallesTecnicos.label.tipoCajaDeberivacion']}" />
+							<h:outputText value="#{golixInfoBean.clienteGolix.tipocajaderivacion}"/>
+							
+							<p:outputLabel value="${msg['es.gossan.gosiblling.integration.alea.golix.info.detallesTecnicos.label.codigoCajaDerivacion']}" />
+							<h:outputText value="#{golixInfoBean.clienteGolix.codigocajaderivacion}"/>
+						</p:panelGrid>
+					</p:tab>
+					<p:tab
+						id="configuracion"
+						title="${msg['es.gossan.gosiblling.integration.alea.golix.info.configuracion.title']}"
+						rendered="#{ golixInfoBean.golixStatus.value eq 0 or golixInfoBean.golixStatus.value eq 1 or golixInfoBean.golixStatus.value eq 4 }">
+						
+						<p:panelGrid style="width: 100%;" columns="2" columnClasses="ancho_150,">
+							<p:outputLabel value="${msg['es.gossan.gosiblling.integration.alea.golix.info.configuracion.label.iddomicilio']}" />
+							<h:outputText value="#{golixInfoBean.clienteGolix.hogar.iddomicilioto}"/>
+							
+							<p:outputLabel value="${msg['es.gossan.gosiblling.integration.alea.golix.info.configuracion.label.codigoPAI']}" />
+							<h:outputText value="#{golixInfoBean.clienteGolix.hogar.codigoPAI}"/>
+							
+							<p:outputLabel value="${msg['es.gossan.gosiblling.integration.alea.golix.info.configuracion.label.numserie']}" />
+							<h:outputText value="#{golixInfoBean.clienteGolix.numserie}"/>
+							
+							<p:outputLabel value="${msg['es.gossan.gosiblling.integration.alea.golix.info.configuracion.label.template']}" />
+							<h:outputText value="#{golixInfoBean.deviceConfiguration.template}"/>
+							
+							<p:outputLabel />
+							<p:panelGrid style="width: 100%;">
+								<p:selectBooleanCheckbox disabled="true" value="#{golixInfoBean.deviceConfiguration.isVoip()}" itemLabel="VoIp" />
+								<p:selectBooleanCheckbox disabled="true" value="#{golixInfoBean.deviceConfiguration.isIptv()}" itemLabel="IPTV" class="separador_izq_10" />
+								<p:selectBooleanCheckbox disabled="true" value="#{golixInfoBean.deviceConfiguration.isCatv()}" itemLabel="CATV" class="separador_izq_10" />
+							</p:panelGrid>
+						</p:panelGrid>
+					</p:tab>
+					<p:tab 
+						id="test"
+						title="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.title']}"
+						rendered="#{ golixInfoBean.golixStatus.value eq 0 or golixInfoBean.golixStatus.value eq 1 }">
+						
 						<p:panelGrid style="width: 100%;" columns="2" columnClasses="ancho_150,">
 						
 							<p:outputLabel styleClass="campo_obligatorio" for="selectOneMenuTiposTest" value="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.label.test']}" />
@@ -157,7 +232,7 @@
 		<div class="separartor_10" style="float:left;">
 			<p:commandButton
 				value="#{msg['es.gossan.core.generic.button.back']}"
-				onclick="window.history.back();"
+				action="#{golixInfoBean.volver}"
 				icon="ui-icon-arrow-1-w" />
 		</div>
     </ui:define>

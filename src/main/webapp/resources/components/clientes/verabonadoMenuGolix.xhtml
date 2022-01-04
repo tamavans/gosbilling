@@ -54,8 +54,8 @@
     			
     			<p:menuitem
     				value="${msg['es.gossan.gosbilling.cc.abonado.edit.provision.golix.menu.info']}"
-        			rendered="#{ cc.attrs.bean.golixProvisionStatus.value eq 1 }"
-                    url="/user/alea-golix/golix-info.xhtml?cod_abonado=#{cc.attrs.bean.id}">
+        			rendered="#{ cc.attrs.bean.golixProvisionStatus.value eq 0 or cc.attrs.bean.golixProvisionStatus.value eq 1 or cc.attrs.bean.golixProvisionStatus.value eq 4 }"
+                    url="/user/alea-golix/golix-info.xhtml?cod_cliente=#{cc.attrs.bean.cliente.id}&amp;cod_abonado=#{cc.attrs.bean.id}">
     			</p:menuitem>
 			</p:menuButton>
     	</composite:implementation>
