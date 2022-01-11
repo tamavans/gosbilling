@@ -10181,14 +10181,14 @@
                 <goss.app.perfiles.conexion.habilitados>0</goss.app.perfiles.conexion.habilitados>
 
                 <goss.app.context.cliente.id>asturphone</goss.app.context.cliente.id>
-                <goss.app.context.cliente.img>img/clientes/asturphone.jpg</goss.app.context.cliente.img>
+                <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
                 <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
                     por tanto se informa con la clave del messages.properties -->
                 <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <!--logos -->
-                <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
+                <goss.app.logo.default>img/clientes/asturphone.jpg</goss.app.logo.default>
             </properties>
         </profile>
         <profile>
