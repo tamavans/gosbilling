@@ -4,13 +4,22 @@ import java.awt.Toolkit;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.FileInputStream;
 import java.io.IOException;
+import java.security.KeyStore;
+import java.security.KeyStoreException;
+import java.security.NoSuchAlgorithmException;
+import java.security.PrivateKey;
+import java.security.UnrecoverableKeyException;
+import java.security.cert.Certificate;
+import java.security.cert.CertificateException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
 import javax.imageio.ImageIO;
 
 import org.apache.axis.encoding.Base64;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.http.HttpResponse;
 import org.apache.http.entity.ContentType;
 import org.apache.log4j.Logger;
@@ -24,6 +33,7 @@ import com.lowagie.text.DocumentException;
 import com.lowagie.text.Image;
 import com.lowagie.text.pdf.AcroFields;
 import com.lowagie.text.pdf.PdfReader;
+import com.lowagie.text.pdf.PdfSignatureAppearance;
 import com.lowagie.text.pdf.PdfStamper;
 import com.lowagie.text.pdf.PdfWriter;
 import com.lowagie.text.pdf.PushbuttonField;
@@ -41,6 +51,7 @@ import es.gossan.gosbilling.clientes.cc.dto.GestionDocumentalMailDTO;
 import es.gossan.gosbilling.integration.be.connector.GossanBEConnector;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
+import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 
 public class ContratoREBusiness implements IContratoREBusiness {
 
@@ -153,6 +164,11 @@ public class ContratoREBusiness implements IContratoREBusiness {
 
                 gestionDocumentalCCDTO.setName(builder.toString());
 
+                if (paramGSBusiness.obtenerParametro(FinalParamGSEnum.FIRMAR_CONTRATO_ALMACENAR_TIPO_DOCUMENTO) != null) {
+                    gestionDocumentalCCDTO
+                            .setTipo(paramGSBusiness.obtenerParametro(FinalParamGSEnum.FIRMAR_CONTRATO_ALMACENAR_TIPO_DOCUMENTO).getValor());
+                }
+
                 try {
                     StringBuilder urlServicice = new StringBuilder(gossanBEConnector.urlService()).append("/app/cc/gestion-documental/");
 
@@ -187,12 +203,14 @@ public class ContratoREBusiness implements IContratoREBusiness {
             }
 
             return stream;
-        } catch (IOException | DocumentException e) {
+        } catch (IOException | DocumentException | UnrecoverableKeyException | KeyStoreException | NoSuchAlgorithmException
+                | CertificateException e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
         }
     }
 
-    private StreamDTO firmarPDF(StreamDTO pdf, SignatureDTO signature) throws IOException, DocumentException {
+    private StreamDTO firmarPDF(StreamDTO pdf, SignatureDTO signature) throws IOException, DocumentException, UnrecoverableKeyException,
+            BusinessException, KeyStoreException, NoSuchAlgorithmException, CertificateException {
         PdfReader pdfReader;
         PdfStamper pdfStamper;
         ByteArrayOutputStream buffer;
@@ -201,9 +219,8 @@ public class ContratoREBusiness implements IContratoREBusiness {
         buffer = new ByteArrayOutputStream();
 
         pdfReader = new PdfReader(pdf.getStream());
-        pdfStamper = new PdfStamper(pdfReader, buffer);
 
-        pdfStamper.setEncryption(null, null, PdfWriter.ALLOW_SCREENREADERS | PdfWriter.ALLOW_PRINTING, PdfWriter.ENCRYPTION_AES_128);
+        pdfStamper = pdfStamperForBloqueo(pdfReader, buffer);
 
         form = pdfStamper.getAcroFields();
 
@@ -216,6 +233,58 @@ public class ContratoREBusiness implements IContratoREBusiness {
         pdf.setStream(buffer.toByteArray());
 
         return pdf;
+    }
+
+    private PdfStamper pdfStamperForBloqueo(PdfReader pdfReader, ByteArrayOutputStream buffer) throws BusinessException, DocumentException,
+            IOException, UnrecoverableKeyException, KeyStoreException, NoSuchAlgorithmException, CertificateException {
+        PdfStamper pdfStamper = null;
+
+        ParamGSDTO certificadoPath = paramGSBusiness.obtenerParametro(FinalParamGSEnum.FIRMAR_CONTRATO_CERTIFICADO_PATH);
+
+        if (certificadoPath != null && StringUtils.isNotBlank(certificadoPath.getValor())) {
+
+            ParamGSDTO certificadoPass = paramGSBusiness.obtenerParametro(FinalParamGSEnum.FIRMAR_CONTRATO_CERTIFICADO_PASS);
+
+            if (certificadoPass == null || StringUtils.isBlank(certificadoPass.getValor()))
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.name(),
+                        "Falta parámetro " + FinalParamGSEnum.FIRMAR_CONTRATO_CERTIFICADO_PASS.name());
+
+            pdfStamper = PdfStamper.createSignature(pdfReader, buffer, '?');
+            firmarConCertificadoPFX(pdfStamper, certificadoPath.getValor(), certificadoPass.getValor());
+        }
+
+        if (pdfStamper == null)
+            pdfStamper = new PdfStamper(pdfReader, buffer);
+
+        pdfStamper.setEncryption(null, null, PdfWriter.ALLOW_SCREENREADERS | PdfWriter.ALLOW_PRINTING | PdfWriter.ALLOW_COPY,
+                PdfWriter.ENCRYPTION_AES_128);
+
+        pdfStamper.setFormFlattening(true);
+
+        return pdfStamper;
+    }
+
+    private void firmarConCertificadoPFX(PdfStamper pStamper, String pPathCertificado, String pClavePrivada)
+            throws KeyStoreException, UnrecoverableKeyException, NoSuchAlgorithmException, CertificateException, IOException {
+        KeyStore vKeyStore;
+        String vAlias;
+        PrivateKey vPrivateKey;
+        Certificate[] vCertificateChain;
+        PdfSignatureAppearance vSignatureAppearence;
+
+        vKeyStore = KeyStore.getInstance("pkcs12");
+        vKeyStore.load(new FileInputStream(pPathCertificado), pClavePrivada.toCharArray());
+        vAlias = vKeyStore.aliases().nextElement();
+        vPrivateKey = (PrivateKey) vKeyStore.getKey(vAlias, pClavePrivada.toCharArray());
+        vCertificateChain = vKeyStore.getCertificateChain(vAlias);
+
+        vSignatureAppearence = pStamper.getSignatureAppearance();
+        vSignatureAppearence.setCrypto(vPrivateKey, vCertificateChain, null, PdfSignatureAppearance.WINCER_SIGNED);
+        vSignatureAppearence.setReason("Firma PKCS12");
+        vSignatureAppearence.setLocation("Imaginanet");
+
+        // Añade la firma visible. Podemos comentarla para que no sea visible.
+        // vSignatureAppearence.setVisibleSignature(new Rectangle(0, 0, 500, 50), 1, null);
     }
 
     public static Logger getLogger() {

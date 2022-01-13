@@ -1068,6 +1068,13 @@ public enum FinalParamGSEnum {
 
     FIRMAR_CONTRATO_ALMACENAR_POR_DEFECTO("FIRMAR_CONTRATO_ALMACENAR_POR_DEFECTO"),
 
+    // Tipo de documento que se establecerá en la gestión documental
+    FIRMAR_CONTRATO_ALMACENAR_TIPO_DOCUMENTO("FIRMAR_CONTRATO_ALMACENAR_TIPO_DOCUMENTO"),
+
+    FIRMAR_CONTRATO_CERTIFICADO_PATH("FIRMAR_CONTRATO_CERTIFICADO_PATH"),
+
+    FIRMAR_CONTRATO_CERTIFICADO_PASS("FIRMAR_CONTRATO_CERTIFICADO_PASS"),
+
     LEGACY_ABONADO_VALIDAR_TXT_TERMINAL("LEGACY_ABONADO_VALIDAR_TXT_TERMINAL"),
 
     // Si existe en el proceso de devolución informa a paymefy de la devolución y en los pagos manuales modifica el estado de la devolución
