@@ -8382,12 +8382,14 @@
                 <jdbc.uno.password>CALIZ_D3_FU3G0</jdbc.uno.password>
                 <jdbc.dos.username>WIFINITY</jdbc.dos.username><!-- avatel -->
                 <jdbc.dos.password>WIFINITY_092021</jdbc.dos.password>
+                <jdbc.tres.username>PLUSNET</jdbc.tres.username><!-- avatel -->
+                <jdbc.tres.password>PLUSNET_20220103</jdbc.tres.password>
 
                 
                 <!-- # indica el numero de perfiles habilitados ademas del por defecto, 
                     si pone un dos están default, uno y dos -->
                     
-                <goss.app.perfiles.conexion.habilitados>2</goss.app.perfiles.conexion.habilitados>
+                <goss.app.perfiles.conexion.habilitados>3</goss.app.perfiles.conexion.habilitados>
 
                 <securityDataSource>
                 <![CDATA[
@@ -8453,6 +8455,22 @@
                     ]]>
                 </datasource.dos>
 
+                <datasource.tres>
+                    <![CDATA[
+                        <bean id="def_dataSourceTres" parent="baseDS" destroy-method="close">
+                            <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
+                            <property name="username" value="${spring.jdbc.tres.username}" />
+                            <property name="password" value="${spring.jdbc.tres.password}" />
+                            <property name="maximumPoolSize"><value>3</value></property>
+                        </bean>
+                        <bean id="txm03"
+                            class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
+                            lazy-init="false">
+                            <property name="dataSource" ref="def_dataSourceTres" />
+                        </bean>
+                    ]]>
+                </datasource.tres>
+
                 <!-- sesion factories -->
                 <sqlSession.uno>
                     <![CDATA[
@@ -8473,6 +8491,16 @@
                         </bean>
                     ]]>
                 </sqlSession.dos>
+
+                <sqlSession.tres>
+                    <![CDATA[
+                        <bean id="sqlSessionFactoryTres" class="org.mybatis.spring.SqlSessionFactoryBean">
+                            <property name="dataSource" ref="def_dataSourceTres" />
+                            <property name="mapperLocations" value="classpath:es/gossan/gosbilling/mappers/**/*.xml" />
+                            <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+                        </bean>
+                    ]]>
+                </sqlSession.tres>
 
 <goss.app.scheduled.tasks>
             <![CDATA[
