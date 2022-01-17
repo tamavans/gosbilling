@@ -8407,7 +8407,7 @@
                 <!-- # indica el numero de perfiles habilitados ademas del por defecto, 
                     si pone un dos están default, uno y dos -->
                     
-                <goss.app.perfiles.conexion.habilitados>3</goss.app.perfiles.conexion.habilitados>
+                <goss.app.perfiles.conexion.habilitados>7</goss.app.perfiles.conexion.habilitados>
 
                 <securityDataSource>
                 <![CDATA[
