@@ -9,7 +9,8 @@
         SELECT 
             COD_MOTIVO as "id",
             COD_OPERACION as "codOperacion", 
-            TXT_MOTIVO as "name"
+            TXT_MOTIVO as "name",
+            IND_VISIBLE as "visible"
         FROM GE_MOTIVOS_OPER
         WHERE COD_MOTIVO = #{id}
     </select>
@@ -19,8 +20,11 @@
         SELECT 
             COD_MOTIVO as "id",
             COD_OPERACION as "codOperacion",
-            TXT_MOTIVO as "name"
+            TXT_MOTIVO as "name",
+            IND_VISIBLE as "visible"
         FROM GE_MOTIVOS_OPER
+        WHERE 
+            IND_VISIBLE = 1
         ORDER BY TXT_MOTIVO
     </select>
 
@@ -28,11 +32,13 @@
         SELECT 
             COD_MOTIVO as "id",
             COD_OPERACION as "codOperacion",
-            TXT_MOTIVO as "name"
+            TXT_MOTIVO as "name",
+            IND_VISIBLE as "visible"
         FROM GE_MOTIVOS_OPER
         <where>
+            IND_VISIBLE = 1 
             <if test="codOperacion != null">
-                COD_OPERACION = #{codOperacion}
+                AND COD_OPERACION = #{codOperacion}
             </if>
         </where>
         ORDER BY TXT_MOTIVO

@@ -581,17 +581,17 @@
                                                 paginatorAlwaysVisible="false"
                                                 paginatorTemplate="{PreviousPageLink} {PageLinks} {NextPageLink}">
                                                 
-                                    <p:column headerText="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.obseravaciones.dialog.f.fecha']}">
+                                    <p:column headerText="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.obseravaciones.dialog.f.fecha']}" style="width: 80px; white-space: normal">
                                         <h:outputText value="#{item.fecOperacion}">
                                             <f:convertDateTime pattern="dd/MM/yyyy"/>
                                         </h:outputText>
                                     </p:column>
                                     
-                                    <p:column headerText="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.obseravaciones.dialog.f.operacion']}">
+                                    <p:column headerText="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.obseravaciones.dialog.f.operacion']}" style="width: 100px; white-space: normal">
                                         <h:outputText value="#{item.txtOperacion}" />
                                     </p:column>
                                     
-                                    <p:column headerText="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.obseravaciones.dialog.f.motivo']}" style="width: 50px; white-space: normal" >
+                                    <p:column headerText="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.obseravaciones.dialog.f.motivo']}"  >
                                         <h:outputText value="#{item.motivo.name}" />
                                     </p:column>
                                     

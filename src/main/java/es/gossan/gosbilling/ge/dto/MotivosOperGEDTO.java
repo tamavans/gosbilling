@@ -18,6 +18,7 @@ public class MotivosOperGEDTO extends BasicDTO {
     // id --> COD_MOTIVO NUMBER(10,0) Codigo del motivo
     // name --> TXT_MOTIVO VARCHAR2(100 BYTE) Descripcion del motivo
     private Long codOperacion; // COD_OPERACION NUMBER(10,0) Codigo de la operacion (1-baja, 2-rehabilitacion)
+    private Boolean visible;
 
     /**
      * @return the codOperacion
@@ -32,6 +33,14 @@ public class MotivosOperGEDTO extends BasicDTO {
      */
     public void setCodOperacion(Long codOperacion) {
         this.codOperacion = codOperacion;
+    }
+
+    public Boolean getVisible() {
+        return visible;
+    }
+
+    public void setVisible(Boolean visible) {
+        this.visible = visible;
     }
 
 }
