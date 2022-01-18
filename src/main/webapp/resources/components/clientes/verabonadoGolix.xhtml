@@ -84,6 +84,50 @@
 						</p:tooltip>
 					</p:column>
                 </p:row>
+
+				<p:row style="border:0 none;">
+                    <p:column
+						style="border:0 none; padding: 0;"
+						rendered="#{    not empty cc.attrs.bean.codProvision
+                                    and cc.attrs.bean.codProvision eq 9
+								    and (   cc.attrs.bean.golixProvisionStatus.value eq 0
+								         or cc.attrs.bean.golixProvisionStatus.value eq 1)}">
+						<h:outputText
+							value="${msg['es.gossan.gosbilling.provision.golix.info.numserie']}: " />
+						<h:outputText
+							value="#{cc.attrs.bean.golixCliente.numserie}" />
+					</p:column>
+                </p:row>
+				<p:row style="border:0 none;">
+                    <p:column
+						style="border:0 none; padding: 0;"
+						rendered="#{    not empty cc.attrs.bean.codProvision
+                                    and cc.attrs.bean.codProvision eq 9
+								    and (   cc.attrs.bean.golixProvisionStatus.value eq 0
+								         or cc.attrs.bean.golixProvisionStatus.value eq 1)}">
+						<h:outputText
+							value="${msg['es.gossan.gosbilling.provision.golix.info.template']}: " />
+						<h:outputText
+							value="#{cc.attrs.bean.golixDeviceConfiguration.template}" />
+					</p:column>
+                </p:row>
+				<p:row style="border:0 none;">
+                    <p:column
+						style="border:0 none; padding: 0;"
+						rendered="#{    not empty cc.attrs.bean.codProvision
+                                    and cc.attrs.bean.codProvision eq 9
+								    and (   cc.attrs.bean.golixProvisionStatus.value eq 0
+								         or cc.attrs.bean.golixProvisionStatus.value eq 1)}">
+						<h:outputText
+							value="VoIp: " />
+						<h:outputText
+						    rendered="#{cc.attrs.bean.golixDeviceConfiguration.isVoip() eq true}"
+							value="${msg['es.gossan.core.generic.si']}" />
+						<h:outputText
+						    rendered="#{cc.attrs.bean.golixDeviceConfiguration.isVoip() eq false}"
+							value="${msg['es.gossan.core.generic.no']}" />
+					</p:column>
+                </p:row>
 			</p:panelGrid>
     	</composite:implementation>
 	</h:body>

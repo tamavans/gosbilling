@@ -9,6 +9,8 @@ import org.apache.log4j.Logger;
 import org.primefaces.model.menu.MenuModel;
 
 import es.gossan.gosbilling.provision.pr.bean.GolixStatusEnum;
+import es.gossan.it.golix.client.model.Cliente;
+import es.gossan.it.golix.client.model.DeviceConfiguration;
 import es.gossan.services.dto.calix.cms.GPONONTDTO;
 import es.gossan.services.dto.krillws.KrillCPEDTO;
 
@@ -73,6 +75,8 @@ public class AbonadosSClientesDTO extends AbonadosCCDTO {
     private boolean zapi = false;
 
     private GolixStatusEnum golixProvisionStatus = null;
+    private DeviceConfiguration golixDeviceConfiguration = null;
+    private Cliente golixCliente = null;
 
     public AbonadosSClientesDTO() {
         envioSMS = false;
@@ -530,5 +534,21 @@ public class AbonadosSClientesDTO extends AbonadosCCDTO {
 
     public void setGolixProvisionStatus(GolixStatusEnum golixProvisionStatus) {
         this.golixProvisionStatus = golixProvisionStatus;
+    }
+
+    public DeviceConfiguration getGolixDeviceConfiguration() {
+        return golixDeviceConfiguration;
+    }
+
+    public void setGolixDeviceConfiguration(DeviceConfiguration golixDeviceConfiguration) {
+        this.golixDeviceConfiguration = golixDeviceConfiguration;
+    }
+
+    public Cliente getGolixCliente() {
+        return golixCliente;
+    }
+
+    public void setGolixCliente(Cliente golixCliente) {
+        this.golixCliente = golixCliente;
     }
 }

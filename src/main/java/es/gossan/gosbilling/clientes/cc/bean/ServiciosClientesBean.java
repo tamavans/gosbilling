@@ -1221,6 +1221,8 @@ public class ServiciosClientesBean extends BasicBean {
                 && provisionStatus.isActive(ProvisionEnum.GOLIX)) {
             try {
                 abonadosSClientes.setGolixProvisionStatus(golixBusiness.provisionStatus(golixBusiness.generarIdExterno(abonadosSClientes)));
+                abonadosSClientes.setGolixDeviceConfiguration(golixBusiness.deviceConfiguration(golixBusiness.generarIdExterno(abonadosSClientes)));
+                abonadosSClientes.setGolixCliente(golixBusiness.buscarCliente(golixBusiness.generarIdExterno(abonadosSClientes)));
             } catch (BusinessException e) {
                 logger.error(e.getMessage(), e);
                 FacesContext.getCurrentInstance().addMessage(null,
