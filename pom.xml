@@ -8395,19 +8395,23 @@
                 <jdbc.cinco.username>UNIONREDESFIBRA</jdbc.cinco.username>
                 <jdbc.cinco.password>UNIONREDESFIBRA_130122</jdbc.cinco.password>
                 
-                <!-- SATELVEX -->
+                <!-- MENCIANET -->
                 <jdbc.seis.username>MENCIANET</jdbc.seis.username>
                 <jdbc.seis.password>MENCIANET_130122</jdbc.seis.password>
                 
-                <!-- AIRETEL -->
+                <!-- GIRONAFIBRA -->
                 <jdbc.siete.username>GIRONAFIBRA</jdbc.siete.username>
                 <jdbc.siete.password>GIRONAFIBRA_130122</jdbc.siete.password>
+
+                <!-- NETRIBERA -->
+                <jdbc.ocho.username>NETRIBERA</jdbc.ocho.username>
+                <jdbc.ocho.password>NETRIBERA_130122</jdbc.ocho.password>
 
                 
                 <!-- # indica el numero de perfiles habilitados ademas del por defecto, 
                     si pone un dos están default, uno y dos -->
                     
-                <goss.app.perfiles.conexion.habilitados>7</goss.app.perfiles.conexion.habilitados>
+                <goss.app.perfiles.conexion.habilitados>8</goss.app.perfiles.conexion.habilitados>
 
                 <securityDataSource>
                 <![CDATA[
@@ -8549,6 +8553,21 @@
                     ]]>
                 </datasource.siete>
 
+                <datasource.ocho>
+                    <![CDATA[
+                    <bean id="def_dataSourceOcho" parent="baseDS" destroy-method="close">
+                        <property name="jdbcUrl" value="jdbc:oracle:thin:@GOSSAN?TNS_ADMIN=/home/gossan/resources/config" />
+                        <property name="username" value="${spring.jdbc.ocho.username}" />
+                        <property name="password" value="${spring.jdbc.ocho.password}" />
+                    </bean>
+                    <bean id="txm08"
+                            class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
+                            lazy-init="false">
+                            <property name="dataSource" ref="def_dataSourceOcho" />
+                    </bean>
+                    ]]>
+                </datasource.ocho>
+                
                 <!-- sesion factories -->
                 <sqlSession.uno>
                     <![CDATA[
@@ -8620,6 +8639,15 @@
                     ]]>
                 </sqlSession.siete>
 
+                <sqlSession.ocho>
+                    <![CDATA[
+                        <bean id="sqlSessionFactoryOcho" class="org.mybatis.spring.SqlSessionFactoryBean">
+                            <property name="dataSource" ref="def_dataSourceSiete" />
+                            <property name="mapperLocations" value="classpath:es/gossan/gosbilling/mappers/**/*.xml" />
+                            <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+                        </bean>
+                    ]]>
+                </sqlSession.ocho>
 <goss.app.scheduled.tasks>
             <![CDATA[
                 <task:scheduled-tasks>
