@@ -8642,12 +8642,13 @@
                 <sqlSession.ocho>
                     <![CDATA[
                         <bean id="sqlSessionFactoryOcho" class="org.mybatis.spring.SqlSessionFactoryBean">
-                            <property name="dataSource" ref="def_dataSourceSiete" />
+                            <property name="dataSource" ref="def_dataSourceOcho" />
                             <property name="mapperLocations" value="classpath:es/gossan/gosbilling/mappers/**/*.xml" />
                             <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
                         </bean>
                     ]]>
                 </sqlSession.ocho>
+                
 <goss.app.scheduled.tasks>
             <![CDATA[
                 <task:scheduled-tasks>
