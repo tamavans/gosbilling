@@ -1,0 +1,77 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+   "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" 
+      xmlns:h="http://java.sun.com/jsf/html" 
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:ui="http://java.sun.com/jsf/facelets" 
+      xmlns:p="http://primefaces.org/ui" 
+      xmlns:sec="http://www.springframework.org/security/tags"
+      xmlns:composite="http://java.sun.com/jsf/composite">
+	
+	<h:body>
+	    <composite:interface>
+	        <composite:attribute name="bean" required="true" />
+	    </composite:interface>
+
+    	<composite:implementation>
+			<p:panelGrid>
+                <p:row style="border:0 none;">
+                    <p:column 
+						style="border:0 none; padding: 0;"
+						rendered="#{    not empty cc.attrs.bean.codProvision
+                                    and cc.attrs.bean.codProvision eq 10
+                                    and not empty cc.attrs.bean.ptvMovilLinea}">
+										  
+						<h:panelGroup layout="block" style="float: left; margin-top: 2px">
+							<span class="ui-icon ui-icon-transfer-e-w" title="On"> </span>
+						</h:panelGroup>
+						
+						<h:outputText value="&nbsp;PTV&nbsp;" />
+                    </p:column>
+					
+					<p:column
+						style="border:0 none; padding: 0;"
+						rendered="#{    not empty cc.attrs.bean.codProvision
+                                    and cc.attrs.bean.codProvision eq 10
+                                    and empty cc.attrs.bean.ptvMovilLinea}">
+                                    
+						<h:panelGroup layout="block" style="float: left; margin-top: 2px">
+							<span class="ui-icon ui-icon-cancel" title="Off"> </span>
+						</h:panelGroup>
+						
+						<h:outputText value="&nbsp;PTV&nbsp;" />
+					</p:column>
+                </p:row>
+
+				<p:row style="border:0 none;">
+                    <p:column 
+						style="border:0 none; padding: 0;"
+						rendered="#{    not empty cc.attrs.bean.codProvision
+                                    and cc.attrs.bean.codProvision eq 10
+                                    and not empty cc.attrs.bean.ptvMovilLinea}">
+                                    
+						<h:outputText
+							value="${msg['es.gossan.gosbilling.provision.ptv.movil.info.tarifa']}: " />
+						<h:outputText
+							value="#{cc.attrs.bean.ptvMovilLinea.tarifa}" />
+					</p:column>
+                </p:row>
+                
+				<p:row style="border:0 none;">
+                    <p:column 
+						style="border:0 none; padding: 0;"
+						rendered="#{    not empty cc.attrs.bean.codProvision
+                                    and cc.attrs.bean.codProvision eq 10
+                                    and not empty cc.attrs.bean.ptvMovilLinea
+                                    and not empty cc.attrs.bean.ptvMovilLinea.nextTar}">
+                                    
+						<h:outputText
+							value="${msg['es.gossan.gosbilling.provision.ptv.movil.info.nextTarifa']}: " />
+						<h:outputText
+							value="#{cc.attrs.bean.ptvMovilLinea.nextTar}" />
+					</p:column>
+                </p:row>
+			</p:panelGrid>
+    	</composite:implementation>
+	</h:body>
+</html>

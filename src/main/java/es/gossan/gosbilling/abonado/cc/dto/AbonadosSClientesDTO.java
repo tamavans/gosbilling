@@ -11,6 +11,7 @@ import org.primefaces.model.menu.MenuModel;
 import es.gossan.gosbilling.provision.pr.bean.GolixStatusEnum;
 import es.gossan.it.golix.client.model.Cliente;
 import es.gossan.it.golix.client.model.DeviceConfiguration;
+import es.gossan.it.telecom.ptv.rest.movil.client.model.Linea;
 import es.gossan.services.dto.calix.cms.GPONONTDTO;
 import es.gossan.services.dto.krillws.KrillCPEDTO;
 
@@ -77,6 +78,8 @@ public class AbonadosSClientesDTO extends AbonadosCCDTO {
     private GolixStatusEnum golixProvisionStatus = null;
     private DeviceConfiguration golixDeviceConfiguration = null;
     private Cliente golixCliente = null;
+
+    private Linea ptvMovilLinea = null;
 
     public AbonadosSClientesDTO() {
         envioSMS = false;
@@ -550,5 +553,13 @@ public class AbonadosSClientesDTO extends AbonadosCCDTO {
 
     public void setGolixCliente(Cliente golixCliente) {
         this.golixCliente = golixCliente;
+    }
+
+    public Linea getPtvMovilLinea() {
+        return ptvMovilLinea;
+    }
+
+    public void setPtvMovilLinea(Linea ptvMovilLinea) {
+        this.ptvMovilLinea = ptvMovilLinea;
     }
 }

@@ -18,6 +18,7 @@ import java.util.GregorianCalendar;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import javax.faces.application.FacesMessage;
 import javax.faces.context.FacesContext;
@@ -119,6 +120,7 @@ import es.gossan.gosbilling.integration.alea.felix.business.IAleaBusiness;
 import es.gossan.gosbilling.integration.alea.golix.business.IGolixBusiness;
 import es.gossan.gosbilling.integration.iptv.business.IIPTVIntegrationBusiness;
 import es.gossan.gosbilling.integration.iptv.dto.IPTVIntegrationDTO;
+import es.gossan.gosbilling.integration.ptv.movil.business.PTVMovilBusiness;
 import es.gossan.gosbilling.integration.radius.business.IRadiusBusiness;
 import es.gossan.gosbilling.integration.radius.dto.RadiusDTO;
 import es.gossan.gosbilling.param.cc.business.Constantes;
@@ -135,6 +137,7 @@ import es.gossan.gosbilling.provision.pr.dto.IPTVPRDTO;
 import es.gossan.gosbilling.seafile.business.ISeafileBusiness;
 import es.gossan.gosbilling.seafile.dto.RequestSeafileDTO;
 import es.gossan.gosbilling.seafile.dto.SeafileDTO;
+import es.gossan.it.telecom.ptv.rest.movil.client.model.Linea;
 import es.gossan.pr.dto.CalixPRDTO;
 import es.gossan.sage.GSContext;
 import es.gossan.sage.GSContextImpl;
@@ -176,6 +179,7 @@ public class ServiciosClientesBean extends BasicBean {
     private IAleaBusiness aleaBusiness;
     private IRadiusBusiness radiusBusiness;
     private IGolixBusiness golixBusiness;
+    private PTVMovilBusiness pTVMovilBusiness;
     private IAbonadoAtributoCCBusiness abonadoAtributoCCBusiness;
     private IAbonadoArticuloCCBusiness abonadoArticuloCCBusiness;
     private IGestionDocumentalCCBusiness gestionDocumentalCCBusiness;
@@ -1231,6 +1235,21 @@ public class ServiciosClientesBean extends BasicBean {
         }
     }
 
+    private void statusProvisionPtvMovil(AbonadosSClientesDTO abonadosSClientes) {
+        if (abonadosSClientes.getCodProvision() != null && abonadosSClientes.getCodProvision() == ProvisionEnum.PTV_MOVIL.getValue()
+                && provisionStatus.isActive(ProvisionEnum.PTV_MOVIL)) {
+            try {
+                Optional<Linea> optionalLinea = pTVMovilBusiness.advancedFind(abonadosSClientes.getTxtTerminal());
+                if (optionalLinea.isPresent() && StringUtils.isNotBlank(optionalLinea.get().getTelf()))
+                    abonadosSClientes.setPtvMovilLinea(optionalLinea.get());
+            } catch (BusinessException e) {
+                logger.error(e.getMessage(), e);
+                FacesContext.getCurrentInstance().addMessage(null,
+                        new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
+            }
+        }
+    }
+
     public void loadServicesGolix() {
         for (AbonadosSClientesDTO item : list) {
             statusProvisionGolix(item);
@@ -1429,6 +1448,8 @@ public class ServiciosClientesBean extends BasicBean {
             for (AbonadosSClientesDTO item : list) {
 
                 statusProvisionGolix(item);
+
+                statusProvisionPtvMovil(item);
 
                 if (radiusActivo) {
                     try {
@@ -5398,5 +5419,13 @@ public class ServiciosClientesBean extends BasicBean {
 
     public void setGolixBusiness(IGolixBusiness golixBusiness) {
         this.golixBusiness = golixBusiness;
+    }
+
+    public PTVMovilBusiness getpTVMovilBusiness() {
+        return pTVMovilBusiness;
+    }
+
+    public void setpTVMovilBusiness(PTVMovilBusiness pTVMovilBusiness) {
+        this.pTVMovilBusiness = pTVMovilBusiness;
     }
 }

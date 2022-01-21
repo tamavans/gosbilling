@@ -43,6 +43,10 @@ public class ProvisionStatusImpl implements IProvisionStatus {
             if (param != null && !StringUtils.isBlank(param.getValor()))
                 provisionesActivas.add(ProvisionEnum.GOLIX);
 
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PTV_REST_MOVIL_URL);
+            if (param != null && !StringUtils.isBlank(param.getValor()))
+                provisionesActivas.add(ProvisionEnum.PTV_MOVIL);
+
         } catch (RuleException | BusinessException e) {
             logger.error(e.getMessage(), e);
         }

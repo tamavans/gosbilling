@@ -275,6 +275,7 @@
         <property name="abonadoServicioCCBusiness"          ref="abonadoServicioCCBusiness"/>
         <property name="radiusBusiness"                     ref="radiusBusiness"/>
         <property name="golixBusiness"                      ref="golixBusiness"/>
+        <property name="pTVMovilBusiness"                   ref="pTVMovilBusiness"/>
         <property name="abonadoAtributoCCBusiness"          ref="abonadoAtributoCCBusiness"/>
         <property name="abonadoArticuloCCBusiness"          ref="abonadoArticuloCCBusiness"/>
         <property name="gestionDocumentalCCBusiness"        ref="gestionDocumentalCCBusiness"/>
