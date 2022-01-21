@@ -331,8 +331,7 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
                             esPresentadorPersona = formapago.getIndPersona() != null && formapago.getIndPersona().intValue() == 1;
                         }
                         sepa.getCstmrDrctDbtInitn().getGrpHdr().setInitgPty(objectFactory.createPartyIdentification32());
-                        sepa.getCstmrDrctDbtInitn().getGrpHdr().getInitgPty().setNm(
-                                StringUtils.replaceChars(StringUtils.replaceChars(StringUtils.upperCase(presentadorNombre), "Ñ", "N"), "Ç", "C"));
+                        sepa.getCstmrDrctDbtInitn().getGrpHdr().getInitgPty().setNm(replaceNotAllowedCharacters(presentadorNombre));
                         sepa.getCstmrDrctDbtInitn().getGrpHdr().getInitgPty().setId(objectFactory.createParty6Choice());
 
                         if (!esPresentadorPersona) {
@@ -560,8 +559,7 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
                                     txtNm = "CLIENTE";
                                 }
                             }
-                            cobro.getDbtr()
-                                    .setNm(StringUtils.replaceChars(StringUtils.replaceChars(StringUtils.upperCase(txtNm), "Ñ", "N"), "Ç", "C"));
+                            cobro.getDbtr().setNm(replaceNotAllowedCharacters(txtNm));
                             cobro.getDbtr().setCtctDtls(objectFactory.createContactDetails2());
 
                             addNoUEAccount(objectFactory, cobro, cartera);
@@ -617,8 +615,7 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
 
                         acreedorFIRST.setReqdColltnDt(fechaCobro);
                         acreedorFIRST.setCdtr(objectFactory.createPartyIdentification32());
-                        acreedorFIRST.getCdtr().setNm(StringUtils
-                                .replaceChars(StringUtils.replaceChars(StringUtils.upperCase(formapago.getTxtPresentador()), "Ñ", "N"), "Ç", "C"));
+                        acreedorFIRST.getCdtr().setNm(replaceNotAllowedCharacters(formapago.getTxtPresentador()));
                         acreedorFIRST.setCdtrAcct(objectFactory.createCashAccount16());
                         acreedorFIRST.getCdtrAcct().setId(objectFactory.createAccountIdentification4Choice());
                         acreedorFIRST.getCdtrAcct().getId()
@@ -636,8 +633,7 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
                             acreedorFIRST.setChrgBr(ChargeBearerType1Code.SLEV);
                         }
                         acreedorFIRST.setCdtrSchmeId(objectFactory.createPartyIdentification32());
-                        acreedorFIRST.getCdtrSchmeId().setNm(StringUtils
-                                .replaceChars(StringUtils.replaceChars(StringUtils.upperCase(formapago.getTxtPresentador()), "Ñ", "N"), "Ç", "C"));
+                        acreedorFIRST.getCdtrSchmeId().setNm(replaceNotAllowedCharacters(formapago.getTxtPresentador()));
                         acreedorFIRST.getCdtrSchmeId().setId(objectFactory.createParty6Choice());
                         acreedorFIRST.getCdtrSchmeId().getId().setPrvtId(objectFactory.createPersonIdentification5());
                         GenericPersonIdentification1 genericperson = objectFactory.createGenericPersonIdentification1();
@@ -668,8 +664,7 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
                         acreedorRECURR.setReqdColltnDt(fechaCobro);
                         // TODO: meter bic
                         acreedorRECURR.setCdtr(objectFactory.createPartyIdentification32());
-                        acreedorRECURR.getCdtr().setNm(StringUtils
-                                .replaceChars(StringUtils.replaceChars(StringUtils.upperCase(formapago.getTxtPresentador()), "Ñ", "N"), "Ç", "C"));
+                        acreedorRECURR.getCdtr().setNm(replaceNotAllowedCharacters(formapago.getTxtPresentador()));
                         acreedorRECURR.setCdtrAcct(objectFactory.createCashAccount16());
                         acreedorRECURR.getCdtrAcct().setId(objectFactory.createAccountIdentification4Choice());
                         acreedorRECURR.getCdtrAcct().getId()
@@ -687,8 +682,7 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
                         }
 
                         acreedorRECURR.setCdtrSchmeId(objectFactory.createPartyIdentification32());
-                        acreedorRECURR.getCdtrSchmeId().setNm(StringUtils
-                                .replaceChars(StringUtils.replaceChars(StringUtils.upperCase(formapago.getTxtPresentador()), "Ñ", "N"), "Ç", "C"));
+                        acreedorRECURR.getCdtrSchmeId().setNm(replaceNotAllowedCharacters(formapago.getTxtPresentador()));
                         acreedorRECURR.getCdtrSchmeId().setId(objectFactory.createParty6Choice());
                         acreedorRECURR.getCdtrSchmeId().getId().setPrvtId(objectFactory.createPersonIdentification5());
                         GenericPersonIdentification1 genericperson = objectFactory.createGenericPersonIdentification1();
@@ -1000,6 +994,11 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
     @Override
     public void setCorreoNotificacion(String correoNotificacion) {
         this.correoNotificacion = correoNotificacion;
+    }
+
+    private String replaceNotAllowedCharacters(String cadena) {
+        return cadena == null ? ""
+                : StringUtils.stripAccents(StringUtils.replaceChars(StringUtils.replaceChars(StringUtils.upperCase(cadena), "Ñ", "N"), "Ç", "C"));
     }
 
 }
