@@ -1229,8 +1229,6 @@ public class ServiciosClientesBean extends BasicBean {
                 abonadosSClientes.setGolixCliente(golixBusiness.buscarCliente(golixBusiness.generarIdExterno(abonadosSClientes)));
             } catch (BusinessException e) {
                 logger.error(e.getMessage(), e);
-                FacesContext.getCurrentInstance().addMessage(null,
-                        new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
             }
         }
     }
@@ -1244,8 +1242,6 @@ public class ServiciosClientesBean extends BasicBean {
                     abonadosSClientes.setPtvMovilLinea(optionalLinea.get());
             } catch (BusinessException e) {
                 logger.error(e.getMessage(), e);
-                FacesContext.getCurrentInstance().addMessage(null,
-                        new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
             }
         }
     }
