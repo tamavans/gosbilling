@@ -239,6 +239,7 @@ public class FacturaInmediata extends BasicBean {
                                                 concepto.setImpConcepto(item.getImpConcepto());
                                                 concepto.setDesConcepto(item.getDesConcepto());
                                                 concepto.setTipConcepto(item.getTipConcepto());
+                                                concepto.setIndDebe(item.getIndDebe());
                                                 conceptos.add(concepto);
                                             } else {
                                                 if (item.getTipConcepto() != null
