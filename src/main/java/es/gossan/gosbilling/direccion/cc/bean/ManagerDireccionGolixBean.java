@@ -84,7 +84,7 @@ public class ManagerDireccionGolixBean extends BasicBean {
                 tipoViaSelected = direccion.getTipoCalle().getName();
                 calleSelected = direccion.getTxtCalle();
                 numeroSelected = direccion.getTxtNumero();
-                unidadSelected = direccion.getTxtPlanta().trim();
+                unidadSelected = StringUtils.trim(direccion.getTxtPlanta());
 
                 listTiposVias = golixBusiness.sugiereTipoVia(provinciaSelected, poblacionSelected);
                 listNumeros = golixBusiness.sugiereNumeros(provinciaSelected, poblacionSelected, tipoViaSelected, calleSelected);
