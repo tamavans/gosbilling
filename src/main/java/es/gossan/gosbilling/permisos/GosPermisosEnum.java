@@ -425,10 +425,6 @@ public enum GosPermisosEnum {
 
     PROVISION_ATENEA("Permite mostrar las pantallas de integraion con Atenea", "CLIENTES"),
 
-    OCULTAR_CLIENTE("Permite ocultar un clientes", "CLIENTES"),
-
-    HACER_VISIBLE_CLIENTE("Permite mostrar un clientes", "CLIENTES"),
-    
     EDITAR_ABONADO_ATENEA("Permite editar un abonado de ATENEA", "ABONADO");
 
     private String descripcion;

@@ -241,7 +241,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
         dto.setTxtLastApellido(StringUtils.trim(dto.getTxtLastApellido()));
         dto.setTxtIndfiscal(StringUtils.upperCase(StringUtils.trim(dto.getTxtIndfiscal())));
         dto.setCodPassTokenSave(System.currentTimeMillis());
-        dto.setVisible(true);
 
         // Valido si el usuario web es válido para la intranet
         if (userIntranetBusiness.isActive() && StringUtils.isNoneBlank(dto.getTxtUsuarioWeb())
@@ -750,11 +749,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     protected void beforeFindById(ClienteCCDTO dto) throws RuleException, BusinessException {
         super.beforeFindById(dto);
 
-        if (GosPermisosEnum.tienePermiso(GosPermisosEnum.HACER_VISIBLE_CLIENTE)) {
-            dto.setVisible(null);
-        } else {
-            dto.setVisible(true);
-        }
     }
 
     @Override
@@ -762,12 +756,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
         GosUser gu = JSFUtils.instance.getUser();
         if (gu.getDominios() != null) {
             dto.setListadoDominio(gu.getDominios());
-        }
-
-        if (GosPermisosEnum.tienePermiso(GosPermisosEnum.HACER_VISIBLE_CLIENTE)) {
-            dto.setVisible(null);
-        } else {
-            dto.setVisible(true);
         }
 
         return dto;
@@ -815,12 +803,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
 
             clienteTemp.setListadoDominio(JSFUtils.instance.getUser().getDominios());
 
-            if (GosPermisosEnum.tienePermiso(GosPermisosEnum.HACER_VISIBLE_CLIENTE)) {
-                clienteTemp.setVisible(null);
-            } else {
-                clienteTemp.setVisible(true);
-            }
-
             return getDao().siguienteCliente(clienteTemp);
         } catch (Exception e) {
             throw new BusinessException(e.getMessage(), e);
@@ -838,12 +820,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
             BeanUtils.copyProperties(clienteTemp, dto);
 
             clienteTemp.setListadoDominio(JSFUtils.instance.getUser().getDominios());
-
-            if (GosPermisosEnum.tienePermiso(GosPermisosEnum.HACER_VISIBLE_CLIENTE)) {
-                clienteTemp.setVisible(null);
-            } else {
-                clienteTemp.setVisible(true);
-            }
 
             return getDao().anteriorCliente(clienteTemp);
         } catch (Exception e) {
@@ -1487,20 +1463,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
             }
         }
         return false;
-    }
-
-    @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
-    public void updateVisible(ClienteCCDTO cliente) throws BusinessException {
-        if (cliente == null || cliente.getId() == null || cliente.getIndVisible() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parámetro");
-        }
-        try {
-            cliente.setCodPassTokenSave(System.currentTimeMillis());
-            getDao().updateVisible(cliente);
-        } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
-        }
     }
 
     @Override

@@ -162,7 +162,6 @@ public class ClienteCCDTO extends BasicDTO {
     private transient Boolean updated = null;
 
     private Date fecHastaNumFormatoPago;
-    private Integer indVisible;
 
     // baja fec_baja <>null con un 4
 
@@ -1667,30 +1666,6 @@ public class ClienteCCDTO extends BasicDTO {
 
     public void setFecHastaNumFormatoPago(Date fecHastaNumFormatoPago) {
         this.fecHastaNumFormatoPago = fecHastaNumFormatoPago;
-    }
-
-    public Integer getIndVisible() {
-        return indVisible;
-    }
-
-    public void setIndVisible(Integer indVisible) {
-        this.indVisible = indVisible;
-    }
-
-    public Boolean getVisible() {
-        if (indVisible == null) {
-            return null;
-        } else {
-            return indVisible == 1;
-        }
-    }
-
-    public void setVisible(Boolean visible) {
-        if (visible == null) {
-            indVisible = null;
-        } else {
-            indVisible = (visible) ? 1 : 0;
-        }
     }
 
     public Boolean getUpdated() {

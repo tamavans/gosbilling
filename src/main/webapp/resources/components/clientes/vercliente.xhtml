@@ -91,13 +91,6 @@
                     <p:row>
                        <p:column colspan="2">
                             <h:panelGroup layout="block" style="float: left;">
-                            	<h:panelGroup style="float: left; margin-right: 5px;" rendered="#{sec:areAllGranted('HACER_VISIBLE_CLIENTE') and not cc.attrs.bean.visible}" >
-                                    <span class="fa fa-eye-slash" title="${msg['es.gossan.gosbilling.cc.clientes.servicios.ver.oculto']}"> </span>
-                                </h:panelGroup>
-                                <h:panelGroup style="float: left; margin-right: 5px;" rendered="#{sec:areAllGranted('HACER_VISIBLE_CLIENTE') and cc.attrs.bean.visible}" >
-                                    <span class="fa fa-eye" title="${msg['es.gossan.gosbilling.cc.clientes.servicios.ver.visible']}"> </span>
-                                </h:panelGroup>
-                                
                                 <h:panelGroup style="float: left; margin-right: 5px;" rendered="#{not cc.attrs.bean.bloqueado}" >
                                     <span class="ui-icon ui-icon-unlocked" title="${msg['es.gossan.gosbilling.cc.clientes.servicios.ver.desbloqueado']}"> </span>
                                 </h:panelGroup>
@@ -416,24 +409,6 @@
                                     <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.desbloquear.cliente']}" action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"
                                          rendered="#{cc.attrs.bean.bloqueado and sec:areAllGranted('DESBLOQUEAR_CLIENTE')}" update="#{cc.attrs.updateDesbloquear}">
                                          <f:attribute name="doAction" value="DESBLOQUEAR_CLIENTE"/>
-                                    </p:menuitem>
-                                    
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.ocultar.cliente']}"
-                                                action="#{cc.attrs.action}"
-                                                actionListener="#{cc.attrs.actionListener}"
-												rendered="#{cc.attrs.bean.visible and sec:areAllGranted('OCULTAR_CLIENTE')}"
-												update="#{cc.attrs.updateOcultar}">
-                                         
-                                         <f:attribute name="doAction" value="OCULTAR_CLIENTE"/>
-                                    </p:menuitem>
-                                    
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.hacer.visible.cliente']}"
-                                                action="#{cc.attrs.action}"
-                                                actionListener="#{cc.attrs.actionListener}"
-												rendered="#{not cc.attrs.bean.visible and sec:areAllGranted('HACER_VISIBLE_CLIENTE')}"
-												update="#{cc.attrs.updateMostrar}">
-                                         
-                                         <f:attribute name="doAction" value="HACER_VISIBLE_CLIENTE"/>
                                     </p:menuitem>
                                     
                                     <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.baja']}" action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"

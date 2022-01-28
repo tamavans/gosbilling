@@ -123,8 +123,6 @@ public interface IClienteCCBusiness extends IBasicBusiness<ClienteCCDTO, Cliente
 
     boolean esClientePotencial(ClienteCCDTO cliente) throws BusinessException, RuleException;
 
-    void updateVisible(ClienteCCDTO cliente) throws BusinessException;
-
     Optional<DomainDTO> obtenerDominio(ClienteCCDTO cliente) throws BusinessException;
 
     Long minCliente() throws BusinessException;

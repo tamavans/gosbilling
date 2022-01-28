@@ -2094,7 +2094,6 @@ public class ServiciosClientesBean extends BasicBean {
             JSFUtils.instance.addResponseParam(FinalResponseParamEnum.URLOPEN, JSFUtils.instance.getContextPATH() + StaticRed.PROVISION_KRILL
                     + StaticRed.HTTP_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "=" + String.valueOf(clienteDTO.getId()));
             return null;
-
         }
 
         if (StringUtils.equalsIgnoreCase("ALTA_ONT_KRILL", accion)) {
@@ -2116,16 +2115,6 @@ public class ServiciosClientesBean extends BasicBean {
         if (StringUtils.equalsIgnoreCase("EMAGINA_TV_NADAL_21", accion)) {
             return StaticRed.EMAGINA_TV_NADAL_21 + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "="
                     + String.valueOf(clienteDTO.getId());
-        }
-
-        if (StringUtils.equalsIgnoreCase("OCULTAR_CLIENTE", accion)) {
-            this.ocultarCliente();
-            return null;
-        }
-
-        if (StringUtils.equalsIgnoreCase("HACER_VISIBLE_CLIENTE", accion)) {
-            this.hacerVisibleCliente();
-            return null;
         }
 
         return null;
@@ -4080,32 +4069,6 @@ public class ServiciosClientesBean extends BasicBean {
         } else {
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
                     UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_SUCCESS)));
-        }
-    }
-
-    private void ocultarCliente() {
-        try {
-            clienteDTO.setVisible(false);
-            clienteCCBusiness.updateVisible(clienteDTO);
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
-                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_SUCCESS)));
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
-        }
-    }
-
-    private void hacerVisibleCliente() {
-        try {
-            clienteDTO.setVisible(true);
-            clienteCCBusiness.updateVisible(clienteDTO);
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
-                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_SUCCESS)));
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
         }
     }
 
