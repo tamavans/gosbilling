@@ -81,6 +81,8 @@ public class ClienteCCDTO extends BasicDTO {
 
     private String txtUsuarioWeb;
     private String txtPasswordWeb;
+    private String repeatTxtPasswordWeb;
+    private String passwordActual;
     private Integer indNumIntentosWeb;
     private Date fecNacimiento;
     private Integer indGenero;
@@ -156,7 +158,7 @@ public class ClienteCCDTO extends BasicDTO {
     private List<AlarmasRADTO> alarmas = null;
 
     private transient Boolean historico = null;
-    
+
     private transient Boolean updated = null;
 
     private Date fecHastaNumFormatoPago;
@@ -876,6 +878,14 @@ public class ClienteCCDTO extends BasicDTO {
      */
     public void setTxtPasswordWeb(String txtPasswordWeb) {
         this.txtPasswordWeb = txtPasswordWeb;
+    }
+
+    public String getRepeatTxtPasswordWeb() {
+        return repeatTxtPasswordWeb;
+    }
+
+    public void setRepeatTxtPasswordWeb(String repeatTxtPasswordWeb) {
+        this.repeatTxtPasswordWeb = repeatTxtPasswordWeb;
     }
 
     /**
@@ -1690,4 +1700,13 @@ public class ClienteCCDTO extends BasicDTO {
     public void setUpdated(Boolean updated) {
         this.updated = updated;
     }
+
+    public String getPasswordActual() {
+        return passwordActual;
+    }
+
+    public void setPasswordActual(String passwordActual) {
+        this.passwordActual = passwordActual;
+    }
+
 }

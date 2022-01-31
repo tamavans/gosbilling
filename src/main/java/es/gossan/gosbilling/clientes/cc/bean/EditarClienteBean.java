@@ -278,6 +278,11 @@ public class EditarClienteBean extends BasicBean {
 
                 dto.setBloqueado(clienteBloqueoCCBusiness.bloqueado(new ClienteBloqueoCCDTO(dto.getId())) >= 1);
 
+                // por seguridad, no queremos cargar las contraseñas
+                dto.setPasswordActual(dto.getTxtPasswordWeb());
+                dto.setRepeatTxtPasswordWeb(null);
+                dto.setTxtPasswordWeb(null);
+
             } else {
                 dto.setNumDiasvenc("1");
                 dto.setIndFacturable(1);
@@ -874,6 +879,10 @@ public class EditarClienteBean extends BasicBean {
 
         try {
             if (valid()) {
+
+                dto.setTxtPasswordWeb(dto.getPasswordActual());
+                dto.setRepeatTxtPasswordWeb(dto.getPasswordActual());
+
                 int maxResults = 5; // cuenta de 0 a 5 más uno q mete por contar despues del if
                 int contador = 0;
                 // if (true) {
@@ -1483,6 +1492,22 @@ public class EditarClienteBean extends BasicBean {
         // .getMessage(FinalKeyPropertiesEnum.MESSAGE_EDITAR_CLIENTE_NUM_DIAS_VENC)));
         // }
         // }
+
+        // comprobamos que ambas contraseñas sean iguales
+
+        if ((dto.getTxtPasswordWeb() != null && !dto.getTxtPasswordWeb().isEmpty())
+                || (dto.getRepeatTxtPasswordWeb() != null && !dto.getRepeatTxtPasswordWeb().isEmpty())) {
+
+            if (!dto.getTxtPasswordWeb().equals(dto.getRepeatTxtPasswordWeb())) {
+                valido = false;
+                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_VALID_PASSWORD_NO_IGUALES)));
+            } else {
+                dto.setPasswordActual(dto.getTxtPasswordWeb());
+            }
+
+        }
+
         return valido;
     }
 
