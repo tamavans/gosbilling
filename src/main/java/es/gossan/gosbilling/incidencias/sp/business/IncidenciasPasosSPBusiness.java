@@ -221,12 +221,6 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
             dto.getIncidencia().getCliente().setListadoDominio(gu.getDominios());
         }
 
-        if (GosPermisosEnum.tienePermiso(GosPermisosEnum.HACER_VISIBLE_CLIENTE)) {
-            dto.getIncidencia().getCliente().setVisible(null);
-        } else {
-            dto.getIncidencia().getCliente().setVisible(true);
-        }
-
         return dto;
     }
 
@@ -793,12 +787,6 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
 
                 if (dto.getIncidencia().getCliente() == null) {
                     dto.getIncidencia().setCliente(new ClienteCCDTO());
-                }
-
-                if (GosPermisosEnum.tienePermiso(GosPermisosEnum.HACER_VISIBLE_CLIENTE)) {
-                    dto.getIncidencia().getCliente().setVisible(null);
-                } else {
-                    dto.getIncidencia().getCliente().setVisible(true);
                 }
 
                 list = getDao().find4Home(dto);

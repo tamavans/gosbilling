@@ -1424,12 +1424,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         if (user.getDominios() != null && !user.getDominios().isEmpty()) {
             dto.getCliente().setListadoDominio(user.getDominios());
         }
-
-        if (GosPermisosEnum.tienePermiso(GosPermisosEnum.HACER_VISIBLE_CLIENTE)) {
-            dto.getCliente().setVisible(null);
-        } else {
-            dto.getCliente().setVisible(true);
-        }
     }
 
     @Override
@@ -1855,12 +1849,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                     criteria.getCliente().setListadoDominio(gu.getDominios());
                 }
                 gu = null;
-
-                if (GosPermisosEnum.tienePermiso(GosPermisosEnum.HACER_VISIBLE_CLIENTE)) {
-                    criteria.getCliente().setVisible(null);
-                } else {
-                    criteria.getCliente().setVisible(true);
-                }
 
                 list = getDao().findFineGranular(criteria);
 
@@ -2859,12 +2847,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         GosUser user = JSFUtils.instance.getUser();
         if (user.getDominios() != null && !user.getDominios().isEmpty()) {
             dto.getCliente().setListadoDominio(user.getDominios());
-        }
-
-        if (GosPermisosEnum.tienePermiso(GosPermisosEnum.HACER_VISIBLE_CLIENTE)) {
-            dto.getCliente().setVisible(null);
-        } else {
-            dto.getCliente().setVisible(true);
         }
 
         try {
