@@ -533,11 +533,11 @@
                                 rendered="#{ ( ( not sec:areAnyGranted('ALTA_CLIENTE,EDITAR_CLIENTE') ) or ( sec:areAnyGranted('ALTA_CLIENTE') and not  sec:areAnyGranted('EDITAR_CLIENTE') and not editarClienteBean.alta ) ) or (editarClienteBean.dto.bloqueado and not sec:areAllGranted('EDITAR_EN_BLOQUEO'))}" />
                             
                              <p:outputLabel for="newPass" value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.odatos.usuario.newpass']}" />  
-                             <p:password  id="newPass" value="#{editarClienteBean.dto.txtPasswordWeb}" styleClass="width_input_350" maxlength="100"
+                             <p:password  id="newPass" value="#{editarClienteBean.dto.txtPasswordWeb}" autocomplete="new-password" styleClass="width_input_350" maxlength="100"
                                 rendered="#{ ( ( sec:areAnyGranted('ALTA_CLIENTE') and editarClienteBean.alta ) or sec:areAnyGranted('EDITAR_CLIENTE')  ) and (not editarClienteBean.dto.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO'))}"/>
                             
                             <p:outputLabel for="REnewPass" value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.odatos.usuario.repeatpass']}" />  
-                             <p:password  id="REnewPass" value="#{editarClienteBean.dto.repeatTxtPasswordWeb}" styleClass="width_input_350" maxlength="100"
+                             <p:password  id="REnewPass" value="#{editarClienteBean.dto.repeatTxtPasswordWeb}" autocomplete="new-password" styleClass="width_input_350" maxlength="100"
                                 rendered="#{ ( ( sec:areAnyGranted('ALTA_CLIENTE') and editarClienteBean.alta ) or sec:areAnyGranted('EDITAR_CLIENTE')  ) and (not editarClienteBean.dto.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO'))}"/>
                             
                             <p:outputLabel for="usrBlockIntr" value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.odatos.usuario.bloqueado']}" />
