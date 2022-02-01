@@ -3,6 +3,7 @@ package es.gossan.gosbilling.abonado.cc.business.atenea;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -149,7 +150,8 @@ public class ChangeSubscriberAteneaBusinessImpl implements ChangeSubscriberAtene
     private List<AbonadosCCDTO> getAteneaListMSISDN(List<AbonadosCCDTO> listChilds) {
         List<AbonadosCCDTO> data = new ArrayList<>(listChilds.size());
         for (AbonadosCCDTO item : listChilds) {
-            if (item.getCodProvision() != null && item.getCodProvision().intValue() == ProvisionEnum.ATENEA.getValue()) {
+            if (item.getCodProvision() != null && item.getCodProvision().intValue() == ProvisionEnum.ATENEA.getValue()
+                    && (item.getFecBaja() == null || item.getFecBaja() != null && item.getFecBaja().after(new Date()))) {
                 data.add(item);
             }
         }
