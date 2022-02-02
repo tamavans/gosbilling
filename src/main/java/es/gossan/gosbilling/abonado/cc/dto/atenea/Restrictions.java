@@ -23,6 +23,10 @@ public class Restrictions {
     private boolean disableInternationalFordwarding;
     private boolean disableGlobalRoaming;
 
+    private boolean disablePremiumCall118Ab;
+    private boolean disablePremiumCall901902;
+    private boolean disablePremiumCall905907;
+
     public boolean isOutgoingCalls() {
         return outgoingCalls;
     }
@@ -125,6 +129,30 @@ public class Restrictions {
 
     public void setVoiceRoaming(boolean voiceRoaming) {
         this.voiceRoaming = voiceRoaming;
+    }
+
+    public boolean isDisablePremiumCall118Ab() {
+        return disablePremiumCall118Ab;
+    }
+
+    public void setDisablePremiumCall118Ab(boolean disablePremiumCall118Ab) {
+        this.disablePremiumCall118Ab = disablePremiumCall118Ab;
+    }
+
+    public boolean isDisablePremiumCall901902() {
+        return disablePremiumCall901902;
+    }
+
+    public void setDisablePremiumCall901902(boolean disablePremiumCall901902) {
+        this.disablePremiumCall901902 = disablePremiumCall901902;
+    }
+
+    public boolean isDisablePremiumCall905907() {
+        return disablePremiumCall905907;
+    }
+
+    public void setDisablePremiumCall905907(boolean disablePremiumCall905907) {
+        this.disablePremiumCall905907 = disablePremiumCall905907;
     }
 
 }

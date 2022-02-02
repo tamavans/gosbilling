@@ -174,6 +174,9 @@ public class LineComponent implements Serializable {
         line = new Line();
         line.setRestrictions(new Restrictions());
         line.getRestrictions().setDisablePremiumEntertainmentNumbers(true);
+        line.getRestrictions().setPremiumInformationNumbers(true);
+        line.getRestrictions().setDisablePremiumCall118Ab(true);
+        line.getRestrictions().setDisablePremiumCall905907(true);
         line.getRestrictions().setDisablePremiumSms(true);
         line.getRestrictions().setDisableInternationalFordwarding(true);
         line.getRestrictions().setZonesRoaming(true);
@@ -695,6 +698,13 @@ public class LineComponent implements Serializable {
         subscriber.addAttribute(Constantes.ATRIBUTO_MOVIL_RESTRICTIONS_DATA_ROAMING, String.valueOf(this.line.getRestrictions().isDataRoaming()));
         subscriber.addAttribute(Constantes.ATRIBUTO_MOVIL_RESTRICTIONS_VOICE_ROAMING, String.valueOf(this.line.getRestrictions().isVoiceRoaming()));
 
+        subscriber.addAttribute(Constantes.ATRIBUTO_MOVIL_RESTRICTIONS_DISABLE_PREMIUM_118AB,
+                String.valueOf(this.line.getRestrictions().isDisablePremiumCall118Ab()));
+        subscriber.addAttribute(Constantes.ATRIBUTO_MOVIL_RESTRICTIONS_DISABLE_PREMIUM_901_902,
+                String.valueOf(this.line.getRestrictions().isDisablePremiumCall901902()));
+        subscriber.addAttribute(Constantes.ATRIBUTO_MOVIL_RESTRICTIONS_DISABLE_PREMIUM_905_907,
+                String.valueOf(this.line.getRestrictions().isDisablePremiumCall905907()));
+
     }
 
     private void addMailBox(AbonadosCCDTO subscriber) {
@@ -769,6 +779,10 @@ public class LineComponent implements Serializable {
         ateneaLine.getRestrictions().setZonesRoaming(this.line.getRestrictions().isZonesRoaming());
         ateneaLine.getRestrictions().setDataRoaming(this.line.getRestrictions().isDataRoaming());
         ateneaLine.getRestrictions().setVoiceRoaming(this.line.getRestrictions().isVoiceRoaming());
+
+        ateneaLine.getRestrictions().setDisablePremiumCall118Ab(this.line.getRestrictions().isDisablePremiumCall118Ab());
+        ateneaLine.getRestrictions().setDisablePremiumCall901902(this.line.getRestrictions().isDisablePremiumCall901902());
+        ateneaLine.getRestrictions().setDisablePremiumCall905907(this.line.getRestrictions().isDisablePremiumCall905907());
 
         ateneaLine.getLimits().setBillshockLimit(this.line.getLimits().getBillshockLimit());
         ateneaLine.getLimits().setConsumptionLimit(this.line.getLimits().getConsumptionLimit());

@@ -105,6 +105,12 @@ public enum SubscriberToLine {
                 .esConfirmacionPositiva(attributes.get(Constantes.ATRIBUTO_MOVIL_RESTRICTIONS_DISABLE_PREMIUM_ENTERTAINMENT_NUMBERS)));
         line.getRestrictions().setDisablePremiumSms(
                 UtilsEnum.instance.esConfirmacionPositiva(attributes.get(Constantes.ATRIBUTO_MOVIL_RESTRICTIONS_DISABLE_PREMIUM_SMS)));
+        line.getRestrictions().setDisablePremiumCall118Ab(
+                UtilsEnum.instance.esConfirmacionPositiva(attributes.get(Constantes.ATRIBUTO_MOVIL_RESTRICTIONS_DISABLE_PREMIUM_118AB)));
+        line.getRestrictions().setDisablePremiumCall901902(
+                UtilsEnum.instance.esConfirmacionPositiva(attributes.get(Constantes.ATRIBUTO_MOVIL_RESTRICTIONS_DISABLE_PREMIUM_901_902)));
+        line.getRestrictions().setDisablePremiumCall905907(
+                UtilsEnum.instance.esConfirmacionPositiva(attributes.get(Constantes.ATRIBUTO_MOVIL_RESTRICTIONS_DISABLE_PREMIUM_905_907)));
     }
 
     private void setupLmits(Line line, Map<Long, String> attributes) {
