@@ -3280,18 +3280,28 @@ public class ServiciosClientesBean extends BasicBean {
 
             boolean valido = true;
 
-            ParamGSDTO paramLimitador = paramGSBusiness.obtenerParametro(FinalParamGSEnum.LIMITADOR_DIAS_HAB_ABONADO);
+            if (fecBaja == null) {
+                // El campo fecha de baja es obligatorio
+                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_VALIDAR_FEC_OPERACION)));
+                valido = false;
 
-            if (paramLimitador != null && !StringUtils.isBlank(paramLimitador.getValor())) {
+            } else {
 
-                Date fechaLimite = obtenerFechaLimite(Integer.parseInt(paramLimitador.getValor()));
+                ParamGSDTO paramLimitador = paramGSBusiness.obtenerParametro(FinalParamGSEnum.LIMITADOR_DIAS_HAB_ABONADO);
 
-                if (fecBaja.before(fechaLimite)) {
-                    FacesContext.getCurrentInstance().addMessage(null,
-                            new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
-                                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_VALIDAR_FEC_BAJA_LIMITADOR_DIAS,
-                                            new SimpleDateFormat("dd/MM/yyyy").format(fecBaja))));
-                    valido = false;
+                if (paramLimitador != null && !StringUtils.isBlank(paramLimitador.getValor())) {
+
+                    Date fechaLimite = obtenerFechaLimite(Integer.parseInt(paramLimitador.getValor()));
+
+                    if (fecBaja.before(fechaLimite)) {
+                        FacesContext.getCurrentInstance().addMessage(null,
+                                new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_VALIDAR_FEC_BAJA_LIMITADOR_DIAS,
+                                                new SimpleDateFormat("dd/MM/yyyy").format(fecBaja))));
+                        valido = false;
+                    }
+
                 }
 
             }
