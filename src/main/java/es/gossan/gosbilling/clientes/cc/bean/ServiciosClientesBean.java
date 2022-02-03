@@ -1250,7 +1250,7 @@ public class ServiciosClientesBean extends BasicBean {
                     }
                     if (entityList.size() >= IAbonadosCCBusiness.LIMIT_SEARCH_BY_CUSTOMER - 1) {
                         FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
-                                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_BY_CUSTOMER_LIMIT_SEARCH)));
+                                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_LIMIT_SEARCH)));
                     }
                 } else {
                     servicios = new ArrayList<>();

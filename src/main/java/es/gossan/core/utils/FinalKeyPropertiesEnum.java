@@ -72,6 +72,7 @@ public final class FinalKeyPropertiesEnum {
     public static final String MESSAGE_GENERIC_DELETE_SUCCESS = "es.gossan.core.generic.messages.del.operacion.success";
     public static final String MESSAGE_GENERIC_SELECT_ONE = "es.gossan.core.generic.select.one";
     public static final String MESSAGE_GENERIC_FALTAN_PARAMETROS = "es.gossan.core.generic.messages.faltanParametros";
+    public static final String MESSAGE_GENERIC_LIMIT_SEARCH = "es.gossan.core.generic.messages.num.resultados.elevado";
 
     /** LOGIN PROPERTIES **/
     public static final String LOGIN_SUCCESS = "es.gossan.core.login.success";
@@ -1782,5 +1783,4 @@ public final class FinalKeyPropertiesEnum {
     public static final String MESSAGES_PROVISION_GOLIX_MENU_CONFIRMAR_RESERVA_VALIDACION_NO_MISMA_CONFIGURACION_PROXI_ABONADOS_TELEFONIA = "es.gossan.gosbilling.cc.abonado.edit.provision.golix.menu.confirmarReserva.validacion.noMismaConfiguracionProxiAbonadosTelefonia";
     public static final String MESSAGES_PROVISION_GOLIX_MENU_CONFIRMAR_RESERVA_VALIDACION_IDENTIFICADOR_ABONADO_NO_NUMERO_TELEFONO = "es.gossan.gosbilling.cc.abonado.edit.provision.golix.menu.confirmarReserva.validacion.identificadorAbonadoNoNumeroTelefono";
 
-    public static final String BUSINESS_ABONADO_BY_CUSTOMER_LIMIT_SEARCH = "es.gossan.gosbilling.cc.clientes.servicios.op.aviso_resultado_trunc";
 }
