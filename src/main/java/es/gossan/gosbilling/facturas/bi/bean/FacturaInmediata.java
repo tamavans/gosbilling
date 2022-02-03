@@ -4,7 +4,9 @@
 package es.gossan.gosbilling.facturas.bi.bean;
 
 import java.text.DecimalFormat;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.List;
@@ -662,8 +664,30 @@ public class FacturaInmediata extends BasicBean {
         return valido;
     }
 
+    private Date obtenerFechaLimite(int dias) {
+        Calendar c = Calendar.getInstance();
+        c.add(Calendar.DATE, -dias);
+        return c.getTime();
+    }
+
     private boolean validar() throws BusinessException {
         boolean valido = true;
+
+        ParamGSDTO paramLimitador = paramGSBusiness.obtenerParametro(FinalParamGSEnum.LIMITADOR_DIAS_FAC_INMEDIATA);
+
+        if (paramLimitador != null && !StringUtils.isBlank(paramLimitador.getValor())) {
+
+            Date fechaLimite = obtenerFechaLimite(Integer.parseInt(paramLimitador.getValor()));
+
+            if (factura.getFecEmision() != null && factura.getFecEmision().before(fechaLimite)) {
+                SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+                FacesContext.getCurrentInstance().addMessage(null,
+                        new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance.getMessage(
+                                FinalKeyPropertiesEnum.MESSAGE_ABONADO_VALIDAR_FEC_BAJA_LIMITADOR_DIAS, sdf.format(factura.getFecEmision()))));
+                valido = false;
+            }
+
+        }
 
         if (StringUtils.isBlank(dto.getTxtNombre())) {
             valido = false;

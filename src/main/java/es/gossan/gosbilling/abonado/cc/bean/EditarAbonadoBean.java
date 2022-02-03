@@ -5,6 +5,7 @@ import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Calendar;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
@@ -1441,6 +1442,37 @@ public class EditarAbonadoBean extends BasicBean {
                                             new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
                                                     .getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_FEC_OPERACION_VALOR, sdf.format(dateDesde))));
                                 }
+
+                                ParamGSDTO paramLimitador = null;
+
+                                try {
+
+                                    paramLimitador = paramGSBusiness.obtenerParametro(FinalParamGSEnum.LIMITADOR_DIAS_ALTA_ABONADO);
+
+                                    if (paramLimitador != null && !StringUtils.isBlank(paramLimitador.getValor())) {
+
+                                        Date fechaLimite = obtenerFechaLimite(Integer.parseInt(paramLimitador.getValor()));
+
+                                        if (dto.getFecInstalacion() != null && dto.getFecInstalacion().before(fechaLimite)) {
+
+                                            valid = false;
+                                            SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+                                            FacesContext.getCurrentInstance().addMessage(null,
+                                                    new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                                                            UtilsMessagesEnum.instance.getMessage(
+                                                                    FinalKeyPropertiesEnum.MESSAGE_ABONADO_VALIDAR_FEC_BAJA_LIMITADOR_DIAS,
+                                                                    sdf.format(dto.getFecInstalacion()))));
+
+                                        }
+
+                                    }
+
+                                } catch (BusinessException e) {
+                                    logger.error(e.getMessage(), e);
+                                    FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR,
+                                            StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
+                                }
+
                             }
                         }
 
@@ -2981,6 +3013,12 @@ public class EditarAbonadoBean extends BasicBean {
 
     public void setListFather(List<AbonadosCCDTO> listFather) {
         this.listFather = listFather;
+    }
+
+    private Date obtenerFechaLimite(int dias) {
+        Calendar c = Calendar.getInstance();
+        c.add(Calendar.DATE, -dias);
+        return c.getTime();
     }
 
 }

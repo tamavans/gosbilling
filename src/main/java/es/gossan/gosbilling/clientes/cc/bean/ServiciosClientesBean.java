@@ -13,6 +13,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Calendar;
 import java.util.Collections;
 import java.util.Date;
 import java.util.GregorianCalendar;
@@ -3041,6 +3042,24 @@ public class ServiciosClientesBean extends BasicBean {
                     UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_VALIDAR_FEC_BAJA)));
             valido = false;
         } else {
+
+            ParamGSDTO paramLimitador = paramGSBusiness.obtenerParametro(FinalParamGSEnum.LIMITADOR_DIAS_BAJA_ABONADO);
+
+            if (paramLimitador != null && !StringUtils.isBlank(paramLimitador.getValor())) {
+
+                Date fechaLimite = obtenerFechaLimite(Integer.parseInt(paramLimitador.getValor()));
+
+                if (fecBaja.before(fechaLimite)) {
+                    FacesContext.getCurrentInstance().addMessage(null,
+                            new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_VALIDAR_FEC_BAJA_LIMITADOR_DIAS,
+                                            new SimpleDateFormat("dd/MM/yyyy").format(fecBaja))));
+
+                    valido = false;
+                }
+
+            }
+
             if (Boolean.TRUE.equals(validarFechaBajaMes) && !validarFechaBajaMes()) {
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                         UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_VALIDAR_FEC_BAJA_MES_ACTUAL)));
@@ -3124,6 +3143,12 @@ public class ServiciosClientesBean extends BasicBean {
             }
         }
         return valido;
+    }
+
+    private Date obtenerFechaLimite(int dias) {
+        Calendar c = Calendar.getInstance();
+        c.add(Calendar.DATE, -dias);
+        return c.getTime();
     }
 
     private boolean abonadoConHijosActivos(AbonadosCCDTO rootSubscriber, StringBuilder abonadosAsociados) {
@@ -3251,36 +3276,60 @@ public class ServiciosClientesBean extends BasicBean {
     }
 
     public void rehabilitarAbonado(ActionEvent event) {
-        AbonadosCCDTO abn = new AbonadosCCDTO();
-        abn.setAbonadoObs(new AbonadoObsCCDTO());
-        abn.getAbonadoObs().setAbonado(abn);
-        abn.setId(abonado.getId());
-        abn.setTxtTerminal(abonado.getTxtTerminal());
-        abn.setFecBaja(fecBaja);
-        abn.setAbonadoObs(new AbonadoObsCCDTO());
-        abn.getAbonadoObs().setAbonado(abn);
-        abn.getAbonadoObs().setMotivo(new MotivosOperGEDTO());
-        abn.getAbonadoObs().getMotivo().setId(codMotivo);
-        abn.getAbonadoObs().setCodSec(null); // se calcula sólo
-        abn.getAbonadoObs().setFecOperacion(fecBaja);
-        abn.getAbonadoObs().setTxtOperacion(AbonadoObsCCBusiness.OPERACIONES.REHABILITAR.name());
-        abn.getAbonadoObs().setTxtObservacion(observaciones);
-        abn.setIndFacturacion(Boolean.TRUE.equals(this.facturarAlta) ? 1 : 0);
-        abn.setCliente(clienteDTO);
-        abn.setCodProvision(abonado.getCodProvision());
-        abn.setIdProvision(abonado.getPPGID());
-
         try {
-            validarOnlyBonificacion(abonado);
-            abonadosCCBusiness.rehabilitarAbonado(abn);
-            JSFUtils.instance.addResponseParam(FinalResponseParamEnum.SUCCESS, true);
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                            .getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SERVICE_SUCESS_ABONADO_REHABILITAR, abonado.getTxtTerminal())));
-            // actualizar datos prioritarios para el refresco de la pantlla.
-            abonado.setFecBaja(null);
-            abonado.setFecHasta(null);
-            abonado.setFecDesde(fecBaja);
+
+            boolean valido = true;
+
+            ParamGSDTO paramLimitador = paramGSBusiness.obtenerParametro(FinalParamGSEnum.LIMITADOR_DIAS_HAB_ABONADO);
+
+            if (paramLimitador != null && !StringUtils.isBlank(paramLimitador.getValor())) {
+
+                Date fechaLimite = obtenerFechaLimite(Integer.parseInt(paramLimitador.getValor()));
+
+                if (fecBaja.before(fechaLimite)) {
+                    FacesContext.getCurrentInstance().addMessage(null,
+                            new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_VALIDAR_FEC_BAJA_LIMITADOR_DIAS,
+                                            new SimpleDateFormat("dd/MM/yyyy").format(fecBaja))));
+                    valido = false;
+                }
+
+            }
+
+            if (valido) {
+
+                AbonadosCCDTO abn = new AbonadosCCDTO();
+                abn.setAbonadoObs(new AbonadoObsCCDTO());
+                abn.getAbonadoObs().setAbonado(abn);
+                abn.setId(abonado.getId());
+                abn.setTxtTerminal(abonado.getTxtTerminal());
+                abn.setFecBaja(fecBaja);
+                abn.setAbonadoObs(new AbonadoObsCCDTO());
+                abn.getAbonadoObs().setAbonado(abn);
+                abn.getAbonadoObs().setMotivo(new MotivosOperGEDTO());
+                abn.getAbonadoObs().getMotivo().setId(codMotivo);
+                abn.getAbonadoObs().setCodSec(null); // se calcula sólo
+                abn.getAbonadoObs().setFecOperacion(fecBaja);
+                abn.getAbonadoObs().setTxtOperacion(AbonadoObsCCBusiness.OPERACIONES.REHABILITAR.name());
+                abn.getAbonadoObs().setTxtObservacion(observaciones);
+                abn.setIndFacturacion(Boolean.TRUE.equals(this.facturarAlta) ? 1 : 0);
+                abn.setCliente(clienteDTO);
+                abn.setCodProvision(abonado.getCodProvision());
+                abn.setIdProvision(abonado.getPPGID());
+
+                validarOnlyBonificacion(abonado);
+                abonadosCCBusiness.rehabilitarAbonado(abn);
+                JSFUtils.instance.addResponseParam(FinalResponseParamEnum.SUCCESS, true);
+                FacesContext.getCurrentInstance().addMessage(null,
+                        new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY, UtilsMessagesEnum.instance
+                                .getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SERVICE_SUCESS_ABONADO_REHABILITAR, abonado.getTxtTerminal())));
+                // actualizar datos prioritarios para el refresco de la pantlla.
+                abonado.setFecBaja(null);
+                abonado.setFecHasta(null);
+                abonado.setFecDesde(fecBaja);
+
+            }
+
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null,
