@@ -11,6 +11,11 @@
 }
 
 /* ######################## SEPARADORES ######################## */
+.message_separator{
+    padding-top: 10px;
+    display: block;
+}
+
 .separartor_10{
     margin-top: 10px;
 }

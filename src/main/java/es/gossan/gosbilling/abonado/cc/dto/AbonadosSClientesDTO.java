@@ -103,6 +103,18 @@ public class AbonadosSClientesDTO extends AbonadosCCDTO {
         return abonadosSClientes;
     }
 
+    public static final AbonadosSClientesDTO of(AbonadosCCDTO subscriber) {
+        try {
+            AbonadosSClientesDTO abonadosSClientes = new AbonadosSClientesDTO();
+            BeanUtils.copyProperties(abonadosSClientes, subscriber);
+            return abonadosSClientes;
+
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+        }
+        return null;
+    }
+
     public boolean isSuspendido() {
         return suspendido;
     }

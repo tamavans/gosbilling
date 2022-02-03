@@ -1781,4 +1781,6 @@ public final class FinalKeyPropertiesEnum {
     public static final String MESSAGES_PROVISION_GOLIX_MENU_CONFIRMAR_RESERVA_VALIDACION_FALTA_ABONADOS_TELEFONIA = "es.gossan.gosbilling.cc.abonado.edit.provision.golix.menu.confirmarReserva.validacion.faltaAbonadosTelefonia";
     public static final String MESSAGES_PROVISION_GOLIX_MENU_CONFIRMAR_RESERVA_VALIDACION_NO_MISMA_CONFIGURACION_PROXI_ABONADOS_TELEFONIA = "es.gossan.gosbilling.cc.abonado.edit.provision.golix.menu.confirmarReserva.validacion.noMismaConfiguracionProxiAbonadosTelefonia";
     public static final String MESSAGES_PROVISION_GOLIX_MENU_CONFIRMAR_RESERVA_VALIDACION_IDENTIFICADOR_ABONADO_NO_NUMERO_TELEFONO = "es.gossan.gosbilling.cc.abonado.edit.provision.golix.menu.confirmarReserva.validacion.identificadorAbonadoNoNumeroTelefono";
+
+    public static final String BUSINESS_ABONADO_BY_CUSTOMER_LIMIT_SEARCH = "es.gossan.gosbilling.cc.clientes.servicios.op.aviso_resultado_trunc";
 }

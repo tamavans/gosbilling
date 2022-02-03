@@ -19,6 +19,8 @@ import es.gossan.gosbilling.abonado.cc.mapper.AbonadosCCMapper;
  */
 public interface IAbonadosCCBusiness extends IBasicBusiness<AbonadosCCDTO, AbonadosCCMapper> {
 
+    static final Long LIMIT_SEARCH_BY_CUSTOMER = 20l;
+
     List<AbonadosCCDTO> findFineGranular(AbonadosCCDTO criteria, boolean showDescTarif) throws BusinessException, RuleException;
 
     /**
@@ -129,8 +131,10 @@ public interface IAbonadosCCBusiness extends IBasicBusiness<AbonadosCCDTO, Abona
 
     Optional<DomainDTO> obtenerDominio(AbonadosCCDTO dto) throws BusinessException;
 
-    List<AbonadosCCDTO> findServiciosClientes(AbonadosCCDTO dto) throws BusinessException;
-
     void updateMigraManual(AbonadosCCDTO dto) throws BusinessException;
+
+    Long countSubscriberByCustomer(AbonadosCCDTO dto) throws BusinessException;
+
+    List<AbonadosCCDTO> searchByCustomerAndTxtTerminal(AbonadosCCDTO dto) throws BusinessException;
 
 }

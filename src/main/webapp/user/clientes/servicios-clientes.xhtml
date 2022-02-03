@@ -75,7 +75,7 @@
                     <h:panelGroup layout="block" style="clear:both;">
                         <h:panelGroup layout="block" style="float: left;">
                             <h:panelGrid columns="2">
-                                <p:inputText value="#{serviciosClientes.filtro}" styleClass="ancho_250"  maxlength="100"/>
+                                <p:inputText value="#{serviciosClientes.filtro}" styleClass="ancho_250 subscriberSearch"  maxlength="100" />
                                 <p:commandButton icon="ui-icon-search" title="${msg['es.gossan.core.generic.search.command']}" 
                                                  actionListener="#{serviciosClientes.filtrarAbonados}" update="@form" />
                             </h:panelGrid>
@@ -104,6 +104,18 @@
                     </h:panelGroup>
                     
                     <h:panelGroup layout="block" style="clear:both;" id="abonadosListPanel">
+                        <h:panelGroup id="stickyErrors" styleClass="ui-messages ui-widget message_separator" rendered="#{empty serviciosClientes.servicios and serviciosClientes.customerWithTooManySubscriber }">
+                              <div class="ui-messages-warn ui-corner-all" onclick="$('.subscriberSearch').focus()">
+                                 <ul>
+                                       <li>
+                                          <span class="ui-messages-warn-detail">
+                                              <i class="fa fa-arrow-circle-up " style="font-size: 1.6em;"></i> <i class="fa fa-arrow-circle-up" style="font-size: 1.4em;"></i> <i class="fa fa-arrow-circle-up" style="font-size: 1.2em;"></i> #{msg['es.gossan.gosbilling.cc.clientes.servicios.op.aviso_num_abonados']}  
+                                          </span>
+                                          
+                                       </li>
+                                 </ul>
+                              </div>
+                        </h:panelGroup>
                         <p:accordionPanel multiple="true" style="width: 100%" id="abonadosList" var="item" value="#{serviciosClientes.servicios}" activeIndex="#{serviciosClientes.activeIndex}">
                             <p:tab title="#{item.description}" titleStyleClass="#{item.txtStyleClassBaja}">
                                         <gos:verabonado bean="#{item}" actionListener="#{serviciosClientes.prepararRedireccionAbonado}" action="#{serviciosClientes.doAction}"
@@ -127,7 +139,7 @@
                         </p:accordionPanel>
                     </h:panelGroup>
                 </h:form>
-                <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.no_servicios']}" rendered="#{empty serviciosClientes.list}"/>
+                <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.no_servicios']}" rendered="#{empty serviciosClientes.list and not serviciosClientes.customerWithTooManySubscriber }"/>
             </div>
             
       <!-- popup baja --> 
@@ -212,14 +224,14 @@
                         appendTo="@(body)"
                         header="#{msg['es.gossan.core.generic.messages.aviso']} #{msg['es.gossan.gosbilling.mk.comercial.manager.penalizaciones.field.fecha.penalizacion']}">
                         <h:form>
-	                        <p>
-	                           <h:outputText value="#{serviciosClientes.avisoPenalizacion}" />
-	                           <br /><br />
-	                           <h:outputText value="#{serviciosClientes.avisoAfuturo}" styleClass="alertTxt cursiva" />
-	                        </p>
-	                        <h:panelGroup styleClass="float_right separartor_10" layout="block">
+                            <p>
+                               <h:outputText value="#{serviciosClientes.avisoPenalizacion}" />
+                               <br /><br />
+                               <h:outputText value="#{serviciosClientes.avisoAfuturo}" styleClass="alertTxt cursiva" />
+                            </p>
+                            <h:panelGroup styleClass="float_right separartor_10" layout="block">
                                     <p:commandButton
-                                    	widgetVar="btnPenCE"
+                                        widgetVar="btnPenCE"
                                         actionListener="#{serviciosClientes.bajaAbonadoPenalizacionCargos}"
                                         onclick="PF('btnPenFI').disable();PF('btnPenCE').disable();PF('btnPenCancelar').disable();" 
                                         update=":txtWelcomeClienteServicio:listadoAbonadoSerivicios, :txtWelcomeClienteServicio:growl"
@@ -227,7 +239,7 @@
                                         value="${msg['es.gossan.gosbilling.mk.comercial.manager.penalizaciones.aviso.btn.cargos']}"/>
                                     
                                     <p:commandButton
-                                    	widgetVar="btnPenFI"
+                                        widgetVar="btnPenFI"
                                         actionListener="#{serviciosClientes.bajaAbonadoPenalizacionFI}" 
                                         update=":txtWelcomeClienteServicio:fverCli, :txtWelcomeClienteServicio:listadoAbonadoSerivicios, :txtWelcomeClienteServicio:growl"
                                         onclick="PF('btnPenFI').disable();PF('btnPenCE').disable();PF('btnPenCancelar').disable();" 
@@ -235,8 +247,8 @@
                                         value="${msg['es.gossan.gosbilling.mk.comercial.manager.penalizaciones.aviso.btn.factura']}"/>
                                         
                                     <p:commandButton 
-                                    	widgetVar="btnPenCancelar"
-                                    	onclick="PF('btnPenFI').disable();PF('btnPenCE').disable();PF('btnPenCancelar').disable();" 
+                                        widgetVar="btnPenCancelar"
+                                        onclick="PF('btnPenFI').disable();PF('btnPenCE').disable();PF('btnPenCancelar').disable();" 
                                         actionListener="#{serviciosClientes.cancelarAabonadoPenalizacion}"
                                         update=":txtWelcomeClienteServicio:blkAvisoPenalizacion"
                                         oncomplete="PF('avisoPenalizacion').hide()"
@@ -501,12 +513,12 @@
                 
 
                function handleRequestAvisoPenalizacion(xhr, status, args) {
-            	   PF('avisoPenalizacion').hide();
-            		   
+                   PF('avisoPenalizacion').hide();
+                       
                   if (args.success) {
-                	  if (!!PF('wDialogBajaAbonado')){
-                      	PF('wDialogBajaAbonado').hide();
-                	  }
+                      if (!!PF('wDialogBajaAbonado')){
+                        PF('wDialogBajaAbonado').hide();
+                      }
                   }
                }
                
@@ -823,19 +835,19 @@
                                 
                                 <h:panelGrid columns="1" styleClass="ui-grid ui-grid-fixed ">
                                     
-									<!--
-									He modificado el tipo de tabla a paginator para que las columnas se puedan adaptar atomáticamente
-									al ancho dispobile y así las que necesiten más espacio dado el dato que muestra se pueda ajustar.
-									--> 
+                                    <!--
+                                    He modificado el tipo de tabla a paginator para que las columnas se puedan adaptar atomáticamente
+                                    al ancho dispobile y así las que necesiten más espacio dado el dato que muestra se pueda ajustar.
+                                    --> 
                                     <p:dataTable
                                              id="tblAbArticulos" 
                                              var="item" 
                                              value="#{serviciosClientes.listArticulos}"
                                              emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}" 
                                              paginator="true"
-											 rows="7"
-											 tableStyle="table-layout: auto;"
-											 paginatorPosition="bottom">
+                                             rows="7"
+                                             tableStyle="table-layout: auto;"
+                                             paginatorPosition="bottom">
                                              
                                             <p:column headerText="#{msg['es.gossan.gosbilling.cc.abonados.articulo.field.abonado']}">
                                                 <h:outputText value="#{item.dto.abonado.txtTerminal}" 

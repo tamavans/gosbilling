@@ -182,4 +182,8 @@ public interface AbonadosCCMapper extends BaseMapperInterface<AbonadosCCDTO> {
 
     void updateMigraManual(AbonadosCCDTO dto) throws SQLException, GossanMapperException;
 
+    Long countSubscriberByCustomer(AbonadosCCDTO dto) throws SQLException, GossanMapperException;
+
+    List<AbonadosCCDTO> searchByCustomerAndTxtTerminal(AbonadosCCDTO dto) throws SQLException, GossanMapperException;
+
 }

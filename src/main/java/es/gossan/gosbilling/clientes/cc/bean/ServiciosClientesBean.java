@@ -13,6 +13,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.HashMap;
@@ -74,6 +75,8 @@ import es.gossan.gosbilling.abonado.cc.bean.ValidarArticuloAbonado;
 import es.gossan.gosbilling.abonado.cc.business.AbonadoObsCCBusiness;
 import es.gossan.gosbilling.abonado.cc.business.IAbonadoArticuloCCBusiness;
 import es.gossan.gosbilling.abonado.cc.business.IAbonadoAtributoCCBusiness;
+import es.gossan.gosbilling.abonado.cc.business.IAbonadoGolixCCBusiness;
+import es.gossan.gosbilling.abonado.cc.business.IAbonadoGolixVoipCCBusiness;
 import es.gossan.gosbilling.abonado.cc.business.IAbonadoObsCCBusiness;
 import es.gossan.gosbilling.abonado.cc.business.IAbonadoServicioCCBusiness;
 import es.gossan.gosbilling.abonado.cc.business.IAbonadosCCBusiness;
@@ -81,6 +84,8 @@ import es.gossan.gosbilling.abonado.cc.business.IPenalizacionAbonadoCCBusiness;
 import es.gossan.gosbilling.abonado.cc.business.atenea.DeleteAteneaSubscriberBusiness;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoArticuloCCDTO;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoAtributoCCDTO;
+import es.gossan.gosbilling.abonado.cc.dto.AbonadoGolixCCDTO;
+import es.gossan.gosbilling.abonado.cc.dto.AbonadoGolixVoipCCDTO;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoObsCCDTO;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoServicioCCDTO;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
@@ -154,6 +159,8 @@ import es.gossan.services.dto.telefonia.movil.LineaTelefonicaDTO;
 
 public class ServiciosClientesBean extends BasicBean {
 
+    private static final long DEFAULT_MAX_SUBSCRIBER = IAbonadosCCBusiness.LIMIT_SEARCH_BY_CUSTOMER;
+
     /**
      * 
      */
@@ -166,6 +173,8 @@ public class ServiciosClientesBean extends BasicBean {
      */
     private IClienteCCBusiness clienteCCBusiness;
     private IAbonadosCCBusiness abonadosCCBusiness;
+    private IAbonadoGolixCCBusiness abonadoGolixCCBusiness;
+    private IAbonadoGolixVoipCCBusiness abonadoGolixVoipCCBusiness;
     private IAbonadoServicioCCBusiness abonadoServicioCCBusiness;
     private IIncidenciasSPBusiness incidenciasSPBusiness;
     private IViewFacturaBIBusiness viewFacturaBIBusiness;
@@ -333,6 +342,7 @@ public class ServiciosClientesBean extends BasicBean {
     private String mmLineasNoAsignadas = null;
 
     private Double costeTotalCliente = null;
+    private boolean customerWithTooManySubscriber = false;
 
     private boolean montillaMikrotik = false;
     private boolean calixActivo = false;
@@ -354,11 +364,11 @@ public class ServiciosClientesBean extends BasicBean {
 
     private IntegrationCustomerInfo integrationInfo;
 
+    private DecimalNumberConverter dnc = new DecimalNumberConverter();
+
     @Override
     public void init() {
-        AbonadosCCDTO dto = null;
         IncidenciasSPDTO fincidencias = null;
-        boolean mostrarDescuentosTarifariosAbonado = false;
         boolean kwsOn = false;
 
         imgCliente = null;
@@ -509,10 +519,6 @@ public class ServiciosClientesBean extends BasicBean {
                 param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.MOSTAR_OBSERVACIONES_CLIENTES);
                 showObs = (param != null && !StringUtils.isBlank(param.getValor()) && "1".equalsIgnoreCase(StringUtils.trim(param.getValor())));
 
-                param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.MOSTAR_DESCUENTOS_TARIFARIOS_ABONADO);
-                mostrarDescuentosTarifariosAbonado = (param != null && !StringUtils.isBlank(param.getValor())
-                        && "1".equalsIgnoreCase(StringUtils.trim(param.getValor())));
-
                 param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.HTTP_CLIENT_TIMEOUT);
                 if (param != null && !StringUtils.isBlank(param.getValor())) {
                     try {
@@ -622,186 +628,20 @@ public class ServiciosClientesBean extends BasicBean {
                     padre = null;
                 }
 
-                dto = new AbonadosCCDTO();
-                dto.setCliente(clienteDTO);
-                list = AbonadosSClientesDTO.toAbonadosSClientes(abonadosCCBusiness.findServiciosClientes(dto));
                 costeTotalCliente = 0d;
-                param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.MOSTRAR_ATRIBUTOS_ABONADOS);
-                boolean mostrarAtributosAbonados = param != null && !StringUtils.isBlank(param.getValor());
-                if (list != null && !list.isEmpty()) {
-                    DecimalNumberConverter dnc = new DecimalNumberConverter();
-                    List<AbonadoServicioCCDTO> suspensiones = null;
-                    List<PenalizacionAbonadoCCDTO> penalizaciones = null;
-                    for (AbonadosSClientesDTO item : list) {
 
-                        item.setEnvioSMS(UtilsEnum.instance.esTelefono(item.getTxtTerminal()));
+                List<AbonadosCCDTO> entityList = getSubscriberByCustomer(clienteDTO);
 
-                        item.setMenu(crearMenuAbonado(item));
-
-                        item.setCliente(clienteDTO);
-                        if (item.getPaquete() != null && !StringUtils.isBlank(item.getPaquete().getName())) {
-                            item.getPaquete().setName(item.getPaquete().getName());
-                        }
-
-                        // obtenemos
-                        item.setServicios(abonadoServicioCCBusiness.obtenerServiciosVigentesAbonados(new AbonadoServicioCCDTO(item)));
-                        suspensiones = abonadoServicioCCBusiness.buscarSuspension(new AbonadoServicioCCDTO(item).setFecDesdeObject(new Date()));
-                        if (suspensiones != null && !suspensiones.isEmpty()) {
-                            item.setSuspendido(true);
-                            Date hoy = new Date();
-                            for (AbonadoServicioCCDTO sus : suspensiones) {
-                                if (UtilsEnum.instance.compararFechas(hoy, sus.getFecDesde()) >= 0
-                                        && (sus.getFecHasta() == null || UtilsEnum.instance.compararFechas(hoy, sus.getFecHasta()) <= 0)) {
-                                    sus.setFecDesde(null);
-                                    break;
-                                } else {
-                                    if (item.getFechaSuspension() == null) {
-                                        item.setFechaSuspension(sus.getFecDesde());
-                                    } else {
-                                        if (UtilsEnum.instance.compararFechas(sus.getFecDesde(), item.getFechaSuspension()) <= 0) {
-                                            item.setFechaSuspension(sus.getFecDesde());
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        try {
-                            for (DireccionClienteCCDTO eled : clienteDTO.getDirecciones()) {
-                                if (eled.getDireccion().getTipoDireccion().getId().longValue() == TipoDireccionEnum.FACTURACION.getValor()) {
-                                    item.setCodProvincia(eled.getDireccion().getLocalidad().getProvinciaGEDTO().getId());
-                                    item.setImpPrecio(abonadosCCBusiness.costeTotalPaqueteContratado(item));
-                                    break;
-                                }
-                            }
-                        } catch (Exception ex) {
-                            item.setImpPrecio(0.0);
-                            logger.error(ex.getMessage(), ex);
-                        }
-                        if (item.getFecBaja() == null && item.getImpPrecio() != null
-                                && (!item.isSuspendido() || item.isSuspendido() && item.getFechaSuspension() != null))
-                            costeTotalCliente = costeTotalCliente + item.getImpPrecio();
-                        generarDescripcion(dnc, item);
-
-                        if (StringUtils.equalsIgnoreCase(GosSystemEnum.instance.value(GosSystemEnum.CLIENTE_ID), "Polaris")
-                                && item.getPaquete() != null && item.getPaquete().getId() != null) {
-                            if (item.getDireccion() != null && item.getDireccion().getLocalidad() != null
-                                    && item.getDireccion().getLocalidad().getId() != null && (item.getDireccion().getLocalidad().getId() == 709)) {
-                                param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.POLARIS_PAQINTET);
-
-                                if (param != null && param.getValorMultiple() != null && param.getValorMultiple().length > 0) {
-                                    boolean mostrarPppoe = false;
-                                    for (String spaq : param.getValorMultiple()) {
-                                        if (!StringUtils.isBlank(spaq)) {
-                                            if (StringUtils.equalsIgnoreCase(StringUtils.trim(spaq), String.valueOf(item.getPaquete().getId()))) {
-                                                mostrarPppoe = true;
-                                                break;
-                                            }
-                                        }
-                                    }
-                                    if (mostrarPppoe) {
-                                        item.setPppoePass(String.valueOf(clienteDTO.getId()));
-                                        item.setPppoeUsu(String.valueOf(item.getId()));
-                                    }
-
-                                }
-                            }
-                        }
-
-                        if (!StringUtils.isBlank(urlXemaAlta)) {
-                            item.setXemaVincular(urlXemaAlta + String.valueOf(clienteDTO.getId()) + "&codSec=" + String.valueOf(item.getCodSec())
-                                    + "&codAbonado=" + String.valueOf(item.getId()) + "&codContrato=new");
-                        }
-                        if (!StringUtils.isBlank(urlXemaBaja)) {
-                            item.setXemaDesvincular(urlXemaBaja + String.valueOf(clienteDTO.getId()) + "&codContrato=new");
-                        }
-
-                        if (iptvActivo) {
-                            item.setIptvExiste(iptvIntegrationBusiness.existsUser(new IPTVIntegrationDTO(item.getTxtTerminal())));
-                            item.setIptvActivo(false);
-                            if (listaServiciosIPTV != null && item.getServicios() != null) {
-                                for (AbonadoServicioCCDTO as : item.getServicios()) {
-                                    if (listaServiciosIPTV.contains(as.getServicio().getId())) {
-                                        item.setIptvActivo(true);
-                                        break;
-                                    }
-                                }
-                            }
-                        }
-
-                        if (mostrarAtributosAbonados) {
-                            String[] values = StringUtils.split(StringUtils.trim(param.getValor()), ",");
-                            if (values != null && values.length > 0) {
-                                // List<Long> idatrib = new ArrayList<Long>();
-                                Map<Long, String[]> mapAttr = new HashMap<>();
-                                String[] v = null;
-                                for (String sid : values) {
-                                    try {
-                                        v = StringUtils.split(sid, "#");
-                                        if (v.length > 1) {
-                                            mapAttr.put(Long.parseLong(StringUtils.trim(v[0])), StringUtils.split(v[1], ";"));
-                                        } else {
-                                            mapAttr.put(Long.parseLong(StringUtils.trim(v[0])), new String[] {});
-                                        }
-                                        // idatrib.add(Long.parseLong(StringUtils.trim(sid)));
-                                    } catch (Exception ex) {
-                                    }
-                                }
-
-                                if (!mapAttr.isEmpty()) {
-                                    item.setAtributos(new ArrayList<AbonadoAtributoCCDTO>());
-                                    List<AbonadoAtributoCCDTO> atlist = abonadoAtributoCCBusiness
-                                            .obtenerAtributosAbonado(new AbonadoAtributoCCDTO(item));
-                                    String[] colores = null;
-                                    for (AbonadoAtributoCCDTO a : atlist) {
-                                        if (mapAttr.containsKey(a.getAtributo().getId())) {
-                                            item.getAtributos().add(a);
-                                            colores = mapAttr.get(a.getAtributo().getId());
-                                            a.setStyleTitle("");
-                                            a.setStyleValue("");
-                                            if (colores != null) {
-                                                switch (colores.length) {
-                                                    case 1:
-                                                        a.setStyleValue("color: #" + colores[0]);
-                                                        break;
-                                                    case 2:
-                                                        a.setStyleTitle("color: #" + colores[0]);
-                                                        a.setStyleValue("color: #" + colores[1]);
-                                                        break;
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-
-                        if (mostrarDescuentosTarifariosAbonado) {
-                            item.setDescuentosTarifarios(abonadosCCBusiness.descuentosAbonado(item));
-                        }
-
-                        penalizaciones = penalizacionAbonadoCCBusiness.find(new PenalizacionAbonadoCCDTO(item.getId()));
-                        if (penalizaciones != null && !penalizaciones.isEmpty()) {
-                            PenalizacionAbonadoCCDTO p = penalizaciones.get(0);
-                            if (UtilsEnum.instance.compararFechas(new Date(), penalizacionAbonadoCCBusiness.calcularFechaFinPenalizacion(p)) <= 0) {
-                                item.setPenalizacion(p);
-                                item.getPenalizacion().setCodCliente(clienteDTO.getId());
-                                item.getPenalizacion().getPenalizacion()
-                                        .setNumImporte(penalizacionAbonadoCCBusiness.calcularImportePenalizacion(item.getPenalizacion(), new Date()));
-                            }
-                        }
-
-                        if (item.getFecBaja() != null) {
-                            AbonadoObsCCDTO abFiltro = new AbonadoObsCCDTO();
-                            abFiltro.setAbonado(new AbonadosCCDTO(item.getId()));
-                            abFiltro.setCodSec(0l);
-
-                            List<AbonadoObsCCDTO> listObs = abonadoObsCCBusiness.find(abFiltro);
-                            if (!listObs.isEmpty()) {
-                                item.setAbonadoObs(listObs.get(0));
-                            }
-                        }
+                if (entityList != null && !entityList.isEmpty()) {
+                    list = new ArrayList<>(entityList.size());
+                    AbonadosSClientesDTO screenSubscriber = null;
+                    for (AbonadosCCDTO item : entityList) {
+                        screenSubscriber = AbonadosSClientesDTO.of(item);
+                        list.add(screenSubscriber);
+                        loadExtraDataSubscriber(listaServiciosIPTV, screenSubscriber);
                     } // end for
-
+                } else {
+                    list = new ArrayList<>();
                 }
                 // / clienteDTO.setAbonados(list);
                 initAbonados();
@@ -899,12 +739,10 @@ public class ServiciosClientesBean extends BasicBean {
 
             } catch (BusinessException e) {
                 logger.error(e.getMessage(), e);
-                dto = null;
                 clienteDTO = null;
                 FacesContext.getCurrentInstance().addMessage(null,
                         new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
             } catch (RuleException e) {
-                dto = null;
                 clienteDTO = null;
                 logger.debug(e.getMessage(), e);
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
@@ -920,6 +758,197 @@ public class ServiciosClientesBean extends BasicBean {
 
         ajaxMessage = UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CARGA_INTEGRACION_SERVICIOS_AJAX_STATUS);
 
+    }
+
+    private void loadExtraDataSubscriber(List<Long> listaServiciosIPTV, AbonadosSClientesDTO item) throws BusinessException, RuleException {
+
+        List<AbonadoServicioCCDTO> suspensiones = null;
+        List<PenalizacionAbonadoCCDTO> penalizaciones = null;
+        item.setEnvioSMS(UtilsEnum.instance.esTelefono(item.getTxtTerminal()));
+
+        item.setMenu(crearMenuAbonado(item));
+
+        item.setCliente(clienteDTO);
+        if (item.getPaquete() != null && !StringUtils.isBlank(item.getPaquete().getName())) {
+            item.getPaquete().setName(item.getPaquete().getName());
+        }
+
+        // obtenemos
+        item.setServicios(abonadoServicioCCBusiness.obtenerServiciosVigentesAbonados(new AbonadoServicioCCDTO(item)));
+        suspensiones = abonadoServicioCCBusiness.buscarSuspension(new AbonadoServicioCCDTO(item).setFecDesdeObject(new Date()));
+        if (suspensiones != null && !suspensiones.isEmpty()) {
+            item.setSuspendido(true);
+            Date hoy = new Date();
+            for (AbonadoServicioCCDTO sus : suspensiones) {
+                if (UtilsEnum.instance.compararFechas(hoy, sus.getFecDesde()) >= 0
+                        && (sus.getFecHasta() == null || UtilsEnum.instance.compararFechas(hoy, sus.getFecHasta()) <= 0)) {
+                    sus.setFecDesde(null);
+                    break;
+                } else {
+                    if (item.getFechaSuspension() == null) {
+                        item.setFechaSuspension(sus.getFecDesde());
+                    } else {
+                        if (UtilsEnum.instance.compararFechas(sus.getFecDesde(), item.getFechaSuspension()) <= 0) {
+                            item.setFechaSuspension(sus.getFecDesde());
+                        }
+                    }
+                }
+            }
+        }
+        try {
+            for (DireccionClienteCCDTO eled : clienteDTO.getDirecciones()) {
+                if (eled.getDireccion().getTipoDireccion().getId().longValue() == TipoDireccionEnum.FACTURACION.getValor()) {
+                    item.setCodProvincia(eled.getDireccion().getLocalidad().getProvinciaGEDTO().getId());
+                    item.setImpPrecio(abonadosCCBusiness.costeTotalPaqueteContratado(item));
+                    break;
+                }
+            }
+        } catch (Exception ex) {
+            item.setImpPrecio(0.0);
+            logger.error(ex.getMessage(), ex);
+        }
+        if (costeTotalCliente != null && item.getFecBaja() == null && item.getImpPrecio() != null
+                && (!item.isSuspendido() || item.isSuspendido() && item.getFechaSuspension() != null)) {
+            costeTotalCliente = costeTotalCliente + item.getImpPrecio();
+        }
+        generarDescripcion(dnc, item);
+
+        if (!StringUtils.isBlank(urlXemaAlta)) {
+            item.setXemaVincular(urlXemaAlta + String.valueOf(clienteDTO.getId()) + "&codSec=" + String.valueOf(item.getCodSec()) + "&codAbonado="
+                    + String.valueOf(item.getId()) + "&codContrato=new");
+        }
+        if (!StringUtils.isBlank(urlXemaBaja)) {
+            item.setXemaDesvincular(urlXemaBaja + String.valueOf(clienteDTO.getId()) + "&codContrato=new");
+        }
+
+        if (iptvActivo) {
+            item.setIptvExiste(iptvIntegrationBusiness.existsUser(new IPTVIntegrationDTO(item.getTxtTerminal())));
+            item.setIptvActivo(false);
+            if (listaServiciosIPTV != null && item.getServicios() != null) {
+                for (AbonadoServicioCCDTO as : item.getServicios()) {
+                    if (listaServiciosIPTV.contains(as.getServicio().getId())) {
+                        item.setIptvActivo(true);
+                        break;
+                    }
+                }
+            }
+        }
+
+        ParamGSDTO mostrarAtributosAbonados = paramGSBusiness.obtenerParametro(FinalParamGSEnum.MOSTRAR_ATRIBUTOS_ABONADOS);
+        if (mostrarAtributosAbonados != null && !StringUtils.isBlank(mostrarAtributosAbonados.getValor())) {
+            String[] values = StringUtils.split(StringUtils.trim(mostrarAtributosAbonados.getValor()), ",");
+            if (values != null && values.length > 0) {
+                // List<Long> idatrib = new ArrayList<Long>();
+                Map<Long, String[]> mapAttr = new HashMap<>();
+                String[] v = null;
+                for (String sid : values) {
+                    try {
+                        v = StringUtils.split(sid, "#");
+                        if (v.length > 1) {
+                            mapAttr.put(Long.parseLong(StringUtils.trim(v[0])), StringUtils.split(v[1], ";"));
+                        } else {
+                            mapAttr.put(Long.parseLong(StringUtils.trim(v[0])), new String[] {});
+                        }
+                        // idatrib.add(Long.parseLong(StringUtils.trim(sid)));
+                    } catch (Exception ex) {
+                    }
+                }
+
+                if (!mapAttr.isEmpty()) {
+                    item.setAtributos(new ArrayList<AbonadoAtributoCCDTO>());
+                    List<AbonadoAtributoCCDTO> atlist = abonadoAtributoCCBusiness.obtenerAtributosAbonado(new AbonadoAtributoCCDTO(item));
+                    String[] colores = null;
+                    for (AbonadoAtributoCCDTO a : atlist) {
+                        if (mapAttr.containsKey(a.getAtributo().getId())) {
+                            item.getAtributos().add(a);
+                            colores = mapAttr.get(a.getAtributo().getId());
+                            a.setStyleTitle("");
+                            a.setStyleValue("");
+                            if (colores != null) {
+                                switch (colores.length) {
+                                    case 1:
+                                        a.setStyleValue("color: #" + colores[0]);
+                                        break;
+                                    case 2:
+                                        a.setStyleTitle("color: #" + colores[0]);
+                                        a.setStyleValue("color: #" + colores[1]);
+                                        break;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        mostrarAtributosAbonados = null;
+
+        ParamGSDTO mostrarDescuentosTarifariosAbonado = paramGSBusiness.obtenerParametro(FinalParamGSEnum.MOSTAR_DESCUENTOS_TARIFARIOS_ABONADO);
+        if (mostrarDescuentosTarifariosAbonado != null && !StringUtils.isBlank(mostrarDescuentosTarifariosAbonado.getValor())
+                && "1".equalsIgnoreCase(StringUtils.trim(mostrarDescuentosTarifariosAbonado.getValor()))) {
+            item.setDescuentosTarifarios(abonadosCCBusiness.descuentosAbonado(item));
+        }
+        mostrarDescuentosTarifariosAbonado = null;
+
+        penalizaciones = penalizacionAbonadoCCBusiness.find(new PenalizacionAbonadoCCDTO(item.getId()));
+        if (penalizaciones != null && !penalizaciones.isEmpty()) {
+            PenalizacionAbonadoCCDTO p = penalizaciones.get(0);
+            if (UtilsEnum.instance.compararFechas(new Date(), penalizacionAbonadoCCBusiness.calcularFechaFinPenalizacion(p)) <= 0) {
+                item.setPenalizacion(p);
+                item.getPenalizacion().setCodCliente(clienteDTO.getId());
+                item.getPenalizacion().getPenalizacion()
+                        .setNumImporte(penalizacionAbonadoCCBusiness.calcularImportePenalizacion(item.getPenalizacion(), new Date()));
+            }
+        }
+
+        if (item.getFecBaja() != null) {
+            AbonadoObsCCDTO abFiltro = new AbonadoObsCCDTO();
+            abFiltro.setAbonado(new AbonadosCCDTO(item.getId()));
+            abFiltro.setCodSec(0l);
+
+            List<AbonadoObsCCDTO> listObs = abonadoObsCCBusiness.find(abFiltro);
+            if (!listObs.isEmpty()) {
+                item.setAbonadoObs(listObs.get(0));
+            }
+        }
+
+        if (item.getCodProvision() != null) {
+            if (item.getCodProvision() == ProvisionEnum.GOLIX.getValue()) {
+                AbonadoGolixCCDTO abonadoGolix = new AbonadoGolixCCDTO();
+                abonadoGolix.setAbonado(item);
+                item.setAbonadoGolix(abonadoGolixCCBusiness.findById(abonadoGolix));
+            }
+
+            if (item.getCodProvision() == ProvisionEnum.GOLIX_VOIP.getValue()) {
+                AbonadoGolixVoipCCDTO abonadoGolixVoip = new AbonadoGolixVoipCCDTO();
+                abonadoGolixVoip.setAbonado(item);
+                item.setAbonadoGolixVoip(abonadoGolixVoipCCBusiness.findById(abonadoGolixVoip));
+            }
+        }
+
+    }
+
+    private List<AbonadosCCDTO> getSubscriberByCustomer(ClienteCCDTO customer) throws RuleException, BusinessException {
+        long maxValue = DEFAULT_MAX_SUBSCRIBER;
+        final AbonadosCCDTO filterByCustomer = new AbonadosCCDTO().setClienteObject(new ClienteCCDTO(customer.getId()));
+
+        ParamGSDTO maxSubscriberForCustomer = paramGSBusiness.obtenerParametro(FinalParamGSEnum.MAX_SUBSCRIBER_4_CUSTOMER);
+
+        if (maxSubscriberForCustomer != null && !StringUtils.isBlank(maxSubscriberForCustomer.getValor())) {
+            try {
+                maxValue = Long.valueOf(maxSubscriberForCustomer.getValor().trim());
+            } catch (Exception ex) {
+                logger.error(ex.getMessage(), ex);
+            }
+        }
+
+        Long countSubscriber = abonadosCCBusiness.countSubscriberByCustomer(filterByCustomer);
+        if (countSubscriber.longValue() > maxValue) {
+            customerWithTooManySubscriber = true;
+            costeTotalCliente = null;
+            return Collections.emptyList();
+        }
+
+        return abonadosCCBusiness.find(filterByCustomer);
     }
 
     /**
@@ -1201,12 +1230,46 @@ public class ServiciosClientesBean extends BasicBean {
     }
 
     public void filtrarAbonados() {
-        servicios = new ArrayList<AbonadosSClientesDTO>();
 
-        if (list != null) {
-            for (AbonadosSClientesDTO dto : list) {
-                if (incluirRegistro(dto)) {
-                    servicios.add(dto);
+        if (customerWithTooManySubscriber && StringUtils.isNotBlank(filtro)) {
+            try {
+                String token = UtilsEnum.instance.comodinUnico(UtilsEnum.instance.settingFilter(filtro, 1));
+                AbonadosCCDTO subscriberFilter = new AbonadosCCDTO().setClienteObject(new ClienteCCDTO(clienteDTO.getId()));
+                subscriberFilter.setTxtTerminal(token);
+                subscriberFilter.setTxtAlias(token);
+                subscriberFilter.setTxtObservaciones(token);
+
+                List<AbonadosCCDTO> entityList = abonadosCCBusiness.searchByCustomerAndTxtTerminal(subscriberFilter);
+                if (entityList != null && !entityList.isEmpty()) {
+                    servicios = new ArrayList<>(entityList.size());
+                    AbonadosSClientesDTO extendsSusbscriber = null;
+                    for (AbonadosCCDTO item : entityList) {
+                        extendsSusbscriber = AbonadosSClientesDTO.of(item);
+                        servicios.add(extendsSusbscriber);
+                        loadExtraDataSubscriber(Collections.emptyList(), extendsSusbscriber);
+                    }
+                    if (entityList.size() >= IAbonadosCCBusiness.LIMIT_SEARCH_BY_CUSTOMER - 1) {
+                        FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_BY_CUSTOMER_LIMIT_SEARCH)));
+                    }
+                } else {
+                    servicios = new ArrayList<>();
+                }
+            } catch (BusinessException e) {
+                logger.error(e.getMessage(), e);
+                FacesContext.getCurrentInstance().addMessage(null,
+                        new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
+            } catch (RuleException e) {
+                logger.debug(e.getMessage(), e);
+                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+            }
+        } else {
+            servicios = new ArrayList<>();
+            if (list != null) {
+                for (AbonadosSClientesDTO dto : list) {
+                    if (incluirRegistro(dto)) {
+                        servicios.add(dto);
+                    }
                 }
             }
         }
@@ -5386,5 +5449,17 @@ public class ServiciosClientesBean extends BasicBean {
 
     public void setpTVMovilBusiness(PTVMovilBusiness pTVMovilBusiness) {
         this.pTVMovilBusiness = pTVMovilBusiness;
+    }
+
+    public boolean isCustomerWithTooManySubscriber() {
+        return customerWithTooManySubscriber;
+    }
+
+    public void setAbonadoGolixCCBusiness(IAbonadoGolixCCBusiness abonadoGolixCCBusiness) {
+        this.abonadoGolixCCBusiness = abonadoGolixCCBusiness;
+    }
+
+    public void setAbonadoGolixVoipCCBusiness(IAbonadoGolixVoipCCBusiness abonadoGolixVoipCCBusiness) {
+        this.abonadoGolixVoipCCBusiness = abonadoGolixVoipCCBusiness;
     }
 }

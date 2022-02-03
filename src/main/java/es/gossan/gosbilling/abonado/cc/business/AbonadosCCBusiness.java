@@ -38,8 +38,6 @@ import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoArticuloCCDTO;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoAtributoCCDTO;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoConsumoMinimoCCDTO;
-import es.gossan.gosbilling.abonado.cc.dto.AbonadoGolixCCDTO;
-import es.gossan.gosbilling.abonado.cc.dto.AbonadoGolixVoipCCDTO;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoLockStatus;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoPaqueteRelacionados;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoServicioCCDTO;
@@ -2983,34 +2981,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public List<AbonadosCCDTO> findServiciosClientes(AbonadosCCDTO dto) throws BusinessException {
-        try {
-            List<AbonadosCCDTO> listAbonados = getDao().find(dto);
-
-            for (AbonadosCCDTO abonadoLoop : listAbonados) {
-                if (abonadoLoop.getCodProvision() != null) {
-                    if (abonadoLoop.getCodProvision() == ProvisionEnum.GOLIX.getValue()) {
-                        AbonadoGolixCCDTO abonadoGolix = new AbonadoGolixCCDTO();
-                        abonadoGolix.setAbonado(abonadoLoop);
-                        abonadoLoop.setAbonadoGolix(abonadoGolixCCBusiness.findById(abonadoGolix));
-                    }
-
-                    if (abonadoLoop.getCodProvision() == ProvisionEnum.GOLIX_VOIP.getValue()) {
-                        AbonadoGolixVoipCCDTO abonadoGolixVoip = new AbonadoGolixVoipCCDTO();
-                        abonadoGolixVoip.setAbonado(abonadoLoop);
-                        abonadoLoop.setAbonadoGolixVoip(abonadoGolixVoipCCBusiness.findById(abonadoGolixVoip));
-                    }
-                }
-            }
-
-            return listAbonados;
-        } catch (Exception ex) {
-            throw new BusinessException(ex.getMessage(), ex);
-        }
-    }
-
-    @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public Optional<DomainDTO> obtenerDominio(AbonadosCCDTO dto) throws BusinessException {
         if (dto == null || dto.getId() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parámetro");
@@ -3059,6 +3029,19 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
         } catch (AteneaDataException e) {
             throw new RuleException(e.getMessage(), e);
+        }
+    }
+
+    @Override
+    public Long countSubscriberByCustomer(AbonadosCCDTO dto) throws BusinessException {
+        if (dto == null || dto.getCliente() == null || dto.getCliente().getId() == null) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parámetro");
+        }
+
+        try {
+            return getDao().countSubscriberByCustomer(dto);
+        } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
         }
     }
 
@@ -3145,6 +3128,24 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         Collections.sort(listServicioOriginal);
 
         return !listServiciosActuales.equals(listServicioOriginal);
+    }
+
+    @Override
+    @Transactional(rollbackFor = BusinessInternalException.class)
+    public List<AbonadosCCDTO> searchByCustomerAndTxtTerminal(AbonadosCCDTO dto) throws BusinessException {
+
+        if (dto == null || dto.getCliente() == null || dto.getCliente().getId() == null || StringUtils.isBlank(dto.getTxtTerminal())
+                || StringUtils.isBlank(dto.getTxtAlias()) || StringUtils.isBlank(dto.getTxtObservaciones())) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parámetro");
+        }
+
+        try {
+            dto.setLimiteQuery(IAbonadosCCBusiness.LIMIT_SEARCH_BY_CUSTOMER);
+            return getDao().searchByCustomerAndTxtTerminal(dto);
+        } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        }
+
     }
 
     /**
