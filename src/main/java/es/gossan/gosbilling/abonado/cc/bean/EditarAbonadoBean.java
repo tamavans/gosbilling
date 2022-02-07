@@ -234,6 +234,7 @@ public class EditarAbonadoBean extends BasicBean {
     private String go;
 
     public static final String GO_ALTA_ABONADO = "0";
+    public static final String ATENEA = "ATENEA";
 
     private boolean visibleCTO = false;
     private List<SelectItem> puertosCTO = null;
@@ -1019,10 +1020,18 @@ public class EditarAbonadoBean extends BasicBean {
             for (SistemasProvisionPRDTO item : sistemasProvision) {
                 if (item.getIndVisibleAbonado() != null && item.getIndVisibleAbonado().intValue() > 0
                         || dto.getCodProvision() != null && dto.getCodProvision().equals(item.getId().intValue())) {
+
+                    if (item.getName() != null && item.getName().equals(ATENEA)
+                            && !GosPermisosEnum.tienePermiso(GosPermisosEnum.EDITAR_ABONADO_ATENEA)) {
+                        continue;
+                    }
+
                     selectedProvisions.add(new SelectItem(item.getId(), item.getName()));
+
                 }
             }
         }
+
         return selectedProvisions;
     }
 
