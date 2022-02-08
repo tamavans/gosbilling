@@ -308,6 +308,15 @@ div.noBorder div {
     font-size: 1em;
 }
 
+.pmenuFullWidthItem {
+	min-width: 12.5em;
+	width: auto;
+}
+
+.pmenuFullWidthItem .ui-menuitem-link {
+	width: auto;
+}
+
 /* ######################### NUMERICO ############################  */
 .texto_numerico {
     text-align: right;

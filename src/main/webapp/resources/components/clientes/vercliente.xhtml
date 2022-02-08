@@ -706,7 +706,8 @@
                     <f:subview id="mcliImpresion" rendered="#{not empty cc.attrs.menucliente and sec:areAllGranted('MOSTRAR_IMPRESION_CLIENTE')}">
                         <p:menuButton  model="#{cc.attrs.menucliente}" 
                                    value="${msg['es.gossan.gosbilling.cc.vi.ordenes.command.opciones.impresion']}" 
-                                   style="float: right; margin-left: 10px" />
+                                   style="float: right; margin-left: 10px"
+                                   menuStyleClass="pmenuFullWidthItem" />
                     </f:subview>
                 </h:panelGroup>
                      
