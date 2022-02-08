@@ -264,6 +264,7 @@
         <property name="clienteCCBusiness"                  ref="clienteCCBusiness"/>
         <property name="abonadosCCBusiness"                 ref="abonadosCCBusiness"/>
         <property name="abonadoGolixCCBusiness"             ref="abonadoGolixCCBusiness"/>
+        <property name="abonadoGolixVoipCCBusiness"         ref="abonadoGolixVoipCCBusiness"/>
         <property name="incidenciasSPBusiness"              ref="incidenciasSPBusiness"/>
         <property name="viewFacturaBIBusiness"              ref="viewFacturaBIBusiness"/>
         <property name="motivosOperGEBusiness"              ref="motivosOperGEBusiness"/>
