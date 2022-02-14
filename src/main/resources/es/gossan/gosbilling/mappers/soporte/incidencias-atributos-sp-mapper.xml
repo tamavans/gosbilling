@@ -85,7 +85,7 @@
               INNER JOIN SP_INCIDENCIAS_ATRIBUTOS_MAST M ON (M.COD_ATRIBUTO_INCIDENCIA = IA.COD_ATRIBUTO_INCIDENCIA)
         <where>
             <if test="incidencia != null and incidencia.id != null">
-                IA.COD_INCIDENCIA like #{incidencia.id}
+                IA.COD_INCIDENCIA = #{incidencia.id}
             </if>
             <if test="atributo != null and atributo.id != null">
                 AND IA.COD_ATRIBUTO_INCIDENCIA = #{atributo.id}
