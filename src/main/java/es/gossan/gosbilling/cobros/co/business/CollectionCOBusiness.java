@@ -1371,10 +1371,9 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
             if (list != null && !list.isEmpty()) {
                 for (IntroCarteraCODTO item : list) {
 
-                    if (codigoTrabajosIncidenciaCerrar != null) {
-                        IncidenciasPasosSPDTO incidenciasPasos = incidenciasPasosSPBusiness
-                                .findById(new IncidenciasPasosSPDTO(item.getCodIncidencia()));
+                    IncidenciasPasosSPDTO incidenciasPasos = incidenciasPasosSPBusiness.findById(new IncidenciasPasosSPDTO(item.getCodIncidencia()));
 
+                    if (codigoTrabajosIncidenciaCerrar != null) {
                         if (incidenciasPasos.getEstado().getId() == EstadosSPEnum.FINAL.getValue()//
                                 || !Arrays.asList(UtilsEnum.instance.tokenizer(codigoTrabajosIncidenciaCerrar))
                                         .contains(incidenciasPasos.getTrabajo().getId().toString())) {
@@ -1382,7 +1381,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                         }
                     }
 
-                    incidenciasPasosSPBusiness.avanzarIncidencia(new IncidenciasPasosSPDTO(item.getCodIncidencia()));
+                    incidenciasPasosSPBusiness.avanzarIncidencia(incidenciasPasos);
                 }
             }
         }
