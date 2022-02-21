@@ -251,33 +251,24 @@
                             actionListener="#{viewFacturasClienteBean.generarFacturaSimulada}" 
                             disabled="#{empty viewFacturasClienteBean.codPeriodo}"
                             rendered="#{sec:areAnyGranted('FACTURA_SIMULADA, EDITAR_FACTURA') 
-                                            and  (not viewFacturasClienteBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') )
-                                            and empty viewFacturasClienteBean.periodos}"
+                                            and (not viewFacturasClienteBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') )
+                                            and (empty viewFacturasClienteBean.periodos or viewFacturasClienteBean.periodos.size() == 1)}"
                             icon="ui-icon-suitcase" styleClass="separartor_10" 
                             update=":messages, :growl, @form" />
                             
                         <p:commandButton value="${msg['es.gossan.gosbilling.bi.factura.cliente.acciones.simular.factura.ciclica']}"
                             onclick="PF('popupGenerarFacturaSimulada').show();" 
                             rendered="#{sec:areAnyGranted('FACTURA_SIMULADA, EDITAR_FACTURA') 
-                                            and  (not viewFacturasClienteBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') )
-                                            and not empty viewFacturasClienteBean.periodos}"
+                                            and (not viewFacturasClienteBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') )
+                                            and (not empty viewFacturasClienteBean.periodos and viewFacturasClienteBean.periodos.size() > 1)}"
                             icon="ui-icon-suitcase" styleClass="separartor_10" 
                             update=":messages, :growl" />
-                        
-                        <p:commandButton value="${msg['es.gossan.gosbilling.bi.factura.cliente.acciones.factura.ciclica']}"
-                            actionListener="#{viewFacturasClienteBean.generarFactura}" 
-                            disabled="#{empty viewFacturasClienteBean.codPeriodo}"
-                            rendered="#{sec:areAnyGranted('FACTURA_REAL, EDITAR_FACTURA') 
-                                            and  (not viewFacturasClienteBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') )
-                                            and empty viewFacturasClienteBean.periodos}"
-                            icon="ui-icon-suitcase" styleClass="separartor_10" 
-                            update=":messages, :growl, @form" />
                             
                         <p:commandButton value="${msg['es.gossan.gosbilling.bi.factura.cliente.acciones.factura.ciclica']}"
-                            onclick="PF('popupGenerarFactura').show();" 
+                            onclick="PF('popupGenerarFactura').show();"
+							disabled="#{empty viewFacturasClienteBean.periodos}"
                             rendered="#{sec:areAnyGranted('FACTURA_REAL, EDITAR_FACTURA') 
-                                            and  (not viewFacturasClienteBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') )
-                                            and not empty viewFacturasClienteBean.periodos}"
+                                            and (not viewFacturasClienteBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') )}"
                             icon="ui-icon-suitcase" styleClass="separartor_10" 
                             update=":messages, :growl" />
                         

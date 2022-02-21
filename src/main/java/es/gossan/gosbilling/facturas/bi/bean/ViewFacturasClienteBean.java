@@ -150,16 +150,14 @@ public class ViewFacturasClienteBean extends BasicBean {
                 if (plist != null && !plist.isEmpty()) {
                     if (plist.size() == 1) {
                         codPeriodo = plist.get(0).getId();
-                        periodos = null;
-                    } else {
-                        SimpleDateFormat sdf = new SimpleDateFormat(UtilsEnum.instance.DATE_FORMAT);
-                        codPeriodo = null;
-                        periodos = new ArrayList<SelectItem>();
-                        for (PeriodosBIDTO p : plist) {
-                            periodos.add(new SelectItem(p.getId(),
-                                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CARGOS_EXTRA_CICLOS_PERIODOS,
-                                            String.valueOf(p.getCodCiclo()), sdf.format(p.getFecDesde()), sdf.format(p.getFecHasta()))));
-                        }
+                    }
+
+                    SimpleDateFormat sdf = new SimpleDateFormat(UtilsEnum.instance.DATE_FORMAT);
+                    periodos = new ArrayList<>();
+                    for (PeriodosBIDTO p : plist) {
+                        periodos.add(new SelectItem(p.getId(),
+                                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CARGOS_EXTRA_CICLOS_PERIODOS,
+                                        String.valueOf(p.getCodCiclo()), sdf.format(p.getFecDesde()), sdf.format(p.getFecHasta()))));
                     }
                 }
                 urlFile = "";
