@@ -640,7 +640,7 @@ public class ViewFacturasClienteBean extends BasicBean {
         } else {
             // La contraseña indicada es incorrecta
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
-                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SERVICE_ERROR_ELIMINAR)));
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_INCORRECT_PASSWORD)));
         }
         return outcome;
     }
@@ -800,7 +800,14 @@ public class ViewFacturasClienteBean extends BasicBean {
 
     public void generarFactura(ActionEvent evt) {
         try {
-            facturar(false);
+            if (!StringUtils.isBlank(passwdConfirmacion) && StringUtils.equals(JSFUtils.instance.getUser().getDigestPasswd(),
+                    DigestUtilsEnum.instance.getStringMessageDigest(passwdConfirmacion, AlgorithmDigest.SHA1))) {
+                facturar(false);
+            } else {
+                // La contraseña indicada es incorrecta
+                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_INCORRECT_PASSWORD)));
+            }
         } catch (BusinessException e) {
             list = null;
             logger.error(e.getMessage(), e);
@@ -816,11 +823,11 @@ public class ViewFacturasClienteBean extends BasicBean {
     private void facturar(boolean simulacion) throws BusinessException, RuleException {
         StringBuilder params = new StringBuilder();
 
-        params.append("-f").append(codPeriodo);
-        params.append("-c").append(cliente.getId());
+        params.append(" -f").append(codPeriodo);
+        params.append(" -c").append(cliente.getId());
 
         if (simulacion)
-            params.append("-s1");
+            params.append(" -s1");
 
         if (this.sshBusiness.ejecutarComando(FinalParamGSEnum.BI_CLIENTESTART, params.toString()) == 0) {
             ViewFacturaBIDTO dto = new ViewFacturaBIDTO();

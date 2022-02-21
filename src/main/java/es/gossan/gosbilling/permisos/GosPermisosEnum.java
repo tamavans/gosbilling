@@ -70,7 +70,9 @@ public enum GosPermisosEnum {
 
     CONSULTA_FACTURA("Permite acceder a las facturas del cliente, pero permite su modificación", "FACTURACION"),
 
-    FACTURA_SIMULADA("Permite generar factura simulada", "FACTURACION"),
+    FACTURA_SIMULADA("Permite generar una factura simulada desde la pantalla del cliente", "FACTURACION"),
+
+    FACTURA_REAL("Permite generar factura real desde la pantalla del cliente", "FACTURACION"),
 
     ELIMINAR_FACTURA("Permite eliminar una factura", "FACTURACION"),
 

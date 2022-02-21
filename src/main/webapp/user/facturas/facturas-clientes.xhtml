@@ -267,7 +267,7 @@
                         <p:commandButton value="${msg['es.gossan.gosbilling.bi.factura.cliente.acciones.factura.ciclica']}"
                             actionListener="#{viewFacturasClienteBean.generarFactura}" 
                             disabled="#{empty viewFacturasClienteBean.codPeriodo}"
-                            rendered="#{sec:areAnyGranted('FACTURA_SIMULADA, EDITAR_FACTURA') 
+                            rendered="#{sec:areAnyGranted('FACTURA_REAL, EDITAR_FACTURA') 
                                             and  (not viewFacturasClienteBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') )
                                             and empty viewFacturasClienteBean.periodos}"
                             icon="ui-icon-suitcase" styleClass="separartor_10" 
@@ -275,7 +275,7 @@
                             
                         <p:commandButton value="${msg['es.gossan.gosbilling.bi.factura.cliente.acciones.factura.ciclica']}"
                             onclick="PF('popupGenerarFactura').show();" 
-                            rendered="#{sec:areAnyGranted('FACTURA_SIMULADA, EDITAR_FACTURA') 
+                            rendered="#{sec:areAnyGranted('FACTURA_REAL, EDITAR_FACTURA') 
                                             and  (not viewFacturasClienteBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') )
                                             and not empty viewFacturasClienteBean.periodos}"
                             icon="ui-icon-suitcase" styleClass="separartor_10" 
@@ -301,7 +301,9 @@
 					selectCodPeriodo="#{viewFacturasClienteBean.codPeriodo}"
         			msg="${msg['es.gossan.gosbilling.bi.factura.cliente.acciones.simular.factura.ciclica']}"
 	        		update=":messages, :growl, :viewFacturasClientesNodoRaiz:listFormAbono"
-	        		execute="#{viewFacturasClienteBean.generarFacturaSimulada}" />
+	        		execute="#{viewFacturasClienteBean.generarFacturaSimulada}"
+	        		requiredPasswdConfirmacion="false"
+	        	/>
             </h:panelGroup>
             
             <h:panelGroup layout="block">
@@ -311,7 +313,10 @@
 					selectCodPeriodo="#{viewFacturasClienteBean.codPeriodo}"
         			msg="${msg['es.gossan.gosbilling.bi.factura.cliente.acciones.factura.ciclica']}"
 	        		update=":messages, :growl, :viewFacturasClientesNodoRaiz:listFormAbono"
-	        		execute="#{viewFacturasClienteBean.generarFactura}" />
+	        		execute="#{viewFacturasClienteBean.generarFactura}"
+	        		requiredPasswdConfirmacion="true"
+	        		passwdConfirmacion="#{viewFacturasClienteBean.passwdConfirmacion}"
+	        	/>
             </h:panelGroup>
             
             <h:panelGroup layout="block" id="popupEnvio">

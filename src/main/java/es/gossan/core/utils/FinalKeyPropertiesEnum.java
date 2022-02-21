@@ -59,6 +59,8 @@ public final class FinalKeyPropertiesEnum {
 
     public static final String MESSAGE_GENERIC_VAL_SELECT = "es.gossan.core.generic.messages.valid.seleccion";
 
+    public static final String MESSAGE_GENERIC_INCORRECT_PASSWORD = "es.gossan.core.generic.incorrect.password";
+
     /**
      * GENERIC MESSAGES
      */
@@ -416,7 +418,6 @@ public final class FinalKeyPropertiesEnum {
 
     /** SERVICIOS CLIENTES */
     public static final String MESSAGE_CLIENTE_SERVICE_FAIL_LOAD = "es.gossan.gosbilling.cc.clientes.servicios.validacion.carga";
-    public static final String MESSAGE_CLIENTE_SERVICE_ERROR_ELIMINAR = "es.gossan.gosbilling.cc.clientes.servicios.eliminar.error.pass";
     public static final String MESSAGE_CLIENTE_SERVICE_SUCESS_ELIMINAR = "es.gossan.gosbilling.cc.clientes.servicios.eliminar.succcess";
     public static final String MESSAGE_CLIENTE_SERVICE_SUCESS_ELIMINAR_ABONADO = "es.gossan.gosbilling.cc.clientes.servicios.eliminar.abonado.succcess";
     public static final String MESSAGE_CLIENTE_SERVICE_SUCESS_BAJA_LOGICA = "es.gossan.gosbilling.cc.clientes.servicios.baja_logica.succcess";
