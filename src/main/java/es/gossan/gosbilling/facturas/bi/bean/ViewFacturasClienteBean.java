@@ -258,31 +258,6 @@ public class ViewFacturasClienteBean extends BasicBean {
         }
     }
 
-    public void simularFactura(ActionEvent evt) {
-
-        try {
-            int error = this.sshBusiness.ejecutarComando(FinalParamGSEnum.BI_CLIENTESTART,
-                    new String[] { "-f" + String.valueOf(codPeriodo), "-c" + String.valueOf(cliente.getId()), "-s1" });
-            if (error == 0) {
-                ViewFacturaBIDTO dto = null;
-                dto = new ViewFacturaBIDTO();
-                dto.setCodCliente(cliente.getId());
-                list = viewFacturaBIBusiness.findFacturasByCliente(dto);
-                selected = null;
-                JSFUtils.instance.addResponseParam(FinalResponseParamEnum.SUCCESS, true);
-            }
-        } catch (BusinessException e) {
-            list = null;
-            logger.error(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
-        } catch (RuleException e) {
-            list = null;
-            logger.debug(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
-        }
-    }
-
     /**
      * redirección generica para las acciones secundarias.
      * 
@@ -806,6 +781,54 @@ public class ViewFacturasClienteBean extends BasicBean {
         }
 
         outcome = null;
+    }
+
+    public void generarFacturaSimulada(ActionEvent evt) {
+        try {
+            facturar(true);
+        } catch (BusinessException e) {
+            list = null;
+            logger.error(e.getMessage(), e);
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
+        } catch (RuleException e) {
+            list = null;
+            logger.debug(e.getMessage(), e);
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+        }
+    }
+
+    public void generarFactura(ActionEvent evt) {
+        try {
+            facturar(false);
+        } catch (BusinessException e) {
+            list = null;
+            logger.error(e.getMessage(), e);
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
+        } catch (RuleException e) {
+            list = null;
+            logger.debug(e.getMessage(), e);
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+        }
+    }
+
+    private void facturar(boolean simulacion) throws BusinessException, RuleException {
+        StringBuilder params = new StringBuilder();
+
+        params.append("-f").append(codPeriodo);
+        params.append("-c").append(cliente.getId());
+
+        if (simulacion)
+            params.append("-s1");
+
+        if (this.sshBusiness.ejecutarComando(FinalParamGSEnum.BI_CLIENTESTART, params.toString()) == 0) {
+            ViewFacturaBIDTO dto = new ViewFacturaBIDTO();
+            dto.setCodCliente(cliente.getId());
+            list = viewFacturaBIBusiness.findFacturasByCliente(dto);
+            selected = null;
+            JSFUtils.instance.addResponseParam(FinalResponseParamEnum.SUCCESS, true);
+        }
     }
 
     /**
