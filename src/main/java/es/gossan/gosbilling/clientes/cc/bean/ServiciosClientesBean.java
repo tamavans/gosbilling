@@ -716,7 +716,8 @@ public class ServiciosClientesBean extends BasicBean {
                                             || !StringUtils.isBlank(xemaActivo) //
                                             || seaFileActivo //
                                             || !StringUtils.isBlank(tvplusActivo) //
-                                            || provisionStatus.isActive(ProvisionEnum.GOLIX)))//
+                                            || provisionStatus.isActive(ProvisionEnum.GOLIX)//
+                                            || provisionStatus.isActive(ProvisionEnum.PTV_MOVIL))) //
                                     // sincronizar siempre
                                     || sageActivo //
                                     || Boolean.TRUE.equals(clienteDTO.getActiveFelix()) //
@@ -1495,7 +1496,8 @@ public class ServiciosClientesBean extends BasicBean {
                         || krillActivo //
                         || !StringUtils.isBlank(tvplusActivo) //
                         || mmActive //
-                        || provisionStatus.isActive(ProvisionEnum.GOLIX))) {
+                        || provisionStatus.isActive(ProvisionEnum.GOLIX) //
+                        || provisionStatus.isActive(ProvisionEnum.PTV_MOVIL))) {
 
             RadiusDTO rdto = null;
             Map<String, ProductPackageGroupDTO> cachep = new HashMap<>();
