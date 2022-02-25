@@ -11,12 +11,10 @@ import javax.faces.application.FacesMessage;
 import javax.faces.component.UIComponent;
 import javax.faces.context.FacesContext;
 import javax.faces.event.ActionEvent;
-import javax.faces.event.AjaxBehaviorEvent;
 import javax.faces.model.SelectItem;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
-import org.primefaces.component.autocomplete.AutoComplete;
 
 import es.gossan.core.bean.BasicBean;
 import es.gossan.core.business.exception.BusinessException;
@@ -300,7 +298,7 @@ public class ManagerArticuloAbonado extends BasicBean {
         if (list != null && !list.isEmpty()) {
             for (AbonadoArticuloCCDTO item : list) {
                 item.setRefArticulo(StringUtils.trim(item.getRefArticulo()));
-                if (item.isStock() && cache.containsKey(item.getArticulo().getId())) {
+                if (cache.containsKey(item.getArticulo().getId())) {
                     equiposlibres = cache.get(item.getArticulo().getId());
 
                     if (equiposlibres != null && !equiposlibres.isEmpty()) {
@@ -311,38 +309,6 @@ public class ManagerArticuloAbonado extends BasicBean {
                             }
                         }
                     }
-                }
-            }
-        }
-    }
-
-    public void comprobarAviso(AjaxBehaviorEvent evt) {
-        boolean encontrado = false;
-        List<SelectItem> equiposlibres = null;
-        String newValue = (String) ((AutoComplete) evt.getSource()).getValue();
-        FacesContext context = FacesContext.getCurrentInstance();
-        AbonadoArticuloCCDTO abonadoArticulo = (AbonadoArticuloCCDTO) UIComponent.getCurrentComponent(context).getAttributes().get("item");
-
-        if (abonadoArticulo != null && abonadoArticulo.getArticulo() != null && abonadoArticulo.getArticulo().getNumAtributos() != null
-                && abonadoArticulo.getArticulo().getNumAtributos() > 0) {
-            equiposlibres = abonadoArticulo.getValuesRefs();
-
-            if (newValue != null) {
-                if (equiposlibres != null && !equiposlibres.isEmpty()) {
-                    for (SelectItem stock : equiposlibres) {
-                        if (StringUtils.equals((String) stock.getValue(), newValue)) {
-                            encontrado = true;
-                            break;
-                        }
-                    }
-                }
-
-                if (!encontrado) {
-                    abonadoArticulo.setStock(false);
-                    FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
-                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_AVISO_VALIDAR)));
-                } else {
-                    abonadoArticulo.setStock(true);
                 }
             }
         }

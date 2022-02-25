@@ -77,11 +77,10 @@
                                 maxlength="100"
                                 completeMethod="#{managerArticuloAbonado.completeRefArticulo}"
 								rendered="#{    (empty item.id or not item.enstock)
-                                            and (not empty item.articulo.numAtributos and item.articulo.numAtributos ge 1 )}">
+                                            and (not empty item.articulo.numAtributos and item.articulo.numAtributos ge 1 )}"
+                                forceSelection="true">
                                 
                                 <f:attribute name="item" value="#{item}" />
-                                
-                                <p:ajax event="change" listener="#{managerArticuloAbonado.comprobarAviso}" global="false"/> 
                             </p:autoComplete>
                              
                             <p:selectOneMenu value="#{item.codAlmacen}" effect="fold"  styleClass="width_max_170_combo"

@@ -64,11 +64,6 @@ public class AbonadoArticuloCCDTO extends BasicDTO {
     private transient boolean baja;
 
     /**
-     * indica si el articulo pertenece al stock, por defecto true.
-     */
-    private transient boolean stock;
-
-    /**
      * marca un equipo para desintalarlo, tiene efecto sobre la persistencia desvinculando al abonado del equipo.
      */
     private transient boolean marcaDesinstalar;
@@ -81,7 +76,6 @@ public class AbonadoArticuloCCDTO extends BasicDTO {
 
     public AbonadoArticuloCCDTO() {
         baja = false;
-        stock = true;
         marcaDesinstalar = false;
         deshabilitado = false;
         cargosExtra = new CargosBIDTO();
@@ -372,21 +366,6 @@ public class AbonadoArticuloCCDTO extends BasicDTO {
      */
     public void setErasable(boolean erasable) {
         this.erasable = erasable;
-    }
-
-    /**
-     * @return the stock
-     */
-    public boolean isStock() {
-        return stock;
-    }
-
-    /**
-     * @param stock
-     *            the stock to set
-     */
-    public void setStock(boolean stock) {
-        this.stock = stock;
     }
 
     /**
