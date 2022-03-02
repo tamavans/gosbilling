@@ -2521,7 +2521,7 @@ public class ServiciosClientesBean extends BasicBean {
                 ppg.setId(abonado.getFelixURLPPG());
                 this.aleaBusiness.desactivarONT(clienteDTO, ppg);
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
-                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SERVICE_ABONADO_DESINSTALAR)));
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_SUCCESS)));
                 abonado.setOntActiva(Boolean.FALSE);
             } catch (BusinessException e) {
                 logger.error(e.getMessage(), e);
@@ -2540,7 +2540,7 @@ public class ServiciosClientesBean extends BasicBean {
                 ppg.setId(abonado.getFelixURLPPG());
                 this.aleaBusiness.activarONT(clienteDTO, ppg);
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
-                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SERVICE_ABONADO_DESINSTALAR)));
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_SUCCESS)));
                 abonado.setOntActiva(Boolean.TRUE);
             } catch (BusinessException e) {
                 abonado.setObservaciones(new ArrayList<AbonadoObsCCDTO>());
