@@ -3147,10 +3147,24 @@ public class ServiciosClientesBean extends BasicBean {
         return valido;
     }
 
-    private Date obtenerFechaLimite(int dias) {
+    private Date obtenerFechaLimite(int diaLimitador) {
+        Date fechaLimite = null;
+        LocalDate fechaActual = LocalDate.now();
         Calendar c = Calendar.getInstance();
-        c.add(Calendar.DATE, -dias);
-        return c.getTime();
+        c.set(Calendar.DAY_OF_MONTH, 1);
+        c.set(Calendar.HOUR_OF_DAY, 0);
+        c.set(Calendar.MINUTE, 0);
+        c.set(Calendar.SECOND, 0);
+        c.set(Calendar.MILLISECOND, 0);
+
+        if (fechaActual.getDayOfMonth() < diaLimitador) {
+            c.add(Calendar.MONTH, -1);
+
+        }
+
+        fechaLimite = c.getTime();
+
+        return fechaLimite;
     }
 
     private boolean abonadoConHijosActivos(AbonadosCCDTO rootSubscriber, StringBuilder abonadosAsociados) {

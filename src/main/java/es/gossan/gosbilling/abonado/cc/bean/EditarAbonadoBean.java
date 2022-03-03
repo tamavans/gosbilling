@@ -3,6 +3,7 @@ package es.gossan.gosbilling.abonado.cc.bean;
 import java.io.IOException;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
@@ -1430,6 +1431,77 @@ public class EditarAbonadoBean extends BasicBean {
                                 UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_VALIDAR_DIRECCION_INSTALACION)));
                     } else {
                         boolean valid = true;
+
+                        if (alta || (!alta && fecInstalacionOriginal == null)) {
+
+                            ParamGSDTO paramLimitador = null;
+
+                            try {
+
+                                paramLimitador = paramGSBusiness.obtenerParametro(FinalParamGSEnum.LIMITADOR_DIAS_ALTA_ABONADO);
+
+                                if (paramLimitador != null && !StringUtils.isBlank(paramLimitador.getValor())) {
+
+                                    Date fechaLimite = obtenerFechaLimite(Integer.parseInt(paramLimitador.getValor()));
+
+                                    if (dto.getFecInstalacion() != null && dto.getFecInstalacion().before(fechaLimite)) {
+
+                                        valid = false;
+                                        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+                                        FacesContext.getCurrentInstance().addMessage(null,
+                                                new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                                                        UtilsMessagesEnum.instance.getMessage(
+                                                                FinalKeyPropertiesEnum.MESSAGE_ABONADO_VALIDAR_FEC_BAJA_LIMITADOR_DIAS,
+                                                                sdf.format(dto.getFecInstalacion()))));
+
+                                    }
+
+                                }
+
+                            } catch (BusinessException e) {
+                                logger.error(e.getMessage(), e);
+                                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
+                                        UtilsMessagesEnum.instance.getError(e.getMessage())));
+                            }
+
+                        }
+
+                        if (!alta && showHistoryBtn) {
+
+                            Date fechaVerificar = dto.isHistorico() ? dto.getFechaOperacion() : dto.getFecDesde();
+
+                            ParamGSDTO paramLimitador = null;
+
+                            try {
+
+                                paramLimitador = paramGSBusiness.obtenerParametro(FinalParamGSEnum.LIMITADOR_DIAS_ALTA_ABONADO);
+
+                                if (paramLimitador != null && !StringUtils.isBlank(paramLimitador.getValor())) {
+
+                                    Date fechaLimite = obtenerFechaLimite(Integer.parseInt(paramLimitador.getValor()));
+
+                                    if (fechaVerificar != null && fechaVerificar.before(fechaLimite)) {
+
+                                        valid = false;
+                                        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+                                        FacesContext.getCurrentInstance().addMessage(null,
+                                                new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                                                        UtilsMessagesEnum.instance.getMessage(
+                                                                FinalKeyPropertiesEnum.MESSAGE_ABONADO_VALIDAR_FEC_BAJA_LIMITADOR_DIAS,
+                                                                sdf.format(fechaVerificar))));
+
+                                    }
+
+                                }
+
+                            } catch (BusinessException e) {
+                                logger.error(e.getMessage(), e);
+                                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
+                                        UtilsMessagesEnum.instance.getError(e.getMessage())));
+                            }
+
+                        }
+
                         if (!alta && dto.isHistorico()) {
                             if (dto.getFechaOperacion() == null) {
                                 valid = false;
@@ -1450,36 +1522,6 @@ public class EditarAbonadoBean extends BasicBean {
                                     FacesContext.getCurrentInstance().addMessage(null,
                                             new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
                                                     .getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_FEC_OPERACION_VALOR, sdf.format(dateDesde))));
-                                }
-
-                                ParamGSDTO paramLimitador = null;
-
-                                try {
-
-                                    paramLimitador = paramGSBusiness.obtenerParametro(FinalParamGSEnum.LIMITADOR_DIAS_ALTA_ABONADO);
-
-                                    if (paramLimitador != null && !StringUtils.isBlank(paramLimitador.getValor())) {
-
-                                        Date fechaLimite = obtenerFechaLimite(Integer.parseInt(paramLimitador.getValor()));
-
-                                        if (dto.getFecInstalacion() != null && dto.getFecInstalacion().before(fechaLimite)) {
-
-                                            valid = false;
-                                            SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
-                                            FacesContext.getCurrentInstance().addMessage(null,
-                                                    new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
-                                                            UtilsMessagesEnum.instance.getMessage(
-                                                                    FinalKeyPropertiesEnum.MESSAGE_ABONADO_VALIDAR_FEC_BAJA_LIMITADOR_DIAS,
-                                                                    sdf.format(dto.getFecInstalacion()))));
-
-                                        }
-
-                                    }
-
-                                } catch (BusinessException e) {
-                                    logger.error(e.getMessage(), e);
-                                    FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR,
-                                            StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
                                 }
 
                             }
@@ -3024,10 +3066,24 @@ public class EditarAbonadoBean extends BasicBean {
         this.listFather = listFather;
     }
 
-    private Date obtenerFechaLimite(int dias) {
+    private Date obtenerFechaLimite(int diaLimitador) {
+        Date fechaLimite = null;
+        LocalDate fechaActual = LocalDate.now();
         Calendar c = Calendar.getInstance();
-        c.add(Calendar.DATE, -dias);
-        return c.getTime();
+        c.set(Calendar.DAY_OF_MONTH, 1);
+        c.set(Calendar.HOUR_OF_DAY, 0);
+        c.set(Calendar.MINUTE, 0);
+        c.set(Calendar.SECOND, 0);
+        c.set(Calendar.MILLISECOND, 0);
+
+        if (fechaActual.getDayOfMonth() < diaLimitador) {
+            c.add(Calendar.MONTH, -1);
+
+        }
+
+        fechaLimite = c.getTime();
+
+        return fechaLimite;
     }
 
 }
