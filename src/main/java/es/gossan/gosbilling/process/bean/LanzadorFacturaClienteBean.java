@@ -294,8 +294,9 @@ public class LanzadorFacturaClienteBean extends BasicBean {
                                 numFacturasExistentes = facturaBIBusiness.facturasProcesadas(dto);
                             }
 
+                            int orden = 0;
                             for (RangoCliente rangoCliente : generarRangosClienteMultiProceso(clienteDesde, clienteHasta)) {
-                                lanzarFacturacion(rangoCliente.getCodClienteDesde(), rangoCliente.getCodClienteHasta());
+                                lanzarFacturacion(rangoCliente.getCodClienteDesde(), rangoCliente.getCodClienteHasta(), orden++);
                             }
 
                         } else {
@@ -519,7 +520,7 @@ public class LanzadorFacturaClienteBean extends BasicBean {
         return null;
     }
 
-    private void lanzarFacturacion(Long clienteDesde, Long clienteHasta) {
+    private void lanzarFacturacion(Long clienteDesde, Long clienteHasta, int orden) {
 
         FacturaBIDTO factura = new FacturaBIDTO();
         factura.setCodPeriodo(codPeriodo);
@@ -543,15 +544,15 @@ public class LanzadorFacturaClienteBean extends BasicBean {
             @Override
             public void run() {
                 try {
+                    // Se realiza una pausa proporcional el orden de ejecución para que en la facturación multiproceso hacer una pausa entre cada
+                    // rango de clientes.
+                    UtilsEnum.instance.sleep(orden * 5000l);
+
                     facturaBIBusiness.facturacionCiclicaMultiProceso(factura, simulacion);
 
                     // Establecemos aquí la pausa para permitir que el pool de la pantalla se pueda ejecutar. Cuando el facturado se ejecuta muy
                     // rápido no le da tiempo a ejecutarse
-                    try {
-                        Thread.sleep(3000);
-                    } catch (Exception ex) {
-                        logger.error(ex.getMessage(), ex);
-                    }
+                    UtilsEnum.instance.sleep(3000);
 
                 } catch (Exception ex) {
                     logger.error(ex.getMessage(), ex);

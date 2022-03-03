@@ -684,4 +684,12 @@ public enum UtilsEnum {
         }
         return false;
     }
+
+    public void sleep(long millis) {
+        try {
+            Thread.sleep(millis);
+        } catch (Exception ex) {
+
+        }
+    }
 }
