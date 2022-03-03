@@ -1,0 +1,80 @@
+<ui:composition template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:sec="http://www.springframework.org/security/tags">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+        <div class="contenido_principal">
+            <h2>${msg['es.gossan.gosbilling.mk.paquete.penalizacion.title']}</h2>
+            
+            <p:growl id="growl" showDetail="true" life="3000" showSummary="false" />
+
+            <h:panelGroup layout="block">
+                <h:form id="formTableOperations">
+                    <p:dataTable
+						value="#{paquetePenalizacionBean.list}"
+                    	var="item"
+						emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"
+						filteredValue="#{editarPlanTarifBean.filteredItems}"
+						widgetVar="paquetePenalizacionTable"
+						paginator="true"
+						rows="25"
+						rowsPerPageTemplate="25,50,75,100"
+						paginatorPosition="bottom"
+                        paginatorTemplate="{CurrentPageReport}  {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                        currentPageReportTemplate="{currentPage}/{totalPages}"
+                        paginatorAlwaysVisible="false">
+						
+						<p:column
+							headerText="#{msg['es.gossan.gosbilling.mk.paquete.penalizacion.field.paquete']}"
+							sortBy="#{item.name}"
+							filterBy="#{item.name}"
+							filterMatchMode="contains" >
+							<h:outputText value="#{item.name}" />
+						</p:column>
+						
+						<p:column
+							headerText="#{msg['es.gossan.gosbilling.mk.paquete.penalizacion.field.paquete.visible']}"
+							sortBy="#{item.bMostrar}"
+							filterBy="#{item.bMostrar}"
+							filterMatchMode="exact" >
+							
+							<f:facet name="filter">
+								<p:selectOneMenu onchange="PF('paquetePenalizacionTable').filter()" styleClass="custom-filter">
+									<f:selectItem itemLabel="#{msg['es.gossan.core.generic.select.one']}" itemValue="" noSelectionOption="true" />
+									<f:selectItem itemLabel="#{msg['es.gossan.core.generic.si']}" itemValue="true" />
+									<f:selectItem itemLabel="#{msg['es.gossan.core.generic.no']}" itemValue="false" />
+								</p:selectOneMenu>
+							</f:facet>
+							
+							<h:outputText rendered="#{item.bMostrar}" value="#{msg['es.gossan.core.generic.si']}" />
+							<h:outputText rendered="#{not item.bMostrar}" value="#{msg['es.gossan.core.generic.no']}" />
+						</p:column>
+						
+						<p:column headerText="#{msg['es.gossan.gosbilling.mk.paquete.penalizacion.field.penalizacion']}" style="text-align: center;">
+							<p:selectOneMenu value="#{item.penalizacion.id}" style="width: calc(100% - 40px)">
+								<f:selectItem itemLabel="" itemValue="" />
+								<f:selectItems value="#{paquetePenalizacionBean.penalizaciones}"  var="ele" itemLabel="#{ele.name}" itemValue="#{ele.id}"/> 
+								<p:ajax event="change" process="@this" />
+                            </p:selectOneMenu>
+						</p:column>
+                    </p:dataTable>   
+
+					<h:panelGroup layout="block" style="width: 100%;">
+                        <h:panelGroup layout="block" styleClass="botonera">
+                            <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}"
+                                    actionListener="#{paquetePenalizacionBean.guardar()}"
+                                    process="@form" 
+                                    update=":formTableOperations, :growl"
+                                    icon="ui-icon-plus" />
+                        </h:panelGroup>
+                    </h:panelGroup>
+                </h:form>
+            </h:panelGroup>
+        </div>
+    </ui:define>
+</ui:composition>

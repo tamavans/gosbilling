@@ -5,6 +5,7 @@ import java.util.List;
 
 import es.gossan.core.dto.BasicDTO;
 import es.gossan.core.user.bean.DomainDTO;
+import es.gossan.gosbilling.abonado.cc.dto.PenalizacionCCDTO;
 import es.gossan.gosbilling.ge.dto.ProductoGEDTO;
 
 public class PaquetesMKDTO extends BasicDTO {
@@ -37,6 +38,7 @@ public class PaquetesMKDTO extends BasicDTO {
 
     private Integer indTelefonia; // 1= telefonia, otra cosa no.
 
+    private PenalizacionCCDTO penalizacion;
     private List<DomainDTO> listadoDominio;
 
     private Long[] impresiones;
@@ -357,6 +359,14 @@ public class PaquetesMKDTO extends BasicDTO {
 
     public void setFilterRelPackage(Long filterRelPackage) {
         this.filterRelPackage = filterRelPackage;
+    }
+
+    public PenalizacionCCDTO getPenalizacion() {
+        return penalizacion;
+    }
+
+    public void setPenalizacion(PenalizacionCCDTO penalizacion) {
+        this.penalizacion = penalizacion;
     }
 
 }

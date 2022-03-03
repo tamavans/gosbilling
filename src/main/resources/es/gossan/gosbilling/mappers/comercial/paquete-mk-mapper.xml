@@ -17,7 +17,8 @@
             FEC_HASTA,
             IND_MOSTRAR,
             TXT_PAQUETE,
-            IND_TELEFONIA
+            IND_TELEFONIA,
+            COD_PENALIZACION
         ) VALUES (
             #{id},
             #{producto.id},
@@ -25,7 +26,8 @@
             #{fecHasta, javaType=Date, jdbcType=TIMESTAMP},
             #{indMostrar, javaType=Integer, jdbcType=NUMERIC},
             #{name},
-            #{indTelefonia, javaType=Integer, jdbcType=NUMERIC}
+            #{indTelefonia, javaType=Integer, jdbcType=NUMERIC},
+            #{penalizacion.id, javaType=Long, jdbcType=NUMERIC}
         )
     </insert>
     
@@ -35,7 +37,8 @@
             TXT_PAQUETE = #{name},
             IND_MOSTRAR = #{indMostrar, javaType=Integer, jdbcType=NUMERIC},
             COD_PRODUCTO = #{producto.id, javaType=Long, jdbcType=NUMERIC},
-            IND_TELEFONIA = #{indTelefonia, javaType=Integer, jdbcType=NUMERIC}
+            IND_TELEFONIA = #{indTelefonia, javaType=Integer, jdbcType=NUMERIC},
+            COD_PENALIZACION = #{penalizacion.id, javaType=Long, jdbcType=NUMERIC}
         </set>
         WHERE COD_PAQUETE = #{id} 
     </update>
@@ -54,6 +57,7 @@
             p.COD_PRODUCTO,
             p.IND_MOSTRAR,
             p.IND_TELEFONIA,
+            p.COD_PENALIZACION,
             prod.DES_PRODUCTO,
             ps.COD_SERVICIO,
             ps.COD_PAQUETE,
@@ -108,6 +112,7 @@
             p.COD_PRODUCTO,
             p.IND_MOSTRAR,
             p.IND_TELEFONIA,
+            p.COD_PENALIZACION,
             prod.DES_PRODUCTO
         FROM MK_PAQUETES p LEFT JOIN GE_PRODUCTO prod ON (p.cod_producto = prod.cod_producto)
         <where>
@@ -230,6 +235,10 @@
             <result column="DES_PRODUCTO"      property="name"      javaType="String" />
         </association>
         
+		<association property="penalizacion"  javaType="PenalizacionCCDTO">
+			<id property="id" column="COD_PENALIZACION" />
+			<result column="COD_PENALIZACION"      property="id"        javaType="long" />
+        </association>
     </resultMap>
     
     <resultMap id="mapByIdPaqueteMK" type="PaquetesMKDTO">
@@ -245,6 +254,11 @@
             <id property="id" column="COD_PRODUCTO" />
             <result column="COD_PRODUCTO"      property="id"        javaType="long" />
             <result column="DES_PRODUCTO"      property="name"      javaType="String" />
+        </association>
+        
+        <association property="penalizacion"  javaType="PenalizacionCCDTO">
+			<id property="id" column="COD_PENALIZACION" />
+			<result column="COD_PENALIZACION"      property="id"        javaType="long" />
         </association>
         
         <collection property="servicios" ofType="PaqueteServicioMKDTO" resultMap="mapPaqueteServicioMK">

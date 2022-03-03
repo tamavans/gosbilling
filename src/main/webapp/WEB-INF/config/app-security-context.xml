@@ -200,6 +200,7 @@
         <sec:intercept-url pattern="/user/comercial/ini-modificar-paquete.xhtml"                    access="hasRole('MODIFICAR_PAQUETE')" />
         <sec:intercept-url pattern="/user/comercial/ini-eliminar-paquete.xhtml"                     access="hasRole('ELIMINAR_PAQUETE')" />
         <sec:intercept-url pattern="/user/comercial/paquete-categoria-cliente.xhtml"                access="hasRole('MODIFICAR_PAQUETE')" />
+        <sec:intercept-url pattern="/user/comercial/paquete-penalizacion.xhtml"                     access="hasRole('PAQUETE_PENALIZACION')" />
         <sec:intercept-url pattern="/user/comercial/ini-crear-oferta.xhtml"                         access="hasRole('CREAR_OFERTA')" />
         <sec:intercept-url pattern="/user/comercial/ini-modificar-servicio.xhtml"                   access="hasRole('MODIFICAR_SERVICIO')" />
         <sec:intercept-url pattern="/user/tarificacion/ini-crear-descuento-tarifario.xhtml"         access="hasRole('CREAR_DESCUENTO_TARIFARIO')" />

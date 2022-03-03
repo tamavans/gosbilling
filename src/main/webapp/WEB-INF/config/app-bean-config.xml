@@ -1735,6 +1735,11 @@
        <property name="paqueteCategoriaClienteMKBusiness"   ref="paqueteCategoriaClienteMKBusiness"/>
     </bean>
     
+    <bean class="es.gossan.gosbilling.comercial.mk.bean.PaquetePenalizacionBean" id="paquetePenalizacionBean" init-method="init" scope="view">
+       <property name="penalizacionCCBusiness"              ref="penalizacionCCBusiness"/>
+       <property name="paquetesMKBusiness"                  ref="paquetesMKBusiness"/>
+    </bean>
+    
     <bean class="es.gossan.gosbilling.provision.pr.bean.ServicioGolixBean" id="servicioGolixBean" init-method="init" scope="view">
        <property name="servicioGolixPRBusiness"              ref="servicioGolixPRBusiness"/>
        <property name="serviciosMKBusiness"                  ref="serviciosMKBusiness"/>

@@ -58,6 +58,9 @@
                       <p:menuitem value="${msg['es.gossan.menu.commercial.penalizaciones']}" action="/user/comercial/search-penalizaciones?faces-redirect=true"
                             rendered="#{sec:areAnyGranted('MANAGER_PENALIZACIONES')}" />      
                             
+                      <p:menuitem value="${msg['es.gossan.menu.commercial.paquete.penalizacion']}" action="/user/comercial/paquete-penalizacion?faces-redirect=true"
+                            rendered="#{sec:areAnyGranted('PAQUETE_PENALIZACION')}"/>
+                            
                       <p:submenu 
                       		label="${msg['es.gossan.menu.commercial.integraciones']}"
                         	rendered="#{sec:areAnyGranted('GESTION_SERVICIOS_GOLIX,GESTION_SERVICIOS_PTV_MOVIL,GESTION_SERVICIOS_PTV_FIJO')}">
@@ -345,7 +348,10 @@
                       
                       <p:menuitem value="${msg['es.gossan.menu.commercial.penalizaciones']}" action="/user/comercial/search-penalizaciones?faces-redirect=true"
                             rendered="#{sec:areAnyGranted('MANAGER_PENALIZACIONES')}" />      
-                            
+                      
+                      <p:menuitem value="${msg['es.gossan.menu.commercial.paquete.penalizacion']}" action="/user/comercial/paquete-penalizacion?faces-redirect=true"
+                            rendered="#{sec:areAnyGranted('PAQUETE_PENALIZACION')}"/>
+                      
                       <p:menuitem value="${msg['es.gossan.menu.commercial.servicio.golix']}" action="/user/provision/servicio-golix?faces-redirect=true"
                             rendered="#{sec:areAnyGranted('GESTION_SERVICIOS_GOLIX')}"/>
                             

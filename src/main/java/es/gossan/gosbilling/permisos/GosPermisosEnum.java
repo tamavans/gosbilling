@@ -395,6 +395,8 @@ public enum GosPermisosEnum {
 
     PAQUETE_INCIDENCIA("Pantalla de gestión para envío de incidencias al realizar acciones sobre el abonado", "COMERCIAL"),
 
+    PAQUETE_PENALIZACION("Pantalla que permitie establecer la penalización asociada a cada paquete", "COMERCIAL"),
+
     GESTION_SERVICIOS_GOLIX("Pantalla que permite establecer la plantilla de Golix asociada a los servicios de los paquete", "COMERCIAL"),
 
     GESTION_SERVICIOS_PTV_MOVIL("Pantalla que permite relacionar los servicios de Gossan con los servicios de PTV móvil", "PROVISION"),
