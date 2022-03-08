@@ -5934,16 +5934,16 @@
                 <jdbc.default.url>jdbc:oracle:thin:@localhost:1521:xe</jdbc.default.url>
                 <jdbc.default.username>billing</jdbc.default.username>
                 <jdbc.default.password>alejandro</jdbc.default.password>
-
+<!-- SE QUITAN AL JODERSE LA MÁQUINA EL 07/03/2022
                 <jdbc.uno.username>billing2</jdbc.uno.username>
                 <jdbc.uno.password>BILLING2</jdbc.uno.password>
                 
                 <jdbc.dos.username>billing3</jdbc.dos.username>
                 <jdbc.dos.password>BILLING3</jdbc.dos.password>
-
+-->
                 <!-- # indica el numero de perfiles habilitados ademas del por defecto, 
                     si pone un dos están default, uno y dos -->
-                <goss.app.perfiles.conexion.habilitados>2</goss.app.perfiles.conexion.habilitados>
+                <goss.app.perfiles.conexion.habilitados>0</goss.app.perfiles.conexion.habilitados>
 
                 <!-- Cliente -->
                 <goss.app.context.cliente.id>Aroche</goss.app.context.cliente.id>
@@ -5957,6 +5957,7 @@
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
 
                 <!-- datasources -->
+<!--
                 <datasource.uno>
                     <![CDATA[
                          <bean id="def_dataSourceUno" parent="baseDS" destroy-method="close">
@@ -5986,8 +5987,9 @@
                     </bean>
                     ]]>
                 </datasource.dos>
-
+-->
                 <!-- sesion factories -->
+<!--
                 <sqlSession.uno>
                     <![CDATA[
                         <bean id="sqlSessionFactoryUno" class="org.mybatis.spring.SqlSessionFactoryBean">
@@ -6007,7 +6009,7 @@
                         </bean>
                     ]]>
                 </sqlSession.dos>
-
+-->
 <goss.app.scheduled.tasks>
             <![CDATA[
                 <task:scheduled-tasks>
