@@ -267,7 +267,7 @@
                         <p:commandButton value="${msg['es.gossan.gosbilling.bi.factura.cliente.acciones.factura.ciclica']}"
                             onclick="PF('popupGenerarFactura').show();"
 							disabled="#{empty viewFacturasClienteBean.periodos}"
-                            rendered="#{sec:areAnyGranted('FACTURA_REAL, EDITAR_FACTURA') 
+                            rendered="#{sec:areAllGranted('FACTURA_REAL, EDITAR_FACTURA') 
                                             and (not viewFacturasClienteBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') )}"
                             icon="ui-icon-suitcase" styleClass="separartor_10" 
                             update=":messages, :growl" />
