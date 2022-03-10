@@ -167,7 +167,7 @@ public class GestionDocumentalBean extends BasicBean {
                     if (comboTipos != null && !comboTipos.isEmpty()) {
                         boolean encontrado = false;
                         for (String item : comboTipos) {
-                            if (StringUtils.endsWithIgnoreCase(item, dto.getTipo())) {
+                            if (StringUtils.equalsIgnoreCase(StringUtils.trim(item), StringUtils.trim(dto.getTipo()))) {
                                 dto.setTipo(item);
                                 encontrado = true;
                                 break;
