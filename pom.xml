@@ -8978,47 +8978,47 @@
                 <jdbc.cuatro.username>TELECOMUNICACIONESVALENCIAOESTE</jdbc.cuatro.username>
                 <jdbc.cuatro.password>TELECOVALENCIAOESTE_CLONADO</jdbc.cuatro.password>
 <!--
-                -- UNIONREDESFIBRA --
+                 UNIONREDESFIBRA 
                 <jdbc.cinco.username>UNIONREDESFIBRA</jdbc.cinco.username>
                 <jdbc.cinco.password>UNIONREDESFIBRA_130122</jdbc.cinco.password>
                 
-                -- MENCIANET --
+                 MENCIANET 
                 <jdbc.seis.username>MENCIANET</jdbc.seis.username>
                 <jdbc.seis.password>MENCIANET_130122</jdbc.seis.password>
                 
-                -- GIRONAFIBRA --
+                 GIRONAFIBRA 
                 <jdbc.siete.username>GIRONAFIBRA</jdbc.siete.username>
                 <jdbc.siete.password>GIRONAFIBRA_130122</jdbc.siete.password>
 
-                -- NETRIBERA --
+                 NETRIBERA 
                 <jdbc.ocho.username>NETRIBERA</jdbc.ocho.username>
                 <jdbc.ocho.password>NETRIBERA_130122</jdbc.ocho.password>
 
-                -- YESCOM --
+                 YESCOM 
                 <jdbc.nueve.username>YESCOM</jdbc.nueve.username>
                 <jdbc.nueve.password>YESCOM_CLONADO</jdbc.nueve.password>
 
-                -- VILLAMANRIQUETV --
+                 VILLAMANRIQUETV 
                 <jdbc.diez.username>VILLAMANRIQUETV</jdbc.diez.username>
                 <jdbc.diez.password>VILLAMANRIQUETV_CLONADO</jdbc.diez.password>
 
-                -- ROALMAR --
+                 ROALMAR 
                 <jdbc.once.username>ROALMAR</jdbc.once.username>
                 <jdbc.once.password>ROALMAR_CLONADO</jdbc.once.password>
 
-                -- SANPEDROFIBRA --
+                 SANPEDROFIBRA 
                 <jdbc.doce.username>SANPEDROFIBRA</jdbc.doce.username>
                 <jdbc.doce.password>SANPEDROFIBRA_CLONADO</jdbc.doce.password>
 
-                -- LOAN --
+                 LOAN 
                 <jdbc.trece.username>LOAN</jdbc.trece.username>
                 <jdbc.trece.password>LOAN_CLONADO</jdbc.trece.password>
 
-                -- UNIK --
+                 UNIK 
                 <jdbc.catorce.username>UNIK</jdbc.catorce.username>
                 <jdbc.catorce.password>UNIK_CLONADO</jdbc.catorce.password>
 
-                -- PRIINET --
+                 PRIINET 
                 <jdbc.quince.username>PRIINET</jdbc.quince.username>
                 <jdbc.quince.password>PRIINET_CLONADO</jdbc.quince.password>
                 
