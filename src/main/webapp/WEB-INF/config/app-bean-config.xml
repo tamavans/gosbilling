@@ -297,6 +297,7 @@
         <property name="masMovilBusiness"                   ref="masMovilBusiness" />
         <property name="deleteAteneaSubscriberBusiness"     ref="deleteAteneaSubscriberBusiness" />
         <property name="provisionStatus"                    ref="provisionStatus" />
+        <property name="clientesBIBusiness"                 ref="clientesBIBusiness" />
     </bean>
     
     <bean class="es.gossan.gosbilling.clientes.cc.bean.ServiciosClienteSageBean" id="serviciosClienteSage" init-method="init" scope="view">

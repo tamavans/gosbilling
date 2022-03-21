@@ -107,6 +107,7 @@ import es.gossan.gosbilling.direccion.cc.constantes.TipoDireccionEnum;
 import es.gossan.gosbilling.direccion.cc.converter.DireccionCCConverter;
 import es.gossan.gosbilling.direccion.cc.dto.DireccionCCDTO;
 import es.gossan.gosbilling.facturas.bi.business.ICargosBIBusiness;
+import es.gossan.gosbilling.facturas.bi.business.IClientesBIBusiness;
 import es.gossan.gosbilling.facturas.bi.business.IViewFacturaBIBusiness;
 import es.gossan.gosbilling.facturas.bi.dto.ViewFacturaBIDTO;
 import es.gossan.gosbilling.ge.business.IMotivosOperGEBusiness;
@@ -211,6 +212,7 @@ public class ServiciosClientesBean extends BasicBean {
     private IMasMovilBusiness masMovilBusiness;
     private DeleteAteneaSubscriberBusiness deleteAteneaSubscriberBusiness;
     private IProvisionStatus provisionStatus;
+    private IClientesBIBusiness clientesBIBusiness;
 
     private Boolean mostrarConfirmacionEliminarAbonado = null;
     private Boolean ateneaEliminarAbonado = null;
@@ -2747,6 +2749,45 @@ public class ServiciosClientesBean extends BasicBean {
         mostrarConfirmacionEliminar = false;
     }
 
+    public boolean esAbonadoAtenea(AbonadosCCDTO subscriber) {
+        return subscriber.getCodProvision() != null && subscriber.getCodProvision() == ProvisionEnum.ATENEA.getValue()
+                && UtilsEnum.instance.esTelefonoMovil(subscriber.getTxtTerminal());
+    }
+
+    private Date calcularFechaBajaAbonado() throws BusinessException, RuleException {
+        Date fecha = new Date();
+        ParamGSDTO paramActivarLogica = paramGSBusiness.obtenerParametro(FinalParamGSEnum.ACTIVAR_LOGICA_AB_FACTURADOS);
+        ParamGSDTO paramFechaLogica = paramGSBusiness.obtenerParametro(FinalParamGSEnum.LOGICA_AB_FACTURADOS_FECHA);
+        Integer day = 1;
+        if (paramActivarLogica != null && !StringUtils.isBlank(paramActivarLogica.getValor()) && esAbonadoAtenea(getAbonado())) {
+
+            Calendar cal = Calendar.getInstance();
+
+            if (paramFechaLogica != null && !StringUtils.isBlank(paramFechaLogica.getValor())) {
+                day = Integer.valueOf(paramFechaLogica.getValor());
+            }
+
+            // en el caso de que no sea el primer dia del mes se toma el siguiente mes como fecha de baja
+            if (cal.get(Calendar.DAY_OF_MONTH) != day) {
+                cal.add(Calendar.MONTH, 1);
+            }
+
+            cal.set(Calendar.DAY_OF_MONTH, day);
+            fecha = cal.getTime();
+
+            if (clienteDTO != null && clienteDTO.getCodCliente() != null) {
+
+                // si el ciclo ya se ha facturado se devuelve el mes siguiente como fecha de baja
+                if (clientesBIBusiness.estaFacturadoElPeriodoActual(clienteDTO)) {
+                    cal.add(Calendar.MONTH, 1);
+                    fecha = cal.getTime();
+                }
+            }
+        }
+
+        return fecha;
+    }
+
     private String preparaBajaAbonado(AbonadosSClientesDTO abonado) {
         outcome = null;
         mostrarBajaAbonado = true;
@@ -2755,9 +2796,11 @@ public class ServiciosClientesBean extends BasicBean {
             filtro.setCodOperacion(MotivosOperEnum.BAJA_ABONADO.getValor()); // BAJA
             motivos = UtilsEnum.instance.parser2SelectItem(motivosOperGEBusiness.find(filtro));
             observaciones = null;
-            fecBaja = new Date();
-            codMotivo = null;
             this.abonado = abonado;
+
+            fecBaja = calcularFechaBajaAbonado();
+
+            codMotivo = null;
             validarFechaBajaMes = false;
             ParamGSDTO p = paramGSBusiness.obtenerParametro(FinalParamGSEnum.FECHA_BAJA_MINMES);
             validarFechaBajaMes = p != null && !StringUtils.isBlank(p.getValor());
@@ -5536,5 +5579,20 @@ public class ServiciosClientesBean extends BasicBean {
 
     public void setAbonadoGolixVoipCCBusiness(IAbonadoGolixVoipCCBusiness abonadoGolixVoipCCBusiness) {
         this.abonadoGolixVoipCCBusiness = abonadoGolixVoipCCBusiness;
+    }
+
+    /**
+     * @return the clientesBIBusiness
+     */
+    public IClientesBIBusiness getClientesBIBusiness() {
+        return clientesBIBusiness;
+    }
+
+    /**
+     * @param clientesBIBusiness
+     *            the clientesBIBusiness to set
+     */
+    public void setClientesBIBusiness(IClientesBIBusiness clientesBIBusiness) {
+        this.clientesBIBusiness = clientesBIBusiness;
     }
 }
