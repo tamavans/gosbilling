@@ -9111,7 +9111,7 @@
                 <datasource.cuatro>
                     <![CDATA[
                     <bean id="def_dataSourceCuatro" parent="baseDS" destroy-method="close">
-                        <property name="jdbcUrl" value="jdbc:oracle:thin:@GOSSAN?TNS_ADMIN=/home/gossan/resources/config" />
+                        <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
                         <property name="username" value="${spring.jdbc.cuatro.username}" />
                         <property name="password" value="${spring.jdbc.cuatro.password}" />
                     </bean>
@@ -9126,7 +9126,7 @@
                 <datasource.cinco>
                     <![CDATA[
                     <bean id="def_dataSourceCinco" parent="baseDS" destroy-method="close">
-                        <property name="jdbcUrl" value="jdbc:oracle:thin:@GOSSAN?TNS_ADMIN=/home/gossan/resources/config" />
+                        <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
                         <property name="username" value="${spring.jdbc.cinco.username}" />
                         <property name="password" value="${spring.jdbc.cinco.password}" />
                     </bean>
@@ -9141,7 +9141,7 @@
                 <datasource.seis>
                     <![CDATA[
                     <bean id="def_dataSourceSeis" parent="baseDS" destroy-method="close">
-                        <property name="jdbcUrl" value="jdbc:oracle:thin:@GOSSAN?TNS_ADMIN=/home/gossan/resources/config" />
+                        <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
                         <property name="username" value="${spring.jdbc.seis.username}" />
                         <property name="password" value="${spring.jdbc.seis.password}" />
                     </bean>
@@ -9156,7 +9156,7 @@
                 <datasource.siete>
                     <![CDATA[
                     <bean id="def_dataSourceSiete" parent="baseDS" destroy-method="close">
-                        <property name="jdbcUrl" value="jdbc:oracle:thin:@GOSSAN?TNS_ADMIN=/home/gossan/resources/config" />
+                        <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
                         <property name="username" value="${spring.jdbc.siete.username}" />
                         <property name="password" value="${spring.jdbc.siete.password}" />
                     </bean>
@@ -9171,7 +9171,7 @@
                 <datasource.ocho>
                     <![CDATA[
                     <bean id="def_dataSourceOcho" parent="baseDS" destroy-method="close">
-                        <property name="jdbcUrl" value="jdbc:oracle:thin:@GOSSAN?TNS_ADMIN=/home/gossan/resources/config" />
+                        <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
                         <property name="username" value="${spring.jdbc.ocho.username}" />
                         <property name="password" value="${spring.jdbc.ocho.password}" />
                     </bean>
@@ -9186,7 +9186,7 @@
                 <datasource.nueve>
                     <![CDATA[
                     <bean id="def_dataSourceNueve" parent="baseDS" destroy-method="close">
-                        <property name="jdbcUrl" value="jdbc:oracle:thin:@GOSSAN?TNS_ADMIN=/home/gossan/resources/config" />
+                        <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
                         <property name="username" value="${spring.jdbc.nueve.username}" />
                         <property name="password" value="${spring.jdbc.nueve.password}" />
                     </bean>
@@ -9201,7 +9201,7 @@
                 <datasource.diez>
                     <![CDATA[
                     <bean id="def_dataSourceDiez" parent="baseDS" destroy-method="close">
-                        <property name="jdbcUrl" value="jdbc:oracle:thin:@GOSSAN?TNS_ADMIN=/home/gossan/resources/config" />
+                        <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
                         <property name="username" value="${spring.jdbc.diez.username}" />
                         <property name="password" value="${spring.jdbc.diez.password}" />
                     </bean>
@@ -9216,7 +9216,7 @@
                 <datasource.once>
                     <![CDATA[
                     <bean id="def_dataSourceOnce" parent="baseDS" destroy-method="close">
-                        <property name="jdbcUrl" value="jdbc:oracle:thin:@GOSSAN?TNS_ADMIN=/home/gossan/resources/config" />
+                        <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
                         <property name="username" value="${spring.jdbc.once.username}" />
                         <property name="password" value="${spring.jdbc.once.password}" />
                     </bean>
@@ -9231,7 +9231,7 @@
                 <datasource.doce>
                     <![CDATA[
                     <bean id="def_dataSourceDoce" parent="baseDS" destroy-method="close">
-                        <property name="jdbcUrl" value="jdbc:oracle:thin:@GOSSAN?TNS_ADMIN=/home/gossan/resources/config" />
+                        <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
                         <property name="username" value="${spring.jdbc.doce.username}" />
                         <property name="password" value="${spring.jdbc.doce.password}" />
                     </bean>
@@ -9246,7 +9246,7 @@
                 <datasource.trece>
                     <![CDATA[
                     <bean id="def_dataSourceTrece" parent="baseDS" destroy-method="close">
-                        <property name="jdbcUrl" value="jdbc:oracle:thin:@GOSSAN?TNS_ADMIN=/home/gossan/resources/config" />
+                        <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
                         <property name="username" value="${spring.jdbc.trece.username}" />
                         <property name="password" value="${spring.jdbc.trece.password}" />
                     </bean>
@@ -9261,7 +9261,7 @@
                 <datasource.catorce>
                     <![CDATA[
                     <bean id="def_dataSourceCatorce" parent="baseDS" destroy-method="close">
-                        <property name="jdbcUrl" value="jdbc:oracle:thin:@GOSSAN?TNS_ADMIN=/home/gossan/resources/config" />
+                        <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
                         <property name="username" value="${spring.jdbc.catorce.username}" />
                         <property name="password" value="${spring.jdbc.catorce.password}" />
                     </bean>
@@ -9276,7 +9276,7 @@
                 <datasource.quince>
                     <![CDATA[
                     <bean id="def_dataSourceQuince" parent="baseDS" destroy-method="close">
-                        <property name="jdbcUrl" value="jdbc:oracle:thin:@GOSSAN?TNS_ADMIN=/home/gossan/resources/config" />
+                        <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
                         <property name="username" value="${spring.jdbc.quince.username}" />
                         <property name="password" value="${spring.jdbc.quince.password}" />
                     </bean>
