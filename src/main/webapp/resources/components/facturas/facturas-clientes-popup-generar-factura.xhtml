@@ -20,8 +20,10 @@
 	        <composite:attribute name="msg" required="true" />
 	        <composite:attribute name="update" required="true" />
 	        <composite:attribute name="execute" required="true" method-signature="void action(javax.faces.event.ActionEvent)" />
-	        <composite:attribute name="requiredPasswdConfirmacion" required="true" />
+	        <composite:attribute name="simulation" required="true" />
 	        <composite:attribute name="passwdConfirmacion" required="false" />
+	        <composite:attribute name="pasoCobro" required="false" />
+	        <composite:attribute name="fecEmision" required="false" />
 	    </composite:interface>
 	
 		<composite:implementation>
@@ -37,7 +39,7 @@
 				modal="true">
 				
 				<h:form>
-					<h:panelGrid columns="2">
+					<p:panelGrid columns="2">
 						<h:outputText value="${msg['es.gossan.gosbilling.bi.factura.cliente.seleccionar.periodo']}" />
 						<p:selectOneMenu
 							value="#{cc.attrs.selectCodPeriodo}"
@@ -48,15 +50,34 @@
 						</p:selectOneMenu>
 						
 						<h:outputText
-							rendered="#{cc.attrs.requiredPasswdConfirmacion == true}"
+							rendered="#{cc.attrs.simulation == false}"
+							value="${msg['es.gossan.gosbilling.bi.factura.cliente.seleccionar.fecEmision']}" />
+						<p:calendar
+							rendered="#{cc.attrs.simulation == false}"
+							locale="#{localeManager.language}" 
+                            value="#{cc.attrs.fecEmision}" 
+                            showOn="button"
+                            pattern="dd/MM/yyyy"
+                            styleClass="ancho_fecha_100"
+                            label="${msg['es.gossan.gosbilling.bi.factura.cliente.seleccionar.fecEmision']}" />
+                            
+						<h:outputText
+							rendered="#{cc.attrs.simulation == false}"
+							value="${msg['es.gossan.gosbilling.bi.factura.cliente.seleccionar.pasoCobros']}" />
+						<p:selectBooleanCheckbox
+							rendered="#{cc.attrs.simulation == false}"
+							value="#{cc.attrs.pasoCobro}" />
+						
+						<h:outputText
+							rendered="#{cc.attrs.simulation == false}"
 							value="${msg['es.gossan.gosbilling.bi.factura.cliente.seleccionar.passwdConfirmacion']}" />
 						<p:password
-							rendered="#{cc.attrs.requiredPasswdConfirmacion == true}"
+							rendered="#{cc.attrs.simulation == false}"
 							value="#{cc.attrs.passwdConfirmacion}"
 							styleClass="ancho_270" />
-					</h:panelGrid>
+					</p:panelGrid>
 
-					<h:panelGrid columns="2">
+					<h:panelGrid columns="2" class="separartor_10">
 						<p:commandButton
 							value="#{cc.attrs.msg}"
 							actionListener="#{cc.attrs.execute}"

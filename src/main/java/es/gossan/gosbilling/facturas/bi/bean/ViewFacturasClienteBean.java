@@ -114,6 +114,8 @@ public class ViewFacturasClienteBean extends BasicBean {
     private boolean mostrarAvisoCartera = false;
     private boolean mostrarAvisoContable = false;
     private String passwdConfirmacion;
+    private Date fecEmision;
+    private Boolean pasoCobro;
 
     private boolean imprFacturae = false;
 
@@ -827,7 +829,28 @@ public class ViewFacturasClienteBean extends BasicBean {
         if (simulacion)
             params.append(" -s1");
 
+        if (fecEmision != null) {
+            SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd");
+            params.append(" -e " + sdf.format(fecEmision));
+        }
+
         if (this.sshBusiness.ejecutarComando(FinalParamGSEnum.BI_CLIENTESTART, params.toString()) == 0) {
+
+            if (pasoCobro != null && pasoCobro.equals(Boolean.TRUE)) {
+                FacturaBIDTO facturaFind = new FacturaBIDTO();
+                facturaFind.setCodCliente(cliente.getId());
+                facturaFind.setCodPeriodo(codPeriodo);
+                facturaFind.setIndPacobros(0);
+
+                List<FacturaBIDTO> listFactura = facturaBIBusiness.find(facturaFind);
+
+                if (listFactura != null && !listFactura.isEmpty()) {
+                    for (FacturaBIDTO facturaLoop : listFactura) {
+                        facturaBIBusiness.pasoACobros(facturaLoop);
+                    }
+                }
+            }
+
             ViewFacturaBIDTO dto = new ViewFacturaBIDTO();
             dto.setCodCliente(cliente.getId());
             list = viewFacturaBIBusiness.findFacturasByCliente(dto);
@@ -1244,6 +1267,22 @@ public class ViewFacturasClienteBean extends BasicBean {
 
     public void setConfigMailBusiness(IConfigMailBusiness configMailBusiness) {
         this.configMailBusiness = configMailBusiness;
+    }
+
+    public Date getFecEmision() {
+        return fecEmision;
+    }
+
+    public void setFecEmision(Date fecEmision) {
+        this.fecEmision = fecEmision;
+    }
+
+    public Boolean getPasoCobro() {
+        return pasoCobro;
+    }
+
+    public void setPasoCobro(Boolean pasoCobro) {
+        this.pasoCobro = pasoCobro;
     }
 
 }

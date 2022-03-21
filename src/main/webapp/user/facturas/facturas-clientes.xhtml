@@ -293,7 +293,7 @@
         			msg="${msg['es.gossan.gosbilling.bi.factura.cliente.acciones.simular.factura.ciclica']}"
 	        		update=":messages, :growl, :viewFacturasClientesNodoRaiz:listFormAbono"
 	        		execute="#{viewFacturasClienteBean.generarFacturaSimulada}"
-	        		requiredPasswdConfirmacion="false"
+	        		simulation="true"
 	        	/>
             </h:panelGroup>
             
@@ -305,8 +305,10 @@
         			msg="${msg['es.gossan.gosbilling.bi.factura.cliente.acciones.factura.ciclica']}"
 	        		update=":messages, :growl, :viewFacturasClientesNodoRaiz:listFormAbono"
 	        		execute="#{viewFacturasClienteBean.generarFactura}"
-	        		requiredPasswdConfirmacion="true"
+	        		simulation="false"
 	        		passwdConfirmacion="#{viewFacturasClienteBean.passwdConfirmacion}"
+	        		pasoCobro="#{viewFacturasClienteBean.pasoCobro}"
+	        		fecEmision="#{viewFacturasClienteBean.fecEmision}"
 	        	/>
             </h:panelGroup>
             
