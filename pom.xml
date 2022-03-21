@@ -9028,7 +9028,7 @@
                     si pone un dos están default, uno y dos -->
                     
                 <goss.app.perfiles.conexion.habilitados>4</goss.app.perfiles.conexion.habilitados>
-<!--
+
                 <securityDataSource>
                 <![CDATA[
                     <bean id="securityDataSource"
@@ -9036,11 +9036,10 @@
                             <property name="driverClassName" value="oracle.jdbc.OracleDriver" />
                             <property name="maximumPoolSize"><value>3</value></property>
                             <property name="connectionInitSql" value="alter session set nls_comp=linguistic nls_sort=binary_ai" />
-                            <property name="jdbcUrl" value="jdbc:oracle:thin:GSUSER_OPERADORES4/P1K0LO@GNORTE?TNS_ADMIN=/home/gossan/resources/config" />
+                            <property name="jdbcUrl" value="jdbc:oracle:thin:GSUSER_OPERADORES4/OPER4DOR3S4_2022@GNORTE?TNS_ADMIN=/home/gossan/resources/config" />
                     </bean>
                 ]]>
                 </securityDataSource>
--->
                 <!-- Cliente -->
                 <goss.app.context.cliente.id>Wikiker</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
