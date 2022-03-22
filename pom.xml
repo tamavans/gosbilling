@@ -9122,7 +9122,7 @@
                     </bean>
                     ]]>
                 </datasource.cuatro>
-                <!--
+                
                 <datasource.cinco>
                     <![CDATA[
                     <bean id="def_dataSourceCinco" parent="baseDS" destroy-method="close">
@@ -9137,7 +9137,7 @@
                     </bean>
                     ]]>
                 </datasource.cinco>
-                
+                <!--
                 <datasource.seis>
                     <![CDATA[
                     <bean id="def_dataSourceSeis" parent="baseDS" destroy-method="close">
@@ -9329,7 +9329,7 @@
                         </bean>
                     ]]>
                 </sqlSession.cuatro>
-<!--
+
                 <sqlSession.cinco>
                     <![CDATA[
                         <bean id="sqlSessionFactoryCinco" class="org.mybatis.spring.SqlSessionFactoryBean">
@@ -9339,7 +9339,7 @@
                         </bean>
                     ]]>
                 </sqlSession.cinco>
-                
+<!--
                 <sqlSession.seis>
                     <![CDATA[
                         <bean id="sqlSessionFactorySeis" class="org.mybatis.spring.SqlSessionFactoryBean">
