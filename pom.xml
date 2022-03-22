@@ -8974,15 +8974,15 @@
                 <jdbc.tres.username>TELECOBARAGO</jdbc.tres.username>
                 <jdbc.tres.password>TELECOBARAGO_CLONADO</jdbc.tres.password>
 
-                <!-- TELECOMUNICACIONESVALENCIAOESTE -->
-                <jdbc.cuatro.username>TELECOMUNICACIONESVALENCIAOESTE</jdbc.cuatro.username>
-                <jdbc.cuatro.password>TELECOVALENCIAOESTE_CLONADO</jdbc.cuatro.password>
-<!--
-                 UNIONREDESFIBRA 
-                <jdbc.cinco.username>UNIONREDESFIBRA</jdbc.cinco.username>
-                <jdbc.cinco.password>UNIONREDESFIBRA_130122</jdbc.cinco.password>
+                <!-- TELECOVALENCIA -->
+                <jdbc.cuatro.username>TELECOVALENCIA</jdbc.cuatro.username>
+                <jdbc.cuatro.password>VALENC14_2020_TELEC0</jdbc.cuatro.password>
+
+                 <!-- FANKINET -->
+                <jdbc.cinco.username>FANKINET</jdbc.cinco.username>
+                <jdbc.cinco.password>F4NK1NET_2022</jdbc.cinco.password>
                 
-                 MENCIANET 
+                 <!--MENCIANET 
                 <jdbc.seis.username>MENCIANET</jdbc.seis.username>
                 <jdbc.seis.password>MENCIANET_130122</jdbc.seis.password>
                 
