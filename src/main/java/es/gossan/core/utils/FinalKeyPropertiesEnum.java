@@ -350,6 +350,7 @@ public final class FinalKeyPropertiesEnum {
     public static final String MESSAGE_ABONADO_VALIDAR_FEC_OPERACION = "es.gossan.gosbilling.cc.abonado.validacion.baja.fec_operacion";
     public static final String MESSAGE_ABONADO_VALIDAR_FEC_BAJA_MES_ACTUAL = "es.gossan.gosbilling.cc.abonado.validacion.baja.mes.actual.fec_baja";
     public static final String MESSAGE_ABONADO_VALIDAR_FEC_BAJA_LIMITADOR_DIAS = "es.gossan.gosbilling.cc.abonado.validacion.baja.limitador.dias";
+    public static final String MESSAGE_ABONADO_VALIDAR_FEC_BAJA_LIMITADOR_DIAS_SIN_HIST = "es.gossan.gosbilling.cc.abonado.validacion.baja.limitador.dias.sin.historico";
     public static final String MESSAGE_ABONADO_VALIDAR_MOTIVO = "es.gossan.gosbilling.cc.abonado.validacion.baja.motivo";
     public static final String BUSINESS_ABONADO_VALIDAR_FEC_BAJA_VIGENCIA = "es.gossan.gosbilling.cc.abonado.valdiacion.baja.fec_baja.vigencia";
     public static final String BUSINESS_ABONADO_VALIDAR_FEC_BAJA_INF_INSTA = "es.gossan.gosbilling.cc.abonado.valdiacion.baja.fec_baja.inferior.instalacion";

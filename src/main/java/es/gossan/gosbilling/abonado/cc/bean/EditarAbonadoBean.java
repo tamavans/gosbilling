@@ -1482,13 +1482,13 @@ public class EditarAbonadoBean extends BasicBean {
 
                                     if (fechaVerificar != null && fechaVerificar.before(fechaLimite)) {
 
+                                        String msg = dto.isHistorico() ? FinalKeyPropertiesEnum.MESSAGE_ABONADO_VALIDAR_FEC_BAJA_LIMITADOR_DIAS
+                                                : FinalKeyPropertiesEnum.MESSAGE_ABONADO_VALIDAR_FEC_BAJA_LIMITADOR_DIAS_SIN_HIST;
+
                                         valid = false;
                                         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
-                                        FacesContext.getCurrentInstance().addMessage(null,
-                                                new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
-                                                        UtilsMessagesEnum.instance.getMessage(
-                                                                FinalKeyPropertiesEnum.MESSAGE_ABONADO_VALIDAR_FEC_BAJA_LIMITADOR_DIAS,
-                                                                sdf.format(fechaVerificar))));
+                                        FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN,
+                                                StringUtils.EMPTY, UtilsMessagesEnum.instance.getMessage(msg, sdf.format(fechaVerificar))));
 
                                     }
 
