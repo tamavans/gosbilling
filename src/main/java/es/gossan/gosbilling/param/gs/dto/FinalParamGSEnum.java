@@ -1238,6 +1238,16 @@ public enum FinalParamGSEnum {
 
     LOGICA_AB_FACTURADOS_FECHA("LOGICA_AB_FACTURADOS_FECHA"),
 
+    /**
+     * Código de la serie de factura que están afectadas por una subvención que les paga el importe neto de la factura.
+     */
+    SUBVENCION_COD_SERIE("SUBVENCION_COD_SERIE"),
+
+    /*
+     * Indica la forma de pago que se le establecerá al pago del importe neto cuando se realice el pago del mismo en el paso a cobros
+     */
+    SUBVENCION_COD_PORMA_PAGO_PASO_COBRO_PAGO("SUBVENCION_COD_PORMA_PAGO_PASO_COBRO_PAGO"),
+
     ;
 
     private String key;

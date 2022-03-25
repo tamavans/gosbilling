@@ -1214,7 +1214,6 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                             intro.setImpHaber(dto.getImporte());
                         }
                         intro.setImpImporte(dto.getImporte());
-                        intro.setIndFormapago(cartera.getIndFormapago());
                         intro.setIndDesaplicado(0l);
                         intro.setIndRefinanciacion(0l);
 
@@ -1241,7 +1240,12 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
 
                         intro.setCodCtaCaja(dto.getCodCtaPago());
                         intro.setTxtNumformatopago(cartera.getTxtNumformatopago());
-                        intro.setIndFormapago(cartera.getIndFormapago());
+
+                        if (dto.getCodFormaPago() == null)
+                            intro.setIndFormapago(cartera.getIndFormapago());
+                        else
+                            intro.setIndFormapago(dto.getCodFormaPago());
+
                         intro.setTxtTitular(cartera.getTxtTitular());
                         intro.setCodRemesa(dto.getCodRemesa());
                         intro.setUsuario(dto.getUser());
