@@ -3,6 +3,8 @@ package es.gossan.gosbilling.cajas.co.business;
 import java.util.Hashtable;
 import java.util.Map;
 
+import es.gossan.core.jsf.utils.JSFUtils;
+
 /**
  * Controla el bloqueo de una caja, una caja está bloqueada si está en el mapa y el tiempo de bloqueo no ha superado el tiemout.
  * 
@@ -15,17 +17,18 @@ public enum ControladorCajasEnum {
     // tiempo en milisegundos mili - seg - min
     private final long TIME_OUT = 1000 * 60 * 10;
 
-    private Map<Long, Long> cajasBloqueadas;
+    private Map<String, Long> cajasBloqueadas;
 
     private ControladorCajasEnum() {
-        cajasBloqueadas = new Hashtable<Long, Long>();
+        cajasBloqueadas = new Hashtable<>();
     }
 
     public synchronized boolean bloquearCaja(Long codCaja) {
         if (codCaja != null) {
-            Long time = cajasBloqueadas.get(codCaja);
+            final String keyCajaBloqueada = getKeyCajaBloqueada(codCaja);
+            Long time = cajasBloqueadas.get(keyCajaBloqueada);
             if (time == null || time + TIME_OUT - System.currentTimeMillis() < 0) {
-                cajasBloqueadas.put(codCaja, System.currentTimeMillis());
+                cajasBloqueadas.put(keyCajaBloqueada, System.currentTimeMillis());
                 return true;
             }
         }
@@ -34,13 +37,13 @@ public enum ControladorCajasEnum {
 
     public void liberarCaja(Long codCaja) {
         if (codCaja != null) {
-            cajasBloqueadas.remove(codCaja);
+            cajasBloqueadas.remove(getKeyCajaBloqueada(codCaja));
         }
     }
 
     public boolean estaBloqueada(Long codCaja) {
         if (codCaja != null) {
-            Long time = cajasBloqueadas.get(codCaja);
+            Long time = cajasBloqueadas.get(getKeyCajaBloqueada(codCaja));
             if (time == null || time + TIME_OUT - System.currentTimeMillis() < 0) {
                 return false;
             }
@@ -48,5 +51,10 @@ public enum ControladorCajasEnum {
             return false;
         }
         return true;
+    }
+
+    private String getKeyCajaBloqueada(Long codCaja) {
+        final String sessionName = JSFUtils.instance.getUser().getSessionProfile().name();
+        return sessionName.concat(String.valueOf(codCaja));
     }
 }
