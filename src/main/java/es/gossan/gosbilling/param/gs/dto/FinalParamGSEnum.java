@@ -1244,9 +1244,9 @@ public enum FinalParamGSEnum {
     SUBVENCION_COD_SERIE("SUBVENCION_COD_SERIE"),
 
     /*
-     * Indica la forma de pago que se le establecerá al pago del importe neto cuando se realice el pago del mismo en el paso a cobros
+     * Indica el método de pago que se le establecerá al pago del importe neto cuando se realice el pago del mismo en el paso a cobros
      */
-    SUBVENCION_COD_PORMA_PAGO_PASO_COBRO_PAGO("SUBVENCION_COD_PORMA_PAGO_PASO_COBRO_PAGO"),
+    SUBVENCION_METODO_PAGO_PASO_COBRO_PAGO("SUBVENCION_METODO_PAGO_PASO_COBRO_PAGO"),
 
     ;
 
