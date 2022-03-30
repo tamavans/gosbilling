@@ -32,6 +32,8 @@ public enum CodigoProcesoPagoEnum {
 
     PAYME(26),
 
+    SUBVENCION_KIT_DIGITAL(27),
+
     NO_ESPECIFICADO(0);
 
     private static final String KEY = "es.gossan.gosbilling.intro.caretera.origen_";
