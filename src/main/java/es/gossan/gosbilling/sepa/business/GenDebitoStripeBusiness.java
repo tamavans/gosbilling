@@ -248,7 +248,6 @@ public class GenDebitoStripeBusiness implements IGenDebitoBusiness {
 
                     // write status line:
                     sbuild = new StringBuilder();
-                    // writer.write("Estado;Codigo Error;Desc. Error;Referencia;NFactura;Importe;Codigo Cliente;Nombre Cliente;");
                     sbuild.append(codError != null ? "Error" : "OK").append(SEMICOLON).append(codError != null ? String.valueOf(codError) : "")
                             .append(SEMICOLON).append(desError).append(SEMICOLON)
 
@@ -263,13 +262,12 @@ public class GenDebitoStripeBusiness implements IGenDebitoBusiness {
 
                             .append(cartera.getCodCliente()).append(";\"").append(cliente.getName()).append("\";")
 
-                            .append(c != null ? c.getId() : "-").append(charge.getSource().getId() != null ? charge.getSource().getId() : "-")
-                            .append(SEMICOLON)
+                            .append(c != null ? c.getId() : "-").append(SEMICOLON) //
+                            .append(charge.getSource().getId() != null ? charge.getSource().getId() : "-").append(SEMICOLON) //
 
-                            .append(charge != null ? charge.getId() : "").append(SEMICOLON).append(charge != null ? charge.getStatus() : "")
-                            .append(SEMICOLON);
+                            .append(charge != null ? charge.getId() : "").append(SEMICOLON) //
+                            .append(charge != null ? charge.getStatus() : "").append(SEMICOLON);
                     c = null;
-                    // card = null;
                     codError = null;
                     desError = "";
                     cartera = null;
