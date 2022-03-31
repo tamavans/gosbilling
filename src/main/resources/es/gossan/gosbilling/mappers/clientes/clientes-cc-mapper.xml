@@ -1320,7 +1320,7 @@
           AND A.fec_baja IS NULL
     </select>
     
-    <!-- la usamos para paymill -->
+    <!-- la usamos para stripe -->
     <select id="obtenerClienteMail" parameterType="ClienteCCDTO" resultMap="basicCliente">
         SELECT
             c.COD_CLIENTE as "codCliente",

@@ -67,7 +67,7 @@ public class GenerarCSBBean extends BasicBean {
     private Long formaPago;
     private Long formaPagoDestino;
     private String correoNotificacion;
-    private Long paymill = null;
+    private Long stripe = null;
 
     @Override
     public void init() {
@@ -80,10 +80,10 @@ public class GenerarCSBBean extends BasicBean {
                 directorio = param.getValor();
             }
 
-            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.CO_PAYMILL_FORMA_PAGO);
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.CO_STRIPE_FORMA_PAGO);
             if (param != null && !StringUtils.isBlank(param.getValor())) {
                 try {
-                    paymill = Long.parseLong(param.getValor());
+                    stripe = Long.parseLong(param.getValor());
                 } catch (Exception ex) {
                     logger.error(ex.getMessage(), ex);
                 }
@@ -92,8 +92,8 @@ public class GenerarCSBBean extends BasicBean {
             FormaPagoCODTO fpago = new FormaPagoCODTO();
             fpago.setFiltroN19(Boolean.TRUE);
             formasp = UtilsEnum.instance.parser2SelectItem(formaPagoCOBusiness.find(fpago));
-            if (formasp != null && paymill != null) {
-                formasp.add(new SelectItem(paymill, "PAYMILL"));
+            if (formasp != null && stripe != null) {
+                formasp.add(new SelectItem(stripe, "STRIPE"));
             }
 
         } catch (RuleException re) {
@@ -382,16 +382,16 @@ public class GenerarCSBBean extends BasicBean {
         return correoNotificacion;
     }
 
-    public Long getPaymill() {
-        return paymill;
+    public Long getStripe() {
+        return stripe;
     }
 
     public void setCorreoNotificacion(String correoNotificacion) {
         this.correoNotificacion = correoNotificacion;
     }
 
-    public void setPaymill(Long paymill) {
-        this.paymill = paymill;
+    public void setStripe(Long stripe) {
+        this.stripe = stripe;
     }
 
 }

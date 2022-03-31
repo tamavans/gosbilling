@@ -76,7 +76,7 @@ public class GenerarCSBExtraordinarioBean extends BasicBean {
     private Boolean javaDebito;
     private boolean tipDocum8 = false;
     private String correoNotificacion;
-    private Long paymill = null;
+    private Long stripe = null;
 
     @Override
     public void init() {
@@ -91,8 +91,8 @@ public class GenerarCSBExtraordinarioBean extends BasicBean {
             formasPago = formaPagoCOBusiness.find(fpago);
             formasp = UtilsEnum.instance.parser2SelectItem(formasPago);
             fpago = null;
-            if (formasp != null && paymill != null) {
-                formasp.add(new SelectItem(paymill, "PAYMILL"));
+            if (formasp != null && stripe != null) {
+                formasp.add(new SelectItem(stripe, "STRIPE"));
             }
 
             ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.CO_DIR_GENDEBITO);
@@ -596,16 +596,16 @@ public class GenerarCSBExtraordinarioBean extends BasicBean {
         return correoNotificacion;
     }
 
-    public Long getPaymill() {
-        return paymill;
+    public Long getStripe() {
+        return stripe;
     }
 
     public void setCorreoNotificacion(String correoNotificacion) {
         this.correoNotificacion = correoNotificacion;
     }
 
-    public void setPaymill(Long paymill) {
-        this.paymill = paymill;
+    public void setStripe(Long stripe) {
+        this.stripe = stripe;
     }
 
 }

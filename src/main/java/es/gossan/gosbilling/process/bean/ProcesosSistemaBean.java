@@ -93,9 +93,9 @@ public class ProcesosSistemaBean extends BasicBean {
     private DataSourceTransactionManager dsManager;
     private DeshacerAcciones deshacerAcciones;
     private IGenDebitoBusiness genDebitoBusiness;
-    private IGenDebitoBusiness genDebitoPaymillBusiness;
+    private IGenDebitoBusiness genDebitoStripeBusiness;
 
-    private Integer formaPagoPAYMILL = null;
+    private Integer formaPagoSTRIPE = null;
 
     // Listado de acciones
     private List<ProcesoFacturaDTO> facturas;
@@ -130,12 +130,12 @@ public class ProcesosSistemaBean extends BasicBean {
             }
             param = null;
 
-            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.CO_PAYMILL_FORMA_PAGO);
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.CO_STRIPE_FORMA_PAGO);
             if (param != null && !StringUtils.isBlank(param.getValor())) {
                 try {
-                    formaPagoPAYMILL = Integer.parseInt(param.getValor());
+                    formaPagoSTRIPE = Integer.parseInt(param.getValor());
                 } catch (Exception ex) {
-                    formaPagoPAYMILL = null;
+                    formaPagoSTRIPE = null;
                     logger.error(ex.getMessage(), ex);
                 }
             }
@@ -917,23 +917,23 @@ public class ProcesosSistemaBean extends BasicBean {
             generarCSBBean.setSimulacion(true);
         }
 
-        if (generarCSBBean.getFormaPago() != null && formaPagoPAYMILL != null && generarCSBBean.getFormaPago() == formaPagoPAYMILL.intValue()) {
-            genDebitoPaymillBusiness.init();
+        if (generarCSBBean.getFormaPago() != null && formaPagoSTRIPE != null && generarCSBBean.getFormaPago() == formaPagoSTRIPE.intValue()) {
+            genDebitoStripeBusiness.init();
 
-            genDebitoPaymillBusiness.setSimular(generarCSBBean.getSimulacion());
-            genDebitoPaymillBusiness.setNombreFichero(generarCSBBean.getFichero());
-            genDebitoPaymillBusiness.setIdFormaPago(generarCSBBean.getFormaPago());
-            genDebitoPaymillBusiness.setRemesaExpress(Boolean.FALSE);
-            genDebitoPaymillBusiness.setCorreoNotificacion(generarCSBBean.getCorreoNotificacion());
+            genDebitoStripeBusiness.setSimular(generarCSBBean.getSimulacion());
+            genDebitoStripeBusiness.setNombreFichero(generarCSBBean.getFichero());
+            genDebitoStripeBusiness.setIdFormaPago(generarCSBBean.getFormaPago());
+            genDebitoStripeBusiness.setRemesaExpress(Boolean.FALSE);
+            genDebitoStripeBusiness.setCorreoNotificacion(generarCSBBean.getCorreoNotificacion());
             GosUser go = JSFUtils.instance.getUser();
             if (go != null)
-                genDebitoPaymillBusiness.setUsername(go.getSessionProfile().name() + go.getUsername());
+                genDebitoStripeBusiness.setUsername(go.getSessionProfile().name() + go.getUsername());
             new Thread(new Runnable() {
 
                 @Override
                 public void run() {
                     try {
-                        genDebitoPaymillBusiness.doRemesa();
+                        genDebitoStripeBusiness.doRemesa();
                     } catch (RuleException re) {
                         FacesContext.getCurrentInstance().addMessage(null,
                                 new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, re.getMessage()));
@@ -1027,19 +1027,19 @@ public class ProcesosSistemaBean extends BasicBean {
      */
     private void accionCSBExtra() {
 
-        if (formaPagoPAYMILL != null && generarCSBExtraordinarioBean.getFormaPago() == formaPagoPAYMILL.intValue()) {
-            genDebitoPaymillBusiness.init();
+        if (formaPagoSTRIPE != null && generarCSBExtraordinarioBean.getFormaPago() == formaPagoSTRIPE.intValue()) {
+            genDebitoStripeBusiness.init();
 
-            genDebitoPaymillBusiness.setSimular(generarCSBExtraordinarioBean.getSimulacion());
-            genDebitoPaymillBusiness.setNombreFichero(generarCSBExtraordinarioBean.getFichero());
-            genDebitoPaymillBusiness.setIdFormaPago(generarCSBExtraordinarioBean.getFormaPago());
-            genDebitoPaymillBusiness.setRemesaExpress(Boolean.TRUE);
-            genDebitoPaymillBusiness.setCorreoNotificacion(generarCSBExtraordinarioBean.getCorreoNotificacion());
+            genDebitoStripeBusiness.setSimular(generarCSBExtraordinarioBean.getSimulacion());
+            genDebitoStripeBusiness.setNombreFichero(generarCSBExtraordinarioBean.getFichero());
+            genDebitoStripeBusiness.setIdFormaPago(generarCSBExtraordinarioBean.getFormaPago());
+            genDebitoStripeBusiness.setRemesaExpress(Boolean.TRUE);
+            genDebitoStripeBusiness.setCorreoNotificacion(generarCSBExtraordinarioBean.getCorreoNotificacion());
             GosUser go = JSFUtils.instance.getUser();
             if (go != null)
-                genDebitoPaymillBusiness.setUsername(go.getSessionProfile().name() + go.getUsername());
+                genDebitoStripeBusiness.setUsername(go.getSessionProfile().name() + go.getUsername());
             try {
-                genDebitoPaymillBusiness.doRemesa();
+                genDebitoStripeBusiness.doRemesa();
             } catch (RuleException re) {
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, re.getMessage()));
             } catch (Exception ex) {
@@ -1518,12 +1518,12 @@ public class ProcesosSistemaBean extends BasicBean {
         this.mostrarLogMailBean = mostrarLogMailBean;
     }
 
-    public IGenDebitoBusiness getGenDebitoPaymillBusiness() {
-        return genDebitoPaymillBusiness;
+    public IGenDebitoBusiness getGenDebitoStripeBusiness() {
+        return genDebitoStripeBusiness;
     }
 
-    public void setGenDebitoPaymillBusiness(IGenDebitoBusiness genDebitoPaymillBusiness) {
-        this.genDebitoPaymillBusiness = genDebitoPaymillBusiness;
+    public void setGenDebitoStripeBusiness(IGenDebitoBusiness genDebitoStripeBusiness) {
+        this.genDebitoStripeBusiness = genDebitoStripeBusiness;
     }
 
 }

@@ -682,7 +682,7 @@
         <property name="mostrarFicherosContableBean" ref="mostrarFicherosContableBean" />
         <property name="deshacerAcciones" ref="deshacerAcciones" />
         <property name="genDebitoBusiness" ref="genDebitoBusiness" />
-        <property name="genDebitoPaymillBusiness" ref="genDebitoPaymillBusiness" />
+        <property name="genDebitoStripeBusiness" ref="genDebitoStripeBusiness" />
         <property name="mostrarLogMailBean" ref="mostrarLogMailBean" />
         <property name="dsManager" ref="txManager" />
     </bean>

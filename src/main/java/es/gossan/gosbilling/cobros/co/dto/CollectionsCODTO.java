@@ -31,7 +31,7 @@ public class CollectionsCODTO extends BasicDTO {
     private Integer codtipdocum; // vfnPagos
     private Date fecCargo; // vfnPagos
     private Integer codProceso; // vfnPagos
-    private Integer codProcesoSubtipo; // PAGO_EFECTIVO(1), PAGO_TARJETA(2), PAGO_TRANSFERENCIA(3), PAGO_CHEQUE(4), PAYMILL(5), PAYPAL(6), PAYME(7),
+    private Integer codProcesoSubtipo; // PAGO_EFECTIVO(1), PAGO_TARJETA(2), PAGO_TRANSFERENCIA(3), PAGO_CHEQUE(4), STRIPE(5), PAYPAL(6), PAYME(7),
                                        // NO_ESPECIFICADO(0)
     private Double importe; // vfnPagos
     private Integer realizaPago; // vfnPagos

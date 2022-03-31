@@ -344,14 +344,12 @@
             <version>4.2.1</version>
         </dependency>
 
-
-
-        <dependency>
-            <groupId>com.paymill</groupId>
-            <artifactId>paymill-java</artifactId>
-            <version>5.0.0</version>
-        </dependency>
-        
+		<dependency>
+			<groupId>com.stripe</groupId>
+			<artifactId>stripe-java</artifactId>
+			<version>20.109.0</version>
+		</dependency>
+		
         <dependency>
             <groupId>es.gossan.it</groupId>
             <artifactId>golix-client</artifactId>

@@ -149,19 +149,19 @@ public enum FinalParamGSEnum {
     CO_GENDEBITO_FORCE_RCURR("CO_GENDEBITO_FORCE_RCURR"),
 
     /**
-     * Token paymill
+     * Token stripe
      */
-    CO_PAYMILL("CO_PAYMILL"),
+    CO_STRIPE("CO_STRIPE"),
 
     /**
      * añade un cargo extra al importe total de la factura.
      */
-    CO_PAYMILL_CARGO("CO_PAYMILL_CARGO"),
+    CO_STRIPE_CARGO("CO_STRIPE_CARGO"),
 
     /**
-     * indica que forma de pago corresponde con paymill
+     * indica que forma de pago corresponde con stripe
      */
-    CO_PAYMILL_FORMA_PAGO("CO_PAYMILL_FORMA_PAGO"),
+    CO_STRIPE_FORMA_PAGO("CO_STRIPE_FORMA_PAGO"),
 
     /**
      * Indicador de la lectura de fecha desde fichero

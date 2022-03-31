@@ -33,6 +33,8 @@ public enum CodigoProcesoPagoEnum {
     PAYME(26),
 
     SUBVENCION_KIT_DIGITAL(27),
+    
+    STRIPE(28),
 
     NO_ESPECIFICADO(0);
 

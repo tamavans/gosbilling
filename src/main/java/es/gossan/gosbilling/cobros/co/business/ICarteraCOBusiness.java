@@ -74,7 +74,7 @@ public interface ICarteraCOBusiness extends IBasicBusiness<CarteraCODTO, Cartera
 
     void addCargo(CarteraCODTO dto) throws BusinessException;
 
-    List<CarteraCODTO> remesaPaymill(CarteraCODTO dto) throws BusinessException;
+    List<CarteraCODTO> remesaStripe(CarteraCODTO dto) throws BusinessException;
 
     void changeIBAN(CarteraUpdatePayInfoDTO dto) throws BusinessException;
 

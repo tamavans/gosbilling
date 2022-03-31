@@ -1292,7 +1292,7 @@
         <property name="referenciasRemesaCOBusiness"        ref="referenciasRemesaCOBusiness" />
     </bean>
     
-    <bean class="es.gossan.gosbilling.sepa.business.GenDebitoPaymillBusiness" id="genDebitoPaymillBusiness" scope="prototype" init-method="init">
+    <bean class="es.gossan.gosbilling.sepa.business.GenDebitoStripeBusiness" id="genDebitoStripeBusiness" scope="prototype" init-method="init">
         <property name="paramGSBusiness"                    ref="paramGSBusiness" />
         <property name="carteraCOBusiness"                  ref="carteraCOBusiness" />
         <property name="collectionCOBusiness"               ref="collectionCOBusiness" />
