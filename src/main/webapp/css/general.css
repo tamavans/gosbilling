@@ -293,6 +293,11 @@ div.noBorder div {
     max-width: 150px;
 }
 
+.inputTextName{
+	max-width: 90%;
+	min-width: 70%;
+}
+
 /* ######################### AUTOCOMPLETAR ############################ **/
 .width_auto_300 input {
     width: 300px;
