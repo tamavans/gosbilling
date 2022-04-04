@@ -238,6 +238,7 @@ public class GestionCobrosBean extends BasicBean {
                 tipoPago.add(new SelectItem(CodigoProcesoPagoEnum.PAGO_CHEQUE.getId(), CodigoProcesoPagoEnum.PAGO_CHEQUE.getName()));
                 tipoPago.add(new SelectItem(CodigoProcesoPagoEnum.PAYPAL.getId(), CodigoProcesoPagoEnum.PAYPAL.getName()));
                 tipoPago.add(new SelectItem(CodigoProcesoPagoEnum.PAYME.getId(), CodigoProcesoPagoEnum.PAYME.getName()));
+                tipoPago.add(new SelectItem(CodigoProcesoPagoEnum.STRIPE.getId(), CodigoProcesoPagoEnum.STRIPE.getName()));
                 tipoSelect = 3l;
 
                 tipoPagoSubTipo = CodigoProcesoPagoSubTipoListSelectItem();
