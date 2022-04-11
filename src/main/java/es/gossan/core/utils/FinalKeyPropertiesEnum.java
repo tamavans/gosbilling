@@ -531,6 +531,7 @@ public final class FinalKeyPropertiesEnum {
 
     /** ABONADO SERVICIOS **/
     public static final String BUSINESS_ABONADO_SERVICIO_DESCUENTO_INCORRECTO = "es.gossan.gosbilling.business.abonado.servicio.descuento.importe.incorrecto";
+    public static final String BUSINESS_ABONADO_SERVICIO_SOLAPE_DE_FECHA = "es.gossan.gosbilling.business.abonado.servicio.solape.de.fecha";
 
     /** SUSPENSIONES **/
     public static final String MESSAGE_SUSPESION_FECHA_DESDE_OBLIGATORIA = "es.gossan.gosbilling.abonado.suspensiones.fecha.desde.obligatoria";
