@@ -86,14 +86,24 @@
                                   <h:outputText value="#{item.tipo}" />
                             </p:column> 
                              
-                            <p:column headerText="${msg['es.gossan.core.generic.message.descargar.min']}"
-	                            priority="1" width="40">
-                                    <p:commandButton icon="ui-icon-arrowthickstop-1-s" 
-                                    	actionListener="#{gestionDocumentalBean.handleDownload}" ajax="false">
-                                    	<f:attribute value="#{item}" name="dto" />
-                                        <p:fileDownload value="#{gestionDocumentalBean.fileDownload}" />  
-                                    </p:commandButton>
-                            </p:column>  
+                            <p:column
+								headerText="${msg['es.gossan.core.generic.message.descargar.min']}"
+	                            priority="1"
+								width="40">
+
+								<h:commandLink
+									styleClass="ui-button ui-widget ui-state-default ui-corner-all"
+									style="padding: .35em .5em;" 
+									ajax="false"
+									immediate="false"
+									target="_blank"
+									actionListener="#{gestionDocumentalBean.handleDownload}" >
+									
+									<h:outputText class="ui-icon ui-icon-arrowthickstop-1-s" />
+										<f:attribute value="#{item}" name="dto" />
+										<p:fileDownload contentDisposition="inline" value="#{gestionDocumentalBean.fileDownload}" />
+									</h:commandLink>
+                            </p:column>
                             
                             <p:column headerText="${msg['es.gossan.gosbilling.cargos.extra.action.camb']}" 
                                 rendered="#{sec:areAnyGranted('ELIMINAR_GESTOR_DOCUMENTAL') and ( not gestionDocumentalBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) 
