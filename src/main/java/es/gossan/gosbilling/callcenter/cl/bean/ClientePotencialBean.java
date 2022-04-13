@@ -215,7 +215,8 @@ public class ClientePotencialBean extends BasicBean {
 
                 dto.setDireccion(dir);
 
-                if (StringUtils.equalsIgnoreCase(GosSystemEnum.instance.value(GosSystemEnum.CLIENTE_ID), "Granollers")) {
+                if (StringUtils.equalsIgnoreCase(GosSystemEnum.instance.value(GosSystemEnum.CLIENTE_ID), "granollers")
+                        || StringUtils.equalsIgnoreCase(GosSystemEnum.instance.value(GosSystemEnum.CLIENTE_ID), "granollers-pruebas")) {
                     serviciabilidad = ClientePotencialBean.this.obtenerServiciabilidad(dir);
                     if (serviciabilidad == null) {
                         serviciabilidad = UtilsMessagesEnum.instance
@@ -229,11 +230,10 @@ public class ClientePotencialBean extends BasicBean {
                         // crearIncidencia = true;
                         direccionConverter = new DireccionCCConverter();
                         crearIncidenciaServiciabilidad = true;
-                        descripcionIncidencia = direccionConverter.getAsString(FacesContext.getCurrentInstance(), null, dir)
-                                + "\n\n"
-                                + UtilsMessagesEnum.instance
-                                        .getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_POTENCIA_FORMULARIO_ALTA_SERVICIABILIDAD) + " "
-                                + serviciabilidad;
+                        descripcionIncidencia = direccionConverter.getAsString(FacesContext.getCurrentInstance(), null, dir) + "\n\n"
+                                + UtilsMessagesEnum.instance.getMessage(
+                                        FinalKeyPropertiesEnum.MESSAGE_CLIENTE_POTENCIA_FORMULARIO_ALTA_SERVICIABILIDAD)
+                                + " " + serviciabilidad;
                     }
                 }
             }
@@ -318,7 +318,8 @@ public class ClientePotencialBean extends BasicBean {
                     }
 
                     if (dto.getDireccion().getLocalidad().getId() != null && dto.getDireccion().getLocalidad().getProvinciaGEDTO().getId() != null
-                            && dto.getDireccion().getLocalidad().getPaisGEDTO().getId() != null && dto.getDireccion().getTipoCalle().getId() != null) {
+                            && dto.getDireccion().getLocalidad().getPaisGEDTO().getId() != null
+                            && dto.getDireccion().getTipoCalle().getId() != null) {
                         dlist = clienteCCBusiness.existeDireccionClientePotencial(dto);
                     } else {
                         dlist = null;
@@ -391,37 +392,29 @@ public class ClientePotencialBean extends BasicBean {
             case NIF:
                 if (!ValidateCIFNIF.instance.validarNIF(dto.getTxtIndfiscal())) {
                     valido = false;
-                    FacesContext.getCurrentInstance().addMessage(
-                            null,
-                            new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                                    .getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_NIF_NVALID)));
+                    FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_NIF_NVALID)));
                 }
                 break;
             case DNI:
                 if (!ValidateCIFNIF.instance.validarNIF(dto.getTxtIndfiscal())) {
                     valido = false;
-                    FacesContext.getCurrentInstance().addMessage(
-                            null,
-                            new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                                    .getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_DNI_NVALID)));
+                    FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_DNI_NVALID)));
                 }
                 break;
             case CIF:
                 if (!ValidateCIFNIF.instance.validateCif(dto.getTxtIndfiscal())) {
                     valido = false;
-                    FacesContext.getCurrentInstance().addMessage(
-                            null,
-                            new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                                    .getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_CIF_NVALID)));
+                    FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_CIF_NVALID)));
                 }
                 break;
             case NIE:
                 if (!ValidateCIFNIF.instance.validarNIE(dto.getTxtIndfiscal())) {
                     valido = false;
-                    FacesContext.getCurrentInstance().addMessage(
-                            null,
-                            new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                                    .getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_NIE_NVALID)));
+                    FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_NIE_NVALID)));
                 }
                 break;
             default:
@@ -546,8 +539,8 @@ public class ClientePotencialBean extends BasicBean {
                         ele.setFecDesde(fdesde);
                         ele.setFecHasta(null);
                         try {
-                            iva = impuestoBIBusiness.obtenerImpuestoServicio(new ImpuestoBIDTO().setCodCatImpositivaObject(
-                                    dto.getCatImpositiva().getId()).setCodServicio(item.getServicio().getId()));
+                            iva = impuestoBIBusiness.obtenerImpuestoServicio(new ImpuestoBIDTO()
+                                    .setCodCatImpositivaObject(dto.getCatImpositiva().getId()).setCodServicio(item.getServicio().getId()));
                             if (iva != null) {
                                 ele.setImpPrecio((item.getImpPrecio() * iva / 100) + item.getImpPrecio());
                             } else {
