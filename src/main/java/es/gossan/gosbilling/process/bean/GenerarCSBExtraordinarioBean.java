@@ -85,6 +85,14 @@ public class GenerarCSBExtraordinarioBean extends BasicBean {
         todosPagosPedientes = false;
         javaDebito = true;
         try {
+            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.CO_STRIPE_FORMA_PAGO);
+            if (param != null && !StringUtils.isBlank(param.getValor())) {
+                try {
+                    stripe = Long.parseLong(param.getValor());
+                } catch (Exception ex) {
+                    logger.error(ex.getMessage(), ex);
+                }
+            }
 
             FormaPagoCODTO fpago = new FormaPagoCODTO();
             fpago.setFiltroN19(Boolean.TRUE);
@@ -95,7 +103,7 @@ public class GenerarCSBExtraordinarioBean extends BasicBean {
                 formasp.add(new SelectItem(stripe, "STRIPE"));
             }
 
-            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.CO_DIR_GENDEBITO);
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.CO_DIR_GENDEBITO);
             if (param != null && !StringUtils.isBlank(param.getValor()) && (new File(param.getValor()).isDirectory())) {
                 directorio = param.getValor();
             }
