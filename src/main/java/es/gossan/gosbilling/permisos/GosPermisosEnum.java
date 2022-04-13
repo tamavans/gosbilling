@@ -130,7 +130,9 @@ public enum GosPermisosEnum {
 
     CONSULTA_SUSPENSION("Permite consultar las suspensiones de los clientes", "ABONADO"),
 
-    CONSULTA_LLAMADAS("Permite consultar las llamadas del abonado", "ABONADO"), CODIGO_BARRAS("Permite introducir códigos de barras", "COBROS"),
+    CONSULTA_LLAMADAS("Permite consultar las llamadas del abonado", "ABONADO"),
+
+    CODIGO_BARRAS("Permite introducir códigos de barras", "COBROS"),
 
     CAJA("Permite al usuario gestionar las cajas asociadas", "COBROS"),
 
@@ -158,7 +160,9 @@ public enum GosPermisosEnum {
 
     GESTION_PARAMETROS("Gestiona los parámetros de dirección, clientes, grupos de impresión y mensajes.", "PARAMETRIZACION"),
 
-    ALTA_ALMACEN("Permite crear un almacen", "ALMACEN"), EDITAR_ALMACEN("Permite modificar un almacen", "ALMACEN"),
+    ALTA_ALMACEN("Permite crear un almacen", "ALMACEN"),
+
+    EDITAR_ALMACEN("Permite modificar un almacen", "ALMACEN"),
 
     ELIMINAR_ALMACEN("Permite eliminar un almacen", "ALMACEN"),
 
