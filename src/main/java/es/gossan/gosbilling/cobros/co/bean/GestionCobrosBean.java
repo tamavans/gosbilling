@@ -187,6 +187,8 @@ public class GestionCobrosBean extends BasicBean {
     private Long idCaja = null;
 
     private String informeJustificantePago = null;
+    // Muestra la opcion de pago stripe para solo ciertos operadores
+    private ParamGSDTO mostrarStripe = null;
 
     @Override
     public void init() {
@@ -238,7 +240,12 @@ public class GestionCobrosBean extends BasicBean {
                 tipoPago.add(new SelectItem(CodigoProcesoPagoEnum.PAGO_CHEQUE.getId(), CodigoProcesoPagoEnum.PAGO_CHEQUE.getName()));
                 tipoPago.add(new SelectItem(CodigoProcesoPagoEnum.PAYPAL.getId(), CodigoProcesoPagoEnum.PAYPAL.getName()));
                 tipoPago.add(new SelectItem(CodigoProcesoPagoEnum.PAYME.getId(), CodigoProcesoPagoEnum.PAYME.getName()));
-                tipoPago.add(new SelectItem(CodigoProcesoPagoEnum.STRIPE.getId(), CodigoProcesoPagoEnum.STRIPE.getName()));
+
+                mostrarStripe = paramGSBusiness.obtenerParametro(FinalParamGSEnum.MOSTRAR_STRIPE);
+                if (mostrarStripe != null) {
+                    tipoPago.add(new SelectItem(CodigoProcesoPagoEnum.STRIPE.getId(), CodigoProcesoPagoEnum.STRIPE.getName()));
+                }
+
                 tipoSelect = 3l;
 
                 tipoPagoSubTipo = CodigoProcesoPagoSubTipoListSelectItem();
