@@ -3032,6 +3032,7 @@
                 <jdbc.default.username>BILLING</jdbc.default.username>
                 <jdbc.default.password>BILLING</jdbc.default.password>
 
+                <securityDataSource>
                 <![CDATA[
                     <bean id="securityDataSource"
                             class="com.zaxxer.hikari.HikariDataSource" destroy-method="close">
