@@ -63,12 +63,17 @@
                             
                       <p:submenu 
                       		label="${msg['es.gossan.menu.commercial.integraciones']}"
-                        	rendered="#{sec:areAnyGranted('GESTION_SERVICIOS_GOLIX,GESTION_SERVICIOS_PTV_MOVIL,GESTION_SERVICIOS_PTV_FIJO')}">
+                        	rendered="#{sec:areAnyGranted('GESTION_SERVICIOS_GOLIX,GESTION_SERVICIOS_MASMOVIL,GESTION_SERVICIOS_PTV_MOVIL,GESTION_SERVICIOS_PTV_FIJO')}">
                         
 	                      <p:menuitem 
 	                      		value="${msg['es.gossan.menu.commercial.servicio.golix']}"
 	                      		action="/user/provision/servicio-golix?faces-redirect=true"
 	                            rendered="#{sec:areAllGranted('GESTION_SERVICIOS_GOLIX')}"/>
+                          
+                          <p:menuitem 
+	                      		value="${msg['es.gossan.menu.commercial.servicios.masmovil']}"
+	                      		action="/user/provision/servicios-masmovil?faces-redirect=true"
+	                            rendered="#{sec:areAllGranted('GESTION_SERVICIOS_MASMOVIL')}"/>
 	                            
 						  <p:menuitem
 	                      		value="${msg['es.gossan.menu.commercial.servicio.ptv.movil']}"
@@ -354,6 +359,9 @@
                       
                       <p:menuitem value="${msg['es.gossan.menu.commercial.servicio.golix']}" action="/user/provision/servicio-golix?faces-redirect=true"
                             rendered="#{sec:areAnyGranted('GESTION_SERVICIOS_GOLIX')}"/>
+                            
+                      <p:menuitem value="${msg['es.gossan.menu.commercial.servicios.masmovil']}" action="/user/provision/servicios-masmovil?faces-redirect=true"
+                            rendered="#{sec:areAllGranted('GESTION_SERVICIOS_MASMOVIL')}"/>
                             
                 </p:submenu>
 

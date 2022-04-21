@@ -1747,6 +1747,12 @@
        <property name="golixBusiness"                        ref="golixBusiness"/>
     </bean>
     
+    <bean class="es.gossan.gosbilling.provision.pr.bean.ServiciosMasmovilBean" id="serviciosMasmovilBean" init-method="init" scope="view">
+       <property name="servicioMasMovilPRBusiness"  ref="servicioMasMovilPRBusiness"/>
+       <property name="serviciosMKBusiness"         ref="serviciosMKBusiness"/>
+       <property name="masMovilBusiness"      ref="masMovilBusiness"/>
+    </bean>
+    
 	<bean class="es.gossan.gosbilling.provision.pr.bean.ServiciosPTVMovilBean" id="ServiciosPTVMovilBean" init-method="init" scope="view">
        <property name="servicioPTVMovilPRBusiness"	ref="servicioPTVMovilPRBusiness"/>
        <property name="serviciosMKBusiness"         ref="serviciosMKBusiness"/>

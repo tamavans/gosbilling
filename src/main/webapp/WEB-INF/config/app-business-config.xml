@@ -539,6 +539,11 @@
              scope="prototype" init-method="init">
             <property name="dao" ref="servicioPTVFtthPRDAO" />
     </bean>
+        
+    <bean id="servicioMasMovilPRBusiness" class="es.gossan.gosbilling.provision.pr.business.ServicioMasMovilPRBusiness" 
+             scope="prototype" init-method="init">
+             <property name="dao" ref="servicioMasMovilPRDAO" />
+    </bean>
     
     <bean id="paqueteDominioMKBusiness" class="es.gossan.gosbilling.comercial.mk.business.PaqueteDominioMKBusiness" 
              scope="prototype" init-method="init">

@@ -1713,6 +1713,16 @@ public final class FinalKeyPropertiesEnum {
     public static final String AEAT_SII_CERT_ERR_MESSAGE = "es.gossan.gosbilling.sii.envios.error.lectura.certificado";
 
     /**
+     * Servicios Masmovil
+     */
+    public static final String SERVICIOS_MASMOVIL_VALIDACION_SELECCIONE_UN_PRODUCTO_MASMOVIL = "es.gossan.gosbilling.pr.servicios.masmovil.validacion.seleccione.un.servicio.masmovil";
+    public static final String SERVICIOS_MASMOVIL_VALIDACION_SERVICIO_GOSSAN_OBLIGATORIO = "es.gossan.gosbilling.pr.servicios.masmovil.validacion.servicio.gossan.obligatorio";
+    public static final String SERVICIOS_MASMOVIL_VALIDACION_REFERENCIA_MASMOVIL_OBLIGATORIA = "es.gossan.gosbilling.pr.servicios.masmovil.validacion.referencia.masmovil.obligatoria";
+    public static final String SERVICIOS_MASMOVIL_VALIDACION_TIPO_TARIFA_OBLIGATORIA = "es.gossan.gosbilling.pr.servicios.masmovil.validacion.tipo.tarifa.obligatorio";
+    public static final String SERVICIOS_MASMOVIL_VALIDACION_TIPO_TARIFA_NO_VALIDO = "es.gossan.gosbilling.pr.servicios.masmovil.validacion.tipo.tarifa.no.valido";
+    public static final String SERVICIOS_MASMOVIL_VALIDACION_REGISTRO_DUPLICADO = "es.gossan.gosbilling.pr.servicios.masmovil.validacion.registro.duplicado";
+
+    /**
      * Servicios PTV móvil
      */
     public static final String SERVICIOS_PTV_MOVIL_VALIDACION_SELECCIONE_UNA_TARIFA_PTV = "es.gossan.gosbilling.pr.servicios.ptv.movil.validacion.seleccione.una.tarifa.ptv";

@@ -233,6 +233,7 @@
         <typeAlias type="es.gossan.gosbilling.provision.pr.dto.ServicioPTVMovilPRDTO"       alias="ServicioPTVMovilPRDTO" />
         <typeAlias type="es.gossan.gosbilling.provision.pr.dto.ServicioPTVFijoPRDTO"        alias="ServicioPTVFijoPRDTO" />
         <typeAlias type="es.gossan.gosbilling.provision.pr.dto.ServicioPTVFtthPRDTO"        alias="ServicioPTVFtthPRDTO" />
+        <typeAlias type="es.gossan.gosbilling.provision.pr.dto.ServicioMasMovilPRDTO"       alias="ServicioMasMovilPRDTO" />
 
         <typeAlias type="es.gossan.gosbilling.provision.pr.dto.ServiciosAteneaPRDTO"   alias="ServiciosAteneaPRDTO" />
         <typeAlias type="es.gossan.gosbilling.provision.pr.dto.ConceptoAteneaPRDTO"   alias="ConceptoAteneaPRDTO" />
