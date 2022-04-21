@@ -22,6 +22,7 @@ import com.stripe.Stripe;
 import com.stripe.model.Charge;
 import com.stripe.model.Customer;
 import com.stripe.model.CustomerCollection;
+import com.stripe.model.PaymentIntent;
 
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.MailBusinessException;
@@ -43,6 +44,8 @@ import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 
 public class GenDebitoStripeBusiness implements IGenDebitoBusiness {
 
+    private static final String CONFIRM_PARAM = "confirm";
+    private static final String OFF_SESSION_PARAM = "off_session";
     private static final String DQUOTE = "\"";
     private static final String FULL_STOP = ".";
     private static final String COMMA = ",";
@@ -158,6 +161,7 @@ public class GenDebitoStripeBusiness implements IGenDebitoBusiness {
                         "Estado;Codigo Error;Desc. Error;Referencia;NFactura;Fecha Generacion;Importe;Importe Con Recargo;Codigo Cliente;Nombre Cliente;Stripe ID;Stripe Forma Pago;Id Transaccion;Estado Transaccion;");
                 writer.newLine();
 
+                PaymentIntent paymentIntent = null;
                 Charge charge = null;
                 CustomerCollection clients = null;
                 List<Customer> clist = null;
@@ -191,9 +195,12 @@ public class GenDebitoStripeBusiness implements IGenDebitoBusiness {
                                         paramsCharge.put(CURRENCY_PARAM, EUR_CUR);
                                         paramsCharge.put(CUSTOMER_PARAM, c.getId());
                                         paramsCharge.put(DESCRIPTION_PARAM, descripcion);
+                                        paramsCharge.put(OFF_SESSION_PARAM, true);
+                                        paramsCharge.put(CONFIRM_PARAM, true);
+                                        // paramsCharge.put("setup_future_usage", SetupFutureUsage.OFF_SESSION);
 
-                                        charge = Charge.create(paramsCharge);
-
+                                        paymentIntent = PaymentIntent.create(paramsCharge);
+                                        charge = getChargeFromPaymentIntent(paymentIntent);
                                         charge.setId("P " + String.valueOf(cartera.getId()));
 
                                         if (!SUCCEEDED_STATUS.equalsIgnoreCase(charge.getStatus())) {
@@ -276,6 +283,7 @@ public class GenDebitoStripeBusiness implements IGenDebitoBusiness {
                     cliente = null;
                     codIntro = null;
                     charge = null;
+                    paymentIntent = null;
                     writer.write(sbuild.toString());
                     writer.newLine();
                 }
@@ -335,6 +343,15 @@ public class GenDebitoStripeBusiness implements IGenDebitoBusiness {
 
     private boolean chargeIsNotNull(Charge charge) {
         return charge != null && charge.getSource() != null && charge.getSource().getId() != null;
+    }
+
+    private Charge getChargeFromPaymentIntent(PaymentIntent paymentIntent) {
+        Charge charge = null;
+        if (paymentIntent != null && paymentIntent.getCharges() != null && paymentIntent.getCharges().getData() != null
+                && !paymentIntent.getCharges().getData().isEmpty()) {
+            charge = paymentIntent.getCharges().getData().get(0);
+        }
+        return charge;
     }
 
     @Override
