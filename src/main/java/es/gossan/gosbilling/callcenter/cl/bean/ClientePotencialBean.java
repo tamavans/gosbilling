@@ -215,8 +215,7 @@ public class ClientePotencialBean extends BasicBean {
 
                 dto.setDireccion(dir);
 
-                if (StringUtils.equalsIgnoreCase(GosSystemEnum.instance.value(GosSystemEnum.CLIENTE_ID), "granollers")
-                        || StringUtils.equalsIgnoreCase(GosSystemEnum.instance.value(GosSystemEnum.CLIENTE_ID), "granollers-pruebas")) {
+                if (StringUtils.equalsIgnoreCase(GosSystemEnum.instance.value(GosSystemEnum.CLIENTE_ID), "Granollers")) {
                     serviciabilidad = ClientePotencialBean.this.obtenerServiciabilidad(dir);
                     if (serviciabilidad == null) {
                         serviciabilidad = UtilsMessagesEnum.instance
