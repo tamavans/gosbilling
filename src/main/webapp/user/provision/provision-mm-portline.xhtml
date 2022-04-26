@@ -93,7 +93,7 @@
                                                 value="${msg['es.gossan.core.generic.no.disponible']}" />
                                                 
                                <p:outputLabel value="${msg['es.gossan.provision.mm.newline.bonos.comp']}:"  />
-                               <p:selectManyCheckbox id="bonoComp" value="#{masMovilPortLineaBean.bonosComp}" layout="responsive" columns="3"
+                               <p:selectManyCheckbox id="bonoComp" value="#{masMovilPortLineaBean.dto.bonosComp}" layout="responsive" columns="3"
                                     rendered="#{not empty masMovilPortLineaBean.listaBonosComp}">
                                     <f:selectItems value="#{masMovilPortLineaBean.listaBonosComp}" />
                                </p:selectManyCheckbox>
