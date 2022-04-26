@@ -22,6 +22,7 @@ import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.MailBusinessException;
 import es.gossan.core.business.exception.RuleException;
+import es.gossan.core.dto.GosUser;
 import es.gossan.core.jsf.utils.AttributeEnum;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.jsf.utils.StaticRed;
@@ -151,6 +152,11 @@ public class GestionDocumentalBean extends BasicBean {
                 }
                 dto.setName(filename);
                 dto.setBinFichero(file.getContents());
+
+                GosUser user = JSFUtils.instance.getUser();
+                if (user != null) {
+                    dto.setUsuario(user.getUsername());
+                }
 
                 try {
                     if (!StringUtils.isBlank(dto.getDescription())) {

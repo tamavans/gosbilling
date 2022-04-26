@@ -85,6 +85,12 @@
                                 priority="4">
                                   <h:outputText value="#{item.tipo}" />
                             </p:column> 
+                            
+                            <p:column headerText="${msg['es.gossan.gosbilling.gestion.documental.field.usuario']}"
+                                sortBy="#{item.usuario}"
+                                priority="4">
+                                  <h:outputText value="#{item.usuario}" />
+                            </p:column> 
                              
                             <p:column
 								headerText="${msg['es.gossan.core.generic.message.descargar.min']}"

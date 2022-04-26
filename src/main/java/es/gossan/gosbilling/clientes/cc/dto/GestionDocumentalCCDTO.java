@@ -20,6 +20,7 @@ public class GestionDocumentalCCDTO extends BasicDTO {
     private String storeId;
     private Long codAbonado;
     private String externalId;
+    private String usuario;
 
     // private String txtDescripcion; --> super.description
     // private String txtNombre ; --> super.name
@@ -157,6 +158,14 @@ public class GestionDocumentalCCDTO extends BasicDTO {
 
     public void setExternalId(String externalId) {
         this.externalId = externalId;
+    }
+
+    public String getUsuario() {
+        return usuario;
+    }
+
+    public void setUsuario(String usuario) {
+        this.usuario = usuario;
     }
 
 }
