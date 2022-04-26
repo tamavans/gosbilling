@@ -273,7 +273,14 @@
                                         <h:outputText value="#{cdir.direccion.tipoDireccion.name}" />
                                     </p:column>
                                     <p:column>
-                                        <pre><h:outputText value="#{cdir.direccion}" converter="es.gossan.converter.DireccionCC" /></pre>
+                                        <pre>
+                                            <h:outputText value="#{cdir.direccion}" converter="es.gossan.converter.DireccionCC" />
+                                        </pre>
+                                        <p:outputPanel rendered="#{not empty cdir.direccion.txtCoordenadasX and not empty cdir.direccion.txtCoordenadasX}" >
+                                            <p:link href="https://www.google.es/maps/@#{cdir.direccion.txtCoordenadasX},#{cdir.direccion.txtCoordenadasY},17z"
+                                             value="Coord: #{cdir.direccion.txtCoordenadasX},#{cdir.direccion.txtCoordenadasY}" 
+                                             target="_blank" rel="noopener noreferrer"/>
+                                        </p:outputPanel>
                                     </p:column>
                                     <p:column rendered="#{ ( ( sec:areAnyGranted('ALTA_CLIENTE') and editarClienteBean.alta ) or sec:areAnyGranted('EDITAR_CLIENTE') ) and ( not editarClienteBean.dto.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO'))}">
                                             <p:commandButton actionListener="#{editarClienteBean.editarDireccion}" icon="ui-icon-pencil" title="${msg['es.gossan.gosbilling.manager.command.modify']}" update=":growl, :ccdireccion" process="@this"
