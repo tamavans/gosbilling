@@ -139,6 +139,38 @@
         </if>
          
     </select>
+    
+    <select id="erasable" parameterType="LocalidadGEDTO" resultType="long">
+        SELECT COUNT(*)
+           FROM (
+          SELECT COD_LOCALIDAD
+            FROM BI_FACTURA
+           WHERE COD_LOCALIDAD = #{id}
+          UNION
+          SELECT COD_LOCALIDAD
+            FROM CC_CALLEJERO
+           WHERE COD_LOCALIDAD = #{id}
+          UNION
+          SELECT COD_LOCALIDAD
+            FROM BI_NUMFACTURA
+           WHERE COD_LOCALIDAD = #{id}
+          UNION
+          SELECT COD_LOCALIDAD
+            FROM BI_FACTURA_SIMULACION
+           WHERE COD_LOCALIDAD = #{id}
+          UNION
+          SELECT COD_LOCALIDAD
+            FROM BI_CLIENTES
+           WHERE COD_LOCALIDAD = #{id}
+          UNION
+          SELECT COD_LOCALIDAD
+            FROM CC_DIRECCION
+           WHERE COD_LOCALIDAD = #{id}
+          UNION
+          SELECT COD_LOCALIDAD
+            FROM PR_CALIX_RELACION
+           WHERE COD_LOCALIDAD = #{id})
+    </select>
 
     <resultMap type="LocalidadGEDTO" id="sampleTown">
         <id column="cod_localidad" />

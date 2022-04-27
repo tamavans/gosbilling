@@ -190,6 +190,9 @@ public class LocalidadGEBusiness extends AdapterBasicBusiness<LocalidadGEDTO, Lo
         super.beforeDelete(dto);
 
         try {
+            if (getDao().erasable(dto).intValue() != 0) {
+                throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_RECURSO_ELIMINAR_EN_USO));
+            }
             getDao().deleteCodigoPostal(dto);
         } catch (GossanMapperException e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);

@@ -46,4 +46,14 @@ public interface LocalidadGEMapper extends BaseMapperInterface<LocalidadGEDTO> {
 
     // Elimina los códigos postales asociados a la localidad
     void deleteCodigoPostal(LocalidadGEDTO localidad) throws GossanMapperException, SQLException;
+
+    /**
+     * Comprueba que no existen dependencias para mantener la integridad referencial al realizar el borrado.
+     * 
+     * @param dto
+     * @return 1 si exsite, 0 no existe.
+     * @throws GossanMapperException
+     * @throws SQLException
+     */
+    Long erasable(LocalidadGEDTO dto) throws GossanMapperException, SQLException;
 }
