@@ -226,11 +226,14 @@
                     
                 <p:row rendered="#{not empty cc.attrs.bean.atributos}">
                    <p:column colspan="2">
-                        <ui:repeat var="ele" value="#{cc.attrs.bean.atributos}" varStatus="status">
-                            <h:outputText value=" ~ " rendered="#{status.index ne 0}" />
-                            <h:outputText value="#{ele.atributo.name}: " style="#{ele.styleTitle}" />
-                            <h:outputText value="#{ele.name}"  style="#{ele.styleValue}" />
-                        </ui:repeat>
+                       <h:panelGrid columns="2">
+                           <ui:repeat var="ele" value="#{cc.attrs.bean.atributos}" varStatus="status">
+                               <p:outputPanel>
+                                   <h:outputText value="#{ele.atributo.name}: " style="#{ele.styleTitle}" />
+                                   <h:outputText value="#{ele.name}"  style="#{ele.styleValue};  margin-right: 10px" />
+                               </p:outputPanel>
+                           </ui:repeat>
+                       </h:panelGrid>
                    </p:column>
                 </p:row>
                 

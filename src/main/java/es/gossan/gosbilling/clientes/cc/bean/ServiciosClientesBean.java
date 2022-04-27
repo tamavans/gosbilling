@@ -475,33 +475,29 @@ public class ServiciosClientesBean extends BasicBean {
                 if (param != null && !StringUtils.isBlank(param.getValor())) {
                     String[] values = StringUtils.split(StringUtils.trim(param.getValor()), ",");
                     if (values != null && values.length > 0) {
-                        // List<Long> idatrib = new ArrayList<Long>();
-                        Map<Long, String[]> mapAttr = new HashMap<>();
+                        Map<Long, ClienteAtributoCCDTO> mapCliAttr = new HashMap<>();
+                        clienteDTO.setAtributos(new ArrayList<ClienteAtributoCCDTO>());
+                        for (ClienteAtributoCCDTO a : clienteAtributoCCBusiness.obtenerAtributosCliente(new ClienteAtributoCCDTO(clienteDTO))) {
+                            mapCliAttr.put(a.getAtributo().getId(), a);
+                        }
+
                         String[] v = null;
                         for (String sid : values) {
                             try {
                                 v = StringUtils.split(sid, "#");
-                                if (v.length > 1) {
-                                    mapAttr.put(Long.parseLong(StringUtils.trim(v[0])), StringUtils.split(v[1], ";"));
-                                } else {
-                                    mapAttr.put(Long.parseLong(StringUtils.trim(v[0])), new String[] {});
-                                }
-                                // idatrib.add(Long.parseLong(StringUtils.trim(sid)));
-                            } catch (Exception ex) {
-                            }
-                        }
-
-                        if (!mapAttr.isEmpty()) {
-                            clienteDTO.setAtributos(new ArrayList<ClienteAtributoCCDTO>());
-                            List<ClienteAtributoCCDTO> atlist = clienteAtributoCCBusiness
-                                    .obtenerAtributosCliente(new ClienteAtributoCCDTO(clienteDTO));
-                            String[] colores = null;
-                            for (ClienteAtributoCCDTO a : atlist) {
-                                if (mapAttr.containsKey(a.getAtributo().getId())) {
-                                    clienteDTO.getAtributos().add(a);
-                                    colores = mapAttr.get(a.getAtributo().getId());
+                                if (v.length > 0 && mapCliAttr.containsKey(Long.valueOf(v[0]))) {
+                                    ClienteAtributoCCDTO a = mapCliAttr.get(Long.valueOf(v[0]));
                                     a.setStyleTitle("");
                                     a.setStyleValue("");
+                                    clienteDTO.getAtributos().add(a);
+
+                                    String[] colores = null;
+                                    if (v.length > 1) {
+                                        colores = StringUtils.split(v[1], ";");
+                                    } else {
+                                        colores = new String[0];
+                                    }
+
                                     if (colores != null) {
                                         switch (colores.length) {
                                             case 1:
@@ -513,7 +509,9 @@ public class ServiciosClientesBean extends BasicBean {
                                                 break;
                                         }
                                     }
+
                                 }
+                            } catch (Exception ex) {
                             }
                         }
                     }
@@ -842,32 +840,30 @@ public class ServiciosClientesBean extends BasicBean {
         if (mostrarAtributosAbonados != null && !StringUtils.isBlank(mostrarAtributosAbonados.getValor())) {
             String[] values = StringUtils.split(StringUtils.trim(mostrarAtributosAbonados.getValor()), ",");
             if (values != null && values.length > 0) {
-                // List<Long> idatrib = new ArrayList<Long>();
-                Map<Long, String[]> mapAttr = new HashMap<>();
+                Map<Long, AbonadoAtributoCCDTO> mapAboAttr = new HashMap<>();
+                item.setAtributos(new ArrayList<AbonadoAtributoCCDTO>());
+
+                for (AbonadoAtributoCCDTO a : abonadoAtributoCCBusiness.obtenerAtributosAbonado(new AbonadoAtributoCCDTO(item))) {
+                    mapAboAttr.put(a.getAtributo().getId(), a);
+                }
+
                 String[] v = null;
                 for (String sid : values) {
                     try {
                         v = StringUtils.split(sid, "#");
-                        if (v.length > 1) {
-                            mapAttr.put(Long.parseLong(StringUtils.trim(v[0])), StringUtils.split(v[1], ";"));
-                        } else {
-                            mapAttr.put(Long.parseLong(StringUtils.trim(v[0])), new String[] {});
-                        }
-                        // idatrib.add(Long.parseLong(StringUtils.trim(sid)));
-                    } catch (Exception ex) {
-                    }
-                }
-
-                if (!mapAttr.isEmpty()) {
-                    item.setAtributos(new ArrayList<AbonadoAtributoCCDTO>());
-                    List<AbonadoAtributoCCDTO> atlist = abonadoAtributoCCBusiness.obtenerAtributosAbonado(new AbonadoAtributoCCDTO(item));
-                    String[] colores = null;
-                    for (AbonadoAtributoCCDTO a : atlist) {
-                        if (mapAttr.containsKey(a.getAtributo().getId())) {
-                            item.getAtributos().add(a);
-                            colores = mapAttr.get(a.getAtributo().getId());
+                        if (v.length > 0 && mapAboAttr.containsKey(Long.valueOf(v[0]))) {
+                            AbonadoAtributoCCDTO a = mapAboAttr.get(Long.valueOf(v[0]));
                             a.setStyleTitle("");
                             a.setStyleValue("");
+                            item.getAtributos().add(a);
+
+                            String[] colores = null;
+                            if (v.length > 1) {
+                                colores = StringUtils.split(v[1], ";");
+                            } else {
+                                colores = new String[0];
+                            }
+
                             if (colores != null) {
                                 switch (colores.length) {
                                     case 1:
@@ -880,6 +876,7 @@ public class ServiciosClientesBean extends BasicBean {
                                 }
                             }
                         }
+                    } catch (Exception ex) {
                     }
                 }
             }
