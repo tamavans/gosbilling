@@ -164,11 +164,6 @@ public enum FinalParamGSEnum {
     CO_STRIPE_FORMA_PAGO("CO_STRIPE_FORMA_PAGO"),
 
     /**
-     * Muestra la forma de pago stripe solo a ciertos operadores
-     */
-    MOSTRAR_STRIPE("MOSTRAR_STRIPE"),
-
-    /**
      * Indicador de la lectura de fecha desde fichero
      */
     FECHA_N19_FICHERO("FECHA_N19_FICHERO"),
