@@ -5021,7 +5021,8 @@
                 <jdbc.default.url>jdbc:oracle:thin:@localhost:1521:xe</jdbc.default.url>
                 <jdbc.default.username>billing</jdbc.default.username>
                 <jdbc.default.password>BILLING</jdbc.default.password>
-
+                <jdbc.uno.username>PRONTONET</jdbc.uno.username>
+                <jdbc.uno.password>PRONTONET</jdbc.uno.password>
 
                 <!-- # indica el numero de perfiles habilitados ademas del por defecto, 
                     si pone un dos están default, uno y dos -->
@@ -5051,6 +5052,34 @@
                 <goss.app.cliente.email.from.name>Flexnet Internet -
                     (invoice@flexnet.es)</goss.app.cliente.email.from.name>
                 <goss.app.cliente.email.reply>invoice@flexnet.es</goss.app.cliente.email.reply>
+
+                <!-- datasources -->
+                <datasource.uno>
+                    <![CDATA[
+                         <bean id="def_dataSourceUno" parent="baseDS" destroy-method="close">
+                            <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
+                            <property name="username" value="${spring.jdbc.uno.username}" />
+                            <property name="password" value="${spring.jdbc.uno.password}" />
+                        </bean>
+                        
+                        <bean id="txm01"
+                            class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
+                            lazy-init="false">
+                            <property name="dataSource" ref="def_dataSourceUno" />
+                        </bean>
+                    ]]>
+                </datasource.uno>
+                
+                <!-- sesion factories -->
+                <sqlSession.uno>
+                    <![CDATA[
+                        <bean id="sqlSessionFactoryUno" class="org.mybatis.spring.SqlSessionFactoryBean">
+                            <property name="dataSource" ref="def_dataSourceUno" />
+                            <property name="mapperLocations" value="classpath:es/gossan/gosbilling/mappers/**/*.xml" />
+                            <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+                        </bean>
+                    ]]>
+                </sqlSession.uno>
 
             </properties>
         </profile>
