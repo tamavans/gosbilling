@@ -10071,7 +10071,7 @@
                     si pone un dos están default, uno y dos -->
                 <goss.app.perfiles.conexion.habilitados>1</goss.app.perfiles.conexion.habilitados>
 
-                <goss.app.context.cliente.id>parlempruebas</goss.app.context.cliente.id>
+                <goss.app.context.cliente.id>parlem</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
                 <goss.app.context.language>2</goss.app.context.language><!-- cat -->
 
