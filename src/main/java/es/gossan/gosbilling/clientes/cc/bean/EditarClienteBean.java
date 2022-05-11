@@ -7,7 +7,6 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.regex.Pattern;
 
 import javax.faces.application.FacesMessage;
 import javax.faces.context.FacesContext;
@@ -100,6 +99,8 @@ public class EditarClienteBean extends BasicBean {
     private static final long serialVersionUID = -7266373763456819546L;
 
     public static final Logger logger = Logger.getLogger(EditarClienteBean.class);
+
+    public static final String CADENA_OFUSCAR_PASS_CLIENTE = "********";
 
     /**
      * acceso a negocio
@@ -281,7 +282,7 @@ public class EditarClienteBean extends BasicBean {
 
                 // por seguridad, no queremos cargar las contraseñas
                 dto.setPasswordActual(dto.getTxtPasswordWeb());
-                dto.setTxtPasswordWeb(generarPasswordDummy(dto.getPasswordActual()));
+                dto.setTxtPasswordWeb(StringUtils.isNoneBlank(dto.getTxtPasswordWeb()) ? CADENA_OFUSCAR_PASS_CLIENTE : dto.getTxtPasswordWeb());
                 dto.setRepeatTxtPasswordWeb(null);
 
             } else {
@@ -424,12 +425,6 @@ public class EditarClienteBean extends BasicBean {
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
         }
 
-    }
-
-    private String generarPasswordDummy(String passwordActual) {
-        String password = new String(passwordActual);
-        Pattern p = Pattern.compile(".");
-        return p.matcher(password).replaceAll("*");
     }
 
     private List<FormaPagoCODTO> obtenerFormasPagoPermisos() throws BusinessException, RuleException {
@@ -1500,19 +1495,29 @@ public class EditarClienteBean extends BasicBean {
         // }
         // }
 
-        // comprobamos que ambas contraseñas sean iguales
+        return validarPassUsuarioIntranet(dto, valido);
+    }
 
-        if (dto.getRepeatTxtPasswordWeb() != null && !dto.getRepeatTxtPasswordWeb().isEmpty()) {
-
-            if ((dto.getTxtPasswordWeb() != null && !dto.getTxtPasswordWeb().isEmpty())
-                    && !dto.getTxtPasswordWeb().equals(dto.getRepeatTxtPasswordWeb())) {
-                valido = false;
-                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
-                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_VALID_PASSWORD_NO_IGUALES)));
+    private boolean validarPassUsuarioIntranet(ClienteCCDTO dto, boolean valido) {
+        if (StringUtils.isBlank(dto.getTxtPasswordWeb()) && StringUtils.isBlank(dto.getRepeatTxtPasswordWeb())) {
+            dto.setPasswordActual(null);
+        } else {
+            if (StringUtils.equals(dto.getTxtPasswordWeb(), dto.getRepeatTxtPasswordWeb())) {
+                if (StringUtils.equals(dto.getTxtPasswordWeb(), CADENA_OFUSCAR_PASS_CLIENTE)) {
+                    valido = false;
+                    FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_VALID_PASSWORD_NO_VALIDA)));
+                } else {
+                    dto.setPasswordActual(dto.getTxtPasswordWeb());
+                }
             } else {
-                dto.setPasswordActual(dto.getTxtPasswordWeb());
+                if (!(StringUtils.equals(dto.getTxtPasswordWeb(), CADENA_OFUSCAR_PASS_CLIENTE)
+                        && StringUtils.isBlank(dto.getRepeatTxtPasswordWeb()))) {
+                    valido = false;
+                    FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_VALID_PASSWORD_NO_IGUALES)));
+                }
             }
-
         }
 
         return valido;

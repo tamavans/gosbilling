@@ -293,6 +293,7 @@ public final class FinalKeyPropertiesEnum {
     public static final String MESSAGE_CLIENTES_CC_VALID_CICLO = "es.gossan.gosbilling.cc.clientes.validacion.ciclo";
     public static final String MESSAGE_CLIENTES_CC_VALID_NUMSERIE_OBLIGATORIO = "es.gossan.gosbilling.cc.clientes.validacion.numserie.obligatorio";
     public static final String MESSAGE_CLIENTES_CC_VALID_PASSWORD_NO_IGUALES = "es.gossan.gosbilling.cc.clientes.validacion.passwordnotequals";
+    public static final String MESSAGE_CLIENTES_CC_VALID_PASSWORD_NO_VALIDA = "es.gossan.gosbilling.cc.clientes.validacion.passwordnotvalid";
     public static final String MESSAGE_EDITAR_CLIENTE_NUM_DIAS_VENC = "es.gossan.gosbilling.cc.clientes.editar.num.dias.venc.obligatorio";
     public static final String MESSAGE_EDITAR_CLIENTE_COD_NO_VALIDO = "es.gossan.gosbilling.cc.clientes.edit.field.dpersonal.codigo.novalido";
     public static final String MESSAGE_EDITAR_CLIENTE_COD_EN_USO = "es.gossan.gosbilling.cc.clientes.edit.field.dpersonal.codigo.enuso";
