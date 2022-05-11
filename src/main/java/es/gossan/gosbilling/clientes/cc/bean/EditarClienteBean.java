@@ -7,6 +7,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 import javax.faces.application.FacesMessage;
 import javax.faces.context.FacesContext;
@@ -280,8 +281,8 @@ public class EditarClienteBean extends BasicBean {
 
                 // por seguridad, no queremos cargar las contraseñas
                 dto.setPasswordActual(dto.getTxtPasswordWeb());
+                dto.setTxtPasswordWeb(generarPasswordDummy(dto.getPasswordActual()));
                 dto.setRepeatTxtPasswordWeb(null);
-                dto.setTxtPasswordWeb(null);
 
             } else {
                 dto.setNumDiasvenc("1");
@@ -423,6 +424,12 @@ public class EditarClienteBean extends BasicBean {
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
         }
 
+    }
+
+    private String generarPasswordDummy(String passwordActual) {
+        String password = new String(passwordActual);
+        Pattern p = Pattern.compile(".");
+        return p.matcher(password).replaceAll("*");
     }
 
     private List<FormaPagoCODTO> obtenerFormasPagoPermisos() throws BusinessException, RuleException {
@@ -1495,10 +1502,10 @@ public class EditarClienteBean extends BasicBean {
 
         // comprobamos que ambas contraseñas sean iguales
 
-        if ((dto.getTxtPasswordWeb() != null && !dto.getTxtPasswordWeb().isEmpty())
-                || (dto.getRepeatTxtPasswordWeb() != null && !dto.getRepeatTxtPasswordWeb().isEmpty())) {
+        if (dto.getRepeatTxtPasswordWeb() != null && !dto.getRepeatTxtPasswordWeb().isEmpty()) {
 
-            if (!dto.getTxtPasswordWeb().equals(dto.getRepeatTxtPasswordWeb())) {
+            if ((dto.getTxtPasswordWeb() != null && !dto.getTxtPasswordWeb().isEmpty())
+                    && !dto.getTxtPasswordWeb().equals(dto.getRepeatTxtPasswordWeb())) {
                 valido = false;
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                         UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_VALID_PASSWORD_NO_IGUALES)));
