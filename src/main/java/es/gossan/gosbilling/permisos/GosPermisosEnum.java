@@ -403,6 +403,8 @@ public enum GosPermisosEnum {
 
     GESTION_SERVICIOS_GOLIX("Pantalla que permite establecer la plantilla de Golix asociada a los servicios de los paquete", "COMERCIAL"),
 
+    GESTION_SERVICIOS_MASMOVIL("Pantalla que permite relacionar los servicios de Gossan con los servicios de MasMovil", "PROVISION"),
+
     GESTION_SERVICIOS_PTV_MOVIL("Pantalla que permite relacionar los servicios de Gossan con los servicios de PTV móvil", "PROVISION"),
 
     GESTION_SERVICIOS_PTV_FIJO("Pantalla que permite relacionar los servicios de Gossan con los servicios de PTV fijo", "PROVISION"),
