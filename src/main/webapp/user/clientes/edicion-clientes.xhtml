@@ -277,7 +277,7 @@
                                             <h:outputText value="#{cdir.direccion}" converter="es.gossan.converter.DireccionCC" />
                                         </pre>
                                         <p:outputPanel rendered="#{not empty cdir.direccion.txtCoordenadasX and not empty cdir.direccion.txtCoordenadasX}" >
-                                            <p:link href="https://www.google.es/maps/@#{cdir.direccion.txtCoordenadasX},#{cdir.direccion.txtCoordenadasY},17z"
+                                            <p:link href="https://www.google.es/maps/?q=#{cdir.direccion.txtCoordenadasX},#{cdir.direccion.txtCoordenadasY}"
                                              value="Coord: #{cdir.direccion.txtCoordenadasX},#{cdir.direccion.txtCoordenadasY}" 
                                              target="_blank" rel="noopener noreferrer"/>
                                         </p:outputPanel>
