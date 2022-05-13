@@ -266,6 +266,19 @@ public class GestionDocumentalCCBusiness extends AdapterBasicBusiness<GestionDoc
         return null;
     }
 
+    @Override
+    @Transactional(rollbackFor = BusinessInternalException.class)
+    public void cambiarAbonadoCliente(GestionDocumentalCCDTO dto) throws BusinessException {
+        if (dto == null || dto.getCodAbonado() == null || dto.getCodCliente() == null) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
+        }
+        try {
+            getDao().cambiarAbonadoCliente(dto);
+        } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        }
+    }
+
     /**
      * @return the paramGSBusiness
      */

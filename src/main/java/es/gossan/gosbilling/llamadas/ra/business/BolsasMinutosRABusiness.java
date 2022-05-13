@@ -3,6 +3,7 @@ package es.gossan.gosbilling.llamadas.ra.business;
 import java.util.List;
 
 import es.gossan.core.business.AdapterBasicBusiness;
+import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.gosbilling.llamadas.ra.dto.BolsasMinutosRADTO;
@@ -16,6 +17,18 @@ public class BolsasMinutosRABusiness extends AdapterBasicBusiness<BolsasMinutosR
 
     @Override
     public void init() {
+    }
+
+    @Override
+    public void cambiarAbonadoCliente(BolsasMinutosRADTO dto) throws BusinessException {
+        if (dto == null || dto.getCodAbonado() == null || dto.getCodCliente() == null) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
+        }
+        try {
+            getDao().cambiarAbonadoCliente(dto);
+        } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        }
     }
 
     @Override

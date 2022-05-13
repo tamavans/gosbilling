@@ -47,4 +47,6 @@ public interface IAlarmasRABusiness extends IBasicBusiness<AlarmasRADTO, Alarmas
     List<AlarmasRADTO> obtenerAlamarmas4ProcesoEnvio(AlarmasRADTO dto) throws BusinessException;
 
     void borrarBaja(AlarmasRADTO dto) throws BusinessException;
+
+    void cambiarAbonadoCliente(AlarmasRADTO alarmaRA) throws BusinessException;
 }

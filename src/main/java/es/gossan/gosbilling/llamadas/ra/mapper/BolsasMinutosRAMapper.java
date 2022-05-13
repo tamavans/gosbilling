@@ -1,6 +1,9 @@
 package es.gossan.gosbilling.llamadas.ra.mapper;
 
+import java.sql.SQLException;
+
 import es.gossan.core.mapper.BaseMapperInterface;
+import es.gossan.core.mapper.exception.GossanMapperException;
 import es.gossan.gosbilling.llamadas.ra.dto.BolsasMinutosRADTO;
 
 /**
@@ -9,4 +12,6 @@ import es.gossan.gosbilling.llamadas.ra.dto.BolsasMinutosRADTO;
  * @author jmsanchezmartagon *
  */
 public interface BolsasMinutosRAMapper extends BaseMapperInterface<BolsasMinutosRADTO> {
+
+    void cambiarAbonadoCliente(BolsasMinutosRADTO dto) throws SQLException, GossanMapperException;
 }

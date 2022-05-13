@@ -357,7 +357,8 @@
             <property name="abonadoGolixVoipCCBusiness"         ref="abonadoGolixVoipCCBusiness" />
             <property name="createAteneaFactory"                ref="createAteneaFactory"/>
             <property name="provisionStatus"                    ref="provisionStatus"/>
-            
+            <property name="gestionDocumentalCCBusiness"        ref="gestionDocumentalCCBusiness"/>
+            <property name="bolsasMinutosRABusiness"            ref="bolsasMinutosRABusiness"/>
             
     </bean>
     

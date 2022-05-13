@@ -95,6 +95,12 @@
         </set>
         WHERE COD_ALARMA = #{id}
     </update>
+    
+    <update id="cambiarAbonadoCliente" parameterType="AlarmasRADTO">
+        UPDATE RA_ALARMAS 
+        SET COD_CLIENTE=#{cliente.id} 
+        WHERE COD_ABONADO=#{codAbonado}
+    </update>
 
     <delete id="delete" parameterType="AlarmasRADTO">
         DELETE FROM RA_ALARMAS

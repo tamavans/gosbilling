@@ -60,7 +60,9 @@ import es.gossan.gosbilling.almacen.cc.dto.IVOrdenListaCCDTO;
 import es.gossan.gosbilling.almacen.cc.dto.IVOrdenesCCDTO;
 import es.gossan.gosbilling.almacen.cc.dto.IVStocksAtributosCCDTO;
 import es.gossan.gosbilling.almacen.cc.dto.IVStocksCCDTO;
+import es.gossan.gosbilling.clientes.cc.business.IGestionDocumentalCCBusiness;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
+import es.gossan.gosbilling.clientes.cc.dto.GestionDocumentalCCDTO;
 import es.gossan.gosbilling.comercial.mk.business.IAgrupacionesMKBusiness;
 import es.gossan.gosbilling.comercial.mk.dto.AgrupacionesDescuentosMKDTO;
 import es.gossan.gosbilling.comercial.mk.dto.AgrupacionesMKDTO;
@@ -98,10 +100,12 @@ import es.gossan.gosbilling.integration.mq.dto.QueueMQDTO;
 import es.gossan.gosbilling.integration.mq.dto.message.MessageAbonadoDTO;
 import es.gossan.gosbilling.llamadas.ra.business.IAcumuladoRABusiness;
 import es.gossan.gosbilling.llamadas.ra.business.IAnomaliaRABusiness;
+import es.gossan.gosbilling.llamadas.ra.business.IBolsasMinutosRABusiness;
 import es.gossan.gosbilling.llamadas.ra.business.ILlamadaCableMovilRABusiness;
 import es.gossan.gosbilling.llamadas.ra.business.ILlamadaRABusiness;
 import es.gossan.gosbilling.llamadas.ra.dto.AcumuladoRADTO;
 import es.gossan.gosbilling.llamadas.ra.dto.AnomaliaRADTO;
+import es.gossan.gosbilling.llamadas.ra.dto.BolsasMinutosRADTO;
 import es.gossan.gosbilling.llamadas.ra.dto.LlamadaCableMovilRADTO;
 import es.gossan.gosbilling.llamadas.ra.dto.LlamadaRADTO;
 import es.gossan.gosbilling.log.cc.business.ILogCCBusiness;
@@ -178,6 +182,8 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     private IMessageMQBusiness messageMQBusiness;
     private IAbonadoGolixCCBusiness abonadoGolixCCBusiness;
     private IAbonadoGolixVoipCCBusiness abonadoGolixVoipCCBusiness;
+    private IGestionDocumentalCCBusiness gestionDocumentalCCBusiness;
+    private IBolsasMinutosRABusiness bolsasMinutosRABusiness;
 
     private CreateAteneaFactory createAteneaFactory;
     private IProvisionStatus provisionStatus;
@@ -2526,14 +2532,13 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     private void cambiarAbonadoClienteConHijos(AbonadosCCDTO original, Long codClienteOrigen, Long codClienteDestino, Long codCiclo)
             throws BusinessException, RuleException {
 
-        if (debePasarBI(original)) {
-            AbonadosBIDTO ab = new AbonadosBIDTO();
-            ab.setId(original.getId());
-            ab.setCodCliente(codClienteDestino);
-            ab.setFecDesde(original.getFecInstalacion());
-            ab.setCodCiclo(codCiclo);
-            abonadosBIBusiness.cambiarAbonoCliente(ab);
-        }
+        // Se elimina comprobacion de debePasarBI por recomendacion de mgp
+        AbonadosBIDTO ab = new AbonadosBIDTO();
+        ab.setId(original.getId());
+        ab.setCodCliente(codClienteDestino);
+        ab.setFecDesde(original.getFecInstalacion());
+        ab.setCodCiclo(codCiclo);
+        abonadosBIBusiness.cambiarAbonoCliente(ab);
 
         CargosBIDTO cargos = new CargosBIDTO();
         cargos.setCodAbonado(original.getId());
@@ -2555,12 +2560,18 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
         }
 
-        // las llamadas antes xq filtramos por los registros que moveremos de ra acumulado.
+        // las llamadas y bolsa minutos antes xq filtramos por los registros que moveremos de ra acumulado.
         LlamadaRADTO llamada = new LlamadaRADTO();
         llamada.setCodAbonado(original.getId());
         llamada.setCodCliente(codClienteDestino);
         llamadaRABusiness.cambiarAbonoCliente(llamada);
         llamada = null;
+
+        BolsasMinutosRADTO bolsa = new BolsasMinutosRADTO();
+        bolsa.setCodAbonado(original.getId());
+        bolsa.setCodCliente(codClienteDestino);
+        bolsasMinutosRABusiness.cambiarAbonadoCliente(bolsa);
+        bolsa = null;
 
         AcumuladoRADTO acum = new AcumuladoRADTO();
         acum.setCodAbonado(original.getId());
@@ -2579,6 +2590,18 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         consumoMinimo.setCodCliente(codClienteDestino);
         abonadoConsumoMinimoCCBusiness.cambiarAbonadoCliente(consumoMinimo);
         consumoMinimo = null;
+
+        GestionDocumentalCCDTO gestionDoc = new GestionDocumentalCCDTO();
+        gestionDoc.setCodAbonado(original.getId());
+        gestionDoc.setCodCliente(codClienteDestino);
+        gestionDocumentalCCBusiness.cambiarAbonadoCliente(gestionDoc);
+        gestionDoc = null;
+
+        AlarmasRADTO alarmaRA = new AlarmasRADTO();
+        alarmaRA.setCodAbonado(original.getId());
+        alarmaRA.setCliente(new ClienteCCDTO(codClienteDestino));
+        alarmasRABusiness.cambiarAbonadoCliente(alarmaRA);
+        alarmaRA = null;
 
         LogCCDTO entrada = LogCCBusiness.getAbonadoASLogCCBusiness(original);
         entrada.setTxtOperacion(LogCCBusiness.OPERACION.CAMBIAR_ABONADO_CLIENTE.name());
@@ -3608,6 +3631,22 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
     public void setAbonadoGolixVoipCCBusiness(IAbonadoGolixVoipCCBusiness abonadoGolixVoipCCBusiness) {
         this.abonadoGolixVoipCCBusiness = abonadoGolixVoipCCBusiness;
+    }
+
+    public IGestionDocumentalCCBusiness getGestionDocumentalCCBusiness() {
+        return gestionDocumentalCCBusiness;
+    }
+
+    public void setGestionDocumentalCCBusiness(IGestionDocumentalCCBusiness gestionDocumentalCCBusiness) {
+        this.gestionDocumentalCCBusiness = gestionDocumentalCCBusiness;
+    }
+
+    public IBolsasMinutosRABusiness getBolsasMinutosRABusiness() {
+        return bolsasMinutosRABusiness;
+    }
+
+    public void setBolsasMinutosRABusiness(IBolsasMinutosRABusiness bolsasMinutosRABusiness) {
+        this.bolsasMinutosRABusiness = bolsasMinutosRABusiness;
     }
 
 }

@@ -39,6 +39,17 @@
         </where>
     </select>
     
+    <update id="cambiarAbonadoCliente" parameterType="BolsasMinutosRADTO">
+        UPDATE RA_BOLSAS_MINUTOS 
+            SET COD_CLIENTE=#{codCliente} 
+        WHERE COD_ABONADO=#{codAbonado}
+          AND COD_PERIODO IN (
+            select cod_periodo from RA_ACUMULADO 
+            WHERE COD_ABONADO=#{codAbonado} 
+                    AND NUM_FACTINTERNO=0
+            )
+    </update>
+    
     <resultMap type="BolsasMinutosRADTO" id="mapBolsasMinutosRA">
         <id column="COD_BOLSA" property="id" javaType="Long" />
         

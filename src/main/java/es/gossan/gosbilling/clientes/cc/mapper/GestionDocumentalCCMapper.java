@@ -18,6 +18,8 @@ public interface GestionDocumentalCCMapper extends BaseMapperInterface<GestionDo
 
     void cambioCliente(GestionDocumentalCCDTO dto) throws SQLException, GossanMapperException;
 
+    void cambiarAbonadoCliente(GestionDocumentalCCDTO dto) throws SQLException, GossanMapperException;
+
     void modificarEstado(GestionDocumentalCCDTO dto) throws SQLException, GossanMapperException;
 
 }

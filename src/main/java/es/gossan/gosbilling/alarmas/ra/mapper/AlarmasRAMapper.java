@@ -44,6 +44,8 @@ public interface AlarmasRAMapper extends BaseMapperInterface<AlarmasRADTO> {
      */
     void updateProcesoEnvioAlarma(AlarmasRADTO dto) throws SQLException, GossanMapperException;
 
+    void cambiarAbonadoCliente(AlarmasRADTO dto) throws SQLException, GossanMapperException;
+
     /**
      * 
      * @return
