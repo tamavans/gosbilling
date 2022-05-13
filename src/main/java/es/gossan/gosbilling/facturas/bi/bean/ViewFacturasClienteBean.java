@@ -118,6 +118,7 @@ public class ViewFacturasClienteBean extends BasicBean {
     private Boolean pasoCobro;
 
     private boolean imprFacturae = false;
+    private boolean mostrarImprimirRecibo = true;
 
     private StreamedContent recibo;
 
@@ -163,6 +164,10 @@ public class ViewFacturasClienteBean extends BasicBean {
                     }
                 }
                 urlFile = "";
+
+                param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.NO_MOSTRAR_IMPRIMIR_RECIBOS);
+                mostrarImprimirRecibo = param == null || Integer.valueOf(param.getValor().trim()) == 0;
+                param = null;
             } else {
                 dto = null;
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
@@ -170,6 +175,7 @@ public class ViewFacturasClienteBean extends BasicBean {
             }
 
             initURLExterno();
+
         } catch (BusinessException e) {
             list = null;
             logger.error(e.getMessage(), e);
@@ -179,6 +185,8 @@ public class ViewFacturasClienteBean extends BasicBean {
             list = null;
             logger.debug(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+        } catch (NumberFormatException e) {
+            mostrarImprimirRecibo = true;
         }
     }
 
@@ -1283,6 +1291,14 @@ public class ViewFacturasClienteBean extends BasicBean {
 
     public void setPasoCobro(Boolean pasoCobro) {
         this.pasoCobro = pasoCobro;
+    }
+
+    public boolean isMostrarImprimirRecibo() {
+        return mostrarImprimirRecibo;
+    }
+
+    public void setMostrarImprimirRecibo(boolean mostrarImprimirRecibo) {
+        this.mostrarImprimirRecibo = mostrarImprimirRecibo;
     }
 
 }

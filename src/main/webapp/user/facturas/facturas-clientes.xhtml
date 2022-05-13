@@ -181,6 +181,7 @@
                                 actionListener="#{viewFacturasClienteBean.mostrarFacturaHTML}"  update=":growl, script_open" oncomplete="abrirFactura();" />
                                 
                             <p:menuitem value="${msg['es.gossan.gosbilling.bi.factura.imprimir.recibo']}"
+                                             rendered="${viewFacturasClienteBean.mostrarImprimirRecibo}"
                                              actionListener="#{viewFacturasClienteBean.prepararRecibo}" 
                                              update=":growl, :messages"
                                              icon="ui-icon-note" oncomplete="handleRequest(xhr, status, args)" />

@@ -1248,6 +1248,11 @@ public enum FinalParamGSEnum {
      */
     SUBVENCION_METODO_PAGO_PASO_COBRO_PAGO("SUBVENCION_METODO_PAGO_PASO_COBRO_PAGO"),
 
+    /*
+     * Cuando existe no se muestra la opcion de imprimir recibos desde facturas de cliente
+     */
+    NO_MOSTRAR_IMPRIMIR_RECIBOS("NO_MOSTRAR_IMPRIMIR_RECIBOS"),
+
     ;
 
     private String key;
