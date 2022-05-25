@@ -107,7 +107,11 @@
                     </p:column>  
               
                     <p:column headerText="${msg['es.gossan.gosbilling.cc.abonados.pselserv.sop.nombre']}"  styleClass="servicio_visible_#{item.visible} servicio_vigente_#{item.vigente}">  
-                        <p:inputText value="#{item.txtConcepto}"  style="width: 98% ;"/> 
+                        <p:inputText value="#{item.txtConcepto}" style="width: 98% ;"
+                            placeholder="${msg['es.gossan.gosbilling.cc.abonados.pselserv.sop.nombre.concepto.placeholder']}"/>
+                        <p:inputText value="#{item.txtDescuento}" style="width: 98% ;"
+                            placeholder="${msg['es.gossan.gosbilling.cc.abonados.pselserv.sop.nombre.descuento.placeholder']}" 
+                            rendered="#{selPaqueteServiciosBean.mostrarDescuento}"/>
                     </p:column>  
               
                     <p:column headerText="${msg['es.gossan.gosbilling.cc.abonados.pselserv.sop.fecDesde']}" width="140"  styleClass="servicio_visible_#{item.visible} servicio_vigente_#{item.vigente}">

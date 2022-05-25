@@ -316,6 +316,15 @@ public class SelPaqueteServiciosBean extends BasicBean {
 
                                 as.setServicio(item.getServicio());
 
+                                if (StringUtils.isBlank(asignado.getTxtDescuento())) {
+                                    as.setTxtDescuento(
+                                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_BUSINESS_SERVICIOS_DESCUENTO,
+                                                    StringUtils.isBlank(asignado.getTxtConcepto()) ? item.getServicio().getName()
+                                                            : asignado.getTxtConcepto()));
+                                } else {
+                                    as.setTxtDescuento(asignado.getTxtDescuento());
+                                }
+
                                 if (StringUtils.isBlank(asignado.getTxtConcepto())) {
                                     as.setTxtConcepto(item.getServicio().getName());
                                 } else {
@@ -529,6 +538,15 @@ public class SelPaqueteServiciosBean extends BasicBean {
 
         if (StringUtils.equalsIgnoreCase(dto.getTxtConcepto(), dto.getOrigen().getServicio().getName())) {
             dto.setTxtConcepto(null);
+        }
+
+        if (!StringUtils.isBlank(dto.getTxtDescuento()) && //
+                StringUtils.equalsIgnoreCase( //
+                        dto.getTxtDescuento(), //
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_BUSINESS_SERVICIOS_DESCUENTO,
+                                dto.getOrigen().getServicio().getName()) //
+                )) {
+            dto.setTxtDescuento(null);
         }
     }
 

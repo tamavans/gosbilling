@@ -51,6 +51,7 @@ public class AbonadoServicioCCDTO extends BasicDTO {
     // 0/null= sin descuento 1=importe, 2 = porcentaje
     private Integer indTipoDescuento;
     private Double numDescuento;
+    private String txtDescuento;
 
     /**
      * Indica si el servicio ha sido seleccionado.
@@ -528,6 +529,14 @@ public class AbonadoServicioCCDTO extends BasicDTO {
 
     public void setNumDescuento(Double numDescuento) {
         this.numDescuento = numDescuento;
+    }
+
+    public String getTxtDescuento() {
+        return txtDescuento;
+    }
+
+    public void setTxtDescuento(String txtDescuento) {
+        this.txtDescuento = txtDescuento;
     }
 
 }
