@@ -650,6 +650,8 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
     public void avanzarIncidencia(IncidenciasPasosSPDTO dto) throws BusinessException {
         if (dto != null && dto.getIncidencia() != null && dto.getIncidencia().getId() != null) {
             try {
+                dto = this.getDao().getById(dto);
+
                 getDao().avanzarIncidencia(dto);
 
                 incidenciasAsignacionesSPBusiness.actualizarIncidenciasAsignaciones(new IncidenciasAsignacionesSPDTO(dto, null));
