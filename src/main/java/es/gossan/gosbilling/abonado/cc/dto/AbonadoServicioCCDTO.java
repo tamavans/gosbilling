@@ -401,7 +401,7 @@ public class AbonadoServicioCCDTO extends BasicDTO {
                                         if (UtilsEnum.instance.equalsObject(indFacturable, abserv.getIndFacturable())) {
                                             if (UtilsEnum.instance.equalsObject(indProrrateo, abserv.getIndProrrateo())) {
                                                 if (StringUtils.equalsIgnoreCase(txtConcepto, abserv.getTxtConcepto())) {
-                                                    if (StringUtils.equalsIgnoreCase(txtConcepto, abserv.getTxtConcepto())) {
+                                                    if (StringUtils.equalsIgnoreCase(txtDescuento, abserv.getTxtDescuento())) {
                                                         if (StringUtils.equalsIgnoreCase(articulos, abserv.getArticulos())) {
                                                             if (UtilsEnum.instance.equalsObject(numUnidades, abserv.getNumUnidades())) {
                                                                 if (UtilsEnum.instance.equalsObject(indTipoDescuento, abserv.indTipoDescuento)

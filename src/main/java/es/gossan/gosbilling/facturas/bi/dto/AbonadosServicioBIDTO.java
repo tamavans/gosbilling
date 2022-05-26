@@ -28,6 +28,9 @@ public class AbonadosServicioBIDTO extends BasicDTO {
     private Integer indTipoDescuento;
     private Double numDescuento;
 
+    private String txtConcepto;
+    private String txtDescuento;
+
     public AbonadosServicioBIDTO() {
     }
 
@@ -292,6 +295,22 @@ public class AbonadosServicioBIDTO extends BasicDTO {
 
     public void setNumDescuento(Double numDescuento) {
         this.numDescuento = numDescuento;
+    }
+
+    public String getTxtConcepto() {
+        return txtConcepto;
+    }
+
+    public void setTxtConcepto(String txtConcepto) {
+        this.txtConcepto = txtConcepto;
+    }
+
+    public String getTxtDescuento() {
+        return txtDescuento;
+    }
+
+    public void setTxtDescuento(String txtDescuento) {
+        this.txtDescuento = txtDescuento;
     }
 
 }
