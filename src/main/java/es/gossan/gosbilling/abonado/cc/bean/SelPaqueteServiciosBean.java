@@ -316,12 +316,7 @@ public class SelPaqueteServiciosBean extends BasicBean {
 
                                 as.setServicio(item.getServicio());
 
-                                if (StringUtils.isBlank(asignado.getTxtDescuento())) {
-                                    as.setTxtDescuento(
-                                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_BUSINESS_SERVICIOS_DESCUENTO,
-                                                    StringUtils.isBlank(asignado.getTxtConcepto()) ? item.getServicio().getName()
-                                                            : asignado.getTxtConcepto()));
-                                } else {
+                                if (!StringUtils.isBlank(asignado.getTxtDescuento())) {
                                     as.setTxtDescuento(asignado.getTxtDescuento());
                                 }
 
