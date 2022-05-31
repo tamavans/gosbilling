@@ -49,7 +49,6 @@ import es.gossan.gosbilling.param.cc.dto.AtributosDTO;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
-import es.gossan.gosbilling.param.sp.bean.EstadosSPEnum;
 import es.gossan.gosbilling.param.sp.business.IMensajesSPBusiness;
 import es.gossan.gosbilling.param.sp.dto.EstadosSPDTO;
 import es.gossan.gosbilling.param.sp.dto.MensajesSPDTO;
@@ -532,9 +531,8 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
                         IncidenciasPasosSPDTO incidenciasPasos = incidenciasPasosSPBusiness
                                 .findById(new IncidenciasPasosSPDTO(iIntroCartera.getCodIncidencia()));
 
-                        if (incidenciasPasos.getEstado().getId() != EstadosSPEnum.FINAL.getValue()
-                                && Arrays.asList(UtilsEnum.instance.tokenizer(codigoTrabajosIncidenciaNotificar))
-                                        .contains(incidenciasPasos.getTrabajo().getId().toString())) {
+                        if (Arrays.asList(UtilsEnum.instance.tokenizer(codigoTrabajosIncidenciaNotificar))
+                                .contains(incidenciasPasos.getTrabajo().getId().toString())) {
                             notificar = true;
                         }
                     }
