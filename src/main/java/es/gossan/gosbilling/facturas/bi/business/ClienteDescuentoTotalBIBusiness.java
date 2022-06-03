@@ -6,6 +6,7 @@ import es.gossan.core.business.AdapterBasicBusiness;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.gosbilling.facturas.bi.dto.ClienteDescuentoTotalBIDTO;
+import es.gossan.gosbilling.facturas.bi.dto.TipoClienteDescuentoTotalEnum;
 import es.gossan.gosbilling.facturas.bi.mapper.ClienteDescuentoTotalBIMapper;
 import es.gossan.gosbilling.log.cc.business.ILogCCBusiness;
 import es.gossan.gosbilling.log.cc.business.LogCCBusiness;
@@ -27,17 +28,13 @@ public class ClienteDescuentoTotalBIBusiness extends AdapterBasicBusiness<Client
     @Override
     protected void beforeCreate(ClienteDescuentoTotalBIDTO dto) throws RuleException, BusinessException {
         super.beforeCreate(dto);
-        if (StringUtils.equalsIgnoreCase(dto.getTxtConcepto(), dto.getTxtConceptoOrig())) {
-            dto.setTxtConcepto(null);
-        }
+        validaciones(dto);
     }
 
     @Override
     protected void beforeModify(ClienteDescuentoTotalBIDTO dto) throws RuleException, BusinessException {
         super.beforeModify(dto);
-        if (StringUtils.equalsIgnoreCase(dto.getTxtConcepto(), dto.getTxtConceptoOrig())) {
-            dto.setTxtConcepto(null);
-        }
+        validaciones(dto);
     }
 
     @Override
@@ -71,6 +68,20 @@ public class ClienteDescuentoTotalBIBusiness extends AdapterBasicBusiness<Client
         log.setTxtOperacion(LogCCBusiness.OPERACION.DESCUENTO_DIRECTO_ELIMINAR.name());
         log.setDescription(dto.toString());
         logCCBusiness.create(log);
+    }
+
+    private void validaciones(ClienteDescuentoTotalBIDTO dto) {
+        if (StringUtils.equalsIgnoreCase(dto.getTxtConcepto(), dto.getTxtConceptoOrig())) {
+            dto.setTxtConcepto(null);
+        }
+
+        if (dto.getIndTipo() == TipoClienteDescuentoTotalEnum.PORCENTAJE.getValue()) {
+            if (dto.getIncluirTrafico() == null) {
+                dto.setIncluirTraficoB(false);
+            }
+        } else {
+            dto.setIncluirTraficoB(false);
+        }
     }
 
     public ILogCCBusiness getLogCCBusiness() {

@@ -24,6 +24,8 @@ public class ClienteDescuentoTotalBIDTO extends BasicDTO {
     private Double numCantidad;
     private Date fecDesde;
     private Date fecHasta;
+    private Long codAbonado;
+    private Integer incluirTrafico;
 
     public ClienteDescuentoTotalBIDTO() {
     }
@@ -31,14 +33,6 @@ public class ClienteDescuentoTotalBIDTO extends BasicDTO {
     public ClienteDescuentoTotalBIDTO setCodClienteObject(long codCliente) {
         this.codCliente = codCliente;
         return this;
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
     }
 
     public Long getCodCliente() {
@@ -103,6 +97,30 @@ public class ClienteDescuentoTotalBIDTO extends BasicDTO {
 
     public void setTxtConceptoOrig(String txtConceptoOrig) {
         this.txtConceptoOrig = txtConceptoOrig;
+    }
+
+    public Long getCodAbonado() {
+        return codAbonado;
+    }
+
+    public void setCodAbonado(Long codAbonado) {
+        this.codAbonado = codAbonado;
+    }
+
+    public Integer getIncluirTrafico() {
+        return incluirTrafico;
+    }
+
+    public void setIncluirTrafico(Integer incluirTrafico) {
+        this.incluirTrafico = incluirTrafico;
+    }
+
+    public boolean getIncluirTraficoB() {
+        return incluirTrafico != null && incluirTrafico != 0;
+    }
+
+    public void setIncluirTraficoB(boolean incluirTraficoB) {
+        this.incluirTrafico = incluirTraficoB ? 1 : 0;
     }
 
     @Override

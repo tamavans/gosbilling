@@ -548,7 +548,7 @@
                                     
                                     <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.descuentos.totales.clientes']}" action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}" 
                                         rendered="#{sec:areAllGranted('DESCUENTOS_TOTALES')  and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) }">
-                                        <f:attribute name="doAction" value="DESCUENTOS_TOTALES"/>
+                                        <f:attribute name="doAction" value="DESCUENTOS_TOTALES_CLIENTE"/>
                                     </p:menuitem> 
                                     
                                     <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.felix']}" action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"

@@ -2167,7 +2167,7 @@ public class ServiciosClientesBean extends BasicBean {
             return null;
         }
 
-        if (StringUtils.equalsIgnoreCase("DESCUENTOS_TOTALES", accion)) {
+        if (StringUtils.equalsIgnoreCase("DESCUENTOS_TOTALES_CLIENTE", accion)) {
             return StaticRed.DESCUENTOS_TOTALES_CLIENTES + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "="
                     + String.valueOf(clienteDTO.getId());
         }
@@ -2476,6 +2476,12 @@ public class ServiciosClientesBean extends BasicBean {
 
         if (StringUtils.equalsIgnoreCase("ALTA_RADIUS", accion)) {
             return new StringBuilder(StaticRed.PROVISION_RADIUS).append(StaticRed.JSF_STATIC_REDIRECT)
+                    .append(AttributeEnum.COD_ABONADO.name().toLowerCase()).append("=").append(ab.getId()).toString();
+        }
+
+        if (StringUtils.equalsIgnoreCase("DESCUENTOS_TOTALES_ABONADO", accion)) {
+            return new StringBuilder(StaticRed.DESCUENTOS_TOTALES_CLIENTES).append(StaticRed.JSF_STATIC_REDIRECT)
+                    .append(AttributeEnum.COD_CLIENTE.name().toLowerCase()).append("=").append(clienteDTO.getId()).append(StaticRed.AND)
                     .append(AttributeEnum.COD_ABONADO.name().toLowerCase()).append("=").append(ab.getId()).toString();
         }
 

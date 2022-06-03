@@ -766,6 +766,15 @@
                                         <f:attribute name="doAction" value="CONFIRMAR_VENTA"/>
                     </p:menuitem>
     
+    				<p:menuitem
+                    	value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.descuentos.totales.abonado']}"
+                    	action="#{cc.attrs.action}"
+                    	actionListener="#{cc.attrs.actionListener}"
+						rendered="#{sec:areAllGranted('DESCUENTOS_TOTALES') and ( not cc.attrs.bean.cliente.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) }">
+						
+						<f:attribute name="doAction" value="DESCUENTOS_TOTALES_ABONADO"/>
+					</p:menuitem> 
+    
                     <p:menuitem
                         value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.radius.alta']}"
                         action="#{cc.attrs.action}"

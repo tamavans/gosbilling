@@ -1640,6 +1640,8 @@
        <property name="clienteDescuentoTotalBIBusiness"     ref="clienteDescuentoTotalBIBusiness" />
        <property name="buscarConceptos"                     ref="buscarConceptos"/>
        <property name="clienteCheckDomainBusiness"          ref="clienteCheckDomainBusiness"/>
+       <property name="clienteCCBusiness"          			ref="clienteCCBusiness"/>
+       <property name="abonadosCCBusiness"          		ref="abonadosCCBusiness"/>
     </bean>
                                                              
     <bean class="es.gossan.gosbilling.param.re.bean.DescargaInformeBean" id="descargaInformeBean" init-method="init" scope="view">

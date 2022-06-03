@@ -19,11 +19,15 @@ import es.gossan.core.jsf.utils.StaticRed;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.core.utils.bean.CallBackAction;
+import es.gossan.gosbilling.abonado.cc.business.IAbonadosCCBusiness;
+import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
+import es.gossan.gosbilling.clientes.cc.business.IClienteCCBusiness;
 import es.gossan.gosbilling.clientes.cc.business.IClienteCheckDomainBusiness;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
 import es.gossan.gosbilling.facturas.bi.business.IClienteDescuentoTotalBIBusiness;
 import es.gossan.gosbilling.facturas.bi.dto.ClienteDescuentoTotalBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.ConceptosBIDTO;
+import es.gossan.gosbilling.facturas.bi.dto.TipoClienteDescuentoTotalEnum;
 
 public class ClienteDescuentoTotalBean extends BasicBean {
 
@@ -36,41 +40,66 @@ public class ClienteDescuentoTotalBean extends BasicBean {
 
     private IClienteCheckDomainBusiness clienteCheckDomainBusiness;
     private IClienteDescuentoTotalBIBusiness clienteDescuentoTotalBIBusiness;
+    private IClienteCCBusiness clienteCCBusiness;
+    private IAbonadosCCBusiness abonadosCCBusiness;
+
     private BuscarConceptos buscarConceptos;
     private ClienteDescuentoTotalBIDTO dto = null;
     private ClienteDescuentoTotalBIDTO selected = null;
     private List<ClienteDescuentoTotalBIDTO> list = null;
-    private String codCliente = null;
+    private ClienteCCDTO cliente = null;
+    private AbonadosCCDTO abonado = null;
 
     @Override
     public void init() {
-        dto = null;
+        try {
+            dto = null;
 
-        codCliente = JSFUtils.instance.getParameter(AttributeEnum.COD_CLIENTE.name().toLowerCase());
-        if (!StringUtils.isBlank(codCliente)) {
-            try {
-                clienteCheckDomainBusiness.comprobarDominio(new ClienteCCDTO(Long.parseLong(codCliente)));
-                list = clienteDescuentoTotalBIBusiness.find(new ClienteDescuentoTotalBIDTO().setCodClienteObject(Long.parseLong(codCliente)));
+            String param = JSFUtils.instance.getParameter(AttributeEnum.COD_CLIENTE.name().toLowerCase());
 
-                this.buscarConceptos.getFiltro().setTipConcepto(TipoConcepto.CARGOS.getValue());
-                this.buscarConceptos.setBloquearConceptoCobro(true);
-                dto = new ClienteDescuentoTotalBIDTO().setCodClienteObject(Long.parseLong(codCliente));
-            } catch (RuleException e) {
-                dto = null;
-                logger.debug(e.getMessage(), e);
-                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
-            } catch (BusinessException e) {
-                dto = null;
-                logger.error(e.getMessage(), e);
-                FacesContext.getCurrentInstance().addMessage(null,
-                        new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
-            } catch (Exception e) {
-                dto = null;
-                logger.error(e.getMessage(), e);
-                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
-                        UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_INTERNO.getCode())));
+            if (!StringUtils.isBlank(param)) {
+                cliente = clienteCCBusiness.findById(new ClienteCCDTO(Long.parseLong(param)));
             }
+
+            param = JSFUtils.instance.getParameter(AttributeEnum.COD_ABONADO.name().toLowerCase());
+
+            if (!StringUtils.isBlank(param)) {
+                abonado = abonadosCCBusiness.findById(new AbonadosCCDTO(Long.parseLong(param)));
+            }
+
+            if (cliente != null) {
+                clienteCheckDomainBusiness.comprobarDominio(cliente);
+
+                buscarConceptos.getFiltro().setTipConcepto(TipoConcepto.CARGOS.getValue());
+                buscarConceptos.setBloquearConceptoCobro(true);
+
+                dto = createClienteDescuentoTotatDefecto();
+
+                list = clienteDescuentoTotalBIBusiness.find(dto);
+            }
+        } catch (RuleException e) {
+            logger.debug(e.getMessage(), e);
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+        } catch (BusinessException e) {
+            logger.error(e.getMessage(), e);
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_INTERNO.getCode())));
         }
+    }
+
+    private ClienteDescuentoTotalBIDTO createClienteDescuentoTotatDefecto() {
+        ClienteDescuentoTotalBIDTO clienteDescuentoTotal = new ClienteDescuentoTotalBIDTO();
+        clienteDescuentoTotal.setCodCliente(cliente.getId());
+        clienteDescuentoTotal.setIndTipo(TipoClienteDescuentoTotalEnum.PORCENTAJE.getValue());
+
+        if (abonado != null)
+            clienteDescuentoTotal.setCodAbonado(abonado.getId());
+
+        return clienteDescuentoTotal;
     }
 
     public void abrirBuscadorConceptos(ActionEvent event) {
@@ -104,11 +133,11 @@ public class ClienteDescuentoTotalBean extends BasicBean {
     }
 
     public void cancelar() {
-        dto = new ClienteDescuentoTotalBIDTO().setCodClienteObject(Long.parseLong(codCliente));
+        dto = createClienteDescuentoTotatDefecto();
     }
 
     public String volver() {
-        return StaticRed.SERVICIOS_CLIENTE + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "=" + codCliente;
+        return StaticRed.SERVICIOS_CLIENTE + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "=" + cliente.getId();
     }
 
     public boolean validar() {
@@ -152,31 +181,18 @@ public class ClienteDescuentoTotalBean extends BasicBean {
     }
 
     public void guardar(ActionEvent ev) {
-        if (validar()) {
-            try {
+        try {
+            if (validar()) {
                 if (dto.getId() == null) {
                     clienteDescuentoTotalBIBusiness.create(dto);
                 } else {
                     clienteDescuentoTotalBIBusiness.modify(dto);
                 }
-                list = clienteDescuentoTotalBIBusiness.find(new ClienteDescuentoTotalBIDTO().setCodClienteObject(Long.parseLong(codCliente)));
-                dto = new ClienteDescuentoTotalBIDTO().setCodClienteObject(Long.parseLong(codCliente));
-            } catch (BusinessException e) {
-                logger.error(e.getMessage(), e);
-                FacesContext.getCurrentInstance().addMessage(null,
-                        new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
-            } catch (RuleException e) {
-                logger.debug(e.getMessage(), e);
-                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
-            }
-        }
-    }
 
-    public void eliminarDescuento(ActionEvent ev) {
-        try {
-            clienteDescuentoTotalBIBusiness.delete(selected);
-            list = clienteDescuentoTotalBIBusiness.find(new ClienteDescuentoTotalBIDTO().setCodClienteObject(Long.parseLong(codCliente)));
-            dto = new ClienteDescuentoTotalBIDTO().setCodClienteObject(Long.parseLong(codCliente));
+                dto = createClienteDescuentoTotatDefecto();
+
+                list = clienteDescuentoTotalBIBusiness.find(dto);
+            }
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null,
@@ -185,6 +201,39 @@ public class ClienteDescuentoTotalBean extends BasicBean {
             logger.debug(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
         }
+    }
+
+    public void eliminarDescuento(ActionEvent ev) {
+        try {
+            clienteDescuentoTotalBIBusiness.delete(selected);
+
+            dto = createClienteDescuentoTotatDefecto();
+
+            list = clienteDescuentoTotalBIBusiness.find(dto);
+        } catch (BusinessException e) {
+            logger.error(e.getMessage(), e);
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
+        } catch (RuleException e) {
+            logger.debug(e.getMessage(), e);
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+        }
+    }
+
+    public String redireccionEditarCliente() {
+        String view = null;
+        if (cliente != null && cliente.getId() != null && cliente.getCodSec() != null) {
+            view = StaticRed.EDITAR_CLIENTE + "?faces-redirect=true&amp;id=" + cliente.getId() + "&amp;codSec=" + cliente.getCodSec();
+        }
+        return view;
+    }
+
+    public String redireccionEditarAbonado() {
+        String view = null;
+        if (abonado != null && abonado.getId() != null) {
+            view = StaticRed.EDITAR_ABONADO + "?faces-redirect=true&amp;id=" + abonado.getId();
+        }
+        return view;
     }
 
     public ClienteDescuentoTotalBIDTO getDto() {
@@ -219,16 +268,39 @@ public class ClienteDescuentoTotalBean extends BasicBean {
         this.buscarConceptos = buscarConceptos;
     }
 
-    public String getCodCliente() {
-        return codCliente;
-    }
-
-    public void setCodCliente(String codCliente) {
-        this.codCliente = codCliente;
-    }
-
     public void setClienteCheckDomainBusiness(IClienteCheckDomainBusiness clienteCheckDomainBusiness) {
         this.clienteCheckDomainBusiness = clienteCheckDomainBusiness;
     }
 
+    public IClienteCCBusiness getClienteCCBusiness() {
+        return clienteCCBusiness;
+    }
+
+    public void setClienteCCBusiness(IClienteCCBusiness clienteCCBusiness) {
+        this.clienteCCBusiness = clienteCCBusiness;
+    }
+
+    public IAbonadosCCBusiness getAbonadosCCBusiness() {
+        return abonadosCCBusiness;
+    }
+
+    public void setAbonadosCCBusiness(IAbonadosCCBusiness abonadosCCBusiness) {
+        this.abonadosCCBusiness = abonadosCCBusiness;
+    }
+
+    public ClienteCCDTO getCliente() {
+        return cliente;
+    }
+
+    public void setCliente(ClienteCCDTO cliente) {
+        this.cliente = cliente;
+    }
+
+    public AbonadosCCDTO getAbonado() {
+        return abonado;
+    }
+
+    public void setAbonado(AbonadosCCDTO abonado) {
+        this.abonado = abonado;
+    }
 }
