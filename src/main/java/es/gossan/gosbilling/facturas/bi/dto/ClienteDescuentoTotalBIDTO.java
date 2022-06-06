@@ -128,22 +128,17 @@ public class ClienteDescuentoTotalBIDTO extends BasicDTO {
         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
         StringBuilder sbuild = new StringBuilder();
         sbuild.append("{");
-        sbuild.append("id:").append(id != null ? String.valueOf(id) : "null").append(",");
-        sbuild.append("codCliente:").append(codCliente != null ? String.valueOf(codCliente) : "null").append(",");
-        sbuild.append("codConcepto:").append(codConcepto != null ? String.valueOf(codConcepto) : "null").append(",");
-        sbuild.append("txtConcepto:");
-        if (StringUtils.isBlank(txtConcepto)) {
-            sbuild.append("null").append(",");
-        } else {
-            sbuild.append("\"").append(txtConcepto).append("\",");
-        }
-
-        sbuild.append("indTipo:").append(indTipo != null ? String.valueOf(indTipo) : "null").append(",");
+        sbuild.append("id:").append(getId() != null ? getId() : "null").append(",");
+        sbuild.append("codCliente:").append(codCliente != null ? codCliente : "null").append(",");
+        sbuild.append("codConcepto:").append(codConcepto != null ? codConcepto : "null").append(",");
+        sbuild.append("txtConcepto:").append(!StringUtils.isBlank(txtConcepto) ? "\"" + txtConcepto + "\"" : "null").append(",");
+        sbuild.append("indTipo:").append(indTipo != null ? indTipo : "null").append(",");
         sbuild.append("numCantidad:")
                 .append(numCantidad != null ? StringUtils.replace((new DecimalFormat("#0.00").format(numCantidad)), ",", ".") : "null").append(",");
         sbuild.append("fecDesde:").append(fecDesde != null ? sdf.format(fecDesde) : "null").append(",");
-        sbuild.append("fecHasta:").append(fecHasta != null ? sdf.format(fecHasta) : "null");
-
+        sbuild.append("fecHasta:").append(fecHasta != null ? sdf.format(fecHasta) : "null").append(",");
+        sbuild.append("incluirTrafico:").append(incluirTrafico != null ? incluirTrafico : "null").append(",");
+        sbuild.append("codAbonado:").append(codAbonado != null ? codAbonado : "null");
         sbuild.append("}");
         return sbuild.toString();
     }
