@@ -31,19 +31,19 @@ public class TraficoDatos implements Converter {
         }
 
         if (consumo < 1024) {
-            return df.format(consumo) + " Kb";
-        }
-
-        // Calculamos los Mb
-        consumo = consumo / 1024;
-
-        if (consumo > 1024) {
-            // Calculamos los Gb
+            return df.format(consumo) + " KB";
+        } else {
+            // Calculamos los MB
             consumo = consumo / 1024;
 
-            return df.format(consumo) + " Gb";
-        } else {
-            return df.format(consumo) + " Mb";
+            if (consumo < 1024) {
+                return df.format(consumo) + " MB";
+            } else {
+                // Calculamos los GB
+                consumo = consumo / 1024;
+
+                return df.format(consumo) + " GB";
+            }
         }
     }
 
