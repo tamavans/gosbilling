@@ -5340,7 +5340,7 @@
                 <jdbc.default.username>BILLING</jdbc.default.username>
                 <jdbc.default.password>BILLING</jdbc.default.password>
                 <jdbc.uno.username>AZURITA</jdbc.uno.username>
-                <jdbc.uno.password>AZURITA</jdbc.uno.password>ZARANDONA
+                <jdbc.uno.password>AZURITA</jdbc.uno.password>
                 <jdbc.dos.username>ZARANDONA</jdbc.dos.username>
                 <jdbc.dos.password>ZARANDONA</jdbc.dos.password>
                 
