@@ -5340,11 +5340,13 @@
                 <jdbc.default.username>BILLING</jdbc.default.username>
                 <jdbc.default.password>BILLING</jdbc.default.password>
                 <jdbc.uno.username>AZURITA</jdbc.uno.username>
-                <jdbc.uno.password>AZURITA</jdbc.uno.password>
+                <jdbc.uno.password>AZURITA</jdbc.uno.password>ZARANDONA
+                <jdbc.dos.username>ZARANDONA</jdbc.dos.username>
+                <jdbc.dos.password>ZARANDONA</jdbc.dos.password>
                 
                 <!-- # indica el numero de perfiles habilitados ademas del por defecto, 
                     si pone un dos están default, uno y dos -->
-                <goss.app.perfiles.conexion.habilitados>1</goss.app.perfiles.conexion.habilitados>
+                <goss.app.perfiles.conexion.habilitados>2</goss.app.perfiles.conexion.habilitados>
 
                 <securityDataSource>
                 <![CDATA[
@@ -5398,6 +5400,22 @@
                     ]]>
                 </datasource.uno>
 
+                <datasource.dos>
+                    <![CDATA[
+                         <bean id="def_dataSourceDos" parent="baseDS" destroy-method="close">
+                            <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
+                            <property name="username" value="${spring.jdbc.dos.username}" />
+                            <property name="password" value="${spring.jdbc.dos.password}" />
+                        </bean>
+                        
+                        <bean id="txm02"
+                            class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
+                            lazy-init="false">
+                            <property name="dataSource" ref="def_dataSourceDos" />
+                        </bean>
+                    ]]>
+                </datasource.dos>
+
                 <!-- sesion factories -->
                 <sqlSession.uno>
                     <![CDATA[
@@ -5408,6 +5426,16 @@
                         </bean>
                     ]]>
                 </sqlSession.uno>
+                
+                <sqlSession.dos>
+                    <![CDATA[
+                        <bean id="sqlSessionFactoryDos" class="org.mybatis.spring.SqlSessionFactoryBean">
+                            <property name="dataSource" ref="def_dataSourceDos" />
+                            <property name="mapperLocations" value="classpath:es/gossan/gosbilling/mappers/**/*.xml" />
+                            <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+                        </bean>
+                    ]]>
+                </sqlSession.dos>
                 
                 <goss.app.scheduled.tasks>
                             <![CDATA[
