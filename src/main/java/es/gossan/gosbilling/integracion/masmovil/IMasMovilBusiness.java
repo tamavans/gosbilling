@@ -1,5 +1,6 @@
 package es.gossan.gosbilling.integracion.masmovil;
 
+import java.io.Serializable;
 import java.util.List;
 
 import es.gossan.core.business.exception.BusinessException;
@@ -10,7 +11,7 @@ import es.gossan.services.dto.telefonia.movil.CodDescDTO;
 import es.gossan.services.dto.telefonia.movil.LineaTelefonicaDTO;
 import es.gossan.services.dto.telefonia.movil.TarifaTelefoniaDTO;
 
-public interface IMasMovilBusiness {
+public interface IMasMovilBusiness extends Serializable {
 
     void createCustomer(ClienteCCDTO cliente) throws BusinessException, RuleException;
 

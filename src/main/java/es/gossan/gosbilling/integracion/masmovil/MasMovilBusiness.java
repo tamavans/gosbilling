@@ -33,6 +33,8 @@ import es.gossan.services.dto.telefonia.movil.mm.MasMovilConstantes;
 
 public class MasMovilBusiness implements IMasMovilBusiness {
 
+    private static final long serialVersionUID = 1907354252855956905L;
+
     private static final Logger logger = Logger.getLogger(MasMovilBusiness.class);
 
     private IParamGSBusiness paramGSBusiness;

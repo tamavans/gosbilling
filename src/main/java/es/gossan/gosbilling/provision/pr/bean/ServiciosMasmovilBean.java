@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import javax.faces.application.FacesMessage;
 import javax.faces.context.FacesContext;
@@ -20,10 +21,18 @@ import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.comercial.mk.business.IServiciosMKBusiness;
 import es.gossan.gosbilling.comercial.mk.dto.ServiciosMKDTO;
 import es.gossan.gosbilling.integracion.masmovil.IMasMovilBusiness;
+import es.gossan.gosbilling.integracion.masmovil.IMasMovilCommunityBusiness;
+import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
+import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
+import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 import es.gossan.gosbilling.provision.pr.bean.dto.PantallaServicioMasMovilPRDTO;
 import es.gossan.gosbilling.provision.pr.business.IServicioMasMovilPRBusiness;
 import es.gossan.gosbilling.provision.pr.dto.MasMovilTarifTypeEnum;
 import es.gossan.gosbilling.provision.pr.dto.ServicioMasMovilPRDTO;
+import es.gossan.it.masmovil.client.model.AdditionalBonds;
+import es.gossan.it.masmovil.client.model.CatalogResponse;
+import es.gossan.it.masmovil.client.model.Tariffs;
+import es.gossan.it.masmovil.client.model.TariffsProductDetail;
 import es.gossan.services.dto.telefonia.movil.BonoDTO;
 import es.gossan.services.dto.telefonia.movil.TarifaTelefoniaDTO;
 
@@ -39,26 +48,24 @@ public class ServiciosMasmovilBean extends BasicBean {
     private IServicioMasMovilPRBusiness servicioMasMovilPRBusiness;
     private IServiciosMKBusiness serviciosMKBusiness;
     private IMasMovilBusiness masMovilBusiness;
+    private IParamGSBusiness paramGSBusiness;
+    private IMasMovilCommunityBusiness masMovilCommunityBusiness;
 
     private List<PantallaServicioMasMovilPRDTO> listPantallaServicioMasMovil = null;
     private PantallaServicioMasMovilPRDTO pantallaServicioMasMovilSelected = null;
 
     private List<ServiciosMKDTO> listServicio = null;
-    private List<SelectItem> listTarifaMasMovil = null;
-    private List<SelectItem> listBonoMasMovil = null;
+    private List<SelectItem> listTarifas = null;
+    private List<SelectItem> listBonos = null;
 
     private Long codServicioSelected;
     private String codTarifaMasMovilSelected;
     private String codBonoMasMovilSelected;
 
     private Map<Long, String> mapperTxtServicio = null;
-    private Map<String, String> mapperTxtTarifaMasMovil = null;
-    private Map<String, String> mapperTxtBonoMasMovil = null;
-    private Map<String, List<BonoDTO>> mapperTarifaBonosMasMovil = null;
-
-    private List<TarifaTelefoniaDTO> catalogMasMovil;
-
-    private boolean estadoInsertado = false;
+    private Map<String, String> mapperTxtTarifas = null;
+    private Map<String, String> mapperTxtBonos = null;
+    private Map<String, List<SelectItem>> mapperTarifaBonos = null;
 
     @Override
     public void init() {
@@ -66,8 +73,6 @@ public class ServiciosMasmovilBean extends BasicBean {
             listServicio = serviciosMKBusiness.findAll(null);
 
             cargarMapperTxtServicio();
-
-            catalogMasMovil = masMovilBusiness.productos("*", false);
 
             cargarMappersTxtMasMovil();
 
@@ -100,20 +105,53 @@ public class ServiciosMasmovilBean extends BasicBean {
         }
     }
 
-    private void cargarMappersTxtMasMovil() {
-        mapperTxtTarifaMasMovil = new HashMap<>();
-        mapperTxtBonoMasMovil = new HashMap<>();
-        mapperTarifaBonosMasMovil = new HashMap<>();
-        listTarifaMasMovil = new ArrayList<>();
+    private void cargarMappersTxtMasMovil() throws RuleException, BusinessException {
+        mapperTxtTarifas = new HashMap<>();
+        mapperTxtBonos = new HashMap<>();
+        mapperTarifaBonos = new HashMap<>();
+        listTarifas = new ArrayList<>();
 
-        for (TarifaTelefoniaDTO tariff : catalogMasMovil) {
-            mapperTxtTarifaMasMovil.put(tariff.getNombreTarifa(), tariff.getDescripcion());
-            mapperTarifaBonosMasMovil.put(tariff.getNombreTarifa(), tariff.getBonosOpcionales());
-            listTarifaMasMovil.add(new SelectItem(tariff.getNombreTarifa(), tariff.getDescripcion()));
-            for (BonoDTO bono : tariff.getBonosOpcionales()) {
-                mapperTxtBonoMasMovil.put(bono.getId(), bono.getNombre());
+        ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.MASMOVIL_URL);
+        if (param != null && !StringUtils.isBlank(param.getValor())) {
+            Optional<CatalogResponse> optionalCatalogResponse = masMovilCommunityBusiness.getCatalogue();
+
+            if (optionalCatalogResponse.isPresent()) {
+                for (Tariffs tariff : optionalCatalogResponse.get().getTariffs()) {
+                    for (TariffsProductDetail tariffsProductDetail : tariff.getProductDetail()) {
+                        mapperTxtTarifas.put(tariffsProductDetail.getId(), tariffsProductDetail.getName());
+
+                        listTarifas.add(new SelectItem(tariffsProductDetail.getId(), tariffsProductDetail.getName()));
+
+                        List<SelectItem> selectItemBonos = new ArrayList<>();
+
+                        for (AdditionalBonds additionalBonds : tariffsProductDetail.getAdditionalBonds()) {
+                            mapperTxtBonos.put(additionalBonds.getId(), additionalBonds.getName());
+
+                            selectItemBonos.add(new SelectItem(additionalBonds.getId(), additionalBonds.getName()));
+                        }
+
+                        mapperTarifaBonos.put(tariffsProductDetail.getId(), selectItemBonos);
+                    }
+                }
+            }
+        } else {
+            for (TarifaTelefoniaDTO tariff : masMovilBusiness.productos("*", false)) {
+                mapperTxtTarifas.put(tariff.getNombreTarifa(), tariff.getDescripcion());
+
+                listTarifas.add(new SelectItem(tariff.getNombreTarifa(), tariff.getDescripcion()));
+
+                List<SelectItem> selectItemBonos = new ArrayList<>();
+
+                for (BonoDTO bono : tariff.getBonosOpcionales()) {
+                    mapperTxtBonos.put(bono.getId(), bono.getNombre());
+
+                    selectItemBonos.add(new SelectItem(bono.getId(), bono.getNombre()));
+                }
+
+                mapperTarifaBonos.put(tariff.getNombreTarifa(), selectItemBonos);
             }
         }
+
     }
 
     private String txtServicio(ServicioMasMovilPRDTO servicioMasMovil) {
@@ -125,12 +163,12 @@ public class ServiciosMasmovilBean extends BasicBean {
 
     private String txtMasMovil(ServicioMasMovilPRDTO servicioMasMovil) {
         if (servicioMasMovil.getIndTarifa().equals(MasMovilTarifTypeEnum.BONO.ordinal())) {
-            if (mapperTxtBonoMasMovil.containsKey(servicioMasMovil.getRefMasMovil())) {
-                return mapperTxtBonoMasMovil.get(servicioMasMovil.getRefMasMovil());
+            if (mapperTxtBonos.containsKey(servicioMasMovil.getRefMasMovil())) {
+                return mapperTxtBonos.get(servicioMasMovil.getRefMasMovil());
             }
         } else if (servicioMasMovil.getIndTarifa().equals(MasMovilTarifTypeEnum.TARIFA.ordinal())) {
-            if (mapperTxtTarifaMasMovil.containsKey(servicioMasMovil.getRefMasMovil())) {
-                return mapperTxtTarifaMasMovil.get(servicioMasMovil.getRefMasMovil());
+            if (mapperTxtTarifas.containsKey(servicioMasMovil.getRefMasMovil())) {
+                return mapperTxtTarifas.get(servicioMasMovil.getRefMasMovil());
             }
         }
 
@@ -140,15 +178,13 @@ public class ServiciosMasmovilBean extends BasicBean {
     public void tarifaChangeListener() {
         try {
             codBonoMasMovilSelected = null;
-            listBonoMasMovil = new ArrayList<>();
+            listBonos = new ArrayList<>();
 
-            if (!mapperTarifaBonosMasMovil.containsKey(codTarifaMasMovilSelected)) {
+            if (!mapperTarifaBonos.containsKey(codTarifaMasMovilSelected)) {
                 return;
             }
 
-            for (BonoDTO bono : mapperTarifaBonosMasMovil.get(codTarifaMasMovilSelected)) {
-                listBonoMasMovil.add(new SelectItem(bono.getId(), bono.getNombre()));
-            }
+            listBonos = mapperTarifaBonos.get(codTarifaMasMovilSelected);
 
         } catch (Exception e) {
             logger.error(e.getMessage(), e);
@@ -158,16 +194,13 @@ public class ServiciosMasmovilBean extends BasicBean {
     }
 
     public void guardar() {
-        estadoInsertado = false;
         try {
             guardarBono();
             guardarTarifa();
             cargarListPantallaServicioMasMovil();
 
-            if (estadoInsertado) {
-                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
-                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_SUCCESS)));
-            }
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_SUCCESS)));
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null,
@@ -178,36 +211,16 @@ public class ServiciosMasmovilBean extends BasicBean {
         }
     }
 
-    private void guardarBono() {
-        try {
-            if (codBonoMasMovilSelected != null) {
-                servicioMasMovilPRBusiness
-                        .create(new ServicioMasMovilPRDTO(codServicioSelected, codBonoMasMovilSelected, MasMovilTarifTypeEnum.BONO.ordinal()));
-                estadoInsertado = estadoInsertado || true;
-            }
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
-        } catch (RuleException e) {
-            logger.debug(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
-        }
-    }
-
-    private void guardarTarifa() {
-        try {
+    private void guardarBono() throws BusinessException, RuleException {
+        if (codBonoMasMovilSelected != null) {
             servicioMasMovilPRBusiness
-                    .create(new ServicioMasMovilPRDTO(codServicioSelected, codTarifaMasMovilSelected, MasMovilTarifTypeEnum.TARIFA.ordinal()));
-            estadoInsertado = estadoInsertado || true;
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
-        } catch (RuleException e) {
-            logger.debug(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+                    .create(new ServicioMasMovilPRDTO(codServicioSelected, codBonoMasMovilSelected, MasMovilTarifTypeEnum.BONO.ordinal()));
         }
+    }
+
+    private void guardarTarifa() throws BusinessException, RuleException {
+        servicioMasMovilPRBusiness
+                .create(new ServicioMasMovilPRDTO(codServicioSelected, codTarifaMasMovilSelected, MasMovilTarifTypeEnum.TARIFA.ordinal()));
     }
 
     public void eliminar() {
@@ -228,24 +241,12 @@ public class ServiciosMasmovilBean extends BasicBean {
         }
     }
 
-    public IServicioMasMovilPRBusiness getServicioMasMovilPRBusiness() {
-        return servicioMasMovilPRBusiness;
-    }
-
     public void setServicioMasMovilPRBusiness(IServicioMasMovilPRBusiness servicioMasMovilPRBusiness) {
         this.servicioMasMovilPRBusiness = servicioMasMovilPRBusiness;
     }
 
-    public IServiciosMKBusiness getServiciosMKBusiness() {
-        return serviciosMKBusiness;
-    }
-
     public void setServiciosMKBusiness(IServiciosMKBusiness serviciosMKBusiness) {
         this.serviciosMKBusiness = serviciosMKBusiness;
-    }
-
-    public IMasMovilBusiness getMasMovilBusiness() {
-        return masMovilBusiness;
     }
 
     public void setMasMovilBusiness(IMasMovilBusiness masMovilBusiness) {
@@ -276,20 +277,20 @@ public class ServiciosMasmovilBean extends BasicBean {
         this.listServicio = listServicio;
     }
 
-    public List<SelectItem> getListTarifaMasMovil() {
-        return listTarifaMasMovil;
+    public List<SelectItem> getListTarifas() {
+        return listTarifas;
     }
 
-    public void setListTarifaMasMovil(List<SelectItem> listTarifaMasMovil) {
-        this.listTarifaMasMovil = listTarifaMasMovil;
+    public void setListTarifas(List<SelectItem> listTarifas) {
+        this.listTarifas = listTarifas;
     }
 
-    public List<SelectItem> getListBonoMasMovil() {
-        return listBonoMasMovil;
+    public List<SelectItem> getListBonos() {
+        return listBonos;
     }
 
-    public void setListBonoMasMovil(List<SelectItem> listBonoMasMovil) {
-        this.listBonoMasMovil = listBonoMasMovil;
+    public void setListBonos(List<SelectItem> listBonos) {
+        this.listBonos = listBonos;
     }
 
     public Long getCodServicioSelected() {
@@ -314,5 +315,13 @@ public class ServiciosMasmovilBean extends BasicBean {
 
     public void setCodBonoMasMovilSelected(String codBonoMasMovilSelected) {
         this.codBonoMasMovilSelected = codBonoMasMovilSelected;
+    }
+
+    public void setParamGSBusiness(IParamGSBusiness paramGSBusiness) {
+        this.paramGSBusiness = paramGSBusiness;
+    }
+
+    public void setMasMovilCommunityBusiness(IMasMovilCommunityBusiness masMovilCommunityBusiness) {
+        this.masMovilCommunityBusiness = masMovilCommunityBusiness;
     }
 }

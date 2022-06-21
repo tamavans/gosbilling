@@ -30,6 +30,9 @@
     <bean id="cacheGSParamFactory" class="es.gossan.core.spring.factory.CacheGSParamFactory" />
     <bean id="cacheGSParamService" factory-bean="cacheGSParamFactory" factory-method="instanceCacheOfSession" scope="prototype"/>
     
+	<bean id="masmovilCommunityConnectionFactory" class="es.gossan.core.spring.factory.MasmovilCommunityConnectionFactory"/>
+	<bean id="masmovilCommunityConnector" factory-bean="masmovilCommunityConnectionFactory" factory-method="connection" scope="prototype"/>
+    
     <bean id="paramGSBusiness" class="es.gossan.gosbilling.param.gs.business.ParamGSBusiness" 
              scope="prototype" init-method="init"> 
         <property name="dao" ref="paramGSDAO" />
@@ -1643,7 +1646,12 @@
         <property name="clienteCCBusiness"              ref="clienteCCBusiness" />
     </bean>
     
+    <bean id="masMovilCommunityQueryUtilApi" class="es.gossan.it.masmovil.client.api.QueryUtilApi" scope="singleton" /> 
     
+    <bean id="masMovilCommunityBusiness" class="es.gossan.gosbilling.integracion.masmovil.MasMovilCommunityBusiness" scope="prototype" init-method="init"> 
+        <property name="masmovilCommunityConnector" ref="masmovilCommunityConnector" />
+        <property name="queryUtilApi" ref="masMovilCommunityQueryUtilApi" />
+    </bean>
     
     <!-- mail -->
     <import resource="app-mail-config.xml"/>
