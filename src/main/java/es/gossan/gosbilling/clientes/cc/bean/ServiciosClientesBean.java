@@ -1943,9 +1943,10 @@ public class ServiciosClientesBean extends BasicBean {
         integrationInfo = new IntegrationCustomerInfo();
 
         try {
-            ClienteAtributoCCDTO zapiCustomer = clienteAtributoCCBusiness
-                    .findById(new ClienteAtributoCCDTO(clienteDTO, new AtributosDTO(Constantes.ATRIBUTO_INTEGRACION_ZAPI_CUSTOMER_ID)));
-            integrationInfo.setZapi(zapiCustomer != null && StringUtils.isNotBlank(zapiCustomer.getValue()));
+            List<ClienteAtributoCCDTO> listClienteAtributo = clienteAtributoCCBusiness
+                    .find(new ClienteAtributoCCDTO(clienteDTO, new AtributosDTO(Constantes.ATRIBUTO_INTEGRACION_ZAPI_CUSTOMER_ID)));
+
+            integrationInfo.setZapi(listClienteAtributo != null && !listClienteAtributo.isEmpty());
         } catch (BusinessException | RuleException e) {
             logger.debug(e.getMessage(), e);
         }
