@@ -5,6 +5,8 @@ import java.io.Serializable;
 import org.apache.log4j.LogManager;
 import org.apache.log4j.Logger;
 
+import es.gossan.core.business.error.BusinessErrorCode;
+import es.gossan.core.business.exception.BusinessException;
 import es.gossan.it.masmovil.client.ApiClient;
 import es.gossan.it.masmovil.client.api.AuthenticationApi;
 import es.gossan.it.masmovil.client.model.AuthenSIdResponse;
@@ -38,7 +40,7 @@ public class MasmovilCommunityConnector implements Serializable {
         return url;
     }
 
-    public String getToken() {
+    public String getToken() throws BusinessException {
         if (authentication == null)
             loginToken();
 
@@ -48,18 +50,16 @@ public class MasmovilCommunityConnector implements Serializable {
             return "Bearer " + authentication.getSessionId();
     }
 
-    private void loginToken() {
+    private void loginToken() throws BusinessException {
         try {
             authentication = null;
 
-            ApiClient apiClient = (new ApiClient()).setBasePath(this.url).setDebugging(true).setConnectTimeout(CONNECTION_TIMEOUT)
-                    .setReadTimeout(CONNECTION_TIMEOUT);
-
-            AuthenticationApi authenticationApi = new AuthenticationApi(apiClient);
+            AuthenticationApi authenticationApi = new AuthenticationApi((new ApiClient()).setBasePath(this.url).setDebugging(true)
+                    .setConnectTimeout(CONNECTION_TIMEOUT).setReadTimeout(CONNECTION_TIMEOUT));
 
             authentication = authenticationApi.loginAPI((new LoginRequest()).username(this.user).password(this.passwd), this.domain);
         } catch (Exception e) {
-            LOGGER.error(e.getMessage(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
         }
     }
 }
