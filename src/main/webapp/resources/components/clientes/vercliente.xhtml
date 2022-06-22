@@ -429,6 +429,13 @@
                                          <f:attribute name="doAction" value="ELIMINAR_CLIENTE"/>
                                     </p:menuitem>  
                                     
+                                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.resetpasswd']}"  
+                                        action="#{cc.attrs.action}" 
+                                        actionListener="#{cc.attrs.actionListener}" 
+                                        rendered="#{sec:areAllGranted('RESET_CLIENTE')}" >
+                                        <f:attribute name="doAction" value="RESET_PASSWD"/>
+                                    </p:menuitem>
+                                    
                                     <p:separator rendered="#{sec:areAnyGranted('CONSULTA_CLIENTE, EDITAR_CLIENTE, ELIMINAR_CLIENTE, BAJA_CLIENTE, REHABILITAR_CLIENTE') }" />  
                                     
                                     <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.abonado']}"  action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}" 

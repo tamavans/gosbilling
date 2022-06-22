@@ -144,6 +144,7 @@ import es.gossan.gosbilling.provision.pr.dto.IPTVPRDTO;
 import es.gossan.gosbilling.seafile.business.ISeafileBusiness;
 import es.gossan.gosbilling.seafile.dto.RequestSeafileDTO;
 import es.gossan.gosbilling.seafile.dto.SeafileDTO;
+import es.gossan.gosbilling.services.mail.bean.RecPassInternoBean;
 import es.gossan.it.telecom.ptv.rest.movil.client.model.Linea;
 import es.gossan.pr.dto.CalixPRDTO;
 import es.gossan.sage.GSContext;
@@ -213,6 +214,7 @@ public class ServiciosClientesBean extends BasicBean {
     private DeleteAteneaSubscriberBusiness deleteAteneaSubscriberBusiness;
     private IProvisionStatus provisionStatus;
     private IClientesBIBusiness clientesBIBusiness;
+    private RecPassInternoBean recPassInternoBean;
 
     private Boolean mostrarConfirmacionEliminarAbonado = null;
     private Boolean ateneaEliminarAbonado = null;
@@ -2020,6 +2022,12 @@ public class ServiciosClientesBean extends BasicBean {
 
         if (StringUtils.equalsIgnoreCase("ELIMINAR_CLIENTE", accion)) {
             this.mostrarConfirmacionEliminar = true;
+            return null;
+        }
+
+        if (StringUtils.equalsIgnoreCase("RESET_PASSWD", accion)) {
+
+            recPassInternoBean.send(clienteDTO);
             return null;
         }
 
@@ -5597,5 +5605,13 @@ public class ServiciosClientesBean extends BasicBean {
      */
     public void setClientesBIBusiness(IClientesBIBusiness clientesBIBusiness) {
         this.clientesBIBusiness = clientesBIBusiness;
+    }
+
+    public RecPassInternoBean getRecPassInternoBean() {
+        return recPassInternoBean;
+    }
+
+    public void setRecPassInternoBean(RecPassInternoBean recPassInternoBean) {
+        this.recPassInternoBean = recPassInternoBean;
     }
 }

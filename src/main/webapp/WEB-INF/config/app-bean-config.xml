@@ -298,6 +298,7 @@
         <property name="deleteAteneaSubscriberBusiness"     ref="deleteAteneaSubscriberBusiness" />
         <property name="provisionStatus"                    ref="provisionStatus" />
         <property name="clientesBIBusiness"                 ref="clientesBIBusiness" />
+        <property name="recPassInternoBean"                 ref="recPassInternoBean" />
     </bean>
     
     <bean class="es.gossan.gosbilling.clientes.cc.bean.ServiciosClienteSageBean" id="serviciosClienteSage" init-method="init" scope="view">
@@ -1320,6 +1321,13 @@
     
     <bean id="recPassBean" class="es.gossan.gosbilling.services.mail.bean.RecPassBean"
             init-method="init" scope="prototype">
+    </bean>
+    
+    <bean id="recPassInternoBean" class="es.gossan.gosbilling.services.mail.bean.RecPassInternoBean"
+            init-method="init" scope="prototype">
+            <property name="clienteCCBusiness"    ref="clienteCCBusiness" />
+            <property name="clienteMailBusiness"  ref="clienteMailBusiness" />
+            <property name="paramGSBusiness"      ref="paramGSBusiness" />
     </bean>
     
     <bean id="editarPlanTarifBean" class="es.gossan.gosbilling.tarificacion.ra.bean.EditarPlanTarifBean"
