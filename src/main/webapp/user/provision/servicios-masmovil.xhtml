@@ -40,11 +40,17 @@
 		                        
 		                        <p:ajax event="change" process="@form" update="@form" listener="#{serviciosMasmovilBean.tarifaChangeListener}" />
 		                    </p:selectOneMenu>
+                        
+                            <h:outputLabel for="selectOneMenuBono" value="${msg['es.gossan.gosbilling.pr.servicios.masmovil.field.bono.masmovil']}" />
+                            <p:selectOneMenu id="selectOneMenuBono" value="#{serviciosMasmovilBean.codBonoMasMovilSelected}">
+                                <f:selectItem itemLabel="" itemValue="" />
+                                <f:selectItems value="#{serviciosMasmovilBean.listBonos}" />
+                            </p:selectOneMenu>
 		                    
-		                    <h:outputLabel for="selectOneMenuBono" value="${msg['es.gossan.gosbilling.pr.servicios.masmovil.field.bono.masmovil']}" />
-				            <p:selectOneMenu id="selectOneMenuBono" value="#{serviciosMasmovilBean.codBonoMasMovilSelected}">
+		                    <h:outputLabel for="selectOneMenuPromo" value="${msg['es.gossan.gosbilling.pr.servicios.masmovil.field.promocion.masmovil']}" />
+				            <p:selectOneMenu id="selectOneMenuPromo" value="#{serviciosMasmovilBean.codPromoMasMovilSelected}">
 								<f:selectItem itemLabel="" itemValue="" />
-		                        <f:selectItems value="#{serviciosMasmovilBean.listBonos}" />
+		                        <f:selectItems value="#{serviciosMasmovilBean.listPromos}" />
 		                    </p:selectOneMenu>
 		                    
 							<f:facet name="footer">
