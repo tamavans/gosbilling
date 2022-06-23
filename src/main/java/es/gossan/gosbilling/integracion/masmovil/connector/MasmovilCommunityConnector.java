@@ -2,9 +2,6 @@ package es.gossan.gosbilling.integracion.masmovil.connector;
 
 import java.io.Serializable;
 
-import org.apache.log4j.LogManager;
-import org.apache.log4j.Logger;
-
 import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.it.masmovil.client.ApiClient;
@@ -16,7 +13,6 @@ public class MasmovilCommunityConnector implements Serializable {
 
     private static final long serialVersionUID = -8261894315344481173L;
 
-    private static final Logger LOGGER = LogManager.getLogger(MasmovilCommunityConnector.class);
     private static final int CONNECTION_TIMEOUT = 60_000 * 15;
 
     private String url;
