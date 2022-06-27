@@ -28,6 +28,8 @@ public enum GosPermisosEnum {
 
     EDITAR_CLIENTE("Permite editar un cliente", "CLIENTES"),
 
+    RESET_CLIENTE("Permite reestablecer la contraseña de un cliente y mandarsela por correo", "CLIENTES"),
+
     EDITAR_CLIENTE_FACTURABLE("Permite editar el campo facturable de un cliente", "CLIENTES"),
 
     DESBLOQUEAR_CLIENTE("Permite desbloquear un cliente", "CLIENTES"),

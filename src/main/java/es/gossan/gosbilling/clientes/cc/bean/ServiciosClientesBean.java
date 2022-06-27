@@ -2026,7 +2026,7 @@ public class ServiciosClientesBean extends BasicBean {
             return null;
         }
 
-        if (StringUtils.equalsIgnoreCase("RESET_PASSWD", accion)) {
+        if (StringUtils.equalsIgnoreCase("RESET_CLIENTE", accion)) {
 
             recPassInternoBean.send(clienteDTO);
             return null;
