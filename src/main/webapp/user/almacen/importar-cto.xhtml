@@ -17,26 +17,59 @@
 			<h:panelGroup layout="block">
 				<h:form id="formCU">
 					<p:panel>
-						<p:panelGrid columns="4" layout="grid" columnClasses="ui-grid-col-2,ui-grid-col-8" 
+						<p:panelGrid
+							columns="2"
+							layout="grid"
 							styleClass="ui-panelgrid-blank">
+							
 							<h:outputText value="${msg['es.gossan.core.generic.button.importar']}"/>
+							<p:commandButton
+								style="float:right"
+								type="button"
+								onclick="PF('dialogAyudaImportar').show();"
+								icon="ui-icon-help"
+								alt="${msg['es.gossan.core.generic.ayuda']}"
+								title="${msg['es.gossan.core.generic.ayuda']}" />
+				        </p:panelGrid>
+						
+						<p:panelGrid
+							columns="1"
+							layout="grid"
+							styleClass="ui-panelgrid-blank">
+							
 							<h:panelGroup layout="block">
                                 
-			                    <p:fileUpload id="fileRecepcion" styleClass="separartor_10" 
-			                                         sizeLimit="10485760" 
-			                                         invalidSizeMessage="${msg['es.gossan.gosbilling.gestion.documental.validar.file.size']}"
-			                                        update="info"
-			                                        fileUploadListener="#{importarCTOBean.handleFileUpload}"
-			                                        label="${msg['es.gossan.gosbilling.gestion.documental.field.seleccionar.fichero']}" 
-			                                        auto="true">
+			                    <p:fileUpload
+									id="fileRecepcion" styleClass="separartor_10" 
+										sizeLimit="10485760" 
+										invalidSizeMessage="${msg['es.gossan.gosbilling.gestion.documental.validar.file.size']}"
+										update="info"
+										fileUploadListener="#{importarCTOBean.handleFileUpload}"
+										label="${msg['es.gossan.gosbilling.gestion.documental.field.seleccionar.fichero']}" 
+										auto="true">
 			                    </p:fileUpload>
-			                    <h:panelGroup layout="block" id="info" styleClass="separartor_10" style="margin-left: 15px;">
-			                        <h:outputText value="${msg['es.gossan.gosbilling.gestion.documental.field.subir.fichero']}: " />
+								
+			                    <h:panelGroup
+									layout="block"
+									id="info" styleClass="separartor_10"
+									style="margin-left: 15px;">
+			                        
+									<h:outputText value="${msg['es.gossan.gosbilling.gestion.documental.field.subir.fichero']}: " />
 			                        <h:outputText value="#{importarCTOBean.importFile.fileName}" rendered="#{not empty importarCTOBean.importFile}" />
 			                    </h:panelGroup>
 			                </h:panelGroup>
 				        </p:panelGrid>
 					</p:panel>
+					
+					<p:dialog
+						header="Ayuda"
+						widgetVar="dialogAyudaImportar"
+						minHeight="40">
+						
+						<h:outputText
+							value="${msg['es.gossan.gossbilling.cto.importar.field.ayuda.fichero']}"
+							escape="false" />
+					</p:dialog>
 					
 					<h:panelGroup layout="block" styleClass="botonera" style="display: inline-block">
 					   <p:commandButton value="#{msg['es.gossan.core.generic.button.importar']}" 
