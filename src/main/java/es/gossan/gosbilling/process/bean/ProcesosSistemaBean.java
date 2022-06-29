@@ -219,7 +219,7 @@ public class ProcesosSistemaBean extends BasicBean {
                         permisos = false;
                 }
                 if (permisos) {
-                    comboFacturas.add(new SelectItem(item.getValue(), item.getMessage()));
+                    comboFacturas.add(new SelectItem(item.getValue(), UtilsMessagesEnum.instance.getMessage(item.getKeyMessage())));
                 }
             }
 
@@ -257,7 +257,7 @@ public class ProcesosSistemaBean extends BasicBean {
             // tarificacion
             comboTarificacion = new ArrayList<SelectItem>();
             for (AccionesSistemaProcesos.TARIFICACION item : AccionesSistemaProcesos.TARIFICACION.values()) {
-                comboTarificacion.add(new SelectItem(item.getValue(), item.getMessage()));
+                comboTarificacion.add(new SelectItem(item.getValue(), UtilsMessagesEnum.instance.getMessage(item.getKeyMessage())));
             }
 
             // cobros
@@ -303,7 +303,7 @@ public class ProcesosSistemaBean extends BasicBean {
                 }
 
                 if (permisos) {
-                    comboCobros.add(new SelectItem(item.getValue(), item.getMessage()));
+                    comboCobros.add(new SelectItem(item.getValue(), UtilsMessagesEnum.instance.getMessage(item.getKeyMessage())));
                 }
             }
 
@@ -398,7 +398,8 @@ public class ProcesosSistemaBean extends BasicBean {
                                     permisos = false;
                             }
                             if (permisos) {
-                                procesoFactura.getOperaciones().add(new SelectItem(item.getValue(), item.getMessage()));
+                                procesoFactura.getOperaciones()
+                                        .add(new SelectItem(item.getValue(), UtilsMessagesEnum.instance.getMessage(item.getKeyMessage())));
                             }
                         }
 
@@ -429,7 +430,7 @@ public class ProcesosSistemaBean extends BasicBean {
                         procesoFactura = new ProcesoFacturaDTO();
                         procesoFactura.setEnabled(false);
                         procesoFactura.setOperaciones(Arrays.asList(new SelectItem(AccionesSistemaProcesos.TARIFICACION.ARRANCAR_PROCESO.getValue(),
-                                AccionesSistemaProcesos.TARIFICACION.ARRANCAR_PROCESO.getMessage())));
+                                UtilsMessagesEnum.instance.getMessage(AccionesSistemaProcesos.TARIFICACION.ARRANCAR_PROCESO.getKeyMessage()))));
                         tarificacion.add(procesoFactura);
                     }
 

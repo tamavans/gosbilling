@@ -2,8 +2,6 @@ package es.gossan.gosbilling.process.bean;
 
 import org.apache.commons.lang3.StringUtils;
 
-import es.gossan.core.utils.UtilsMessagesEnum;
-
 public class AccionesSistemaProcesos {
 
     public enum FACTURACION {
@@ -33,19 +31,19 @@ public class AccionesSistemaProcesos {
 
         DESHACER_FACTURACION("des_facturacion", "es.gossan.gosbilling.procesos.sistema.operaciones.facturacion.deshacer_facturacion");
 
-        private String message;
+        private String keyMessage;
         private String value; // Valor del parametro en bbdd. GSPARAM
 
-        private FACTURACION(String value, String keyProp) {
-            this.message = UtilsMessagesEnum.instance.getMessage(keyProp);
+        private FACTURACION(String value, String keyMessage) {
+            this.keyMessage = keyMessage;
             this.value = value;
         }
 
         /**
          * @return the message
          */
-        public String getMessage() {
-            return message;
+        public String getKeyMessage() {
+            return keyMessage;
         }
 
         /**
@@ -78,19 +76,19 @@ public class AccionesSistemaProcesos {
 
         // ,ARRANCAR_GEN_ALARMA_PREPAGO("prepago", "es.gossan.gosbilling.procesos.sistema.operaciones.tarificacion.alarma.prepago");
 
-        private String message;
+        private String keyMessage;
         private String value; // Valor del parametro en bbdd. GSPARAM
 
-        private TARIFICACION(String value, String keyProp) {
-            this.message = UtilsMessagesEnum.instance.getMessage(keyProp);
+        private TARIFICACION(String value, String keyMessage) {
+            this.keyMessage = keyMessage;
             this.value = value;
         }
 
         /**
          * @return the message
          */
-        public String getMessage() {
-            return message;
+        public String getKeyMessage() {
+            return keyMessage;
         }
 
         /**
@@ -133,19 +131,19 @@ public class AccionesSistemaProcesos {
 
         DESHACER_REMESA("des_remesa", "es.gossan.gosbilling.procesos.sistema.operaciones.cobros.deshacer_remesa");
 
-        private String message;
+        private String keyMessage;
         private String value; // Valor del parametro en bbdd. GSPARAM
 
-        private COBROS(String value, String keyProp) {
-            this.message = UtilsMessagesEnum.instance.getMessage(keyProp);
+        private COBROS(String value, String keyMessage) {
+            this.keyMessage = keyMessage;
             this.value = value;
         }
 
         /**
          * @return the message
          */
-        public String getMessage() {
-            return message;
+        public String getKeyMessage() {
+            return keyMessage;
         }
 
         /**

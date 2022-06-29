@@ -87,7 +87,7 @@ public class DeshacerAcciones extends BasicBean {
 
         try {
             if (facturacion != null) {
-                title = facturacion.getMessage();
+                title = UtilsMessagesEnum.instance.getMessage(facturacion.getKeyMessage());
                 comboTitle = UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.PROC_DESHACER_ACCIONES_PERIODOS);
                 List<PeriodosBIDTO> elist = periodosBIBusiness.find(new PeriodosBIDTO().setbFacturadoObject(true));
                 if (elist != null && !elist.isEmpty()) {
@@ -100,7 +100,7 @@ public class DeshacerAcciones extends BasicBean {
                 formaPago = null;
             } else {
                 if (COBROS.DESHACER_PASO_A_COBROS.equals(cobro)) {
-                    title = cobro.getMessage();
+                    title = UtilsMessagesEnum.instance.getMessage(cobro.getKeyMessage());
                     comboTitle = UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.PROC_DESHACER_ACCIONES_PERIODOS);
                     List<PeriodosBIDTO> elist = periodosBIBusiness.find(new PeriodosBIDTO().setbFacturadoObject(true));
                     if (elist != null && !elist.isEmpty()) {
@@ -112,7 +112,7 @@ public class DeshacerAcciones extends BasicBean {
                     formasDePago = UtilsEnum.instance.parser2SelectItem(formaPagoCOBusiness.find(new FormaPagoCODTO().setIndVisibleObject(1)));
                     formaPago = null;
                 } else {
-                    title = cobro.getMessage();
+                    title = UtilsMessagesEnum.instance.getMessage(cobro.getKeyMessage());
                     comboTitle = UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.PROC_DESHACER_ACCIONES_REMESAS);
                     List<RemesaCODTO> list = remesaCOBusiness.find(new RemesaCODTO().setIndPaContableObject(0));
                     if (list != null && !list.isEmpty()) {
