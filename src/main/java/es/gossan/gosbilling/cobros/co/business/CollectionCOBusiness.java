@@ -562,6 +562,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
         StringBuilder sbuild = new StringBuilder();
         Double impDeuda = null;
         CarteraCODTO deuda = null;
+        CarteraCODTO deudaOriginal = null;
         Double impDeudaInicial = null;
 
         try {
@@ -572,6 +573,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
 
                     try {
                         deuda = carteraCOBusiness.findById(new CarteraCODTO().setCodIntroCartera(dtoCO.getCodIntroCartera()));
+                        deudaOriginal = UtilsEnum.instance.clone(deuda);
                     } catch (RuleException re) {
                         throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), re);
                     }
@@ -757,8 +759,10 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                 impAmortizado = impDeudaInicial - impDeuda;
             }
 
-            if (impAmortizado > 0)
-                createMessagePago(dtoCO, deuda);
+            if (impAmortizado > 0) {
+                dtoCO.setImporte(impAmortizado);
+                createMessagePago(dtoCO, deudaOriginal);
+            }
 
             return impAmortizado;
         } catch (BusinessException e) {
