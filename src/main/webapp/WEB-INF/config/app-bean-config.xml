@@ -467,6 +467,7 @@
     
     <bean class="es.gossan.gosbilling.lucene.bean.GosSearchBean" id="gosSearchBean" init-method="init" scope="view">
         <property name="gosLuceneBusiness" ref="gosLuceneBusiness" />
+        <property name="paramGSBusiness"   ref="paramGSBusiness" />
     </bean>
     
     <bean class="es.gossan.gosbilling.clientes.cc.bean.SearchClienteBean" id="searchClienteBean" init-method="init" scope="view">

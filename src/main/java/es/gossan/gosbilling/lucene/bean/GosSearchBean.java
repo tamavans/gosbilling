@@ -25,6 +25,9 @@ import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
 import es.gossan.gosbilling.lucene.business.IGosLuceneBusiness;
 import es.gossan.gosbilling.lucene.dto.GosLuceneDataDTO;
 import es.gossan.gosbilling.lucene.dto.GosLuceneQueryDTO;
+import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
+import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
+import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 
 public class GosSearchBean extends BasicBean {
 
@@ -36,6 +39,7 @@ public class GosSearchBean extends BasicBean {
     private static final Logger logger = Logger.getLogger(GosSearchBean.class);
 
     public IGosLuceneBusiness gosLuceneBusiness;
+    public IParamGSBusiness paramGSBusiness;
 
     private String query;
     private String outcome;
@@ -71,7 +75,16 @@ public class GosSearchBean extends BasicBean {
         try {
             showMini = false;
             searched = true;
-            list = gosLuceneBusiness.search(new GosLuceneQueryDTO(query));
+
+            GosLuceneQueryDTO filter = new GosLuceneQueryDTO(query);
+
+            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GOSSEARCH_LIMITE_RESULTADOS);
+
+            if (param != null) {
+                filter.setQueryLimit(Integer.parseInt(param.getValor()));
+            }
+
+            list = gosLuceneBusiness.search(filter);
             GosUser user = JSFUtils.instance.getUser();
             Map<Long, DomainDTO> dommap = user.getDominiosComoMapa();
             if (list != null) {
@@ -186,6 +199,10 @@ public class GosSearchBean extends BasicBean {
      */
     public void setGosLuceneBusiness(IGosLuceneBusiness gosLuceneBusiness) {
         this.gosLuceneBusiness = gosLuceneBusiness;
+    }
+
+    public void setParamGSBusiness(IParamGSBusiness paramGSBusiness) {
+        this.paramGSBusiness = paramGSBusiness;
     }
 
     /**

@@ -1261,6 +1261,11 @@ public enum FinalParamGSEnum {
      */
     NO_MOSTRAR_IMPRIMIR_RECIBOS("NO_MOSTRAR_IMPRIMIR_RECIBOS"),
 
+    /*
+     * Número que establece el límite en el resultado de búsqueda de Gossearch
+     */
+    GOSSEARCH_LIMITE_RESULTADOS("GOSSEARCH_LIMITE_RESULTADOS"),
+
     ;
 
     private String key;

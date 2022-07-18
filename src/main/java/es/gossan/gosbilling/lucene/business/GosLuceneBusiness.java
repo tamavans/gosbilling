@@ -411,13 +411,19 @@ public class GosLuceneBusiness implements IGosLuceneBusiness, Serializable {
                     MultiFieldQueryParser queryParser = new MultiFieldQueryParser(fields, new ClassicAnalyzer());
                     queryParser.setAllowLeadingWildcard(true);
 
+                    int limit = MAX_HITS;
+
+                    if (queryDTO.getQueryLimit() != null) {
+                        limit = queryDTO.getQueryLimit();
+                    }
+
                     // FuzzyQuery
 
                     // queryParser.setPhraseSlop(0);
                     // queryParser.setLowercaseExpandedTerms(true);
                     Query query = queryParser.parse(queryDTO.getQueryString());
 
-                    TopDocs topDocs = searcher.search(query, MAX_HITS);
+                    TopDocs topDocs = searcher.search(query, limit);
 
                     ScoreDoc[] hits = topDocs.scoreDocs;
 
@@ -432,7 +438,7 @@ public class GosLuceneBusiness implements IGosLuceneBusiness, Serializable {
                             }
                             query = queryParser.parse(queryString);
 
-                            topDocs = searcher.search(query, MAX_HITS);
+                            topDocs = searcher.search(query, limit);
                             hits = topDocs.scoreDocs;
                             logger.debug(hits.length + " Record(s) Found");
                         }
