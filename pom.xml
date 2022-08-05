@@ -6955,6 +6955,10 @@
                 <jdbc.default.password>BILLING</jdbc.default.password>
                 <session.time.out>240</session.time.out>
 
+                <jdbc.pool.init.conn>0</jdbc.pool.init.conn>
+                <jdbc.pool.min.conn>0</jdbc.pool.min.conn>
+                <jdbc.pool.max.conn>6</jdbc.pool.max.conn>
+
                 <!-- # indica el numero de perfiles habilitados ademas del por defecto, 
                     si pone un dos están default, uno y dos -->
                 <goss.app.perfiles.conexion.habilitados>0</goss.app.perfiles.conexion.habilitados>
