@@ -2171,18 +2171,15 @@
             <id>tmdigital</id>
             <properties>
 
-
                 <!-- Acceso a datos -->
                 <jdbc.default.driverClassName>oracle.jdbc.OracleDriver</jdbc.default.driverClassName>
                 <jdbc.default.url>jdbc:oracle:thin:@localhost:1521:XE</jdbc.default.url>
                 <jdbc.default.username>BILLING</jdbc.default.username>
                 <jdbc.default.password>BILLING</jdbc.default.password>
-                <jdbc.uno.username>BILLING2</jdbc.uno.username><!-- LOJA -->
-                <jdbc.uno.password>BILLING2</jdbc.uno.password>
                 
                 <!-- # indica el numero de perfiles habilitados ademas del por defecto, 
                     si pone un dos están default, uno y dos -->
-                <goss.app.perfiles.conexion.habilitados>1</goss.app.perfiles.conexion.habilitados>
+                <goss.app.perfiles.conexion.habilitados>0</goss.app.perfiles.conexion.habilitados>
 
                 <!-- Cliente -->
                 <goss.app.context.cliente.id>TM Digital Granada</goss.app.context.cliente.id>
@@ -2207,7 +2204,7 @@
                 <goss.app.cliente.email.reply>tmdigital@tmdigital.es</goss.app.cliente.email.reply>
 
                 <!-- datasources -->
-                <datasource.uno>
+                <!-- <datasource.uno>
                     <![CDATA[
                          <bean id="def_dataSourceUno" parent="baseDS" destroy-method="close">
                             <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
@@ -2220,9 +2217,9 @@
                                 <property name="dataSource" ref="def_dataSourceUno" />
                         </bean>
                     ]]>
-                </datasource.uno>
+                </datasource.uno> -->
 
-                <!-- sesion factories -->
+                <!-- sesion factories 
                 <sqlSession.uno>
                     <![CDATA[
                         <bean id="sqlSessionFactoryUno" class="org.mybatis.spring.SqlSessionFactoryBean">
@@ -2231,7 +2228,7 @@
                             <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
                         </bean>
                     ]]>
-                </sqlSession.uno>
+                </sqlSession.uno> -->
 
             </properties>
         </profile>
