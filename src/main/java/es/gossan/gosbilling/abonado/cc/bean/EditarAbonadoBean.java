@@ -653,7 +653,7 @@ public class EditarAbonadoBean extends BasicBean {
                 item.setErasable(item.getFecDesinst() != null);
                 item.setDeshabilitado(item.getFecDesinst() != null);
                 item.setAbonado(dto);
-                if (item.getArticulo() == null || item.getArticulo().getNumAtributos() == 0) {
+                if (item.getArticulo() == null || (item.getArticulo().getNumAtributos() != null && item.getArticulo().getNumAtributos() == 0)) {
                     item.setEnstock(item.getCodAlmacen() != null);
                 }
                 managerArticuloAbonado.getList().add(item);

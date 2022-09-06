@@ -191,7 +191,7 @@ public class AsignadorArticulosClientesBean extends BasicBean {
             if (codigoArticulo != null) {
                 articulo = ivArticulosCCBusiness.findById(new IVArticulosCCDTO(codigoArticulo));
 
-                if (articulo.getNumAtributos() == 0) {
+                if (articulo.getNumAtributos() != null && articulo.getNumAtributos() == 0) {
                     unidades = null;
                 } else {
                     unidades = 1d;
@@ -231,7 +231,7 @@ public class AsignadorArticulosClientesBean extends BasicBean {
         if (articulo != null) {
             codigoArticulo = articulo.getId();
 
-            if (articulo.getNumAtributos() == 0) {
+            if (articulo.getNumAtributos() != null && articulo.getNumAtributos() == 0) {
                 unidades = null;
             } else {
                 unidades = 1d;
@@ -268,8 +268,8 @@ public class AsignadorArticulosClientesBean extends BasicBean {
                         UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ASIGNADOR_ARTICULOS_CLIENTES_UNIDADES_OBLIGATORIO));
             }
 
-            if (articulo.getNumAtributos() > 0 && (stocksAtributos == null || stocksAtributos.getTxtAtributo() == null
-                    || StringUtils.isBlank(stocksAtributos.getTxtAtributo()))) {
+            if (articulo.getNumAtributos() != null && articulo.getNumAtributos() > 0 && (stocksAtributos == null
+                    || stocksAtributos.getTxtAtributo() == null || StringUtils.isBlank(stocksAtributos.getTxtAtributo()))) {
                 throw new RuleException(
                         UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ASIGNADOR_ARTICULOS_CLIENTES_REFERENCIA_OBLIGATORIO));
             }
@@ -283,7 +283,7 @@ public class AsignadorArticulosClientesBean extends BasicBean {
             vAbonadoArticuloCCDTO.setNumUnidades(unidades);
             vAbonadoArticuloCCDTO.setFecInst(fechaInstalacion);
 
-            if (articulo.getNumAtributos() > 0) {
+            if (articulo.getNumAtributos() != null && articulo.getNumAtributos() > 0) {
                 vIVStocksCCDTO = new IVStocksCCDTO();
                 vIVStocksCCDTO.setAlmacen(almacen);
                 vIVStocksCCDTO.setArticulo(articulo);
