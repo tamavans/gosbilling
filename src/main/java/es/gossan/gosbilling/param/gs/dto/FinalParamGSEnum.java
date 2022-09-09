@@ -1266,6 +1266,11 @@ public enum FinalParamGSEnum {
      */
     GOSSEARCH_LIMITE_RESULTADOS("GOSSEARCH_LIMITE_RESULTADOS"),
 
+    /*
+     * Carga un JS externo en todas las páginas en las que se cargue la cabecera
+     */
+    HEADER_EXTERNAL_SCRIPT("HEADER_EXTERNAL_SCRIPT"),
+
     ;
 
     private String key;

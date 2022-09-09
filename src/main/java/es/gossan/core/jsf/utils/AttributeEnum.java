@@ -183,5 +183,7 @@ public enum AttributeEnum {
 
     NUM_FACTINTERNO,
 
+    HEADER_EXTERNAL_SCRIPT,
+
     ;
 }

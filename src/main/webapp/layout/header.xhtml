@@ -6,6 +6,10 @@
         xmlns:sec="http://www.springframework.org/security/tags"
         xmlns:a="http://xmlns.jcp.org/jsf/passthrough">
     
+    <h:panelGroup rendered="#{not empty header_external_script}">
+    	<script type="text/javascript" src="${header_external_script}"></script>
+    </h:panelGroup>
+    
     <div class="ui-state-active header_principal">
         <div style="float: left;">
             <h:panelGroup layout="block" rendered="#{empty user_logo}" style="float: left;">

@@ -140,6 +140,7 @@ public class LoginBean implements Serializable {
 
             JSFUtils.instance.setSessionAttribute(AttributeEnum.USER_LOGO.name().toLowerCase(), logo);
             JSFUtils.instance.setSessionAttribute(AttributeEnum.NOMBRE_PERFIL.name().toLowerCase(), obtenerNombreEmpresa(springWebContext));
+            JSFUtils.instance.setSessionAttribute(AttributeEnum.HEADER_EXTERNAL_SCRIPT.name().toLowerCase(), obtenerHeaderExternalScript());
         }
 
     }
@@ -178,6 +179,21 @@ public class LoginBean implements Serializable {
             return urlRedirect;
         }
         return StaticRed.HOME + StaticRed.JSF_STATIC_REDIRECT;
+    }
+
+    private String obtenerHeaderExternalScript() {
+        String headerExternalScript = null;
+        try {
+            IParamGSBusiness paramGSBusiness = (IParamGSBusiness) ContextLoader.getCurrentWebApplicationContext()
+                    .getBean(Constantes.ContextObjectName.GS_PARAM_BUSINESS);
+            ParamGSDTO p = paramGSBusiness.obtenerParametro(FinalParamGSEnum.HEADER_EXTERNAL_SCRIPT);
+            if (p != null && !StringUtils.isBlank(p.getValor())) {
+                headerExternalScript = p.getValor();
+            }
+        } catch (Exception ex) {
+            LOGGER.error(ex.getMessage(), ex);
+        }
+        return headerExternalScript;
     }
 
     public String getUsername() {
