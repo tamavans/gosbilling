@@ -119,11 +119,16 @@ public class ProcesoImpresionFactura extends Thread {
         ParamGSDTO param = null;
         if (paramGSBusiness != null) {
             try {
-                param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.NOMBRE_EMPRESA);
-                if (param != null) {
-                    empresa = param.getValor();
-                } else {
-                    empresa = "";
+                if (configMail.containsKey(FinalParamGSEnum.NOMBRE_EMPRESA.getKey())) {
+                    empresa = configMail.get(FinalParamGSEnum.NOMBRE_EMPRESA.getKey());
+                }
+                if (empresa == null) {
+                    param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.NOMBRE_EMPRESA);
+                    if (param != null) {
+                        empresa = param.getValor();
+                    } else {
+                        empresa = "";
+                    }
                 }
 
                 param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.ADOBE_LOGO);
