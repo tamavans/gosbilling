@@ -1274,7 +1274,7 @@ public enum FinalParamGSEnum {
     /*
      * Muestra el listado de incidencias en el Home. Si no está definidio se mostrará para mantener el funcionamiento actual
      */
-    HOME_MOSTRAR_INCIDENCIAS("HOME_MOSTRAR_INCIDENCIAS"),
+    HOME_INCIDENCIAS_MOSTRAR("HOME_INCIDENCIAS_MOSTRAR"),
 
     /*
      * Muestra información sobre el estado del disco en la información del sistema en el Home. Si no está definidio se mostrará para mantener el

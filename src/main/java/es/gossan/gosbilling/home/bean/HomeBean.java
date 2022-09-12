@@ -29,7 +29,7 @@ public class HomeBean extends BasicBean {
     @Override
     public void init() {
         try {
-            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.HOME_MOSTRAR_INCIDENCIAS);
+            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.HOME_INCIDENCIAS_MOSTRAR);
             if (param != null)
                 mostrarIncidencias = Integer.parseInt(param.getValor()) == 1;
         } catch (BusinessException e) {
