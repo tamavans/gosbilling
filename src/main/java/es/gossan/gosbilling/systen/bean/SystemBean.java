@@ -16,6 +16,7 @@ import java.util.Map;
 
 import javax.faces.application.FacesMessage;
 import javax.faces.context.FacesContext;
+import javax.faces.event.ActionEvent;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
@@ -25,6 +26,9 @@ import es.gossan.core.bean.BasicBean;
 import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.jsf.converter.DecimalNumberConverter;
 import es.gossan.core.jsf.table.ColumnModel;
+import es.gossan.core.jsf.utils.AttributeEnum;
+import es.gossan.core.jsf.utils.JSFUtils;
+import es.gossan.core.jsf.utils.StaticRed;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.facturas.bi.business.IPeriodosBIBusiness;
 import es.gossan.gosbilling.facturas.bi.dto.PeriodosBIDTO;
@@ -39,6 +43,9 @@ import es.gossan.gosbilling.systen.dto.DiskDTO;
 import es.gossan.gosbilling.systen.dto.DiskStatusEnum;
 
 public class SystemBean extends BasicBean {
+
+    private static final String KEY_USER_NAME = "USER_NAME";
+    private static final String KEY_COD_PERIODO = "COD_PERIODO";
 
     /**
      * serial uid
@@ -59,9 +66,10 @@ public class SystemBean extends BasicBean {
     private Map<Long, String> carriers;
     private List<DiskDTO> discos = null;
     private List<DiskDTO> tablespaces = null;
-    private List<ResultadosQuery> datosLlamadas = null;
+    private List<ResultadosQuery> resultadosQuery = null;
 
     private boolean iniciado = false;
+    private String outcome = null;
 
     public SystemBean() {
     }
@@ -76,7 +84,7 @@ public class SystemBean extends BasicBean {
     public void lazyLoad() {
         loadDiskData();
         loadTableSpaceData();
-        llamadas();
+        querysInfoSystem();
         iniciado = true;
     }
 
@@ -205,36 +213,75 @@ public class SystemBean extends BasicBean {
         }
     }
 
-    public void llamadas() {
+    public void querysInfoSystem() {
 
-        datosLlamadas = new ArrayList<>();
+        resultadosQuery = new ArrayList<>();
 
         try {
             QueryGEDTO filtro = new QueryGEDTO();
             filtro.setMostrarInfoSystem(Boolean.TRUE);
-            List<QueryGEDTO> list = queryGEBusiness.find(filtro);
-            if (list != null && !list.isEmpty()) {
 
-                List<PeriodosBIDTO> periodos = periodosBIBusiness.obtenerPeriodoActual(null);
-                if (periodos != null && !periodos.isEmpty()) {
-                    for (PeriodosBIDTO p : periodos) {
-                        HashMap<String, Object> map = new HashMap<String, Object>();
-                        map.put("COD_PERIODO", p.getId());
-                        QueryThread qth = new QueryThread(dsManager.getDataSource().getConnection(), list, map);
-                        map = null;
+            List<QueryGEDTO> listQuery = queryGEBusiness.find(filtro);
+            List<QueryGEDTO> listQueryNoPeriodo = new ArrayList<>();
+            List<QueryGEDTO> listQueryPeriodo = new ArrayList<>();
 
-                        qth.addListener(new QueryTHAction() {
-                            @Override
-                            public void stopAction() {
-                            }
+            if (listQuery != null && !listQuery.isEmpty()) {
 
-                            @Override
-                            public void processResult(QueryGEDTO info, QueryInfoDTO dto, int estado) {
-                                SystemBean.this.proceso(info, dto, estado, p);
-                            }
-                        });
-                        qth.run();
+                for (QueryGEDTO queryLoop : listQuery) {
+                    if (StringUtils.isBlank(queryLoop.getTxtParam()) || !queryLoop.getTxtParam().contains(KEY_COD_PERIODO))
+                        listQueryNoPeriodo.add(queryLoop);
+                    else
+                        listQueryPeriodo.add(queryLoop);
+                }
+
+                if (!listQueryPeriodo.isEmpty()) {
+                    List<PeriodosBIDTO> periodos = periodosBIBusiness.obtenerPeriodoActual(null);
+
+                    if (periodos != null && !periodos.isEmpty()) {
+
+                        for (PeriodosBIDTO p : periodos) {
+
+                            HashMap<String, Object> map = new HashMap<>();
+                            map.put(KEY_COD_PERIODO, p.getId());
+                            map.put(KEY_USER_NAME, JSFUtils.instance.getUser().getUsername());
+
+                            QueryThread qth = new QueryThread(dsManager.getDataSource().getConnection(), listQueryPeriodo, map);
+
+                            qth.addListener(new QueryTHAction() {
+                                @Override
+                                public void stopAction() {
+                                }
+
+                                @Override
+                                public void processResult(QueryGEDTO info, QueryInfoDTO dto, int estado) {
+                                    SystemBean.this.proceso(info, dto, estado, p);
+                                }
+                            });
+
+                            qth.run();
+                        }
                     }
+                }
+
+                if (!listQueryNoPeriodo.isEmpty()) {
+
+                    HashMap<String, Object> map = new HashMap<>();
+                    map.put(KEY_USER_NAME, JSFUtils.instance.getUser().getUsername());
+
+                    QueryThread qth = new QueryThread(dsManager.getDataSource().getConnection(), listQueryNoPeriodo, map);
+
+                    qth.addListener(new QueryTHAction() {
+                        @Override
+                        public void stopAction() {
+                        }
+
+                        @Override
+                        public void processResult(QueryGEDTO info, QueryInfoDTO dto, int estado) {
+                            SystemBean.this.proceso(info, dto, estado, null);
+                        }
+                    });
+
+                    qth.run();
                 }
             }
         } catch (Exception ex) {
@@ -242,21 +289,37 @@ public class SystemBean extends BasicBean {
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
                     UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_INTERNO.getCode())));
         }
-
     }
 
-    private void proceso(QueryGEDTO info, QueryInfoDTO datos, int estado, PeriodosBIDTO p) {
+    private void proceso(QueryGEDTO info, QueryInfoDTO datos, int estado, PeriodosBIDTO periodo) {
 
         if (datos != null) {
             ResultadosQuery rsQuery = new ResultadosQuery();
-            rsQuery.setTitulo(StringUtils.trim(info.getName()) + " # " + p.toString());
+
+            if (periodo == null)
+                rsQuery.setTitulo(StringUtils.trim(info.getName()));
+            else
+                rsQuery.setTitulo(StringUtils.trim(info.getName()) + " # " + periodo.toString());
+
             rsQuery.setDescription(StringUtils.trim(info.getDescription()));
             if (datos.getError() == 0) {
                 if (datos.getDatos() != null) {
-                    List<ColumnModel> columns = new ArrayList<ColumnModel>();
+                    List<ColumnModel> columns = new ArrayList<>();
 
                     for (String key : info.getTxtField().split(",")) {
-                        columns.add(new ColumnModel(key, key));
+                        ColumnModel columnModel = new ColumnModel();
+
+                        String[] keySplit = key.split("#");
+
+                        if (keySplit.length == 2) {
+                            columnModel.setProperty(keySplit[0].trim().toUpperCase());
+                            columnModel.setHeader(keySplit[1].trim());
+                        } else {
+                            columnModel.setProperty(keySplit[0].trim().toUpperCase());
+                            columnModel.setHeader(keySplit[0].trim());
+                        }
+
+                        columns.add(columnModel);
                     }
 
                     rsQuery.setValue(datos.getDatos());
@@ -269,104 +332,38 @@ public class SystemBean extends BasicBean {
                 rsQuery.setTexto(datos.getMsg());
             }
 
-            this.datosLlamadas.add(0, rsQuery);
+            this.resultadosQuery.add(0, rsQuery);
         }
     }
 
-    // private void llamadasOld() {
-    // try {
-    // llamadas = new ArrayList<>();
-    // DiskDTO item = null;
-    // Map<String, LlamadaRADTO> totales = toMap(llamadaRABusiness.llamadasTotalesMesPorOperador(null));
-    // List<LlamadaRADTO> ayer = llamadaRABusiness.llamadasDeAyerPorOperador(null);
-    // List<Long> leidos = new ArrayList<>();
-    //
-    // DecimalNumberConverter formatter = new DecimalNumberConverter();
-    // LlamadaRADTO t = null;
-    //
-    // if (ayer != null && !ayer.isEmpty()) {
-    // // carrier dia de ayer
-    // for (LlamadaRADTO ll : ayer) {
-    // item = new DiskDTO();
-    // if (carriers.containsKey(ll.getCodCarrier())) {
-    // item.setName(carriers.get(ll.getCodCarrier()));
-    // } else {
-    // if (99 == ll.getCodCarrier().intValue()) {
-    // if (ll.getTipoLlamada().getId().intValue() == 10) {
-    // item.setName("CABLEMOVIL");
-    // } else {
-    // if (ll.getTipoLlamada().getId().intValue() == 11) {
-    // item.setName("IONMOBILE");
-    // } else {
-    // if (ll.getTipoLlamada().getId().intValue() == 13) {
-    // item.setName("MASMOVIL");
-    // } else {
-    // item.setName(getKeyMap(ll));
-    // }
-    // }
-    // }
-    // } else {
-    // item.setName(String.valueOf(ll.getCodCarrier()));
-    // }
-    // }
-    // item.setLibre(String.valueOf(ll.getId()));
-    //
-    // t = totales.get(getKeyMap(ll));
-    // if (t != null) {
-    // item.setOcupado(formatter.getAsString(null, null, t.getId()));
-    // item.setTotal(String.valueOf(t.getId()));
-    // }
-    // llamadas.add(item);
-    // leidos.add(ll.getCodCarrier());
-    // }
-    // }
-    //
-    // // recorremmos totales del mes por si no hubiera ninguno de ayer
-    // for (String key : totales.keySet()) {
-    // if (!leidos.contains(key)) {
-    // item = new DiskDTO();
-    // if (carriers.containsKey(key)) {
-    // item.setName(carriers.get(key));
-    // } else {
-    // item.setName(String.valueOf(key));
-    // }
-    // item.setLibre("-");
-    //
-    // t = totales.get(key);
-    // if (t != null) {
-    // item.setOcupado(formatter.getAsString(null, null, t.getId()));
-    // item.setTotal(String.valueOf(t.getId()));
-    // }
-    // llamadas.add(item);
-    // leidos.add(key);
-    // }
-    // }
-    //
-    // if (carriers != null) {
-    // // recorremos totoles del sistema xsi no hubiera ningúno del mes
-    // for (Long key : carriers.keySet()) {
-    // if (!leidos.contains(key)) {
-    // item = new DiskDTO();
-    // item.setName(carriers.get(key));
-    // item.setLibre("-");
-    //
-    // t = totales.get(key);
-    // if (t != null) {
-    // item.setOcupado(formatter.getAsString(null, null, t.getId()));
-    // item.setTotal(String.valueOf(t.getId()));
-    // }
-    // llamadas.add(item);
-    // leidos.add(key);
-    // }
-    // }
-    // }
-    //
-    // } catch (BusinessException e) {
-    // logger.error(e.getMessage(), e);
-    // FacesContext.getCurrentInstance().addMessage(null,
-    // new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
-    // }
-    // }
+    public void irAIncidencia(ActionEvent evt) {
+        outcome = null;
+        String codIncidencia = evt.getComponent().getAttributes().get("codIncidencia").toString();
+        if (codIncidencia != null) {
+            outcome = StaticRed.ALTA_INCIDENCIA + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.ID.name().toLowerCase() + "=" + codIncidencia
+                    + StaticRed.AND + AttributeEnum.BACK_HOME.name().toLowerCase() + "=1";
+        }
+    }
+
+    public void irACliente(ActionEvent evt) {
+        outcome = null;
+        String codCliente = evt.getComponent().getAttributes().get("codCliente").toString();
+        if (codCliente != null) {
+            outcome = StaticRed.SERVICIOS_CLIENTE + "?faces-redirect=true&amp;" + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "=" + codCliente;
+        }
+    }
+
+    public void irAAbonado(ActionEvent evt) {
+        outcome = null;
+        String codAbonado = evt.getComponent().getAttributes().get("codAbonado").toString();
+        if (codAbonado != null) {
+            outcome = StaticRed.EDITAR_ABONADO + "?faces-redirect=true&amp;id=" + codAbonado;
+        }
+    }
+
+    public String redireccionar() {
+        return outcome;
+    }
 
     public ISSHBusiness getSshBusiness() {
         return sshBusiness;
@@ -424,12 +421,12 @@ public class SystemBean extends BasicBean {
         this.dsManager = dsManager;
     }
 
-    public List<ResultadosQuery> getDatosLlamadas() {
-        return datosLlamadas;
+    public List<ResultadosQuery> getResultadosQuery() {
+        return resultadosQuery;
     }
 
-    public void setDatosLlamadas(List<ResultadosQuery> datosLlamadas) {
-        this.datosLlamadas = datosLlamadas;
+    public void setResultadosQuery(List<ResultadosQuery> resultadosQuery) {
+        this.resultadosQuery = resultadosQuery;
     }
 
     public IPeriodosBIBusiness getPeriodosBIBusiness() {

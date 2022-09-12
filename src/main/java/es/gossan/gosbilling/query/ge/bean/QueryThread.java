@@ -67,7 +67,7 @@ public class QueryThread implements Runnable {
                                     while (rs.next()) {
                                         map = new HashMap<String, Object>();
                                         for (String columnName : item.getTxtField().split(",")) {
-                                            map.put(columnName, rs.getString(columnName.trim()));
+                                            map.put(columnName.split("#")[0].trim().toUpperCase(), rs.getString(columnName.split("#")[0].trim()));
                                         }
                                         values.add(map); // fila
                                     }

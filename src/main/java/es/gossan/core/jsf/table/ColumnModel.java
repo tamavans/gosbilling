@@ -13,6 +13,10 @@ public class ColumnModel implements Serializable {
     private String property;
     public String width;
 
+    public ColumnModel() {
+
+    }
+
     public ColumnModel(String header, String property) {
         this.header = header;
         this.property = property;
@@ -23,17 +27,10 @@ public class ColumnModel implements Serializable {
         this.width = width;
     }
 
-    /**
-     * @return the width
-     */
     public final String getWidth() {
         return width;
     }
 
-    /**
-     * @param width
-     *            the width to set
-     */
     public final void setWidth(String width) {
         this.width = width;
     }
@@ -44,5 +41,13 @@ public class ColumnModel implements Serializable {
 
     public String getProperty() {
         return property;
+    }
+
+    public void setHeader(String header) {
+        this.header = header;
+    }
+
+    public void setProperty(String property) {
+        this.property = property;
     }
 }

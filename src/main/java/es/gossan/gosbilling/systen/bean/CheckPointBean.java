@@ -96,11 +96,11 @@ public class CheckPointBean extends BasicBean {
                         imprimeDisk(sbuild, sysbean.getDiscos(), "Discos");
                         imprimeDisk(sbuild, sysbean.getTablespaces(), "TableSpace");
                     } else {
-                        sysbean.llamadas();
+                        sysbean.querysInfoSystem();
                     }
 
-                    if (sysbean.getDatosLlamadas() != null && !sysbean.getDatosLlamadas().isEmpty()) {
-                        imprimeConsultas(sbuild, sysbean.getDatosLlamadas());
+                    if (sysbean.getResultadosQuery() != null && !sysbean.getResultadosQuery().isEmpty()) {
+                        imprimeConsultas(sbuild, sysbean.getResultadosQuery());
                     }
                     sysbean = null;
 
