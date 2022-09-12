@@ -1271,6 +1271,11 @@ public enum FinalParamGSEnum {
      */
     HEADER_EXTERNAL_SCRIPT("HEADER_EXTERNAL_SCRIPT"),
 
+    /*
+     * Muestra el listado de incidencias en el Home. Si no está definidio se mostrará para mantener el funcionamiento actual
+     */
+    HOME_MOSTRAR_INCIDENCIAS("HOME_MOSTRAR_INCIDENCIAS"),
+
     ;
 
     private String key;

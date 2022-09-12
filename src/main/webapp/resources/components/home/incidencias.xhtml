@@ -1,0 +1,193 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+   "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" 
+      xmlns:h="http://java.sun.com/jsf/html" 
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:ui="http://java.sun.com/jsf/facelets" 
+      xmlns:p="http://primefaces.org/ui" 
+      xmlns:c="http://java.sun.com/jsp/jstl/core" 
+      xmlns:sec="http://www.springframework.org/security/tags"
+      xmlns:composite="http://java.sun.com/jsf/composite">
+      
+	<h:head>
+	    <title>Componente Incidencias Home</title>
+	</h:head>
+	
+	<h:body>
+	    <composite:interface>
+	    </composite:interface>
+		<composite:implementation>
+			
+			<p:remoteCommand name="loadIncidence" 
+	                         async="true"
+	                         update="loadIncidence"
+	                         actionListener="#{incidenceHomeBean.lazyLoader()}" autoRun="true" />
+			
+			<h:panelGroup layout="block" id="loadIncidence">
+				
+				<h2 class="tituloInformativo" id="h2Inicidecias">${msg['es.gossan.gosbilling.home.texto.incidencias.titulo']}</h2>
+				
+				<h:panelGroup
+					layout="block"
+					rendered="#{not incidenceHomeBean.loaded}">
+					
+					<center>
+						<h:graphicImage value="/img/ajax-loader.gif" />
+						<h:outputText value="#{msg['es.gossan.gosbilling.bi.factura.inmediata.arrancar.proceso.cargando']}" />
+					</center>
+				</h:panelGroup>
+				
+				<h:panelGrid
+					styleClass="noBorder"
+					columns="1"
+					width="100%"
+					style="margin-top:50px;"
+					rendered="#{incidenceHomeBean.loaded}">
+	
+					<h:outputText value="${msg['es.gossan.gosbilling.home.incidencias.sin']}" rendered="#{empty incidenceHomeBean.incidenciasPendientes}" styleClass="cursiva" />
+					<h:outputText value="${msg['es.gossan.gosbilling.home.incidencias.pendientes']}" styleClass="resaltar" rendered="#{not empty incidenceHomeBean.incidenciasPendientes}" />
+	                
+	                <p:dataTable 
+	                	id="listadoIncidencias"
+	                	var="item"
+	                	value="#{incidenceHomeBean.incidenciasPendientes}"
+						rendered="#{not empty incidenceHomeBean.incidenciasPendientes}"
+						emptyMessage="${msg['es.gossan.core.generic.search.noResult']}"
+						paginator="true"
+						rows="20"
+						paginatorPosition="bottom"
+						currentPageReportTemplate="{currentPage}/{totalPages}"
+						paginatorTemplate="{PreviousPageLink} {PageLinks} {NextPageLink}"
+						paginatorAlwaysVisible="false"
+						reflow="true" >
+						
+						<p:column
+							headerText="${msg['es.gossan.gosbilling.home.incidencias.list.num']}"
+							sortBy="#{item.incidencia.id}">
+							
+							<p:commandLink
+								value="#{item.incidencia.id}"
+								action="#{incidenceHomeBean.redireccionar}"
+								actionListener="#{incidenceHomeBean.irAIncidencia}"
+								rendered="#{sec:areAllGranted('CONSULTA_INCIDENCIAS')}">
+								
+								<f:attribute name="ele" value="#{item}"/>
+							</p:commandLink>
+							
+							<h:outputText value="#{item.incidencia.id}"  rendered="#{not sec:areAllGranted('CONSULTA_INCIDENCIAS')}" />
+						</p:column>
+						
+						<p:column
+							headerText="${msg['es.gossan.gosbilling.home.incidencias.list.codigo.cliente']} "
+							sortBy="#{item.incidencia.cliente.id}">
+							
+							<p:commandLink
+								value="#{item.incidencia.cliente.id}"
+								action="#{incidenceHomeBean.redireccionar}"
+								actionListener="#{incidenceHomeBean.irACliente}"
+								rendered="#{sec:areAllGranted('CONSULTA_SERVICIOS')}">
+								
+								<f:attribute name="ele" value="#{item}"/>
+							</p:commandLink>
+							
+							<h:outputText value="#{item.incidencia.cliente.id}"  rendered="#{not sec:areAllGranted('CONSULTA_SERVICIOS')}" />
+						</p:column>
+						
+						<p:column
+							headerText="${msg['es.gossan.gosbilling.home.incidencias.list.cliente']} "
+							sortBy="#{item.incidencia.cliente.name}">
+							
+							<p:commandLink
+								value="#{item.incidencia.cliente.name}"
+								action="#{incidenceHomeBean.redireccionar}"
+								actionListener="#{incidenceHomeBean.irACliente}"
+								rendered="#{sec:areAllGranted('CONSULTA_SERVICIOS')}">
+								
+								<f:attribute name="ele" value="#{item}"/>
+							</p:commandLink>
+							
+							<h:outputText value="#{item.incidencia.cliente.name}" rendered="#{not sec:areAllGranted('CONSULTA_SERVICIOS')}" />
+						</p:column>
+						
+						<p:column
+							headerText="${msg['es.gossan.gosbilling.home.incidencias.list.abonado']} "
+							sortBy="#{item.incidencia.abonado.txtTerminal}">
+							
+							<p:commandLink
+								value="#{item.incidencia.abonado.txtTerminal}"
+								action="#{incidenceHomeBean.redireccionar}"
+								actionListener="#{incidenceHomeBean.irAAbonado}"
+								rendered="#{not empty item.incidencia.abonado and sec:areAllGranted('CONSULTA_ABONADO')}">
+								
+								<f:attribute name="ele" value="#{item}"/>
+							</p:commandLink>
+							
+							<h:outputText value="#{item.incidencia.abonado.txtTerminal}"  rendered="#{not sec:areAllGranted('CONSULTA_ABONADO')}" />
+						</p:column>
+	
+						<p:column
+							headerText="${msg['es.gossan.gosbilling.home.incidencias.list.tipo']}"
+							sortBy="#{item.tipo.name}">
+							
+							<h:outputText value="#{item.tipo.name}" /> 
+						</p:column>
+	
+						<p:column
+							headerText="${msg['es.gossan.gosbilling.home.incidencias.list.estado']}"
+							sortBy="#{item.estado.name}"
+							style="background-color:##{item.estado.color}">
+							
+							<h:outputText value="#{item.estado.name}" />
+						</p:column>
+	
+						<p:column
+							headerText="${msg['es.gossan.gosbilling.home.incidencias.list.trabajo']}"
+							sortBy="#{item.trabajo.name}">
+							
+							<h:outputText value="#{item.trabajo.name}" />
+						</p:column>
+	
+						<p:column
+							headerText="${msg['es.gossan.gosbilling.home.incidencias.list.prioridad']}"
+							sortBy="#{item.prioridad.name}">
+							
+							<h:outputText value="#{item.prioridad.name}" />
+						</p:column>
+	 
+	 					<p:column
+	 						headerText="${msg['es.gossan.gosbilling.home.incidencias.list.fecha']}"
+	     					sortBy="#{item.fecIntroduccion}">
+	     					
+	     					<h:outputText value="#{item.fecIntroduccion}">
+	         					<f:convertDateTime pattern="dd/MM/yyyy"/>
+	     					</h:outputText>
+	 					</p:column>
+	 
+	 					<p:column
+	 						headerText="${msg['es.gossan.gosbilling.home.incidencias.list.fecCreacion']}"
+	     					sortBy="#{item.fecCreacion}">
+	     					
+	     					<h:outputText value="#{item.fecCreacion}">
+	         					<f:convertDateTime pattern="dd/MM/yyyy"/>
+	     					</h:outputText>
+	 					</p:column>
+	 
+	 					<p:column
+	 						headerText="${msg['es.gossan.gosbilling.home.incidencias.list.tecnico']}"
+	     					sortBy="#{item.txtAsignaciones}">
+	     					
+	     					<h:outputText value="#{item.txtAsignaciones}" />
+	 					</p:column>
+	 
+	 					<p:column
+	 						headerText="${msg['es.gossan.gosbilling.home.incidencias.list.usuario']}"
+	     					sortBy="#{item.usuario}">
+	     					
+	     					<h:outputText value="#{item.usuario}" />
+	 					</p:column>
+					</p:dataTable>
+				</h:panelGrid>
+			</h:panelGroup>
+	    </composite:implementation>
+	</h:body>
+</html>

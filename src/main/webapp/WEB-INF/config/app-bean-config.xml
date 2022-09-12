@@ -16,6 +16,7 @@
     </bean>
     
     <bean class="es.gossan.gosbilling.home.bean.HomeBean" id="homeBean" init-method="init" scope="view">
+    	<property name="paramGSBusiness" ref="paramGSBusiness"/>
     </bean>
     
     <bean class="es.gossan.gosbilling.home.bean.IncidenceHomeBean" id="incidenceHomeBean" init-method="init" scope="view">
