@@ -1637,6 +1637,7 @@
        <property name="periodosBIBusiness"              ref="periodosBIBusiness" />
        <property name="queryGEBusiness"                 ref="queryGEBusiness"/>
        <property name="sshBusiness"                     ref="sshBusiness"/>
+       <property name="paramGSBusiness"                 ref="paramGSBusiness"/>
     </bean>
                                                         
     <bean class="es.gossan.gosbilling.provision.pr.bean.Modelo340" id="modelo340" init-method="init" scope="view">

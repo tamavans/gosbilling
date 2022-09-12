@@ -24,6 +24,7 @@ import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 
 import es.gossan.core.bean.BasicBean;
 import es.gossan.core.business.error.BusinessErrorCode;
+import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.jsf.converter.DecimalNumberConverter;
 import es.gossan.core.jsf.table.ColumnModel;
 import es.gossan.core.jsf.utils.AttributeEnum;
@@ -32,6 +33,9 @@ import es.gossan.core.jsf.utils.StaticRed;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.facturas.bi.business.IPeriodosBIBusiness;
 import es.gossan.gosbilling.facturas.bi.dto.PeriodosBIDTO;
+import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
+import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
+import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 import es.gossan.gosbilling.query.ge.bean.QueryTHAction;
 import es.gossan.gosbilling.query.ge.bean.QueryThread;
 import es.gossan.gosbilling.query.ge.bean.ResultadosQuery;
@@ -62,6 +66,7 @@ public class SystemBean extends BasicBean {
     private IQueryGEBusiness queryGEBusiness;
     private IPeriodosBIBusiness periodosBIBusiness;
     private ISSHBusiness sshBusiness;
+    private IParamGSBusiness paramGSBusiness;
 
     private Map<Long, String> carriers;
     private List<DiskDTO> discos = null;
@@ -70,21 +75,43 @@ public class SystemBean extends BasicBean {
 
     private boolean iniciado = false;
     private String outcome = null;
+    private boolean mostrarInfoDisco = true;
+    private boolean mostrarInfoTableSpaces = true;
 
     public SystemBean() {
+
     }
 
     @Override
     public void init() {
-        discos = new ArrayList<>();
-        tablespaces = new ArrayList<>();
-        carriers = new HashMap<>();
+        try {
+            discos = new ArrayList<>();
+            tablespaces = new ArrayList<>();
+            carriers = new HashMap<>();
+
+            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.HOME_INFORMACION_SISTEMA_INFO_DISCO_MOSTRAR);
+            if (param != null)
+                mostrarInfoDisco = Integer.parseInt(param.getValor()) == 1;
+
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.HOME_INFORMACION_SISTEMA_INFO_TABLE_SPACES_MOSTRAR);
+            if (param != null)
+                mostrarInfoTableSpaces = Integer.parseInt(param.getValor()) == 1;
+        } catch (BusinessException e) {
+            logger.error(e.getMessage(), e);
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
+        }
     }
 
     public void lazyLoad() {
-        loadDiskData();
-        loadTableSpaceData();
+        if (mostrarInfoDisco)
+            loadDiskData();
+
+        if (mostrarInfoTableSpaces)
+            loadTableSpaceData();
+
         querysInfoSystem();
+
         iniciado = true;
     }
 
@@ -435,5 +462,17 @@ public class SystemBean extends BasicBean {
 
     public void setPeriodosBIBusiness(IPeriodosBIBusiness periodosBIBusiness) {
         this.periodosBIBusiness = periodosBIBusiness;
+    }
+
+    public boolean isMostrarInfoDisco() {
+        return mostrarInfoDisco;
+    }
+
+    public boolean isMostrarInfoTableSpaces() {
+        return mostrarInfoTableSpaces;
+    }
+
+    public void setParamGSBusiness(IParamGSBusiness paramGSBusiness) {
+        this.paramGSBusiness = paramGSBusiness;
     }
 }

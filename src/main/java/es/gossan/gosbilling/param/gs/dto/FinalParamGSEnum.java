@@ -1276,6 +1276,18 @@ public enum FinalParamGSEnum {
      */
     HOME_MOSTRAR_INCIDENCIAS("HOME_MOSTRAR_INCIDENCIAS"),
 
+    /*
+     * Muestra información sobre el estado del disco en la información del sistema en el Home. Si no está definidio se mostrará para mantener el
+     * funcionamiento actual
+     */
+    HOME_INFORMACION_SISTEMA_INFO_DISCO_MOSTRAR("HOME_INFORMACION_SISTEMA_INFO_DISCO_MOSTRAR"),
+
+    /*
+     * Muestra información sobre el estado de los tables spaces en la información del sistema en el Home. Si no está definidio se mostrará para
+     * mantener el funcionamiento actual
+     */
+    HOME_INFORMACION_SISTEMA_INFO_TABLE_SPACES_MOSTRAR("HOME_INFORMACION_SISTEMA_INFO_TABLE_SPACES_MOSTRAR"),
+
     ;
 
     private String key;

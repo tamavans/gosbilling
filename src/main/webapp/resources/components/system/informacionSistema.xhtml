@@ -44,86 +44,96 @@
 	            	layout="block"
 	                rendered="#{cc.attrs.bean.iniciado}">
 	                
-	                <h3>${msg['es.gossan.gosbilling.system.info.disk']} </h3>
+	                <h:panelGroup
+	                	layout="block"
+	                	rendered="#{cc.attrs.bean.mostrarInfoDisco}">
+	                	
+		                <h3>${msg['es.gossan.gosbilling.system.info.disk']} </h3>
+		                
+		                <p:dataTable
+		                	var="item"
+		                	value="#{cc.attrs.bean.discos}"
+							emptyMessage="${msg['es.gossan.core.generic.search.noResult']}"
+							paginator="false"
+							reflow="true">
+		                             
+		                    <p:column headerText="${msg['es.gossan.gosbilling.system.info.mnt']}">
+		                        <h:outputText value="#{item.name}" styleClass="txt-aviso-info-sistema-#{item.satus}" />
+		                    </p:column>
+		                    
+		                    <p:column headerText="${msg['es.gossan.gosbilling.system.info.estado']}" styleClass="ancho_50 centrarTexto">
+		                        <h:panelGroup rendered="#{item.satus eq 0}" styleClass="aviso-info-sistema-#{item.satus}">
+		                            <i class="fa fa-info" aria-hidden="true" style="font-size: 20px;"> </i>
+		                        </h:panelGroup>
+		                        <h:panelGroup rendered="#{item.satus eq 1}" styleClass="aviso-info-sistema-#{item.satus}">
+		                            <i class="fa fa-exclamation" aria-hidden="true" style="font-size: 20px;"> </i>
+		                        </h:panelGroup>
+		                        <h:panelGroup rendered="#{item.satus eq 2}" styleClass="aviso-info-sistema-#{item.satus}">
+		                            <i class="fa fa-exclamation-triangle" aria-hidden="true" style="font-size: 20px;"> </i>
+		                        </h:panelGroup>
+		                        <h:panelGroup rendered="#{item.satus eq 3}" styleClass="aviso-info-sistema-#{item.satus}">
+		                            <i class="fa fa-exclamation-circle" aria-hidden="true" style="font-size: 20px;"> </i>
+		                        </h:panelGroup>
+		                    </p:column>
+		                    
+		                    <p:column headerText="${msg['es.gossan.gosbilling.system.info.espacio.libre']}">
+		                        <h:outputText value="#{item.libre}" styleClass="txt-aviso-info-sistema-#{item.satus}" />
+		                    </p:column>
+		                    
+		                    <p:column headerText="${msg['es.gossan.gosbilling.system.info.espacio.ocupado']}">
+		                        <h:outputText value="#{item.ocupado}  ( #{item.porcentaje} %)"  styleClass="txt-aviso-info-sistema-#{item.satus}" />
+		                    </p:column>
+		                    
+		                    <p:column headerText="${msg['es.gossan.gosbilling.system.info.espacio.total']}">
+		                        <h:outputText value="#{item.total}"  styleClass="txt-aviso-info-sistema-#{item.satus}" />
+		                    </p:column>
+		                </p:dataTable>
+	                </h:panelGroup>
 	                
-	                <p:dataTable
-	                	var="item"
-	                	value="#{cc.attrs.bean.discos}"
-						emptyMessage="${msg['es.gossan.core.generic.search.noResult']}"
-						paginator="false"
-						reflow="true">
-	                             
-	                    <p:column headerText="${msg['es.gossan.gosbilling.system.info.mnt']}">
-	                        <h:outputText value="#{item.name}" styleClass="txt-aviso-info-sistema-#{item.satus}" />
-	                    </p:column>
-	                    
-	                    <p:column headerText="${msg['es.gossan.gosbilling.system.info.estado']}" styleClass="ancho_50 centrarTexto">
-	                        <h:panelGroup rendered="#{item.satus eq 0}" styleClass="aviso-info-sistema-#{item.satus}">
-	                            <i class="fa fa-info" aria-hidden="true" style="font-size: 20px;"> </i>
-	                        </h:panelGroup>
-	                        <h:panelGroup rendered="#{item.satus eq 1}" styleClass="aviso-info-sistema-#{item.satus}">
-	                            <i class="fa fa-exclamation" aria-hidden="true" style="font-size: 20px;"> </i>
-	                        </h:panelGroup>
-	                        <h:panelGroup rendered="#{item.satus eq 2}" styleClass="aviso-info-sistema-#{item.satus}">
-	                            <i class="fa fa-exclamation-triangle" aria-hidden="true" style="font-size: 20px;"> </i>
-	                        </h:panelGroup>
-	                        <h:panelGroup rendered="#{item.satus eq 3}" styleClass="aviso-info-sistema-#{item.satus}">
-	                            <i class="fa fa-exclamation-circle" aria-hidden="true" style="font-size: 20px;"> </i>
-	                        </h:panelGroup>
-	                    </p:column>
-	                    
-	                    <p:column headerText="${msg['es.gossan.gosbilling.system.info.espacio.libre']}">
-	                        <h:outputText value="#{item.libre}" styleClass="txt-aviso-info-sistema-#{item.satus}" />
-	                    </p:column>
-	                    
-	                    <p:column headerText="${msg['es.gossan.gosbilling.system.info.espacio.ocupado']}">
-	                        <h:outputText value="#{item.ocupado}  ( #{item.porcentaje} %)"  styleClass="txt-aviso-info-sistema-#{item.satus}" />
-	                    </p:column>
-	                    
-	                    <p:column headerText="${msg['es.gossan.gosbilling.system.info.espacio.total']}">
-	                        <h:outputText value="#{item.total}"  styleClass="txt-aviso-info-sistema-#{item.satus}" />
-	                    </p:column>
-	                </p:dataTable>
-	                
-	                <h3>Table Spaces</h3>
-	                
-	                <p:dataTable
-	                	var="item"
-	                	value="#{cc.attrs.bean.tablespaces}"
-						emptyMessage="${msg['es.gossan.core.generic.search.noResult']}"
-						paginator="false" reflow="true">
-						
-	                    <p:column headerText="Tablespace">
-	                        <h:outputText value="#{item.name}" styleClass="txt-aviso-info-sistema-#{item.satus}" />
-	                    </p:column>
-	                    
-	                    <p:column headerText="${msg['es.gossan.gosbilling.system.info.estado']}"  styleClass="ancho_50 centrarTexto"  >
-	                        <h:panelGroup rendered="#{item.satus eq 0}" styleClass="aviso-info-sistema-#{item.satus}" >
-	                            <i class="fa fa-info" aria-hidden="true" style="font-size: 20px;"> </i>
-	                        </h:panelGroup>
-	                        <h:panelGroup rendered="#{item.satus eq 1}" styleClass="aviso-info-sistema-#{item.satus}">
-	                            <i class="fa fa-exclamation" aria-hidden="true" style="font-size: 20px;"> </i>
-	                        </h:panelGroup>
-	                        <h:panelGroup rendered="#{item.satus eq 2}" styleClass="aviso-info-sistema-#{item.satus}">
-	                            <i class="fa fa-exclamation-triangle" aria-hidden="true" style="font-size: 20px;"> </i>
-	                        </h:panelGroup>
-	                        <h:panelGroup rendered="#{item.satus eq 3}" styleClass="aviso-info-sistema-#{item.satus}">
-	                            <i class="fa fa-exclamation-circle" aria-hidden="true" style="font-size: 20px;"> </i>
-	                        </h:panelGroup>
-	                    </p:column>
-	                    
-	                    <p:column headerText="${msg['es.gossan.gosbilling.system.info.espacio.libre']}">
-	                        <h:outputText value="#{item.libre} MB" styleClass="txt-aviso-info-sistema-#{item.satus}" />
-	                    </p:column>
-	                    
-	                    <p:column headerText="${msg['es.gossan.gosbilling.system.info.espacio.ocupado']}">
-	                        <h:outputText value="#{item.ocupado} MB    ( #{item.porcentaje} %) "  styleClass="txt-aviso-info-sistema-#{item.satus}"  />
-	                    </p:column>
-	                    
-	                    <p:column headerText="${msg['es.gossan.gosbilling.system.info.espacio.total']}">
-	                        <h:outputText value="#{item.total} MB" styleClass="txt-aviso-info-sistema-#{item.satus}" />
-	                    </p:column>
-	                </p:dataTable>
+	                <h:panelGroup
+	                	layout="block"
+	                	rendered="#{cc.attrs.bean.mostrarInfoTableSpaces}">
+	                	
+		                <h3>Table Spaces</h3>
+		                
+		                <p:dataTable
+		                	var="item"
+		                	value="#{cc.attrs.bean.tablespaces}"
+							emptyMessage="${msg['es.gossan.core.generic.search.noResult']}"
+							paginator="false" reflow="true">
+							
+		                    <p:column headerText="Tablespace">
+		                        <h:outputText value="#{item.name}" styleClass="txt-aviso-info-sistema-#{item.satus}" />
+		                    </p:column>
+		                    
+		                    <p:column headerText="${msg['es.gossan.gosbilling.system.info.estado']}"  styleClass="ancho_50 centrarTexto"  >
+		                        <h:panelGroup rendered="#{item.satus eq 0}" styleClass="aviso-info-sistema-#{item.satus}" >
+		                            <i class="fa fa-info" aria-hidden="true" style="font-size: 20px;"> </i>
+		                        </h:panelGroup>
+		                        <h:panelGroup rendered="#{item.satus eq 1}" styleClass="aviso-info-sistema-#{item.satus}">
+		                            <i class="fa fa-exclamation" aria-hidden="true" style="font-size: 20px;"> </i>
+		                        </h:panelGroup>
+		                        <h:panelGroup rendered="#{item.satus eq 2}" styleClass="aviso-info-sistema-#{item.satus}">
+		                            <i class="fa fa-exclamation-triangle" aria-hidden="true" style="font-size: 20px;"> </i>
+		                        </h:panelGroup>
+		                        <h:panelGroup rendered="#{item.satus eq 3}" styleClass="aviso-info-sistema-#{item.satus}">
+		                            <i class="fa fa-exclamation-circle" aria-hidden="true" style="font-size: 20px;"> </i>
+		                        </h:panelGroup>
+		                    </p:column>
+		                    
+		                    <p:column headerText="${msg['es.gossan.gosbilling.system.info.espacio.libre']}">
+		                        <h:outputText value="#{item.libre} MB" styleClass="txt-aviso-info-sistema-#{item.satus}" />
+		                    </p:column>
+		                    
+		                    <p:column headerText="${msg['es.gossan.gosbilling.system.info.espacio.ocupado']}">
+		                        <h:outputText value="#{item.ocupado} MB    ( #{item.porcentaje} %) "  styleClass="txt-aviso-info-sistema-#{item.satus}"  />
+		                    </p:column>
+		                    
+		                    <p:column headerText="${msg['es.gossan.gosbilling.system.info.espacio.total']}">
+		                        <h:outputText value="#{item.total} MB" styleClass="txt-aviso-info-sistema-#{item.satus}" />
+		                    </p:column>
+		                </p:dataTable>
+	                </h:panelGroup>
 	                
 	                <h:panelGroup layout="block">
                     	<c:forEach var="item" items="#{cc.attrs.bean.resultadosQuery}">
