@@ -147,7 +147,15 @@
                         	<p:dataTable
                         		var="map"
                         		value="#{item.value}"
-                            	rendered="#{not empty item.value}">
+                            	rendered="#{empty item.texto}"
+								emptyMessage="${msg['es.gossan.core.generic.search.noResult']}"
+								paginator="true"
+								rows="20"
+								paginatorPosition="bottom"
+								paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+								currentPageReportTemplate="{currentPage}/{totalPages}"
+								rowsPerPageTemplate="10,20,30,40,50"
+								reflow="true">
                             	
                             	<p:columns value="#{item.column}" var="column" columnIndexVar="colIndex">
                                 	<f:facet name="header">  
@@ -202,7 +210,7 @@
                             	</p:columns>
                         	</p:dataTable>
                         	
-                        	<h:outputText value="#{item.texto}" rendered="#{empty item.value}" />
+                        	<h:outputText value="#{item.texto}" rendered="#{not empty item.texto}" />
                     	</c:forEach>
 	               </h:panelGroup>
 	            </h:panelGroup>

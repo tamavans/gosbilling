@@ -34,7 +34,7 @@ public class QueryThread implements Runnable {
         this.conn = conn;
         contador = 1;
         listener = null;
-        this.params = params != null ? params : new HashMap<String, Object>();
+        this.params = params != null ? params : new HashMap<>();
     }
 
     public void addListener(QueryTHAction listener) {
@@ -57,43 +57,28 @@ public class QueryThread implements Runnable {
 
                         if (item.getCodClase() != null && item.getCodClase().intValue() == ClaseQueryEnum.SELECT.getValor()) {
                             if (!StringUtils.isBlank(item.getTxtField())) {
-                                values = new ArrayList<Map<String, Object>>();
-                                PreparedStatement pstmt = conn.prepareStatement(item.getTxtQuery());
-                                setQueryParams(item, pstmt);
+                                values = new ArrayList<>();
 
-                                ResultSet rs = pstmt.executeQuery();
-                                try {
+                                try (PreparedStatement pstmt = conn.prepareStatement(item.getTxtQuery())) {
 
-                                    while (rs.next()) {
-                                        map = new HashMap<String, Object>();
-                                        for (String columnName : item.getTxtField().split(",")) {
-                                            map.put(columnName.split("#")[0].trim().toUpperCase(), rs.getString(columnName.split("#")[0].trim()));
+                                    setQueryParams(item, pstmt);
+
+                                    try (ResultSet rs = pstmt.executeQuery()) {
+
+                                        while (rs.next()) {
+                                            map = new HashMap<>();
+                                            for (String columnName : item.getTxtField().split(",")) {
+                                                map.put(columnName.split("#")[0].trim().toUpperCase(), rs.getString(columnName.split("#")[0].trim()));
+                                            }
+                                            values.add(map); // fila
                                         }
-                                        values.add(map); // fila
                                     }
                                 } catch (SQLException sqle) {
                                     dto.setError(1);
                                     error = true;
                                     dto.setMsg(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_QUERY_THREAD_ERROR));
                                     logger.error(sqle.getMessage(), sqle);
-                                } finally {
-                                    if (rs != null) {
-                                        try {
-                                            rs.close();
-                                        } catch (Exception ex) {
-                                            logger.error(ex.getMessage(), ex);
-                                        }
-                                    }
-
-                                    if (pstmt != null) {
-                                        try {
-                                            pstmt.close();
-                                        } catch (Exception ex) {
-                                            logger.error(ex.getMessage(), ex);
-                                        }
-                                    }
                                 }
-
                             }
                             if (listener != null) {
                                 dto.setDatos(values);
@@ -102,13 +87,11 @@ public class QueryThread implements Runnable {
                                 contador++;
                             }
                         } else {
-                            PreparedStatement pstm = null;
-                            try {
-                                int num = 0;
+                            try (PreparedStatement pstm = conn.prepareStatement(item.getTxtQuery())) {
 
-                                pstm = conn.prepareStatement(item.getTxtQuery());
                                 setQueryParams(item, pstm);
-                                num = pstm.executeUpdate();
+
+                                int num = pstm.executeUpdate();
 
                                 if (item.getCodClase().intValue() == ClaseQueryEnum.INSERT.getValor()) {
                                     dto.setMsg(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_QUERY_THREAD_INSERT,
@@ -126,20 +109,11 @@ public class QueryThread implements Runnable {
                                 }
 
                             } catch (SQLException sqle) {
-                                logger.error((item != null && item.getId() != null) ? "id Query: " + String.valueOf(item.getId()) : "");
+                                logger.error((item != null && item.getId() != null) ? "id Query: " + item.getId() : "");
                                 logger.error(sqle.getMessage(), sqle);
                                 error = true;
                                 dto.setError(1);
                                 dto.setMsg(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_QUERY_THREAD_ERROR));
-                            } finally {
-                                if (pstm != null) {
-                                    try {
-                                        pstm.close();
-                                    } catch (Exception ex) {
-                                        logger.error(ex.getMessage(), ex);
-                                    }
-                                }
-
                             }
 
                             if (listener != null) {
@@ -158,7 +132,10 @@ public class QueryThread implements Runnable {
                         conn.setAutoCommit(true);
                     }
                 } else {
-                    conn.rollback();
+                    if (!conn.getAutoCommit()) {
+                        conn.rollback();
+                        conn.setAutoCommit(true);
+                    }
                 }
             }
 
