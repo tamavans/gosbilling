@@ -31,8 +31,6 @@ import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 
 public class ProcesoEnvioCorreoBusqueda extends Thread {
 
-    private final String TEMPLATE_MESSAGE = "envio_mail_buscador.vm";
-
     private static Logger logger = Logger.getLogger(ProcesoEnvioCorreoBusqueda.class);
     private String mailNotificacion;
     private String smsNotificacion;
@@ -108,7 +106,7 @@ public class ProcesoEnvioCorreoBusqueda extends Thread {
         }
         if (clientes != null && !clientes.isEmpty()) {
             MailDTO mdto = null;
-            String template = TEMPLATE_MESSAGE;
+            String template = MailBusiness.TEMPLATE_MAIL_ENVIO_BUSCADOR;
             try {
                 ParamGSDTO pdto;
                 pdto = paramGSBusiness.obtenerParametro(FinalParamGSEnum.TEMPLATE_MAIL_ENVIO_BUSCADOR);
@@ -190,7 +188,7 @@ public class ProcesoEnvioCorreoBusqueda extends Thread {
                             }
                         }
                         mdto = new MailDTO();
-                        mdto.setTemplate(TEMPLATE_MESSAGE);
+                        mdto.setTemplate(MailBusiness.TEMPLATE_MAIL_ENVIO_BUSCADOR);
                         mdto.setSubject(asunto);
 
                         String[] listMail = StringUtils.split(StringUtils.replace(item.getCliente().getTxtEmail(), ",", ";"), ";");

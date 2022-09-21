@@ -215,7 +215,11 @@
 		                        	<h:outputText value="${msg['es.gossan.gosbilling.informes.consultas.notif.mensaje']}:" />
 							    </h:panelGroup>
 							    <h:panelGroup class="ui-g-8">
-		                        	<p:inputTextarea  value="#{informesConsultasBean.mensaje}" />
+		                        	<p:inputTextarea 
+		                        		value="#{informesConsultasBean.mensaje}"
+		                        		rows="5"
+		                        		style="width: 100% !important;"
+		                        		autoResize="false" />
 							    </h:panelGroup>
 							    <h:panelGroup class="ui-g-12">
 							    	<hr />

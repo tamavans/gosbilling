@@ -1,8 +1,10 @@
 package es.gossan.gosbilling.comunicaciones.procesos;
 
 import java.io.ByteArrayInputStream;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -19,6 +21,7 @@ import es.gossan.core.mail.business.IMailBusiness;
 import es.gossan.core.mail.business.MailBusiness;
 import es.gossan.core.mail.dto.AttachementDTO;
 import es.gossan.core.mail.dto.MailDTO;
+import es.gossan.core.utils.UtilsEnum;
 import es.gossan.gosbilling.clientes.cc.bean.AdjuntoDTO;
 import es.gossan.gosbilling.param.cc.business.Constantes;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
@@ -27,7 +30,59 @@ import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 
 public class ProcesoEnvioCorreoConsulta extends Thread {
 
-    private final String TEMPLATE_MESSAGE = "envio_mail_buscador.vm";
+    private static final String SUBJECT = "Gosbilling Envio Mails";
+
+    public static class LogItem {
+        public String label;
+        public String value;
+
+        LogItem(String label, String value) {
+            this.label = label;
+            this.value = value;
+        }
+
+        @Override
+        public String toString() {
+            return label + ";" + value + ";";
+        }
+
+        public String getLabel() {
+            return label;
+        }
+
+        public String getValue() {
+            return value;
+        }
+    }
+
+    public static class LogItemSend {
+        public String destiny;
+        public String date;
+        public String result;
+
+        LogItemSend(String destiny, String date, String result) {
+            this.destiny = destiny;
+            this.date = date;
+            this.result = result;
+        }
+
+        @Override
+        public String toString() {
+            return destiny + ";" + date + ";" + result;
+        }
+
+        public String getDestiny() {
+            return destiny;
+        }
+
+        public String getDate() {
+            return date;
+        }
+
+        public String getResult() {
+            return result;
+        }
+    }
 
     private static Logger logger = Logger.getLogger(ProcesoEnvioCorreoConsulta.class);
     private String mailNotificacion;
@@ -50,67 +105,40 @@ public class ProcesoEnvioCorreoConsulta extends Thread {
         this.datos = datos;
         this.adjuntos = adjuntos;
 
-        delay = null;
-
         if (!StringUtils.isBlank(mailNotificacion)) {
             mailBusiness = (IMailBusiness) ContextLoader.getCurrentWebApplicationContext().getBean(Constantes.ContextObjectName.MAIL_BUSINESS);
         }
+
         clienteMailBusiness = (IClienteMailBusiness) ContextLoader.getCurrentWebApplicationContext()
                 .getBean(Constantes.ContextObjectName.MAIL_CLIENTE_BUSINESS);
+
         paramGSBusiness = (IParamGSBusiness) ContextLoader.getCurrentWebApplicationContext().getBean(Constantes.ContextObjectName.GS_PARAM_BUSINESS);
+
+        findDelayMail();
     }
 
     @Override
     public void run() {
-        Map<String, String> param = new HashMap<String, String>();
-
-        StringBuilder sbuild = new StringBuilder();
-
-        try {
-            ParamGSDTO paramgs = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DELAY_MAIL);
-            if (paramgs != null && !StringUtils.isBlank(paramgs.getValor())) {
-                try {
-                    delay = Long.parseLong(paramgs.getValor());
-                } catch (Exception ex) {
-                    logger.warn(ex.getMessage(), ex);
-                    delay = null;
-                }
-            }
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-        }
+        Map<String, String> param = new HashMap<>();
+        List<LogItemSend> listLogItemSend = new ArrayList<>();
+        SimpleDateFormat sdf = new SimpleDateFormat(UtilsEnum.instance.EXTEND_DATE_FORMAT);
+        boolean error;
 
         if (datos != null && !datos.isEmpty()) {
             MailDTO mdto = null;
-            String template = TEMPLATE_MESSAGE;
-            try {
-                ParamGSDTO pdto;
-                pdto = paramGSBusiness.obtenerParametro(FinalParamGSEnum.TEMPLATE_MAIL_ENVIO_BUSCADOR);
-                if (pdto != null && !StringUtils.isBlank(pdto.getValor())) {
-                    template = pdto.getValor();
-                }
-                pdto = null;
-            } catch (BusinessException bex) {
-                logger.error(bex.getMessage(), bex);
-            }
+            String template = findTemplateMailEnvioBuscador();
+
             for (Map<String, String> item : datos) {
                 String mailCliente = item.get("MAIL");
                 if (!StringUtils.isBlank(mailCliente)) {
-                    // usar un mapa con los codigos de clientes procesados. para los abonados
                     try {
-                        if (delay != null) {
-                            try {
-                                Thread.sleep(delay);
-                            } catch (InterruptedException e) {
-                                logger.error(e.getMessage(), e);
-                            }
-                        }
-                        mdto = new MailDTO();
+                        sleep();
 
+                        mdto = new MailDTO();
                         mdto.setTemplate(template);
                         mdto.setSubject(asunto);
 
-                        String[] listMail = StringUtils.split(StringUtils.replace(mailCliente, ",", ";"), ";");
+                        String[] listMail = UtilsEnum.instance.tokenizer(mailCliente);
                         if (listMail != null && listMail.length > 0) {
                             mdto.setMails(new ArrayList<>());
                             EmailValidator emv = EmailValidator.getInstance();
@@ -122,42 +150,95 @@ public class ProcesoEnvioCorreoConsulta extends Thread {
                         }
 
                         String bodyParsed = cuerpo;
-                        for (String key : item.keySet()) {
-                            bodyParsed = StringUtils.replace(bodyParsed, "{" + key.trim() + "}", item.get(key));
+                        for (Map.Entry<String, String> entry : item.entrySet()) {
+                            bodyParsed = StringUtils.replace(bodyParsed, "{" + entry.getKey() + "}", entry.getValue());
                         }
                         param.put("body", bodyParsed);
 
                         if (adjuntos != null && !adjuntos.isEmpty()) {
-                            AttachementDTO[] atdto = new AttachementDTO[adjuntos.size()];
+                            AttachementDTO[] attachement = new AttachementDTO[adjuntos.size()];
                             int i = 0;
                             for (AdjuntoDTO e : adjuntos) {
-                                atdto[i++] = new AttachementDTO(e.getName(), new ByteArrayInputStream(e.getData()));
+                                attachement[i++] = new AttachementDTO(e.getName(), new ByteArrayInputStream(e.getData()));
                             }
-                            clienteMailBusiness.sendMail(mdto, param, atdto);
+                            clienteMailBusiness.sendMail(mdto, param, attachement);
                         } else {
                             clienteMailBusiness.sendMail(mdto, param);
                         }
 
-                        sbuild.append(String.valueOf(mailCliente)).append(", ");
+                        error = false;
                     } catch (MailBusinessException e) {
                         logger.error(e.getMessage(), e);
+                        error = true;
                     }
+
+                    listLogItemSend.add(new LogItemSend(mailCliente, sdf.format(new Date()), (error ? "Error" : "Ok")));
                 }
             }
         }
 
-        if (sbuild != null)
-            logger.info("LOG ENVIO: " + sbuild.toString());
-
         if (!StringUtils.isBlank(mailNotificacion)) {
             // notificar la finalización
-            Map<String, String> valores = new HashMap<String, String>();
-            valores.put("nombre_proceso", "Envío de Mail desde Consulta");
-            valores.put("detalle_proceso", (sbuild.length() > 0 ? sbuild.substring(0, sbuild.length() - 2) : "-"));
+
+            List<LogItem> listLogItem = new ArrayList<>();
+            listLogItem.add(new LogItem("Asunto:", asunto));
+            listLogItem.add(new LogItem("Cuerpo:", cuerpo));
+
+            Map<String, Object> params = new HashMap<>();
+            params.put("listLogItemSend", listLogItemSend);
+            params.put("listLogItem", listLogItem);
+
             try {
-                mailBusiness.sendMail(MailBusiness.TEMPLATE_PROCESO_FINALIZADO, "Gosbilling Envio Mails", Arrays.asList(mailNotificacion), valores);
+                if (adjuntos != null && !adjuntos.isEmpty()) {
+                    AttachementDTO[] attachement = new AttachementDTO[adjuntos.size()];
+                    int i = 0;
+                    for (AdjuntoDTO e : adjuntos) {
+                        attachement[i++] = new AttachementDTO(e.getName(), new ByteArrayInputStream(e.getData()));
+                    }
+                    mailBusiness.sendMail(MailBusiness.TEMPLATE_MAIL_ENVIO_BUSCADOR_NOTIFICACION, SUBJECT, Arrays.asList(mailNotificacion), params,
+                            attachement);
+                } else {
+                    mailBusiness.sendMail(MailBusiness.TEMPLATE_MAIL_ENVIO_BUSCADOR_NOTIFICACION, SUBJECT, Arrays.asList(mailNotificacion), params);
+                }
             } catch (MailBusinessException e) {
                 logger.error(e.getMessage(), e);
+            }
+        }
+    }
+
+    private void findDelayMail() {
+        try {
+            delay = null;
+            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DELAY_MAIL);
+            if (param != null && !StringUtils.isBlank(param.getValor())) {
+                delay = Long.parseLong(param.getValor());
+            }
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+        }
+    }
+
+    private String findTemplateMailEnvioBuscador() {
+        String template = MailBusiness.TEMPLATE_MAIL_ENVIO_BUSCADOR;
+        try {
+            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.TEMPLATE_MAIL_ENVIO_BUSCADOR);
+            if (param != null && !StringUtils.isBlank(param.getValor())) {
+                template = param.getValor();
+            }
+        } catch (BusinessException bex) {
+            logger.error(bex.getMessage(), bex);
+        }
+
+        return template;
+    }
+
+    private void sleep() {
+        if (delay != null) {
+            try {
+                Thread.sleep(delay);
+            } catch (InterruptedException e) {
+                logger.error(e.getMessage(), e);
+                Thread.currentThread().interrupt();
             }
         }
     }

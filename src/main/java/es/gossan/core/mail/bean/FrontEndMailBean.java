@@ -104,7 +104,7 @@ public class FrontEndMailBean extends BasicBean {
 
     public void lanzarClienteMailBuscador(ActionEvent evt) {
         MailDTO mdto = new MailDTO();
-        mdto.setTemplate("envio_mail_buscador.vm");
+        mdto.setTemplate(MailBusiness.TEMPLATE_MAIL_ENVIO_BUSCADOR);
         mdto.setSubject("Prueba Envio desde buscador");
         mdto.setMails(Arrays.asList(correoTest));
         Map<String, String> param = new HashMap<String, String>();
