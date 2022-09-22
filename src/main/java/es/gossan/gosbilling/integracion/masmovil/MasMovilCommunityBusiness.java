@@ -36,7 +36,8 @@ public class MasMovilCommunityBusiness implements IMasMovilCommunityBusiness {
     public Optional<CatalogResponse> getCatalogue() throws BusinessException, RuleException {
         try {
             if (masmovilCommunityConnector != null) {
-                return Optional.of(queryUtilApi.getCatalogue(masmovilCommunityConnector.getToken(), new BigDecimal(0)));
+                queryUtilApi.getApiClient().setApiKey(masmovilCommunityConnector.getToken());
+                return Optional.of(queryUtilApi.getCatalogue(new BigDecimal(0)));
             } else
                 return Optional.empty();
         } catch (Exception e) {
