@@ -162,7 +162,7 @@ public class ProcessQueryBean extends BasicBean {
         // barra de progreso
         if (max > 0) {
             if (estado > 0) {
-                this.actual = (int) estado * 100 / max;
+                this.actual = estado * 100 / max;
             }
         } else {
             this.actual = 100;
@@ -174,17 +174,22 @@ public class ProcessQueryBean extends BasicBean {
             rsQuery.setDescription(StringUtils.trim(info.getDescription()));
             if (datos.getError() == 0) {
                 if (datos.getDatos() != null) {
-                    List<ColumnModel> columns = new ArrayList<ColumnModel>();
-
-                    // for (Map<String, Object> map : datos.getDatos()) {
-                    // for (String key : map.keySet()) {
-                    // columns.add(new ColumnModel(key, key));
-                    // }
-                    // break;
-                    // }
+                    List<ColumnModel> columns = new ArrayList<>();
 
                     for (String key : info.getTxtField().split(",")) {
-                        columns.add(new ColumnModel(key, key));
+                        ColumnModel columnModel = new ColumnModel();
+
+                        String[] keySplit = key.split("#");
+
+                        if (keySplit.length == 2) {
+                            columnModel.setProperty(keySplit[0].trim().toUpperCase());
+                            columnModel.setHeader(keySplit[1].trim());
+                        } else {
+                            columnModel.setProperty(keySplit[0].trim().toUpperCase());
+                            columnModel.setHeader(keySplit[0].trim());
+                        }
+
+                        columns.add(columnModel);
                     }
 
                     rsQuery.setValue(datos.getDatos());
