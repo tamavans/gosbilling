@@ -24,7 +24,7 @@
                         <p:confirmDialog id="confirmDialog" message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
                             header="${msg['es.gossan.core.generic.panel.confirmation.title']}" severity="alert" widgetVar="confirmation">
                             <p:commandButton id="confirm" value="${msg['es.gossan.core.generic.si']}" 
-                                update=":viewConfiguracionFactura:formListaConfigFactura:facturaconfiglist, :growl, :messages" 
+                                update=":viewConfiguracionFactura:formListaConfigFactura:facturaconfiglist, :viewConfiguracionFactura:formConfigFactura, :growl, :messages" 
                                 oncomplete="PF('confirmation').hide()"
                                 actionListener="#{configuracionFactura.eliminar}" />
                             <p:commandButton id="decline" value="${msg['es.gossan.core.generic.no']}" onclick="PF('confirmation').hide()" type="button" />

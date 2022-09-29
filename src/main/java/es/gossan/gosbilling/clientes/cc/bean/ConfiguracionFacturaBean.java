@@ -29,6 +29,7 @@ import es.gossan.gosbilling.co.business.IFormaPagoCOBusiness;
 import es.gossan.gosbilling.co.dto.FormaPagoCODTO;
 import es.gossan.gosbilling.facturas.bi.business.INumSerieBIBusiness;
 import es.gossan.gosbilling.facturas.bi.dto.NumSerieBIDTO;
+import es.gossan.gosbilling.param.cc.business.Constantes;
 
 public class ConfiguracionFacturaBean extends BasicBean {
 
@@ -45,6 +46,7 @@ public class ConfiguracionFacturaBean extends BasicBean {
     private IClienteCheckDomainBusiness clienteCheckDomainBusiness;
 
     private List<NumSerieBIDTO> series = null;
+    private List<NumSerieBIDTO> allSeries = null;
     private List<ClienteFacturasCCDTO> list;
     private List<FormaPagoCODTO> formasPago;
     private ClienteFacturasCCDTO dto;
@@ -53,27 +55,22 @@ public class ConfiguracionFacturaBean extends BasicBean {
 
     @Override
     public void init() {
-        // mm
         String id = JSFUtils.instance.getParameter(AttributeEnum.ID.name().toLowerCase());
         cliente = null;
         if (!StringUtils.isBlank(id)) {
             try {
                 cliente = new ClienteCCDTO(Long.parseLong(id));
             } catch (Exception ex) {
-                cliente = null;
             }
         }
 
         if (cliente != null && cliente.getId() != null) {
-
-            inicializar();
-
             try {
+                inicializar();
+
                 clienteCheckDomainBusiness.comprobarDominio(cliente);
                 list = clienteFacturasCCBusiness.find(dto);
                 formasPago = formaPagoCOBusiness.find(new FormaPagoCODTO().setIndVisibleObject(1));
-                series = numSerieBIBusiness.findAll(null);
-
             } catch (BusinessException e) {
                 logger.error(e.getMessage(), e);
                 list = null;
@@ -87,11 +84,36 @@ public class ConfiguracionFacturaBean extends BasicBean {
         }
     }
 
-    private void inicializar() {
+    private void cargarSeries() throws BusinessException, RuleException {
+        if (allSeries == null)
+            allSeries = numSerieBIBusiness.findAll(null);
+
+        series = new ArrayList<>();
+
+        if (dto.getNumSerie() == null) {
+            dto.setNumSerie(new NumSerieBIDTO());
+        }
+
+        for (NumSerieBIDTO item : allSeries) {
+            if (item.getIndVisible() != null && item.getIndVisible().intValue() == Constantes.ACTIVE
+                    || dto.getNumSerie().getId() != null && item.getId().equals(dto.getNumSerie().getId())) {
+                if (dto.getNumSerie().getId() != null && item.getId().equals(dto.getNumSerie().getId())) {
+                    dto.getNumSerie().setName(item.getName());
+                }
+                series.add(item);
+            }
+        }
+
+        if (series.size() == 1) {
+            dto.setNumSerie(series.get(0));
+        }
+    }
+
+    private void inicializar() throws BusinessException, RuleException {
         dto = new ClienteFacturasCCDTO();
         dto.setCliente(cliente);
         dto.setFormapago(new FormaPagoCODTO());
-        dto.setNumSerie(new NumSerieBIDTO());
+        cargarSeries();
         selected = null;
     }
 
@@ -130,25 +152,44 @@ public class ConfiguracionFacturaBean extends BasicBean {
     }
 
     public void prepareUpdate(ActionEvent evt) {
-        if (selected != null) {
-            if (selected.getContador() != null && selected.getContador().intValue() == 1) {
-                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
-                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CONFIGURACION_FACTURAS_EDIT_GENERICO)));
-                // MESSAGE_CONFIGURACION_FACTURAS_DEL_GENERICO
-            } else {
-                dto = UtilsEnum.instance.clone(selected);
-                if (dto.getNumSerie() == null) {
-                    dto.setNumSerie(new NumSerieBIDTO());
+        try {
+            if (selected != null) {
+                if (selected.getContador() != null && selected.getContador().intValue() == 1) {
+                    FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CONFIGURACION_FACTURAS_EDIT_GENERICO)));
+                } else {
+                    dto = UtilsEnum.instance.clone(selected);
+                    cargarSeries();
                 }
             }
+        } catch (BusinessException e) {
+            logger.error(e.getMessage(), e);
+            list = null;
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
+        } catch (RuleException e) {
+            list = null;
+            logger.debug(e.getMessage(), e);
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
         }
     }
 
     public void limpiar(ActionEvent event) {
-        if (event != null) {
-            FormReset.instance.cleanFields(event);
+        try {
+            if (event != null) {
+                FormReset.instance.cleanFields(event);
+            }
+            inicializar();
+        } catch (BusinessException e) {
+            logger.error(e.getMessage(), e);
+            list = null;
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
+        } catch (RuleException e) {
+            list = null;
+            logger.debug(e.getMessage(), e);
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
         }
-        inicializar();
     }
 
     public String volver() {
@@ -167,7 +208,7 @@ public class ConfiguracionFacturaBean extends BasicBean {
                     // alta;
                     clienteFacturasCCBusiness.create(dto);
                     if (list == null) {
-                        list = new ArrayList<ClienteFacturasCCDTO>();
+                        list = new ArrayList<>();
                     }
                     list.add(dto);
                 } else {
@@ -180,7 +221,6 @@ public class ConfiguracionFacturaBean extends BasicBean {
                 list = clienteFacturasCCBusiness.find(new ClienteFacturasCCDTO(cliente.getId(), null, null));
 
                 inicializar();
-
             } catch (BusinessException e) {
                 logger.error(e.getMessage(), e);
                 list = null;
