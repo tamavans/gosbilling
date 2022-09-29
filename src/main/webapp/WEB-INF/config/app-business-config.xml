@@ -213,6 +213,7 @@
             <property name="datosGeneralesBIBusiness" ref="datosGeneralesBIBusiness" />
             <property name="conceptosBIBusiness" ref="conceptosBIBusiness" />
             <property name="paramGSBusiness" ref="paramGSBusiness" />
+            <property name="grpServicioConceptoBusiness" ref="grpServicioConceptoBusiness" />
     </bean>
     
     

@@ -3,6 +3,8 @@ package es.gossan.gosbilling.almacen.cc.bean;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.faces.application.FacesMessage;
+import javax.faces.context.FacesContext;
 import javax.faces.event.ActionEvent;
 import javax.faces.event.AjaxBehaviorEvent;
 import javax.faces.model.SelectItem;
@@ -11,8 +13,11 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
 import es.gossan.core.bean.CRUDBean;
+import es.gossan.core.business.exception.BusinessException;
+import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.jsf.utils.FormReset;
 import es.gossan.core.utils.UtilsEnum;
+import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.almacen.cc.business.IIVArticulosCCBusiness;
 import es.gossan.gosbilling.almacen.cc.business.IIVCATArticulosCCBusiness;
 import es.gossan.gosbilling.almacen.cc.dto.IVArticulosCCDTO;
@@ -135,25 +140,30 @@ public class ManagerIVArticulosCCBean extends CRUDBean<IVArticulosCCDTO, IIVArti
      */
     @Override
     public void success(OPERATIONS ope) {
-        switch (ope) {
-            case SAVE:
-                try {
+        try {
+            switch (ope) {
+                case SAVE:
+                case UPDATE:
                     biConceptos = UtilsEnum.instance.parser2SelectItem(conceptosBIBusiness.getComboConceptos());
-                } catch (Exception e) {
-                    log.error(e.getMessage(), e);
-                }
-            case UPDATE:
-            case DELETE:
-                setDto(new IVArticulosCCDTO());
-                getDto().setConcepto(new ConceptosBIDTO());
-                getDto().setCategoria(new IVCATArticulosCCDTO());
-                getDto().setNumAtributos(1l);
-                getDto().setCodCtacontable(codCtacontable);
-                find();
-                break;
+                case DELETE:
+                    setDto(new IVArticulosCCDTO());
+                    getDto().setConcepto(new ConceptosBIDTO());
+                    getDto().setCategoria(new IVCATArticulosCCDTO());
+                    getDto().setNumAtributos(1l);
+                    getDto().setCodCtacontable(codCtacontable);
+                    find();
+                    break;
 
-            default:
-                break;
+                default:
+                    break;
+            }
+        } catch (BusinessException e) {
+            log.error(e.getMessage(), e);
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
+        } catch (RuleException e) {
+            log.debug(e.getMessage(), e);
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
         }
     }
 

@@ -18,6 +18,7 @@ import es.gossan.core.dto.BasicDTO;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.mapper.BaseMapperInterface;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
+import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 
 /**
@@ -184,7 +185,7 @@ public abstract class CRUDBean<E extends BasicDTO, BUSINESS extends IBasicBusine
 
     public void prepareModify() {
         if (selected != null) {
-            dto = selected;
+            dto = UtilsEnum.instance.clone(selected);
             selected = null;
         }
     }

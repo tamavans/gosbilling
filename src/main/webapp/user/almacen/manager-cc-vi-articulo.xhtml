@@ -35,7 +35,6 @@
                             immediate="true" 
                             label="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.name']}" maxlength="255">
                             <p:ajax event="blur"
-                                    disabled="#{not empty managerIVArticulosCC.dto.id}"
                                     update="formCU:ffnombreConcepto"/>
                         </p:inputText>
 
@@ -44,7 +43,6 @@
                             immediate="true" 
                             label="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.marca']}" maxlength="255">
                             <p:ajax event="blur"
-                                    disabled="#{not empty managerIVArticulosCC.dto.id}"
                                     update="formCU:ffnombreConcepto"/>
                         </p:inputText>
                             
@@ -53,12 +51,11 @@
                             immediate="true"
                             label="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.descr']}" maxlength="255">
                             <p:ajax event="blur"
-                                    disabled="#{not empty managerIVArticulosCC.dto.id}"
                                     update="formCU:ffnombreConcepto"/>
                         </p:inputText>
                         
-                        <h:outputText  value="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.nombre_concepto']}" rendered="#{empty managerIVArticulosCC.dto.id}"/>
-                        <h:panelGroup layout="block" id="ffnombreConcepto"  rendered="#{empty managerIVArticulosCC.dto.id}">
+                        <h:outputText  value="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.nombre_concepto']}" />
+                        <h:panelGroup layout="block" id="ffnombreConcepto">
                             <h:panelGroup layout="block" style="float:left; clear:both" rendered="#{empty managerIVArticulosCC.dto.concepto.name}">
                                 <h:outputText value="#{managerIVArticulosCC.dto.name} #{managerIVArticulosCC.dto.txtMarca} #{managerIVArticulosCC.dto.txtModelo} "/>
                             </h:panelGroup>
@@ -178,7 +175,8 @@
                         
                         <h:outputLabel 
                         	for="codCtacontable" 
-                        	value="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.cuentaContable']}" />
+                        	value="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.cuentaContable']}"
+							rendered="#{empty managerIVArticulosCC.dto.id}" />
                         <p:inputNumber 
 							decimalPlaces="0"
                         	id="codCtacontable"
@@ -302,5 +300,3 @@
     </ui:define>
 
 </ui:composition>
-
-
