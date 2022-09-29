@@ -8,6 +8,7 @@ import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.mapper.exception.GossanMapperException;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteAtributoCCDTO;
+import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
 import es.gossan.gosbilling.clientes.cc.mapper.ClienteAtributoCCMapper;
 
 /** * Definición de las operaciones de negocio específicas sobre el dominio CLASSNAME. * * @author jmsanchezmartagon * */
@@ -46,4 +47,13 @@ public interface IClienteAtributoCCBusiness extends IBasicBusiness<ClienteAtribu
     List<ClienteAtributoCCDTO> obtenerHistoricoAtributosCliente(ClienteAtributoCCDTO dto) throws BusinessException;
 
     String findMaxValue(ClienteAtributoCCDTO dto) throws BusinessException;
+
+    /**
+     * Obtiene el idioma de un cliente. Si no lo tiene definido coge el del sistema.
+     * 
+     * @param cliente
+     * @return
+     * @throws BusinessException
+     */
+    String obtenerIdiomaCliente(ClienteCCDTO cliente) throws BusinessException;
 }

@@ -421,7 +421,8 @@
     
     <bean id="clienteAtributoCCBusiness" class="es.gossan.gosbilling.clientes.cc.business.ClienteAtributoCCBusiness" 
              scope="prototype" init-method="init">
-            <property name="dao" ref="clienteAtributoCCDAO" />
+            <property name="dao"				ref="clienteAtributoCCDAO" />
+            <property name="paramGSBusiness"	ref="paramGSBusiness" />
     </bean>
     
     <bean id="planTarifRABusiness" class="es.gossan.gosbilling.tarificacion.ra.business.PlanTarifRABusiness" 

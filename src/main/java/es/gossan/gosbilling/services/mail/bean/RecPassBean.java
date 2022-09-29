@@ -17,6 +17,7 @@ import es.gossan.core.mapper.SessionProfileEnum;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.core.utils.bean.ExternalContextBean;
+import es.gossan.gosbilling.clientes.cc.business.IClienteAtributoCCBusiness;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
 import es.gossan.gosbilling.clientes.cc.mapper.ClienteCCMapper;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
@@ -60,6 +61,8 @@ public class RecPassBean extends ExternalContextBean {
                     // /------
                     IClienteMailBusiness clienteMailBusiness = (IClienteMailBusiness) obtenerSpringObject("clienteMailBusiness", session);
                     IParamGSBusiness paramGSBusiness = (IParamGSBusiness) obtenerSpringObject("paramGSBusiness", session);
+                    IClienteAtributoCCBusiness clienteAtributoCCBusiness = (IClienteAtributoCCBusiness) obtenerSpringObject(
+                            "clienteAtributoCCBusiness", session);
 
                     MailDTO mdto = new MailDTO();
                     Map<String, String> map = new HashMap<String, String>();
@@ -72,7 +75,13 @@ public class RecPassBean extends ExternalContextBean {
                         mdto.setSubject(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ENVIO_PASS_CLIENTE));
                     }
 
-                    param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PLANTILLA_RECUPERAR_PASS);
+                    String idioma = clienteAtributoCCBusiness.obtenerIdiomaCliente(cliente);
+                    param = paramGSBusiness.obtenerParametro(String.format("%s_%s", FinalParamGSEnum.PLANTILLA_RECUPERAR_PASS, idioma));
+
+                    if (param == null || StringUtils.isBlank(param.getValor())) {
+                        param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PLANTILLA_RECUPERAR_PASS);
+                    }
+
                     if (param != null && !StringUtils.isBlank(param.getValor())) {
                         mdto.setTemplate(param.getValor());
                     } else {

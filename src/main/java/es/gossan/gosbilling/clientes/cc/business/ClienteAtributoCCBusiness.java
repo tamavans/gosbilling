@@ -4,6 +4,7 @@ import java.sql.SQLException;
 import java.util.Date;
 import java.util.List;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.transaction.annotation.Transactional;
 
 import es.gossan.core.business.AdapterBasicBusiness;
@@ -15,7 +16,13 @@ import es.gossan.core.dto.GosUser;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.mapper.exception.GossanMapperException;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteAtributoCCDTO;
+import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
 import es.gossan.gosbilling.clientes.cc.mapper.ClienteAtributoCCMapper;
+import es.gossan.gosbilling.param.cc.business.Constantes;
+import es.gossan.gosbilling.param.cc.dto.AtributosDTO;
+import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
+import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
+import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 
 public class ClienteAtributoCCBusiness extends AdapterBasicBusiness<ClienteAtributoCCDTO, ClienteAtributoCCMapper>
         implements IClienteAtributoCCBusiness {
@@ -23,6 +30,7 @@ public class ClienteAtributoCCBusiness extends AdapterBasicBusiness<ClienteAtrib
      * serial uid
      */
     private static final long serialVersionUID = -5705437809522537611L;
+    private IParamGSBusiness paramGSBusiness;
 
     @Override
     public void init() {
@@ -145,5 +153,46 @@ public class ClienteAtributoCCBusiness extends AdapterBasicBusiness<ClienteAtrib
         } catch (Exception ex) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex.getMessage());
         }
+    }
+
+    @Override
+    @Transactional(rollbackFor = BusinessInternalException.class)
+    public String obtenerIdiomaCliente(ClienteCCDTO cliente) throws BusinessException {
+        if (cliente == null || cliente.getId() == null) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Falta identificador cliente");
+        }
+
+        ParamGSDTO vParam = null;
+        String vLanguageCountry = null;
+        ClienteAtributoCCDTO vClienteAtributo = new ClienteAtributoCCDTO();
+        vClienteAtributo.setCliente(cliente);
+        vClienteAtributo.setAtributo(new AtributosDTO(Constantes.ATRIBUTO_LOCALE_CLIENTE));
+
+        List<ClienteAtributoCCDTO> vClienteAtributos;
+        try {
+            vClienteAtributos = getDao().find(vClienteAtributo);
+        } catch (GossanMapperException | SQLException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        }
+
+        if (vClienteAtributos != null && !vClienteAtributos.isEmpty()) {
+            vLanguageCountry = vClienteAtributos.get(0).getName();
+        } else {
+            vParam = paramGSBusiness.obtenerParametro(FinalParamGSEnum.LOCALE_FECHA_EFMAIL);
+
+            if (vParam != null && !StringUtils.isBlank(vParam.getValor())) {
+                vLanguageCountry = vParam.getValor();
+            }
+        }
+
+        if (!StringUtils.isBlank(vLanguageCountry)) {
+            return vLanguageCountry;
+        } else {
+            return String.format("%s_%s", Constantes.DEFAULT_LOCALE_LANG, Constantes.DEFAULT_LOCALE_COUNTRY);
+        }
+    }
+
+    public void setParamGSBusiness(IParamGSBusiness paramGSBusiness) {
+        this.paramGSBusiness = paramGSBusiness;
     }
 }
