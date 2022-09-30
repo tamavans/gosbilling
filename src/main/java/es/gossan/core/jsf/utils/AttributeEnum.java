@@ -185,5 +185,7 @@ public enum AttributeEnum {
 
     HEADER_EXTERNAL_SCRIPT,
 
+    ART,
+
     ;
 }

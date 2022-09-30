@@ -106,6 +106,7 @@ import es.gossan.gosbilling.cobros.co.dto.CarteraCODTO;
 import es.gossan.gosbilling.direccion.cc.constantes.TipoDireccionEnum;
 import es.gossan.gosbilling.direccion.cc.converter.DireccionCCConverter;
 import es.gossan.gosbilling.direccion.cc.dto.DireccionCCDTO;
+import es.gossan.gosbilling.facturas.bi.bean.FacturaInmediata;
 import es.gossan.gosbilling.facturas.bi.business.ICargosBIBusiness;
 import es.gossan.gosbilling.facturas.bi.business.IClientesBIBusiness;
 import es.gossan.gosbilling.facturas.bi.business.IViewFacturaBIBusiness;
@@ -3821,16 +3822,29 @@ public class ServiciosClientesBean extends BasicBean {
             StringBuilder sbuild = new StringBuilder();
             for (WrapperDTO<AbonadoArticuloCCDTO, Boolean> ele : listArticulos) {
                 if (Boolean.TRUE.equals(ele.getValue())) {
-                    sbuild.append(",").append(ele.getDto().getArticulo().getId());
+                    sbuild.append(FacturaInmediata.FACTURA_ARTICULO_SEPARATOR_CHARS).append(ele.getDto().getArticulo().getId());
+
+                    sbuild.append(FacturaInmediata.FACTURA_ARTICULO_SEPARATON_CHARS_ID_OTHER);
+
+                    if (ele.getDto().getRefArticulo() == null)
+                        sbuild.append(StringUtils.EMPTY);
+                    else
+                        sbuild.append(ele.getDto().getRefArticulo());
+
+                    sbuild.append(FacturaInmediata.FACTURA_ARTICULO_SEPARATON_CHARS_ID_OTHER);
+
+                    if (ele.getDto().getNumSerie() == null)
+                        sbuild.append(StringUtils.EMPTY);
+                    else
+                        sbuild.append(ele.getDto().getNumSerie());
+
                     checked = true;
                 }
             }
             if (checked) {
-                outcome = new StringBuilder(StaticRed.FACTURAS_INMEDIATA).append(StaticRed.JSF_STATIC_REDIRECT).append("art=")
-                        .append(sbuild.substring(1))
-
-                        .append(StaticRed.AND).append(AttributeEnum.COD_CLIENTE.name().toLowerCase()).append("=").append(clienteDTO.getId())
-                        .toString();
+                outcome = new StringBuilder(StaticRed.FACTURAS_INMEDIATA).append(StaticRed.JSF_STATIC_REDIRECT)
+                        .append(AttributeEnum.ART.name().toLowerCase()).append("=").append(sbuild.substring(1)).append(StaticRed.AND)
+                        .append(AttributeEnum.COD_CLIENTE.name().toLowerCase()).append("=").append(clienteDTO.getId()).toString();
             } else {
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                         UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SERVICE_ABONADO_FACT_ARTICULOS)));

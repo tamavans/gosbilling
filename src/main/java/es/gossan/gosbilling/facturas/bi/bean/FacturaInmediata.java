@@ -69,6 +69,10 @@ import es.gossan.gosbilling.ssh.business.ISSHBusiness;
  */
 public class FacturaInmediata extends BasicBean {
 
+    private static final String FACTURA_ARTICULO_SEPARATION_CHARS_DES_CONCEPTO = " - ";
+    public static final String FACTURA_ARTICULO_SEPARATOR_CHARS = ",";
+    public static final String FACTURA_ARTICULO_SEPARATON_CHARS_ID_OTHER = "~#~";
+
     /**
      * seria uid
      */
@@ -265,32 +269,7 @@ public class FacturaInmediata extends BasicBean {
                                     }
                                 }
                             } else {
-                                String art = JSFUtils.instance.getParameter("art");
-                                if (!StringUtils.isBlank(art)) {
-                                    String[] ids = StringUtils.split(art, ",");
-                                    if (ids != null && ids.length > 0) {
-                                        IVArticulosCCDTO arti = null;
-                                        FacturaConceptoBIDTO concepto = null;
-                                        for (String item : ids) {
-                                            if (!StringUtils.isBlank(item)) {
-                                                try {
-                                                    arti = ivArticulosCCBusiness.findById(new IVArticulosCCDTO(Long.parseLong(item)));
-                                                    if (arti != null) {
-                                                        concepto = new FacturaConceptoBIDTO();
-                                                        concepto.setCodConcepto(arti.getConcepto().getId());
-                                                        concepto.setNumUnidades(1d);
-                                                        concepto.setImpConcepto(arti.getImpVenta());
-                                                        concepto.setDesConcepto(arti.getName());
-                                                        concepto.setTipConcepto(TipoConcepto.CARGOS.getValue());
-                                                        conceptos.add(concepto);
-                                                    }
-                                                } catch (Exception ex) {
-                                                    logger.error(ex.getMessage(), ex);
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
+                                facturaArticulo();
                             }
                         } catch (Exception ex) {
                             logger.error(ex.getMessage(), ex);
@@ -359,6 +338,78 @@ public class FacturaInmediata extends BasicBean {
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
         }
 
+    }
+
+    private void facturaArticulo() {
+        String paramArt = JSFUtils.instance.getParameter(AttributeEnum.ART.name().toLowerCase());
+        if (!StringUtils.isBlank(paramArt)) {
+
+            String[] idsReferencias = StringUtils.split(paramArt, FACTURA_ARTICULO_SEPARATOR_CHARS);
+
+            if (idsReferencias != null && idsReferencias.length > 0) {
+
+                IVArticulosCCDTO articulo = null;
+                FacturaConceptoBIDTO concepto = null;
+
+                for (String item : idsReferencias) {
+
+                    if (!StringUtils.isBlank(item)) {
+                        try {
+                            String[] idReferenciaSplit = StringUtils.split(item, FACTURA_ARTICULO_SEPARATON_CHARS_ID_OTHER);
+
+                            articulo = ivArticulosCCBusiness.findById(new IVArticulosCCDTO(Long.parseLong(idReferenciaSplit[0])));
+
+                            if (articulo != null) {
+                                concepto = new FacturaConceptoBIDTO();
+                                concepto.setCodConcepto(articulo.getConcepto().getId());
+                                concepto.setNumUnidades(1d);
+                                concepto.setImpConcepto(articulo.getImpVenta());
+                                concepto.setDesConcepto(desConceptoArticulo(articulo));
+                                concepto.setTipConcepto(TipoConcepto.CARGOS.getValue());
+
+                                if (idReferenciaSplit.length > 1)
+                                    concepto.setDesConcepto(concepto.getDesConcepto() + FACTURA_ARTICULO_SEPARATION_CHARS_DES_CONCEPTO + "REF: "
+                                            + new String(idReferenciaSplit[1]));
+
+                                if (idReferenciaSplit.length > 2)
+                                    concepto.setDesConcepto(concepto.getDesConcepto() + FACTURA_ARTICULO_SEPARATION_CHARS_DES_CONCEPTO + "NS: "
+                                            + new String(idReferenciaSplit[2]));
+
+                                conceptos.add(concepto);
+                            }
+                        } catch (Exception ex) {
+                            logger.error(ex.getMessage(), ex);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    public String desConceptoArticulo(IVArticulosCCDTO articulo) {
+        String digest = null;
+
+        if (!StringUtils.isBlank(articulo.getName())) {
+            digest = articulo.getName();
+        }
+
+        if (!StringUtils.isBlank(articulo.getTxtMarca())) {
+            if (StringUtils.isBlank(digest)) {
+                digest = articulo.getTxtMarca();
+            } else {
+                digest += FACTURA_ARTICULO_SEPARATION_CHARS_DES_CONCEPTO + articulo.getTxtMarca();
+            }
+        }
+
+        if (!StringUtils.isBlank(articulo.getTxtModelo())) {
+            if (StringUtils.isBlank(digest)) {
+                digest = articulo.getTxtModelo();
+            } else {
+                digest += FACTURA_ARTICULO_SEPARATION_CHARS_DES_CONCEPTO + articulo.getTxtModelo();
+            }
+        }
+
+        return digest;
     }
 
     private void cargarSeries() throws BusinessException, RuleException {
