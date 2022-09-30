@@ -19,8 +19,8 @@
         
         <p:panelGrid columns="2" columnClasses="ancho_150, " styleClass="tabla_100">
             <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso2.buscar.field.nombre']}" />
-            <h:panelGrid columns="1" styleClass="noBorder">
-                <p:inputText value="#{buscadorPaqueteBean.filtro.name}" />
+            <h:panelGrid columns="1" styleClass="noBorder tabla_100">
+                <p:inputText value="#{buscadorPaqueteBean.filtro.name}" class="inputTextName" />
             </h:panelGrid>
 
             <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso2.buscar.field.fecDesde']}" />
