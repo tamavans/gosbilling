@@ -67,15 +67,20 @@ public class RecPassBean extends ExternalContextBean {
                     MailDTO mdto = new MailDTO();
                     Map<String, String> map = new HashMap<String, String>();
 
+                    String idioma = clienteAtributoCCBusiness.obtenerIdiomaCliente(cliente);
+
                     // Plantilla y asunto
-                    ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.ASUNTO_RECUPERAR_PASS);
+                    ParamGSDTO param = paramGSBusiness.obtenerParametro(String.format("%s_%s", FinalParamGSEnum.ASUNTO_RECUPERAR_PASS, idioma));
+                    if (param == null || StringUtils.isBlank(param.getValor())) {
+                        param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.ASUNTO_RECUPERAR_PASS);
+                    }
+
                     if (param != null && !StringUtils.isBlank(param.getValor())) {
                         mdto.setSubject(StringUtils.trim(param.getValor()));
                     } else {
                         mdto.setSubject(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ENVIO_PASS_CLIENTE));
                     }
 
-                    String idioma = clienteAtributoCCBusiness.obtenerIdiomaCliente(cliente);
                     param = paramGSBusiness.obtenerParametro(String.format("%s_%s", FinalParamGSEnum.PLANTILLA_RECUPERAR_PASS, idioma));
 
                     if (param == null || StringUtils.isBlank(param.getValor())) {
