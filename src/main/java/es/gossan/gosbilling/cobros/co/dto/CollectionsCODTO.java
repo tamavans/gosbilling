@@ -59,6 +59,10 @@ public class CollectionsCODTO extends BasicDTO {
 
     private String user;
 
+    // Es posible establecer un cobro por importe adicional, por ejemplo comisión bancaria
+    private Double importeAdicional;
+    private String txtObservacionesImporteAdicional;
+
     /*
      * codproceso 1- PAso Cobros 2 - Ajustes Interno 3 - Pagos manuales 4 - pago bancario 5 - pago por tarjeta 6 - refinanciaciones 8 - Prepagos
      * Telefonicos
@@ -524,6 +528,22 @@ public class CollectionsCODTO extends BasicDTO {
 
     public void setCodProcesoSubtipo(Integer codProcesoSubtipo) {
         this.codProcesoSubtipo = codProcesoSubtipo;
+    }
+
+    public Double getImporteAdicional() {
+        return importeAdicional;
+    }
+
+    public void setImporteAdicional(Double importeAdicional) {
+        this.importeAdicional = importeAdicional;
+    }
+
+    public String getTxtObservacionesImporteAdicional() {
+        return txtObservacionesImporteAdicional;
+    }
+
+    public void setTxtObservacionesImporteAdicional(String txtObservacionesImporteAdicional) {
+        this.txtObservacionesImporteAdicional = txtObservacionesImporteAdicional;
     }
 
 }

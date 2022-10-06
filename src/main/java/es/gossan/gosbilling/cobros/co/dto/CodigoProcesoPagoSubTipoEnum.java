@@ -20,6 +20,8 @@ public enum CodigoProcesoPagoSubTipoEnum {
 
     STRIPE(8),
 
+    IMPORTE_COBRO_ADICIONAL(9),
+
     NO_ESPECIFICADO(0);
 
     private static final String KEY = "es.gossan.gosbilling.intro.caretera.origenSubTipo_";

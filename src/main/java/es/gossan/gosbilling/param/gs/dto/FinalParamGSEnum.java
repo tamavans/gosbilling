@@ -1288,6 +1288,11 @@ public enum FinalParamGSEnum {
      */
     HOME_INFORMACION_SISTEMA_INFO_TABLE_SPACES_MOSTRAR("HOME_INFORMACION_SISTEMA_INFO_TABLE_SPACES_MOSTRAR"),
 
+    /**
+     * Al realizar un pago manual permite realizar un cargo adicional, permitiendo indicar un motivo.
+     */
+    PAGO_MANUAL_MOSTRAR_IMPORTE_COBRO_ADICIONAL("PAGO_MANUAL_MOSTRAR_IMPORTE_COBRO_ADICIONAL"),
+
     ;
 
     private String key;

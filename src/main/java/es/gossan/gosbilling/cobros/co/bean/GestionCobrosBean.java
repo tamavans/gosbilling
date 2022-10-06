@@ -187,6 +187,7 @@ public class GestionCobrosBean extends BasicBean {
     private Long idCaja = null;
 
     private String informeJustificantePago = null;
+    private Boolean mostrarImporteCobroAdicional;
 
     @Override
     public void init() {
@@ -273,6 +274,9 @@ public class GestionCobrosBean extends BasicBean {
                 param = null;
 
                 listadoCuentas = UtilsEnum.instance.parser2SelectItem(ctasPagosCOBusiness.findAll(null));
+
+                param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PAGO_MANUAL_MOSTRAR_IMPORTE_COBRO_ADICIONAL);
+                mostrarImporteCobroAdicional = param != null && !StringUtils.isBlank(param.getValor());
 
             } catch (BusinessException e) {
                 cliente = null;
@@ -2172,6 +2176,14 @@ public class GestionCobrosBean extends BasicBean {
 
     public void setIndTipoFormaPagoGen(int indTipoFormaPagoGen) {
         this.indTipoFormaPagoGen = indTipoFormaPagoGen;
+    }
+
+    public Boolean getMostrarImporteCobroAdicional() {
+        return mostrarImporteCobroAdicional;
+    }
+
+    public void setMostrarImporteCobroAdicional(Boolean mostrarImporteCobroAdicional) {
+        this.mostrarImporteCobroAdicional = mostrarImporteCobroAdicional;
     }
 
 }

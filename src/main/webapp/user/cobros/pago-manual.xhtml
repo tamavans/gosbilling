@@ -44,6 +44,26 @@
                 <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.pago.manual.field.obs']}"  styleClass="campo_obligatorio"  />
                 <p:inputText value="#{gestionCobrosBean.dtoCO.txtObservaciones}" maxlength="200" />
                 
+                <h:outputText
+                	value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.pago.manual.field.importeAdicional']}"
+                	rendered="#{gestionCobrosBean.mostrarImporteCobroAdicional}" />
+                <p:inputText
+                	value="#{gestionCobrosBean.dtoCO.importeAdicional}"
+                	maxlength="15"
+                	onkeyup="cambiarPuntosPorComa(this);"
+                	rendered="#{gestionCobrosBean.mostrarImporteCobroAdicional}" >
+                	
+                    <f:converter converterId="es.gossan.converter.dos.decimales" />
+                </p:inputText>
+                
+                <h:outputText
+                	value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.pago.manual.field.obsImporteAdicional']}"
+                	rendered="#{gestionCobrosBean.mostrarImporteCobroAdicional}" />
+                <p:inputText
+                	value="#{gestionCobrosBean.dtoCO.txtObservacionesImporteAdicional}"
+                	maxlength="200"
+                	rendered="#{gestionCobrosBean.mostrarImporteCobroAdicional}" />
+                
                 <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.pago.manual.field.devolucion']}" 
                     rendered="#{gestionCobrosBean.mostrarCargoDevolucionPagoManual}" />
                 <h:panelGroup rendered="#{gestionCobrosBean.mostrarCargoDevolucionPagoManual}" >
