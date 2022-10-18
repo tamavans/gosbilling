@@ -100,15 +100,17 @@
         
         <sec:intercept-url pattern="/user/llamadas/cargar-llamadas.xhtml"           access="hasRole('CARGAR_CDRS')" />
 
-        <sec:intercept-url pattern="/user/provision/provision-tvplus.xhtml"              access="hasRole('TVUP')" />
-        <sec:intercept-url pattern="/user/provision/provision-krill.xhtml"               access="hasRole('KRILL')" />
-        <sec:intercept-url pattern="/user/provision/provision-ont-krill.xhtml"           access="hasRole('KRILL')" />
-        <sec:intercept-url pattern="/user/provision/provision-calix.xhtml"               access="hasRole('CALIX')" />
-        <sec:intercept-url pattern="/user/provision/provision-abonado.xhtml"             access="hasRole('PROVISION_SFVIEW')" />
-        <sec:intercept-url pattern="/user/provision/servicio-golix.xhtml"                access="hasRole('GESTION_SERVICIOS_GOLIX')" />
-        <sec:intercept-url pattern="/user/provision/servicios-ptv-fijo.xhtml"        	 access="hasRole('GESTION_SERVICIOS_PTV_FIJO')" />
-        <sec:intercept-url pattern="/user/provision/servicios-ptv-movil.xhtml"           access="hasRole('GESTION_SERVICIOS_PTV_MOVIL')" />
-        <sec:intercept-url pattern="/user/provision/servicios-ptv-ftth.xhtml"            access="hasRole('GESTION_SERVICIOS_PTV_FTTH')" />
+        <sec:intercept-url pattern="/user/provision/provision-tvplus.xhtml"							access="hasRole('TVUP')" />
+        <sec:intercept-url pattern="/user/provision/provision-krill.xhtml"							access="hasRole('KRILL')" />
+        <sec:intercept-url pattern="/user/provision/provision-ont-krill.xhtml"						access="hasRole('KRILL')" />
+        <sec:intercept-url pattern="/user/provision/provision-calix.xhtml"							access="hasRole('CALIX')" />
+        <sec:intercept-url pattern="/user/provision/provision-abonado.xhtml"						access="hasRole('PROVISION_SFVIEW')" />
+        <sec:intercept-url pattern="/user/provision/servicio-golix.xhtml"							access="hasRole('GESTION_SERVICIOS_GOLIX')" />
+        <sec:intercept-url pattern="/user/provision/servicios-ptv-fijo.xhtml"						access="hasRole('GESTION_SERVICIOS_PTV_FIJO')" />
+        <sec:intercept-url pattern="/user/provision/servicios-ptv-movil.xhtml"						access="hasRole('GESTION_SERVICIOS_PTV_MOVIL')" />
+        <sec:intercept-url pattern="/user/provision/servicios-ptv-ftth.xhtml"						access="hasRole('GESTION_SERVICIOS_PTV_FTTH')" />
+        <sec:intercept-url pattern="/user/provision/servicios-masmovil.xhtml"						access="hasRole('GESTION_SERVICIOS_MASMOVIL')" />
+        <sec:intercept-url pattern="/user/provision/servicios-masmovil-external-client.xhtml"		access="hasRole('GESTION_SERVICIOS_MASMOVIL_CLIENTE_EXTERNO')" />
         
 
         <sec:intercept-url pattern="/user/provision/provision-mm-newline.xhtml"             access="hasRole('MASMOVIL')" />

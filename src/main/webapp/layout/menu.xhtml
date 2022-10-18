@@ -75,6 +75,11 @@
 	                      		action="/user/provision/servicios-masmovil?faces-redirect=true"
 	                            rendered="#{sec:areAllGranted('GESTION_SERVICIOS_MASMOVIL')}"/>
 	                            
+                          <p:menuitem 
+	                      		value="${msg['es.gossan.menu.commercial.servicios.masmovil.cliente.externo']}"
+	                      		action="/user/provision/servicios-masmovil-external-client?faces-redirect=true"
+	                            rendered="#{sec:areAllGranted('GESTION_SERVICIOS_MASMOVIL_CLIENTE_EXTERNO')}"/>
+	                            
 						  <p:menuitem
 	                      		value="${msg['es.gossan.menu.commercial.servicio.ptv.movil']}"
 	                      		action="/user/provision/servicios-ptv-movil?faces-redirect=true"
@@ -362,6 +367,9 @@
                             
                       <p:menuitem value="${msg['es.gossan.menu.commercial.servicios.masmovil']}" action="/user/provision/servicios-masmovil?faces-redirect=true"
                             rendered="#{sec:areAllGranted('GESTION_SERVICIOS_MASMOVIL')}"/>
+                            
+                      <p:menuitem value="${msg['es.gossan.menu.commercial.servicios.masmovil.cliente.externo']}" action="/user/provision/servicios-masmovil-external-client?faces-redirect=true"
+                            rendered="#{sec:areAllGranted('GESTION_SERVICIOS_MASMOVIL_CLIENTE_EXTERNO')}"/> 
                             
                 </p:submenu>
 

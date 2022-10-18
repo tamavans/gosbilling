@@ -1724,6 +1724,14 @@ public final class FinalKeyPropertiesEnum {
     public static final String SERVICIOS_MASMOVIL_VALIDACION_REGISTRO_DUPLICADO = "es.gossan.gosbilling.pr.servicios.masmovil.validacion.registro.duplicado";
 
     /**
+     * Servicios Masmovil clientes externos
+     */
+    public static final String SERVICIOS_MASMOVIL_CLIENTE_EXTERNO_VALIDACION_COD_PAQUETE_OBLIGATORIO = "es.gossan.gosbilling.pr.servicios.masmovil.cliente.externo.validacion.codPaquete.obligatorio";
+    public static final String SERVICIOS_MASMOVIL_CLIENTE_EXTERNO_VALIDACION_COD_SERVICIO_OBLIGATORIO = "es.gossan.gosbilling.pr.servicios.masmovil.cliente.externo.validacion.codServicio.obligatorio";
+    public static final String SERVICIOS_MASMOVIL_CLIENTE_EXTERNO_VALIDACION_PACKAGE_ID_OBLIGATORIO = "es.gossan.gosbilling.pr.servicios.masmovil.cliente.externo.validacion.packageId.obligatorio";
+    public static final String SERVICIOS_MASMOVIL_CLIENTE_EXTERNO_VALIDACION_REGISTRO_DUPLICADO = "es.gossan.gosbilling.pr.servicios.masmovil.cliente.externo.validacion.registro.duplicado";
+
+    /**
      * Servicios PTV móvil
      */
     public static final String SERVICIOS_PTV_MOVIL_VALIDACION_SELECCIONE_UNA_TARIFA_PTV = "es.gossan.gosbilling.pr.servicios.ptv.movil.validacion.seleccione.una.tarifa.ptv";

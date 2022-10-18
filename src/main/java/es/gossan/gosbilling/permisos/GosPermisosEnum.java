@@ -407,6 +407,9 @@ public enum GosPermisosEnum {
 
     GESTION_SERVICIOS_MASMOVIL("Pantalla que permite relacionar los servicios de Gossan con los servicios de MasMovil", "PROVISION"),
 
+    GESTION_SERVICIOS_MASMOVIL_CLIENTE_EXTERNO(
+            "Pantalla que permite relacionar los servicios de Gossan con los servicios de MasMovil cliente externo", "PROVISION"),
+
     GESTION_SERVICIOS_PTV_MOVIL("Pantalla que permite relacionar los servicios de Gossan con los servicios de PTV móvil", "PROVISION"),
 
     GESTION_SERVICIOS_PTV_FIJO("Pantalla que permite relacionar los servicios de Gossan con los servicios de PTV fijo", "PROVISION"),

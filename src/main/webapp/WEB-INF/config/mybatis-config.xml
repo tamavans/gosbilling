@@ -224,16 +224,17 @@
         
         <typeAlias type="es.gossan.gosbilling.servicios.usuario.dto.UsuarioUSDTO"           alias="UsuarioUSDTO" />
 
-        <typeAlias type="es.gossan.gosbilling.provision.pr.dto.ProvisionPRDTO"              alias="ProvisionPRDTO" />
-        <typeAlias type="es.gossan.gosbilling.provision.pr.dto.SistemasProvisionPRDTO"      alias="SistemasProvisionPRDTO" />
-        <typeAlias type="es.gossan.gosbilling.provision.pr.dto.EjecucionesPRDTO"            alias="EjecucionesPRDTO" />
-        <typeAlias type="es.gossan.gosbilling.provision.pr.dto.MikrokitConnPRDTO"           alias="MikrokitConnPRDTO" />
-        <typeAlias type="es.gossan.gosbilling.provision.pr.dto.AccionesProgramadasPRDTO"    alias="AccionesProgramadasPRDTO" />
-        <typeAlias type="es.gossan.gosbilling.provision.pr.dto.ServicioGolixPRDTO"          alias="ServicioGolixPRDTO" />
-        <typeAlias type="es.gossan.gosbilling.provision.pr.dto.ServicioPTVMovilPRDTO"       alias="ServicioPTVMovilPRDTO" />
-        <typeAlias type="es.gossan.gosbilling.provision.pr.dto.ServicioPTVFijoPRDTO"        alias="ServicioPTVFijoPRDTO" />
-        <typeAlias type="es.gossan.gosbilling.provision.pr.dto.ServicioPTVFtthPRDTO"        alias="ServicioPTVFtthPRDTO" />
-        <typeAlias type="es.gossan.gosbilling.provision.pr.dto.ServicioMasMovilPRDTO"       alias="ServicioMasMovilPRDTO" />
+        <typeAlias type="es.gossan.gosbilling.provision.pr.dto.ProvisionPRDTO"							alias="ProvisionPRDTO" />
+        <typeAlias type="es.gossan.gosbilling.provision.pr.dto.SistemasProvisionPRDTO"					alias="SistemasProvisionPRDTO" />
+        <typeAlias type="es.gossan.gosbilling.provision.pr.dto.EjecucionesPRDTO"						alias="EjecucionesPRDTO" />
+        <typeAlias type="es.gossan.gosbilling.provision.pr.dto.MikrokitConnPRDTO"						alias="MikrokitConnPRDTO" />
+        <typeAlias type="es.gossan.gosbilling.provision.pr.dto.AccionesProgramadasPRDTO"				alias="AccionesProgramadasPRDTO" />
+        <typeAlias type="es.gossan.gosbilling.provision.pr.dto.ServicioGolixPRDTO"						alias="ServicioGolixPRDTO" />
+        <typeAlias type="es.gossan.gosbilling.provision.pr.dto.ServicioPTVMovilPRDTO"					alias="ServicioPTVMovilPRDTO" />
+        <typeAlias type="es.gossan.gosbilling.provision.pr.dto.ServicioPTVFijoPRDTO"					alias="ServicioPTVFijoPRDTO" />
+        <typeAlias type="es.gossan.gosbilling.provision.pr.dto.ServicioPTVFtthPRDTO"					alias="ServicioPTVFtthPRDTO" />
+        <typeAlias type="es.gossan.gosbilling.provision.pr.dto.ServicioMasMovilPRDTO"					alias="ServicioMasMovilPRDTO" />
+        <typeAlias type="es.gossan.gosbilling.provision.pr.dto.ServicioMasmovilExternalClientPRDTO"		alias="ServicioMasmovilExternalClientPRDTO" />
 
         <typeAlias type="es.gossan.gosbilling.provision.pr.dto.ServiciosAteneaPRDTO"   alias="ServiciosAteneaPRDTO" />
         <typeAlias type="es.gossan.gosbilling.provision.pr.dto.ConceptoAteneaPRDTO"   alias="ConceptoAteneaPRDTO" />

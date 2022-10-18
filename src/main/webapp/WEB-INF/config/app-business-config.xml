@@ -33,6 +33,9 @@
 	<bean id="masmovilCommunityConnectionFactory" class="es.gossan.core.spring.factory.MasmovilCommunityConnectionFactory"/>
 	<bean id="masmovilCommunityConnector" factory-bean="masmovilCommunityConnectionFactory" factory-method="connection" scope="prototype"/>
     
+    <bean id="masmovilExternalClientConnectionFactory" class="es.gossan.core.spring.factory.MasmovilExternalClientConnectionFactory"/>
+	<bean id="masmovilExternalClientConnector" factory-bean="masmovilExternalClientConnectionFactory" factory-method="connection" scope="prototype"/>
+    
     <bean id="paramGSBusiness" class="es.gossan.gosbilling.param.gs.business.ParamGSBusiness" 
              scope="prototype" init-method="init"> 
         <property name="dao" ref="paramGSDAO" />
@@ -549,6 +552,11 @@
     <bean id="servicioMasMovilPRBusiness" class="es.gossan.gosbilling.provision.pr.business.ServicioMasMovilPRBusiness" 
              scope="prototype" init-method="init">
              <property name="dao" ref="servicioMasMovilPRDAO" />
+    </bean>
+    
+    <bean id="servicioMasmovilExternalClientPRBusiness" class="es.gossan.gosbilling.provision.pr.business.ServicioMasmovilExternalClientPRBusiness" 
+             scope="prototype" init-method="init">
+             <property name="dao" ref="servicioMasMovilExternalClientPRDAO" />
     </bean>
     
     <bean id="paqueteDominioMKBusiness" class="es.gossan.gosbilling.comercial.mk.business.PaqueteDominioMKBusiness" 
@@ -1653,6 +1661,10 @@
     <bean id="masMovilCommunityBusiness" class="es.gossan.gosbilling.integracion.masmovil.MasMovilCommunityBusiness" scope="prototype" init-method="init"> 
         <property name="masmovilCommunityConnector" ref="masmovilCommunityConnector" />
         <property name="queryUtilApi" ref="masMovilCommunityQueryUtilApi" />
+    </bean>
+    
+    <bean id="masMovilExternalClientBusiness" class="es.gossan.gosbilling.integracion.masmovil.MasmovilExternalClientBusiness" scope="prototype" init-method="init"> 
+        <property name="masmovilExternalClientConnector" ref="masmovilExternalClientConnector" />
     </bean>
     
     <!-- mail -->

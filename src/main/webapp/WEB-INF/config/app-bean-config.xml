@@ -1768,6 +1768,14 @@
        <property name="masMovilCommunityBusiness"	ref="masMovilCommunityBusiness"/>
     </bean>
     
+    <bean class="es.gossan.gosbilling.provision.pr.bean.ServiciosMasmovilExternalClientBean" id="serviciosMasmovilExternalClientBean" init-method="init" scope="view">
+       <property name="paquetesMKBusiness"							ref="paquetesMKBusiness"/>
+       <property name="serviciosMKBusiness"							ref="serviciosMKBusiness"/>
+       <property name="paqueteServicioMKBusiness"					ref="paqueteServicioMKBusiness"/>
+       <property name="servicioMasmovilExternalClientPRBusiness"	ref="servicioMasmovilExternalClientPRBusiness"/>
+       <property name="masMovilExternalClientBusiness"				ref="masMovilExternalClientBusiness"/>
+    </bean>
+    
 	<bean class="es.gossan.gosbilling.provision.pr.bean.ServiciosPTVMovilBean" id="ServiciosPTVMovilBean" init-method="init" scope="view">
        <property name="servicioPTVMovilPRBusiness"	ref="servicioPTVMovilPRBusiness"/>
        <property name="serviciosMKBusiness"         ref="serviciosMKBusiness"/>

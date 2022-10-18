@@ -348,6 +348,10 @@
         <property name="mapperInterface" value="es.gossan.gosbilling.provision.pr.mapper.ServicioMasMovilPRMapper" />
     </bean>
     
+    <bean id="servicioMasMovilExternalClientPRDAO" parent="baseMapper" >
+        <property name="mapperInterface" value="es.gossan.gosbilling.provision.pr.mapper.ServicioMasmovilExternalClientPRMapper" />
+    </bean>
+    
     <bean id="serviciosMKDAO" parent="baseMapper" >
         <property name="mapperInterface" value="es.gossan.gosbilling.comercial.mk.mapper.ServiciosMKMapper" />
     </bean>
