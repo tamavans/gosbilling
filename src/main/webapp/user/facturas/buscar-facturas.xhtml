@@ -1,147 +1,200 @@
-<ui:composition template="../../layout/template-view.xhtml" 
-    xmlns="http://www.w3.org/1999/xhtml" 
-    xmlns:ui="http://java.sun.com/jsf/facelets"
-    xmlns:f="http://java.sun.com/jsf/core" 
-    xmlns:h="http://java.sun.com/jsf/html"
-    xmlns:sec="http://www.springframework.org/security/tags" 
-    xmlns:p="http://primefaces.org/ui">
-    
-      <!-- Contenido principal -->
-    <ui:define name="listado">
-        <div class="contenido_principal">
-            
-            <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
-            
-            <h2>${msg['es.gossan.gosbilling.buscar.facturas.title']}</h2>
-            <p>${msg['es.gossan.gosbilling.buscar.facturas.description']}</p>
-            
-            <!-- Filtros -->
-            <h:panelGroup layout="block" style="display: block;"> 
-            
-            <h:form id="filterform" > 
-                <p:accordionPanel multiple="true">  
-                    <p:tab title="${msg['es.gossan.gosbilling.buscar.facturas.filtro.factura']}">  
-                        <h:panelGrid columns="2" cellpadding="5"  width="100%" columnClasses="ancho_150, ">
-                            
-                            <p:outputLabel for="numFact" value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.num.factura']}"/>
-                            <p:inputText id="numFact" value="#{buscarFacturasBean.filtro.numFactura}"  maxlength="100" />
-                            
-                            <p:outputLabel for="simulacion" value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.simulacion']}"/>
-                            <p:selectBooleanButton id="simulacion"  value="#{buscarFacturasBean.filtro.simulacion}" 
-                                                onLabel="${msg['es.gossan.core.generic.si']}" 
-                                                offLabel="${msg['es.gossan.core.generic.no']}" 
-                                                onIcon="ui-icon-check" offIcon="ui-icon-close" />
-
-                            <p:outputLabel for="period" value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.periodos']}"/>
-                            <p:selectOneMenu id="period" value="#{buscarFacturasBean.filtro.codPeriodo}" styleClass="width_270_combo_force">  
-                                <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />  
-                                <f:selectItems value="#{buscarFacturasBean.periodos}" />  
-                            </p:selectOneMenu>  
-
-                            <p:outputLabel for="fpago" value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.forma.pago']}"/>
-                            <p:selectOneMenu id="fpago" value="#{buscarFacturasBean.filtro.indFormapago}" styleClass="width_270_combo_force">  
-                                <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />  
-                                <f:selectItems value="#{buscarFacturasBean.formaPago}" />  
-                            </p:selectOneMenu>  
-                            
-                            <p:outputLabel for="estado" value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.estado']}"/>
-                            <p:selectOneRadio id="estado" value="#{buscarFacturasBean.filtro.estado}">
-                                <f:selectItem itemLabel="${msg['es.gossan.gosbilling.buscar.facturas.filtro.estado.todas']}" itemValue="1" />
-                                <f:selectItem itemLabel="${msg['es.gossan.gosbilling.buscar.facturas.filtro.estado.cobradas']}" itemValue="2" />
-                                <f:selectItem itemLabel="${msg['es.gossan.gosbilling.buscar.facturas.filtro.estado.no.cobradas']}" itemValue="3" />
-                            </p:selectOneRadio>  
-                            
-                            <p:outputLabel for="importe" value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.importe']}"/>
-                            <h:panelGrid  columns="4" columnClasses="ancho_50, ancho_200, ancho_50 centrarTexto, ancho_150">
-                                <h:outputText value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.entre']}" />
-                                <p:inputText  id="importe" value="#{buscarFacturasBean.filtro.importeMin}" converter="es.gossan.converter.dos.decimales" onkeyup="cambiarPuntosPorComa(this);" />
-                                
-                                <h:outputText value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.y']}" style="text-align: center" />
-                                <p:inputText value="#{buscarFacturasBean.filtro.importeMax}" converter="es.gossan.converter.dos.decimales"  onkeyup="cambiarPuntosPorComa(this);" />
-                            </h:panelGrid>
-                            
-                            <p:outputLabel for="fecEmision" value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.fec.emision']}"/>
-                            <h:panelGrid  columns="4" columnClasses="ancho_50, ancho_200, ancho_50 centrarTexto, ancho_200">
-                                <h:outputText value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.entre']}" />
-                                <p:calendar id="fecEmision" locale="#{localeManager.language}" value="#{buscarFacturasBean.filtro.fecEmisionDesde}" 
-                                            showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100" />
-                                <h:outputText value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.y']}" style="text-align: center"/>
-                                <p:calendar locale="#{localeManager.language}" value="#{buscarFacturasBean.filtro.fecEmisionHasta}" 
-                                            showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100" />
-                            </h:panelGrid>
-                            
-                            <p:outputLabel for="fecVencimiento" value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.fec.vencimiento']}"/>
-                            <h:panelGrid columns="4"  columnClasses="ancho_50, ancho_200, ancho_50 centrarTexto, ancho_150">
-                                <h:outputText value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.entre']}" />
-                                <p:calendar id="fecVencimiento" locale="#{localeManager.language}" value="#{buscarFacturasBean.filtro.fecVencimientoDesde}" 
-                                            showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100" />
-                                <h:outputText value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.y']}" style="text-align: center" />
-                                <p:calendar locale="#{localeManager.language}" value="#{buscarFacturasBean.filtro.fecVencimientoHasta}" 
-                                            showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100" />
-                            </h:panelGrid>
-                            
-                        </h:panelGrid>  
-                    </p:tab>  
-                    
-                    <p:tab title="${msg['es.gossan.gosbilling.buscar.facturas.filtro.cliente']}">  
-                        <h:panelGrid columns="2" cellpadding="5" width="100%" columnClasses="ancho_150, ">
-                            
-                            <p:outputLabel for="cnomb" value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.cliente.nombre']}"/>
-                            <p:inputText id="cnomb" value="#{buscarFacturasBean.filtro.txtNombre}" maxlength="100"/>
-                            
-                            <p:outputLabel for="capellido" value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.cliente.papellido']}"/>
-                            <p:inputText id="capellido" value="#{buscarFacturasBean.filtro.txtApellido}" maxlength="100"/>
-                            
-                            <p:outputLabel for="capellidolast" value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.cliente.sapellido']}"/>
-                            <p:inputText id="capellidolast" value="#{buscarFacturasBean.filtro.txtLastApellido}" maxlength="100"/>
-                            
-                        </h:panelGrid>
-                    </p:tab>
-                </p:accordionPanel>
-                
-                <h:panelGroup id="botonera" styleClass="separartor_10" layout="block">
-                    <h:panelGrid columns="2">
-                        <p:commandButton value="#{msg['es.gossan.core.generic.search.command']}" actionListener="#{buscarFacturasBean.buscar}"
-                                    icon="ui-icon-search"  update=":estadoQuery, :panelResultados:contextMenuPR, :panelResultados:listadoItem, :growl" />
-
-                        <p:ajaxStatus style="width:16px;height:16px; margin-top: -10px; margin-left: 5px" id="ajaxStatusPanel">
-                            <f:facet name="start">
-                                <h:graphicImage value="/img/ajax-loader.gif" />
-                            </f:facet>
-                                    
-                            <f:facet name="complete">
-                                <h:outputText value="" />
-                            </f:facet>
-                        </p:ajaxStatus>
-                    </h:panelGrid>
-                </h:panelGroup>
-            </h:form>
-            
-            </h:panelGroup>
-            
-            <h:panelGroup id="estadoQuery" style="clear: both; padding-top: 20px; display: block;">
-                    <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.search.numero.resultados']}" rendered="#{not empty buscarFacturasBean.list}" />
-                    <h:outputText value="#{buscarFacturasBean.size}" rendered="#{not empty buscarFacturasBean.list}" />
-                    <h:panelGroup layout="block" styleClass="ui-messages ui-widget" rendered="#{buscarFacturasBean.size eq 299 }">
-                        <div class="ui-messages-warn ui-corner-all">
-                            <span class="ui-messages-warn-icon"></span>
-                            <ul>
-                                <li>
-                                    <span class="ui-messages-warn-detail">
-                                        ${msg['es.gossan.core.generic.messages.num.resultados.elevado']}
-                                    </span>
-                                </li>
-                            </ul>
-                        </div>
-                    </h:panelGroup>
-            </h:panelGroup>
-                
-            <h:panelGroup layout="block" styleClass="separartor_10" style="clear:both;">
-                <!-- Listado -->
-                <h:form  id="panelResultados">
-                
-                     <h:panelGroup id="script_open">
-                         <script type="text/javascript">
+<ui:composition template="../../layout/template-view.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:sec="http://www.springframework.org/security/tags"
+                xmlns:p="http://primefaces.org/ui">
+	<!-- Contenido principal -->
+	<ui:define name="listado">
+		<div class="contenido_principal">
+			<p:growl id="growl"
+			         showDetail="true"
+			         life="20000"
+			         showSummary="false"/>
+			<h2>${msg['es.gossan.gosbilling.buscar.facturas.title']}</h2>
+			<p>${msg['es.gossan.gosbilling.buscar.facturas.description']}</p>
+			<!-- Filtros -->
+			<h:panelGroup layout="block"
+			              style="display: block;">
+				<h:form id="filterform">
+					<p:accordionPanel multiple="true">
+						<p:tab title="${msg['es.gossan.gosbilling.buscar.facturas.filtro.factura']}">
+							<h:panelGrid columns="2"
+							             cellpadding="5"
+							             width="100%"
+							             columnClasses="ancho_150, ">
+								<p:outputLabel for="numFact"
+								               value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.num.factura']}"/>
+								<p:inputText id="numFact"
+								             value="#{buscarFacturasBean.filtro.numFactura}"
+								             maxlength="100"/>
+								<p:outputLabel for="simulacion"
+								               value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.simulacion']}"/>
+								<p:selectBooleanButton id="simulacion"
+								                       value="#{buscarFacturasBean.filtro.simulacion}"
+								                       onLabel="${msg['es.gossan.core.generic.si']}"
+								                       offLabel="${msg['es.gossan.core.generic.no']}"
+								                       onIcon="ui-icon-check"
+								                       offIcon="ui-icon-close"/>
+								<p:outputLabel for="period"
+								               value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.periodos']}"/>
+								<p:selectOneMenu id="period"
+								                 value="#{buscarFacturasBean.filtro.codPeriodo}"
+								                 styleClass="width_270_combo_force">
+									<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"
+									              itemValue=""/>
+									<f:selectItems value="#{buscarFacturasBean.periodos}"/>
+								</p:selectOneMenu>
+								<p:outputLabel for="fpago"
+								               value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.forma.pago']}"/>
+								<p:selectOneMenu id="fpago"
+								                 value="#{buscarFacturasBean.filtro.indFormapago}"
+								                 styleClass="width_270_combo_force">
+									<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"
+									              itemValue=""/>
+									<f:selectItems value="#{buscarFacturasBean.formaPago}"/>
+								</p:selectOneMenu>
+								<p:outputLabel for="estado"
+								               value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.estado']}"/>
+								<p:selectOneRadio id="estado"
+								                  value="#{buscarFacturasBean.filtro.estado}">
+									<f:selectItem itemLabel="${msg['es.gossan.gosbilling.buscar.facturas.filtro.estado.todas']}"
+									              itemValue="1"/>
+									<f:selectItem itemLabel="${msg['es.gossan.gosbilling.buscar.facturas.filtro.estado.no.pasadas.a.cobro']}"
+									              itemValue="4"/>
+									<f:selectItem itemLabel="${msg['es.gossan.gosbilling.buscar.facturas.filtro.estado.cobradas']}"
+									              itemValue="2"/>
+									<f:selectItem itemLabel="${msg['es.gossan.gosbilling.buscar.facturas.filtro.estado.no.cobradas']}"
+									              itemValue="3"/>
+								</p:selectOneRadio>
+								<p:outputLabel for="importe"
+								               value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.importe']}"/>
+								<h:panelGrid columns="4"
+								             columnClasses="ancho_50, ancho_200, ancho_50 centrarTexto, ancho_150">
+									<h:outputText value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.entre']}"/>
+									<p:inputText id="importe"
+									             value="#{buscarFacturasBean.filtro.importeMin}"
+									             converter="es.gossan.converter.dos.decimales"
+									             onkeyup="cambiarPuntosPorComa(this);"/>
+									<h:outputText value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.y']}"
+									              style="text-align: center"/>
+									<p:inputText value="#{buscarFacturasBean.filtro.importeMax}"
+									             converter="es.gossan.converter.dos.decimales"
+									             onkeyup="cambiarPuntosPorComa(this);"/>
+								</h:panelGrid>
+								<p:outputLabel for="fecEmision"
+								               value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.fec.emision']}"/>
+								<h:panelGrid columns="4"
+								             columnClasses="ancho_50, ancho_200, ancho_50 centrarTexto, ancho_200">
+									<h:outputText value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.entre']}"/>
+									<p:calendar id="fecEmision"
+									            locale="#{localeManager.language}"
+									            value="#{buscarFacturasBean.filtro.fecEmisionDesde}"
+									            showOn="button"
+									            pattern="dd/MM/yyyy"
+									            styleClass="ancho_fecha_100"/>
+									<h:outputText value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.y']}"
+									              style="text-align: center"/>
+									<p:calendar locale="#{localeManager.language}"
+									            value="#{buscarFacturasBean.filtro.fecEmisionHasta}"
+									            showOn="button"
+									            pattern="dd/MM/yyyy"
+									            styleClass="ancho_fecha_100"/>
+								</h:panelGrid>
+								<p:outputLabel for="fecVencimiento"
+								               value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.fec.vencimiento']}"/>
+								<h:panelGrid columns="4"
+								             columnClasses="ancho_50, ancho_200, ancho_50 centrarTexto, ancho_150">
+									<h:outputText value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.entre']}"/>
+									<p:calendar id="fecVencimiento"
+									            locale="#{localeManager.language}"
+									            value="#{buscarFacturasBean.filtro.fecVencimientoDesde}"
+									            showOn="button"
+									            pattern="dd/MM/yyyy"
+									            styleClass="ancho_fecha_100"/>
+									<h:outputText value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.y']}"
+									              style="text-align: center"/>
+									<p:calendar locale="#{localeManager.language}"
+									            value="#{buscarFacturasBean.filtro.fecVencimientoHasta}"
+									            showOn="button"
+									            pattern="dd/MM/yyyy"
+									            styleClass="ancho_fecha_100"/>
+								</h:panelGrid>
+							</h:panelGrid>
+						</p:tab>
+						<p:tab title="${msg['es.gossan.gosbilling.buscar.facturas.filtro.cliente']}">
+							<h:panelGrid columns="2"
+							             cellpadding="5"
+							             width="100%"
+							             columnClasses="ancho_150, ">
+								<p:outputLabel for="cnomb"
+								               value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.cliente.nombre']}"/>
+								<p:inputText id="cnomb"
+								             value="#{buscarFacturasBean.filtro.txtNombre}"
+								             maxlength="100"/>
+								<p:outputLabel for="capellido"
+								               value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.cliente.papellido']}"/>
+								<p:inputText id="capellido"
+								             value="#{buscarFacturasBean.filtro.txtApellido}"
+								             maxlength="100"/>
+								<p:outputLabel for="capellidolast"
+								               value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.cliente.sapellido']}"/>
+								<p:inputText id="capellidolast"
+								             value="#{buscarFacturasBean.filtro.txtLastApellido}"
+								             maxlength="100"/>
+							</h:panelGrid>
+						</p:tab>
+					</p:accordionPanel>
+					<h:panelGroup id="botonera"
+					              styleClass="separartor_10"
+					              layout="block">
+						<h:panelGrid columns="2">
+							<p:commandButton value="#{msg['es.gossan.core.generic.search.command']}"
+							                 actionListener="#{buscarFacturasBean.buscar}"
+							                 icon="ui-icon-search"
+							                 update=":estadoQuery, :panelResultados:contextMenuPR, :panelResultados:listadoItem, :growl"/>
+							<p:ajaxStatus style="width:16px;height:16px; margin-top: -10px; margin-left: 5px"
+							              id="ajaxStatusPanel">
+								<f:facet name="start">
+									<h:graphicImage value="/img/ajax-loader.gif"/>
+								</f:facet>
+								<f:facet name="complete">
+									<h:outputText value=""/>
+								</f:facet>
+							</p:ajaxStatus>
+						</h:panelGrid>
+					</h:panelGroup>
+				</h:form>
+			</h:panelGroup>
+			<h:panelGroup id="estadoQuery"
+			              style="clear: both; padding-top: 20px; display: block;">
+				<h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.search.numero.resultados']}"
+				              rendered="#{not empty buscarFacturasBean.list}"/>
+				<h:outputText value="#{buscarFacturasBean.size}"
+				              rendered="#{not empty buscarFacturasBean.list}"/>
+				<h:panelGroup layout="block"
+				              styleClass="ui-messages ui-widget"
+				              rendered="#{buscarFacturasBean.size eq 299 }">
+					<div class="ui-messages-warn ui-corner-all">
+						<span class="ui-messages-warn-icon"/>
+						<ul>
+							<li>
+								<span class="ui-messages-warn-detail">
+									${msg['es.gossan.core.generic.messages.num.resultados.elevado']}
+								</span>
+							</li>
+						</ul>
+					</div>
+				</h:panelGroup>
+			</h:panelGroup>
+			<h:panelGroup layout="block"
+			              styleClass="separartor_10"
+			              style="clear:both;">
+				<!-- Listado -->
+				<h:form id="panelResultados">
+					<h:panelGroup id="script_open">
+						<script type="text/javascript">
                              function abrirFactura(){
                                     window.open('#{request.contextPath}#{buscarFacturasBean.urlFile}',"_blank","",false);
                              }
@@ -151,159 +204,208 @@
                                     jQuery('.btnOcultoDwload').click()
                                  }
                              }
-                         </script>
-                     </h:panelGroup>
-                        
-                     <p:confirmDialog id="confirmDialog" message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
-                            header="${msg['es.gossan.core.generic.panel.confirmation.title']}" severity="alert" widgetVar="confirmation">
-                            <p:commandButton id="confirm" value="${msg['es.gossan.core.generic.si']}" update=":messages, :growl, @form"
-                                oncomplete="PF('confirmation').hide()" actionListener="#{buscarFacturasBean.eliminar}" />
-                            <p:commandButton id="decline" value="${msg['es.gossan.core.generic.no']}" onclick="PF('confirmation').hide()" type="button" />
-                     </p:confirmDialog>
-                     
-                     <p:confirmDialog id="desConfirmDialog" message="${msg['es.gossan.gosbilling.bi.gestion.cobros.desaplicar']}"
-                            rendered="#{sec:areAnyGranted('DESAPLICAR_FACTURA')}"
-                            header="${msg['es.gossan.core.generic.panel.confirmation.title']}" severity="alert" widgetVar="desConfirmDialog">
-                            <p:commandButton id="confirmDesaplicar" value="${msg['es.gossan.core.generic.si']}"  update="@form, :growl"  oncomplete="PF('desConfirmDialog').hide()"
-                                actionListener="#{buscarFacturasBean.desaplicar}" />
-                            <p:commandButton id="declineDesaplicar" value="${msg['es.gossan.core.generic.no']}" onclick="PF('desConfirmDialog').hide()" type="button" />
-                        </p:confirmDialog>
-                    
-                     <h:panelGroup layout="block">
-	                     <h:commandLink style="text-decoration: none;color: black;">
-						                <img src="/gosbilling/img/excel.png"  alt="Excel"/>
-						                <p:dataExporter type="xls" target="listadoItem" fileName="facturas" />
-						                <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.exportar']}" />
-						 </h:commandLink>
-                     </h:panelGroup> 
-                     <p:dataTable id="listadoItem" var="item" value="#{buscarFacturasBean.list}" 
-                                selection="#{buscarFacturasBean.selected}"
-                                widgetVar="dtaResultFacturas"
-                                rowIndexVar="rindex"
-                                paginator="true" rows="100" paginatorPosition="bottom" currentPageReportTemplate="{currentPage}/{totalPages}" 
-                                paginatorTemplate="{PreviousPageLink} {PageLinks} {NextPageLink}"
-                                emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}" paginatorAlwaysVisible="false"
-                                selectionMode="single" rowKey="#{item.id}">
-                                
-
-                            <p:column headerText="" width="10">
-                                <h:outputText value="#{item.sinpleTag}" styleClass="resaltar" />
-                            </p:column>
-                                                            
-                            <p:column headerText="${msg['es.gossan.gosbilling.buscar.facturas.list.factura']}">
-                                <h:outputText value="#{item.numFactura}" />
-                            </p:column>
-
-                            <p:column headerText="${msg['es.gossan.gosbilling.buscar.facturas.list.cliente']}">
-                                <h:outputText value="#{item.txtNombre} #{item.txtApellido} #{item.txtLastApellido}" />
-                            </p:column>
-                            
-                            <p:column headerText="${msg['es.gossan.gosbilling.buscar.facturas.list.total.factura']}">
-                                <h:outputText value="#{item.totFactura}" converter="es.gossan.converter.dos.decimales"/>
-                            </p:column>
-
-                            <p:column headerText="${msg['es.gossan.gosbilling.buscar.facturas.list.total.pagar']}">
-                                <h:outputText value="#{item.totPagar}" converter="es.gossan.converter.dos.decimales" />
-                            </p:column>
-
-                            <p:column headerText="${msg['es.gossan.gosbilling.buscar.facturas.list.fec.emision']}">
-                                <h:outputText value="#{item.fecEmision}">
-                                    <f:convertDateTime pattern="dd/MM/yyyy" />
-                                </h:outputText>
-                            </p:column>
-
-                            <p:column headerText="${msg['es.gossan.gosbilling.buscar.facturas.list.descargar']}"
-                            	exportable="false">
-                                <center>
-                                <a href="#{request.contextPath}/user/facturas/descarga-factura.xhtml?id=#{item.id}&amp;name=factura_#{item.numFactura}.pdf" target="_blank"
-                                    style="text-decoration: none !important;"
-                                    onmousedown="PF('dtaResultFacturas').unselectAllRows();PF('dtaResultFacturas').selectRow(#{rindex},true);" >
-                                        <p:graphicImage id="imgSimple" value="/img/informes/pdf_simple.png"  width="32px" />  
-                                </a>
-                                
-                                <h:panelGroup rendered="#{buscarFacturasBean.imprFacturae and (empty buscarFacturasBean.filtro.simulacion or not buscarFacturasBean.filtro.simulacion )and not empty item.tipDocum and (item.tipDocum eq 2 or  item.tipDocum eq 5 or  item.tipDocum eq 6)}">
-                                    <a href="#{request.contextPath}/user/facturas/descarga-efactura.xhtml?id=#{item.id}&amp;name=factura_#{item.numFactura}.xml" target="_blank"
-                                        onmousedown="PF('dtaResultFacturas').unselectAllRows();PF('dtaResultFacturas').selectRow(#{rindex},true);" 
-                                        style="margin-left: 5px; text-decoration: none !important;">
-                                                <p:graphicImage id="imgSimpleXML" value="/img/informes/logo-facturae.png"  width="32px" />  
-                                    </a>
-                                </h:panelGroup>
-                                </center> 
-                            </p:column>
-                          
-                    </p:dataTable>
-                    
-                    <p:contextMenu id="contextMenuPR" for="listadoItem" style="width: 320px;">
-                            <p:menuitem value="${msg['es.gossan.gosbilling.bi.factura.cliente.acciones.mostrar.factura']}" icon="ui-icon-document"
-                                actionListener="#{buscarFacturasBean.mostrarFactura}"  update=":growl, script_open" oncomplete="abrirFactura();" /> 
-                            
-                            
-                            <p:menuitem value="${msg['es.gossan.gosbilling.bi.factura.imprimir.recibo']}"
-                                             actionListener="#{buscarFacturasBean.prepararRecibo}" 
-                                             update=":growl, :messages"
-                                             icon="ui-icon-note" oncomplete="handleRequest(xhr, status, args)" />
-                            
-                            <p:menuitem value="${msg['es.gossan.gosbilling.bi.factura.cliente.acciones.enviar.mail']}" icon="ui-icon-mail-closed"
-                                onclick="PF('dialogEnvioCorreo').show()"  update=":growl" rendered="#{not buscarFacturasBean.simulado}"/>
-                            
-                            <p:menuitem value="${msg['es.gossan.gosbilling.bi.factura.cliente.acciones.gen.factura']}" icon="ui-icon-grip-dotted-horizontal"
-                                actionListener="#{buscarFacturasBean.generarFacturaAbono}" action="#{buscarFacturasBean.doAction}"  update=":growl" 
-                                    rendered="#{not buscarFacturasBean.simulado  and sec:areAnyGranted('GENERAR_ABONO')}" />
-                            
-                            
-                            <p:menuitem value="${msg['es.gossan.gosbilling.bi.factura.cliente.acciones.paso.cobros']}" icon="ui-icon-transfer-e-w"
-                                rendered="#{sec:areAnyGranted('PASO_COBROS_FACTURA') and not buscarFacturasBean.simulado}"
-                                actionListener="#{buscarFacturasBean.pasoACobros}"   
-                                update=":growl" />
-                            
-                            
-                            <p:menuitem value="${msg['es.gossan.gosbilling.bi.factura.cliente.acciones.desaplicar']}" icon="ui-icon-arrowreturnthick-1-w"
-                               onclick="PF('desConfirmDialog').show()"  update=":growl" rendered="#{not buscarFacturasBean.simulado  and sec:areAnyGranted('DESAPLICAR_FACTURA')}" />
-                            
-                            <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.modify']}" icon="ui-icon-pencil"
-                                actionListener="#{buscarFacturasBean.modificar}" action="#{buscarFacturasBean.doAction}"  update=":growl" rendered="#{not buscarFacturasBean.simulado and sec:areAnyGranted('EDITAR_FACTURA')}" />
-                            
-                            <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.delete']}" icon="ui-icon-trash"
-                                onclick="PF('confirmation').show()" process="@form"  />
-                                
-                     </p:contextMenu>
-                    
-                        <!-- descarga de factura como recibo -->
-                        <p:commandButton styleClass="btnOcultoDwload" value="none" style="display: none;" ajax="false">
-                            <p:fileDownload value="#{buscarFacturasBean.recibo}" />
-                        </p:commandButton>
-                    <div class="separartor_10">   </div>
-                </h:form> 
-            </h:panelGroup>
-            
-            
-            <h:panelGroup layout="block">
-                <p:dialog header="${msg['es.gossan.gosbilling.buscar.facturas.dialog.title']}" dynamic="true" 
-                            maximizable="false" draggable="false" widgetVar="dialogEnvioCorreo" closable="true" resizable="false"
-                            width="375" modal="true">
-                    <h:form>
-                        <p:panelGrid  columns="2">
-                                <h:outputText value="${msg['es.gossan.gosbilling.buscar.facturas.dialog.mail']}" />
-                                <p:inputText id="mailCliente" value="#{buscarFacturasBean.email}"
-                                        label="${msg['es.gossan.gosbilling.buscar.facturas.dialog.mail']}" 
-                                        styleClass="ancho_250" validator="es.gossan.validator.email" />
-                        </p:panelGrid>
-                        <h:panelGroup layout="block" styleClass="float_right">
-                            <p:commandButton value="${msg['es.gossan.core.generic.button.send']}" 
-                                            actionListener="#{buscarFacturasBean.enviarPorMail}" 
-                                            update=":messages, :growl"
-                                            oncomplete="handleEnvioFacturaRequest(xhr, status, args)"/>
-                            <script type="text/javascript">
+						</script>
+					</h:panelGroup>
+					<p:confirmDialog id="confirmDialog"
+					                 message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
+					                 header="${msg['es.gossan.core.generic.panel.confirmation.title']}"
+					                 severity="alert"
+					                 widgetVar="confirmation">
+						<p:commandButton id="confirm"
+						                 value="${msg['es.gossan.core.generic.si']}"
+						                 update=":messages, :growl, @form"
+						                 oncomplete="PF('confirmation').hide()"
+						                 actionListener="#{buscarFacturasBean.eliminar}"/>
+						<p:commandButton id="decline"
+						                 value="${msg['es.gossan.core.generic.no']}"
+						                 onclick="PF('confirmation').hide()"
+						                 type="button"/>
+					</p:confirmDialog>
+					<p:confirmDialog id="desConfirmDialog"
+					                 message="${msg['es.gossan.gosbilling.bi.gestion.cobros.desaplicar']}"
+					                 rendered="#{sec:areAnyGranted('DESAPLICAR_FACTURA')}"
+					                 header="${msg['es.gossan.core.generic.panel.confirmation.title']}"
+					                 severity="alert"
+					                 widgetVar="desConfirmDialog">
+						<p:commandButton id="confirmDesaplicar"
+						                 value="${msg['es.gossan.core.generic.si']}"
+						                 update="@form, :growl"
+						                 oncomplete="PF('desConfirmDialog').hide()"
+						                 actionListener="#{buscarFacturasBean.desaplicar}"/>
+						<p:commandButton id="declineDesaplicar"
+						                 value="${msg['es.gossan.core.generic.no']}"
+						                 onclick="PF('desConfirmDialog').hide()"
+						                 type="button"/>
+					</p:confirmDialog>
+					<h:panelGroup layout="block">
+						<h:commandLink style="text-decoration: none;color: black;">
+							<img src="/gosbilling/img/excel.png"
+							     alt="Excel"/>
+							<p:dataExporter type="xls"
+							                target="listadoItem"
+							                fileName="facturas"/>
+							<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.exportar']}"/>
+						</h:commandLink>
+					</h:panelGroup>
+					<p:dataTable id="listadoItem"
+					             var="item"
+					             value="#{buscarFacturasBean.list}"
+					             selection="#{buscarFacturasBean.selected}"
+					             widgetVar="dtaResultFacturas"
+					             rowIndexVar="rindex"
+					             paginator="true"
+					             rows="100"
+					             paginatorPosition="bottom"
+					             currentPageReportTemplate="{currentPage}/{totalPages}"
+					             paginatorTemplate="{PreviousPageLink} {PageLinks} {NextPageLink}"
+					             emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"
+					             paginatorAlwaysVisible="false"
+					             selectionMode="single"
+					             rowKey="#{item.id}">
+						<p:column headerText=""
+						          width="10">
+							<h:outputText value="#{item.sinpleTag}"
+							              styleClass="resaltar"/>
+						</p:column>
+						<p:column headerText="${msg['es.gossan.gosbilling.buscar.facturas.list.factura']}">
+							<h:outputText value="#{item.numFactura}"/>
+						</p:column>
+						<p:column headerText="${msg['es.gossan.gosbilling.buscar.facturas.list.cliente']}">
+							<h:outputText value="#{item.txtNombre} #{item.txtApellido} #{item.txtLastApellido}"/>
+						</p:column>
+						<p:column headerText="${msg['es.gossan.gosbilling.buscar.facturas.list.total.factura']}">
+							<h:outputText value="#{item.totFactura}"
+							              converter="es.gossan.converter.dos.decimales"/>
+						</p:column>
+						<p:column headerText="${msg['es.gossan.gosbilling.buscar.facturas.list.total.pagar']}">
+							<h:outputText value="#{item.totPagar}"
+							              converter="es.gossan.converter.dos.decimales"/>
+						</p:column>
+						<p:column headerText="${msg['es.gossan.gosbilling.buscar.facturas.list.fec.emision']}">
+							<h:outputText value="#{item.fecEmision}">
+								<f:convertDateTime pattern="dd/MM/yyyy"/>
+							</h:outputText>
+						</p:column>
+						<p:column headerText="${msg['es.gossan.gosbilling.buscar.facturas.list.descargar']}"
+						          exportable="false">
+							<center>
+								<a href="#{request.contextPath}/user/facturas/descarga-factura.xhtml?id=#{item.id}&amp;name=factura_#{item.numFactura}.pdf"
+								   target="_blank"
+								   style="text-decoration: none !important;"
+								   onmousedown="PF('dtaResultFacturas').unselectAllRows();PF('dtaResultFacturas').selectRow(#{rindex},true);">
+									<p:graphicImage id="imgSimple"
+									                value="/img/informes/pdf_simple.png"
+									                width="32px"/>
+								</a>
+								<h:panelGroup rendered="#{buscarFacturasBean.imprFacturae and (empty buscarFacturasBean.filtro.simulacion or not buscarFacturasBean.filtro.simulacion )and not empty item.tipDocum and (item.tipDocum eq 2 or  item.tipDocum eq 5 or  item.tipDocum eq 6)}">
+									<a href="#{request.contextPath}/user/facturas/descarga-efactura.xhtml?id=#{item.id}&amp;name=factura_#{item.numFactura}.xml"
+									   target="_blank"
+									   onmousedown="PF('dtaResultFacturas').unselectAllRows();PF('dtaResultFacturas').selectRow(#{rindex},true);"
+									   style="margin-left: 5px; text-decoration: none !important;">
+										<p:graphicImage id="imgSimpleXML"
+										                value="/img/informes/logo-facturae.png"
+										                width="32px"/>
+									</a>
+								</h:panelGroup>
+							</center>
+						</p:column>
+					</p:dataTable>
+					<p:contextMenu id="contextMenuPR"
+					               for="listadoItem"
+					               style="width: 320px;">
+						<p:menuitem value="${msg['es.gossan.gosbilling.bi.factura.cliente.acciones.mostrar.factura']}"
+						            icon="ui-icon-document"
+						            actionListener="#{buscarFacturasBean.mostrarFactura}"
+						            update=":growl, script_open"
+						            oncomplete="abrirFactura();"/>
+						<p:menuitem value="${msg['es.gossan.gosbilling.bi.factura.imprimir.recibo']}"
+						            actionListener="#{buscarFacturasBean.prepararRecibo}"
+						            update=":growl, :messages"
+						            icon="ui-icon-note"
+						            oncomplete="handleRequest(xhr, status, args)"/>
+						<p:menuitem value="${msg['es.gossan.gosbilling.bi.factura.cliente.acciones.enviar.mail']}"
+						            icon="ui-icon-mail-closed"
+						            onclick="PF('dialogEnvioCorreo').show()"
+						            update=":growl"
+						            rendered="#{not buscarFacturasBean.simulado}"/>
+						<p:separator/>
+						<p:menuitem value="${msg['es.gossan.gosbilling.bi.factura.cliente.acciones.gestion.cobro']}"
+						            icon="ui-icon-suitcase"
+						            action="#{buscarFacturasBean.redireccionCobros}"/>
+						<p:menuitem value="${msg['es.gossan.gosbilling.bi.factura.cliente.acciones.paso.cobros']}"
+						            icon="ui-icon-transfer-e-w"
+						            rendered="#{sec:areAnyGranted('PASO_COBROS_FACTURA') and not buscarFacturasBean.simulado}"
+						            actionListener="#{buscarFacturasBean.pasoACobros}"
+						            update=":growl"/>
+						<p:menuitem value="${msg['es.gossan.gosbilling.bi.factura.cliente.acciones.desaplicar']}"
+						            icon="ui-icon-arrowreturnthick-1-w"
+						            onclick="PF('desConfirmDialog').show()"
+						            update=":growl"
+						            rendered="#{not buscarFacturasBean.simulado  and sec:areAnyGranted('DESAPLICAR_FACTURA')}"/>
+						<p:separator/>
+						<p:menuitem value="${msg['es.gossan.gosbilling.bi.factura.cliente.acciones.gen.factura']}"
+						            icon="ui-icon-grip-dotted-horizontal"
+						            actionListener="#{buscarFacturasBean.generarFacturaAbono}"
+						            action="#{buscarFacturasBean.doAction}"
+						            update=":growl"
+						            rendered="#{not buscarFacturasBean.simulado and sec:areAnyGranted('GENERAR_ABONO')}"/>
+						<p:menuitem value="${msg['es.gossan.gosbilling.manager.command.modify']}"
+						            icon="ui-icon-pencil"
+						            actionListener="#{buscarFacturasBean.modificar}"
+						            action="#{buscarFacturasBean.doAction}"
+						            update=":growl"
+						            rendered="#{not buscarFacturasBean.simulado and sec:areAnyGranted('EDITAR_FACTURA')}"/>
+						<p:menuitem value="${msg['es.gossan.gosbilling.manager.command.delete']}"
+						            icon="ui-icon-trash"
+						            onclick="PF('confirmation').show()"
+						            process="@form"/>
+					</p:contextMenu>
+					<!-- descarga de factura como recibo -->
+					<p:commandButton styleClass="btnOcultoDwload"
+					                 value="none"
+					                 style="display: none;"
+					                 ajax="false">
+						<p:fileDownload value="#{buscarFacturasBean.recibo}"/>
+					</p:commandButton>
+					<div class="separartor_10"/>
+				</h:form>
+			</h:panelGroup>
+			<h:panelGroup layout="block">
+				<p:dialog header="${msg['es.gossan.gosbilling.buscar.facturas.dialog.title']}"
+				          dynamic="true"
+				          maximizable="false"
+				          draggable="false"
+				          widgetVar="dialogEnvioCorreo"
+				          closable="true"
+				          resizable="false"
+				          width="375"
+				          modal="true">
+					<h:form>
+						<p:panelGrid columns="2">
+							<h:outputText value="${msg['es.gossan.gosbilling.buscar.facturas.dialog.mail']}"/>
+							<p:inputText id="mailCliente"
+							             value="#{buscarFacturasBean.email}"
+							             label="${msg['es.gossan.gosbilling.buscar.facturas.dialog.mail']}"
+							             styleClass="ancho_250"
+							             validator="es.gossan.validator.email"/>
+						</p:panelGrid>
+						<h:panelGroup layout="block"
+						              styleClass="float_right">
+							<p:commandButton value="${msg['es.gossan.core.generic.button.send']}"
+							                 actionListener="#{buscarFacturasBean.enviarPorMail}"
+							                 update=":messages, :growl"
+							                 oncomplete="handleEnvioFacturaRequest(xhr, status, args)"/>
+							<script type="text/javascript">
                                 function handleEnvioFacturaRequest(xhr, status, args) {
                                     if (args.success) {
                                         PF('dialogEnvioCorreo').hide();
                                     }
                                 }
-                            </script>
-                        </h:panelGroup>
-                    </h:form>
-                </p:dialog>
-            </h:panelGroup>
-        </div>
-    </ui:define>
+							</script>
+						</h:panelGroup>
+					</h:form>
+				</p:dialog>
+			</h:panelGroup>
+		</div>
+	</ui:define>
 </ui:composition>

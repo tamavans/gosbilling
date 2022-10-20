@@ -573,6 +573,14 @@ public class BuscarFacturasBean extends BasicBean {
         return outcome;
     }
 
+    public String redireccionCobros() {
+        if (selected != null) {
+            return StaticRed.GESTION_COBROS + "?faces-redirect=true&amp;" + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "="
+                    + selected.getCodCliente();
+        }
+        return null;
+    }
+
     // GETTER && SETTER
     /**
      * @return the facturaBIBusiness
