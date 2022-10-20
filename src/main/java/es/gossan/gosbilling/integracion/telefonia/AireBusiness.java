@@ -37,6 +37,7 @@ import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 import es.gossan.services.dto.telefonia.movil.BonoDTO;
+import es.gossan.services.dto.telefonia.movil.CambioTarifaDTO;
 import es.gossan.services.dto.telefonia.movil.ClienteTelfoniaDTO;
 import es.gossan.services.dto.telefonia.movil.CodDescDTO;
 import es.gossan.services.dto.telefonia.movil.ConsentimientoClienteAire;
@@ -528,6 +529,30 @@ public class AireBusiness implements IAireBusiness {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
         }
         return file;
+    }
+
+    @Override
+    public ErrorDTO setTarifas(CambioTarifaDTO dto) throws BusinessException {
+        ErrorDTO err = new ErrorDTO();
+
+        try {
+
+            ObjectMapper mapper = new ObjectMapper();
+            mapper.setSerializationInclusion(Inclusion.NON_NULL);
+            String response = RestUtils.instance.doRequest(RestUtils.HTTP_METHOD.POST, AUTH_HEADER.tokenId, urlService + "/telefonia/aire/tarifas/",
+                    apiToken, mapper.writeValueAsString(dto));
+
+            logger.info(response);
+            if (!StringUtils.isBlank(response)) {
+                err = mapper.readValue(response.toString().getBytes(), new TypeReference<ErrorDTO>() {
+                });
+            }
+
+        } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        }
+
+        return err;
     }
 
     public IParamGSBusiness getParamGSBusiness() {

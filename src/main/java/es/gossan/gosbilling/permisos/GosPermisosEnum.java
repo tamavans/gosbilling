@@ -416,6 +416,9 @@ public enum GosPermisosEnum {
 
     GESTION_SERVICIOS_PTV_FTTH("Pantalla que permite relacionar los servicios de Gossan con los servicios de PTV ftth", "PROVISION"),
 
+    GESTION_SERVICIOS_AIRE_TARIFAS("Pantalla que permite relacionar los servicios de Gossan con los servicios de migracion de tarifas Aire",
+            "PROVISION"),
+
     CONSULTA_DATOS_SISTEMA("Muestra información del sistema", "SISTEMA"),
 
     FACTURAI_EDITAR_FECHA("Editar fecha emision de la Factura immediata", "FACTURA"),

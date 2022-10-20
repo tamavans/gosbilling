@@ -1803,6 +1803,10 @@
        <property name="pTVFtthBusiness"			    ref="pTVFtthBusiness"/>
     </bean>
     
+    <bean class="es.gossan.gosbilling.provision.pr.bean.ServiciosAireTarifasBean" id="serviciosAireTarifasBean" init-method="init" scope="view">
+       <property name="aireBusiness"    				ref="aireBusiness" />
+    </bean>
+    
     <bean class="es.gossan.gosbilling.personalizacion.EmaginaAltaTVUPBean" id="emaginaAltaTVUPBean" init-method="init" scope="view">
        <property name="paramGSBusiness"                     ref="paramGSBusiness"/>
        <property name="clienteCCBusiness"                   ref="clienteCCBusiness"/>

@@ -126,6 +126,10 @@
 					<p:menuitem value="${msg['es.gossan.menu.commercial.servicio.ptv.ftth']}"
 					            action="/user/provision/servicios-ptv-ftth?faces-redirect=true"
 					            rendered="#{sec:areAllGranted('GESTION_SERVICIOS_PTV_FTTH')}"/>
+				    <p:menuitem
+	                      		value="${msg['es.gossan.menu.commercial.servicio.aire.tarifas']}"
+	                      		action="/user/provision/servicios-aire-tarifas?faces-redirect=true"
+	                            rendered="#{sec:areAllGranted('GESTION_SERVICIOS_AIRE_TARIFAS')}"/>
 				</p:submenu>
 			</p:submenu>
 			<!--

@@ -7,6 +7,7 @@ import es.gossan.core.business.exception.BusinessException;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
 import es.gossan.services.dto.telefonia.movil.BonoDTO;
+import es.gossan.services.dto.telefonia.movil.CambioTarifaDTO;
 import es.gossan.services.dto.telefonia.movil.CodDescDTO;
 import es.gossan.services.dto.telefonia.movil.DocumentoTelefoniaDTO;
 import es.gossan.services.dto.telefonia.movil.ErrorDTO;
@@ -45,4 +46,6 @@ public interface IAireBusiness {
     DocumentoTelefoniaDTO descargaDocumento(DocumentoTelefoniaDTO dto) throws BusinessException;
 
     ErrorDTO subirDocumento(DocumentoTelefoniaDTO dto) throws BusinessException;
+
+    ErrorDTO setTarifas(CambioTarifaDTO dto) throws BusinessException;
 }

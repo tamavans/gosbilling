@@ -112,6 +112,7 @@
         <sec:intercept-url pattern="/user/provision/servicios-ptv-ftth.xhtml"						access="hasRole('GESTION_SERVICIOS_PTV_FTTH')" />
         <sec:intercept-url pattern="/user/provision/servicios-masmovil.xhtml"						access="hasRole('GESTION_SERVICIOS_MASMOVIL')" />
         <sec:intercept-url pattern="/user/provision/servicios-masmovil-external-client.xhtml"		access="hasRole('GESTION_SERVICIOS_MASMOVIL_CLIENTE_EXTERNO')" />
+        <sec:intercept-url pattern="/user/provision/servicios-aire-tarifas.xhtml"        access="hasRole('GESTION_SERVICIOS_AIRE_TARIFAS')" />
         
 
         <sec:intercept-url pattern="/user/provision/provision-mm-newline.xhtml"             access="hasRole('MASMOVIL')" />

@@ -1495,6 +1495,7 @@ public final class FinalKeyPropertiesEnum {
     public static final String MESSAGE_AIRE_CAMPO_OBL_ICC_ORIGEN = "es.gossan.gosbilling.integracion.aire.validacion.icc.origen.obligatorio";
     public static final String MESSAGE_AIRE_CAMPO_OBL_DC_ORIGEN = "es.gossan.gosbilling.integracion.aire.validacion.dc.origen.obligatorio";
     public static final String MESSAGE_AIRE_CAMPO_OBL_MODALIDAD = "es.gossan.gosbilling.integracion.aire.validacion.modalidad.obligatorio";
+    public static final String MESSAGE_AIRE_CAMPO_OBL_FILE = "es.gossan.gosbilling.integracion.aire.validacion.file.obligatorio";
 
     /**
      * AIRE FIJO

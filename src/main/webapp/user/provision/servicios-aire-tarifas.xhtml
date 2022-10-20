@@ -1,0 +1,68 @@
+<ui:composition template="../../layout/template-view.xhtml" 
+    xmlns="http://www.w3.org/1999/xhtml" 
+    xmlns:ui="http://java.sun.com/jsf/facelets"
+    xmlns:f="http://java.sun.com/jsf/core" 
+    xmlns:h="http://java.sun.com/jsf/html" 
+    xmlns:p="http://primefaces.org/ui"
+    xmlns:sec="http://www.springframework.org/security/tags">
+
+    <!-- Contenido principal -->
+    <ui:define name="centro">
+        <div class="contenido_principal">
+            <h2>${msg['es.gossan.gosbilling.pr.servicios.aire.tarifas.title']}</h2>
+            
+            <p:growl id="growl" showDetail="true" life="3000" showSummary="false" />
+            
+            <h:form id="cuForm" enctype="multipart/form-data" acceptcharset="UTF-8">
+           		<p:panelGrid columns="2" styleClass="separartor_20" style="width: 100%">
+           			<h:outputText value="${msg['es.gossan.gosbilling.pr.servicios.aire.tarifas.field.entrada']}" />
+					<h:panelGroup layout="block">           			            
+	                    <h:panelGroup layout="block" id="info" styleClass="separartor_10">
+	                        <h:outputText value="${msg['es.gossan.gosbilling.gestion.documental.field.subir.fichero']}: " />
+	                        <h:outputText value="#{serviciosAireTarifasBean.file.fileName}" rendered="#{not empty serviciosAireTarifasBean.file}" />
+	                    </h:panelGroup>
+	                    <p:fileUpload id="fileRecepcion" styleClass="separartor_10" 
+	                        fileLimit="1"
+	                         sizeLimit="10485760" 
+	                         invalidSizeMessage="${msg['es.gossan.gosbilling.pr.servicios.aire.tarifas.validar.file.size']}"
+	                        update="info"
+	                        fileUploadListener="#{serviciosAireTarifasBean.handleFileUpload}"
+	                        label="${msg['es.gossan.gosbilling.gestion.documental.field.seleccionar.fichero']}" 
+	                        auto="true">
+	                    </p:fileUpload>
+					</h:panelGroup> 
+					<h:outputText value="${msg['es.gossan.gosbilling.pr.servicios.aire.tarifas.field.salida']}" />
+					<h:panelGroup layout="block">
+						<p:inputTextarea value="#{serviciosAireTarifasBean.output}" style="width: 95%;" readonly="true" autoResize="false" />
+					</h:panelGroup>
+           		</p:panelGrid>
+				<h:panelGroup id="botonera" class="separartor_10" style="clear:both; display: block;">
+					<div style="float:left;">
+					    <p:commandButton value="#{msg['es.gossan.core.generic.button.back']}" 
+			                action="#{serviciosAireTarifasBean.volver}"
+			                icon="ui-icon-arrow-1-w"   />
+					                    
+					    <p:commandButton value="#{msg['es.gossan.core.generic.button.send']}" 
+			                actionListener="#{serviciosAireTarifasBean.ejecutar}"
+			                type="submit"
+			                process="@form"
+			                icon="ui-icon-check"  
+			                update=":growl, :messages, @form" />
+					</div>
+					<div style="float: left;">
+						<p:ajaxStatus style="width:16px;height:16px; margin-top: 3px; margin-left: 5px" id="ajaxStatusPanel">
+				            <f:facet name="start">
+				                <h:graphicImage value="/img/ajax-loader.gif" />
+				            </f:facet>
+				                    
+				            <f:facet name="complete">
+				                <h:outputText value="" />
+				            </f:facet>
+				        </p:ajaxStatus>
+				    </div>
+				</h:panelGroup>
+			</h:form>
+
+        </div>
+    </ui:define>
+</ui:composition>
