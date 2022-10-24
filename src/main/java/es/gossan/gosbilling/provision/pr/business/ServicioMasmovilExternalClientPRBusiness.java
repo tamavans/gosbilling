@@ -44,6 +44,11 @@ public class ServicioMasmovilExternalClientPRBusiness
                         .getMessage(FinalKeyPropertiesEnum.SERVICIOS_MASMOVIL_CLIENTE_EXTERNO_VALIDACION_PACKAGE_ID_OBLIGATORIO));
             }
 
+            if (dto.getPackageType() == null) {
+                throw new RuleException(UtilsMessagesEnum.instance
+                        .getMessage(FinalKeyPropertiesEnum.SERVICIOS_MASMOVIL_CLIENTE_EXTERNO_VALIDACION_PACKAGE_TYPE_OBLIGATORIO));
+            }
+
             // Verifico que no haya otra entrada igual a la que se quiere crear
             List<ServicioMasmovilExternalClientPRDTO> list = getDao().find(dto);
 

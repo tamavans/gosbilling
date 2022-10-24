@@ -12,14 +12,17 @@ public class ServicioMasmovilExternalClientPRDTO extends BasicDTO {
     private Long codPaquete;
     private Long codServicio;
     private String packageId;
+    private ServicioMasmovilExternalClientPackageTypeEnum packageType;
 
     public ServicioMasmovilExternalClientPRDTO() {
     }
 
-    public ServicioMasmovilExternalClientPRDTO(Long codPaquete, Long codServicio, String packageId) {
+    public ServicioMasmovilExternalClientPRDTO(Long codPaquete, Long codServicio, String packageId,
+            ServicioMasmovilExternalClientPackageTypeEnum packageType) {
         this.codPaquete = codPaquete;
         this.codServicio = codServicio;
         this.packageId = packageId;
+        this.packageType = packageType;
     }
 
     public Long getCodPaquete() {
@@ -46,4 +49,27 @@ public class ServicioMasmovilExternalClientPRDTO extends BasicDTO {
         this.packageId = packageId;
     }
 
+    public ServicioMasmovilExternalClientPackageTypeEnum getPackageType() {
+        return packageType;
+    }
+
+    public void setPackageType(ServicioMasmovilExternalClientPackageTypeEnum packageType) {
+        this.packageType = packageType;
+    }
+
+    public Integer getIntPackageType() {
+        if (packageType != null) {
+            return packageType.value();
+        }
+
+        return null;
+    }
+
+    public void setIntPackageType(Integer intPackageType) {
+        if (intPackageType != null) {
+            packageType = ServicioMasmovilExternalClientPackageTypeEnum.fromValue(intPackageType);
+        } else {
+            packageType = null;
+        }
+    }
 }

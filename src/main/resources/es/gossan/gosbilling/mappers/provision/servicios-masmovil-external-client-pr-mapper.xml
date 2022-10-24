@@ -8,7 +8,8 @@
         SELECT
             COD_PAQUETE,
             COD_SERVICIO,
-            PACKAGE_ID
+            PACKAGE_ID,
+            PACKAGE_TYPE
         FROM PR_SERVICIO_MASMOVIL_EC
     </select>
     
@@ -16,7 +17,8 @@
         SELECT
             COD_PAQUETE,
             COD_SERVICIO,
-            PACKAGE_ID
+            PACKAGE_ID,
+            PACKAGE_TYPE
         FROM PR_SERVICIO_MASMOVIL_EC
         <where>
             <if test="codPaquete != null">
@@ -27,6 +29,9 @@
             </if>
             <if test="packageId != null">
                 AND PACKAGE_ID = #{packageId}
+            </if>
+            <if test="intPackageType != null">
+                AND PACKAGE_TYPE = #{intPackageType}
             </if>
         </where>
         ORDER BY COD_PAQUETE, COD_SERVICIO, PACKAGE_ID
@@ -43,11 +48,13 @@
         INSERT INTO PR_SERVICIO_MASMOVIL_EC (
             COD_PAQUETE,
             COD_SERVICIO,
-            PACKAGE_ID
+            PACKAGE_ID,
+            PACKAGE_TYPE
         ) VALUES (
         	#{codPaquete},
 			#{codServicio},
-			#{packageId}
+			#{packageId},
+			#{intPackageType}
         )
     </insert>
     
@@ -60,5 +67,6 @@
         <result column="COD_PAQUETE"           property="codPaquete"                    javaType="Long" />
         <result column="COD_SERVICIO"          property="codServicio"                   javaType="Long" />
         <result column="PACKAGE_ID"            property="packageId"                     javaType="String" />
+        <result column="PACKAGE_TYPE"          property="intPackageType"                javaType="Integer" />
     </resultMap>
 </mapper>

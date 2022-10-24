@@ -1726,9 +1726,11 @@ public final class FinalKeyPropertiesEnum {
     /**
      * Servicios Masmovil clientes externos
      */
+    public static final String SERVICIOS_MASMOVIL_CLIENTE_EXTERNO_PACKAGE_TYPE_VALUE = "es.gossan.gosbilling.pr.servicios.masmovil.cliente.externo.field.package.type.value.";
     public static final String SERVICIOS_MASMOVIL_CLIENTE_EXTERNO_VALIDACION_COD_PAQUETE_OBLIGATORIO = "es.gossan.gosbilling.pr.servicios.masmovil.cliente.externo.validacion.codPaquete.obligatorio";
     public static final String SERVICIOS_MASMOVIL_CLIENTE_EXTERNO_VALIDACION_COD_SERVICIO_OBLIGATORIO = "es.gossan.gosbilling.pr.servicios.masmovil.cliente.externo.validacion.codServicio.obligatorio";
     public static final String SERVICIOS_MASMOVIL_CLIENTE_EXTERNO_VALIDACION_PACKAGE_ID_OBLIGATORIO = "es.gossan.gosbilling.pr.servicios.masmovil.cliente.externo.validacion.packageId.obligatorio";
+    public static final String SERVICIOS_MASMOVIL_CLIENTE_EXTERNO_VALIDACION_PACKAGE_TYPE_OBLIGATORIO = "es.gossan.gosbilling.pr.servicios.masmovil.cliente.externo.validacion.packageType.obligatorio";
     public static final String SERVICIOS_MASMOVIL_CLIENTE_EXTERNO_VALIDACION_REGISTRO_DUPLICADO = "es.gossan.gosbilling.pr.servicios.masmovil.cliente.externo.validacion.registro.duplicado";
 
     /**

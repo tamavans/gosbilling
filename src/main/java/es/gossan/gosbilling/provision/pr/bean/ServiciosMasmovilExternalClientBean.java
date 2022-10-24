@@ -9,6 +9,7 @@ import java.util.Map;
 
 import javax.faces.application.FacesMessage;
 import javax.faces.context.FacesContext;
+import javax.faces.model.SelectItem;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
@@ -28,6 +29,7 @@ import es.gossan.gosbilling.integracion.masmovil.IMasmovilExternalClientBusiness
 import es.gossan.gosbilling.provision.pr.bean.dto.PantallaServicioMasmovilExternalClientPRDTO;
 import es.gossan.gosbilling.provision.pr.business.IServicioMasmovilExternalClientPRBusiness;
 import es.gossan.gosbilling.provision.pr.dto.ServicioMasmovilExternalClientPRDTO;
+import es.gossan.gosbilling.provision.pr.dto.ServicioMasmovilExternalClientPackageTypeEnum;
 import es.gossan.it.masmovil.externalclient.client.model.ItemPackage;
 
 public class ServiciosMasmovilExternalClientBean extends BasicBean {
@@ -51,10 +53,12 @@ public class ServiciosMasmovilExternalClientBean extends BasicBean {
     private List<PaquetesMKDTO> listPaquete = null;
     private List<ServiciosMKDTO> listServicio = null;
     private List<ItemPackage> listPackage = null;
+    private List<SelectItem> listPackageType = null;
 
     private Long codPaqueteSelected;
     private Long codServicioSelected;
     private String packageIdSelected;
+    private Integer packageTypeSelected;
 
     private Map<Long, String> mapperTxtPaquete = null;
     private Map<Long, String> mapperTxtServicio = null;
@@ -74,6 +78,8 @@ public class ServiciosMasmovilExternalClientBean extends BasicBean {
             cargarMappersTxtPackage();
 
             cargarListPantallaPantallaServicioMasmovilExternalClient();
+
+            cargarPackageType();
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null,
@@ -113,10 +119,17 @@ public class ServiciosMasmovilExternalClientBean extends BasicBean {
         Long id = 0l;
         listPantallaServicioMasmovilExternalClient = new ArrayList<>();
         for (ServicioMasmovilExternalClientPRDTO servicioMasmovilExternalClient : listServicioMasmovilExternalClient) {
-            listPantallaServicioMasmovilExternalClient.add(new PantallaServicioMasmovilExternalClientPRDTO(
-                    servicioMasmovilExternalClient.getCodPaquete(), servicioMasmovilExternalClient.getCodServicio(),
-                    servicioMasmovilExternalClient.getPackageId(), txtPaquete(servicioMasmovilExternalClient.getCodPaquete()),
-                    txtServicio(servicioMasmovilExternalClient.getCodServicio()), txtPackage(servicioMasmovilExternalClient.getPackageId()), id++));
+            listPantallaServicioMasmovilExternalClient.add(new PantallaServicioMasmovilExternalClientPRDTO( //
+                    servicioMasmovilExternalClient.getCodPaquete(), //
+                    servicioMasmovilExternalClient.getCodServicio(), //
+                    servicioMasmovilExternalClient.getPackageId(), //
+                    txtPaquete(servicioMasmovilExternalClient.getCodPaquete()), //
+                    txtServicio(servicioMasmovilExternalClient.getCodServicio()), //
+                    txtPackage(servicioMasmovilExternalClient.getPackageId()), //
+                    servicioMasmovilExternalClient.getPackageType(), //
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.SERVICIOS_MASMOVIL_CLIENTE_EXTERNO_PACKAGE_TYPE_VALUE
+                            + String.valueOf(servicioMasmovilExternalClient.getPackageType().value())),
+                    id++));
         }
 
         Collections.sort(listPantallaServicioMasmovilExternalClient, new Comparator<PantallaServicioMasmovilExternalClientPRDTO>() {
@@ -192,12 +205,14 @@ public class ServiciosMasmovilExternalClientBean extends BasicBean {
         try {
             listServicio = new ArrayList<>();
 
-            List<PaqueteServicioMKDTO> listPaqueteServicio = paqueteServicioMKBusiness
-                    .find(new PaqueteServicioMKDTO(new PaquetesMKDTO(codPaqueteSelected)));
+            if (codPaqueteSelected != null && codPaqueteSelected > 0) {
+                List<PaqueteServicioMKDTO> listPaqueteServicio = paqueteServicioMKBusiness
+                        .find(new PaqueteServicioMKDTO(new PaquetesMKDTO(codPaqueteSelected)));
 
-            if (listPaqueteServicio != null && !listPaqueteServicio.isEmpty()) {
-                for (PaqueteServicioMKDTO paqueteServicio : listPaqueteServicio) {
-                    listServicio.add(paqueteServicio.getServicio());
+                if (listPaqueteServicio != null && !listPaqueteServicio.isEmpty()) {
+                    for (PaqueteServicioMKDTO paqueteServicio : listPaqueteServicio) {
+                        listServicio.add(paqueteServicio.getServicio());
+                    }
                 }
             }
         } catch (Exception e) {
@@ -219,8 +234,8 @@ public class ServiciosMasmovilExternalClientBean extends BasicBean {
 
     public void guardar() {
         try {
-            servicioMasmovilExternalClientPRBusiness
-                    .create(new ServicioMasmovilExternalClientPRDTO(codPaqueteSelected, codServicioSelected, packageIdSelected));
+            servicioMasmovilExternalClientPRBusiness.create(new ServicioMasmovilExternalClientPRDTO(codPaqueteSelected, codServicioSelected,
+                    packageIdSelected, ServicioMasmovilExternalClientPackageTypeEnum.fromValue(packageTypeSelected)));
 
             cargarListPantallaPantallaServicioMasmovilExternalClient();
 
@@ -251,6 +266,15 @@ public class ServiciosMasmovilExternalClientBean extends BasicBean {
         } catch (RuleException e) {
             logger.debug(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+        }
+    }
+
+    private void cargarPackageType() {
+        listPackageType = new ArrayList<>();
+
+        for (ServicioMasmovilExternalClientPackageTypeEnum item : ServicioMasmovilExternalClientPackageTypeEnum.values()) {
+            listPackageType.add(new SelectItem(item.value(), UtilsMessagesEnum.instance
+                    .getMessage(FinalKeyPropertiesEnum.SERVICIOS_MASMOVIL_CLIENTE_EXTERNO_PACKAGE_TYPE_VALUE + String.valueOf(item.value()))));
         }
     }
 
@@ -362,5 +386,21 @@ public class ServiciosMasmovilExternalClientBean extends BasicBean {
 
     public static long getSerialversionuid() {
         return serialVersionUID;
+    }
+
+    public List<SelectItem> getListPackageType() {
+        return listPackageType;
+    }
+
+    public void setListPackageType(List<SelectItem> listPackageType) {
+        this.listPackageType = listPackageType;
+    }
+
+    public Integer getPackageTypeSelected() {
+        return packageTypeSelected;
+    }
+
+    public void setPackageTypeSelected(Integer packageTypeSelected) {
+        this.packageTypeSelected = packageTypeSelected;
     }
 }
