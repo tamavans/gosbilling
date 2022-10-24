@@ -39,7 +39,7 @@
     </repository>
     <repository>
         <id>jaspersoft-third-party</id>
-        <url>https://jaspersoft.artifactoryonline.com/jaspersoft/t‌​hird-party-ce-artifa‌​cts/</url>
+        <url>https://jaspersoft.jfrog.io/ui/native/third-party-ce-artifacts/</url>
     </repository>
 
 <!--
@@ -359,7 +359,7 @@
         <dependency>
             <groupId>es.gossan.it</groupId>
             <artifactId>atenea-client</artifactId>
-            <version>0.0.1-SNAPSHOT</version>
+            <version>1.0.0</version>
         </dependency>
         
         <dependency>
@@ -378,7 +378,7 @@
         <dependency>
             <groupId>es.gossan.it</groupId>
             <artifactId>masmovil-externalclient-wsdl-client</artifactId>
-            <version>0.0.1-SNAPSHOT</version>
+            <version>1.0.0</version>
         </dependency>
         
         <dependency>
@@ -391,14 +391,14 @@
         <dependency>
             <groupId>es.gossan.sage</groupId>
             <artifactId>GosSage</artifactId>
-            <version>0.0.1-SNAPSHOT</version>
+            <version>1.0.0</version>
         </dependency>
 
         <!-- alea Felix -->
         <dependency>
             <groupId>es.gossan</groupId>
             <artifactId>gosAlea</artifactId>
-            <version>0.0.1-SNAPSHOT</version>
+            <version>1.0.0</version>
             <exclusions>
                 <exclusion>
                     <groupId>com.sun.xml.bind</groupId>
@@ -411,7 +411,7 @@
         <dependency>
             <groupId>es.gossan.clear.pass</groupId>
             <artifactId>gosClearPass</artifactId>
-            <version>0.0.1-SNAPSHOT</version>
+            <version>1.0.0</version>
             <scope>compile</scope>
         </dependency>
 
@@ -440,13 +440,13 @@
         <dependency>
             <groupId>es.gossan.services.dto</groupId>
             <artifactId>GossanServicesDTO</artifactId>
-            <version>0.0.1-SNAPSHOT</version>
+            <version>1.0.0</version>
         </dependency>
 
         <dependency>
             <groupId>es.gossan.it</groupId>
             <artifactId>aeat-sii</artifactId>
-            <version>0.0.1-SNAPSHOT</version>
+            <version>1.0.0</version>
         </dependency>
         
         <dependency>
