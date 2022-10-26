@@ -68,11 +68,11 @@ public class AbonadosSClientesDTO extends AbonadosCCDTO {
     private Boolean existeTVPlus;
     private Boolean activoTVPlus;
 
-    private String idTvUp;
-    private String tvUp;
-    private String tvUpStatus;
-    private Boolean existeTVUp;
-    private Boolean activoTVUp;
+    private String idTvPlusExtra;
+    private String tvPlusExtra;
+    private String tvPlusExtraStatus;
+    private Boolean existeTvPlusExtra;
+    private Boolean activoTvPlusExtra;
 
     private GPONONTDTO ontCalix;
     private KrillCPEDTO ontKrill;
@@ -477,6 +477,46 @@ public class AbonadosSClientesDTO extends AbonadosCCDTO {
         this.idTvPlus = idTvPlus;
     }
 
+    public String getIdTvPlusExtra() {
+        return idTvPlusExtra;
+    }
+
+    public void setIdTvPlusExtra(String idTvPlusExtra) {
+        this.idTvPlusExtra = idTvPlusExtra;
+    }
+
+    public String getTvPlusExtra() {
+        return tvPlusExtra;
+    }
+
+    public void setTvPlusExtra(String tvPlusExtra) {
+        this.tvPlusExtra = tvPlusExtra;
+    }
+
+    public String getTvPlusExtraStatus() {
+        return tvPlusExtraStatus;
+    }
+
+    public void setTvPlusExtraStatus(String tvPlusExtraStatus) {
+        this.tvPlusExtraStatus = tvPlusExtraStatus;
+    }
+
+    public Boolean getExisteTvPlusExtra() {
+        return existeTvPlusExtra;
+    }
+
+    public void setExisteTvPlusExtra(Boolean existeTvPlusExtra) {
+        this.existeTvPlusExtra = existeTvPlusExtra;
+    }
+
+    public Boolean getActivoTvPlusExtra() {
+        return activoTvPlusExtra;
+    }
+
+    public void setActivoTvPlusExtra(Boolean activoTvPlusExtra) {
+        this.activoTvPlusExtra = activoTvPlusExtra;
+    }
+
     public Boolean getOntActiva() {
         return ontActiva;
     }
@@ -499,46 +539,6 @@ public class AbonadosSClientesDTO extends AbonadosCCDTO {
 
     public void setTvPlusStatus(String tvPlusStatus) {
         this.tvPlusStatus = tvPlusStatus;
-    }
-
-    public String getIdTvUp() {
-        return idTvUp;
-    }
-
-    public void setIdTvUp(String idTvUp) {
-        this.idTvUp = idTvUp;
-    }
-
-    public String getTvUp() {
-        return tvUp;
-    }
-
-    public void setTvUp(String tvUp) {
-        this.tvUp = tvUp;
-    }
-
-    public String getTvUpStatus() {
-        return tvUpStatus;
-    }
-
-    public void setTvUpStatus(String tvUpStatus) {
-        this.tvUpStatus = tvUpStatus;
-    }
-
-    public Boolean getExisteTVUp() {
-        return existeTVUp;
-    }
-
-    public void setExisteTVUp(Boolean existeTVUp) {
-        this.existeTVUp = existeTVUp;
-    }
-
-    public Boolean getActivoTVUp() {
-        return activoTVUp;
-    }
-
-    public void setActivoTVUp(Boolean activoTVUp) {
-        this.activoTVUp = activoTVUp;
     }
 
     public boolean isActiveMasMovil() {

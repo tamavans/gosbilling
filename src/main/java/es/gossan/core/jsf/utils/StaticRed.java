@@ -67,7 +67,7 @@ public class StaticRed {
     public static final String PROVISION_KRILL = "/user/provision/provision-krill";
     public static final String PROVISION_ONT_KRILL = "/user/provision/provision-ont-krill";
     public static final String PROVISION_TVPLUS = "/user/provision/provision-tvplus";
-    public static final String PROVISION_TVUP = "/user/provision/provision-tvup";
+    public static final String PROVISION_TVPLUSEXTRA = "/user/provision/provision-tvplusextra";
     public static final String PROVISION_RADIUS = "/user/provision/provision-radius";
 
     public static final String DESCUENTOS_TOTALES_CLIENTES = "/user/facturas/descuentos-totales-clientes";

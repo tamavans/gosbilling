@@ -211,7 +211,7 @@ public class ServiciosClientesBean extends BasicBean {
     private ICalixPRBusiness calixPRBusiness;
     private IPenalizacionAbonadoCCBusiness penalizacionAbonadoCCBusiness;
     private ITVPlusBusiness tvPlusBusiness;
-    private ITVPlusBusiness tvUpBusiness;
+    private ITVPlusBusiness tvPlusExtraBusiness;
     private IMasMovilBusiness masMovilBusiness;
     private DeleteAteneaSubscriberBusiness deleteAteneaSubscriberBusiness;
     private IProvisionStatus provisionStatus;
@@ -1806,18 +1806,18 @@ public class ServiciosClientesBean extends BasicBean {
                             if (catributo != null && !StringUtils.isBlank(catributo.getName())) {
                                 UserTVPlusReadDTO u = new UserTVPlusReadDTO();
                                 u.setId(catributo.getName());
-                                u = tvUpBusiness.getUser(u);
+                                u = tvPlusExtraBusiness.getUser(u);
                                 if (u != null) {
-                                    item.setIdTvUp(u.getId());
-                                    item.setExisteTVUp(Boolean.TRUE);
-                                    item.setTvUp(u.getPlan().getName());
-                                    item.setTvUpStatus(u.getStatus());
+                                    item.setIdTvPlusExtra(u.getId());
+                                    item.setExisteTvPlusExtra(Boolean.TRUE);
+                                    item.setTvPlusExtra(u.getPlan().getName());
+                                    item.setTvPlusExtraStatus(u.getStatus());
                                     if (u.getPlanExpires() != null) {
-                                        item.setTvUp(item.getTvUp() + " ("
+                                        item.setTvPlusExtra(item.getTvPlusExtra() + " ("
                                                 + (new SimpleDateFormat(UtilsEnum.instance.DATE_FORMAT)).format(u.getPlanExpires()) + ")");
                                     }
                                 } else {
-                                    item.setExisteTVUp(Boolean.FALSE);
+                                    item.setExisteTvPlusExtra(Boolean.FALSE);
                                 }
 
                             }
@@ -2470,8 +2470,9 @@ public class ServiciosClientesBean extends BasicBean {
                     + clienteDTO.getId() + StaticRed.AND + AttributeEnum.COD_ABONADO.name().toLowerCase() + "=" + String.valueOf(ab.getId());
         }
 
-        if (StringUtils.equalsIgnoreCase("PROVISION_TVPLUS", accion) || StringUtils.equalsIgnoreCase("PROVISION_TVUP", accion)) {
-            String provision = StringUtils.equalsIgnoreCase("PROVISION_TVPLUS", accion) ? StaticRed.PROVISION_TVPLUS : StaticRed.PROVISION_TVUP;
+        if (StringUtils.equalsIgnoreCase("PROVISION_TVPLUS", accion) || StringUtils.equalsIgnoreCase("PROVISION_TVPLUSEXTRA", accion)) {
+            String provision = StringUtils.equalsIgnoreCase("PROVISION_TVPLUS", accion) ? StaticRed.PROVISION_TVPLUS
+                    : StaticRed.PROVISION_TVPLUSEXTRA;
             outcome = provision + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "="
                     + String.valueOf(clienteDTO.getId()) + StaticRed.AND + AttributeEnum.COD_ABONADO.name().toLowerCase() + "="
                     + String.valueOf(ab.getId());
@@ -5536,12 +5537,12 @@ public class ServiciosClientesBean extends BasicBean {
         this.tvPlusBusiness = tvPlusBusiness;
     }
 
-    public ITVPlusBusiness getTvUpBusiness() {
-        return tvUpBusiness;
+    public ITVPlusBusiness getTvPlusExtraBusiness() {
+        return tvPlusExtraBusiness;
     }
 
-    public void setTvUpBusiness(ITVPlusBusiness tvUpBusiness) {
-        this.tvUpBusiness = tvUpBusiness;
+    public void setTvPlusExtraBusiness(ITVPlusBusiness tvPlusExtraBusiness) {
+        this.tvPlusExtraBusiness = tvPlusExtraBusiness;
     }
 
     public boolean isActivarSincronizacionManual() {

@@ -101,7 +101,7 @@
         <sec:intercept-url pattern="/user/llamadas/cargar-llamadas.xhtml"           access="hasRole('CARGAR_CDRS')" />
 
         <sec:intercept-url pattern="/user/provision/provision-tvplus.xhtml"							access="hasRole('TVUP')" />
-        <sec:intercept-url pattern="/user/provision/provision-tvup.xhtml"							access="hasRole('TVUP')" />
+        <sec:intercept-url pattern="/user/provision/provision-tvplusextra.xhtml"							access="hasRole('TVUP')" />
         <sec:intercept-url pattern="/user/provision/provision-krill.xhtml"							access="hasRole('KRILL')" />
         <sec:intercept-url pattern="/user/provision/provision-ont-krill.xhtml"						access="hasRole('KRILL')" />
         <sec:intercept-url pattern="/user/provision/provision-calix.xhtml"							access="hasRole('CALIX')" />

@@ -13,60 +13,60 @@
 
             <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
             
-            <h1>${msg['es.gossan.provision.tvup.title']}</h1>
+            <h1>${msg['es.gossan.provision.tvplusextra.title']}</h1>
             <hr />
             
-            <h:form rendered="#{not empty provisionTVUpBean.dto}" >
+            <h:form rendered="#{not empty provisionTVPlusExtraBean.dto}" >
                 <h:panelGroup layout="block" styleClass="ui-fluid">
                 
                        <p:panelGrid columns="2" layout="grid" columnClasses="ui-g-4, ui-g-8" id="cliOriginal">
                             
                             <h:outputText value="${msg['es.gossan.provision.tvplus.usuario']}"/>
                             <h:panelGroup layout="block" id="username_field">
-	                            <h:outputText value="#{provisionTVUpBean.dto.username}" />
+	                            <h:outputText value="#{provisionTVPlusExtraBean.dto.username}" />
 	                            <p:commandButton
 	                            	icon="ui-icon-refresh" 
 	                            	style="margin-left: 10px; width:30px"
-	                            	rendered="#{not provisionTVUpBean.modificacion}"
-	                            	actionListener="#{provisionTVUpBean.generarUsername()}" update="username_field" ajax="true" immediate="true"/>
+	                            	rendered="#{not provisionTVPlusExtraBean.modificacion}"
+	                            	actionListener="#{provisionTVPlusExtraBean.generarUsername()}" update="username_field" ajax="true" immediate="true"/>
                             </h:panelGroup>
                             
                             <!-- 
-                            <h:outputText value="${msg['es.gossan.provision.tvplus.contrasenya']}" rendered="#{provisionTVUpBean.modificacion}"/>
-                            <h:inputText value="#{provisionTVUpBean.dto.password}" maxlength="20" rendered="#{provisionTVUpBean.modificacion}"/>
+                            <h:outputText value="${msg['es.gossan.provision.tvplus.contrasenya']}" rendered="#{provisionTVPlusExtraBean.modificacion}"/>
+                            <h:inputText value="#{provisionTVPlusExtraBean.dto.password}" maxlength="20" rendered="#{provisionTVPlusExtraBean.modificacion}"/>
                              -->
                             
                             <h:outputText value="${msg['es.gossan.provision.tvplus.nombre']}"/>
-                            <h:inputText value="#{provisionTVUpBean.dto.name}"  maxlength="200" />
+                            <h:inputText value="#{provisionTVPlusExtraBean.dto.name}"  maxlength="200" />
                             
                             <h:outputText value="${msg['es.gossan.provision.tvplus.dni']}"/>
-                            <h:inputText value="#{provisionTVUpBean.dto.dni}" maxlength="20" rendered="#{not provisionTVUpBean.modificacion}"/>
-                            <h:outputText value="#{provisionTVUpBean.dto.dni}" rendered="#{provisionTVUpBean.modificacion}"/>
+                            <h:inputText value="#{provisionTVPlusExtraBean.dto.dni}" maxlength="20" rendered="#{not provisionTVPlusExtraBean.modificacion}"/>
+                            <h:outputText value="#{provisionTVPlusExtraBean.dto.dni}" rendered="#{provisionTVPlusExtraBean.modificacion}"/>
                             
                             <h:outputText value="${msg['es.gossan.provision.tvplus.cpostal']}"/>
-                            <h:inputText value="#{provisionTVUpBean.dto.postcode}" maxlength="5" />
+                            <h:inputText value="#{provisionTVPlusExtraBean.dto.postcode}" maxlength="5" />
                             
                             <h:outputText value="${msg['es.gossan.provision.tvplus.ciudad']}"/>
-                            <h:inputText value="#{provisionTVUpBean.dto.city}" maxlength="200" />
+                            <h:inputText value="#{provisionTVPlusExtraBean.dto.city}" maxlength="200" />
                             
                             <h:outputText value="${msg['es.gossan.provision.tvplus.mobile']}"/>
-                            <h:inputText value="#{provisionTVUpBean.dto.mobile}" maxlength="10" />
+                            <h:inputText value="#{provisionTVPlusExtraBean.dto.mobile}" maxlength="10" />
                             
                             <h:outputText value="${msg['es.gossan.provision.tvplus.mail']}"/>
-                            <h:inputText value="#{provisionTVUpBean.dto.email}" maxlength="300" />
+                            <h:inputText value="#{provisionTVPlusExtraBean.dto.email}" maxlength="300" />
                             
                             <h:outputText value="${msg['es.gossan.provision.tvplus.plan']}"/>
-                            <p:selectOneMenu value="#{provisionTVUpBean.dto.plan}">
-                            	<f:selectItems value="#{provisionTVUpBean.planes}" var="item" itemLabel="#{item.name}" itemValue="#{item.code}" />
+                            <p:selectOneMenu value="#{provisionTVPlusExtraBean.dto.plan}">
+                            	<f:selectItems value="#{provisionTVPlusExtraBean.planes}" var="item" itemLabel="#{item.name}" itemValue="#{item.code}" />
                             </p:selectOneMenu>
                             
-                            <h:outputText value="${msg['es.gossan.provision.tvplus.estado']}" rendered="#{not empty provisionTVUpBean.estados}"/>
-                            <p:selectOneMenu value="#{provisionTVUpBean.dto.status}" rendered="#{not empty provisionTVUpBean.estados}">
-                                <f:selectItems value="#{provisionTVUpBean.estados}" />
+                            <h:outputText value="${msg['es.gossan.provision.tvplus.estado']}" rendered="#{not empty provisionTVPlusExtraBean.estados}"/>
+                            <p:selectOneMenu value="#{provisionTVPlusExtraBean.dto.status}" rendered="#{not empty provisionTVPlusExtraBean.estados}">
+                                <f:selectItems value="#{provisionTVPlusExtraBean.estados}" />
                             </p:selectOneMenu>
                             
                             <h:outputText value="${msg['es.gossan.provision.tvplus.fbaja']}"/>
-                            <p:calendar  value="#{provisionTVUpBean.fecBaja}"  
+                            <p:calendar  value="#{provisionTVPlusExtraBean.fecBaja}"  
                             				locale="#{localeManager.language}"  showOn="button" pattern="dd/MM/yyyy" styleClass="ancho_fecha_100" />
 
                             
@@ -75,10 +75,10 @@
 
                 </h:panelGroup>
                        <h:panelGroup styleClass="botonera" layout="block" > 
-                       		<p:commandButton action="#{provisionTVUpBean.guardar}"  icon="ui-icon-disk"
+                       		<p:commandButton action="#{provisionTVPlusExtraBean.guardar}"  icon="ui-icon-disk"
                             	value="${msg['es.gossan.core.generic.button.save']}" />
                             	
-                    		<p:commandButton action="#{provisionTVUpBean.volver}"  icon="ui-icon-arrow-1-w"
+                    		<p:commandButton action="#{provisionTVPlusExtraBean.volver}"  icon="ui-icon-arrow-1-w"
                             	value="${msg['es.gossan.core.generic.button.back']}" />                            
                        </h:panelGroup>
             </h:form>
