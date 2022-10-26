@@ -295,6 +295,7 @@
         <property name="restKrillBusiness"                  ref="restKrillBusiness" />
         <property name="penalizacionAbonadoCCBusiness"      ref="penalizacionAbonadoCCBusiness" />
         <property name="tvPlusBusiness"                     ref="tvPlusBusiness" />
+        <property name="tvUpBusiness"                       ref="tvUpBusiness" />
         <property name="masMovilBusiness"                   ref="masMovilBusiness" />
         <property name="deleteAteneaSubscriberBusiness"     ref="deleteAteneaSubscriberBusiness" />
         <property name="provisionStatus"                    ref="provisionStatus" />
@@ -1736,6 +1737,15 @@
     
     <bean class="es.gossan.gosbilling.integracion.tvplus.bean.ProvisionTVPlusBean" id="provisionTVPlusBean" init-method="init" scope="view">
        <property name="tvPlusBusiness"              ref="tvPlusBusiness"/>
+       <property name="abonadosCCBusiness"          ref="abonadosCCBusiness"/>
+       <property name="clienteCCBusiness"              ref="clienteCCBusiness"/>
+       <property name="abonadoServicioCCBusiness"      ref="abonadoServicioCCBusiness"/>
+       <property name="paqueteServicioMKBusiness"      ref="paqueteServicioMKBusiness"/>
+       <property name="abonadoAtributoCCBusiness"      ref="abonadoAtributoCCBusiness"/>
+    </bean>
+    
+    <bean class="es.gossan.gosbilling.integracion.tvplus.bean.ProvisionTVPlusBean" id="provisionTVUpBean" init-method="init" scope="view">
+       <property name="tvPlusBusiness"              ref="tvUpBusiness"/>
        <property name="abonadosCCBusiness"          ref="abonadosCCBusiness"/>
        <property name="clienteCCBusiness"              ref="clienteCCBusiness"/>
        <property name="abonadoServicioCCBusiness"      ref="abonadoServicioCCBusiness"/>

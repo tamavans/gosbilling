@@ -42,6 +42,9 @@ public class TVPlusBusiness implements ITVPlusBusiness {
     private static final Logger logger = Logger.getLogger(TVPlusBusiness.class);
     private static final Map<String, String> manageToken = new ConcurrentHashMap<>(1);
 
+    protected FinalParamGSEnum tvPlusUsr = FinalParamGSEnum.TVPLUS_USR;
+    protected FinalParamGSEnum tvPlusPwd = FinalParamGSEnum.TVPLUS_PWD;
+
     private IParamGSBusiness paramGSBusiness;
     private String urlBase;
 
@@ -75,7 +78,7 @@ public class TVPlusBusiness implements ITVPlusBusiness {
         String token = null;
         GosUser gsuser = JSFUtils.instance.getUser();
         if (gsuser != null) {
-            token = manageToken.get(gsuser.getSessionProfile().name());
+            token = manageToken.get(String.format("%s_%s", tvPlusUsr.name(), gsuser.getSessionProfile().name()));
             if (StringUtils.isBlank(token) || forceNew) {
                 try {
                     ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.TVPLUS_URL);
@@ -83,11 +86,11 @@ public class TVPlusBusiness implements ITVPlusBusiness {
                         String urlService = param.getValor();
                         String username = null;
                         String passwd = null;
-                        param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.TVPLUS_USR);
+                        param = paramGSBusiness.obtenerParametro(tvPlusUsr);
                         if (param != null) {
                             username = param.getValor();
                         }
-                        param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.TVPLUS_PWD);
+                        param = paramGSBusiness.obtenerParametro(tvPlusPwd);
                         if (param != null) {
                             passwd = param.getValor();
                         }
@@ -109,7 +112,7 @@ public class TVPlusBusiness implements ITVPlusBusiness {
                             LoginTVPlusDTO ldto = omap.readValue(response.getEntity().getContent(), new TypeReference<LoginTVPlusDTO>() {
                             });
                             if (ldto != null && !StringUtils.isBlank(ldto.getToken())) {
-                                manageToken.put(gsuser.getSessionProfile().name(), ldto.getToken());
+                                manageToken.put(String.format("%s_%s", tvPlusUsr.name(), gsuser.getSessionProfile().name()), ldto.getToken());
                                 token = ldto.getToken();
                             }
                         }
@@ -221,7 +224,8 @@ public class TVPlusBusiness implements ITVPlusBusiness {
                     return omap.readValue(response.getEntity().getContent(), new TypeReference<UserTVPlusReadDTO>() {
                     });
                 } else {
-                    if (response.getStatusLine().getStatusCode() == HttpStatus.SC_NOT_FOUND) {
+                    if (response.getStatusLine().getStatusCode() == HttpStatus.SC_NOT_FOUND
+                            || response.getStatusLine().getStatusCode() == HttpStatus.SC_FORBIDDEN) {
                         return null;
                     }
                     throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),

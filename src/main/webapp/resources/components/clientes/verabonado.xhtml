@@ -356,11 +356,29 @@
                             <i class="ui-icon ui-icon-circle-close" title=""></i>
                         </h:panelGroup> 
                         <h:panelGroup layout="block" style="float: left; margin-left: 5px;" >
-                            <h:outputText value=" TVUp " /> 
+                            <h:outputText value=" Tivify " /> 
                         </h:panelGroup>
                         <h:panelGroup layout="block" style="float: left; margin-left: 5px;" rendered="#{cc.attrs.bean.existeTVPlus}" >
                                  <h:outputText value=" #{cc.attrs.bean.tvPlus}"/>
                                  <h:outputText value=" - #{cc.attrs.bean.tvPlusStatus}" rendered="#{not empty cc.attrs.bean.tvPlusStatus}"/>
+                        </h:panelGroup> 
+                    </p:column>
+                </p:row>
+                
+                <p:row rendered="#{cc.attrs.bean.activoTVPlus}">
+                    <p:column colspan="2">
+                        <h:panelGroup layout="block" style="float: left; margin-top: 2px" rendered="#{cc.attrs.bean.existeTVUp}" >
+                            <i class="ui-icon ui-icon-circle-check" title=""></i>
+                        </h:panelGroup>
+                        <h:panelGroup layout="block" style="float: left; margin-top: 2px" rendered="#{not cc.attrs.bean.existeTVUp}" >
+                            <i class="ui-icon ui-icon-circle-close" title=""></i>
+                        </h:panelGroup> 
+                        <h:panelGroup layout="block" style="float: left; margin-left: 5px;" >
+                            <h:outputText value=" TVUp " /> 
+                        </h:panelGroup>
+                        <h:panelGroup layout="block" style="float: left; margin-left: 5px;" rendered="#{cc.attrs.bean.existeTVUp}" >
+                                 <h:outputText value=" #{cc.attrs.bean.tvUp}"/>
+                                 <h:outputText value=" - #{cc.attrs.bean.tvUpStatus}" rendered="#{not empty cc.attrs.bean.tvUpStatus}"/>
                         </h:panelGroup> 
                     </p:column>
                 </p:row>
@@ -972,6 +990,12 @@
                     </p:menuitem>
                     
                     <p:menuitem value="TVUp"  action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"
+                        rendered="#{sec:areAllGranted('TVUP') and cc.attrs.bean.activoTVPlus }"
+                        update="#{cc.attrs.updateGeneral}" >
+                        <f:attribute name="doAction" value="PROVISION_TVUP"/>
+                    </p:menuitem>
+                    
+                    <p:menuitem value="Tivify"  action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"
                         rendered="#{sec:areAllGranted('TVUP') and cc.attrs.bean.activoTVPlus }"
                         update="#{cc.attrs.updateGeneral}" >
                         <f:attribute name="doAction" value="PROVISION_TVPLUS"/>

@@ -1389,6 +1389,10 @@
         <property name="paramGSBusiness" ref="paramGSBusiness" />
     </bean>
     
+    <bean id="tvUpBusiness" class="es.gossan.gosbilling.integracion.tvplus.business.TVUpBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="paramGSBusiness" ref="paramGSBusiness" />
+    </bean>
     
     <bean id="sistemasProvisionPRBusiness" class="es.gossan.gosbilling.provision.pr.business.SistemasProvisionPRBusiness" 
              scope="prototype" init-method="init"> 

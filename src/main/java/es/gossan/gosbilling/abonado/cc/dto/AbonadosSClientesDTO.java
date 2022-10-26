@@ -68,6 +68,12 @@ public class AbonadosSClientesDTO extends AbonadosCCDTO {
     private Boolean existeTVPlus;
     private Boolean activoTVPlus;
 
+    private String idTvUp;
+    private String tvUp;
+    private String tvUpStatus;
+    private Boolean existeTVUp;
+    private Boolean activoTVUp;
+
     private GPONONTDTO ontCalix;
     private KrillCPEDTO ontKrill;
 
@@ -493,6 +499,46 @@ public class AbonadosSClientesDTO extends AbonadosCCDTO {
 
     public void setTvPlusStatus(String tvPlusStatus) {
         this.tvPlusStatus = tvPlusStatus;
+    }
+
+    public String getIdTvUp() {
+        return idTvUp;
+    }
+
+    public void setIdTvUp(String idTvUp) {
+        this.idTvUp = idTvUp;
+    }
+
+    public String getTvUp() {
+        return tvUp;
+    }
+
+    public void setTvUp(String tvUp) {
+        this.tvUp = tvUp;
+    }
+
+    public String getTvUpStatus() {
+        return tvUpStatus;
+    }
+
+    public void setTvUpStatus(String tvUpStatus) {
+        this.tvUpStatus = tvUpStatus;
+    }
+
+    public Boolean getExisteTVUp() {
+        return existeTVUp;
+    }
+
+    public void setExisteTVUp(Boolean existeTVUp) {
+        this.existeTVUp = existeTVUp;
+    }
+
+    public Boolean getActivoTVUp() {
+        return activoTVUp;
+    }
+
+    public void setActivoTVUp(Boolean activoTVUp) {
+        this.activoTVUp = activoTVUp;
     }
 
     public boolean isActiveMasMovil() {

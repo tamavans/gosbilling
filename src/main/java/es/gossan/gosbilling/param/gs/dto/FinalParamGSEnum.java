@@ -1019,6 +1019,10 @@ public enum FinalParamGSEnum {
 
     TVPLUS_PKGS("TVPLUS_PKGS"),
 
+    TVUP_USR("TVUP_USR"),
+
+    TVUP_PWD("TVUP_PWD"),
+
     BE_PWD("BE_PWD"),
 
     BE_URL("BE_URL"),
