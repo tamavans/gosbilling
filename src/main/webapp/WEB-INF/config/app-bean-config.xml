@@ -1958,4 +1958,8 @@
     <bean class="es.gossan.gosbilling.abonado.cc.bean.GolixVoipBean" id="golixVoipBean" init-method="init" scope="view">
 		<property name="golixBusiness"					ref="golixBusiness" />
     </bean>
+    
+    <bean class="es.gossan.gosbilling.ge.bean.ManagerMotivoOperacionBean" id="managerMotivoOperacionBean" init-method="init" scope="view">
+		<property name="motivosOperGEBusiness"			ref="motivosOperGEBusiness" />
+    </bean>
 </beans>

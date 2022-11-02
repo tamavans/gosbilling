@@ -217,6 +217,25 @@
 					            rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}"/>
 				</p:submenu>
 				<!--
+					SUBMENÚ ABONADOS
+				-->
+				<p:submenu label="${msg['es.gossan.menu.param.abonado']}"
+				           rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}">
+					<p:menuitem value="${msg['es.gossan.menu.param.manager.techno']}"
+					            action="/user/param/manager-techno?faces-redirect=true"
+					            rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}"/>
+					<p:separator/>
+					<p:menuitem value="${msg['es.gossan.menu.param.abonado.motivos.baja']}"
+					            action="MENU_MANAGER_GE_MOTIVO_OPERACION_BAJA_ABONADO"
+					            rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}"/>
+					<p:menuitem value="${msg['es.gossan.menu.param.abonado.motivos.rehabitacion']}"
+					            action="MENU_MANAGER_GE_MOTIVO_OPERACION_HABILITAR_ABONADO" 
+					            rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}"/>
+					<p:menuitem value="${msg['es.gossan.menu.param.abonado.motivos.suspension']}"
+					            action="MENU_MANAGER_GE_MOTIVO_OPERACION_ALTA_SUSPENSION"
+					            rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}" />
+				</p:submenu>
+				<!--
 					SUBMENÚ INCIDENCIAS
 				-->
 				<p:submenu label="${msg['es.gossan.menu.param.incidences']}"
@@ -328,9 +347,6 @@
 				</p:submenu>
 				<p:menuitem value="${msg['es.gossan.menu.param.manager.product']}"
 				            action="/user/param/manager-product?faces-redirect=true"
-				            rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}"/>
-				<p:menuitem value="${msg['es.gossan.menu.param.manager.techno']}"
-				            action="/user/param/manager-techno?faces-redirect=true"
 				            rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}"/>
 				<p:menuitem value="${msg['es.gossan.menu.param.manager_ptarif_dtarif_servicios']}"
 				            action="/user/tarificacion/manager-ptarif-dtarif-servicios?faces-redirect=true"
@@ -666,6 +682,25 @@
 						            rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}"/>
 					</p:submenu>
 					<!--
+						SUBMENÚ ABONADOS
+					-->
+					<p:submenu label="${msg['es.gossan.menu.param.abonado']}"
+					           rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}">
+						<p:menuitem value="${msg['es.gossan.menu.param.manager.techno']}"
+						            action="/user/param/manager-techno?faces-redirect=true"
+						            rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}"/>
+						<p:separator/>
+						<p:menuitem value="${msg['es.gossan.menu.param.abonado.motivos.baja']}"
+						            action="MENU_MANAGER_GE_MOTIVO_OPERACION_BAJA_ABONADO"
+						            rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}"/>
+						<p:menuitem value="${msg['es.gossan.menu.param.abonado.motivos.rehabitacion']}"
+						            action="MENU_MANAGER_GE_MOTIVO_OPERACION_HABILITAR_ABONADO" 
+						            rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}"/>
+						<p:menuitem value="${msg['es.gossan.menu.param.abonado.motivos.suspension']}"
+						            action="MENU_MANAGER_GE_MOTIVO_OPERACION_ALTA_SUSPENSION"
+						            rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}" />
+					</p:submenu>
+					<!--
 						SUBMENÚ INCIDENCIAS
 					-->
 					<p:submenu label="${msg['es.gossan.menu.param.incidences']}"
@@ -777,9 +812,6 @@
 					</p:submenu>
 					<p:menuitem value="${msg['es.gossan.menu.param.manager.product']}"
 					            action="/user/param/manager-product?faces-redirect=true"
-					            rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}"/>
-					<p:menuitem value="${msg['es.gossan.menu.param.manager.techno']}"
-					            action="/user/param/manager-techno?faces-redirect=true"
 					            rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}"/>
 					<p:menuitem value="${msg['es.gossan.menu.param.manager_ptarif_dtarif_servicios']}"
 					            action="/user/tarificacion/manager-ptarif-dtarif-servicios?faces-redirect=true"

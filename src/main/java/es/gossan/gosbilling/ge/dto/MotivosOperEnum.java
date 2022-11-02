@@ -1,13 +1,11 @@
 package es.gossan.gosbilling.ge.dto;
 
-/**
- * Codigo de la operacion (1-baja, 2-rehabilitacion)
- * 
- * @author jmsanchezmartagon
- * 
- */
 public enum MotivosOperEnum {
-    BAJA_ABONADO(1l), REHABILITAR_ABONADO(2l);
+    BAJA_ABONADO(1l),
+
+    REHABILITAR_ABONADO(2l),
+
+    ALTA_SUSPENSION(3l);
 
     private long valor;
 
@@ -17,5 +15,13 @@ public enum MotivosOperEnum {
 
     public long getValor() {
         return this.valor;
+    }
+
+    public static MotivosOperEnum fromValue(long value) {
+        for (MotivosOperEnum item : MotivosOperEnum.values()) {
+            if (item.getValor() == value)
+                return item;
+        }
+        return null;
     }
 }

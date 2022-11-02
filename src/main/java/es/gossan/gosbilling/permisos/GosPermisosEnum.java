@@ -440,7 +440,11 @@ public enum GosPermisosEnum {
 
     PROVISION_ATENEA("Permite mostrar las pantallas de integraion con Atenea", "CLIENTES"),
 
-    EDITAR_ABONADO_ATENEA("Permite editar un abonado de ATENEA", "ABONADO");
+    EDITAR_ABONADO_ATENEA("Permite editar un abonado de ATENEA", "ABONADO"),
+
+    GESTION_MOTIVOS_OPERACION("Permite gestionar los motivos de operación de los abonados", "PARAMETRIZACION"),
+
+    ;
 
     private String descripcion;
     private String tipo;

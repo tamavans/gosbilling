@@ -1,0 +1,151 @@
+<ui:composition template="../../layout/template-view.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:sec="http://www.springframework.org/security/tags">
+	<!-- Contenido principal -->
+	<ui:define name="centro">
+		<div class="contenido_principal">
+			<h2>#{managerMotivoOperacionBean.title}</h2>
+			<p:growl id="growl"
+			         showDetail="true"
+			         life="6000"
+			         showSummary="false"/>
+			<h:panelGroup layout="block">
+				<h:form id="formulario">
+					<h:panelGroup layout="block"
+					              style="width: 100%;">
+						<p:panelGrid columns="2"
+						             cellpadding="10">
+							<f:facet name="header">
+								<f:subview rendered="#{managerMotivoOperacionBean.motivoOperacion.id == null}">
+									#{msg['es.gossan.core.generic.form.create']} 
+								</f:subview>
+								<f:subview rendered="#{managerMotivoOperacionBean.motivoOperacion.id != null}">
+									#{msg['es.gossan.core.generic.form.update']} 
+								</f:subview>
+							</f:facet>
+							<h:outputLabel for="fieldName"
+							               value="#{msg['es.gossan.gosbilling.ge.motivos.operacion.field.motivo']}"
+							               styleClass="campo_obligatorio" />
+							<p:inputText id="fieldName"
+							             value="#{managerMotivoOperacionBean.motivoOperacion.name}"
+							             maxlength="100" />
+							<h:outputLabel for="fieldVisible"
+							               value="#{msg['es.gossan.gosbilling.ge.motivos.operacion.field.visible']}"
+							               styleClass="campo_obligatorio" />
+							<p:selectBooleanButton id="fieldVisible" 
+							                       value="#{managerMotivoOperacionBean.motivoOperacion.visible}" 
+							                       onLabel="${msg['es.gossan.core.generic.si']}"
+							                       offLabel="${msg['es.gossan.core.generic.no']}" 
+							                       onIcon="ui-icon-check"
+							                       offIcon="ui-icon-close">
+							</p:selectBooleanButton>
+							<f:facet name="footer">
+								<p:commandButton value="#{msg['es.gossan.core.generic.search.clean']}"
+								                 actionListener="#{managerMotivoOperacionBean.clean}"
+								                 icon="ui-icon-check"
+								                 process="@this"
+								                 update="@form"
+								                 immediate="true"/>
+								<p:commandButton value="#{msg['es.gossan.core.generic.button.save']}"
+								                 actionListener="#{managerMotivoOperacionBean.guardar}"
+								                 process="@form"
+								                 update=":messages, :growl, :formulario, :formDataTable"
+								                 icon="ui-icon-plus"
+								                 oncomplete="PF('listItem').filter();"/>
+							</f:facet>
+						</p:panelGrid>
+					</h:panelGroup>
+				</h:form>
+				<h:form>
+					<h:panelGroup layout="block"
+					              style="width:100%; clear:both;"
+					              class="separartor_10">
+						<p:ajaxStatus style="width:28px;height:28px;">
+							<f:facet name="start">
+								<h:graphicImage value="/img/ajax-loader.gif"/>
+							</f:facet>
+							<f:facet name="complete">
+								<h:outputText value=""/>
+							</f:facet>
+						</p:ajaxStatus>
+					</h:panelGroup>
+				</h:form>
+				<h:form id="formDataTable">
+					<h:panelGroup layout="block"
+					              style="width:100%; clear:both;"
+					              class="separartor_10">
+						<p:dataTable id="dataTable"
+						             widgetVar="listItem"
+						             value="#{managerMotivoOperacionBean.listMotivoOperacion}"
+						             var="item"
+						             rowKey="#{item.id}"
+						             emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"
+						             selectionMode="single"
+						             selection="#{managerMotivoOperacionBean.motivoOperacionSelected}"
+						             paginator="true"
+						             rows="20"
+						             paginatorPosition="bottom"
+						             paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+						             currentPageReportTemplate="{currentPage}/{totalPages}"
+						             rowsPerPageTemplate="10,20,30,40,50">
+							<p:ajax event="filter" ignoreAutoUpdate="true" /> <!-- Evita que se oculte el growl al aplicar el filtro a la tabla -->
+							<p:column headerText="${msg['es.gossan.gosbilling.ge.motivos.operacion.field.motivo']}"
+							          filterBy="#{item.name}"
+							          sortBy="#{item.name}"
+							          filterMatchMode="contains">
+								<h:outputText value="#{item.name}"/>
+							</p:column>
+							<p:column headerText="${msg['es.gossan.gosbilling.ge.motivos.operacion.field.visible']}"
+							          filterBy="#{item.visible}"
+							          sortBy="#{item.visible}"
+							          filterMatchMode="exact">
+								<f:facet name="filter">
+									<p:selectOneMenu onchange="PF('listItem').filter()"
+									                 styleClass="ui-custom-filter">
+										<f:selectItem itemLabel=""
+										              itemValue="#{null}"
+										              noSelectionOption="true" />
+										<f:selectItem itemLabel="${msg['es.gossan.core.generic.si']}"
+										              itemValue="#{true}" />
+										<f:selectItem itemLabel="${msg['es.gossan.core.generic.no']}"
+										              itemValue="#{false}" />
+									</p:selectOneMenu>
+								</f:facet>
+								<h:outputText value="#{item.visible}" converter="es.gossan.converter.booleano"/>
+							</p:column>
+						</p:dataTable>
+					</h:panelGroup>
+					<p:contextMenu for="dataTable">
+						<p:menuitem value="${msg['es.gossan.gosbilling.manager.command.modify']}"
+						            icon="ui-icon-pencil"
+						            actionListener="#{managerMotivoOperacionBean.prepareModify}"
+						            update=":formulario" />
+						<p:menuitem value="${msg['es.gossan.gosbilling.manager.command.delete']}"
+						            icon="ui-icon-trash"
+						            onclick="PF('confirmDialogEliminar').show()"
+						            process="@form" />
+					</p:contextMenu>
+					<p:confirmDialog message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
+					                 header="${msg['es.gossan.core.generic.panel.confirmation.title']}"
+					                 severity="alert"
+					                 widgetVar="confirmDialogEliminar">
+						<p:commandButton id="confirm"
+						                 value="${msg['es.gossan.core.generic.si']}"
+						                 update=":messages, :growl, :formDataTable"
+						                 oncomplete="PF('confirmDialogEliminar').hide(); PF('listItem').filter();"
+						                 actionListener="#{managerMotivoOperacionBean.eliminar}"/>
+						<p:commandButton id="decline"
+						                 value="${msg['es.gossan.core.generic.no']}"
+						                 onclick="PF('confirmDialogEliminar').hide()"
+						                 type="button"
+										 update=":formDataTable"/>
+					</p:confirmDialog>
+				</h:form>
+			</h:panelGroup>
+		</div>
+	</ui:define>
+</ui:composition>

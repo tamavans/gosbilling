@@ -199,7 +199,36 @@
             <to-view-id>/user/profile-user.xhtml</to-view-id>
             <redirect />
         </navigation-case>
-        
+        <navigation-case>
+            <from-outcome>MENU_MANAGER_GE_MOTIVO_OPERACION_BAJA_ABONADO</from-outcome>
+            <to-view-id>/user/param/manager-ge-motivo-operacion.xhtml</to-view-id>
+            <redirect include-view-params="true">
+               <view-param>
+                  <name>cod_operacion</name>
+                  <value>1</value>
+               </view-param>
+            </redirect>
+        </navigation-case>
+        <navigation-case>
+            <from-outcome>MENU_MANAGER_GE_MOTIVO_OPERACION_HABILITAR_ABONADO</from-outcome>
+            <to-view-id>/user/param/manager-ge-motivo-operacion.xhtml</to-view-id>
+            <redirect include-view-params="true">
+               <view-param>
+                  <name>cod_operacion</name>
+                  <value>2</value>
+               </view-param>
+            </redirect>
+        </navigation-case>
+        <navigation-case>
+            <from-outcome>MENU_MANAGER_GE_MOTIVO_OPERACION_ALTA_SUSPENSION</from-outcome>
+            <to-view-id>/user/param/manager-ge-motivo-operacion.xhtml</to-view-id>
+            <redirect include-view-params="true">
+               <view-param>
+                  <name>cod_operacion</name>
+                  <value>3</value>
+               </view-param>
+            </redirect>
+        </navigation-case>
     </navigation-rule>
 
     <!-- Index

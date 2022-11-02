@@ -1809,4 +1809,8 @@ public final class FinalKeyPropertiesEnum {
     public static final String MESSAGES_PROVISION_GOLIX_MENU_CONFIRMAR_RESERVA_VALIDACION_NO_MISMA_CONFIGURACION_PROXI_ABONADOS_TELEFONIA = "es.gossan.gosbilling.cc.abonado.edit.provision.golix.menu.confirmarReserva.validacion.noMismaConfiguracionProxiAbonadosTelefonia";
     public static final String MESSAGES_PROVISION_GOLIX_MENU_CONFIRMAR_RESERVA_VALIDACION_IDENTIFICADOR_ABONADO_NO_NUMERO_TELEFONO = "es.gossan.gosbilling.cc.abonado.edit.provision.golix.menu.confirmarReserva.validacion.identificadorAbonadoNoNumeroTelefono";
 
+    public static final String MESSAGE_GE_MOTIVOS_OPERACION_FIELD_OPERACION = "es.gossan.gosbilling.ge.motivos.operacion.field.operacion";
+    public static final String MESSAGE_GE_MOTIVOS_OPERACION_FIELD_MOTIVO = "es.gossan.gosbilling.ge.motivos.operacion.field.motivo";
+    public static final String MESSAGE_GE_MOTIVOS_OPERACION_FIELD_VISIBLE = "es.gossan.gosbilling.ge.motivos.operacion.field.visible";
+    public static final String MESSAGE_GE_MOTIVOS_OPERACION_MANAGER_TITLE = "es.gossan.gosbilling.ge.motivos.operacion.manager.title_";
 }
