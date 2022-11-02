@@ -30,7 +30,7 @@ public class MotivosOperGEDTO extends BasicDTO {
 
     public Long getCodOperacion() {
         if (operacion != null) {
-            return operacion.getValor();
+            return operacion.getValue();
         } else {
             return null;
         }

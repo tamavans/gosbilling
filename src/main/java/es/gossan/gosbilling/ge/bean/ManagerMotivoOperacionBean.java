@@ -48,7 +48,7 @@ public class ManagerMotivoOperacionBean extends BasicBean {
 
                 if (operacion != null) {
                     title = UtilsMessagesEnum.instance
-                            .getMessage(FinalKeyPropertiesEnum.MESSAGE_GE_MOTIVOS_OPERACION_MANAGER_TITLE + operacion.getValor());
+                            .getMessage(FinalKeyPropertiesEnum.MESSAGE_GE_MOTIVOS_OPERACION_MANAGER_TITLE + operacion.getValue());
 
                     clean();
                     cargarListMotivoOperacion();

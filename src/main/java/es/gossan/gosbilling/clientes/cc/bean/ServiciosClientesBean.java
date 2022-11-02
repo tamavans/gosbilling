@@ -2832,7 +2832,7 @@ public class ServiciosClientesBean extends BasicBean {
         mostrarBajaAbonado = true;
         try {
             MotivosOperGEDTO filtro = new MotivosOperGEDTO();
-            filtro.setCodOperacion(MotivosOperEnum.BAJA_ABONADO.getValor()); // BAJA
+            filtro.setCodOperacion(MotivosOperEnum.BAJA_ABONADO.getValue()); // BAJA
             motivos = UtilsEnum.instance.parser2SelectItem(motivosOperGEBusiness.find(filtro));
             observaciones = null;
             this.abonado = abonado;
@@ -3356,7 +3356,7 @@ public class ServiciosClientesBean extends BasicBean {
         try {
             this.abonado = abonado;
             MotivosOperGEDTO filtro = new MotivosOperGEDTO();
-            filtro.setCodOperacion(MotivosOperEnum.REHABILITAR_ABONADO.getValor()); // BAJA
+            filtro.setCodOperacion(MotivosOperEnum.REHABILITAR_ABONADO.getValue()); // BAJA
             motivos = UtilsEnum.instance.parser2SelectItem(motivosOperGEBusiness.find(filtro));
             facturarAlta = Boolean.FALSE;
             observaciones = null;

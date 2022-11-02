@@ -7,19 +7,19 @@ public enum MotivosOperEnum {
 
     ALTA_SUSPENSION(3l);
 
-    private long valor;
+    private long value;
 
-    private MotivosOperEnum(long valor) {
-        this.valor = valor;
+    private MotivosOperEnum(long value) {
+        this.value = value;
     }
 
-    public long getValor() {
-        return this.valor;
+    public long getValue() {
+        return this.value;
     }
 
     public static MotivosOperEnum fromValue(long value) {
         for (MotivosOperEnum item : MotivosOperEnum.values()) {
-            if (item.getValor() == value)
+            if (item.getValue() == value)
                 return item;
         }
         return null;
