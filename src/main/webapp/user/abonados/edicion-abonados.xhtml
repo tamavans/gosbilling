@@ -252,10 +252,9 @@
 							            id="dateAbonadoUpdate"
 							            showOn="button"
 							            pattern="dd/MM/yyyy"
-							            rendered="#{not sec:areAnyGranted('ALTA_ABONADO_SIN_INSTALAR,EDITAR_ABONADO_SIN_INSTALAR') and not editarAbonado.readOnly
-                                    and not editarAbonado.bloquearFechaInstall }"/>
+							            rendered="#{not (sec:areAnyGranted('ALTA_ABONADO_SIN_INSTALAR,EDITAR_ABONADO_SIN_INSTALAR') or editarAbonado.readOnly or editarAbonado.bloquearFechaInstall or editarAbonado.dto.fecBaja != null) }"/>
 							<h:outputText value="#{editarAbonado.dto.fecInstalacion}"
-							              rendered="#{sec:areAnyGranted('ALTA_ABONADO_SIN_INSTALAR,EDITAR_ABONADO_SIN_INSTALAR') or editarAbonado.readOnly or editarAbonado.bloquearFechaInstall }">
+							              rendered="#{sec:areAnyGranted('ALTA_ABONADO_SIN_INSTALAR,EDITAR_ABONADO_SIN_INSTALAR') or editarAbonado.readOnly or editarAbonado.bloquearFechaInstall or editarAbonado.dto.fecBaja != null }">
 								<f:convertDateTime pattern="dd/MM/yyyy"/>
 							</h:outputText>
 							<h:outputText value="${msg['es.gossan.gosbilling.cc.abonado.edit.instal.field.direccion']}"/>

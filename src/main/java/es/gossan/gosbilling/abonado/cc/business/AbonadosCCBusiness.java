@@ -274,7 +274,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         }
     }
 
-    private void validar(AbonadosCCDTO dto) throws RuleException, BusinessException {
+    private void validar(AbonadosCCDTO dto, AbonadosCCDTO original) throws RuleException, BusinessException {
         dto.setTxtTerminal(StringUtils.trim(dto.getTxtTerminal()));
         if (existeTxtTerminal(dto)) {
             throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_VALIDAR_TXT_TERMINAL));
@@ -284,13 +284,17 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                 && (dto.getCodComercial() == null || dto.getCodComercial() <= 0)) {
             throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_VALIDAR_COMERCIAL));
         }
+
+        if (original != null && original.getFecBaja() != null && dto.getFecInstalacion() != null) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "No se puede instalar un abonado si está en baja");
+        }
     }
 
     @Override
     protected void beforeCreate(AbonadosCCDTO dto) throws RuleException, BusinessException {
         super.beforeCreate(dto);
 
-        validar(dto);
+        validar(dto, null);
 
         contextoValidacion.obtenerValidadorAbonado().validar(dto);
 
@@ -675,12 +679,18 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     private void beforeModify(AbonadosCCDTO dto, AbonadosCCDTO original) throws RuleException, BusinessException {
         super.beforeModify(dto);
 
-        validar(dto);
+        validar(dto, original);
 
         contextoValidacion.obtenerValidadorAbonado().validar(dto);
 
         ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DESC_TARIF_COMPATIBLE);
         dto.setModoCompatibilidad(param != null && !StringUtils.isBlank(param.getValor()) && "1".equalsIgnoreCase(param.getValor().trim()));
+
+        // Si un abonado está en baja no es posible instalarlo
+        if (original.getFecBaja() != null)
+            dto.setFecInstalacion(original.getFecInstalacion());
+        else
+            dto.setFecInstalacion(UtilsEnum.instance.limpiarFecha(dto.getFecInstalacion()));
 
         Date fecDesde = dto.getFecDesde();
         if (dto.getFecInstalacion() != null && UtilsEnum.instance.compararFechas(dto.getFecInstalacion(), dto.getFecDesde()) < 0) {
