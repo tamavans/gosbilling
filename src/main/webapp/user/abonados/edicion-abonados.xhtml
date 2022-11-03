@@ -1,636 +1,759 @@
-<ui:composition template="../../layout/template-view.xhtml" xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets"
-    xmlns:f="http://java.sun.com/jsf/core" xmlns:h="http://java.sun.com/jsf/html" 
-    xmlns:p="http://primefaces.org/ui"
-    xmlns:c="http://java.sun.com/jsp/jstl/core" 
-    xmlns:sec="http://www.springframework.org/security/tags"
-    xmlns:gos="http://java.sun.com/jsf/composite/components/direcciones"
-    xmlns:goscli="http://java.sun.com/jsf/composite/components/clientes"
-    xmlns:gosabo="http://java.sun.com/jsf/composite/components/abonados">
-    
-      <!-- Contenido principal -->
-    <ui:define name="centro">
-        <div class="contenido_principal">
-            
-            <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
-            
-            <f:subview rendered="#{not empty editarAbonado.dto}">
-                <h2>${msg['es.gossan.gosbilling.cc.abonado.edit.title']}</h2>
-                <p>${msg['es.gossan.gosbilling.cc.abonado.edit.description']}</p>
-            </f:subview>
-            
-            <h:form id="formCU" rendered="#{not empty editarAbonado.dto}"> 
-                <h:panelGrid columns="2">
-                    <h:outputText value="${msg['es.gossan.gosbilling.cc.abonado.edit.field.cliente']}:" />
-                    <p:commandLink action="#{editarAbonado.redireccionEditarCliente}" immediate="true" rendered="#{sec:areAnyGranted('CONSULTA_CLIENTE')}">
-                        <h:outputText value="#{editarAbonado.cliente.id} - #{editarAbonado.cliente.txtNombre} #{editarAbonado.cliente.txtApellido} #{editarAbonado.cliente.txtLastApellido} " />
-                    </p:commandLink>
-                    <h:panelGroup layout="block" rendered="#{not sec:areAnyGranted('CONSULTA_CLIENTE')}">
-                        <h:outputText value="#{editarAbonado.cliente.id} - #{editarAbonado.cliente.txtNombre} #{editarAbonado.cliente.txtApellido} #{editarAbonado.cliente.txtLastApellido} " />
-                    </h:panelGroup>
-                </h:panelGrid>
-                <h:panelGrid columns="2" rendered="#{editarAbonado.father != null}">
-                    <h:outputText value="${msg['es.gossan.gosbilling.cc.abonado.edit.abono.field.father']}:" />
-                    <p:commandLink action="#{'/user/abonados/edicion-abonados?faces-redirect=true&amp;id='.concat(editarAbonado.father.id)}" immediate="true" >
-                        <h:outputText value="#{editarAbonado.father.txtTerminal}" />
-                    </p:commandLink>
-                </h:panelGrid>
-                
-                <h:panelGrid columns="4" style="width: 100%;" 
-                    rendered="#{ not editarAbonado.readOnly and editarAbonado.showHistoryBtn}">
-                    <p:outputLabel for="dateAbonadoUpdate" value="${msg['es.gossan.gosbilling.cc.abonado.edit.field.fecha.operaciones']}"/>
-                    <!-- pendiente de confirmacion pudiera ser cualqueir otro campo --> 
-                    <p:calendar locale="#{localeManager.language}" value="#{editarAbonado.dto.fechaOperacion}" id="dateAbonadoUpdate" 
-                            showOn="button" pattern="dd/MM/yyyy" immediate="true">
-                    </p:calendar> 
-                    
-                    <p:outputLabel for="checkHistoricoAbonado" value="${msg['es.gossan.gosbilling.cc.abonado.edit.field.historico.abonado']}"/>
-                    <p:selectBooleanButton id="checkHistoricoAbonado" value="#{editarAbonado.dto.historico}" onLabel="${msg['es.gossan.core.generic.si']}" offLabel="${msg['es.gossan.core.generic.no']}" onIcon="ui-icon-check" offIcon="ui-icon-close">
-                        <p:ajax update=":abConsumoMinimoPopup" />
-                        <!-- USAMOS EL UPDATE PARA OBLIGAR EL ENVIO -->
-                    </p:selectBooleanButton>  
-                </h:panelGrid>
-                
-                 <p:accordionPanel multiple="true" id="tabAbonado" activeIndex="#{editarAbonado.indexSeccion}">  
-                <!-- p:tabView id="tabAbonado" -->  
-                    <p:tab id="pabonado" title="${msg['es.gossan.gosbilling.cc.abonado.edit.pestana.abono']}">
-                        <p:panelGrid style="width: 100%;" columns="2" id="pabdatagrid" columnClasses="ancho_150,">
-                            
-                             <h:outputText for="txtTerminal" value="${msg['es.gossan.gosbilling.cc.abonado.edit.abono.field.identificador']}"  styleClass="campo_obligatorio" />
-                             <h:panelGroup  id="idTerminalDiv" layout="block" rendered="#{not editarAbonado.readOnly}">
-                                <h:panelGroup layout="block" style="float:left">
-                                <p:inputText id="txtTerminal" required="false" value="#{editarAbonado.dto.txtTerminal}" styleClass="width_input_350"  label="${msg['es.gossan.gosbilling.cc.abonado.edit.abono.field.identificador']}"
-                                        disabled="#{editarAbonado.disableTxtTerminal}"
-                                        maxlength="100">
-                                        <p:ajax event="blur"
-                                                update=":growl, :messages, idTerminalDiv " 
-                                                listener="#{editarAbonado.validarTxtTerminal}"/>  
-                                        
-                                </p:inputText>
-                                
-                                <p:commandButton actionListener="#{editarAbonado.asociarTelefonoTerminal}" icon="ui-icon-search"
-                                        title="${msg['es.gossan.gosbilling.cc.abonado.edit.abono.field.asociar.telefono']}"
-                                        rendered="#{not empty editarAbonado.articutoTelefono}"
-                                        style="margin-left: 10px" 
-                                        update=":growl, :abAsociarTelefono" process="@this" />
-                                 <p:commandButton actionListener="#{editarAbonado.devincularTelefonoTerminal}" icon="ui-icon-scissors"
-                                        title="${msg['es.gossan.gosbilling.cc.abonado.edit.abono.field.desvincular.telefono']}"
-                                        rendered="#{not empty editarAbonado.articutoTelefono  and editarAbonado.disableTxtTerminal}"
-                                        style="margin-left: 10px" 
-                                        update=":growl, :formCU:tabAbonado:pabdatagrid" process="@this" />
-                                </h:panelGroup>
-                                             
-                                 <h:panelGroup rendered="#{not empty editarAbonado.terminalValido and not editarAbonado.terminalValido}">
-                                                     <h:panelGroup layout="block" style="float: left; margin-right: 10px; margin-left: 10px; margin-top: 6px;">
-                                                        <span class=" ui-icon ui-icon-circle-close" title="${msg['es.gossan.gosbilling.business.abonado.terminal']}"> </span>
-                                                     </h:panelGroup>
-                                                    <span class="alertTxt" style="display:block; padding-top: 5px;"> ${msg['es.gossan.gosbilling.business.abonado.terminal']} </span>
-                                 </h:panelGroup>
-                                            
-                                 <h:panelGroup rendered="#{not empty editarAbonado.terminalValido and editarAbonado.terminalValido}">
-                                                     <h:panelGroup layout="block" style="float: left; margin-right: 10px; margin-left: 10px; margin-top: 6px;">
-                                                        <span class=" ui-icon ui-icon-circle-check"> </span>
-                                                     </h:panelGroup>
-                                 </h:panelGroup>
-                                                        
-                             </h:panelGroup>
-                             <h:outputText value="#{editarAbonado.dto.txtTerminal}" rendered="#{editarAbonado.readOnly}" />
-                             
-                             <p:outputLabel for="txtAlias" value="${msg['es.gossan.gosbilling.cc.abonado.edit.abono.field.alias']}" />
-                             <p:inputText id="txtAlias" value="#{editarAbonado.dto.txtAlias}" styleClass="width_input_350" maxlength="100" 
-                                 rendered="#{not editarAbonado.readOnly}" />
-                             <h:outputText value="#{editarAbonado.dto.txtAlias}" 
-                                             rendered="#{editarAbonado.readOnly}" />
-                             
-                             <p:outputLabel for="cfciclo" value="${msg['es.gossan.gosbilling.cc.abonado.edit.abono.field.ciclo']}" />
-                             <p:selectOneMenu id="cfciclo" value="#{editarAbonado.dto.ciclo.id}" styleClass="width_combo_force" 
-                                 rendered="#{not editarAbonado.readOnly}">  
-                                <f:selectItems value="#{editarAbonado.ciclos}" />  
-                             </p:selectOneMenu>
-                             <h:outputText value="#{editarAbonado.dto.ciclo.name}" 
-                                             rendered="#{editarAbonado.readOnly}" />
-                             
-                             <p:outputLabel for="cfacturas" value="${msg['es.gossan.gosbilling.cc.abonado.edit.abono.field.factura']}" 
-                                rendered="#{not empty editarAbonado.facturas}"/>
-                             <p:selectOneMenu id="cfacturas" value="#{editarAbonado.dto.indCtafacturable}" styleClass="width_combo_force"
-                                disabled="#{editarAbonado.readOnly}"
-                                rendered="#{not empty editarAbonado.facturas}">
-                                <f:selectItem
-                                    itemLabel="${msg['es.gossan.gosbilling.cc.abonado.edit.abono.field.factura.generica']}"
-                                    itemValue="" />  
-                                <f:selectItems value="#{editarAbonado.facturas}" />  
-                             </p:selectOneMenu>
-                             
-                             <p:outputLabel for="ctecnologias" value="${msg['es.gossan.gosbilling.cc.abonado.edit.abono.field.tecnologia']}" 
-                                rendered="#{not empty editarAbonado.tecnologias}"/>
-                             <p:selectOneMenu id="ctecnologias" value="#{editarAbonado.dto.tecnologia.id}" styleClass="width_combo_force"
-                                disabled="#{editarAbonado.readOnly}"
-                                rendered="#{not empty editarAbonado.tecnologias}">
-                                <p:ajax  listener="#{editarAbonado.handleTecnologia()}" update=":formCU:tabAbonado:idListAtrib, :formCU:tabAbonado:idListAtribDatosAbonado,:formCU:tabAbonado:idListAtribDireccion,:formCU:tabAbonado:idListAtribFacturacion,:formCU:tabAbonado:idListAtribTarificacion,:formCU:tabAbonado:idListAtribArticulos"/>
-                                <f:selectItem
-                                    itemLabel="${msg['es.gossan.core.generic.select.one']}"
-                                    itemValue="" />  
-                                <f:selectItems value="#{editarAbonado.tecnologias}" />  
-                             </p:selectOneMenu>
-                             
-                             <p:outputLabel for="cProvision" value="${msg['es.gossan.gosbilling.cc.abonado.edit.abono.field.provision']}" 
-                                rendered="#{not empty editarAbonado.provision}"/>
-							 <h:panelGroup rendered="#{not empty editarAbonado.provision}">
-	                             <p:selectOneMenu id="cProvision" value="#{editarAbonado.dto.codProvision}" styleClass="width_combo_force"
-	                                disabled="#{editarAbonado.readOnly}">
-	                                <!-- <p:ajax event="change" process="@this" update=":formCU:tabAbonado" /> -->
-	                                <p:ajax event="itemSelect" listener="#{editarAbonado.provisionItemSelected()}" update=":formCU:tabAbonado" />
-	                                <f:selectItem
-	                                    itemLabel="${msg['es.gossan.gosbilling.cc.abonado.edit.abono.field.provision.sin']}"
-	                                    itemValue="" />  
-	                                <f:selectItems value="#{editarAbonado.provision}" />  
-	                             </p:selectOneMenu>
-								 <h:panelGroup 
-									id="golix"
-									layout="block"
-									rendered="#{editarAbonado.dto.codProvision eq 9}" >
-									
-									<gosabo:golix bean="#{editarAbonado}"  />
-								 </h:panelGroup>
-								 <h:panelGroup 
-									id="golixVoip"
-									layout="block"
-									rendered="#{editarAbonado.dto.codProvision eq 11}" >
-									
-									<gosabo:golix-voip bean="#{editarAbonado}"  />
-								 </h:panelGroup>
-                             </h:panelGroup>
-                             
-                             <p:outputLabel
-                             	for="cComerciales"
-                             	value="${msg['es.gossan.gosbilling.mk.comercial.field.name']}"
-								rendered="#{not empty editarAbonado.comerciales and not editarAbonado.comercialObligatorio}" />
-                             <p:outputLabel
-                             	for="cComerciales"
-                             	value="${msg['es.gossan.gosbilling.mk.comercial.field.name']}" 
-                                rendered="#{not empty editarAbonado.comerciales and editarAbonado.comercialObligatorio}"
-                                styleClass="campo_obligatorio" />
-                             <p:selectOneMenu id="cComerciales" value="#{editarAbonado.dto.codComercial}" styleClass="width_combo_force"
-                                disabled="#{editarAbonado.readOnly}"
-                                rendered="#{not empty editarAbonado.comerciales}" >
-                                <f:selectItem
-                                    itemLabel=""
-                                    itemValue="" />  
-                                <f:selectItems value="#{editarAbonado.comerciales}" />  
-                             </p:selectOneMenu>
-                             
-                             <p:outputLabel
-                             	for="cListFathers"
-                             	value="${msg['es.gossan.gosbilling.cc.abonado.edit.abono.field.father']}" 
-                                rendered="#{not empty editarAbonado.listFather}" />
-                             <p:selectOneMenu
-                             	id="cListFathers"
-                             	value="#{editarAbonado.dto.codAbonadoPadre}"
-                             	styleClass="width_combo_force"
-                                disabled="#{editarAbonado.readOnly}"
-                                rendered="#{not empty editarAbonado.listFather}" >
-                                <f:selectItem itemLabel="" itemValue="" />  
-                                <f:selectItems value="#{editarAbonado.listFather}" var="ele" itemLabel="#{ele.txtTerminal}" itemValue="#{ele.id}" />  
-                             </p:selectOneMenu>
-                        </p:panelGrid>
-                        
-                        <h:panelGroup id="idListAtribDatosAbonado"  styleClass="mostrarArticulos" layout="block">
-                            <goscli:verAtributos atributos="#{editarAbonado.zona0}" 
-                            				controller="#{editarAbonado}" 
-                            				mostrar="#{not editarAbonado.readOnly}" 
-                            				updateHistorico=":formCU:historicoAtributoPanel" updateDelete=":formCU:tabAbonado" />
-                        </h:panelGroup>                    
-                    </p:tab>  
-                    
-                    <p:tab id="pinstalacion" title="${msg['es.gossan.gosbilling.cc.abonado.edit.pestana.instalacion']}">
-                    
-                        <p:panelGrid style="width: 100%;" columns="2" styleClass="separartor_10" id="paneldeInstalcion">
-                             
-                             <h:outputText for="fchInstalacion" value="${msg['es.gossan.gosbilling.cc.abonado.edit.instal.field.fechaInstalacion']}" />
-                             <p:calendar  locale="#{localeManager.language}" value="#{editarAbonado.dto.fecInstalacion}" id="dateAbonadoUpdate" showOn="button" pattern="dd/MM/yyyy" 
-                                    rendered="#{not sec:areAnyGranted('ALTA_ABONADO_SIN_INSTALAR,EDITAR_ABONADO_SIN_INSTALAR') and not editarAbonado.readOnly
-                                    and not editarAbonado.bloquearFechaInstall }" />
-                             <h:outputText value="#{editarAbonado.dto.fecInstalacion}" 
-                                           rendered="#{sec:areAnyGranted('ALTA_ABONADO_SIN_INSTALAR,EDITAR_ABONADO_SIN_INSTALAR') or editarAbonado.readOnly or editarAbonado.bloquearFechaInstall }">
-                                <f:convertDateTime pattern="dd/MM/yyyy"/>
-                             </h:outputText>
-                              
-                             
-                             <h:outputText value="${msg['es.gossan.gosbilling.cc.abonado.edit.instal.field.direccion']}" />
-                             <h:panelGroup id="registroDeInstalacion">
-                                <div class="float_left">
-                                    <pre>
-                                        <h:outputText value="#{editarAbonado.dto.direccion}" converter="es.gossan.converter.DireccionCC" />
-                                    </pre>
-                                </div>
-                                <div class="float_left separartor_10  separador_izq_10">
-                                    <p:commandButton actionListener="#{editarAbonado.editarDireccion}" icon="ui-icon-pencil"
-                                        rendered="#{not editarAbonado.readOnly}"
-                                        title="${msg['es.gossan.gosbilling.manager.command.modify']}" update=":growl, :ccdireccion" process="@this" />
-                                </div>
-                             </h:panelGroup> 
-                             
-                             <p:outputLabel for="txtObsFactura" value="${msg['es.gossan.gosbilling.cc.abonado.edit.instal.field.observaciones']}" />
-                             <p:inputTextarea id="txtObsFactura" value="#{editarAbonado.dto.txtObservaciones}"  style="width: 90%;" autoResize="false" cols="200"  maxlength="250"
-                                    readonly="#{editarAbonado.readOnly}"/>
-                             
-                             <h:outputText value="CTO" rendered="#{editarAbonado.visibleCTO}"/>
-                             <h:panelGroup layout="block" rendered="#{editarAbonado.visibleCTO}">
-	                             <h:panelGrid columns="6" >
-	                             	<p:autoComplete
-	                             			widgetVar="autoCompletedCTO"
-	                             			value="#{editarAbonado.dto.cto.cto.txtReferencia}"
-	                             			forceSelection="true"
-                                            disabled="#{editarAbonado.readOnly}"
-	                             			completeMethod="#{editarAbonado.handleCTO}">
-	                             			<p:ajax event="itemSelect" listener="#{editarAbonado.loadPortCTO()}" update="selectOneCTO, descripcionCTO" />
-	                             	</p:autoComplete>
-	                             	<h:outputText value="${msg['es.gossan.gossbilling.cto.listado.puertos.list.npuerto']}: " style="padding-left: 5px;"/>
-	                            	<p:selectOneMenu id="selectOneCTO" 
-	                            		value="#{editarAbonado.dto.cto.puerto}" widgetVar="comboPuertoCTO"
-                                        disabled="#{editarAbonado.readOnly}">
-	                            		<f:selectItems value="#{editarAbonado.puertosCTO}"/>
-	                            		<p:ajax update="descripcionCTO" listener="#{editarAbonado.onSelectedCTOPort()}"/>
-	                            	</p:selectOneMenu>
-	                            	<h:outputText value="${msg['es.gossan.gossbilling.cto.listado.puertos.list.obs']}: " style="padding-left: 5px;"/>
-	                            	<h:panelGroup id="descripcionCTO" >
-		                            	<h:outputText value="#{editarAbonado.dto.cto.description}" rendered="#{not empty editarAbonado.dto.cto.description}"/>
-		                            	<h:outputText value="-" rendered="#{empty editarAbonado.dto.cto.description}"/>
-	                            	</h:panelGroup>
-	                            	<p:commandButton actionListener="#{editarAbonado.eliminarCTO()}"
-		                             				icon="ui-icon-trash"
-		                             				ajax="true"
-		                             				process="@this"
-		                             			 	widgetVar="eliminarCTO" 
-		                             			 	rendered="#{not empty editarAbonado.dto.cto.cto and not empty editarAbonado.dto.cto.cto.id and not editarAbonado.readOnly}"
-		                             			 	onsuccess="PF('eliminarCTO').disable();PF('comboPuertoCTO').disable();PF('autoCompletedCTO').disable();"  />
-	                             </h:panelGrid>
-                             </h:panelGroup>
-                        </p:panelGrid>
-                        
-                        <h:panelGroup id="idListAtribDireccion"  styleClass="mostrarArticulos" layout="block">
-                            <goscli:verAtributos atributos="#{editarAbonado.zona1}" 
-                            				controller="#{editarAbonado}" 
-                            				mostrar="#{not editarAbonado.readOnly}" 
-                            				updateHistorico=":formCU:historicoAtributoPanel" updateDelete=":formCU:tabAbonado" />
-                        </h:panelGroup>                    
-                    </p:tab>  
-					
-                    <p:tab id="pfacturacion" title="${msg['es.gossan.gosbilling.cc.abonado.edit.pestana.facturas']}">
-                        <h:panelGroup id="bloqueDeFacturacion">
-                            
-                            <h:panelGroup layout="block" styleClass="separartor_bajo_10">
-                                <h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.pselserv.paquete.contratado']}" styleClass="resaltar" />
-                                <br />
-                                <h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.facturacion.empty']}" rendered="#{empty editarAbonado.dto.paquete.id}" />
-                            </h:panelGroup>
-                            
-                            <p:panelGrid columns="2" styleClass="tabla_100" columnClasses="column_25, column_75" rendered="#{not empty editarAbonado.dto.paquete.id}">
-                                <h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.pselserv.paquete']}" />
-                                <h:outputText value="#{editarAbonado.dto.paquete.name}" />
-                                
-                                <h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.pselserv.agrupacion']}" />
-                                <h:outputText value="#{editarAbonado.dto.agrupaciones.name}" />
-                            </p:panelGrid>
-                            
-                            
-                            
-                            <h:panelGroup id="panelDatatableAbonado">
-                                
-                                <h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.facturacion.servicios.actuales']}" styleClass="separartor_10 separador_izq_10" style="display:block;" rendered="#{not empty editarAbonado.serviciosPaquetes}" />
-                            
-                                
-            
-                                <p:confirmDialog id="confirmDialog" message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
-                                    header="${msg['es.gossan.core.generic.panel.confirmation.title']}" severity="alert" widgetVar="confirmationSERV">
-                                    <p:commandButton id="confirm" value="${msg['es.gossan.core.generic.si']}" update="panelDatatableAbonado, datatableAbonado" oncomplete="PF('confirmationSERV').hide()"
-                                        actionListener="#{editarAbonado.deleteItem}"  process=":formCU:tabAbonado:pfacturacion"/>
-                                    <p:commandButton id="decline" value="${msg['es.gossan.core.generic.no']}" onclick="PF('confirmationSERV').hide()" type="button" />
-                                </p:confirmDialog>
-                                
-                                <!-- h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.pselserv.ab.servOpc.empty']}"  styleClass="separartor_10 separador_izq_10" rendered="#{empty editarAbonado.serviciosPaquetes}"/ -->
-                                
-                                <p:dataTable id="datatableAbonado" var="item" value="#{editarAbonado.serviciosPaquetes}" rendered="#{not empty editarAbonado.serviciosPaquetes}" styleClass="separartor_10"
-                                        selection="#{editarAbonado.selected}" selectionMode="single" rowKey="#{item.dtoID}"
-                                        disabledSelection="#{not empty editarAbonado.dto.fecBaja}">  
-                                        
-                                    <p:column headerText="${msg['es.gossan.gosbilling.cc.abonados.pselserv.sop.nombre']}">
-                                        <h:outputText value="#{item.txtConcepto}" rendered="#{not empty item.txtConcepto}" /> 
-                                        <h:outputText value="#{item.servicio.name}" rendered="#{empty item.txtConcepto}" /> 
-                                    </p:column>    
-                              
-                                    <p:column headerText="${msg['es.gossan.gosbilling.cc.abonados.pselserv.sop.fecDesde']}" style="width: 90px">
-                                        <h:outputText value="#{item.fecDesde}">
-                                            <f:convertDateTime pattern="dd/MM/yyyy"/>
-                                        </h:outputText>  
-                                    </p:column>  
-                              
-                                    <p:column headerText="${msg['es.gossan.gosbilling.cc.abonados.pselserv.sop.fecHasta']}"
-                                        style="width: 90px">
-                                        <h:outputText value="#{item.fecHasta}">
-                                            <f:convertDateTime pattern="dd/MM/yyyy"/>
-                                        </h:outputText>  
-                                    </p:column>  
-                                    
-                                    <p:column headerText="${msg['es.gossan.gosbilling.cc.abonados.pselserv.sop.unidades']}" style="width: 40px"
-                                        rendered="#{editarAbonado.indicarUnidades}">  
-                                        <h:outputText value="#{item.numUnidades}" />
-                                    </p:column>   
-                                    
-                                    <p:column headerText="${msg['es.gossan.gosbilling.cc.abonados.pselserv.sop.precio']}" style="width: 60px">  
-                                        <h:outputText value="#{item.impPrecio}" />
-                                    </p:column>
-                                    
-									<p:column
-										headerText="${msg['es.gossan.gosbilling.cc.abonados.pselserv.sop.descuento']}"
-										style="width: 60px"
-										rendered="#{editarAbonado.mostrarDescuento}">  
-										
-										<h:outputText value="#{item.numDescuento}" />
-										<h:outputText value=" %" rendered="#{item.indTipoDescuento eq 2}" />
+<ui:composition template="../../layout/template-view.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:c="http://java.sun.com/jsp/jstl/core"
+                xmlns:sec="http://www.springframework.org/security/tags"
+                xmlns:gos="http://java.sun.com/jsf/composite/components/direcciones"
+                xmlns:goscli="http://java.sun.com/jsf/composite/components/clientes"
+                xmlns:gosabo="http://java.sun.com/jsf/composite/components/abonados">
+	<!-- Contenido principal -->
+	<ui:define name="centro">
+		<div class="contenido_principal">
+			<p:growl id="growl"
+			         showDetail="true"
+			         life="20000"
+			         showSummary="false"/>
+			<f:subview rendered="#{not empty editarAbonado.dto}">
+				<h2>${msg['es.gossan.gosbilling.cc.abonado.edit.title']}</h2>
+				<p>${msg['es.gossan.gosbilling.cc.abonado.edit.description']}</p>
+			</f:subview>
+			<h:form id="formCU"
+			        rendered="#{not empty editarAbonado.dto}">
+				<h:panelGrid columns="2">
+					<h:outputText value="${msg['es.gossan.gosbilling.cc.abonado.edit.field.cliente']}:"/>
+					<p:commandLink action="#{editarAbonado.redireccionEditarCliente}"
+					               immediate="true"
+					               rendered="#{sec:areAnyGranted('CONSULTA_CLIENTE')}">
+						<h:outputText value="#{editarAbonado.cliente.id} - #{editarAbonado.cliente.txtNombre} #{editarAbonado.cliente.txtApellido} #{editarAbonado.cliente.txtLastApellido} "/>
+					</p:commandLink>
+					<h:panelGroup layout="block"
+					              rendered="#{not sec:areAnyGranted('CONSULTA_CLIENTE')}">
+						<h:outputText value="#{editarAbonado.cliente.id} - #{editarAbonado.cliente.txtNombre} #{editarAbonado.cliente.txtApellido} #{editarAbonado.cliente.txtLastApellido} "/>
+					</h:panelGroup>
+				</h:panelGrid>
+				<h:panelGrid columns="2"
+				             rendered="#{editarAbonado.father != null}">
+					<h:outputText value="${msg['es.gossan.gosbilling.cc.abonado.edit.abono.field.father']}:"/>
+					<p:commandLink action="#{'/user/abonados/edicion-abonados?faces-redirect=true&amp;id='.concat(editarAbonado.father.id)}"
+					               immediate="true">
+						<h:outputText value="#{editarAbonado.father.txtTerminal}"/>
+					</p:commandLink>
+				</h:panelGrid>
+				<h:panelGrid columns="4"
+				             style="width: 100%;"
+				             rendered="#{ not editarAbonado.readOnly and editarAbonado.showHistoryBtn}">
+					<p:outputLabel for="dateAbonadoUpdate"
+					               value="${msg['es.gossan.gosbilling.cc.abonado.edit.field.fecha.operaciones']}"/>
+					<p:calendar locale="#{localeManager.language}"
+					            value="#{editarAbonado.dto.fechaOperacion}"
+					            id="dateAbonadoUpdate"
+					            showOn="button"
+					            pattern="dd/MM/yyyy"
+					            immediate="true">
+					</p:calendar>
+					<p:outputLabel for="checkHistoricoAbonado"
+					               value="${msg['es.gossan.gosbilling.cc.abonado.edit.field.historico.abonado']}"/>
+					<p:selectBooleanButton id="checkHistoricoAbonado"
+					                       value="#{editarAbonado.dto.historico}"
+					                       onLabel="${msg['es.gossan.core.generic.si']}"
+					                       offLabel="${msg['es.gossan.core.generic.no']}"
+					                       onIcon="ui-icon-check"
+					                       offIcon="ui-icon-close">
+						<p:ajax update=":abConsumoMinimoPopup"/>
+					</p:selectBooleanButton>
+				</h:panelGrid>
+				<p:accordionPanel multiple="true"
+				                  id="tabAbonado"
+				                  activeIndex="#{editarAbonado.indexSeccion}">
+					<p:tab id="pabonado"
+					       title="${msg['es.gossan.gosbilling.cc.abonado.edit.pestana.abono']}">
+						<p:panelGrid style="width: 100%;"
+						             columns="2"
+						             id="pabdatagrid"
+						             columnClasses="ancho_150,">
+							<h:outputText for="txtTerminal"
+							              value="${msg['es.gossan.gosbilling.cc.abonado.edit.abono.field.identificador']}"
+							              styleClass="campo_obligatorio"/>
+							<h:panelGroup id="idTerminalDiv"
+							              layout="block"
+							              rendered="#{not editarAbonado.readOnly}">
+								<h:panelGroup layout="block"
+								              style="float:left">
+									<p:inputText id="txtTerminal"
+									             required="false"
+									             value="#{editarAbonado.dto.txtTerminal}"
+									             styleClass="width_input_350"
+									             label="${msg['es.gossan.gosbilling.cc.abonado.edit.abono.field.identificador']}"
+									             disabled="#{editarAbonado.disableTxtTerminal}"
+									             maxlength="100">
+										<p:ajax event="blur"
+										        update=":growl, :messages, idTerminalDiv "
+										        listener="#{editarAbonado.validarTxtTerminal}"/>
+									</p:inputText>
+									<p:commandButton actionListener="#{editarAbonado.asociarTelefonoTerminal}"
+									                 icon="ui-icon-search"
+									                 title="${msg['es.gossan.gosbilling.cc.abonado.edit.abono.field.asociar.telefono']}"
+									                 rendered="#{not empty editarAbonado.articutoTelefono}"
+									                 style="margin-left: 10px"
+									                 update=":growl, :abAsociarTelefono"
+									                 process="@this"/>
+									<p:commandButton actionListener="#{editarAbonado.devincularTelefonoTerminal}"
+									                 icon="ui-icon-scissors"
+									                 title="${msg['es.gossan.gosbilling.cc.abonado.edit.abono.field.desvincular.telefono']}"
+									                 rendered="#{not empty editarAbonado.articutoTelefono  and editarAbonado.disableTxtTerminal}"
+									                 style="margin-left: 10px"
+									                 update=":growl, :formCU:tabAbonado:pabdatagrid"
+									                 process="@this"/>
+								</h:panelGroup>
+								<h:panelGroup rendered="#{not empty editarAbonado.terminalValido and not editarAbonado.terminalValido}">
+									<h:panelGroup layout="block"
+									              style="float: left; margin-right: 10px; margin-left: 10px; margin-top: 6px;">
+										<span class=" ui-icon ui-icon-circle-close"
+										      title="${msg['es.gossan.gosbilling.business.abonado.terminal']}"> </span>
+									</h:panelGroup>
+									<span class="alertTxt"
+									      style="display:block; padding-top: 5px;"> ${msg['es.gossan.gosbilling.business.abonado.terminal']} </span>
+								</h:panelGroup>
+								<h:panelGroup rendered="#{not empty editarAbonado.terminalValido and editarAbonado.terminalValido}">
+									<h:panelGroup layout="block"
+									              style="float: left; margin-right: 10px; margin-left: 10px; margin-top: 6px;">
+										<span class=" ui-icon ui-icon-circle-check"> </span>
+									</h:panelGroup>
+								</h:panelGroup>
+							</h:panelGroup>
+							<h:outputText value="#{editarAbonado.dto.txtTerminal}"
+							              rendered="#{editarAbonado.readOnly}"/>
+							<p:outputLabel for="txtAlias"
+							               value="${msg['es.gossan.gosbilling.cc.abonado.edit.abono.field.alias']}"/>
+							<p:inputText id="txtAlias"
+							             value="#{editarAbonado.dto.txtAlias}"
+							             styleClass="width_input_350"
+							             maxlength="100"
+							             rendered="#{not editarAbonado.readOnly}"/>
+							<h:outputText value="#{editarAbonado.dto.txtAlias}"
+							              rendered="#{editarAbonado.readOnly}"/>
+							<p:outputLabel for="cfciclo"
+							               value="${msg['es.gossan.gosbilling.cc.abonado.edit.abono.field.ciclo']}"/>
+							<p:selectOneMenu id="cfciclo"
+							                 value="#{editarAbonado.dto.ciclo.id}"
+							                 styleClass="width_combo_force"
+							                 rendered="#{not editarAbonado.readOnly}">
+								<f:selectItems value="#{editarAbonado.ciclos}"/>
+							</p:selectOneMenu>
+							<h:outputText value="#{editarAbonado.dto.ciclo.name}"
+							              rendered="#{editarAbonado.readOnly}"/>
+							<p:outputLabel for="cfacturas"
+							               value="${msg['es.gossan.gosbilling.cc.abonado.edit.abono.field.factura']}"
+							               rendered="#{not empty editarAbonado.facturas}"/>
+							<p:selectOneMenu id="cfacturas"
+							                 value="#{editarAbonado.dto.indCtafacturable}"
+							                 styleClass="width_combo_force"
+							                 disabled="#{editarAbonado.readOnly}"
+							                 rendered="#{not empty editarAbonado.facturas}">
+								<f:selectItem itemLabel="${msg['es.gossan.gosbilling.cc.abonado.edit.abono.field.factura.generica']}"
+								              itemValue=""/>
+								<f:selectItems value="#{editarAbonado.facturas}"/>
+							</p:selectOneMenu>
+							<p:outputLabel for="ctecnologias"
+							               value="${msg['es.gossan.gosbilling.cc.abonado.edit.abono.field.tecnologia']}"
+							               rendered="#{not empty editarAbonado.tecnologias}"/>
+							<p:selectOneMenu id="ctecnologias"
+							                 value="#{editarAbonado.dto.tecnologia.id}"
+							                 styleClass="width_combo_force"
+							                 disabled="#{editarAbonado.readOnly}"
+							                 rendered="#{not empty editarAbonado.tecnologias}">
+								<p:ajax listener="#{editarAbonado.handleTecnologia()}"
+								        update=":formCU:tabAbonado:idListAtrib, :formCU:tabAbonado:idListAtribDatosAbonado,:formCU:tabAbonado:idListAtribDireccion,:formCU:tabAbonado:idListAtribFacturacion,:formCU:tabAbonado:idListAtribTarificacion,:formCU:tabAbonado:idListAtribArticulos"/>
+								<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"
+								              itemValue=""/>
+								<f:selectItems value="#{editarAbonado.tecnologias}"/>
+							</p:selectOneMenu>
+							<p:outputLabel for="cProvision"
+							               value="${msg['es.gossan.gosbilling.cc.abonado.edit.abono.field.provision']}"
+							               rendered="#{not empty editarAbonado.provision}"/>
+							<h:panelGroup rendered="#{not empty editarAbonado.provision}">
+								<p:selectOneMenu id="cProvision"
+								                 value="#{editarAbonado.dto.codProvision}"
+								                 styleClass="width_combo_force"
+								                 disabled="#{editarAbonado.readOnly}">
+									<p:ajax event="itemSelect"
+									        listener="#{editarAbonado.provisionItemSelected()}"
+									        update=":formCU:tabAbonado"/>
+									<f:selectItem itemLabel="${msg['es.gossan.gosbilling.cc.abonado.edit.abono.field.provision.sin']}"
+									              itemValue=""/>
+									<f:selectItems value="#{editarAbonado.provision}"/>
+								</p:selectOneMenu>
+								<h:panelGroup id="golix"
+								              layout="block"
+								              rendered="#{editarAbonado.dto.codProvision eq 9}">
+									<gosabo:golix bean="#{editarAbonado}"/>
+								</h:panelGroup>
+								<h:panelGroup id="golixVoip"
+								              layout="block"
+								              rendered="#{editarAbonado.dto.codProvision eq 11}">
+									<gosabo:golix-voip bean="#{editarAbonado}"/>
+								</h:panelGroup>
+							</h:panelGroup>
+							<p:outputLabel for="cComerciales"
+							               value="${msg['es.gossan.gosbilling.mk.comercial.field.name']}"
+							               rendered="#{not empty editarAbonado.comerciales and not editarAbonado.comercialObligatorio}"/>
+							<p:outputLabel for="cComerciales"
+							               value="${msg['es.gossan.gosbilling.mk.comercial.field.name']}"
+							               rendered="#{not empty editarAbonado.comerciales and editarAbonado.comercialObligatorio}"
+							               styleClass="campo_obligatorio"/>
+							<p:selectOneMenu id="cComerciales"
+							                 value="#{editarAbonado.dto.codComercial}"
+							                 styleClass="width_combo_force"
+							                 disabled="#{editarAbonado.readOnly}"
+							                 rendered="#{not empty editarAbonado.comerciales}">
+								<f:selectItem itemLabel=""
+								              itemValue=""/>
+								<f:selectItems value="#{editarAbonado.comerciales}"/>
+							</p:selectOneMenu>
+							<p:outputLabel for="cListFathers"
+							               value="${msg['es.gossan.gosbilling.cc.abonado.edit.abono.field.father']}"
+							               rendered="#{not empty editarAbonado.listFather}"/>
+							<p:selectOneMenu id="cListFathers"
+							                 value="#{editarAbonado.dto.codAbonadoPadre}"
+							                 styleClass="width_combo_force"
+							                 disabled="#{editarAbonado.readOnly}"
+							                 rendered="#{not empty editarAbonado.listFather}">
+								<f:selectItem itemLabel=""
+								              itemValue=""/>
+								<f:selectItems value="#{editarAbonado.listFather}"
+								               var="ele"
+								               itemLabel="#{ele.txtTerminal}"
+								               itemValue="#{ele.id}"/>
+							</p:selectOneMenu>
+						</p:panelGrid>
+						<h:panelGroup id="idListAtribDatosAbonado"
+						              styleClass="mostrarArticulos"
+						              layout="block">
+							<goscli:verAtributos atributos="#{editarAbonado.zona0}"
+							                     controller="#{editarAbonado}"
+							                     mostrar="#{not editarAbonado.readOnly}"
+							                     updateHistorico=":formCU:historicoAtributoPanel"
+							                     updateDelete=":formCU:tabAbonado"/>
+						</h:panelGroup>
+					</p:tab>
+					<p:tab id="pinstalacion"
+					       title="${msg['es.gossan.gosbilling.cc.abonado.edit.pestana.instalacion']}">
+						<p:panelGrid style="width: 100%;"
+						             columns="2"
+						             styleClass="separartor_10"
+						             id="paneldeInstalcion">
+							<h:outputText for="fchInstalacion"
+							              value="${msg['es.gossan.gosbilling.cc.abonado.edit.instal.field.fechaInstalacion']}"/>
+							<p:calendar locale="#{localeManager.language}"
+							            value="#{editarAbonado.dto.fecInstalacion}"
+							            id="dateAbonadoUpdate"
+							            showOn="button"
+							            pattern="dd/MM/yyyy"
+							            rendered="#{not sec:areAnyGranted('ALTA_ABONADO_SIN_INSTALAR,EDITAR_ABONADO_SIN_INSTALAR') and not editarAbonado.readOnly
+                                    and not editarAbonado.bloquearFechaInstall }"/>
+							<h:outputText value="#{editarAbonado.dto.fecInstalacion}"
+							              rendered="#{sec:areAnyGranted('ALTA_ABONADO_SIN_INSTALAR,EDITAR_ABONADO_SIN_INSTALAR') or editarAbonado.readOnly or editarAbonado.bloquearFechaInstall }">
+								<f:convertDateTime pattern="dd/MM/yyyy"/>
+							</h:outputText>
+							<h:outputText value="${msg['es.gossan.gosbilling.cc.abonado.edit.instal.field.direccion']}"/>
+							<h:panelGroup id="registroDeInstalacion">
+								<div class="float_left">
+									<pre>
+										<h:outputText value="#{editarAbonado.dto.direccion}"
+										              converter="es.gossan.converter.DireccionCC"/>
+									</pre>
+								</div>
+								<div class="float_left separartor_10  separador_izq_10">
+									<p:commandButton actionListener="#{editarAbonado.editarDireccion}"
+									                 icon="ui-icon-pencil"
+									                 rendered="#{not editarAbonado.readOnly}"
+									                 title="${msg['es.gossan.gosbilling.manager.command.modify']}"
+									                 update=":growl, :ccdireccion"
+									                 process="@this"/>
+								</div>
+							</h:panelGroup>
+							<p:outputLabel for="txtObsFactura"
+							               value="${msg['es.gossan.gosbilling.cc.abonado.edit.instal.field.observaciones']}"/>
+							<p:inputTextarea id="txtObsFactura"
+							                 value="#{editarAbonado.dto.txtObservaciones}"
+							                 style="width: 90%;"
+							                 autoResize="false"
+							                 cols="200"
+							                 maxlength="250"
+							                 readonly="#{editarAbonado.readOnly}"/>
+							<h:outputText value="CTO"
+							              rendered="#{editarAbonado.visibleCTO}"/>
+							<h:panelGroup layout="block"
+							              rendered="#{editarAbonado.visibleCTO}">
+								<h:panelGrid columns="6">
+									<p:autoComplete widgetVar="autoCompletedCTO"
+									                value="#{editarAbonado.dto.cto.cto.txtReferencia}"
+									                forceSelection="true"
+									                disabled="#{editarAbonado.readOnly}"
+									                completeMethod="#{editarAbonado.handleCTO}">
+										<p:ajax event="itemSelect"
+										        listener="#{editarAbonado.loadPortCTO()}"
+										        update="selectOneCTO, descripcionCTO"/>
+									</p:autoComplete>
+									<h:outputText value="${msg['es.gossan.gossbilling.cto.listado.puertos.list.npuerto']}: "
+									              style="padding-left: 5px;"/>
+									<p:selectOneMenu id="selectOneCTO"
+									                 value="#{editarAbonado.dto.cto.puerto}"
+									                 widgetVar="comboPuertoCTO"
+									                 disabled="#{editarAbonado.readOnly}">
+										<f:selectItems value="#{editarAbonado.puertosCTO}"/>
+										<p:ajax update="descripcionCTO"
+										        listener="#{editarAbonado.onSelectedCTOPort()}"/>
+									</p:selectOneMenu>
+									<h:outputText value="${msg['es.gossan.gossbilling.cto.listado.puertos.list.obs']}: "
+									              style="padding-left: 5px;"/>
+									<h:panelGroup id="descripcionCTO">
+										<h:outputText value="#{editarAbonado.dto.cto.description}"
+										              rendered="#{not empty editarAbonado.dto.cto.description}"/>
+										<h:outputText value="-"
+										              rendered="#{empty editarAbonado.dto.cto.description}"/>
+									</h:panelGroup>
+									<p:commandButton actionListener="#{editarAbonado.eliminarCTO()}"
+									                 icon="ui-icon-trash"
+									                 ajax="true"
+									                 process="@this"
+									                 widgetVar="eliminarCTO"
+									                 rendered="#{not empty editarAbonado.dto.cto.cto and not empty editarAbonado.dto.cto.cto.id and not editarAbonado.readOnly}"
+									                 onsuccess="PF('eliminarCTO').disable();PF('comboPuertoCTO').disable();PF('autoCompletedCTO').disable();"/>
+								</h:panelGrid>
+							</h:panelGroup>
+						</p:panelGrid>
+						<h:panelGroup id="idListAtribDireccion"
+						              styleClass="mostrarArticulos"
+						              layout="block">
+							<goscli:verAtributos atributos="#{editarAbonado.zona1}"
+							                     controller="#{editarAbonado}"
+							                     mostrar="#{not editarAbonado.readOnly}"
+							                     updateHistorico=":formCU:historicoAtributoPanel"
+							                     updateDelete=":formCU:tabAbonado"/>
+						</h:panelGroup>
+					</p:tab>
+					<p:tab id="pfacturacion"
+					       title="${msg['es.gossan.gosbilling.cc.abonado.edit.pestana.facturas']}">
+						<h:panelGroup id="bloqueDeFacturacion">
+							<h:panelGroup layout="block"
+							              styleClass="separartor_bajo_10">
+								<h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.pselserv.paquete.contratado']}"
+								              styleClass="resaltar"/>
+								<br/>
+								<h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.facturacion.empty']}"
+								              rendered="#{empty editarAbonado.dto.paquete.id}"/>
+							</h:panelGroup>
+							<p:panelGrid columns="2"
+							             styleClass="tabla_100"
+							             columnClasses="column_25, column_75"
+							             rendered="#{not empty editarAbonado.dto.paquete.id}">
+								<h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.pselserv.paquete']}"/>
+								<h:outputText value="#{editarAbonado.dto.paquete.name}"/>
+								<h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.pselserv.agrupacion']}"/>
+								<h:outputText value="#{editarAbonado.dto.agrupaciones.name}"/>
+							</p:panelGrid>
+							<h:panelGroup id="panelDatatableAbonado">
+								<h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.facturacion.servicios.actuales']}"
+								              styleClass="separartor_10 separador_izq_10"
+								              style="display:block;"
+								              rendered="#{not empty editarAbonado.serviciosPaquetes}"/>
+								<p:confirmDialog id="confirmDialog"
+								                 message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
+								                 header="${msg['es.gossan.core.generic.panel.confirmation.title']}"
+								                 severity="alert"
+								                 widgetVar="confirmationSERV">
+									<p:commandButton id="confirm"
+									                 value="${msg['es.gossan.core.generic.si']}"
+									                 update="panelDatatableAbonado, datatableAbonado"
+									                 oncomplete="PF('confirmationSERV').hide()"
+									                 actionListener="#{editarAbonado.deleteItem}"
+									                 process=":formCU:tabAbonado:pfacturacion"/>
+									<p:commandButton id="decline"
+									                 value="${msg['es.gossan.core.generic.no']}"
+									                 onclick="PF('confirmationSERV').hide()"
+									                 type="button"/>
+								</p:confirmDialog>
+								<p:dataTable id="datatableAbonado"
+								             var="item"
+								             value="#{editarAbonado.serviciosPaquetes}"
+								             rendered="#{not empty editarAbonado.serviciosPaquetes}"
+								             styleClass="separartor_10"
+								             selection="#{editarAbonado.selected}"
+								             selectionMode="single"
+								             rowKey="#{item.dtoID}"
+								             disabledSelection="#{not empty editarAbonado.dto.fecBaja}">
+									<p:column headerText="${msg['es.gossan.gosbilling.cc.abonados.pselserv.sop.nombre']}">
+										<h:outputText value="#{item.txtConcepto}"
+										              rendered="#{not empty item.txtConcepto}"/>
+										<h:outputText value="#{item.servicio.name}"
+										              rendered="#{empty item.txtConcepto}"/>
 									</p:column>
-                                    
-                                    <p:column headerText="${msg['es.gossan.gosbilling.cc.abonados.pselserv.sop.ciclos']}"  style="width: 40px">
-                                        <h:outputText value="#{item.numCiclosFact}" />  
-                                    </p:column>  
-                                    
-                                    <p:column headerText="${msg['es.gossan.gosbilling.cc.abonados.pselserv.sop.nCiclos']}"  style="width: 40px">
-                                        <h:outputText value="#{item.numCiclosAplicarDesc} / "  rendered="#{not empty item.numCiclosAplicarDesc and not empty item.numCiclosAplicar  and item.numCiclosAplicar ne 0 }"/> 
-                                        <h:outputText value="#{item.numCiclosAplicar}" /> 
-                                    </p:column>  
-                                    
-                                    <p:column headerText="${msg['es.gossan.gosbilling.cc.abonados.pselserv.sop.facturable']}"  style="width: 40px">  
-                                        <h:outputText rendered="#{item.bIndFacturable}" value="${msg['es.gossan.core.generic.si']}" /> 
-                                        <h:outputText rendered="#{not item.bIndFacturable}" value="${msg['es.gossan.core.generic.no']}" /> 
-                                    </p:column>  
-                                </p:dataTable> 
-                                <p:contextMenu for="datatableAbonado" 
-                                            rendered="#{ not editarAbonado.readOnly}">
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.asociar.articulo']}" icon="ui-icon-pencil" 
-                                                            actionListener="#{editarAbonado.abrirPopupArticulos}" update=":abServArticuloPopup, :growl"  process=":formCU:tabAbonado:pfacturacion"/>
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.delete']}" icon="ui-icon-trash" onclick="PF('confirmationSERV').show()" process=":formCU:tabAbonado:pfacturacion" />
-                                </p:contextMenu>
-                            </h:panelGroup>
-                            
-                            <div class="separartor_10">
-                                <!--  botonera -->
-                                <p:commandButton actionListener="#{editarAbonado.editarServiciosSeleccionados}" icon="ui-icon-pencil"
-                                             title="${msg['es.gossan.gosbilling.manager.command.modify']}" value="${msg['es.gossan.gosbilling.manager.command.modify']}"
-                                             update=":mkPaquetePopup"  process="@this"
-                                             rendered="#{not editarAbonado.readOnly}" />
-                                             
-                                <p:commandButton actionListener="#{editarAbonado.mostrarHistorico}" icon="ui-icon-pencil"
-                                                 title="${msg['es.gossan.core.generic.button.historico']}" value="${msg['es.gossan.core.generic.button.historico']}"
-                                                 update=":mkHistoricoServicios"  process="@this" />
-                                    
-                                    
-                                <p:confirmDialog id="confirmDialogHSAID" message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
-                                    header="${msg['es.gossan.core.generic.panel.confirmation.title']}" severity="alert" widgetVar="confirmDialogHSA">
-                                    <p:commandButton id="confirmHSA" value="${msg['es.gossan.core.generic.si']}" 
-                                                         oncomplete="PF('confirmDialogHSA').hide()"
-                                                         update=":mkHistoricoServicios"
-                                                        actionListener="#{editarAbonado.deleteHistorico}"  process="@this"/>
-                                    <p:commandButton id="declineHSA" value="${msg['es.gossan.core.generic.no']}" onclick="PF('confirmDialogHSA').hide()" type="button" />
-                                </p:confirmDialog>
-                            </div>
-                            
-                            
-                            <h:panelGroup id="panelFactPenAbonado"  layout="block" styleClass="separartor_bajo_10 separartor_20">
-                            	<h:outputText value="${msg['es.gossan.gosbilling.mk.comercial.manager.penalizaciones.field.gestionar.penalizacion']}" 
-                            			styleClass="resaltar" rendered="#{not editarAbonado.readOnly}"/>
-                                
-                                <p:panelGrid style="width: 100%;" columns="2" styleClass="separartor_10" rendered="#{    not editarAbonado.onlyReadPenalizacion
+									<p:column headerText="${msg['es.gossan.gosbilling.cc.abonados.pselserv.sop.fecDesde']}"
+									          style="width: 90px">
+										<h:outputText value="#{item.fecDesde}">
+											<f:convertDateTime pattern="dd/MM/yyyy"/>
+										</h:outputText>
+									</p:column>
+									<p:column headerText="${msg['es.gossan.gosbilling.cc.abonados.pselserv.sop.fecHasta']}"
+									          style="width: 90px">
+										<h:outputText value="#{item.fecHasta}">
+											<f:convertDateTime pattern="dd/MM/yyyy"/>
+										</h:outputText>
+									</p:column>
+									<p:column headerText="${msg['es.gossan.gosbilling.cc.abonados.pselserv.sop.unidades']}"
+									          style="width: 40px"
+									          rendered="#{editarAbonado.indicarUnidades}">
+										<h:outputText value="#{item.numUnidades}"/>
+									</p:column>
+									<p:column headerText="${msg['es.gossan.gosbilling.cc.abonados.pselserv.sop.precio']}"
+									          style="width: 60px">
+										<h:outputText value="#{item.impPrecio}"/>
+									</p:column>
+									<p:column headerText="${msg['es.gossan.gosbilling.cc.abonados.pselserv.sop.descuento']}"
+									          style="width: 60px"
+									          rendered="#{editarAbonado.mostrarDescuento}">
+										<h:outputText value="#{item.numDescuento}"/>
+										<h:outputText value=" %"
+										              rendered="#{item.indTipoDescuento eq 2}"/>
+									</p:column>
+									<p:column headerText="${msg['es.gossan.gosbilling.cc.abonados.pselserv.sop.ciclos']}"
+									          style="width: 40px">
+										<h:outputText value="#{item.numCiclosFact}"/>
+									</p:column>
+									<p:column headerText="${msg['es.gossan.gosbilling.cc.abonados.pselserv.sop.nCiclos']}"
+									          style="width: 40px">
+										<h:outputText value="#{item.numCiclosAplicarDesc} / "
+										              rendered="#{not empty item.numCiclosAplicarDesc and not empty item.numCiclosAplicar  and item.numCiclosAplicar ne 0 }"/>
+										<h:outputText value="#{item.numCiclosAplicar}"/>
+									</p:column>
+									<p:column headerText="${msg['es.gossan.gosbilling.cc.abonados.pselserv.sop.facturable']}"
+									          style="width: 40px">
+										<h:outputText rendered="#{item.bIndFacturable}"
+										              value="${msg['es.gossan.core.generic.si']}"/>
+										<h:outputText rendered="#{not item.bIndFacturable}"
+										              value="${msg['es.gossan.core.generic.no']}"/>
+									</p:column>
+								</p:dataTable>
+								<p:contextMenu for="datatableAbonado"
+								               rendered="#{ not editarAbonado.readOnly}">
+									<p:menuitem value="${msg['es.gossan.gosbilling.manager.command.asociar.articulo']}"
+									            icon="ui-icon-pencil"
+									            actionListener="#{editarAbonado.abrirPopupArticulos}"
+									            update=":abServArticuloPopup, :growl"
+									            process=":formCU:tabAbonado:pfacturacion"/>
+									<p:menuitem value="${msg['es.gossan.gosbilling.manager.command.delete']}"
+									            icon="ui-icon-trash"
+									            onclick="PF('confirmationSERV').show()"
+									            process=":formCU:tabAbonado:pfacturacion"/>
+								</p:contextMenu>
+							</h:panelGroup>
+							<div class="separartor_10">
+								<!--  botonera -->
+								<p:commandButton actionListener="#{editarAbonado.editarServiciosSeleccionados}"
+								                 icon="ui-icon-pencil"
+								                 title="${msg['es.gossan.gosbilling.manager.command.modify']}"
+								                 value="${msg['es.gossan.gosbilling.manager.command.modify']}"
+								                 update=":mkPaquetePopup"
+								                 process="@this"
+								                 rendered="#{not editarAbonado.readOnly}"/>
+								<p:commandButton actionListener="#{editarAbonado.mostrarHistorico}"
+								                 icon="ui-icon-pencil"
+								                 title="${msg['es.gossan.core.generic.button.historico']}"
+								                 value="${msg['es.gossan.core.generic.button.historico']}"
+								                 update=":mkHistoricoServicios"
+								                 process="@this"/>
+								<p:confirmDialog id="confirmDialogHSAID"
+								                 message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
+								                 header="${msg['es.gossan.core.generic.panel.confirmation.title']}"
+								                 severity="alert"
+								                 widgetVar="confirmDialogHSA">
+									<p:commandButton id="confirmHSA"
+									                 value="${msg['es.gossan.core.generic.si']}"
+									                 oncomplete="PF('confirmDialogHSA').hide()"
+									                 update=":mkHistoricoServicios"
+									                 actionListener="#{editarAbonado.deleteHistorico}"
+									                 process="@this"/>
+									<p:commandButton id="declineHSA"
+									                 value="${msg['es.gossan.core.generic.no']}"
+									                 onclick="PF('confirmDialogHSA').hide()"
+									                 type="button"/>
+								</p:confirmDialog>
+							</div>
+							<h:panelGroup id="panelFactPenAbonado"
+							              layout="block"
+							              styleClass="separartor_bajo_10 separartor_20">
+								<h:outputText value="${msg['es.gossan.gosbilling.mk.comercial.manager.penalizaciones.field.gestionar.penalizacion']}"
+								              styleClass="resaltar"
+								              rendered="#{not editarAbonado.readOnly}"/>
+								<p:panelGrid style="width: 100%;"
+								             columns="2"
+								             styleClass="separartor_10"
+								             rendered="#{    not editarAbonado.onlyReadPenalizacion
                                                                                                                      and not editarAbonado.readOnly}">
-                                                        
-                                    <h:outputText value="${msg['es.gossan.gosbilling.mk.comercial.manager.penalizaciones.field.fecha.penalizacion']}: "  />
-                            		<p:selectOneMenu value="#{editarAbonado.dto.penalizacion.penalizacion.id}">
-                            			<f:selectItem itemLabel="" itemValue="" />
-                            			<f:selectItems value="#{editarAbonado.penalizaciones}" />
-                            		</p:selectOneMenu>
-                            		
-                            		<h:outputText value="${msg['es.gossan.gosbilling.mk.comercial.manager.penalizaciones.field.tipo']}"/>
-                            		<p:selectOneMenu value="#{editarAbonado.dto.penalizacion.indTipo}">
-                            			<f:selectItem itemLabel="${msg['es.gossan.gosbilling.mk.comercial.manager.penalizaciones.field.importe.tipo_0']}" itemValue="0" />
-                            			<f:selectItem itemLabel="${msg['es.gossan.gosbilling.mk.comercial.manager.penalizaciones.field.importe.tipo_1']}" itemValue="1" />
-                            		</p:selectOneMenu>
-                            		
-                            		<h:outputText value="${msg['es.gossan.gosbilling.mk.comercial.manager.penalizaciones.field.fecha.desde']}:" />
-                            		<p:calendar locale="#{localeManager.language}" value="#{editarAbonado.dto.penalizacion.fecDesde}" showOn="button" pattern="dd/MM/yyyy"  />
-                                </p:panelGrid>
-                            	
-                            	<p:panelGrid style="width: 100%;" columns="2" styleClass="separartor_10" rendered="#{editarAbonado.onlyReadPenalizacion}">
-                            		<h:outputText value="${msg['es.gossan.gosbilling.mk.comercial.manager.penalizaciones.field.fecha.penalizacion']}: " styleClass="resaltar" />
-                            		<h:panelGroup layout="block">
-	                            		<h:outputText value="#{editarAbonado.dto.penalizacion}" styleClass="descripcion_penalizacion">
-	                            			<f:converter converterId="es.gossan.converter.penalizacion"/>
-	                            		</h:outputText>
-	                            		
-	                            		<p:commandButton actionListener="#{editarAbonado.eliminarPenalizacion()}" icon="ui-icon-close"
-	                                        rendered="#{ not editarAbonado.readOnly}"
-	                                        title="${msg['es.gossan.gosbilling.manager.command.delete']}" 
-	                                        widgetVar="btnEliminarPen" ajax="true"
-	                                        style="margin-left: 10px"
-	                                        onclick="PF('btnEliminarPen').disable();" 
-	                                        onsuccess="$('.descripcion_penalizacion')[0].style='color: red;text-decoration: line-through;';">
+									<h:outputText value="${msg['es.gossan.gosbilling.mk.comercial.manager.penalizaciones.field.fecha.penalizacion']}: "/>
+									<p:selectOneMenu value="#{editarAbonado.dto.penalizacion.penalizacion.id}">
+										<f:selectItem itemLabel=""
+										              itemValue=""/>
+										<f:selectItems value="#{editarAbonado.penalizaciones}"/>
+									</p:selectOneMenu>
+									<h:outputText value="${msg['es.gossan.gosbilling.mk.comercial.manager.penalizaciones.field.tipo']}"/>
+									<p:selectOneMenu value="#{editarAbonado.dto.penalizacion.indTipo}">
+										<f:selectItem itemLabel="${msg['es.gossan.gosbilling.mk.comercial.manager.penalizaciones.field.importe.tipo_0']}"
+										              itemValue="0"/>
+										<f:selectItem itemLabel="${msg['es.gossan.gosbilling.mk.comercial.manager.penalizaciones.field.importe.tipo_1']}"
+										              itemValue="1"/>
+									</p:selectOneMenu>
+									<h:outputText value="${msg['es.gossan.gosbilling.mk.comercial.manager.penalizaciones.field.fecha.desde']}:"/>
+									<p:calendar locale="#{localeManager.language}"
+									            value="#{editarAbonado.dto.penalizacion.fecDesde}"
+									            showOn="button"
+									            pattern="dd/MM/yyyy"/>
+								</p:panelGrid>
+								<p:panelGrid style="width: 100%;"
+								             columns="2"
+								             styleClass="separartor_10"
+								             rendered="#{editarAbonado.onlyReadPenalizacion}">
+									<h:outputText value="${msg['es.gossan.gosbilling.mk.comercial.manager.penalizaciones.field.fecha.penalizacion']}: "
+									              styleClass="resaltar"/>
+									<h:panelGroup layout="block">
+										<h:outputText value="#{editarAbonado.dto.penalizacion}"
+										              styleClass="descripcion_penalizacion">
+											<f:converter converterId="es.gossan.converter.penalizacion"/>
+										</h:outputText>
+										<p:commandButton actionListener="#{editarAbonado.eliminarPenalizacion()}"
+										                 icon="ui-icon-close"
+										                 rendered="#{ not editarAbonado.readOnly}"
+										                 title="${msg['es.gossan.gosbilling.manager.command.delete']}"
+										                 widgetVar="btnEliminarPen"
+										                 ajax="true"
+										                 style="margin-left: 10px"
+										                 onclick="PF('btnEliminarPen').disable();"
+										                 onsuccess="$('.descripcion_penalizacion')[0].style='color: red;text-decoration: line-through;';">
 	                                    </p:commandButton>
-                            		</h:panelGroup>
-                            	</p:panelGrid>
-                                                      					
-                            </h:panelGroup>
-                                
-                        </h:panelGroup>
-
-                        <h:panelGroup id="idListAtribFacturacion"  styleClass="mostrarArticulos" layout="block">
-                            <goscli:verAtributos atributos="#{editarAbonado.zona2}" 
-                            				controller="#{editarAbonado}" 
-                            				mostrar="#{not editarAbonado.readOnly}" 
-                            				updateHistorico=":formCU:historicoAtributoPanel" updateDelete=":formCU:tabAbonado" />
-                        </h:panelGroup>                    
-                    </p:tab>  
-                    
-                    <p:tab id="ptarificacion" title="${msg['es.gossan.gosbilling.cc.abonado.edit.pestana.tarificaion']}">
-                        
-                        
-                        
-                        <h:outputText  value="${msg['es.gossan.gosbilling.cc.abonado.edit.tarif.field.planTarif']}"  styleClass="resaltar" />
-                        <p:panelGrid id="bloqueTarificacion" style="width: 100%;" columns="2" styleClass="separartor_10" columnClasses="ancho_150,">
-                             
-                             <p:outputLabel for="planTarif" value="${msg['es.gossan.gosbilling.cc.abonado.edit.tarif.field.planTarif']}" />
-                             <p:selectOneMenu id="planTarif" value="#{editarAbonado.dto.planTarifario.codPlantarif}" styleClass="width_combo_force"
-                                        rendered="#{  not editarAbonado.readOnly}" >
-                                <f:selectItem
-                                    itemLabel="${msg['es.gossan.core.generic.select.one']}"
-                                    itemValue="" />  
-                                <f:selectItems value="#{editarAbonado.planTarifarios}" />  
-                                <p:ajax update="descTarif" listener="#{editarAbonado.handlePlanTarif}" />  
-                             </p:selectOneMenu>
-                             <h:outputText value="#{editarAbonado.dto.planTarifario.name}" 
-                                        rendered="#{ editarAbonado.readOnly}" />
-                             
-                             <p:outputLabel for="descTarif" value="${msg['es.gossan.gosbilling.cc.abonado.edit.tarif.field.descTarif']}" />
-                             <!-- p:selectOneMenu id="descTarif" value="#{editarAbonado.dto.descuentoTarifario.id}" styleClass="width_combo_force">  
-                                 <f:selectItem
-                                    itemLabel="${msg['es.gossan.core.generic.select.one']}"
-                                    itemValue="" />
-                                <f:selectItems value="#{editarAbonado.descuentosTarifarios}" />  
-                             </p:selectOneMenu -->
-                             <p:selectManyCheckbox id="descTarif" value="#{editarAbonado.descuentosSelect}"  
-                                    layout="pageDirection" styleClass="noBorder" 
-                                    disabled="#{ editarAbonado.readOnly}">  
-                                    <f:selectItems value="#{editarAbonado.descuentos}" var="ele" itemLabel="#{ele.name}" itemValue="#{ele.id}" />  
-                             </p:selectManyCheckbox>
-                             
-                             <p:outputLabel for="checkPrepago" value="${msg['es.gossan.gosbilling.cc.abonado.edit.tarif.field.prepago']}"/>
-                             <p:selectBooleanButton id="checkPrepago" value="#{editarAbonado.dto.bcodPrepago}" onLabel="${msg['es.gossan.core.generic.si']}" offLabel="${msg['es.gossan.core.generic.no']}" onIcon="ui-icon-check" offIcon="ui-icon-close"
-                                    disabled="#{ editarAbonado.readOnly}" />
-                        </p:panelGrid>
-                        
-                        
-                            <!--  id: formCU:tabAbonado:consumoMinAb -->
-                            <h:panelGroup id="consumoMinAb" layout="block" styleClass="separartor_20">
-                                <h:outputText value="${msg['es.gossan.gosbilling.abonado.consumo.minimo.titulo']}" styleClass="resaltar" />
-                                <br />
-                                <h:outputText value="${msg['es.gossan.gosbilling.abonado.consumo.minimo.sin.cm']}" 
-                                                    rendered="#{empty editarAbonado.cmAbonadoBean.vigente}"/>
-                                                    
-                                <p:panelGrid columns="2" styleClass="tabla_100 " columnClasses="column_25, column_75"
-                                                rendered="#{not empty editarAbonado.cmAbonadoBean.vigente}">
-                                                <h:outputText value="${msg['es.gossan.gosbilling.abonado.consumo.minimo.campos.importe.vigente']}: " />
-                                                <h:outputText value="#{editarAbonado.cmAbonadoBean.vigente.impMinimo}" converter="es.gossan.converter.dos.decimales"/>
-                                                
-                                                <h:outputText value="${msg['es.gossan.gosbilling.abonado.consumo.minimo.campos.vigencia']}: " />
-                                                <h:panelGroup layout="block">
-                                                    <h:outputText value="#{editarAbonado.cmAbonadoBean.vigente.fecDesde}">
-                                                        <f:convertDateTime pattern="dd/MM/yyyy"/>
-                                                    </h:outputText>
+									</h:panelGroup>
+								</p:panelGrid>
+							</h:panelGroup>
+						</h:panelGroup>
+						<h:panelGroup id="idListAtribFacturacion"
+						              styleClass="mostrarArticulos"
+						              layout="block">
+							<goscli:verAtributos atributos="#{editarAbonado.zona2}"
+							                     controller="#{editarAbonado}"
+							                     mostrar="#{not editarAbonado.readOnly}"
+							                     updateHistorico=":formCU:historicoAtributoPanel"
+							                     updateDelete=":formCU:tabAbonado"/>
+						</h:panelGroup>
+					</p:tab>
+					<p:tab id="ptarificacion"
+					       title="${msg['es.gossan.gosbilling.cc.abonado.edit.pestana.tarificaion']}">
+						<h:outputText value="${msg['es.gossan.gosbilling.cc.abonado.edit.tarif.field.planTarif']}"
+						              styleClass="resaltar"/>
+						<p:panelGrid id="bloqueTarificacion"
+						             style="width: 100%;"
+						             columns="2"
+						             styleClass="separartor_10"
+						             columnClasses="ancho_150,">
+							<p:outputLabel for="planTarif"
+							               value="${msg['es.gossan.gosbilling.cc.abonado.edit.tarif.field.planTarif']}"/>
+							<p:selectOneMenu id="planTarif"
+							                 value="#{editarAbonado.dto.planTarifario.codPlantarif}"
+							                 styleClass="width_combo_force"
+							                 rendered="#{  not editarAbonado.readOnly}">
+								<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"
+								              itemValue=""/>
+								<f:selectItems value="#{editarAbonado.planTarifarios}"/>
+								<p:ajax update="descTarif"
+								        listener="#{editarAbonado.handlePlanTarif}"/>
+							</p:selectOneMenu>
+							<h:outputText value="#{editarAbonado.dto.planTarifario.name}"
+							              rendered="#{ editarAbonado.readOnly}"/>
+							<p:outputLabel for="descTarif"
+							               value="${msg['es.gossan.gosbilling.cc.abonado.edit.tarif.field.descTarif']}"/>
+							<p:selectManyCheckbox id="descTarif"
+							                      value="#{editarAbonado.descuentosSelect}"
+							                      layout="pageDirection"
+							                      styleClass="noBorder"
+							                      disabled="#{ editarAbonado.readOnly}">
+								<f:selectItems value="#{editarAbonado.descuentos}"
+								               var="ele"
+								               itemLabel="#{ele.name}"
+								               itemValue="#{ele.id}"/>
+							</p:selectManyCheckbox>
+							<p:outputLabel for="checkPrepago"
+							               value="${msg['es.gossan.gosbilling.cc.abonado.edit.tarif.field.prepago']}"/>
+							<p:selectBooleanButton id="checkPrepago"
+							                       value="#{editarAbonado.dto.bcodPrepago}"
+							                       onLabel="${msg['es.gossan.core.generic.si']}"
+							                       offLabel="${msg['es.gossan.core.generic.no']}"
+							                       onIcon="ui-icon-check"
+							                       offIcon="ui-icon-close"
+							                       disabled="#{ editarAbonado.readOnly}"/>
+						</p:panelGrid>
+						<!--  id: formCU:tabAbonado:consumoMinAb -->
+						<h:panelGroup id="consumoMinAb"
+						              layout="block"
+						              styleClass="separartor_20">
+							<h:outputText value="${msg['es.gossan.gosbilling.abonado.consumo.minimo.titulo']}"
+							              styleClass="resaltar"/>
+							<br/>
+							<h:outputText value="${msg['es.gossan.gosbilling.abonado.consumo.minimo.sin.cm']}"
+							              rendered="#{empty editarAbonado.cmAbonadoBean.vigente}"/>
+							<p:panelGrid columns="2"
+							             styleClass="tabla_100 "
+							             columnClasses="column_25, column_75"
+							             rendered="#{not empty editarAbonado.cmAbonadoBean.vigente}">
+								<h:outputText value="${msg['es.gossan.gosbilling.abonado.consumo.minimo.campos.importe.vigente']}: "/>
+								<h:outputText value="#{editarAbonado.cmAbonadoBean.vigente.impMinimo}"
+								              converter="es.gossan.converter.dos.decimales"/>
+								<h:outputText value="${msg['es.gossan.gosbilling.abonado.consumo.minimo.campos.vigencia']}: "/>
+								<h:panelGroup layout="block">
+									<h:outputText value="#{editarAbonado.cmAbonadoBean.vigente.fecDesde}">
+										<f:convertDateTime pattern="dd/MM/yyyy"/>
+									</h:outputText>
                                                     - 
-                                                    <h:outputText value="#{editarAbonado.cmAbonadoBean.vigente.fecHasta}" 
-                                                            rendered="#{ not empty editarAbonado.cmAbonadoBean.vigente.fecHasta}">
-                                                        <f:convertDateTime pattern="dd/MM/yyyy"/>
-                                                    </h:outputText>
-                                                    <h:outputText value="..." rendered="#{ empty editarAbonado.cmAbonadoBean.vigente.fecHasta}"/>
-                                                </h:panelGroup>
-                                            
-                                </p:panelGrid>
-                                
-                                <h:panelGroup layout="block" styleClass="separartor_10">
-                                    <p:splitButton value="${msg['es.gossan.core.generic.button.anidir']}" 
-                                                   actionListener="#{editarAbonado.cmAbonadoBean.abrirCrear}" icon="ui-icon-plus"
-                                                   update=":abConsumoMinimoPopup" 
-                                                   disabled="#{editarAbonado.readOnly}">  
-                                        <p:menuitem value="${msg['es.gossan.gosbilling.abonado.consumo.minimo.btn.historico']}" 
-                                                    actionListener="#{editarAbonado.cmAbonadoBean.abrirHistorico}" icon="ui-icon-note"
-                                                    update=":abConsumoMinimoPopup" />  
-                                    </p:splitButton>  
-                                </h:panelGroup>
-                            </h:panelGroup>
-                    
-                    	
-                        <h:panelGroup id="idListAtribTarificacion"  styleClass="mostrarArticulos" layout="block">
-                            <goscli:verAtributos atributos="#{editarAbonado.zona3}" 
-                            				controller="#{editarAbonado}" 
-                            				mostrar="#{ not editarAbonado.readOnly}" 
-                            				updateHistorico=":formCU:historicoAtributoPanel" updateDelete=":formCU:tabAbonado" />
-                        </h:panelGroup>
-                            
-                        
-                    </p:tab>  
-                    
-                    <p:tab id="particulos" title="${msg['es.gossan.gosbilling.cc.abonado.edit.pestana.articulos']}">
-                        
-                        <p:dataTable id="articulosAbonados" var="item" value="#{editarAbonado.dto.articulos}"
-                                     emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"
-                                      rowStyleClass="#{ ( not empty item.fecDesinst and not editarAbonado.showAll)  ? 'hideStyle' : null}"> 
-                                        <p:column headerText="#{msg['es.gossan.gosbilling.cc.abonados.articulo.field.descripcion']}" >
-                                            <h:outputText value="#{item.articulo}" converter="es.gossan.gosbilling.converter.articulo.nombre" />
-                                        </p:column> 
-               
-                                        <p:column headerText="#{msg['es.gossan.gosbilling.cc.abonados.articulo.field.referencia']}"
-                                            style="word-wrap: break-all;">
-                                            <h:outputText value="#{item.refArticulo}" />
-                                        </p:column>
-                                        
-                                        <p:column headerText="#{msg['es.gossan.gosbilling.cc.abonados.articulo.field.nserie']}" width="100"
-                                            style="word-wrap: break-all;">
-                                            <h:outputText value="#{item.numSerie}" />
-                                        </p:column>
-                                        
-                                        <p:column headerText="#{msg['es.gossan.gosbilling.cc.abonados.articulo.field.alias']}" width="100"
-                                            style="word-break: break-all;">
-                                            <h:outputText value="#{item.txtAlias}" />
-                                        </p:column>
-                                        
-                                        <p:column headerText="#{msg['es.gossan.gosbilling.cc.abonados.articulo.field.fecha.instalacion']}"  width="100">
-                                            <h:outputText value="#{item.fecInst}">
-                                                 <f:convertDateTime pattern="dd/MM/yyyy" />
-                                            </h:outputText>
-                                        </p:column>
-                                        
-                                        <p:column headerText="#{msg['es.gossan.gosbilling.cc.abonados.articulo.field.fecha.desinstalacion']}" width="100">
-                                            <h:outputText value="#{item.fecDesinst}">
-                                                 <f:convertDateTime pattern="dd/MM/yyyy" />
-                                            </h:outputText>
-                                        </p:column>
-                                        
-                        </p:dataTable>
-                        
-                        <p:commandButton value="${msg['es.gossan.gosbilling.manager.command.modify']}" 
-                                        icon="ui-icon-pencil" styleClass="separartor_10" 
-                                        actionListener="#{managerArticuloAbonado.mostrar}" 
-                                        update=":growl, :aboandoArticuloPopup"  process="@this"
-                                        rendered="#{not editarAbonado.readOnly}"/>
-                                                     
-                        <p:selectBooleanButton value="#{editarAbonado.showAll}" 
-                                styleClass="separartor_10" 
-                                onLabel="${msg['es.gossan.gosbilling.cc.abonado.edit.articulos.show.install']}" 
-                                offLabel="${msg['es.gossan.gosbilling.cc.abonado.edit.articulos.show.all']}"
-                                onIcon="ui-icon-minus" offIcon="ui-icon-plus">
-                            <p:ajax update=":formCU:tabAbonado:articulosAbonados"  />
-                        </p:selectBooleanButton>
-                        
-                        <h:panelGroup id="idListAtribArticulos"  styleClass="mostrarArticulos" layout="block">
-                            <goscli:verAtributos atributos="#{editarAbonado.zona4}" 
-                            				controller="#{editarAbonado}" 
-                            				mostrar="#{not editarAbonado.readOnly}" 
-                            				updateHistorico=":formCU:historicoAtributoPanel" updateDelete=":formCU:tabAbonado" />
-                        </h:panelGroup>
-                            
-                        
-                    </p:tab> 
-                    
-                    
-                    <p:tab id="patributos" title="${msg['es.gossan.gosbilling.cc.abonado.edit.pestana.atributos']}">
-                        <h:panelGroup id="idListAtrib">
-                            
-                            <goscli:verAtributos atributos="#{editarAbonado.zonaDefault}" 
-                            				controller="#{editarAbonado}" 
-                            				mostrar="#{not editarAbonado.readOnly}" 
-                            				updateHistorico=":formCU:historicoAtributoPanel" updateDelete=":formCU:tabAbonado" />
-                            
-                            <p:commandButton value="${msg['es.gossan.gosbilling.manager.command.anadir']}" actionListener="#{editarAbonado.abrirAtributos}" 
-                                                    rendered="#{not editarAbonado.readOnly}" 
-                                                    icon="ui-icon-plus" styleClass="separartor_10" update=":growl, :edcAbonadosAtrib"  process=":formCU:tabAbonado:patributos" />
-                        </h:panelGroup>
-                    </p:tab>
-					
-                </p:accordionPanel>
-                
-                <h:panelGroup id="historicoAtributoPanel" layout="block">
-                    <gosabo:historico-atributo-abonado bean="#{editarAbonado}" />
-                </h:panelGroup>
-                
-                <h:panelGroup id="botonera" styleClass="separartor_10" layout="block">
-                    <div style="float:left;">
-                        <p:commandButton value="${msg['es.gossan.core.generic.button.cancel']}" styleClass="separartor_10" process="@this"
-                                                    action="#{editarAbonado.volver}"
-                                                    immediate="true"
-                                                    icon="ui-icon-close"   />
-                        <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" action="#{editarAbonado.guardar}" styleClass="separartor_10 separartor_bajo_10"
-                                        icon="ui-icon-check" update=":growl, :formCU, :abControlHistorico, :abControlInstalacion, :abControlInstalacionSINpaquetePlan" type="submit" process="@form"
-                                        widgetVar="bsaveAbonado"
-                                        onstart="PF('bsaveAbonado').disable();"
-                                        oncomplete="handleRequestGuardarAbonado(xhr, status, args)" 
-                                        rendered="#{not editarAbonado.readOnly}" />
-                        <script type="text/javascript">
+                                                    <h:outputText value="#{editarAbonado.cmAbonadoBean.vigente.fecHasta}"
+									              rendered="#{ not empty editarAbonado.cmAbonadoBean.vigente.fecHasta}">
+										<f:convertDateTime pattern="dd/MM/yyyy"/>
+									</h:outputText>
+									<h:outputText value="..."
+									              rendered="#{ empty editarAbonado.cmAbonadoBean.vigente.fecHasta}"/>
+								</h:panelGroup>
+							</p:panelGrid>
+							<h:panelGroup layout="block"
+							              styleClass="separartor_10">
+								<p:splitButton value="${msg['es.gossan.core.generic.button.anidir']}"
+								               actionListener="#{editarAbonado.cmAbonadoBean.abrirCrear}"
+								               icon="ui-icon-plus"
+								               update=":abConsumoMinimoPopup"
+								               disabled="#{editarAbonado.readOnly}">
+									<p:menuitem value="${msg['es.gossan.gosbilling.abonado.consumo.minimo.btn.historico']}"
+									            actionListener="#{editarAbonado.cmAbonadoBean.abrirHistorico}"
+									            icon="ui-icon-note"
+									            update=":abConsumoMinimoPopup"/>
+								</p:splitButton>
+							</h:panelGroup>
+						</h:panelGroup>
+						<h:panelGroup id="idListAtribTarificacion"
+						              styleClass="mostrarArticulos"
+						              layout="block">
+							<goscli:verAtributos atributos="#{editarAbonado.zona3}"
+							                     controller="#{editarAbonado}"
+							                     mostrar="#{ not editarAbonado.readOnly}"
+							                     updateHistorico=":formCU:historicoAtributoPanel"
+							                     updateDelete=":formCU:tabAbonado"/>
+						</h:panelGroup>
+					</p:tab>
+					<p:tab id="particulos"
+					       title="${msg['es.gossan.gosbilling.cc.abonado.edit.pestana.articulos']}">
+						<p:dataTable id="articulosAbonados"
+						             var="item"
+						             value="#{editarAbonado.dto.articulos}"
+						             emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"
+						             rowStyleClass="#{ ( not empty item.fecDesinst and not editarAbonado.showAll)  ? 'hideStyle' : null}">
+							<p:column headerText="#{msg['es.gossan.gosbilling.cc.abonados.articulo.field.descripcion']}">
+								<h:outputText value="#{item.articulo}"
+								              converter="es.gossan.gosbilling.converter.articulo.nombre"/>
+							</p:column>
+							<p:column headerText="#{msg['es.gossan.gosbilling.cc.abonados.articulo.field.referencia']}"
+							          style="word-wrap: break-all;">
+								<h:outputText value="#{item.refArticulo}"/>
+							</p:column>
+							<p:column headerText="#{msg['es.gossan.gosbilling.cc.abonados.articulo.field.nserie']}"
+							          width="100"
+							          style="word-wrap: break-all;">
+								<h:outputText value="#{item.numSerie}"/>
+							</p:column>
+							<p:column headerText="#{msg['es.gossan.gosbilling.cc.abonados.articulo.field.alias']}"
+							          width="100"
+							          style="word-break: break-all;">
+								<h:outputText value="#{item.txtAlias}"/>
+							</p:column>
+							<p:column headerText="#{msg['es.gossan.gosbilling.cc.abonados.articulo.field.fecha.instalacion']}"
+							          width="100">
+								<h:outputText value="#{item.fecInst}">
+									<f:convertDateTime pattern="dd/MM/yyyy"/>
+								</h:outputText>
+							</p:column>
+							<p:column headerText="#{msg['es.gossan.gosbilling.cc.abonados.articulo.field.fecha.desinstalacion']}"
+							          width="100">
+								<h:outputText value="#{item.fecDesinst}">
+									<f:convertDateTime pattern="dd/MM/yyyy"/>
+								</h:outputText>
+							</p:column>
+						</p:dataTable>
+						<p:commandButton value="${msg['es.gossan.gosbilling.manager.command.modify']}"
+						                 icon="ui-icon-pencil"
+						                 styleClass="separartor_10"
+						                 actionListener="#{managerArticuloAbonado.mostrar}"
+						                 update=":growl, :aboandoArticuloPopup"
+						                 process="@this"
+						                 rendered="#{not editarAbonado.readOnly}"/>
+						<p:selectBooleanButton value="#{editarAbonado.showAll}"
+						                       styleClass="separartor_10"
+						                       onLabel="${msg['es.gossan.gosbilling.cc.abonado.edit.articulos.show.install']}"
+						                       offLabel="${msg['es.gossan.gosbilling.cc.abonado.edit.articulos.show.all']}"
+						                       onIcon="ui-icon-minus"
+						                       offIcon="ui-icon-plus">
+							<p:ajax update=":formCU:tabAbonado:articulosAbonados"/>
+						</p:selectBooleanButton>
+						<h:panelGroup id="idListAtribArticulos"
+						              styleClass="mostrarArticulos"
+						              layout="block">
+							<goscli:verAtributos atributos="#{editarAbonado.zona4}"
+							                     controller="#{editarAbonado}"
+							                     mostrar="#{not editarAbonado.readOnly}"
+							                     updateHistorico=":formCU:historicoAtributoPanel"
+							                     updateDelete=":formCU:tabAbonado"/>
+						</h:panelGroup>
+					</p:tab>
+					<p:tab id="patributos"
+					       title="${msg['es.gossan.gosbilling.cc.abonado.edit.pestana.atributos']}">
+						<h:panelGroup id="idListAtrib">
+							<goscli:verAtributos atributos="#{editarAbonado.zonaDefault}"
+							                     controller="#{editarAbonado}"
+							                     mostrar="#{not editarAbonado.readOnly}"
+							                     updateHistorico=":formCU:historicoAtributoPanel"
+							                     updateDelete=":formCU:tabAbonado"/>
+							<p:commandButton value="${msg['es.gossan.gosbilling.manager.command.anadir']}"
+							                 actionListener="#{editarAbonado.abrirAtributos}"
+							                 rendered="#{not editarAbonado.readOnly}"
+							                 icon="ui-icon-plus"
+							                 styleClass="separartor_10"
+							                 update=":growl, :edcAbonadosAtrib"
+							                 process=":formCU:tabAbonado:patributos"/>
+						</h:panelGroup>
+					</p:tab>
+				</p:accordionPanel>
+				<h:panelGroup id="historicoAtributoPanel"
+				              layout="block">
+					<gosabo:historico-atributo-abonado bean="#{editarAbonado}"/>
+				</h:panelGroup>
+				<h:panelGroup id="botonera"
+				              styleClass="separartor_10"
+				              layout="block">
+					<div style="float:left;">
+						<p:commandButton value="${msg['es.gossan.core.generic.button.cancel']}"
+						                 styleClass="separartor_10"
+						                 process="@this"
+						                 action="#{editarAbonado.volver}"
+						                 immediate="true"
+						                 icon="ui-icon-close"/>
+						<p:commandButton value="#{msg['es.gossan.core.generic.button.save']}"
+						                 action="#{editarAbonado.guardar}"
+						                 styleClass="separartor_10 separartor_bajo_10"
+						                 icon="ui-icon-check"
+						                 update=":growl, :formCU, :abControlHistorico, :abControlInstalacion, :abControlInstalacionSINpaquetePlan"
+						                 type="submit"
+						                 process="@form"
+						                 widgetVar="bsaveAbonado"
+						                 onstart="PF('bsaveAbonado').disable();"
+						                 oncomplete="handleRequestGuardarAbonado(xhr, status, args)"
+						                 rendered="#{not editarAbonado.readOnly}"/>
+						<script type="text/javascript">
                             function handleRequestGuardarAbonado(xhr, status, args) {
                                 if (args.success) {
                                     PF('bsaveAbonado').disable();
@@ -643,115 +766,131 @@
                                 }
                              }
                         </script>
-                     </div>
-                    <div style="float: left;">
-                        <p:ajaxStatus style="width:16px;height:16px; margin-top: 10px; margin-left: 5px" id="ajaxStatusPanel">
-                            <f:facet name="start">
-                                <h:graphicImage value="/img/ajax-loader.gif" />
-                            </f:facet>
-                                    
-                            <f:facet name="complete">
-                                <h:outputText value="" />
-                            </f:facet>
-                        </p:ajaxStatus>
-                    </div>
-                </h:panelGroup>
-                                
-            </h:form>
-
-            <h:panelGroup id="edcAbonadosAtrib">
-                <p:dialog header="${msg['es.gossan.gosbilling.cc.abonado.edit.popup.atributos']}" widgetVar="popupAtribDlg" modal="true" 
-                    width="750" rendered="true" visible="#{editarAbonado.visibleAtributos}" draggable="false" resizable="false" fitViewport="true">
-                    <h:form>
-                        <p:dataTable id="atrdataTable" var="aitem" value="#{editarAbonado.listAtrib}"
-                                     emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}" paginator="true" rows="10" paginatorPosition="bottom"
-                                     paginatorTemplate="{CurrentPageReport}  {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
-                                     currentPageReportTemplate="{currentPage}/{totalPages}" 
-                                     rowKey="#{aitem.id}" selection="#{editarAbonado.selectedAtrib}" selectionMode="multiple"
-                                     filteredValue="#{editarAbonado.filtersAttrib}"> 
-               
-                                        <p:column id="anameItem" filterBy="#{aitem.name}" headerText="#{msg['es.gossan.gosbilling.atributos.field.name']}"
-                                            filterMatchMode="contains">
-                                            <h:outputText value="#{aitem.name}" />
-                                        </p:column>
-                
-                                        <p:column id="ahistItem" filterBy="#{aitem.sHistorico}" headerText="#{msg['es.gossan.gosbilling.atributos.field.hist']}"
-                                            filterMatchMode="contains">
-                                            <h:outputText value="#{aitem.sHistorico}" />
-                                        </p:column>
-                
-                                        <p:column id="atipoItem" filterBy="#{aitem.sTipo}" headerText="#{msg['es.gossan.gosbilling.atributos.field.type']}"
-                                            filterMatchMode="contains">
-                                            <h:outputText value="#{aitem.sTipo}" />
-                                        </p:column>
-                        </p:dataTable>
-                        <p:commandButton value="${msg['es.gossan.gosbilling.manager.command.anadir']}" actionListener="#{editarAbonado.asignarAtributos}" icon="ui-icon-plus" styleClass="separartor_10" update=":edcAbonadosAtrib, :formCU:tabAbonado:idListAtrib, :formCU:tabAbonado:idListAtribDatosAbonado,:formCU:tabAbonado:idListAtribDireccion,:formCU:tabAbonado:idListAtribFacturacion,:formCU:tabAbonado:idListAtribTarificacion,:formCU:tabAbonado:idListAtribArticulos"/>
-                    </h:form>
-                </p:dialog>
-            </h:panelGroup>
-
-            <h:panelGroup id="mkHistoricoServicios">
-                <ui:include src="historicoServiciosAbonado.xhtml" />
-            </h:panelGroup>
-
-            <h:panelGroup id="mkPaquetePopup">
-                <ui:include src="seleccionServicios.xhtml" />
-            </h:panelGroup>
-            
-            <h:panelGroup id="aboandoArticuloPopup">
-                <ui:include src="abonadoArticulo.xhtml" />
-            </h:panelGroup>
-            
-            <h:panelGroup id="abServArticuloPopup">
-                <ui:include src="asociarArticuloServicio.xhtml" />
-            </h:panelGroup>
-            
-            <h:panelGroup id="abConsumoMinimoPopup">
-                <ui:include src="abonadoConsumoMinimo.xhtml" />
-            </h:panelGroup>
-            
-            <h:panelGroup id="abControlHistorico">
-                <ui:include src="abonadoControlHistorico.xhtml" />
-            </h:panelGroup>
-             
-            <h:panelGroup id="abControlInstalacion">
-                <ui:include src="abonadoControlInstalacion.xhtml" />
-            </h:panelGroup>
-            
-            <h:panelGroup id="abControlInstalacionSINpaquetePlan">
-                <ui:include src="abonadoInstalacionSinPaquetePTarif.xhtml" />
-            </h:panelGroup>
-            
-            <h:panelGroup id="ccdireccion">
-				<gos:popupdirecciones bean="#{managerDireccionCC}" update=":formCU:tabAbonado:registroDeInstalacion" />
-				<gos:popupDireccionGolix bean="#{managerDireccionGolix}" update=":formCU:tabAbonado:registroDeInstalacion, :formCU:tabAbonado:golix" />
-            </h:panelGroup>
-            
-            <h:panelGroup id="abAsociarTelefono">
-                <ui:include src="asociarTelefono.xhtml"  />
-            </h:panelGroup>
-            
-            
-            <h:panelGroup layout="block" id="blkAvisoCambio">
-                <p:dialog    widgetVar="wvRecursoDesactualizado"
-                            modal="true" width="470" resizable="false" closable="false" draggable="false"
-                            visible="flase"
-                            header="${msg['es.gossan.core.generic.panel.advertencia.title']}">
-                            <h:panelGroup layout="block">
-                                <h:form>
-                                   <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.edit.panel.reload']}" />
-                                   
-                                   <h:panelGroup id="widgetbotonera" styleClass="separartor_10" layout="block">
-                                        <div style="float:left;">
-                                           <p:commandButton value="#{msg['es.gossan.core.generic.reload']}" styleClass="separartor_10"
-                                                            icon="ui-icon-close"  onclick="document.location.href=document.location.href;" />
-                                        </div>
-                                   </h:panelGroup>
-                                </h:form>
-                            </h:panelGroup>
-                </p:dialog>
-           </h:panelGroup>
-            
-        </div>
-    </ui:define>
+					</div>
+					<div style="float: left;">
+						<p:ajaxStatus style="width:16px;height:16px; margin-top: 10px; margin-left: 5px"
+						              id="ajaxStatusPanel">
+							<f:facet name="start">
+								<h:graphicImage value="/img/ajax-loader.gif"/>
+							</f:facet>
+							<f:facet name="complete">
+								<h:outputText value=""/>
+							</f:facet>
+						</p:ajaxStatus>
+					</div>
+				</h:panelGroup>
+			</h:form>
+			<h:panelGroup id="edcAbonadosAtrib">
+				<p:dialog header="${msg['es.gossan.gosbilling.cc.abonado.edit.popup.atributos']}"
+				          widgetVar="popupAtribDlg"
+				          modal="true"
+				          width="750"
+				          rendered="true"
+				          visible="#{editarAbonado.visibleAtributos}"
+				          draggable="false"
+				          resizable="false"
+				          fitViewport="true">
+					<h:form>
+						<p:dataTable id="atrdataTable"
+						             var="aitem"
+						             value="#{editarAbonado.listAtrib}"
+						             emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"
+						             paginator="true"
+						             rows="10"
+						             paginatorPosition="bottom"
+						             paginatorTemplate="{CurrentPageReport}  {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+						             currentPageReportTemplate="{currentPage}/{totalPages}"
+						             rowKey="#{aitem.id}"
+						             selection="#{editarAbonado.selectedAtrib}"
+						             selectionMode="multiple"
+						             filteredValue="#{editarAbonado.filtersAttrib}">
+							<p:column id="anameItem"
+							          filterBy="#{aitem.name}"
+							          headerText="#{msg['es.gossan.gosbilling.atributos.field.name']}"
+							          filterMatchMode="contains">
+								<h:outputText value="#{aitem.name}"/>
+							</p:column>
+							<p:column id="ahistItem"
+							          filterBy="#{aitem.sHistorico}"
+							          headerText="#{msg['es.gossan.gosbilling.atributos.field.hist']}"
+							          filterMatchMode="contains">
+								<h:outputText value="#{aitem.sHistorico}"/>
+							</p:column>
+							<p:column id="atipoItem"
+							          filterBy="#{aitem.sTipo}"
+							          headerText="#{msg['es.gossan.gosbilling.atributos.field.type']}"
+							          filterMatchMode="contains">
+								<h:outputText value="#{aitem.sTipo}"/>
+							</p:column>
+						</p:dataTable>
+						<p:commandButton value="${msg['es.gossan.gosbilling.manager.command.anadir']}"
+						                 actionListener="#{editarAbonado.asignarAtributos}"
+						                 icon="ui-icon-plus"
+						                 styleClass="separartor_10"
+						                 update=":edcAbonadosAtrib, :formCU:tabAbonado:idListAtrib, :formCU:tabAbonado:idListAtribDatosAbonado,:formCU:tabAbonado:idListAtribDireccion,:formCU:tabAbonado:idListAtribFacturacion,:formCU:tabAbonado:idListAtribTarificacion,:formCU:tabAbonado:idListAtribArticulos"/>
+					</h:form>
+				</p:dialog>
+			</h:panelGroup>
+			<h:panelGroup id="mkHistoricoServicios">
+				<ui:include src="historicoServiciosAbonado.xhtml"/>
+			</h:panelGroup>
+			<h:panelGroup id="mkPaquetePopup">
+				<ui:include src="seleccionServicios.xhtml"/>
+			</h:panelGroup>
+			<h:panelGroup id="aboandoArticuloPopup">
+				<ui:include src="abonadoArticulo.xhtml"/>
+			</h:panelGroup>
+			<h:panelGroup id="abServArticuloPopup">
+				<ui:include src="asociarArticuloServicio.xhtml"/>
+			</h:panelGroup>
+			<h:panelGroup id="abConsumoMinimoPopup">
+				<ui:include src="abonadoConsumoMinimo.xhtml"/>
+			</h:panelGroup>
+			<h:panelGroup id="abControlHistorico">
+				<ui:include src="abonadoControlHistorico.xhtml"/>
+			</h:panelGroup>
+			<h:panelGroup id="abControlInstalacion">
+				<ui:include src="abonadoControlInstalacion.xhtml"/>
+			</h:panelGroup>
+			<h:panelGroup id="abControlInstalacionSINpaquetePlan">
+				<ui:include src="abonadoInstalacionSinPaquetePTarif.xhtml"/>
+			</h:panelGroup>
+			<h:panelGroup id="ccdireccion">
+				<gos:popupdirecciones bean="#{managerDireccionCC}"
+				                      update=":formCU:tabAbonado:registroDeInstalacion"/>
+				<gos:popupDireccionGolix bean="#{managerDireccionGolix}"
+				                         update=":formCU:tabAbonado:registroDeInstalacion, :formCU:tabAbonado:golix"/>
+			</h:panelGroup>
+			<h:panelGroup id="abAsociarTelefono">
+				<ui:include src="asociarTelefono.xhtml"/>
+			</h:panelGroup>
+			<h:panelGroup layout="block"
+			              id="blkAvisoCambio">
+				<p:dialog widgetVar="wvRecursoDesactualizado"
+				          modal="true"
+				          width="470"
+				          resizable="false"
+				          closable="false"
+				          draggable="false"
+				          visible="flase"
+				          header="${msg['es.gossan.core.generic.panel.advertencia.title']}">
+					<h:panelGroup layout="block">
+						<h:form>
+							<h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.edit.panel.reload']}"/>
+							<h:panelGroup id="widgetbotonera"
+							              styleClass="separartor_10"
+							              layout="block">
+								<div style="float:left;">
+									<p:commandButton value="#{msg['es.gossan.core.generic.reload']}"
+									                 styleClass="separartor_10"
+									                 icon="ui-icon-close"
+									                 onclick="document.location.href=document.location.href;"/>
+								</div>
+							</h:panelGroup>
+						</h:form>
+					</h:panelGroup>
+				</p:dialog>
+			</h:panelGroup>
+		</div>
+	</ui:define>
 </ui:composition>
