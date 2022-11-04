@@ -852,7 +852,8 @@
 						            action="#{cc.attrs.action}"
 						            actionListener="#{cc.attrs.actionListener}"
 						            rendered="#{    sec:areAllGranted('DESINSTALAR_ABONADO')
-						                        and not empty cc.attrs.bean.fecInstalacion}"
+						                        and not empty cc.attrs.bean.fecInstalacion
+						                        and empty cc.attrs.bean.fecBaja}"
 						            update="#{cc.attrs.updateGeneral}">
 							<f:attribute name="doAction"
 							             value="DESINSTALAR_ABONADO"/>

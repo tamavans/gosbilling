@@ -2916,11 +2916,18 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
     public void desinstalar(AbonadosCCDTO dto) throws BusinessException, RuleException {
-        abonadosBIBusiness.desinstalar(new AbonadosBIDTO(dto.getId()));
         try {
+            AbonadosCCDTO original = getDao().getById(new AbonadosCCDTO(dto.getId()));
+
+            if (original.getFecBaja() != null) {
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "No se puede desinstalar un abonado si está en baja");
+            }
+
+            abonadosBIBusiness.desinstalar(new AbonadosBIDTO(dto.getId()));
+
             dto.setCodPassTokenSave(System.currentTimeMillis());
             getDao().desinstalarAbonado(dto);
-            // borramos suspensiones
+
             abonadoServicioCCBusiness.eliminarSuspensiones(new AbonadoServicioCCDTO(dto));
 
             LogCCDTO logDTO = LogCCBusiness.getAbonadoASLogCCBusiness(dto);
@@ -2928,8 +2935,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             logDTO.setTxtOperacion(LogCCBusiness.OPERACION.DESINSTALAR.name());
             logDTO.setTxtDetalle(StringUtils.substring(dto.toString(), 0, 3000));
             logCCBusiness.create(logDTO);
-
-        } catch (Exception ex) {
+        } catch (GossanMapperException | SQLException ex) {
             throw new BusinessException(ex.getMessage(), ex);
         }
     }
