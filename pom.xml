@@ -12057,6 +12057,8 @@
                 <jdbc.default.password>BILLING</jdbc.default.password>
                 <jdbc.uno.username>IPCS</jdbc.uno.username>
                 <jdbc.uno.password>IPCS</jdbc.uno.password>
+                <jdbc.dos.username>IPSECURITY</jdbc.dos.username>
+                <jdbc.dos.password>IPSECURITY</jdbc.dos.password>
                 
                 <securityDataSource>
                 <![CDATA[
@@ -12102,6 +12104,22 @@
                     ]]>
                 </datasource.uno>
                 
+                <datasource.dos>
+                    <![CDATA[
+                         <bean id="def_dataSourceDos" parent="baseDS" destroy-method="close">
+                            <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
+                            <property name="username" value="${spring.jdbc.dos.username}" />
+                            <property name="password" value="${spring.jdbc.dos.password}" />
+                            <property name="maximumPoolSize"><value>3</value></property>
+                        </bean>
+                        <bean id="txm02"
+                            class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
+                            lazy-init="false">
+                            <property name="dataSource" ref="def_dataSourceDos" />
+                        </bean>
+                    ]]>
+                </datasource.dos>
+                
                 <!-- sesion factories -->
                 <sqlSession.uno>
                     <![CDATA[
@@ -12112,6 +12130,16 @@
                         </bean>
                     ]]>
                 </sqlSession.uno>
+                
+                <sqlSession.dos>
+                    <![CDATA[
+                        <bean id="sqlSessionFactoryDos" class="org.mybatis.spring.SqlSessionFactoryBean">
+                            <property name="dataSource" ref="def_dataSourceDos" />
+                            <property name="mapperLocations" value="classpath:es/gossan/gosbilling/mappers/**/*.xml" />
+                            <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+                        </bean>
+                    ]]>
+                </sqlSession.dos>
                 
                 <goss.app.scheduled.tasks>
                             <![CDATA[
