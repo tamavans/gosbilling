@@ -12057,8 +12057,8 @@
                 <jdbc.default.password>BILLING</jdbc.default.password>
                 <jdbc.uno.username>IPCS</jdbc.uno.username>
                 <jdbc.uno.password>IPCS</jdbc.uno.password>
-                <jdbc.dos.username>IPSECURITY</jdbc.dos.username>
-                <jdbc.dos.password>IPSECURITY</jdbc.dos.password>
+                <!--<jdbc.dos.username>IPSECURITY</jdbc.dos.username>
+                <jdbc.dos.password>IPSECURITY</jdbc.dos.password>-->
                 
                 <securityDataSource>
                 <![CDATA[
@@ -12074,7 +12074,7 @@
 
                 <!-- # indica el numero de perfiles habilitados ademas del por defecto, 
                     si pone un dos están default, uno y dos -->
-                <goss.app.perfiles.conexion.habilitados>2</goss.app.perfiles.conexion.habilitados>
+                <goss.app.perfiles.conexion.habilitados>1</goss.app.perfiles.conexion.habilitados>
 
                 <!-- Cliente -->
                 <goss.app.context.cliente.id>Wikiker</goss.app.context.cliente.id>
@@ -12104,7 +12104,7 @@
                     ]]>
                 </datasource.uno>
                 
-                <datasource.dos>
+                <!--<datasource.dos>
                     <![CDATA[
                          <bean id="def_dataSourceDos" parent="baseDS" destroy-method="close">
                             <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
@@ -12118,7 +12118,7 @@
                             <property name="dataSource" ref="def_dataSourceDos" />
                         </bean>
                     ]]>
-                </datasource.dos>
+                </datasource.dos>-->
                 
                 <!-- sesion factories -->
                 <sqlSession.uno>
@@ -12131,7 +12131,7 @@
                     ]]>
                 </sqlSession.uno>
                 
-                <sqlSession.dos>
+                <!--<sqlSession.dos>
                     <![CDATA[
                         <bean id="sqlSessionFactoryDos" class="org.mybatis.spring.SqlSessionFactoryBean">
                             <property name="dataSource" ref="def_dataSourceDos" />
@@ -12139,7 +12139,7 @@
                             <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
                         </bean>
                     ]]>
-                </sqlSession.dos>
+                </sqlSession.dos> -->
                 
                 <goss.app.scheduled.tasks>
                             <![CDATA[
