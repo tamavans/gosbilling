@@ -58,7 +58,7 @@
 						<p:menuitem value="${msg['es.gossan.gosbilling.manager.command.modify']}"
 						            icon="ui-icon-pencil"
 						            actionListener="#{suspensionAbonadoBean.verPopupEdicion}"
-						            update=":growl, :viewSuspensionAbonado:dlgAltaModifData"
+						            update=":growl, :viewSuspensionAbonado:dlgAltaModifData, :viewSuspensionAbonado:dialog_panel"
 						            onsuccess="PF('susAbDialog').show()"
 						            rendered="#{sec:areAnyGranted('EDITAR_SUSPENSION')}"/>
 						<p:menuitem value="${msg['es.gossan.gosbilling.manager.command.delete']}"
@@ -71,7 +71,7 @@
 						<p:commandButton icon="ui-icon-plusthick"
 						                 value="#{msg['es.gossan.core.generic.button.nuevo']}"
 						                 actionListener="#{suspensionAbonadoBean.verPopupAlta}"
-						                 update=":growl, :viewSuspensionAbonado:dlgAltaModifData"
+						                 update=":growl, :viewSuspensionAbonado:dlgAltaModifData, :viewSuspensionAbonado:dialog_panel"
 						                 onsuccess="PF('susAbDialog').show()"
 						                 rendered="#{sec:areAnyGranted('ALTA_SUSPENSION') and ( not suspensionAbonadoBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') )}"/>
 						<p:commandButton icon="ui-icon-plus"
@@ -90,13 +90,18 @@
 				              layout="block"
 				              rendered="#{sec:areAnyGranted('ALTA_SUSPENSION, EDITAR_SUSPENSION')}">
 					<p:dialog id="susAbData"
-					          header="${msg['es.gossan.gosbilling.abonado.suspensiones.titulo']}"
 					          widgetVar="susAbDialog"
 					          draggable="false"
 					          modal="true"
 					          resizable="false"
 					          width="650"
 					          visible="#{suspensionAbonadoBean.visible}">
+						<f:facet name="header">
+							<h:outputText value="${msg['es.gossan.gosbilling.abonado.suspensiones.titulo.alta']}"
+							              rendered="#{not suspensionAbonadoBean.editar}" />
+							<h:outputText value="${msg['es.gossan.gosbilling.abonado.suspensiones.titulo.modif']}"
+							              rendered="#{suspensionAbonadoBean.editar}" />
+						</f:facet>
 						<h:form id="dlgAltaModifData">
 							<h:panelGroup layout="block">
 								<p:messages id="susmessg"
@@ -106,15 +111,6 @@
 							</h:panelGroup>
 							<f:subview id="alta_dia"
 							           rendered="#{not suspensionAbonadoBean.altaMes}">
-								<h:panelGroup layout="block"
-								              styleClass="separartor_bajo_10 separartor_10">
-									<h:outputText value="${msg['es.gossan.gosbilling.abonado.suspensiones.titulo.alta']}"
-									              rendered="#{not suspensionAbonadoBean.editar}"
-									              styleClass="resaltar"/>
-									<h:outputText value="${msg['es.gossan.gosbilling.abonado.suspensiones.titulo.modif']}"
-									              rendered="#{suspensionAbonadoBean.editar}"
-									              styleClass="resaltar"/>
-								</h:panelGroup>
 								<p:panelGrid columns="2"
 								             style="width: 100%">
 									<h:outputText value="${msg['es.gossan.gosbilling.abonado.suspensiones.field.fecdesde']}"
