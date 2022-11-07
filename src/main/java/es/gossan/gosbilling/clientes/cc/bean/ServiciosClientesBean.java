@@ -73,7 +73,6 @@ import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.core.utils.bean.CallBackAction;
 import es.gossan.gosbilling.abonado.cc.bean.CambiarAbonadoClienteBean;
 import es.gossan.gosbilling.abonado.cc.bean.ValidarArticuloAbonado;
-import es.gossan.gosbilling.abonado.cc.business.AbonadoObsCCBusiness;
 import es.gossan.gosbilling.abonado.cc.business.IAbonadoArticuloCCBusiness;
 import es.gossan.gosbilling.abonado.cc.business.IAbonadoAtributoCCBusiness;
 import es.gossan.gosbilling.abonado.cc.business.IAbonadoGolixCCBusiness;
@@ -88,6 +87,7 @@ import es.gossan.gosbilling.abonado.cc.dto.AbonadoAtributoCCDTO;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoGolixCCDTO;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoGolixVoipCCDTO;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoObsCCDTO;
+import es.gossan.gosbilling.abonado.cc.dto.AbonadoObsOperacionEnum;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoServicioCCDTO;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadosSClientesDTO;
@@ -2917,7 +2917,7 @@ public class ServiciosClientesBean extends BasicBean {
                 abn.getAbonadoObs().getMotivo().setId(codMotivo);
                 abn.getAbonadoObs().setCodSec(null); // se calcula sólo
                 abn.getAbonadoObs().setFecOperacion(null);
-                abn.getAbonadoObs().setTxtOperacion(AbonadoObsCCBusiness.OPERACIONES.BAJA.name());
+                abn.getAbonadoObs().setOperacion(AbonadoObsOperacionEnum.BAJA);
                 abn.getAbonadoObs().setTxtObservacion(observaciones);
                 abn.setIdProvision(abonado.getPPGID());
                 abn.setCodProvision(abonado.getCodProvision());
@@ -3312,7 +3312,7 @@ public class ServiciosClientesBean extends BasicBean {
                 abn.getAbonadoObs().getMotivo().setId(codMotivo);
                 abn.getAbonadoObs().setCodSec(null); // se calcula sólo
                 abn.getAbonadoObs().setFecOperacion(null);
-                abn.getAbonadoObs().setTxtOperacion(AbonadoObsCCBusiness.OPERACIONES.BAJA.name());
+                abn.getAbonadoObs().setOperacion(AbonadoObsOperacionEnum.BAJA);
                 abn.getAbonadoObs().setTxtObservacion(observaciones);
 
                 abn.setIdProvision(abonado.getPPGID());
@@ -3418,7 +3418,7 @@ public class ServiciosClientesBean extends BasicBean {
                 abn.getAbonadoObs().getMotivo().setId(codMotivo);
                 abn.getAbonadoObs().setCodSec(null); // se calcula sólo
                 abn.getAbonadoObs().setFecOperacion(fecBaja);
-                abn.getAbonadoObs().setTxtOperacion(AbonadoObsCCBusiness.OPERACIONES.REHABILITAR.name());
+                abn.getAbonadoObs().setOperacion(AbonadoObsOperacionEnum.REHABILITAR);
                 abn.getAbonadoObs().setTxtObservacion(observaciones);
                 abn.setIndFacturacion(Boolean.TRUE.equals(this.facturarAlta) ? 1 : 0);
                 abn.setCliente(clienteDTO);

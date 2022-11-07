@@ -39,6 +39,8 @@ import es.gossan.gosbilling.abonado.cc.dto.AbonadoArticuloCCDTO;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoAtributoCCDTO;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoConsumoMinimoCCDTO;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoLockStatus;
+import es.gossan.gosbilling.abonado.cc.dto.AbonadoObsCCDTO;
+import es.gossan.gosbilling.abonado.cc.dto.AbonadoObsOperacionEnum;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoPaqueteRelacionados;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoServicioCCDTO;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
@@ -2369,8 +2371,8 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
     public void rehabilitarAbonado(AbonadosCCDTO dto) throws BusinessException, RuleException {
-        if (dto == null || dto.getAbonadoObs() == null || dto.getAbonadoObs().getFecOperacion() == null || dto.getCliente() == null
-                || dto.getCliente().getId() == null) {
+        // validaciones de entrada
+        if (dto == null || dto.getAbonadoObs() == null || dto.getAbonadoObs().getFecOperacion() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
         }
 
@@ -2378,13 +2380,35 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.FALTAN_PERMISOS));
         }
 
-        if (existeTxtTerminal(dto)) {
+        // preparamos datos de la operacion
+        Date fecOperacion = UtilsEnum.instance.limpiarFecha(dto.getAbonadoObs().getFecOperacion());
+        boolean rehabilitacionConAlta = dto.getIndFacturacion() != null && dto.getIndFacturacion().intValue() == 1;
+
+        // recuperamos Entidad:
+        AbonadosCCDTO origen = findById(new AbonadosCCDTO(dto.getId()));
+
+        // validaciones de entidad:
+        if (origen.getFecBaja() == null) {
+            throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_NO_ESTA_DE_BAJA));
+        }
+
+        // no se pueden permitir rehabilitación el mismo día genera problemas al facturar
+        if (UtilsEnum.instance.compararFechas(origen.getFecBaja(), fecOperacion) >= 0) {
+            throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_REHABILITAR_VALIDA_FECHA,
+                    new SimpleDateFormat("dd/MM/yyyy").format(origen.getFecBaja())));
+        }
+
+        if (existeTxtTerminal(origen)) {
             throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_VALIDAR_TXT_TERMINAL_REHABILITAR));
+        }
+
+        if (!origen.isInstalled()) {
+            throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_REHABILITAR_NO_INSTALADO));
         }
 
         try {
             // comprobamos que el cliente no esté de baja
-            if (getDao().abonadoConClienteBaja(dto) > 0) {
+            if (getDao().abonadoConClienteBaja(origen) > 0) {
                 throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_VALIDAR_CLIENTE_EN_BAJA));
             }
         } catch (SQLException sqlex) {
@@ -2393,60 +2417,26 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
         }
 
-        dto.getAbonadoObs().setFecOperacion(UtilsEnum.instance.limpiarFecha(dto.getAbonadoObs().getFecOperacion()));
-
-        AbonadosCCDTO origen = null;
-
-        try {
-            dto.setCodSec(null);// no queremso que filtra por codsec, nos quedamos con la última versión.
-            origen = getDao().getById(dto);
-        } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
-        }
-
-        if (origen.getFecBaja() == null) {
-            throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_NO_ESTA_DE_BAJA));
-        }
-
-        // no se pueden permitir rehabilitación el mismo día genera problemas al facturar
-        if (UtilsEnum.instance.compararFechas(origen.getFecBaja(), dto.getAbonadoObs().getFecOperacion()) >= 0) {
-            throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_REHABILITAR_VALIDA_FECHA,
-                    new SimpleDateFormat("dd/MM/yyyy").format(origen.getFecBaja())));
-        }
-
-        if (!origen.isInstalled()) {
-            throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_REHABILITAR_NO_INSTALADO));
-        }
-
-        dto.setFecBaja(origen.getFecBaja());
+        AbonadosCCDTO rehabilitado = null;
 
         origen.setFecBaja(null);
         origen.setFecHasta(null);
-        origen.setFecDesde(dto.getAbonadoObs().getFecOperacion());
+        origen.setFecDesde(fecOperacion);
         origen.setCodSec(origen.getCodSec() + 1);
         origen.setCodPassTokenSave(System.currentTimeMillis());
         try {
-            super.doCreate(origen);
+            rehabilitado = super.doCreate(origen);
         } catch (BusinessInternalException e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
         }
 
-        // // rehabilitar servicios
-        // AbonadoServicioCCDTO abs = new AbonadoServicioCCDTO();
-        // abs.setAbonado(dto);
-        // dto.setCodSec(origen.getCodSec() - 1); // Restamos para obtener el codsec de la version en baja.
-        // abonadoServicioCCBusiness.rehabilitarServicios(abs);
-        // dto.setCodSec(null); // restauramos su valor
-
         if (debePasarBI(origen)) {
-            // modificación en bi
             AbonadosBIDTO bidto = new AbonadosBIDTO();
-            bidto = new AbonadosBIDTO();
-            bidto.setFecDesde(dto.getAbonadoObs().getFecOperacion());
-            bidto.setCodCliente(dto.getCliente().getId());
-            bidto.setId(dto.getId());
+            bidto.setFecDesde(fecOperacion);
+            bidto.setCodCliente(origen.getCliente().getId());
+            bidto.setId(origen.getId());
             bidto.setCodCiclo(origen.getCiclo().getId());
-            if (dto.getIndFacturacion() != null && dto.getIndFacturacion().intValue() == 1) {
+            if (rehabilitacionConAlta) {
                 // Se factura el alta
                 bidto.setIndActuacion(IndicadorActuacion.REHABILITAR_ABONADO_CON_ALTA.getValue());
             } else {
@@ -2456,32 +2446,34 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             abonadosBIBusiness.rehabilitar(bidto);
         }
 
-        dto.getAbonadoObs().setAbonado(dto);
-        dto.getAbonadoObs().setTxtOperacion(AbonadoObsCCBusiness.OPERACIONES.REHABILITAR.name());
-        abonadoObsCCBusiness.create(dto.getAbonadoObs());
+        AbonadoObsCCDTO obs = new AbonadoObsCCDTO();
+        obs.setAbonado(origen);
+        obs.setFecOperacion(fecOperacion);
+        obs.setOperacion(AbonadoObsOperacionEnum.REHABILITAR);
+        obs.setMotivo(dto.getAbonadoObs().getMotivo());
+        abonadoObsCCBusiness.create(obs);
 
-        LogCCDTO entrada = LogCCBusiness.getAbonadoASLogCCBusiness(dto);
+        LogCCDTO entrada = LogCCBusiness.getAbonadoASLogCCBusiness(rehabilitado);
         entrada.setTxtOperacion(LogCCBusiness.OPERACION.REHABILITAR_ABONADO.name());
         entrada.setClase(AbonadosCCBusiness.class);
         logCCBusiness.create(entrada);
-        entrada = null;
 
         operacionesLogGEBusiness.addOperacion(IOperacionesLogGEBusiness.USERTASK.REHABILITAR_ABONADO);
 
-        eliminarBajaProvision(dto);
+        eliminarBajaProvision(origen);
 
-        if (activeAleaOnOff && !StringUtils.isBlank(dto.getIdProvision()) && dto.getCodProvision() != null) {
+        if (activeAleaOnOff && !StringUtils.isBlank(origen.getIdProvision()) && origen.getCodProvision() != null) {
             AccionesProgramadasPRDTO accion = new AccionesProgramadasPRDTO();
-            accion.setFecEjecucion(dto.getAbonadoObs().getFecOperacion());
+            accion.setFecEjecucion(fecOperacion);
             accion.setFecIntro(new Date());
             accion.setIndAccion(TipoAccionProgramada.ACTIVAR.getId());
             accion.setIndAjuste(0);
-            accion.setCodProvision(dto.getCodProvision());
-            accion.setTxtRequest(createJSONObject(dto));
+            accion.setCodProvision(origen.getCodProvision());
+            accion.setTxtRequest(createJSONObject(origen));
             accionesProgramadasPRBusiness.create(accion);
         }
 
-        createMessageAt(dto, null, ConstantesMQ.Queues.REHABILITAR_ABOANDO, dto.getAbonadoObs().getFecOperacion());
+        createMessageAt(origen, null, ConstantesMQ.Queues.REHABILITAR_ABOANDO, fecOperacion);
     }
 
     /**
@@ -2728,8 +2720,8 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public Boolean existeTxtTerminal(AbonadosCCDTO dto) throws BusinessException {
-        Boolean existe = Boolean.TRUE;
+    public boolean existeTxtTerminal(AbonadosCCDTO dto) throws BusinessException {
+        boolean existe;
         if (dto == null || StringUtils.isBlank(dto.getTxtTerminal())) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan Parametros. TXT Terminal");
         }

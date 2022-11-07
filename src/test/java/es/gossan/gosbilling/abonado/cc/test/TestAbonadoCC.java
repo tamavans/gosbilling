@@ -8,8 +8,6 @@ import java.util.Collection;
 import java.util.Date;
 import java.util.List;
 
-import junit.framework.Assert;
-
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -21,9 +19,9 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 
-import es.gossan.gosbilling.abonado.cc.business.AbonadoObsCCBusiness;
 import es.gossan.gosbilling.abonado.cc.business.IAbonadosCCBusiness;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoObsCCDTO;
+import es.gossan.gosbilling.abonado.cc.dto.AbonadoObsOperacionEnum;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
 import es.gossan.gosbilling.comercial.mk.dto.AgrupacionesMKDTO;
@@ -35,6 +33,7 @@ import es.gossan.gosbilling.ge.dto.TecnologiaGEDTO;
 import es.gossan.gosbilling.permisos.GosPermisosEnum;
 import es.gossan.gosbilling.tarificacion.ra.dto.PatDescuLlamMKRADTO;
 import es.gossan.gosbilling.tarificacion.ra.dto.PlanTarifRADTO;
+import junit.framework.Assert;
 
 /**
  * @author jmsanchezmartagon
@@ -206,7 +205,7 @@ public class TestAbonadoCC {
             dto.getAbonadoObs().getMotivo().setId(1l);
             dto.getAbonadoObs().setCodSec(null); // se calcula sólo
             dto.getAbonadoObs().setFecOperacion(null);
-            dto.getAbonadoObs().setTxtOperacion(AbonadoObsCCBusiness.OPERACIONES.BAJA.name());
+            dto.getAbonadoObs().setOperacion(AbonadoObsOperacionEnum.BAJA);
             dto.getAbonadoObs().setTxtObservacion("Prueba de baja lógica....");
             abonadoCCBusiness.bajaAbonado(dto);
         } catch (Exception ex) {

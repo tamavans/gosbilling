@@ -14,12 +14,12 @@ import es.gossan.core.user.bean.DomainDTO;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
-import es.gossan.gosbilling.abonado.cc.business.AbonadoObsCCBusiness;
 import es.gossan.gosbilling.abonado.cc.business.IAbonadoAtributoCCBusiness;
 import es.gossan.gosbilling.abonado.cc.business.IAbonadosCCBusiness;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoAtributoCCDTO;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoLockStatus;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoObsCCDTO;
+import es.gossan.gosbilling.abonado.cc.dto.AbonadoObsOperacionEnum;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
 import es.gossan.gosbilling.ge.dto.MotivosOperEnum;
 import es.gossan.gosbilling.ge.dto.MotivosOperGEDTO;
@@ -121,7 +121,7 @@ public class ActionAteneaSubscriberBusinessImpl implements ActionAteneaSubscribe
         abn.getAbonadoObs().setMotivo(new MotivosOperGEDTO());
         abn.getAbonadoObs().getMotivo().setId(1l);
         abn.getAbonadoObs().getMotivo().setCodOperacion(MotivosOperEnum.BAJA_ABONADO.getValue());
-        abn.getAbonadoObs().setTxtOperacion(AbonadoObsCCBusiness.OPERACIONES.BAJA.name());
+        abn.getAbonadoObs().setOperacion(AbonadoObsOperacionEnum.BAJA);
         abn.getAbonadoObs().setTxtObservacion("Cancelar");
 
         abn.setPropagateMQ(false);

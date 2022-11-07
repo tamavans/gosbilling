@@ -10,10 +10,6 @@ public class AbonadoObsCCBusiness extends AdapterBasicBusiness<AbonadoObsCCDTO, 
      */
     private static final long serialVersionUID = 1396008535748717479L;
 
-    public enum OPERACIONES {
-        BAJA, REHABILITAR;
-    }
-
     @Override
     public void init() {
     }

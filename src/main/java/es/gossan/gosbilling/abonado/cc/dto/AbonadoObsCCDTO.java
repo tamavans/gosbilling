@@ -18,7 +18,7 @@ public class AbonadoObsCCDTO extends BasicDTO {
     private MotivosOperGEDTO motivo;
     private Date fecOperacion; // null yes, Fecha de operacion sobre el abonado.
     private String txtObservacion; // null yes, max: 300; Texto de la observacion
-    private String txtOperacion; // max:100; Operacion realizada sobre el abonado
+    private AbonadoObsOperacionEnum operacion;
 
     public AbonadoObsCCDTO() {
     }
@@ -41,7 +41,11 @@ public class AbonadoObsCCDTO extends BasicDTO {
      * @return the txtOperacion
      */
     public String getTxtOperacion() {
-        return txtOperacion;
+        if (operacion != null) {
+            return operacion.getValue();
+        } else {
+            return null;
+        }
     }
 
     /**
@@ -65,7 +69,11 @@ public class AbonadoObsCCDTO extends BasicDTO {
      *            the txtOperacion to set
      */
     public void setTxtOperacion(String txtOperacion) {
-        this.txtOperacion = txtOperacion;
+        if (txtOperacion != null) {
+            this.operacion = AbonadoObsOperacionEnum.fromValue(txtOperacion);
+        } else {
+            this.operacion = null;
+        }
     }
 
     /**
@@ -111,6 +119,14 @@ public class AbonadoObsCCDTO extends BasicDTO {
      */
     public void setMotivo(MotivosOperGEDTO motivo) {
         this.motivo = motivo;
+    }
+
+    public AbonadoObsOperacionEnum getOperacion() {
+        return operacion;
+    }
+
+    public void setOperacion(AbonadoObsOperacionEnum operacion) {
+        this.operacion = operacion;
     }
 
 }

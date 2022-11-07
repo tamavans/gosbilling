@@ -7,20 +7,19 @@ import java.sql.SQLException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
-import junit.framework.Assert;
-
 import org.junit.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.utils.UtilsEnum;
-import es.gossan.gosbilling.abonado.cc.business.AbonadoObsCCBusiness;
 import es.gossan.gosbilling.abonado.cc.business.IAbonadosCCBusiness;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoObsCCDTO;
+import es.gossan.gosbilling.abonado.cc.dto.AbonadoObsOperacionEnum;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
 import es.gossan.gosbilling.core.test.BasicTest;
 import es.gossan.gosbilling.ge.dto.MotivosOperGEDTO;
+import junit.framework.Assert;
 
 public class TestRehabilitarAbonados extends BasicTest {
 
@@ -300,7 +299,7 @@ public class TestRehabilitarAbonados extends BasicTest {
             abonado.getAbonadoObs().getMotivo().setId(1l);
             abonado.getAbonadoObs().setCodSec(null); // se calcula sólo
             abonado.getAbonadoObs().setFecOperacion(fecOperacion);
-            abonado.getAbonadoObs().setTxtOperacion(AbonadoObsCCBusiness.OPERACIONES.REHABILITAR.name());
+            abonado.getAbonadoObs().setOperacion(AbonadoObsOperacionEnum.REHABILITAR);
             abonado.getAbonadoObs().setTxtObservacion("TEST Operaciones");
             abonado.setIndFacturacion(1);
             abonado.setCliente(new ClienteCCDTO(COD_CLIENTE));
@@ -347,7 +346,7 @@ public class TestRehabilitarAbonados extends BasicTest {
             abonado.getAbonadoObs().getMotivo().setId(1l);
             abonado.getAbonadoObs().setCodSec(null); // se calcula sólo
             abonado.getAbonadoObs().setFecOperacion(fecOperacion);
-            abonado.getAbonadoObs().setTxtOperacion(AbonadoObsCCBusiness.OPERACIONES.REHABILITAR.name());
+            abonado.getAbonadoObs().setOperacion(AbonadoObsOperacionEnum.REHABILITAR);
             abonado.getAbonadoObs().setTxtObservacion("TEST Operaciones");
             abonado.setIndFacturacion(0);
             abonado.setCliente(new ClienteCCDTO(COD_CLIENTE));
@@ -375,7 +374,7 @@ public class TestRehabilitarAbonados extends BasicTest {
             abonado.getAbonadoObs().getMotivo().setId(1l);
             abonado.getAbonadoObs().setCodSec(null); // se calcula sólo
             abonado.getAbonadoObs().setFecOperacion(fecOperacion);
-            abonado.getAbonadoObs().setTxtOperacion(AbonadoObsCCBusiness.OPERACIONES.REHABILITAR.name());
+            abonado.getAbonadoObs().setOperacion(AbonadoObsOperacionEnum.REHABILITAR);
             abonado.getAbonadoObs().setTxtObservacion("TEST Operaciones");
 
             try {
@@ -402,7 +401,7 @@ public class TestRehabilitarAbonados extends BasicTest {
             abonado.getAbonadoObs().getMotivo().setId(1l);
             abonado.getAbonadoObs().setCodSec(null); // se calcula sólo
             abonado.getAbonadoObs().setFecOperacion(fecOperacion);
-            abonado.getAbonadoObs().setTxtOperacion(AbonadoObsCCBusiness.OPERACIONES.REHABILITAR.name());
+            abonado.getAbonadoObs().setOperacion(AbonadoObsOperacionEnum.REHABILITAR);
             abonado.getAbonadoObs().setTxtObservacion("TEST Operaciones");
 
             try {
@@ -429,7 +428,7 @@ public class TestRehabilitarAbonados extends BasicTest {
             abonado.getAbonadoObs().getMotivo().setId(1l);
             abonado.getAbonadoObs().setCodSec(null); // se calcula sólo
             abonado.getAbonadoObs().setFecOperacion(sdf.parse("15/02/2014"));
-            abonado.getAbonadoObs().setTxtOperacion(AbonadoObsCCBusiness.OPERACIONES.REHABILITAR.name());
+            abonado.getAbonadoObs().setOperacion(AbonadoObsOperacionEnum.REHABILITAR);
             abonado.getAbonadoObs().setTxtObservacion("TEST Operaciones");
 
             try {
@@ -460,7 +459,7 @@ public class TestRehabilitarAbonados extends BasicTest {
             abonado.getAbonadoObs().getMotivo().setId(1l);
             abonado.getAbonadoObs().setCodSec(null); // se calcula sólo
             abonado.getAbonadoObs().setFecOperacion(fecOperacion);
-            abonado.getAbonadoObs().setTxtOperacion(AbonadoObsCCBusiness.OPERACIONES.REHABILITAR.name());
+            abonado.getAbonadoObs().setOperacion(AbonadoObsOperacionEnum.REHABILITAR);
             abonado.getAbonadoObs().setTxtObservacion("TEST Operaciones");
             abonado.setIndFacturacion(0);
             abonado.setCliente(new ClienteCCDTO(COD_CLIENTE));
@@ -484,8 +483,8 @@ public class TestRehabilitarAbonados extends BasicTest {
             ResultSet rs = null;
             try {
                 conn = getDSource().getConnection();
-                pstmt = conn
-                        .prepareStatement(" SELECT a.COD_SERVICIO, a.COD_SEC, a.FEC_DESDE, a.FEC_HASTA, a.IND_PRORRATEO, s.IND_FACTURACION FROM CC_ABONADO_SERVICIO a, MK_SERVICIOS s  WHERE a.COD_SERVICIO =s.COD_SERVICIO  and COD_ABONADO = "
+                pstmt = conn.prepareStatement(
+                        " SELECT a.COD_SERVICIO, a.COD_SEC, a.FEC_DESDE, a.FEC_HASTA, a.IND_PRORRATEO, s.IND_FACTURACION FROM CC_ABONADO_SERVICIO a, MK_SERVICIOS s  WHERE a.COD_SERVICIO =s.COD_SERVICIO  and COD_ABONADO = "
                                 + COD_ABONADO + " ORDER BY COD_SEC ASC ");
                 rs = pstmt.executeQuery();
                 Date fhasta = null, fdesde = null;
@@ -530,8 +529,8 @@ public class TestRehabilitarAbonados extends BasicTest {
                 Assert.assertTrue("Se esperaba codsec = 2 ", entra);
                 entra = false;
 
-                pstmt = conn
-                        .prepareStatement(" SELECT a.COD_SERVICIO, a.COD_SEC, a.FEC_DESDE, a.FEC_HASTA, a.IND_PRORRATEO, s.IND_FACTURACION  FROM BI_ABONADOSERVICIO a, MK_SERVICIOS s  WHERE a.COD_SERVICIO =s.COD_SERVICIO  and a.COD_ABONADO = "
+                pstmt = conn.prepareStatement(
+                        " SELECT a.COD_SERVICIO, a.COD_SEC, a.FEC_DESDE, a.FEC_HASTA, a.IND_PRORRATEO, s.IND_FACTURACION  FROM BI_ABONADOSERVICIO a, MK_SERVICIOS s  WHERE a.COD_SERVICIO =s.COD_SERVICIO  and a.COD_ABONADO = "
                                 + COD_ABONADO + " ORDER BY COD_SEC ASC ");
                 rs = pstmt.executeQuery();
 
@@ -642,9 +641,9 @@ public class TestRehabilitarAbonados extends BasicTest {
             rs.close();
             pstmt.close();
 
-            pstmt = conn.prepareStatement(" SELECT IND_FACTURADO FROM BI_CLIENTES WHERE COD_CLIENTE = " + COD_ABONADO
-                    + " AND COD_CICLO = 1 AND FEC_DESDE <= to_date('" + FECHA_OPERACION + "','DD/MM/YYYY')" + " AND FEC_HASTA >= to_date('"
-                    + FECHA_OPERACION + "','DD/MM/YYYY')");
+            pstmt = conn.prepareStatement(
+                    " SELECT IND_FACTURADO FROM BI_CLIENTES WHERE COD_CLIENTE = " + COD_ABONADO + " AND COD_CICLO = 1 AND FEC_DESDE <= to_date('"
+                            + FECHA_OPERACION + "','DD/MM/YYYY')" + " AND FEC_HASTA >= to_date('" + FECHA_OPERACION + "','DD/MM/YYYY')");
             rs = pstmt.executeQuery();
 
             while (rs.next()) {

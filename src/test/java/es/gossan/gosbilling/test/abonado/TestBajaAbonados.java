@@ -8,16 +8,14 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 
-import junit.framework.Assert;
-
 import org.junit.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import es.gossan.core.utils.UtilsEnum;
-import es.gossan.gosbilling.abonado.cc.business.AbonadoObsCCBusiness;
 import es.gossan.gosbilling.abonado.cc.business.IAbonadoServicioCCBusiness;
 import es.gossan.gosbilling.abonado.cc.business.IAbonadosCCBusiness;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoObsCCDTO;
+import es.gossan.gosbilling.abonado.cc.dto.AbonadoObsOperacionEnum;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoServicioCCDTO;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
 import es.gossan.gosbilling.core.test.BasicTest;
@@ -27,6 +25,7 @@ import es.gossan.gosbilling.facturas.bi.business.IndicadorActuacion;
 import es.gossan.gosbilling.facturas.bi.dto.AbonadosBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.AbonadosServicioBIDTO;
 import es.gossan.gosbilling.ge.dto.MotivosOperGEDTO;
+import junit.framework.Assert;
 
 public class TestBajaAbonados extends BasicTest {
 
@@ -398,7 +397,7 @@ public class TestBajaAbonados extends BasicTest {
 
     /**
      * 
-     private void verRegistros(String codAbonado, String tabla) { Connection conn = null; PreparedStatement pstmt = null; ResultSet rs = null; try {
+     * private void verRegistros(String codAbonado, String tabla) { Connection conn = null; PreparedStatement pstmt = null; ResultSet rs = null; try {
      * conn = getDSource().getConnection(); pstmt = conn.prepareStatement("select * from " + tabla + " where cod_abonado = " + codAbonado); rs =
      * pstmt.executeQuery(); Date fhasta = null, fdesde = null; Long id, codSec = null;
      * 
@@ -424,7 +423,7 @@ public class TestBajaAbonados extends BasicTest {
             abonado.getAbonadoObs().getMotivo().setId(1l);
             abonado.getAbonadoObs().setCodSec(null); // se calcula sólo
             abonado.getAbonadoObs().setFecOperacion(null);
-            abonado.getAbonadoObs().setTxtOperacion(AbonadoObsCCBusiness.OPERACIONES.BAJA.name());
+            abonado.getAbonadoObs().setOperacion(AbonadoObsOperacionEnum.BAJA);
             abonado.getAbonadoObs().setTxtObservacion("Observaciones");
             abonado.setFecBaja(new SimpleDateFormat(FORMATO_FECHA).parse(FEC_BAJA));
 
@@ -471,7 +470,7 @@ public class TestBajaAbonados extends BasicTest {
             abonado.getAbonadoObs().getMotivo().setId(1l);
             abonado.getAbonadoObs().setCodSec(null); // se calcula sólo
             abonado.getAbonadoObs().setFecOperacion(null);
-            abonado.getAbonadoObs().setTxtOperacion(AbonadoObsCCBusiness.OPERACIONES.BAJA.name());
+            abonado.getAbonadoObs().setOperacion(AbonadoObsOperacionEnum.BAJA);
             abonado.getAbonadoObs().setTxtObservacion("Observaciones");
             abonado.setFecBaja(new SimpleDateFormat(FORMATO_FECHA).parse(FEC_BAJA));
 
@@ -519,7 +518,7 @@ public class TestBajaAbonados extends BasicTest {
             abonado.getAbonadoObs().getMotivo().setId(1l);
             abonado.getAbonadoObs().setCodSec(null); // se calcula sólo
             abonado.getAbonadoObs().setFecOperacion(null);
-            abonado.getAbonadoObs().setTxtOperacion(AbonadoObsCCBusiness.OPERACIONES.BAJA.name());
+            abonado.getAbonadoObs().setOperacion(AbonadoObsOperacionEnum.BAJA);
             abonado.getAbonadoObs().setTxtObservacion("Observaciones");
             abonado.setFecBaja(new SimpleDateFormat(FORMATO_FECHA).parse(FEC_BAJA));
 
@@ -570,7 +569,7 @@ public class TestBajaAbonados extends BasicTest {
             abonado.getAbonadoObs().getMotivo().setId(1l);
             abonado.getAbonadoObs().setCodSec(null); // se calcula sólo
             abonado.getAbonadoObs().setFecOperacion(null);
-            abonado.getAbonadoObs().setTxtOperacion(AbonadoObsCCBusiness.OPERACIONES.BAJA.name());
+            abonado.getAbonadoObs().setOperacion(AbonadoObsOperacionEnum.BAJA);
             abonado.getAbonadoObs().setTxtObservacion("Observaciones");
             abonado.setFecBaja(new SimpleDateFormat(FORMATO_FECHA).parse(FEC_BAJA));
 
@@ -660,7 +659,7 @@ public class TestBajaAbonados extends BasicTest {
             abonado.getAbonadoObs().getMotivo().setId(1l);
             abonado.getAbonadoObs().setCodSec(null); // se calcula sólo
             abonado.getAbonadoObs().setFecOperacion(null);
-            abonado.getAbonadoObs().setTxtOperacion(AbonadoObsCCBusiness.OPERACIONES.BAJA.name());
+            abonado.getAbonadoObs().setOperacion(AbonadoObsOperacionEnum.BAJA);
             abonado.getAbonadoObs().setTxtObservacion("Observaciones");
             abonado.setFecBaja(new SimpleDateFormat(FORMATO_FECHA).parse(FEC_BAJA));
 
@@ -726,8 +725,8 @@ public class TestBajaAbonados extends BasicTest {
 
                 // System.out.println("MODIFIC EN BI....");
                 // verRegistros(String.valueOf(COD_ABONADO), "BI_ABONADOS");
-                pstmt = conn.prepareStatement("select * from BI_ABONADOS where cod_abonado = " + String.valueOf(COD_ABONADO)
-                        + " order by cod_sec DESC");
+                pstmt = conn
+                        .prepareStatement("select * from BI_ABONADOS where cod_abonado = " + String.valueOf(COD_ABONADO) + " order by cod_sec DESC");
                 rs = pstmt.executeQuery();
 
                 boolean check = false;
