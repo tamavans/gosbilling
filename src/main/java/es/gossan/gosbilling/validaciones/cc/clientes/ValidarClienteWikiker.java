@@ -13,6 +13,7 @@ import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.alarmas.ra.bean.TiposAlarmasEnum;
+import es.gossan.gosbilling.alarmas.ra.dto.AlarmaBoolEjecutadoEnum;
 import es.gossan.gosbilling.alarmas.ra.dto.AlarmasRADTO;
 import es.gossan.gosbilling.alarmas.ra.process.EnvioAlarmasRADE;
 import es.gossan.gosbilling.clientes.cc.bean.TipoIdentificacionEnum;
@@ -81,7 +82,7 @@ public class ValidarClienteWikiker extends ValidarClienteImpl implements Validar
                             }
                         }
 
-                        a.setBoolEjecutado(0);
+                        a.setBoolEjecutadoEnum(AlarmaBoolEjecutadoEnum.SIN_PROCESAR);
                         a.setCodTipAlarma(TiposAlarmasEnum.NOTIFICACION.getValue());
 
                         a.setTxtSubject(param.getValor());

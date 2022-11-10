@@ -17,7 +17,7 @@ public class AlarmasRADTO extends BasicDTO {
     private ClienteCCDTO cliente; // codCliente;
     private PeriodosBIDTO periodo; // codPeriodo;
     private Long codAbonado;
-    private Integer boolEjecutado;
+    private AlarmaBoolEjecutadoEnum boolEjecutadoEnum;
     private Date fecEjecucion;
     private Long numCaducidad;
     private Double impAlarma;
@@ -77,7 +77,11 @@ public class AlarmasRADTO extends BasicDTO {
      * @return the boolEjecutado
      */
     public Integer getBoolEjecutado() {
-        return boolEjecutado;
+        if (boolEjecutadoEnum != null) {
+            return boolEjecutadoEnum.getValue();
+        } else {
+            return null;
+        }
     }
 
     /**
@@ -85,7 +89,11 @@ public class AlarmasRADTO extends BasicDTO {
      *            the boolEjecutado to set
      */
     public void setBoolEjecutado(Integer boolEjecutado) {
-        this.boolEjecutado = boolEjecutado;
+        if (boolEjecutado != null) {
+            this.boolEjecutadoEnum = AlarmaBoolEjecutadoEnum.fromValue(boolEjecutado);
+        } else {
+            this.boolEjecutadoEnum = null;
+        }
     }
 
     /**
@@ -431,6 +439,14 @@ public class AlarmasRADTO extends BasicDTO {
      */
     public void setTxtUsuario(String txtUsuario) {
         this.txtUsuario = txtUsuario;
+    }
+
+    public AlarmaBoolEjecutadoEnum getBoolEjecutadoEnum() {
+        return boolEjecutadoEnum;
+    }
+
+    public void setBoolEjecutadoEnum(AlarmaBoolEjecutadoEnum boolEjecutadoEnum) {
+        this.boolEjecutadoEnum = boolEjecutadoEnum;
     }
 
 }

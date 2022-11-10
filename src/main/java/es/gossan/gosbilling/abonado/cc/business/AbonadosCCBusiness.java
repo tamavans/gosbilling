@@ -48,6 +48,7 @@ import es.gossan.gosbilling.abonado.cc.dto.AbonadosDescTarifCCDTO;
 import es.gossan.gosbilling.abonado.cc.dto.PenalizacionAbonadoCCDTO;
 import es.gossan.gosbilling.abonado.cc.mapper.AbonadosCCMapper;
 import es.gossan.gosbilling.alarmas.ra.business.IAlarmasRABusiness;
+import es.gossan.gosbilling.alarmas.ra.dto.AlarmaBoolEjecutadoEnum;
 import es.gossan.gosbilling.alarmas.ra.dto.AlarmasRADTO;
 import es.gossan.gosbilling.almacen.cc.bean.TipoOrdenesEnum;
 import es.gossan.gosbilling.almacen.cc.business.IIVArticulosCCBusiness;
@@ -2048,7 +2049,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             alarma.setFecIntro(dto.getFecBaja());
             // alarma.setFecAviso(dto.getFecBaja());
             alarma.setBoolCorteSoftsitch(1);
-            alarma.setBoolEjecutado(5);
+            alarma.setBoolEjecutadoEnum(AlarmaBoolEjecutadoEnum.SIN_PROCESAR_ALARMA_CLIENTE);
             alarma.setCodProvision(Long.parseLong(param.getValor()));
 
             alarma.setNumIntentosSnmp(0l);

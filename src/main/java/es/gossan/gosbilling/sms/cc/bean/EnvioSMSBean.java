@@ -20,6 +20,7 @@ import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.alarmas.ra.business.IAlarmasRABusiness;
+import es.gossan.gosbilling.alarmas.ra.dto.AlarmaBoolEjecutadoEnum;
 import es.gossan.gosbilling.alarmas.ra.dto.AlarmasRADTO;
 import es.gossan.gosbilling.clientes.cc.business.IClienteCCBusiness;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
@@ -69,9 +70,8 @@ public class EnvioSMSBean extends BasicBean {
                                 try {
                                     phone = phone.replaceAll("\\p{Punct}", "");
                                     Long.parseLong(phone);
-                                    if (phone.length() == 9
-                                            && (phone.startsWith("6") || phone.startsWith("71") || phone.startsWith("72") || phone.startsWith("73") || phone
-                                                    .startsWith("74"))) {
+                                    if (phone.length() == 9 && (phone.startsWith("6") || phone.startsWith("71") || phone.startsWith("72")
+                                            || phone.startsWith("73") || phone.startsWith("74"))) {
                                         smsDTO.setDestinatario(phone);
                                         break;
                                     }
@@ -88,9 +88,8 @@ public class EnvioSMSBean extends BasicBean {
                                 try {
                                     phone = phone.replaceAll("\\p{Punct}", "");
                                     Long.parseLong(phone);
-                                    if (phone.length() == 9
-                                            && (phone.startsWith("6") || phone.startsWith("71") || phone.startsWith("72") || phone.startsWith("73") || phone
-                                                    .startsWith("74"))) {
+                                    if (phone.length() == 9 && (phone.startsWith("6") || phone.startsWith("71") || phone.startsWith("72")
+                                            || phone.startsWith("73") || phone.startsWith("74"))) {
                                         smsDTO.setDestinatario(phone);
                                         break;
                                     }
@@ -179,9 +178,9 @@ public class EnvioSMSBean extends BasicBean {
         if (event != null) {
             mensajes = (MensajesSPDTO) event.getObject();
             if (mensajes != null) {
-                smsDTO.setMensaje(StringUtils.replace(
-                        StringUtils.replace(StringUtils.replace(mensajes.getName(), "|userweb|", cliente.getTxtUsuarioWeb()), "|passweb|",
-                                cliente.getTxtUsuarioWeb()), "|name|", cliente.getName()));
+                smsDTO.setMensaje(
+                        StringUtils.replace(StringUtils.replace(StringUtils.replace(mensajes.getName(), "|userweb|", cliente.getTxtUsuarioWeb()),
+                                "|passweb|", cliente.getTxtUsuarioWeb()), "|name|", cliente.getName()));
             }
         }
     }
@@ -195,7 +194,7 @@ public class EnvioSMSBean extends BasicBean {
                     smsFacade.enviar(smsDTO);
                     AlarmasRADTO alarma = new AlarmasRADTO();
                     alarma.setCodTipAlarma(1L);
-                    alarma.setBoolEjecutado(9);
+                    alarma.setBoolEjecutadoEnum(AlarmaBoolEjecutadoEnum.ENVIO_SMS_CLIENTE);
                     alarma.setCliente(cliente);
                     alarma.setNumCaducidad(9999999999l);
                     alarma.setImpAlarma(0d);
@@ -207,10 +206,8 @@ public class EnvioSMSBean extends BasicBean {
 
                     smsDTO.setMensaje("");
 
-                    FacesContext.getCurrentInstance().addMessage(
-                            null,
-                            new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY, UtilsMessagesEnum.instance.getMessage(
-                                    FinalKeyPropertiesEnum.MESSAGE_ENVIO_SMS_EXITO_ENVIO, smsDTO.getDestinatario())));
+                    FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
+                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ENVIO_SMS_EXITO_ENVIO, smsDTO.getDestinatario())));
 
                     SMSDTO aux = smsFacade.consulta();
                     if (aux != null) {
@@ -229,10 +226,8 @@ public class EnvioSMSBean extends BasicBean {
                 }
             }
         } else {
-            FacesContext.getCurrentInstance().addMessage(
-                    null,
-                    new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                            .getMessage(FinalKeyPropertiesEnum.MESSAGE_ENVIO_SMS_ERROR_ENVIO)));
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ENVIO_SMS_ERROR_ENVIO)));
         }
 
     }
@@ -246,16 +241,13 @@ public class EnvioSMSBean extends BasicBean {
         boolean validar = true;
         if (StringUtils.isBlank(smsDTO.getDestinatario())) {
             validar = false;
-            FacesContext.getCurrentInstance().addMessage(
-                    null,
-                    new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                            .getMessage(FinalKeyPropertiesEnum.MESSAGE_ENVIO_SMS_VAL_DESTINATARIO)));
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ENVIO_SMS_VAL_DESTINATARIO)));
         } else {
 
-            if (smsDTO.getDestinatario().length() == 9
-                    && (smsDTO.getDestinatario().startsWith("6") || smsDTO.getDestinatario().startsWith("71")
-                            || smsDTO.getDestinatario().startsWith("72") || smsDTO.getDestinatario().startsWith("73") || smsDTO.getDestinatario()
-                            .startsWith("74"))) {
+            if (smsDTO.getDestinatario().length() == 9 && (smsDTO.getDestinatario().startsWith("6") || smsDTO.getDestinatario().startsWith("71")
+                    || smsDTO.getDestinatario().startsWith("72") || smsDTO.getDestinatario().startsWith("73")
+                    || smsDTO.getDestinatario().startsWith("74"))) {
                 try {
                     Long.parseLong(smsDTO.getDestinatario());
                 } catch (Exception ex) {
@@ -266,27 +258,21 @@ public class EnvioSMSBean extends BasicBean {
             }
 
             if (!validar) {
-                FacesContext.getCurrentInstance().addMessage(
-                        null,
-                        new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                                .getMessage(FinalKeyPropertiesEnum.MESSAGE_ENVIO_SMS_VAL_NUM_DESTINATARIO)));
+                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ENVIO_SMS_VAL_NUM_DESTINATARIO)));
             }
         }
 
         if (StringUtils.isBlank(smsDTO.getCliente())) {
             validar = false;
-            FacesContext.getCurrentInstance().addMessage(
-                    null,
-                    new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                            .getMessage(FinalKeyPropertiesEnum.MESSAGE_ENVIO_SMS_VAL_CLIENTE)));
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ENVIO_SMS_VAL_CLIENTE)));
         }
 
         if (StringUtils.isBlank(smsDTO.getMensaje())) {
             validar = false;
-            FacesContext.getCurrentInstance().addMessage(
-                    null,
-                    new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                            .getMessage(FinalKeyPropertiesEnum.MESSAGE_ENVIO_SMS_VAL_MENSAJE)));
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ENVIO_SMS_VAL_MENSAJE)));
         }
         return validar;
     }

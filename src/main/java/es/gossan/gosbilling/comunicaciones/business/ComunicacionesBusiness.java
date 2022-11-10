@@ -29,6 +29,7 @@ import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.alarmas.ra.business.IAlarmasRABusiness;
+import es.gossan.gosbilling.alarmas.ra.dto.AlarmaBoolEjecutadoEnum;
 import es.gossan.gosbilling.alarmas.ra.dto.AlarmasRADTO;
 import es.gossan.gosbilling.clientes.cc.business.IClienteAtributoCCBusiness;
 import es.gossan.gosbilling.clientes.cc.business.IClienteBloqueoCCBusiness;
@@ -157,7 +158,7 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
                     alarma = new AlarmasRADTO();
                     alarma.setCliente(item.getIncidencia().getCliente());
                     alarma.setPeriodo(new PeriodosBIDTO(0l));
-                    alarma.setBoolEjecutado(3);
+                    alarma.setBoolEjecutadoEnum(AlarmaBoolEjecutadoEnum.COMUNICACION_DEVOLUCIONES);
                     alarma.setFecEjecucion(null);
                     alarma.setNumCaducidad(1l);
                     alarma.setImpAlarma(0d);

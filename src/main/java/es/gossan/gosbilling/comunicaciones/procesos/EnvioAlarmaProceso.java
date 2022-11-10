@@ -20,6 +20,7 @@ import es.gossan.core.mail.dto.MailDTO;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.alarmas.ra.business.IAlarmasRABusiness;
+import es.gossan.gosbilling.alarmas.ra.dto.AlarmaBoolEjecutadoEnum;
 import es.gossan.gosbilling.alarmas.ra.dto.AlarmasRADTO;
 import es.gossan.gosbilling.param.cc.business.Constantes;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
@@ -109,8 +110,8 @@ public class EnvioAlarmaProceso extends Thread implements Serializable {
                 for (AlarmasRADTO alarma : list) {
                     try {
                         fail = false;
-                        if (alarma.getBoolEjecutado() == null || alarma.getBoolEjecutado().intValue() == 0
-                                || alarma.getBoolEjecutado().intValue() == 3) {
+                        if (alarma.getBoolEjecutadoEnum() == null || alarma.getBoolEjecutadoEnum() == AlarmaBoolEjecutadoEnum.SIN_PROCESAR
+                                || alarma.getBoolEjecutadoEnum() == AlarmaBoolEjecutadoEnum.COMUNICACION_DEVOLUCIONES) {
 
                             if (!StringUtils.isBlank(alarma.getTxtDirmail())) {
                                 if (StringUtils.containsIgnoreCase(alarma.getTxtDirmail(), "mailto:")) {

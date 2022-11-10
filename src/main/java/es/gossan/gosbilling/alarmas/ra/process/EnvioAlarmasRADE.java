@@ -20,6 +20,7 @@ import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.bean.ExternalContextBean;
 import es.gossan.gosbilling.alarmas.ra.bean.TiposAlarmasEnum;
 import es.gossan.gosbilling.alarmas.ra.business.IAlarmasRABusiness;
+import es.gossan.gosbilling.alarmas.ra.dto.AlarmaBoolEjecutadoEnum;
 import es.gossan.gosbilling.alarmas.ra.dto.AlarmasRADTO;
 import es.gossan.gosbilling.param.cc.business.Constantes;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
@@ -81,7 +82,7 @@ public class EnvioAlarmasRADE extends ExternalContextBean {
         try {
             AlarmasRADTO filtro = new AlarmasRADTO();
             filtro.setCodTipAlarma(TiposAlarmasEnum.NOTIFICACION.getValue());
-            filtro.setBoolEjecutado(0);
+            filtro.setBoolEjecutadoEnum(AlarmaBoolEjecutadoEnum.SIN_PROCESAR);
             alarmas = alarmasRABusiness.find(filtro);
             filtro = null;
         } catch (Exception ex) {

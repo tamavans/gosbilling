@@ -3,8 +3,6 @@ package es.gossan.gosbilling.alarma.cc.test;
 import java.util.Date;
 import java.util.List;
 
-import junit.framework.Assert;
-
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,9 +10,11 @@ import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 
 import es.gossan.gosbilling.alarmas.ra.business.IAlarmasRABusiness;
+import es.gossan.gosbilling.alarmas.ra.dto.AlarmaBoolEjecutadoEnum;
 import es.gossan.gosbilling.alarmas.ra.dto.AlarmasRADTO;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
 import es.gossan.gosbilling.facturas.bi.dto.PeriodosBIDTO;
+import junit.framework.Assert;
 
 @RunWith(SpringJUnit4ClassRunner.class)
 @ContextConfiguration({ "/META-INF/test-application-config.xml" })
@@ -34,7 +34,7 @@ public class TestAlarmas {
         a.setCliente(new ClienteCCDTO(COD_CLIENTE));
         a.setPeriodo(new PeriodosBIDTO(COD_PERIODO));
         a.setBoolCorteSoftsitch(1);
-        a.setBoolEjecutado(1);
+        a.setBoolEjecutadoEnum(AlarmaBoolEjecutadoEnum.PROCESADA);
         a.setCodPreaviso24(1);
         a.setCodPreaviso48(1);
         a.setCodPreaviso72(1);
