@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.MissingResourceException;
 
 import javax.faces.application.FacesMessage;
 import javax.faces.context.FacesContext;
@@ -21,6 +22,7 @@ import es.gossan.core.jsf.utils.StaticRed;
 import es.gossan.core.utils.CSVLine;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
+import es.gossan.gosbilling.integracion.telefonia.AireUtils;
 import es.gossan.gosbilling.integracion.telefonia.IAireBusiness;
 import es.gossan.services.dto.telefonia.movil.CambioTarifaDTO;
 import es.gossan.services.dto.telefonia.movil.ErrorDTO;
@@ -32,7 +34,7 @@ public class ServiciosAireTarifasBean extends BasicBean {
      */
     private static final long serialVersionUID = -4029272476912838737L;
     private static final Logger logger = Logger.getLogger(ServiciosAireTarifasBean.class);
-    private final char SEPARATOR = ';';
+    private static final char SEPARATOR = ';';
 
     @Autowired
     private IAireBusiness aireBusiness;
@@ -78,18 +80,17 @@ public class ServiciosAireTarifasBean extends BasicBean {
                     try {
                         err = aireBusiness.setTarifas(dto);
                         if (err != null && !StringUtils.isBlank(err.getMessage())) {
-                            err.setMessage(String.format("Línea %d, %s : %s", pos, dto, err.getMessage()));
+                            String codError = AireUtils.getCodError(err);
+                            err.setMessage(
+                                    String.format("Línea %d, %s, [%s: %s]", pos, dto, codError, UtilsMessagesEnum.instance.getError(codError)));
                         }
-                    } catch (BusinessException e) {
+                    } catch (BusinessException | MissingResourceException e) {
                         logger.error(e.getMessage(), e);
-                        // FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
-                        // UtilsMessagesEnum.instance.getError(e.getMessage())));
                         err.setMessage(String.format("Línea %d, %s : %s", pos, dto, e.getMessage()));
                     }
 
                 } else {
                     String message = String.format("Línea %d no cumple con el formato: '%s'", pos, line);
-                    // FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, message));
                     err.setMessage(message);
                 }
 
@@ -98,7 +99,13 @@ public class ServiciosAireTarifasBean extends BasicBean {
                 }
                 errList.add(err);
                 pos++;
+
+                if (err != null && !err.getError() && err.getError().booleanValue()) {
+                    logger.error(err.getMessage());
+                }
             }
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_SUCCESS)));
 
         } catch (IOException e) {
             logger.error(e.getMessage(), e);
@@ -116,7 +123,7 @@ public class ServiciosAireTarifasBean extends BasicBean {
 
             String[] valores = CSVLine.reader.match(line, SEPARATOR, 2); // StringUtils.split(line, ":");
             if (valores.length == 2) {
-                dto = new CambioTarifaDTO(valores[0], valores[1]);
+                dto = new CambioTarifaDTO(AireUtils.formatoTerminal(valores[0].trim()), valores[1].trim());
             }
         }
         return dto;
