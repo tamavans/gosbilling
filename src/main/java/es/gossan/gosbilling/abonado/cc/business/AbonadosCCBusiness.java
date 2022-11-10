@@ -287,7 +287,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_VALIDAR_COMERCIAL));
         }
 
-        if (original != null && original.getFecBaja() != null && dto.getFecInstalacion() != null) {
+        if (original != null && original.getFecInstalacion() == null && dto.getFecInstalacion() != null && original.getFecBaja() != null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "No se puede instalar un abonado si está en baja");
         }
     }
