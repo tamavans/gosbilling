@@ -5,7 +5,7 @@ public enum MotivosOperEnum {
 
     REHABILITAR_ABONADO(2l),
 
-    ALTA_SUSPENSION(3l);
+    ;
 
     private long value;
 
