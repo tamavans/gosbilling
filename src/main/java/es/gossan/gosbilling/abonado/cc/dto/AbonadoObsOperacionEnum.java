@@ -5,8 +5,6 @@ public enum AbonadoObsOperacionEnum {
 
     REHABILITAR("REHABILITAR"),
 
-    SUSPENSION_ABONADO("SUSPENSION_ABONADO"),
-
     ;
 
     private String value;
