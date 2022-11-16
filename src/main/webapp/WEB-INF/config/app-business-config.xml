@@ -603,6 +603,7 @@
             <property name="serviciosMKBusiness"                ref="serviciosMKBusiness" />
             <property name="accionesProgramadasPRBusiness"      ref="accionesProgramadasPRBusiness" />
             <property name="paramGSBusiness"                    ref="paramGSBusiness" />
+            <property name="operacionesLogGEBusiness"           ref="operacionesLogGEBusiness" />
             <property name="abonadoServicioCalcularFecha"       ref="abonadoServicioCalcularFecha" />
     </bean>
     

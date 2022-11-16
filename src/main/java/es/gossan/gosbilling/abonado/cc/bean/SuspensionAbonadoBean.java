@@ -29,7 +29,9 @@ import es.gossan.gosbilling.abonado.cc.dto.AbonadoServicioCCDTO;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
 import es.gossan.gosbilling.clientes.cc.business.IClienteBloqueoCCBusiness;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteBloqueoCCDTO;
-import es.gossan.gosbilling.ge.business.IOperacionesLogGEBusiness;
+import es.gossan.gosbilling.ge.business.IMotivosOperGEBusiness;
+import es.gossan.gosbilling.ge.dto.MotivosOperEnum;
+import es.gossan.gosbilling.ge.dto.MotivosOperGEDTO;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
@@ -40,7 +42,7 @@ public class SuspensionAbonadoBean extends BasicBean {
      * 
      */
     private static final long serialVersionUID = -1900574810825259772L;
-    public static final Logger logger = Logger.getLogger(EditarAbonadoBean.class);
+    public static final Logger logger = Logger.getLogger(SuspensionAbonadoBean.class);
 
     private IAbonadoServicioCCBusiness abonadoServicioCCBusiness;
     private List<AbonadoServicioCCDTO> list;
@@ -49,12 +51,12 @@ public class SuspensionAbonadoBean extends BasicBean {
     private IClienteBloqueoCCBusiness clienteBloqueoCCBusiness;
     private IParamGSBusiness paramGSBusiness;
     private IAbonadosCCBusiness abonadosCCBusiness;
+    private IMotivosOperGEBusiness motivosOperGEBusiness;
 
     private boolean altaMes;
     private boolean visible;
     private boolean editar;
     private boolean bloqueado = false;
-    private IOperacionesLogGEBusiness operacionesLogGEBusiness;
     private String idProvision = null;
 
     // atributos para la gestión del popup
@@ -63,62 +65,49 @@ public class SuspensionAbonadoBean extends BasicBean {
     private Integer mesFin = null;
     private Integer anyoInicio = null;
     private Integer anyoFin = null;
+    private Long motivoOperId = null;
+    private String obsMotivoOper = null;
     private List<SelectItem> meses = null;
     private List<SelectItem> mesesFin = null;
     private List<SelectItem> anyos = null;
     private List<SelectItem> anyosMasOriginal = null;
     private List<SelectItem> anyosMasFinal = null;
     private AbonadosCCDTO abonado = null;
+    private List<SelectItem> motivosOper;
+    private List<MotivosOperGEDTO> listMotivosOperDTO;
 
     @Override
     public void init() {
-        visible = false;
-        editar = false;
-        bloqueado = true;
+        try {
+            visible = false;
+            editar = false;
+            bloqueado = true;
 
-        processRequest();
+            processRequest();
 
-        if (abonado != null && abonado.getId() != null) {
-            try {
+            if (abonado != null && abonado.getId() != null) {
+
                 abonado = abonadosCCBusiness.getMinimalById(abonado);
-            } catch (BusinessException e) {
-                abonado = null;
-                logger.error(e.getMessage(), e);
-                FacesContext.getCurrentInstance().addMessage(null,
-                        new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
-            }
 
-            if (abonado != null) {
-                try {
+                if (abonado != null) {
 
                     inicializarCombos();
 
                     list = abonadoServicioCCBusiness.buscarSuspension(new AbonadoServicioCCDTO(abonado));
 
-                    try {
-                        bloqueado = clienteBloqueoCCBusiness.bloqueado(new ClienteBloqueoCCDTO(abonado.getCliente().getId())) >= 1;
-                    } catch (BusinessException be) {
-                        bloqueado = true;
-                        logger.error(be.getMessage(), be);
-                    }
+                    bloqueado = clienteBloqueoCCBusiness.bloqueado(new ClienteBloqueoCCDTO(abonado.getCliente().getId())) >= 1;
 
-                    try {
-                        ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.SUSPENSIONES_POR_MESES);
-                        altaMes = param != null && !StringUtils.isBlank(param.getValor());
-                    } catch (Exception ex) {
-                        logger.error(ex.getMessage(), ex);
-
-                    }
-
-                } catch (BusinessException e) {
-                    abonado = null;
-                    logger.error(e.getMessage(), e);
-                    FacesContext.getCurrentInstance().addMessage(null,
-                            new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
+                    ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.SUSPENSIONES_POR_MESES);
+                    altaMes = param != null && !StringUtils.isBlank(param.getValor());
                 }
-            }
-        }
 
+                inicializarDTOSuspension();
+            }
+        } catch (BusinessException e) {
+            logger.error(e.getMessage(), e);
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
+        }
     }
 
     private void inicializarCombos() {
@@ -152,6 +141,24 @@ public class SuspensionAbonadoBean extends BasicBean {
         anyos = new ArrayList<SelectItem>();
         for (int i = 0; i <= 10; i++, abase++) {
             anyos.add(new SelectItem(abase, String.valueOf(abase)));
+        }
+    }
+
+    private void cargarComboMotivosOper(MotivosOperGEDTO motivoOperado) throws BusinessException, RuleException {
+        if (listMotivosOperDTO == null) {
+            MotivosOperGEDTO filtro = new MotivosOperGEDTO();
+            filtro.setOperacion(MotivosOperEnum.ALTA_SUSPENSION);
+            listMotivosOperDTO = motivosOperGEBusiness.find(filtro);
+        }
+
+        motivosOper = new ArrayList<>();
+        if (listMotivosOperDTO != null && !listMotivosOperDTO.isEmpty()) {
+            for (MotivosOperGEDTO motivoOperacionLoop : listMotivosOperDTO) {
+                if (motivoOperacionLoop.getVisible().equals(Boolean.TRUE)
+                        || (motivoOperado != null && motivoOperacionLoop.getId().equals(motivoOperado.getId()))) {
+                    motivosOper.add(new SelectItem(motivoOperacionLoop.getId(), motivoOperacionLoop.getName()));
+                }
+            }
         }
     }
 
@@ -216,7 +223,6 @@ public class SuspensionAbonadoBean extends BasicBean {
             list = abonadoServicioCCBusiness.buscarSuspension(new AbonadoServicioCCDTO(suspension.getAbonado()));
             inicializarDTOSuspension();
             visible = false;
-            operacionesLogGEBusiness.addOperacion(IOperacionesLogGEBusiness.USERTASK.ALTA_SUSPENSION);
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null,
@@ -262,7 +268,6 @@ public class SuspensionAbonadoBean extends BasicBean {
             list = abonadoServicioCCBusiness.buscarSuspension(new AbonadoServicioCCDTO(suspension.getAbonado()));
             inicializarDTOSuspension();
             visible = false;
-            operacionesLogGEBusiness.addOperacion(IOperacionesLogGEBusiness.USERTASK.EDITAR_SUSPENSION);
             editar = false;
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);
@@ -284,7 +289,6 @@ public class SuspensionAbonadoBean extends BasicBean {
             abonadoServicioCCBusiness.eliminarSuspension(selected);
             list = abonadoServicioCCBusiness.buscarSuspension(new AbonadoServicioCCDTO(abonado));
             inicializarDTOSuspension();
-            operacionesLogGEBusiness.addOperacion(IOperacionesLogGEBusiness.USERTASK.ELIMINAR_SUSPENSION);
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null,
@@ -301,63 +305,62 @@ public class SuspensionAbonadoBean extends BasicBean {
     }
 
     public void verPopupAlta(ActionEvent evt) {
-        visible = true;
-        editar = false;
-        inicializarDTOSuspension();
-        if (altaMes) {
-            GregorianCalendar gc = new GregorianCalendar();
-            mesInicio = gc.get(GregorianCalendar.MONTH);
-            anyoInicio = gc.get(GregorianCalendar.YEAR);
-            gc.add(GregorianCalendar.MONTH, 1);
-            mesFin = gc.get(GregorianCalendar.MONTH);
-            anyoFin = gc.get(GregorianCalendar.YEAR);
-            anyosMasOriginal = anyos;
-            anyosMasFinal = anyos;
+        try {
+            visible = true;
+            editar = false;
 
+            inicializarDTOSuspension();
+
+            if (altaMes) {
+                GregorianCalendar gc = new GregorianCalendar();
+                mesInicio = gc.get(GregorianCalendar.MONTH);
+                anyoInicio = gc.get(GregorianCalendar.YEAR);
+                gc.add(GregorianCalendar.MONTH, 1);
+                mesFin = gc.get(GregorianCalendar.MONTH);
+                anyoFin = gc.get(GregorianCalendar.YEAR);
+                anyosMasOriginal = anyos;
+                anyosMasFinal = anyos;
+
+            }
+
+            cargarComboMotivosOper(null);
+        } catch (BusinessException e) {
+            logger.error(e.getMessage(), e);
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
+        } catch (RuleException e) {
+            logger.debug(e.getMessage(), e);
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, e.getMessage()));
         }
     }
 
-    /**
-     * 
-     */
     private void inicializarDTOSuspension() {
         suspension = new AbonadoServicioCCDTO();
         suspension.setAbonado(abonado);
+        suspension.setMotivoOper(new MotivosOperGEDTO());
     }
 
     public void verPopupEdicion(ActionEvent evt) {
-        visible = true;
-        editar = true;
-        suspension = selected;
-        if (altaMes) {
-            anyosMasOriginal = new ArrayList<>(anyos);
-            anyosMasFinal = new ArrayList<>(anyos);
+        try {
+            visible = true;
+            editar = true;
+            suspension = UtilsEnum.instance.clone(selected);
 
-            GregorianCalendar gc = new GregorianCalendar();
-            gc.setTime(suspension.getFecDesde());
-            mesInicio = gc.get(GregorianCalendar.MONTH);
-            anyoInicio = gc.get(GregorianCalendar.YEAR);
-
-            boolean existe = false;
-            String sAnyo = String.valueOf(anyoInicio);
-            for (SelectItem si : anyos) {
-                if (sAnyo.equals(si.getLabel())) {
-                    existe = true;
-                    break;
-                }
-            }
-            if (!existe) {
-                anyosMasOriginal.add(new SelectItem(anyoInicio, sAnyo));
-                Collections.sort(anyosMasOriginal, ComparatorSelectItems.instance);
+            if (suspension.getMotivoOper() == null) {
+                suspension.setMotivoOper(new MotivosOperGEDTO());
             }
 
-            if (suspension.getFecHasta() != null) {
-                gc.setTime(suspension.getFecHasta());
-                mesFin = gc.get(GregorianCalendar.MONTH);
-                anyoFin = gc.get(GregorianCalendar.YEAR);
+            if (altaMes) {
+                anyosMasOriginal = new ArrayList<>(anyos);
+                anyosMasFinal = new ArrayList<>(anyos);
 
-                existe = false;
-                sAnyo = String.valueOf(anyoFin);
+                GregorianCalendar gc = new GregorianCalendar();
+                gc.setTime(suspension.getFecDesde());
+                mesInicio = gc.get(GregorianCalendar.MONTH);
+                anyoInicio = gc.get(GregorianCalendar.YEAR);
+
+                boolean existe = false;
+                String sAnyo = String.valueOf(anyoInicio);
                 for (SelectItem si : anyos) {
                     if (sAnyo.equals(si.getLabel())) {
                         existe = true;
@@ -365,29 +368,70 @@ public class SuspensionAbonadoBean extends BasicBean {
                     }
                 }
                 if (!existe) {
-                    anyosMasFinal.add(new SelectItem(anyoInicio, sAnyo));
-                    Collections.sort(anyosMasFinal, ComparatorSelectItems.instance);
+                    anyosMasOriginal.add(new SelectItem(anyoInicio, sAnyo));
+                    Collections.sort(anyosMasOriginal, ComparatorSelectItems.instance);
                 }
 
-            } else {
-                mesFin = null;
-                anyoFin = null;
+                if (suspension.getFecHasta() != null) {
+                    gc.setTime(suspension.getFecHasta());
+                    mesFin = gc.get(GregorianCalendar.MONTH);
+                    anyoFin = gc.get(GregorianCalendar.YEAR);
+
+                    existe = false;
+                    sAnyo = String.valueOf(anyoFin);
+                    for (SelectItem si : anyos) {
+                        if (sAnyo.equals(si.getLabel())) {
+                            existe = true;
+                            break;
+                        }
+                    }
+                    if (!existe) {
+                        anyosMasFinal.add(new SelectItem(anyoInicio, sAnyo));
+                        Collections.sort(anyosMasFinal, ComparatorSelectItems.instance);
+                    }
+
+                } else {
+                    mesFin = null;
+                    anyoFin = null;
+                }
             }
+
+            cargarComboMotivosOper(suspension.getMotivoOper());
+
+        } catch (BusinessException e) {
+            logger.error(e.getMessage(), e);
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
+        } catch (RuleException e) {
+            logger.debug(e.getMessage(), e);
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, e.getMessage()));
         }
     }
 
     public void abrirPopupGenerarPorPeriodos(ActionEvent evt) {
-        visibleGenPorPeriodos = true;
+        try {
+            visibleGenPorPeriodos = true;
 
-        if (altaMes) {
-            GregorianCalendar gc = new GregorianCalendar();
-            mesInicio = gc.get(GregorianCalendar.MONTH);
-            anyoInicio = gc.get(GregorianCalendar.YEAR);
-            gc.add(GregorianCalendar.MONTH, 1);
-            mesFin = gc.get(GregorianCalendar.MONTH);
-            anyoFin = gc.get(GregorianCalendar.YEAR);
+            if (altaMes) {
+                GregorianCalendar gc = new GregorianCalendar();
+                mesInicio = gc.get(GregorianCalendar.MONTH);
+                anyoInicio = gc.get(GregorianCalendar.YEAR);
+                gc.add(GregorianCalendar.MONTH, 1);
+                mesFin = gc.get(GregorianCalendar.MONTH);
+                anyoFin = gc.get(GregorianCalendar.YEAR);
+            }
+
+            inicializarDTOSuspension();
+
+            cargarComboMotivosOper(null);
+        } catch (BusinessException e) {
+            logger.error(e.getMessage(), e);
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
+        } catch (RuleException e) {
+            logger.debug(e.getMessage(), e);
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, e.getMessage()));
         }
-        inicializarDTOSuspension();
     }
 
     public void cerrarPopupGenerarPorPeriodos(ActionEvent evt) {
@@ -469,6 +513,12 @@ public class SuspensionAbonadoBean extends BasicBean {
                         item.setIdProvision(idProvision);
                     }
                     item.setAbonado(abonado);
+
+                    if (motivoOperId != null) {
+                        item.setMotivoOper(new MotivosOperGEDTO(motivoOperId));
+                        item.setObsMotivoOper(obsMotivoOper);
+                    }
+
                     toPersist.add(item);
                 }
                 try {
@@ -601,21 +651,6 @@ public class SuspensionAbonadoBean extends BasicBean {
      */
     public boolean isBloqueado() {
         return bloqueado;
-    }
-
-    /**
-     * @return the operacionesLogGEBusiness
-     */
-    public IOperacionesLogGEBusiness getOperacionesLogGEBusiness() {
-        return operacionesLogGEBusiness;
-    }
-
-    /**
-     * @param operacionesLogGEBusiness
-     *            the operacionesLogGEBusiness to set
-     */
-    public void setOperacionesLogGEBusiness(IOperacionesLogGEBusiness operacionesLogGEBusiness) {
-        this.operacionesLogGEBusiness = operacionesLogGEBusiness;
     }
 
     /**
@@ -785,6 +820,38 @@ public class SuspensionAbonadoBean extends BasicBean {
 
     public void setAnyosMasFinal(List<SelectItem> anyosMasFinal) {
         this.anyosMasFinal = anyosMasFinal;
+    }
+
+    public IMotivosOperGEBusiness getMotivosOperGEBusiness() {
+        return motivosOperGEBusiness;
+    }
+
+    public void setMotivosOperGEBusiness(IMotivosOperGEBusiness motivosOperGEBusiness) {
+        this.motivosOperGEBusiness = motivosOperGEBusiness;
+    }
+
+    public List<SelectItem> getMotivosOper() {
+        return motivosOper;
+    }
+
+    public void setMotivosOper(List<SelectItem> motivosOper) {
+        this.motivosOper = motivosOper;
+    }
+
+    public Long getMotivoOperId() {
+        return motivoOperId;
+    }
+
+    public void setMotivoOperId(Long motivoOperId) {
+        this.motivoOperId = motivoOperId;
+    }
+
+    public String getObsMotivoOper() {
+        return obsMotivoOper;
+    }
+
+    public void setObsMotivoOper(String obsMotivoOper) {
+        this.obsMotivoOper = obsMotivoOper;
     }
 
 }

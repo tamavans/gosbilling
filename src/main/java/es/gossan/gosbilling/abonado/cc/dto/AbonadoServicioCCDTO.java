@@ -9,6 +9,7 @@ import es.gossan.core.dto.BasicDTO;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.gosbilling.comercial.mk.dto.PaqueteServicioMKDTO;
 import es.gossan.gosbilling.comercial.mk.dto.ServiciosMKDTO;
+import es.gossan.gosbilling.ge.dto.MotivosOperGEDTO;
 
 /**
  * 
@@ -71,6 +72,9 @@ public class AbonadoServicioCCDTO extends BasicDTO {
     private Boolean finalizar;
 
     private String idProvision;
+
+    private MotivosOperGEDTO motivoOper;
+    private String obsMotivoOper;
 
     public AbonadoServicioCCDTO() {
         this(null);
@@ -537,6 +541,22 @@ public class AbonadoServicioCCDTO extends BasicDTO {
 
     public void setTxtDescuento(String txtDescuento) {
         this.txtDescuento = txtDescuento;
+    }
+
+    public MotivosOperGEDTO getMotivoOper() {
+        return motivoOper;
+    }
+
+    public void setMotivoOper(MotivosOperGEDTO motivoOper) {
+        this.motivoOper = motivoOper;
+    }
+
+    public String getObsMotivoOper() {
+        return obsMotivoOper;
+    }
+
+    public void setObsMotivoOper(String obsMotivoOper) {
+        this.obsMotivoOper = obsMotivoOper;
     }
 
 }

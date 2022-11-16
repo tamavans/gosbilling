@@ -111,8 +111,6 @@ public interface AbonadoServicioCCMapper extends BaseMapperInterface<AbonadoServ
      */
     Long validarBonificaionOnly(AbonadoServicioCCDTO dto) throws SQLException, GossanMapperException;
 
-    Integer solapeDeFechas(AbonadoServicioCCDTO dto) throws SQLException, GossanMapperException;
-
     void deleteServiciosNoVinculados(AbonadoServicioCCDTO dto) throws SQLException, GossanMapperException;
 
     void deleteServicioAbonado(AbonadoServicioCCDTO dto) throws SQLException, GossanMapperException;
@@ -126,4 +124,6 @@ public interface AbonadoServicioCCMapper extends BaseMapperInterface<AbonadoServ
     void cerrarSuspension(AbonadoServicioCCDTO dto) throws SQLException, GossanMapperException;
 
     Integer solapeDeFechasGenerico(AbonadoServicioCCDTO dto) throws SQLException, GossanMapperException;
+
+    AbonadoServicioCCDTO getByIdSuspension(AbonadoServicioCCDTO dto) throws SQLException, GossanMapperException;
 }

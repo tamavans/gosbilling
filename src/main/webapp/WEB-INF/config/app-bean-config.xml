@@ -610,9 +610,9 @@
     <bean class="es.gossan.gosbilling.abonado.cc.bean.SuspensionAbonadoBean" id="suspensionAbonadoBean" init-method="init" scope="view">
         <property name="abonadoServicioCCBusiness"      ref="abonadoServicioCCBusiness" />
         <property name="clienteBloqueoCCBusiness"       ref="clienteBloqueoCCBusiness" />
-        <property name="operacionesLogGEBusiness"       ref="operacionesLogGEBusiness" />
         <property name="paramGSBusiness"                ref="paramGSBusiness" />
         <property name="abonadosCCBusiness"             ref="abonadosCCBusiness" />
+        <property name="motivosOperGEBusiness"          ref="motivosOperGEBusiness" />
     </bean>
 
     <bean class="es.gossan.gosbilling.cobros.co.bean.GestionCodigoBarra" id="gestionCodigoBarra" init-method="init" scope="view">
