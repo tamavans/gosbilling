@@ -1240,6 +1240,7 @@
 						            actionListener="#{cc.attrs.actionListener}"
 						            rendered="#{    sec:areAllGranted('TVUP')
 						                        and cc.attrs.bean.activoTVPlus }"
+			                        disabled="#{cc.attrs.bean.existeTvPlusExtra}"
 						            update="#{cc.attrs.updateGeneral}">
 							<f:attribute name="doAction"
 							             value="PROVISION_TVPLUS"/>
@@ -1249,6 +1250,7 @@
 						            actionListener="#{cc.attrs.actionListener}"
 						            rendered="#{    sec:areAllGranted('TVUP')
 						                        and cc.attrs.bean.activoTVPlus }"
+						            disabled="#{cc.attrs.bean.existeTVPlus}"
 						            update="#{cc.attrs.updateGeneral}">
 							<f:attribute name="doAction"
 							             value="PROVISION_TVPLUSEXTRA"/>

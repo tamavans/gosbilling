@@ -16,8 +16,8 @@
             <h1>${msg['es.gossan.provision.tvplus.title']}</h1>
             <hr />
             
-            <h:form rendered="#{not empty provisionTVPlusBean.dto}" >
-                <h:panelGroup layout="block" styleClass="ui-fluid">
+            <h:form >
+                <h:panelGroup layout="block" styleClass="ui-fluid" rendered="#{not empty provisionTVPlusBean.dto}">
                 
                        <p:panelGrid columns="2" layout="grid" columnClasses="ui-g-4, ui-g-8" id="cliOriginal">
                             
@@ -74,13 +74,13 @@
                         
 
                 </h:panelGroup>
-                       <h:panelGroup styleClass="botonera" layout="block" > 
-                       		<p:commandButton action="#{provisionTVPlusBean.guardar}"  icon="ui-icon-disk"
-                            	value="${msg['es.gossan.core.generic.button.save']}" />
-                            	
-                    		<p:commandButton action="#{provisionTVPlusBean.volver}"  icon="ui-icon-arrow-1-w"
-                            	value="${msg['es.gossan.core.generic.button.back']}" />                            
-                       </h:panelGroup>
+                <h:panelGroup styleClass="botonera" layout="block" > 
+               		<p:commandButton action="#{provisionTVPlusBean.guardar}"  icon="ui-icon-disk" rendered="#{not empty provisionTVPlusBean.dto}"
+                    	value="${msg['es.gossan.core.generic.button.save']}" />
+                     	
+             		<p:commandButton action="#{provisionTVPlusBean.volver}"  icon="ui-icon-arrow-1-w"
+                     	value="${msg['es.gossan.core.generic.button.back']}" />                            
+                </h:panelGroup>
             </h:form>
         </div>
     </ui:define>
