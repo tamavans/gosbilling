@@ -56,7 +56,7 @@
                                 onclick="PrimeFaces.monitorDownload(start, stop)"
                                 rendered="#{not empty informesConsultasBean.datos}" 
                                 value="Excel"> 
-                                <p:fileDownload value="#{informesConsultasBean.file}" />  
+                                <p:fileDownload value="#{informesConsultasBean.downloadFile()}" />  
                             </p:commandButton>  
                             
                             <p:commandButton 

@@ -326,8 +326,7 @@ public class InformesConsultasBean extends BasicBean {
                 request.setTipo(TipoParser.INFORMES_CONSULTAS);
                 request.setList(datos);
                 request.setQueryInfo(dto);
-                request.setNameFile(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.EXCEL_FILENAME_INFORME_CONSULTA)
-                        + new SimpleDateFormat("yyyyMMdd").format(new Date()));
+                request.setNameFile(dto.getName() + " " + new SimpleDateFormat("yyyy-MM-dd").format(new Date()));
 
                 try {
                     file = excelFacade.exportarExcel(request);
@@ -478,8 +477,7 @@ public class InformesConsultasBean extends BasicBean {
             request.setTipo(TipoParser.INFORMES_CONSULTAS);
             request.setList(datos);
             request.setQueryInfo(dto);
-            request.setNameFile(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.EXCEL_FILENAME_INFORME_CONSULTA)
-                    + new SimpleDateFormat("yyyyMMdd").format(new Date()));
+            request.setNameFile(dto.getName() + " " + new SimpleDateFormat("yyyy-MM-dd").format(new Date()));
 
             try {
                 file = excelFacade.exportarExcel(request);
@@ -801,6 +799,16 @@ public class InformesConsultasBean extends BasicBean {
         visibleQueryForm = false;
     }
 
+    public StreamedContent downloadFile() {
+        try {
+            file.getStream().reset();
+            return file;
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+            return null;
+        }
+    }
+
     /**
      * @return the queryGEBusiness
      */
@@ -919,21 +927,6 @@ public class InformesConsultasBean extends BasicBean {
      */
     public void setColumns(List<ColumnModel> columns) {
         this.columns = columns;
-    }
-
-    /**
-     * @return the file
-     */
-    public StreamedContent getFile() {
-        return file;
-    }
-
-    /**
-     * @param file
-     *            the file to set
-     */
-    public void setFile(StreamedContent file) {
-        this.file = file;
     }
 
     /**

@@ -25,7 +25,6 @@ public final class FinalKeyPropertiesEnum {
     public static final String EXCEL_FILENAME_ABONADO = "es.gossan.gosbilling.excel.filename.abonado";
     public static final String EXCEL_FILENAME_INCIDENCIA = "es.gossan.gosbilling.excel.filename.incidencia";
     public static final String EXCEL_FILENAME_CONSULTA_LLAMADAS = "es.gossan.gosbilling.excel.filename.consulta.llamadas";
-    public static final String EXCEL_FILENAME_INFORME_CONSULTA = "es.gossan.gosbilling.excel.filename.informe.consulta";
 
     /** COMBOS **/
     public static final String COMBOS_NO = "es.gossan.core.generic.no";
