@@ -7144,7 +7144,7 @@
                     si pone un dos están default, uno y dos -->
                 <goss.app.perfiles.conexion.habilitados>1</goss.app.perfiles.conexion.habilitados>
 
-<!--                <securityDataSource>
+                <securityDataSource>
                 <![CDATA[
                     <bean id="securityDataSource"
                             class="com.zaxxer.hikari.HikariDataSource" destroy-method="close">
@@ -7154,7 +7154,7 @@
                             <property name="jdbcUrl" value="jdbc:oracle:thin:GSUSER_INSTANCIA1/GSus3r__Inst1@ABARAN?TNS_ADMIN=/home/gossan/resources/config" />
                     </bean>
                 ]]>
-                </securityDataSource> -->
+                </securityDataSource>
 
                 <!-- huelva video canal -->
                 <goss.app.context.cliente.id>Abaran</goss.app.context.cliente.id>
