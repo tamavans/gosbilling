@@ -7177,7 +7177,7 @@
                 <datasource.uno>
                     <![CDATA[
                          <bean id="def_dataSourceUno" parent="baseDS" destroy-method="close">
-                            <property name="jdbcUrl" value="jdbc:oracle:thin:@GOSSAN?TNS_ADMIN=/home/gossan/resources/config" />
+                            <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
                             <property name="username" value="${spring.jdbc.uno.username}" />
                             <property name="password" value="${spring.jdbc.uno.password}" />
                         </bean>
