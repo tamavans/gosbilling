@@ -3102,6 +3102,8 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
         try {
             modify = doModify(dto, original);
+        } catch (RuleException | BusinessException e) {
+            throw e;
         } catch (BusinessInternalException e) {
             errOracle(e);
 
