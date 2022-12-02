@@ -18,6 +18,34 @@
 				<h2>
 					<h:outputText value="${msg['es.gossan.gosbilling.consultar.llamadas.title']}"/>
 				</h2>
+				<h:panelGrid columns="2"
+				             class="separartor_bajo_10"
+				             rendered="#{consultarLlamadasBean.cliente != null}">
+					<h:outputText value="${msg['es.gossan.core.generic.messages.entity.client']}:"/>
+					<p:commandLink action="#{consultarLlamadasBean.redireccionEditarCliente}"
+					               immediate="true"
+					               rendered="#{sec:areAnyGranted('CONSULTA_CLIENTE')}">
+						<h:outputText value="#{consultarLlamadasBean.cliente.id} - #{consultarLlamadasBean.cliente.txtNombre} #{consultarLlamadasBean.cliente.txtApellido} #{consultarLlamadasBean.cliente.txtLastApellido} "/>
+					</p:commandLink>
+					<h:panelGroup layout="block"
+					              rendered="#{not sec:areAnyGranted('CONSULTA_CLIENTE')}">
+						<h:outputText value="#{consultarLlamadasBean.cliente.id} - #{consultarLlamadasBean.cliente.txtNombre} #{consultarLlamadasBean.cliente.txtApellido} #{consultarLlamadasBean.cliente.txtLastApellido} "/>
+					</h:panelGroup>
+				</h:panelGrid>
+				<h:panelGrid columns="2"
+				             class="separartor_bajo_10"
+				             rendered="#{consultarLlamadasBean.abonado != null}">
+					<h:outputText value="${msg['es.gossan.core.generic.messages.entity.subscriber']}:"/>
+					<p:commandLink action="#{consultarLlamadasBean.redireccionEditarAbonado}"
+					               immediate="true"
+					               rendered="#{sec:areAnyGranted('CONSULTA_SERVICIOS')}">
+						<h:outputText value="#{consultarLlamadasBean.abonado.txtTerminal} "/>
+					</p:commandLink>
+					<h:panelGroup layout="block"
+					              rendered="#{not sec:areAnyGranted('CONSULTA_SERVICIOS')}">
+						<h:outputText value="#{consultarLlamadasBean.abonado.txtTerminal} "/>
+					</h:panelGroup>
+				</h:panelGrid>
 				<div style="width: 100%; clear: both;">
 					<div style="clear: both;">
 						<h:form id="filter">
@@ -65,7 +93,7 @@
 					</div>
 					<div style="clear: both;">
 						<h:form id="resultlist">
-							<!-- consultar Acumulados -->
+							<!-- ACUMULADOS -->
 							<p:dataTable id="listAc"
 							             value="#{consultarLlamadasBean.acumulados}"
 							             var="item"
@@ -79,78 +107,27 @@
 								</p:column>
 								<p:column headerText="${msg['es.gossan.gosbilling.consultar.llamadas.acumulado.num']}"
 								          styleClass="texto_numerico">
-									<!-- Carrier 35 DATOS -->
+									<!--  DATOS -->
 									<h:outputText value="#{item.numConexiones}"
-									              rendered="#{    item.codOperador == 35
-									                          and item.tipoLlamada.id == 8 }"/>
-									<!-- Carrier 35 VOS Y SMS -->
+									              rendered="#{item.tipoLlamada.id == 8}"/>
+									<!--  VOS y SMS -->
 									<h:outputText value="#{item.numLlamadas}"
-									              rendered="#{    item.codOperador == 35
-									                          and item.tipoLlamada.id != 8 }"/>
-									<!-- Carrier diferente 35 DATOS -->
-									<h:outputText value="#{item.numConexiones}"
-									              rendered="#{    item.codOperador != 35
-									                          and (   item.tipoLlamada.id eq 8
-									                               or item.tipoLlamada.id eq 7
-									                               or (    item.tipoLlamada.id eq 13
-  									                                   and not empty item.numConexiones) 
-									                               or (    item.tipoLlamada.id eq 11
-									                                   and not empty item.numConexiones) 
-									                               or (    item.tipoLlamada.id eq 10
-									                                   and not empty item.numConexiones))}"/>
-									<!-- Carrier diferente de 35 VOZ y SMS -->
-									<h:outputText value="#{item.numLlamadas}"
-									              rendered="#{    item.codOperador != 35
-									                          and not (   item.tipoLlamada.id eq 8
-									                                   or item.tipoLlamada.id eq 7
-									                                   or (    item.tipoLlamada.id eq 13
-  									                                       and not empty item.numConexiones) 
-									                                   or (    item.tipoLlamada.id eq 11
-									                                       and not empty item.numConexiones) 
-									                                   or (    item.tipoLlamada.id eq 10
-									                                       and not empty item.numConexiones))}"/>
+									              rendered="#{item.tipoLlamada.id != 8}"/>
 								</p:column>
-								<p:column headerText="${msg['es.gossan.gosbilling.consultar.llamadas.acumulado.duracion']}"
+								<p:column headerText="${msg['es.gossan.gosbilling.consultar.llamadas.acumulado.consumo']}"
 								          styleClass="texto_numerico">
-									<!-- Carrier 35 SMS -->
+									<!-- SMS -->
 									<h:outputText value="#{item.durLlamadas2}"
-									              rendered="#{    item.codOperador == 35
-									                          and item.tipoLlamada.id == 7}"/>
-									<!-- Carrier 35 DATOS -->
+									              rendered="#{item.tipoLlamada.id == 7}"/>
+									<!-- DATOS -->
 									<h:outputText value="#{item.durLlamadas2}"
-									              rendered="#{    item.codOperador == 35
-									                          and item.tipoLlamada.id == 8}"
+									              rendered="#{item.tipoLlamada.id == 8}"
 									              converter="es.gossan.converter.trafico.datos"/>
-									<!-- Carrier 35 VOZ -->
+									<!-- VOZ -->
 									<h:outputText value="#{item.durLlamadas2}"
-									              rendered="#{    item.codOperador == 35
-									                          and item.tipoLlamada.id != 8
+									              rendered="#{    item.tipoLlamada.id != 8
 									                          and item.tipoLlamada.id != 7}"
-									              converter="es.gossan.converter.horas.minutos.segundos"/>
-									<!-- Carrier diferente de 35 DATOS -->
-									<h:outputText value="#{item.durLlamadas2}"
-									              rendered="#{    item.codOperador != 35
-									                          and (   item.tipoLlamada.id eq 8
-									                               or item.tipoLlamada.id eq 7
-									                               or (    item.tipoLlamada.id eq 13
-  									                                   and not empty item.numConexiones) 
-									                               or (    item.tipoLlamada.id eq 11
-									                                   and not empty item.numConexiones) 
-									                               or (    item.tipoLlamada.id eq 10
-									                                   and not empty item.numConexiones))}"
-									              converter="es.gossan.converter.trafico.datos"/>
-									<!-- Carrier diferente de 35 VOZ y SMS -->
-									<h:outputText value="#{item.numSegundos}"
-									              rendered="#{    item.codOperador != 35
-									                          and not (   item.tipoLlamada.id eq 8
-									                                   or item.tipoLlamada.id eq 7
-									                                   or (    item.tipoLlamada.id eq 13
-  									                                       and not empty item.numConexiones) 
-									                                   or (    item.tipoLlamada.id eq 11
-									                                       and not empty item.numConexiones) 
-									                                   or (    item.tipoLlamada.id eq 10
-									                                       and not empty item.numConexiones))}"
-									              converter="es.gossan.converter.horas.minutos.segundos"/>
+									              converter="es.gossan.converter.horas.minutos.segundos.con.unidades"/>
 								</p:column>
 								<p:column headerText="${msg['es.gossan.gosbilling.consultar.llamadas.acumulado.importe']}"
 								          styleClass="texto_numerico">
@@ -158,11 +135,18 @@
 									              converter="es.gossan.converter.dos.decimales"/>
 								</p:column>
 							</p:dataTable>
+							<!-- LLAMADAS -->
 							<p:dataTable id="listLl"
 							             value="#{consultarLlamadasBean.llamadas}"
 							             var="item"
 							             emptyMessage="${msg['es.gossan.core.generic.search.sinDatos']}"
-							             styleClass="separartor_20">
+							             styleClass="separartor_20"
+							             paginator="true"
+							             rows="50"
+							             paginatorPosition="bottom"
+							             paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+							             currentPageReportTemplate="{currentPage}/{totalPages}"
+							             rowsPerPageTemplate="25,50,100,150,200">
 								<p:column headerText="${msg['es.gossan.gosbilling.consultar.llamadas.llamadas.telefono']}"
 								          styleClass="texto_numerico">
 									<h:outputText value="#{item.numLlamado}"/>
@@ -179,46 +163,20 @@
 										</h:outputText>
 									</center>
 								</p:column>
-								<p:column headerText="${msg['es.gossan.gosbilling.consultar.llamadas.llamadas.duracion']}">
+								<p:column headerText="${msg['es.gossan.gosbilling.consultar.llamadas.llamadas.consumo']}">
 									<center>
-										<!-- Carrier 35 VOZ -->
+										<!-- VOZ -->
 										<h:outputText value="#{item.durLlamada2}"
-										              converter="es.gossan.converter.horas.minutos.segundos"
-										              rendered="#{    item.codCarrier == 35
-										                          and not (   item.tipoLlamada.id == 8
-										                                   or item.tipoLlamada.id == 7)}"/>
-										<!-- Carrier 35 DATOS y SMS -->
-										<h:outputText value="#{item.durLlamada2}"
-										              converter="es.gossan.converter.trafico.datos"
-										              rendered="#{    item.codCarrier == 35
-										                          and (   item.tipoLlamada.id == 8
+										              converter="es.gossan.converter.horas.minutos.segundos.con.unidades"
+										              rendered="#{not (   item.tipoLlamada.id == 8
 										                               or item.tipoLlamada.id == 7)}"/>
-										<!-- Carrier diferente de 35 VOZ -->
-										<h:outputText value="#{item.durLlamada}"
-										              converter="es.gossan.converter.concatenar.horas.minutos.segundos"
-										              rendered="#{    item.codCarrier != 35
-										                          and not (    (    (   item.durLlamada eq '000000'
-										                                            or empty item.durLlamada)
-										                                       and item.durLlamada2 gt 0)
-										                                   or (    (   item.durLlamada eq '000000'
-										                                            or empty item.durLlamada)
-										                                       and (    item.durLlamada2 eq 0
-										                                            or empty item.durLlamada2)
-										                                       and (   empty item.desDestino
-										                                            or not item.desDestino.toUpperCase().contains('SMS'))))}"/>
-										<!-- Carrier diferente de 35 DATOS -->
+										<!-- DATOS -->
 										<h:outputText value="#{item.durLlamada2}"
 										              converter="es.gossan.converter.trafico.datos"
-										              rendered="#{    item.codCarrier != 35
-										                          and (    (    (   item.durLlamada eq '000000'
-										                                         or empty item.durLlamada)
-										                                    and item.durLlamada2 gt 0)
-										                                or (    (   item.durLlamada eq '000000'
-										                                         or empty item.durLlamada)
-										                                    and (    item.durLlamada2 eq 0
-										                                         or empty item.durLlamada2)
-										                                    and (   empty item.desDestino
-										                                         or not item.desDestino.toUpperCase().contains('SMS'))))}"/>
+										              rendered="#{item.tipoLlamada.id == 8}"/>
+										<!-- SMS -->
+										<h:outputText value="#{item.durLlamada2}"
+										              rendered="#{item.tipoLlamada.id == 7}"/>
 									</center>
 								</p:column>
 								<p:column headerText="${msg['es.gossan.gosbilling.consultar.llamadas.llamadas.coste']}"
@@ -237,6 +195,7 @@
 									              converter="es.gossan.converter.cinco.decimales"/>
 								</p:column>
 							</p:dataTable>
+							<!-- BOLSAS -->
 							<p:dataTable id="listBol"
 							             value="#{consultarLlamadasBean.bolsas}"
 							             var="item"

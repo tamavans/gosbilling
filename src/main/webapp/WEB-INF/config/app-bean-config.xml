@@ -663,10 +663,11 @@
         <property name="acumuladoRABusiness"        ref="acumuladoRABusiness" />
         <property name="llamadaRABusiness"          ref="llamadaRABusiness" />
         <property name="periodosBIBusiness"         ref="periodosBIBusiness" />
-        <property name="clienteCheckDomainBusiness"          ref="clienteCheckDomainBusiness" />
+        <property name="clienteCheckDomainBusiness" ref="clienteCheckDomainBusiness" />
         <property name="abonadosCCBusiness"         ref="abonadosCCBusiness" />
-        <property name="paramGSBusiness"             ref="paramGSBusiness" />
+        <property name="paramGSBusiness"            ref="paramGSBusiness" />
         <property name="excelFacade"                ref="excelFacade" />
+        <property name="clienteCCBusiness"          ref="clienteCCBusiness" />
     </bean>
     
     <bean class="es.gossan.gosbilling.process.bean.ProcesosSistemaBean" id="procesosSistemaBean" init-method="init" scope="view">

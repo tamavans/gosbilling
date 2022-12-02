@@ -22,28 +22,19 @@ public class HorasMinutosSegundosConverter implements Converter {
         String result = "";
 
         if (value instanceof Double) {
-            if (value != null) {
-                Double seg = (Double) value;
+            Double seg = (Double) value;
 
-                result = ":" + df.format(seg % 60);
-                result = ":" + df.format(Math.floor(seg / 60) % 60) + result;
-                result = df.format(Math.floor(seg / 3600)) + result;
+            result = ":" + df.format(seg % 60);
+            result = ":" + df.format(Math.floor(seg / 60) % 60) + result;
+            result = df.format(Math.floor(seg / 3600)) + result;
+        } else if (value instanceof Long) {
+            Long seg = (Long) value;
 
-            }
-        } else {
-
-            if (value instanceof Long) {
-                if (value != null) {
-                    Long seg = (Long) value;
-
-                    result = ":" + df.format(seg % 60);
-                    result = ":" + df.format(Math.floor(seg / 60) % 60) + result;
-                    result = df.format(Math.floor(seg / 3600)) + result;
-
-                }
-            }
+            result = ":" + df.format(seg % 60);
+            result = ":" + df.format(Math.floor(seg / 60) % 60) + result;
+            result = df.format(Math.floor(seg / 3600)) + result;
         }
+
         return result;
     }
-
 }
