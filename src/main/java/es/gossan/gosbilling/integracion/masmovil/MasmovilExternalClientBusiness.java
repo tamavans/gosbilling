@@ -14,6 +14,7 @@ import es.gossan.core.business.exception.RuleException;
 import es.gossan.gosbilling.integracion.masmovil.connector.MasmovilExternalClientConnector;
 import es.gossan.it.masmovil.externalclient.client.api.InventoryApi;
 import es.gossan.it.masmovil.externalclient.client.model.ItemPackage;
+import es.gossan.it.masmovil.externalclient.client.model.PackageStatusEnum;
 import es.gossan.it.masmovil.externalclient.client.model.SearchPackagesRequest;
 import es.gossan.it.masmovil.externalclient.client.model.SearchPackagesResponse;
 
@@ -51,6 +52,7 @@ public class MasmovilExternalClientBusiness implements IMasmovilExternalClientBu
                 searchPackagesRequest.setWsSessionId(masmovilExternalClientConnector.login().getWsSessionId());
                 searchPackagesRequest.setEntriesPerPage(100);
                 searchPackagesRequest.setPage(1);
+                searchPackagesRequest.setStatus(String.valueOf(PackageStatusEnum.ACTIVE.getValue()));
 
                 SearchPackagesResponse searchPackagesResponse;
 
