@@ -21,7 +21,7 @@ public class ServicioMasmovilExternalClientPRBusiness
     /**
      * 
      */
-    private static final long serialVersionUID = -8600413742655322184L;
+    private static final long serialVersionUID = -7031297512140471389L;
 
     @Override
     public void init() {

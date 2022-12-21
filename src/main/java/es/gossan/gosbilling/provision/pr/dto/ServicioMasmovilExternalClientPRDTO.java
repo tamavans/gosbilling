@@ -17,6 +17,12 @@ public class ServicioMasmovilExternalClientPRDTO extends BasicDTO {
     public ServicioMasmovilExternalClientPRDTO() {
     }
 
+    public ServicioMasmovilExternalClientPRDTO(Long codPaquete, Long codServicio, String packageId) {
+        this.codPaquete = codPaquete;
+        this.codServicio = codServicio;
+        this.packageId = packageId;
+    }
+
     public ServicioMasmovilExternalClientPRDTO(Long codPaquete, Long codServicio, String packageId,
             ServicioMasmovilExternalClientPackageTypeEnum packageType) {
         this.codPaquete = codPaquete;
