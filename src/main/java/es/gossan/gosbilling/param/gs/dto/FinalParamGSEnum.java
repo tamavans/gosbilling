@@ -355,6 +355,9 @@ public enum FinalParamGSEnum {
     // nombre de la factura a enviar por mail
     NOMBRE_FACTURA("NOMBRE_FACTURA"),
 
+    // clase customizada de carga de parametros de impresion
+    PROCESO_IMPRESION_PARAMETROS("PROCESO_IMPRESION_PARAMETROS"),
+
     // indican parametros alternativos para carga externa de la factura y la clase
     FACTURA_IMPR_PERSONALIZADA("FACTURA_IMPR_PERSONALIZADA"),
 

@@ -5,7 +5,9 @@ import java.net.ConnectException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
 
+import javax.activation.FileDataSource;
 import javax.mail.internet.MimeMessage;
 
 import org.apache.commons.io.IOUtils;
@@ -63,6 +65,7 @@ public class EnvioFacturasMailBusiness implements Serializable, IEnvioFacturasMa
             MimeMessagePreparator preparator = new MimeMessagePreparator() {
                 public void prepare(MimeMessage mimeMessage) throws Exception {
                     Map<String, Object> model = new HashMap<String, Object>();
+                    Map<String, FileDataSource> resources = new HashMap<>();
                     MimeMessageHelper message = new MimeMessageHelper(mimeMessage, true, "UTF-8");
 
                     message.setSubject(subject);
@@ -109,13 +112,22 @@ public class EnvioFacturasMailBusiness implements Serializable, IEnvioFacturasMa
                     if (params != null) {
                         // Informamos los parametros
                         for (String key : params.keySet()) {
-                            model.put(key, params.get(key));
+                            // Se guardan los parametros y los recursos para imagenes
+                            if (!key.startsWith("inline-")) {
+                                model.put(key, params.get(key));
+                            } else {
+                                resources.put(key.substring(7), new FileDataSource((String) params.get(key)));
+                            }
                         }
                     }
 
                     // Generar el correo a partir de la plantilla.
                     String text = VelocityEngineUtils.mergeTemplateIntoString(velocityEngine, template, "UTF-8", model);
                     message.setText(text, true);
+
+                    for (Entry<String, FileDataSource> pair : resources.entrySet()) {
+                        message.addInline(String.format("<%s>", pair.getKey()), pair.getValue());
+                    }
                 }
             };
             logger.debug("Enviando mail...");

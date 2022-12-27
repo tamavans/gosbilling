@@ -210,6 +210,9 @@ public final class Constantes {
         public static final String CLEAR_PASS_BEAN = "clearPassBean";
 
         public static final String CLIENTE_ATRIBUTO_BUSINESS = "clienteAtributoCCBusiness";
+        public static final String CLIENTE_BI_BUSINESS = "clientesBIBusiness";
+        public static final String FACTURAS_CONCEPTOS_BUSINESS = "facturaConceptoBIBusiness";
+        public static final String PROCESO_IMPRESION_PARAMETROS_BUSINESS = "procesoImpresionParametrosDefecto";
 
         public static final String LOCALE = "localeManager";
     }

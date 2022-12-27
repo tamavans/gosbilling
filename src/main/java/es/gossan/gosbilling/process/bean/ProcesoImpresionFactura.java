@@ -43,7 +43,9 @@ import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.clientes.cc.business.IClienteAtributoCCBusiness;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteAtributoCCDTO;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
+import es.gossan.gosbilling.facturas.bi.business.IClientesBIBusiness;
 import es.gossan.gosbilling.facturas.bi.business.IFacturaBIBusiness;
+import es.gossan.gosbilling.facturas.bi.business.IFacturaConceptoBIBusiness;
 import es.gossan.gosbilling.facturas.bi.dto.FacturaBIDTO;
 import es.gossan.gosbilling.facturas.impresion.OrigenPeticionEnum;
 import es.gossan.gosbilling.param.cc.business.Constantes;
@@ -51,6 +53,9 @@ import es.gossan.gosbilling.param.cc.dto.AtributosDTO;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
+import es.gossan.gosbilling.process.personalizacion.bean.IProcesoImpresionParametros;
+import es.gossan.gosbilling.process.personalizacion.bean.ProcesoImpresionParametrosDefecto;
+import es.gossan.gosbilling.process.personalizacion.bean.ProcesoImpresionParametrosEstabanell;
 
 public class ProcesoImpresionFactura extends Thread {
 
@@ -66,7 +71,10 @@ public class ProcesoImpresionFactura extends Thread {
     private IParamGSBusiness paramGSBusiness;
     private JavaMailSender mailSender;
     private IClienteAtributoCCBusiness clienteAtributoCCBusiness;
+    private IClientesBIBusiness clientesBIBusiness;
     private IFacturaBIBusiness facturaBIBusiness;
+    private IFacturaConceptoBIBusiness facturaConceptosBIBusiness;
+    private IProcesoImpresionParametros procesoImpresionParametros;
 
     private Map<String, String> configMail;
 
@@ -104,8 +112,12 @@ public class ProcesoImpresionFactura extends Thread {
                     .getBean(Constantes.ContextObjectName.GS_PARAM_BUSINESS);
             clienteAtributoCCBusiness = (IClienteAtributoCCBusiness) ContextLoader.getCurrentWebApplicationContext()
                     .getBean(Constantes.ContextObjectName.CLIENTE_ATRIBUTO_BUSINESS);
+            clientesBIBusiness = (IClientesBIBusiness) ContextLoader.getCurrentWebApplicationContext()
+                    .getBean(Constantes.ContextObjectName.CLIENTE_BI_BUSINESS);
             facturaBIBusiness = (IFacturaBIBusiness) ContextLoader.getCurrentWebApplicationContext()
                     .getBean(Constantes.ContextObjectName.FACTURAS_BUSINESS);
+            facturaConceptosBIBusiness = (IFacturaConceptoBIBusiness) ContextLoader.getCurrentWebApplicationContext()
+                    .getBean(Constantes.ContextObjectName.FACTURAS_CONCEPTOS_BUSINESS);
         }
 
         if (configMail.containsKey("origenPeticion")) {
@@ -413,6 +425,16 @@ public class ProcesoImpresionFactura extends Thread {
                                         if (f.getCodCliente() != null) {
                                             map.put("codcliente", f.getCodCliente().toString());
                                         }
+
+                                        param = this.paramGSBusiness.obtenerParametro(FinalParamGSEnum.PROCESO_IMPRESION_PARAMETROS);
+                                        if (param != null && "ESTABANELL".equalsIgnoreCase(param.getValor())) {
+                                            procesoImpresionParametros = new ProcesoImpresionParametrosEstabanell(paramGSBusiness, clientesBIBusiness,
+                                                    facturaBIBusiness, facturaConceptosBIBusiness);
+                                        } else {
+                                            procesoImpresionParametros = new ProcesoImpresionParametrosDefecto();
+                                        }
+
+                                        procesoImpresionParametros.update(locale, f, map);
 
                                         f.setMail(StringUtils.replace(f.getMail(), EmailValidator.MAIL_TOKEN_COMA, EmailValidator.MAIL_TOKEN_PTCOMA));
                                         List<String> correos = new ArrayList<String>();
