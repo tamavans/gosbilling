@@ -36,7 +36,6 @@ public class MqDevolucionDecorator extends DevolucionAbstractDecorator {
     protected ErroresRecepcionCSBDTO aplicarDevolucionDecorador(DevolucionDTO dto) throws BusinessException, RuleException {
         try {
             MessageDevolucionDTO messageDevolucion = new MessageDevolucionDTO();
-            messageDevolucion.setCodEjecucion(0);
             messageDevolucion.setDevolucion(dto);
 
             messageMQBusiness.create(new MessageMQDTO(mapper.writeValueAsString(messageDevolucion), new QueueMQDTO(ConstantesMQ.Queues.DEVOLUCION)));
