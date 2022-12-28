@@ -1,10 +1,14 @@
 package es.gossan.gosbilling.cobros.devoluciones.co.dto;
 
+import java.io.Serializable;
 import java.util.Date;
 
 import es.gossan.gosbilling.cobros.co.dto.CarteraCODTO;
 
-public class DevolucionDTO {
+public class DevolucionDTO implements Serializable {
+
+    private static final long serialVersionUID = -5418194627959831305L;
+
     private String nombre;
     // código del movimiento de pago/ desplicado
     private String refInterna;
