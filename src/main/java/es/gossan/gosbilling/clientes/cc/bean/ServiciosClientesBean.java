@@ -802,13 +802,7 @@ public class ServiciosClientesBean extends BasicBean {
             }
         }
         try {
-            for (DireccionClienteCCDTO eled : clienteDTO.getDirecciones()) {
-                if (eled.getDireccion().getTipoDireccion().getId().longValue() == TipoDireccionEnum.FACTURACION.getValor()) {
-                    item.setCodProvincia(eled.getDireccion().getLocalidad().getProvinciaGEDTO().getId());
-                    item.setImpPrecio(abonadosCCBusiness.costeTotalPaqueteContratado(item));
-                    break;
-                }
-            }
+            item.setImpPrecio(abonadosCCBusiness.costeTotalPaqueteContratado(item));
         } catch (Exception ex) {
             item.setImpPrecio(0.0);
             logger.error(ex.getMessage(), ex);
