@@ -1,5 +1,6 @@
 package es.gossan.gosbilling.clientes.cc.dto;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
@@ -508,6 +509,13 @@ public class ClienteCCDTO extends BasicDTO {
             }
         }
         return false;
+    }
+
+    public ClienteCCDTO addAtribute(ClienteAtributoCCDTO attr) {
+        if (atributos == null)
+            this.atributos = new ArrayList<>();
+        this.atributos.add(attr);
+        return this;
     }
 
     /**

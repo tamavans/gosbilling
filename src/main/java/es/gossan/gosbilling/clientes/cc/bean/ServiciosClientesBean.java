@@ -121,6 +121,7 @@ import es.gossan.gosbilling.incidencias.sp.dto.IncidenciasSPDTO;
 import es.gossan.gosbilling.integracion.calix.business.IRESTCalixBusiness;
 import es.gossan.gosbilling.integracion.krill.business.IRESTKrillBusiness;
 import es.gossan.gosbilling.integracion.masmovil.IMasMovilBusiness;
+import es.gossan.gosbilling.integracion.masmovil.IMasMovilCommunityBusiness;
 import es.gossan.gosbilling.integracion.telefonia.IAireBusiness;
 import es.gossan.gosbilling.integracion.tvplus.business.ITVPlusBusiness;
 import es.gossan.gosbilling.integracion.tvplus.dto.UserTVPlusReadDTO;
@@ -146,6 +147,8 @@ import es.gossan.gosbilling.seafile.business.ISeafileBusiness;
 import es.gossan.gosbilling.seafile.dto.RequestSeafileDTO;
 import es.gossan.gosbilling.seafile.dto.SeafileDTO;
 import es.gossan.gosbilling.services.mail.bean.RecPassInternoBean;
+import es.gossan.it.masmovil.client.model.AccountRow;
+import es.gossan.it.masmovil.client.model.AssetListRows;
 import es.gossan.it.telecom.ptv.rest.movil.client.model.Linea;
 import es.gossan.pr.dto.CalixPRDTO;
 import es.gossan.sage.GSContext;
@@ -213,6 +216,7 @@ public class ServiciosClientesBean extends BasicBean {
     private ITVPlusBusiness tvPlusBusiness;
     private ITVPlusBusiness tvPlusExtraBusiness;
     private IMasMovilBusiness masMovilBusiness;
+    private IMasMovilCommunityBusiness masMovilCommunityBusiness;
     private DeleteAteneaSubscriberBusiness deleteAteneaSubscriberBusiness;
     private IProvisionStatus provisionStatus;
     private IClientesBIBusiness clientesBIBusiness;
@@ -1353,16 +1357,38 @@ public class ServiciosClientesBean extends BasicBean {
 
         if (mmActive) {
             try {
-                List<ClienteTelfoniaDTO> mmlist = masMovilBusiness.findCustomer(clienteDTO);
-                if (mmlist != null && !mmlist.isEmpty()) {
-                    ClienteTelfoniaDTO c = mmlist.get(0);
-                    mmRefCliente = c.getReferencia();
-                    mmExists = true;
-                    List<LineaTelefonicaDTO> lineas = masMovilBusiness.lineas(c.getReferencia());
-                    if (lineas != null && !lineas.isEmpty()) {
+                param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.MASMOVIL_URL);
+                if (param != null && !StringUtils.isBlank(param.getValor())) {
+                    Optional<AccountRow> customer = masMovilCommunityBusiness.findCustomer(clienteDTO);
+                    if (customer.isPresent()) {
+                        mmExists = true;
+
+                        List<AssetListRows> assertListRowsList = masMovilCommunityBusiness.getAssetHierarchy(customer.get().getId());
+
                         mmLineasMap = new HashMap<>();
-                        for (LineaTelefonicaDTO item : lineas) {
-                            mmLineasMap.put(item.getTelefono(), new WrapperDTO<LineaTelefonicaDTO, Boolean>(item, Boolean.FALSE));
+
+                        for (AssetListRows assetListRows : assertListRowsList) {
+                            LineaTelefonicaDTO item = new LineaTelefonicaDTO();
+
+                            item.setTelefono(assetListRows.getPhone());
+                            item.setEstado(assetListRows.getStatus());
+                            item.setSiglaTarifa(assetListRows.getProductName());
+
+                            mmLineasMap.put(item.getTelefono(), new WrapperDTO<>(item, Boolean.FALSE));
+                        }
+                    }
+                } else {
+                    List<ClienteTelfoniaDTO> mmlist = masMovilBusiness.findCustomer(clienteDTO);
+                    if (mmlist != null && !mmlist.isEmpty()) {
+                        ClienteTelfoniaDTO c = mmlist.get(0);
+                        mmRefCliente = c.getReferencia();
+                        mmExists = true;
+                        List<LineaTelefonicaDTO> lineas = masMovilBusiness.lineas(c.getReferencia());
+                        if (lineas != null && !lineas.isEmpty()) {
+                            mmLineasMap = new HashMap<>();
+                            for (LineaTelefonicaDTO item : lineas) {
+                                mmLineasMap.put(item.getTelefono(), new WrapperDTO<>(item, Boolean.FALSE));
+                            }
                         }
                     }
                 }
@@ -5656,5 +5682,9 @@ public class ServiciosClientesBean extends BasicBean {
 
     public void setRecPassInternoBean(RecPassInternoBean recPassInternoBean) {
         this.recPassInternoBean = recPassInternoBean;
+    }
+
+    public void setMasMovilCommunityBusiness(IMasMovilCommunityBusiness masMovilCommunityBusiness) {
+        this.masMovilCommunityBusiness = masMovilCommunityBusiness;
     }
 }

@@ -297,6 +297,7 @@
         <property name="tvPlusBusiness"                     ref="tvPlusBusiness" />
         <property name="tvPlusExtraBusiness"                ref="tvPlusExtraBusiness" />
         <property name="masMovilBusiness"                   ref="masMovilBusiness" />
+        <property name="masMovilCommunityBusiness"          ref="masMovilCommunityBusiness" />
         <property name="deleteAteneaSubscriberBusiness"     ref="deleteAteneaSubscriberBusiness" />
         <property name="provisionStatus"                    ref="provisionStatus" />
         <property name="clientesBIBusiness"                 ref="clientesBIBusiness" />

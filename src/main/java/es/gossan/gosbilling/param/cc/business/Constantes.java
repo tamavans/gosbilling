@@ -268,4 +268,80 @@ public final class Constantes {
         public static final String[] CONFIRMACION_POSITIVA = new String[] { "SÍ", "SI", "S", "Y", "YES", "true" };
     }
 
+    public abstract class Atributos {
+
+        public abstract class Telefonia {
+            public static final long MOVIL_ICCID = 9000203l;
+            public static final long MOVIL_ICCID_DONANTE = 9000204l;
+            public static final long MOVIL_PREPAGO = 9000205l;
+            public static final long MOVIL_OPERADOR_DONANTE = 9000206l;
+            public static final long MOVIL_FEC_PORTABILIDAD = 9000207l;
+            public static final long MOVIL_OTRO_TITULAR = 9000208l;
+            public static final long MOVIL_TITULAR_NOMBRE = 9000209l;
+            public static final long MOVIL_TITULAR_PRIMER_APELLIDO = 9000210l;
+            public static final long MOVIL_TITULAR_SEGUNDO_APELLIDO = 9000211l;
+            public static final long MOVIL_TITULAR_NACIONALIDAD = 9000215l;
+            public static final long MOVIL_TITULAR_FISCAL_TIPO = 9000212l;
+            public static final long MOVIL_TITULAR_FISCAL_ID = 9000213l;
+            public static final long ESTADO_PROCESO = 9000214l;
+            public static final long MOVIL_ORDEN_ID = 9000219l;
+            public static final long MOVIL_PROVISIONABLE = 9000225l;
+            public static final long MOVIL_TITULAR_TIPO_CLIENTE = 9000226l;
+            public static final long MOVIL_TIPO_NUMERACION = 9000241l;
+            public static final long MOVIL_TIPO_ALTA = 9000242l;
+            public static final long MOVIL_ORIGEN_ALTA = 9000246l;
+
+            public static final long MOVIL_RESTRICTIONS_OUTGOING_CALLS = 9000227l;
+            public static final long MOVIL_RESTRICTIONS_DATA = 9000228l;
+            public static final long MOVIL_RESTRICTIONS_INTERNATIONA_CALLS = 9000229l;
+            public static final long MOVIL_RESTRICTIONS_PREMIUM_INFORMATION_NUMBERS = 9000230l;
+            public static final long MOVIL_RESTRICTIONS_OUTGOING_PREMIUM_118AB = 9000266l;
+            public static final long MOVIL_RESTRICTIONS_OUTGOING_PREMIUM_901_902 = 9000267l;
+            public static final long MOVIL_RESTRICTIONS_OUTGOING_PREMIUM_905_907 = 9000268l;
+
+            public static final long MOVIL_RESTRICTIONS_OUTGOING_SMS = 9000231l;
+            public static final long MOVIL_RESTRICTIONS_INCOMING_SMS = 9000232l;
+            public static final long MOVIL_RESTRICTIONS_DISABLE_INTERNATIONAL_FORDWARDING = 9000233l;
+            public static final long MOVIL_RESTRICTIONS_DISABLE_GLOBAL_ROAMING = 9000234l;
+            public static final long MOVIL_RESTRICTIONS_ZONES_ROAMING = 9000235l;
+            public static final long MOVIL_RESTRICTIONS_DATA_ROAMING = 9000236l;
+            public static final long MOVIL_RESTRICTIONS_VOICE_ROAMING = 9000243l;
+            public static final long MOVIL_RESTRICTIONS_DISABLE_PREMIUM_ENTERTAINMENT_NUMBERS = 9000244l;
+            public static final long MOVIL_RESTRICTIONS_DISABLE_PREMIUM_SMS = 9000245l;
+
+            public static final long ATRIBUTO_MOVIL_RESTRICTIONS_DISABLE_PREMIUM_118AB = 9000266l;
+            public static final long ATRIBUTO_MOVIL_RESTRICTIONS_DISABLE_PREMIUM_901_902 = 9000267l;
+            public static final long ATRIBUTO_MOVIL_RESTRICTIONS_DISABLE_PREMIUM_905_907 = 9000268l;
+
+            public static final long MOVIL_LIMITS_SMS_BEHAVIOR = 9000237l;
+            public static final long MOVIL_LIMITS_BILLSHOCK_LIMIT = 9000238l;
+            public static final long MOVIL_LIMITS_CONSUMPTION_LIMIT = 9000239l;
+            public static final long MOVIL_LIMITS_SHARE_CONSUMPTION_LIMIT = 9000240l;
+
+            public static final long MOVIL_MAILBOX_LANG = 9000247l;
+            public static final long MOVIL_MAILBOX_TZ = 9000248l;
+            public static final long MOVIL_MIGRATED_OFFER_ID = 9000259l;
+            public static final long MOVIL_MIGRATED_SERVICES_ID = 9000263l;
+            public static final long MOVIL_MIGRATED_FATHER_ID = 9000264l;
+
+            public abstract class Finetwork {
+                public static final long MOVIL_CUSTOMER_EXTERNAL_ID = 9000254l;
+                public static final long MOVIL_TIENDA = 9000258l;
+            }
+
+            public abstract class Ptv {
+                public static final long MOVIL_CUSTOMER_EXTERNAL_ID = 9000253l;
+                public static final long FIJO_CUSTOMER_EXTERNAL_ID = 9000251l;
+                public static final long FIJO_CONTRATO_OFICIAL = 9000252l;
+            }
+
+            public abstract class Opencable {
+                public static final long MOVIL_CUSTOMER_EXTERNAL_ID = 9000255l;
+            }
+
+            public abstract class Masmovil {
+                public static final long MOVIL_CUSTOMER_EXTERNAL_ID = 9000218l;
+            }
+        }
+    }
 }

@@ -1661,11 +1661,14 @@
         <property name="clienteCCBusiness"              ref="clienteCCBusiness" />
     </bean>
     
-    <bean id="masMovilCommunityQueryUtilApi" class="es.gossan.it.masmovil.client.api.QueryUtilApi" scope="singleton" /> 
+    <bean id="masMovilCommunityQueryUtilApi" class="es.gossan.it.masmovil.client.api.QueryUtilApi" scope="singleton" />
+    
+    <bean id="masMovilCommunityCuentaApi" class="es.gossan.it.masmovil.client.api.CuentaApi" scope="singleton" />
     
     <bean id="masMovilCommunityBusiness" class="es.gossan.gosbilling.integracion.masmovil.MasMovilCommunityBusiness" scope="prototype" init-method="init"> 
         <property name="masmovilCommunityConnector" ref="masmovilCommunityConnector" />
-        <property name="queryUtilApi" ref="masMovilCommunityQueryUtilApi" />
+        <property name="queryUtilApi" 				ref="masMovilCommunityQueryUtilApi" />
+        <property name="cuentaApi"					ref="masMovilCommunityCuentaApi" />
     </bean>
     
     <bean id="masMovilExternalClientBusiness" class="es.gossan.gosbilling.integracion.masmovil.MasmovilExternalClientBusiness" scope="prototype" init-method="init"> 
