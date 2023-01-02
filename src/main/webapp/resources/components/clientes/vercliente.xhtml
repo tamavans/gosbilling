@@ -1,729 +1,856 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
    "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml" 
-      xmlns:h="http://java.sun.com/jsf/html" 
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://java.sun.com/jsf/html"
       xmlns:f="http://java.sun.com/jsf/core"
-      xmlns:ui="http://java.sun.com/jsf/facelets" 
-      xmlns:p="http://primefaces.org/ui" 
-      xmlns:c="http://java.sun.com/jsp/jstl/core" 
+      xmlns:ui="http://java.sun.com/jsf/facelets"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:c="http://java.sun.com/jsp/jstl/core"
       xmlns:sec="http://www.springframework.org/security/tags"
       xmlns:composite="http://java.sun.com/jsf/composite">
-      
-<h:head>
-    <title>Componente Ver Cliente</title>
-</h:head>
-
-<h:body>
-    <composite:interface displayName="Interfaz para mostrar clientes">
-        <composite:attribute name="bean" required="true" />
-        <composite:attribute name="hijos" required="false" />
-        <composite:attribute name="showActions" required="false" default="true"/>
-        <composite:attribute name="updateSection" required="false" default=""/>
-        <composite:attribute name="updateDelRefSEPA" required="false" default=""/>
-        <composite:attribute name="updateBloqueo" required="false" default=""/>
-        <composite:attribute name="updateCliente" required="false" default=""/>
-        <composite:attribute name="updatePArticulo" required="false" default=""/>
-        <composite:attribute name="updateDesbloquear" required="false" default=""/>
-        <composite:attribute name="menucliente" required="false" />
-        <composite:attribute name="centinelaActivo" required="false" default="false"/>
-        <composite:attribute name="centinelaUpdate" required="false" default=""/>
-        <composite:attribute name="showObservaciones" required="false" default="false"/>
-        <composite:attribute name="styleObservacionesCliente" required="false" default="justificarTexto"/>
-        <composite:attribute name="fieldNameCalsificacion" required="false" />
-        <composite:attribute name="imgCliente" required="false" default="/img/usuario.png"/>
-        <composite:attribute name="sageActivo" required="false" default="false"/>
-        <composite:attribute name="sageExisteUsuario" required="false" default="false"/>
-        <composite:attribute name="felixActive" required="false" default="false"/>
-        <composite:attribute name="felixConnection" required="false" default=""/>
-        <composite:attribute name="aireActive" required="false" default="false"/>
-        <composite:attribute name="existAire" required="false" default="false"/>
-        <composite:attribute name="updateAire" required="false" default=""/>
-        <composite:attribute name="costetotal" required="false" default=""/>
-        <composite:attribute name="calixActivo" required="false" default="false"/>
-        <composite:attribute name="krillActivo" required="false" default="false"/>
-        <composite:attribute name="mmActive" required="false" default="false"/>
-        <composite:attribute name="mmLineasNoAsignadas" required="false" default="" />
-        <composite:attribute name="mmExist" required="false" default="false"/>
-        <composite:attribute name="mmDeleteAction" required="false" default=""/>
-        
-        <composite:attribute name="updateSageConfirm" required="false" default=""/>
-
-        <composite:attribute name="integration" required="false" />
-        
-        <composite:attribute name="actionListener" method-signature="void action(javax.faces.event.ActionEvent)" required="false" />  
-        <composite:attribute name="action" method-signature="java.lang.String action()" required="false" />
-        <composite:attribute name="updateOcultar" required="false" default=""/>
-        <composite:attribute name="updateMostrar" required="false" default=""/>
-    </composite:interface>
-
-    <composite:implementation>
-      
-        <p:fieldset legend="#{cc.attrs.bean.id}" toggleable="false">  
-            <div class="float_left">
-                <h:panelGroup layout="block" 
-                    rendered="#{ empty cc.attrs.actionListener or empty cc.attrs.action}">
-                    <p:graphicImage value="#{cc.attrs.imgCliente}" width="128"/>
-                </h:panelGroup>
-                
-                <h:panelGroup layout="block" 
-                    rendered="#{ not empty cc.attrs.actionListener and not empty cc.attrs.action}">
-                    <p:commandLink action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}" disabled="#{not sec:areAnyGranted('CONSULTA_CLIENTE')}"> 
-                        <f:attribute name="doAction" value="EDITAR"/>
-                        <p:graphicImage id="imgCliente" value="#{cc.attrs.imgCliente}" width="128"/>
-                    </p:commandLink>
-                    <p:overlayPanel for="imgCliente" showEffect="blind" hideEffect="blind" showEvent="mouseover" hideEvent="mousedown"  
-                            styleClass="ui-helper-clearfix" rendered="#{cc.attrs.showActions and not empty cc.attrs.bean.facturas}">  
-                        <p:panelMenu styleClass="pmenucliente">
-                            <p:submenu label="${msg['es.gossan.gosbilling.cc.clientes.utlimas.facturas']}">
-                                <c:forEach var="item" items="#{cc.attrs.bean.facturas}">
-                                    <p:menuitem value="#{item.nombreFactura}" 
-                                        onclick="openNewURLTab('/gosbilling/user/facturas/descarga-factura.xhtml?id=#{item.numFactinterno}&amp;name=#{item.nombreFactura}.pdf');" 
-                                        target="_blank" />
-                                </c:forEach>
-                            </p:submenu>
-                        </p:panelMenu>
-                    </p:overlayPanel>
-                </h:panelGroup>
-            </div>
-            <div class="float_left separador_izq_10">
-                <h:panelGrid style="max-width:530px;">
-                    
-                    <p:row>
-                       <p:column colspan="2">
-                            <h:panelGroup layout="block" style="float: left;">
-                                <h:panelGroup style="float: left; margin-right: 5px;" rendered="#{not cc.attrs.bean.bloqueado}" >
-                                    <span class="ui-icon ui-icon-unlocked" title="${msg['es.gossan.gosbilling.cc.clientes.servicios.ver.desbloqueado']}"> </span>
-                                </h:panelGroup>
-                                <h:panelGroup style="float: left; margin-right: 5px;" rendered="#{cc.attrs.bean.bloqueado}" >
-                                    <span class="ui-icon ui-icon-locked" title="${msg['es.gossan.gosbilling.cc.clientes.servicios.ver.bloqueado']}"> </span>
-                                </h:panelGroup>
-                            
-                                <h:outputText value="
-                                    #{cc.attrs.bean.txtNombre}
-                                    #{cc.attrs.bean.txtApellido}
-                                    #{cc.attrs.bean.txtLastApellido}
-                                " />
-                                <h:outputText value=" ~ #{cc.attrs.bean.tipoIdentificador.name} #{cc.attrs.bean.txtIndfiscal}" />
-                                
-                                <h:outputText value=" ~ "  rendered="#{not empty cc.attrs.bean.txtObservaciones or not empty cc.attrs.bean.txtObsFactura}" />
-                                <!-- ${msg['es.gossan.gosbilling.cc.clientes.servicios.observaciones']} -->
-                            </h:panelGroup>
-                            <h:panelGroup id="observacionesCliente" layout="block" style="float: left; margin-left: 5px;" 
-                                rendered="#{not empty cc.attrs.bean.txtObservaciones or not empty cc.attrs.bean.txtObsFactura}" >
-                                <span class="ui-icon ui-icon-comment" title=""> </span>
-                            </h:panelGroup>
-                            
-                            
-                            <h:panelGroup id="clientePadre" layout="block" style="float: left; margin-left: 5px;" 
-                                rendered="#{not empty cc.attrs.bean.codClienteP}" 
-                                onclick="openNewTab('', '', url);">
-                                <script>
-                                   var url = new Object();
-                                   url.urlOpen='/gosbilling/user/clientes/servicios-clientes.xhtml?cod_cliente='+ #{cc.attrs.bean.codClienteP};
-                                </script>
-                                <span class="ui-icon ui-icon-extlink" title=""> </span>
-                            </h:panelGroup>
-                            
-                            
-                            
-                            <p:overlayPanel id="imgPanel" for="observacionesCliente" showEffect="blind" hideEffect="explode" showEvent="mouseover" hideEvent="mousedown"
-                                style="max-width: 400px"
-                                widgetVar="obsClientePanel"
-                                dismissable="false" showCloseIcon="true">
-                                
-                    <!-- 
-                            <p:tooltip for="observacionesCliente" showEffect="fade" hideEffect="fade" style="max-width: 400px">
-                     -->
-                                <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.odatos.observaciones']}: " 
-                                              styleClass="resaltar"
-                                              rendered="#{not empty cc.attrs.bean.txtObservaciones}"/>
-                                <h:outputText value="#{cc.attrs.bean.txtObservaciones}" styleClass="#{cc.attrs.styleObservacionesCliente}"/>
-                                <f:subview rendered="#{not empty cc.attrs.bean.txtObservaciones}">
-                                    <br/><br/>
-                                </f:subview>
-                                <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.odatos.observaciones.fact']}: " 
-                                                styleClass="resaltar"
-                                                rendered="#{not empty cc.attrs.bean.txtObsFactura}"/>
-                                <h:outputText value="#{cc.attrs.bean.txtObsFactura}" styleClass="justificarTexto rojo_true" /> 
-                            <!-- 
-                             </p:tooltip>
-                             -->
-                            </p:overlayPanel> 
-                            
-                            <f:subview rendered="#{cc.attrs.showObservaciones and (not empty cc.attrs.bean.txtObservaciones or not empty cc.attrs.bean.txtObsFactura) }">
-                                <script type="text/javascript">
-                                    setTimeout(function() {
-                                        PF('obsClientePanel').show();
-                                          }, 200);
-                                </script>
-                            </f:subview>
-                            
-                            
-                       </p:column>
-                    </p:row>
-    
-                     <p:row>
-                       <p:column colspan="2">
-                            <ui:repeat var="cdir" value="#{cc.attrs.bean.direcciones}">
-                               <h:panelGroup rendered="#{cdir.direccion.tipoDireccion.id == 2}">
-                                    <pre><h:outputText value="#{cdir.direccion}" converter="es.gossan.converter.DireccionCC" /></pre>
-                               </h:panelGroup>
-                            </ui:repeat>
-                       </p:column>
-                    </p:row>
-                    
-                    <!-- 
-                    <p:row>
-                       <p:column colspan="2">
-                            <h:outputText value="#{cc.attrs.bean.tipoIdentificador.name} #{cc.attrs.bean.txtIndfiscal}" />
-                       </p:column>
-                    </p:row>
-                     -->
-                    
-                   <p:row rendered="#{not empty cc.attrs.bean.fecBaja}">
-                       <p:column>
-                            <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.fecha.baja']}: " styleClass="alertTxt" />
-                       </p:column>
-                       <p:column>
-                            <h:outputText value="#{cc.attrs.bean.fecBaja}" styleClass="alertTxt">
-                                <f:convertDateTime pattern="dd/MM/yyyy" />
-                            </h:outputText>
-                       </p:column>
-                    </p:row>
-                    
-                    <p:row rendered="#{not empty cc.attrs.bean.deuda}">
-                       <p:column colspan="2">
-                            <a href="/gosbilling/user/cobros/gestion-cobros.xhtml?cod_cliente=#{cc.attrs.bean.id}" style="text-decoration:none;">
-                                <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.ver.field.deuda']}: " styleClass="alertTxt" />
-                                <h:outputText value="#{cc.attrs.bean.deuda}" converter="es.gossan.converter.dos.decimales" styleClass="alertTxt" />
-                            </a>
-                       </p:column>
-                    </p:row>
-                    
-                    <p:row rendered="#{not empty cc.attrs.bean.cantidadAFavor}">
-                       <p:column colspan="2">
-                            <a href="/gosbilling/user/cobros/gestion-cobros.xhtml?cod_cliente=#{cc.attrs.bean.id}" style="text-decoration:none;">
-                                <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.ver.field.cantidadAFavor']}: " styleClass="alertBLUETxt" />
-                                <h:outputText value="#{cc.attrs.bean.cantidadAFavor}" converter="es.gossan.converter.dos.decimales" styleClass="alertBLUETxt" />
-                            </a>
-                       </p:column>
-                    </p:row>
-                    
-                    <p:row>
-                       <p:column colspan="2">
-                            <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.ver.field.telef']}: "  rendered="#{not empty cc.attrs.bean.txtNumtelf1}" />
-                            <h:outputText value="#{cc.attrs.bean.txtNumtelf1} (#{cc.attrs.bean.txtDesctelf1}) ~  " rendered="#{not empty cc.attrs.bean.txtNumtelf1 and not empty cc.attrs.bean.txtDesctelf1}"/>
-                            <h:outputText value="#{cc.attrs.bean.txtNumtelf1}  ~  " rendered="#{not empty cc.attrs.bean.txtNumtelf1 and empty cc.attrs.bean.txtDesctelf1}"/>
-
-                            <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.ver.field.telef2']}: "  rendered="#{not empty cc.attrs.bean.txtNumtelf2}"/>
-                            <h:outputText value="#{cc.attrs.bean.txtNumtelf2}  (#{cc.attrs.bean.txtDesctelf2} ) ~  " rendered="#{not empty cc.attrs.bean.txtNumtelf2 and not empty cc.attrs.bean.txtDesctelf2}"/>
-                            <h:outputText value="#{cc.attrs.bean.txtNumtelf2}  ~  " rendered="#{not empty cc.attrs.bean.txtNumtelf2 and empty cc.attrs.bean.txtDesctelf2}"/>
-                            
-                            <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.ver.field.fax']}: "  rendered="#{not empty cc.attrs.bean.txtNumfax}"/>
-                            <h:outputText value="#{cc.attrs.bean.txtNumfax}  ~  " rendered="#{not empty cc.attrs.bean.txtNumfax}"/>
-
-                            <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.ver.field.mail']}: "  rendered="#{not empty cc.attrs.bean.txtEmail}" />
-                            <h:panelGroup rendered="#{not empty cc.attrs.bean.txtEmail}">
-                                <a href="mailto:#{cc.attrs.bean.txtEmail}">#{cc.attrs.bean.txtEmail}</a>
-                            </h:panelGroup>
-                       </p:column>
-                    </p:row>
-                    
-                    <p:row rendered="#{not empty cc.attrs.bean.tieneIncidencias and  cc.attrs.bean.tieneIncidencias and sec:areAllGranted('CONSULTA_INCIDENCIAS')}">
-                       <p:column>
-                            
-                            <f:subview id="inciResolvRedVerCli" rendered="#{ empty cc.attrs.bean.tieneIncidenciasPendientes or not cc.attrs.bean.tieneIncidenciasPendientes}">
-                                <h:panelGroup layout="block" style="float: left; margin-top: 2px">
-                                    <span class="ui-icon ui-icon-check" title="${msg['es.gossan.gosbilling.cc.clientes.servicios.incidencias.resueltas']}"></span>
-                                </h:panelGroup>
-                                
-                                <h:panelGroup layout="block" style="float: left; margin-left: 5px">
-                                <p:commandLink  value="${msg['es.gossan.gosbilling.cc.clientes.servicios.incidencias.ver']} ${msg['es.gossan.gosbilling.cc.clientes.servicios.incidencias']} "  
-                                        action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}">
-                                            <f:attribute name="doAction" value="VER_INCIDENCIA"/>
-                                </p:commandLink >
-                            </h:panelGroup>
-                            </f:subview>
-                            <f:subview id="inciSinResolvRedVerCli" rendered="#{not empty cc.attrs.bean.tieneIncidenciasPendientes and cc.attrs.bean.tieneIncidenciasPendientes}">
-                                <h:panelGroup layout="block" style="float: left; margin-top: 2px">
-                                    <span class="ui-icon ui-icon-alert" title="${msg['es.gossan.gosbilling.cc.clientes.servicios.incidencias.pendiente']}"> </span>
-                                </h:panelGroup>
-                                
-                                <h:panelGroup layout="block" style="float: left; margin-left: 5px">
-                                <p:commandLink  value="${msg['es.gossan.gosbilling.cc.clientes.servicios.incidencias.ver']} ${msg['es.gossan.gosbilling.cc.clientes.servicios.incidencias']} "
-                                        styleClass="alertTxt"
-                                        action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}">
-                                            <f:attribute name="doAction" value="VER_INCIDENCIA"/>
-                                </p:commandLink >
-                            </h:panelGroup>
-                            </f:subview>
-                            
-                            
-                       </p:column>
-                    </p:row>
-                    
-                    <p:row rendered="#{not empty cc.attrs.fieldNameCalsificacion and not empty cc.attrs.bean.grpImpresion.name}">
-                       <p:column colspan="2">
-                            <h:outputText value="#{cc.attrs.fieldNameCalsificacion}: " />
-                            <h:outputText value="#{cc.attrs.bean.grpImpresion.name}" styleClass="rojo_true"/>
-                            <!-- lo pide francisco only lo de rojo -->
-                       </p:column>
-                    </p:row>
-                    
-                    <p:row>
-                       <p:column colspan="2">
-                            <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.ver.field.clientes.hijos']}: "  rendered="#{not empty cc.attrs.hijos}" />
-                            <c:forEach var="item" items="#{cc.attrs.hijos}" varStatus="status">
-                                     <a href="/gosbilling/user/clientes/servicios-clientes.xhtml?cod_cliente=#{item.id}" target="_blank"> #{item.id}</a> 
-                            </c:forEach>
-                       </p:column>
-                    </p:row>
-                    
-                    <p:row rendered="#{not empty cc.attrs.bean.atributos}">
-                       <p:column colspan="2">
-                           <h:panelGrid columns="2">
-                              <c:forEach var="item" items="#{cc.attrs.bean.atributos}" varStatus="status">
-                                  <p:outputPanel>
-                                      <h:outputText value="#{item.atributo.name}: " style="#{item.styleTitle}" />
-                                      <h:outputText value="#{item.name}"  style="#{item.styleValue};  margin-right: 10px" />
-                                  </p:outputPanel>
-                              </c:forEach>
-                           </h:panelGrid>
-                       </p:column>
-                    </p:row>
-                    
-                    <p:row rendered="#{cc.attrs.felixActive}">
-                       <p:column colspan="2">
-                           <h:panelGroup layout="block" style="float: left; margin-top: 2px">
-                                    <span class="ui-icon ui-icon-transfer-e-w" title="On"> </span>
-                            </h:panelGroup>
-                            <h:outputText value="FELIX - #{cc.attrs.felixConnection}" rendered="#{not empty cc.attrs.felixConnection}"/>
-                            <h:outputText value="FELIX" rendered="#{empty cc.attrs.felixConnection}" />
-                       </p:column>
-                    </p:row>
-                    
-                    
-                    <p:row rendered="#{cc.attrs.aireActive and cc.attrs.existAire}">
-                       <p:column colspan="2">
-                           <h:panelGroup layout="block" style="float: left; margin-top: 2px">
-                                    <span class="ui-icon ui-icon-transfer-e-w" title="On"> </span>
-                            </h:panelGroup>
-                            <h:outputText value="AIRE NETWORK"/>
-                       </p:column>
-                    </p:row>
-                    
-                    <p:row rendered="#{cc.attrs.mmActive and cc.attrs.mmExist}">
-                       <p:column colspan="2">
-                           <h:panelGroup layout="block" style="float: left; margin-top: 2px">
-                                    <span class="ui-icon ui-icon-transfer-e-w" title="On"> </span>
-                            </h:panelGroup>
-                            <h:outputText value="M&Aacute;SM&Oacute;VIL"/>
-                            <h:outputText value=" #{msg['es.gossan.provision.mm.newline.lineas.noregistradas']}: #{cc.attrs.mmLineasNoAsignadas}"
-                                    styleClass="alertTxt nota_descriptiva"
-                                    rendered="#{cc.attrs.mmLineasNoAsignadas != null and not empty cc.attrs.mmLineasNoAsignadas}"/>
-                       </p:column>
-                    </p:row>
-                    
-                    <p:row rendered="#{cc.attrs.sageActivo and cc.attrs.sageExisteUsuario}">
-                       <p:column colspan="2">
-                           <h:panelGroup layout="block" style="float: left; margin-top: 2px">
-                                    <span class="ui-icon ui-icon-transfer-e-w" title="On"> </span>
-                            </h:panelGroup>
-                            <h:outputText value="SAGE "/>
-                            
-                       </p:column>
-                    </p:row>
-                    
-                    <p:row rendered="#{cc.attrs.sageActivo and not cc.attrs.sageExisteUsuario}">
-                       <p:column colspan="2">
-                           <h:panelGroup layout="block" style="float: left; margin-top: 2px">
-                                    <span class="ui-icon ui-icon-close" title="Off"> </span>
-                            </h:panelGroup>
-                            <h:outputText value="SAGE"/>
-                       </p:column>
-                    </p:row>
-                     
-                     
-                    <p:row rendered="#{not empty cc.attrs.costetotal}">
-                       <p:column colspan="2">
-                           
-                            <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.precio.total.cliente']}: "/>
-                            <h:outputText value="#{cc.attrs.costetotal}" converter="es.gossan.converter.dos.decimales"/>
-                       </p:column>
-                    </p:row>
-                    
-                    <p:row rendered="#{cc.attrs.calixActivo}">
-                        <p:column colspan="2">
-                                <h:panelGroup layout="block" style="float: left; margin-top: 2px">
-                                        <span class="ui-icon ui-icon-transfer-e-w" title="On"> </span>
-                                </h:panelGroup>
-                                <h:outputText value=" CALIX " /> 
-                        </p:column>
-                    </p:row>
-                     
-                    
-                    <p:row rendered="#{cc.attrs.krillActivo}">
-                        <p:column colspan="2">
-                                <h:panelGroup layout="block" style="float: left; margin-top: 2px">
-                                        <span class="ui-icon ui-icon-transfer-e-w" title="On"> </span>
-                                </h:panelGroup>
-                                <h:outputText value=" KRILL " /> 
-                        </p:column>
-                    </p:row>
-                     
-                     
-                       
-                    <p:row rendered="#{cc.attrs.integration.zapi}">
-                        <p:column colspan="2">
-                                <h:panelGroup layout="block" style="float: left; margin-top: 2px">
-                                        <span class="ui-icon ui-icon-transfer-e-w" title="On"> </span>
-                                </h:panelGroup>
-                                <h:outputText value=" ZAPI " /> 
-                        </p:column>
-                    </p:row>
-                     
-                     
-                     
-                </h:panelGrid>
-            </div>
-            <div class="float_right">
-                
-                <h:panelGroup styleClass="float_right separador_izq_10"  rendered="#{cc.attrs.showActions}">
-
-                    
-                    <p:menuButton value="${msg['es.gossan.gosbilling.cc.vi.ordenes.command.opciones']}" style="float: right;  margin-left: 10px">  
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.editar']}"  
-                                        action="#{cc.attrs.action}" 
-                                        actionListener="#{cc.attrs.actionListener}" 
-                                        rendered="#{sec:areAllGranted('CONSULTA_CLIENTE, EDITAR_CLIENTE')}" >
-                                        <f:attribute name="doAction" value="EDITAR"/>
-                                    </p:menuitem>
-                                    
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.historico']}" action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"
-                                         rendered="#{sec:areAllGranted('CONSULTA_CLIENTE')}">
-                                         <f:attribute name="doAction" value="HISTORICO"/>
-                                    </p:menuitem>  
-                                    
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.bloquear.cliente']}" action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"
-                                         rendered="#{not cc.attrs.bean.bloqueado and sec:areAllGranted('BLOQUEAR_CLIENTE')}" update="#{cc.attrs.updateBloqueo}">
-                                         <f:attribute name="doAction" value="BLOQUEAR_CLIENTE"/>
-                                    </p:menuitem>
-                                    
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.desbloquear.cliente']}" action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"
-                                         rendered="#{cc.attrs.bean.bloqueado and sec:areAllGranted('DESBLOQUEAR_CLIENTE')}" update="#{cc.attrs.updateDesbloquear}">
-                                         <f:attribute name="doAction" value="DESBLOQUEAR_CLIENTE"/>
-                                    </p:menuitem>
-                                    
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.baja']}" action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"
-                                         rendered="#{sec:areAllGranted('BAJA_CLIENTE') and empty cc.attrs.bean.fecBaja and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) }" update="#{cc.attrs.updateCliente}">
-                                         <f:attribute name="doAction" value="BAJA_CLIENTE"/>
-                                    </p:menuitem>  
-                                    
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.rehabilitar']}" action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"
-                                         rendered="#{sec:areAllGranted('REHABILITAR_CLIENTE') and not empty cc.attrs.bean.fecBaja and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) }" update="#{cc.attrs.updateCliente}">
-                                         <f:attribute name="doAction" value="REHABILITAR_CLIENTE"/>
-                                    </p:menuitem>  
-                                    
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.eliminar']}" action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"
-                                         rendered="#{sec:areAllGranted('ELIMINAR_CLIENTE')  and not cc.attrs.bean.bloqueado }" update="#{cc.attrs.updateSection}">
-                                         <f:attribute name="doAction" value="ELIMINAR_CLIENTE"/>
-                                    </p:menuitem>  
-                                    
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.resetpasswd']}"  
-                                        action="#{cc.attrs.action}" 
-                                        actionListener="#{cc.attrs.actionListener}" 
-                                        rendered="#{sec:areAllGranted('RESET_CLIENTE')}" >
-                                        <f:attribute name="doAction" value="RESET_CLIENTE"/>
-                                    </p:menuitem>
-                                    
-                                    <p:separator rendered="#{sec:areAnyGranted('CONSULTA_CLIENTE, EDITAR_CLIENTE, ELIMINAR_CLIENTE, BAJA_CLIENTE, REHABILITAR_CLIENTE') }" />  
-                                    
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.abonado']}"  action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}" 
-                                        rendered="#{(sec:areAllGranted('CONSULTA_ABONADO, ALTA_ABONADO') or sec:areAllGranted('CONSULTA_ABONADO, ALTA_ABONADO_SIN_INSTALAR')) and not cc.attrs.bean.bloqueado and empty cc.attrs.bean.fecBaja}">
-                                        <f:attribute name="doAction" value="EDITAR_ABONADO"/>
-                                    </p:menuitem>
-                                    
-                                    
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.atenea.alta_linea_movil']}"
-                                        url="/user/abonados/atenea/linea-movil.xhtml?cod_cliente=#{cc.attrs.bean.id}"
-                                        rendered="#{sec:areAllGranted('PROVISION_ATENEA')}">
-                                    </p:menuitem>  
-                                                                        
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.alta.tvup.emagina.title']}"  action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}" 
-                                        rendered="#{sec:areAllGranted('EMAGINA_TV')}">
-                                        <f:attribute name="doAction" value="EMAGINA_TV"/>
-                                    </p:menuitem>
-                                    
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.alta.tvup.emagina.nadal.21.title']}"  action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}" 
-                                        rendered="#{sec:areAllGranted('EMAGINA_TV_NADAL_21')}">
-                                        <f:attribute name="doAction" value="EMAGINA_TV_NADAL_21"/>
-                                    </p:menuitem>
-                                    
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.cargos']}"  action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"
-                                        rendered="#{sec:areAllGranted('CONSULTA_CARGOS_EXTRA') }">
-                                        <f:attribute name="doAction" value="CARGOS_EXTRAS"/>
-                                    </p:menuitem>
-                                      
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.subnivel']}"   action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}" 
-                                        rendered="#{sec:areAllGranted('CONSULTA_CLIENTE, ALTA_CLIENTE')  and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) }">
-                                        <f:attribute name="doAction" value="ALTA_SUBNIVEL"/>
-                                    </p:menuitem>
-                                    
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.ver.jerarquia.sub']}" action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"
-                                        rendered="#{sec:areAllGranted('CONSULTA_CLIENTE')  and cc.attrs.bean.tieneJerarquia}">
-                                        <f:attribute name="doAction" value="JERARQUIA_SUB"/>
-                                    </p:menuitem>  
-                                    
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.ver.jerarquia.total']}" action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"
-                                        rendered="#{sec:areAllGranted('CONSULTA_CLIENTE') and cc.attrs.bean.tieneJerarquia}">
-                                        <f:attribute name="doAction" value="JERARQUIA_TOTAL"/>
-                                    </p:menuitem>  
-                                    
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.ver.jerarquia.deshacer']}" action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"
-                                        update="#{cc.attrs.updateCliente}"
-                                        rendered="#{sec:areAllGranted('CONSULTA_CLIENTE') and cc.attrs.bean.tieneJerarquia}">
-                                        <f:attribute name="doAction" value="DESHACER_JERARQUIA"/>
-                                    </p:menuitem>  
-                                    
-                                    <p:separator rendered="#{sec:areAllGranted('GESTION_ALARMAS')  and not cc.attrs.bean.bloqueado }" />  
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.alarma']}" action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}" 
-                                       rendered="#{sec:areAllGranted('GESTION_ALARMAS')}">
-                                        <f:attribute name="doAction" value="BUSCAR_ALARMAS"/>
-                                    </p:menuitem>
-                                    
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.mostrar_articulo']}" action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"
-                                        update="#{cc.attrs.updatePArticulo}" 
-                                        rendered="#{sec:areAllGranted('CONSULTA_CLIENTE')}">
-                                        <f:attribute name="doAction" value="MOSTRAR_ARTICULOS"/>
-                                    </p:menuitem>
-                                      
-                                    <!-- TODO
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.atributos']}" action="redirect" actionListener="#{cc.attrs.actionListener}" />  
-                                     -->
-                                     
-                                    <p:separator rendered="#{sec:areAnyGranted('CONSULTA_CLIENTE, CONSULTA_FACTURA, CONSULTA_GESTION_COBROS, CONSULTA_INCIDENCIAS, ALTA_INCIDENCIAS, BORRAR_REFERENCIAS_SEPA')}" />
-                                    <!-- 
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.contrato']}"  
-                                        url="/user/clientes/descarga-cliente.xhtml?id=#{cc.attrs.bean.id}&amp;cod_sec=#{cc.attrs.bean.codSec}" 
-                                        rendered="#{sec:areAllGranted('CONSULTA_CLIENTE')  and cc.attrs.mostrarContrato }" 
-                                        target="_blank">
-                                    </p:menuitem>
-                                    -->
-                                    
-                                     <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.config.facturas.clientes']}"  action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"
-                                        rendered="#{sec:areAllGranted('CONFIGURACION_FACTURAS') }">
-                                        <f:attribute name="doAction" value="CONFIGURACION_FACTURAS"/>
-                                    </p:menuitem>
-                                    
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.facturas.clientes']}"  action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"
-                                        rendered="#{sec:areAllGranted('CONSULTA_FACTURA') }">
-                                        <f:attribute name="doAction" value="FACTURAS_CLIENTES"/>
-                                    </p:menuitem>
-                                    
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.gestion.cobros']}" action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"
-                                        rendered="#{sec:areAllGranted('CONSULTA_GESTION_COBROS') }">
-                                        <f:attribute name="doAction" value="GESTION_COBROS"/>
-                                    </p:menuitem> 
-                                    
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.eliminar.referencias.sepa']}" action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"
-                                         rendered="#{sec:areAllGranted('BORRAR_REFERENCIAS_SEPA')  and not cc.attrs.bean.bloqueado }" update="#{cc.attrs.updateDelRefSEPA}">
-                                         <f:attribute name="doAction" value="BORRAR_REFERENCIAS_SEPA_CLIENTE"/>
-                                    </p:menuitem>  
-                                    
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.alta.incidencia']}" action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}" 
-                                        rendered="#{sec:areAllGranted('CONSULTA_INCIDENCIAS, ALTA_INCIDENCIAS')  and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) }">
-                                        <f:attribute name="doAction" value="ALTA_INCIDENCIA"/>
-                                    </p:menuitem>    
-                                    
-                                    <p:separator rendered="#{sec:areAnyGranted('CONSULTA_GESTOR_DOCUMENTAL, ENVIO_SMS, ALEA_FELIX, DESCUENTOS_TOTALES') }"/> 
-                                    <!-- TODO 
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.orden.crear']}" action="redirect" actionListener="#{cc.attrs.actionListener}" />  
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.orden.stock']}" action="redirect" actionListener="#{cc.attrs.actionListener}" />  
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.orden.buscar']}" action="redirect" actionListener="#{cc.attrs.actionListener}" />  
-                                    <p:separator />  
-                                     --> 
-                                     
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.gdocumental']}" action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"
-                                        rendered="#{sec:areAllGranted('CONSULTA_GESTOR_DOCUMENTAL')}">
-                                        <f:attribute name="doAction" value="GESTION_DOCUMENTAL"/>
-                                    </p:menuitem>  
-                                    
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.sms']}" action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"
-                                        rendered="#{sec:areAllGranted('ENVIO_SMS') }">
-                                        <f:attribute name="doAction" value="ENVIO_SMS"/>
-                                    </p:menuitem>  
-                                    
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.descuentos.totales.clientes']}" action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}" 
-                                        rendered="#{sec:areAllGranted('DESCUENTOS_TOTALES')  and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) }">
-                                        <f:attribute name="doAction" value="DESCUENTOS_TOTALES_CLIENTE"/>
-                                    </p:menuitem> 
-                                    
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.felix']}" action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"
-                                        rendered="#{sec:areAllGranted('ALEA_FELIX')  and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) and cc.attrs.bean.activeFelix}">
-                                        <f:attribute name="doAction" value="ALEA_FELIX"/>
-                                    </p:menuitem>  
-                                    
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.aire_alta']}" 
-                                                action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"
-                                                update="#{cc.attrs.updateAire}"
-                                        rendered="#{sec:areAllGranted('AIRENETWORK')  and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) 
-                                                    and cc.attrs.aireActive and not cc.attrs.existAire }">
-                                        <f:attribute name="doAction" value="ALTA_AIRE"/>
-                                    </p:menuitem>  
-                                    
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.aire.alta.nueva']}" 
-                                                action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"
-                                                update="#{cc.attrs.updateAire}"
-                                        rendered="#{sec:areAllGranted('AIRENETWORK')  and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) 
-                                                    and cc.attrs.aireActive and cc.attrs.existAire }">
-                                        <f:attribute name="doAction" value="ALTA_LINEA_NUEVA_AIRE"/>
-                                    </p:menuitem>  
-                                    
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.aire_modificar']}" action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"
-                                        update=":messages"
-                                        rendered="#{sec:areAllGranted('AIRENETWORK')  and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) 
-                                                        and cc.attrs.aireActive and cc.attrs.existAire }">
-                                        <f:attribute name="doAction" value="ACTUALIZAR_AIRE"/>
-                                    </p:menuitem>  
-                                    
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.aire_alta_fijo']}" 
-                                                action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"
-                                        rendered="#{sec:areAllGranted('AIRE_FIJO')  and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) }">
-                                        <f:attribute name="doAction" value="ALTA_P_AIRE_FIJO"/>
-                                    </p:menuitem>  
-                                    
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.mm.alta']}" 
-                                                action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"
-                                                update="#{cc.attrs.updateCliente}"
-                                        rendered="#{sec:areAllGranted('MASMOVIL')  and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) 
-                                                    and cc.attrs.mmActive and not cc.attrs.mmExist }">
-                                        <f:attribute name="doAction" value="MM_MASMOVIL_ALTA"/>
-                                    </p:menuitem>  
-                                    
-                                    
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.mm.actualizar']}" 
-                                                action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"
-                                                update="#{cc.attrs.updateCliente}"
-                                        rendered="#{sec:areAllGranted('MASMOVIL')  and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) 
-                                                    and cc.attrs.mmActive and  cc.attrs.mmExist }">
-                                        <f:attribute name="doAction" value="MM_MASMOVIL_ACTUALIZAR"/>
-                                    </p:menuitem>  
-                                    
-                                    
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.mm.eliminar']}" 
-                                                onclick="#{cc.attrs.mmDeleteAction}"
-                                        rendered="#{sec:areAllGranted('MASMOVIL')  and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) 
-                                                    and cc.attrs.mmActive and cc.attrs.mmExist }">
-                                    </p:menuitem>  
-                                    
-                                     <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.mm.alta_linea_nueva']}" 
-                                                action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"
-                                                update="#{cc.attrs.updateCliente}"
-                                        rendered="#{sec:areAllGranted('MASMOVIL')  and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) 
-                                                    and cc.attrs.mmActive and cc.attrs.mmExist }">
-                                        <f:attribute name="doAction" value="MM_MASMOVIL_LINEA_NUEVA"/>
-                                    </p:menuitem>  
-                                    
-                                    
-                                     <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.mm.portabilidad_linea']}" 
-                                                action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"
-                                                update="#{cc.attrs.updateCliente}"
-                                        rendered="#{sec:areAllGranted('MASMOVIL')  and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) 
-                                                    and cc.attrs.mmActive and cc.attrs.mmExist }">
-                                        <f:attribute name="doAction" value="MM_MASMOVIL_PORTABILIDAD"/>
-                                    </p:menuitem>  
-                                                                        
-<!--                                     <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.mm.profile']}"  -->
-<!--                                         action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}" -->
-<!--                                         rendered="#{sec:areAllGranted('MASMOVIL')  and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') )  -->
-<!--                                                         and cc.attrs.mmActive and cc.attrs.mmExist }"> -->
-<!--                                         <f:attribute name="doAction" value="MM_MASMOVIL_PROFILE"/> -->
-<!--                                     </p:menuitem>   -->
-                                    
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.sage.alta']}" action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"
-                                        rendered="#{sec:areAllGranted('SAGE')  and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) and not cc.attrs.sageExisteUsuario and cc.attrs.sageActivo}"
-                                        update="#{cc.attrs.updateCliente}">
-                                        <f:attribute name="doAction" value="SAGE_ALTA"/>
-                                    </p:menuitem> 
-                                    
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.sage.actualizar']}" action="#{cc.attrs.action}" actionListener="#{cc.attrs.actionListener}"
-                                        rendered="#{sec:areAllGranted('SAGE')  and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) and cc.attrs.sageExisteUsuario and cc.attrs.sageActivo}"
-                                        update="#{cc.attrs.updateCliente}">
-                                        <f:attribute name="doAction" value="SAGE_ACTUALIZAR"/>
-                                    </p:menuitem>  
-                                    
-                                    
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.centinela']}" action="#{cc.attrs.action}" 
-                                        actionListener="#{cc.attrs.actionListener}"
-                                        update="#{cc.attrs.centinelaUpdate}"
-                                        rendered="#{sec:areAllGranted('CENTINELA') and cc.attrs.centinelaActivo}">
-                                        <f:attribute name="doAction" value="CENTINELA"/>
-                                    </p:menuitem>  
-                                    
-                                    
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.confirmar_venta']}" action="#{cc.attrs.action}" 
-                                        actionListener="#{cc.attrs.actionListener}"
-                                        update="#{cc.attrs.updateCliente}"
-                                        rendered="#{sec:areAllGranted('CONFIRMAR_VENTA')}">
-                                        <f:attribute name="doAction" value="CONFIRMAR_VENTA"/>
-                                    </p:menuitem>  
-                                    
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.alta_calix']}" action="#{cc.attrs.action}" 
-                                        actionListener="#{cc.attrs.actionListener}"
-                                        update="#{cc.attrs.updateCliente}"
-                                        rendered="#{sec:areAllGranted('CALIX')}">
-                                        <f:attribute name="doAction" value="ALTA_CALIX"/>
-                                    </p:menuitem>  
-                                    
-                                    
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.info_calix']}" action="#{cc.attrs.action}" 
-                                        actionListener="#{cc.attrs.actionListener}"
-                                        update="#{cc.attrs.updateCliente}"
-                                        rendered="#{sec:areAllGranted('CALIX') and cc.attrs.calixActivo}">
-                                        <f:attribute name="doAction" value="INFO_CALIX"/>
-                                    </p:menuitem>  
-                                    
-                                    
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.alta.cliente.krill']}" action="#{cc.attrs.action}" 
-                                        actionListener="#{cc.attrs.actionListener}"
-                                        update="#{cc.attrs.updateCliente}"
-                                        rendered="#{sec:areAllGranted('KRILL') and not cc.attrs.krillActivo}">
-                                        <f:attribute name="doAction" value="ALTA_KRILL"/>
-                                    </p:menuitem>  
-                                    
-                                    
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.provision.krill']}" action="#{cc.attrs.action}" 
-                                        actionListener="#{cc.attrs.actionListener}"
-                                        update="#{cc.attrs.updateCliente}"
-                                        oncomplete="openNewTab(xhr, status, args)"
-                                        rendered="#{sec:areAllGranted('KRILL') and cc.attrs.krillActivo}">
-                                        <f:attribute name="doAction" value="PROVISION_KRILL"/>
-                                    </p:menuitem>  
-                                    
-                                    
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.alta.ont.krill']}" action="#{cc.attrs.action}" 
-                                        actionListener="#{cc.attrs.actionListener}"
-                                        update="#{cc.attrs.updateCliente}"
-                                        oncomplete="openNewTab(xhr, status, args)"
-                                        rendered="#{sec:areAllGranted('KRILL') and cc.attrs.krillActivo}">
-                                        <f:attribute name="doAction" value="ALTA_ONT_KRILL"/>
-                                    </p:menuitem>  
-                                    
-                                    
-                    </p:menuButton>
-
-
-                    <f:subview id="mcliImpresion" rendered="#{not empty cc.attrs.menucliente and sec:areAllGranted('MOSTRAR_IMPRESION_CLIENTE')}">
-                        <p:menuButton  model="#{cc.attrs.menucliente}" 
-                                   value="${msg['es.gossan.gosbilling.cc.vi.ordenes.command.opciones.impresion']}" 
-                                   style="float: right; margin-left: 10px"
-                                   menuStyleClass="pmenuFullWidthItem" />
-                    </f:subview>
-                </h:panelGroup>
-                     
-              </div>
-        </p:fieldset>  
-    </composite:implementation>
-</h:body>
-
+	<h:head>
+		<title>Componente Ver Cliente</title>
+	</h:head>
+	<h:body>
+		<composite:interface displayName="Interfaz para mostrar clientes">
+			<composite:attribute name="bean"
+			                     required="true"/>
+			<composite:attribute name="hijos"
+			                     required="false"/>
+			<composite:attribute name="showActions"
+			                     required="false"
+			                     default="true"/>
+			<composite:attribute name="updateSection"
+			                     required="false"
+			                     default=""/>
+			<composite:attribute name="updateDelRefSEPA"
+			                     required="false"
+			                     default=""/>
+			<composite:attribute name="updateBloqueo"
+			                     required="false"
+			                     default=""/>
+			<composite:attribute name="updateCliente"
+			                     required="false"
+			                     default=""/>
+			<composite:attribute name="updatePArticulo"
+			                     required="false"
+			                     default=""/>
+			<composite:attribute name="updateDesbloquear"
+			                     required="false"
+			                     default=""/>
+			<composite:attribute name="menucliente"
+			                     required="false"/>
+			<composite:attribute name="centinelaActivo"
+			                     required="false"
+			                     default="false"/>
+			<composite:attribute name="centinelaUpdate"
+			                     required="false"
+			                     default=""/>
+			<composite:attribute name="showObservaciones"
+			                     required="false"
+			                     default="false"/>
+			<composite:attribute name="styleObservacionesCliente"
+			                     required="false"
+			                     default="justificarTexto"/>
+			<composite:attribute name="fieldNameCalsificacion"
+			                     required="false"/>
+			<composite:attribute name="imgCliente"
+			                     required="false"
+			                     default="/img/usuario.png"/>
+			<composite:attribute name="sageActivo"
+			                     required="false"
+			                     default="false"/>
+			<composite:attribute name="sageExisteUsuario"
+			                     required="false"
+			                     default="false"/>
+			<composite:attribute name="felixActive"
+			                     required="false"
+			                     default="false"/>
+			<composite:attribute name="felixConnection"
+			                     required="false"
+			                     default=""/>
+			<composite:attribute name="aireActive"
+			                     required="false"
+			                     default="false"/>
+			<composite:attribute name="existAire"
+			                     required="false"
+			                     default="false"/>
+			<composite:attribute name="updateAire"
+			                     required="false"
+			                     default=""/>
+			<composite:attribute name="costetotal"
+			                     required="false"
+			                     default=""/>
+			<composite:attribute name="calixActivo"
+			                     required="false"
+			                     default="false"/>
+			<composite:attribute name="krillActivo"
+			                     required="false"
+			                     default="false"/>
+			<composite:attribute name="mmActive"
+			                     required="false"
+			                     default="false"/>
+			<composite:attribute name="mmLineasNoAsignadas"
+			                     required="false"
+			                     default=""/>
+			<composite:attribute name="mmExist"
+			                     required="false"
+			                     default="false"/>
+			<composite:attribute name="mmDeleteAction"
+			                     required="false"
+			                     default=""/>
+			<composite:attribute name="updateSageConfirm"
+			                     required="false"
+			                     default=""/>
+			<composite:attribute name="integration"
+			                     required="false"/>
+			<composite:attribute name="actionListener"
+			                     method-signature="void action(javax.faces.event.ActionEvent)"
+			                     required="false"/>
+			<composite:attribute name="action"
+			                     method-signature="java.lang.String action()"
+			                     required="false"/>
+			<composite:attribute name="updateOcultar"
+			                     required="false"
+			                     default=""/>
+			<composite:attribute name="updateMostrar"
+			                     required="false"
+			                     default=""/>
+		</composite:interface>
+		<composite:implementation>
+			<p:fieldset legend="#{cc.attrs.bean.id}"
+			            toggleable="false">
+				<div class="float_left">
+					<h:panelGroup layout="block"
+					              rendered="#{ empty cc.attrs.actionListener or empty cc.attrs.action}">
+						<p:graphicImage value="#{cc.attrs.imgCliente}"
+						                width="128"/>
+					</h:panelGroup>
+					<h:panelGroup layout="block"
+					              rendered="#{ not empty cc.attrs.actionListener and not empty cc.attrs.action}">
+						<p:commandLink action="#{cc.attrs.action}"
+						               actionListener="#{cc.attrs.actionListener}"
+						               disabled="#{not sec:areAnyGranted('CONSULTA_CLIENTE')}">
+							<f:attribute name="doAction"
+							             value="EDITAR"/>
+							<p:graphicImage id="imgCliente"
+							                value="#{cc.attrs.imgCliente}"
+							                width="128"/>
+						</p:commandLink>
+						<p:overlayPanel for="imgCliente"
+						                showEffect="blind"
+						                hideEffect="blind"
+						                showEvent="mouseover"
+						                hideEvent="mousedown"
+						                styleClass="ui-helper-clearfix"
+						                rendered="#{cc.attrs.showActions and not empty cc.attrs.bean.facturas}">
+							<p:panelMenu styleClass="pmenucliente">
+								<p:submenu label="${msg['es.gossan.gosbilling.cc.clientes.utlimas.facturas']}">
+									<c:forEach var="item"
+									           items="#{cc.attrs.bean.facturas}">
+										<p:menuitem value="#{item.nombreFactura}"
+										            onclick="openNewURLTab('/gosbilling/user/facturas/descarga-factura.xhtml?id=#{item.numFactinterno}&amp;name=#{item.nombreFactura}.pdf');"
+										            target="_blank"/>
+									</c:forEach>
+								</p:submenu>
+							</p:panelMenu>
+						</p:overlayPanel>
+					</h:panelGroup>
+				</div>
+				<div class="float_left separador_izq_10">
+					<h:panelGrid style="max-width:530px;">
+						<p:row>
+							<p:column colspan="2">
+								<h:panelGroup layout="block"
+								              style="float: left;">
+									<h:panelGroup style="float: left; margin-right: 5px;"
+									              rendered="#{not cc.attrs.bean.bloqueado}">
+										<span class="ui-icon ui-icon-unlocked"
+										      title="${msg['es.gossan.gosbilling.cc.clientes.servicios.ver.desbloqueado']}"> </span>
+									</h:panelGroup>
+									<h:panelGroup style="float: left; margin-right: 5px;"
+									              rendered="#{cc.attrs.bean.bloqueado}">
+										<span class="ui-icon ui-icon-locked"
+										      title="${msg['es.gossan.gosbilling.cc.clientes.servicios.ver.bloqueado']}"> </span>
+									</h:panelGroup>
+									<h:outputText value="#{cc.attrs.bean.txtNombre} #{cc.attrs.bean.txtApellido} #{cc.attrs.bean.txtLastApellido}"/>
+									<h:outputText value=" ~ #{cc.attrs.bean.tipoIdentificador.name} #{cc.attrs.bean.txtIndfiscal}"/>
+									<h:outputText value=" ~ "
+									              rendered="#{not empty cc.attrs.bean.txtObservaciones or not empty cc.attrs.bean.txtObsFactura}"/>
+								</h:panelGroup>
+								<h:panelGroup id="observacionesCliente"
+								              layout="block"
+								              style="float: left; margin-left: 5px;"
+								              rendered="#{not empty cc.attrs.bean.txtObservaciones or not empty cc.attrs.bean.txtObsFactura}">
+									<span class="ui-icon ui-icon-comment"
+									      title=""> </span>
+								</h:panelGroup>
+								<h:panelGroup id="clientePadre"
+								              layout="block"
+								              style="float: left; margin-left: 5px;"
+								              rendered="#{not empty cc.attrs.bean.codClienteP}"
+								              onclick="openNewTab('', '', url);">
+									<script>
+										var url = new Object();
+										url.urlOpen='/gosbilling/user/clientes/servicios-clientes.xhtml?cod_cliente='+ #{cc.attrs.bean.codClienteP};
+									</script>
+									<span class="ui-icon ui-icon-extlink"
+									      title=""> </span>
+								</h:panelGroup>
+								<p:overlayPanel id="imgPanel"
+								                for="observacionesCliente"
+								                showEffect="blind"
+								                hideEffect="explode"
+								                showEvent="mouseover"
+								                hideEvent="mousedown"
+								                style="max-width: 400px"
+								                widgetVar="obsClientePanel"
+								                dismissable="false"
+								                showCloseIcon="true">
+									<h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.odatos.observaciones']}: "
+									              styleClass="resaltar"
+									              rendered="#{not empty cc.attrs.bean.txtObservaciones}"/>
+									<h:outputText value="#{cc.attrs.bean.txtObservaciones}"
+									              styleClass="#{cc.attrs.styleObservacionesCliente}"/>
+									<f:subview rendered="#{not empty cc.attrs.bean.txtObservaciones}">
+										<br/>
+										<br/>
+									</f:subview>
+									<h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.odatos.observaciones.fact']}: "
+									              styleClass="resaltar"
+									              rendered="#{not empty cc.attrs.bean.txtObsFactura}"/>
+									<h:outputText value="#{cc.attrs.bean.txtObsFactura}"
+									              styleClass="justificarTexto rojo_true"/>
+								</p:overlayPanel>
+								<f:subview rendered="#{cc.attrs.showObservaciones and (not empty cc.attrs.bean.txtObservaciones or not empty cc.attrs.bean.txtObsFactura) }">
+									<script type="text/javascript">
+										setTimeout(function() {
+											PF('obsClientePanel').show();
+										}, 200);
+									</script>
+								</f:subview>
+							</p:column>
+						</p:row>
+						<p:row>
+							<p:column colspan="2">
+								<ui:repeat var="cdir"
+								           value="#{cc.attrs.bean.direcciones}">
+									<h:panelGroup rendered="#{cdir.direccion.tipoDireccion.id == 2}">
+										<pre><h:outputText value="#{cdir.direccion}"
+										                   converter="es.gossan.converter.DireccionCC" /></pre>
+									</h:panelGroup>
+								</ui:repeat>
+							</p:column>
+						</p:row>
+						<p:row rendered="#{not empty cc.attrs.bean.fecBaja}">
+							<p:column>
+								<h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.fecha.baja']}: "
+								              styleClass="alertTxt"/>
+							</p:column>
+							<p:column>
+								<h:outputText value="#{cc.attrs.bean.fecBaja}"
+								              styleClass="alertTxt">
+									<f:convertDateTime pattern="dd/MM/yyyy"/>
+								</h:outputText>
+							</p:column>
+						</p:row>
+						<p:row rendered="#{not empty cc.attrs.bean.deuda}">
+							<p:column colspan="2">
+								<a href="/gosbilling/user/cobros/gestion-cobros.xhtml?cod_cliente=#{cc.attrs.bean.id}"
+								   style="text-decoration:none;">
+									<h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.ver.field.deuda']}: "
+									              styleClass="alertTxt"/>
+									<h:outputText value="#{cc.attrs.bean.deuda}"
+									              converter="es.gossan.converter.dos.decimales"
+									              styleClass="alertTxt"/>
+								</a>
+							</p:column>
+						</p:row>
+						<p:row rendered="#{not empty cc.attrs.bean.cantidadAFavor}">
+							<p:column colspan="2">
+								<a href="/gosbilling/user/cobros/gestion-cobros.xhtml?cod_cliente=#{cc.attrs.bean.id}"
+								   style="text-decoration:none;">
+									<h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.ver.field.cantidadAFavor']}: "
+									              styleClass="alertBLUETxt"/>
+									<h:outputText value="#{cc.attrs.bean.cantidadAFavor}"
+									              converter="es.gossan.converter.dos.decimales"
+									              styleClass="alertBLUETxt"/>
+								</a>
+							</p:column>
+						</p:row>
+						<p:row>
+							<p:column colspan="2">
+								<h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.ver.field.telef']}: "
+								              rendered="#{not empty cc.attrs.bean.txtNumtelf1}"/>
+								<h:outputText value="#{cc.attrs.bean.txtNumtelf1} (#{cc.attrs.bean.txtDesctelf1}) ~  "
+								              rendered="#{not empty cc.attrs.bean.txtNumtelf1 and not empty cc.attrs.bean.txtDesctelf1}"/>
+								<h:outputText value="#{cc.attrs.bean.txtNumtelf1}  ~  "
+								              rendered="#{not empty cc.attrs.bean.txtNumtelf1 and empty cc.attrs.bean.txtDesctelf1}"/>
+								<h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.ver.field.telef2']}: "
+								              rendered="#{not empty cc.attrs.bean.txtNumtelf2}"/>
+								<h:outputText value="#{cc.attrs.bean.txtNumtelf2}  (#{cc.attrs.bean.txtDesctelf2} ) ~  "
+								              rendered="#{not empty cc.attrs.bean.txtNumtelf2 and not empty cc.attrs.bean.txtDesctelf2}"/>
+								<h:outputText value="#{cc.attrs.bean.txtNumtelf2}  ~  "
+								              rendered="#{not empty cc.attrs.bean.txtNumtelf2 and empty cc.attrs.bean.txtDesctelf2}"/>
+								<h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.ver.field.fax']}: "
+								              rendered="#{not empty cc.attrs.bean.txtNumfax}"/>
+								<h:outputText value="#{cc.attrs.bean.txtNumfax}  ~  "
+								              rendered="#{not empty cc.attrs.bean.txtNumfax}"/>
+								<h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.ver.field.mail']}: "
+								              rendered="#{not empty cc.attrs.bean.txtEmail}"/>
+								<h:panelGroup rendered="#{not empty cc.attrs.bean.txtEmail}">
+									<a href="mailto:#{cc.attrs.bean.txtEmail}">#{cc.attrs.bean.txtEmail}</a>
+								</h:panelGroup>
+							</p:column>
+						</p:row>
+						<p:row rendered="#{not empty cc.attrs.bean.tieneIncidencias and  cc.attrs.bean.tieneIncidencias and sec:areAllGranted('CONSULTA_INCIDENCIAS')}">
+							<p:column>
+								<f:subview id="inciResolvRedVerCli"
+								           rendered="#{ empty cc.attrs.bean.tieneIncidenciasPendientes or not cc.attrs.bean.tieneIncidenciasPendientes}">
+									<h:panelGroup layout="block"
+									              style="float: left; margin-top: 2px">
+										<span class="ui-icon ui-icon-check"
+										      title="${msg['es.gossan.gosbilling.cc.clientes.servicios.incidencias.resueltas']}"/>
+									</h:panelGroup>
+									<h:panelGroup layout="block"
+									              style="float: left; margin-left: 5px">
+										<p:commandLink value="${msg['es.gossan.gosbilling.cc.clientes.servicios.incidencias.ver']} ${msg['es.gossan.gosbilling.cc.clientes.servicios.incidencias']} "
+										               action="#{cc.attrs.action}"
+										               actionListener="#{cc.attrs.actionListener}">
+											<f:attribute name="doAction"
+											             value="VER_INCIDENCIA"/>
+										</p:commandLink>
+									</h:panelGroup>
+								</f:subview>
+								<f:subview id="inciSinResolvRedVerCli"
+								           rendered="#{not empty cc.attrs.bean.tieneIncidenciasPendientes and cc.attrs.bean.tieneIncidenciasPendientes}">
+									<h:panelGroup layout="block"
+									              style="float: left; margin-top: 2px">
+										<span class="ui-icon ui-icon-alert"
+										      title="${msg['es.gossan.gosbilling.cc.clientes.servicios.incidencias.pendiente']}"> </span>
+									</h:panelGroup>
+									<h:panelGroup layout="block"
+									              style="float: left; margin-left: 5px">
+										<p:commandLink value="${msg['es.gossan.gosbilling.cc.clientes.servicios.incidencias.ver']} ${msg['es.gossan.gosbilling.cc.clientes.servicios.incidencias']} "
+										               styleClass="alertTxt"
+										               action="#{cc.attrs.action}"
+										               actionListener="#{cc.attrs.actionListener}">
+											<f:attribute name="doAction"
+											             value="VER_INCIDENCIA"/>
+										</p:commandLink>
+									</h:panelGroup>
+								</f:subview>
+							</p:column>
+						</p:row>
+						<p:row rendered="#{not empty cc.attrs.fieldNameCalsificacion and not empty cc.attrs.bean.grpImpresion.name}">
+							<p:column colspan="2">
+								<h:outputText value="#{cc.attrs.fieldNameCalsificacion}: "/>
+								<h:outputText value="#{cc.attrs.bean.grpImpresion.name}"
+								              styleClass="rojo_true"/>
+								<!-- lo pide francisco only lo de rojo -->
+							</p:column>
+						</p:row>
+						<p:row>
+							<p:column colspan="2">
+								<h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.ver.field.clientes.hijos']}: "
+								              rendered="#{not empty cc.attrs.hijos}"/>
+								<c:forEach var="item"
+								           items="#{cc.attrs.hijos}"
+								           varStatus="status">
+									<a href="/gosbilling/user/clientes/servicios-clientes.xhtml?cod_cliente=#{item.id}"
+									   target="_blank"> #{item.id}</a>
+								</c:forEach>
+							</p:column>
+						</p:row>
+						<p:row rendered="#{not empty cc.attrs.bean.atributos}">
+							<p:column colspan="2">
+								<h:panelGrid columns="2">
+									<c:forEach var="item"
+									           items="#{cc.attrs.bean.atributos}"
+									           varStatus="status">
+										<p:outputPanel>
+											<h:outputText value="#{item.atributo.name}: "
+											              style="#{item.styleTitle}"/>
+											<h:outputText value="#{item.name}"
+											              style="#{item.styleValue};  margin-right: 10px"/>
+										</p:outputPanel>
+									</c:forEach>
+								</h:panelGrid>
+							</p:column>
+						</p:row>
+						<p:row rendered="#{cc.attrs.felixActive}">
+							<p:column colspan="2">
+								<h:panelGroup layout="block"
+								              style="float: left; margin-top: 2px">
+									<span class="ui-icon ui-icon-transfer-e-w"
+									      title="On"> </span>
+								</h:panelGroup>
+								<h:outputText value="FELIX - #{cc.attrs.felixConnection}"
+								              rendered="#{not empty cc.attrs.felixConnection}"/>
+								<h:outputText value="FELIX"
+								              rendered="#{empty cc.attrs.felixConnection}"/>
+							</p:column>
+						</p:row>
+						<p:row rendered="#{cc.attrs.aireActive and cc.attrs.existAire}">
+							<p:column colspan="2">
+								<h:panelGroup layout="block"
+								              style="float: left; margin-top: 2px">
+									<span class="ui-icon ui-icon-transfer-e-w"
+									      title="On"> </span>
+								</h:panelGroup>
+								<h:outputText value="AIRE NETWORK"/>
+							</p:column>
+						</p:row>
+						<p:row rendered="#{cc.attrs.mmActive and cc.attrs.mmExist}">
+							<p:column colspan="2">
+								<h:panelGroup layout="block"
+								              style="float: left; margin-top: 2px">
+									<span class="ui-icon ui-icon-transfer-e-w"
+									      title="On"> </span>
+								</h:panelGroup>
+								<h:outputText value="M&Aacute;SM&Oacute;VIL"/>
+								<h:outputText value=" #{msg['es.gossan.provision.mm.newline.lineas.noregistradas']}: #{cc.attrs.mmLineasNoAsignadas}"
+								              styleClass="alertTxt nota_descriptiva"
+								              rendered="#{cc.attrs.mmLineasNoAsignadas != null and not empty cc.attrs.mmLineasNoAsignadas}"/>
+							</p:column>
+						</p:row>
+						<p:row rendered="#{cc.attrs.sageActivo and cc.attrs.sageExisteUsuario}">
+							<p:column colspan="2">
+								<h:panelGroup layout="block"
+								              style="float: left; margin-top: 2px">
+									<span class="ui-icon ui-icon-transfer-e-w"
+									      title="On"> </span>
+								</h:panelGroup>
+								<h:outputText value="SAGE "/>
+							</p:column>
+						</p:row>
+						<p:row rendered="#{cc.attrs.sageActivo and not cc.attrs.sageExisteUsuario}">
+							<p:column colspan="2">
+								<h:panelGroup layout="block"
+								              style="float: left; margin-top: 2px">
+									<span class="ui-icon ui-icon-close"
+									      title="Off"> </span>
+								</h:panelGroup>
+								<h:outputText value="SAGE"/>
+							</p:column>
+						</p:row>
+						<p:row rendered="#{not empty cc.attrs.costetotal}">
+							<p:column colspan="2">
+								<h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.precio.total.cliente']}: "/>
+								<h:outputText value="#{cc.attrs.costetotal}"
+								              converter="es.gossan.converter.dos.decimales"/>
+							</p:column>
+						</p:row>
+						<p:row rendered="#{cc.attrs.calixActivo}">
+							<p:column colspan="2">
+								<h:panelGroup layout="block"
+								              style="float: left; margin-top: 2px">
+									<span class="ui-icon ui-icon-transfer-e-w"
+									      title="On"> </span>
+								</h:panelGroup>
+								<h:outputText value=" CALIX "/>
+							</p:column>
+						</p:row>
+						<p:row rendered="#{cc.attrs.krillActivo}">
+							<p:column colspan="2">
+								<h:panelGroup layout="block"
+								              style="float: left; margin-top: 2px">
+									<span class="ui-icon ui-icon-transfer-e-w"
+									      title="On"> </span>
+								</h:panelGroup>
+								<h:outputText value=" KRILL "/>
+							</p:column>
+						</p:row>
+						<p:row rendered="#{cc.attrs.integration.zapi}">
+							<p:column colspan="2">
+								<h:panelGroup layout="block"
+								              style="float: left; margin-top: 2px">
+									<span class="ui-icon ui-icon-transfer-e-w"
+									      title="On"> </span>
+								</h:panelGroup>
+								<h:outputText value=" ZAPI "/>
+							</p:column>
+						</p:row>
+					</h:panelGrid>
+				</div>
+				<div class="float_right">
+					<h:panelGroup styleClass="float_right separador_izq_10"
+					              rendered="#{cc.attrs.showActions}">
+						<p:menuButton value="${msg['es.gossan.gosbilling.cc.vi.ordenes.command.opciones']}"
+						              style="float: right;  margin-left: 10px">
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.editar']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            rendered="#{sec:areAllGranted('CONSULTA_CLIENTE, EDITAR_CLIENTE')}">
+								<f:attribute name="doAction"
+								             value="EDITAR"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.historico']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            rendered="#{sec:areAllGranted('CONSULTA_CLIENTE')}">
+								<f:attribute name="doAction"
+								             value="HISTORICO"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.bloquear.cliente']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            rendered="#{not cc.attrs.bean.bloqueado and sec:areAllGranted('BLOQUEAR_CLIENTE')}"
+							            update="#{cc.attrs.updateBloqueo}">
+								<f:attribute name="doAction"
+								             value="BLOQUEAR_CLIENTE"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.desbloquear.cliente']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            rendered="#{cc.attrs.bean.bloqueado and sec:areAllGranted('DESBLOQUEAR_CLIENTE')}"
+							            update="#{cc.attrs.updateDesbloquear}">
+								<f:attribute name="doAction"
+								             value="DESBLOQUEAR_CLIENTE"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.baja']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            rendered="#{sec:areAllGranted('BAJA_CLIENTE') and empty cc.attrs.bean.fecBaja and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) }"
+							            update="#{cc.attrs.updateCliente}">
+								<f:attribute name="doAction"
+								             value="BAJA_CLIENTE"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.rehabilitar']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            rendered="#{sec:areAllGranted('REHABILITAR_CLIENTE') and not empty cc.attrs.bean.fecBaja and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) }"
+							            update="#{cc.attrs.updateCliente}">
+								<f:attribute name="doAction"
+								             value="REHABILITAR_CLIENTE"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.eliminar']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            rendered="#{sec:areAllGranted('ELIMINAR_CLIENTE')  and not cc.attrs.bean.bloqueado }"
+							            update="#{cc.attrs.updateSection}">
+								<f:attribute name="doAction"
+								             value="ELIMINAR_CLIENTE"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.resetpasswd']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            rendered="#{sec:areAllGranted('RESET_CLIENTE')}">
+								<f:attribute name="doAction"
+								             value="RESET_CLIENTE"/>
+							</p:menuitem>
+							<p:separator rendered="#{sec:areAnyGranted('CONSULTA_CLIENTE, EDITAR_CLIENTE, ELIMINAR_CLIENTE, BAJA_CLIENTE, REHABILITAR_CLIENTE') }"/>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.abonado']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            rendered="#{(sec:areAllGranted('CONSULTA_ABONADO, ALTA_ABONADO') or sec:areAllGranted('CONSULTA_ABONADO, ALTA_ABONADO_SIN_INSTALAR')) and not cc.attrs.bean.bloqueado and empty cc.attrs.bean.fecBaja}">
+								<f:attribute name="doAction"
+								             value="EDITAR_ABONADO"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.atenea.alta_linea_movil']}"
+							            url="/user/abonados/atenea/linea-movil.xhtml?cod_cliente=#{cc.attrs.bean.id}"
+							            rendered="#{sec:areAllGranted('PROVISION_ATENEA')}">
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.alta.tvup.emagina.title']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            rendered="#{sec:areAllGranted('EMAGINA_TV')}">
+								<f:attribute name="doAction"
+								             value="EMAGINA_TV"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.alta.tvup.emagina.nadal.21.title']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            rendered="#{sec:areAllGranted('EMAGINA_TV_NADAL_21')}">
+								<f:attribute name="doAction"
+								             value="EMAGINA_TV_NADAL_21"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.cargos']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            rendered="#{sec:areAllGranted('CONSULTA_CARGOS_EXTRA') }">
+								<f:attribute name="doAction"
+								             value="CARGOS_EXTRAS"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.subnivel']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            rendered="#{sec:areAllGranted('CONSULTA_CLIENTE, ALTA_CLIENTE')  and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) }">
+								<f:attribute name="doAction"
+								             value="ALTA_SUBNIVEL"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.ver.jerarquia.sub']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            rendered="#{sec:areAllGranted('CONSULTA_CLIENTE')  and cc.attrs.bean.tieneJerarquia}">
+								<f:attribute name="doAction"
+								             value="JERARQUIA_SUB"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.ver.jerarquia.total']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            rendered="#{sec:areAllGranted('CONSULTA_CLIENTE') and cc.attrs.bean.tieneJerarquia}">
+								<f:attribute name="doAction"
+								             value="JERARQUIA_TOTAL"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.ver.jerarquia.deshacer']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            update="#{cc.attrs.updateCliente}"
+							            rendered="#{sec:areAllGranted('CONSULTA_CLIENTE') and cc.attrs.bean.tieneJerarquia}">
+								<f:attribute name="doAction"
+								             value="DESHACER_JERARQUIA"/>
+							</p:menuitem>
+							<p:separator rendered="#{sec:areAllGranted('GESTION_ALARMAS')  and not cc.attrs.bean.bloqueado }"/>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.alarma']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            rendered="#{sec:areAllGranted('GESTION_ALARMAS')}">
+								<f:attribute name="doAction"
+								             value="BUSCAR_ALARMAS"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.mostrar_articulo']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            update="#{cc.attrs.updatePArticulo}"
+							            rendered="#{sec:areAllGranted('CONSULTA_CLIENTE')}">
+								<f:attribute name="doAction"
+								             value="MOSTRAR_ARTICULOS"/>
+							</p:menuitem>
+							<p:separator rendered="#{sec:areAnyGranted('CONSULTA_CLIENTE, CONSULTA_FACTURA, CONSULTA_GESTION_COBROS, CONSULTA_INCIDENCIAS, ALTA_INCIDENCIAS, BORRAR_REFERENCIAS_SEPA')}"/>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.config.facturas.clientes']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            rendered="#{sec:areAllGranted('CONFIGURACION_FACTURAS') }">
+								<f:attribute name="doAction"
+								             value="CONFIGURACION_FACTURAS"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.facturas.clientes']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            rendered="#{sec:areAllGranted('CONSULTA_FACTURA') }">
+								<f:attribute name="doAction"
+								             value="FACTURAS_CLIENTES"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.gestion.cobros']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            rendered="#{sec:areAllGranted('CONSULTA_GESTION_COBROS') }">
+								<f:attribute name="doAction"
+								             value="GESTION_COBROS"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.eliminar.referencias.sepa']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            rendered="#{sec:areAllGranted('BORRAR_REFERENCIAS_SEPA')  and not cc.attrs.bean.bloqueado }"
+							            update="#{cc.attrs.updateDelRefSEPA}">
+								<f:attribute name="doAction"
+								             value="BORRAR_REFERENCIAS_SEPA_CLIENTE"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.alta.incidencia']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            rendered="#{sec:areAllGranted('CONSULTA_INCIDENCIAS, ALTA_INCIDENCIAS')  and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) }">
+								<f:attribute name="doAction"
+								             value="ALTA_INCIDENCIA"/>
+							</p:menuitem>
+							<p:separator rendered="#{sec:areAnyGranted('CONSULTA_GESTOR_DOCUMENTAL, ENVIO_SMS, ALEA_FELIX, DESCUENTOS_TOTALES') }"/>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.gdocumental']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            rendered="#{sec:areAllGranted('CONSULTA_GESTOR_DOCUMENTAL')}">
+								<f:attribute name="doAction"
+								             value="GESTION_DOCUMENTAL"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.sms']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            rendered="#{sec:areAllGranted('ENVIO_SMS') }">
+								<f:attribute name="doAction"
+								             value="ENVIO_SMS"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.descuentos.totales.clientes']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            rendered="#{sec:areAllGranted('DESCUENTOS_TOTALES')  and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) }">
+								<f:attribute name="doAction"
+								             value="DESCUENTOS_TOTALES_CLIENTE"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.felix']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            rendered="#{sec:areAllGranted('ALEA_FELIX')  and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) and cc.attrs.bean.activeFelix}">
+								<f:attribute name="doAction"
+								             value="ALEA_FELIX"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.aire_alta']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            update="#{cc.attrs.updateAire}"
+							            rendered="#{    sec:areAllGranted('AIRENETWORK')
+							                        and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) 
+							                        and cc.attrs.aireActive and not cc.attrs.existAire }">
+								<f:attribute name="doAction"
+								             value="ALTA_AIRE"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.aire.alta.nueva']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            update="#{cc.attrs.updateAire}"
+							            rendered="#{    sec:areAllGranted('AIRENETWORK')
+							                        and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') )
+							                        and cc.attrs.aireActive and cc.attrs.existAire }">
+								<f:attribute name="doAction"
+								             value="ALTA_LINEA_NUEVA_AIRE"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.aire_modificar']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            update=":messages"
+							            rendered="#{    sec:areAllGranted('AIRENETWORK')
+							                        and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) 
+							                        and cc.attrs.aireActive and cc.attrs.existAire }">
+								<f:attribute name="doAction"
+								             value="ACTUALIZAR_AIRE"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.aire_alta_fijo']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            rendered="#{sec:areAllGranted('AIRE_FIJO')  and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) }">
+								<f:attribute name="doAction"
+								             value="ALTA_P_AIRE_FIJO"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.mm.alta']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            update="#{cc.attrs.updateCliente}"
+							            rendered="#{    sec:areAllGranted('MASMOVIL')
+							                        and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') )
+							                        and cc.attrs.mmActive and not cc.attrs.mmExist }">
+								<f:attribute name="doAction"
+								             value="MM_MASMOVIL_ALTA"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.mm.actualizar']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            update="#{cc.attrs.updateCliente}"
+							            rendered="#{    sec:areAllGranted('MASMOVIL')
+							                        and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') )
+							                        and cc.attrs.mmActive and  cc.attrs.mmExist }">
+								<f:attribute name="doAction"
+								             value="MM_MASMOVIL_ACTUALIZAR"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.mm.eliminar']}"
+							            onclick="#{cc.attrs.mmDeleteAction}"
+							            rendered="#{    sec:areAllGranted('MASMOVIL')
+							                        and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') )
+							                        and cc.attrs.mmActive and cc.attrs.mmExist }">
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.mm.alta_linea_nueva']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            update="#{cc.attrs.updateCliente}"
+							            rendered="#{    sec:areAllGranted('MASMOVIL')
+							                        and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') )
+							                        and cc.attrs.mmActive and cc.attrs.mmExist }">
+								<f:attribute name="doAction"
+								             value="MM_MASMOVIL_LINEA_NUEVA"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.mm.portabilidad_linea']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            update="#{cc.attrs.updateCliente}"
+							            rendered="#{    sec:areAllGranted('MASMOVIL')
+							                        and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') )
+							                        and cc.attrs.mmActive and cc.attrs.mmExist }">
+								<f:attribute name="doAction"
+								             value="MM_MASMOVIL_PORTABILIDAD"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.sage.alta']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            rendered="#{sec:areAllGranted('SAGE')  and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) and not cc.attrs.sageExisteUsuario and cc.attrs.sageActivo}"
+							            update="#{cc.attrs.updateCliente}">
+								<f:attribute name="doAction"
+								             value="SAGE_ALTA"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.sage.actualizar']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            rendered="#{sec:areAllGranted('SAGE')  and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) and cc.attrs.sageExisteUsuario and cc.attrs.sageActivo}"
+							            update="#{cc.attrs.updateCliente}">
+								<f:attribute name="doAction"
+								             value="SAGE_ACTUALIZAR"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.centinela']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            update="#{cc.attrs.centinelaUpdate}"
+							            rendered="#{sec:areAllGranted('CENTINELA') and cc.attrs.centinelaActivo}">
+								<f:attribute name="doAction"
+								             value="CENTINELA"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.confirmar_venta']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            update="#{cc.attrs.updateCliente}"
+							            rendered="#{sec:areAllGranted('CONFIRMAR_VENTA')}">
+								<f:attribute name="doAction"
+								             value="CONFIRMAR_VENTA"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.alta_calix']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            update="#{cc.attrs.updateCliente}"
+							            rendered="#{sec:areAllGranted('CALIX')}">
+								<f:attribute name="doAction"
+								             value="ALTA_CALIX"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.info_calix']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            update="#{cc.attrs.updateCliente}"
+							            rendered="#{sec:areAllGranted('CALIX') and cc.attrs.calixActivo}">
+								<f:attribute name="doAction"
+								             value="INFO_CALIX"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.alta.cliente.krill']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            update="#{cc.attrs.updateCliente}"
+							            rendered="#{sec:areAllGranted('KRILL') and not cc.attrs.krillActivo}">
+								<f:attribute name="doAction"
+								             value="ALTA_KRILL"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.provision.krill']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            update="#{cc.attrs.updateCliente}"
+							            oncomplete="openNewTab(xhr, status, args)"
+							            rendered="#{sec:areAllGranted('KRILL') and cc.attrs.krillActivo}">
+								<f:attribute name="doAction"
+								             value="PROVISION_KRILL"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.alta.ont.krill']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            update="#{cc.attrs.updateCliente}"
+							            oncomplete="openNewTab(xhr, status, args)"
+							            rendered="#{sec:areAllGranted('KRILL') and cc.attrs.krillActivo}">
+								<f:attribute name="doAction"
+								             value="ALTA_ONT_KRILL"/>
+							</p:menuitem>
+						</p:menuButton>
+						<f:subview id="mcliImpresion"
+						           rendered="#{not empty cc.attrs.menucliente and sec:areAllGranted('MOSTRAR_IMPRESION_CLIENTE')}">
+							<p:menuButton model="#{cc.attrs.menucliente}"
+							              value="${msg['es.gossan.gosbilling.cc.vi.ordenes.command.opciones.impresion']}"
+							              style="float: right; margin-left: 10px"
+							              menuStyleClass="pmenuFullWidthItem"/>
+						</f:subview>
+					</h:panelGroup>
+				</div>
+			</p:fieldset>
+		</composite:implementation>
+	</h:body>
 </html>
