@@ -843,32 +843,38 @@
 									             value="INFO_CALIX"/>
 								</p:menuitem>
 							</p:submenu>
-							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.alta.cliente.krill']}"
-							            action="#{cc.attrs.action}"
-							            actionListener="#{cc.attrs.actionListener}"
-							            update="#{cc.attrs.updateCliente}"
-							            rendered="#{sec:areAllGranted('KRILL') and not cc.attrs.krillActivo}">
-								<f:attribute name="doAction"
-								             value="ALTA_KRILL"/>
-							</p:menuitem>
-							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.provision.krill']}"
-							            action="#{cc.attrs.action}"
-							            actionListener="#{cc.attrs.actionListener}"
-							            update="#{cc.attrs.updateCliente}"
-							            oncomplete="openNewTab(xhr, status, args)"
-							            rendered="#{sec:areAllGranted('KRILL') and cc.attrs.krillActivo}">
-								<f:attribute name="doAction"
-								             value="PROVISION_KRILL"/>
-							</p:menuitem>
-							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.alta.ont.krill']}"
-							            action="#{cc.attrs.action}"
-							            actionListener="#{cc.attrs.actionListener}"
-							            update="#{cc.attrs.updateCliente}"
-							            oncomplete="openNewTab(xhr, status, args)"
-							            rendered="#{sec:areAllGranted('KRILL') and cc.attrs.krillActivo}">
-								<f:attribute name="doAction"
-								             value="ALTA_ONT_KRILL"/>
-							</p:menuitem>
+							<!--
+								KRILL
+							-->
+							<p:submenu label="KRILL"
+							           rendered="#{sec:areAllGranted('KRILL')}">
+								<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.alta.cliente.krill']}"
+								            action="#{cc.attrs.action}"
+								            actionListener="#{cc.attrs.actionListener}"
+								            update="#{cc.attrs.updateCliente}"
+								            rendered="#{not cc.attrs.krillActivo}">
+									<f:attribute name="doAction"
+									             value="ALTA_KRILL"/>
+								</p:menuitem>
+								<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.provision.krill']}"
+								            action="#{cc.attrs.action}"
+								            actionListener="#{cc.attrs.actionListener}"
+								            update="#{cc.attrs.updateCliente}"
+								            oncomplete="openNewTab(xhr, status, args)"
+								            rendered="#{cc.attrs.krillActivo}">
+									<f:attribute name="doAction"
+									             value="PROVISION_KRILL"/>
+								</p:menuitem>
+								<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.alta.ont.krill']}"
+								            action="#{cc.attrs.action}"
+								            actionListener="#{cc.attrs.actionListener}"
+								            update="#{cc.attrs.updateCliente}"
+								            oncomplete="openNewTab(xhr, status, args)"
+								            rendered="#{cc.attrs.krillActivo}">
+									<f:attribute name="doAction"
+									             value="ALTA_ONT_KRILL"/>
+								</p:menuitem>
+							</p:submenu>
 						</p:tieredMenu>
 						<f:subview id="mcliImpresion"
 						           rendered="#{not empty cc.attrs.menucliente and sec:areAllGranted('MOSTRAR_IMPRESION_CLIENTE')}">
