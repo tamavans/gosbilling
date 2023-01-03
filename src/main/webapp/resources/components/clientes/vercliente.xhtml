@@ -484,6 +484,9 @@
 						              trigger="menuOperacionesCliente"
 						              my="left top"
 						              at="left bottom">
+							<!-- 
+								SECCIÓN CLIENTE
+							 -->
 							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.editar']}"
 							            action="#{cc.attrs.action}"
 							            actionListener="#{cc.attrs.actionListener}"
@@ -545,7 +548,39 @@
 								<f:attribute name="doAction"
 								             value="RESET_CLIENTE"/>
 							</p:menuitem>
-							<p:separator rendered="#{sec:areAnyGranted('CONSULTA_CLIENTE, EDITAR_CLIENTE, ELIMINAR_CLIENTE, BAJA_CLIENTE, REHABILITAR_CLIENTE') }"/>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.subnivel']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            rendered="#{sec:areAllGranted('CONSULTA_CLIENTE, ALTA_CLIENTE')  and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) }">
+								<f:attribute name="doAction"
+								             value="ALTA_SUBNIVEL"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.ver.jerarquia.sub']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            rendered="#{sec:areAllGranted('CONSULTA_CLIENTE')  and cc.attrs.bean.tieneJerarquia}">
+								<f:attribute name="doAction"
+								             value="JERARQUIA_SUB"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.ver.jerarquia.total']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            rendered="#{sec:areAllGranted('CONSULTA_CLIENTE') and cc.attrs.bean.tieneJerarquia}">
+								<f:attribute name="doAction"
+								             value="JERARQUIA_TOTAL"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.ver.jerarquia.deshacer']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            update="#{cc.attrs.updateCliente}"
+							            rendered="#{sec:areAllGranted('CONSULTA_CLIENTE') and cc.attrs.bean.tieneJerarquia}">
+								<f:attribute name="doAction"
+								             value="DESHACER_JERARQUIA"/>
+							</p:menuitem>
+							<!-- 
+								SECCIÓN ABONADO
+							 -->
+							<p:separator rendered="#{sec:areAnyGranted('CONSULTA_ABONADO, ALTA_ABONADO, EMAGINA_TV, EMAGINA_TV_NADAL_21') }"/>
 							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.abonado']}"
 							            action="#{cc.attrs.action}"
 							            actionListener="#{cc.attrs.actionListener}"
@@ -577,6 +612,24 @@
 									             value="EMAGINA_TV_NADAL_21"/>
 								</p:menuitem>
 							</p:submenu>
+							<!--
+								SECCIÓN DE FACTURACIÓN 
+							 -->
+							<p:separator rendered="#{sec:areAnyGranted('CONSULTA_FACTURA, CONSULTA_GESTION_COBROS, CONSULTA_CARGOS_EXTRA, DESCUENTOS_TOTALES, BORRAR_REFERENCIAS_SEPA, CONFIGURACION_FACTURAS')}"/>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.facturas.clientes']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            rendered="#{sec:areAllGranted('CONSULTA_FACTURA') }">
+								<f:attribute name="doAction"
+								             value="FACTURAS_CLIENTES"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.gestion.cobros']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            rendered="#{sec:areAllGranted('CONSULTA_GESTION_COBROS') }">
+								<f:attribute name="doAction"
+								             value="GESTION_COBROS"/>
+							</p:menuitem>
 							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.cargos']}"
 							            action="#{cc.attrs.action}"
 							            actionListener="#{cc.attrs.actionListener}"
@@ -584,36 +637,32 @@
 								<f:attribute name="doAction"
 								             value="CARGOS_EXTRAS"/>
 							</p:menuitem>
-							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.subnivel']}"
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.descuentos.totales.clientes']}"
 							            action="#{cc.attrs.action}"
 							            actionListener="#{cc.attrs.actionListener}"
-							            rendered="#{sec:areAllGranted('CONSULTA_CLIENTE, ALTA_CLIENTE')  and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) }">
+							            rendered="#{sec:areAllGranted('DESCUENTOS_TOTALES')  and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) }">
 								<f:attribute name="doAction"
-								             value="ALTA_SUBNIVEL"/>
+								             value="DESCUENTOS_TOTALES_CLIENTE"/>
 							</p:menuitem>
-							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.ver.jerarquia.sub']}"
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.eliminar.referencias.sepa']}"
 							            action="#{cc.attrs.action}"
 							            actionListener="#{cc.attrs.actionListener}"
-							            rendered="#{sec:areAllGranted('CONSULTA_CLIENTE')  and cc.attrs.bean.tieneJerarquia}">
+							            rendered="#{sec:areAllGranted('BORRAR_REFERENCIAS_SEPA')  and not cc.attrs.bean.bloqueado }"
+							            update="#{cc.attrs.updateDelRefSEPA}">
 								<f:attribute name="doAction"
-								             value="JERARQUIA_SUB"/>
+								             value="BORRAR_REFERENCIAS_SEPA_CLIENTE"/>
 							</p:menuitem>
-							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.ver.jerarquia.total']}"
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.config.facturas.clientes']}"
 							            action="#{cc.attrs.action}"
 							            actionListener="#{cc.attrs.actionListener}"
-							            rendered="#{sec:areAllGranted('CONSULTA_CLIENTE') and cc.attrs.bean.tieneJerarquia}">
+							            rendered="#{sec:areAllGranted('CONFIGURACION_FACTURAS') }">
 								<f:attribute name="doAction"
-								             value="JERARQUIA_TOTAL"/>
+								             value="CONFIGURACION_FACTURAS"/>
 							</p:menuitem>
-							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.ver.jerarquia.deshacer']}"
-							            action="#{cc.attrs.action}"
-							            actionListener="#{cc.attrs.actionListener}"
-							            update="#{cc.attrs.updateCliente}"
-							            rendered="#{sec:areAllGranted('CONSULTA_CLIENTE') and cc.attrs.bean.tieneJerarquia}">
-								<f:attribute name="doAction"
-								             value="DESHACER_JERARQUIA"/>
-							</p:menuitem>
-							<p:separator rendered="#{sec:areAllGranted('GESTION_ALARMAS')  and not cc.attrs.bean.bloqueado }"/>
+							<!--
+								SECCIÓN OTROS 
+							 -->
+							<p:separator rendered="#{sec:areAnyGranted('GESTION_ALARMAS, CONSULTA_CLIENTE, CONSULTA_INCIDENCIAS, ALTA_INCIDENCIAS, CONSULTA_GESTOR_DOCUMENTAL, ENVIO_SMS, CONFIRMAR_VENTA') }"/>
 							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.alarma']}"
 							            action="#{cc.attrs.action}"
 							            actionListener="#{cc.attrs.actionListener}"
@@ -629,36 +678,6 @@
 								<f:attribute name="doAction"
 								             value="MOSTRAR_ARTICULOS"/>
 							</p:menuitem>
-							<p:separator rendered="#{sec:areAnyGranted('CONSULTA_CLIENTE, CONSULTA_FACTURA, CONSULTA_GESTION_COBROS, CONSULTA_INCIDENCIAS, ALTA_INCIDENCIAS, BORRAR_REFERENCIAS_SEPA')}"/>
-							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.config.facturas.clientes']}"
-							            action="#{cc.attrs.action}"
-							            actionListener="#{cc.attrs.actionListener}"
-							            rendered="#{sec:areAllGranted('CONFIGURACION_FACTURAS') }">
-								<f:attribute name="doAction"
-								             value="CONFIGURACION_FACTURAS"/>
-							</p:menuitem>
-							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.facturas.clientes']}"
-							            action="#{cc.attrs.action}"
-							            actionListener="#{cc.attrs.actionListener}"
-							            rendered="#{sec:areAllGranted('CONSULTA_FACTURA') }">
-								<f:attribute name="doAction"
-								             value="FACTURAS_CLIENTES"/>
-							</p:menuitem>
-							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.gestion.cobros']}"
-							            action="#{cc.attrs.action}"
-							            actionListener="#{cc.attrs.actionListener}"
-							            rendered="#{sec:areAllGranted('CONSULTA_GESTION_COBROS') }">
-								<f:attribute name="doAction"
-								             value="GESTION_COBROS"/>
-							</p:menuitem>
-							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.eliminar.referencias.sepa']}"
-							            action="#{cc.attrs.action}"
-							            actionListener="#{cc.attrs.actionListener}"
-							            rendered="#{sec:areAllGranted('BORRAR_REFERENCIAS_SEPA')  and not cc.attrs.bean.bloqueado }"
-							            update="#{cc.attrs.updateDelRefSEPA}">
-								<f:attribute name="doAction"
-								             value="BORRAR_REFERENCIAS_SEPA_CLIENTE"/>
-							</p:menuitem>
 							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.alta.incidencia']}"
 							            action="#{cc.attrs.action}"
 							            actionListener="#{cc.attrs.actionListener}"
@@ -666,7 +685,6 @@
 								<f:attribute name="doAction"
 								             value="ALTA_INCIDENCIA"/>
 							</p:menuitem>
-							<p:separator rendered="#{sec:areAnyGranted('CONSULTA_GESTOR_DOCUMENTAL, ENVIO_SMS, ALEA_FELIX, DESCUENTOS_TOTALES') }"/>
 							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.gdocumental']}"
 							            action="#{cc.attrs.action}"
 							            actionListener="#{cc.attrs.actionListener}"
@@ -681,13 +699,21 @@
 								<f:attribute name="doAction"
 								             value="ENVIO_SMS"/>
 							</p:menuitem>
-							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.descuentos.totales.clientes']}"
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.confirmar_venta']}"
 							            action="#{cc.attrs.action}"
 							            actionListener="#{cc.attrs.actionListener}"
-							            rendered="#{sec:areAllGranted('DESCUENTOS_TOTALES')  and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) }">
+							            update="#{cc.attrs.updateCliente}"
+							            rendered="#{sec:areAllGranted('CONFIRMAR_VENTA')}">
 								<f:attribute name="doAction"
-								             value="DESCUENTOS_TOTALES_CLIENTE"/>
+								             value="CONFIRMAR_VENTA"/>
 							</p:menuitem>
+							<!--
+								SECCIÓN INTEGRACIONES 
+							 -->
+							<p:separator rendered="#{sec:areAnyGranted('ALEA_FELIX, AIRENETWORK, AIRE_FIJO, MASMOVIL, SAGE, CENTINELA, CALIX, KRILL') }"/>
+							<!--
+								FELIX
+							-->
 							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.felix']}"
 							            action="#{cc.attrs.action}"
 							            actionListener="#{cc.attrs.actionListener}"
@@ -807,6 +833,7 @@
 							           rendered="#{    sec:areAllGranted('SAGE')
 							                       and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') )
 							                       and cc.attrs.sageActivo }">
+								<!-- ALTA -->
 								<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.sage.alta']}"
 								            action="#{cc.attrs.action}"
 								            actionListener="#{cc.attrs.actionListener}"
@@ -815,6 +842,7 @@
 									<f:attribute name="doAction"
 									             value="SAGE_ALTA"/>
 								</p:menuitem>
+								<!-- ACTUALIZAR -->
 								<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.sage.actualizar']}"
 								            action="#{cc.attrs.action}"
 								            actionListener="#{cc.attrs.actionListener}"
@@ -824,6 +852,9 @@
 									             value="SAGE_ACTUALIZAR"/>
 								</p:menuitem>
 							</p:submenu>
+							<!--
+								CENTINELA 
+							 -->
 							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.centinela']}"
 							            action="#{cc.attrs.action}"
 							            actionListener="#{cc.attrs.actionListener}"
@@ -831,14 +862,6 @@
 							            rendered="#{sec:areAllGranted('CENTINELA') and cc.attrs.centinelaActivo}">
 								<f:attribute name="doAction"
 								             value="CENTINELA"/>
-							</p:menuitem>
-							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.confirmar_venta']}"
-							            action="#{cc.attrs.action}"
-							            actionListener="#{cc.attrs.actionListener}"
-							            update="#{cc.attrs.updateCliente}"
-							            rendered="#{sec:areAllGranted('CONFIRMAR_VENTA')}">
-								<f:attribute name="doAction"
-								             value="CONFIRMAR_VENTA"/>
 							</p:menuitem>
 							<!--
 								CALIX
