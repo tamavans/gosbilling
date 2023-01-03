@@ -650,15 +650,24 @@
 							</p:overlayPanel>
 						</h:panelGroup>
 					</h:panelGroup>
+					<!--
+						BOTÓN MENÚ IMPRESIÓN 
+					 -->
 					<f:subview id="mcliImpresion"
 					           rendered="#{not empty cc.attrs.bean.menu}">
 						<p:menuButton model="#{cc.attrs.bean.menu}"
 						              value="${msg['es.gossan.gosbilling.cc.vi.ordenes.command.opciones.impresion']}"
 						              style="float: right; margin-left: 10px"/>
 					</f:subview>
+					<!--
+						BOTÓN MENÚ GOLIX
+					 -->
 					<gos:verabonadoMenuGolix bean="#{cc.attrs.bean}"
 					                         updateGeneral="#{cc.attrs.updateGeneral}"
 					                         servicios="#{cc.attrs.servicios}"/>
+					<!--
+						BOTÓN MENÚ ATENEA
+					 -->
 					<p:menuButton value="Atenea"
 					              rendered="#{sec:areAllGranted('PROVISION_ATENEA')
 					                          and cc.attrs.bean.codProvision != null 
@@ -758,9 +767,22 @@
 							             value="ELIMINAR_ABONADO_ATENEA"/>
 						</p:menuitem>
 					</p:menuButton>
-					<p:menuButton value="${msg['es.gossan.gosbilling.cc.vi.ordenes.command.opciones']}"
-					              rendered="#{   sec:areAnyGranted('CONSULTA_ABONADO,CONSULTA_LLAMADAS')
-					                          or sec:areAllGranted('CONSULTA_INCIDENCIAS, ALTA_INCIDENCIAS')}">
+					<!--
+						BOTÓN MENÚ OPERACIONES
+					 -->
+					<p:commandButton  id="menuOperacionesAbonado"
+					                  value="${msg['es.gossan.gosbilling.cc.vi.ordenes.command.opciones']}"
+					                  style="float: right;  margin-left: 10px"
+					                  icon="ui-icon ui-c ui-icon-triangle-1-s"
+					                  rendered="#{   sec:areAnyGranted('CONSULTA_ABONADO,CONSULTA_LLAMADAS')
+					                              or sec:areAllGranted('CONSULTA_INCIDENCIAS, ALTA_INCIDENCIAS')}"/>
+					<p:tieredMenu overlay="true"
+					              trigger="menuOperacionesAbonado"
+					              my="left top"
+					              at="left bottom">
+						<!-- 
+							SECCIÓN ABONADO
+						 -->
 						<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.editar']}"
 						            url="/user/abonados/edicion-abonados.xhtml?id=#{cc.attrs.bean.id}"
 						            rendered="#{ (   (    sec:areAllGranted('CONSULTA_ABONADO')
@@ -879,7 +901,21 @@
 							<f:attribute name="doAction"
 							             value="CAMBIAR_CLIENTE"/>
 						</p:menuitem>
-						<p:separator rendered="#{sec:areAllGranted('CONSULTA_ABONADO')}"/>
+						<!--
+							SECCIÓN FACTURACIÓN
+						 -->
+						<p:separator rendered="#{   (    sec:areAllGranted('CONSULTA_SUSPENSION')
+						                             and (     not empty cc.attrs.bean.fecInstalacion
+						                                  and (    not empty cc.attrs.bean.paquete
+						                                       and not empty cc.attrs.bean.paquete.id 
+						                                        or not empty cc.attrs.bean.planTarifario
+						                                       and not empty cc.attrs.bean.planTarifario.codPlantarif
+						                                      )
+						                            ))
+						                         or sec:areAllGranted('CONSULTA_CARGOS_EXTRA')
+						                         or (    sec:areAllGranted('DESCUENTOS_TOTALES')
+						                             and (   not cc.attrs.bean.cliente.bloqueado
+						                                  or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) )}"/>
 						<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.suspensiones']}"
 						            action="#{cc.attrs.action}"
 						            actionListener="#{cc.attrs.actionListener}"
@@ -901,6 +937,26 @@
 							<f:attribute name="doAction"
 							             value="CARGOS_EXTRAS"/>
 						</p:menuitem>
+						<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.descuentos.totales.abonado']}"
+						            action="#{cc.attrs.action}"
+						            actionListener="#{cc.attrs.actionListener}"
+						            rendered="#{    sec:areAllGranted('DESCUENTOS_TOTALES')
+						                        and (   not cc.attrs.bean.cliente.bloqueado
+						                             or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) }">
+							<f:attribute name="doAction"
+							             value="DESCUENTOS_TOTALES_ABONADO"/>
+						</p:menuitem>
+						<!--
+							SECCIÓN OTROS 
+						 -->
+						<p:separator rendered="#{   sec:areAllGranted('CONSULTA_LLAMADAS')
+						                         or (    sec:areAllGranted('CONSULTA_INCIDENCIAS, ALTA_INCIDENCIAS')
+						                             and ( not cc.attrs.bean.cliente.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) )
+						                         or (    sec:areAllGranted('CONSULTA_INCIDENCIAS')
+						                             and ( not cc.attrs.bean.cliente.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) )
+						                         or sec:areAllGranted('CONSULTA_GESTOR_DOCUMENTAL')
+						                         or (sec:areAllGranted('ENVIO_SMS') and cc.attrs.bean.envioSMS) 
+						                         or sec:areAllGranted('CONFIRMAR_VENTA') }"/>
 						<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.consulta']}"
 						            action="#{cc.attrs.action}"
 						            actionListener="#{cc.attrs.actionListener}"
@@ -920,7 +976,7 @@
 						            action="#{cc.attrs.action}"
 						            actionListener="#{cc.attrs.actionListener}"
 						            rendered="#{    sec:areAllGranted('CONSULTA_INCIDENCIAS')
-						                        and ( not cc.attrs.bean.cliente.bloqueado  or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) }">
+						                        and ( not cc.attrs.bean.cliente.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) }">
 							<f:attribute name="doAction"
 							             value="VER_INCIDENCIA"/>
 						</p:menuitem>
@@ -945,270 +1001,325 @@
 							<f:attribute name="doAction"
 							             value="CONFIRMAR_VENTA"/>
 						</p:menuitem>
-						<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.descuentos.totales.abonado']}"
-						            action="#{cc.attrs.action}"
-						            actionListener="#{cc.attrs.actionListener}"
-						            rendered="#{    sec:areAllGranted('DESCUENTOS_TOTALES')
-						                        and ( not cc.attrs.bean.cliente.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) }">
-							<f:attribute name="doAction"
-							             value="DESCUENTOS_TOTALES_ABONADO"/>
-						</p:menuitem>
-						<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.radius.alta']}"
-						            action="#{cc.attrs.action}"
-						            actionListener="#{cc.attrs.actionListener}"
-						            rendered="#{    not empty cc.attrs.bean.radius
-						                        and not cc.attrs.bean.radius
-						                        and not cc.attrs.bean.cliente.bloqueado}">
-							<f:attribute name="doAction"
-							             value="ALTA_RADIUS"/>
-						</p:menuitem>
-						<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.radius.baja']}"
-						            action="#{cc.attrs.action}"
-						            actionListener="#{cc.attrs.actionListener}"
-						            oncomplete="PF('bajaRadius').show()"
-						            rendered="#{    not empty cc.attrs.bean.radius
-						                        and cc.attrs.bean.radius
-						                        and not cc.attrs.bean.cliente.bloqueado}">
-							<f:attribute name="doAction"
-							             value="GUARDAR_ABONADO"/>
-						</p:menuitem>
-						<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.radius.habilitar']}"
-						            action="#{cc.attrs.action}"
-						            actionListener="#{cc.attrs.actionListener}"
-						            oncomplete="PF('enableRadius').show()"
-						            rendered="#{    not empty cc.attrs.bean.radius
-						                        and cc.attrs.bean.radius
-						                        and cc.attrs.radiusActivo
-						                        and not cc.attrs.bean.radiusActive
-						                        and not cc.attrs.bean.cliente.bloqueado}">
-							<f:attribute name="doAction"
-							             value="GUARDAR_ABONADO"/>
-						</p:menuitem>
-						<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.radius.deshabilitar']}"
-						            action="#{cc.attrs.action}"
-						            actionListener="#{cc.attrs.actionListener}"
-						            oncomplete="PF('disableRadius').show()"
-						            rendered="#{    not empty cc.attrs.bean.radius
-						                        and cc.attrs.bean.radius
-						                        and cc.attrs.radiusActivo
-						                        and cc.attrs.bean.radiusActive
-						                        and not cc.attrs.bean.cliente.bloqueado}">
-							<f:attribute name="doAction"
-							             value="GUARDAR_ABONADO"/>
-						</p:menuitem>
-						<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.xema.integracion']}"
-						            url="#{cc.attrs.bean.xemaVincular}"
-						            target="_blank"
-						            rendered="#{    not empty cc.attrs.bean.xemaVincular
-						                        and not cc.attrs.bean.cliente.bloqueado}">
-						</p:menuitem>
-						<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.xema.eliminar']}"
-						            url="#{cc.attrs.bean.xemaDesvincular}"
-						            target="_blank"
-						            rendered="#{    not empty cc.attrs.bean.xemaDesvincular
-						                        and not cc.attrs.bean.cliente.bloqueado}">
-						</p:menuitem>
-						<p:menuitem value="FELIX"
-						            action="#{cc.attrs.action}"
-						            actionListener="#{cc.attrs.actionListener}"
-						            rendered="#{cc.attrs.felixActive}">
-							<f:attribute name="doAction"
-							             value="FELIX"/>
-						</p:menuitem>
-						<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.felix.estadoCpe']}"
-						            action="#{cc.attrs.action}"
-						            actionListener="#{cc.attrs.actionListener}"
-						            rendered="#{    cc.attrs.felixActive
-						                        and !(cc.attrs.bean.numeroSerieOnt eq null)}">
-							<f:attribute name="doAction"
-							             value="ESTADO_CPE_ALEA_FELIX"/>
-						</p:menuitem>
-						<p:menuitem value="#{msg['es.gossan.core.generic.button.desactivar']} ONT FELIX"
-						            action="#{cc.attrs.action}"
-						            actionListener="#{cc.attrs.actionListener}"
-						            update="#{cc.attrs.updateGeneral}"
-						            rendered="#{    cc.attrs.felixActive
-						                        and not empty cc.attrs.bean.felixActive
-						                        and cc.attrs.bean.felixActive
-						                        and cc.attrs.bean.ontActiva}">
-							<f:attribute name="doAction"
-							             value="DESACTIVAR_FELIX"/>
-						</p:menuitem>
-						<p:menuitem value="#{msg['es.gossan.core.generic.button.activar']} ONT FELIX"
-						            action="#{cc.attrs.action}"
-						            actionListener="#{cc.attrs.actionListener}"
-						            update="#{cc.attrs.updateGeneral}"
-						            rendered="#{    cc.attrs.felixActive
-						                        and not empty cc.attrs.bean.felixActive
-						                        and cc.attrs.bean.felixActive
-						                        and not cc.attrs.bean.ontActiva}">
-							<f:attribute name="doAction"
-							             value="ACTIVAR_FELIX"/>
-						</p:menuitem>
-						<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.provision']}"
-						            action="#{cc.attrs.action}"
-						            actionListener="#{cc.attrs.actionListener}"
-						            rendered="#{    sec:areAllGranted('PROVISION_SFVIEW')
-						                        and not cc.attrs.bean.cliente.bloqueado}">
-							<f:attribute name="doAction"
-							             value="PROVISION_SFV"/>
-						</p:menuitem>
-						<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.con.provision']}"
-						            action="#{cc.attrs.action}"
-						            actionListener="#{cc.attrs.actionListener}"
-						            update="#{cc.attrs.updateSFVAbonado}"
-						            rendered="#{    sec:areAllGranted('PROVISION_SFVIEW')
-						                        and not cc.attrs.bean.cliente.bloqueado}">
-							<f:attribute name="doAction"
-							             value="CONN_SFV"/>
-						</p:menuitem>
-						<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.iptv.alta']}"
-						            action="#{cc.attrs.action}"
-						            actionListener="#{cc.attrs.actionListener}"
-						            rendered="#{    sec:areAllGranted('IPTV_ALTA')
-						                        and cc.attrs.bean.iptvActivo
-						                        and not cc.attrs.bean.iptvExiste}"
-						            update="#{cc.attrs.updateGeneral}">
-							<f:attribute name="doAction"
-							             value="IPTV_ALTA"/>
-						</p:menuitem>
-						<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.iptv.actualiar']}"
-						            action="#{cc.attrs.action}"
-						            actionListener="#{cc.attrs.actionListener}"
-						            rendered="#{    sec:areAllGranted('IPTV_ACTUALIZAR')
-						                        and cc.attrs.bean.iptvActivo
-						                        and cc.attrs.bean.iptvExiste}"
-						            update="#{cc.attrs.updateGeneral}">
-							<f:attribute name="doAction"
-							             value="IPTV_ACTUALIZAR"/>
-						</p:menuitem>
-						<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.iptv.eliminar']}"
-						            action="#{cc.attrs.action}"
-						            actionListener="#{cc.attrs.actionListener}"
-						            rendered="#{    sec:areAllGranted('IPTV_ELIMINAR')
-						                        and cc.attrs.bean.iptvActivo
-						                        and cc.attrs.bean.iptvExiste }"
-						            update="#{cc.attrs.updateGeneral}">
-							<f:attribute name="doAction"
-							             value="IPTV_ELIMINAR"/>
-						</p:menuitem>
-						<p:menuitem value="Mikrotik Router"
-						            action="#{cc.attrs.action}"
-						            actionListener="#{cc.attrs.actionListener}"
-						            rendered="#{sec:areAllGranted('MIKROTIK')}">
-							<f:attribute name="doAction"
-							             value="MIKROTIK"/>
-						</p:menuitem>
-						<p:menuitem value="WIntNOVA2"
-						            action="#{cc.attrs.action}"
-						            actionListener="#{cc.attrs.actionListener}"
-						            rendered="#{    montillaMikrotik
-						                        and sec:areAllGranted('MIKROTIK_WL')}">
-							<f:attribute name="doAction"
-							             value="MIKROTIK_WL"/>
-						</p:menuitem>
-						<p:menuitem value="Mikrotik Wireless"
-						            action="#{cc.attrs.action}"
-						            actionListener="#{cc.attrs.actionListener}"
-						            rendered="#{    not montillaMikrotik
-						                        and sec:areAllGranted('MIKROTIK_WL')}">
-							<f:attribute name="doAction"
-							             value="MIKROTIK_WL"/>
-						</p:menuitem>
-						<p:menuitem value="Mikrotik Hotspot"
-						            action="#{cc.attrs.action}"
-						            actionListener="#{cc.attrs.actionListener}"
-						            rendered="#{sec:areAllGranted('MIKROTIK_HOTSPOT')}">
-							<f:attribute name="doAction"
-							             value="MIKROTIK_HOTSPOT"/>
-						</p:menuitem>
-						<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.seafile.alta']}"
-						            action="#{cc.attrs.action}"
-						            actionListener="#{cc.attrs.actionListener}"
-						            rendered="#{    sec:areAllGranted('SEAFILE')
-						                        and cc.attrs.bean.tipeseafile
-						                        and not cc.attrs.bean.existseafile }">
-							<f:attribute name="doAction"
-							             value="ALTA_SEAFILE"/>
-						</p:menuitem>
-						<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.seafile.editar']}"
-						            action="#{cc.attrs.action}"
-						            actionListener="#{cc.attrs.actionListener}"
-						            rendered="#{    sec:areAllGranted('SEAFILE')
-						                        and cc.attrs.bean.tipeseafile
-						                        and cc.attrs.bean.existseafile }">
-							<f:attribute name="doAction"
-							             value="EDITAR_SEAFILE"/>
-						</p:menuitem>
-						<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.seafile.eliminar']}"
-						            actionListener="#{cc.attrs.actionListener}"
-						            rendered="#{    sec:areAllGranted('SEAFILE')
-						                        and cc.attrs.bean.tipeseafile
-						                        and cc.attrs.bean.existseafile }"
-						            oncomplete="PF('wveliminarSeafile').show();">
-							<f:attribute name="doAction"
-							             value="ELIMINAR_SEAFILE"/>
-						</p:menuitem>
-						<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.aire.alta.portabilidad']}"
-						            action="#{cc.attrs.action}"
-						            actionListener="#{cc.attrs.actionListener}"
-						            rendered="#{    sec:areAllGranted('AIRENETWORK')
-						                        and cc.attrs.bean.activeAire and not cc.attrs.bean.enAire }">
-							<f:attribute name="doAction"
-							             value="ALTA_AIRE"/>
-						</p:menuitem>
-						<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.aire_alta_fijo']}"
-						            action="#{cc.attrs.action}"
-						            actionListener="#{cc.attrs.actionListener}"
-						            rendered="#{sec:areAllGranted('AIRE_FIJO')}">
-							<f:attribute name="doAction"
-							             value="AIRE_FIJO"/>
-						</p:menuitem>
-						<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.aire.cancelar_sol']}"
-						            action="#{cc.attrs.action}"
-						            actionListener="#{cc.attrs.actionListener}"
-						            rendered="#{    sec:areAllGranted('AIRENETWORK')
-						                        and cc.attrs.bean.activeAire
-						                        and cc.attrs.bean.enAire
-						                        and cc.attrs.bean.solicitud }"
-						            update="#{cc.attrs.updateGeneral}">
-							<f:attribute name="doAction"
-							             value="CANCELAR_SOLICITUD_AIRE"/>
-						</p:menuitem>
-						<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.aire.gestion_documental']}"
-						            action="#{cc.attrs.action}"
-						            actionListener="#{cc.attrs.actionListener}"
-						            rendered="#{    sec:areAllGranted('AIRENETWORK')
-						                        and cc.attrs.bean.activeAire
-						                        and cc.attrs.bean.enAire
-						                        and cc.attrs.bean.solicitud }"
-						            update="#{cc.attrs.updateGeneral}">
-							<f:attribute name="doAction"
-							             value="GEST_DOC_AIRE"/>
-						</p:menuitem>
-						<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.mm.modificar.producto']}"
-						            action="#{cc.attrs.action}"
-						            actionListener="#{cc.attrs.actionListener}"
-						            rendered="#{    sec:areAllGranted('MASMOVIL')
-						                        and cc.attrs.bean.activeMasMovil
-						                        and cc.attrs.bean.enMasMovil
-						                        and empty cc.attrs.bean.contratoPortabilidad }"
-						            update="#{cc.attrs.updateGeneral}">
-							<f:attribute name="doAction"
-							             value="MM_MODIFICAR_PLAN"/>
-						</p:menuitem>
-						<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.mm.portabilidad.detalle']}"
-						            action="#{cc.attrs.action}"
-						            actionListener="#{cc.attrs.actionListener}"
-						            rendered="#{    sec:areAllGranted('MASMOVIL')
-						                        and cc.attrs.bean.activeMasMovil
-						                        and cc.attrs.bean.enMasMovil
-						                        and not empty cc.attrs.bean.contratoPortabilidad }"
-						            update="#{cc.attrs.updateGeneral}">
-							<f:attribute name="doAction"
-							             value="MM_DETALLE_PORTABILIDAD"/>
-						</p:menuitem>
-						<p:menuitem value="CALIX"
+						<!--
+							SECCIÓN INTEGRACIONES 
+						 -->
+						<p:separator rendered="#{   (    not empty cc.attrs.bean.radius
+							                         and cc.attrs.bean.radius)
+							                     or not empty cc.attrs.bean.xemaVincular
+							                     or cc.attrs.felixActive
+							                     or (    sec:areAllGranted('PROVISION_SFVIEW')
+							                         and not cc.attrs.bean.cliente.bloqueado)
+							                     or (    sec:areAnyGranted('IPTV_ALTA, IPTV_ACTUALIZAR, IPTV_ELIMINAR')
+							                         and cc.attrs.bean.iptvActivo)
+							                     or sec:areAnyGranted('MIKROTIK, MIKROTIK_HOTSPOT, MIKROTIK_WL')
+							                     or (    sec:areAllGranted('SEAFILE')
+						                             and cc.attrs.bean.tipeseafile)
+						                         or (   (    sec:areAllGranted('AIRENETWORK')
+						                                 and cc.attrs.bean.activeAire)
+						                             or sec:areAllGranted('AIRE_FIJO'))
+						                         or (    sec:areAllGranted('MASMOVIL')
+							                         and cc.attrs.bean.activeMasMovil
+							                         and cc.attrs.bean.enMasMovil)
+							                     or (    sec:areAllGranted('CALIX')
+						                             and not empty cc.attrs.bean.ontCalix)
+						                         or (    sec:areAllGranted('KRILL')
+						                             and not empty cc.attrs.bean.ontKrill)
+						                         or (    sec:areAllGranted('TVUP')
+						                             and cc.attrs.bean.activoTVPlus) }"/>
+						<!--
+							RADIUS
+						-->
+						<p:submenu label="Radius"
+						           rendered="#{     not empty cc.attrs.bean.radius
+							                    and cc.attrs.bean.radius }">
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.radius.alta']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            rendered="#{ not cc.attrs.bean.cliente.bloqueado }">
+								<f:attribute name="doAction"
+								             value="ALTA_RADIUS"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.radius.baja']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            oncomplete="PF('bajaRadius').show()"
+							            rendered="#{ not cc.attrs.bean.cliente.bloqueado }">
+								<f:attribute name="doAction"
+								             value="GUARDAR_ABONADO"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.radius.habilitar']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            oncomplete="PF('enableRadius').show()"
+							            rendered="#{     cc.attrs.radiusActivo
+							                         and not cc.attrs.bean.radiusActive
+							                         and not cc.attrs.bean.cliente.bloqueado }">
+								<f:attribute name="doAction"
+								             value="GUARDAR_ABONADO"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.radius.deshabilitar']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            oncomplete="PF('disableRadius').show()"
+							            rendered="#{     cc.attrs.radiusActivo
+							                         and cc.attrs.bean.radiusActive
+							                         and not cc.attrs.bean.cliente.bloqueado }">
+								<f:attribute name="doAction"
+								             value="GUARDAR_ABONADO"/>
+							</p:menuitem>
+						</p:submenu>
+						<!--
+							ALEA XEMA
+						-->
+						<p:submenu label="Alea Xema"
+						           rendered="#{ not empty cc.attrs.bean.xemaVincular }">
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.xema.integracion']}"
+							            url="#{cc.attrs.bean.xemaVincular}"
+							            target="_blank"
+							            rendered="#{ not cc.attrs.bean.cliente.bloqueado }">
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.xema.eliminar']}"
+							            url="#{cc.attrs.bean.xemaDesvincular}"
+							            target="_blank"
+							            rendered="#{ not cc.attrs.bean.cliente.bloqueado }">
+							</p:menuitem>
+						</p:submenu>
+						<!--
+							FELIX
+						-->
+						<p:submenu label="Felix"
+						           rendered="#{ cc.attrs.felixActive }">
+							<p:menuitem value="Felix"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            rendered="#{cc.attrs.felixActive}">
+								<f:attribute name="doAction"
+								             value="FELIX"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.felix.estadoCpe']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            rendered="#{    cc.attrs.felixActive
+							                        and !(cc.attrs.bean.numeroSerieOnt eq null)}">
+								<f:attribute name="doAction"
+								             value="ESTADO_CPE_ALEA_FELIX"/>
+							</p:menuitem>
+							<p:menuitem value="#{msg['es.gossan.core.generic.button.desactivar']} ONT"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            update="#{cc.attrs.updateGeneral}"
+							            rendered="#{    cc.attrs.felixActive
+							                        and not empty cc.attrs.bean.felixActive
+							                        and cc.attrs.bean.felixActive
+							                        and cc.attrs.bean.ontActiva}">
+								<f:attribute name="doAction"
+								             value="DESACTIVAR_FELIX"/>
+							</p:menuitem>
+							<p:menuitem value="#{msg['es.gossan.core.generic.button.activar']} ONT"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            update="#{cc.attrs.updateGeneral}"
+							            rendered="#{    cc.attrs.felixActive
+							                        and not empty cc.attrs.bean.felixActive
+							                        and cc.attrs.bean.felixActive
+							                        and not cc.attrs.bean.ontActiva}">
+								<f:attribute name="doAction"
+								             value="ACTIVAR_FELIX"/>
+							</p:menuitem>
+						</p:submenu>
+						<!--
+							SAFEVIEW
+						-->
+						<p:submenu label="SafeView"
+						           rendered="#{     sec:areAllGranted('PROVISION_SFVIEW')
+							                    and not cc.attrs.bean.cliente.bloqueado }">
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.provision']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}">
+								<f:attribute name="doAction"
+								             value="PROVISION_SFV"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.op.con.provision']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            update="#{cc.attrs.updateSFVAbonado}">
+								<f:attribute name="doAction"
+								             value="CONN_SFV"/>
+							</p:menuitem>
+						</p:submenu>
+						<!--
+							IPTV
+						-->
+						<p:submenu label="Iptv"
+						           rendered="#{     sec:areAnyGranted('IPTV_ALTA, IPTV_ACTUALIZAR, IPTV_ELIMINAR')
+							                    and cc.attrs.bean.iptvActivo }">
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.iptv.alta']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            rendered="#{    sec:areAllGranted('IPTV_ALTA')
+							                        and not cc.attrs.bean.iptvExiste}"
+							            update="#{cc.attrs.updateGeneral}">
+								<f:attribute name="doAction"
+								             value="IPTV_ALTA"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.iptv.actualiar']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            rendered="#{    sec:areAllGranted('IPTV_ACTUALIZAR')
+							                        and cc.attrs.bean.iptvExiste}"
+							            update="#{cc.attrs.updateGeneral}">
+								<f:attribute name="doAction"
+								             value="IPTV_ACTUALIZAR"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.iptv.eliminar']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            rendered="#{    sec:areAllGranted('IPTV_ELIMINAR')
+							                        and cc.attrs.bean.iptvExiste }"
+							            update="#{cc.attrs.updateGeneral}">
+								<f:attribute name="doAction"
+								             value="IPTV_ELIMINAR"/>
+							</p:menuitem>
+						</p:submenu>
+						<!--
+							MIKROTIK
+						-->
+						<p:submenu label="Mikrotik"
+						           rendered="#{ sec:areAnyGranted('MIKROTIK, MIKROTIK_HOTSPOT, MIKROTIK_WL') }">
+							<p:menuitem value="Router"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            rendered="#{sec:areAllGranted('MIKROTIK')}">
+								<f:attribute name="doAction"
+								             value="MIKROTIK"/>
+							</p:menuitem>
+							<p:menuitem value="Hotspot"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            rendered="#{sec:areAllGranted('MIKROTIK_HOTSPOT')}">
+								<f:attribute name="doAction"
+								             value="MIKROTIK_HOTSPOT"/>
+							</p:menuitem>
+							<p:menuitem value="Wireless"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            rendered="#{    not montillaMikrotik
+							                        and sec:areAllGranted('MIKROTIK_WL')}">
+								<f:attribute name="doAction"
+								             value="MIKROTIK_WL"/>
+							</p:menuitem>
+							<p:menuitem value="WIntNOVA2"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            rendered="#{    montillaMikrotik
+							                        and sec:areAllGranted('MIKROTIK_WL')}">
+								<f:attribute name="doAction"
+								             value="MIKROTIK_WL"/>
+							</p:menuitem>
+						</p:submenu>
+						<!--
+							SEAFILE
+						-->
+						<p:submenu label="Seafile"
+						           rendered="#{     sec:areAllGranted('SEAFILE')
+						                        and cc.attrs.bean.tipeseafile }">
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.seafile.alta']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            rendered="#{ not cc.attrs.bean.existseafile }">
+								<f:attribute name="doAction"
+								             value="ALTA_SEAFILE"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.seafile.editar']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            rendered="#{ cc.attrs.bean.existseafile }">
+								<f:attribute name="doAction"
+								             value="EDITAR_SEAFILE"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.seafile.eliminar']}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            rendered="#{ cc.attrs.bean.existseafile }"
+							            oncomplete="PF('wveliminarSeafile').show();">
+								<f:attribute name="doAction"
+								             value="ELIMINAR_SEAFILE"/>
+							</p:menuitem>
+						</p:submenu>
+						<!--
+							AIRENETWORK
+						-->
+						<p:submenu label="Aire Networks"
+						           rendered="#{    (    sec:areAllGranted('AIRENETWORK')
+						                            and cc.attrs.bean.activeAire)
+						                        or sec:areAllGranted('AIRE_FIJO') }">
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.aire.alta.portabilidad']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            rendered="#{     cc.attrs.bean.activeAire
+							                         and not cc.attrs.bean.enAire }">
+								<f:attribute name="doAction"
+								             value="ALTA_AIRE"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.aire.cancelar_sol']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            rendered="#{    cc.attrs.bean.activeAire
+							                        and cc.attrs.bean.enAire
+							                        and cc.attrs.bean.solicitud }"
+							            update="#{cc.attrs.updateGeneral}">
+								<f:attribute name="doAction"
+								             value="CANCELAR_SOLICITUD_AIRE"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.aire.gestion_documental']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            rendered="#{    cc.attrs.bean.activeAire
+							                        and cc.attrs.bean.enAire
+							                        and cc.attrs.bean.solicitud }"
+							            update="#{cc.attrs.updateGeneral}">
+								<f:attribute name="doAction"
+								             value="GEST_DOC_AIRE"/>
+							</p:menuitem>
+							<p:separator rendered="#{    sec:areAllGranted('AIRENETWORK')
+							                         and cc.attrs.bean.activeAire
+							                         and sec:areAllGranted('AIRE_FIJO') }" />
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.aire_alta_fijo']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            rendered="#{sec:areAllGranted('AIRE_FIJO')}">
+								<f:attribute name="doAction"
+								             value="AIRE_FIJO"/>
+							</p:menuitem>
+						</p:submenu>
+						<!--
+							MÁSMÓVIL
+						-->
+						<p:submenu label="Másmóvil"
+						           rendered="#{    sec:areAllGranted('MASMOVIL')
+							                    and cc.attrs.bean.activeMasMovil
+							                    and cc.attrs.bean.enMasMovil }">
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.mm.modificar.producto']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            rendered="#{ empty cc.attrs.bean.contratoPortabilidad }"
+							            update="#{cc.attrs.updateGeneral}">
+								<f:attribute name="doAction"
+								             value="MM_MODIFICAR_PLAN"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.mm.portabilidad.detalle']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            rendered="#{ not empty cc.attrs.bean.contratoPortabilidad }"
+							            update="#{cc.attrs.updateGeneral}">
+								<f:attribute name="doAction"
+								             value="MM_DETALLE_PORTABILIDAD"/>
+							</p:menuitem>
+						</p:submenu>
+						<!--
+							CALIX
+						-->
+						<p:menuitem value="Calix"
 						            action="#{cc.attrs.action}"
 						            actionListener="#{cc.attrs.actionListener}"
 						            rendered="#{    sec:areAllGranted('CALIX')
@@ -1217,24 +1328,30 @@
 							<f:attribute name="doAction"
 							             value="CALIX"/>
 						</p:menuitem>
-						<p:menuitem value="KRILL"
-						            action="#{cc.attrs.action}"
-						            actionListener="#{cc.attrs.actionListener}"
-						            rendered="#{    sec:areAllGranted('KRILL')
-						                        and not empty cc.attrs.bean.ontKrill }"
-						            update="#{cc.attrs.updateGeneral}">
-							<f:attribute name="doAction"
-							             value="KRILL"/>
-						</p:menuitem>
-						<p:menuitem value="${msg['es.gossan.provision.krill.info.out']}"
-						            action="#{cc.attrs.action}"
-						            actionListener="#{cc.attrs.actionListener}"
-						            rendered="#{    sec:areAllGranted('KRILL')
-						                        and not empty cc.attrs.bean.ontKrill }"
-						            oncomplete="openNewTab(xhr, status, args)">
-							<f:attribute name="doAction"
-							             value="OUT_KRILL"/>
-						</p:menuitem>
+						<!--
+							KRILL
+						-->
+						<p:submenu label="Krill"
+						           rendered="#{    sec:areAllGranted('KRILL')
+						                       and not empty cc.attrs.bean.ontKrill}">
+							<p:menuitem value="Krill"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            update="#{cc.attrs.updateGeneral}">
+								<f:attribute name="doAction"
+								             value="KRILL"/>
+							</p:menuitem>
+							<p:menuitem value="${msg['es.gossan.provision.krill.info.out']}"
+							            action="#{cc.attrs.action}"
+							            actionListener="#{cc.attrs.actionListener}"
+							            oncomplete="openNewTab(xhr, status, args)">
+								<f:attribute name="doAction"
+								             value="OUT_KRILL"/>
+							</p:menuitem>
+						</p:submenu>
+						<!--
+							TVUP
+						-->
 						<p:menuitem value="TVUp"
 						            action="#{cc.attrs.action}"
 						            actionListener="#{cc.attrs.actionListener}"
@@ -1245,6 +1362,9 @@
 							<f:attribute name="doAction"
 							             value="PROVISION_TVPLUS"/>
 						</p:menuitem>
+						<!--
+							TIVIFY
+						-->
 						<p:menuitem value="Tivify"
 						            action="#{cc.attrs.action}"
 						            actionListener="#{cc.attrs.actionListener}"
@@ -1255,7 +1375,7 @@
 							<f:attribute name="doAction"
 							             value="PROVISION_TVPLUSEXTRA"/>
 						</p:menuitem>
-					</p:menuButton>
+					</p:tieredMenu>
 				</h:panelGrid>
 			</div>
 		</composite:implementation>
