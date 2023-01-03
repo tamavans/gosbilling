@@ -476,8 +476,14 @@
 				<div class="float_right">
 					<h:panelGroup styleClass="float_right separador_izq_10"
 					              rendered="#{cc.attrs.showActions}">
-						<p:menuButton value="${msg['es.gossan.gosbilling.cc.vi.ordenes.command.opciones']}"
-						              style="float: right;  margin-left: 10px">
+						<p:commandButton  id="menuOperacionesCliente"
+						                  value="${msg['es.gossan.gosbilling.cc.vi.ordenes.command.opciones']}"
+						                  style="float: right;  margin-left: 10px"
+						                  icon="ui-icon ui-c ui-icon-triangle-1-s"/>
+						<p:tieredMenu overlay="true"
+						              trigger="menuOperacionesCliente"
+						              my="left top"
+						              at="left bottom">
 							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.editar']}"
 							            action="#{cc.attrs.action}"
 							            actionListener="#{cc.attrs.actionListener}"
@@ -720,52 +726,62 @@
 								<f:attribute name="doAction"
 								             value="ALTA_P_AIRE_FIJO"/>
 							</p:menuitem>
-							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.mm.alta']}"
-							            action="#{cc.attrs.action}"
-							            actionListener="#{cc.attrs.actionListener}"
-							            update="#{cc.attrs.updateCliente}"
-							            rendered="#{    sec:areAllGranted('MASMOVIL')
-							                        and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') )
-							                        and cc.attrs.mmActive and not cc.attrs.mmExist }">
-								<f:attribute name="doAction"
-								             value="MM_MASMOVIL_ALTA"/>
-							</p:menuitem>
-							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.mm.actualizar']}"
-							            action="#{cc.attrs.action}"
-							            actionListener="#{cc.attrs.actionListener}"
-							            update="#{cc.attrs.updateCliente}"
-							            rendered="#{    sec:areAllGranted('MASMOVIL')
-							                        and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') )
-							                        and cc.attrs.mmActive and  cc.attrs.mmExist }">
-								<f:attribute name="doAction"
-								             value="MM_MASMOVIL_ACTUALIZAR"/>
-							</p:menuitem>
-							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.mm.eliminar']}"
-							            onclick="#{cc.attrs.mmDeleteAction}"
-							            rendered="#{    sec:areAllGranted('MASMOVIL')
-							                        and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') )
-							                        and cc.attrs.mmActive and cc.attrs.mmExist }">
-							</p:menuitem>
-							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.mm.alta_linea_nueva']}"
-							            action="#{cc.attrs.action}"
-							            actionListener="#{cc.attrs.actionListener}"
-							            update="#{cc.attrs.updateCliente}"
-							            rendered="#{    sec:areAllGranted('MASMOVIL')
-							                        and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') )
-							                        and cc.attrs.mmActive and cc.attrs.mmExist }">
-								<f:attribute name="doAction"
-								             value="MM_MASMOVIL_LINEA_NUEVA"/>
-							</p:menuitem>
-							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.mm.portabilidad_linea']}"
-							            action="#{cc.attrs.action}"
-							            actionListener="#{cc.attrs.actionListener}"
-							            update="#{cc.attrs.updateCliente}"
-							            rendered="#{    sec:areAllGranted('MASMOVIL')
-							                        and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') )
-							                        and cc.attrs.mmActive and cc.attrs.mmExist }">
-								<f:attribute name="doAction"
-								             value="MM_MASMOVIL_PORTABILIDAD"/>
-							</p:menuitem>
+							<!--
+								MÁSMÓVIL
+							-->
+							<p:submenu label="MÁSMÓVIL"
+							           rendered="#{    sec:areAllGranted('MASMOVIL')
+							                       and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') )
+							                       and cc.attrs.mmActive }">
+								<!-- ALTA CLIENTE -->
+								<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.mm.alta']}"
+											action="#{cc.attrs.action}"
+											actionListener="#{cc.attrs.actionListener}"
+											update="#{cc.attrs.updateCliente}"
+											rendered="#{    cc.attrs.mmActive
+								                        and not cc.attrs.mmExist }">
+									<f:attribute name="doAction"
+												 value="MM_MASMOVIL_ALTA"/>
+								</p:menuitem>
+								<!-- ACTUALIZAR CLIENTE -->
+								<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.mm.actualizar']}"
+											action="#{cc.attrs.action}"
+											actionListener="#{cc.attrs.actionListener}"
+											update="#{cc.attrs.updateCliente}"
+											rendered="#{    cc.attrs.mmActive
+											            and cc.attrs.mmExist }">
+									<f:attribute name="doAction"
+												 value="MM_MASMOVIL_ACTUALIZAR"/>
+								</p:menuitem>
+								<!-- ELIMINAR CLIENTE -->
+								<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.mm.eliminar']}"
+											onclick="#{cc.attrs.mmDeleteAction}"
+											rendered="#{    cc.attrs.mmActive
+								                        and cc.attrs.mmExist }">
+								</p:menuitem>
+								<p:separator rendered="#{    cc.attrs.mmActive
+								                         and cc.attrs.mmExist }" />
+								<!-- ALTA LÍNEA NUEVA -->
+								<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.mm.alta_linea_nueva']}"
+											action="#{cc.attrs.action}"
+											actionListener="#{cc.attrs.actionListener}"
+											update="#{cc.attrs.updateCliente}"
+											rendered="#{    cc.attrs.mmActive
+								                        and cc.attrs.mmExist }">
+									<f:attribute name="doAction"
+												 value="MM_MASMOVIL_LINEA_NUEVA"/>
+								</p:menuitem>
+								<!-- ALTA PORTABILIDAD -->
+								<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.mm.portabilidad_linea']}"
+											action="#{cc.attrs.action}"
+											actionListener="#{cc.attrs.actionListener}"
+											update="#{cc.attrs.updateCliente}"
+											rendered="#{    cc.attrs.mmActive
+								                        and cc.attrs.mmExist }">
+									<f:attribute name="doAction"
+												 value="MM_MASMOVIL_PORTABILIDAD"/>
+								</p:menuitem>
+							</p:submenu>
 							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.sage.alta']}"
 							            action="#{cc.attrs.action}"
 							            actionListener="#{cc.attrs.actionListener}"
@@ -840,7 +856,7 @@
 								<f:attribute name="doAction"
 								             value="ALTA_ONT_KRILL"/>
 							</p:menuitem>
-						</p:menuButton>
+						</p:tieredMenu>
 						<f:subview id="mcliImpresion"
 						           rendered="#{not empty cc.attrs.menucliente and sec:areAllGranted('MOSTRAR_IMPRESION_CLIENTE')}">
 							<p:menuButton model="#{cc.attrs.menucliente}"
