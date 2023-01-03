@@ -822,22 +822,27 @@
 								<f:attribute name="doAction"
 								             value="CONFIRMAR_VENTA"/>
 							</p:menuitem>
-							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.alta_calix']}"
-							            action="#{cc.attrs.action}"
-							            actionListener="#{cc.attrs.actionListener}"
-							            update="#{cc.attrs.updateCliente}"
-							            rendered="#{sec:areAllGranted('CALIX')}">
-								<f:attribute name="doAction"
-								             value="ALTA_CALIX"/>
-							</p:menuitem>
-							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.info_calix']}"
-							            action="#{cc.attrs.action}"
-							            actionListener="#{cc.attrs.actionListener}"
-							            update="#{cc.attrs.updateCliente}"
-							            rendered="#{sec:areAllGranted('CALIX') and cc.attrs.calixActivo}">
-								<f:attribute name="doAction"
-								             value="INFO_CALIX"/>
-							</p:menuitem>
+							<!--
+								CALIX
+							-->
+							<p:submenu label="CALIX"
+							           rendered="#{sec:areAllGranted('CALIX')}">
+								<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.alta_calix']}"
+								            action="#{cc.attrs.action}"
+								            actionListener="#{cc.attrs.actionListener}"
+								            update="#{cc.attrs.updateCliente}">
+									<f:attribute name="doAction"
+									             value="ALTA_CALIX"/>
+								</p:menuitem>
+								<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.info_calix']}"
+								            action="#{cc.attrs.action}"
+								            actionListener="#{cc.attrs.actionListener}"
+								            update="#{cc.attrs.updateCliente}"
+								            rendered="#{cc.attrs.calixActivo}">
+									<f:attribute name="doAction"
+									             value="INFO_CALIX"/>
+								</p:menuitem>
+							</p:submenu>
 							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.alta.cliente.krill']}"
 							            action="#{cc.attrs.action}"
 							            actionListener="#{cc.attrs.actionListener}"
