@@ -379,3 +379,12 @@ h2.tituloInformativo {
 .servicio_vigente_false button{
     opacity: 1;
 }
+
+/* ######################### MENÚS ############################ */
+.ui-tieredmenu{
+	width: auto !important;
+}
+
+ul.ui-menu-child{
+	width: 250px !important;
+}
