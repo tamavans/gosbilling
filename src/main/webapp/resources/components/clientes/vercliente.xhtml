@@ -782,22 +782,30 @@
 												 value="MM_MASMOVIL_PORTABILIDAD"/>
 								</p:menuitem>
 							</p:submenu>
-							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.sage.alta']}"
-							            action="#{cc.attrs.action}"
-							            actionListener="#{cc.attrs.actionListener}"
-							            rendered="#{sec:areAllGranted('SAGE')  and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) and not cc.attrs.sageExisteUsuario and cc.attrs.sageActivo}"
-							            update="#{cc.attrs.updateCliente}">
-								<f:attribute name="doAction"
-								             value="SAGE_ALTA"/>
-							</p:menuitem>
-							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.sage.actualizar']}"
-							            action="#{cc.attrs.action}"
-							            actionListener="#{cc.attrs.actionListener}"
-							            rendered="#{sec:areAllGranted('SAGE')  and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) and cc.attrs.sageExisteUsuario and cc.attrs.sageActivo}"
-							            update="#{cc.attrs.updateCliente}">
-								<f:attribute name="doAction"
-								             value="SAGE_ACTUALIZAR"/>
-							</p:menuitem>
+							<!--
+								SAGE
+							-->
+							<p:submenu label="SAGE"
+							           rendered="#{    sec:areAllGranted('SAGE')
+							                       and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') )
+							                       and cc.attrs.sageActivo }">
+								<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.sage.alta']}"
+								            action="#{cc.attrs.action}"
+								            actionListener="#{cc.attrs.actionListener}"
+								            rendered="#{not cc.attrs.sageExisteUsuario}"
+								            update="#{cc.attrs.updateCliente}">
+									<f:attribute name="doAction"
+									             value="SAGE_ALTA"/>
+								</p:menuitem>
+								<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.sage.actualizar']}"
+								            action="#{cc.attrs.action}"
+								            actionListener="#{cc.attrs.actionListener}"
+								            rendered="#{cc.attrs.sageExisteUsuario}"
+								            update="#{cc.attrs.updateCliente}">
+									<f:attribute name="doAction"
+									             value="SAGE_ACTUALIZAR"/>
+								</p:menuitem>
+							</p:submenu>
 							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.centinela']}"
 							            action="#{cc.attrs.action}"
 							            actionListener="#{cc.attrs.actionListener}"
