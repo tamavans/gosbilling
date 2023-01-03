@@ -560,7 +560,7 @@
 							<!--
 								EMAGINA
 							-->
-							<p:submenu label="EMAGINA"
+							<p:submenu label="Emagina"
 							           rendered="#{sec:areAllGranted('EMAGINA_TV') or sec:areAllGranted('EMAGINA_TV_NADAL_21')}">
 								<p:menuitem value="${msg['es.gossan.gosbilling.alta.tvup.emagina.title']}"
 								            action="#{cc.attrs.action}"
@@ -695,47 +695,59 @@
 								<f:attribute name="doAction"
 								             value="ALEA_FELIX"/>
 							</p:menuitem>
-							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.aire_alta']}"
-							            action="#{cc.attrs.action}"
-							            actionListener="#{cc.attrs.actionListener}"
-							            update="#{cc.attrs.updateAire}"
-							            rendered="#{    sec:areAllGranted('AIRENETWORK')
-							                        and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) 
-							                        and cc.attrs.aireActive and not cc.attrs.existAire }">
-								<f:attribute name="doAction"
-								             value="ALTA_AIRE"/>
-							</p:menuitem>
-							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.aire.alta.nueva']}"
-							            action="#{cc.attrs.action}"
-							            actionListener="#{cc.attrs.actionListener}"
-							            update="#{cc.attrs.updateAire}"
-							            rendered="#{    sec:areAllGranted('AIRENETWORK')
-							                        and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') )
-							                        and cc.attrs.aireActive and cc.attrs.existAire }">
-								<f:attribute name="doAction"
-								             value="ALTA_LINEA_NUEVA_AIRE"/>
-							</p:menuitem>
-							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.aire_modificar']}"
-							            action="#{cc.attrs.action}"
-							            actionListener="#{cc.attrs.actionListener}"
-							            update=":messages"
-							            rendered="#{    sec:areAllGranted('AIRENETWORK')
-							                        and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) 
-							                        and cc.attrs.aireActive and cc.attrs.existAire }">
-								<f:attribute name="doAction"
-								             value="ACTUALIZAR_AIRE"/>
-							</p:menuitem>
-							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.aire_alta_fijo']}"
-							            action="#{cc.attrs.action}"
-							            actionListener="#{cc.attrs.actionListener}"
-							            rendered="#{sec:areAllGranted('AIRE_FIJO')  and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) }">
-								<f:attribute name="doAction"
-								             value="ALTA_P_AIRE_FIJO"/>
-							</p:menuitem>
+							<!--
+								AIRENETWORK
+							-->
+							<p:submenu label="Aire Networks"
+							           rendered="#{    (   (    sec:areAllGranted('AIRENETWORK')
+							                                and cc.attrs.aireActive)
+							                            or sec:areAllGranted('AIRE_FIJO'))
+							                       and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') )}">
+								<!-- ALTA CLIENTE -->
+								<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.aire_alta']}"
+								            action="#{cc.attrs.action}"
+								            actionListener="#{cc.attrs.actionListener}"
+								            update="#{cc.attrs.updateAire}"
+								            rendered="#{not cc.attrs.existAire}">
+									<f:attribute name="doAction"
+									             value="ALTA_AIRE"/>
+								</p:menuitem>
+								<!-- ACTUALIZAR CLIENTE -->
+								<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.aire_modificar']}"
+								            action="#{cc.attrs.action}"
+								            actionListener="#{cc.attrs.actionListener}"
+								            update=":messages"
+								            rendered="#{cc.attrs.existAire}">
+									<f:attribute name="doAction"
+									             value="ACTUALIZAR_AIRE"/>
+								</p:menuitem>
+								<p:separator rendered="#{    cc.attrs.aireActive
+								                         and cc.attrs.existAire }" />
+								<!-- ALTA LÍNEA NUEVA -->
+								<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.aire.alta.nueva']}"
+								            action="#{cc.attrs.action}"
+								            actionListener="#{cc.attrs.actionListener}"
+								            update="#{cc.attrs.updateAire}"
+								            rendered="#{cc.attrs.existAire}">
+									<f:attribute name="doAction"
+									             value="ALTA_LINEA_NUEVA_AIRE"/>
+								</p:menuitem>
+								<p:separator rendered="#{    sec:areAllGranted('AIRENETWORK')
+							                             and sec:areAllGranted('AIRE_FIJO') }" />
+								<!-- ACTUALIZAR CLIENTE FIJO -->
+								<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.aire_alta_fijo']}"
+								            action="#{cc.attrs.action}"
+								            actionListener="#{cc.attrs.actionListener}"
+								            rendered="#{    sec:areAllGranted('AIRE_FIJO')
+								                        and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) }">
+									<f:attribute name="doAction"
+									             value="ALTA_P_AIRE_FIJO"/>
+								</p:menuitem>
+							</p:submenu>
 							<!--
 								MÁSMÓVIL
 							-->
-							<p:submenu label="MÁSMÓVIL"
+							<p:submenu label="Másmóvil"
 							           rendered="#{    sec:areAllGranted('MASMOVIL')
 							                       and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') )
 							                       and cc.attrs.mmActive }">
@@ -791,7 +803,7 @@
 							<!--
 								SAGE
 							-->
-							<p:submenu label="SAGE"
+							<p:submenu label="Sage"
 							           rendered="#{    sec:areAllGranted('SAGE')
 							                       and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') )
 							                       and cc.attrs.sageActivo }">
@@ -831,7 +843,7 @@
 							<!--
 								CALIX
 							-->
-							<p:submenu label="CALIX"
+							<p:submenu label="Calix"
 							           rendered="#{sec:areAllGranted('CALIX')}">
 								<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.alta_calix']}"
 								            action="#{cc.attrs.action}"
@@ -852,7 +864,7 @@
 							<!--
 								KRILL
 							-->
-							<p:submenu label="KRILL"
+							<p:submenu label="Krill"
 							           rendered="#{sec:areAllGranted('KRILL')}">
 								<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.alta.cliente.krill']}"
 								            action="#{cc.attrs.action}"
