@@ -557,20 +557,26 @@
 							            url="/user/abonados/atenea/linea-movil.xhtml?cod_cliente=#{cc.attrs.bean.id}"
 							            rendered="#{sec:areAllGranted('PROVISION_ATENEA')}">
 							</p:menuitem>
-							<p:menuitem value="${msg['es.gossan.gosbilling.alta.tvup.emagina.title']}"
-							            action="#{cc.attrs.action}"
-							            actionListener="#{cc.attrs.actionListener}"
-							            rendered="#{sec:areAllGranted('EMAGINA_TV')}">
-								<f:attribute name="doAction"
-								             value="EMAGINA_TV"/>
-							</p:menuitem>
-							<p:menuitem value="${msg['es.gossan.gosbilling.alta.tvup.emagina.nadal.21.title']}"
-							            action="#{cc.attrs.action}"
-							            actionListener="#{cc.attrs.actionListener}"
-							            rendered="#{sec:areAllGranted('EMAGINA_TV_NADAL_21')}">
-								<f:attribute name="doAction"
-								             value="EMAGINA_TV_NADAL_21"/>
-							</p:menuitem>
+							<!--
+								EMAGINA
+							-->
+							<p:submenu label="EMAGINA"
+							           rendered="#{sec:areAllGranted('EMAGINA_TV') or sec:areAllGranted('EMAGINA_TV_NADAL_21')}">
+								<p:menuitem value="${msg['es.gossan.gosbilling.alta.tvup.emagina.title']}"
+								            action="#{cc.attrs.action}"
+								            actionListener="#{cc.attrs.actionListener}"
+								            rendered="#{sec:areAllGranted('EMAGINA_TV')}">
+									<f:attribute name="doAction"
+									             value="EMAGINA_TV"/>
+								</p:menuitem>
+								<p:menuitem value="${msg['es.gossan.gosbilling.alta.tvup.emagina.nadal.21.title']}"
+								            action="#{cc.attrs.action}"
+								            actionListener="#{cc.attrs.actionListener}"
+								            rendered="#{sec:areAllGranted('EMAGINA_TV_NADAL_21')}">
+									<f:attribute name="doAction"
+									             value="EMAGINA_TV_NADAL_21"/>
+								</p:menuitem>
+							</p:submenu>
 							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.cargos']}"
 							            action="#{cc.attrs.action}"
 							            actionListener="#{cc.attrs.actionListener}"
