@@ -48,6 +48,7 @@ public class IntroCarteraCODTO extends BasicDTO {
     private String txtTitular;
     private Long codOrigenIntroSubtipo;
     private String mandato;
+    private String txtObsDesaplicado;
 
     public IntroCarteraCODTO() {
         maxFecIntro = null;
@@ -519,6 +520,14 @@ public class IntroCarteraCODTO extends BasicDTO {
 
     public void setMandato(String mandato) {
         this.mandato = mandato;
+    }
+
+    public String getTxtObsDesaplicado() {
+        return txtObsDesaplicado;
+    }
+
+    public void setTxtObsDesaplicado(String txtObsDesaplicado) {
+        this.txtObsDesaplicado = txtObsDesaplicado;
     }
 
 }

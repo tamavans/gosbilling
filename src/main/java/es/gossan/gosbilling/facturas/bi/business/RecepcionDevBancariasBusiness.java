@@ -82,6 +82,7 @@ public class RecepcionDevBancariasBusiness implements IRecepcionDevBancariasBusi
 
     private enum TIPO_FICHERO {
         N19("51"), SEPA_RECHAZOS("12"), SEPA_DEVOLUCIONES("22"), SEPA_DEVOLUCIONES_XML("CstmrPmtStsRpt");
+
         private String code;
 
         private TIPO_FICHERO(String code) {
@@ -502,8 +503,8 @@ public class RecepcionDevBancariasBusiness implements IRecepcionDevBancariasBusi
             }
 
             if (intro != null) {
-                intro.setTxtObservaciones(fileName);
-                introCarteraCOBusiness.fixTxtObserv(intro);
+                intro.setTxtObsDesaplicado(fileName);
+                introCarteraCOBusiness.fixTxtObsDesaplicado(intro);
             }
 
         } catch (Exception ex) {

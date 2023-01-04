@@ -270,10 +270,10 @@
 								<h:outputText value=" (#{msg['es.gossan.gosbilling.intro.caretera.origenSubTipo_'.concat(item.codOrigenIntroSubtipo)]})"
 								              rendered="#{not empty item.codOrigenIntroSubtipo}"/>
 								<h:panelGroup layout="block"
-								              rendered="#{ (not empty item.txtObservaciones and item.indDesaplicado lt 1) or (item.tipDocum eq 6 and  not empty item.name) }">
+								              rendered="#{ not empty item.txtObservaciones or (item.tipDocum eq 6 and  not empty item.name) }">
 									<br/>
 									<h:panelGroup layout="block"
-									              rendered="#{not empty item.txtObservaciones and item.indDesaplicado lt 1}">
+									              rendered="#{not empty item.txtObservaciones }">
 										<h:outputText value="${msg['es.gossan.core.generic.messages.info']}"
 										              style="font-style:italic"/>
 										<h:panelGroup id="infoPagoTooltip"
@@ -350,7 +350,7 @@
 											</h:outputText>
 											<br/>
 											<h:panelGroup layout="block"
-											              rendered="#{not empty item.description or not empty item.txtObservaciones}">
+											              rendered="#{not empty item.description or not empty item.txtObsDesaplicado}">
 												<h:outputText value="${msg['es.gossan.core.generic.messages.info']}"/>
 												<h:panelGroup id="infoDevTooltip"
 												              class="ui-icon-info ui-icon"
@@ -358,7 +358,7 @@
 											</h:panelGroup>
 											<p:tooltip for="infoDevTooltip"
 											           style="width: 300px;"
-											           rendered="#{not empty item.description or not empty item.txtObservaciones}">
+											           rendered="#{not empty item.description or not empty item.txtObsDesaplicado}">
 												<h:panelGroup layout="block"
 												              rendered="#{not empty item.description}"
 												              style="margin:5px">
@@ -367,11 +367,11 @@
 													<h:outputText value="#{item.description}"/>
 												</h:panelGroup>
 												<h:panelGroup layout="block"
-												              rendered="#{not empty item.txtObservaciones}"
+												              rendered="#{not empty item.txtObsDesaplicado}"
 												              style="margin:5px">
 													<h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.obs.devolucion']}: "
 													              style="font-weight:bold;"/>
-													<h:outputText value="#{item.txtObservaciones}"/>
+													<h:outputText value="#{item.txtObsDesaplicado}"/>
 												</h:panelGroup>
 											</p:tooltip>
 										</h:panelGroup>
