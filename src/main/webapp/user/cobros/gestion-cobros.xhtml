@@ -1,474 +1,517 @@
-<ui:composition template="../../layout/template-view.xhtml" xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets"
-    xmlns:f="http://java.sun.com/jsf/core" xmlns:h="http://java.sun.com/jsf/html" 
-    xmlns:p="http://primefaces.org/ui"
-    xmlns:c="http://java.sun.com/jsp/jstl/core" 
-    xmlns:sec="http://www.springframework.org/security/tags"
-    xmlns:gos="http://java.sun.com/jsf/composite/components/clientes">
-
-    <!-- Contenido principal -->
-    <ui:define name="centro">
-        <p:growl id="growl" showDetail="true" life="10000" showSummary="false" />
-        
-         <h:panelGroup layout="block" styleClass="ui-messages ui-widget" rendered="#{gestionCobrosBean.bloqueadoPorCaja}">
-            <div id="avisoCajaBloqueo" class="ui-messages-warn ui-corner-all">
-                <span class="ui-messages-warn-icon"></span>
-                <ul>
-                    <li><span class="ui-messages-warn-detail"> ${msg['es.gossan.gosbilling.business.operaciones.caja.aviso.bloqueo']} </span></li>
-                </ul>
-            </div>
-            <script type="text/javascript">
-                    setTimeout(function(){ $('#avisoCajaBloqueo').hide(700); }, 8000);
-            </script>
-        </h:panelGroup>
-                
-        <f:subview id="viewGestionCobros" rendered="#{not empty gestionCobrosBean.cliente}">
-            
-            <div class="contenido_principal" style="min-height: 750px">
-                
-                <h2><h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.title']}" /></h2>
-                
-                <h:panelGroup  layout="block" styleClass="ui-messages ui-widget" rendered="#{empty gestionCobrosBean.idCaja}">
-                    <div class="ui-messages-warn ui-corner-all">
-                        <span class="ui-messages-warn-icon"></span>
-                        <ul>
-                            <li>
-                                <span class="ui-messages-warn-detail">
-                                    ${msg['es.gossan.gosbilling.codigo.barras.validar.usuario.sin.caja']}
-                                </span>
-                            </li>
-                        </ul>
-                    </div>
-                </h:panelGroup>
-                
-                
-                <h:panelGroup  layout="block"  style="float: left; width: 100%; clear: both;">
-                    <p>${msg['es.gossan.gosbilling.bi.gestion.cobros.description']}</p>
-                </h:panelGroup>
-                
-                <div style="width: 100%; clear: both;">
-                    <h:form>
-                        <gos:vercliente bean="#{gestionCobrosBean.cliente}"  
-                                    actionListener="#{gestionCobrosBean.redireccionCliente}" 
-                                    action="#{gestionCobrosBean.redireccion}"
-                                    showActions="false" />
-                    </h:form>
-                </div>
-                
-                <div>
-                    <h:form id="gestCobrosForm">
-                        <h:panelGrid columns="5" styleClass="separartor_20">
-                            
-                            <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.duda.cancelada']}:"
-                                  styleClass="resaltar" />
-                            <h:outputText value="#{gestionCobrosBean.totalCancelado}">
-                                <f:converter converterId="es.gossan.converter.dos.decimales" />
-                            </h:outputText>
-                            
-                            <h:outputText value=" - " style="margin-left: 10px; margin-right: 10px;" />
-                            
-                            <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.duda.total']}:"
-                                styleClass="resaltar"  />
-                            <h:outputText value="#{gestionCobrosBean.totalDeuda}">
-                                <f:converter converterId="es.gossan.converter.dos.decimales" />
-                            </h:outputText>
-                        </h:panelGrid>
-                        
-                        <h:panelGrid columns="2" columnClasses="ancho_100, ancho_350" styleClass="separartor_10" >
-                            
-                            <h:panelGroup>
-                                <h3><h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cartera']}" /></h3>
-                            </h:panelGroup>
-                            
-                            <p:splitButton value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cartera.op.refinanciar']}" 
-                                actionListener="#{gestionCobrosBean.refinanciar}" update=":growl, :viewGestionCobros:refinanciarPanel"
-                                icon="ui-icon-arrowrefresh-1-s" 
-                                rendered="#{ sec:areAnyGranted('REFINANCIAR_DEUDA') and ( not gestionCobrosBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) }">  
-                                <p:menuitem value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cartera.op.cambiar.spago']}" 
-                                            actionListener="#{gestionCobrosBean.cambioSPago}" 
-                                            update=":growl, :viewGestionCobros:cambiarsistemaPagoGeneralPanel" icon="ui-icon-transfer-e-w"
-                                            rendered="#{sec:areAnyGranted('CAMBIAR_SISTEMA_PAGO')}" />
-                                            
-                                <p:menuitem value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cartera.op.ingresoacuenta']}" 
-                                            actionListener="#{gestionCobrosBean.ingresoACuenta}" 
-                                            update=":viewGestionCobros:ingresoACuentaPanel, :growl" icon="ui-icon-arrowstop-1-e"
-                                            rendered="#{sec:areAnyGranted('INGRESO_A_CUENTA')}" />  
-                                <!-- p:menuitem value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cartera.op.prepago.telf']}" actionListener="#{gestionCobrosBean.prepagoTelefonico}" update=":growl"  icon="ui-icon-volume-on" / -->  
-                            </p:splitButton>
-                            
-                            <p:splitButton value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cartera.op.cambiar.spago']}" 
-                                actionListener="#{gestionCobrosBean.cambioSPago}" 
-                                update=":growl, :viewGestionCobros:cambiarsistemaPagoGeneralPanel" 
-                                icon="ui-icon-transfer-e-w" 
-                                rendered="#{ not sec:areAnyGranted('REFINANCIAR_DEUDA') and  sec:areAnyGranted('CAMBIAR_SISTEMA_PAGO') }">  
-                                <p:menuitem value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cartera.op.ingresoacuenta']}" 
-                                            actionListener="#{gestionCobrosBean.ingresoACuenta}" 
-                                            update=":viewGestionCobros:ingresoACuentaPanel, :growl" icon="ui-icon-arrowstop-1-e"
-                                            rendered="#{sec:areAnyGranted('INGRESO_A_CUENTA')}" />  
-                            </p:splitButton>
-                            
-                            <p:splitButton value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cartera.op.ingresoacuenta']}" 
-                                actionListener="#{gestionCobrosBean.ingresoACuenta}" 
-                                update=":viewGestionCobros:ingresoACuentaPanel, :growl" 
-                                icon="ui-icon-arrowstop-1-e" 
-                                rendered="#{ not sec:areAnyGranted('REFINANCIAR_DEUDA') and  not sec:areAnyGranted('CAMBIAR_SISTEMA_PAGO')
-                                                and  sec:areAnyGranted('INGRESO_A_CUENTA')  }">  
-                            </p:splitButton>
-                            
-                        </h:panelGrid>
-                        
-                        
-                        <p:dataTable id="carteraList" var="item" value="#{gestionCobrosBean.cartera}"
-                            emptyMessage="${msg['es.gossan.core.generic.search.noResult']}"
-                            rowKey="#{item.id}" selection="#{gestionCobrosBean.selectedCartera}" selectionMode="single">
-                        
-                             <p:column sortBy="#{item.factura.numFactura}">  
-                                <f:facet name="header">  
-                                    <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cartera.list.Factura']}" />  
-                                </f:facet>  
-                                <h:outputText value="#{item.factura.numFactura}" />
-                             </p:column>  
-                             
-                             <p:column sortBy="#{item.tipDocum}">  
-                                <f:facet name="header">  
-                                    <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cartera.list.tipo.factura']}" />  
-                                </f:facet>  
-                                <h:panelGroup layout="block">
-                                    <h:outputText value="#{item.sTipoDocumento}" />  
-                                    <h:panelGroup  layout="block" rendered="#{item.tipDocum eq 6 and  not empty item.name }">
-                                                    <h:panelGroup id="infoAbonoTooltip" class="ui-icon-document-b ui-icon" style="display: inline-block; vertical-align: sub;" />
-                                    </h:panelGroup>
-                                    <p:tooltip for="infoAbonoTooltip"
-                                                    style="width: 300px;" >
-                                                    <h:panelGroup layout="block"  style="margin:5px">
-                                                       <h:outputText  value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cartera.list.Factura']}: " />
-                                                        <h:outputText value="#{item.name}" />
-                                                    </h:panelGroup>
-                                    </p:tooltip>
-                                </h:panelGroup>
-                             </p:column>  
-                        
-                             <p:column sortBy="#{item.impDebe}"  styleClass="texto_numerico">  
-                                <f:facet name="header">  
-                                    <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cartera.list.importe']}" />  
-                                </f:facet>  
-                                <h:outputText value="#{item.impDebe}" rendered="#{not empty item.impDebe and item.impDebe gt 0}">
-                                    <f:converter converterId="es.gossan.converter.dos.decimales" />
-                                </h:outputText>
-                                <h:outputText value="#{item.impHaber * -1}" rendered="#{empty item.impDebe or  item.impDebe eq 0}">
-                                    <f:converter converterId="es.gossan.converter.dos.decimales" />
-                                </h:outputText>    
-                             </p:column>  
-                        
-                             <p:column sortBy="#{item.fecAntiguedad}">  
-                                <f:facet name="header">  
-                                    <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cartera.list.fecha']}" />  
-                                </f:facet>  
-                                <h:outputText value="#{item.fecAntiguedad}">
-                                    <f:convertDateTime pattern="dd/MM/yyyy" />
-                                </h:outputText>  
-                             </p:column>  
-                             
-                             <p:column sortBy="#{item.fecGeneracion}">  
-                                <f:facet name="header">  
-                                    <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cartera.list.fecha.generacion']}" />  
-                                </f:facet>  
-                                <h:outputText value="#{item.fecGeneracion}">
-                                    <f:convertDateTime pattern="dd/MM/yyyy" />
-                                </h:outputText>  
-                             </p:column>  
-                                
-                             <p:column sortBy="#{item.factura.fecEmision}">  
-                                <f:facet name="header">  
-                                    <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cartera.list.fec_emision']}" />  
-                                </f:facet>  
-                                <h:outputText value="#{item.factura.fecEmision}">
-                                    <f:convertDateTime pattern="dd/MM/yyyy" />
-                                </h:outputText>
-                             </p:column>  
-                                
-                        </p:dataTable> 
-                        <p:contextMenu for="carteraList" styleClass="ancho_270"
-                            
-                                rendered="#{ (sec:areAnyGranted('PAGO_MANUAL') or sec:areAnyGranted('AJUSTE_INTERNO') or sec:areAnyGranted('CAMBIAR_SISTEMA_PAGO') ) 
-                                            and ( not gestionCobrosBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') or sec:areAllGranted('COBRO_EN_BLOQUEO')) }">
-                            <p:menuitem value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cartera.list.op.pago.manual']}"
-                                        rendered="#{sec:areAnyGranted('PAGO_MANUAL')}"  
-                                        icon="ui-icon-document-b" actionListener="#{gestionCobrosBean.pagoManual}" update=":viewGestionCobros:pagoManualPanel, :growl"/>
-                            <p:menuitem value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cartera.list.op.ajuste.int']}"
-                                        rendered="#{sec:areAnyGranted('AJUSTE_INTERNO')}"
-                                        icon="ui-icon-pencil" actionListener="#{gestionCobrosBean.ajuste}" update=":viewGestionCobros:ajusteinternoPanel, :growl"/>
-                            <p:menuitem value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cartera.list.op.cambiarSistemaPago']}"
-                                        rendered="#{sec:areAnyGranted('CAMBIAR_SISTEMA_PAGO')}"
-                                        icon="ui-icon-transfer-e-w" actionListener="#{gestionCobrosBean.cambioSPagoElemento}" update=":viewGestionCobros:cambiarsistpagoPanel" />
-                            <p:menuitem value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cartera.list.op.amortizar']}"
-                                        rendered="#{sec:areAnyGranted('AMORTIZAR')}"
-                                        icon="ui-icon-seek-next" actionListener="#{gestionCobrosBean.amortizar}" 
-                                        update=":growl, :messages, :viewGestionCobros:gestCobrosForm" />
-                            <p:menuitem value="${msg['es.gossan.gosbilling.bi.gestion.cobros.pago_tarjeta']}" actionListener="#{gestionCobrosBean.pagoTarjeta()}"
-                                        rendered="#{sec:areAnyGranted('PAGO_TARJETA')}"  
-                                        icon="ui-icon-contact"   update=":viewGestionCobros:formularioPagoREDSYS"/>
-                            <p:menuitem value="${msg['es.gossan.gosbilling.bi.gestion.cobros.pago_tarjeta_tpv']}" actionListener="#{gestionCobrosBean.pagoTarjetaTPV()}"
-                                        rendered="#{sec:areAnyGranted('PAGO_TARJETA_TVP')}"
-                                        icon="ui-icon-contact"   update=":viewGestionCobros:formularioPagoREDSYS"/>
-                            <p:menuitem value="${msg['es.gossan.gosbilling.bi.gestion.cobros.pago_mail_sms']}" actionListener="#{gestionCobrosBean.pagoMailSms()}"
-                                        rendered="#{sec:areAnyGranted('PAGO_MAIL_SMS')}"  
-                                        icon="ui-icon-contact" />
-                                        
-                        </p:contextMenu>
-                        
-                        <h:panelGroup styleClass="separartor_30" style="display: block;">
-                            <h3><h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cobros']}" /></h3>
-                        </h:panelGroup>
-                        
-                           
-                           <!--  
-                        <p:confirmDialog id="confirmDialog" message="${msg['es.gossan.gosbilling.bi.gestion.cobros.desaplicar']}"
-                            rendered="#{sec:areAnyGranted('DESAPLICAR_FACTURA')}"
-                            header="${msg['es.gossan.core.generic.panel.confirmation.title']}" severity="alert" widgetVar="confirmation">
-                            <p:commandButton id="confirm" value="${msg['es.gossan.core.generic.si']}"  
-                                update="@form, :growl"  oncomplete="PF('confirmation').hide();PF('okConfirm').enable();"
-                                actionListener="#{gestionCobrosBean.desaplicar}"
-                                widgetVar="okConfirm"
-                                onclick="PF('okConfirm').disable()" />
-                            <p:commandButton id="decline" value="${msg['es.gossan.core.generic.no']}" onclick="PF('confirmation').hide()" type="button" />
-                        </p:confirmDialog>
-                        -->
-                            
-                            
-                        <p:dataTable id="gcobrosList" var="item" value="#{gestionCobrosBean.cobros}"
-                                    emptyMessage="${msg['es.gossan.core.generic.search.noResult']}">
-                         
-                                 <p:column sortBy="#{item.factura.numFactura}">  
-                                    <f:facet name="header">  
-                                        <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cobros.list.factura']}" />  
-                                    </f:facet>
-                                    <h:panelGroup layout="block">
-                                        <h:outputText value="#{item.factura.numFactura}"  rendered="#{item.codOrigenIntro ne 22}"  />  
-                                        <h:outputText value="#{item.numFacturaAbonada}  ( #{msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cartera.op.ingresoacuenta']} ) "        rendered="#{empty item.factura.numFactura and item.codOrigenIntro eq 22}" />
-                                        <h:outputText value="#{item.numFacturaAbonada}  ( #{item.factura.numFactura} ) "        rendered="#{not empty item.factura.numFactura and item.codOrigenIntro eq 22}" />
-                                    </h:panelGroup>
-                                 </p:column>  
-                                 
-                                 <p:column sortBy="#{item.codOrigenIntro}"> <!-- //COD_ORIGEN_INTRO --> 
-                                    <f:facet name="header">  
-                                        <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cobros.list.pago']}" />  
-                                    </f:facet>
-                                    <!--   
-                                    <h:outputText value="#{item.sTipoDocumento}" />  
-                                    -->
-                                    <h:outputText value="#{msg['es.gossan.gosbilling.intro.caretera.origen_'.concat(item.codOrigenIntro)]}" />
-                                    
-                                    <h:outputText value=" (#{msg['es.gossan.gosbilling.intro.caretera.origenSubTipo_'.concat(item.codOrigenIntroSubtipo)]})" rendered="#{not empty item.codOrigenIntroSubtipo}" />
-                                    
-                                    <h:panelGroup layout="block" rendered="#{ (not empty item.txtObservaciones and item.indDesaplicado lt 1) or (item.tipDocum eq 6 and  not empty item.name) }">
-                                                <br />
-                                                <h:panelGroup  layout="block" rendered="#{not empty item.txtObservaciones and item.indDesaplicado lt 1}">
-                                                    <h:outputText  value="${msg['es.gossan.core.generic.messages.info']}" style="font-style:italic" />
-                                                    <h:panelGroup id="infoPagoTooltip" class="ui-icon-info ui-icon" style="display: inline-block; vertical-align: sub;" />
-                                                </h:panelGroup>
-                                                <p:tooltip for="infoPagoTooltip"
-                                                    style="width: 300px;" >
-                                                    <h:panelGroup layout="block">
-                                                        <h:outputText value="#{item.txtObservaciones}" />
-                                                    </h:panelGroup>
-                                                </p:tooltip>
-                                                            
-                                                <h:panelGroup  layout="block" rendered="#{item.tipDocum eq 6 and  not empty item.name }">
-                                                    <h:panelGroup id="infoAbonoTooltip" class="ui-icon-document-b ui-icon" style="display: inline-block; vertical-align: sub;" />
-                                                </h:panelGroup>
-                                                <p:tooltip for="infoAbonoTooltip"
-                                                                style="width: 300px;" >
-                                                                <h:panelGroup layout="block"  style="margin:5px">
-                                                                   <h:outputText  value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cartera.list.Factura']}: " />
-                                                                    <h:outputText value="#{item.name}" />
-                                                                </h:panelGroup>
-                                                </p:tooltip>
-                                   </h:panelGroup>
-                                 </p:column>  
-                            
-                                 <p:column sortBy="#{item.impDebe}" styleClass="texto_numerico">  
-                                    <f:facet name="header">  
-                                        <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cobros.list.importe']}" />  
-                                    </f:facet>  
-                                    <h:outputText value="#{item.impDebe}" rendered="#{item.impDebe  ne 0 }">
-                                        <f:converter converterId="es.gossan.converter.dos.decimales" />
-                                    </h:outputText>
-                                    <h:outputText value="#{item.impHaber}" rendered="#{item.impDebe == 0}">
-                                            <f:converter converterId="es.gossan.converter.dos.decimales" />
-                                    </h:outputText> 
-                                 </p:column>  
-                            
-                                 <p:column sortBy="#{item.fecIntro}">  
-                                    <f:facet name="header">  
-                                        <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cobros.list.fecha']}" />  
-                                    </f:facet>  
-                                    <h:outputText value="#{item.fecIntro}">
-                                        <f:convertDateTime pattern="dd/MM/yyyy" />
-                                    </h:outputText>  
-                                 </p:column>  
-                                 
-                                 <p:column sortBy="#{item.factura.fecEmision}">  
-                                    <f:facet name="header">  
-                                        <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cartera.list.fec_emision']}" />  
-                                    </f:facet>  
-                                    <h:outputText value="#{item.factura.fecEmision}">
-                                        <f:convertDateTime pattern="dd/MM/yyyy" />
-                                    </h:outputText>  
-                                 </p:column>  
-                                 
-                                 <p:column>  
-                                    <f:facet name="header">  
-                                        <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cobros.list.borrar']}"  rendered="#{empty gestionCobrosBean.informeJustificantePago}"  /> 
-                                        <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cobros.list.op']}" rendered="#{not empty gestionCobrosBean.informeJustificantePago}" /> 
-                                    </f:facet>
-                                    <h:panelGroup>
-                                       <center>
-                                       <!-- ge   -->
-                                            <h:panelGroup layout="block" rendered="#{item.indDesaplicado ne 0}">
-                                                <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cobros.list.desaplicado']} " />
-                                                <br />
-                                                <h:outputText value="#{item.fecDesaplicacion}">
-                                                    <f:convertDateTime pattern="dd/MM/yyyy"/>
-                                                </h:outputText>
-                                                <br />
-                                                <h:panelGroup  layout="block" rendered="#{not empty item.description or not empty item.txtObservaciones}">
-                                                    <h:outputText  value="${msg['es.gossan.core.generic.messages.info']}" />
-                                                    <h:panelGroup id="infoDevTooltip" class="ui-icon-info ui-icon" style="display: inline-block; vertical-align: sub;" />
-                                                </h:panelGroup>
-                                                <p:tooltip for="infoDevTooltip"
-                                                    style="width: 300px;" 
-                                                    rendered="#{not empty item.description or not empty item.txtObservaciones}">
-                                                    <h:panelGroup layout="block" rendered="#{not empty item.description}" style="margin:5px">
-                                                        <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.motivos.devolucion']}: " style="font-weight:bold;" />
-                                                        <h:outputText value="#{item.description}" />
-                                                    </h:panelGroup>
-                                                    <h:panelGroup layout="block" rendered="#{not empty item.txtObservaciones}" style="margin:5px">
-                                                        <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.obs.devolucion']}: " style="font-weight:bold;" />
-                                                        <h:outputText value="#{item.txtObservaciones}" />
-                                                    </h:panelGroup>
-                                                </p:tooltip>
-                                            </h:panelGroup>
-                                            <p:commandButton actionListener="#{gestionCobrosBean.preparaDesaplicar}" 
-                                                ajax="true"
-                                                icon="ui-icon-arrowreturnthick-1-w" 
-                                                title="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cobros.list.borrar']}" 
-                                                rendered="#{item.indDesaplicado lt 1 and sec:areAnyGranted('DESAPLICAR_FACTURA')}"
-                                                disabled="#{empty item.codOrigenIntro or item.codOrigenIntro eq 1 or item.codOrigenIntro eq 6 or item.codOrigenIntro eq 7 or item.codOrigenIntro eq 21   or (gestionCobrosBean.bloqueado and not sec:areAllGranted('EDITAR_EN_BLOQUEO')) }"
-                                                update=":viewGestionCobros:desaplicarPanel, :growl" >
-                                                <f:attribute name="ele" value="#{item}"/>  
-                                            </p:commandButton>
-                                            
-                                            <h:panelGroup rendered="#{not empty gestionCobrosBean.informeJustificantePago and not empty item.impHaber and item.impHaber gt 0 }">
-                                               <a href="/gosbilling/user/informes/descarga-informe.xhtml?informe=#{gestionCobrosBean.informeJustificantePago}&amp;cod_intro=#{item.id}" 
-                                               	    target="_blank"
-                                               	    title="${msg['es.gossan.gosbilling.bi.gestion.cobros.justificante']}"
-                                               	    style="text-decoration: none !important;">
-                                               	 <p:graphicImage id="imgSimple" value="/img/informes/pdf_simple.png"  width="32px" alt="${msg['es.gossan.gosbilling.bi.gestion.cobros.justificante']}"/>  
-                                               </a>
-                                            </h:panelGroup>
-                                        </center>
-                                    </h:panelGroup>
-                                 </p:column>
-                                   
-                        </p:dataTable> 
-                        
-                        <p:commandLink update=":growl, gcobrosList, @this" actionListener="#{gestionCobrosBean.aplicarFiltro}" styleClass="separartor_10" style="display: block;">  
-                            <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cobros.list.op.ver.todos']}"  rendered="#{not  gestionCobrosBean.todos}"/>
-                            <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cobros.list.op.ver']}"  rendered="#{gestionCobrosBean.todos}"/>  
-                        </p:commandLink>  
-                        
-                    </h:form>
-                    <h:form>
-                        <p:commandButton value="${msg['es.gossan.core.generic.button.back']}" 
-                            action="#{gestionCobrosBean.volver}" 
-                            icon="ui-icon-arrow-1-w" styleClass="separartor_10" />
-                    </h:form> 
-                </div>
-            
-            
-                <h:panelGroup id="ajusteinternoPanel">
-                    <ui:include src="ajuste-interno.xhtml" />
-                </h:panelGroup>
-    
-                <h:panelGroup id="cambiarsistpagoPanel">
-                    <ui:include src="cambiar-sistema-pago.xhtml" />
-                </h:panelGroup>
-                
-                <h:panelGroup id="cambiarsistemaPagoGeneralPanel">
-                    <ui:include src="cambiar-sistema-pago-general.xhtml" />
-                </h:panelGroup>
-                
-                <h:panelGroup id="ingresoACuentaPanel">
-                    <ui:include src="ingreso-a-cuenta.xhtml" />
-                </h:panelGroup>
-                
-                <h:panelGroup id="pagoManualPanel">
-                    <ui:include src="pago-manual.xhtml" />
-                </h:panelGroup>
-                
-                <h:panelGroup id="refinanciarPanel">
-                    <ui:include src="refinanciar.xhtml" />
-                </h:panelGroup>
-                
-                <h:panelGroup id="formularioPagoREDSYS">
-                    <p:dialog header="${msg['es.gossan.gosbilling.bi.gestion.cobros.pago_tarjeta']}" 
-                        modal="true" 
-                        height="130" width="450" 
-                        visible="#{not empty gestionCobrosBean.payDTO}"
-                        rendered="#{not empty gestionCobrosBean.payDTO}"
-                        widgetVar="popupPagoTarjeta" 
-                        draggable="false" resizable="false">
-                             <p>
-                                ${msg['es.gossan.gosbilling.bi.gestion.cobros.pago_tarjeta.aviso']}
-                             </p>
-                            <form id="fREDSYS" action="#{gestionCobrosBean.payDTO.action}" method="POST">
-                                <c:forEach var="item" items="#{gestionCobrosBean.payDTO.params}">
-                                    <input type="hidden" value="#{item.value}" name="#{item.key}" />
-                                </c:forEach>
-                                
-                                <h:panelGroup layout="block" class="botonera">
-                                    <button type="button" class="ui-button ui-widget ui-state-default ui-corner-all ui-button-text-only ui-state-hover" 
-                                        onclick="PF('popupPagoTarjeta').hide();"><span class="ui-button-text ui-c">${msg['es.gossan.core.generic.button.cancel']}</span></button>
-                                        
-                                    <button type="button" class="ui-button ui-widget ui-state-default ui-corner-all ui-button-text-only ui-state-hover" 
-                                        onclick="$('#fREDSYS')[0].submit();"><span class="ui-button-text ui-c">${msg['es.gossan.core.generic.button.continuar']}</span></button>
-                                </h:panelGroup>
-                            </form>
-                    </p:dialog>
-                </h:panelGroup>
-                
-                <h:panelGroup id="desaplicarPanel">
-                    <p:dialog header="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.desaplicar.title']}" 
-                        widgetVar="popupDesaplicarWV" modal="true" 
-                        height="160" width="450" 
-                        visible="#{gestionCobrosBean.popupDesaplica}" 
-                        draggable="false" resizable="false">
-                             <p>
-                                <h:outputFormat value="#{msg['es.gossan.gosbilling.bi.gestion.cobros.popup.desaplicar.aviso']}">
-                                   <f:param value="#{gestionCobrosBean.selectedCobros.factura.numFactura}" />
-                                </h:outputFormat>
-                             </p>
-                             <h:form>
-                                <h:panelGrid columns="2" width="100%">
-                                    <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.desaplicar.observaciones']}" />
-                                    <p:inputText value="#{gestionCobrosBean.observacionesDevolucion}" maxlength="270" styleClass="ancho_250" />
-                                </h:panelGrid>
-                                <h:panelGroup layout="block" styleClass="float_right" style="margin-top: 15px">
-                                    <p:commandButton value="${msg['es.gossan.core.generic.si']}"  
-                                        update=":growl, :messages, :viewGestionCobros:gestCobrosForm"  oncomplete="PF('popupDesaplicarWV').hide();"
-                                        actionListener="#{gestionCobrosBean.desaplicar}"
-                                        widgetVar="confirmDesaplicarPp"
-                                        onclick="PF('confirmDesaplicarPp').disable()" />
-                                     <p:commandButton value="${msg['es.gossan.core.generic.no']}"  
-                                        oncomplete="PF('popupDesaplicarWV').hide();"
-                                        actionListener="#{gestionCobrosBean.cerrarDesaplicar}" />
-                                </h:panelGroup>
-                            </h:form>
-                    </p:dialog>
-                </h:panelGroup>
-                
-            </div>
-        
-        </f:subview>
-    </ui:define>
+<ui:composition template="../../layout/template-view.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:c="http://java.sun.com/jsp/jstl/core"
+                xmlns:sec="http://www.springframework.org/security/tags"
+                xmlns:gos="http://java.sun.com/jsf/composite/components/clientes">
+	<!-- Contenido principal -->
+	<ui:define name="centro">
+		<p:growl id="growl"
+		         showDetail="true"
+		         life="10000"
+		         showSummary="false"/>
+		<h:panelGroup layout="block"
+		              styleClass="ui-messages ui-widget"
+		              rendered="#{gestionCobrosBean.bloqueadoPorCaja}">
+			<div id="avisoCajaBloqueo"
+			     class="ui-messages-warn ui-corner-all">
+				<span class="ui-messages-warn-icon"/>
+				<ul>
+					<li>
+						<span class="ui-messages-warn-detail"> ${msg['es.gossan.gosbilling.business.operaciones.caja.aviso.bloqueo']} </span>
+					</li>
+				</ul>
+			</div>
+			<script type="text/javascript">
+				setTimeout(function(){ $('#avisoCajaBloqueo').hide(700); }, 8000);
+			</script>
+		</h:panelGroup>
+		<f:subview id="viewGestionCobros"
+		           rendered="#{not empty gestionCobrosBean.cliente}">
+			<div class="contenido_principal"
+			     style="min-height: 750px">
+				<h2>
+					<h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.title']}"/>
+				</h2>
+				<h:panelGroup layout="block"
+				              styleClass="ui-messages ui-widget"
+				              rendered="#{empty gestionCobrosBean.idCaja}">
+					<div class="ui-messages-warn ui-corner-all">
+						<span class="ui-messages-warn-icon"/>
+						<ul>
+							<li>
+								<span class="ui-messages-warn-detail">
+									${msg['es.gossan.gosbilling.codigo.barras.validar.usuario.sin.caja']}
+								</span>
+							</li>
+						</ul>
+					</div>
+				</h:panelGroup>
+				<h:panelGroup layout="block"
+				              style="float: left; width: 100%; clear: both;">
+					<p>${msg['es.gossan.gosbilling.bi.gestion.cobros.description']}</p>
+				</h:panelGroup>
+				<div style="width: 100%; clear: both;">
+					<h:form>
+						<gos:vercliente bean="#{gestionCobrosBean.cliente}"
+						                actionListener="#{gestionCobrosBean.redireccionCliente}"
+						                action="#{gestionCobrosBean.redireccion}"
+						                showActions="false"/>
+					</h:form>
+				</div>
+				<div>
+					<h:form id="gestCobrosForm">
+						<h:panelGrid columns="5"
+						             styleClass="separartor_20">
+							<h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.duda.cancelada']}:"
+							              styleClass="resaltar"/>
+							<h:outputText value="#{gestionCobrosBean.totalCancelado}">
+								<f:converter converterId="es.gossan.converter.dos.decimales"/>
+							</h:outputText>
+							<h:outputText value=" - "
+							              style="margin-left: 10px; margin-right: 10px;"/>
+							<h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.duda.total']}:"
+							              styleClass="resaltar"/>
+							<h:outputText value="#{gestionCobrosBean.totalDeuda}">
+								<f:converter converterId="es.gossan.converter.dos.decimales"/>
+							</h:outputText>
+						</h:panelGrid>
+						<h:panelGrid columns="2"
+						             columnClasses="ancho_100, ancho_350"
+						             styleClass="separartor_10">
+							<h:panelGroup>
+								<h3>
+									<h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cartera']}"/>
+								</h3>
+							</h:panelGroup>
+							<p:splitButton value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cartera.op.refinanciar']}"
+							               actionListener="#{gestionCobrosBean.refinanciar}"
+							               update=":growl, :viewGestionCobros:refinanciarPanel"
+							               icon="ui-icon-arrowrefresh-1-s"
+							               rendered="#{ sec:areAnyGranted('REFINANCIAR_DEUDA') and ( not gestionCobrosBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) }">
+								<p:menuitem value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cartera.op.cambiar.spago']}"
+								            actionListener="#{gestionCobrosBean.cambioSPago}"
+								            update=":growl, :viewGestionCobros:cambiarsistemaPagoGeneralPanel"
+								            icon="ui-icon-transfer-e-w"
+								            rendered="#{sec:areAnyGranted('CAMBIAR_SISTEMA_PAGO')}"/>
+								<p:menuitem value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cartera.op.ingresoacuenta']}"
+								            actionListener="#{gestionCobrosBean.ingresoACuenta}"
+								            update=":viewGestionCobros:ingresoACuentaPanel, :growl"
+								            icon="ui-icon-arrowstop-1-e"
+								            rendered="#{sec:areAnyGranted('INGRESO_A_CUENTA')}"/>
+							</p:splitButton>
+							<p:splitButton value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cartera.op.cambiar.spago']}"
+							               actionListener="#{gestionCobrosBean.cambioSPago}"
+							               update=":growl, :viewGestionCobros:cambiarsistemaPagoGeneralPanel"
+							               icon="ui-icon-transfer-e-w"
+							               rendered="#{ not sec:areAnyGranted('REFINANCIAR_DEUDA') and  sec:areAnyGranted('CAMBIAR_SISTEMA_PAGO') }">
+								<p:menuitem value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cartera.op.ingresoacuenta']}"
+								            actionListener="#{gestionCobrosBean.ingresoACuenta}"
+								            update=":viewGestionCobros:ingresoACuentaPanel, :growl"
+								            icon="ui-icon-arrowstop-1-e"
+								            rendered="#{sec:areAnyGranted('INGRESO_A_CUENTA')}"/>
+							</p:splitButton>
+							<p:splitButton value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cartera.op.ingresoacuenta']}"
+							               actionListener="#{gestionCobrosBean.ingresoACuenta}"
+							               update=":viewGestionCobros:ingresoACuentaPanel, :growl"
+							               icon="ui-icon-arrowstop-1-e"
+							               rendered="#{    not sec:areAnyGranted('REFINANCIAR_DEUDA')
+							                           and not sec:areAnyGranted('CAMBIAR_SISTEMA_PAGO')
+							                           and sec:areAnyGranted('INGRESO_A_CUENTA')  }">
+							</p:splitButton>
+						</h:panelGrid>
+						<p:dataTable id="carteraList"
+						             var="item"
+						             value="#{gestionCobrosBean.cartera}"
+						             emptyMessage="${msg['es.gossan.core.generic.search.noResult']}"
+						             rowKey="#{item.id}"
+						             selection="#{gestionCobrosBean.selectedCartera}"
+						             selectionMode="single">
+							<p:column sortBy="#{item.factura.numFactura}">
+								<f:facet name="header">
+									<h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cartera.list.Factura']}"/>
+								</f:facet>
+								<h:outputText value="#{item.factura.numFactura}"/>
+							</p:column>
+							<p:column sortBy="#{item.tipDocum}">
+								<f:facet name="header">
+									<h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cartera.list.tipo.factura']}"/>
+								</f:facet>
+								<h:panelGroup layout="block">
+									<h:outputText value="#{item.sTipoDocumento}"/>
+									<h:panelGroup layout="block"
+									              rendered="#{item.tipDocum eq 6 and  not empty item.name }">
+										<h:panelGroup id="infoAbonoTooltip"
+										              class="ui-icon-document-b ui-icon"
+										              style="display: inline-block; vertical-align: sub;"/>
+									</h:panelGroup>
+									<p:tooltip for="infoAbonoTooltip"
+									           style="width: 300px;">
+										<h:panelGroup layout="block"
+										              style="margin:5px">
+											<h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cartera.list.Factura']}: "/>
+											<h:outputText value="#{item.name}"/>
+										</h:panelGroup>
+									</p:tooltip>
+								</h:panelGroup>
+							</p:column>
+							<p:column sortBy="#{item.impDebe}"
+							          styleClass="texto_numerico">
+								<f:facet name="header">
+									<h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cartera.list.importe']}"/>
+								</f:facet>
+								<h:outputText value="#{item.impDebe}"
+								              rendered="#{not empty item.impDebe and item.impDebe gt 0}">
+									<f:converter converterId="es.gossan.converter.dos.decimales"/>
+								</h:outputText>
+								<h:outputText value="#{item.impHaber * -1}"
+								              rendered="#{empty item.impDebe or  item.impDebe eq 0}">
+									<f:converter converterId="es.gossan.converter.dos.decimales"/>
+								</h:outputText>
+							</p:column>
+							<p:column sortBy="#{item.fecAntiguedad}">
+								<f:facet name="header">
+									<h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cartera.list.fecha']}"/>
+								</f:facet>
+								<h:outputText value="#{item.fecAntiguedad}">
+									<f:convertDateTime pattern="dd/MM/yyyy"/>
+								</h:outputText>
+							</p:column>
+							<p:column sortBy="#{item.fecGeneracion}">
+								<f:facet name="header">
+									<h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cartera.list.fecha.generacion']}"/>
+								</f:facet>
+								<h:outputText value="#{item.fecGeneracion}">
+									<f:convertDateTime pattern="dd/MM/yyyy"/>
+								</h:outputText>
+							</p:column>
+							<p:column sortBy="#{item.factura.fecEmision}">
+								<f:facet name="header">
+									<h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cartera.list.fec_emision']}"/>
+								</f:facet>
+								<h:outputText value="#{item.factura.fecEmision}">
+									<f:convertDateTime pattern="dd/MM/yyyy"/>
+								</h:outputText>
+							</p:column>
+						</p:dataTable>
+						<p:contextMenu for="carteraList"
+						               styleClass="ancho_270"
+						               rendered="#{    (sec:areAnyGranted('PAGO_MANUAL') or sec:areAnyGranted('AJUSTE_INTERNO') or sec:areAnyGranted('CAMBIAR_SISTEMA_PAGO') ) 
+						                           and ( not gestionCobrosBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') or sec:areAllGranted('COBRO_EN_BLOQUEO')) }">
+							<p:menuitem value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cartera.list.op.pago.manual']}"
+							            rendered="#{sec:areAnyGranted('PAGO_MANUAL')}"
+							            icon="ui-icon-document-b"
+							            actionListener="#{gestionCobrosBean.pagoManual}"
+							            update=":viewGestionCobros:pagoManualPanel, :growl"/>
+							<p:menuitem value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cartera.list.op.ajuste.int']}"
+							            rendered="#{sec:areAnyGranted('AJUSTE_INTERNO')}"
+							            icon="ui-icon-pencil"
+							            actionListener="#{gestionCobrosBean.ajuste}"
+							            update=":viewGestionCobros:ajusteinternoPanel, :growl"/>
+							<p:menuitem value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cartera.list.op.cambiarSistemaPago']}"
+							            rendered="#{sec:areAnyGranted('CAMBIAR_SISTEMA_PAGO')}"
+							            icon="ui-icon-transfer-e-w"
+							            actionListener="#{gestionCobrosBean.cambioSPagoElemento}"
+							            update=":viewGestionCobros:cambiarsistpagoPanel"/>
+							<p:menuitem value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cartera.list.op.amortizar']}"
+							            rendered="#{sec:areAnyGranted('AMORTIZAR')}"
+							            icon="ui-icon-seek-next"
+							            actionListener="#{gestionCobrosBean.amortizar}"
+							            update=":growl, :messages, :viewGestionCobros:gestCobrosForm"/>
+							<p:menuitem value="${msg['es.gossan.gosbilling.bi.gestion.cobros.pago_tarjeta']}"
+							            actionListener="#{gestionCobrosBean.pagoTarjeta()}"
+							            rendered="#{sec:areAnyGranted('PAGO_TARJETA')}"
+							            icon="ui-icon-contact"
+							            update=":viewGestionCobros:formularioPagoREDSYS"/>
+							<p:menuitem value="${msg['es.gossan.gosbilling.bi.gestion.cobros.pago_tarjeta_tpv']}"
+							            actionListener="#{gestionCobrosBean.pagoTarjetaTPV()}"
+							            rendered="#{sec:areAnyGranted('PAGO_TARJETA_TVP')}"
+							            icon="ui-icon-contact"
+							            update=":viewGestionCobros:formularioPagoREDSYS"/>
+							<p:menuitem value="${msg['es.gossan.gosbilling.bi.gestion.cobros.pago_mail_sms']}"
+							            actionListener="#{gestionCobrosBean.pagoMailSms()}"
+							            rendered="#{sec:areAnyGranted('PAGO_MAIL_SMS')}"
+							            icon="ui-icon-contact"/>
+						</p:contextMenu>
+						<!--
+							TABLA MOVIMIENTOS 
+						 -->
+						<h:panelGroup styleClass="separartor_30"
+						              style="display: block;">
+							<h3>
+								<h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cobros']}"/>
+							</h3>
+						</h:panelGroup>
+						<p:dataTable id="gcobrosList"
+						             var="item"
+						             value="#{gestionCobrosBean.cobros}"
+						             emptyMessage="${msg['es.gossan.core.generic.search.noResult']}">
+							<p:column sortBy="#{item.factura.numFactura}">
+								<f:facet name="header">
+									<h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cobros.list.factura']}"/>
+								</f:facet>
+								<h:panelGroup layout="block">
+									<h:outputText value="#{item.factura.numFactura}"
+									              rendered="#{item.codOrigenIntro ne 22}"/>
+									<h:outputText value="#{item.numFacturaAbonada}  ( #{msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cartera.op.ingresoacuenta']} ) "
+									              rendered="#{empty item.factura.numFactura and item.codOrigenIntro eq 22}"/>
+									<h:outputText value="#{item.numFacturaAbonada}  ( #{item.factura.numFactura} ) "
+									              rendered="#{not empty item.factura.numFactura and item.codOrigenIntro eq 22}"/>
+								</h:panelGroup>
+							</p:column>
+							<p:column sortBy="#{item.codOrigenIntro}">
+								<f:facet name="header">
+									<h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cobros.list.pago']}"/>
+								</f:facet>
+								<h:outputText value="#{msg['es.gossan.gosbilling.intro.caretera.origen_'.concat(item.codOrigenIntro)]}"/>
+								<h:outputText value=" (#{msg['es.gossan.gosbilling.intro.caretera.origenSubTipo_'.concat(item.codOrigenIntroSubtipo)]})"
+								              rendered="#{not empty item.codOrigenIntroSubtipo}"/>
+								<h:panelGroup layout="block"
+								              rendered="#{ (not empty item.txtObservaciones and item.indDesaplicado lt 1) or (item.tipDocum eq 6 and  not empty item.name) }">
+									<br/>
+									<h:panelGroup layout="block"
+									              rendered="#{not empty item.txtObservaciones and item.indDesaplicado lt 1}">
+										<h:outputText value="${msg['es.gossan.core.generic.messages.info']}"
+										              style="font-style:italic"/>
+										<h:panelGroup id="infoPagoTooltip"
+										              class="ui-icon-info ui-icon"
+										              style="display: inline-block; vertical-align: sub;"/>
+									</h:panelGroup>
+									<p:tooltip for="infoPagoTooltip"
+									           style="width: 300px;">
+										<h:panelGroup layout="block">
+											<h:outputText value="#{item.txtObservaciones}"/>
+										</h:panelGroup>
+									</p:tooltip>
+									<h:panelGroup layout="block"
+									              rendered="#{item.tipDocum eq 6 and  not empty item.name }">
+										<h:panelGroup id="infoAbonoTooltip"
+										              class="ui-icon-document-b ui-icon"
+										              style="display: inline-block; vertical-align: sub;"/>
+									</h:panelGroup>
+									<p:tooltip for="infoAbonoTooltip"
+									           style="width: 300px;">
+										<h:panelGroup layout="block"
+										              style="margin:5px">
+											<h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cartera.list.Factura']}: "/>
+											<h:outputText value="#{item.name}"/>
+										</h:panelGroup>
+									</p:tooltip>
+								</h:panelGroup>
+							</p:column>
+							<p:column sortBy="#{item.impDebe}"
+							          styleClass="texto_numerico">
+								<f:facet name="header">
+									<h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cobros.list.importe']}"/>
+								</f:facet>
+								<h:outputText value="#{item.impDebe}"
+								              rendered="#{item.impDebe  ne 0 }">
+									<f:converter converterId="es.gossan.converter.dos.decimales"/>
+								</h:outputText>
+								<h:outputText value="#{item.impHaber}"
+								              rendered="#{item.impDebe == 0}">
+									<f:converter converterId="es.gossan.converter.dos.decimales"/>
+								</h:outputText>
+							</p:column>
+							<p:column sortBy="#{item.fecIntro}">
+								<f:facet name="header">
+									<h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cobros.list.fecha']}"/>
+								</f:facet>
+								<h:outputText value="#{item.fecIntro}">
+									<f:convertDateTime pattern="dd/MM/yyyy"/>
+								</h:outputText>
+							</p:column>
+							<p:column sortBy="#{item.factura.fecEmision}">
+								<f:facet name="header">
+									<h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cartera.list.fec_emision']}"/>
+								</f:facet>
+								<h:outputText value="#{item.factura.fecEmision}">
+									<f:convertDateTime pattern="dd/MM/yyyy"/>
+								</h:outputText>
+							</p:column>
+							<p:column>
+								<f:facet name="header">
+									<h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cobros.list.borrar']}"
+									              rendered="#{empty gestionCobrosBean.informeJustificantePago}"/>
+									<h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cobros.list.op']}"
+									              rendered="#{not empty gestionCobrosBean.informeJustificantePago}"/>
+								</f:facet>
+								<h:panelGroup>
+									<center>
+										<h:panelGroup layout="block"
+										              rendered="#{item.indDesaplicado ne 0}">
+											<h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cobros.list.desaplicado']} "/>
+											<br/>
+											<h:outputText value="#{item.fecDesaplicacion}">
+												<f:convertDateTime pattern="dd/MM/yyyy"/>
+											</h:outputText>
+											<br/>
+											<h:panelGroup layout="block"
+											              rendered="#{not empty item.description or not empty item.txtObservaciones}">
+												<h:outputText value="${msg['es.gossan.core.generic.messages.info']}"/>
+												<h:panelGroup id="infoDevTooltip"
+												              class="ui-icon-info ui-icon"
+												              style="display: inline-block; vertical-align: sub;"/>
+											</h:panelGroup>
+											<p:tooltip for="infoDevTooltip"
+											           style="width: 300px;"
+											           rendered="#{not empty item.description or not empty item.txtObservaciones}">
+												<h:panelGroup layout="block"
+												              rendered="#{not empty item.description}"
+												              style="margin:5px">
+													<h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.motivos.devolucion']}: "
+													              style="font-weight:bold;"/>
+													<h:outputText value="#{item.description}"/>
+												</h:panelGroup>
+												<h:panelGroup layout="block"
+												              rendered="#{not empty item.txtObservaciones}"
+												              style="margin:5px">
+													<h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.obs.devolucion']}: "
+													              style="font-weight:bold;"/>
+													<h:outputText value="#{item.txtObservaciones}"/>
+												</h:panelGroup>
+											</p:tooltip>
+										</h:panelGroup>
+										<p:commandButton actionListener="#{gestionCobrosBean.preparaDesaplicar}"
+										                 ajax="true"
+										                 icon="ui-icon-arrowreturnthick-1-w"
+										                 title="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cobros.list.borrar']}"
+										                 rendered="#{item.indDesaplicado lt 1 and sec:areAnyGranted('DESAPLICAR_FACTURA')}"
+										                 disabled="#{empty item.codOrigenIntro or item.codOrigenIntro eq 1 or item.codOrigenIntro eq 6 or item.codOrigenIntro eq 7 or item.codOrigenIntro eq 21   or (gestionCobrosBean.bloqueado and not sec:areAllGranted('EDITAR_EN_BLOQUEO')) }"
+										                 update=":viewGestionCobros:desaplicarPanel, :growl">
+											<f:attribute name="ele"
+											             value="#{item}"/>
+										</p:commandButton>
+										<h:panelGroup rendered="#{not empty gestionCobrosBean.informeJustificantePago and not empty item.impHaber and item.impHaber gt 0 }">
+											<a href="/gosbilling/user/informes/descarga-informe.xhtml?informe=#{gestionCobrosBean.informeJustificantePago}&amp;cod_intro=#{item.id}"
+											   target="_blank"
+											   title="${msg['es.gossan.gosbilling.bi.gestion.cobros.justificante']}"
+											   style="text-decoration: none !important;">
+												<p:graphicImage id="imgSimple"
+												                value="/img/informes/pdf_simple.png"
+												                width="32px"
+												                alt="${msg['es.gossan.gosbilling.bi.gestion.cobros.justificante']}"/>
+											</a>
+										</h:panelGroup>
+									</center>
+								</h:panelGroup>
+							</p:column>
+						</p:dataTable>
+						<p:commandLink update=":growl, gcobrosList, @this"
+						               actionListener="#{gestionCobrosBean.aplicarFiltro}"
+						               styleClass="separartor_10"
+						               style="display: block;">
+							<h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cobros.list.op.ver.todos']}"
+							              rendered="#{not  gestionCobrosBean.todos}"/>
+							<h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cobros.list.op.ver']}"
+							              rendered="#{gestionCobrosBean.todos}"/>
+						</p:commandLink>
+					</h:form>
+					<h:form>
+						<p:commandButton value="${msg['es.gossan.core.generic.button.back']}"
+						                 action="#{gestionCobrosBean.volver}"
+						                 icon="ui-icon-arrow-1-w"
+						                 styleClass="separartor_10"/>
+					</h:form>
+				</div>
+				<h:panelGroup id="ajusteinternoPanel">
+					<ui:include src="ajuste-interno.xhtml"/>
+				</h:panelGroup>
+				<h:panelGroup id="cambiarsistpagoPanel">
+					<ui:include src="cambiar-sistema-pago.xhtml"/>
+				</h:panelGroup>
+				<h:panelGroup id="cambiarsistemaPagoGeneralPanel">
+					<ui:include src="cambiar-sistema-pago-general.xhtml"/>
+				</h:panelGroup>
+				<h:panelGroup id="ingresoACuentaPanel">
+					<ui:include src="ingreso-a-cuenta.xhtml"/>
+				</h:panelGroup>
+				<h:panelGroup id="pagoManualPanel">
+					<ui:include src="pago-manual.xhtml"/>
+				</h:panelGroup>
+				<h:panelGroup id="refinanciarPanel">
+					<ui:include src="refinanciar.xhtml"/>
+				</h:panelGroup>
+				<h:panelGroup id="formularioPagoREDSYS">
+					<p:dialog header="${msg['es.gossan.gosbilling.bi.gestion.cobros.pago_tarjeta']}"
+					          modal="true"
+					          height="130"
+					          width="450"
+					          visible="#{not empty gestionCobrosBean.payDTO}"
+					          rendered="#{not empty gestionCobrosBean.payDTO}"
+					          widgetVar="popupPagoTarjeta"
+					          draggable="false"
+					          resizable="false">
+						<p>
+							${msg['es.gossan.gosbilling.bi.gestion.cobros.pago_tarjeta.aviso']}
+						</p>
+						<form id="fREDSYS"
+						      action="#{gestionCobrosBean.payDTO.action}"
+						      method="POST">
+							<c:forEach var="item"
+							           items="#{gestionCobrosBean.payDTO.params}">
+								<input type="hidden"
+								       value="#{item.value}"
+								       name="#{item.key}"/>
+							</c:forEach>
+							<h:panelGroup layout="block"
+							              class="botonera">
+								<button type="button"
+								        class="ui-button ui-widget ui-state-default ui-corner-all ui-button-text-only ui-state-hover"
+								        onclick="PF('popupPagoTarjeta').hide();">
+									<span class="ui-button-text ui-c">${msg['es.gossan.core.generic.button.cancel']}</span>
+								</button>
+								<button type="button"
+								        class="ui-button ui-widget ui-state-default ui-corner-all ui-button-text-only ui-state-hover"
+								        onclick="$('#fREDSYS')[0].submit();">
+									<span class="ui-button-text ui-c">${msg['es.gossan.core.generic.button.continuar']}</span>
+								</button>
+							</h:panelGroup>
+						</form>
+					</p:dialog>
+				</h:panelGroup>
+				<h:panelGroup id="desaplicarPanel">
+					<p:dialog header="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.desaplicar.title']}"
+					          widgetVar="popupDesaplicarWV"
+					          modal="true"
+					          height="160"
+					          width="450"
+					          visible="#{gestionCobrosBean.popupDesaplica}"
+					          draggable="false"
+					          resizable="false">
+						<p>
+							<h:outputFormat value="#{msg['es.gossan.gosbilling.bi.gestion.cobros.popup.desaplicar.aviso']}">
+								<f:param value="#{gestionCobrosBean.selectedCobros.factura.numFactura}"/>
+							</h:outputFormat>
+						</p>
+						<h:form>
+							<h:panelGrid columns="2"
+							             width="100%">
+								<h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.desaplicar.observaciones']}"/>
+								<p:inputText value="#{gestionCobrosBean.observacionesDevolucion}"
+								             maxlength="270"
+								             styleClass="ancho_250"/>
+							</h:panelGrid>
+							<h:panelGroup layout="block"
+							              styleClass="float_right"
+							              style="margin-top: 15px">
+								<p:commandButton value="${msg['es.gossan.core.generic.si']}"
+								                 update=":growl, :messages, :viewGestionCobros:gestCobrosForm"
+								                 oncomplete="PF('popupDesaplicarWV').hide();"
+								                 actionListener="#{gestionCobrosBean.desaplicar}"
+								                 widgetVar="confirmDesaplicarPp"
+								                 onclick="PF('confirmDesaplicarPp').disable()"/>
+								<p:commandButton value="${msg['es.gossan.core.generic.no']}"
+								                 oncomplete="PF('popupDesaplicarWV').hide();"
+								                 actionListener="#{gestionCobrosBean.cerrarDesaplicar}"/>
+							</h:panelGroup>
+						</h:form>
+					</p:dialog>
+				</h:panelGroup>
+			</div>
+		</f:subview>
+	</ui:define>
 </ui:composition>
