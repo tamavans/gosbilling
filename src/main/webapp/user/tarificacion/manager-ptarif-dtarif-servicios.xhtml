@@ -1,183 +1,169 @@
-<ui:composition template="../../layout/template-view.xhtml" 
-    xmlns="http://www.w3.org/1999/xhtml" 
-    xmlns:ui="http://java.sun.com/jsf/facelets"
-    xmlns:f="http://java.sun.com/jsf/core" 
-    xmlns:h="http://java.sun.com/jsf/html" 
-    xmlns:sec="http://www.springframework.org/security/tags"
-    xmlns:p="http://primefaces.org/ui">
-
-    <!-- Contenido principal -->
-    <ui:define name="listado">
-        <div class="contenido_principal">
-            <h2>${msg['es.gossan.gosbilling.ra.manager_ptarif_dtarif_servicios.title']}</h2>
-            
-            <div style="clear:both;">
-                <p>${msg['es.gossan.gosbilling.ra.manager_ptarif_dtarif_servicios.description']}</p>
-                <p:growl id="growl" showDetail="true" life="3000" showSummary="false" />
-            </div>
-            
-            <div style="clear:both;">
-                <h:form id="formCU">
-                    <p:panelGrid columns="2" style="width: 100%;" id="panelFormCU">
-                        <f:facet name="header">
-                            <f:subview rendered="#{managerPTarifDTarifServiciosBean.mode}">
-                                #{msg['es.gossan.core.generic.form.create']} 
-                            </f:subview>
-                            <f:subview rendered="#{not managerPTarifDTarifServiciosBean.mode}">
-                                #{msg['es.gossan.core.generic.form.update']} 
-                            </f:subview>
-                        </f:facet>
-
-                        <h:outputLabel for="paqueteSelectOne"
-                                       value="#{msg['es.gossan.gosbilling.ra.manager_ptarif_dtarif_servicios.field.paquete']}"
-                                       styleClass="campo_obligatorio" />
-                        
-                        <p:selectOneMenu id="paqueteSelectOne"
-                                         value="#{managerPTarifDTarifServiciosBean.dto.paqueteMKDTO.id}"
-                                         label="${msg['es.gossan.gosbilling.ra.manager_ptarif_dtarif_servicios.field.paquete']}"
-                                         styleClass="width_300_combo_force">
-                            <p:ajax listener="#{managerPTarifDTarifServiciosBean.handlePaqueteSelectOne}"
-                                    update=":formCU:servicioOpcionalSelectOne" />
-                            <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" />
-                            <f:selectItems value="#{managerPTarifDTarifServiciosBean.paquetes}" />
-                        </p:selectOneMenu>
-                        
-                        <h:outputLabel for="servicioOpcionalSelectOne"
-                                       value="#{msg['es.gossan.gosbilling.ra.manager_ptarif_dtarif_servicios.field.servicio_opcional']}" />
-                        
-                        <p:selectOneMenu id="servicioOpcionalSelectOne"
-                                         value="#{managerPTarifDTarifServiciosBean.dto.servicioMKDTO.id}"
-                                         label="${msg['es.gossan.gosbilling.ra.manager_ptarif_dtarif_servicios.field.servicio_opcional']}"
-                                         styleClass="width_300_combo_force">
-                            <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" />
-                            <f:selectItems value="#{managerPTarifDTarifServiciosBean.serviciosOpcionales}" />
-                        </p:selectOneMenu>
-                        
-                        <h:outputLabel for="planTarifarioSelectOne"
-                                       value="#{msg['es.gossan.gosbilling.ra.manager_ptarif_dtarif_servicios.field.plan_tarifario']}"
-                                       styleClass="campo_obligatorio" />
-                        
-                        <p:selectOneMenu id="planTarifarioSelectOne"
-                                         value="#{managerPTarifDTarifServiciosBean.dto.planTarifarioRADTO.codPlantarif}"
-                                         label="${msg['es.gossan.gosbilling.ra.manager_ptarif_dtarif_servicios.field.plan_tarifario']}"
-                                         styleClass="width_300_combo_force">
-                            <p:ajax listener="#{managerPTarifDTarifServiciosBean.handlePlanTarifarioSelectOne}"
-                                    update=":formCU:patronDescuentoSelectOne" />
-                            <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" />
-                            <f:selectItems value="#{managerPTarifDTarifServiciosBean.planesTarifarios}" />
-                        </p:selectOneMenu>
-                        
-                        <h:outputLabel for="patronDescuentoSelectOne"
-                                       value="#{msg['es.gossan.gosbilling.ra.manager_ptarif_dtarif_servicios.field.patron_descuento']}" />
-                        
-                        <p:selectOneMenu id="patronDescuentoSelectOne"
-                                         value="#{managerPTarifDTarifServiciosBean.dto.patronDescuentoMKRADTO.id}"
-                                         label="${msg['es.gossan.gosbilling.ra.manager_ptarif_dtarif_servicios.field.patron_descuento']}"
-                                         styleClass="width_300_combo_force">
-                            <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" />
-                            <f:selectItems value="#{managerPTarifDTarifServiciosBean.descuentosTarifarios}" />
-                        </p:selectOneMenu>
-                        
-                        <f:facet name="footer">
-                            <p:commandButton value="#{msg['es.gossan.core.generic.search.clean']}"
-                                             actionListener="#{managerPTarifDTarifServiciosBean.clean}"
-                                             icon="ui-icon-check"
-                                             process="@this"
-                                             update="panelFormCU"
-                                             immediate="true"/>
-                            <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}"
-                                             actionListener="#{managerPTarifDTarifServiciosBean.saveOrUpdate}"
-                                             icon="ui-icon-check"
-                                             update=":growl, :formList:dataTable, :formCU"
-                                             type="submit"
-                                             oncomplete="PF('listItem').filter();"
-                                             process="@form" />
-                        </f:facet>
-                    </p:panelGrid>
-                </h:form>
-            </div>
-            
-            <div style="clear: both; " class="separartor_20">
-                <h:form id="formList">
-
-                    <p:confirmDialog id="confirmDialog"
-                                     message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
-                                     header="${msg['es.gossan.core.generic.panel.confirmation.title']}"
-                                     severity="alert"
-                                     widgetVar="confirmation">
-                        <p:commandButton id="confirm"
-                                         value="${msg['es.gossan.core.generic.si']}"
-                                         update=":growl, :formList:dataTable, :formCU"
-                                         oncomplete="PF('listItem').filter(); PF('confirmation').hide()"
-                                         actionListener="#{managerPTarifDTarifServiciosBean.delete}"
-                                         process="@form" />
-                        <p:commandButton id="decline"
-                                         value="${msg['es.gossan.core.generic.no']}"
-                                         onclick="PF('confirmation').hide()"
-                                         type="button" />
-                    </p:confirmDialog>
-
-                    <p:dataTable id="dataTable" 
-                                 var="item"
-                                 value="#{managerPTarifDTarifServiciosBean.list}"
-                                 widgetVar="listItem"
-                                 emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"
-                                 paginator="true"
-                                 rows="10"
-                                 paginatorPosition="bottom"
-                                 paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
-                                 currentPageReportTemplate="{currentPage}/{totalPages}"
-                                 rowsPerPageTemplate="5,10,15"
-                                 selection="#{managerPTarifDTarifServiciosBean.selected}" 
-                                 selectionMode="single"
-                                 rowKey="#{item.id}"
-                                 filteredValue="#{managerPTarifDTarifServiciosBean.filteredValue}">
-
-                        <p:column id="paqueteTxt"
-                                  filterBy="#{item.paqueteMKDTO.name}"
-                                  headerText="#{msg['es.gossan.gosbilling.ra.manager_ptarif_dtarif_servicios.field.paquete']}"
-                                  filterMatchMode="contains"
-                                  filterStyleClass="width_txt_filter">
-                            <h:outputText value="#{item.paqueteMKDTO.name}" />
-                        </p:column>
-                        
-                        <p:column id="servicioTxt"
-                                  filterBy="#{item.servicioMKDTO.name}"
-                                  headerText="#{msg['es.gossan.gosbilling.ra.manager_ptarif_dtarif_servicios.field.servicio_opcional']}"
-                                  filterMatchMode="contains"
-                                  filterStyleClass="width_txt_filter">
-                            <h:outputText value="#{item.servicioMKDTO.name}" />
-                        </p:column>
-                        
-                        <p:column id="planTarifrioTxt"
-                                  filterBy="#{item.planTarifarioRADTO.name}"
-                                  headerText="#{msg['es.gossan.gosbilling.ra.manager_ptarif_dtarif_servicios.field.plan_tarifario']}"
-                                  filterMatchMode="contains"
-                                  filterStyleClass="width_txt_filter">
-                            <h:outputText value="#{item.planTarifarioRADTO.name}" />
-                        </p:column>
-                        
-                        <p:column id="patronDescuentoTxt"
-                                  filterBy="#{item.patronDescuentoMKRADTO.name}"
-                                  headerText="#{msg['es.gossan.gosbilling.ra.manager_ptarif_dtarif_servicios.field.patron_descuento']}"
-                                  filterMatchMode="contains"
-                                  filterStyleClass="width_txt_filter">
-                            <h:outputText value="#{item.patronDescuentoMKRADTO.name}" />
-                        </p:column>
-                    </p:dataTable>
-                    
-                    <p:contextMenu for="dataTable" >
-                        <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.modify']}"
-                                    icon="ui-icon-pencil"
-                                    actionListener="#{managerPTarifDTarifServiciosBean.prepareModify}"
-                                    update=":formCU" />
-                        <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.delete']}"
-                                    icon="ui-icon-trash"
-                                    onclick="PF('confirmation').show()" />
-                    </p:contextMenu>
-                    
-                </h:form>
-            </div>
-        </div>
-    </ui:define>
+<ui:composition template="../../layout/template-view.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:sec="http://www.springframework.org/security/tags"
+                xmlns:p="http://primefaces.org/ui">
+	<!-- Contenido principal -->
+	<ui:define name="listado">
+		<div class="contenido_principal">
+			<h2>${msg['es.gossan.gosbilling.ra.manager_ptarif_dtarif_servicios.title']}</h2>
+			<div style="clear:both;">
+				<p>${msg['es.gossan.gosbilling.ra.manager_ptarif_dtarif_servicios.description']}</p>
+				<p:growl id="growl"
+				         showDetail="true"
+				         life="3000"
+				         showSummary="false"/>
+			</div>
+			<div style="clear:both;">
+				<h:form id="formCU">
+					<p:panelGrid columns="2"
+					             style="width: 100%;"
+					             id="panelFormCU">
+						<f:facet name="header">
+							<f:subview rendered="#{managerPTarifDTarifServiciosBean.mode}">
+								#{msg['es.gossan.core.generic.form.create']}
+							</f:subview>
+							<f:subview rendered="#{not managerPTarifDTarifServiciosBean.mode}">
+								#{msg['es.gossan.core.generic.form.update']}
+							</f:subview>
+						</f:facet>
+						<h:outputLabel for="paqueteSelectOne"
+						               value="#{msg['es.gossan.gosbilling.ra.manager_ptarif_dtarif_servicios.field.paquete']}"
+						               styleClass="campo_obligatorio"/>
+						<p:selectOneMenu id="paqueteSelectOne"
+						                 value="#{managerPTarifDTarifServiciosBean.dto.paqueteMKDTO.id}"
+						                 label="${msg['es.gossan.gosbilling.ra.manager_ptarif_dtarif_servicios.field.paquete']}"
+						                 styleClass="width_300_combo_force">
+							<p:ajax listener="#{managerPTarifDTarifServiciosBean.handlePaqueteSelectOne}"
+							        update=":formCU:servicioOpcionalSelectOne"/>
+							<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"/>
+							<f:selectItems value="#{managerPTarifDTarifServiciosBean.paquetes}"/>
+						</p:selectOneMenu>
+						<h:outputLabel for="servicioOpcionalSelectOne"
+						               value="#{msg['es.gossan.gosbilling.ra.manager_ptarif_dtarif_servicios.field.servicio_opcional']}"/>
+						<p:selectOneMenu id="servicioOpcionalSelectOne"
+						                 value="#{managerPTarifDTarifServiciosBean.dto.servicioMKDTO.id}"
+						                 label="${msg['es.gossan.gosbilling.ra.manager_ptarif_dtarif_servicios.field.servicio_opcional']}"
+						                 styleClass="width_300_combo_force">
+							<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"/>
+							<f:selectItems value="#{managerPTarifDTarifServiciosBean.serviciosOpcionales}"/>
+						</p:selectOneMenu>
+						<h:outputLabel for="planTarifarioSelectOne"
+						               value="#{msg['es.gossan.gosbilling.ra.manager_ptarif_dtarif_servicios.field.plan_tarifario']}"
+						               styleClass="campo_obligatorio"/>
+						<p:selectOneMenu id="planTarifarioSelectOne"
+						                 value="#{managerPTarifDTarifServiciosBean.dto.planTarifarioRADTO.codPlantarif}"
+						                 label="${msg['es.gossan.gosbilling.ra.manager_ptarif_dtarif_servicios.field.plan_tarifario']}"
+						                 styleClass="width_300_combo_force">
+							<p:ajax listener="#{managerPTarifDTarifServiciosBean.handlePlanTarifarioSelectOne}"
+							        update=":formCU:patronDescuentoSelectOne"/>
+							<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"/>
+							<f:selectItems value="#{managerPTarifDTarifServiciosBean.planesTarifarios}"/>
+						</p:selectOneMenu>
+						<h:outputLabel for="patronDescuentoSelectOne"
+						               value="#{msg['es.gossan.gosbilling.ra.manager_ptarif_dtarif_servicios.field.patron_descuento']}"/>
+						<p:selectOneMenu id="patronDescuentoSelectOne"
+						                 value="#{managerPTarifDTarifServiciosBean.dto.patronDescuentoMKRADTO.id}"
+						                 label="${msg['es.gossan.gosbilling.ra.manager_ptarif_dtarif_servicios.field.patron_descuento']}"
+						                 styleClass="width_300_combo_force">
+							<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"/>
+							<f:selectItems value="#{managerPTarifDTarifServiciosBean.descuentosTarifarios}"/>
+						</p:selectOneMenu>
+						<f:facet name="footer">
+							<p:commandButton value="#{msg['es.gossan.core.generic.search.clean']}"
+							                 actionListener="#{managerPTarifDTarifServiciosBean.clean}"
+							                 icon="ui-icon-check"
+							                 process="@this"
+							                 update="panelFormCU"
+							                 immediate="true"/>
+							<p:commandButton value="#{msg['es.gossan.core.generic.button.save']}"
+							                 actionListener="#{managerPTarifDTarifServiciosBean.saveOrUpdate}"
+							                 icon="ui-icon-check"
+							                 update=":growl, :formList:dataTable, :formCU"
+							                 type="submit"
+							                 oncomplete="PF('listItem').filter();"
+							                 process="@form"/>
+						</f:facet>
+					</p:panelGrid>
+				</h:form>
+			</div>
+			<div style="clear: both; "
+			     class="separartor_20">
+				<h:form id="formList">
+					<p:confirmDialog id="confirmDialog"
+					                 message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
+					                 header="${msg['es.gossan.core.generic.panel.confirmation.title']}"
+					                 severity="alert"
+					                 widgetVar="confirmation">
+						<p:commandButton id="confirm"
+						                 value="${msg['es.gossan.core.generic.si']}"
+						                 update=":growl, :formList:dataTable, :formCU"
+						                 oncomplete="PF('listItem').filter(); PF('confirmation').hide()"
+						                 actionListener="#{managerPTarifDTarifServiciosBean.delete}"
+						                 process="@form"/>
+						<p:commandButton id="decline"
+						                 value="${msg['es.gossan.core.generic.no']}"
+						                 onclick="PF('confirmation').hide()"
+						                 type="button"/>
+					</p:confirmDialog>
+					<p:dataTable id="dataTable"
+					             var="item"
+					             value="#{managerPTarifDTarifServiciosBean.list}"
+					             widgetVar="listItem"
+					             emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"
+					             paginator="true"
+					             rows="10"
+					             paginatorPosition="bottom"
+					             paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+					             currentPageReportTemplate="{currentPage}/{totalPages}"
+					             rowsPerPageTemplate="5,10,15"
+					             selection="#{managerPTarifDTarifServiciosBean.selected}"
+					             selectionMode="single"
+					             rowKey="#{item.id}"
+					             filteredValue="#{managerPTarifDTarifServiciosBean.filteredValue}">
+						<p:ajax event="filter" ignoreAutoUpdate="true" /> <!-- Evita que se oculte el growl al aplicar el filtro a la tabla -->
+						<p:column id="paqueteTxt"
+						          filterBy="#{item.paqueteMKDTO.name}"
+						          headerText="#{msg['es.gossan.gosbilling.ra.manager_ptarif_dtarif_servicios.field.paquete']}"
+						          filterMatchMode="contains"
+						          filterStyleClass="width_txt_filter">
+							<h:outputText value="#{item.paqueteMKDTO.name}"/>
+						</p:column>
+						<p:column id="servicioTxt"
+						          filterBy="#{item.servicioMKDTO.name}"
+						          headerText="#{msg['es.gossan.gosbilling.ra.manager_ptarif_dtarif_servicios.field.servicio_opcional']}"
+						          filterMatchMode="contains"
+						          filterStyleClass="width_txt_filter">
+							<h:outputText value="#{item.servicioMKDTO.name}"/>
+						</p:column>
+						<p:column id="planTarifrioTxt"
+						          filterBy="#{item.planTarifarioRADTO.name}"
+						          headerText="#{msg['es.gossan.gosbilling.ra.manager_ptarif_dtarif_servicios.field.plan_tarifario']}"
+						          filterMatchMode="contains"
+						          filterStyleClass="width_txt_filter">
+							<h:outputText value="#{item.planTarifarioRADTO.name}"/>
+						</p:column>
+						<p:column id="patronDescuentoTxt"
+						          filterBy="#{item.patronDescuentoMKRADTO.name}"
+						          headerText="#{msg['es.gossan.gosbilling.ra.manager_ptarif_dtarif_servicios.field.patron_descuento']}"
+						          filterMatchMode="contains"
+						          filterStyleClass="width_txt_filter">
+							<h:outputText value="#{item.patronDescuentoMKRADTO.name}"/>
+						</p:column>
+					</p:dataTable>
+					<p:contextMenu for="dataTable">
+						<p:menuitem value="${msg['es.gossan.gosbilling.manager.command.modify']}"
+						            icon="ui-icon-pencil"
+						            actionListener="#{managerPTarifDTarifServiciosBean.prepareModify}"
+						            update=":formCU"/>
+						<p:menuitem value="${msg['es.gossan.gosbilling.manager.command.delete']}"
+						            icon="ui-icon-trash"
+						            onclick="PF('confirmation').show()"/>
+					</p:contextMenu>
+				</h:form>
+			</div>
+		</div>
+	</ui:define>
 </ui:composition>

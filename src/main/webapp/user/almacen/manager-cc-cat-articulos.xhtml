@@ -1,84 +1,122 @@
-<ui:composition template="../../layout/template-view.xhtml" xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets"
-    xmlns:f="http://java.sun.com/jsf/core" xmlns:h="http://java.sun.com/jsf/html" xmlns:p="http://primefaces.org/ui">
-
-    <!-- Contenido principal -->
-    <ui:define name="centro">
-        <div class="contenido_principal">
-            <h2>${msg['es.gossan.gosbilling.cat.articulo.title']}</h2>
-            <p:growl id="growl" showDetail="true" life="9000" showSummary="false" />
-
-            <div style="float: left; width: 300px;">
-                <h:form id="formCU">
-                    <!-- formulraio de alta -->
-                    <p:panelGrid columns="2" style="float: left; width: 80%;" id="formCUCatArticulo">
-                        <f:facet name="header">
-                            <f:subview rendered="#{managerCATArticuloBean.mode}">
-                                #{msg['es.gossan.core.generic.form.create']} 
-                            </f:subview>
-                            <f:subview rendered="#{not managerCATArticuloBean.mode}">
-                                #{msg['es.gossan.core.generic.form.update']} 
-                            </f:subview>
-                        </f:facet>
-
-                        <h:outputLabel for="catName" value="#{msg['es.gossan.gosbilling.cat.articulo.field.name']}"  styleClass="campo_obligatorio" />
-                        <p:inputText id="catName" value="#{managerCATArticuloBean.dto.name}" required="true"
-                            label="#{msg['es.gossan.gosbilling.cat.articulo.field.name']}" maxlength="100" />
-
-                        <h:outputLabel for="cateOrder" value="#{msg['es.gossan.gosbilling.cat.articulo.field.orden']}" />
-                        <p:inputText id="cateOrder" value="#{managerCATArticuloBean.dto.indOrden}" maxlength="3" required="false"
-                            label="#{msg['es.gossan.gosbilling.cat.articulo.field.orden']}">
-                        </p:inputText>
-
-                        <f:facet name="footer">
-                            <h:inputHidden id="userid" value="#{managerCATArticuloBean.dto.id}" />
-                            <p:commandButton value="#{msg['es.gossan.core.generic.search.clean']}" actionListener="#{managerCATArticuloBean.clean}"
-                                icon="ui-icon-check" process="@this" update="formCUCatArticulo" immediate="true" />
-                            <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" actionListener="#{managerCATArticuloBean.saveOrUpdate}"
-                                icon="ui-icon-check" update=":growl, :formList:dataTable, :formCU" type="submit" oncomplete="PF('listItem').filter();" />
-                        </f:facet>
-                    </p:panelGrid>
-
-
-                </h:form>
-            </div>
-            <div style="float: right; width: 625px;">
-                <h:form id="formList">
-                    
-
-                    <p:confirmDialog id="confirmDialog" message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
-                        header="${msg['es.gossan.core.generic.panel.confirmation.title']}" severity="alert" widgetVar="confirmation">
-                        <p:commandButton id="confirm" value="${msg['es.gossan.core.generic.si']}" update="dataTable, :formCU, :growl, :messages" oncomplete="PF('listItem').filter(); PF('confirmation').hide()"
-                            actionListener="#{managerCATArticuloBean.delete}" />
-                        <p:commandButton id="decline" value="${msg['es.gossan.core.generic.no']}" onclick="PF('confirmation').hide()" type="button" />
-                    </p:confirmDialog>
-
-                    <p:dataTable id="dataTable" var="item" value="#{managerCATArticuloBean.list}" widgetVar="listItem"
-                        emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}" paginator="true" rows="10" paginatorPosition="bottom"
-                        paginatorTemplate="{CurrentPageReport}  {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
-                        currentPageReportTemplate="{currentPage}/{totalPages}" rowsPerPageTemplate="5,10,15" 
-                        selection="#{managerCATArticuloBean.selected}" selectionMode="single"
-                        rowKey="#{item.id}"
-                        filteredValue="#{managerCATArticuloBean.filteredValue}">
-
-                        <p:column id="nameItem" filterBy="#{item.name}" headerText="#{msg['es.gossan.gosbilling.cat.articulo.field.name']}"
-                            filterMatchMode="contains">
-                            <h:outputText value="#{item.name}" />
-                        </p:column>
-
-                        <p:column id="orderItem" filterBy="#{item.indOrden}" headerText="#{msg['es.gossan.gosbilling.cat.articulo.field.orden']}">
-                            <h:outputText value="#{item.indOrden}" />
-                        </p:column>
-                    </p:dataTable>
-                    <p:contextMenu for="dataTable">
-                        <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.modify']}" icon="ui-icon-pencil"
-                            actionListener="#{managerCATArticuloBean.prepareModify}" update=":formCU:formCUCatArticulo" />
-                        <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.delete']}" icon="ui-icon-trash" onclick="PF('confirmation').show()" />
-                    </p:contextMenu>
-                </h:form>
-            </div>
-        </div>
-    </ui:define>
-
+<ui:composition template="../../layout/template-view.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui">
+	<!-- Contenido principal -->
+	<ui:define name="centro">
+		<div class="contenido_principal">
+			<h2>${msg['es.gossan.gosbilling.cat.articulo.title']}</h2>
+			<p:growl id="growl"
+			         showDetail="true"
+			         life="9000"
+			         showSummary="false"/>
+			<div style="float: left; width: 300px;">
+				<h:form id="formCU">
+					<!-- formulraio de alta -->
+					<p:panelGrid columns="2"
+					             style="float: left; width: 80%;"
+					             id="formCUCatArticulo">
+						<f:facet name="header">
+							<f:subview rendered="#{managerCATArticuloBean.mode}">
+								#{msg['es.gossan.core.generic.form.create']} 
+							</f:subview>
+							<f:subview rendered="#{not managerCATArticuloBean.mode}">
+								#{msg['es.gossan.core.generic.form.update']} 
+							</f:subview>
+						</f:facet>
+						<h:outputLabel for="catName"
+						               value="#{msg['es.gossan.gosbilling.cat.articulo.field.name']}"
+						               styleClass="campo_obligatorio"/>
+						<p:inputText id="catName"
+						             value="#{managerCATArticuloBean.dto.name}"
+						             required="true"
+						             label="#{msg['es.gossan.gosbilling.cat.articulo.field.name']}"
+						             maxlength="100"/>
+						<h:outputLabel for="cateOrder"
+						               value="#{msg['es.gossan.gosbilling.cat.articulo.field.orden']}"/>
+						<p:inputText id="cateOrder"
+						             value="#{managerCATArticuloBean.dto.indOrden}"
+						             maxlength="3"
+						             required="false"
+						             label="#{msg['es.gossan.gosbilling.cat.articulo.field.orden']}">
+						</p:inputText>
+						<f:facet name="footer">
+							<h:inputHidden id="userid"
+							               value="#{managerCATArticuloBean.dto.id}"/>
+							<p:commandButton value="#{msg['es.gossan.core.generic.search.clean']}"
+							                 actionListener="#{managerCATArticuloBean.clean}"
+							                 icon="ui-icon-check"
+							                 process="@this"
+							                 update="formCUCatArticulo"
+							                 immediate="true"/>
+							<p:commandButton value="#{msg['es.gossan.core.generic.button.save']}"
+							                 actionListener="#{managerCATArticuloBean.saveOrUpdate}"
+							                 icon="ui-icon-check"
+							                 update=":growl, :formList:dataTable, :formCU"
+							                 type="submit"
+							                 oncomplete="PF('listItem').filter();"/>
+						</f:facet>
+					</p:panelGrid>
+				</h:form>
+			</div>
+			<div style="float: right; width: 625px;">
+				<h:form id="formList">
+					<p:confirmDialog id="confirmDialog"
+					                 message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
+					                 header="${msg['es.gossan.core.generic.panel.confirmation.title']}"
+					                 severity="alert"
+					                 widgetVar="confirmation">
+						<p:commandButton id="confirm"
+						                 value="${msg['es.gossan.core.generic.si']}"
+						                 update="dataTable, :formCU, :growl, :messages"
+						                 oncomplete="PF('listItem').filter(); PF('confirmation').hide()"
+						                 actionListener="#{managerCATArticuloBean.delete}"/>
+						<p:commandButton id="decline"
+						                 value="${msg['es.gossan.core.generic.no']}"
+						                 onclick="PF('confirmation').hide()"
+						                 type="button"/>
+					</p:confirmDialog>
+					<p:dataTable id="dataTable"
+					             var="item"
+					             value="#{managerCATArticuloBean.list}"
+					             widgetVar="listItem"
+					             emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"
+					             paginator="true"
+					             rows="10"
+					             paginatorPosition="bottom"
+					             paginatorTemplate="{CurrentPageReport}  {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+					             currentPageReportTemplate="{currentPage}/{totalPages}"
+					             rowsPerPageTemplate="5,10,15"
+					             selection="#{managerCATArticuloBean.selected}"
+					             selectionMode="single"
+					             rowKey="#{item.id}"
+					             filteredValue="#{managerCATArticuloBean.filteredValue}">
+						<p:ajax event="filter" ignoreAutoUpdate="true" /> <!-- Evita que se oculte el growl al aplicar el filtro a la tabla -->
+						<p:column id="nameItem"
+						          filterBy="#{item.name}"
+						          headerText="#{msg['es.gossan.gosbilling.cat.articulo.field.name']}"
+						          filterMatchMode="contains">
+							<h:outputText value="#{item.name}"/>
+						</p:column>
+						<p:column id="orderItem"
+						          filterBy="#{item.indOrden}"
+						          headerText="#{msg['es.gossan.gosbilling.cat.articulo.field.orden']}">
+							<h:outputText value="#{item.indOrden}"/>
+						</p:column>
+					</p:dataTable>
+					<p:contextMenu for="dataTable">
+						<p:menuitem value="${msg['es.gossan.gosbilling.manager.command.modify']}"
+						            icon="ui-icon-pencil"
+						            actionListener="#{managerCATArticuloBean.prepareModify}"
+						            update=":formCU:formCUCatArticulo"/>
+						<p:menuitem value="${msg['es.gossan.gosbilling.manager.command.delete']}"
+						            icon="ui-icon-trash"
+						            onclick="PF('confirmation').show()"/>
+					</p:contextMenu>
+				</h:form>
+			</div>
+		</div>
+	</ui:define>
 </ui:composition>
-
-

@@ -1,165 +1,209 @@
-<ui:composition template="../../layout/template-view.xhtml" xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets"
-    xmlns:f="http://java.sun.com/jsf/core" xmlns:h="http://java.sun.com/jsf/html" xmlns:p="http://primefaces.org/ui">
-
-    <!-- Contenido principal -->
-    <ui:define name="listado">
-        <div class="contenido_principal">
-            <h2>${msg['es.gossan.gosbilling.sp.notif.title']}</h2>
-            
-            <p:growl id="growl" showDetail="true" life="3000" showSummary="false" />
-
-            <div style="float: left; ">
-                <p>${msg['es.gossan.gosbilling.sp.notif.description']} ${msg['es.gossan.gosbilling.sp.notif.description.create']}
-                ${msg['es.gossan.gosbilling.sp.notif.description.modify']}</p>
-            </div>
-            <div style="clear: both ">
-            <h:form id="formCU">
-                    <!-- formulraio de alta -->
-                    <p:panelGrid columns="2" style="float: left; width: 100%;" id="panelFormCU">
-                        <f:facet name="header">
-                            <f:subview rendered="#{managerNotificacionesSP.mode}">
-                                #{msg['es.gossan.core.generic.form.create']} 
-                            </f:subview>
-                            <f:subview rendered="#{not managerNotificacionesSP.mode}">
-                                #{msg['es.gossan.core.generic.form.update']} 
-                            </f:subview>
-                        </f:facet>
-
-                        <h:outputLabel for="spNotifEstado" value="#{msg['es.gossan.gosbilling.sp.notif.field.state']}" />
-                        <p:selectOneMenu id="spNotifEstado" value="#{managerNotificacionesSP.dto.estado.id}"
-                            label="${msg['es.gossan.gosbilling.sp.notif.field.state']}" styleClass="width_270_combo_force">
-                            <f:selectItem
-                                itemLabel="${msg['es.gossan.core.generic.select.one']}" />
-                            <f:selectItems value="#{managerNotificacionesSP.spEstados}" />
-                        </p:selectOneMenu>
-                        
-                        <h:outputLabel for="spNotifTipo" value="#{msg['es.gossan.gosbilling.sp.notif.field.type']}" />
-                        <p:selectOneMenu id="spNotifTipo" value="#{managerNotificacionesSP.dto.tipo.id}"
-                            label="${msg['es.gossan.gosbilling.sp.notif.field.type']}" styleClass="width_270_combo_force">
-                            <f:selectItem
-                                itemLabel="${msg['es.gossan.core.generic.select.one']}" />
-                            <f:selectItems value="#{managerNotificacionesSP.spTipos}" />
-                        </p:selectOneMenu>
-                        
-                        <h:outputLabel for="spNotifTrab" value="#{msg['es.gossan.gosbilling.sp.notif.field.jobs']}" />
-                        <p:selectOneMenu id="spNotifTrab" value="#{managerNotificacionesSP.dto.trabajo.id}"
-                            label="${msg['es.gossan.gosbilling.sp.notif.field.jobs']}" styleClass="width_270_combo_force">
-                            <f:selectItem
-                                itemLabel="${msg['es.gossan.core.generic.select.one']}" />
-                            <f:selectItems value="#{managerNotificacionesSP.spTrabajos}" />
-                        </p:selectOneMenu>
-                        
-                        <h:outputLabel for="spNotifAsunto" value="#{msg['es.gossan.gosbilling.sp.notif.field.asunto']}" />
-                        <p:inputText id="spNotifAsunto" value="#{managerNotificacionesSP.dto.asunto}" 
-                            label="#{msg['es.gossan.gosbilling.sp.notif.field.asunto']}" maxlength="200" />
-                            
-                        <h:outputLabel for="spNotifPlantilla" value="#{msg['es.gossan.gosbilling.sp.notif.field.plantilla']}" />
-                        <p:inputText id="spNotifPlantilla" value="#{managerNotificacionesSP.dto.plantilla}" 
-                            label="#{msg['es.gossan.gosbilling.sp.notif.field.plantilla']}" maxlength="200" />
-                        
-                        <h:outputLabel for="spNotifInf" value="#{msg['es.gossan.gosbilling.sp.notif.field.report']}" />
-                        <p:selectOneMenu id="spNotifInf" value="#{managerNotificacionesSP.dto.informe.fichero}"
-                            label="${msg['es.gossan.gosbilling.sp.notif.field.report']}" styleClass="width_270_combo_force">
-                            <f:selectItem
-                                itemLabel="${msg['es.gossan.core.generic.select.one']}" />
-                            <f:selectItems value="#{managerNotificacionesSP.spInformes}" />
-                        </p:selectOneMenu>
-                        
-                        <h:outputLabel for="spNotifPage" value="#{msg['es.gossan.gosbilling.sp.notif.field.num_pag']}" />
-                        <p:inputText id="spNotifPage" value="#{managerNotificacionesSP.dto.numPag}" 
-                            label="#{msg['es.gossan.gosbilling.sp.notif.field.num_pag']}" maxlength="10" />
-                        
-                        <h:outputLabel for="spIndPersona" value="#{msg['es.gossan.gosbilling.sp.notif.field.notifCliente']}" />
-                        <p:selectBooleanButton id="spIndPersona" offLabel="${msg['es.gossan.core.generic.no']}" onLabel="${msg['es.gossan.core.generic.si']}"  
-                                        value="#{managerNotificacionesSP.dto.bindCliente}"/>
-
-                        <f:facet name="footer">
-                            <h:inputHidden id="userid" value="#{managerNotificacionesSP.dto.id}" />
-                            <p:commandButton value="#{msg['es.gossan.core.generic.search.clean']}" actionListener="#{managerNotificacionesSP.clean}"
-                                icon="ui-icon-check" process="@this" update="panelFormCU" immediate="true" />
-                            <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" actionListener="#{managerNotificacionesSP.saveOrUpdate}"
-                                icon="ui-icon-check" update=":growl, :formList:dataTable, :formCU" type="submit" process="@form" oncomplete="PF('listItem').filter();"/>
-                        </f:facet>
-                    </p:panelGrid>
-
-                </h:form> 
-            </div>
-            
-        </div>
-        
-        <div style="float: left; width:100%;" class="separartor_10">
-                <h:form id="formList">
-
-                    <p:confirmDialog id="confirmDialog" message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
-                        header="${msg['es.gossan.core.generic.panel.confirmation.title']}" severity="alert" widgetVar="confirmation">
-                        <p:commandButton id="confirm" value="${msg['es.gossan.core.generic.si']}" update=":growl, dataTable, :formCU" oncomplete="PF('listItem').filter(); PF('confirmation').hide()"
-                            actionListener="#{managerNotificacionesSP.delete}"  process="@form" />
-                        <p:commandButton id="decline" value="${msg['es.gossan.core.generic.no']}" onclick="PF('confirmation').hide()" type="button" />
-                    </p:confirmDialog>
-
-                    <p:dataTable id="dataTable" var="item" value="#{managerNotificacionesSP.list}" widgetVar="listItem"
-                        emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}" paginator="true" rows="10" paginatorPosition="bottom"
-                        paginatorTemplate="{CurrentPageReport}  {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
-                        currentPageReportTemplate="{currentPage}/{totalPages}" rowsPerPageTemplate="5,10,15" selection="#{managerNotificacionesSP.selected}" selectionMode="single"
-                        rowKey="#{item.id}" filteredValue="#{managerNotificacionesSP.filterValue}">
-
-                         <p:column id="estadoItem" filterBy="#{item.estado.name}" 
-                            headerText="#{msg['es.gossan.gosbilling.sp.notif.field.state']}"
-                            filterMatchMode="contains">
-                            <h:outputText value="#{item.estado.name}" />
-                        </p:column>
-                        
-                        <p:column id="tipoItem" filterBy="#{item.tipo.name}" 
-                            headerText="#{msg['es.gossan.gosbilling.sp.notif.field.type']}"
-                            filterMatchMode="contains">
-                            <h:outputText value="#{item.tipo.name}" />
-                        </p:column>
-                        
-                        <p:column id="trabajoItem" filterBy="#{item.trabajo.name}" 
-                            headerText="#{msg['es.gossan.gosbilling.sp.notif.field.jobs']}"
-                            filterMatchMode="contains">
-                            <h:outputText value="#{item.trabajo.name}" />
-                        </p:column>
-                        
-                        <p:column id="asuntoItem" filterBy="#{item.asunto}" 
-                            headerText="#{msg['es.gossan.gosbilling.sp.notif.field.asunto']}"
-                            filterMatchMode="contains">
-                            <h:outputText value="#{item.asunto}" />
-                        </p:column>
-                        
-                        <p:column id="plantillaItem" filterBy="#{item.plantilla}" 
-                            headerText="#{msg['es.gossan.gosbilling.sp.notif.field.plantilla']}"
-                            filterMatchMode="contains">
-                            <h:outputText value="#{item.plantilla}" />
-                        </p:column>
-                        
-                        <!--  sólo podemos buscar por una posibilidad descripción o fichero, actualemnte busca por descripción. ¿xq? Puede variar respecto a la fila por tanto no es viable la busqueda -->
-                        <p:column id="informesItem" filterBy="#{item.informe.description}" 
-                            headerText="#{msg['es.gossan.gosbilling.sp.notif.field.report']}"
-                            filterMatchMode="contains">
-                            <f:subview rendered="#{not empty item.informe.description}">
-                                <h:outputText value="#{item.informe.description}" />
-                            </f:subview>
-                            <f:subview rendered="#{empty item.informe.description}">
-                                <h:outputText value="#{item.informe.fichero}" />
-                            </f:subview>
-                        </p:column>
-                        
-                        <p:column id="pageItem" filterBy="#{item.numPag}" 
-                            headerText="#{msg['es.gossan.gosbilling.sp.notif.field.num_pag']}"
-                            filterMatchMode="contains">
-                            <h:outputText value="#{item.numPag}" />
-                        </p:column>
-                        
-                    </p:dataTable>
-                    
-                    <p:contextMenu for="dataTable">
-                        <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.modify']}" icon="ui-icon-pencil"
-                            actionListener="#{managerNotificacionesSP.prepareModify}" update=":formCU:panelFormCU" />
-                        <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.delete']}" icon="ui-icon-trash" onclick="PF('confirmation').show()" />
-                    </p:contextMenu>
-                </h:form>
-            </div>
-    </ui:define>
-
+<ui:composition template="../../layout/template-view.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui">
+	<!-- Contenido principal -->
+	<ui:define name="listado">
+		<div class="contenido_principal">
+			<h2>${msg['es.gossan.gosbilling.sp.notif.title']}</h2>
+			<p:growl id="growl"
+			         showDetail="true"
+			         life="3000"
+			         showSummary="false"/>
+			<div style="float: left; ">
+				<p>${msg['es.gossan.gosbilling.sp.notif.description']} ${msg['es.gossan.gosbilling.sp.notif.description.create']} ${msg['es.gossan.gosbilling.sp.notif.description.modify']}</p>
+			</div>
+			<div style="clear: both ">
+				<h:form id="formCU">
+					<!-- formulraio de alta -->
+					<p:panelGrid columns="2"
+					             style="float: left; width: 100%;"
+					             id="panelFormCU">
+						<f:facet name="header">
+							<f:subview rendered="#{managerNotificacionesSP.mode}">
+								#{msg['es.gossan.core.generic.form.create']} 
+							</f:subview>
+							<f:subview rendered="#{not managerNotificacionesSP.mode}">
+								#{msg['es.gossan.core.generic.form.update']} 
+							</f:subview>
+						</f:facet>
+						<h:outputLabel for="spNotifEstado"
+						               value="#{msg['es.gossan.gosbilling.sp.notif.field.state']}"/>
+						<p:selectOneMenu id="spNotifEstado"
+						                 value="#{managerNotificacionesSP.dto.estado.id}"
+						                 label="${msg['es.gossan.gosbilling.sp.notif.field.state']}"
+						                 styleClass="width_270_combo_force">
+							<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"/>
+							<f:selectItems value="#{managerNotificacionesSP.spEstados}"/>
+						</p:selectOneMenu>
+						<h:outputLabel for="spNotifTipo"
+						               value="#{msg['es.gossan.gosbilling.sp.notif.field.type']}"/>
+						<p:selectOneMenu id="spNotifTipo"
+						                 value="#{managerNotificacionesSP.dto.tipo.id}"
+						                 label="${msg['es.gossan.gosbilling.sp.notif.field.type']}"
+						                 styleClass="width_270_combo_force">
+							<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"/>
+							<f:selectItems value="#{managerNotificacionesSP.spTipos}"/>
+						</p:selectOneMenu>
+						<h:outputLabel for="spNotifTrab"
+						               value="#{msg['es.gossan.gosbilling.sp.notif.field.jobs']}"/>
+						<p:selectOneMenu id="spNotifTrab"
+						                 value="#{managerNotificacionesSP.dto.trabajo.id}"
+						                 label="${msg['es.gossan.gosbilling.sp.notif.field.jobs']}"
+						                 styleClass="width_270_combo_force">
+							<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"/>
+							<f:selectItems value="#{managerNotificacionesSP.spTrabajos}"/>
+						</p:selectOneMenu>
+						<h:outputLabel for="spNotifAsunto"
+						               value="#{msg['es.gossan.gosbilling.sp.notif.field.asunto']}"/>
+						<p:inputText id="spNotifAsunto"
+						             value="#{managerNotificacionesSP.dto.asunto}"
+						             label="#{msg['es.gossan.gosbilling.sp.notif.field.asunto']}"
+						             maxlength="200"/>
+						<h:outputLabel for="spNotifPlantilla"
+						               value="#{msg['es.gossan.gosbilling.sp.notif.field.plantilla']}"/>
+						<p:inputText id="spNotifPlantilla"
+						             value="#{managerNotificacionesSP.dto.plantilla}"
+						             label="#{msg['es.gossan.gosbilling.sp.notif.field.plantilla']}"
+						             maxlength="200"/>
+						<h:outputLabel for="spNotifInf"
+						               value="#{msg['es.gossan.gosbilling.sp.notif.field.report']}"/>
+						<p:selectOneMenu id="spNotifInf"
+						                 value="#{managerNotificacionesSP.dto.informe.fichero}"
+						                 label="${msg['es.gossan.gosbilling.sp.notif.field.report']}"
+						                 styleClass="width_270_combo_force">
+							<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"/>
+							<f:selectItems value="#{managerNotificacionesSP.spInformes}"/>
+						</p:selectOneMenu>
+						<h:outputLabel for="spNotifPage"
+						               value="#{msg['es.gossan.gosbilling.sp.notif.field.num_pag']}"/>
+						<p:inputText id="spNotifPage"
+						             value="#{managerNotificacionesSP.dto.numPag}"
+						             label="#{msg['es.gossan.gosbilling.sp.notif.field.num_pag']}"
+						             maxlength="10"/>
+						<h:outputLabel for="spIndPersona"
+						               value="#{msg['es.gossan.gosbilling.sp.notif.field.notifCliente']}"/>
+						<p:selectBooleanButton id="spIndPersona"
+						                       offLabel="${msg['es.gossan.core.generic.no']}"
+						                       onLabel="${msg['es.gossan.core.generic.si']}"
+						                       value="#{managerNotificacionesSP.dto.bindCliente}"/>
+						<f:facet name="footer">
+							<h:inputHidden id="userid"
+							               value="#{managerNotificacionesSP.dto.id}"/>
+							<p:commandButton value="#{msg['es.gossan.core.generic.search.clean']}"
+							                 actionListener="#{managerNotificacionesSP.clean}"
+							                 icon="ui-icon-check"
+							                 process="@this"
+							                 update="panelFormCU"
+							                 immediate="true"/>
+							<p:commandButton value="#{msg['es.gossan.core.generic.button.save']}"
+							                 actionListener="#{managerNotificacionesSP.saveOrUpdate}"
+							                 icon="ui-icon-check"
+							                 update=":growl, :formList:dataTable, :formCU"
+							                 type="submit"
+							                 process="@form"
+							                 oncomplete="PF('listItem').filter();"/>
+						</f:facet>
+					</p:panelGrid>
+				</h:form>
+			</div>
+		</div>
+		<div style="float: left; width:100%;"
+		     class="separartor_10">
+			<h:form id="formList">
+				<p:confirmDialog id="confirmDialog"
+				                 message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
+				                 header="${msg['es.gossan.core.generic.panel.confirmation.title']}"
+				                 severity="alert"
+				                 widgetVar="confirmation">
+					<p:commandButton id="confirm"
+					                 value="${msg['es.gossan.core.generic.si']}"
+					                 update=":growl, dataTable, :formCU"
+					                 oncomplete="PF('listItem').filter(); PF('confirmation').hide()"
+					                 actionListener="#{managerNotificacionesSP.delete}"
+					                 process="@form"/>
+					<p:commandButton id="decline"
+					                 value="${msg['es.gossan.core.generic.no']}"
+					                 onclick="PF('confirmation').hide()"
+					                 type="button"/>
+				</p:confirmDialog>
+				<p:dataTable id="dataTable"
+				             var="item"
+				             value="#{managerNotificacionesSP.list}"
+				             widgetVar="listItem"
+				             emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"
+				             paginator="true"
+				             rows="10"
+				             paginatorPosition="bottom"
+				             paginatorTemplate="{CurrentPageReport}  {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+				             currentPageReportTemplate="{currentPage}/{totalPages}"
+				             rowsPerPageTemplate="5,10,15"
+				             selection="#{managerNotificacionesSP.selected}"
+				             selectionMode="single"
+				             rowKey="#{item.id}"
+				             filteredValue="#{managerNotificacionesSP.filterValue}">
+					<p:ajax event="filter" ignoreAutoUpdate="true" /> <!-- Evita que se oculte el growl al aplicar el filtro a la tabla -->
+					<p:column id="estadoItem"
+					          filterBy="#{item.estado.name}"
+					          headerText="#{msg['es.gossan.gosbilling.sp.notif.field.state']}"
+					          filterMatchMode="contains">
+						<h:outputText value="#{item.estado.name}"/>
+					</p:column>
+					<p:column id="tipoItem"
+					          filterBy="#{item.tipo.name}"
+					          headerText="#{msg['es.gossan.gosbilling.sp.notif.field.type']}"
+					          filterMatchMode="contains">
+						<h:outputText value="#{item.tipo.name}"/>
+					</p:column>
+					<p:column id="trabajoItem"
+					          filterBy="#{item.trabajo.name}"
+					          headerText="#{msg['es.gossan.gosbilling.sp.notif.field.jobs']}"
+					          filterMatchMode="contains">
+						<h:outputText value="#{item.trabajo.name}"/>
+					</p:column>
+					<p:column id="asuntoItem"
+					          filterBy="#{item.asunto}"
+					          headerText="#{msg['es.gossan.gosbilling.sp.notif.field.asunto']}"
+					          filterMatchMode="contains">
+						<h:outputText value="#{item.asunto}"/>
+					</p:column>
+					<p:column id="plantillaItem"
+					          filterBy="#{item.plantilla}"
+					          headerText="#{msg['es.gossan.gosbilling.sp.notif.field.plantilla']}"
+					          filterMatchMode="contains">
+						<h:outputText value="#{item.plantilla}"/>
+					</p:column>
+					<!--  sólo podemos buscar por una posibilidad descripción o fichero, actualemnte busca por descripción. ¿xq? Puede variar respecto a la fila por tanto no es viable la busqueda -->
+					<p:column id="informesItem"
+					          filterBy="#{item.informe.description}"
+					          headerText="#{msg['es.gossan.gosbilling.sp.notif.field.report']}"
+					          filterMatchMode="contains">
+						<f:subview rendered="#{not empty item.informe.description}">
+							<h:outputText value="#{item.informe.description}"/>
+						</f:subview>
+						<f:subview rendered="#{empty item.informe.description}">
+							<h:outputText value="#{item.informe.fichero}"/>
+						</f:subview>
+					</p:column>
+					<p:column id="pageItem"
+					          filterBy="#{item.numPag}"
+					          headerText="#{msg['es.gossan.gosbilling.sp.notif.field.num_pag']}"
+					          filterMatchMode="contains">
+						<h:outputText value="#{item.numPag}"/>
+					</p:column>
+				</p:dataTable>
+				<p:contextMenu for="dataTable">
+					<p:menuitem value="${msg['es.gossan.gosbilling.manager.command.modify']}"
+					            icon="ui-icon-pencil"
+					            actionListener="#{managerNotificacionesSP.prepareModify}"
+					            update=":formCU:panelFormCU"/>
+					<p:menuitem value="${msg['es.gossan.gosbilling.manager.command.delete']}"
+					            icon="ui-icon-trash"
+					            onclick="PF('confirmation').show()"/>
+				</p:contextMenu>
+			</h:form>
+		</div>
+	</ui:define>
 </ui:composition>

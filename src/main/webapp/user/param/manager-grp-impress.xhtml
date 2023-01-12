@@ -1,88 +1,123 @@
-<ui:composition template="../../layout/template-view.xhtml" xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets"
-    xmlns:f="http://java.sun.com/jsf/core" xmlns:h="http://java.sun.com/jsf/html" xmlns:p="http://primefaces.org/ui">
-
-    <!-- Contenido principal -->
-    <ui:define name="centro">
-        <div class="contenido_principal">
-            <h2>${msg['es.gossan.gosbilling.grp.impresion.title']} ${GRUPO_IMPRESION_TAG}</h2>
-            <p>${msg['es.gossan.gosbilling.grp.impresion.description']} ${GRUPO_IMPRESION_TAG}. ${msg['es.gossan.gosbilling.grp.impresion.description.create']}
-                ${msg['es.gossan.gosbilling.grp.impresion.description.modify']}</p>
-            <p:growl id="growl" showDetail="true" life="3000" showSummary="false" />
-
-            <div style="float: left; width: 300px;">
-                <h:form id="formCU">
-                    <!-- formulraio de alta -->
-                    <p:panelGrid columns="2" style="float: left; width: 80%;" id="panelFormCU">
-                        <f:facet name="header">
-                            <f:subview rendered="#{managerGRPImpresion.mode}">
-                                #{msg['es.gossan.core.generic.form.create']} 
-                            </f:subview>
-                            <f:subview rendered="#{not managerGRPImpresion.mode}">
-                                #{msg['es.gossan.core.generic.form.update']} 
-                            </f:subview>
-                        </f:facet>
-
-                        <h:outputLabel for="impresionName" value="${GRUPO_IMPRESION_TAG}"  styleClass="campo_obligatorio"  />
-                        <p:inputText id="impresionName" value="#{managerGRPImpresion.dto.name}" required="true"
-                            label="#{msg['es.gossan.gosbilling.grp.impresion.field.name']}" maxlength="100" />
-
-                        <h:outputLabel for="impresionOrder" value="#{msg['es.gossan.gosbilling.grp.impresion.field.default']}" />
-                        <p:inputText id="impresionOrder" value="#{managerGRPImpresion.dto.order}" maxlength="3" required="false"
-                            label="#{msg['es.gossan.gosbilling.grp.impresion.field.default']}">
-                            <!-- f:validateLongRange minimum="1" maximum="999" / -->
-                        </p:inputText>
-                        
-                        <f:facet name="footer">
-                            <h:inputHidden id="userid" value="#{managerGRPImpresion.dto.id}" />
-                        
-                            <p:commandButton value="#{msg['es.gossan.core.generic.search.clean']}" actionListener="#{managerGRPImpresion.clean}"
-                                icon="ui-icon-check" process="@this" update="panelFormCU" immediate="true"/>
-                            <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" actionListener="#{managerGRPImpresion.saveOrUpdate}"
-                                icon="ui-icon-check" update=":growl, :formList:dataTable, :formCU" type="submit"  oncomplete="PF('listItem').filter();"/>
-                        </f:facet>
-                    </p:panelGrid>
-
-
-                </h:form>
-            </div>
-            <div style="float: right; width: 600px;">
-                <h:form id="formList">
-                    
-
-                    <p:confirmDialog id="confirmDialog" message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
-                        header="${msg['es.gossan.core.generic.panel.confirmation.title']}" severity="alert" widgetVar="confirmation">
-                        <p:commandButton id="confirm" value="${msg['es.gossan.core.generic.si']}" update="dataTable, :formCU" oncomplete="PF('listItem').filter(); PF('confirmation').hide()"
-                            actionListener="#{managerGRPImpresion.delete}" />
-                        <p:commandButton id="decline" value="${msg['es.gossan.core.generic.no']}" onclick="PF('confirmation').hide()" type="button" />
-                    </p:confirmDialog>
-
-                    <p:dataTable id="dataTable" var="item" value="#{managerGRPImpresion.list}" widgetVar="listItem"
-                        emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}" paginator="true" rows="10" paginatorPosition="bottom"
-                        paginatorTemplate="{CurrentPageReport}  {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
-                        currentPageReportTemplate="{currentPage}/{totalPages}" rowsPerPageTemplate="5,10,15" selection="#{managerGRPImpresion.selected}" selectionMode="single"
-                        rowKey="#{item.id}"
-                        filteredValue="#{managerGRPImpresion.filterValue}">
-
-                        <p:column id="nameItem" filterBy="#{item.name}" headerText="${GRUPO_IMPRESION_TAG}"
-                            filterMatchMode="contains">
-                            <h:outputText value="#{item.name}" />
-                        </p:column>
-
-                        <p:column id="orderItem" filterBy="#{item.order}" headerText="#{msg['es.gossan.gosbilling.grp.impresion.field.default']}">
-                            <h:outputText value="#{item.order}" />
-                        </p:column>
-                    </p:dataTable>
-                    
-                    <p:contextMenu for="dataTable">
-                        <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.modify']}" icon="ui-icon-pencil"
-                            actionListener="#{managerGRPImpresion.prepareModify}" update=":formCU:panelFormCU" />
-                        <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.delete']}" icon="ui-icon-trash" onclick="PF('confirmation').show()" />
-                    </p:contextMenu>
-                </h:form>
-            </div>
-        </div>
-    </ui:define>
-
+<ui:composition template="../../layout/template-view.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui">
+	<!-- Contenido principal -->
+	<ui:define name="centro">
+		<div class="contenido_principal">
+			<h2>${msg['es.gossan.gosbilling.grp.impresion.title']} ${GRUPO_IMPRESION_TAG}</h2>
+			<p>${msg['es.gossan.gosbilling.grp.impresion.description']} ${GRUPO_IMPRESION_TAG}. ${msg['es.gossan.gosbilling.grp.impresion.description.create']} ${msg['es.gossan.gosbilling.grp.impresion.description.modify']}</p>
+			<p:growl id="growl"
+			         showDetail="true"
+			         life="3000"
+			         showSummary="false"/>
+			<div style="float: left; width: 300px;">
+				<h:form id="formCU">
+					<!-- formulraio de alta -->
+					<p:panelGrid columns="2"
+					             style="float: left; width: 80%;"
+					             id="panelFormCU">
+						<f:facet name="header">
+							<f:subview rendered="#{managerGRPImpresion.mode}">
+								#{msg['es.gossan.core.generic.form.create']} 
+							</f:subview>
+							<f:subview rendered="#{not managerGRPImpresion.mode}">
+								#{msg['es.gossan.core.generic.form.update']} 
+							</f:subview>
+						</f:facet>
+						<h:outputLabel for="impresionName"
+						               value="${GRUPO_IMPRESION_TAG}"
+						               styleClass="campo_obligatorio"/>
+						<p:inputText id="impresionName"
+						             value="#{managerGRPImpresion.dto.name}"
+						             required="true"
+						             label="#{msg['es.gossan.gosbilling.grp.impresion.field.name']}"
+						             maxlength="100"/>
+						<h:outputLabel for="impresionOrder"
+						               value="#{msg['es.gossan.gosbilling.grp.impresion.field.default']}"/>
+						<p:inputText id="impresionOrder"
+						             value="#{managerGRPImpresion.dto.order}"
+						             maxlength="3"
+						             required="false"
+						             label="#{msg['es.gossan.gosbilling.grp.impresion.field.default']}">
+						</p:inputText>
+						<f:facet name="footer">
+							<h:inputHidden id="userid"
+							               value="#{managerGRPImpresion.dto.id}"/>
+							<p:commandButton value="#{msg['es.gossan.core.generic.search.clean']}"
+							                 actionListener="#{managerGRPImpresion.clean}"
+							                 icon="ui-icon-check"
+							                 process="@this"
+							                 update="panelFormCU"
+							                 immediate="true"/>
+							<p:commandButton value="#{msg['es.gossan.core.generic.button.save']}"
+							                 actionListener="#{managerGRPImpresion.saveOrUpdate}"
+							                 icon="ui-icon-check"
+							                 update=":growl, :formList:dataTable, :formCU"
+							                 type="submit"
+							                 oncomplete="PF('listItem').filter();"/>
+						</f:facet>
+					</p:panelGrid>
+				</h:form>
+			</div>
+			<div style="float: right; width: 600px;">
+				<h:form id="formList">
+					<p:confirmDialog id="confirmDialog"
+					                 message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
+					                 header="${msg['es.gossan.core.generic.panel.confirmation.title']}"
+					                 severity="alert"
+					                 widgetVar="confirmation">
+						<p:commandButton id="confirm"
+						                 value="${msg['es.gossan.core.generic.si']}"
+						                 update="dataTable, :formCU"
+						                 oncomplete="PF('listItem').filter(); PF('confirmation').hide()"
+						                 actionListener="#{managerGRPImpresion.delete}"/>
+						<p:commandButton id="decline"
+						                 value="${msg['es.gossan.core.generic.no']}"
+						                 onclick="PF('confirmation').hide()"
+						                 type="button"/>
+					</p:confirmDialog>
+					<p:dataTable id="dataTable"
+					             var="item"
+					             value="#{managerGRPImpresion.list}"
+					             widgetVar="listItem"
+					             emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"
+					             paginator="true"
+					             rows="10"
+					             paginatorPosition="bottom"
+					             paginatorTemplate="{CurrentPageReport}  {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+					             currentPageReportTemplate="{currentPage}/{totalPages}"
+					             rowsPerPageTemplate="5,10,15"
+					             selection="#{managerGRPImpresion.selected}"
+					             selectionMode="single"
+					             rowKey="#{item.id}"
+					             filteredValue="#{managerGRPImpresion.filterValue}">
+						<p:ajax event="filter" ignoreAutoUpdate="true" /> <!-- Evita que se oculte el growl al aplicar el filtro a la tabla -->
+						<p:column id="nameItem"
+						          filterBy="#{item.name}"
+						          headerText="${GRUPO_IMPRESION_TAG}"
+						          filterMatchMode="contains">
+							<h:outputText value="#{item.name}"/>
+						</p:column>
+						<p:column id="orderItem"
+						          filterBy="#{item.order}"
+						          headerText="#{msg['es.gossan.gosbilling.grp.impresion.field.default']}">
+							<h:outputText value="#{item.order}"/>
+						</p:column>
+					</p:dataTable>
+					<p:contextMenu for="dataTable">
+						<p:menuitem value="${msg['es.gossan.gosbilling.manager.command.modify']}"
+						            icon="ui-icon-pencil"
+						            actionListener="#{managerGRPImpresion.prepareModify}"
+						            update=":formCU:panelFormCU"/>
+						<p:menuitem value="${msg['es.gossan.gosbilling.manager.command.delete']}"
+						            icon="ui-icon-trash"
+						            onclick="PF('confirmation').show()"/>
+					</p:contextMenu>
+				</h:form>
+			</div>
+		</div>
+	</ui:define>
 </ui:composition>
-
-
