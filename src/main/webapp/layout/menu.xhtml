@@ -107,7 +107,7 @@
 					SUBMENÚ INTEGRACIONES
 				-->
 				<p:submenu label="${msg['es.gossan.menu.commercial.integraciones']}"
-				           rendered="#{sec:areAnyGranted('GESTION_SERVICIOS_GOLIX,GESTION_SERVICIOS_MASMOVIL,GESTION_SERVICIOS_MASMOVIL_CLIENTE_EXTERNO,GESTION_SERVICIOS_PTV_MOVIL,GESTION_SERVICIOS_PTV_FIJO,GESTION_SERVICIOS_PTV_FTTH')}">
+				           rendered="#{sec:areAnyGranted('GESTION_SERVICIOS_GOLIX,GESTION_SERVICIOS_MASMOVIL,GESTION_SERVICIOS_MASMOVIL_CLIENTE_EXTERNO,GESTION_SERVICIOS_PTV_MOVIL,GESTION_SERVICIOS_PTV_FIJO,GESTION_SERVICIOS_PTV_FTTH,GESTION_SERVICIOS_AIRE_TARIFAS')}">
 					<p:menuitem value="${msg['es.gossan.menu.commercial.servicio.golix']}"
 					            action="/user/provision/servicio-golix?faces-redirect=true"
 					            rendered="#{sec:areAllGranted('GESTION_SERVICIOS_GOLIX')}"/>
