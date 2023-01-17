@@ -75,6 +75,11 @@ public enum FinalParamGSEnum {
     CO_DIR_CONTABLE("CO_DIR_CONTABLE"),
 
     /**
+     * Directorio de generacion contable de facturas inmediatas y abonos
+     */
+    BI_DIR_CONTABLE_ACCOUNTING("BI_DIR_CONTABLE_ACCOUNTING"),
+
+    /**
      * PARAMETROS para recueperar posibles operaciones de la gestión de procesos.
      */
     PROCESO_GENERADOR_IMPRESION("ProcesoGeneradordeImpresion"),

@@ -18,9 +18,11 @@ import javax.faces.event.ActionEvent;
 import javax.faces.model.SelectItem;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.http.HttpResponse;
 import org.apache.log4j.Logger;
 
 import es.gossan.core.bean.BasicBean;
+import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.jsf.converter.DecimalNumberConverter;
@@ -53,6 +55,7 @@ import es.gossan.gosbilling.facturas.bi.dto.ConceptosBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.FacturaBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.FacturaConceptoBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.NumSerieBIDTO;
+import es.gossan.gosbilling.integracion.GosResourcesConn;
 import es.gossan.gosbilling.log.cc.business.ILogCCBusiness;
 import es.gossan.gosbilling.log.cc.business.LogCCBusiness;
 import es.gossan.gosbilling.param.cc.business.Constantes;
@@ -91,6 +94,7 @@ public class FacturaInmediata extends BasicBean {
     private ILogCCBusiness logCCBusiness;
     private ISSHBusiness sshBusiness;
     private IIVArticulosCCBusiness ivArticulosCCBusiness;
+    private GosResourcesConn gosResourcesConn;
     private List<NumSerieBIDTO> series = null;
 
     private BuscarConceptos buscarConceptos;
@@ -626,6 +630,8 @@ public class FacturaInmediata extends BasicBean {
 
                 facturaCreada = facturaBIBusiness.findById(facturaCreada);
 
+                pasoAContabilidad(facturaCreada);
+
                 if (facturaCreada.getTotPagar() < 0) {
                     mostrarAvisoFacturaNegativa = true;
                 } else {
@@ -692,6 +698,25 @@ public class FacturaInmediata extends BasicBean {
         }
 
         return outcome;
+    }
+
+    private void pasoAContabilidad(FacturaBIDTO facturaCreada) {
+        try {
+            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.BI_DIR_CONTABLE_ACCOUNTING);
+            if (param != null && !StringUtils.isBlank(param.getValor())) {
+                HttpResponse response = gosResourcesConn.pasoAContabilidad(null, null, null, null, null, null, facturaCreada.getNumFactura(), true);
+                GosResourcesConn.showContabilidadMessages(response);
+            }
+
+        } catch (BusinessException be) {
+            logger.error(be.getMessage(), be);
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(be.getMessage())));
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_INTERNO.getCode())));
+        }
     }
 
     private Boolean validarImporteNegativo(List<FacturaConceptoBIDTO> conceptos) throws BusinessException {
@@ -1150,6 +1175,14 @@ public class FacturaInmediata extends BasicBean {
 
     public void setNumSerieBIBusiness(INumSerieBIBusiness numSerieBIBusiness) {
         this.numSerieBIBusiness = numSerieBIBusiness;
+    }
+
+    public GosResourcesConn getGosResourcesConn() {
+        return gosResourcesConn;
+    }
+
+    public void setGosResourcesConn(GosResourcesConn gosResourcesConn) {
+        this.gosResourcesConn = gosResourcesConn;
     }
 
     public List<NumSerieBIDTO> getSeries() {

@@ -47,6 +47,7 @@ import es.gossan.gosbilling.facturas.bi.dto.CatImpositivaBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.ClientesBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.FacturaBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.FacturaConceptoBIDTO;
+import es.gossan.gosbilling.integracion.GosResourcesConn;
 import es.gossan.gosbilling.log.cc.business.ILogCCBusiness;
 import es.gossan.gosbilling.log.cc.business.LogCCBusiness;
 import es.gossan.gosbilling.log.cc.dto.LogCCDTO;
@@ -77,6 +78,7 @@ public class FacturaAbonoBean extends BasicBean {
     private IFacturaBIBusiness facturaBIBusiness;
     private IProcessBusiness processBusiness;
     private ILogCCBusiness logCCBusiness;
+    private GosResourcesConn gosResourcesConn;
 
     private DireccionCCDTO direccion;
 
@@ -277,7 +279,10 @@ public class FacturaAbonoBean extends BasicBean {
 
                 Long codeFact = processBusiness.enviarFacturas(pdto);
                 if (codeFact != null) {
-                    facturaBIBusiness.pasoACobrosAbono(new FacturaBIDTO(codeFact));
+                    FacturaBIDTO factdto = new FacturaBIDTO(codeFact);
+                    facturaBIBusiness.pasoACobrosAbono(factdto);
+
+                    pasoAContabilidad(factdto);
                 }
 
                 LogCCDTO logcc = new LogCCDTO();
@@ -304,6 +309,21 @@ public class FacturaAbonoBean extends BasicBean {
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
         }
         return outcome;
+    }
+
+    private void pasoAContabilidad(FacturaBIDTO factdto) {
+        ParamGSDTO param;
+        try {
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.BI_DIR_CONTABLE_ACCOUNTING);
+            if (param != null && !StringUtils.isBlank(param.getValor())) {
+                FacturaBIDTO facturaCreada = facturaBIBusiness.findById(factdto);
+                if (facturaCreada != null && !StringUtils.isBlank(facturaCreada.getNumFactura())) {
+                    gosResourcesConn.pasoAContabilidad(null, null, null, null, null, null, facturaCreada.getNumFactura(), true);
+                }
+            }
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+        }
     }
 
     private double importeYaAbonado(Long codConcepto) throws BusinessException, RuleException {
@@ -795,6 +815,14 @@ public class FacturaAbonoBean extends BasicBean {
 
     public void setSshBusiness(ISSHBusiness sshBusiness) {
         this.sshBusiness = sshBusiness;
+    }
+
+    public GosResourcesConn getGosResourcesConn() {
+        return gosResourcesConn;
+    }
+
+    public void setGosResourcesConn(GosResourcesConn gosResourcesConn) {
+        this.gosResourcesConn = gosResourcesConn;
     }
 
     /**

@@ -3,6 +3,10 @@
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
 
+	<!-- Gosresources -->
+    <bean id="gosResourcesConn" class="es.gossan.gosbilling.integracion.GosResourcesConn" init-method="init" scope="prototype">
+    	<property name="paramGSBusiness" ref="paramGSBusiness" />
+    </bean>
     
     <!-- alea -->
     <bean id="aleaBusiness" class="es.gossan.gosbilling.integration.alea.felix.business.AleaBusiness"  scope="prototype" init-method="init">

@@ -49,6 +49,7 @@ import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.core.utils.bean.CallBackAction;
 import es.gossan.gosbilling.facturas.bi.dto.FacturaBIDTO;
 import es.gossan.gosbilling.facturas.impresion.OrigenPeticionEnum;
+import es.gossan.gosbilling.integracion.GosResourcesConn;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
@@ -94,6 +95,7 @@ public class ProcesosSistemaBean extends BasicBean {
     private DeshacerAcciones deshacerAcciones;
     private IGenDebitoBusiness genDebitoBusiness;
     private IGenDebitoBusiness genDebitoStripeBusiness;
+    private GosResourcesConn gosResourcesConn;
 
     private Integer formaPagoSTRIPE = null;
 
@@ -1122,67 +1124,21 @@ public class ProcesosSistemaBean extends BasicBean {
      * @param identificador
      */
     private void pasoAContabilidad(boolean facturacion) {
-        String urlstring = ""; // GosSystemEnum.instance.value(GosSystemEnum.SERVICIOS_EXTERNOS);
-        // Create a method instance.
-        ParamGSDTO param = null;
-
         try {
 
-            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.SERVICIOS_EXTERNOS);
-            if (param != null) {
-                urlstring = param.getValor();
-                if (StringUtils.isBlank(urlstring)) {
-                    urlstring = GosSystemEnum.instance.value(GosSystemEnum.SERVICIOS_EXTERNOS);
-                }
-            }
+            HttpResponse response = gosResourcesConn.pasoAContabilidad( //
+                    pasoContabilidadClienteBean.getMail(), //
+                    pasoContabilidadClienteBean.getCliente(), //
+                    pasoContabilidadClienteBean.getClienteDesde(), //
+                    pasoContabilidadClienteBean.getClienteHasta(), //
+                    pasoContabilidadClienteBean.getCodPeriodo(), //
+                    pasoContabilidadClienteBean.getFichero(), //
+                    null, //
+                    facturacion //
+            );
 
-            if (GosPermisosEnum.tienePermiso(GosPermisosEnum.PROC_CONTABILIDAD_FACT_SIM)
-                    && !GosPermisosEnum.tienePermiso(GosPermisosEnum.PROC_CONTABILIDAD_FACT)) {
-                pasoContabilidadClienteBean.setSimulacion(true);
-            }
+            if (response != null) {
 
-            if (!StringUtils.isBlank(urlstring)) {
-                // indicador de operacion
-                if (facturacion) {
-                    urlstring += "&GetAccounting=true";
-                } else {
-                    urlstring += "&GetCOAccounting=true";
-                }
-
-                if (!StringUtils.isBlank(pasoContabilidadClienteBean.getMail())) {
-                    urlstring += "&MAIL=" + URLEncoder.encode(pasoContabilidadClienteBean.getMail(), "UTF-8");
-                }
-
-                if (pasoContabilidadClienteBean.getCliente() != null) {
-                    urlstring += "&CODCLIENTE=" + String.valueOf(pasoContabilidadClienteBean.getCliente());
-                }
-                if (pasoContabilidadClienteBean.getClienteDesde() != null) {
-                    urlstring += "&CODCLIENTEDESDE=" + String.valueOf(pasoContabilidadClienteBean.getClienteDesde());
-                }
-                if (pasoContabilidadClienteBean.getClienteHasta() != null) {
-                    urlstring += "&CODCLIENTEHASTA=" + String.valueOf(pasoContabilidadClienteBean.getClienteHasta());
-                }
-                if (pasoContabilidadClienteBean.getCodPeriodo() != null) {
-                    urlstring += "&PERIODO=" + String.valueOf(pasoContabilidadClienteBean.getCodPeriodo());
-                }
-                if (pasoContabilidadClienteBean.getFichero() != null) {
-                    urlstring += "&NAMEFICHERO=" + URLEncoder.encode(pasoContabilidadClienteBean.getFichero(), "UTF-8");
-                }
-                if (pasoContabilidadClienteBean.isSimulacion()) {
-                    urlstring += "&SIMULACION=1";
-                }
-
-                HttpPost method = new HttpPost(urlstring);
-                HttpContext context = new BasicHttpContext();
-                HttpClient client = null;
-
-                if (StringUtils.startsWithIgnoreCase(urlstring.trim(), "https")) {
-                    client = UtilsEnum.instance.createHTTPSSLClient();
-                } else {
-                    client = new DefaultHttpClient();
-                }
-
-                HttpResponse response = client.execute(method, context);
                 logger.info(response.getEntity().getContent());
 
                 if (response.getStatusLine() == null || response.getStatusLine().getStatusCode() != 200) {
@@ -1525,6 +1481,14 @@ public class ProcesosSistemaBean extends BasicBean {
 
     public void setGenDebitoStripeBusiness(IGenDebitoBusiness genDebitoStripeBusiness) {
         this.genDebitoStripeBusiness = genDebitoStripeBusiness;
+    }
+
+    public GosResourcesConn getGosResourcesConn() {
+        return gosResourcesConn;
+    }
+
+    public void setGosResourcesConn(GosResourcesConn gosResourcesConn) {
+        this.gosResourcesConn = gosResourcesConn;
     }
 
 }

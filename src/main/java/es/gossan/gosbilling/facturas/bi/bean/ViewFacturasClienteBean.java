@@ -54,6 +54,7 @@ import es.gossan.gosbilling.facturas.bi.dto.FacturaConceptoBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.PeriodosBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.ViewFacturaBIDTO;
 import es.gossan.gosbilling.facturas.impresion.OrigenPeticionEnum;
+import es.gossan.gosbilling.integracion.GosResourcesConn;
 import es.gossan.gosbilling.log.cc.business.LogCCBusiness;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
@@ -91,6 +92,7 @@ public class ViewFacturasClienteBean extends BasicBean {
 
     private IReportingBusiness reportingBusiness;
     private IConfigMailBusiness configMailBusiness;
+    private GosResourcesConn gosResourcesConn;
 
     // NEGOCIO
     private ISSHBusiness sshBusiness;
@@ -769,6 +771,8 @@ public class ViewFacturasClienteBean extends BasicBean {
                         facturaBIBusiness.delete(f);
                         list = viewFacturaBIBusiness.findFacturasByCliente(new ViewFacturaBIDTO().setCodClienteObject(cliente.getId()));
                         selected = null;
+
+                        pasoAContabilidad(new FacturaBIDTO(numf));
                     } else {
                         FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                                 UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_FACTURA_ERROR_PASAR_FI)));
@@ -789,6 +793,27 @@ public class ViewFacturasClienteBean extends BasicBean {
         }
 
         outcome = null;
+    }
+
+    private void pasoAContabilidad(FacturaBIDTO factdto) {
+        ParamGSDTO param;
+        try {
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.BI_DIR_CONTABLE_ACCOUNTING);
+            if (param != null && !StringUtils.isBlank(param.getValor())) {
+                FacturaBIDTO facturaCreada = facturaBIBusiness.findById(factdto);
+                if (facturaCreada != null && !StringUtils.isBlank(facturaCreada.getNumFactura())) {
+                    gosResourcesConn.pasoAContabilidad(null, null, null, null, null, null, facturaCreada.getNumFactura(), true);
+                }
+            }
+        } catch (BusinessException be) {
+            logger.error(be.getMessage(), be);
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(be.getMessage())));
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_INTERNO.getCode())));
+        }
     }
 
     public void generarFacturaSimulada(ActionEvent evt) {
@@ -1275,6 +1300,14 @@ public class ViewFacturasClienteBean extends BasicBean {
 
     public void setConfigMailBusiness(IConfigMailBusiness configMailBusiness) {
         this.configMailBusiness = configMailBusiness;
+    }
+
+    public GosResourcesConn getGosResourcesConn() {
+        return gosResourcesConn;
+    }
+
+    public void setGosResourcesConn(GosResourcesConn gosResourcesConn) {
+        this.gosResourcesConn = gosResourcesConn;
     }
 
     public Date getFecEmision() {
