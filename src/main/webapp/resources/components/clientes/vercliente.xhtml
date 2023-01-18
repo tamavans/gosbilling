@@ -710,14 +710,31 @@
 							<!--
 								SECCIÓN INTEGRACIONES 
 							 -->
-							<p:separator rendered="#{sec:areAnyGranted('ALEA_FELIX, AIRENETWORK, AIRE_FIJO, MASMOVIL, SAGE, CENTINELA, CALIX, KRILL') }"/>
+							<p:separator rendered="#{   (    sec:areAllGranted('ALEA_FELIX') 
+							                             and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') )
+							                             and cc.attrs.bean.activeFelix)
+							                         or (    (   (    sec:areAllGranted('AIRENETWORK')
+							                                      and cc.attrs.aireActive)
+							                                  or sec:areAllGranted('AIRE_FIJO'))
+							                             and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ))
+							                         or (    sec:areAllGranted('MASMOVIL')
+							                             and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') )
+							                             and cc.attrs.mmActive )
+							                         or (    sec:areAllGranted('SAGE')
+							                             and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') )
+							                             and cc.attrs.sageActivo )
+							                         or (sec:areAllGranted('CENTINELA') and cc.attrs.centinelaActivo)
+							                         or sec:areAllGranted('CALIX')
+							                         or sec:areAllGranted('KRILL') }"/>
 							<!--
 								FELIX
 							-->
 							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.felix']}"
 							            action="#{cc.attrs.action}"
 							            actionListener="#{cc.attrs.actionListener}"
-							            rendered="#{sec:areAllGranted('ALEA_FELIX')  and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) and cc.attrs.bean.activeFelix}">
+							            rendered="#{    sec:areAllGranted('ALEA_FELIX') 
+							                        and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') )
+							                        and cc.attrs.bean.activeFelix }">
 								<f:attribute name="doAction"
 								             value="ALEA_FELIX"/>
 							</p:menuitem>

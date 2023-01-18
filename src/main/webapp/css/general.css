@@ -382,7 +382,7 @@ h2.tituloInformativo {
 
 /* ######################### MENÚS ############################ */
 .ui-tieredmenu{
-	width: auto !important;
+	width: 250px !important;
 }
 
 ul.ui-menu-child{
