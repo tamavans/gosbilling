@@ -355,6 +355,7 @@
             <artifactId>golix-client</artifactId>
             <version>1.0.0</version>
         </dependency>
+        
          
         <dependency>
             <groupId>es.gossan.it</groupId>
@@ -385,6 +386,12 @@
             <groupId>es.gossan.it</groupId>
             <artifactId>telecom-ptv-ftth-client</artifactId>
             <version>1.0.0</version>
+        </dependency>
+        
+        <dependency>
+        	<groupId>es.gossan.krill</groupId>
+        	<artifactId>Krill</artifactId>
+        	<version>1.0.0</version>
         </dependency>
         
         <!-- SAGE -->
