@@ -521,6 +521,7 @@ public class ProcesosSistemaBean extends BasicBean {
                                 switch (param.getTipo()) {
                                     case MARCA_ESPECIAL:
                                         genImpresionBean.abrir(new CallBackAction() {
+
                                             @Override
                                             public void action() {
                                                 lanzarGenImpresionMail();
@@ -615,6 +616,7 @@ public class ProcesosSistemaBean extends BasicBean {
                     list = jdbcTemplate.query(this.genImpresionBean.getPic().getQuery(), new String[] {
                             String.valueOf(this.genImpresionBean.getCodPeriodo()), String.valueOf(genImpresionBean.getCodImpresion()) },
                             new RowMapper<FacturaBIDTO>() {
+
                                 public FacturaBIDTO mapRow(ResultSet rs, int rowNum) throws SQLException {
                                     FacturaBIDTO f = new FacturaBIDTO();
                                     f.setFecEmision(rs.getDate("fec_emision"));
@@ -640,6 +642,7 @@ public class ProcesosSistemaBean extends BasicBean {
                                 }
                             });
                 }
+
                 Properties javaMailProperties = null;
                 Map<String, String> mapConfig = new HashMap<String, String>();
                 if (this.genImpresionBean.getPic().getControl() != null && !this.genImpresionBean.getPic().getControl().isEmpty()) {
@@ -1125,8 +1128,7 @@ public class ProcesosSistemaBean extends BasicBean {
      */
     private void pasoAContabilidad(boolean facturacion) {
         try {
-
-            HttpResponse response = gosResourcesConn.pasoAContabilidad( //
+            if (gosResourcesConn.pasoAContabilidad( //
                     pasoContabilidadClienteBean.getMail(), //
                     pasoContabilidadClienteBean.getCliente(), //
                     pasoContabilidadClienteBean.getClienteDesde(), //
@@ -1135,36 +1137,18 @@ public class ProcesosSistemaBean extends BasicBean {
                     pasoContabilidadClienteBean.getFichero(), //
                     null, //
                     facturacion //
-            );
-
-            if (response != null) {
-
-                logger.info(response.getEntity().getContent());
-
-                if (response.getStatusLine() == null || response.getStatusLine().getStatusCode() != 200) {
-                    FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
-                            UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_INTERNO.getCode())));
-                } else {
-                    FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
-                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GEN_PROC_CONTABLE)));
-                    this.getPasoContabilidadClienteBean().cerrar();
-                }
+            )) {
+                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GEN_PROC_CONTABLE)));
+                this.getPasoContabilidadClienteBean().cerrar();
             } else {
-                logger.error("Parametro nulo!!");
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
-                        UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_INTERNO.getCode())));
-
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GEN_PROC_CONTABLE_ERROR)));
             }
-
         } catch (BusinessException be) {
             logger.error(be.getMessage(), be);
             FacesContext.getCurrentInstance().addMessage(null,
                     new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(be.getMessage())));
-        } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
-                    UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_INTERNO.getCode())));
-
         }
     }
 

@@ -19,8 +19,7 @@
 				<h2>
 					<h:outputText value="${msg['es.gossan.gosbilling.bi.factura.abono.title']}"/>
 				</h2>
-				<div style="width: 100%; clear: both;"
-				     class="ui-fluid">
+				<div style="width: 100%; clear: both;">
 					<h:form id="cuForm">
 						<p:panelGrid columns="2"
 						             columnClasses="column_25, column_75"
@@ -103,6 +102,17 @@
 								</h:panelGroup>
 							</p:column>
 						</p:dataTable>
+						<!-- 
+							ConfirmDialog AVISO
+						 -->
+						<p:confirmDialog message="#{facturaAbonoBean.messageConfirmDialogAviso}"
+						                 header="${msg['es.gossan.core.generic.panel.advertencia.title']}"
+						                 severity="alert"
+						                 visible="#{not empty facturaAbonoBean.messageConfirmDialogAviso}"
+						                 closable="false">
+							<p:commandButton value="${msg['es.gossan.core.generic.button.continuar']}"
+							                 action="#{facturaAbonoBean.volver}"/>
+						</p:confirmDialog>
 						<div class="float_left separartor_10">
 							<p:panelGrid columns="2">
 								<h:outputText value="${msg['es.gossan.gosbilling.bi.factura.abono.field.total']}"

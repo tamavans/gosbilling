@@ -1,10 +1,6 @@
 package es.gossan.gosbilling.integracion;
 
-import java.io.IOException;
 import java.net.URLEncoder;
-
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.http.HttpResponse;
@@ -17,10 +13,8 @@ import org.apache.log4j.Logger;
 
 import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
-import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.GosSystemEnum;
 import es.gossan.core.utils.UtilsEnum;
-import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
@@ -49,88 +43,65 @@ public class GosResourcesConn {
         }
     }
 
-    public HttpResponse pasoAContabilidad(String mail, Long codCliente, Long codClienteDesde, Long codClienteHasta, Long periodo, String nameFichero,
-            Long numFactInterno, boolean esFacturacion) throws Exception {
-        if (url == null) {
-            logger.error("Parametro nulo!!");
-            return null;
-        }
+    public boolean pasoAContabilidad(String mail, Long codCliente, Long codClienteDesde, Long codClienteHasta, Long periodo, String nameFichero,
+            Long numFactInterno, boolean esFacturacion) throws BusinessException {
+        try {
+            if (url == null) {
+                logger.error("Falta parametro " + FinalParamGSEnum.SERVICIOS_EXTERNOS.getKey());
+                return false;
+            }
 
-        if (esFacturacion) {
-            url += "&GetAccounting=true";
-        } else {
-            url += "&GetCOAccounting=true";
-        }
+            if (esFacturacion) {
+                url += "&GetAccounting=true";
+            } else {
+                url += "&GetCOAccounting=true";
+            }
 
-        if (!StringUtils.isBlank(mail)) {
-            url += "&MAIL=" + URLEncoder.encode(mail, "UTF-8");
-        }
+            if (!StringUtils.isBlank(mail)) {
+                url += "&MAIL=" + URLEncoder.encode(mail, "UTF-8");
+            }
 
-        if (codCliente != null) {
-            url += "&CODCLIENTE=" + String.valueOf(codCliente);
-        }
-        if (codClienteDesde != null) {
-            url += "&CODCLIENTEDESDE=" + String.valueOf(codClienteDesde);
-        }
-        if (codClienteHasta != null) {
-            url += "&CODCLIENTEHASTA=" + String.valueOf(codClienteHasta);
-        }
-        if (periodo != null) {
-            url += "&PERIODO=" + String.valueOf(periodo);
-        }
-        if (nameFichero != null) {
-            url += "&NAMEFICHERO=" + URLEncoder.encode(nameFichero, "UTF-8");
-        }
-        if (numFactInterno != null) {
-            url += "&NUMFACTINTERNO=" + numFactInterno;
-        }
+            if (codCliente != null) {
+                url += "&CODCLIENTE=" + codCliente;
+            }
+            if (codClienteDesde != null) {
+                url += "&CODCLIENTEDESDE=" + codClienteDesde;
+            }
+            if (codClienteHasta != null) {
+                url += "&CODCLIENTEHASTA=" + codClienteHasta;
+            }
+            if (periodo != null) {
+                url += "&PERIODO=" + periodo;
+            }
+            if (nameFichero != null) {
+                url += "&NAMEFICHERO=" + URLEncoder.encode(nameFichero, "UTF-8");
+            }
+            if (numFactInterno != null) {
+                url += "&NUMFACTINTERNO=" + numFactInterno;
+            }
 
-        if (GosPermisosEnum.tienePermiso(GosPermisosEnum.PROC_CONTABILIDAD_FACT_SIM)
-                && !GosPermisosEnum.tienePermiso(GosPermisosEnum.PROC_CONTABILIDAD_FACT)) {
-            url += "&SIMULACION=1";
-        }
+            if (GosPermisosEnum.tienePermiso(GosPermisosEnum.PROC_CONTABILIDAD_FACT_SIM)
+                    && !GosPermisosEnum.tienePermiso(GosPermisosEnum.PROC_CONTABILIDAD_FACT)) {
+                url += "&SIMULACION=1";
+            }
 
-        HttpPost method = new HttpPost(url);
-        HttpContext context = new BasicHttpContext();
-        HttpClient client = null;
+            HttpPost method = new HttpPost(url);
+            HttpContext context = new BasicHttpContext();
+            HttpClient client = null;
 
-        if (StringUtils.startsWithIgnoreCase(url.trim(), "https")) {
-            client = UtilsEnum.instance.createHTTPSSLClient();
-        } else {
-            client = new DefaultHttpClient();
-        }
+            if (StringUtils.startsWithIgnoreCase(url.trim(), "https")) {
+                client = UtilsEnum.instance.createHTTPSSLClient();
+            } else {
+                client = new DefaultHttpClient();
+            }
 
-        return client.execute(method, context);
-
-    }
-
-    /**
-     * Metodo para generar los mensajes de error obtenidos con pasoAContabilidad.<br>
-     * Su uso es opcional porque se puede tratar o no la respuesta segun el contexto en el que se invoca.<br>
-     * <br>
-     * (Considerar pasar a un Utils si se van a incorporar nuevas operaciones.))
-     * 
-     * @param response
-     * @throws UnsupportedOperationException
-     * @throws IOException
-     */
-    public static void showContabilidadMessages(HttpResponse response) throws UnsupportedOperationException, IOException {
-        if (response != null) {
+            HttpResponse response = client.execute(method, context);
 
             logger.info(response.getEntity().getContent());
 
-            if (response.getStatusLine() == null || response.getStatusLine().getStatusCode() != 200) {
-                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
-                        UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_INTERNO.getCode())));
-            } else {
-                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
-                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GEN_PROC_CONTABLE)));
-            }
-        } else {
-            logger.error("Parametro nulo!!");
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
-                    UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_INTERNO.getCode())));
-
+            return !(response.getStatusLine() == null || response.getStatusLine().getStatusCode() != 200);
+        } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
         }
     }
 

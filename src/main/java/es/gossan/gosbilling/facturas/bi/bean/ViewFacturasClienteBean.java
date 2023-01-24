@@ -806,19 +806,18 @@ public class ViewFacturasClienteBean extends BasicBean {
                         SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd_HH-mm-ss");
                         Date date = new Date(System.currentTimeMillis());
 
-                        gosResourcesConn.pasoAContabilidad(null, null, null, null, null, facturaCreada.getNumFactura() + "_" + formatter.format(date),
-                                facturaCreada.getId(), true);
+                        if (!gosResourcesConn.pasoAContabilidad(null, null, null, null, null,
+                                facturaCreada.getNumFactura() + "_" + formatter.format(date), facturaCreada.getId(), true)) {
+                            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GEN_PROC_CONTABLE_ERROR)));
+                        }
                     }
                 }
             }
-        } catch (BusinessException be) {
-            logger.error(be.getMessage(), be);
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(be.getMessage())));
-        } catch (Exception e) {
+        } catch (BusinessException | RuleException e) {
             logger.error(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
-                    UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_INTERNO.getCode())));
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
         }
     }
 

@@ -18,11 +18,9 @@ import javax.faces.event.ActionEvent;
 import javax.faces.model.SelectItem;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.http.HttpResponse;
 import org.apache.log4j.Logger;
 
 import es.gossan.core.bean.BasicBean;
-import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.jsf.converter.DecimalNumberConverter;
@@ -116,7 +114,7 @@ public class FacturaInmediata extends BasicBean {
 
     private Integer modoFactura = null;
 
-    private boolean mostrarAvisoFacturaNegativa = false;
+    private String messageConfirmDialogAviso = null;
 
     /*
      * (non-Javadoc)
@@ -630,21 +628,25 @@ public class FacturaInmediata extends BasicBean {
 
                 facturaCreada = facturaBIBusiness.findById(facturaCreada);
 
-                pasoAContabilidad(facturaCreada);
-
-                if (facturaCreada.getTotPagar() < 0) {
-                    mostrarAvisoFacturaNegativa = true;
-                } else {
-                    if (buscador) {
-                        outcome = StaticRed.BUSCAR_FACTURAS + StaticRed.JSF_STATIC_REDIRECT;
-                    } else {
-                        if (dto != null && dto.getCodCliente() != null) {
-                            outcome = StaticRed.FACTURAS_CLIENTE + "?faces-redirect=true&amp;" + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "="
-                                    + dto.getId();
-                        }
-                    }
+                if (!pasoAContabilidad(facturaCreada)) {
+                    messageConfirmDialogAviso = UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GEN_PROC_CONTABLE_ERROR);
+                    return null;
                 }
 
+                if (facturaCreada.getTotPagar() < 0) {
+                    messageConfirmDialogAviso = UtilsMessagesEnum.instance
+                            .getMessage(FinalKeyPropertiesEnum.MESSAGE_FACTURA_INMEDIATA_AVISO_FACTURA_NEGATIVA);
+                    return null;
+                }
+
+                if (buscador) {
+                    outcome = StaticRed.BUSCAR_FACTURAS + StaticRed.JSF_STATIC_REDIRECT;
+                } else {
+                    if (dto != null && dto.getCodCliente() != null) {
+                        outcome = StaticRed.FACTURAS_CLIENTE + "?faces-redirect=true&amp;" + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "="
+                                + dto.getId();
+                    }
+                }
             }
 
         } catch (BusinessException e) {
@@ -700,7 +702,7 @@ public class FacturaInmediata extends BasicBean {
         return outcome;
     }
 
-    private void pasoAContabilidad(FacturaBIDTO factura) {
+    private boolean pasoAContabilidad(FacturaBIDTO factura) {
         try {
             if (factura.getTipDocum() == TipoDocumentoEnum.ABONO.getId() || factura.getTipDocum() == TipoDocumentoEnum.INSTANTANEA.getId()
                     || factura.getTipDocum() == TipoDocumentoEnum.CICLICA.getId()) {
@@ -709,19 +711,15 @@ public class FacturaInmediata extends BasicBean {
                     SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd_HH-mm-ss");
                     Date date = new Date(System.currentTimeMillis());
 
-                    HttpResponse response = gosResourcesConn.pasoAContabilidad(null, null, null, null, null,
-                            factura.getNumFactura() + "_" + formatter.format(date), factura.getId(), true);
-                    GosResourcesConn.showContabilidadMessages(response);
+                    return gosResourcesConn.pasoAContabilidad(null, null, null, null, null, factura.getNumFactura() + "_" + formatter.format(date),
+                            factura.getId(), true);
                 }
             }
-        } catch (BusinessException be) {
-            logger.error(be.getMessage(), be);
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(be.getMessage())));
+
+            return true;
         } catch (Exception e) {
             logger.error(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
-                    UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_INTERNO.getCode())));
+            return false;
         }
     }
 
@@ -1201,12 +1199,12 @@ public class FacturaInmediata extends BasicBean {
         this.series = series;
     }
 
-    public boolean isMostrarAvisoFacturaNegativa() {
-        return mostrarAvisoFacturaNegativa;
+    public String getMessageConfirmDialogAviso() {
+        return messageConfirmDialogAviso;
     }
 
-    public void setMostrarAvisoFacturaNegativa(boolean mostrarAvisoFacturaNegativa) {
-        this.mostrarAvisoFacturaNegativa = mostrarAvisoFacturaNegativa;
+    public void setMessageConfirmDialogAviso(String messageConfirmDialogAviso) {
+        this.messageConfirmDialogAviso = messageConfirmDialogAviso;
     }
 
 }

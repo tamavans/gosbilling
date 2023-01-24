@@ -684,6 +684,7 @@ public final class FinalKeyPropertiesEnum {
      * GEN Contable
      */
     public static final String MESSAGE_GEN_PROC_CONTABLE = "es.gossan.gosbilling.gen.proceso.contable.msg";
+    public static final String MESSAGE_GEN_PROC_CONTABLE_ERROR = "es.gossan.gosbilling.gen.proceso.contable.error.msg";
 
     /**
      * Recuperador de anomalias

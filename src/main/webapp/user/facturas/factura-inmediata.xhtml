@@ -153,13 +153,18 @@
 								                 style="height: 80px"/>
 							</p:panelGrid>
 						</div>
+						<!-- 
+							Real
+						-->
+						<!--
+							Messages AVISOS DUPLICAR FACTURA 
+						 -->
 						<p:messages showDetail="true"
 						            autoUpdate="true"
 						            severity="info, warn, error"
 						            redisplay="true"
 						            for="avisosDuplicarFactura"
 						            closable="true"/>
-						<!-- Real -->
 						<p:dataTable id="listadoConceptos"
 						             var="item"
 						             value="#{facturaInmediata.conceptos}"
@@ -237,14 +242,20 @@
 								</p:commandButton>
 							</f:facet>
 						</p:dataTable>
-						<p:confirmDialog message="${msg['es.gossan.gosbilling.bi.factura.inmediata.aviso.factura.negativa']}"
+						<!-- 
+							ConfirmDialog AVISO
+						 -->
+						<p:confirmDialog message="#{facturaInmediata.messageConfirmDialogAviso}"
 						                 header="${msg['es.gossan.core.generic.panel.advertencia.title']}"
 						                 severity="alert"
-						                 visible="#{facturaInmediata.mostrarAvisoFacturaNegativa}"
+						                 visible="#{not empty facturaInmediata.messageConfirmDialogAviso}"
 						                 closable="false">
 							<p:commandButton value="${msg['es.gossan.core.generic.button.continuar']}"
 							                 action="#{facturaInmediata.volver}"/>
 						</p:confirmDialog>
+						<!-- 
+							ConfirmDialog ELIMINAR CONCEPTO
+						 -->
 						<p:confirmDialog id="confirmDialog"
 						                 message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
 						                 header="${msg['es.gossan.core.generic.panel.confirmation.title']}"

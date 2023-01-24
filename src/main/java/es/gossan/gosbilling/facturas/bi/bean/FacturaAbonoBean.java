@@ -96,6 +96,8 @@ public class FacturaAbonoBean extends BasicBean {
     private boolean procesoActivo = false;
     private List<FacturaBIDTO> abonos = null;
 
+    private String messageConfirmDialogAviso = null;
+
     @Override
     public void init() {
         FacturaBIDTO filtro = processRequest();
@@ -277,21 +279,22 @@ public class FacturaAbonoBean extends BasicBean {
 
                 pdto.setCargos(cargos);
 
-                Long codeFact = processBusiness.enviarFacturas(pdto);
-                if (codeFact != null) {
-                    FacturaBIDTO factdto = new FacturaBIDTO(codeFact);
-                    facturaBIBusiness.pasoACobrosAbono(factdto);
+                FacturaBIDTO abonoCreado = facturaBIBusiness.findById(new FacturaBIDTO(processBusiness.enviarFacturas(pdto)));
 
-                    pasoAContabilidad(facturaBIBusiness.findById(factdto));
-                }
+                facturaBIBusiness.pasoACobrosAbono(abonoCreado);
 
                 LogCCDTO logcc = new LogCCDTO();
                 logcc.setCodCliente(String.valueOf(dto.getCodCliente()));
                 logcc.setCodAbonado(null);
                 logcc.setTxtOperacion(LogCCBusiness.OPERACION.CREAR_ABONO.name());
                 logcc.setClase(FacturaBIBusiness.class);
-                logcc.setDescription("NUM ABONO: " + String.valueOf(codeFact));
+                logcc.setDescription("NUM ABONO: " + abonoCreado.getId());
                 logCCBusiness.create(logcc);
+
+                if (!pasoAContabilidad(abonoCreado)) {
+                    messageConfirmDialogAviso = UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GEN_PROC_CONTABLE_ERROR);
+                    return null;
+                }
 
                 if (buscador) {
                     outcome = StaticRed.BUSCAR_FACTURAS + StaticRed.JSF_STATIC_REDIRECT;
@@ -311,7 +314,7 @@ public class FacturaAbonoBean extends BasicBean {
         return outcome;
     }
 
-    private void pasoAContabilidad(FacturaBIDTO factura) {
+    private boolean pasoAContabilidad(FacturaBIDTO factura) {
         try {
             if (factura.getTipDocum() == TipoDocumentoEnum.ABONO.getId() || factura.getTipDocum() == TipoDocumentoEnum.INSTANTANEA.getId()
                     || factura.getTipDocum() == TipoDocumentoEnum.CICLICA.getId()) {
@@ -322,13 +325,16 @@ public class FacturaAbonoBean extends BasicBean {
                         SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd_HH-mm-ss");
                         Date date = new Date(System.currentTimeMillis());
 
-                        gosResourcesConn.pasoAContabilidad(null, null, null, null, null, facturaCreada.getNumFactura() + "_" + formatter.format(date),
-                                facturaCreada.getId(), true);
+                        return gosResourcesConn.pasoAContabilidad(null, null, null, null, null,
+                                facturaCreada.getNumFactura() + "_" + formatter.format(date), facturaCreada.getId(), true);
                     }
                 }
             }
+
+            return true;
         } catch (Exception e) {
             logger.error(e.getMessage(), e);
+            return false;
         }
     }
 
@@ -919,6 +925,14 @@ public class FacturaAbonoBean extends BasicBean {
      */
     public final void setAbonos(List<FacturaBIDTO> abonos) {
         this.abonos = abonos;
+    }
+
+    public String getMessageConfirmDialogAviso() {
+        return messageConfirmDialogAviso;
+    }
+
+    public void setMessageConfirmDialogAviso(String messageConfirmDialogAviso) {
+        this.messageConfirmDialogAviso = messageConfirmDialogAviso;
     }
 
 }
