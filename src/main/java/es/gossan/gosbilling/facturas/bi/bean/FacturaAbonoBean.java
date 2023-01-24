@@ -282,7 +282,7 @@ public class FacturaAbonoBean extends BasicBean {
                     FacturaBIDTO factdto = new FacturaBIDTO(codeFact);
                     facturaBIBusiness.pasoACobrosAbono(factdto);
 
-                    pasoAContabilidad(factdto);
+                    pasoAContabilidad(facturaBIBusiness.findById(factdto));
                 }
 
                 LogCCDTO logcc = new LogCCDTO();
@@ -311,14 +311,20 @@ public class FacturaAbonoBean extends BasicBean {
         return outcome;
     }
 
-    private void pasoAContabilidad(FacturaBIDTO factdto) {
-        ParamGSDTO param;
+    private void pasoAContabilidad(FacturaBIDTO factura) {
         try {
-            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.BI_DIR_CONTABLE_ACCOUNTING);
-            if (param != null && !StringUtils.isBlank(param.getValor())) {
-                FacturaBIDTO facturaCreada = facturaBIBusiness.findById(factdto);
-                if (facturaCreada != null && !StringUtils.isBlank(facturaCreada.getNumFactura())) {
-                    gosResourcesConn.pasoAContabilidad(null, null, null, null, null, null, facturaCreada.getNumFactura(), true);
+            if (factura.getTipDocum() == TipoDocumentoEnum.ABONO.getId() || factura.getTipDocum() == TipoDocumentoEnum.INSTANTANEA.getId()
+                    || factura.getTipDocum() == TipoDocumentoEnum.CICLICA.getId()) {
+                ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.BI_DIR_CONTABLE_ACCOUNTING);
+                if (param != null && !StringUtils.isBlank(param.getValor())) {
+                    FacturaBIDTO facturaCreada = facturaBIBusiness.findById(factura);
+                    if (facturaCreada != null && !StringUtils.isBlank(facturaCreada.getNumFactura())) {
+                        SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd_HH-mm-ss");
+                        Date date = new Date(System.currentTimeMillis());
+
+                        gosResourcesConn.pasoAContabilidad(null, null, null, null, null, facturaCreada.getNumFactura() + "_" + formatter.format(date),
+                                facturaCreada.getId(), true);
+                    }
                 }
             }
         } catch (Exception e) {

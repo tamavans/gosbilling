@@ -50,7 +50,7 @@ public class GosResourcesConn {
     }
 
     public HttpResponse pasoAContabilidad(String mail, Long codCliente, Long codClienteDesde, Long codClienteHasta, Long periodo, String nameFichero,
-            String numFactura, boolean esFacturacion) throws Exception {
+            Long numFactInterno, boolean esFacturacion) throws Exception {
         if (url == null) {
             logger.error("Parametro nulo!!");
             return null;
@@ -81,8 +81,8 @@ public class GosResourcesConn {
         if (nameFichero != null) {
             url += "&NAMEFICHERO=" + URLEncoder.encode(nameFichero, "UTF-8");
         }
-        if (numFactura != null) {
-            url += "&NUMFACTURA=" + numFactura;
+        if (numFactInterno != null) {
+            url += "&NUMFACTINTERNO=" + numFactInterno;
         }
 
         if (GosPermisosEnum.tienePermiso(GosPermisosEnum.PROC_CONTABILIDAD_FACT_SIM)

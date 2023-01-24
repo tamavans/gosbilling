@@ -700,14 +700,20 @@ public class FacturaInmediata extends BasicBean {
         return outcome;
     }
 
-    private void pasoAContabilidad(FacturaBIDTO facturaCreada) {
+    private void pasoAContabilidad(FacturaBIDTO factura) {
         try {
-            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.BI_DIR_CONTABLE_ACCOUNTING);
-            if (param != null && !StringUtils.isBlank(param.getValor())) {
-                HttpResponse response = gosResourcesConn.pasoAContabilidad(null, null, null, null, null, null, facturaCreada.getNumFactura(), true);
-                GosResourcesConn.showContabilidadMessages(response);
-            }
+            if (factura.getTipDocum() == TipoDocumentoEnum.ABONO.getId() || factura.getTipDocum() == TipoDocumentoEnum.INSTANTANEA.getId()
+                    || factura.getTipDocum() == TipoDocumentoEnum.CICLICA.getId()) {
+                ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.BI_DIR_CONTABLE_ACCOUNTING);
+                if (param != null && !StringUtils.isBlank(param.getValor())) {
+                    SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd_HH-mm-ss");
+                    Date date = new Date(System.currentTimeMillis());
 
+                    HttpResponse response = gosResourcesConn.pasoAContabilidad(null, null, null, null, null,
+                            factura.getNumFactura() + "_" + formatter.format(date), factura.getId(), true);
+                    GosResourcesConn.showContabilidadMessages(response);
+                }
+            }
         } catch (BusinessException be) {
             logger.error(be.getMessage(), be);
             FacesContext.getCurrentInstance().addMessage(null,
@@ -848,7 +854,9 @@ public class FacturaInmediata extends BasicBean {
             }
         }
 
-        valido &= validarImporteNegativo(conceptos);
+        if (valido) {
+            valido &= validarImporteNegativo(conceptos);
+        }
 
         return valido;
 
