@@ -25,11 +25,15 @@
                 <h:panelGroup id="panelBotones" layout="block" styleClass="separartor_10">
                     <p:remoteCommand name="rcVolver" actionListener="#{cerrarCajaBean.volver()}" />
                     <script type="text/javascript">
+						var clickCerrarBack = false;
                         $(window).unload(function(){
-                            rcVolver();
+							if(!clickCerrarBack)
+							{
+								rcVolver();
+							}
                         });
                     </script>
-                    <p:commandButton immediate="true" value="#{msg['es.gossan.gosbilling.mis.cajas.operaciones.cerrar.back']}" action="#{cerrarCajaBean.volver}" icon="ui-icon-arrow-1-w" />
+                    <p:commandButton onclick="clickCerrarBack=true; return true;" immediate="true" value="#{msg['es.gossan.gosbilling.mis.cajas.operaciones.cerrar.back']}" action="#{cerrarCajaBean.volver}" icon="ui-icon-arrow-1-w" />
                     <p:commandButton value="${msg['es.gossan.gosbilling.mis.cajas.operaciones.cerrar']}" 
                                     onclick="PF('confirmation').show()" />
                 </h:panelGroup>
