@@ -245,6 +245,8 @@ public class ConsultarLlamadasBean extends BasicBean {
 
                                 // Voz y SMS
                                 item.setDurLlamadas2(item.getNumSegundos());
+                            } else {
+                                item.setDurLlamadas2(item.getNumSegundos());
                             }
                         }
                     }
