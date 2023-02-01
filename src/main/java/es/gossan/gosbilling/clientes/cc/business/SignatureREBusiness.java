@@ -43,7 +43,7 @@ public class SignatureREBusiness implements ISignatureREBusiness {
     }
 
     @Override
-    public Boolean lleidaNetIsActive() throws BusinessException {
+    public boolean lleidaNetIsActive() throws BusinessException {
         ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.LLEIDA_NET_URL);
         return param != null && StringUtils.isNoneBlank(param.getValor());
     }

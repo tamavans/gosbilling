@@ -12,7 +12,7 @@ public interface ISignatureREBusiness extends Serializable {
 
     List<ConfigDTO> lleidaNetGetConfigList() throws BusinessException, RuleException;
 
-    Boolean lleidaNetIsActive() throws BusinessException;
+    boolean lleidaNetIsActive() throws BusinessException;
 
     void lleidaNetSign(Integer configId, StreamDTO streamContrato, Long codCliente) throws BusinessException, RuleException;
 

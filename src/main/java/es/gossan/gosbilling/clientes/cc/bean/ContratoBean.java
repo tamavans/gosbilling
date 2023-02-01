@@ -54,16 +54,15 @@ public class ContratoBean extends BasicBean {
     private ClienteCCDTO cliente;
     private StreamDTO streamContrato;
     private ContratoREDTO contrato;
-    private GosUser user;
 
     // Wacom
-    private Boolean wacomIsActive = false;
+    private boolean wacomIsActive = false;
     private String motivoFirma = "Firma contrato";
-    private Boolean almacenarEnGestionDocumental;
-    private Boolean enviarPorMailAlCliente;
+    private boolean almacenarEnGestionDocumental;
+    private boolean enviarPorMailAlCliente;
 
     // LleidaNet
-    private Boolean lleidaNetConfigIsActive = false;
+    private boolean lleidaNetConfigIsActive = false;
     private List<SelectItem> lleidaNetConfigListSelectItem;
     private Integer lleidaNetConfigId;
     private static final String STATUS_ENABLED = "enabled";
@@ -71,7 +70,7 @@ public class ContratoBean extends BasicBean {
     @Override
     public void init() {
         try {
-            user = JSFUtils.instance.getUser();
+            GosUser user = JSFUtils.instance.getUser();
 
             cliente = new ClienteCCDTO();
 
@@ -106,7 +105,7 @@ public class ContratoBean extends BasicBean {
 
             wacomIsActive = (paramGSBusiness.obtenerParametro(FinalParamGSEnum.FIRMAR_CONTRATO_WACOM) != null);
 
-            if (lleidaNetConfigIsActive = signatureREBusiness.lleidaNetIsActive()) {
+            if (lleidaNetConfigIsActive == signatureREBusiness.lleidaNetIsActive()) {
                 List<ConfigDTO> listConfig = signatureREBusiness.lleidaNetGetConfigList();
 
                 lleidaNetConfigListSelectItem = new ArrayList<>();
@@ -134,7 +133,7 @@ public class ContratoBean extends BasicBean {
             fileDownload = new DefaultStreamedContent(new ByteArrayInputStream(streamContrato.getStream()), streamContrato.getContentType(),
                     streamContrato.getName());
 
-            frameSrc = "data:" + streamContrato.getContentType() + ";base64," + Base64.encode(streamContrato.getStream());
+            frameSrc = streamContratoToDataURLs();
 
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);
@@ -174,7 +173,6 @@ public class ContratoBean extends BasicBean {
 
     public void firmarWacom() {
         try {
-            StreamDTO streamContrato;
             SignatureDTO signature = new SignatureDTO();
             Map<String, String> params = FacesContext.getCurrentInstance().getExternalContext().getRequestParameterMap();
 
@@ -200,7 +198,7 @@ public class ContratoBean extends BasicBean {
             fileDownload = new DefaultStreamedContent(new ByteArrayInputStream(streamContrato.getStream()), streamContrato.getContentType(),
                     streamContrato.getName());
 
-            frameSrc = "data:" + streamContrato.getContentType() + ";base64," + Base64.encode(streamContrato.getStream());
+            frameSrc = streamContratoToDataURLs();
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null,
@@ -214,7 +212,7 @@ public class ContratoBean extends BasicBean {
     public void handleFileUpload(FileUploadEvent event) {
         fileUpload = event.getFile();
 
-        if (almacenarEnGestionDocumental == false) {
+        if (!almacenarEnGestionDocumental) {
             enviarPorMailAlCliente = false;
         }
 
@@ -241,6 +239,10 @@ public class ContratoBean extends BasicBean {
         if (fileUpload != null && !almacenarEnGestionDocumental && enviarPorMailAlCliente) {
             almacenarEnGestionDocumental = true;
         }
+    }
+
+    private String streamContratoToDataURLs() {
+        return "data:" + streamContrato.getContentType() + ";base64," + Base64.encode(streamContrato.getStream());
     }
 
     public IClienteCCBusiness getClienteCCBusiness() {
