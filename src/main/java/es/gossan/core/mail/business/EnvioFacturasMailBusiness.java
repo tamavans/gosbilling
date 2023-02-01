@@ -126,7 +126,7 @@ public class EnvioFacturasMailBusiness implements Serializable, IEnvioFacturasMa
                     message.setText(text, true);
 
                     for (Entry<String, FileDataSource> pair : resources.entrySet()) {
-                        message.addInline(String.format("<%s>", pair.getKey()), pair.getValue());
+                        message.addInline(pair.getKey(), pair.getValue());
                     }
                 }
             };
