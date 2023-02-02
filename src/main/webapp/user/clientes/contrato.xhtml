@@ -148,7 +148,7 @@
 							</h:panelGrid>
 						</p:tab>
 						<p:tab title="Click &amp; sign"
-						       rendered="#{contratoBean.lleidaNetConfigIsActive}">
+						       rendered="#{contratoBean.lleidaNetIsActive}">
 							<h:panelGrid columns="2">
 								<h:panelGrid columns="1"
 								             style="margin-right:10px">
@@ -170,6 +170,31 @@
 								                 action="#{contratoBean.firmarLleidaNet}"
 								                 onclick="PF('buttonFirmarLleidaNet').disable();"
 								                 oncomplete="PF('buttonFirmarLleidaNet').enable();"/>
+							</h:panelGrid>
+						</p:tab>
+						<p:tab title="VIDsigner"
+						       rendered="#{contratoBean.vIDsignerIsActive}">
+							<h:panelGrid columns="2">
+								<h:panelGrid columns="1"
+								             style="margin-right:10px">
+									<h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.contrato.field.plantilla']}"/>
+									<p:selectOneMenu value="#{contratoBean.vIDsignerDeviceName}"
+									                 styleClass="width_combo_force">
+										<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"
+										              itemValue=""/>
+										<f:selectItems value="#{contratoBean.vIDsignerDeviceListSelectItem}"
+										               var="item"
+										               itemLabel="#{item.label}"
+										               itemValue="#{item.value}"/>
+									</p:selectOneMenu>
+								</h:panelGrid>
+								<p:commandButton style="height: 50px;"
+								                 icon="fa fa-pencil-square-o"
+								                 widgetVar="buttonFirmarVidsigner"
+								                 value="${msg['es.gossan.gosbilling.cc.clientes.contrato.button.firmar']}"
+								                 action="#{contratoBean.firmarVidsigner}"
+								                 onclick="PF('buttonFirmarVidsigner').disable();"
+								                 oncomplete="PF('buttonFirmarVidsigner').enable();"/>
 							</h:panelGrid>
 						</p:tab>
 					</p:tabView>

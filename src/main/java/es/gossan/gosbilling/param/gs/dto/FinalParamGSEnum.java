@@ -1393,6 +1393,8 @@ public enum FinalParamGSEnum {
      */
     EXTERNAL_FUNCTIONS_CLASS_RECIBO("EXTERNAL_FUNCTIONS_CLASS_RECIBO"),
 
+    VID_SIGNER_URL("VID_SIGNER_URL"),
+
     ;
 
     private String key;

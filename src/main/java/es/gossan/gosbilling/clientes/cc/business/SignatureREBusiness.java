@@ -1,5 +1,6 @@
 package es.gossan.gosbilling.clientes.cc.business;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
@@ -14,6 +15,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
+import es.gossan.core.dto.ItemDTO;
 import es.gossan.core.dto.StreamDTO;
 import es.gossan.core.utils.HTTPUtils;
 import es.gossan.core.utils.HTTPUtils.METHOD;
@@ -25,10 +27,11 @@ import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 
 public class SignatureREBusiness implements ISignatureREBusiness {
 
-    private Logger logger = Logger.getLogger(SignatureREBusiness.class);
-    /**
-     * 
-     */
+    private static final String URI_LLEIDA_NET = "/app/re/signature/lleida-net";
+    private static final String URI_VID_SIGNER = "/app/re/signature/vid-signer";
+
+    private static final Logger lOGGER = Logger.getLogger(SignatureREBusiness.class);
+
     private static final long serialVersionUID = -4639761046921481594L;
 
     private IParamGSBusiness paramGSBusiness;
@@ -51,17 +54,17 @@ public class SignatureREBusiness implements ISignatureREBusiness {
     @Override
     public List<ConfigDTO> lleidaNetGetConfigList() throws BusinessException, RuleException {
         HttpResponse response = null;
-        List<ConfigDTO> configList = null;
+        List<ConfigDTO> configList = new ArrayList<>();
 
         try {
-            StringBuilder url = new StringBuilder().append(gossanBEConnector.urlService()).append("/app/re/signature/lleida-net/config");
+            StringBuilder url = new StringBuilder().append(gossanBEConnector.urlService()).append(URI_LLEIDA_NET).append("/config");
 
             response = HTTPUtils.client.send(METHOD.GET, gossanBEConnector.headerWithToken(), url.toString(), null, null);
 
             configList = HTTPUtils.client.readJsonResponse(response, mapper, new TypeReference<List<ConfigDTO>>() {
             });
         } catch (Exception e) {
-            logger.error(e.getMessage(), e);
+            lOGGER.error(e.getMessage(), e);
         }
 
         return configList;
@@ -72,7 +75,7 @@ public class SignatureREBusiness implements ISignatureREBusiness {
         HttpResponse response = null;
 
         try {
-            StringBuilder url = new StringBuilder().append(gossanBEConnector.urlService()).append("/app/re/signature/lleida-net/signature/")
+            StringBuilder url = new StringBuilder().append(gossanBEConnector.urlService()).append(URI_LLEIDA_NET).append("/signature/")
                     .append(configId).append("/").append(codCliente);
 
             response = HTTPUtils.client.send(METHOD.POST, gossanBEConnector.headerWithToken(), url.toString(),
@@ -89,7 +92,7 @@ public class SignatureREBusiness implements ISignatureREBusiness {
         HttpResponse response = null;
 
         try {
-            StringBuilder url = new StringBuilder().append(gossanBEConnector.urlService()).append("/app/re/signature/lleida-net/signature/")
+            StringBuilder url = new StringBuilder().append(gossanBEConnector.urlService()).append(URI_LLEIDA_NET).append("/signature/")
                     .append(configId).append("/").append(codCliente).append("/").append(codAbonado);
 
             response = HTTPUtils.client.send(METHOD.POST, gossanBEConnector.headerWithToken(), url.toString(),
@@ -99,6 +102,31 @@ public class SignatureREBusiness implements ISignatureREBusiness {
         }
 
         HTTPUtils.client.readResponseEmpty(response);
+    }
+
+    @Override
+    public boolean vidSignerIsActive() throws BusinessException {
+        ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.VID_SIGNER_URL);
+        return param != null && StringUtils.isNoneBlank(param.getValor());
+    }
+
+    @Override
+    public List<ItemDTO<String>> vIDsignerDevices() throws BusinessException, RuleException {
+        HttpResponse response = null;
+        List<ItemDTO<String>> listDevice = new ArrayList<>();
+
+        try {
+            StringBuilder url = new StringBuilder().append(gossanBEConnector.urlService()).append(URI_VID_SIGNER).append("/devices");
+
+            response = HTTPUtils.client.send(METHOD.GET, gossanBEConnector.headerWithToken(), url.toString(), null, null);
+
+            listDevice = HTTPUtils.client.readJsonResponse(response, mapper, new TypeReference<List<ItemDTO<String>>>() {
+            });
+        } catch (Exception e) {
+            lOGGER.error(e.getMessage(), e);
+        }
+
+        return listDevice;
     }
 
     public IParamGSBusiness getParamGSBusiness() {

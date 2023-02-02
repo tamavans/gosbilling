@@ -22,6 +22,7 @@ import es.gossan.core.bean.BasicBean;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.ItemDTO;
 import es.gossan.core.dto.StreamDTO;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.jsf.utils.StaticRed;
@@ -69,10 +70,14 @@ public class ContratoBean extends BasicBean {
     private boolean enviarPorMailAlCliente;
 
     // LleidaNet
-    private boolean lleidaNetConfigIsActive = false;
+    private boolean lleidaNetIsActive = false;
     private List<SelectItem> lleidaNetConfigListSelectItem;
     private Integer lleidaNetConfigId;
     private static final String STATUS_ENABLED = "enabled";
+
+    private boolean vIDsignerIsActive = false;
+    private List<SelectItem> vIDsignerDeviceListSelectItem;
+    private String vIDsignerDeviceName;
 
     @Override
     public void init() {
@@ -117,22 +122,37 @@ public class ContratoBean extends BasicBean {
 
             wacomIsActive = (paramGSBusiness.obtenerParametro(FinalParamGSEnum.FIRMAR_CONTRATO_WACOM) != null);
 
-            lleidaNetConfigIsActive = signatureREBusiness.lleidaNetIsActive();
-            if (lleidaNetConfigIsActive) {
+            lleidaNetIsActive = signatureREBusiness.lleidaNetIsActive();
+
+            if (lleidaNetIsActive) {
                 List<ConfigDTO> listConfig = signatureREBusiness.lleidaNetGetConfigList();
 
                 lleidaNetConfigListSelectItem = new ArrayList<>();
 
-                if (listConfig != null) {
-                    for (ConfigDTO it : listConfig) {
-                        if (it.getStatus().equals(STATUS_ENABLED)) {
-                            lleidaNetConfigListSelectItem.add(new SelectItem(it.getConfigId(), it.getName()));
-                        }
+                for (ConfigDTO it : listConfig) {
+                    if (it.getStatus().equals(STATUS_ENABLED)) {
+                        lleidaNetConfigListSelectItem.add(new SelectItem(it.getConfigId(), it.getName()));
                     }
+                }
 
-                    if (lleidaNetConfigListSelectItem.size() == 1) {
-                        lleidaNetConfigId = Integer.parseInt(lleidaNetConfigListSelectItem.get(0).getValue().toString());
-                    }
+                if (lleidaNetConfigListSelectItem.size() == 1) {
+                    lleidaNetConfigId = Integer.parseInt(lleidaNetConfigListSelectItem.get(0).getValue().toString());
+                }
+            }
+
+            vIDsignerIsActive = signatureREBusiness.vidSignerIsActive();
+
+            if (vIDsignerIsActive) {
+                List<ItemDTO<String>> listDevice = signatureREBusiness.vIDsignerDevices();
+
+                vIDsignerDeviceListSelectItem = new ArrayList<>();
+
+                for (ItemDTO<String> deviceLoop : listDevice) {
+                    vIDsignerDeviceListSelectItem.add(new SelectItem(deviceLoop.getValue(), deviceLoop.getLabel()));
+                }
+
+                if (vIDsignerDeviceListSelectItem.size() == 1) {
+                    vIDsignerDeviceName = vIDsignerDeviceListSelectItem.get(0).getValue().toString();
                 }
             }
 
@@ -322,6 +342,10 @@ public class ContratoBean extends BasicBean {
         return view;
     }
 
+    public void firmarVidsigner() {
+
+    }
+
     public IClienteCCBusiness getClienteCCBusiness() {
         return clienteCCBusiness;
     }
@@ -415,12 +439,12 @@ public class ContratoBean extends BasicBean {
         this.contratoREBusiness = contratoREBusiness;
     }
 
-    public Boolean getLleidaNetConfigIsActive() {
-        return lleidaNetConfigIsActive;
+    public Boolean getLleidaNetIsActive() {
+        return lleidaNetIsActive;
     }
 
-    public void setLleidaNetConfigIsActive(Boolean lleidaNetConfigIsActive) {
-        this.lleidaNetConfigIsActive = lleidaNetConfigIsActive;
+    public void setLleidaNetIsActive(Boolean lleidaNetConfigIsActive) {
+        this.lleidaNetIsActive = lleidaNetConfigIsActive;
     }
 
     public List<SelectItem> getLleidaNetConfigListSelectItem() {
@@ -486,4 +510,21 @@ public class ContratoBean extends BasicBean {
     public void setAbonado(AbonadosCCDTO abonado) {
         this.abonado = abonado;
     }
+
+    public String getvIDsignerDeviceName() {
+        return vIDsignerDeviceName;
+    }
+
+    public void setvIDsignerDeviceName(String vIDsignerDeviceName) {
+        this.vIDsignerDeviceName = vIDsignerDeviceName;
+    }
+
+    public boolean isvIDsignerIsActive() {
+        return vIDsignerIsActive;
+    }
+
+    public List<SelectItem> getvIDsignerDeviceListSelectItem() {
+        return vIDsignerDeviceListSelectItem;
+    }
+
 }
