@@ -9,7 +9,7 @@ import org.threeten.bp.format.DateTimeFormatter;
 
 import es.gossan.krill.dto.CustomerDTO;
 import es.gossan.krill.model.Context;
-import es.gossan.krill.model.CpeModel;
+import es.gossan.krill.model.CpeModels;
 import es.gossan.krill.model.CpeProfile;
 import es.gossan.krill.model.CpeWithMetadata;
 import es.gossan.krill.model.Customer;
@@ -194,7 +194,7 @@ public enum KrillMapper {
         // data.setRemoteId(dto.getCpe().getRemoteId());
         data.setSn(dto.getCpe().getSn());
         data.setTopology(dto.getCpe().getTopology());
-        data.setTvProfile(CpeWithMetadata.TvProfileEnum.valueOf(dto.getCpe().getTv_profile()));
+        data.setTvProfile(dto.getCpe().getTv_profile());
         // data.setVoipProfile(dto.getCpe().getVoipProfile());
         // data.setWanmac(dto.getCpe().getWanmac());
         data.setWifiPassword(dto.getCpe().getWifi_password());
@@ -249,7 +249,7 @@ public enum KrillMapper {
         dto.setAddress(obj.getAddress());
 
         if (obj.getAddressProfile() != null) {
-            dto.setAddress_profile(obj.getAddressProfile().getValue());
+            dto.setAddress_profile(obj.getAddressProfile());
         }
 
         dto.setCity(obj.getCity());
@@ -306,7 +306,7 @@ public enum KrillMapper {
         dto.setTopology(obj.getTopology());
 
         if (obj.getTvProfile() != null) {
-            dto.setTv_profile(obj.getTvProfile().getValue());
+            dto.setTv_profile(obj.getTvProfile());
         }
 
         if (obj.getUpdated() != null) {
@@ -377,7 +377,7 @@ public enum KrillMapper {
         return dto;
     }
 
-    public static CPEModelDTO objectToDto(CpeModel model) {
+    public static CPEModelDTO objectToDto(CpeModels model) {
         CPEModelDTO dto = new CPEModelDTO();
 
         if (model == null) {

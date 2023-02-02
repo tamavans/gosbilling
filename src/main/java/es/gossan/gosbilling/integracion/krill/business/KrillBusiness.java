@@ -24,17 +24,19 @@ import es.gossan.krill.ApiException;
 import es.gossan.krill.api.IspApi;
 import es.gossan.krill.api.PbxApi;
 import es.gossan.krill.model.Context;
-import es.gossan.krill.model.CpeModel;
+import es.gossan.krill.model.CpeModels;
+import es.gossan.krill.model.CpeProfile;
 import es.gossan.krill.model.CpeWithMetadata;
 import es.gossan.krill.model.Customer;
 import es.gossan.krill.model.InlineResponse2001;
-import es.gossan.krill.model.InlineResponse20010;
+import es.gossan.krill.model.InlineResponse20011;
 import es.gossan.krill.model.InlineResponse2002;
 import es.gossan.krill.model.InlineResponse2003;
 import es.gossan.krill.model.InlineResponse2004;
+import es.gossan.krill.model.InlineResponse2005;
 import es.gossan.krill.model.PBX;
 import es.gossan.krill.model.Pots;
-import es.gossan.krill.model.Valor;
+import es.gossan.krill.model.SettingsTuple;
 import es.gossan.services.dto.krillws.AddressProfileDTO;
 import es.gossan.services.dto.krillws.CPEDTO;
 import es.gossan.services.dto.krillws.CPEModelDTO;
@@ -150,7 +152,7 @@ public class KrillBusiness implements IRESTKrillBusiness {
         }
 
         try {
-            data = ispApi.ispRealmsCpeCustomersCreate(data);
+            data = ispApi.ispCustomersCreate(data);
             data.setExternalId(decodeExternalId(data.getExternalId()));
             logger.info(mapper.writeValueAsString(data));
         } catch (ApiException | JsonProcessingException e) {
@@ -213,10 +215,10 @@ public class KrillBusiness implements IRESTKrillBusiness {
 
     public List<CountryDTO> readCountries() throws BusinessException {
         List<CountryDTO> countrydtoList = new ArrayList<>();
-        List<Valor> countryList = null;
+        List<SettingsTuple> countryList = null;
 
         try {
-            countryList = ispApi.ispRealmsCpeCountriesList();
+            countryList = ispApi.ispCountriesList();
         } catch (ApiException e) {
             logger.error(e.getMessage(), e);
             throw new BusinessException(e.getMessage(), e);
@@ -226,7 +228,7 @@ public class KrillBusiness implements IRESTKrillBusiness {
             return countrydtoList;
         }
 
-        for (Valor country : countryList) {
+        for (SettingsTuple country : countryList) {
             CountryDTO countryDto = new CountryDTO();
 
             if (country == null) {
@@ -243,10 +245,10 @@ public class KrillBusiness implements IRESTKrillBusiness {
 
     public List<CityDTO> readCities() throws BusinessException {
         List<CityDTO> citydtoList = new ArrayList<>();
-        List<Valor> cityList = null;
+        List<SettingsTuple> cityList = null;
 
         try {
-            cityList = ispApi.ispRealmsCpeCitiesList();
+            cityList = ispApi.ispCitiesList();
         } catch (ApiException e) {
             logger.error(e.getMessage(), e);
             throw new BusinessException(e.getMessage(), e);
@@ -256,7 +258,7 @@ public class KrillBusiness implements IRESTKrillBusiness {
             return citydtoList;
         }
 
-        for (Valor city : cityList) {
+        for (SettingsTuple city : cityList) {
             CityDTO citydto = new CityDTO();
 
             if (city == null) {
@@ -280,7 +282,8 @@ public class KrillBusiness implements IRESTKrillBusiness {
     public KrillCustomerDTO readCustomerFull(String idExterno) throws BusinessException {
         KrillCustomerDTO dto = new KrillCustomerDTO();
         try {
-            InlineResponse2003 responseIsp = ispApi.ispRealmsCpeCustomersList(null, null, encodeExternalId(idExterno), null, null, null, null, null);
+            InlineResponse2004 responseIsp = ispApi.ispCustomersList(null, null, encodeExternalId(idExterno), null, null, null, null, null, null,
+                    null, null, null, null);
 
             if (responseIsp != null && responseIsp.getResults() != null && !responseIsp.getResults().isEmpty()) {
                 List<Customer> clientesList = responseIsp.getResults();
@@ -288,8 +291,8 @@ public class KrillBusiness implements IRESTKrillBusiness {
                 dto.setCustomer(KrillMapper.objectToDto(clientesList.get(0)));
 
                 String idCustomer = String.valueOf(clientesList.get(0).getId());
-                InlineResponse2001 responseCpes = ispApi.ispRealmsCpeCpesList(null, null, null, null, null, null, null, null, null, null, idCustomer,
-                        null, null, null, null, null, null, null, null, null, null, null, null, null);
+                InlineResponse2003 responseCpes = ispApi.ispCpesList(null, null, idCustomer, null, null, null, null, null, null, null, null, null,
+                        null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
 
                 if (responseCpes != null && responseCpes.getResults() != null) {
                     List<CpeWithMetadata> cpesList = responseCpes.getResults();
@@ -297,8 +300,8 @@ public class KrillBusiness implements IRESTKrillBusiness {
                     dto.setCpes(new ArrayList<>());
                     for (CpeWithMetadata cpes : cpesList) {
                         String idCpe = String.valueOf(cpes.getId());
-                        InlineResponse2004 responsePotses = ispApi.ispRealmsCpePotsesList(idCpe, null, null, null, null, null, null, null, null, null,
-                                null, null, null, null, null, null, null, null, null);
+                        InlineResponse2005 responsePotses = ispApi.ispPotsesList(idCpe, null, null, null, null, null, null, null, null, null, null,
+                                null, null, null, null, null, null, null, null, null, null, null, null);
 
                         if (responsePotses != null) {
                             KrillCPEDTO cpedto = new KrillCPEDTO();
@@ -346,7 +349,7 @@ public class KrillBusiness implements IRESTKrillBusiness {
             Customer data = KrillMapper.dtoToObject(dto);
             data.setExternalId(encodeExternalId(data.getExternalId()));
 
-            ispApi.ispRealmsCpeCustomersUpdate(Integer.parseInt(dto.getId().toString()), data);
+            ispApi.ispCustomersUpdate(Integer.parseInt(dto.getId().toString()), data);
             data.setExternalId(decodeExternalId(data.getExternalId()));
 
             logger.info(mapper.writeValueAsString(data));
@@ -364,7 +367,7 @@ public class KrillBusiness implements IRESTKrillBusiness {
         error.setError(Boolean.FALSE);
 
         try {
-            ispApi.ispRealmsCpeCustomersDelete(Integer.parseInt(idCustomer));
+            ispApi.ispCustomersDelete(Integer.parseInt(idCustomer));
         } catch (NumberFormatException | ApiException e) {
             logger.error(e.getMessage(), e);
             error.addMessage(e.getMessage());
@@ -386,8 +389,8 @@ public class KrillBusiness implements IRESTKrillBusiness {
         List<PotsDTO> potsDtoList = new ArrayList<>();
 
         try {
-            InlineResponse2004 response = ispApi.ispRealmsCpePotsesList(String.valueOf(dto.getId()), null, null, null, null, null, null, null, null,
-                    null, null, null, null, null, null, null, null, null, null);
+            InlineResponse2005 response = ispApi.ispPotsesList(String.valueOf(dto.getId()), null, null, null, null, null, null, null, null, null,
+                    null, null, null, null, null, null, null, null, null, null, null, null, null);
 
             if (response != null) {
                 List<Pots> potsList = response.getResults();
@@ -414,7 +417,7 @@ public class KrillBusiness implements IRESTKrillBusiness {
 
         try {
             Integer id = Integer.valueOf(dto.getId().intValue());
-            ispApi.ispRealmsCpePotsesPartialUpdate(id, KrillMapper.dtoToObject(dto));
+            ispApi.ispPotsesUpdate(id, KrillMapper.dtoToObject(dto));
         } catch (ApiException | NumberFormatException e) {
             logger.error(e.getMessage(), e);
             error.addMessage(e.getMessage());
@@ -431,7 +434,7 @@ public class KrillBusiness implements IRESTKrillBusiness {
         try {
             CpeWithMetadata data = KrillMapper.dtoToObject(dto);
 
-            data = ispApi.ispRealmsCpeCpesCreate(data);
+            data = ispApi.ispCpesCreate(data);
             logger.info(mapper.writeValueAsString(data));
 
             List<PotsDTO> listPotsDTO = readPots(dto.getCpe());
@@ -469,7 +472,7 @@ public class KrillBusiness implements IRESTKrillBusiness {
             try {
                 if (dto != null && dto.getCpe() != null && dto.getCpe().getId() != null) {
                     Integer id = Integer.parseInt(String.valueOf(dto.getCpe().getId()));
-                    ispApi.ispRealmsCpeCpesDelete(id);
+                    ispApi.ispCpesDelete(id);
                 }
             } catch (ApiException | NumberFormatException e1) {
                 logger.warn(e.getMessage(), e);
@@ -484,8 +487,8 @@ public class KrillBusiness implements IRESTKrillBusiness {
         KrillCPEDTO dto = new KrillCPEDTO();
 
         try {
-            InlineResponse2001 data = ispApi.ispRealmsCpeCpesList(BigDecimal.valueOf(Long.parseLong(idCPE)), null, null, null, null, null, null, null,
-                    null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
+            InlineResponse2003 data = ispApi.ispCpesList(null, null, null, null, null, idCPE, null, null, null, null, null, null, null, null, null,
+                    null, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
 
             if (data != null && data.getResults() != null && data.getResults().size() != 0) {
                 dto.setCpe(KrillMapper.objectToDto(data.getResults().get(0)));
@@ -508,16 +511,18 @@ public class KrillBusiness implements IRESTKrillBusiness {
         KrillCPEDTO dto = new KrillCPEDTO();
 
         try {
-            InlineResponse2001 dataCpe = null;
+            InlineResponse2003 dataCpe = null;
 
             if (referencia != null && referencia.length() == 12) {
-                dataCpe = ispApi.ispRealmsCpeCpesList(null, null, null, null, null, referencia, null, null, null, null, null, null, null, null, null,
-                        null, null, null, null, null, null, null, null, null);
+                // Filtrado por mac
+                dataCpe = ispApi.ispCpesList(null, null, null, null, null, null, null, null, referencia, null, null, null, null, null, null, null,
+                        null, null, null, null, null, null, null, null, null, null, null, null, null, null);
             }
 
             if (dataCpe == null || dataCpe.getResults() == null || dataCpe.getResults().isEmpty()) {
-                dataCpe = ispApi.ispRealmsCpeCpesList(null, null, null, referencia, null, null, null, null, null, null, null, null, null, null, null,
-                        null, null, null, null, null, null, null, null, null);
+                // Filtrado por sn
+                dataCpe = ispApi.ispCpesList(null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
+                        referencia, null, null, null, null, null, null, null, null, null, null, null, null);
             }
 
             if (dataCpe != null && dataCpe.getResults() != null && !dataCpe.getResults().isEmpty()) {
@@ -542,7 +547,7 @@ public class KrillBusiness implements IRESTKrillBusiness {
         error.setError(Boolean.FALSE);
 
         try {
-            ispApi.ispRealmsCpeCpesUpdate(Integer.valueOf(dto.getCpe().getId().intValue()), KrillMapper.dtoToObject(dto));
+            ispApi.ispCpesUpdate(Integer.valueOf(dto.getCpe().getId().intValue()), KrillMapper.dtoToObject(dto));
         } catch (ApiException e) {
             logger.error(e.getMessage(), e);
             error.addMessage(e.getMessage());
@@ -557,7 +562,7 @@ public class KrillBusiness implements IRESTKrillBusiness {
         error.setError(Boolean.FALSE);
 
         try {
-            ispApi.ispRealmsCpeCpesDelete(Integer.parseInt(idCPE));
+            ispApi.ispCpesDelete(Integer.parseInt(idCPE));
         } catch (ApiException | NumberFormatException e) {
             logger.error(e.getMessage(), e);
             error.addMessage(e.getMessage());
@@ -569,10 +574,10 @@ public class KrillBusiness implements IRESTKrillBusiness {
     @Override
     public List<CPEModelDTO> readCPEModels() throws BusinessException {
         List<CPEModelDTO> modeldtoList = new ArrayList<>();
-        List<CpeModel> modelList = null;
+        List<CpeModels> modelList = null;
 
         try {
-            modelList = ispApi.ispRealmsCpeCpeModelsList();
+            modelList = ispApi.ispCpeModelsList();
         } catch (ApiException e) {
             logger.error(e.getMessage(), e);
             throw new BusinessException(e.getMessage(), e.getCause());
@@ -582,7 +587,7 @@ public class KrillBusiness implements IRESTKrillBusiness {
             return modeldtoList;
         }
 
-        for (CpeModel model : modelList) {
+        for (CpeModels model : modelList) {
             CPEModelDTO dto = KrillMapper.objectToDto(model);
             if (dto != null) {
                 modeldtoList.add(dto);
@@ -595,17 +600,26 @@ public class KrillBusiness implements IRESTKrillBusiness {
     @Override
     public List<CPEProfileDTO> readCPEProfile(String tech) throws BusinessException {
         List<CPEProfileDTO> list = new ArrayList<>();
-        CPEProfileDTO dto = new CPEProfileDTO();
+        List<CpeProfile> cpeProfilesList = new ArrayList<>();
 
         try {
-            dto = KrillMapper.objectToDto(ispApi.ispRealmsCpeCpesProfile(Integer.parseInt(tech)));
+            InlineResponse2002 response = ispApi.ispCpeProfilesList(null, null, StringUtils.isBlank(tech) ? null : tech, null, null, null, null);
 
-            if (dto != null && dto.getTech() != null) {
-                list.add(dto);
+            if (response != null && response.getResults() != null) {
+                cpeProfilesList = response.getResults();
             }
+
         } catch (NumberFormatException | ApiException e) {
             logger.error(e.getMessage(), e);
             throw new BusinessException(e.getMessage(), e.getCause());
+        }
+
+        for (CpeProfile cpeprofile : cpeProfilesList) {
+            if (cpeprofile == null) {
+                continue;
+            }
+
+            list.add(KrillMapper.objectToDto(cpeprofile));
         }
 
         return list;
@@ -616,7 +630,7 @@ public class KrillBusiness implements IRESTKrillBusiness {
         List<ContextDTO> contextDtoList = new ArrayList<>();
 
         try {
-            InlineResponse2002 response = ispApi.ispRealmsCpeContextsList(null, null, null, null);
+            InlineResponse2001 response = ispApi.ispContextsList(null, null, null, null);
 
             if (response != null && response.getResults() != null) {
                 List<Context> contextList = response.getResults();
@@ -643,7 +657,7 @@ public class KrillBusiness implements IRESTKrillBusiness {
         List<PBXDTO> pbxDtoList = new ArrayList<>();
 
         try {
-            InlineResponse20010 response = pbxApi.pbxRealmsCpePbxsList(null, null, null, null);
+            InlineResponse20011 response = pbxApi.pbxPbxsList(null, null, null, null, null, null, null, null, null);
 
             if (response != null && response.getResults() != null) {
                 List<PBX> pbxList = response.getResults();
@@ -668,10 +682,10 @@ public class KrillBusiness implements IRESTKrillBusiness {
     @Override
     public List<TVProfileDTO> readTVProfiles() throws BusinessException {
         List<TVProfileDTO> tvProfileDtoList = new ArrayList<>();
-        List<Valor> tvProfileList = null;
+        List<SettingsTuple> tvProfileList = null;
 
         try {
-            tvProfileList = ispApi.ispRealmsCpeTvProfilesList();
+            tvProfileList = ispApi.ispTvProfilesList();
         } catch (ApiException e) {
             logger.error(e.getMessage(), e);
             throw new BusinessException(e.getMessage(), e.getCause());
@@ -681,7 +695,7 @@ public class KrillBusiness implements IRESTKrillBusiness {
             return tvProfileDtoList;
         }
 
-        for (Valor tvProfile : tvProfileList) {
+        for (SettingsTuple tvProfile : tvProfileList) {
             TVProfileDTO tvProfileDto = new TVProfileDTO();
 
             if (tvProfile == null) {
@@ -699,10 +713,10 @@ public class KrillBusiness implements IRESTKrillBusiness {
     @Override
     public List<LineaProfileDTO> readLineaProfiles() throws BusinessException {
         List<LineaProfileDTO> lineProfilesDtoList = new ArrayList<>();
-        List<Valor> lineProfilesList = null;
+        List<SettingsTuple> lineProfilesList = null;
 
         try {
-            lineProfilesList = ispApi.ispRealmsCpeLineProfilesList();
+            lineProfilesList = ispApi.ispLineProfilesList();
         } catch (ApiException e) {
             logger.error(e.getMessage(), e);
             throw new BusinessException(e.getMessage(), e.getCause());
@@ -712,7 +726,7 @@ public class KrillBusiness implements IRESTKrillBusiness {
             return lineProfilesDtoList;
         }
 
-        for (Valor lineProfiles : lineProfilesList) {
+        for (SettingsTuple lineProfiles : lineProfilesList) {
             LineaProfileDTO lineProfilesDto = new LineaProfileDTO();
 
             if (lineProfiles == null) {
@@ -730,10 +744,10 @@ public class KrillBusiness implements IRESTKrillBusiness {
     @Override
     public List<AddressProfileDTO> readAddressProfile() throws BusinessException {
         List<AddressProfileDTO> addressProfileDtoList = new ArrayList<>();
-        List<Valor> addressProfileList = null;
+        List<SettingsTuple> addressProfileList = null;
 
         try {
-            addressProfileList = ispApi.ispRealmsCpeAddressProfilesList();
+            addressProfileList = ispApi.ispAddressProfilesList();
         } catch (ApiException e) {
             logger.error(e.getMessage(), e);
             throw new BusinessException(e.getMessage(), e.getCause());
@@ -743,7 +757,7 @@ public class KrillBusiness implements IRESTKrillBusiness {
             return addressProfileDtoList;
         }
 
-        for (Valor addressProfile : addressProfileList) {
+        for (SettingsTuple addressProfile : addressProfileList) {
             AddressProfileDTO addressProfileDto = new AddressProfileDTO();
 
             if (addressProfile == null) {
