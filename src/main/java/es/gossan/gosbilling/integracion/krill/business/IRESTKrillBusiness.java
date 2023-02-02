@@ -2,8 +2,6 @@ package es.gossan.gosbilling.integracion.krill.business;
 
 import java.util.List;
 
-import org.springframework.web.bind.annotation.PathVariable;
-
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.dto.ErrorDTO;
 import es.gossan.services.dto.krillws.AddressProfileDTO;
@@ -44,7 +42,7 @@ public interface IRESTKrillBusiness {
 
     // @RequestMapping(value = "/cpe/{idCPE}", method = RequestMethod.GET)
     // @ResponseStatus(HttpStatus.OK)
-    KrillCPEDTO readCPE(@PathVariable String idCPE) throws BusinessException;
+    KrillCPEDTO readCPE(String idCPE) throws BusinessException;
 
     // @RequestMapping(value = "/cpe/mac/{referencia}", method = RequestMethod.GET)
     // @ResponseStatus(HttpStatus.OK)
