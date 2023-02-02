@@ -664,6 +664,11 @@
         <property name="dao" ref="canceladoCODAO" />
     </bean>
     
+    <bean id="bonoSocialBIBusiness" class="es.gossan.gosbilling.facturas.bi.business.BonoSocialBIBusiness" scope="prototype">
+        <property name="clienteAtributoCCBusiness"      ref="clienteAtributoCCBusiness" />
+        <property name="paramGSBusiness"                ref="paramGSBusiness" />
+    </bean>
+    
      <bean id="facturaBIBusiness" class="es.gossan.gosbilling.facturas.bi.business.FacturaBIBusiness" 
              scope="prototype" init-method="init"> 
         <property name="dao" ref="facturaBIDAO" />
@@ -689,6 +694,7 @@
         <property name="processBusiness"                ref="processBusiness" />
         <property name="sshBusiness"                    ref="sshBusiness" />
         <property name="messageMQBusiness"              ref="messageMQBusiness" />
+        <property name="bonoSocialBIBusiness"           ref="bonoSocialBIBusiness" />
     </bean>
     
      <bean id="facturaConceptoBIBusiness" class="es.gossan.gosbilling.facturas.bi.business.FacturaConceptoBIBusiness" 

@@ -25,6 +25,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import es.gossan.core.business.AdapterBasicBusiness;
 import es.gossan.core.business.error.BusinessErrorCode;
+import es.gossan.core.business.exception.BonoSocialException;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.BusinessInternalException;
 import es.gossan.core.business.exception.RuleException;
@@ -36,6 +37,7 @@ import es.gossan.core.mapper.exception.GossanMapperException;
 import es.gossan.core.user.bean.DomainDTO;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.GosSystemEnum;
+import es.gossan.core.utils.RangoFechas;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.cajas.co.business.ICabecerasCajaCOBusiness;
@@ -131,6 +133,7 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
     private IClientesBIBusiness clientesBIBusiness;
     private ISSHBusiness sshBusiness;
     private IMessageMQBusiness messageMQBusiness;
+    private IBonoSocialBIBusiness bonoSocialBIBusiness;
 
     @Override
     public void init() {
@@ -2050,6 +2053,19 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
                                     CodigoProcesoPagoEnum.inverser(Integer.parseInt(paramSubvencionSerieMetodoPagoPasoCobroPago.getValor())));
                         }
 
+                        BonoSocial bonoSocial = bonoSocialBIBusiness.getBonoSocial(cartera.getCodCliente());
+                        if (tdoc.equals(TipoDocumentoEnum.CICLICA) && bonoSocial != null
+                                && bonoSocial.esAplicable(new RangoFechas(factura.getFecVencimiento(), factura.getFecVencimiento()))) {
+                            pasarFacturaACobrosPago(cartera.getId(), //
+                                    cartera.getCodCliente(), //
+                                    cartera.getIndFormapago(), //
+                                    cartera.getTxtNumformatopago(), //
+                                    cartera.getTipDocum(), //
+                                    bonoSocial.calculaImporteSobreTotalAPagar(factura.getTotPagar()), //
+                                    cartera.getFactura(), //
+                                    bonoSocial.getCodigoProcesoPago());
+                        }
+
                         ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DESACTIVAR_AMORTIZACION_EN_PAGO_MANUAL);
                         if (param == null || !StringUtils.equals("1", param.getValor())) {
                             CollectionsCODTO c = new CollectionsCODTO();
@@ -2062,7 +2078,7 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
                         }
                     }
                 }
-            } catch (RuleException e) {
+            } catch (BonoSocialException | RuleException e) {
                 throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
             }
 
@@ -2667,6 +2683,14 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
 
     public void setMessageMQBusiness(IMessageMQBusiness messageMQBusiness) {
         this.messageMQBusiness = messageMQBusiness;
+    }
+
+    public IBonoSocialBIBusiness getBonoSocialBIBusiness() {
+        return bonoSocialBIBusiness;
+    }
+
+    public void setBonoSocialBIBusiness(IBonoSocialBIBusiness bonoSocialBIBusiness) {
+        this.bonoSocialBIBusiness = bonoSocialBIBusiness;
     }
 
 }

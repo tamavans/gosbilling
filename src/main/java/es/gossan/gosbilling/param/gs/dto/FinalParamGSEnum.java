@@ -1325,6 +1325,13 @@ public enum FinalParamGSEnum {
      */
     PAGO_MANUAL_MOSTRAR_IMPORTE_COBRO_ADICIONAL("PAGO_MANUAL_MOSTRAR_IMPORTE_COBRO_ADICIONAL"),
 
+    /**
+     * Un valor del enumerado CodigoProcesoPagoEnum
+     */
+    BONO_SOCIAL_CODIGO_PROCESO_PAGO("BONO_SOCIAL_CODIGO_PROCESO_PAGO"),
+
+    BONO_SOCIAL_IMPORTE("BONO_SOCIAL_IMPORTE"),
+
     ;
 
     private String key;
