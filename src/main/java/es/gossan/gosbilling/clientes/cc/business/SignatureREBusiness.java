@@ -106,8 +106,21 @@ public class SignatureREBusiness implements ISignatureREBusiness {
 
     @Override
     public boolean vidSignerIsActive() throws BusinessException {
-        ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.VID_SIGNER_URL);
-        return param != null && StringUtils.isNoneBlank(param.getValor());
+        HttpResponse response = null;
+        boolean isActive = false;
+
+        try {
+            StringBuilder url = new StringBuilder().append(gossanBEConnector.urlService()).append(URI_VID_SIGNER).append("/is-active");
+
+            response = HTTPUtils.client.send(METHOD.GET, gossanBEConnector.headerWithToken(), url.toString(), null, null);
+
+            isActive = HTTPUtils.client.readJsonResponse(response, mapper, new TypeReference<Boolean>() {
+            });
+        } catch (Exception e) {
+            lOGGER.error(e.getMessage(), e);
+        }
+
+        return isActive;
     }
 
     @Override
@@ -127,6 +140,75 @@ public class SignatureREBusiness implements ISignatureREBusiness {
         }
 
         return listDevice;
+    }
+
+    @Override
+    public void vIDsignerBioSign(String deviceName, StreamDTO streamContrato, Long codCliente) throws BusinessException, RuleException {
+        HttpResponse response = null;
+
+        try {
+            StringBuilder url = new StringBuilder().append(gossanBEConnector.urlService()).append(URI_VID_SIGNER).append("/signature/bio/")
+                    .append(deviceName).append("/").append(codCliente);
+
+            response = HTTPUtils.client.send(METHOD.POST, gossanBEConnector.headerWithToken(), url.toString(),
+                    mapper.writeValueAsString(streamContrato), ContentType.APPLICATION_JSON);
+        } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        }
+
+        HTTPUtils.client.readResponseEmpty(response);
+    }
+
+    @Override
+    public void vIDsignerBioSign(String deviceName, StreamDTO streamContrato, Long codCliente, Long codAbonado)
+            throws BusinessException, RuleException {
+        HttpResponse response = null;
+
+        try {
+            StringBuilder url = new StringBuilder().append(gossanBEConnector.urlService()).append(URI_VID_SIGNER).append("/signature/bio/")
+                    .append(deviceName).append("/").append(codCliente).append("/").append(codAbonado);
+
+            response = HTTPUtils.client.send(METHOD.POST, gossanBEConnector.headerWithToken(), url.toString(),
+                    mapper.writeValueAsString(streamContrato), ContentType.APPLICATION_JSON);
+        } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        }
+
+        HTTPUtils.client.readResponseEmpty(response);
+    }
+
+    @Override
+    public void vIDsignerEmailAndSmsSign(StreamDTO streamContrato, Long codCliente) throws BusinessException, RuleException {
+        HttpResponse response = null;
+
+        try {
+            StringBuilder url = new StringBuilder().append(gossanBEConnector.urlService()).append(URI_VID_SIGNER).append("/signature/email-and-sms/")
+                    .append(codCliente);
+
+            response = HTTPUtils.client.send(METHOD.POST, gossanBEConnector.headerWithToken(), url.toString(),
+                    mapper.writeValueAsString(streamContrato), ContentType.APPLICATION_JSON);
+        } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        }
+
+        HTTPUtils.client.readResponseEmpty(response);
+    }
+
+    @Override
+    public void vIDsignerEmailAndSmsSign(StreamDTO streamContrato, Long codCliente, Long codAbonado) throws BusinessException, RuleException {
+        HttpResponse response = null;
+
+        try {
+            StringBuilder url = new StringBuilder().append(gossanBEConnector.urlService()).append(URI_VID_SIGNER).append("/signature/email-and-sms/")
+                    .append(codCliente).append("/").append(codAbonado);
+
+            response = HTTPUtils.client.send(METHOD.POST, gossanBEConnector.headerWithToken(), url.toString(),
+                    mapper.writeValueAsString(streamContrato), ContentType.APPLICATION_JSON);
+        } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        }
+
+        HTTPUtils.client.readResponseEmpty(response);
     }
 
     public IParamGSBusiness getParamGSBusiness() {

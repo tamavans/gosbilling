@@ -85,6 +85,9 @@
 			<h2>
 				<h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.contrato']}"/>
 			</h2>
+			
+			<p:growl id="growl" showDetail="true" life="3000" showSummary="false" />
+			
 			<h:panelGrid columns="2"
 			             class="separartor_bajo_10"
 			             rendered="#{contratoBean.cliente != null}">
@@ -94,7 +97,7 @@
 				               rendered="#{sec:areAnyGranted('CONSULTA_CLIENTE')}">
 					<h:outputText value="#{contratoBean.cliente.id} - #{contratoBean.cliente.txtNombre} #{contratoBean.cliente.txtApellido} #{contratoBean.cliente.txtLastApellido} "/>
 				</p:commandLink>
-				<h:panelGroup layout="block"
+			<h:panelGroup layout="block"
 				              rendered="#{not sec:areAnyGranted('CONSULTA_CLIENTE')}">
 					<h:outputText value="#{contratoBean.cliente.id} - #{contratoBean.cliente.txtNombre} #{contratoBean.cliente.txtApellido} #{contratoBean.cliente.txtLastApellido} "/>
 				</h:panelGroup>
@@ -144,7 +147,8 @@
 								                 icon="fa fa-pencil-square-o"
 								                 widgetVar="buttonFirmarWacom"
 								                 value="${msg['es.gossan.gosbilling.cc.clientes.contrato.button.firmar']}"
-								                 onclick="PF('buttonFirmarWacom').disable(); captureSignature();"/>
+								                 onclick="PF('buttonFirmarWacom').disable(); captureSignature();"
+								                 update=":growl"/>
 							</h:panelGrid>
 						</p:tab>
 						<p:tab title="Click &amp; sign"
@@ -169,7 +173,8 @@
 								                 value="${msg['es.gossan.gosbilling.cc.clientes.contrato.button.firmar']}"
 								                 action="#{contratoBean.firmarLleidaNet}"
 								                 onclick="PF('buttonFirmarLleidaNet').disable();"
-								                 oncomplete="PF('buttonFirmarLleidaNet').enable();"/>
+								                 oncomplete="PF('buttonFirmarLleidaNet').enable();"
+								                 update=":growl"/>
 							</h:panelGrid>
 						</p:tab>
 						<p:tab title="VIDsigner"
@@ -194,7 +199,8 @@
 								                 value="${msg['es.gossan.gosbilling.cc.clientes.contrato.button.firmar']}"
 								                 action="#{contratoBean.firmarVidsigner}"
 								                 onclick="PF('buttonFirmarVidsigner').disable();"
-								                 oncomplete="PF('buttonFirmarVidsigner').enable();"/>
+								                 oncomplete="PF('buttonFirmarVidsigner').enable();"
+								                 update=":growl"/>
 							</h:panelGrid>
 						</p:tab>
 					</p:tabView>

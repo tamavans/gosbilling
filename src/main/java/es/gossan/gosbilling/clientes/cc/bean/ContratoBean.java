@@ -343,7 +343,33 @@ public class ContratoBean extends BasicBean {
     }
 
     public void firmarVidsigner() {
+        try {
+            if (StringUtils.isBlank(vIDsignerDeviceName)) {
+                if (contrato.getCodAbonado() == null) {
+                    signatureREBusiness.vIDsignerEmailAndSmsSign(streamContrato, contrato.getCodCliente());
+                } else {
+                    signatureREBusiness.vIDsignerEmailAndSmsSign(streamContrato, contrato.getCodCliente(), contrato.getCodAbonado());
+                }
+            } else {
+                if (contrato.getCodAbonado() == null) {
+                    signatureREBusiness.vIDsignerBioSign(vIDsignerDeviceName, streamContrato, contrato.getCodCliente());
+                } else {
+                    signatureREBusiness.vIDsignerBioSign(vIDsignerDeviceName, streamContrato, contrato.getCodCliente(), contrato.getCodAbonado());
+                }
+            }
 
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_SUCCESS)));
+        } catch (BusinessException e) {
+            logger.error(e.getMessage(), e);
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
+        } catch (RuleException e) {
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+        } catch (Exception e) {
+            logger.debug(e.getMessage(), e);
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, e.getMessage()));
+        }
     }
 
     public IClienteCCBusiness getClienteCCBusiness() {

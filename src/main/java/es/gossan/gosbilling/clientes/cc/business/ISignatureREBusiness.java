@@ -23,4 +23,12 @@ public interface ISignatureREBusiness extends Serializable {
 
     List<ItemDTO<String>> vIDsignerDevices() throws BusinessException, RuleException;
 
+    void vIDsignerBioSign(String deviceName, StreamDTO streamContrato, Long codCliente) throws BusinessException, RuleException;
+
+    void vIDsignerBioSign(String deviceName, StreamDTO streamContrato, Long codCliente, Long codAbonado) throws BusinessException, RuleException;
+
+    void vIDsignerEmailAndSmsSign(StreamDTO streamContrato, Long codCliente) throws BusinessException, RuleException;
+
+    void vIDsignerEmailAndSmsSign(StreamDTO streamContrato, Long codCliente, Long codAbonado) throws BusinessException, RuleException;
+
 }
