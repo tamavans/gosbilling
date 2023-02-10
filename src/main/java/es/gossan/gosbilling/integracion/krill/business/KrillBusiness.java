@@ -78,7 +78,7 @@ public class KrillBusiness implements IKrillBusiness {
 
     @Override
     public KrillCPEDTO readCPERef(String referencia) throws BusinessException {
-        return readCPERef(referencia);
+        return service.readCPERef(referencia);
     }
 
     @Override
