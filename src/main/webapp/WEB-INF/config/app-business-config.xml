@@ -1385,7 +1385,7 @@
         <property name="dao" ref="cdrClaseRADAO" />
     </bean>
     
-    <bean id="restKrillBusiness" class="es.gossan.gosbilling.integracion.krill.business.RESTKrillBusiness" 
+    <bean id="krillBusiness" class="es.gossan.gosbilling.integracion.krill.business.KrillBusiness" 
              scope="prototype" init-method="init"> 
         <property name="paramGSBusiness" ref="paramGSBusiness" />
     </bean>

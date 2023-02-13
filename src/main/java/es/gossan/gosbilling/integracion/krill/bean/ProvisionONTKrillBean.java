@@ -26,7 +26,7 @@ import es.gossan.gosbilling.direccion.cc.business.IDireccionCCBusiness;
 import es.gossan.gosbilling.direccion.cc.constantes.TipoDireccionEnum;
 import es.gossan.gosbilling.direccion.cc.converter.DireccionCCConverter;
 import es.gossan.gosbilling.direccion.cc.dto.DireccionCCDTO;
-import es.gossan.gosbilling.integracion.krill.business.IRESTKrillBusiness;
+import es.gossan.gosbilling.integracion.krill.business.IKrillBusiness;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
@@ -50,7 +50,7 @@ public class ProvisionONTKrillBean extends BasicBean {
     private static final long serialVersionUID = -5077328031874385722L;
     private static Logger logger = Logger.getLogger(ProvisionONTKrillBean.class);
 
-    private IRESTKrillBusiness restKrillBusiness;
+    private IKrillBusiness krillBusiness;
     private IDireccionCCBusiness direccionCCBusiness;
     private IParamGSBusiness paramGSBusiness;
 
@@ -92,13 +92,13 @@ public class ProvisionONTKrillBean extends BasicBean {
             param = null;
 
             if (!StringUtils.isBlank(sid)) {
-                dto = restKrillBusiness.readCPE(sid);
+                dto = krillBusiness.readCPE(sid);
             }
             if (dto == null) {
                 int numCPEs = 0;
                 String customer = JSFUtils.instance.getParameter(AttributeEnum.COD_PROVISION.name().toLowerCase());
                 if (StringUtils.isBlank(customer) && !StringUtils.isBlank(codCliente)) {
-                    KrillCustomerDTO c = restKrillBusiness.readCustomer(codCliente);
+                    KrillCustomerDTO c = krillBusiness.readCustomer(codCliente);
                     customer = String.valueOf(c.getCustomer().getId());
                     if (c.getCpes() != null && !c.getCpes().isEmpty()) {
                         String usrid = null;
@@ -126,7 +126,7 @@ public class ProvisionONTKrillBean extends BasicBean {
                 if (!StringUtils.isBlank(customer)) {
                     String referencia = JSFUtils.instance.getParameter(AttributeEnum.ELEMENT.name().toLowerCase());
                     if (!StringUtils.isBlank(referencia)) {
-                        dto = restKrillBusiness.readCPERef(referencia);
+                        dto = krillBusiness.readCPERef(referencia);
                     }
                     if (dto == null) {
                         dto = new KrillCPEDTO();
@@ -175,13 +175,13 @@ public class ProvisionONTKrillBean extends BasicBean {
                 alta = false;
             }
 
-            models = restKrillBusiness.readCPEModels();
+            models = krillBusiness.readCPEModels();
 
-            contexts = restKrillBusiness.readContexts();
-            pbxs = restKrillBusiness.readPBXs();
-            tvProfiles = restKrillBusiness.readTVProfiles();
-            lineaProfiles = restKrillBusiness.readLineaProfiles();
-            addressProfiles = restKrillBusiness.readAddressProfile();
+            contexts = krillBusiness.readContexts();
+            pbxs = krillBusiness.readPBXs();
+            tvProfiles = krillBusiness.readTVProfiles();
+            lineaProfiles = krillBusiness.readLineaProfiles();
+            addressProfiles = krillBusiness.readAddressProfile();
 
             if (alta && models != null && !StringUtils.isBlank(tech)) {
                 // filtro tec
@@ -220,7 +220,7 @@ public class ProvisionONTKrillBean extends BasicBean {
             modelSelected = null;
             // inicializar pots en caso de edicion
             if (!alta && dto != null) {
-                profiles = restKrillBusiness.readCPEProfile(dto.getCpe().getTech());
+                profiles = krillBusiness.readCPEProfile(dto.getCpe().getTech());
                 if (!StringUtils.isBlank(dto.getCpe().getModel())) {
                     lineas = new ArrayList<>();
                     for (CPEModelDTO m : models) {
@@ -302,7 +302,7 @@ public class ProvisionONTKrillBean extends BasicBean {
         if (modelSelected != null) {
             dto.getCpe().setTech(modelSelected.getTech());
             try {
-                profiles = restKrillBusiness.readCPEProfile(modelSelected.getTech());
+                profiles = krillBusiness.readCPEProfile(modelSelected.getTech());
             } catch (BusinessException e) {
                 logger.error(e.getMessage(), e);
             }
@@ -331,9 +331,9 @@ public class ProvisionONTKrillBean extends BasicBean {
             try {
                 ErrorDTO err = null;
                 if (alta) {
-                    err = restKrillBusiness.createCPE(dto);
+                    err = krillBusiness.createCPE(dto);
                 } else {
-                    err = restKrillBusiness.updateCPE(dto);
+                    err = krillBusiness.updateCPE(dto);
                 }
                 if (err != null && Boolean.TRUE.equals(err.getError())) {
                     FacesContext.getCurrentInstance().addMessage(null,
@@ -359,7 +359,7 @@ public class ProvisionONTKrillBean extends BasicBean {
     public String deleteCPE() {
         String outcome = null;
         try {
-            ErrorDTO err = restKrillBusiness.deleteCPE(String.valueOf(dto.getCpe().getId()));
+            ErrorDTO err = krillBusiness.deleteCPE(String.valueOf(dto.getCpe().getId()));
             if (err != null && Boolean.TRUE.equals(err.getError())) {
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, err.sumary()));
             } else {
@@ -431,12 +431,12 @@ public class ProvisionONTKrillBean extends BasicBean {
         return StaticRed.PROVISION_KRILL + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "=" + codCliente;
     }
 
-    public IRESTKrillBusiness getRestKrillBusiness() {
-        return restKrillBusiness;
+    public IKrillBusiness getKrillBusiness() {
+        return krillBusiness;
     }
 
-    public void setRestKrillBusiness(IRESTKrillBusiness restKrillBusiness) {
-        this.restKrillBusiness = restKrillBusiness;
+    public void setKrillBusiness(IKrillBusiness krillBusiness) {
+        this.krillBusiness = krillBusiness;
     }
 
     public KrillCPEDTO getDto() {

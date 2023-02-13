@@ -119,7 +119,7 @@ import es.gossan.gosbilling.incidencias.sp.business.IIncidenciasSPBusiness;
 import es.gossan.gosbilling.incidencias.sp.dto.IncidenciasPasosSPDTO;
 import es.gossan.gosbilling.incidencias.sp.dto.IncidenciasSPDTO;
 import es.gossan.gosbilling.integracion.calix.business.IRESTCalixBusiness;
-import es.gossan.gosbilling.integracion.krill.business.IRESTKrillBusiness;
+import es.gossan.gosbilling.integracion.krill.business.IKrillBusiness;
 import es.gossan.gosbilling.integracion.masmovil.IMasMovilBusiness;
 import es.gossan.gosbilling.integracion.masmovil.IMasMovilCommunityBusiness;
 import es.gossan.gosbilling.integracion.telefonia.IAireBusiness;
@@ -210,7 +210,7 @@ public class ServiciosClientesBean extends BasicBean {
     private IAireBusiness aireBusiness;
     private IIncidenciasPasosSPBusiness incidenciasPasosSPBusiness;
     private IRESTCalixBusiness restCalixBusiness;
-    private IRESTKrillBusiness restKrillBusiness;
+    private IKrillBusiness krillBusiness;
     private ICalixPRBusiness calixPRBusiness;
     private IPenalizacionAbonadoCCBusiness penalizacionAbonadoCCBusiness;
     private ITVPlusBusiness tvPlusBusiness;
@@ -602,8 +602,12 @@ public class ServiciosClientesBean extends BasicBean {
                 param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GS_KWS_URL);
                 if (param != null && !StringUtils.isBlank(param.getValor())) {
                     kwsOn = true;
+                } else {
+                    param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.KRILL_URL);
+                    if (param != null && !StringUtils.isBlank(param.getValor())) {
+                        kwsOn = true;
+                    }
                 }
-                param = null;
 
                 if (iptvActivo) {
                     List<IPTVPRDTO> list = null;
@@ -1474,12 +1478,11 @@ public class ServiciosClientesBean extends BasicBean {
         Map<String, KrillCPEDTO> ontKrill = null;
         Map<String, KrillCPEDTO> ontPotsesKrill = null;
         try {
-            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GS_KWS_URL);
-            if (param != null && !StringUtils.isBlank(param.getValor())) {
+            if (existeKrill()) {
                 param = null;
                 KrillCustomerDTO kdto = null;
                 krillActivo = false;
-                kdto = restKrillBusiness.readCustomer(String.valueOf(clienteDTO.getId()));
+                kdto = krillBusiness.readCustomer(String.valueOf(clienteDTO.getId()));
                 if (kdto != null) {
                     krillActivo = true;
                     ontKrill = new HashMap<>();
@@ -1970,6 +1973,18 @@ public class ServiciosClientesBean extends BasicBean {
             }
         }
 
+    }
+
+    private boolean existeKrill() throws BusinessException {
+        ParamGSDTO param;
+        param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GS_KWS_URL);
+        boolean b = param != null && !StringUtils.isBlank(param.getValor());
+        if (!b) {
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.KRILL_URL);
+            return param != null && !StringUtils.isBlank(param.getValor());
+        } else {
+            return true;
+        }
     }
 
     private ProductPackageGroupDTO obtenerPaquete(Map<String, ProductPackageGroupDTO> cache, String id) throws BusinessException {
@@ -4315,7 +4330,7 @@ public class ServiciosClientesBean extends BasicBean {
             }
         }
         krillCustomer.setSurname(surname);
-        es.gossan.core.dto.ErrorDTO err = restKrillBusiness.createCustomer(krillCustomer);
+        es.gossan.core.dto.ErrorDTO err = krillBusiness.createCustomer(krillCustomer);
         krillActivo = true;
         if (Boolean.TRUE.equals(err.getError())) {
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, err.sumary()));
@@ -5501,12 +5516,12 @@ public class ServiciosClientesBean extends BasicBean {
         this.calixPRBusiness = calixPRBusiness;
     }
 
-    public IRESTKrillBusiness getRestKrillBusiness() {
-        return restKrillBusiness;
+    public IKrillBusiness getKrillBusiness() {
+        return krillBusiness;
     }
 
-    public void setRestKrillBusiness(IRESTKrillBusiness restKrillBusiness) {
-        this.restKrillBusiness = restKrillBusiness;
+    public void setKrillBusiness(IKrillBusiness krillBusiness) {
+        this.krillBusiness = krillBusiness;
     }
 
     public boolean isKrillActivo() {

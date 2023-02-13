@@ -292,7 +292,7 @@
         <property name="incidenciasPasosSPBusiness"         ref="incidenciasPasosSPBusiness" />
         <property name="calixPRBusiness"                    ref="calixPRBusiness" />
         <property name="restCalixBusiness"                  ref="restCalixBusiness" />
-        <property name="restKrillBusiness"                  ref="restKrillBusiness" />
+        <property name="krillBusiness"                  	ref="krillBusiness" />
         <property name="penalizacionAbonadoCCBusiness"      ref="penalizacionAbonadoCCBusiness" />
         <property name="tvPlusBusiness"                     ref="tvPlusBusiness" />
         <property name="tvPlusExtraBusiness"                ref="tvPlusExtraBusiness" />
@@ -1597,14 +1597,14 @@
     
     <bean class="es.gossan.gosbilling.integracion.krill.bean.ProvisionKrillBean" id="provisionKrill" init-method="init" scope="view">
        <property name="clienteCCBusiness"               ref="clienteCCBusiness"/>
-       <property name="restKrillBusiness"               ref="restKrillBusiness" />
+       <property name="krillBusiness"               	ref="krillBusiness" />
        <property name="paramGSBusiness"                 ref="paramGSBusiness" />
     </bean>
     
     <bean class="es.gossan.gosbilling.integracion.krill.bean.ProvisionONTKrillBean" id="provisionOntKrill" init-method="init" scope="view">
-       <property name="restKrillBusiness"               ref="restKrillBusiness" />
-       <property name="direccionCCBusiness"               ref="direccionCCBusiness" />
-       <property name="paramGSBusiness"               ref="paramGSBusiness" />
+       <property name="krillBusiness"               	ref="krillBusiness" />
+       <property name="direccionCCBusiness"             ref="direccionCCBusiness" />
+       <property name="paramGSBusiness"               	ref="paramGSBusiness" />
     </bean>
     
     <bean class="es.gossan.gosbilling.llamadas.ra.bean.CargarCDRBean" id="cargarCDRBean" init-method="init" scope="view">
@@ -1621,7 +1621,7 @@
        <property name="clienteCCBusiness"               ref="clienteCCBusiness"/>
        <property name="aireBusiness"                    ref="aireBusiness"/>
        <property name="aleaBusiness"                    ref="aleaBusiness"/>
-       <property name="restKrillBusiness"               ref="restKrillBusiness"/>
+       <property name="krillBusiness"               	ref="krillBusiness"/>
        <property name="clienteAtributoCCBusiness"       ref="clienteAtributoCCBusiness"/>
        
     </bean>

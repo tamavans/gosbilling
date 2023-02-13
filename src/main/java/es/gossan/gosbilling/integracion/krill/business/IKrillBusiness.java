@@ -15,7 +15,7 @@ import es.gossan.services.dto.krillws.LineaProfileDTO;
 import es.gossan.services.dto.krillws.PBXDTO;
 import es.gossan.services.dto.krillws.TVProfileDTO;
 
-public interface IRESTKrillBusiness {
+public interface IKrillBusiness {
     // @RequestMapping(value = "/customer", method = RequestMethod.POST)
     // @ResponseStatus(HttpStatus.OK)
     ErrorDTO createCustomer(CustomerDTO dto);

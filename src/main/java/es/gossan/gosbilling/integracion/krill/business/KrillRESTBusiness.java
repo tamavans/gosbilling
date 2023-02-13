@@ -27,9 +27,9 @@ import es.gossan.services.dto.krillws.LineaProfileDTO;
 import es.gossan.services.dto.krillws.PBXDTO;
 import es.gossan.services.dto.krillws.TVProfileDTO;
 
-public class RESTKrillBusiness implements IRESTKrillBusiness {
+public class KrillRESTBusiness implements IKrillBusiness {
 
-    private static final Logger logger = Logger.getLogger(RESTKrillBusiness.class);
+    private static final Logger logger = Logger.getLogger(KrillRESTBusiness.class);
     private IParamGSBusiness paramGSBusiness;
     private String urlService = "";
     private String apiToken = "";
@@ -47,6 +47,11 @@ public class RESTKrillBusiness implements IRESTKrillBusiness {
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
         }
+    }
+
+    public KrillRESTBusiness(IParamGSBusiness paramGSBusiness) {
+        this.paramGSBusiness = paramGSBusiness;
+        init();
     }
 
     @Override

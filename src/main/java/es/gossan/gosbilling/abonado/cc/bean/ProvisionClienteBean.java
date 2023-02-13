@@ -30,7 +30,7 @@ import es.gossan.gosbilling.clientes.cc.dto.DireccionClienteCCDTO;
 import es.gossan.gosbilling.direccion.cc.constantes.TipoDireccionEnum;
 import es.gossan.gosbilling.direccion.cc.converter.DireccionCCConverter;
 import es.gossan.gosbilling.direccion.cc.dto.DireccionCCDTO;
-import es.gossan.gosbilling.integracion.krill.business.IRESTKrillBusiness;
+import es.gossan.gosbilling.integracion.krill.business.IKrillBusiness;
 import es.gossan.gosbilling.integracion.telefonia.IAireBusiness;
 import es.gossan.gosbilling.integration.alea.felix.business.IAleaBusiness;
 import es.gossan.gosbilling.param.cc.business.Constantes;
@@ -64,7 +64,7 @@ public class ProvisionClienteBean extends BasicBean {
     private IClienteCCBusiness clienteCCBusiness;
     private IAireBusiness aireBusiness;
     private IAleaBusiness aleaBusiness;
-    private IRESTKrillBusiness restKrillBusiness;
+    private IKrillBusiness krillBusiness;
     private IClienteAtributoCCBusiness clienteAtributoCCBusiness;
 
     private boolean alta = false;
@@ -400,7 +400,7 @@ public class ProvisionClienteBean extends BasicBean {
             }
         }
         krillCustomer.setSurname(surname);
-        es.gossan.core.dto.ErrorDTO err = restKrillBusiness.createCustomer(krillCustomer);
+        es.gossan.core.dto.ErrorDTO err = krillBusiness.createCustomer(krillCustomer);
         if (Boolean.TRUE.equals(err.getError())) {
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, err.sumary()));
         } else {
@@ -411,7 +411,7 @@ public class ProvisionClienteBean extends BasicBean {
 
     private void actualizarKrill() {
         try {
-            KrillCustomerDTO dto = restKrillBusiness.readCustomerFull(codCliente);
+            KrillCustomerDTO dto = krillBusiness.readCustomerFull(codCliente);
             if (clienteDTO.getDirecciones() != null && !clienteDTO.getDirecciones().isEmpty()) {
                 DireccionCCDTO dir = null;
                 for (DireccionClienteCCDTO d : clienteDTO.getDirecciones()) {
@@ -441,7 +441,7 @@ public class ProvisionClienteBean extends BasicBean {
             }
             dto.getCustomer().setSurname(surname);
             try {
-                es.gossan.core.dto.ErrorDTO err = restKrillBusiness.updateCustomer(dto.getCustomer());
+                es.gossan.core.dto.ErrorDTO err = krillBusiness.updateCustomer(dto.getCustomer());
                 if (Boolean.TRUE.equals(err.getError())) {
                     FacesContext.getCurrentInstance().addMessage(null,
                             new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, err.sumary()));
@@ -509,12 +509,12 @@ public class ProvisionClienteBean extends BasicBean {
         this.aleaBusiness = aleaBusiness;
     }
 
-    public IRESTKrillBusiness getRestKrillBusiness() {
-        return restKrillBusiness;
+    public IKrillBusiness getKrillBusiness() {
+        return krillBusiness;
     }
 
-    public void setRestKrillBusiness(IRESTKrillBusiness restKrillBusiness) {
-        this.restKrillBusiness = restKrillBusiness;
+    public void setKrillBusiness(IKrillBusiness krillBusiness) {
+        this.krillBusiness = krillBusiness;
     }
 
     public IClienteAtributoCCBusiness getClienteAtributoCCBusiness() {

@@ -29,8 +29,14 @@ public class ProvisionStatusImpl implements IProvisionStatus {
                 provisionesActivas.add(ProvisionEnum.FELIX);
 
             param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GS_KWS_URL);
-            if (param != null && !StringUtils.isBlank(param.getValor()))
+            if (param != null && !StringUtils.isBlank(param.getValor())) {
                 provisionesActivas.add(ProvisionEnum.KRILL);
+            } else {
+                param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.KRILL_URL);
+                if (param != null && !StringUtils.isBlank(param.getValor())) {
+                    provisionesActivas.add(ProvisionEnum.KRILL);
+                }
+            }
 
             if (isActive(FinalParamGSEnum.ATENEA_AUTH_URL))
                 provisionesActivas.add(ProvisionEnum.ATENEA);

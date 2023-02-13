@@ -29,7 +29,7 @@ import es.gossan.gosbilling.clientes.cc.dto.DireccionClienteCCDTO;
 import es.gossan.gosbilling.direccion.cc.constantes.TipoDireccionEnum;
 import es.gossan.gosbilling.direccion.cc.converter.DireccionCCConverter;
 import es.gossan.gosbilling.direccion.cc.dto.DireccionCCDTO;
-import es.gossan.gosbilling.integracion.krill.business.IRESTKrillBusiness;
+import es.gossan.gosbilling.integracion.krill.business.IKrillBusiness;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
@@ -50,7 +50,7 @@ public class ProvisionKrillBean extends BasicBean {
     private static final Logger logger = Logger.getLogger(ProvisionKrillBean.class);
 
     private IClienteCCBusiness clienteCCBusiness;
-    private IRESTKrillBusiness restKrillBusiness;
+    private IKrillBusiness krillBusiness;
     private IParamGSBusiness paramGSBusiness;
 
     private boolean infoCli = false;
@@ -83,7 +83,7 @@ public class ProvisionKrillBean extends BasicBean {
                         }
                     }
 
-                    dto = restKrillBusiness.readCustomerFull(scliente);
+                    dto = krillBusiness.readCustomerFull(scliente);
                     if (dto != null && dto.getCpes() != null && !dto.getCpes().isEmpty()) {
                         List<CPEModelDTO> models = null;
                         Map<String, CPEModelDTO> mapModels = new HashMap<>();
@@ -94,14 +94,14 @@ public class ProvisionKrillBean extends BasicBean {
                         List<PBXDTO> pbxs = null;
                         Map<Long, PBXDTO> mapPBXS = new HashMap<>();
 
-                        models = restKrillBusiness.readCPEModels();
+                        models = krillBusiness.readCPEModels();
                         if (models != null) {
                             for (CPEModelDTO i : models) {
                                 mapModels.put(i.getId(), i);
                             }
                         }
                         models = null;
-                        profiles = restKrillBusiness.readCPEProfile(null);
+                        profiles = krillBusiness.readCPEProfile(null);
                         if (profiles != null) {
                             for (CPEProfileDTO i : profiles) {
                                 mapProfiles.put(i.getId(), i);
@@ -122,7 +122,7 @@ public class ProvisionKrillBean extends BasicBean {
                             if (item.getPotses() != null && !item.getPotses().isEmpty()) {
                                 // recuperamos info...
                                 if (pbxs == null) {
-                                    pbxs = restKrillBusiness.readPBXs();
+                                    pbxs = krillBusiness.readPBXs();
                                     if (pbxs != null) {
                                         for (PBXDTO i : pbxs) {
                                             mapPBXS.put(i.getId(), i);
@@ -130,7 +130,7 @@ public class ProvisionKrillBean extends BasicBean {
                                     } else {
                                         pbxs = new ArrayList<>(); // lo marcamos con inializado para no volver a entrar
                                     }
-                                    contexts = restKrillBusiness.readContexts();
+                                    contexts = krillBusiness.readContexts();
                                     if (contexts != null) {
                                         for (ContextDTO i : contexts) {
                                             mapContexts.put(i.getId(), i);
@@ -215,7 +215,7 @@ public class ProvisionKrillBean extends BasicBean {
         }
         dto.getCustomer().setSurname(surname);
         try {
-            ErrorDTO err = restKrillBusiness.updateCustomer(dto.getCustomer());
+            ErrorDTO err = krillBusiness.updateCustomer(dto.getCustomer());
             if (Boolean.TRUE.equals(err.getError())) {
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, err.sumary()));
             } else {
@@ -233,7 +233,7 @@ public class ProvisionKrillBean extends BasicBean {
     public String deleteCustomer() {
         String outcome = null;
         try {
-            ErrorDTO err = restKrillBusiness.deleteCustomer(String.valueOf(dto.getCustomer().getId()));
+            ErrorDTO err = krillBusiness.deleteCustomer(String.valueOf(dto.getCustomer().getId()));
             if (Boolean.TRUE.equals(err.getError())) {
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, err.sumary()));
             } else {
@@ -271,12 +271,12 @@ public class ProvisionKrillBean extends BasicBean {
         this.clienteCCBusiness = clienteCCBusiness;
     }
 
-    public IRESTKrillBusiness getRestKrillBusiness() {
-        return restKrillBusiness;
+    public IKrillBusiness getKrillBusiness() {
+        return krillBusiness;
     }
 
-    public void setRestKrillBusiness(IRESTKrillBusiness restKrillBusiness) {
-        this.restKrillBusiness = restKrillBusiness;
+    public void setKrillBusiness(IKrillBusiness krillBusiness) {
+        this.krillBusiness = krillBusiness;
     }
 
     public boolean isInfoCli() {
