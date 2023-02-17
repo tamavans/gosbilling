@@ -1389,8 +1389,8 @@
                 <jdbc.ocho.username>TECAVICAS</jdbc.ocho.username>
                 <jdbc.ocho.password>TECAVICAS</jdbc.ocho.password>
 
-                <jdbc.nueve.username>SAMSUNG</jdbc.nueve.username>
-                <jdbc.nueve.password>SAMSUNG</jdbc.nueve.password>
+                <jdbc.nueve.username>IWAY</jdbc.nueve.username> <!-- OLD SAMSUNG -->
+                <jdbc.nueve.password>IWAY</jdbc.nueve.password>
 
                 <jdbc.diez.username>biwifi</jdbc.diez.username>
                 <jdbc.diez.password>biwifi</jdbc.diez.password>
