@@ -105,7 +105,8 @@ public class ContratoBean extends BasicBean {
 
             wacomIsActive = (paramGSBusiness.obtenerParametro(FinalParamGSEnum.FIRMAR_CONTRATO_WACOM) != null);
 
-            if (lleidaNetConfigIsActive == signatureREBusiness.lleidaNetIsActive()) {
+            lleidaNetConfigIsActive = signatureREBusiness.lleidaNetIsActive();
+            if (lleidaNetConfigIsActive) {
                 List<ConfigDTO> listConfig = signatureREBusiness.lleidaNetGetConfigList();
 
                 lleidaNetConfigListSelectItem = new ArrayList<>();
