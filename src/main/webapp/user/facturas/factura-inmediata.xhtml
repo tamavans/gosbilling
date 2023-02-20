@@ -50,7 +50,8 @@
 							                 required="false"
 							                 rendered="#{facturaInmediata.alta  and not empty facturaInmediata.series}">
 								<f:selectItem itemValue=""
-								              itemLabel="${msg['es.gossan.core.generic.default']}"/>
+								              itemLabel="${msg['es.gossan.core.generic.default']}"
+								              itemDisabled="#{facturaInmediata.tieneSerieInmediata}"/>
 								<f:selectItems value="#{facturaInmediata.series}"
 								               var="item"
 								               itemLabel="#{item.name}"

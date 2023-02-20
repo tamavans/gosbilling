@@ -13,6 +13,8 @@ public class NumSerieBIDTO extends BasicDTO {
 
     private EmpresaBIDTO empresa;
 
+    private Integer indInmediataVisible;
+
     public Integer getIndVisible() {
         return indVisible;
     }
@@ -27,6 +29,14 @@ public class NumSerieBIDTO extends BasicDTO {
 
     public void setEmpresa(EmpresaBIDTO empresa) {
         this.empresa = empresa;
+    }
+
+    public Integer getIndInmediataVisible() {
+        return indInmediataVisible;
+    }
+
+    public void setIndInmediataVisible(Integer indInmediataVisible) {
+        this.indInmediataVisible = indInmediataVisible;
     }
 
 }

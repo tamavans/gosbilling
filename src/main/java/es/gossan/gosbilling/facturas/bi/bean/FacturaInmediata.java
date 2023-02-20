@@ -107,6 +107,7 @@ public class FacturaInmediata extends BasicBean {
 
     private boolean alta; // true estamos en la pantalla de alta, false estamos en la pantalla de modificacion
     private boolean buscador = false; // volver al buscador de facturas.
+    private boolean tieneSerieInmediata = false;
 
     private boolean pagoBancario;
 
@@ -420,7 +421,16 @@ public class FacturaInmediata extends BasicBean {
         List<NumSerieBIDTO> nserieVisibles = new ArrayList<>(series.size());
 
         for (NumSerieBIDTO item : series) {
-            if (item.getIndVisible() != null && item.getIndVisible().intValue() == Constantes.ACTIVE) {
+            boolean esSerieInmediataVisible = item.getIndInmediataVisible() != null && item.getIndInmediataVisible().intValue() == Constantes.ACTIVE;
+
+            // Si tiene al menos una serie inmediata visible se deja de actualizar la variable
+            if (!tieneSerieInmediata && esSerieInmediataVisible) {
+                tieneSerieInmediata = true;
+            }
+
+            // Una serie es visible cuando es inmediata visible definida o es visible sin tener el ind_inmediata_visible definido
+            if (esSerieInmediataVisible || (item.getIndInmediataVisible() == null
+                    && (item.getIndVisible() != null && item.getIndVisible().intValue() == Constantes.ACTIVE))) {
                 nserieVisibles.add(item);
             }
         }
@@ -1104,6 +1114,14 @@ public class FacturaInmediata extends BasicBean {
      */
     public void setAlta(boolean alta) {
         this.alta = alta;
+    }
+
+    public boolean isTieneSerieInmediata() {
+        return tieneSerieInmediata;
+    }
+
+    public void setTieneSerieInmediata(boolean tieneSerieInmediata) {
+        this.tieneSerieInmediata = tieneSerieInmediata;
     }
 
     /**
