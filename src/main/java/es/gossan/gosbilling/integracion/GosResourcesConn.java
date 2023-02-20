@@ -44,7 +44,7 @@ public class GosResourcesConn {
     }
 
     public boolean pasoAContabilidad(String mail, Long codCliente, Long codClienteDesde, Long codClienteHasta, Long periodo, String nameFichero,
-            Long numFactInterno, boolean esFacturacion) throws BusinessException {
+            Long numFactInterno, boolean esFacturacion, boolean esSimulacion) throws BusinessException {
         try {
             if (url == null) {
                 logger.error("Falta parametro " + FinalParamGSEnum.SERVICIOS_EXTERNOS.getKey());
@@ -80,10 +80,15 @@ public class GosResourcesConn {
                 url += "&NUMFACTINTERNO=" + numFactInterno;
             }
 
+            String simulacionValue = (esSimulacion ? "1" : "0");
+
+            // Si el operador no tiene permiso para hacer paso contable real y si el simulado, se fuerza el modo simulacion
             if (GosPermisosEnum.tienePermiso(GosPermisosEnum.PROC_CONTABILIDAD_FACT_SIM)
                     && !GosPermisosEnum.tienePermiso(GosPermisosEnum.PROC_CONTABILIDAD_FACT)) {
-                url += "&SIMULACION=1";
+                simulacionValue = "1";
             }
+
+            url += "&SIMULACION=".concat(simulacionValue);
 
             HttpPost method = new HttpPost(url);
             HttpContext context = new BasicHttpContext();

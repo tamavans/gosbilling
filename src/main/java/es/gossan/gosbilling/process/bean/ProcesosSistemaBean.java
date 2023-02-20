@@ -1136,7 +1136,8 @@ public class ProcesosSistemaBean extends BasicBean {
                     pasoContabilidadClienteBean.getCodPeriodo(), //
                     pasoContabilidadClienteBean.getFichero(), //
                     null, //
-                    facturacion //
+                    facturacion, //
+                    pasoContabilidadClienteBean.isSimulacion() //
             )) {
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
                         UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GEN_PROC_CONTABLE)));

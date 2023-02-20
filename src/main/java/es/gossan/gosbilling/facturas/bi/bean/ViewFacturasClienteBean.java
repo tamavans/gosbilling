@@ -807,7 +807,7 @@ public class ViewFacturasClienteBean extends BasicBean {
                         Date date = new Date(System.currentTimeMillis());
 
                         if (!gosResourcesConn.pasoAContabilidad(null, null, null, null, null,
-                                facturaCreada.getNumFactura() + "_" + formatter.format(date), facturaCreada.getId(), true)) {
+                                facturaCreada.getNumFactura() + "_" + formatter.format(date), facturaCreada.getId(), true, false)) {
                             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                                     UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GEN_PROC_CONTABLE_ERROR)));
                         }

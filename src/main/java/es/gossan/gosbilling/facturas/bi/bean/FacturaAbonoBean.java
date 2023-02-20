@@ -326,7 +326,7 @@ public class FacturaAbonoBean extends BasicBean {
                         Date date = new Date(System.currentTimeMillis());
 
                         return gosResourcesConn.pasoAContabilidad(null, null, null, null, null,
-                                facturaCreada.getNumFactura() + "_" + formatter.format(date), facturaCreada.getId(), true);
+                                facturaCreada.getNumFactura() + "_" + formatter.format(date), facturaCreada.getId(), true, false);
                     }
                 }
             }

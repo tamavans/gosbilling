@@ -712,7 +712,7 @@ public class FacturaInmediata extends BasicBean {
                     Date date = new Date(System.currentTimeMillis());
 
                     return gosResourcesConn.pasoAContabilidad(null, null, null, null, null, factura.getNumFactura() + "_" + formatter.format(date),
-                            factura.getId(), true);
+                            factura.getId(), true, false);
                 }
             }
 
