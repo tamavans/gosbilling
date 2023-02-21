@@ -1332,6 +1332,8 @@ public enum FinalParamGSEnum {
 
     BONO_SOCIAL_IMPORTE("BONO_SOCIAL_IMPORTE"),
 
+    REPEAT_PASSWORD_WEB_VISIBLE("REPEAT_PASSWORD_WEB_VISIBLE"),
+
     ;
 
     private String key;

@@ -179,6 +179,7 @@ public class EditarClienteBean extends BasicBean {
     private boolean categoriaClienteVisible = true;
     private boolean categoriaClienteChangeVisible = false;
     private boolean vencimientoDisable = false;
+    private boolean repeatTxtPasswordWebVisible = true;
 
     // Utilizado por la función handleFormaPago para controlar el valor de la forma de pago
     private Integer formaPagoIndTipoOriginal = null;
@@ -238,6 +239,11 @@ public class EditarClienteBean extends BasicBean {
                 }
             }
 
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.REPEAT_PASSWORD_WEB_VISIBLE);
+            if (param != null && "0".equals(param.getValor())) {
+                repeatTxtPasswordWebVisible = false;
+            }
+
             // Cargar los combos
             tipoIdentificador = UtilsEnum.instance.parser2SelectItem(tipoIdentificadorCCBusiness.findAll(null));
             catCliente = UtilsEnum.instance.parser2SelectItem(catClienteBusiness.findAll(null));
@@ -282,7 +288,8 @@ public class EditarClienteBean extends BasicBean {
 
                 // por seguridad, no queremos cargar las contraseñas
                 dto.setPasswordActual(dto.getTxtPasswordWeb());
-                dto.setTxtPasswordWeb(StringUtils.isNoneBlank(dto.getTxtPasswordWeb()) ? CADENA_OFUSCAR_PASS_CLIENTE : dto.getTxtPasswordWeb());
+                dto.setTxtPasswordWeb(StringUtils.isNoneBlank(dto.getTxtPasswordWeb()) && repeatTxtPasswordWebVisible ? CADENA_OFUSCAR_PASS_CLIENTE
+                        : dto.getTxtPasswordWeb());
                 dto.setRepeatTxtPasswordWeb(null);
 
             } else {
@@ -1499,6 +1506,11 @@ public class EditarClienteBean extends BasicBean {
     }
 
     private boolean validarPassUsuarioIntranet(ClienteCCDTO dto, boolean valido) {
+        if (!repeatTxtPasswordWebVisible) {
+            dto.setPasswordActual(dto.getTxtPasswordWeb());
+            return valido;
+        }
+
         if (StringUtils.isBlank(dto.getTxtPasswordWeb()) && StringUtils.isBlank(dto.getRepeatTxtPasswordWeb())) {
             dto.setPasswordActual(null);
         } else {
@@ -2447,6 +2459,14 @@ public class EditarClienteBean extends BasicBean {
 
     public final void setVencimientoDisable(boolean vencimientoDisable) {
         this.vencimientoDisable = vencimientoDisable;
+    }
+
+    public boolean isRepeatTxtPasswordWebVisible() {
+        return repeatTxtPasswordWebVisible;
+    }
+
+    public void setRepeatTxtPasswordWebVisible(boolean repeatTxtPasswordWebVisible) {
+        this.repeatTxtPasswordWebVisible = repeatTxtPasswordWebVisible;
     }
 
     public ISistemasProvisionPRBusiness getSistemasProvisionPRBusiness() {
