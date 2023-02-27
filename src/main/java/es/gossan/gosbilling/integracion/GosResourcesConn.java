@@ -51,33 +51,35 @@ public class GosResourcesConn {
                 return false;
             }
 
+            String params = "";
+
             if (esFacturacion) {
-                url += "&GetAccounting=true";
+                params += "&GetAccounting=true";
             } else {
-                url += "&GetCOAccounting=true";
+                params += "&GetCOAccounting=true";
             }
 
             if (!StringUtils.isBlank(mail)) {
-                url += "&MAIL=" + URLEncoder.encode(mail, "UTF-8");
+                params += "&MAIL=" + URLEncoder.encode(mail, "UTF-8");
             }
 
             if (codCliente != null) {
-                url += "&CODCLIENTE=" + codCliente;
+                params += "&CODCLIENTE=" + codCliente;
             }
             if (codClienteDesde != null) {
-                url += "&CODCLIENTEDESDE=" + codClienteDesde;
+                params += "&CODCLIENTEDESDE=" + codClienteDesde;
             }
             if (codClienteHasta != null) {
-                url += "&CODCLIENTEHASTA=" + codClienteHasta;
+                params += "&CODCLIENTEHASTA=" + codClienteHasta;
             }
             if (periodo != null) {
-                url += "&PERIODO=" + periodo;
+                params += "&PERIODO=" + periodo;
             }
             if (nameFichero != null) {
-                url += "&NAMEFICHERO=" + URLEncoder.encode(nameFichero, "UTF-8");
+                params += "&NAMEFICHERO=" + URLEncoder.encode(nameFichero, "UTF-8");
             }
             if (numFactInterno != null) {
-                url += "&NUMFACTINTERNO=" + numFactInterno;
+                params += "&NUMFACTINTERNO=" + numFactInterno;
             }
 
             String simulacionValue = (esSimulacion ? "1" : "0");
@@ -88,9 +90,9 @@ public class GosResourcesConn {
                 simulacionValue = "1";
             }
 
-            url += "&SIMULACION=".concat(simulacionValue);
+            params += "&SIMULACION=".concat(simulacionValue);
 
-            HttpPost method = new HttpPost(url);
+            HttpPost method = new HttpPost(url + params);
             HttpContext context = new BasicHttpContext();
             HttpClient client = null;
 
@@ -108,14 +110,6 @@ public class GosResourcesConn {
         } catch (Exception e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
         }
-    }
-
-    public String getUrl() {
-        return url;
-    }
-
-    public void setUrl(String url) {
-        this.url = url;
     }
 
     public IParamGSBusiness getParamGSBusiness() {
