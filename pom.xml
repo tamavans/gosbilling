@@ -389,8 +389,8 @@
         </dependency>
         
         <dependency>
-        	<groupId>es.gossan.krill</groupId>
-        	<artifactId>Krill</artifactId>
+        	<groupId>es.gossan.it</groupId>
+        	<artifactId>krill</artifactId>
         	<version>1.0.0</version>
         </dependency>
         
