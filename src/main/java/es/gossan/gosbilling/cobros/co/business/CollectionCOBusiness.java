@@ -596,13 +596,13 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
 
                     try {
                         deuda = carteraCOBusiness.findById(new CarteraCODTO().setCodIntroCartera(dtoCO.getCodIntroCartera()));
-                        deudaOriginal = UtilsEnum.instance.clone(deuda);
                     } catch (RuleException re) {
                         throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), re);
                     }
 
                     // comprobar que es un deuda en cartera
                     if (deuda != null && deuda.getImpDebe() != null && deuda.getImpDebe() > 0) {
+                        deudaOriginal = UtilsEnum.instance.clone(deuda);
                         // buscar en cartera abonos pendientes (obtener listado ordenado por fecha) (Primero intentar anular con la factura)
                         // carteraCOBusiness.
                         impDeudaInicial = deuda.getImpDebe();
