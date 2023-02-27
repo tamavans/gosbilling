@@ -21,4 +21,6 @@ public interface ITVPlusBusiness {
     List<PlanTVPlusDTO> getPlans() throws BusinessException;
 
     List<ParamValuesTVPlusDTO> statusUser() throws BusinessException;
+
+    UserTVPlusReadDTO deleteUser(UserTVPlusAbstractDTO dto) throws BusinessException;
 }

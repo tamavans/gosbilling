@@ -16,6 +16,34 @@
             <h1>${msg['es.gossan.provision.tvplus.title']}</h1>
             <hr />
             
+			<!-- popup dialog -->
+            <h:panelGroup layout="block" id="blkConfirmDeleteCliente">
+                <p:dialog 
+                        widgetVar="dialogCliDelete" 
+                        modal="true" width="750" resizable="false" closable="false" draggable="false"
+                        header="${msg['es.gossan.core.generic.messages.aviso']}"
+                        visible="false">
+                        
+                        <h:panelGroup layout="block">
+                            <h:form>
+                                <h:panelGroup styleClass="text_zone">
+                                    <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.sage.baja.cliente']}" />
+                                </h:panelGroup> 
+                               
+                                <h:panelGroup layout="block" styleClass="float_right">
+                                    <p:commandButton value="${msg['es.gossan.core.generic.si']}"
+                                        action="#{provisionTVPlusBean.eliminarCliente}"
+                                        oncomplete="PF('dialogCliDelete').hide();"/>
+                                    <p:commandButton value="${msg['es.gossan.core.generic.no']}" 
+                                        oncomplete="PF('dialogCliDelete').hide();" />
+                                </h:panelGroup>
+                            </h:form>
+                        </h:panelGroup>
+                        
+                </p:dialog>
+            </h:panelGroup>
+            
+            
             <h:form >
                 <h:panelGroup layout="block" styleClass="ui-fluid" rendered="#{not empty provisionTVPlusBean.dto}">
                 
@@ -75,11 +103,14 @@
 
                 </h:panelGroup>
                 <h:panelGroup styleClass="botonera" layout="block" > 
+               		<p:commandButton onclick="PF('dialogCliDelete').show()"  icon="ui-icon-trash"
+                     	value="${msg['es.gossan.core.generic.baja']}" />  
+               		
                		<p:commandButton action="#{provisionTVPlusBean.guardar}"  icon="ui-icon-disk" rendered="#{not empty provisionTVPlusBean.dto}"
                     	value="${msg['es.gossan.core.generic.button.save']}" />
                      	
              		<p:commandButton action="#{provisionTVPlusBean.volver}"  icon="ui-icon-arrow-1-w"
-                     	value="${msg['es.gossan.core.generic.button.back']}" />                            
+                     	value="${msg['es.gossan.core.generic.button.back']}" />
                 </h:panelGroup>
             </h:form>
         </div>

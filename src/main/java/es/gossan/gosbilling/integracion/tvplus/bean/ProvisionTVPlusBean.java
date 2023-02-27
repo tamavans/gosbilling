@@ -318,6 +318,19 @@ public class ProvisionTVPlusBean extends BasicBean {
         return ok;
     }
 
+    public String eliminarCliente() {
+        try {
+
+            tvPlusBusiness.deleteUser(dto);
+        } catch (BusinessException e) {
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
+            logger.error(e.getMessage(), e);
+        }
+        return StaticRed.SERVICIOS_CLIENTE + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "="
+                + String.valueOf(codCliente);
+    }
+
     public ITVPlusBusiness getTvPlusBusiness() {
         return tvPlusBusiness;
     }

@@ -289,6 +289,33 @@ public class TVPlusBusiness implements ITVPlusBusiness {
         return null;
     }
 
+    public UserTVPlusReadDTO deleteUser(UserTVPlusAbstractDTO dto) throws BusinessException {
+        try {
+            ObjectMapper omap = new ObjectMapper();
+            HttpResponse response = doRequest(METHOD.DELETE, urlBase + "user/delete?username=" + String.valueOf(dto.getId()), "");
+            if (response != null) {
+                if (response.getStatusLine().getStatusCode() == HttpStatus.SC_OK) {
+                    omap.configure(DeserializationConfig.Feature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+                    return omap.readValue(response.getEntity().getContent(), new TypeReference<UserTVPlusReadDTO>() {
+                    });
+                } else {
+                    if (response.getStatusLine().getStatusCode() == HttpStatus.SC_NOT_FOUND
+                            || response.getStatusLine().getStatusCode() == HttpStatus.SC_FORBIDDEN) {
+                        return null;
+                    }
+                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+                            "Error: " + String.valueOf(response.getStatusLine().getStatusCode()));
+                }
+            }
+        } catch (BusinessException be) {
+            throw be;
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+        }
+        return null;
+    }
+
     public IParamGSBusiness getParamGSBusiness() {
         return paramGSBusiness;
     }
