@@ -82,15 +82,15 @@ public class GosResourcesConn {
                 params += "&NUMFACTINTERNO=" + numFactInterno;
             }
 
-            String simulacionValue = (esSimulacion ? "1" : "0");
-
             // Si el operador no tiene permiso para hacer paso contable real y si el simulado, se fuerza el modo simulacion
             if (GosPermisosEnum.tienePermiso(GosPermisosEnum.PROC_CONTABILIDAD_FACT_SIM)
                     && !GosPermisosEnum.tienePermiso(GosPermisosEnum.PROC_CONTABILIDAD_FACT)) {
-                simulacionValue = "1";
+                esSimulacion = true;
             }
 
-            params += "&SIMULACION=".concat(simulacionValue);
+            if (esSimulacion) {
+                params += "&SIMULACION=1";
+            }
 
             HttpPost method = new HttpPost(url + params);
             HttpContext context = new BasicHttpContext();
