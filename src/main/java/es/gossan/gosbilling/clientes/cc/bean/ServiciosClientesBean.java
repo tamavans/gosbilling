@@ -2506,18 +2506,21 @@ public class ServiciosClientesBean extends BasicBean {
         }
 
         if (StringUtils.equalsIgnoreCase("PROVISION_TVPLUS", accion) || StringUtils.equalsIgnoreCase("PROVISION_TVPLUSEXTRA", accion)) {
+
             String provision = StringUtils.equalsIgnoreCase("PROVISION_TVPLUS", accion) ? StaticRed.PROVISION_TVPLUS
                     : StaticRed.PROVISION_TVPLUSEXTRA;
-            outcome = provision + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "="
-                    + String.valueOf(clienteDTO.getId()) + StaticRed.AND + AttributeEnum.COD_ABONADO.name().toLowerCase() + "="
-                    + String.valueOf(ab.getId());
 
-            if (!StringUtils.isBlank(ab.getIdTvPlus())) {
-                try {
+            outcome = provision + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "=" + clienteDTO.getId()
+                    + StaticRed.AND + AttributeEnum.COD_ABONADO.name().toLowerCase() + "=" + ab.getId();
+
+            try {
+                if (!StringUtils.isBlank(ab.getIdTvPlus())) {
                     outcome += StaticRed.AND + AttributeEnum.ID.name().toLowerCase() + "=" + URLEncoder.encode(ab.getIdTvPlus(), "UTF-8");
-                } catch (Exception e) {
-                    logger.error(e.getMessage(), e);
+                } else if (!StringUtils.isBlank(ab.getIdTvPlusExtra())) {
+                    outcome += StaticRed.AND + AttributeEnum.ID.name().toLowerCase() + "=" + URLEncoder.encode(ab.getIdTvPlusExtra(), "UTF-8");
                 }
+            } catch (Exception e) {
+                logger.error(e.getMessage(), e);
             }
 
             return outcome;

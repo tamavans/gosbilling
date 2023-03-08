@@ -292,7 +292,7 @@ public class TVPlusBusiness implements ITVPlusBusiness {
     public UserTVPlusReadDTO deleteUser(UserTVPlusAbstractDTO dto) throws BusinessException {
         try {
             ObjectMapper omap = new ObjectMapper();
-            HttpResponse response = doRequest(METHOD.DELETE, urlBase + "user/delete?username=" + String.valueOf(dto.getId()), "");
+            HttpResponse response = doRequest(METHOD.DELETE, urlBase + "user/delete?username=" + dto.getUsername(), "");
             if (response != null) {
                 if (response.getStatusLine().getStatusCode() == HttpStatus.SC_OK) {
                     omap.configure(DeserializationConfig.Feature.FAIL_ON_UNKNOWN_PROPERTIES, false);

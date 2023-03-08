@@ -164,6 +164,7 @@ public class ProvisionTVPlusBean extends BasicBean {
                     });
                 }
                 codCliente = Long.parseLong(JSFUtils.instance.getParameter(AttributeEnum.COD_CLIENTE.name().toLowerCase()));
+                codAbonado = Long.parseLong(JSFUtils.instance.getParameter(AttributeEnum.COD_ABONADO.name().toLowerCase()));
             }
 
         } catch (BusinessException e) {
@@ -189,6 +190,7 @@ public class ProvisionTVPlusBean extends BasicBean {
         uread = tvPlusBusiness.getUser(uread);
         if (uread != null) {
             dto = new UserTVPlusDTO();
+            dto.setId(uread.getId());
             dto.setCity(uread.getCity());
             dto.setDni(uread.getDni());
             dto.setEmail(uread.getEmail());
@@ -320,15 +322,16 @@ public class ProvisionTVPlusBean extends BasicBean {
 
     public String eliminarCliente() {
         try {
-
             tvPlusBusiness.deleteUser(dto);
-        } catch (BusinessException e) {
+
+            abonadoAtributoCCBusiness
+                    .delete(new AbonadoAtributoCCDTO(new AbonadosCCDTO(codAbonado), new AtributosDTO(Constantes.ATRIBUTO_TV_PLUS_ID)));
+        } catch (BusinessException | RuleException e) {
             FacesContext.getCurrentInstance().addMessage(null,
                     new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
             logger.error(e.getMessage(), e);
         }
-        return StaticRed.SERVICIOS_CLIENTE + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "="
-                + String.valueOf(codCliente);
+        return StaticRed.SERVICIOS_CLIENTE + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "=" + codCliente;
     }
 
     public ITVPlusBusiness getTvPlusBusiness() {

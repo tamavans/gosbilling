@@ -20,15 +20,15 @@
             <h:panelGroup layout="block" id="blkConfirmDeleteCliente">
                 <p:dialog 
                         widgetVar="dialogCliDelete" 
-                        modal="true" width="750" resizable="false" closable="false" draggable="false"
+                        modal="true" resizable="false" closable="false" draggable="false"
                         header="${msg['es.gossan.core.generic.messages.aviso']}"
                         visible="false">
                         
                         <h:panelGroup layout="block">
                             <h:form>
-                                <h:panelGroup styleClass="text_zone">
-                                    <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.sage.baja.cliente']}" />
-                                </h:panelGroup> 
+                                <p>
+                                    <h:outputText value="${msg['es.gossan.provision.tvplus.eliminar.cliente']}" />
+                                </p>
                                
                                 <h:panelGroup layout="block" styleClass="float_right">
                                     <p:commandButton value="${msg['es.gossan.core.generic.si']}"
@@ -102,14 +102,14 @@
 
                 </h:panelGroup>
                 <h:panelGroup styleClass="botonera" layout="block" > 
-               		<p:commandButton onclick="PF('dialogCliDelete').show()"  icon="ui-icon-trash"
-                     	value="${msg['es.gossan.core.generic.baja']}" />
+               		<p:commandButton onclick="PF('dialogCliDelete').show()"  icon="ui-icon-trash" rendered="#{not empty provisionTVPlusExtraBean.dto.id}"
+                     	value="${msg['es.gossan.core.generic.button.delete']}" />
                		
                		<p:commandButton action="#{provisionTVPlusExtraBean.guardar}"  icon="ui-icon-disk"  rendered="#{not empty provisionTVPlusExtraBean.dto}"
                     	value="${msg['es.gossan.core.generic.button.save']}" />
                      	
              		<p:commandButton action="#{provisionTVPlusExtraBean.volver}"  icon="ui-icon-arrow-1-w"
-                     	value="${msg['es.gossan.core.generic.button.back']}" />                            
+                     	value="${msg['es.gossan.core.generic.button.back']}" />
                 </h:panelGroup>
             </h:form>
         </div>
