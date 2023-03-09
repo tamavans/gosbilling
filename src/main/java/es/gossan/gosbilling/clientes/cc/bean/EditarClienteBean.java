@@ -75,6 +75,7 @@ import es.gossan.gosbilling.param.cc.business.IAtributosBusiness;
 import es.gossan.gosbilling.param.cc.business.ICATClienteBusiness;
 import es.gossan.gosbilling.param.cc.business.IGRPImpresionBusiness;
 import es.gossan.gosbilling.param.cc.dto.AtributosDTO;
+import es.gossan.gosbilling.param.cc.dto.CATClienteDTO;
 import es.gossan.gosbilling.param.cc.dto.GRPImpresionDTO;
 import es.gossan.gosbilling.param.cc.dto.TiposAtributoCCEnum;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
@@ -246,7 +247,6 @@ public class EditarClienteBean extends BasicBean {
 
             // Cargar los combos
             tipoIdentificador = UtilsEnum.instance.parser2SelectItem(tipoIdentificadorCCBusiness.findAll(null));
-            catCliente = UtilsEnum.instance.parser2SelectItem(catClienteBusiness.findAll(null));
             catImpositiva = UtilsEnum.instance.parser2SelectItem(catImpositivaBIBusiness.findAll(null));
             ciclos = UtilsEnum.instance.parser2SelectItem(ciclosBIBusiness.findAll(null));
             grupoImpresion = UtilsEnum.instance.parser2SelectItem(grpImpresionBusiness.findAll(null));
@@ -319,6 +319,8 @@ public class EditarClienteBean extends BasicBean {
                 }
                 dto.setCodTipcliente(TipoCliente.SIN_HIJOS.getValue());
             }
+
+            cargarCatCliente();
 
             if (dto.getNacionalidad() == null) {
                 if (TipoIdentificacionEnum.CIF.getValue() == dto.getTipoIdentificador().getId().longValue()
@@ -1786,6 +1788,39 @@ public class EditarClienteBean extends BasicBean {
                     + dto.getId();
         }
         return outcome;
+    }
+
+    private void cargarCatCliente() throws BusinessException, RuleException {
+        catCliente = new ArrayList<>();
+
+        List<CATClienteDTO> listCatCliente = catClienteBusiness.findAll(null);
+
+        if (listCatCliente != null && !listCatCliente.isEmpty()) {
+
+            CATClienteDTO catClienteDefecto = null;
+
+            /*
+             * Cargo la lista para el combo y busco la categoría por defecto
+             */
+            for (CATClienteDTO catClienteLoop : listCatCliente) {
+                catCliente.add(new SelectItem(catClienteLoop.getId(), catClienteLoop.getName()));
+
+                if (catClienteLoop.getOrder() != null && catClienteLoop.getOrder() == 1) {
+                    catClienteDefecto = catClienteLoop;
+                }
+            }
+
+            /*
+             * Sólo aplico la categoría si no está ya establecida
+             */
+            if (dto.getCatCliente() == null || dto.getCatCliente().getId() == null) {
+                if (listCatCliente.size() == 1) {
+                    dto.setCatCliente(listCatCliente.get(0));
+                } else if (catClienteDefecto != null) {
+                    dto.setCatCliente(catClienteDefecto);
+                }
+            }
+        }
     }
 
     /**

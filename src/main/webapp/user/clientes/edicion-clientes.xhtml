@@ -498,6 +498,7 @@
 									                 value="#{editarClienteBean.dto.catCliente.id}"
 									                 styleClass="width_combo_force"
 									                 rendered="#{ editarClienteBean.categoriaClienteVisible and ( ( sec:areAnyGranted('ALTA_CLIENTE') and editarClienteBean.alta ) or sec:areAnyGranted('EDITAR_CLIENTE') ) and ( not editarClienteBean.dto.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO'))}">
+										<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"/>
 										<f:selectItems value="#{editarClienteBean.catCliente}"
 										               var="item"
 										               itemLabel="#{item.label}"
@@ -509,6 +510,7 @@
 									                 styleClass="width_combo_force"
 									                 rendered="#{ editarClienteBean.categoriaClienteChangeVisible and ( ( sec:areAnyGranted('ALTA_CLIENTE') and editarClienteBean.alta ) or sec:areAnyGranted('EDITAR_CLIENTE') ) and ( not editarClienteBean.dto.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO'))}"
 									                 valueChangeListener="#{editarClienteBean.categoriaClienteChange}">
+										<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"/>
 										<f:selectItems value="#{editarClienteBean.catCliente}"
 										               var="item"
 										               itemLabel="#{item.label}"
