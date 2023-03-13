@@ -18,7 +18,6 @@ import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
-import es.gossan.gosbilling.abonado.cc.bean.CambiarAbonadoClienteBean;
 import es.gossan.gosbilling.abonado.cc.business.IAbonadosCCBusiness;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoArticuloCCDTO;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
@@ -44,7 +43,7 @@ public class AsignadorArticulosClientesBean extends BasicBean {
      * serial uid.
      */
     private static final long serialVersionUID = -5192447092465144671L;
-    private static Logger logger = Logger.getLogger(CambiarAbonadoClienteBean.class);
+    private static Logger logger = Logger.getLogger(AsignadorArticulosClientesBean.class);
 
     private IGosLuceneBusiness gosLuceneBusiness;
     private IAbonadosCCBusiness abonadosCCBusiness;
