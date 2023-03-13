@@ -801,6 +801,9 @@
         <property name="trabajosSPBusiness"                 ref="trabajosSPBusiness" />
         <property name="prioridadesSPBusiness"              ref="prioridadesSPBusiness" />
         <property name="estadosSPBusiness"                  ref="estadosSPBusiness" />
+        <property name="incidenciasFirmasSPBusiness"        ref="incidenciasFirmasSPBusiness" />
+        <property name="pdaRertornoSPBusiness"              ref="pdaRertornoSPBusiness" />
+        <property name="introCarteraCOBusiness"             ref="introCarteraCOBusiness" />
         
         <property name="luceneIncidenceBusiness"            ref="luceneIncidenceBusiness" />
     </bean>

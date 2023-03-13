@@ -39,11 +39,15 @@ import es.gossan.gosbilling.alarmas.ra.business.IAlarmasRABusiness;
 import es.gossan.gosbilling.clientes.cc.business.IGestionDocumentalCCBusiness;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
 import es.gossan.gosbilling.clientes.cc.dto.GestionDocumentalCCDTO;
+import es.gossan.gosbilling.cobros.co.business.IIntroCarteraCOBusiness;
+import es.gossan.gosbilling.cobros.co.dto.IntroCarteraCODTO;
 import es.gossan.gosbilling.direccion.cc.converter.DireccionCCConverter;
 import es.gossan.gosbilling.incidencias.sp.dto.IncidenciasAsignacionesSPDTO;
 import es.gossan.gosbilling.incidencias.sp.dto.IncidenciasAtributosSPDTO;
+import es.gossan.gosbilling.incidencias.sp.dto.IncidenciasFirmasSPDTO;
 import es.gossan.gosbilling.incidencias.sp.dto.IncidenciasPasosSPDTO;
 import es.gossan.gosbilling.incidencias.sp.dto.IncidenciasSPDTO;
+import es.gossan.gosbilling.incidencias.sp.dto.PDARertornoSPDTO;
 import es.gossan.gosbilling.incidencias.sp.dto.SubIncidenciaSPDTO;
 import es.gossan.gosbilling.incidencias.sp.mapper.IncidenciasPasosSPMapper;
 import es.gossan.gosbilling.lucene.business.IndexLuceneIncidenceBusiness;
@@ -95,6 +99,9 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
     private ITrabajosSPBusiness trabajosSPBusiness;
     private IPrioridadesSPBusiness prioridadesSPBusiness;
     private IEstadosSPBusiness estadosSPBusiness;
+    private IIncidenciasFirmasSPBusiness incidenciasFirmasSPBusiness;
+    private IPDARertornoSPBusiness pdaRertornoSPBusiness;
+    private IIntroCarteraCOBusiness introCarteraCOBusiness;
 
     private IndexLuceneIncidenceBusiness luceneIncidenceBusiness;
 
@@ -833,8 +840,18 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
     @Override
     protected void beforeDelete(IncidenciasPasosSPDTO dto) throws RuleException, BusinessException {
         super.beforeDelete(dto);
+
         if (dto.getIncidencia() == null || dto.getIncidencia().getId() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros. Codigo incidencia.");
+        }
+
+        try {
+            if (getDao().erasable(dto).longValue() != 0) {
+                throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_RECURSO_ELIMINAR_EN_USO));
+            }
+        } catch (SQLException | GossanMapperException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+                    "Error al procesar la query - dao: " + getDao().getClass().getName());
         }
     }
 
@@ -844,6 +861,54 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
         super.afterDelete(dto);
         incidenciasSPBusiness.delete(dto.getIncidencia());
         incidenciasAsignacionesSPBusiness.deleteIncidencia(dto.getIncidencia().getId());
+
+        List<GestionDocumentalCCDTO> listDocumentos = gestionDocumentalCCBusiness
+                .find(new GestionDocumentalCCDTO().setCodIncidenciaObject(dto.getIncidencia().getId()));
+        if (listDocumentos != null && !listDocumentos.isEmpty()) {
+            for (GestionDocumentalCCDTO documentoLoop : listDocumentos) {
+                gestionDocumentalCCBusiness.delete(documentoLoop);
+            }
+        }
+
+        List<IncidenciasAtributosSPDTO> listAtributos = incidenciasAtributosSPBusiness
+                .find(new IncidenciasAtributosSPDTO().setIncidenciaObject(dto.getIncidencia()));
+        if (listAtributos != null && !listAtributos.isEmpty()) {
+            for (IncidenciasAtributosSPDTO atributoLoop : listAtributos) {
+                incidenciasAtributosSPBusiness.delete(atributoLoop);
+            }
+        }
+
+        IncidenciasFirmasSPDTO firmaFilter = new IncidenciasFirmasSPDTO();
+        firmaFilter.setCodIncidencia(dto.getIncidencia().getId());
+        List<IncidenciasFirmasSPDTO> listFirmas = incidenciasFirmasSPBusiness.find(firmaFilter);
+        if (listFirmas != null && !listFirmas.isEmpty()) {
+            for (IncidenciasFirmasSPDTO firmaLoop : listFirmas) {
+                incidenciasFirmasSPBusiness.delete(firmaLoop);
+            }
+        }
+
+        PDARertornoSPDTO pdaFilter = new PDARertornoSPDTO();
+        pdaFilter.setCodIncidencia(dto.getIncidencia().getId());
+        List<PDARertornoSPDTO> listPda = pdaRertornoSPBusiness.find(pdaFilter);
+        if (listPda != null && !listPda.isEmpty()) {
+            for (PDARertornoSPDTO pdaLoop : listPda) {
+                pdaRertornoSPBusiness.delete(pdaLoop);
+            }
+        }
+
+        IntroCarteraCODTO introCarteraFilter = new IntroCarteraCODTO();
+        introCarteraFilter.setCodIncidencia(dto.getIncidencia().getId());
+        List<IntroCarteraCODTO> listIntroCartera = introCarteraCOBusiness.find(introCarteraFilter);
+        if (listIntroCartera != null && !listIntroCartera.isEmpty()) {
+            for (IntroCarteraCODTO introCarteraLoop : listIntroCartera) {
+                introCarteraLoop.setCodIncidencia(null);
+                introCarteraCOBusiness.updateIncidencia(introCarteraLoop);
+            }
+        }
+
+        // No hacemos nada con CO_CARTERA, ya que en el save no se asinga valor.
+
+        // No hacemos nada con PR_IPD_LOG, ya que se trata de un log.
 
         luceneIncidenceBusiness.deleteDocument(dto);
     }
@@ -1182,6 +1247,30 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
 
     public void setLuceneIncidenceBusiness(IndexLuceneIncidenceBusiness luceneIncidenceBusiness) {
         this.luceneIncidenceBusiness = luceneIncidenceBusiness;
+    }
+
+    public IIncidenciasFirmasSPBusiness getIncidenciasFirmasSPBusiness() {
+        return incidenciasFirmasSPBusiness;
+    }
+
+    public void setIncidenciasFirmasSPBusiness(IIncidenciasFirmasSPBusiness incidenciasFirmasSPBusiness) {
+        this.incidenciasFirmasSPBusiness = incidenciasFirmasSPBusiness;
+    }
+
+    public IIntroCarteraCOBusiness getIntroCarteraCOBusiness() {
+        return introCarteraCOBusiness;
+    }
+
+    public void setIntroCarteraCOBusiness(IIntroCarteraCOBusiness introCarteraCOBusiness) {
+        this.introCarteraCOBusiness = introCarteraCOBusiness;
+    }
+
+    public IPDARertornoSPBusiness getPdaRertornoSPBusiness() {
+        return pdaRertornoSPBusiness;
+    }
+
+    public void setPdaRertornoSPBusiness(IPDARertornoSPBusiness pdaRertornoSPBusiness) {
+        this.pdaRertornoSPBusiness = pdaRertornoSPBusiness;
     }
 
 }
