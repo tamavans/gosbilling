@@ -52,10 +52,10 @@ import es.gossan.services.dto.krillws.PBXDTO;
 import es.gossan.services.dto.krillws.PotsDTO;
 import es.gossan.services.dto.krillws.TVProfileDTO;
 
-public class KrillWSBusiness implements IKrillBusiness {
+public class KrillV2Business implements IKrillBusiness {
 
     private static final long serialVersionUID = -7336532454377633205L;
-    private static final Logger logger = Logger.getLogger(KrillWSBusiness.class);
+    private static final Logger logger = Logger.getLogger(KrillV2Business.class);
     private IParamGSBusiness paramGSBusiness;
     private String profile = null;
     private ObjectMapper mapper;
@@ -98,7 +98,7 @@ public class KrillWSBusiness implements IKrillBusiness {
         pbxApi = new PbxApi(apiClient);
     }
 
-    public KrillWSBusiness(IParamGSBusiness paramGSBusiness) {
+    public KrillV2Business(IParamGSBusiness paramGSBusiness) {
         this.paramGSBusiness = paramGSBusiness;
         init();
     }

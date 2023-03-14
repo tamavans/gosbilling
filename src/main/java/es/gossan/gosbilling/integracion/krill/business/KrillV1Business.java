@@ -27,10 +27,10 @@ import es.gossan.services.dto.krillws.LineaProfileDTO;
 import es.gossan.services.dto.krillws.PBXDTO;
 import es.gossan.services.dto.krillws.TVProfileDTO;
 
-public class KrillRESTBusiness implements IKrillBusiness {
+public class KrillV1Business implements IKrillBusiness {
 
     private static final long serialVersionUID = 7128164979269081409L;
-    private static final Logger logger = Logger.getLogger(KrillRESTBusiness.class);
+    private static final Logger logger = Logger.getLogger(KrillV1Business.class);
     private IParamGSBusiness paramGSBusiness;
     private String urlService = "";
     private String apiToken = "";
@@ -50,7 +50,7 @@ public class KrillRESTBusiness implements IKrillBusiness {
         }
     }
 
-    public KrillRESTBusiness(IParamGSBusiness paramGSBusiness) {
+    public KrillV1Business(IParamGSBusiness paramGSBusiness) {
         this.paramGSBusiness = paramGSBusiness;
         init();
     }
