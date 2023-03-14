@@ -1,5 +1,6 @@
 package es.gossan.gosbilling.integracion.krill.business;
 
+import java.io.Serializable;
 import java.util.List;
 
 import es.gossan.core.business.exception.BusinessException;
@@ -15,7 +16,7 @@ import es.gossan.services.dto.krillws.LineaProfileDTO;
 import es.gossan.services.dto.krillws.PBXDTO;
 import es.gossan.services.dto.krillws.TVProfileDTO;
 
-public interface IKrillBusiness {
+public interface IKrillBusiness extends Serializable {
     // @RequestMapping(value = "/customer", method = RequestMethod.POST)
     // @ResponseStatus(HttpStatus.OK)
     ErrorDTO createCustomer(CustomerDTO dto);

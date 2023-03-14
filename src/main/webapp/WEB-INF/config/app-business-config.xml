@@ -35,6 +35,9 @@
     
     <bean id="masmovilExternalClientConnectionFactory" class="es.gossan.core.spring.factory.MasmovilExternalClientConnectionFactory"/>
 	<bean id="masmovilExternalClientConnector" factory-bean="masmovilExternalClientConnectionFactory" factory-method="connection" scope="prototype"/>
+	
+	<bean id="krillBusinessFactory" class="es.gossan.core.spring.factory.KrillBusinessFactory"/>
+	<bean id="krillBusiness" factory-bean="krillBusinessFactory" factory-method="business" scope="prototype"/>
     
     <bean id="paramGSBusiness" class="es.gossan.gosbilling.param.gs.business.ParamGSBusiness" 
              scope="prototype" init-method="init"> 
@@ -1387,12 +1390,6 @@
              scope="prototype" init-method="init"> 
         <property name="dao" ref="cdrClaseRADAO" />
     </bean>
-    
-    <bean id="krillBusiness" class="es.gossan.gosbilling.integracion.krill.business.KrillBusiness" 
-             scope="prototype" init-method="init"> 
-        <property name="paramGSBusiness" ref="paramGSBusiness" />
-    </bean>
-    
     
     <bean id="tvPlusBusiness" class="es.gossan.gosbilling.integracion.tvplus.business.TVPlusBusiness" 
              scope="prototype" init-method="init"> 

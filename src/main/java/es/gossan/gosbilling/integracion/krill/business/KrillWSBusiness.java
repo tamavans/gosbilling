@@ -54,6 +54,7 @@ import es.gossan.services.dto.krillws.TVProfileDTO;
 
 public class KrillWSBusiness implements IKrillBusiness {
 
+    private static final long serialVersionUID = -7336532454377633205L;
     private static final Logger logger = Logger.getLogger(KrillWSBusiness.class);
     private IParamGSBusiness paramGSBusiness;
     private String profile = null;
