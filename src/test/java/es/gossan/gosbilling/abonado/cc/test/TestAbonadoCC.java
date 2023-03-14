@@ -253,12 +253,12 @@ public class TestAbonadoCC {
         abonado.setCliente(new ClienteCCDTO());
         abonado.getCliente().setId(COD_CLIENTE_DEST);
         try {
-            abonadoCCBusiness.cambiarAbonoCliente(abonado);
+            abonadoCCBusiness.cambiarAbonadoCliente(abonado);
             Assert.assertTrue(true);
 
             // -- volver a dejarlo como estaba
             abonado.getCliente().setId(COD_CLIENTE_ORIG);
-            abonadoCCBusiness.cambiarAbonoCliente(abonado);
+            abonadoCCBusiness.cambiarAbonadoCliente(abonado);
             Assert.assertTrue(true);
         } catch (Exception ex) {
             ex.printStackTrace();

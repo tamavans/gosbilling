@@ -152,7 +152,7 @@ public class CambiarAbonadoClienteBean extends BasicBean {
                                 if (provisionStatus.isActive(ProvisionEnum.ATENEA)) {
                                     changeSubscriberAteneaBusiness.changeCustomer(abonado);
                                 } else {
-                                    abonadosCCBusiness.cambiarAbonoCliente(abonado);
+                                    abonadosCCBusiness.cambiarAbonadoCliente(abonado);
                                 }
 
                                 mostrarConfirmacion = false;

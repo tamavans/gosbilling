@@ -14,7 +14,7 @@ import es.gossan.gosbilling.llamadas.ra.dto.LlamadaRADTO;
  */
 public interface LlamadaRAMapper extends BaseMapperInterface<LlamadaRADTO> {
 
-    int cambiarAbonoCliente(LlamadaRADTO dto) throws SQLException, GossanMapperException;
+    int cambiarAbonadoCliente(LlamadaRADTO dto) throws SQLException, GossanMapperException;
 
     List<LlamadaRADTO> llamadasDeAyerPorOperador(LlamadaRADTO dto) throws SQLException, GossanMapperException;
 

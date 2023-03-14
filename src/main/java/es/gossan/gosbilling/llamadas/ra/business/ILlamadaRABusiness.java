@@ -16,7 +16,7 @@ public interface ILlamadaRABusiness extends IBasicBusiness<LlamadaRADTO, Llamada
     // sysdate - DIAS_MES_CuRSOS
     public static final int DIAS_MES_CURSO = -2;
 
-    void cambiarAbonoCliente(LlamadaRADTO dto) throws BusinessException;
+    void cambiarAbonadoCliente(LlamadaRADTO dto) throws BusinessException;
 
     List<LlamadaRADTO> llamadasDeAyerPorOperador(LlamadaRADTO dto) throws BusinessException;
 

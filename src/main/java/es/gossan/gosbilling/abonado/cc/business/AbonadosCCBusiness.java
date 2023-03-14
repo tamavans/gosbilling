@@ -2514,7 +2514,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public void cambiarAbonoCliente(AbonadosCCDTO dto) throws BusinessException, RuleException {
+    public void cambiarAbonadoCliente(AbonadosCCDTO dto) throws BusinessException, RuleException {
         if (dto == null || dto.getId() == null || dto.getCliente() == null || dto.getCliente().getId() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parámetros");
         }
@@ -2540,24 +2540,25 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     private void cambiarAbonadoClienteConHijos(AbonadosCCDTO original, Long codClienteOrigen, Long codClienteDestino, Long codCiclo)
             throws BusinessException, RuleException {
 
-        // Se elimina comprobacion de debePasarBI por recomendacion de mgp
-        AbonadosBIDTO ab = new AbonadosBIDTO();
-        ab.setId(original.getId());
-        ab.setCodCliente(codClienteDestino);
-        ab.setFecDesde(original.getFecInstalacion());
-        ab.setCodCiclo(codCiclo);
-        abonadosBIBusiness.cambiarAbonoCliente(ab);
+        if (original.getFecInstalacion() != null) {
+            AbonadosBIDTO ab = new AbonadosBIDTO();
+            ab.setId(original.getId());
+            ab.setCodCliente(codClienteDestino);
+            ab.setFecDesde(original.getFecInstalacion());
+            ab.setCodCiclo(codCiclo);
+            abonadosBIBusiness.cambiarAbonadoCliente(ab);
+        }
 
         CargosBIDTO cargos = new CargosBIDTO();
         cargos.setCodAbonado(original.getId());
         cargos.setCodCliente(codClienteDestino);
-        cargosBIBusiness.cambiarAbonoCliente(cargos);
+        cargosBIBusiness.cambiarAbonadoCliente(cargos);
         cargos = null;
 
         try {
             AbonadosCCDTO cambioCC = new AbonadosCCDTO(original.getId());
             cambioCC.setCliente(new ClienteCCDTO(codClienteDestino));
-            getDao().cambiarAbonoCliente(cambioCC);
+            getDao().cambiarAbonadoCliente(cambioCC);
             // vemos si usa la dirección del cliente
             Long total = getDao().consultaDireccionAbonado(new AbonadosCCDTO(original.getId()));
             if (total != null && total.longValue() > 0) {
@@ -2572,7 +2573,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         LlamadaRADTO llamada = new LlamadaRADTO();
         llamada.setCodAbonado(original.getId());
         llamada.setCodCliente(codClienteDestino);
-        llamadaRABusiness.cambiarAbonoCliente(llamada);
+        llamadaRABusiness.cambiarAbonadoCliente(llamada);
         llamada = null;
 
         BolsasMinutosRADTO bolsa = new BolsasMinutosRADTO();
@@ -2584,13 +2585,13 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         AcumuladoRADTO acum = new AcumuladoRADTO();
         acum.setCodAbonado(original.getId());
         acum.setCodCliente(codClienteDestino);
-        acumuladoRABusiness.cambiarAbonoCliente(acum);
+        acumuladoRABusiness.cambiarAbonadoCliente(acum);
         acum = null;
 
         IncidenciasSPDTO incidencia = new IncidenciasSPDTO();
         incidencia.setAbonado(new AbonadosCCDTO(original.getId()));
         incidencia.setCliente(new ClienteCCDTO(codClienteDestino));
-        incidenciasSPBusiness.cambiarAbonoCliente(incidencia);
+        incidenciasSPBusiness.cambiarAbonadoCliente(incidencia);
         incidencia = null;
 
         AbonadoConsumoMinimoCCDTO consumoMinimo = new AbonadoConsumoMinimoCCDTO();

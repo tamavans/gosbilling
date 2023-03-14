@@ -23,7 +23,7 @@ public interface ICargosBIBusiness extends IBasicBusiness<CargosBIDTO, CargosBIM
      */
     void rehabilitarAbonadoCargos(CargosBIDTO dto) throws BusinessException;
 
-    void cambiarAbonoCliente(CargosBIDTO dto) throws BusinessException;
+    void cambiarAbonadoCliente(CargosBIDTO dto) throws BusinessException;
 
     void createAll(List<CargosBIDTO> cargos) throws RuleException, BusinessException;
 }
