@@ -12,7 +12,6 @@ import es.gossan.core.business.exception.RuleException;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
 import es.gossan.gosbilling.integration.alea.golix.connector.GolixConnector;
 import es.gossan.gosbilling.provision.pr.bean.GolixStatusEnum;
-import es.gossan.it.golix.client.ApiException;
 import es.gossan.it.golix.client.api.ControlerJsonUsarSiempreEnOrdenCorrectoProvinciaPoblacionTipoviaCalleNumerosUnidadApi;
 import es.gossan.it.golix.client.api.ControllerRestClienteApi;
 import es.gossan.it.golix.client.api.ControllerRestFelixApi;
@@ -29,6 +28,7 @@ import es.gossan.it.golix.client.model.OptareParam;
 import es.gossan.it.golix.client.model.ProductPackageDTO;
 import es.gossan.it.golix.client.model.ProductPackageGroupDTO;
 import es.gossan.it.golix.client.model.ProductPackageTemplateDTO;
+import es.gossan.it.rest.client.ApiException;
 
 public class GolixRestImpl implements Serializable, IGolixBusiness {
 

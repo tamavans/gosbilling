@@ -6,10 +6,10 @@ import java.util.GregorianCalendar;
 import org.apache.log4j.LogManager;
 import org.apache.log4j.Logger;
 
-import es.gossan.it.golix.client.ApiClient;
 import es.gossan.it.golix.client.api.ControllerRestLoginApi;
 import es.gossan.it.golix.client.model.AuthenticationRequest;
 import es.gossan.it.golix.client.model.AuthenticationResponse;
+import es.gossan.it.rest.client.ApiClient;
 
 public class GolixConnector {
 
