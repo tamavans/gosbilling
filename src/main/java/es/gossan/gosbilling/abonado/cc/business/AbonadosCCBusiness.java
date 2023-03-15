@@ -934,67 +934,107 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                 AbonadosServicioBIDTO asbi = null;
                 // primera iteracion para cambios en bi, xq no cambiamos el dto.
                 // !! vamos actualizando el valor de numCiclosAplicar
-                for (AbonadoServicioCCDTO item : dto.getServicios()) {
-                    if (item.isbIndFacturable()) {
+                for (AbonadoServicioCCDTO ascc : dto.getServicios()) {
+                    ascc.setAbonado(dto);
+
+                    /*
+                     * Pongo esto aquí porque se ha detectado abonadosServicios facturables que no estaban en BI, expongo la siguación:
+                     * 
+                     * - Se modificada el abonado y se añade un nuevo abonadoServicio al que no se le establece un valor a "indFacturable"
+                     * 
+                     * - Cuando se pregunta si "isbIndFacturable" se devuelve un false y en la otra parte del if no se hace nada ya que es condición
+                     * que el id (abonadoServicio) != null, y dado que es un nuevo servicio no tiene id
+                     * 
+                     * - Cuando se va a aplicar los cambios en CC al comprobar que el id == null se solicita la creación donde está establecido que si
+                     * indFacturabe == null se ponga por defecto a 1
+                     * 
+                     * - Por tanto tenemos un servicio creado en CC como indFacturable = 1 que no está en BI
+                     */
+                    if (ascc.getIndFacturable() == null) {
+                        ascc.setIndFacturable(1);
+                    }
+
+                    if (ascc.isbIndFacturable()) {
                         asbi = new AbonadosServicioBIDTO();
                         asbi.setCodAbonado(dto.getId());
-                        asbi.setCodServicio(item.getServicio().getId());
-                        asbi.setImpServicio(item.getImpPrecio());
-                        asbi.setIndProrrate(1); // item.getIndProrrateo()
-                        asbi.setNumCiclosAplicarServicio(item.getNumCiclosAplicar());
-                        asbi.setNumContadorDesc(item.getNumCiclosFact());
-                        asbi.setNumContadorOrig(item.getNumCiclosFact());
-                        asbi.setNumUnidades(item.getNumUnidades());
-                        asbi.setIndTipoDescuento(item.getIndTipoDescuento());
-                        asbi.setNumDescuento(item.getNumDescuento());
-                        asbi.setTxtConcepto(item.getTxtConcepto());
-                        asbi.setTxtDescuento(item.getTxtDescuento());
+                        asbi.setCodServicio(ascc.getServicio().getId());
+                        asbi.setImpServicio(ascc.getImpPrecio());
+                        asbi.setIndProrrate(ascc.getIndProrrateo());
+                        asbi.setNumCiclosAplicarServicio(ascc.getNumCiclosAplicar());
+                        asbi.setNumContadorDesc(ascc.getNumCiclosFact());
+                        asbi.setNumContadorOrig(ascc.getNumCiclosFact());
+                        asbi.setNumUnidades(ascc.getNumUnidades());
+                        asbi.setIndTipoDescuento(ascc.getIndTipoDescuento());
+                        asbi.setNumDescuento(ascc.getNumDescuento());
+                        asbi.setTxtConcepto(ascc.getTxtConcepto());
+                        asbi.setTxtDescuento(ascc.getTxtDescuento());
 
-                        if (UtilsEnum.instance.compararFechas(item.getFecDesde(), dto.getFecInstalacion()) <= 0) {
+                        if (UtilsEnum.instance.compararFechas(ascc.getFecDesde(), dto.getFecInstalacion()) <= 0) {
                             asbi.setFecDesde(dto.getFecInstalacion());
                         } else {
-                            asbi.setFecDesde(item.getFecDesde());
+                            asbi.setFecDesde(ascc.getFecDesde());
                         }
-                        asbi.setFecHasta(item.getFecHasta());
 
-                        if (item.getId() == null || item.getId().longValue() == 0l) {
+                        asbi.setFecHasta(ascc.getFecHasta());
+
+                        if (ascc.getId() == null || ascc.getId().longValue() == 0l) {
                             abonadosServicioBIBusiness.create(asbi);
                         } else {
-                            item.setAbonado(dto);
-                            AbonadoServicioCCDTO corig = abonadoServicioCCBusiness.findById(item);
+                            AbonadoServicioCCDTO asccOriginal = abonadoServicioCCBusiness.findById(ascc);
+
+                            AbonadosServicioBIDTO asbiFindCCMatch = new AbonadosServicioBIDTO();
+
+                            asbiFindCCMatch.setCodAbonado(asccOriginal.getAbonado().getId());
+                            asbiFindCCMatch.setCodServicio(asccOriginal.getServicio().getId());
+                            asbiFindCCMatch.setFecDesde(asccOriginal.getFecDesde());
+                            asbiFindCCMatch.setFecHasta(asccOriginal.getFecHasta());
+
+                            AbonadosServicioBIDTO asbiOriginal = abonadosServicioBIBusiness.findCCMatch(asbiFindCCMatch);
+
+                            if (asbiOriginal == null) {
+                                logger.info("Abonado Servicio BI no encontrado: " + asbiFindCCMatch.toString()
+                                        + ". Se realiza la búsqueda por fecha de instalación del abonado.");
+                                asbiFindCCMatch.setFecDesde(UtilsEnum.instance.limpiarFecha(dto.getFecInstalacion()));
+                                asbiOriginal = abonadosServicioBIBusiness.findCCMatch(asbiFindCCMatch);
+                            }
+
                             // si no es facturable lo creamos
-                            if (!corig.isbIndFacturable() && !abonadosServicioBIBusiness.existeServicioYNoBaja(asbi)) {
-                                if (item.getFecOperacion() != null)
-                                    asbi.setFecDesde(item.getFecOperacion());
+                            if (!asccOriginal.isbIndFacturable() && asbiOriginal == null) {
+                                if (ascc.getFecOperacion() != null)
+                                    asbi.setFecDesde(ascc.getFecOperacion());
                                 abonadosServicioBIBusiness.create(asbi);
                             } else {
+                                if (asbiOriginal == null)
+                                    throw new BusinessException("Abonado Servicio BI no encontrado: " + asbiFindCCMatch.toString(),
+                                            BusinessErrorCode.ERROR_INTERNO.getCode());
+
                                 // comparamso con cc, si ha cambios en cc los aplicamos en bi, en otro caso pasamos...
-                                if (!corig.equals(item)) {
-                                    corig = null;
-                                    AbonadosServicioBIDTO orig = abonadosServicioBIBusiness.findById(asbi);
-                                    asbi.setIndProrrate(orig.getIndProrrate());
-                                    if (dto.isHistorico()) {
-                                        if (Boolean.TRUE.equals(item.getFinalizar())) {
-                                            orig.setFecHasta(item.getFecHasta());
-                                            abonadosServicioBIBusiness.modify(orig);
+                                if (!asccOriginal.equals(ascc)) {
+
+                                    asbi.setIndProrrate(asbiOriginal.getIndProrrate());
+
+                                    if (asbiOriginal.getFecHasta() == null && Boolean.TRUE.equals(dto.isHistorico())) {
+                                        if (Boolean.TRUE.equals(ascc.getFinalizar())) {
+                                            asbiOriginal.setFecHasta(ascc.getFecHasta());
+                                            abonadosServicioBIBusiness.modify(asbiOriginal);
                                         } else {
-                                            if (item.getFecOperacion() != null) {
-                                                orig.setFecHasta(item.getFecOperacion());
-                                                asbi.setFecDesde(item.getFecOperacion());
+                                            if (ascc.getFecOperacion() != null) {
+                                                asbiOriginal.setFecHasta(ascc.getFecOperacion());
+                                                asbi.setFecDesde(ascc.getFecOperacion());
                                             } else {
-                                                orig.setFecHasta(item.getFecDesde());
+                                                asbiOriginal.setFecHasta(ascc.getFecDesde());
                                             }
-                                            abonadosServicioBIBusiness.modify(orig);
+                                            abonadosServicioBIBusiness.modify(asbiOriginal);
                                             abonadosServicioBIBusiness.create(asbi);
                                         }
                                     } else {
-                                        if (asbi.getNumContadorOrig() == orig.getNumContadorOrig()
-                                                || (asbi.getNumContadorOrig() != null && orig.getNumContadorOrig() != null
-                                                        && asbi.getNumContadorOrig().longValue() == orig.getNumContadorOrig().longValue())) {
+                                        if (asbi.getNumContadorOrig() == null && asbiOriginal.getNumContadorOrig() == null
+                                                || (asbi.getNumContadorOrig() != null && asbiOriginal.getNumContadorOrig() != null
+                                                        && asbi.getNumContadorOrig().longValue() == asbiOriginal.getNumContadorOrig().longValue())) {
                                             // si no se ha cambiado mantenmos el contador
-                                            asbi.setNumContadorDesc(orig.getNumContadorDesc());
+                                            asbi.setNumContadorDesc(asbiOriginal.getNumContadorDesc());
                                         }
-                                        asbi.setCodSec(orig.getCodSec());
+                                        asbi.setCodSec(asbiOriginal.getCodSec());
                                         abonadosServicioBIBusiness.modify(asbi);
                                     }
                                 }
@@ -1005,24 +1045,41 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                         // historico de otro servicio facturable se borra
                         // si es con histórico se cierra la fecha fin.
 
-                        asbi = new AbonadosServicioBIDTO();
-                        asbi.setCodAbonado(dto.getId());
-                        asbi.setCodServicio(item.getServicio().getId());
+                        if (ascc.getId() != null && ascc.getId().longValue() != 0l) {
 
-                        if (item.getId() != null && item.getId().longValue() != 0l && abonadosServicioBIBusiness.existeServicioYNoBaja(asbi)) {
+                            AbonadoServicioCCDTO asccOriginal = abonadoServicioCCBusiness.findById(ascc);
 
-                            AbonadosServicioBIDTO orig = abonadosServicioBIBusiness.findById(asbi);
-                            if (dto.isHistorico()) {
-                                orig.setFecHasta(dto.getFechaOperacion());
-                                abonadosServicioBIBusiness.modify(orig);
-                            } else {
-                                abonadosServicioBIBusiness.delete(orig);
-                                // delete --> abonadoServicioBI
+                            AbonadosServicioBIDTO asbiFindCCMatch = new AbonadosServicioBIDTO();
+
+                            asbiFindCCMatch.setCodAbonado(asccOriginal.getAbonado().getId());
+                            asbiFindCCMatch.setCodServicio(asccOriginal.getServicio().getId());
+                            asbiFindCCMatch.setFecDesde(asccOriginal.getFecDesde());
+                            asbiFindCCMatch.setFecHasta(asccOriginal.getFecHasta());
+
+                            AbonadosServicioBIDTO asbiOriginal = abonadosServicioBIBusiness.findCCMatch(asbiFindCCMatch);
+
+                            if (asbiOriginal == null) {
+                                logger.info("Abonado Servicio BI no encontrado: " + asbiFindCCMatch.toString()
+                                        + ". Se realiza la búsqueda por fecha de instalación del abonado.");
+                                asbiFindCCMatch.setFecDesde(UtilsEnum.instance.limpiarFecha(dto.getFecInstalacion()));
+                                asbiOriginal = abonadosServicioBIBusiness.findCCMatch(asbiFindCCMatch);
+                            }
+
+                            if (asccOriginal.isbIndFacturable() && asbiOriginal == null)
+                                throw new BusinessException("Abonado Servicio BI no encontrado: " + asbiFindCCMatch.toString(),
+                                        BusinessErrorCode.ERROR_INTERNO.getCode());
+
+                            if (asbiOriginal != null) {
+                                if (Boolean.TRUE.equals(dto.isHistorico())) {
+                                    asbiOriginal.setFecHasta(dto.getFechaOperacion());
+                                    abonadosServicioBIBusiness.modify(asbiOriginal);
+                                } else {
+                                    abonadosServicioBIBusiness.delete(asbiOriginal);
+                                }
                             }
                         }
                     }
                 }
-                asbi = null;
             }
 
             // segunda iteración cambios en cc; sólo se hace este if cuando se instala el abonado en esta petición
@@ -1034,7 +1091,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                 } else {
                     AbonadoServicioCCDTO orig = abonadoServicioCCBusiness.findById(item);
                     if (!orig.equals(item)) {
-                        if (dto.isHistorico()) {
+                        if (Boolean.TRUE.equals(dto.isHistorico())) {
                             if (Boolean.TRUE.equals(item.getFinalizar())) {
                                 orig.setFecHasta(item.getFecHasta());
                                 abonadoServicioCCBusiness.modify(orig);
