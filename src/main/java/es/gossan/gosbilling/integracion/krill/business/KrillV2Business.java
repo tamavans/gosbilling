@@ -9,9 +9,8 @@ import java.util.Map;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import com.squareup.okhttp.logging.HttpLoggingInterceptor;
+import com.squareup.okhttp.logging.HttpLoggingInterceptor.Level;
 
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.dto.ErrorDTO;
@@ -19,8 +18,6 @@ import es.gossan.gosbilling.integracion.krill.mapper.KrillMapper;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
-import es.gossan.it.krill.ApiClient;
-import es.gossan.it.krill.ApiException;
 import es.gossan.it.krill.api.IspApi;
 import es.gossan.it.krill.api.PbxApi;
 import es.gossan.it.krill.model.Context;
@@ -37,6 +34,8 @@ import es.gossan.it.krill.model.InlineResponse2005;
 import es.gossan.it.krill.model.PBX;
 import es.gossan.it.krill.model.Pots;
 import es.gossan.it.krill.model.SettingsTuple;
+import es.gossan.it.rest.client.ApiClient;
+import es.gossan.it.rest.client.ApiException;
 import es.gossan.services.dto.krillws.AddressProfileDTO;
 import es.gossan.services.dto.krillws.CPEDTO;
 import es.gossan.services.dto.krillws.CPEModelDTO;
@@ -54,17 +53,32 @@ import es.gossan.services.dto.krillws.TVProfileDTO;
 
 public class KrillV2Business implements IKrillBusiness {
 
+    private static final String USER_AGENT = "gossan-gosbilling";
+
     private static final long serialVersionUID = -7336532454377633205L;
     private static final Logger logger = Logger.getLogger(KrillV2Business.class);
     private IParamGSBusiness paramGSBusiness;
     private String profile = null;
-    private ObjectMapper mapper;
 
     private IspApi ispApi;
     private PbxApi pbxApi;
 
     public void init() {
+        HttpLoggingInterceptor httpLoggingInterceptor = new HttpLoggingInterceptor(new HttpLoggingInterceptor.Logger() {
+
+            @Override
+            public void log(String message) {
+                if (logger.isInfoEnabled())
+                    logger.info(message);
+            }
+        });
+        httpLoggingInterceptor.setLevel(Level.BODY);
+
         ApiClient apiClient = new ApiClient();
+
+        apiClient.setUserAgent(USER_AGENT);
+        apiClient.setLoggingInterceptor(httpLoggingInterceptor);
+        apiClient.setDebugging(true);
 
         try {
             ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.KRILL_URL);
@@ -90,9 +104,6 @@ public class KrillV2Business implements IKrillBusiness {
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);
         }
-
-        mapper = new ObjectMapper();
-        mapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
 
         ispApi = new IspApi(apiClient);
         pbxApi = new PbxApi(apiClient);
@@ -159,11 +170,6 @@ public class KrillV2Business implements IKrillBusiness {
         try {
             data = ispApi.ispCustomersCreate(data);
             data.setExternalId(decodeExternalId(data.getExternalId()));
-            logger.info(mapper.writeValueAsString(data));
-        } catch (JsonProcessingException e) {
-            logger.error(e.getMessage(), e);
-            error.setError(Boolean.TRUE);
-            error.addMessage(e.getMessage());
         } catch (ApiException e) {
             logger.error(e.getResponseBody(), e);
             error.setError(Boolean.TRUE);
@@ -364,12 +370,6 @@ public class KrillV2Business implements IKrillBusiness {
 
             ispApi.ispCustomersUpdate(Integer.parseInt(dto.getId().toString()), data);
             data.setExternalId(decodeExternalId(data.getExternalId()));
-
-            logger.info(mapper.writeValueAsString(data));
-        } catch (JsonProcessingException | NumberFormatException e) {
-            logger.error(e.getMessage(), e);
-            error.setError(Boolean.TRUE);
-            error.addMessage(e.getMessage());
         } catch (ApiException e) {
             logger.error(e.getResponseBody(), e);
             error.setError(Boolean.TRUE);
@@ -426,7 +426,7 @@ public class KrillV2Business implements IKrillBusiness {
         return potsDtoList;
     }
 
-    private ErrorDTO updatePots(PotsDTO dto) throws BusinessException {
+    private ErrorDTO updatePots(PotsDTO dto) {
         ErrorDTO error = new ErrorDTO();
         error.setError(Boolean.FALSE);
 
@@ -454,7 +454,6 @@ public class KrillV2Business implements IKrillBusiness {
         try {
             CpeWithMetadata data = KrillMapper.dtoToObject(dto);
 
-            logger.info(mapper.writeValueAsString(data));
             ispApi.ispCpesCreate(data);
 
             List<PotsDTO> listPotsDTO = readPots(dto.getCpe());
@@ -495,10 +494,6 @@ public class KrillV2Business implements IKrillBusiness {
             } catch (ApiException | NumberFormatException e1) {
                 logger.warn(e1.getMessage(), e1);
             }
-        } catch (JsonProcessingException e) {
-            logger.error(e.getMessage(), e);
-            error.setError(Boolean.TRUE);
-            error.addMessage(e.getMessage());
         }
 
         return error;
@@ -569,7 +564,7 @@ public class KrillV2Business implements IKrillBusiness {
 
         try {
             CpeWithMetadata data = KrillMapper.dtoToObject(dto);
-            logger.info(mapper.writeValueAsString(data));
+
             ispApi.ispCpesUpdate(Integer.valueOf(dto.getCpe().getId().intValue()), data);
 
             List<PotsDTO> listPotsDTO = readPots(dto.getCpe());
@@ -601,10 +596,6 @@ public class KrillV2Business implements IKrillBusiness {
 
         } catch (ApiException e) {
             logger.error(e.getResponseBody(), e);
-            error.setError(Boolean.TRUE);
-            error.addMessage(e.getMessage());
-        } catch (JsonProcessingException e) {
-            logger.error(e.getMessage(), e);
             error.setError(Boolean.TRUE);
             error.addMessage(e.getMessage());
         }
