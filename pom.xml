@@ -193,6 +193,12 @@
             <groupId>org.primefaces.extensions</groupId>
             <artifactId>primefaces-extensions</artifactId>
             <version>6.0.0</version>
+            <exclusions>
+            	<exclusion>
+            		<groupId>com.google.code.gson</groupId>
+            		<artifactId>gson</artifactId>
+            	</exclusion>
+            </exclusions>
         </dependency>
 
         <!-- mybatis dependencies -->
@@ -699,7 +705,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-war-plugin</artifactId>
-                <version>2.3</version>
+                <version>3.3.1</version>
                 <configuration>
 
                     <webResources>
