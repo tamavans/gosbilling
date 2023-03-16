@@ -64,24 +64,26 @@ public class KrillV2Business implements IKrillBusiness {
     private PbxApi pbxApi;
 
     public void init() {
-        HttpLoggingInterceptor httpLoggingInterceptor = new HttpLoggingInterceptor(new HttpLoggingInterceptor.Logger() {
-
-            @Override
-            public void log(String message) {
-                if (logger.isInfoEnabled())
-                    logger.info(message);
-            }
-        });
-        httpLoggingInterceptor.setLevel(Level.BODY);
-
-        ApiClient apiClient = new ApiClient();
-
-        apiClient.setUserAgent(USER_AGENT);
-        apiClient.setLoggingInterceptor(httpLoggingInterceptor);
-        apiClient.setDebugging(true);
-
         try {
-            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.KRILL_URL);
+            HttpLoggingInterceptor httpLoggingInterceptor = new HttpLoggingInterceptor(new HttpLoggingInterceptor.Logger() {
+
+                @Override
+                public void log(String message) {
+                    if (logger.isInfoEnabled())
+                        logger.info(message);
+                }
+            });
+            httpLoggingInterceptor.setLevel(Level.BODY);
+
+            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.KRILL_DEBUG);
+
+            ApiClient apiClient = new ApiClient();
+
+            apiClient.setUserAgent(USER_AGENT);
+            apiClient.setLoggingInterceptor(httpLoggingInterceptor);
+            apiClient.setDebugging((param != null && !StringUtils.isBlank(param.getValor())));
+
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.KRILL_URL);
             if (param != null && !StringUtils.isBlank(param.getValor())) {
                 apiClient.setBasePath(param.getValor());
             }
@@ -101,12 +103,11 @@ public class KrillV2Business implements IKrillBusiness {
                 profile = param.getValor();
             }
 
+            ispApi = new IspApi(apiClient);
+            pbxApi = new PbxApi(apiClient);
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);
         }
-
-        ispApi = new IspApi(apiClient);
-        pbxApi = new PbxApi(apiClient);
     }
 
     public KrillV2Business(IParamGSBusiness paramGSBusiness) {
