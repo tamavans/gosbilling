@@ -4,10 +4,10 @@ import java.io.Serializable;
 
 import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
-import es.gossan.it.masmovil.client.ApiClient;
 import es.gossan.it.masmovil.client.api.AuthenticationApi;
 import es.gossan.it.masmovil.client.model.AuthenSIdResponse;
 import es.gossan.it.masmovil.client.model.LoginRequest;
+import es.gossan.it.rest.client.Configuration;
 
 public class MasmovilCommunityConnector implements Serializable {
 
@@ -50,7 +50,7 @@ public class MasmovilCommunityConnector implements Serializable {
         try {
             authentication = null;
 
-            AuthenticationApi authenticationApi = new AuthenticationApi((new ApiClient()).setBasePath(this.url).setDebugging(true)
+            AuthenticationApi authenticationApi = new AuthenticationApi(Configuration.getDefaultApiClient().setBasePath(this.url).setDebugging(true)
                     .setConnectTimeout(CONNECTION_TIMEOUT).setReadTimeout(CONNECTION_TIMEOUT));
 
             authentication = authenticationApi.loginAPI((new LoginRequest()).username(this.user).password(this.passwd), this.domain);

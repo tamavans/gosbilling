@@ -13,7 +13,6 @@ import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
 import es.gossan.gosbilling.integracion.masmovil.connector.MasmovilCommunityConnector;
-import es.gossan.it.masmovil.client.ApiException;
 import es.gossan.it.masmovil.client.api.CuentaApi;
 import es.gossan.it.masmovil.client.api.QueryUtilApi;
 import es.gossan.it.masmovil.client.model.AccountRow;
@@ -21,6 +20,7 @@ import es.gossan.it.masmovil.client.model.AccountsResponse;
 import es.gossan.it.masmovil.client.model.AssetListRows;
 import es.gossan.it.masmovil.client.model.AssetsResponse;
 import es.gossan.it.masmovil.client.model.CatalogResponse;
+import es.gossan.it.rest.client.ApiException;
 
 public class MasMovilCommunityBusiness implements IMasMovilCommunityBusiness {
 
