@@ -3,7 +3,7 @@ package es.gossan.gosbilling.integration.ptv.movil.connector;
 import org.apache.log4j.LogManager;
 import org.apache.log4j.Logger;
 
-import es.gossan.it.telecom.ptv.rest.movil.client.ApiException;
+import es.gossan.it.rest.client.ApiException;
 import es.gossan.it.telecom.ptv.rest.movil.client.api.ClienteApi;
 import es.gossan.it.telecom.ptv.rest.movil.client.model.ClienteGetClienteResponse;
 import es.gossan.it.telecom.ptv.rest.movil.client.model.ClienteGetclienteBody;
