@@ -36,6 +36,7 @@ import es.gossan.it.krill.model.Pots;
 import es.gossan.it.krill.model.SettingsTuple;
 import es.gossan.it.rest.client.ApiClient;
 import es.gossan.it.rest.client.ApiException;
+import es.gossan.it.rest.client.Configuration;
 import es.gossan.services.dto.krillws.AddressProfileDTO;
 import es.gossan.services.dto.krillws.CPEDTO;
 import es.gossan.services.dto.krillws.CPEModelDTO;
@@ -77,7 +78,7 @@ public class KrillV2Business implements IKrillBusiness {
 
             ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.KRILL_DEBUG);
 
-            ApiClient apiClient = new ApiClient();
+            ApiClient apiClient = Configuration.getDefaultApiClient();
 
             apiClient.setUserAgent(USER_AGENT);
             apiClient.setLoggingInterceptor(httpLoggingInterceptor);

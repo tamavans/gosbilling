@@ -6,6 +6,7 @@ import java.util.GregorianCalendar;
 import org.apache.log4j.LogManager;
 import org.apache.log4j.Logger;
 
+import es.gossan.it.golix.client.Configuration;
 import es.gossan.it.golix.client.api.ControllerRestLoginApi;
 import es.gossan.it.golix.client.model.AuthenticationRequest;
 import es.gossan.it.golix.client.model.AuthenticationResponse;
@@ -62,7 +63,7 @@ public class GolixConnector {
         AuthenticationResponse response;
 
         try {
-            apiClient = new ApiClient();
+            apiClient = Configuration.getDefaultApiClient();
             apiClient.setBasePath(this.url);
             apiClient.setVerifyingSsl(false);
 
