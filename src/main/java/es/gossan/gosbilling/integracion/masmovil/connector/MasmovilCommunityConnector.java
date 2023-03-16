@@ -4,10 +4,10 @@ import java.io.Serializable;
 
 import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
+import es.gossan.it.masmovil.client.Configuration;
 import es.gossan.it.masmovil.client.api.AuthenticationApi;
 import es.gossan.it.masmovil.client.model.AuthenSIdResponse;
 import es.gossan.it.masmovil.client.model.LoginRequest;
-import es.gossan.it.rest.client.Configuration;
 
 public class MasmovilCommunityConnector implements Serializable {
 
