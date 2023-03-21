@@ -187,7 +187,7 @@ public class TVPlusBusiness implements ITVPlusBusiness {
                 dto.setPassword(null);
             }
 
-            // addDomainCarrier(dto);
+            dto.setId(null); // No está permitido enviar el id.
 
             HttpResponse response = doRequest(METHOD.PUT, urlBase + "user/" + String.valueOf(dto.getUsername()), omap.writeValueAsString(dto));
             if (response != null) {
@@ -196,7 +196,6 @@ public class TVPlusBusiness implements ITVPlusBusiness {
                     return omap.readValue(response.getEntity().getContent(), new TypeReference<UserTVPlusReadDTO>() {
                     });
                 } else {
-                    // IOUtils.toString(response.getEntity().getContent(), "UTF-8");
                     Map<String, String> map = omap.readValue(response.getEntity().getContent(), Map.class);
                     if (map != null && map.containsKey("message")) {
                         throw new RuleException(map.get("message"));
