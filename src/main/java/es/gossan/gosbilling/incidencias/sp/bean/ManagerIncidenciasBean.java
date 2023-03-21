@@ -1263,6 +1263,12 @@ public class ManagerIncidenciasBean extends BasicBean {
                     // TODO Auto-generated method stub
                     return null;
                 }
+
+                @Override
+                public Integer getContentLength() {
+                    // TODO Auto-generated method stub
+                    return null;
+                }
             };
             mostrarCartaImpago = false;
         } catch (BusinessException e) {

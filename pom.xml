@@ -27,27 +27,29 @@
             <name>Apache Repository</name>
             <url>https://repository.apache.org</url> 
         </repository>
-
+    <!--
         <repository>
             <id>springsource-repo</id>
             <name>SpringSource Repository</name>
             <url>https://repo.springsource.org/release</url>
         </repository>
+        -->
     <repository>
         <id>jasperreports</id>
         <url>https://jasperreports.sourceforge.net/maven2</url>
     </repository>
+    <!--
     <repository>
         <id>jaspersoft-third-party</id>
         <url>https://jaspersoft.jfrog.io/ui/native/third-party-ce-artifacts/</url>
     </repository>
+-->
 
-<!--
         <repository>
             <id>central</id>
-            <url>https://repo1.maven.org/maven2</url>
+            <url>https://repo1.maven.org/maven2/</url>
         </repository>
-
+<!--
         <repository>
             <id>central2</id>
             <url>https://repo.maven.apache.org/maven2</url>
@@ -177,7 +179,7 @@
         <dependency>
             <groupId>org.primefaces</groupId>
             <artifactId>primefaces</artifactId>
-            <version>6.0</version>
+            <version>6.2</version>
         </dependency>
         <!-- <dependency> -->
         <!-- <groupId>org.primefaces</groupId> -->
@@ -192,7 +194,7 @@
         <dependency>
             <groupId>org.primefaces.extensions</groupId>
             <artifactId>primefaces-extensions</artifactId>
-            <version>6.0.0</version>
+            <version>6.2.11</version>
             <exclusions>
             	<exclusion>
             		<groupId>com.google.code.gson</groupId>
