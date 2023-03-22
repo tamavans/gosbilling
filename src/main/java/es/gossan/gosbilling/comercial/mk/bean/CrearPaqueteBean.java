@@ -57,12 +57,10 @@ public class CrearPaqueteBean extends BasicBean {
     private List<SelectItem> impresiones;
     private List<SelectItem> dominios;
     private String fieldNameGRPImpresion = null;
+    private boolean tasaAutoliquidacionVisible;
 
     @Override
     public void init() {
-
-        // ofertaComercialWorkFlow.setTitulo(UtilsMessagesEnum.instance
-        // .getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_CREAR_CUOTA_P01_TITLE));
         ofertaComercialWorkFlow.setPaso(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_CREAR_CUOTA_P02A_PASO));
         ofertaComercialWorkFlow.addPaginaActual(StaticRed.CREAR_PAQUETE);
 
@@ -80,6 +78,9 @@ public class CrearPaqueteBean extends BasicBean {
                 impresiones = UtilsEnum.instance.parser2SelectItem(grpImpresionBusiness.findAll(null));
                 fieldNameGRPImpresion = UtilsMessagesEnum.instance.getMessage(GosSystemEnum.instance.value(GosSystemEnum.FIELD_CLIENT_CLASIFICACION));
             }
+
+            tasaAutoliquidacionVisible = paramGSBusiness
+                    .obtenerParametro(FinalParamGSEnum.CREAR_MODIFICAR_PAQUETE_TASA_AUTOLIQUIDACION_VISIBLE) != null;
 
             dominios = new ArrayList<SelectItem>();
             List<DomainDTO> daux = userDetails.obtenerDominios();
@@ -244,6 +245,14 @@ public class CrearPaqueteBean extends BasicBean {
 
     public void setDominios(List<SelectItem> dominios) {
         this.dominios = dominios;
+    }
+
+    public boolean isTasaAutoliquidacionVisible() {
+        return tasaAutoliquidacionVisible;
+    }
+
+    public void setTasaAutoliquidacionVisible(boolean tasaAutoliquidacionVisible) {
+        this.tasaAutoliquidacionVisible = tasaAutoliquidacionVisible;
     }
 
 }
