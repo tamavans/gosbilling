@@ -388,3 +388,8 @@ h2.tituloInformativo {
 ul.ui-menu-child{
 	width: 250px !important;
 }
+
+/* ######################### ACCORDION PANEL ############################ **/
+div.ui-accordion-header.tituloRojo {
+    color: red !important;
+}
