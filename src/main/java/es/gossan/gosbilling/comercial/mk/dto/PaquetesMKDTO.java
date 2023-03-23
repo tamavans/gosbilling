@@ -23,7 +23,7 @@ public class PaquetesMKDTO extends BasicDTO {
     private Date fecHasta;
     private ProductoGEDTO producto;
     private Integer indMostrar;
-    private Float tasaAutoliquidacion; // Se ha establecido para Granollers, para establecer el porcentaje de la tasa de autoliquidación.
+    private Float tasaAutodeclaracion; // Se ha establecido para Granollers, para establecer el porcentaje de la tasa de autodeclaración.
 
     private List<PaqueteServicioMKDTO> servicios;
     private List<PaqueteAgrupacionesMKDTO> agrupaciones;
@@ -370,12 +370,12 @@ public class PaquetesMKDTO extends BasicDTO {
         this.penalizacion = penalizacion;
     }
 
-    public Float getTasaAutoliquidacion() {
-        return tasaAutoliquidacion;
+    public Float getTasaAutodeclaracion() {
+        return tasaAutodeclaracion;
     }
 
-    public void setTasaAutoliquidacion(Float tasaAutoliquidacion) {
-        this.tasaAutoliquidacion = tasaAutoliquidacion;
+    public void setTasaAutodeclaracion(Float tasaAutodeclaracion) {
+        this.tasaAutodeclaracion = tasaAutodeclaracion;
     }
 
 }

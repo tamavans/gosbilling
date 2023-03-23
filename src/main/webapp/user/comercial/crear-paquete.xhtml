@@ -59,12 +59,12 @@
 			                           style="margin-right: 10px;"/>
 				<h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso2.field.telefon.info']}"/>
 			</p:outputPanel>
-			<h:outputLabel value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso2.field.tasaAutoliquidacion']}"
-			               rendered="#{crearPaqueteBean.tasaAutoliquidacionVisible}"/>
-			<p:inputNumber value="#{ofertaComercialWorkFlow.paquete.tasaAutoliquidacion}"
+			<h:outputLabel value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso2.field.tasaAutodeclaracion']}"
+			               rendered="#{crearPaqueteBean.tasaAutodeclaracionVisible}"/>
+			<p:inputNumber value="#{ofertaComercialWorkFlow.paquete.tasaAutodeclaracion}"
 			               modifyValueOnWheel="false"
 			               tabindex="5"
-			               rendered="#{crearPaqueteBean.tasaAutoliquidacionVisible}"/>
+			               rendered="#{crearPaqueteBean.tasaAutodeclaracionVisible}"/>
 		</p:panelGrid>
 	</ui:define>
 </ui:composition>

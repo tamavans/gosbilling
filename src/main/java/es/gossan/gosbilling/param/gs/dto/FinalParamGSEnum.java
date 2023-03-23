@@ -1345,10 +1345,10 @@ public enum FinalParamGSEnum {
     REPEAT_PASSWORD_WEB_VISIBLE("REPEAT_PASSWORD_WEB_VISIBLE"),
 
     /**
-     * Establece si se mostrará en el formulario de creación y modificación de paquetes el control para establecer la tasa de autoliquidación. Este
+     * Establece si se mostrará en el formulario de creación y modificación de paquetes el control para establecer la tasa de autodeclaración. Este
      * parámetro se creó para habilitar está funcionalidad en Granollers
      */
-    CREAR_MODIFICAR_PAQUETE_TASA_AUTOLIQUIDACION_VISIBLE("CREAR_MODIFICAR_PAQUETE_TASA_AUTOLIQUIDACION_VISIBLE"),
+    CREAR_MODIFICAR_PAQUETE_TASA_AUTODECLARACION_VISIBLE("CREAR_MODIFICAR_PAQUETE_TASA_AUTODECLARACION_VISIBLE"),
 
     ;
 
