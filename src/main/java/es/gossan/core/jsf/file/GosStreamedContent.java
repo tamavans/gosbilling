@@ -54,9 +54,4 @@ public class GosStreamedContent implements StreamedContent {
         return encoding;
     }
 
-    @Override
-    public Integer getContentLength() {
-        return null;
-    }
-
 }

@@ -150,10 +150,4 @@ public class ScheduleEventImpl implements ScheduleEvent {
         return "";
     }
 
-    @Override
-    public String getUrl() {
-        // TODO Auto-generated method stub
-        return null;
-    }
-
 }
