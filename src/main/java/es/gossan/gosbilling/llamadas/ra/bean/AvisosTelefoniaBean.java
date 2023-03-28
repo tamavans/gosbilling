@@ -99,7 +99,6 @@ public class AvisosTelefoniaBean extends BasicBean {
     }
 
     public void check() {
-
         List<AvisoDTO> mensajes = new ArrayList<>();
         try {
             GosUser user = JSFUtils.instance.getUser();
@@ -107,8 +106,9 @@ public class AvisosTelefoniaBean extends BasicBean {
 
                 ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.RA_CHECK_IGNORE_ALL);
                 if (param == null || StringUtils.isBlank(param.getValor())) {
+
                     if (running.add(user.getSessionProfile().ordinal())) {
-                        param = null;
+
                         String aviso = managerAvisosCache.get(user.getSessionProfile(), TiposAvisos.ANOMALIAS, new IAviso() {
                             @Override
                             public String generate() {
@@ -120,6 +120,7 @@ public class AvisosTelefoniaBean extends BasicBean {
                                 return null;
                             }
                         });
+
                         if (!StringUtils.isBlank(aviso)) {
                             mensajes.add(new AvisoDTO(aviso, null));
                         }
@@ -138,13 +139,16 @@ public class AvisosTelefoniaBean extends BasicBean {
                                 return null;
                             }
                         });
+
                         if (!StringUtils.isBlank(aviso)) {
                             mensajes.add(new AvisoDTO(aviso, StaticRed.AVISOS_LLAMADAS + StaticRed.HTTP_STATIC_REDIRECT));
                         }
+
+                        running.remove(user.getSessionProfile().ordinal());
                     }
                 }
-                param = null;
             }
+
             if (!mensajes.isEmpty()) {
                 JSFUtils.instance.setSessionAttribute(AttributeEnum.ERROR_MSG.name(), mensajes);
             }
