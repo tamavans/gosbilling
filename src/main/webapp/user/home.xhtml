@@ -1,53 +1,55 @@
 <ui:composition template="../layout/template-view.xhtml"
-    xmlns="http://www.w3.org/1999/xhtml"
-    xmlns:ui="http://java.sun.com/jsf/facelets"
-    xmlns:f="http://java.sun.com/jsf/core"
-    xmlns:h="http://java.sun.com/jsf/html"
-    xmlns:c="http://java.sun.com/jsp/jstl/core"
-    xmlns:sec="http://www.springframework.org/security/tags"
-    xmlns:p="http://primefaces.org/ui"
-    xmlns:sys="http://java.sun.com/jsf/composite/components/system"
-    xmlns:home="http://java.sun.com/jsf/composite/components/home">
-
-    <!-- BODY -->
-
-    <ui:define name="listado">
-        <ui:insert name="eventoLoad">
-        </ui:insert>
-        
-        <div class="contenido_principal">
-            <ui:insert name="contenido_principal">
-                
-                <f:event listener="#{avisosTelefoniaBean.check()}" type="preRenderView" />
-                
-                <h:panelGroup layout="block" style="min-height: 150px; margin-top: 10px">
-					
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:c="http://java.sun.com/jsp/jstl/core"
+                xmlns:sec="http://www.springframework.org/security/tags"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:sys="http://java.sun.com/jsf/composite/components/system"
+                xmlns:home="http://java.sun.com/jsf/composite/components/home">
+	<ui:define name="listado">
+		<ui:insert name="eventoLoad">
+		</ui:insert>
+		<div class="contenido_principal">
+			<ui:insert name="contenido_principal">
+				<h:form>
+					<p:remoteCommand async="true"
+					                 action="#{avisosTelefoniaBean.check()}"
+					                 autoRun="true"/>
+				</h:form>
+				<h:panelGroup layout="block"
+				              style="min-height: 150px; margin-top: 10px">
 					<h2>${msg['es.gossan.core.login.success']}</h2>
-					
-					<h:panelGroup layout="block" rendered="#{homeBean.mostrarIncidencias eq true}">
+					<h:panelGroup layout="block"
+					              rendered="#{homeBean.mostrarIncidencias eq true}">
 						<p>
-							${msg['es.gossan.gosbilling.home.texto']} ${msg['es.gossan.gosbilling.home.texto.incidencias.ver']}   <a href="#h2Inicidecias" class="alertBLUETxt"><i class="fa fa-arrow-circle-down" aria-hidden="true" style="font-size: 20px;"> </i></a>
-                    	</p>
-                    </h:panelGroup>
-					
-					<h:panelGroup layout="block" rendered="#{homeBean.mostrarIncidencias eq false}">
+							${msg['es.gossan.gosbilling.home.texto']} ${msg['es.gossan.gosbilling.home.texto.incidencias.ver']}   <a href="#h2Inicidecias"
+							   class="alertBLUETxt">
+								<i class="fa fa-arrow-circle-down"
+								   aria-hidden="true"
+								   style="font-size: 20px;"> </i>
+							</a>
+						</p>
+					</h:panelGroup>
+					<h:panelGroup layout="block"
+					              rendered="#{homeBean.mostrarIncidencias eq false}">
 						<p>
 							${msg['es.gossan.gosbilling.home.texto']}
-                    	</p>
-                    </h:panelGroup>
-					
+						</p>
+					</h:panelGroup>
 					<h:form>
-						<h:panelGroup layout="block" rendered="#{sec:areAllGranted('CONSULTA_DATOS_SISTEMA') }">
-							<sys:informacionSistema bean="#{systemBean}" />
+						<h:panelGroup layout="block"
+						              rendered="#{sec:areAllGranted('CONSULTA_DATOS_SISTEMA') }">
+							<sys:informacionSistema bean="#{systemBean}"/>
 						</h:panelGroup>
-						
-						<h:panelGroup layout="block" rendered="#{homeBean.mostrarIncidencias eq true}">
-							<home:incidenceHome />
+						<h:panelGroup layout="block"
+						              rendered="#{homeBean.mostrarIncidencias eq true}">
+							<home:incidenceHome/>
 						</h:panelGroup>
 					</h:form>
-                </h:panelGroup>
-            </ui:insert>
-        </div>
-    </ui:define>
+				</h:panelGroup>
+			</ui:insert>
+		</div>
+	</ui:define>
 </ui:composition>
-
