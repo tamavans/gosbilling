@@ -54,17 +54,20 @@
 			                           offLabel="${msg['es.gossan.core.generic.no']}"
 			                           onIcon="ui-icon-check"
 			                           offIcon="ui-icon-close"
-			                           label="${msg['es.gossan.gosbilling.oferta.comercial.editar.paquete.mostrar']}"
 			                           tabindex="4"
 			                           style="margin-right: 10px;"/>
 				<h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso2.field.telefon.info']}"/>
 			</p:outputPanel>
 			<h:outputLabel value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso2.field.tasaAutodeclaracion']}"
+			               styleClass="campo_obligatorio"
 			               rendered="#{crearPaqueteBean.tasaAutodeclaracionVisible}"/>
-			<p:inputNumber value="#{ofertaComercialWorkFlow.paquete.tasaAutodeclaracion}"
-			               modifyValueOnWheel="false"
-			               tabindex="5"
-			               rendered="#{crearPaqueteBean.tasaAutodeclaracionVisible}"/>
+			<p:selectBooleanButton value="#{ofertaComercialWorkFlow.paquete.boolTasaAutodeclaracion}"
+		                           onLabel="${msg['es.gossan.core.generic.si']}"
+		                           offLabel="${msg['es.gossan.core.generic.no']}"
+		                           onIcon="ui-icon-check"
+		                           offIcon="ui-icon-close"
+		                           tabindex="5"
+		                           rendered="#{crearPaqueteBean.tasaAutodeclaracionVisible}"/>
 		</p:panelGrid>
 	</ui:define>
 </ui:composition>

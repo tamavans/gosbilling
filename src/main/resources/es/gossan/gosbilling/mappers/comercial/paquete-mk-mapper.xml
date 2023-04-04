@@ -29,7 +29,7 @@
             #{name},
             #{indTelefonia, javaType=Integer, jdbcType=NUMERIC},
             #{penalizacion.id, javaType=Long, jdbcType=NUMERIC},
-            #{tasaAutodeclaracion, javaType=Float, jdbcType=NUMERIC}
+            #{tasaAutodeclaracion, javaType=Integer, jdbcType=NUMERIC}
         )
     </insert>
     
@@ -41,7 +41,7 @@
             COD_PRODUCTO = #{producto.id, javaType=Long, jdbcType=NUMERIC},
             IND_TELEFONIA = #{indTelefonia, javaType=Integer, jdbcType=NUMERIC},
             COD_PENALIZACION = #{penalizacion.id, javaType=Long, jdbcType=NUMERIC},
-            TASA_AUTODECLARACION = #{tasaAutodeclaracion, javaType=Float, jdbcType=NUMERIC}
+            TASA_AUTODECLARACION = #{tasaAutodeclaracion, javaType=Integer, jdbcType=NUMERIC}
         </set>
         WHERE COD_PAQUETE = #{id} 
     </update>
@@ -236,7 +236,7 @@
         <result column="FEC_HASTA"             property="fecHasta"                javaType="Date" />
         <result column="IND_MOSTRAR"           property="indMostrar"              javaType="int" />
         <result column="IND_TELEFONIA"         property="indTelefonia"            javaType="int" />
-        <result column="TASA_AUTODECLARACION"  property="tasaAutodeclaracion"     javaType="Float" />
+        <result column="TASA_AUTODECLARACION"  property="tasaAutodeclaracion"     javaType="Integer" />
         
         <association property="producto"  javaType="ProductoGEDTO">
             <id property="id" column="COD_PRODUCTO" />
@@ -258,7 +258,7 @@
         <result column="FEC_HASTA"             property="fecHasta"                javaType="Date" />
         <result column="IND_MOSTRAR"           property="indMostrar"              javaType="int" />
         <result column="IND_TELEFONIA"         property="indTelefonia"            javaType="int" />
-        <result column="TASA_AUTODECLARACION"  property="tasaAutodeclaracion"     javaType="Float" />
+        <result column="TASA_AUTODECLARACION"  property="tasaAutodeclaracion"     javaType="Integer" />
         
         <association property="producto"  javaType="ProductoGEDTO">
             <id property="id" column="COD_PRODUCTO" />

@@ -54,17 +54,20 @@
 			                           offLabel="${msg['es.gossan.core.generic.no']}"
 			                           onIcon="ui-icon-check"
 			                           offIcon="ui-icon-close"
-			                           label="${msg['es.gossan.gosbilling.oferta.comercial.editar.paquete.mostrar']}"
 			                           tabindex="4"
 			                           style="margin-right: 10px;"/>
 				<h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso2.field.telefon.info']}"/>
 			</p:outputPanel>
 			<h:outputLabel value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso2.field.tasaAutodeclaracion']}"
+			               styleClass="campo_obligatorio"
 			               rendered="#{editarDatosPaqueteBean.tasaAutodeclaracionVisible}"/>
-			<p:inputNumber value="#{editarDatosPaqueteBean.paquete.tasaAutodeclaracion}"
-			               modifyValueOnWheel="false"
-			               tabindex="5"
-			               rendered="#{editarDatosPaqueteBean.tasaAutodeclaracionVisible}"/>
+			<p:selectBooleanButton value="#{editarDatosPaqueteBean.paquete.boolTasaAutodeclaracion}"
+		                           onLabel="${msg['es.gossan.core.generic.si']}"
+		                           offLabel="${msg['es.gossan.core.generic.no']}"
+		                           onIcon="ui-icon-check"
+		                           offIcon="ui-icon-close"
+		                           tabindex="5"
+		                           rendered="#{editarDatosPaqueteBean.tasaAutodeclaracionVisible}"/>
 			<h:outputLabel value="${msg['es.gossan.gosbilling.oferta.comercial.editar.paquete.mostrar']}"
 			               styleClass="campo_obligatorio"/>
 			<p:selectBooleanButton value="#{editarDatosPaqueteBean.paquete.bMostrar}"
@@ -72,7 +75,6 @@
 			                       offLabel="${msg['es.gossan.core.generic.no']}"
 			                       onIcon="ui-icon-check"
 			                       offIcon="ui-icon-close"
-			                       label="${msg['es.gossan.gosbilling.oferta.comercial.editar.paquete.mostrar']}"
 			                       tabindex="6"/>
 		</p:panelGrid>
 	</ui:define>

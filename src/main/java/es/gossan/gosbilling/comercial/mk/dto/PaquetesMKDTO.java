@@ -23,7 +23,7 @@ public class PaquetesMKDTO extends BasicDTO {
     private Date fecHasta;
     private ProductoGEDTO producto;
     private Integer indMostrar;
-    private Float tasaAutodeclaracion; // Se ha establecido para Granollers, para establecer el porcentaje de la tasa de autodeclaración.
+    private Integer tasaAutodeclaracion; // Se ha establecido para Granollers, para establecer si tiene que pagar la tasa de autodeclaración.
 
     private List<PaqueteServicioMKDTO> servicios;
     private List<PaqueteAgrupacionesMKDTO> agrupaciones;
@@ -370,12 +370,27 @@ public class PaquetesMKDTO extends BasicDTO {
         this.penalizacion = penalizacion;
     }
 
-    public Float getTasaAutodeclaracion() {
+    public Integer getTasaAutodeclaracion() {
         return tasaAutodeclaracion;
     }
 
-    public void setTasaAutodeclaracion(Float tasaAutodeclaracion) {
+    public void setTasaAutodeclaracion(Integer tasaAutodeclaracion) {
         this.tasaAutodeclaracion = tasaAutodeclaracion;
+    }
+
+    /**
+     * @return the telefonia
+     */
+    public final boolean getBoolTasaAutodeclaracion() {
+        return tasaAutodeclaracion != null && tasaAutodeclaracion.intValue() == 1;
+    }
+
+    /**
+     * @param telefonia
+     *            the telefonia to set
+     */
+    public final void setBoolTasaAutodeclaracion(boolean boolTasaAutodeclaracion) {
+        this.tasaAutodeclaracion = boolTasaAutodeclaracion ? 1 : 0;
     }
 
 }
