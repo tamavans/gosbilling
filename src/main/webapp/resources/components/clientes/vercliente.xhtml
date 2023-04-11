@@ -78,7 +78,7 @@
 			<composite:attribute name="updateAire"
 			                     required="false"
 			                     default=""/>
-			<composite:attribute name="costetotal"
+			<composite:attribute name="costeTotalCliente"
 			                     required="false"
 			                     default=""/>
 			<composite:attribute name="calixActivo"
@@ -114,6 +114,15 @@
 			                     required="false"
 			                     default=""/>
 			<composite:attribute name="updateMostrar"
+			                     required="false"
+			                     default=""/>
+			<composite:attribute name="costeTotalPaqueteContratadoConsultaChange"
+			                     method-signature="void action(javax.faces.event.AjaxBehaviorEvent)"
+			                     required="false"/>
+			<composite:attribute name="costeTotalPaqueteContratadoConsulta"
+			                     required="false"
+			                     default="1"/>
+			<composite:attribute name="updateAbonadosList"
 			                     required="false"
 			                     default=""/>
 		</composite:interface>
@@ -434,11 +443,25 @@
 								<h:outputText value="SAGE"/>
 							</p:column>
 						</p:row>
-						<p:row rendered="#{not empty cc.attrs.costetotal}">
+						<p:row rendered="#{not empty cc.attrs.costeTotalCliente}">
 							<p:column colspan="2">
-								<h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.precio.total.cliente']}: "/>
-								<h:outputText value="#{cc.attrs.costetotal}"
-								              converter="es.gossan.converter.dos.decimales"/>
+								<h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.precio.total.cliente']} "/>
+								<p:selectOneButton id="console"
+												  value="#{cc.attrs.costeTotalPaqueteContratadoConsulta}"
+												  rendered="#{not empty cc.attrs.costeTotalPaqueteContratadoConsultaChange}"
+												  style="font-size:80%">
+									<f:selectItem itemLabel="Actual"
+												  itemValue="1"/>
+									<f:selectItem itemLabel="Último histórico"
+												  itemValue="2"/>
+									<p:ajax update="costeTotal, #{cc.attrs.updateAbonadosList}"
+											event="change"
+											listener="#{cc.attrs.costeTotalPaqueteContratadoConsultaChange}"/>
+								</p:selectOneButton>
+								<h:outputText value=": "/>
+								<h:outputText value="#{cc.attrs.costeTotalCliente}"
+											  converter="es.gossan.converter.dos.decimales"
+											  id="costeTotal"/>
 							</p:column>
 						</p:row>
 						<p:row rendered="#{cc.attrs.calixActivo}">

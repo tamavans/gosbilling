@@ -1350,6 +1350,12 @@ public enum FinalParamGSEnum {
      */
     CREAR_MODIFICAR_PAQUETE_TASA_AUTODECLARACION_VISIBLE("CREAR_MODIFICAR_PAQUETE_TASA_AUTODECLARACION_VISIBLE"),
 
+    /**
+     * Establece el valor por defecto de la consulta a ejecutar para calcular el coste de un paquete asigando a un abonado. Los valores posibles
+     * corresponde al de enumerado CosteTotalPaqueteContratadoConsultaEnum, actual=1, ultimoCodSec=2
+     */
+    COSTE_TOTAL_PAQUETE_CONTRATADO_CONSULTA("COSTE_TOTAL_PAQUETE_CONTRATADO_CONSULTA"),
+
     ;
 
     private String key;

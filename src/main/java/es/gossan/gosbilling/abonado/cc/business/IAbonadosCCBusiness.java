@@ -89,6 +89,9 @@ public interface IAbonadosCCBusiness extends IBasicBusiness<AbonadosCCDTO, Abona
 
     Double costeTotalPaqueteContratado(AbonadosCCDTO dto) throws BusinessException;
 
+    Double costeTotalPaqueteContratado(AbonadosCCDTO dto, CosteTotalPaqueteContratadoConsultaEnum costeTotalPaqueteContratadoConsulta)
+            throws BusinessException;
+
     boolean existeTxtTerminal(AbonadosCCDTO dto) throws BusinessException;
 
     Long consultaSecEnBIAbonado(AbonadosCCDTO dto) throws BusinessException;
