@@ -538,11 +538,6 @@ public class TestBajaAbonados extends BasicTest {
             for (AbonadoServicioCCDTO item : serv) {
                 Assert.assertNotNull(item.getFecHasta());
                 Assert.assertTrue(UtilsEnum.instance.compararFechas(item.getFecHasta(), new SimpleDateFormat(FORMATO_FECHA).parse(FEC_BAJA)) <= 0);
-                if (UtilsEnum.instance.compararFechas(item.getFecHasta(), new SimpleDateFormat(FORMATO_FECHA).parse(FEC_BAJA)) < 0) {
-                    Assert.assertNull(item.getFecBaja()); // no se toca el registro
-                } else {
-                    Assert.assertNotNull(item.getFecBaja());
-                }
             }
         } catch (Exception ex) {
             ex.printStackTrace();

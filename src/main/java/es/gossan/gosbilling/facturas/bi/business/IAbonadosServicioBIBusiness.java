@@ -10,15 +10,7 @@ import es.gossan.gosbilling.facturas.bi.mapper.AbonadosServicioBIMapper;
 /** * Definición de las operaciones de negocio específicas sobre el dominio CLASSNAME. * * @author jmsanchezmartagon * */
 public interface IAbonadosServicioBIBusiness extends IBasicBusiness<AbonadosServicioBIDTO, AbonadosServicioBIMapper> {
 
-    void anularBajaServicio(AbonadosServicioBIDTO dto) throws BusinessException;
-
-    void baja(AbonadosServicioBIDTO dto) throws BusinessException;
-
     List<AbonadosServicioBIDTO> findSinCodSec(AbonadosServicioBIDTO dto) throws BusinessException;
-
-    void rehabilitar(AbonadosServicioBIDTO dto) throws BusinessException;
-
-    public void anularBaja(AbonadosServicioBIDTO dto) throws BusinessException;
 
     void altaSuspension(AbonadosServicioBIDTO dto) throws BusinessException;
 

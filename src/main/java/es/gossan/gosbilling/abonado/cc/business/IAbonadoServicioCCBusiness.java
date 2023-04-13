@@ -1,13 +1,11 @@
 package es.gossan.gosbilling.abonado.cc.business;
 
-import java.sql.SQLException;
 import java.util.Date;
 import java.util.List;
 
 import es.gossan.core.business.IBasicBusiness;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
-import es.gossan.core.mapper.exception.GossanMapperException;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoServicioCCDTO;
 import es.gossan.gosbilling.abonado.cc.mapper.AbonadoServicioCCMapper;
 
@@ -71,42 +69,6 @@ public interface IAbonadoServicioCCBusiness extends IBasicBusiness<AbonadoServic
      * @throws BusinessException
      */
     void eliminarSuspension(AbonadoServicioCCDTO dto) throws RuleException, BusinessException;
-
-    /**
-     * aplica la baja lógica a un servicio dado su codigo e identificador del abonado.
-     * 
-     * @param dto
-     * @return
-     * @throws BusinessException
-     */
-    void bajaServicioAbonado(AbonadoServicioCCDTO dto) throws BusinessException;
-
-    /**
-     * Servicios contratados por el Abonados en disposición de baja, obligatorio informar id abonado y fecha baja.
-     * 
-     * @param dto
-     * @return
-     * @throws SQLException
-     * @throws GossanMapperException
-     */
-    List<AbonadoServicioCCDTO> obtenerServiciosBajaAbonado(AbonadoServicioCCDTO dto) throws BusinessException;
-
-    /**
-     * Recupera la baja de los servicios abonados, registra las operaciones en QE_OPERACIONES
-     * 
-     * @param dto
-     *            será obligatorio los campos abonado.id, abonado.codSec
-     * @throws BusinessException
-     */
-    void anularBajaAbonadoServicios(AbonadoServicioCCDTO dto) throws BusinessException;
-
-    /**
-     * rehabilitar servicios de abonados
-     * 
-     * @param dto
-     * @throws BusinessException
-     */
-    void rehabilitarServicios(AbonadoServicioCCDTO dto) throws BusinessException;
 
     /**
      * devuelve todos los servicios del abonado vigentes y no vigentes.

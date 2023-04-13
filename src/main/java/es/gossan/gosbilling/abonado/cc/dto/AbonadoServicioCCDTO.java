@@ -31,7 +31,6 @@ public class AbonadoServicioCCDTO extends BasicDTO {
     private ServiciosMKDTO servicio;
     private Date fecDesde;
     private Date fecHasta;
-    private Date fecBaja;
     private Date fecOperacion;
     private Double numUnidades;
     private Double impPrecio; // NUMBER(14,4)
@@ -105,8 +104,6 @@ public class AbonadoServicioCCDTO extends BasicDTO {
             sbuild.append("#fdesde:").append(sdf.format(fecDesde));
         if (fecHasta != null)
             sbuild.append("#fhasta:").append(sdf.format(fecHasta));
-        if (fecBaja != null)
-            sbuild.append("#fbaja:").append(sdf.format(fecBaja));
 
         if (this.impPrecio != null)
             sbuild.append("#precio:").append(String.valueOf(impPrecio.doubleValue()));
@@ -333,21 +330,6 @@ public class AbonadoServicioCCDTO extends BasicDTO {
      */
     public void setbIndFacturable(boolean bIndFacturable) {
         this.indFacturable = bIndFacturable ? 1 : 0;
-    }
-
-    /**
-     * @return the fecBaja
-     */
-    public Date getFecBaja() {
-        return fecBaja;
-    }
-
-    /**
-     * @param fecBaja
-     *            the fecBaja to set
-     */
-    public void setFecBaja(Date fecBaja) {
-        this.fecBaja = fecBaja;
     }
 
     /**

@@ -1368,7 +1368,6 @@ public class EditarAbonadoBean extends BasicBean {
 
             if (selected.getId() != null) {
                 selected.setAbonado(dto);
-                selected.setFecBaja(new Date());
                 serviciosBorrados.add(selected);
             }
             serviciosPaquetes.remove(selected);
@@ -1383,7 +1382,6 @@ public class EditarAbonadoBean extends BasicBean {
 
             if (selected.getId() != null) {
                 selected.setAbonado(dto);
-                selected.setFecBaja(new Date());
                 serviciosBorrados.add(selected);
             }
 
