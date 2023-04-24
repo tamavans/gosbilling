@@ -1,12 +1,14 @@
 package es.gossan.gosbilling.comercial.mk.business;
 
 import java.util.List;
+import java.util.Map;
 
 import es.gossan.core.business.IBasicBusiness;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.gosbilling.comercial.mk.dto.AgrupacionesDescuentosMKDTO;
 import es.gossan.gosbilling.comercial.mk.dto.AgrupacionesMKDTO;
+import es.gossan.gosbilling.comercial.mk.dto.CuadrantesDescuentoMKDTO;
 import es.gossan.gosbilling.comercial.mk.dto.PaqueteAgrupacionesMKDTO;
 import es.gossan.gosbilling.comercial.mk.mapper.AgrupacionesMKMapper;
 
@@ -45,4 +47,6 @@ public interface IAgrupacionesMKBusiness extends IBasicBusiness<AgrupacionesMKDT
      * @throws RuleException
      */
     void aplicarModificaciones(AgrupacionesMKDTO dto, List<AgrupacionesDescuentosMKDTO> eliminar) throws BusinessException, RuleException;
+
+    Map<Long, List<CuadrantesDescuentoMKDTO>> obtenerOfertasPorServicio(AgrupacionesMKDTO dto) throws RuleException, BusinessException;
 }
