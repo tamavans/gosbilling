@@ -22,7 +22,6 @@ import es.gossan.gosbilling.comercial.mk.dto.PaqueteIncidenciaMKDTO;
 import es.gossan.gosbilling.comercial.mk.dto.PaqueteServicioMKDTO;
 import es.gossan.gosbilling.comercial.mk.dto.PaquetesMKDTO;
 import es.gossan.gosbilling.comercial.mk.mapper.PaquetesMKMapper;
-import es.gossan.gosbilling.ge.dto.ProductoGEDTO;
 
 public class PaquetesMKBusiness extends AdapterBasicBusiness<PaquetesMKDTO, PaquetesMKMapper> implements IPaquetesMKBusiness {
     /**
@@ -43,14 +42,8 @@ public class PaquetesMKBusiness extends AdapterBasicBusiness<PaquetesMKDTO, Paqu
     @Override
     protected void beforeCreate(PaquetesMKDTO dto) throws RuleException, BusinessException {
         super.beforeCreate(dto);
-        if (dto.getIndMostrar() == null) {
-            dto.setIndMostrar(1);
-        }
-        if (dto.getProducto() == null) {
-            dto.setProducto(new ProductoGEDTO());
-        }
 
-        dto.setName(StringUtils.trim(dto.getName()));
+        validate(dto);
     }
 
     @Override
@@ -202,6 +195,34 @@ public class PaquetesMKBusiness extends AdapterBasicBusiness<PaquetesMKDTO, Paqu
         if (user != null && !user.getDominios().isEmpty()) {
             dto.setListadoDominio(user.getDominios());
         }
+    }
+
+    private void validate(PaquetesMKDTO dto) throws BusinessException {
+        if (StringUtils.isBlank(dto.getName()))
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "name"));
+
+        if (dto.getFecDesde() == null)
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "fecDesde"));
+
+        if (dto.getProducto() == null || dto.getProducto().getId() == null)
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "producto"));
+
+        if (dto.getIndMostrar() == null) {
+            dto.setIndMostrar(1);
+        }
+
+        if (dto.getIndTelefonia() == null) {
+            dto.setBoolTelefonia(false);
+        }
+
+        if (dto.getTasaAutodeclaracion() == null) {
+            dto.setBoolTasaAutodeclaracion(false);
+        }
+
+        dto.setName(StringUtils.trim(dto.getName()));
     }
 
     /**
