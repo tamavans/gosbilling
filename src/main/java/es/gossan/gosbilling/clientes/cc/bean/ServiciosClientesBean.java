@@ -442,8 +442,13 @@ public class ServiciosClientesBean extends BasicBean {
                     urlXemaBaja = param.getValor();
                 }
 
-                param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GS_MM_RESELLER_ID);
+                // Primero verificamos si está activo Comunity y si no es asi verificamos si está activo la versión legacy
+                param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.MASMOVIL_URL);
                 mmActive = param != null && !StringUtils.isBlank(param.getValor());
+                if (!mmActive) {
+                    param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GS_MM_RESELLER_ID);
+                    mmActive = param != null && !StringUtils.isBlank(param.getValor());
+                }
 
                 param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.CLEAR_PASS_URL);
                 if (param != null && !StringUtils.isBlank(param.getValor())) {
