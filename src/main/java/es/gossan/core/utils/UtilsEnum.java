@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.TimeZone;
+import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -688,8 +689,25 @@ public enum UtilsEnum {
     public void sleep(long millis) {
         try {
             Thread.sleep(millis);
-        } catch (Exception ex) {
-
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
         }
+    }
+
+    /**
+     * Método estático que devuelve el número de dias entre dos fechas
+     * 
+     * @url https://masqueprogramar.wordpress.com/2016/11/23/funcion-numero-de-dias-entre-dos-fechas-en-java/
+     * @param fecha1
+     *            primera fecha para el cálculo
+     * @param fecha2
+     *            segunda fecha para el cálculo
+     * @return un valor entero con el número de días entre ambas fechas
+     */
+    public int numeroDiasEntreDosFechas(Date fecha1, Date fecha2) {
+        long startTime = fecha1.getTime();
+        long endTime = fecha2.getTime();
+        long diffTime = endTime - startTime;
+        return (int) TimeUnit.DAYS.convert(diffTime, TimeUnit.MILLISECONDS);
     }
 }

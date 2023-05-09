@@ -1,6 +1,7 @@
 package es.gossan.gosbilling.incidencias.sp.mapper;
 
 import java.sql.SQLException;
+import java.util.Date;
 import java.util.List;
 
 import es.gossan.core.mapper.BaseMapperInterface;
@@ -140,5 +141,9 @@ public interface IncidenciasPasosSPMapper extends BaseMapperInterface<Incidencia
     IncidenciasPasosSPDTO getHeavyTextField(IncidenciasPasosSPDTO dto) throws GossanMapperException, SQLException;
 
     Long erasable(IncidenciasPasosSPDTO criteria) throws GossanMapperException, SQLException;
+
+    Date maxFecIntroduccion() throws GossanMapperException, SQLException;
+
+    Date minFecIntroduccion() throws GossanMapperException, SQLException;
 
 }

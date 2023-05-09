@@ -1,189 +1,269 @@
-<ui:composition template="../../layout/template-view.xhtml" xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets"
-    xmlns:f="http://java.sun.com/jsf/core" xmlns:h="http://java.sun.com/jsf/html" xmlns:p="http://primefaces.org/ui">
-
-    <!-- Contenido principal -->
-    <ui:define name="centro">
-        <div class="contenido_principal">
-            <h2>Gestion de Parametros</h2>
-            <p>¿Ha llegado aquí por error o no está seguro de lo que está haciendo? Le recomendamos que se informe antes de realizar la operación.</p>
-            
-            <p:growl id="growl" showDetail="true" life="3000" showSummary="false" />
-
-            <div style="float: left; width: 100%;">
-                <h:form id="formCU">
-                    <!-- formulraio de alta -->
-                    <p:panelGrid columns="2" style="float: left; width: 100%;" id="formCUCountry" columnClasses="ancho_150, ">
-                        <f:facet name="header">
-                            <f:subview rendered="#{paramGSCRUDBean.mode}">
-                                Alta 
-                            </f:subview>
-                            <f:subview rendered="#{not paramGSCRUDBean.mode}">
-                                Actualización
-                            </f:subview>
-                        </f:facet>
-
-                        <h:outputLabel for="keyName" value="Key" />
-                        <p:inputText id="keyName" value="#{paramGSCRUDBean.dto.key}" required="true"
-                            label="key" maxlength="50" disabled="#{not paramGSCRUDBean.mode}" styleClass="ancho_400" />
-                            
-                        <h:outputLabel for="valor" value="Valor" />
-                        <p:inputText id="valor" value="#{paramGSCRUDBean.dto.valor}" required="true"
-                            label="Valor" maxlength="200" styleClass="ancho_400" />
-                            
-                        <h:outputLabel for="tipo" value="Tipo" />
-                        <p:selectOneMenu id="tipo" value="#{paramGSCRUDBean.dto.itipo}">  
-                            <f:selectItem itemLabel="Simple" itemValue="1" />  
-                            <f:selectItem itemLabel="Multiple" itemValue="2" />  
-                        </p:selectOneMenu>  
-                            
-                        <h:outputLabel for="tkn" value="Token" />
-                        <p:inputText id="tkn" value="#{paramGSCRUDBean.dto.token}" required="false"
-                            label="Token" maxlength="20" styleClass="ancho_400"  />
-                            
-                        <h:outputLabel for="dsc" value="Descripción" />
-                        <p:inputTextarea id="dsc" value="#{paramGSCRUDBean.dto.descripcion}" required="false"
-                            label="Descripción" rows="5" maxlength="500"  styleClass="ancho_400" />
-                            
-                        <f:facet name="footer">
-                            <p:commandButton value="#{msg['es.gossan.core.generic.search.clean']}" actionListener="#{paramGSCRUDBean.clean}"
-                                icon="ui-icon-check" process="@this" update=":formCU" immediate="true" />
-                            <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" actionListener="#{paramGSCRUDBean.saveOrUpdate}"
-                                icon="ui-icon-check" update=":growl, :formList:dataTable, :formCU" type="submit" />
-                        </f:facet>
-                    </p:panelGrid>
-
-                </h:form>
-            </div>
-            <div style="float: left; clear:both" class="separartor_20">
-                <h:form id="formList">
-                    
-
-                    <p:confirmDialog id="confirmDialog" message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
-                        header="${msg['es.gossan.core.generic.panel.confirmation.title']}" severity="alert" widgetVar="confirmation">
-                        <p:commandButton id="confirm" value="${msg['es.gossan.core.generic.si']}" update="dataTable, :formCU" oncomplete="PF('listItem').filter(); PF('confirmation').hide()"
-                            actionListener="#{paramGSCRUDBean.delete}" />
-                        <p:commandButton id="decline" value="${msg['es.gossan.core.generic.no']}" onclick="PF('confirmation').hide()" type="button" />
-                    </p:confirmDialog>
-
-                    <p:dataTable id="dataTable" var="item" value="#{paramGSCRUDBean.list}" widgetVar="listItem"
-                        emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}" paginator="true" rows="15" paginatorPosition="bottom"
-                        paginatorTemplate="{CurrentPageReport}  {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
-                        currentPageReportTemplate="{currentPage}/{totalPages}" selection="#{paramGSCRUDBean.selected}" selectionMode="single"
-                        rowKey="#{item.dtoID}"
-                        filteredValue="#{paramGSCRUDBean.filterValue}">
-
-                        <p:column id="nameItem" filterBy="#{item.key}" headerText="Clave"
-                            filterMatchMode="contains">
-                            <h:outputText value="#{item.key}" />
-                        </p:column>
-
-                        <p:column headerText="Valor">
-                            <h:outputText value="#{item.valor}" />
-                        </p:column>
-                        
-                        <p:column headerText="Tipo">
-                            <h:outputText value="Simple" rendered="#{item.tipo.value == 1}"/>
-                            <h:outputText value="Multiple" rendered="#{item.tipo.value == 2}" />
-                        </p:column>
-                        
-                        <p:column headerText="Token">
-                            <h:outputText value="#{item.token}" />
-                        </p:column>
-                        
-                        <p:column headerText="Descripcion">
-                            <h:outputText value="#{item.descripcion}" />
-                        </p:column>
-                        
-                    </p:dataTable>
-                    
-                    <p:contextMenu for="dataTable">
-                        <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.modify']}" icon="ui-icon-pencil"
-                            actionListener="#{paramGSCRUDBean.prepareModify}" update=":formCU:formCUCountry" />
-                        <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.delete']}" icon="ui-icon-trash" onclick="PF('confirmation').show()" />
-                    </p:contextMenu>
-                    
-                </h:form>
-            </div>
-            <div style="float: left; clear:both; width: 100%;" class="separartor_20">
-                <h:form id="form2">
-                    <p:panelGrid columns="2" style="float: left; width: 100%;" id="form2panel">
-                        <f:facet name="header">
-                            <f:subview>
-                                Utilidades
-                            </f:subview>
-                        </f:facet>
-                        
-                        
-                        <h:outputLabel for="rfparam"
-                                       value="Refreca las variables de GSPARAM " />
-                        <p:commandButton id="rfparam"
-                                         value="Refrescar"
-                                         actionListener="#{paramGSCRUDBean.refrescarGSPARAM()}"
-                                         process="@this"
-                                         update=":messages, :growl"
-                                         immediate="true" />
-                                         
-                        <h:outputLabel for="ixInc"
-                                       value="Indexar Incidencias." />
-                        <p:commandButton id="ixInc"
-                                         value="Indexar"
-                                         actionListener="#{luceneIncidenceBusiness.indexAll()}"
-                                         process="@this"
-                                         update=":messages, :growl"
-                                         immediate="true" />
-                                         
-                        <h:outputLabel for="formatearDir"
-                                       value="Recorre todas las direcciones para establecer el formato pedefinido." />
-                        <p:commandButton id="formatearDir"
-                                         value="Formatear direcciones"
-                                         actionListener="#{paramGSCRUDBean.formatearDir}"
-                                         process="@this"
-                                         update=":messages, :growl"
-                                         immediate="true" />
-                                         
-                        <h:outputLabel for="comrpobarCorreo"
-                                       value="Comprobar las configuraciones de correo." />
-                        <p:button id="comrpobarCorreo" target="_blank" href="/admin/front-end-mail.xhtml" value="Comoprobar Correo"/>
-                                         
-                        <h:outputLabel for="indexData"
-                                       value="Indexar los datos del cliente para el uso de Gossearch" />
-                        <p:button id="indexData" target="_blank" href="/admin/index-data.xhtml" value="Indexar" />
-                            
-                        <h:outputLabel for="checkpoint"
-                                       value="Lanza el proceso de CheckPoint en segundo plano." />
-                        <p:commandButton id="checkpoint"
-                                         value="Lanzar Checkpoint"
-                                         actionListener="#{paramGSCRUDBean.runCheckPoint()}"
-                                         process="@this"
-                                         update=":messages, :growl"
-                                         immediate="true" />
-                        
-                        <h:outputLabel for="limpiarAvisos"
-                                       value="Limpiar Avisos de telefonía." />
-                        <p:commandButton id="limpiarAvisos"
-                                         value="Borrar"
-                                         actionListener="#{avisosTelefoniaBean.clear()}"
-                                         process="@this"
-                                         update=":messages, :growl"
-                                         immediate="true" />
-                    </p:panelGrid>
-                    <h:panelGroup layout="block" styleClass="clear:both">
-                    <p:ajaxStatus   id="ajaxStatusPanel">
-                            <f:facet name="start">
-                                <h:graphicImage value="/img/ajax-loader.gif" />
-                            </f:facet>
-                                    
-                            <f:facet name="complete">
-                                <h:outputText value="" />
-                            </f:facet>
-                        </p:ajaxStatus>
-                    </h:panelGroup>
-                </h:form>
-            </div>
-        </div>
-    </ui:define>
-
+<ui:composition template="../../layout/template-view.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui">
+	<!-- Contenido principal -->
+	<ui:define name="centro">
+		<div class="contenido_principal">
+			<h2>Gestion de Parametros</h2>
+			<p>¿Ha llegado aquí por error o no está seguro de lo que está haciendo? Le recomendamos que se informe antes de realizar la operación.</p>
+			<p:growl id="growl"
+			         showDetail="true"
+			         life="3000"
+			         showSummary="false"/>
+			<div style="float: left; width: 100%;">
+				<h:form id="formCU">
+					<!-- formulraio de alta -->
+					<p:panelGrid columns="2"
+					             style="float: left; width: 100%;"
+					             id="formCUCountry"
+					             columnClasses="ancho_150, ">
+						<f:facet name="header">
+							<f:subview rendered="#{paramGSCRUDBean.mode}">
+								Alta 
+							</f:subview>
+							<f:subview rendered="#{not paramGSCRUDBean.mode}">
+								Actualización
+ 							</f:subview>
+						</f:facet>
+						<h:outputLabel for="keyName"
+						               value="Key"/>
+						<p:inputText id="keyName"
+						             value="#{paramGSCRUDBean.dto.key}"
+						             required="true"
+						             label="key"
+						             maxlength="50"
+						             disabled="#{not paramGSCRUDBean.mode}"
+						             styleClass="ancho_400"/>
+						<h:outputLabel for="valor"
+						               value="Valor"/>
+						<p:inputText id="valor"
+						             value="#{paramGSCRUDBean.dto.valor}"
+						             required="true"
+						             label="Valor"
+						             maxlength="200"
+						             styleClass="ancho_400"/>
+						<h:outputLabel for="tipo"
+						               value="Tipo"/>
+						<p:selectOneMenu id="tipo"
+						                 value="#{paramGSCRUDBean.dto.itipo}">
+							<f:selectItem itemLabel="Simple"
+							              itemValue="1"/>
+							<f:selectItem itemLabel="Multiple"
+							              itemValue="2"/>
+						</p:selectOneMenu>
+						<h:outputLabel for="tkn"
+						               value="Token"/>
+						<p:inputText id="tkn"
+						             value="#{paramGSCRUDBean.dto.token}"
+						             required="false"
+						             label="Token"
+						             maxlength="20"
+						             styleClass="ancho_400"/>
+						<h:outputLabel for="dsc"
+						               value="Descripción"/>
+						<p:inputTextarea id="dsc"
+						                 value="#{paramGSCRUDBean.dto.descripcion}"
+						                 required="false"
+						                 label="Descripción"
+						                 rows="5"
+						                 maxlength="500"
+						                 styleClass="ancho_400"/>
+						<f:facet name="footer">
+							<p:commandButton value="#{msg['es.gossan.core.generic.search.clean']}"
+							                 actionListener="#{paramGSCRUDBean.clean}"
+							                 icon="ui-icon-check"
+							                 process="@this"
+							                 update=":formCU"
+							                 immediate="true"/>
+							<p:commandButton value="#{msg['es.gossan.core.generic.button.save']}"
+							                 actionListener="#{paramGSCRUDBean.saveOrUpdate}"
+							                 icon="ui-icon-check"
+							                 update=":growl, :formList:dataTable, :formCU"
+							                 type="submit"/>
+						</f:facet>
+					</p:panelGrid>
+				</h:form>
+			</div>
+			<div style="float: left; clear:both"
+			     class="separartor_20">
+				<h:form id="formList">
+					<p:confirmDialog id="confirmDialog"
+					                 message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
+					                 header="${msg['es.gossan.core.generic.panel.confirmation.title']}"
+					                 severity="alert"
+					                 widgetVar="confirmation">
+						<p:commandButton id="confirm"
+						                 value="${msg['es.gossan.core.generic.si']}"
+						                 update="dataTable, :formCU"
+						                 oncomplete="PF('listItem').filter(); PF('confirmation').hide()"
+						                 actionListener="#{paramGSCRUDBean.delete}"/>
+						<p:commandButton id="decline"
+						                 value="${msg['es.gossan.core.generic.no']}"
+						                 onclick="PF('confirmation').hide()"
+						                 type="button"/>
+					</p:confirmDialog>
+					<p:dataTable id="dataTable"
+					             var="item"
+					             value="#{paramGSCRUDBean.list}"
+					             widgetVar="listItem"
+					             emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"
+					             paginator="true"
+					             rows="15"
+					             paginatorPosition="bottom"
+					             paginatorTemplate="{CurrentPageReport}  {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+					             currentPageReportTemplate="{currentPage}/{totalPages}"
+					             selection="#{paramGSCRUDBean.selected}"
+					             selectionMode="single"
+					             rowKey="#{item.dtoID}"
+					             filteredValue="#{paramGSCRUDBean.filterValue}">
+						<p:column id="nameItem"
+						          filterBy="#{item.key}"
+						          headerText="Clave"
+						          filterMatchMode="contains">
+							<h:outputText value="#{item.key}"/>
+						</p:column>
+						<p:column headerText="Valor">
+							<h:outputText value="#{item.valor}"/>
+						</p:column>
+						<p:column headerText="Tipo">
+							<h:outputText value="Simple"
+							              rendered="#{item.tipo.value == 1}"/>
+							<h:outputText value="Multiple"
+							              rendered="#{item.tipo.value == 2}"/>
+						</p:column>
+						<p:column headerText="Token">
+							<h:outputText value="#{item.token}"/>
+						</p:column>
+						<p:column headerText="Descripcion">
+							<h:outputText value="#{item.descripcion}"/>
+						</p:column>
+					</p:dataTable>
+					<p:contextMenu for="dataTable">
+						<p:menuitem value="${msg['es.gossan.gosbilling.manager.command.modify']}"
+						            icon="ui-icon-pencil"
+						            actionListener="#{paramGSCRUDBean.prepareModify}"
+						            update=":formCU:formCUCountry"/>
+						<p:menuitem value="${msg['es.gossan.gosbilling.manager.command.delete']}"
+						            icon="ui-icon-trash"
+						            onclick="PF('confirmation').show()"/>
+					</p:contextMenu>
+				</h:form>
+			</div>
+			<div style="float: left; clear:both; width: 100%;"
+			     class="separartor_20">
+				<h:form id="form2">
+					<p:panelGrid columns="2"
+					             style="float: left; width: 100%;"
+					             id="form2panel">
+						<f:facet name="header">
+							<f:subview>
+								Utilidades
+							</f:subview>
+						</f:facet>
+						<!-- Refreca las variables de GSPARAM -->
+						<h:outputLabel for="rfparam"
+						               value="Refreca las variables de GSPARAM "/>
+						<p:commandButton id="rfparam"
+						                 value="Refrescar"
+						                 actionListener="#{paramGSCRUDBean.refrescarGSPARAM()}"
+						                 process="@this"
+						                 update=":messages, :growl"
+						                 immediate="true"/>
+						<!-- Indexar Incidencias -->
+						<h:panelGroup layout="block">
+							<h:outputLabel value="Indexar Incidencias."/>
+							<p:progressBar value="#{luceneIncidenceBusiness.indexAllPorcentajeProcesado}"
+							               labelTemplate="{value}%"
+							               displayOnly="true"/>
+							<h:outputText value="Fecha de inicio: " />
+							<h:outputText value="#{luceneIncidenceBusiness.indexAllFechaInicio}" >
+								<f:convertDateTime pattern="dd/MM/yyyy HH:mm:ss"/>
+							</h:outputText>
+							<br/>
+							<h:outputText value="Fecha de fin: " />
+							<h:outputText value="#{luceneIncidenceBusiness.indexAllFechaFin}" >
+								<f:convertDateTime pattern="dd/MM/yyyy HH:mm:ss"/>
+							</h:outputText>
+						</h:panelGroup>
+						<h:panelGroup layout="block">
+							<p:commandButton value="Indexar"
+											 actionListener="#{luceneIncidenceBusiness.indexAll()}"
+											 process="@this"
+											 update=":messages, :growl"
+											 immediate="true"
+											 onclick="PF('indexarIncidenciaPoll').start();"
+											 async="true"
+											 rendered="#{!luceneIncidenceBusiness.isIndexing()}" />
+							<p:commandButton value="Detener"
+											 actionListener="#{luceneIncidenceBusiness.indexAllStop()}"
+											 process="@this"
+											 update=":messages, :growl"
+											 immediate="true"
+											 rendered="#{luceneIncidenceBusiness.isIndexing()}" />
+						</h:panelGroup>
+						<!-- Recorre todas las direcciones para establecer el formato pedefinido -->
+						<h:outputLabel for="formatearDir"
+						               value="Recorre todas las direcciones para establecer el formato pedefinido."/>
+						<p:commandButton id="formatearDir"
+						                 value="Formatear direcciones"
+						                 actionListener="#{paramGSCRUDBean.formatearDir}"
+						                 process="@this"
+						                 update=":messages, :growl"
+						                 immediate="true"/>
+						<h:outputLabel for="comrpobarCorreo"
+						               value="Comprobar las configuraciones de correo."/>
+						<p:button id="comrpobarCorreo"
+						          target="_blank"
+						          href="/admin/front-end-mail.xhtml"
+						          value="Comoprobar Correo"/>
+						<!-- Indexar los datos del cliente para el uso de Gossearch -->
+						<h:outputLabel for="indexData"
+						               value="Indexar los datos del cliente para el uso de Gossearch"/>
+						<p:button id="indexData"
+						          target="_blank"
+						          href="/admin/index-data.xhtml"
+						          value="Indexar"/>
+						<!-- Lanza el proceso de CheckPoint en segundo plano -->
+						<h:outputLabel for="checkpoint"
+						               value="Lanza el proceso de CheckPoint en segundo plano."/>
+						<p:commandButton id="checkpoint"
+						                 value="Lanzar Checkpoint"
+						                 actionListener="#{paramGSCRUDBean.runCheckPoint()}"
+						                 process="@this"
+						                 update=":messages, :growl"
+						                 immediate="true"/>
+						<!-- Limpiar Avisos de telefonía -->
+						<h:outputLabel for="limpiarAvisos"
+						               value="Limpiar Avisos de telefonía."/>
+						<p:commandButton id="limpiarAvisos"
+						                 value="Borrar"
+						                 actionListener="#{avisosTelefoniaBean.clear()}"
+						                 process="@this"
+						                 update=":messages, :growl"
+						                 immediate="true"/>
+					</p:panelGrid>
+					<h:panelGroup layout="block"
+					              styleClass="clear:both">
+						<p:ajaxStatus id="ajaxStatusPanel">
+							<f:facet name="start">
+								<h:graphicImage value="/img/ajax-loader.gif"/>
+							</f:facet>
+							<f:facet name="complete">
+								<h:outputText value=""/>
+							</f:facet>
+						</p:ajaxStatus>
+					</h:panelGroup>
+					<!-- Poll para mostrar el estado del proceso de indexación de incidencias -->
+					<p:poll interval="3"
+					        widgetVar="indexarIncidenciaPoll"
+					        update=":form2"
+					        autoStart="true"
+					        stop="#{!luceneIncidenceBusiness.isIndexing()}"/>
+				</h:form>
+			</div>
+		</div>
+	</ui:define>
 </ui:composition>
-
-
-

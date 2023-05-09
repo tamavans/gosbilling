@@ -46,9 +46,12 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.apache.lucene.document.Document;
 import org.apache.lucene.document.Field;
+import org.apache.lucene.document.SortedDocValuesField;
+import org.apache.lucene.document.SortedNumericDocValuesField;
 import org.apache.lucene.document.StringField;
 import org.apache.lucene.document.TextField;
 import org.apache.lucene.index.IndexableField;
+import org.apache.lucene.util.BytesRef;
 
 import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
@@ -83,17 +86,20 @@ public enum LuceneParserIncidence {
     public Document documentFromIncidence(IncidenciasPasosSPDTO incidencia) {
         Document document = new Document();
 
+        document.add(new SortedNumericDocValuesField(ID.name(), incidencia.getIncidencia().getId()));
         document.add(new StringField(ID.name(), incidencia.getIncidencia().getId().toString(), Field.Store.YES));
+
+        document.add(new SortedDocValuesField(DATE_UPDATE.name(), new BytesRef(dateFormat.format(incidencia.getFecIntroduccion()))));
+        document.add(new StringField(DATE_UPDATE.name(), dateFormat.format(incidencia.getFecIntroduccion()), Field.Store.YES));
 
         if (incidencia.getFecCreacion() != null) {
             document.add(new StringField(DATE_CREATE.name(), dateFormat.format(incidencia.getFecCreacion()), Field.Store.YES));
         }
-        if (incidencia.getFecIntroduccion() != null) {
-            document.add(new StringField(DATE_UPDATE.name(), dateFormat.format(incidencia.getFecIntroduccion()), Field.Store.YES));
-        }
+
         if (!StringUtils.isBlank(incidencia.getUsuCreacion())) {
             document.add(new StringField(USER_CREATE.name(), incidencia.getUsuCreacion(), Field.Store.YES));
         }
+
         if (!StringUtils.isBlank(incidencia.getUsuario())) {
             document.add(new StringField(USER_UPDATE.name(), incidencia.getUsuario(), Field.Store.YES));
         }
@@ -169,9 +175,14 @@ public enum LuceneParserIncidence {
                 }
             }
         }
+
         // customer subscriber address
         document.add(new StringField(CUSTOMER_ID.name(), incidencia.getIncidencia().getCliente().getId().toString(), Field.Store.YES));
-        document.add(new StringField(CUSTOMER_NAME.name(), incidencia.getIncidencia().getCliente().getName(), Field.Store.YES));
+
+        if (!StringUtils.isBlank(incidencia.getIncidencia().getCliente().getName())) {
+            document.add(new StringField(CUSTOMER_NAME.name(), incidencia.getIncidencia().getCliente().getName(), Field.Store.YES));
+        }
+
         if (incidencia.getIncidencia().getCliente().getDomain() != null) {
             document.add(new StringField(CUSTOMER_DOMAIN.name(), incidencia.getIncidencia().getCliente().getDomain().toString(), Field.Store.YES));
         }

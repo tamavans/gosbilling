@@ -1,11 +1,14 @@
 package es.gossan.gosbilling.incidencias.sp.business;
 
 import java.io.InputStream;
+import java.sql.SQLException;
+import java.util.Date;
 import java.util.List;
 
 import es.gossan.core.business.IBasicBusiness;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
+import es.gossan.core.mapper.exception.GossanMapperException;
 import es.gossan.gosbilling.incidencias.sp.dto.IncidenciasPasosSPDTO;
 import es.gossan.gosbilling.incidencias.sp.mapper.IncidenciasPasosSPMapper;
 
@@ -60,5 +63,9 @@ public interface IIncidenciasPasosSPBusiness extends IBasicBusiness<IncidenciasP
     InputStream generarInforme(String informe, Long codIncidencia) throws BusinessException, RuleException;
 
     Long incidenciasAbiertasImpagados(IncidenciasPasosSPDTO dto) throws BusinessException;
+
+    Date maxFecIntroduccion() throws GossanMapperException, SQLException;
+
+    Date minFecIntroduccion() throws GossanMapperException, SQLException;
 
 }
