@@ -243,7 +243,8 @@ http://quartz-scheduler.org/documentation/quartz-1.x/tutorials/crontrigger
        <property name="dsManager"                       ref="SHDtxManager" />
        <property name="periodosBIBusiness"              ref="SHDperiodosBIBusiness" />
        <property name="queryGEBusiness"                 ref="SHDqueryGEBusiness"/>
-       <property name="sshBusiness"                         ref="SHDsshBusiness"/>
+       <property name="sshBusiness"                     ref="SHDsshBusiness"/>
+       <property name="paramGSBusiness"                 ref="SHDparamGSBusiness"/>
     </bean>
     
     <bean class="es.gossan.gosbilling.ssh.business.SSHBusiness" id="SHDsshBusiness" init-method="init" scope="prototype">
