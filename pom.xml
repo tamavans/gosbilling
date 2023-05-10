@@ -1793,7 +1793,7 @@
                 <jdbc.default.username>BILLING</jdbc.default.username>
                 <jdbc.default.password>obilling678</jdbc.default.password>
                 
-                <jdbc.pool.max.conn>6</jdbc.pool.max.conn>
+                <jdbc.pool.max.conn>12</jdbc.pool.max.conn>
                 <!-- <jdbc.uno.username>AGUILAS</jdbc.uno.username> <jdbc.uno.password>aguilas</jdbc.uno.password> -->
 
                 <!-- # indica el numero de perfiles habilitados ademas del por defecto, 
