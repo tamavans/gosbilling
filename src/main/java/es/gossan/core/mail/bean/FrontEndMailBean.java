@@ -27,6 +27,7 @@ import es.gossan.core.mail.business.MailBusiness;
 import es.gossan.core.mail.dto.MailDTO;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
+import es.gossan.gosbilling.param.cc.business.Constantes;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
@@ -119,9 +120,9 @@ public class FrontEndMailBean extends BasicBean {
 
     public void lanzarClienteMailAlarma(ActionEvent evt) {
         Map<String, String> param = new HashMap<String, String>();
-        param.put("empresa", "Empresa Test");
-        param.put("subject_mail", "Asunto Alarma");
-        param.put("body_mail", "Mensaje Alarma");
+        param.put(Constantes.Mail.Body.Alarmas.EMPRESA, "Empresa Test");
+        param.put(Constantes.Mail.Body.Alarmas.SUBJECT_MAIL, "Asunto Alarma");
+        param.put(Constantes.Mail.Body.Alarmas.BODY_MAIL, "Mensaje Alarma");
         MailDTO mdto = new MailDTO();
         mdto.setSubject("Asunto Alarma");
         mdto.setMails(Arrays.asList(correoTest));
@@ -167,21 +168,21 @@ public class FrontEndMailBean extends BasicBean {
 
                     try {
                         JavaMailSenderImpl temp = new JavaMailSenderImpl();
-                        temp.setHost(configMail.get("host"));
-                        temp.setPort(Integer.parseInt(configMail.get("port")));
-                        temp.setUsername(configMail.get("user"));
-                        temp.setPassword(configMail.get("pass"));
-                        if (configMail.containsKey("protocol")) {
-                            temp.setProtocol(configMail.get("protocol"));
+                        temp.setHost(configMail.get(Constantes.Mail.Config.HOST));
+                        temp.setPort(Integer.parseInt(configMail.get(Constantes.Mail.Config.PORT)));
+                        temp.setUsername(configMail.get(Constantes.Mail.Config.USER));
+                        temp.setPassword(configMail.get(Constantes.Mail.Config.PASS));
+                        if (configMail.containsKey(Constantes.Mail.Config.PROTOCOLO)) {
+                            temp.setProtocol(configMail.get(Constantes.Mail.Config.PROTOCOLO));
                         } else {
-                            temp.setProtocol(configMail.get("stmp"));
+                            temp.setProtocol(configMail.get(Constantes.Mail.Config.STMP));
                         }
-                        if (configMail.containsKey("defaultEncoding")) {
-                            temp.setDefaultEncoding(configMail.get("defaultEncoding"));
+                        if (configMail.containsKey(Constantes.Mail.Config.DEFAULT_ENCODING)) {
+                            temp.setDefaultEncoding(configMail.get(Constantes.Mail.Config.DEFAULT_ENCODING));
                         }
 
-                        if (configMail.containsKey("template")) {
-                            template = configMail.get("template");
+                        if (configMail.containsKey(Constantes.Mail.Config.TEMPLATE)) {
+                            template = configMail.get(Constantes.Mail.Config.TEMPLATE);
                         }
 
                         if (javaMailProperties != null && !javaMailProperties.isEmpty()) {
@@ -198,9 +199,9 @@ public class FrontEndMailBean extends BasicBean {
 
                     // Envío
 
-                    String asunto = "Asunto por defecto Envio de factura";
-                    if (configMail.containsKey("asunto")) {
-                        asunto = configMail.get("asunto");
+                    String asunto = Constantes.Mail.Config.ASUNTO_DEFAULT;
+                    if (configMail.containsKey(Constantes.Mail.Config.ASUNTO)) {
+                        asunto = configMail.get(Constantes.Mail.Config.ASUNTO);
                     }
 
                     GregorianCalendar gc = new GregorianCalendar();
@@ -208,10 +209,10 @@ public class FrontEndMailBean extends BasicBean {
                             .getMessage(FinalKeyPropertiesEnum.MONTH_ + String.valueOf(gc.get(GregorianCalendar.MONTH))) + " "
                             + String.valueOf(gc.get(GregorianCalendar.YEAR));
 
-                    map.put("empresa", "EMPRESA TEST");
-                    map.put("adobe_logo", "adobe.jpg");
-                    map.put("mesanio", "01-13");
-                    map.put("mesaniotxt", mesaniotxt);
+                    map.put(Constantes.Mail.Body.Facturas.EMPRESA, "EMPRESA TEST");
+                    map.put(Constantes.Mail.Body.Facturas.ADOBE_LOGO, "adobe.jpg");
+                    map.put(Constantes.Mail.Body.Facturas.MES_ANIO, "01-13");
+                    map.put(Constantes.Mail.Body.Facturas.MES_ANIO_TXT, mesaniotxt);
 
                     envioFacturasMailBusiness.enviarFacturas(mailSender, configMail, template, asunto, Arrays.asList(correoTest), map);
                     FacesContext.getCurrentInstance().addMessage(null,

@@ -3,8 +3,6 @@ package es.gossan.core.test.mail;
 import java.util.Arrays;
 import java.util.Map;
 
-import junit.framework.Assert;
-
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,6 +12,8 @@ import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 import es.gossan.core.mail.business.IClienteMailBusiness;
 import es.gossan.core.mail.dto.AttachementDTO;
 import es.gossan.core.mail.dto.MailDTO;
+import es.gossan.gosbilling.param.cc.business.Constantes;
+import junit.framework.Assert;
 
 /**
  * test para probar rowmapper de mybatis
@@ -36,9 +36,9 @@ public class ClientTestMail {
             // File f = new File("C:/Users/jmsanchezmartagon/Documents/Tecnicos/JSF/primefaces_users_guide_3_5.pdf");
             // attach.setStream(new FileInputStream(f));
             Map<String, String> map = new java.util.HashMap<String, String>();
-            map.put("empresa", "Gossan SW");
-            map.put("mesanio", "01-13");
-            map.put("logo", "http://www.google.com/images/srpr/logo4w.png");
+            map.put(Constantes.Mail.Body.Facturas.EMPRESA, "Gossan SW");
+            map.put(Constantes.Mail.Body.Facturas.MES_ANIO, "01-13");
+            map.put(Constantes.Mail.Body.Facturas.ADOBE_LOGO, "http://www.google.com/images/srpr/logo4w.png");
             MailDTO mdto = new MailDTO();
             mdto.setSubject("test");
             mdto.setMails(Arrays.asList("jmsanchez@gossan.es"));

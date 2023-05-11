@@ -25,6 +25,7 @@ import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.MailBusinessException;
 import es.gossan.core.mail.dto.AttachementDTO;
+import es.gossan.gosbilling.param.cc.business.Constantes;
 
 public class EnvioFacturasMailBusiness implements Serializable, IEnvioFacturasMailBusiness {
 
@@ -33,7 +34,7 @@ public class EnvioFacturasMailBusiness implements Serializable, IEnvioFacturasMa
      */
     private static final long serialVersionUID = 2330772698636287133L;
 
-    private static final Logger logger = Logger.getLogger(ClienteMailBusiness.class);
+    private static final Logger logger = Logger.getLogger(EnvioFacturasMailBusiness.class);
 
     private transient VelocityEngine velocityEngine;
 
@@ -64,37 +65,37 @@ public class EnvioFacturasMailBusiness implements Serializable, IEnvioFacturasMa
         try {
             MimeMessagePreparator preparator = new MimeMessagePreparator() {
                 public void prepare(MimeMessage mimeMessage) throws Exception {
-                    Map<String, Object> model = new HashMap<String, Object>();
+                    Map<String, Object> model = new HashMap<>();
                     Map<String, FileDataSource> resources = new HashMap<>();
                     MimeMessageHelper message = new MimeMessageHelper(mimeMessage, true, "UTF-8");
 
                     message.setSubject(subject);
-                    if (mailConfig.containsKey("from")) {
+                    if (mailConfig.containsKey(Constantes.Mail.Config.FROM)) {
 
-                        if (mailConfig.containsKey("fromName")) {
-                            String fromname = mailConfig.get("fromName");
+                        if (mailConfig.containsKey(Constantes.Mail.Config.FROM_NAME)) {
+                            String fromname = mailConfig.get(Constantes.Mail.Config.FROM_NAME);
                             if (!StringUtils.isBlank(fromname)) {
-                                message.setFrom(mailConfig.get("from"), fromname);
+                                message.setFrom(mailConfig.get(Constantes.Mail.Config.FROM), fromname);
                             } else {
-                                message.setFrom(mailConfig.get("from"));
+                                message.setFrom(mailConfig.get(Constantes.Mail.Config.FROM));
                             }
                         } else {
-                            message.setFrom(mailConfig.get("from"));
+                            message.setFrom(mailConfig.get(Constantes.Mail.Config.FROM));
                         }
                     } else {
                         throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "- no FROM -", false);
                     }
 
-                    if (mailConfig.containsKey("reply")) {
+                    if (mailConfig.containsKey(Constantes.Mail.Config.REPLY)) {
                         String replyName = "";
 
-                        if (mailConfig.containsKey("replyName")) {
-                            replyName = mailConfig.get("replyName");
+                        if (mailConfig.containsKey(Constantes.Mail.Config.REPLY_NAME)) {
+                            replyName = mailConfig.get(Constantes.Mail.Config.REPLY_NAME);
                         }
                         if (!StringUtils.isBlank(replyName)) {
-                            message.setReplyTo(mailConfig.get("reply"), replyName);
+                            message.setReplyTo(mailConfig.get(Constantes.Mail.Config.REPLY), replyName);
                         } else {
-                            message.setReplyTo(mailConfig.get("reply"));
+                            message.setReplyTo(mailConfig.get(Constantes.Mail.Config.REPLY));
                         }
                     }
 

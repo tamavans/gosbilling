@@ -145,10 +145,10 @@ public class EnvioAlarmasRADE extends ExternalContextBean {
                     if (StringUtils.startsWithIgnoreCase(a.getTxtDirmail(), PREFIJO_MAILTO)) {
                         try {
                             MailDTO mdto = new MailDTO();
-                            Map<String, String> map = new HashMap<String, String>();
+                            Map<String, String> map = new HashMap<>();
 
                             mdto.setSubject(a.getTxtSubject());
-                            map.put("subject_mail", a.getTxtSubject());
+                            map.put(Constantes.Mail.Body.Alarmas.SUBJECT_MAIL, a.getTxtSubject());
 
                             try {
                                 Map<String, String> jsonMap = new ObjectMapper().readValue(a.getTxtTexto().getBytes(),
@@ -158,17 +158,17 @@ public class EnvioAlarmasRADE extends ExternalContextBean {
                                     for (Entry<String, String> e : jsonMap.entrySet()) {
                                         map.put(e.getKey(), e.getValue());
                                     }
-                                    if (jsonMap.containsKey("template"))
-                                        mdto.setTemplate(jsonMap.get("template"));
+                                    if (jsonMap.containsKey(Constantes.Mail.Config.TEMPLATE))
+                                        mdto.setTemplate(jsonMap.get(Constantes.Mail.Config.TEMPLATE));
                                 }
                             } catch (Exception ex) {
-                                map.put("body_mail", a.getTxtTexto());
+                                map.put(Constantes.Mail.Body.Alarmas.BODY_MAIL, a.getTxtTexto());
                             }
 
-                            map.put("empresa", empresa);
+                            map.put(Constantes.Mail.Body.Alarmas.EMPRESA, empresa);
 
                             EmailValidator emv = EmailValidator.getInstance();
-                            mdto.setMails(new ArrayList<String>());
+                            mdto.setMails(new ArrayList<>());
                             for (String mail : StringUtils
                                     .split(StringUtils.replace(StringUtils.substringAfter(a.getTxtDirmail(), PREFIJO_MAILTO), ",", ";"), ";")) {
                                 if (emv.validarMail(mail))

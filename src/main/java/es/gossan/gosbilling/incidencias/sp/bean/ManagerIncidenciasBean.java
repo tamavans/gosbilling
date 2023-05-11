@@ -1316,22 +1316,23 @@ public class ManagerIncidenciasBean extends BasicBean {
                     mdto.setBccmails(Arrays.asList(StringUtils.trim(param.getValor())));
                 }
 
-                map.put("subject", mdto.getSubject());
-                map.put("mesanio", fmesanio.format(factura.getFecEmision())); // fec emision
-                map.put("fechapago", ffecha.format(gc.getTime())); // fec vencimiento
+                map.put(Constantes.Mail.Body.Incidencias.CartaImpago.SUBJECT, mdto.getSubject());
+                map.put(Constantes.Mail.Body.Incidencias.CartaImpago.MES_ANIO, fmesanio.format(factura.getFecEmision())); // fec emision
+                map.put(Constantes.Mail.Body.Incidencias.CartaImpago.FECHA_PAGO, ffecha.format(gc.getTime())); // fec vencimiento
 
                 CarteraCODTO co = new CarteraCODTO();
                 co.setCodCliente(cliente.getId());
-                map.put("ACUMDEUDA", fdc.getAsString(null, null, carteraCOBusiness.obtenerImporteClienteCartera(co)));
+                map.put(Constantes.Mail.Body.Incidencias.CartaImpago.DEUDA_ACUMULADA,
+                        fdc.getAsString(null, null, carteraCOBusiness.obtenerImporteClienteCartera(co)));
 
                 IntroCarteraCODTO intro = new IntroCarteraCODTO();
                 intro.setCodIncidencia(dto.getIncidencia().getId());
                 List<Double> valorDeuda = introCarteraCOBusiness.obtenerImporteIncidencia(intro);
                 if (valorDeuda != null && !valorDeuda.isEmpty()) {
-                    map.put("DEUDADEV", fdc.getAsString(null, null, valorDeuda.get(0)));
+                    map.put(Constantes.Mail.Body.Incidencias.CartaImpago.DEUDA_DEVUELTA, fdc.getAsString(null, null, valorDeuda.get(0)));
                 }
 
-                map.put("name", dto.getIncidencia().getCliente().getName());
+                map.put(Constantes.Mail.Body.Incidencias.CartaImpago.NOMBRE_CLIENTE, dto.getIncidencia().getCliente().getName());
 
                 AttachementDTO attach = null;
                 attach = new AttachementDTO();

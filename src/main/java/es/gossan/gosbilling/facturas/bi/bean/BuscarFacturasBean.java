@@ -40,6 +40,7 @@ import es.gossan.gosbilling.facturas.bi.business.IFacturaBIBusiness;
 import es.gossan.gosbilling.facturas.bi.business.IPeriodosBIBusiness;
 import es.gossan.gosbilling.facturas.bi.dto.FacturaBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.PeriodosBIDTO;
+import es.gossan.gosbilling.param.cc.business.Constantes;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
@@ -228,10 +229,10 @@ public class BuscarFacturasBean extends BasicBean {
                         }
 
                         if (configMail != null) {
-                            if (!configMail.getConfig().containsKey("template")) {
+                            if (!configMail.getConfig().containsKey(Constantes.Mail.Config.TEMPLATE)) {
                                 ParamGSDTO paramMail = paramGSBusiness.obtenerParametro(FinalParamGSEnum.TEMPLATE_MAIL_ENVIO_INDIVIDUAL_FACTURA);
                                 if (paramMail != null && !StringUtils.isBlank(paramMail.getValor())) {
-                                    configMail.getConfig().put("template", paramMail.getValor());
+                                    configMail.getConfig().put(Constantes.Mail.Config.TEMPLATE, paramMail.getValor());
                                 }
                             }
 

@@ -119,10 +119,11 @@ public class EnvioAlarmaProceso extends Thread implements Serializable {
                                             EmailValidator.MAIL_TOKEN_COMA, EmailValidator.MAIL_TOKEN_PTCOMA), EmailValidator.MAIL_TOKEN_PTCOMA);
                                     if (mails != null && mails.length > 0) {
                                         Map<String, String> param = new HashMap<String, String>();
-                                        param.put("empresa", empresa);
-                                        param.put("subject_mail",
+                                        param.put(Constantes.Mail.Body.Alarmas.EMPRESA, empresa);
+                                        param.put(Constantes.Mail.Body.Alarmas.SUBJECT_MAIL,
                                                 StringUtils.isBlank(alarma.getTxtSubject()) ? StringUtils.EMPTY : alarma.getTxtSubject());
-                                        param.put("body_mail", StringUtils.isBlank(alarma.getTxtTexto()) ? StringUtils.EMPTY : alarma.getTxtTexto());
+                                        param.put(Constantes.Mail.Body.Alarmas.BODY_MAIL,
+                                                StringUtils.isBlank(alarma.getTxtTexto()) ? StringUtils.EMPTY : alarma.getTxtTexto());
                                         mdto = new MailDTO();
                                         mdto.setSubject(alarma.getTxtSubject());
                                         mdto.setMails(Arrays.asList(mails));

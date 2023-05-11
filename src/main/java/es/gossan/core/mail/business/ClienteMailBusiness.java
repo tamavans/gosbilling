@@ -28,6 +28,7 @@ import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.MailBusinessException;
 import es.gossan.core.mail.dto.AttachementDTO;
 import es.gossan.core.mail.dto.MailDTO;
+import es.gossan.gosbilling.param.cc.business.Constantes;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
@@ -157,17 +158,17 @@ public class ClienteMailBusiness implements IClienteMailBusiness, Serializable {
     public void inicializarJavaMail(Map<String, String> configMail, Properties javaMailProperties) {
         try {
             JavaMailSenderImpl temp = new JavaMailSenderImpl();
-            temp.setHost(configMail.get("host"));
-            temp.setPort(Integer.parseInt(configMail.get("port")));
-            temp.setUsername(configMail.get("user"));
-            temp.setPassword(configMail.get("pass"));
-            if (configMail.containsKey("protocol")) {
-                temp.setProtocol(configMail.get("protocol"));
+            temp.setHost(configMail.get(Constantes.Mail.Config.HOST));
+            temp.setPort(Integer.parseInt(configMail.get(Constantes.Mail.Config.PORT)));
+            temp.setUsername(configMail.get(Constantes.Mail.Config.USER));
+            temp.setPassword(configMail.get(Constantes.Mail.Config.PASS));
+            if (configMail.containsKey(Constantes.Mail.Config.PROTOCOLO)) {
+                temp.setProtocol(configMail.get(Constantes.Mail.Config.PROTOCOLO));
             } else {
-                temp.setProtocol(configMail.get("stmp"));
+                temp.setProtocol(configMail.get(Constantes.Mail.Config.STMP));
             }
-            if (configMail.containsKey("defaultEncoding")) {
-                temp.setDefaultEncoding(configMail.get("defaultEncoding"));
+            if (configMail.containsKey(Constantes.Mail.Config.DEFAULT_ENCODING)) {
+                temp.setDefaultEncoding(configMail.get(Constantes.Mail.Config.DEFAULT_ENCODING));
             }
 
             if (javaMailProperties != null && !javaMailProperties.isEmpty()) {
@@ -177,8 +178,8 @@ public class ClienteMailBusiness implements IClienteMailBusiness, Serializable {
                     temp.getJavaMailProperties().putAll(javaMailProperties);
                 }
             }
-            fromName = configMail.get("fromName");
-            from = configMail.get("from");
+            fromName = configMail.get(Constantes.Mail.Config.FROM_NAME);
+            from = configMail.get(Constantes.Mail.Config.FROM);
             clienteMailSender = temp;
         } catch (Exception ex) {
             logger.error(ex.getMessage(), new BusinessException(ex.getMessage(), ex));

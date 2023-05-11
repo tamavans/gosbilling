@@ -3,6 +3,7 @@ package es.gossan.gosbilling.param.cc.business;
 public final class Constantes {
 
     private Constantes() {
+
     }
 
     public static final int ACTIVE = 1;
@@ -117,12 +118,22 @@ public final class Constantes {
     public static final String ESTADO_PROCESO_FACTURACION = "ESTADO_PROCESO_FACTURACION";
     public static final String ESTADO_PROCESO_COBROS = "ESTADO_PROCESO_COBROS";
 
-    public class AreaCliente {
+    public static final class AreaCliente {
+
+        private AreaCliente() {
+
+        }
+
         public static final String USUARIO_COD_CLIENTE = "0";
         public static final String USUARIO_DNI = "1";
     }
 
-    public class Redondeo {
+    public static final class Redondeo {
+
+        private Redondeo() {
+
+        }
+
         public static final int DOS_DECIMALES = 100;
         public static final int CUATRO_DECIMALES = 100;
     }
@@ -166,7 +177,7 @@ public final class Constantes {
             return id;
         }
 
-    };
+    }
 
     public enum TiposImpagos {
 
@@ -184,9 +195,13 @@ public final class Constantes {
             return id;
         }
 
-    };
+    }
 
-    public final class ContextObjectName {
+    public static final class ContextObjectName {
+
+        private ContextObjectName() {
+
+        }
 
         public static final String CLIENTE_DAO = "indexClienteCCDAO";
         public static final String CLIENTE_BUSINESS = "clienteCCBusiness";
@@ -218,6 +233,11 @@ public final class Constantes {
     }
 
     public final class ContextSHDObjectName {
+
+        private ContextSHDObjectName() {
+
+        }
+
         public static final String SHD_PARAMGS_BUSINESS = "SHDparamGSBusiness";
         public static final String SHD_SMSFACADE_BUSINESS = "SHDsmsFacade";
         public static final String SHD_ALARMASRA_BUSINESS = "SHDalarmasRABusiness";
@@ -245,32 +265,66 @@ public final class Constantes {
     public static final String DEFAULT_LOCALE_LANG_CAT = "CAT";
 
     public final class RangoComisiones {
+
+        private RangoComisiones() {
+
+        }
+
         public static final int IMPORTE = 1;
         public static final int PORCENTAJE = 2;
     }
 
     public final class ProcesoVerificacion {
+
+        private ProcesoVerificacion() {
+
+        }
+
         public static final int LLAMADAS = 1;
         public static final int FATURACION = 2;
     }
 
-    public abstract class Header {
+    public static final class Header {
+
+        private Header() {
+
+        }
+
         public static final String AUTH = "Authorization";
         public static final String TOKEN_ID = "tokenId";
         public static final String TOKEN_ID_INTRANET = "token_id";
     }
 
-    public abstract class Cookie {
+    public static final class Cookie {
+
+        private Cookie() {
+
+        }
+
         public static final String TRACKING_ID = "tracking_id";
     }
 
-    public static abstract class Values {
+    public static final class Values {
+
+        private Values() {
+
+        }
+
         public static final String[] CONFIRMACION_POSITIVA = new String[] { "SÍ", "SI", "S", "Y", "YES", "true" };
     }
 
-    public abstract class Atributos {
+    public static final class Atributos {
 
-        public abstract class Telefonia {
+        private Atributos() {
+
+        }
+
+        public static final class Telefonia {
+
+            private Telefonia() {
+
+            }
+
             public static final long MOVIL_ICCID = 9000203l;
             public static final long MOVIL_ICCID_DONANTE = 9000204l;
             public static final long MOVIL_PREPAGO = 9000205l;
@@ -324,23 +378,158 @@ public final class Constantes {
             public static final long MOVIL_MIGRATED_SERVICES_ID = 9000263l;
             public static final long MOVIL_MIGRATED_FATHER_ID = 9000264l;
 
-            public abstract class Finetwork {
+            public static final class Finetwork {
+
+                private Finetwork() {
+
+                }
+
                 public static final long MOVIL_CUSTOMER_EXTERNAL_ID = 9000254l;
                 public static final long MOVIL_TIENDA = 9000258l;
             }
 
-            public abstract class Ptv {
+            public static final class Ptv {
+
+                private Ptv() {
+
+                }
+
                 public static final long MOVIL_CUSTOMER_EXTERNAL_ID = 9000253l;
                 public static final long FIJO_CUSTOMER_EXTERNAL_ID = 9000251l;
                 public static final long FIJO_CONTRATO_OFICIAL = 9000252l;
             }
 
-            public abstract class Opencable {
+            public static final class Opencable {
+
+                private Opencable() {
+
+                }
+
                 public static final long MOVIL_CUSTOMER_EXTERNAL_ID = 9000255l;
             }
 
-            public abstract class Masmovil {
+            public static final class Masmovil {
+
+                private Masmovil() {
+
+                }
+
                 public static final long MOVIL_CUSTOMER_EXTERNAL_ID = 9000218l;
+            }
+        }
+    }
+
+    public static final class Mail {
+
+        private Mail() {
+
+        }
+
+        public static final class Config {
+
+            private Config() {
+
+            }
+
+            public static final String ASUNTO = "asunto";
+            public static final String ASUNTO_DEFAULT = "Asunto por defecto Envio de factura";
+            public static final String HOST = "host";
+            public static final String PORT = "port";
+            public static final String USER = "user";
+            public static final String PASS = "pass";
+            public static final String PROTOCOLO = "protocol";
+            public static final String STMP = "stmp";
+            public static final String DEFAULT_ENCODING = "defaultEncoding";
+            public static final String TEMPLATE = "template";
+            public static final String FROM_NAME = "fromName";
+            public static final String FROM = "from";
+            public static final String REPLY = "reply";
+            public static final String REPLY_NAME = "replyName";
+            public static final String ORIGEN_PETICION = "origenPeticion";
+        }
+
+        public static final class Body {
+
+            private Body() {
+
+            }
+
+            public static final class Facturas {
+
+                private Facturas() {
+
+                }
+
+                public static final String EMPRESA = "empresa";
+                public static final String MES_ANIO = "mesanio";
+                public static final String MES_ANIO_TXT = "mesaniotxt";
+                public static final String FACTURA = "factura";
+                public static final String COD_CLIENTE = "codcliente";
+                public static final String ADOBE_LOGO = "adobe_logo";
+            }
+
+            public static final class Incidencias {
+
+                private Incidencias() {
+
+                }
+
+                public static final String INCIDENCIA = "incidencia";
+                public static final String SOLO_INCIDENCIA = "solo_incidencia";
+                public static final String CLIENTE = "cliente";
+                public static final String SOLO_CLIENTE = "solo_cliente";
+                public static final String NOMBRE_CLIENTE = "nombre_cliente";
+                public static final String ABONADO = "abonado";
+                public static final String DIRECCION = "direccion";
+                public static final String ESTADO = "estado";
+                public static final String TRABAJO = "trabajo";
+                public static final String PRIORIDAD = "prioridad";
+                public static final String RAZON = "razon";
+                public static final String CITA = "cita";
+                public static final String DESCRIPCION = "descripcion";
+                public static final String SOLO_DESCRIPCION = "solo_descripcion";
+                public static final String ACCION_CORRECTIVA = "accion_correctiva";
+                public static final String SOLO_FECHA_INTRODUCCION = "solo_fecha_introduccion";
+                public static final String SOLO_TXT_CATEGORIA_CLIENTE = "solo_txt_categoria_cliente";
+                public static final String FACTURA = "factura";
+
+                public static final class CartaImpago {
+
+                    private CartaImpago() {
+
+                    }
+
+                    public static final String SUBJECT = "subject";
+                    public static final String MES_ANIO = "mesanio";
+                    public static final String FECHA_PAGO = "fechapago";
+                    public static final String DEUDA_ACUMULADA = "ACUMDEUDA";
+                    public static final String DEUDA_DEVUELTA = "DEUDADEV";
+                    public static final String NOMBRE_CLIENTE = "name";
+                }
+            }
+
+            public static final class Alarmas {
+
+                private Alarmas() {
+
+                }
+
+                public static final String EMPRESA = "empresa"; // Parámetro de gs_param NOMBRE_EMPRESA
+                public static final String BODY_MAIL = "body_mail";
+                public static final String SUBJECT_MAIL = "subject_mail";
+            }
+
+            public static final class RecuperarPass {
+
+                private RecuperarPass() {
+
+                }
+
+                public static final String COD_CLIENTE = "codcliente";
+                public static final String PASSWD = "passwd";
+                public static final String USER = "user";
+                public static final String DATE = "date"; // Fecha actual
+                public static final String COMPANY = "company"; // Parámetro de gs_param NOMBRE_EMPRESA
             }
         }
     }
