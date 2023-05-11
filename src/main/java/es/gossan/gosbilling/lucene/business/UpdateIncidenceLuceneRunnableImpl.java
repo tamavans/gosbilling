@@ -41,6 +41,7 @@ public class UpdateIncidenceLuceneRunnableImpl implements Runnable {
             indexWriter.deleteDocuments(query);
 
             indexWriter.addDocument(LuceneParserIncidence.get.documentFromIncidence(incidence));
+            indexWriter.commit();
         } catch (Exception e) {
             logger.error(e.getMessage(), e);
         }

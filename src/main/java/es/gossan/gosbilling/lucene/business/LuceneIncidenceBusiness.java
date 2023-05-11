@@ -16,12 +16,9 @@ import java.util.concurrent.Executors;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
-import org.apache.lucene.analysis.core.SimpleAnalyzer;
 import org.apache.lucene.analysis.standard.ClassicAnalyzer;
 import org.apache.lucene.document.Document;
 import org.apache.lucene.index.DirectoryReader;
-import org.apache.lucene.index.IndexWriter;
-import org.apache.lucene.index.IndexWriterConfig;
 import org.apache.lucene.queryparser.classic.MultiFieldQueryParser;
 import org.apache.lucene.queryparser.classic.ParseException;
 import org.apache.lucene.search.IndexSearcher;
@@ -118,7 +115,15 @@ public class LuceneIncidenceBusiness implements SearchLuceneIncidence, IndexLuce
                             List<IncidenciasPasosSPDTO> listIncidenciasPasosIndexar = incidenciasPasosSPBusiness.find(incidenciasPasosFind);
 
                             if (listIncidenciasPasosIndexar != null && !listIncidenciasPasosIndexar.isEmpty()) {
-                                indexIncidenceList(indexPath, incidenciasPasosSPBusiness, listIncidenciasPasosIndexar);
+
+                                // Carga la información extra de las incidencias superiores al índice 101, las 101 primeras ya viene la información al
+                                // hacer el find
+                                if (listIncidenciasPasosIndexar.size() > 101) {
+                                    incidenciasPasosSPBusiness.loadExtraData(listIncidenciasPasosIndexar, 102,
+                                            listIncidenciasPasosIndexar.size() - 1);
+                                }
+
+                                executor.execute(new CreateIncidenceLuceneRunnableImpl(indexPath, listIncidenciasPasosIndexar));
                             }
 
                             fechaProcesar.add(Calendar.DAY_OF_MONTH, -1);
@@ -197,32 +202,6 @@ public class LuceneIncidenceBusiness implements SearchLuceneIncidence, IndexLuce
             logger.error(ex.getMessage(), ex);
         }
         return null;
-    }
-
-    private void indexIncidenceList(Path pathDirectory, IIncidenciasPasosSPBusiness incidenciasPasosSPBusiness,
-            List<IncidenciasPasosSPDTO> listadoIndexar) throws IOException, BusinessException {
-        try (Directory indexDirectory = FSDirectory.open(pathDirectory)) {
-
-            try (IndexWriter indexWriter = new IndexWriter(indexDirectory, new IndexWriterConfig(new SimpleAnalyzer()))) {
-                int contador = 100;
-                for (int i = 0, max = listadoIndexar.size(); i < max; i++) {
-                    if (i != 0 && i % 100 == 0) {
-                        incidenciasPasosSPBusiness.loadExtraData(listadoIndexar, contador, contador + 100);
-                        contador += 100;
-                    }
-                    indexIncidence(indexWriter, listadoIndexar.get(i));
-                }
-            }
-        }
-    }
-
-    private void indexIncidence(IndexWriter indexWriter, IncidenciasPasosSPDTO incidencia) {
-        try {
-            Document document = LuceneParserIncidence.get.documentFromIncidence(incidencia);
-            indexWriter.addDocument(document);
-        } catch (Exception e) {
-            logger.error("Index incidence: Error al procesar la incidencia " + incidencia.getIncidencia().getId(), e);
-        }
     }
 
     public List<IncidenciasPasosSPDTO> search(IncidenciasPasosSPDTO incidence) throws RuleException, BusinessException {
@@ -326,19 +305,20 @@ public class LuceneIncidenceBusiness implements SearchLuceneIncidence, IndexLuce
 
     @Override
     public void createDocument(IncidenciasPasosSPDTO incidence) {
+        try {
+            Path pathDirectory = pathDirectoryIndex();
 
-        Path pathDirectory = pathDirectoryIndex();
-        if (pathDirectory != null) {
-            try {
-                executor.execute(new CreateIncidenceLuceneRunnableImpl(pathDirectory, getEntity(incidence)));
-            } catch (Exception e) {
-                logger.error(e.getMessage(), e);
+            if (pathDirectory != null) {
+                List<IncidenciasPasosSPDTO> listIncidence = new ArrayList<>();
+                listIncidence.add(getEntity(incidence));
+                executor.execute(new CreateIncidenceLuceneRunnableImpl(pathDirectory, listIncidence));
             }
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
         }
-
     }
 
-    public IncidenciasPasosSPDTO getEntity(IncidenciasPasosSPDTO incidence) throws BusinessException, RuleException {
+    private IncidenciasPasosSPDTO getEntity(IncidenciasPasosSPDTO incidence) throws BusinessException, RuleException {
         IIncidenciasPasosSPBusiness incidenciasPasosSPBusiness = ContextLoader.getCurrentWebApplicationContext()
                 .getBean(Constantes.ContextObjectName.SP_INCIDENCIAS_PASOS_BUSINESS, IIncidenciasPasosSPBusiness.class);
         List<IncidenciasPasosSPDTO> list = incidenciasPasosSPBusiness.find(new IncidenciasPasosSPDTO(incidence.getIncidencia().getId()));
@@ -347,16 +327,15 @@ public class LuceneIncidenceBusiness implements SearchLuceneIncidence, IndexLuce
 
     @Override
     public void updateDocument(IncidenciasPasosSPDTO incidence) {
-
         try {
             Path pathDirectory = pathDirectoryIndex();
+
             if (pathDirectory != null) {
                 executor.execute(new UpdateIncidenceLuceneRunnableImpl(pathDirectory, getEntity(incidence)));
             }
         } catch (Exception e) {
             logger.error(e.getMessage(), e);
         }
-
     }
 
     @Override
