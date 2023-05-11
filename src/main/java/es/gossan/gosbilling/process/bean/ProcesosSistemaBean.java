@@ -50,6 +50,7 @@ import es.gossan.core.utils.bean.CallBackAction;
 import es.gossan.gosbilling.facturas.bi.dto.FacturaBIDTO;
 import es.gossan.gosbilling.facturas.impresion.OrigenPeticionEnum;
 import es.gossan.gosbilling.integracion.GosResourcesConn;
+import es.gossan.gosbilling.param.cc.business.Constantes;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
@@ -661,8 +662,9 @@ public class ProcesosSistemaBean extends BasicBean {
                     }
                 }
 
-                if (!mapConfig.containsKey("origenPeticion")) {
-                    mapConfig.put("origenPeticion", Integer.toString(OrigenPeticionEnum.ENVIO_FACTURA_MASIVO.getValor()));
+                if (!mapConfig.containsKey(Constantes.Mail.Config.Facturas.ORIGEN_PETICION)) {
+                    mapConfig.put(Constantes.Mail.Config.Facturas.ORIGEN_PETICION,
+                            Integer.toString(OrigenPeticionEnum.ENVIO_FACTURA_MASIVO.getValor()));
                 }
 
                 ProcesoImpresionFactura proceso = new ProcesoImpresionFactura(mapConfig, javaMailProperties, genImpresionBean.getEmail(),

@@ -445,7 +445,15 @@ public final class Constantes {
             public static final String FROM = "from";
             public static final String REPLY = "reply";
             public static final String REPLY_NAME = "replyName";
-            public static final String ORIGEN_PETICION = "origenPeticion";
+
+            public static final class Facturas {
+
+                private Facturas() {
+
+                }
+
+                public static final String ORIGEN_PETICION = "origenPeticion";
+            }
         }
 
         public static final class Body {
@@ -460,7 +468,7 @@ public final class Constantes {
 
                 }
 
-                public static final String EMPRESA = "empresa";
+                public static final String EMPRESA = "empresa"; // Parámetro de gs_param NOMBRE_EMPRESA
                 public static final String MES_ANIO = "mesanio";
                 public static final String MES_ANIO_TXT = "mesaniotxt";
                 public static final String FACTURA = "factura";

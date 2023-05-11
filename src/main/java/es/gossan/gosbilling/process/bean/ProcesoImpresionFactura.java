@@ -120,8 +120,8 @@ public class ProcesoImpresionFactura extends Thread {
                     .getBean(Constantes.ContextObjectName.FACTURAS_CONCEPTOS_BUSINESS);
         }
 
-        if (configMail.containsKey(Constantes.Mail.Config.ORIGEN_PETICION)) {
-            this.urlFile = urlFile + "&origenPeticion=" + configMail.get(Constantes.Mail.Config.ORIGEN_PETICION) + "&GetBill=";
+        if (configMail.containsKey(Constantes.Mail.Config.Facturas.ORIGEN_PETICION)) {
+            this.urlFile = urlFile + "&origenPeticion=" + configMail.get(Constantes.Mail.Config.Facturas.ORIGEN_PETICION) + "&GetBill=";
         } else {
             this.urlFile = urlFile + "&origenPeticion=" + OrigenPeticionEnum.SIN_DEFINIR.getValor() + "&GetBill=";
         }

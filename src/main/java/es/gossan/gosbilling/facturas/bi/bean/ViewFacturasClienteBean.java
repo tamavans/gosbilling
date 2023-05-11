@@ -334,8 +334,8 @@ public class ViewFacturasClienteBean extends BasicBean {
                         }
                     }
 
-                    if (!configMail.getConfig().containsKey(Constantes.Mail.Config.ORIGEN_PETICION)) {
-                        configMail.getConfig().put(Constantes.Mail.Config.ORIGEN_PETICION,
+                    if (!configMail.getConfig().containsKey(Constantes.Mail.Config.Facturas.ORIGEN_PETICION)) {
+                        configMail.getConfig().put(Constantes.Mail.Config.Facturas.ORIGEN_PETICION,
                                 Integer.toString(OrigenPeticionEnum.ENVIO_FACTURA.getValor()));
                     }
 
