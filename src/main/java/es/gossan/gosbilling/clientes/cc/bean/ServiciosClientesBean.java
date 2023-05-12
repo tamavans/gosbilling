@@ -1386,11 +1386,13 @@ public class ServiciosClientesBean extends BasicBean {
                         for (AssetListRows assetListRows : assertListRowsList) {
                             LineaTelefonicaDTO item = new LineaTelefonicaDTO();
 
-                            item.setTelefono(assetListRows.getPhone());
-                            item.setEstado(assetListRows.getStatus());
-                            item.setSiglaTarifa(assetListRows.getProductName());
+                            if (StringUtils.isNotBlank(assetListRows.getPhone())) {
+                                item.setTelefono(assetListRows.getPhone());
+                                item.setEstado(assetListRows.getStatus());
+                                item.setSiglaTarifa(assetListRows.getProductName());
 
-                            mmLineasMap.put(item.getTelefono(), new WrapperDTO<>(item, Boolean.FALSE));
+                                mmLineasMap.put(item.getTelefono(), new WrapperDTO<>(item, Boolean.FALSE));
+                            }
                         }
                     }
                 } else {
@@ -1906,38 +1908,12 @@ public class ServiciosClientesBean extends BasicBean {
                     sageClient = new SClienteDTO();
                     sageClient.setCodCliente(clienteDTO.getId());
 
-                    ClienteAtributoCCDTO catributo = new ClienteAtributoCCDTO(clienteDTO, new AtributosDTO(Constantes.ATRIBUTO_SAGE_CODCLIENTE));
-                    try {
-                        catributo = clienteAtributoCCBusiness.findById(catributo);
-                    } catch (RuleException re) {
-                        catributo = null;
-                    }
-                    if (catributo != null && !StringUtils.isBlank(catributo.getName())) {
-                        idSAGE = catributo.getName();
+                    serviciosClienteSage.load(clienteDTO.getId());
 
-                        try {
-                            catributo = new ClienteAtributoCCDTO(clienteDTO, new AtributosDTO(Constantes.ATRIBUTO_SAGE_NCONTRATO));
-                            catributo = clienteAtributoCCBusiness.findById(catributo);
-                            if (catributo != null && !StringUtils.isBlank(catributo.getName()))
-                                nContratoSAGE = catributo.getName();
-                        } catch (Exception ex) {
-                            catributo = null;
-                        }
-
+                    if (StringUtils.isNotBlank(serviciosClienteSage.getIdSAGE())) {
+                        idSAGE = serviciosClienteSage.getIdSAGE();
+                        nContratoSAGE = serviciosClienteSage.getnContratoSAGE();
                         sageClient.setBpcnum(idSAGE);
-
-                        try {
-                            serviciosClienteSage.load(clienteDTO.getId());
-                        } catch (GSException e) {
-                            if (e.getErrores() != null && !e.getErrores().isEmpty()) {
-                                for (String msg : e.getErrores())
-                                    FacesContext.getCurrentInstance().addMessage(null,
-                                            new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, msg));
-                            } else {
-                                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
-                            }
-                        }
-
                     }
                 }
             } catch (BusinessException e) {
