@@ -24,7 +24,6 @@ import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.clientes.cc.bean.ServiciosClienteSageBean;
 import es.gossan.gosbilling.clientes.cc.business.IClienteAtributoCCBusiness;
 import es.gossan.gosbilling.clientes.cc.business.IClienteCCBusiness;
-import es.gossan.gosbilling.clientes.cc.dto.ClienteAtributoCCDTO;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
 import es.gossan.gosbilling.clientes.cc.dto.DireccionClienteCCDTO;
 import es.gossan.gosbilling.direccion.cc.constantes.TipoDireccionEnum;
@@ -33,8 +32,6 @@ import es.gossan.gosbilling.direccion.cc.dto.DireccionCCDTO;
 import es.gossan.gosbilling.integracion.krill.business.IKrillBusiness;
 import es.gossan.gosbilling.integracion.telefonia.IAireBusiness;
 import es.gossan.gosbilling.integration.alea.felix.business.IAleaBusiness;
-import es.gossan.gosbilling.param.cc.business.Constantes;
-import es.gossan.gosbilling.param.cc.dto.AtributosDTO;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
@@ -262,37 +259,12 @@ public class ProvisionClienteBean extends BasicBean {
             SClienteDTO sageClient = new SClienteDTO();
             sageClient.setCodCliente(clienteDTO.getId());
 
-            ClienteAtributoCCDTO catributo = new ClienteAtributoCCDTO(clienteDTO, new AtributosDTO(Constantes.ATRIBUTO_SAGE_CODCLIENTE));
-            try {
-                catributo = clienteAtributoCCBusiness.findById(catributo);
-            } catch (RuleException re) {
-                catributo = null;
-            }
-            if (catributo != null && !StringUtils.isBlank(catributo.getName())) {
-                idSAGE = catributo.getName();
+            serviciosClienteSage.load(clienteDTO.getId());
 
-                try {
-                    catributo = new ClienteAtributoCCDTO(clienteDTO, new AtributosDTO(Constantes.ATRIBUTO_SAGE_NCONTRATO));
-                    catributo = clienteAtributoCCBusiness.findById(catributo);
-                    if (catributo != null && !StringUtils.isBlank(catributo.getName()))
-                        nContratoSAGE = catributo.getName();
-                } catch (Exception ex) {
-                    catributo = null;
-                }
-
+            if (StringUtils.isNotBlank(serviciosClienteSage.getIdSAGE())) {
+                idSAGE = serviciosClienteSage.getIdSAGE();
+                nContratoSAGE = serviciosClienteSage.getnContratoSAGE();
                 sageClient.setBpcnum(idSAGE);
-
-                try {
-                    serviciosClienteSage.load(clienteDTO.getId());
-                } catch (GSException e) {
-                    if (e.getErrores() != null && !e.getErrores().isEmpty()) {
-                        for (String msg : e.getErrores())
-                            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, msg));
-                    } else {
-                        throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
-                    }
-                }
-
             }
 
             sageClient = serviciosClienteSage.gossan2sageClient(clienteDTO, idSAGE, nContratoSAGE);

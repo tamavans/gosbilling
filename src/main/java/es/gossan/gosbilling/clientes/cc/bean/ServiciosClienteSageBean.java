@@ -101,7 +101,7 @@ public class ServiciosClienteSageBean extends BasicBean {
         }
     }
 
-    public void load(Long codCliente) throws BusinessException, RuleException, GSException {
+    public void load(Long codCliente) throws BusinessException, RuleException {
         if (!sageActivo) {
             return;
         }
@@ -110,27 +110,28 @@ public class ServiciosClienteSageBean extends BasicBean {
         clienteDTO.setId(codCliente);
         clienteDTO = clienteCCBusiness.findById(clienteDTO);
 
-        ClienteAtributoCCDTO codigoTercero = new ClienteAtributoCCDTO(clienteDTO, new AtributosDTO(Constantes.ATRIBUTO_SAGE_CODCLIENTE));
+        ClienteAtributoCCDTO clienteAtributo = new ClienteAtributoCCDTO(clienteDTO, new AtributosDTO(Constantes.ATRIBUTO_SAGE_CODCLIENTE));
+
         try {
-            codigoTercero = clienteAtributoCCBusiness.findById(codigoTercero);
-        } catch (RuleException re) {
-            codigoTercero = null;
+            clienteAtributo = clienteAtributoCCBusiness.findById(clienteAtributo);
+        } catch (RuleException e) {
+            clienteAtributo = null;
         }
-        if (codigoTercero != null && !StringUtils.isBlank(codigoTercero.getName())) {
-            idSAGE = codigoTercero.getName();
+
+        if (clienteAtributo != null && !StringUtils.isBlank(clienteAtributo.getName())) {
+            idSAGE = clienteAtributo.getName();
 
             try {
-                ClienteAtributoCCDTO codigoContrato = new ClienteAtributoCCDTO(clienteDTO, new AtributosDTO(Constantes.ATRIBUTO_SAGE_NCONTRATO));
-                codigoContrato = clienteAtributoCCBusiness.findById(codigoTercero);
-                if (codigoContrato != null && !StringUtils.isBlank(codigoContrato.getName()))
-                    nContratoSAGE = codigoContrato.getName();
-            } catch (Exception ex) {
-                logger.error(ex.getMessage(), ex);
+                clienteAtributo = new ClienteAtributoCCDTO(clienteDTO, new AtributosDTO(Constantes.ATRIBUTO_SAGE_NCONTRATO));
+                clienteAtributo = clienteAtributoCCBusiness.findById(clienteAtributo);
+                if (clienteAtributo != null && !StringUtils.isBlank(clienteAtributo.getName()))
+                    nContratoSAGE = clienteAtributo.getName();
+            } catch (Exception e) {
+                logger.error(e.getMessage(), e);
             }
 
             estaEnSage = true;
         }
-
     }
 
     public void alta(ClienteCCDTO c) throws RuleException, BusinessException, GSException {
@@ -292,12 +293,12 @@ public class ServiciosClienteSageBean extends BasicBean {
             int secuencia = Integer.parseInt(StringUtils.substring(codigo, 1));
             if (secuencia == 999) {
                 letra++;
-                if ((int) letra > 91) {
+                if (letra > 91) {
                     throw new RuleException("Se ha superado el límite de identificadores de dirección. Consulte con los administradores.");
                 }
                 ncontrato = letra + "000";
             } else {
-                ncontrato = letra + dfsageDir.format(secuencia + 1);
+                ncontrato = letra + dfsageDir.format(secuencia + 1l);
             }
         }
         dto.setnContrato(ncontrato);
@@ -387,5 +388,13 @@ public class ServiciosClienteSageBean extends BasicBean {
 
     public final void setLogCCBusiness(ILogCCBusiness logCCBusiness) {
         this.logCCBusiness = logCCBusiness;
+    }
+
+    public String getIdSAGE() {
+        return idSAGE;
+    }
+
+    public String getnContratoSAGE() {
+        return nContratoSAGE;
     }
 }
