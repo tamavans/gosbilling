@@ -397,6 +397,12 @@
         </dependency>
         
         <dependency>
+            <groupId>es.gossan.it</groupId>
+            <artifactId>b2brouter-client</artifactId>
+            <version>1.0.0</version>
+        </dependency>
+        
+        <dependency>
         	<groupId>es.gossan.it</groupId>
         	<artifactId>krill</artifactId>
         	<version>1.0.0</version>
