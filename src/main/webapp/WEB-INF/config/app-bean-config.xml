@@ -630,9 +630,9 @@
     </bean>
 
     <bean class="es.gossan.gosbilling.param.gs.bean.ParamGSCRUDBean" id="paramGSCRUDBean" init-method="init" scope="view">
-        <property name="business"                   ref="paramGSBusiness" />
-        <property name="direccionCCBusiness"        ref="direccionCCBusiness" />
-        <property name="cacheGSParamFactory"        ref="cacheGSParamFactory" />
+        <property name="business" ref="paramGSBusiness" />
+        <property name="direccionCCBusiness" ref="direccionCCBusiness" />
+        <property name="cacheGSParamFactory" ref="cacheGSParamFactory" />
     </bean>
 
     <bean class="es.gossan.gosbilling.provision.pr.bean.ProvisionStatusImpl" id="provisionStatus" init-method="init" scope="session">
@@ -1971,10 +1971,5 @@
     
     <bean class="es.gossan.gosbilling.ge.bean.ManagerMotivoOperacionBean" id="managerMotivoOperacionBean" init-method="init" scope="view">
 		<property name="motivosOperGEBusiness"			ref="motivosOperGEBusiness" />
-    </bean>
-    
-    <bean class="es.gossan.gosbilling.process.bean.EnviarFacturasElectronicasBean" id="enviarFacturasElectronicasBean" init-method="init" scope="view">
-		<property name="formaPagoCOBusiness" ref="formaPagoCOBusiness"/>
-		<property name="carteraCOBusiness" ref="carteraCOBusiness"/>
     </bean>
 </beans>
