@@ -287,18 +287,18 @@ public class ServiciosClienteSageBean extends BasicBean {
         String codigo = cAtributoCCBusiness.findMaxValue(new ClienteAtributoCCDTO(null, new AtributosDTO(Constantes.ATRIBUTO_SAGE_NCONTRATO)));
         String ncontrato = null;
         if (codigo == null) {
-            ncontrato = "A000";
+            ncontrato = "TA000";
         } else {
-            char letra = codigo.charAt(0);
-            int secuencia = Integer.parseInt(StringUtils.substring(codigo, 1));
+            char letra = codigo.charAt(1);
+            int secuencia = Integer.parseInt(StringUtils.right(codigo, 3));
             if (secuencia == 999) {
                 letra++;
                 if (letra > 91) {
                     throw new RuleException("Se ha superado el límite de identificadores de dirección. Consulte con los administradores.");
                 }
-                ncontrato = letra + "000";
+                ncontrato = "T" + letra + "000";
             } else {
-                ncontrato = letra + dfsageDir.format(secuencia + 1l);
+                ncontrato = "T" + letra + dfsageDir.format(secuencia + 1l);
             }
         }
         dto.setnContrato(ncontrato);
