@@ -1255,33 +1255,21 @@
             <id>manuellocalhost</id>
             <properties>
 
-                <session.time.out>15</session.time.out>
+                <session.time.out>180</session.time.out>
 
                 <!-- Acceso a datos -->
                 <jdbc.default.driverClassName>oracle.jdbc.OracleDriver</jdbc.default.driverClassName>
-                <!-- jdbc.default.url>jdbc:oracle:thin:@gossan.vhost.interdominios.com:1521:xe</jdbc.default.url -->
-
+                
                 <!-- Local -->
                 <jdbc.default.url>jdbc:oracle:thin:@localhost:1521:xe</jdbc.default.url>
                 <jdbc.default.username>billing</jdbc.default.username>
                 <jdbc.default.password>BILLING</jdbc.default.password>
 
-                <!-- Archidona <jdbc.default.url>jdbc:oracle:thin:@localhost:6095:xe</jdbc.default.url> 
-                    <jdbc.default.username>BILLING</jdbc.default.username> <jdbc.default.password>BILLING</jdbc.default.password> -->
+                <!-- INGENIA -->
+                <jdbc.uno.username>billing</jdbc.uno.username>
+                <jdbc.uno.password>BILLING</jdbc.uno.password>
 
-                <!-- Granollers <jdbc.default.url>jdbc:oracle:thin:@localhost:6104:xe</jdbc.default.url> 
-                    <jdbc.default.username>BILLING</jdbc.default.username> <jdbc.default.password>BILLING</jdbc.default.password> -->
-
-                <!-- Carthagosat <jdbc.default.url>jdbc:oracle:thin:@localhost:6028:xe</jdbc.default.url> 
-                    <jdbc.default.username>carthagosat</jdbc.default.username> <jdbc.default.password>0099</jdbc.default.password> -->
-
-                <!-- Crevillent <jdbc.default.url>jdbc:oracle:thin:@localhost:6038:xe</jdbc.default.url> 
-                    <jdbc.default.username>BILLING</jdbc.default.username> <jdbc.default.password>siland</jdbc.default.password> -->
-
-                <!-- Igualada <jdbc.default.url>jdbc:oracle:thin:@localhost:6053:xe</jdbc.default.url> 
-                    <jdbc.default.username>billing</jdbc.default.username> <jdbc.default.password>BILLING</jdbc.default.password> -->
-
-                <goss.app.perfiles.conexion.habilitados>0</goss.app.perfiles.conexion.habilitados>
+                <goss.app.perfiles.conexion.habilitados>1</goss.app.perfiles.conexion.habilitados>
 
                  <securityDataSource>
                 <![CDATA[
@@ -1305,8 +1293,6 @@
                 <goss.app.context.cliente.id>manuellocalhost</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
 
                 <!-- primero busca en gsparam, sino pues tira de properties -->
                 <goss.app.context.direcciones.pais.defecto>340</goss.app.context.direcciones.pais.defecto>
@@ -1321,26 +1307,46 @@
 
                 <!-- lucene indexing -->
                 <goss.app.lucene.index.url>C:/resources/lucene/</goss.app.lucene.index.url>
-                <!-- sec min horas diasmes mes diasemana año -->
 
                 <!-- logger -->
                 <goss.app.logger.url>C:/resources/log/gosbilling.log</goss.app.logger.url>
                 <goss.app.root.level>debug, stdout, file</goss.app.root.level>
                 <goss.app.log.especifico>log4j.logger.org.mybatis.spring=TRACE</goss.app.log.especifico>
 
-
                 <!-- emails -->
-                <goss.app.context.mail.alerta.error>manuel@gossan.com</goss.app.context.mail.alerta.error>
+                <goss.app.context.mail.alerta.error>manuel@gossan.es</goss.app.context.mail.alerta.error>
 
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
 
-
                 <velocity.file.resource.loader.path>C:/resources/impresion/MAIL</velocity.file.resource.loader.path>
-
-                <!-- <goss.app.proceso.comunicacion.sheduled> <![CDATA[ <task:scheduled 
-                    ref="procesoImpagosAutomatico" method="doTaskNow" cron="*/2 * * * * ?" /> 
-                    ]]> </goss.app.proceso.comunicacion.sheduled> -->
+                
+                <!-- datasources -->
+                <datasource.uno>
+                    <![CDATA[
+                         <bean id="def_dataSourceUno" parent="baseDS" destroy-method="close">
+                            <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
+                            <property name="username" value="${spring.jdbc.uno.username}" />
+                            <property name="password" value="${spring.jdbc.uno.password}" />
+                        </bean>
+                        <bean id="txm01"
+                                class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
+                                lazy-init="false">
+                                <property name="dataSource" ref="def_dataSourceUno" />
+                        </bean>
+                    ]]>
+                </datasource.uno>
+                                
+                <!-- sesion factories -->
+                <sqlSession.uno>
+                    <![CDATA[
+                        <bean id="sqlSessionFactoryUno" class="org.mybatis.spring.SqlSessionFactoryBean">
+                            <property name="dataSource" ref="def_dataSourceUno" />
+                            <property name="mapperLocations" value="classpath:es/gossan/gosbilling/mappers/**/*.xml" />
+                            <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+                        </bean>
+                    ]]>
+                </sqlSession.uno>
             </properties>
         </profile>
 

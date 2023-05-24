@@ -1,6 +1,5 @@
 package es.gossan.gosbilling.process.bean;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import javax.faces.application.FacesMessage;
@@ -17,7 +16,7 @@ import es.gossan.gosbilling.co.business.IFormaPagoCOBusiness;
 import es.gossan.gosbilling.co.dto.FormaPagoCODTO;
 import es.gossan.gosbilling.cobros.co.business.ICarteraCOBusiness;
 import es.gossan.gosbilling.cobros.co.dto.CarteraCODTO;
-import es.gossan.gosbilling.facturas.bi.dto.FacturaBIDTO;
+import es.gossan.gosbilling.facturae.business.GenDebitoB2BrouterBusiness;
 
 public class EnviarFacturasElectronicasBean extends BasicBean {
 
@@ -27,16 +26,13 @@ public class EnviarFacturasElectronicasBean extends BasicBean {
     // Business
     private IFormaPagoCOBusiness formaPagoCOBusiness;
     private ICarteraCOBusiness carteraCOBusiness;
+    private GenDebitoB2BrouterBusiness genDebitoB2BrouterBusiness;
 
     // Pantalla
     private List<FormaPagoCODTO> listFormaPago;
     private List<CarteraCODTO> listCartera;
     private Long codFormaPago;
-    private List<CarteraCODTO> listCarteraErr;
     private CarteraCODTO[] listCarteraSelected;
-    private int percentageSent = 0;
-    private boolean sending = false;
-    private boolean stopShipping = false;
     private boolean activeShippingProcess = false;
     // Control
 
@@ -44,6 +40,10 @@ public class EnviarFacturasElectronicasBean extends BasicBean {
     public void init() {
         try {
             cargarListFormaPago();
+
+            genDebitoB2BrouterBusiness = new GenDebitoB2BrouterBusiness();
+
+            activeShippingProcess = genDebitoB2BrouterBusiness.isSending();
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null,
@@ -72,13 +72,12 @@ public class EnviarFacturasElectronicasBean extends BasicBean {
             FacesContext.getCurrentInstance().addMessage(null,
                     new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
         } catch (RuleException e) {
-            logger.debug(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
         }
     }
 
     public void stopShipping() {
-        stopShipping = true;
+        genDebitoB2BrouterBusiness.stopShipping();
     }
 
     public void restoreShipping() {
@@ -86,36 +85,14 @@ public class EnviarFacturasElectronicasBean extends BasicBean {
     }
 
     public void send() {
-        activeShippingProcess = true;
-        sending = true;
-        stopShipping = false;
-
-        new Thread(new Runnable() {
-
-            @Override
-            public void run() {
-                try {
-                    listCarteraErr = new ArrayList<>();
-                    for (long i = 1; i < 11; i++) {
-                        if (stopShipping)
-                            break;
-                        Thread.sleep(2500);
-                        CarteraCODTO cartera = new CarteraCODTO();
-                        cartera.setId(i);
-                        cartera.setFactura(new FacturaBIDTO(i));
-                        cartera.getFactura().setNumFactura("Factura" + i);
-                        listCarteraErr.add(cartera);
-                        percentageSent = (int) (i * 10);
-                    }
-                } catch (InterruptedException ex) {
-                    logger.error(ex.getMessage(), ex);
-                    Thread.currentThread().interrupt();
-                } finally {
-                    sending = false;
-                    stopShipping = false;
-                }
-            }
-        }).start();
+        try {
+            activeShippingProcess = true;
+            genDebitoB2BrouterBusiness.prueba();
+        } catch (BusinessException e) {
+            logger.error(e.getMessage(), e);
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
+        }
     }
 
     public IFormaPagoCOBusiness getFormaPagoCOBusiness() {
@@ -167,19 +144,11 @@ public class EnviarFacturasElectronicasBean extends BasicBean {
     }
 
     public boolean isSending() {
-        return sending;
-    }
-
-    public void setSending(boolean sending) {
-        this.sending = sending;
+        return genDebitoB2BrouterBusiness.isSending();
     }
 
     public List<CarteraCODTO> getListCarteraErr() {
-        return listCarteraErr;
-    }
-
-    public void setListCarteraErr(List<CarteraCODTO> listCarteraErr) {
-        this.listCarteraErr = listCarteraErr;
+        return genDebitoB2BrouterBusiness.getListCarteraErr();
     }
 
     public boolean isActiveShippingProcess() {
@@ -191,19 +160,11 @@ public class EnviarFacturasElectronicasBean extends BasicBean {
     }
 
     public int getPercentageSent() {
-        return percentageSent;
-    }
-
-    public void setPercentageSent(int percentageSent) {
-        this.percentageSent = percentageSent;
+        return genDebitoB2BrouterBusiness.getPercentageSent();
     }
 
     public boolean isStopShipping() {
-        return stopShipping;
-    }
-
-    public void setStopShipping(boolean stopShipping) {
-        this.stopShipping = stopShipping;
+        return genDebitoB2BrouterBusiness.isStopShipping();
     }
 
 }

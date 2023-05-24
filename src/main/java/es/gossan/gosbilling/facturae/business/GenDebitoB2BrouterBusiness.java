@@ -5,15 +5,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
+import javax.faces.context.FacesContext;
+
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
-
-import com.squareup.okhttp.logging.HttpLoggingInterceptor;
-import com.squareup.okhttp.logging.HttpLoggingInterceptor.Level;
 
 import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
+import es.gossan.core.dto.GosUser;
+import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.gosbilling.clientes.cc.business.IClienteAtributoCCBusiness;
 import es.gossan.gosbilling.clientes.cc.business.IClienteCCBusiness;
 import es.gossan.gosbilling.clientes.cc.business.IDireccionClienteCCBusiness;
@@ -44,7 +45,12 @@ import es.gossan.it.rest.client.ApiException;
 
 public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
 
-    private static final Logger LOGGER = Logger.getLogger(GenDebitoB2BrouterBusiness.class);
+    private static final String KEY_APPLICATION_LIST_CARTERA_ERR = "listCarteraErr";
+    private static final String KEY_APPLICATION_PERCENTAGE_SENT = "percentageSent";
+    private static final String KEY_APPLICATION_STOP_SHIPPING = "stopShipping";
+    private static final String KEY_APPLICATION_SENDING = "sending";
+
+    private static final Logger logger = Logger.getLogger(GenDebitoB2BrouterBusiness.class);
 
     private static final String USER_AGENT = "gossan-gosbilling";
     private static final String CURRENCY_EUR = "EUR";
@@ -62,36 +68,135 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
     private String project;
     private boolean sendAfterImport;
 
+    private String applicationMapPreKey;
+
+    public GenDebitoB2BrouterBusiness() {
+        GosUser user = JSFUtils.instance.getUser();
+
+        applicationMapPreKey = GenDebitoB2BrouterBusiness.class.getName() + "." + user.getSessionProfile() + ".";
+    }
+
     void ini() {
-        String basePath = "https://app-staging.b2brouter.net";
-        String api = "f539c8e3694235b17b3003cbe28d66c512d390f3";
+        GosUser user = JSFUtils.instance.getUser();
 
-        project = "gossan-information-technologie";
-        sendAfterImport = false;
+        applicationMapPreKey = GenDebitoB2BrouterBusiness.class.getName() + "." + user.getSessionProfile() + ".";
+        /*
+         * String basePath = "https://app-staging.b2brouter.net"; String api = "f539c8e3694235b17b3003cbe28d66c512d390f3";
+         * 
+         * project = "gossan-information-technologie"; sendAfterImport = false;
+         * 
+         * HttpLoggingInterceptor httpLoggingInterceptor = new HttpLoggingInterceptor(new HttpLoggingInterceptor.Logger() {
+         * 
+         * @Override public void log(String message) { if (logger.isInfoEnabled()) logger.info(message); } });
+         * httpLoggingInterceptor.setLevel(Level.BODY);
+         * 
+         * invoicesApi = new InvoicesApi(); invoicesApi.getApiClient().setBasePath(basePath); invoicesApi.getApiClient().setApiKeyPrefix(api);
+         * invoicesApi.getApiClient().setUserAgent(USER_AGENT); invoicesApi.getApiClient().setLoggingInterceptor(httpLoggingInterceptor);
+         * invoicesApi.getApiClient().setDebugging(true);
+         * 
+         * clientsApi = new ClientsApi(); clientsApi.getApiClient().setBasePath(basePath); invoicesApi.getApiClient().setApiKeyPrefix(api);
+         * clientsApi.getApiClient().setUserAgent(USER_AGENT); clientsApi.getApiClient().setLoggingInterceptor(httpLoggingInterceptor);
+         * clientsApi.getApiClient().setDebugging(true);
+         */
+    }
 
-        HttpLoggingInterceptor httpLoggingInterceptor = new HttpLoggingInterceptor(new HttpLoggingInterceptor.Logger() {
+    public void prueba() throws BusinessException {
+        synchronized (GenDebitoB2BrouterBusiness.class) {
+            Map<String, Object> map = FacesContext.getCurrentInstance().getExternalContext().getApplicationMap();
 
-            @Override
-            public void log(String message) {
-                if (LOGGER.isInfoEnabled())
-                    LOGGER.info(message);
+            if (map.get(applicationMapPreKey + KEY_APPLICATION_SENDING) == null
+                    || Boolean.FALSE.equals(map.get(applicationMapPreKey + KEY_APPLICATION_SENDING))) {
+
+                map.put(applicationMapPreKey + KEY_APPLICATION_SENDING, Boolean.TRUE);
+                map.put(applicationMapPreKey + KEY_APPLICATION_STOP_SHIPPING, Boolean.FALSE);
+                map.put(applicationMapPreKey + KEY_APPLICATION_PERCENTAGE_SENT, 0);
+
+                new Thread(new Runnable() {
+
+                    @Override
+                    public void run() {
+                        try {
+                            List<CarteraCODTO> listCarteraErr = new ArrayList<>();
+                            map.put(applicationMapPreKey + KEY_APPLICATION_LIST_CARTERA_ERR, listCarteraErr);
+                            for (long i = 1; i < 11; i++) {
+                                if (Boolean.TRUE.equals(map.get(applicationMapPreKey + KEY_APPLICATION_STOP_SHIPPING)))
+                                    break;
+                                Thread.sleep(2500);
+                                CarteraCODTO cartera = new CarteraCODTO();
+                                cartera.setId(i);
+                                cartera.setFactura(new FacturaBIDTO(i));
+                                cartera.getFactura().setNumFactura("Factura" + i);
+                                listCarteraErr.add(cartera);
+                                map.put(applicationMapPreKey + KEY_APPLICATION_PERCENTAGE_SENT, (int) (i * 10));
+                            }
+                        } catch (InterruptedException ex) {
+                            logger.error(ex.getMessage(), ex);
+                            Thread.currentThread().interrupt();
+                        } finally {
+                            map.put(applicationMapPreKey + KEY_APPLICATION_SENDING, Boolean.FALSE);
+                            map.put(applicationMapPreKey + KEY_APPLICATION_STOP_SHIPPING, Boolean.FALSE);
+                        }
+                    }
+                }).start();
+            } else {
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Proceso en ejecución");
             }
-        });
-        httpLoggingInterceptor.setLevel(Level.BODY);
+        }
+    }
 
-        invoicesApi = new InvoicesApi();
-        invoicesApi.getApiClient().setBasePath(basePath);
-        invoicesApi.getApiClient().setApiKeyPrefix(api);
-        invoicesApi.getApiClient().setUserAgent(USER_AGENT);
-        invoicesApi.getApiClient().setLoggingInterceptor(httpLoggingInterceptor);
-        invoicesApi.getApiClient().setDebugging(true);
+    public boolean isSending() {
+        synchronized (GenDebitoB2BrouterBusiness.class) {
+            Map<String, Object> map = FacesContext.getCurrentInstance().getExternalContext().getApplicationMap();
 
-        clientsApi = new ClientsApi();
-        clientsApi.getApiClient().setBasePath(basePath);
-        invoicesApi.getApiClient().setApiKeyPrefix(api);
-        clientsApi.getApiClient().setUserAgent(USER_AGENT);
-        clientsApi.getApiClient().setLoggingInterceptor(httpLoggingInterceptor);
-        clientsApi.getApiClient().setDebugging(true);
+            if (map.get(applicationMapPreKey + KEY_APPLICATION_SENDING) == null) {
+                return false;
+            }
+
+            return (boolean) map.get(applicationMapPreKey + KEY_APPLICATION_SENDING);
+        }
+    }
+
+    public void stopShipping() {
+        synchronized (GenDebitoB2BrouterBusiness.class) {
+            Map<String, Object> map = FacesContext.getCurrentInstance().getExternalContext().getApplicationMap();
+
+            map.put(applicationMapPreKey + KEY_APPLICATION_STOP_SHIPPING, true);
+        }
+    }
+
+    public boolean isStopShipping() {
+        Map<String, Object> map = FacesContext.getCurrentInstance().getExternalContext().getApplicationMap();
+
+        if (map.get(applicationMapPreKey + KEY_APPLICATION_STOP_SHIPPING) == null) {
+            return false;
+        }
+
+        return (boolean) map.get(applicationMapPreKey + KEY_APPLICATION_STOP_SHIPPING);
+    }
+
+    public int getPercentageSent() {
+        synchronized (GenDebitoB2BrouterBusiness.class) {
+            Map<String, Object> map = FacesContext.getCurrentInstance().getExternalContext().getApplicationMap();
+
+            if (map.get(applicationMapPreKey + KEY_APPLICATION_PERCENTAGE_SENT) == null) {
+                return 0;
+            } else {
+                return (int) map.get(applicationMapPreKey + KEY_APPLICATION_PERCENTAGE_SENT);
+            }
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    public List<CarteraCODTO> getListCarteraErr() {
+        synchronized (GenDebitoB2BrouterBusiness.class) {
+            Map<String, Object> map = FacesContext.getCurrentInstance().getExternalContext().getApplicationMap();
+
+            if (map.get(applicationMapPreKey + KEY_APPLICATION_LIST_CARTERA_ERR) == null) {
+                return new ArrayList<>();
+            } else {
+                return (List<CarteraCODTO>) map.get(applicationMapPreKey + KEY_APPLICATION_LIST_CARTERA_ERR);
+            }
+        }
     }
 
     @Override

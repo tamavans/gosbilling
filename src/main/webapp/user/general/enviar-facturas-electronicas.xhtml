@@ -105,33 +105,48 @@
 				              style="clear:both;">
 					<h:panelGroup layout="block"
 					              rendered="#{    enviarFacturasElectronicasBean.activeShippingProcess
+					                          and enviarFacturasElectronicasBean.sending
 					                          and enviarFacturasElectronicasBean.percentageSent lt 100}" >
 						<h2>Enviando facturas</h2>
 					</h:panelGroup>
 					<h:panelGroup layout="block"
 					              rendered="#{    enviarFacturasElectronicasBean.activeShippingProcess
-						                      and enviarFacturasElectronicasBean.percentageSent eq 100}" >
+					                          and (   !enviarFacturasElectronicasBean.sending
+					                               or enviarFacturasElectronicasBean.percentageSent eq 100)}" >
 						<h2>Proceso de envío finalizado</h2>
 					</h:panelGroup>
 					<p:progressBar value="#{enviarFacturasElectronicasBean.percentageSent}"
 					               labelTemplate="{value}%"
 					               displayOnly="true"
 					               rendered="#{enviarFacturasElectronicasBean.activeShippingProcess}"/>
-					<p:commandButton value="Detener"
-					                 action="#{enviarFacturasElectronicasBean.stopShipping()}"
-					                 icon="ui-icon-stop"
-					                 rendered="#{    enviarFacturasElectronicasBean.activeShippingProcess
-					                             and enviarFacturasElectronicasBean.sending}"
-					                 disabled="#{enviarFacturasElectronicasBean.stopShipping}"
-					                 styleClass="separartor_10"
-					                 update=":mainForm:containerProgress" />
-					<p:commandButton value="Restablecer"
-					                 action="#{enviarFacturasElectronicasBean.restoreShipping()}"
-					                 icon="ui-icon-arrowreturnthick-1-w"
-					                 rendered="#{    enviarFacturasElectronicasBean.activeShippingProcess
-					                             and !enviarFacturasElectronicasBean.sending}"
-					                 styleClass="separartor_10"
-					                 update=":mainForm:containerFilters, :mainForm:containerCartera, :mainForm:containerProgress, :mainForm:containerIndidences" />
+					<!-- Botonera progress -->
+					<h:panelGroup styleClass="separartor_10"
+					              layout="block"
+					              rendered="#{enviarFacturasElectronicasBean.activeShippingProcess}">
+						<h:panelGrid columns="3">
+							<p:commandButton value="Detener"
+							                 action="#{enviarFacturasElectronicasBean.stopShipping()}"
+							                 icon="ui-icon-stop"
+							                 rendered="#{    enviarFacturasElectronicasBean.activeShippingProcess
+							                             and enviarFacturasElectronicasBean.sending}"
+							                 disabled="#{enviarFacturasElectronicasBean.stopShipping}"
+							                 update=":mainForm:containerProgress" />
+							<p:commandButton value="Restablecer"
+							                 action="#{enviarFacturasElectronicasBean.restoreShipping()}"
+							                 icon="ui-icon-arrowreturnthick-1-w"
+							                 rendered="#{    enviarFacturasElectronicasBean.activeShippingProcess
+							                             and !enviarFacturasElectronicasBean.sending}"
+							                 update=":mainForm:containerFilters, :mainForm:containerCartera, :mainForm:containerProgress, :mainForm:containerIndidences" />
+							<p:ajaxStatus style="width:16px;height:16px; margin-top: -10px; margin-left: 5px">
+								<f:facet name="start">
+									<h:graphicImage value="/img/ajax-loader.gif" />
+								</f:facet>
+								<f:facet name="complete">
+									<h:outputText value="" />
+								</f:facet>
+							</p:ajaxStatus>
+						</h:panelGrid>
+					</h:panelGroup>
 				</h:panelGroup>
 				<!-- Incidencias -->
 				<h:panelGroup id="containerIndidences"
@@ -163,8 +178,8 @@
 				<p:poll interval="3"
 				        widgetVar="myPoll"
 				        update=":mainForm:containerFilters, :mainForm:containerCartera, :mainForm:containerProgress, :mainForm:containerIndidences"
-				        autoStart="false"
-				        stop="#{!enviarFacturasElectronicasBean.sending}"/>
+				        autoStart="true"
+				        stop="#{!enviarFacturasElectronicasBean.isSending()}"/>
 			</h:form>
 		</div>
 	</ui:define>
