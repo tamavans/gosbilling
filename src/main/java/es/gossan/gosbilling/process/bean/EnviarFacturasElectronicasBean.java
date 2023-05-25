@@ -1,5 +1,6 @@
 package es.gossan.gosbilling.process.bean;
 
+import java.util.Arrays;
 import java.util.List;
 
 import javax.faces.application.FacesMessage;
@@ -17,6 +18,7 @@ import es.gossan.gosbilling.co.dto.FormaPagoCODTO;
 import es.gossan.gosbilling.cobros.co.business.ICarteraCOBusiness;
 import es.gossan.gosbilling.cobros.co.dto.CarteraCODTO;
 import es.gossan.gosbilling.facturae.business.GenDebitoB2BrouterBusiness;
+import es.gossan.gosbilling.facturae.business.GetDebitoLogDTO;
 
 public class EnviarFacturasElectronicasBean extends BasicBean {
 
@@ -40,8 +42,6 @@ public class EnviarFacturasElectronicasBean extends BasicBean {
     public void init() {
         try {
             cargarListFormaPago();
-
-            genDebitoB2BrouterBusiness = new GenDebitoB2BrouterBusiness();
 
             activeShippingProcess = genDebitoB2BrouterBusiness.isSending();
         } catch (BusinessException e) {
@@ -87,16 +87,12 @@ public class EnviarFacturasElectronicasBean extends BasicBean {
     public void send() {
         try {
             activeShippingProcess = true;
-            genDebitoB2BrouterBusiness.prueba();
+            genDebitoB2BrouterBusiness.send(Arrays.asList(listCarteraSelected));
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null,
                     new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
         }
-    }
-
-    public IFormaPagoCOBusiness getFormaPagoCOBusiness() {
-        return formaPagoCOBusiness;
     }
 
     public void setFormaPagoCOBusiness(IFormaPagoCOBusiness formaPagoCOBusiness) {
@@ -117,10 +113,6 @@ public class EnviarFacturasElectronicasBean extends BasicBean {
 
     public void setListCartera(List<CarteraCODTO> listCartera) {
         this.listCartera = listCartera;
-    }
-
-    public ICarteraCOBusiness getCarteraCOBusiness() {
-        return carteraCOBusiness;
     }
 
     public void setCarteraCOBusiness(ICarteraCOBusiness carteraCOBusiness) {
@@ -147,8 +139,8 @@ public class EnviarFacturasElectronicasBean extends BasicBean {
         return genDebitoB2BrouterBusiness.isSending();
     }
 
-    public List<CarteraCODTO> getListCarteraErr() {
-        return genDebitoB2BrouterBusiness.getListCarteraErr();
+    public List<GetDebitoLogDTO> getListGetDebitoLog() {
+        return genDebitoB2BrouterBusiness.getListGetDebitoLog();
     }
 
     public boolean isActiveShippingProcess() {
@@ -159,7 +151,7 @@ public class EnviarFacturasElectronicasBean extends BasicBean {
         this.activeShippingProcess = activeShippingProcess;
     }
 
-    public int getPercentageSent() {
+    public float getPercentageSent() {
         return genDebitoB2BrouterBusiness.getPercentageSent();
     }
 
@@ -167,4 +159,7 @@ public class EnviarFacturasElectronicasBean extends BasicBean {
         return genDebitoB2BrouterBusiness.isStopShipping();
     }
 
+    public void setGenDebitoB2BrouterBusiness(GenDebitoB2BrouterBusiness genDebitoB2BrouterBusiness) {
+        this.genDebitoB2BrouterBusiness = genDebitoB2BrouterBusiness;
+    }
 }

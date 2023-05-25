@@ -153,11 +153,11 @@
 				              layout="block"
 				              style="clear:both;">
 					<h:panelGroup layout="block"
-					              rendered="#{    not empty enviarFacturasElectronicasBean.listCarteraErr
+					              rendered="#{    not empty enviarFacturasElectronicasBean.listGetDebitoLog
 					                          and enviarFacturasElectronicasBean.activeShippingProcess}" >
 						<h2>Incidencias</h2>
 					</h:panelGroup>
-					<p:dataTable value="#{enviarFacturasElectronicasBean.listCarteraErr}"
+					<p:dataTable value="#{enviarFacturasElectronicasBean.listGetDebitoLog}"
 					             var="item"
 					             paginator="true"
 					             rows="10"
@@ -167,10 +167,13 @@
 					             emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"
 					             paginatorAlwaysVisible="true"
 					             rowKey="#{item.id}"
-					             rendered="#{    not empty enviarFacturasElectronicasBean.listCarteraErr
+					             rendered="#{    not empty enviarFacturasElectronicasBean.listGetDebitoLog
 					                         and enviarFacturasElectronicasBean.activeShippingProcess}" >
 						<p:column headerText="Factura">
-							<h:outputText value="#{item.factura.numFactura}" />
+							<h:outputText value="#{item.numFactura}" />
+						</p:column>
+						<p:column headerText="Mensaje">
+							<h:outputText value="#{item.message}" />
 						</p:column>
 					</p:dataTable>
 				</h:panelGroup>

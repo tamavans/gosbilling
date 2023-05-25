@@ -1974,7 +1974,8 @@
     </bean>
     
     <bean class="es.gossan.gosbilling.process.bean.EnviarFacturasElectronicasBean" id="enviarFacturasElectronicasBean" init-method="init" scope="view">
-		<property name="formaPagoCOBusiness" ref="formaPagoCOBusiness"/>
-		<property name="carteraCOBusiness" ref="carteraCOBusiness"/>
+		<property name="formaPagoCOBusiness"			ref="formaPagoCOBusiness"/>
+		<property name="carteraCOBusiness"				ref="carteraCOBusiness"/>
+		<property name="genDebitoB2BrouterBusiness"		ref="genDebitoB2BrouterBusiness"/>
     </bean>
 </beans>
