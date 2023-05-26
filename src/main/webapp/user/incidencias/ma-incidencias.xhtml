@@ -310,7 +310,7 @@
                                             showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100" 
                                             rendered="#{ ( ( sec:areAnyGranted('ALTA_INCIDENCIAS') and managerIncidenciasBean.alta ) or sec:areAnyGranted('EDITAR_INCIDENCIAS') )
                                                         and ( not managerIncidenciasBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') )
-                                                        and not  managerIncidenciasBean.soloLectura}" />
+                                                        and not  managerIncidenciasBean.soloLectura}" navigator="true"/>
                                 <h:outputText value="#{managerIncidenciasBean.dto.fecCita}"
                                             rendered="#{( not sec:areAnyGranted('ALTA_INCIDENCIAS,EDITAR_INCIDENCIAS') ) 
                                                             or ( sec:areAnyGranted('ALTA_INCIDENCIAS') and not  sec:areAnyGranted('EDITAR_INCIDENCIAS') and not managerIncidenciasBean.alta )
@@ -451,7 +451,7 @@
                                                                  value="#{atrb.txtValorDate}" showOn="button" pattern="dd/MM/yyyy" styleClass="ancho_180"
                                                                  rendered="#{ atrb.atributo.indTipo eq 4 and ( ( sec:areAnyGranted('ALTA_INCIDENCIAS') and managerIncidenciasBean.alta ) or sec:areAnyGranted('EDITAR_INCIDENCIAS'))
                                                                                         and ( not managerIncidenciasBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) 
-                                                                                         and not managerIncidenciasBean.soloLectura }" />
+                                                                                         and not managerIncidenciasBean.soloLectura }" navigator="true"/>
                                                              
                                                     <h:outputText value="#{atrb.txtValor}" 
                                                                   rendered="#{ ( not sec:areAnyGranted('ALTA_INCIDENCIAS,EDITAR_INCIDENCIAS') ) 

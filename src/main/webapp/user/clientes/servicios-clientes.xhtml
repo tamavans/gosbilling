@@ -158,7 +158,7 @@
                                 <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.baja.field.fecha_baja']}"  styleClass="campo_obligatorio" />
                                 <p:calendar locale="#{localeManager.language}" value="#{serviciosClientes.fecBaja}" 
                                     showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100"
-                                    label="${msg['es.gossan.gosbilling.cc.clientes.servicios.baja.field.fecha_baja']}" />
+                                    label="${msg['es.gossan.gosbilling.cc.clientes.servicios.baja.field.fecha_baja']}" navigator="true"/>
                                 
                                 <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.baja.field.motivo']}"  styleClass="campo_obligatorio" />
                                 <p:selectOneMenu id="ccOrdDest" value="#{serviciosClientes.codMotivo}" styleClass="width_300_combo_force">
@@ -276,7 +276,7 @@
                                         <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.baja.field.fecha_operacion']}"  styleClass="campo_obligatorio" />
                                         <p:calendar locale="#{localeManager.language}" value="#{serviciosClientes.fecBaja}" 
                                             showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100"
-                                            label="${msg['es.gossan.gosbilling.cc.clientes.servicios.baja.field.fecha_baja']}" />
+                                            label="${msg['es.gossan.gosbilling.cc.clientes.servicios.baja.field.fecha_baja']}" navigator="true"/>
                                         
                                         <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.baja.field.facturar.alta']}"  styleClass="campo_obligatorio" />
                                         <p:selectBooleanButton value="#{serviciosClientes.facturarAlta}" onLabel="${msg['es.gossan.core.generic.si']}"
@@ -929,7 +929,7 @@
                             <h:panelGrid columns="2">
                                 <h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.articulo.field.fecha.des.abrev']}" />
                                 <p:calendar locale="#{localeManager.language}" value="#{serviciosClientes.fecDesInstalarArticulo}" 
-                                    showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100"/>
+                                    showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100" navigator="true"/>
                             </h:panelGrid>
                             <h:panelGroup layout="block" styleClass="float_right">
                                 <p:commandButton  value="${msg['es.gossan.gosbilling.manager.command.uninstall']}"

@@ -52,7 +52,8 @@
 					            id="dateAbonadoUpdate"
 					            showOn="button"
 					            pattern="dd/MM/yyyy"
-					            immediate="true">
+					            immediate="true"
+					            navigator="true">
 					</p:calendar>
 					<p:outputLabel for="checkHistoricoAbonado"
 					               value="${msg['es.gossan.gosbilling.cc.abonado.edit.field.historico.abonado']}"/>
@@ -252,7 +253,8 @@
 							            id="dateAbonadoUpdate"
 							            showOn="button"
 							            pattern="dd/MM/yyyy"
-							            rendered="#{not (sec:areAnyGranted('ALTA_ABONADO_SIN_INSTALAR,EDITAR_ABONADO_SIN_INSTALAR') or editarAbonado.readOnly or editarAbonado.bloquearFechaInstall or editarAbonado.dto.fecBaja != null) }"/>
+							            rendered="#{not (sec:areAnyGranted('ALTA_ABONADO_SIN_INSTALAR,EDITAR_ABONADO_SIN_INSTALAR') or editarAbonado.readOnly or editarAbonado.bloquearFechaInstall or editarAbonado.dto.fecBaja != null) }"
+							            navigator="true"/>
 							<h:outputText value="#{editarAbonado.dto.fecInstalacion}"
 							              rendered="#{sec:areAnyGranted('ALTA_ABONADO_SIN_INSTALAR,EDITAR_ABONADO_SIN_INSTALAR') or editarAbonado.readOnly or editarAbonado.bloquearFechaInstall or editarAbonado.dto.fecBaja != null }">
 								<f:convertDateTime pattern="dd/MM/yyyy"/>
@@ -510,7 +512,8 @@
 									<p:calendar locale="#{localeManager.language}"
 									            value="#{editarAbonado.dto.penalizacion.fecDesde}"
 									            showOn="button"
-									            pattern="dd/MM/yyyy"/>
+									            pattern="dd/MM/yyyy"
+									            navigator="true"/>
 								</p:panelGrid>
 								<p:panelGrid style="width: 100%;"
 								             columns="2"

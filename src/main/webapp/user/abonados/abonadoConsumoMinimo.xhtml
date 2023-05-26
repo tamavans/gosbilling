@@ -18,13 +18,13 @@
                 <p:calendar locale="#{localeManager.language}" 
                                 value="#{cmAbonadoBean.dto.fecDesde}" 
                                 showOn="button" pattern="dd/MM/yyyy"  
-                                styleClass="ancho_fecha_100" />
+                                styleClass="ancho_fecha_100" navigator="true"/>
                                 
                 <h:outputText value="${msg['es.gossan.gosbilling.abonado.consumo.minimo.campos.fhasta']}:" />
                 <p:calendar locale="#{localeManager.language}" 
                                 value="#{cmAbonadoBean.dto.fecHasta}" 
                                 showOn="button" pattern="dd/MM/yyyy"  
-                                styleClass="ancho_fecha_100" />
+                                styleClass="ancho_fecha_100" navigator="true"/>
                     
                 <h:outputText value="${msg['es.gossan.gosbilling.abonado.consumo.minimo.campos.importe']}:" />
                 <h:panelGroup layout="block">

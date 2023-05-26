@@ -74,7 +74,7 @@
 	                </h:outputText>
 	                
 	                <h:outputLabel for="fechaVencimiento" value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.refinanciar.field.fecha.vencimiento']}"  styleClass="campo_obligatorio" />  
-                    <p:calendar  id="fechaVencimiento" locale="#{localeManager.language}"  value="#{gestionCobrosBean.dtoCO.fecIni}" showOn="button" pattern="dd/MM/yyyy"  label="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.refinanciar.field.fecha.vencimiento']}" />
+                    <p:calendar  id="fechaVencimiento" locale="#{localeManager.language}"  value="#{gestionCobrosBean.dtoCO.fecIni}" showOn="button" pattern="dd/MM/yyyy"  label="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.refinanciar.field.fecha.vencimiento']}" navigator="true"/>
                     
                     <h:outputLabel for="numMeses" value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.refinanciar.field.num.meses']}"  styleClass="campo_obligatorio" />  
                     <p:inputText id="numMeses" value="#{gestionCobrosBean.dtoCO.numMeses}" label="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.refinanciar.field.num.meses']}" maxlength="9">

@@ -50,12 +50,12 @@
                     <h:outputText value="${msg['es.gossan.gosbilling.crear.descuento.llamada.field.fec.desde']}"  styleClass="campo_obligatorio" />
                     <p:calendar locale="#{localeManager.language}" value="#{crearDescuentoLlamadasBean.elemento.fecDesde}" 
                                     showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100"
-                                    label="${msg['es.gossan.gosbilling.crear.descuento.llamada.field.fec.desde']}" />
+                                    label="${msg['es.gossan.gosbilling.crear.descuento.llamada.field.fec.desde']}" navigator="true"/>
                     
                     <h:outputText value="${msg['es.gossan.gosbilling.crear.descuento.llamada.field.fec.hasta']}" />
                     <p:calendar locale="#{localeManager.language}" value="#{crearDescuentoLlamadasBean.elemento.fecHasta}" 
                                     showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100"
-                                    label="${msg['es.gossan.gosbilling.crear.descuento.llamada.field.fec.hasta']}" />
+                                    label="${msg['es.gossan.gosbilling.crear.descuento.llamada.field.fec.hasta']}" navigator="true"/>
                                     
                     <h:outputText value="${msg['es.gossan.gosbilling.crear.descuento.llamada.field.importe']}"  styleClass="campo_obligatorio" />
                     <h:panelGroup layout="block">

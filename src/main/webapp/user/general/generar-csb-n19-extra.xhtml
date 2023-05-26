@@ -19,7 +19,7 @@
             
             <p:panelGrid columns="2" style="width: 100%;" styleClass="separartor_10 separartor_bajo_10">
                 <h:outputLabel for="codFecha" value="${msg['es.gossan.gosbilling.proc.sistema.generar.csb.n19.extra.field.fecha.cargo']}" />
-                <p:calendar  id="codFecha" locale="#{localeManager.language}" value="#{generarCSBExtraordinarioBean.fecha}" showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100"/>
+                <p:calendar  id="codFecha" locale="#{localeManager.language}" value="#{generarCSBExtraordinarioBean.fecha}" showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100" navigator="true"/>
                 
                 <h:outputLabel for="codFichero" value="${msg['es.gossan.gosbilling.proc.sistema.generar.csb.n19.extra.field.fichero']}" />
                 <p:inputText id="codFichero" value="#{generarCSBExtraordinarioBean.fichero}" maxlength="100"/>

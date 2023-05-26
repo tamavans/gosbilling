@@ -139,20 +139,20 @@
                             <p:outputLabel id="dfechaAltaLabel" for="fechaAlta" value="${msg['es.gossan.gosbilling.search.clientes.fechaAlta']}" />
                             <h:panelGrid id="dfechaAlta" columns="4" width="100%" columnClasses="ancho_50,ancho_180, ancho_50, ancho_180">
                                 <h:outputText value="${msg['es.gossan.gosbilling.search.clientes.entre']}" />
-                                <p:calendar locale="#{localeManager.language}" id="fechaAlta"  value="#{searchClienteBean.filter.fecAlta}" label="${msg['es.gossan.gosbilling.search.clientes.fechaAlta']}" disabled="#{searchClienteBean.ffechas != 1}"  showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100"/>
+                                <p:calendar locale="#{localeManager.language}" id="fechaAlta"  value="#{searchClienteBean.filter.fecAlta}" label="${msg['es.gossan.gosbilling.search.clientes.fechaAlta']}" disabled="#{searchClienteBean.ffechas != 1}"  showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100" navigator="true"/>
                                 
                                 <h:outputText value="${msg['es.gossan.gosbilling.search.clientes.y']}" />
-                                <p:calendar locale="#{localeManager.language}" id="fechaAlta_hasta"  value="#{searchClienteBean.filter.fecHasta}" label="${msg['es.gossan.gosbilling.search.clientes.fechaAlta']}"  disabled="#{searchClienteBean.ffechas != 1}" showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100"/>
+                                <p:calendar locale="#{localeManager.language}" id="fechaAlta_hasta"  value="#{searchClienteBean.filter.fecHasta}" label="${msg['es.gossan.gosbilling.search.clientes.fechaAlta']}"  disabled="#{searchClienteBean.ffechas != 1}" showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100" navigator="true"/>
                                 
                             </h:panelGrid>
                             
                             <p:outputLabel id="dfechaBajaLabel" for="fechaBaja" value="${msg['es.gossan.gosbilling.search.clientes.fechaBaja']}" />
                             <h:panelGrid id="dfechaBaja" columns="4" columnClasses="ancho_50,ancho_180, ancho_50, ancho_180">
                                 <h:outputText value="${msg['es.gossan.gosbilling.search.clientes.entre']}" />
-                                <p:calendar locale="#{localeManager.language}" id="fechaBaja"  value="#{searchClienteBean.filter.fecBaja}" label="${msg['es.gossan.gosbilling.search.clientes.fechaBaja']}"  disabled="#{searchClienteBean.ffechas != 2}" showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100"/>
+                                <p:calendar locale="#{localeManager.language}" id="fechaBaja"  value="#{searchClienteBean.filter.fecBaja}" label="${msg['es.gossan.gosbilling.search.clientes.fechaBaja']}"  disabled="#{searchClienteBean.ffechas != 2}" showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100" navigator="true"/>
                                 
                                 <h:outputText value="${msg['es.gossan.gosbilling.search.clientes.y']}" />
-                                <p:calendar locale="#{localeManager.language}" id="fechaBaja_hasta"  value="#{searchClienteBean.filter.fecHasta}" label="${msg['es.gossan.gosbilling.search.clientes.fechaBaja']}"  disabled="#{searchClienteBean.ffechas != 2}" showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100"/>
+                                <p:calendar locale="#{localeManager.language}" id="fechaBaja_hasta"  value="#{searchClienteBean.filter.fecHasta}" label="${msg['es.gossan.gosbilling.search.clientes.fechaBaja']}"  disabled="#{searchClienteBean.ffechas != 2}" showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100" navigator="true"/>
                             </h:panelGrid>
                             
                             

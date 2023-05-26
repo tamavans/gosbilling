@@ -119,7 +119,8 @@
 							            showOn="button"
 							            pattern="dd/MM/yyyy"
 							            styleClass="ancho_fecha_100"
-							            required="true"/>
+							            required="true"
+							            navigator="true"/>
 							<h:outputText value="#{facturaInmediata.factura.fecEmision}"
 							              rendered="#{not sec:areAllGranted('FACTURAI_EDITAR_FECHA') }">
 								<f:convertDateTime pattern="dd/MM/yyyy"/>

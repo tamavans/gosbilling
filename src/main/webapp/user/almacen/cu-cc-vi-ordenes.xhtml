@@ -197,7 +197,7 @@
                                         </h:outputText>
                                 </h:panelGroup> 
                                 <h:panelGroup layout="block" rendered="#{not item.cerrado}">
-                                            <p:calendar  locale="#{localeManager.language}"  value="#{item.fecFin}" id="popupButtonCalFFin" showOn="button"  pattern="dd/MM/yyyy"/>  
+                                            <p:calendar  locale="#{localeManager.language}"  value="#{item.fecFin}" id="popupButtonCalFFin" showOn="button"  pattern="dd/MM/yyyy" navigator="true"/>  
                                 </h:panelGroup>
                             </p:column>
                     

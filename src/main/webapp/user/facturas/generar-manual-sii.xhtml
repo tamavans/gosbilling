@@ -132,11 +132,11 @@
             
                 <h:outputText value="${msg['es.gossan.gosbilling.sii.manual.data.fechaDesde']}:" />
                 <p:calendar locale="#{localeManager.language}" value="#{aeatManualSIIBean.minFecha}" 
-                            showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100" />
+                            showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100" navigator="true"/>
                 
                 <h:outputText value="${msg['es.gossan.gosbilling.sii.manual.data.fechaHasta']}:" />
                 <p:calendar locale="#{localeManager.language}" value="#{aeatManualSIIBean.maxFecha}" 
-                            showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100" />
+                            showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100" navigator="true"/>
                 
                 <p:commandButton value="${msg['es.gossan.core.generic.search.command']}" 
                                 actionListener="#{aeatManualSIIBean.buscarRegistros()}"

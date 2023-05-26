@@ -115,11 +115,11 @@
                     </p:column>  
               
                     <p:column headerText="${msg['es.gossan.gosbilling.cc.abonados.pselserv.sop.fecDesde']}" width="140"  styleClass="servicio_visible_#{item.visible} servicio_vigente_#{item.vigente}">
-                        <p:calendar  locale="#{localeManager.language}"  value="#{item.fecDesde}" showOn="button" pattern="dd/MM/yyyy" styleClass="ancho_fecha_100" />  
+                        <p:calendar  locale="#{localeManager.language}"  value="#{item.fecDesde}" showOn="button" pattern="dd/MM/yyyy" styleClass="ancho_fecha_100" navigator="true"/>  
                     </p:column>  
               
                     <p:column headerText="${msg['es.gossan.gosbilling.cc.abonados.pselserv.sop.fecHasta']}"  width="140"  styleClass="servicio_visible_#{item.visible} servicio_vigente_#{item.vigente}">
-                        <p:calendar  locale="#{localeManager.language}"  value="#{item.fecHasta}" showOn="button" pattern="dd/MM/yyyy" styleClass="ancho_fecha_100" />  
+                        <p:calendar  locale="#{localeManager.language}"  value="#{item.fecHasta}" showOn="button" pattern="dd/MM/yyyy" styleClass="ancho_fecha_100" navigator="true"/>  
                     </p:column>  
                     
                     <p:column headerText="${msg['es.gossan.gosbilling.cc.abonados.pselserv.sop.unidades']}" width="50"  styleClass="servicio_visible_#{item.visible} servicio_vigente_#{item.vigente}"

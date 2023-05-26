@@ -157,7 +157,7 @@
                                 <p:calendar  locale="#{localeManager.language}"  
                                              value="#{searchIncidenciaBean.filtro.filtroAtributos.txtValorDate}" 
                                              showOn="button" pattern="dd/MM/yyyy" styleClass="ancho_180"
-                                             rendered="#{ not empty searchIncidenciaBean.filtro.filtroAtributos.atributo.id and searchIncidenciaBean.filtro.filtroAtributos.atributo.indTipo eq 4 }" />
+                                             rendered="#{ not empty searchIncidenciaBean.filtro.filtroAtributos.atributo.id and searchIncidenciaBean.filtro.filtroAtributos.atributo.indTipo eq 4 }" navigator="true"/>
                                                     
                             </h:panelGroup>
                         </h:panelGrid>

@@ -16,7 +16,7 @@
             <h:panelGroup layout="block" id="contenedorRemesa">
             <p:panelGrid columns="2" style="width: 100%;" styleClass="separartor_10 separartor_bajo_10">
                 <h:outputLabel for="codFecha" value="${msg['es.gossan.gosbilling.proc.sistema.generar.csb.n19.field.fecha.cargo']}" />
-                <p:calendar  id="codFecha" locale="#{localeManager.language}" value="#{generarCSBBean.fecha}" showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100"/>
+                <p:calendar  id="codFecha" locale="#{localeManager.language}" value="#{generarCSBBean.fecha}" showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100" navigator="true"/>
                 
                 <h:outputLabel for="codFichero" value="${msg['es.gossan.gosbilling.proc.sistema.generar.csb.n19.field.fichero']}" />
                 <p:inputText id="codFichero" value="#{generarCSBBean.fichero}" maxlength="100"/>

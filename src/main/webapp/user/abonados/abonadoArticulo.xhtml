@@ -126,12 +126,12 @@
                          <p:column headerText="#{msg['es.gossan.gosbilling.cc.abonados.articulo.field.fecha.instalacion']}"
                                     width="135">
                             <p:calendar locale="#{localeManager.language}" value="#{item.fecInst}" showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100" disabled="#{item.deshabilitado}" 
-                                label="${msg['es.gossan.gosbilling.cc.abonados.articulo.field.fecha.instalacion']}" /> 
+                                label="${msg['es.gossan.gosbilling.cc.abonados.articulo.field.fecha.instalacion']}" navigator="true"/> 
                          </p:column>
                                         
                          <p:column headerText="#{msg['es.gossan.gosbilling.cc.abonados.articulo.field.fecha.desinstalacion']}" width="135">
                             <p:calendar locale="#{localeManager.language}" value="#{item.fecDesinst}" showOn="button" pattern="dd/MM/yyyy" styleClass="ancho_fecha_100" disabled="#{item.deshabilitado}"
-                                label="${msg['es.gossan.gosbilling.cc.abonados.articulo.field.fecha.desinstalacion']}">
+                                label="${msg['es.gossan.gosbilling.cc.abonados.articulo.field.fecha.desinstalacion']}" navigator="true">
                                 <p:ajax event="blur" listener="#{managerArticuloAbonado.reviewFecDesinst(item)}" update=":growlpopupArti" />
                             </p:calendar> 
                          </p:column>
