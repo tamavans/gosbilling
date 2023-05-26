@@ -164,10 +164,10 @@ public enum KrillMapper {
         obj.setSurname(normalize(dto.getSurname()));
 
         if (!StringUtils.isBlank(dto.getLatitude())) {
-            obj.setLatitude(BigDecimal.valueOf(Long.parseLong(dto.getLatitude().trim())));
+            obj.setLatitude(BigDecimal.valueOf(Float.parseFloat(dto.getLatitude().trim())));
         }
         if (!StringUtils.isBlank(dto.getLongitude())) {
-            obj.setLongitude(BigDecimal.valueOf(Long.parseLong(dto.getLongitude().trim())));
+            obj.setLongitude(BigDecimal.valueOf(Float.parseFloat(dto.getLongitude().trim())));
         }
         if (!StringUtils.isBlank(dto.getPostalcode())) {
             obj.setPostalcode(Integer.parseInt(dto.getPostalcode().trim()));
