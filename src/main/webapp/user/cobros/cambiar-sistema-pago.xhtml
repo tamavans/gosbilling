@@ -51,7 +51,7 @@
 
                 <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.cambiar.sistema.pago.field.fecha.generacion']}"  styleClass="campo_obligatorio"  />
                 <p:calendar  locale="#{localeManager.language}"  value="#{gestionCobrosBean.selectedCartera.fecGeneracion}" 
-                                showOn="button" pattern="dd/MM/yyyy"  label="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.cambiar.sistema.pago.field.fecha.generacion']}" />
+                                showOn="button" pattern="dd/MM/yyyy"  label="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.cambiar.sistema.pago.field.fecha.generacion']}" navigator="true"/>
                 
             </p:panelGrid>
             

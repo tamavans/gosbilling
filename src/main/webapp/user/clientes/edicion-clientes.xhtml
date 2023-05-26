@@ -264,7 +264,8 @@
 									            showOn="button"
 									            pattern="dd/MM/yyyy"
 									            styleClass="ancho_fecha_100"
-									            rendered="#{ (( sec:areAnyGranted('ALTA_CLIENTE') and editarClienteBean.alta ) or sec:areAnyGranted('EDITAR_CLIENTE') ) and ( not editarClienteBean.dto.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO'))}"/>
+									            rendered="#{ (( sec:areAnyGranted('ALTA_CLIENTE') and editarClienteBean.alta ) or sec:areAnyGranted('EDITAR_CLIENTE') ) and ( not editarClienteBean.dto.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO'))}"
+									            navigator="true"/>
 									<h:outputText value="#{editarClienteBean.dto.fecNacimiento}"
 									              rendered="#{ (( not sec:areAnyGranted('ALTA_CLIENTE,EDITAR_CLIENTE') ) or ( sec:areAnyGranted('ALTA_CLIENTE') and not  sec:areAnyGranted('EDITAR_CLIENTE') and not editarClienteBean.alta ) ) or ( editarClienteBean.dto.bloqueado and not sec:areAllGranted('EDITAR_EN_BLOQUEO') ) }">
 										<f:convertDateTime pattern="dd/MM/yyyy"/>

@@ -30,7 +30,7 @@
                                         
                             <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.telefonia.cliente.fecha.nacimiento']}" styleClass="campo_obligatorio" />
                             <p:calendar locale="#{localeManager.language}" value="#{altaClienteAire.fecBirthAire}" 
-                                            showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100"/>
+                                            showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100" navigator="true"/>
                                             
                             <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.telefonia.cliente.fichero']}"  styleClass="campo_obligatorio" />
                             <h:panelGroup id="list">

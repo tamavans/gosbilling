@@ -35,10 +35,10 @@
                            <p:inputText value="#{masMovilSearchPortBean.nombreCliente}"  maxlength="50" />
                                                       
                            <p:outputLabel value="#{msg['es.gossan.provision.mm.portline.fechadesde']} *" />
-                           <p:calendar  value="#{masMovilSearchPortBean.fecDesde}"  locale="#{localeManager.language}"  showOn="button" pattern="dd/MM/yyyy" styleClass="ancho_fecha_100"  />
+                           <p:calendar  value="#{masMovilSearchPortBean.fecDesde}"  locale="#{localeManager.language}"  showOn="button" pattern="dd/MM/yyyy" styleClass="ancho_fecha_100" navigator="true"/>
                            
                            <p:outputLabel value="#{msg['es.gossan.provision.mm.portline.fechahasta']} *" />
-                           <p:calendar  value="#{masMovilSearchPortBean.fecHasta}"  locale="#{localeManager.language}"  showOn="button" pattern="dd/MM/yyyy" styleClass="ancho_fecha_100"  />
+                           <p:calendar  value="#{masMovilSearchPortBean.fecHasta}"  locale="#{localeManager.language}"  showOn="button" pattern="dd/MM/yyyy" styleClass="ancho_fecha_100" navigator="true"/>
                            
                            <h:outputText value="" />
                            <h:outputText value="* #{msg['es.gossan.provision.mm.portline.filtro.fecha.desc']}" styleClass="nota_descriptiva" />

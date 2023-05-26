@@ -93,14 +93,16 @@
 									            value="#{buscarFacturasBean.filtro.fecEmisionDesde}"
 									            showOn="button"
 									            pattern="dd/MM/yyyy"
-									            styleClass="ancho_fecha_100"/>
+									            styleClass="ancho_fecha_100"
+									            navigator="true"/>
 									<h:outputText value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.y']}"
 									              style="text-align: center"/>
 									<p:calendar locale="#{localeManager.language}"
 									            value="#{buscarFacturasBean.filtro.fecEmisionHasta}"
 									            showOn="button"
 									            pattern="dd/MM/yyyy"
-									            styleClass="ancho_fecha_100"/>
+									            styleClass="ancho_fecha_100"
+									            navigator="true"/>
 								</h:panelGrid>
 								<p:outputLabel for="fecVencimiento"
 								               value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.fec.vencimiento']}"/>
@@ -112,14 +114,16 @@
 									            value="#{buscarFacturasBean.filtro.fecVencimientoDesde}"
 									            showOn="button"
 									            pattern="dd/MM/yyyy"
-									            styleClass="ancho_fecha_100"/>
+									            styleClass="ancho_fecha_100"
+									            navigator="true"/>
 									<h:outputText value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.y']}"
 									              style="text-align: center"/>
 									<p:calendar locale="#{localeManager.language}"
 									            value="#{buscarFacturasBean.filtro.fecVencimientoHasta}"
 									            showOn="button"
 									            pattern="dd/MM/yyyy"
-									            styleClass="ancho_fecha_100"/>
+									            styleClass="ancho_fecha_100"
+									            navigator="true"/>
 								</h:panelGrid>
 							</h:panelGrid>
 						</p:tab>

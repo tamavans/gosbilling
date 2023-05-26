@@ -46,7 +46,7 @@
                                      value="#{atrb.nameDate}" showOn="button" pattern="dd/MM/yyyy" styleClass="ancho_180"
                                      rendered="#{ ( not empty atrb.atributo.indTipoCampo  and atrb.atributo.indTipoCampo eq 2 )  
                                                         	and cc.attrs.mostrar
-                                                             and (empty atrb.atributo.indLectura or atrb.atributo.indLectura ne 1)}" />
+                                                             and (empty atrb.atributo.indLectura or atrb.atributo.indLectura ne 1)}" navigator="true"/>
                         <h:outputText value="#{atrb.name}"  
                         				rendered="#{ not cc.attrs.mostrar
                                                                 or (not empty atrb.atributo.indLectura and atrb.atributo.indLectura eq 1) }" />
@@ -54,7 +54,7 @@
                     
                     <p:column styleClass="ancho_135">
                     	<p:calendar  locale="#{localeManager.language}"  value="#{atrb.fecValor}" showOn="button" pattern="dd/MM/yyyy" styleClass="ancho_fecha_100"
-                        	rendered="#{ cc.attrs.mostrar }" />
+                        	rendered="#{ cc.attrs.mostrar }" navigator="true"/>
                                                         
                         <h:panelGroup
                         	rendered="#{ not cc.attrs.mostrar }">

@@ -25,7 +25,7 @@
                     <p:outputLabel  id="fecha_dev_txt"  value="${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.field.fecha']}:" />
                     <h:panelGroup layout="block" >
                         <p:calendar id="fecha_dev"  locale="#{localeManager.language}"  value="#{recepcionCSBBean.fecha}" 
-                                        showOn="button" pattern="dd/MM/yyyy"  label="${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.field.fecha.explain']}" />
+                                        showOn="button" pattern="dd/MM/yyyy"  label="${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.field.fecha.explain']}" navigator="true"/>
                         <p:tooltip for="fecha_dev" value="${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.field.fecha.explain']}" showEffect="fade" hideEffect="fade" 
                                     style="width: 150px;"  /> 
                         <p:tooltip for="fecha_dev_txt" value="${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.field.fecha.explain']}" showEffect="fade" hideEffect="fade" 

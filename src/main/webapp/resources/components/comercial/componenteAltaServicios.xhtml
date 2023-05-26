@@ -35,12 +35,12 @@
                 <h:outputLabel value="${msg['es.gossan.gosbilling.servicios.alta.field.fdesde']}"  styleClass="campo_obligatorio" />
                 <p:calendar locale="#{localeManager.language}" value="#{cc.attrs.bean.dto.fecDesde}" 
                             showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100"
-                            label="${msg['es.gossan.gosbilling.servicios.alta.field.fdesde']}" />
+                            label="${msg['es.gossan.gosbilling.servicios.alta.field.fdesde']}" navigator="true"/>
                 
                 <h:outputLabel value="${msg['es.gossan.gosbilling.servicios.alta.field.fhasta']}" />
                 <p:calendar locale="#{localeManager.language}" value="#{cc.attrs.bean.dto.fecHasta}" 
                             showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100"
-                            label="${msg['es.gossan.gosbilling.servicios.alta.field.fhasta']}" />
+                            label="${msg['es.gossan.gosbilling.servicios.alta.field.fhasta']}" navigator="true"/>
                         
                 <h:outputLabel value="${msg['es.gossan.gosbilling.servicios.alta.field.modo.facturacion']}"  styleClass="campo_obligatorio" />
                 <h:panelGroup layout="block" id="anadirEtiqueta" >

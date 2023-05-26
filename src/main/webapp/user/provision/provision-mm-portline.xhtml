@@ -102,7 +102,7 @@
                            </p:panelGrid>
                            
                            <p:outputLabel value="${msg['es.gossan.provision.mm.portline.fecha']}" />
-                           <p:calendar  value="#{masMovilPortLineaBean.dto.fechaPortabilidad}"  locale="#{localeManager.language}"  showOn="button" pattern="dd/MM/yyyy" styleClass="ancho_fecha_100"  />
+                           <p:calendar  value="#{masMovilPortLineaBean.dto.fechaPortabilidad}"  locale="#{localeManager.language}"  showOn="button" pattern="dd/MM/yyyy" styleClass="ancho_fecha_100" navigator="true"/>
                            
                        </p:panelGrid>
                        <br />

@@ -15,7 +15,7 @@
 
                         <h:outputLabel for="ffestive" value="#{msg['es.gossan.gosbilling.holidays.day']}" />
                         <p:calendar id="ffestive" value="#{managerHolidaysBean.day}"
-                                    locale="#{localeManager.language}"  />
+                                    locale="#{localeManager.language}" navigator="true"/>
 
                         <p:commandButton value="#{msg['es.gossan.core.generic.button.anidir']}" 
                                 actionListener="#{managerHolidaysBean.anadir}"

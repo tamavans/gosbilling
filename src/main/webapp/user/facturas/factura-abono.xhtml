@@ -52,7 +52,8 @@
 							            showOn="button"
 							            pattern="dd/MM/yyyy"
 							            styleClass="ancho_fecha_100"
-							            rendered="#{facturaAbonoBean.fechaAbono}"/>
+							            rendered="#{facturaAbonoBean.fechaAbono}"
+							            navigator="true"/>
 							<h:outputText value="${msg['es.gossan.gosbilling.bi.factura.abono.field.imprimir']}"/>
 							<h:outputText value="${msg['es.gossan.core.generic.si']}"
 							              rendered="#{not empty facturaAbonoBean.dto.indImpresion and facturaAbonoBean.dto.indImpresion ge 1}"/>

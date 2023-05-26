@@ -25,7 +25,7 @@
                 </p:inputText>
                 
                 <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.pago.manual.field.cargo']}"  styleClass="campo_obligatorio"  />
-                <p:calendar  locale="#{localeManager.language}"  value="#{gestionCobrosBean.dtoCO.fecCargo}" showOn="button" pattern="dd/MM/yyyy"  label="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.pago.manual.field.cargo']}" />
+                <p:calendar  locale="#{localeManager.language}"  value="#{gestionCobrosBean.dtoCO.fecCargo}" showOn="button" pattern="dd/MM/yyyy"  label="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.pago.manual.field.cargo']}" navigator="true"/>
                 
                 <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.ajuste.interno.field.observaciones']}" />
                 <p:inputText value="#{gestionCobrosBean.dtoCO.txtObservaciones}"  maxlength="300"/>

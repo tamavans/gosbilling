@@ -25,7 +25,8 @@
                             showOn="button"
                             pattern="dd/MM/yyyy"
                             immediate="true"
-                            rendered="#{generarPeriodosBean.editarFechasDesde}" >
+                            rendered="#{generarPeriodosBean.editarFechasDesde}"
+                            navigator="true">
                     	</p:calendar> 
                     </h:panelGrid>
 
@@ -40,7 +41,8 @@
                             showOn="button"
                             pattern="dd/MM/yyyy"
                             immediate="true"
-                            rendered="#{generarPeriodosBean.editarFechasDesde}" >
+                            rendered="#{generarPeriodosBean.editarFechasDesde}"
+                            navigator="true">
                     	</p:calendar> 
                     </h:panelGrid>
 
@@ -55,7 +57,8 @@
                             showOn="button"
                             pattern="dd/MM/yyyy"
                             immediate="true"
-                            rendered="#{generarPeriodosBean.editarFechasDesde}" >
+                            rendered="#{generarPeriodosBean.editarFechasDesde}"
+                            navigator="true">
                     	</p:calendar> 
                     </h:panelGrid>
 
@@ -70,7 +73,8 @@
                             showOn="button"
                             pattern="dd/MM/yyyy"
                             immediate="true"
-                            rendered="#{generarPeriodosBean.editarFechasDesde}" >
+                            rendered="#{generarPeriodosBean.editarFechasDesde}"
+                            navigator="true">
                     	</p:calendar> 
                     </h:panelGrid>
 
@@ -83,7 +87,7 @@
                         </p:selectBooleanButton>
                         <p:calendar locale="#{localeManager.language}" value="#{generarPeriodosBean.dto.fechaHasta}" 
                                     showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100"
-                                    rendered="#{generarPeriodosBean.dto.limite}" />
+                                    rendered="#{generarPeriodosBean.dto.limite}" navigator="true"/>
                         <p:inputText value="#{generarPeriodosBean.dto.intervalos}" rendered="#{not generarPeriodosBean.dto.limite}" styleClass="texto_numerico" maxlength="3" />
                     </h:panelGrid>
 

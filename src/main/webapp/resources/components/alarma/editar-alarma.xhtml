@@ -81,7 +81,8 @@
 								styleClass="ancho_fecha_100"
                                 label="${msg['es.gossan.gosbilling.edtiar.alarmas.field.fecha.alarma']}"
                                 rendered="#{    (empty cc.attrs.bean.dto.boolEjecutado or cc.attrs.bean.dto.boolEjecutado eq 5 or cc.attrs.bean.dto.boolEjecutado eq 1)
-								            and (empty cc.attrs.bean.dto.fecEjecucion)}" />
+								            and (empty cc.attrs.bean.dto.fecEjecucion)}"
+								navigator="true"/>
                     <h:outputText value="#{cc.attrs.bean.dto.fecAviso}"
 					              rendered="#{    (empty cc.attrs.bean.dto.boolEjecutado or cc.attrs.bean.dto.boolEjecutado eq 5 or cc.attrs.bean.dto.boolEjecutado eq 1)
 								              and (not empty cc.attrs.bean.dto.fecEjecucion)}" >
