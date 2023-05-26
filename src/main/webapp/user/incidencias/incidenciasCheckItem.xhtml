@@ -1,159 +1,157 @@
-<ui:fragment xmlns="http://www.w3.org/1999/xhtml" 
-    xmlns:ui="http://java.sun.com/jsf/facelets" 
-    xmlns:f="http://java.sun.com/jsf/core"
-    xmlns:h="http://java.sun.com/jsf/html"
-    xmlns:c="http://java.sun.com/jsp/jstl/core"  
-    xmlns:p="http://primefaces.org/ui"
-    xmlns:sec="http://www.springframework.org/security/tags">
-    
-    <p:dialog id="gosPopupCheckColumns" 
-             header="${msg['es.gossan.gosbilling.sp.incidencias.popup.check.title']}" 
-             widgetVar="popupCheckColumnsDlg" 
-             modal="true" 
-             height="300"
-             width="350" 
-             draggable="false" resizable="false" visible="#{searchIncidenciaBean.visibleCheckBoxs}">
-                
-            <h:form id="fcheckBoxPopup">
-                <p:panelGrid style="width: 100%;">
-                    <p:row>
-                        <p:column styleClass="width_max_150">
-                            <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.cliente']}" />  
-                        </p:column>
-                        <p:column>
-                            <p:selectBooleanCheckbox value="#{searchIncidenciaBean.colCli}" />
-                        </p:column>
-                    </p:row>
-                    <p:row>
-                        <p:column styleClass="width_max_150">
-                            <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.direccion']}" />  
-                        </p:column>
-                        <p:column>
-                            <p:selectBooleanCheckbox value="#{searchIncidenciaBean.colDir}" />
-                        </p:column>
-                    </p:row>
-                    
-                    <p:row>
-                        <p:column styleClass="width_max_150">
-                            <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.abonado']}" />  
-                        </p:column>
-                        <p:column>
-                            <p:selectBooleanCheckbox value="#{searchIncidenciaBean.colAb}" />
-                        </p:column>
-                    </p:row>
-                    
-                    <p:row>
-                        <p:column styleClass="width_max_150">
-                            <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.incidencia']}" />  
-                        </p:column>
-                        <p:column>
-                            <p:selectBooleanCheckbox value="#{searchIncidenciaBean.colInc}" />
-                        </p:column>
-                    </p:row>
-                    
-                    <p:row>
-                        <p:column styleClass="width_max_150">
-                            <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.estado']}" />  
-                        </p:column>
-                        <p:column>
-                            <p:selectBooleanCheckbox value="#{searchIncidenciaBean.colEst}" />
-                        </p:column>
-                    </p:row>
-                    
-                    <p:row>
-                        <p:column styleClass="width_max_150">
-                            <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.trabajo']}" />  
-                        </p:column>
-                        <p:column>
-                            <p:selectBooleanCheckbox value="#{searchIncidenciaBean.colTrabajo}" />
-                        </p:column>
-                    </p:row>
-                    
-                    <p:row>
-                        <p:column styleClass="width_max_150">
-                            <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.fecha_cita']}" />  
-                        </p:column>
-                        <p:column>
-                            <p:selectBooleanCheckbox value="#{searchIncidenciaBean.colCita}" />
-                        </p:column>
-                    </p:row>
-                    
-                    <p:row>
-                        <p:column styleClass="width_max_150">
-                            <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.hora_cita']}" />  
-                        </p:column>
-                        <p:column>
-                            <p:selectBooleanCheckbox value="#{searchIncidenciaBean.colHoraCita}" />
-                        </p:column>
-                    </p:row>
-                    
-                    
-                    <p:row>
-                        <p:column styleClass="width_max_150">
-                            <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.fecha']}" />  
-                        </p:column>
-                        <p:column>
-                            <p:selectBooleanCheckbox value="#{searchIncidenciaBean.colFec}" />
-                        </p:column>
-                    </p:row>
-                    <p:row>
-                        <p:column styleClass="width_max_150">
-                            <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.asiganciones']}" />  
-                        </p:column>
-                        <p:column>
-                            <p:selectBooleanCheckbox value="#{searchIncidenciaBean.colAsig}" />
-                        </p:column>
-                    </p:row>
-                    <p:row>
-                        <p:column styleClass="width_max_150">
-                            <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.localidad']}" />  
-                        </p:column>
-                        <p:column>
-                            <p:selectBooleanCheckbox value="#{searchIncidenciaBean.colLocalidad}" />
-                        </p:column>
-                    </p:row>
-                    <p:row>
-                        <p:column styleClass="width_max_150">
-                            <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.usuario_creacion']}" />  
-                        </p:column>
-                        <p:column>
-                            <p:selectBooleanCheckbox value="#{searchIncidenciaBean.colUsuarioCreacion}" />
-                        </p:column>
-                    </p:row>
-                    <p:row>
-                        <p:column styleClass="width_max_150">
-                            <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.usuario_ultima_modificacion']}" />  
-                        </p:column>
-                        <p:column>
-                            <p:selectBooleanCheckbox value="#{searchIncidenciaBean.colUsuarioUltimaModificacion}" />
-                        </p:column>
-                    </p:row>
-                    <p:row>
-                        <p:column styleClass="width_max_150">
-                            <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.descripcion']}" />  
-                        </p:column>
-                        <p:column>
-                            <p:selectBooleanCheckbox value="#{searchIncidenciaBean.colDescripcion}" />
-                        </p:column>
-                    </p:row>
-                    <p:row>
-                        <p:column styleClass="width_max_150">
-                            <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.accion_correctiva']}" />  
-                        </p:column>
-                        <p:column>
-                            <p:selectBooleanCheckbox value="#{searchIncidenciaBean.colAccionCorrectiva}" />
-                        </p:column>
-                    </p:row>
-                </p:panelGrid>
-                
-                <div style="margin: 10px 0px 10px 0px;">
-                    <p:commandButton value="${msg['es.gossan.core.generic.button.save']}" 
-                                    icon="ui-icon-check" 
-                                    onclick="PF('popupCheckColumnsDlg').hide()"
-                                    update=":panelResultadosClientes:listadoIncidencias, :popupColumns"
-                                    actionListener="#{searchIncidenciaBean.saveCheckItem}" />
-                </div>
-            </h:form>  
-    </p:dialog>
-      
+<ui:fragment xmlns="http://www.w3.org/1999/xhtml"
+             xmlns:ui="http://java.sun.com/jsf/facelets"
+             xmlns:f="http://java.sun.com/jsf/core"
+             xmlns:h="http://java.sun.com/jsf/html"
+             xmlns:c="http://java.sun.com/jsp/jstl/core"
+             xmlns:p="http://primefaces.org/ui"
+             xmlns:sec="http://www.springframework.org/security/tags">
+	<p:dialog id="gosPopupCheckColumns"
+	          header="${msg['es.gossan.gosbilling.sp.incidencias.popup.check.title']}"
+	          widgetVar="popupCheckColumnsDlg"
+	          modal="true"
+	          height="300"
+	          width="350"
+	          draggable="false"
+	          resizable="false"
+	          visible="#{searchIncidenciaBean.visibleCheckBoxs}">
+		<h:form id="fcheckBoxPopup">
+			<p:panelGrid style="width: 100%;">
+				<p:row>
+					<p:column styleClass="width_max_150">
+						<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.cliente']}"/>
+					</p:column>
+					<p:column>
+						<p:selectBooleanCheckbox value="#{searchIncidenciaBean.colCli}"/>
+					</p:column>
+				</p:row>
+				<p:row>
+					<p:column styleClass="width_max_150">
+						<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.direccion']}"/>
+					</p:column>
+					<p:column>
+						<p:selectBooleanCheckbox value="#{searchIncidenciaBean.colDir}"/>
+					</p:column>
+				</p:row>
+				<p:row>
+					<p:column styleClass="width_max_150">
+						<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.abonado']}"/>
+					</p:column>
+					<p:column>
+						<p:selectBooleanCheckbox value="#{searchIncidenciaBean.colAb}"/>
+					</p:column>
+				</p:row>
+				<p:row>
+					<p:column styleClass="width_max_150">
+						<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.incidencia']}"/>
+					</p:column>
+					<p:column>
+						<p:selectBooleanCheckbox value="#{searchIncidenciaBean.colInc}"/>
+					</p:column>
+				</p:row>
+				<p:row>
+					<p:column styleClass="width_max_150">
+						<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.estado']}"/>
+					</p:column>
+					<p:column>
+						<p:selectBooleanCheckbox value="#{searchIncidenciaBean.colEst}"/>
+					</p:column>
+				</p:row>
+				<p:row>
+					<p:column styleClass="width_max_150">
+						<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.trabajo']}"/>
+					</p:column>
+					<p:column>
+						<p:selectBooleanCheckbox value="#{searchIncidenciaBean.colTrabajo}"/>
+					</p:column>
+				</p:row>
+				<p:row>
+					<p:column styleClass="width_max_150">
+						<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.fecha_cita']}"/>
+					</p:column>
+					<p:column>
+						<p:selectBooleanCheckbox value="#{searchIncidenciaBean.colCita}"/>
+					</p:column>
+				</p:row>
+				<p:row>
+					<p:column styleClass="width_max_150">
+						<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.hora_cita']}"/>
+					</p:column>
+					<p:column>
+						<p:selectBooleanCheckbox value="#{searchIncidenciaBean.colHoraCita}"/>
+					</p:column>
+				</p:row>
+				<p:row>
+					<p:column styleClass="width_max_150">
+						<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.fecha']}"/>
+					</p:column>
+					<p:column>
+						<p:selectBooleanCheckbox value="#{searchIncidenciaBean.colFec}"/>
+					</p:column>
+				</p:row>
+				<p:row>
+					<p:column styleClass="width_max_150">
+						<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.asiganciones']}"/>
+					</p:column>
+					<p:column>
+						<p:selectBooleanCheckbox value="#{searchIncidenciaBean.colAsig}"/>
+					</p:column>
+				</p:row>
+				<p:row>
+					<p:column styleClass="width_max_150">
+						<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.localidad']}"/>
+					</p:column>
+					<p:column>
+						<p:selectBooleanCheckbox value="#{searchIncidenciaBean.colLocalidad}"/>
+					</p:column>
+				</p:row>
+				<p:row>
+					<p:column styleClass="width_max_150">
+						<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.usuario_creacion']}"/>
+					</p:column>
+					<p:column>
+						<p:selectBooleanCheckbox value="#{searchIncidenciaBean.colUsuarioCreacion}"/>
+					</p:column>
+				</p:row>
+				<p:row>
+					<p:column styleClass="width_max_150">
+						<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.usuario_ultima_modificacion']}"/>
+					</p:column>
+					<p:column>
+						<p:selectBooleanCheckbox value="#{searchIncidenciaBean.colUsuarioUltimaModificacion}"/>
+					</p:column>
+				</p:row>
+				<p:row>
+					<p:column styleClass="width_max_150">
+						<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.descripcion']}"/>
+					</p:column>
+					<p:column>
+						<p:selectBooleanCheckbox value="#{searchIncidenciaBean.colDescripcion}"/>
+					</p:column>
+				</p:row>
+				<p:row>
+					<p:column styleClass="width_max_150">
+						<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.accion_correctiva']}"/>
+					</p:column>
+					<p:column>
+						<p:selectBooleanCheckbox value="#{searchIncidenciaBean.colAccionCorrectiva}"/>
+					</p:column>
+				</p:row>
+				<p:row>
+					<p:column styleClass="width_max_150">
+						<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.prioridad']}"/>
+					</p:column>
+					<p:column>
+						<p:selectBooleanCheckbox value="#{searchIncidenciaBean.colPrioridad}"/>
+					</p:column>
+				</p:row>
+			</p:panelGrid>
+			<div style="margin: 10px 0px 10px 0px;">
+				<p:commandButton value="${msg['es.gossan.core.generic.button.save']}"
+				                 icon="ui-icon-check"
+				                 onclick="PF('popupCheckColumnsDlg').hide()"
+				                 update=":panelResultadosClientes:listadoIncidencias, :popupColumns"
+				                 actionListener="#{searchIncidenciaBean.saveCheckItem}"/>
+			</div>
+		</h:form>
+	</p:dialog>
 </ui:fragment>

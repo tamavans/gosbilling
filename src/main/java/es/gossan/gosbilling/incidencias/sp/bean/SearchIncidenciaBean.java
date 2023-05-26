@@ -147,6 +147,7 @@ public class SearchIncidenciaBean extends BasicBean {
     private boolean colUsuarioUltimaModificacion = false;
     private boolean colDescripcion = false;
     private boolean colAccionCorrectiva = false;
+    private boolean colPrioridad = false;
 
     private boolean visibleCheckBoxs = false;
 
@@ -202,26 +203,29 @@ public class SearchIncidenciaBean extends BasicBean {
                 String[] values = StringUtils.split(cookie, ",");
                 if (values != null) {
                     if (values.length >= 13) {
-                        colCli = StringUtils.equals(values[0], "1") ? true : false;
-                        colDir = StringUtils.equals(values[1], "1") ? true : false;
-                        colAb = StringUtils.equals(values[2], "1") ? true : false;
-                        colInc = StringUtils.equals(values[3], "1") ? true : false;
-                        colEst = StringUtils.equals(values[4], "1") ? true : false;
-                        colCita = StringUtils.equals(values[5], "1") ? true : false;
-                        colFec = StringUtils.equals(values[6], "1") ? true : false;
-                        colAsig = StringUtils.equals(values[7], "1") ? true : false;
-                        colTrabajo = StringUtils.equals(values[8], "1") ? true : false;
-                        colLocalidad = StringUtils.equals(values[9], "1") ? true : false;
-                        colUsuarioCreacion = StringUtils.equals(values[10], "1") ? true : false;
-                        colUsuarioUltimaModificacion = StringUtils.equals(values[11], "1") ? true : false;
-                        colHoraCita = StringUtils.equals(values[12], "1") ? true : false;
+                        colCli = StringUtils.equals(values[0], "1");
+                        colDir = StringUtils.equals(values[1], "1");
+                        colAb = StringUtils.equals(values[2], "1");
+                        colInc = StringUtils.equals(values[3], "1");
+                        colEst = StringUtils.equals(values[4], "1");
+                        colCita = StringUtils.equals(values[5], "1");
+                        colFec = StringUtils.equals(values[6], "1");
+                        colAsig = StringUtils.equals(values[7], "1");
+                        colTrabajo = StringUtils.equals(values[8], "1");
+                        colLocalidad = StringUtils.equals(values[9], "1");
+                        colUsuarioCreacion = StringUtils.equals(values[10], "1");
+                        colUsuarioUltimaModificacion = StringUtils.equals(values[11], "1");
+                        colHoraCita = StringUtils.equals(values[12], "1");
                     }
 
                     if (values.length >= 14)
-                        colDescripcion = StringUtils.equals(values[13], "1") ? true : false;
+                        colDescripcion = StringUtils.equals(values[13], "1");
 
                     if (values.length >= 15)
-                        colAccionCorrectiva = StringUtils.equals(values[14], "1") ? true : false;
+                        colAccionCorrectiva = StringUtils.equals(values[14], "1");
+
+                    if (values.length >= 16)
+                        colPrioridad = StringUtils.equals(values[15], "1");
                 }
             }
         } catch (BusinessException e) {
@@ -676,7 +680,8 @@ public class SearchIncidenciaBean extends BasicBean {
         sbuild.append(colUsuarioUltimaModificacion ? "1" : "0").append(",");
         sbuild.append(colHoraCita ? "1" : "0").append(",");
         sbuild.append(colDescripcion ? "1" : "0").append(",");
-        sbuild.append(colAccionCorrectiva ? "1" : "0");
+        sbuild.append(colAccionCorrectiva ? "1" : "0").append(",");
+        sbuild.append(colPrioridad ? "1" : "0");
 
         JSFUtils.instance.setCookie(INCIDENCIA_COOKIE, sbuild.toString());
     }
@@ -1377,6 +1382,14 @@ public class SearchIncidenciaBean extends BasicBean {
 
     public void setFiltroVariosEstados(Long[] filtroVariosEstados) {
         this.filtroVariosEstados = filtroVariosEstados;
+    }
+
+    public boolean isColPrioridad() {
+        return colPrioridad;
+    }
+
+    public void setColPrioridad(boolean colPrioridad) {
+        this.colPrioridad = colPrioridad;
     }
 
 }
