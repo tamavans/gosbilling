@@ -1681,7 +1681,8 @@
         <property name="masmovilExternalClientConnector" ref="masmovilExternalClientConnector" />
     </bean>
     
-    <bean id="genDebitoB2BrouterBusiness" class="es.gossan.gosbilling.facturae.business.GenDebitoB2BrouterBusiness" scope="prototype" init-method="init"> 
+    <bean id="genDebitoB2BrouterBusiness" class="es.gossan.gosbilling.facturae.business.GenDebitoB2BrouterBusiness" scope="prototype" init-method="init">
+        <property name="paramGSBusiness"				ref="paramGSBusiness" /> 
         <property name="clienteCCBusiness"				ref="clienteCCBusiness" />
         <property name="clienteAtributoCCBusiness"		ref="clienteAtributoCCBusiness" />
         <property name="direccionClienteCCBusiness"		ref="direccionClienteCCBusiness" />

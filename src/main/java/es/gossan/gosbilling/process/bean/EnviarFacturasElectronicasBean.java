@@ -86,12 +86,19 @@ public class EnviarFacturasElectronicasBean extends BasicBean {
 
     public void send() {
         try {
+            if (listCarteraSelected == null || listCarteraSelected.length <= 0) {
+                throw new RuleException("Seleccione al menos una factura antes de solicitar el envío.");
+            }
+
             activeShippingProcess = true;
             genDebitoB2BrouterBusiness.send(Arrays.asList(listCarteraSelected));
+            listCartera = null;
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null,
                     new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
+        } catch (RuleException e) {
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
         }
     }
 

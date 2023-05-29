@@ -181,7 +181,7 @@
 				<p:poll interval="3"
 				        widgetVar="myPoll"
 				        update=":mainForm:containerFilters, :mainForm:containerCartera, :mainForm:containerProgress, :mainForm:containerIndidences"
-				        autoStart="true"
+				        autoStart="#{enviarFacturasElectronicasBean.isSending()}"
 				        stop="#{!enviarFacturasElectronicasBean.isSending()}"/>
 			</h:form>
 		</div>

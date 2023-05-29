@@ -15,7 +15,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import com.squareup.okhttp.logging.HttpLoggingInterceptor;
 import com.squareup.okhttp.logging.HttpLoggingInterceptor.Level;
 
-import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.dto.GosUser;
@@ -38,11 +37,14 @@ import es.gossan.gosbilling.facturas.bi.business.IFacturaConceptoBIBusiness;
 import es.gossan.gosbilling.facturas.bi.dto.FacturaBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.FacturaConceptoBIDTO;
 import es.gossan.gosbilling.param.cc.business.Constantes;
+import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
+import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
+import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 import es.gossan.it.b2brouter.client.api.ClientsApi;
 import es.gossan.it.b2brouter.client.api.InvoicesApi;
 import es.gossan.it.b2brouter.client.model.ClientDTO;
+import es.gossan.it.b2brouter.client.model.CreateClientDTO;
 import es.gossan.it.b2brouter.client.model.CreateIssuedInvoiceRequestDTO;
-import es.gossan.it.b2brouter.client.model.DocumentTypeCodeEnum;
 import es.gossan.it.b2brouter.client.model.InvoiceDTO;
 import es.gossan.it.b2brouter.client.model.InvoiceLineAttributeDTO;
 import es.gossan.it.b2brouter.client.model.PaymentMethodEnum;
@@ -51,6 +53,10 @@ import es.gossan.it.b2brouter.client.model.TaxesAttributesDTO;
 import es.gossan.it.rest.client.ApiException;
 
 public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
+
+    private static final int DELAY_DEFAULT = 100;
+
+    private static final String FALTA_PARAMETRO = "Falta parámetro %s";
 
     private static final String KEY_APPLICATION_LIST_GET_DEBITO_LOG = "listGetDebitoLog";
     private static final String KEY_APPLICATION_PERCENTAGE_SENT = "percentageSent";
@@ -63,6 +69,7 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
     private static final String CURRENCY_EUR = "EUR";
     private static final String COUNTRY_ES = "es";
 
+    private IParamGSBusiness paramGSBusiness;
     private IClienteCCBusiness clienteCCBusiness;
     private IClienteAtributoCCBusiness clienteAtributoCCBusiness;
     private IDireccionClienteCCBusiness direccionClienteCCBusiness;
@@ -75,97 +82,147 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
 
     private String project;
     private boolean sendAfterImport;
-    private int delay = 100; // ms
+    private int delay;
+    private boolean active;
 
     private String applicationMapPreKey;
 
     private Map<String, Object> applicationMap;
     private Authentication authentication;
 
-    public void init() {
-        /*
-         * Neceistamos almacenar la autentificación para establecerla al contexto de ejecución del hilo para que esté disponible en los business
-         */
-        authentication = SecurityContextHolder.getContext().getAuthentication();
+    public void init() throws BusinessException {
+        String basePath = null;
+        String api = null;
 
-        applicationMap = FacesContext.getCurrentInstance().getExternalContext().getApplicationMap();
+        active = true;
 
-        GosUser user = JSFUtils.instance.getUser();
+        ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.B2BROUTER_BASE_PATH);
 
-        applicationMapPreKey = GenDebitoB2BrouterBusiness.class.getName() + "." + user.getSessionProfile() + ".";
+        if (param == null || StringUtils.isBlank(param.getValor())) {
+            logger.warn(String.format(FALTA_PARAMETRO, FinalParamGSEnum.B2BROUTER_BASE_PATH));
+            active = false;
+        } else {
+            basePath = param.getValor();
+        }
 
-        String basePath = "https://app-staging.b2brouter.net";
-        String api = "f539c8e3694235b17b3003cbe28d66c512d390f3";
+        param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.B2BROUTER_API_KEY);
 
-        project = "gossan-information-technologie";
-        sendAfterImport = false;
+        if (param == null || StringUtils.isBlank(param.getValor())) {
+            logger.warn(String.format(FALTA_PARAMETRO, FinalParamGSEnum.B2BROUTER_API_KEY));
+            active = false;
+        } else {
+            api = param.getValor();
+        }
 
-        HttpLoggingInterceptor httpLoggingInterceptor = new HttpLoggingInterceptor(new HttpLoggingInterceptor.Logger() {
+        param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.B2BROUTER_PROJECT);
 
-            @Override
-            public void log(String message) {
-                if (logger.isInfoEnabled())
-                    logger.info(message);
+        if (param == null || StringUtils.isBlank(param.getValor())) {
+            logger.warn(String.format(FALTA_PARAMETRO, FinalParamGSEnum.B2BROUTER_PROJECT));
+            active = false;
+        } else {
+            project = param.getValor();
+        }
+
+        param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.B2BROUTER_SEND_AFTER_IMPORT);
+
+        if (param == null || StringUtils.isBlank(param.getValor())) {
+            logger.warn(String.format(FALTA_PARAMETRO, FinalParamGSEnum.B2BROUTER_SEND_AFTER_IMPORT));
+            active = false;
+        } else {
+            sendAfterImport = param.getValor().equals("1");
+        }
+
+        if (active) {
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.B2BROUTER_DELAY);
+
+            if (param == null || StringUtils.isBlank(param.getValor())) {
+                delay = DELAY_DEFAULT;
+            } else {
+                delay = Integer.parseInt(param.getValor());
             }
-        });
-        httpLoggingInterceptor.setLevel(Level.BODY);
 
-        invoicesApi = new InvoicesApi();
-        invoicesApi.getApiClient().setBasePath(basePath);
-        invoicesApi.getApiClient().setApiKeyPrefix(api);
-        invoicesApi.getApiClient().setUserAgent(USER_AGENT);
-        invoicesApi.getApiClient().setLoggingInterceptor(httpLoggingInterceptor);
-        invoicesApi.getApiClient().setDebugging(true);
+            /*
+             * Neceistamos almacenar la autentificación para establecerla al contexto de ejecución del hilo para que esté disponible en los business
+             */
+            authentication = SecurityContextHolder.getContext().getAuthentication();
 
-        clientsApi = new ClientsApi();
-        clientsApi.getApiClient().setBasePath(basePath);
-        invoicesApi.getApiClient().setApiKeyPrefix(api);
-        clientsApi.getApiClient().setUserAgent(USER_AGENT);
-        clientsApi.getApiClient().setLoggingInterceptor(httpLoggingInterceptor);
-        clientsApi.getApiClient().setDebugging(true);
+            applicationMap = FacesContext.getCurrentInstance().getExternalContext().getApplicationMap();
+
+            GosUser user = JSFUtils.instance.getUser();
+
+            applicationMapPreKey = GenDebitoB2BrouterBusiness.class.getName() + "." + user.getSessionProfile() + ".";
+
+            HttpLoggingInterceptor httpLoggingInterceptor = new HttpLoggingInterceptor(new HttpLoggingInterceptor.Logger() {
+
+                @Override
+                public void log(String message) {
+                    if (logger.isInfoEnabled())
+                        logger.info(message);
+                }
+            });
+            httpLoggingInterceptor.setLevel(Level.BODY);
+
+            invoicesApi = new InvoicesApi();
+            invoicesApi.getApiClient().setBasePath(basePath);
+            invoicesApi.getApiClient().setApiKey(api);
+            invoicesApi.getApiClient().setUserAgent(USER_AGENT);
+            invoicesApi.getApiClient().setLoggingInterceptor(httpLoggingInterceptor);
+            invoicesApi.getApiClient().setDebugging(true);
+
+            clientsApi = new ClientsApi();
+            clientsApi.getApiClient().setBasePath(basePath);
+            clientsApi.getApiClient().setApiKey(api);
+            clientsApi.getApiClient().setUserAgent(USER_AGENT);
+            clientsApi.getApiClient().setLoggingInterceptor(httpLoggingInterceptor);
+            clientsApi.getApiClient().setDebugging(true);
+        }
     }
 
     @Override
-    public void send(List<CarteraCODTO> listCartera) throws BusinessException {
-        if (!isSending()) {
-
-            setSending(true);
-            setStopShipping(false);
-            setPercentageSent(0f);
-
-            new Thread(new Runnable() {
-
-                @Override
-                public void run() {
-                    try {
-                        SecurityContextHolder.getContext().setAuthentication(authentication);
-
-                        List<GetDebitoLogDTO> listGetDebitoLog = new ArrayList<>();
-                        setListGetDebitoLog(listGetDebitoLog);
-
-                        for (int keyLoop = 0; keyLoop < listCartera.size(); keyLoop++) {
-                            if (isStopShipping()) {
-                                break;
-                            }
-
-                            Thread.sleep(delay);
-
-                            send(listCartera.get(keyLoop), listGetDebitoLog);
-
-                            setPercentageSent(keyLoop * 100f / listCartera.size());
-                        }
-                    } catch (InterruptedException e) {
-                        logger.error(e.getMessage(), e);
-                        Thread.currentThread().interrupt();
-                    } finally {
-                        setSending(false);
-                        setStopShipping(false);
-                    }
-                }
-            }).start();
-        } else {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Proceso en ejecución");
+    public void send(List<CarteraCODTO> listCartera) throws BusinessException, RuleException {
+        if (!active) {
+            throw new RuleException("Funcionalidad no activa, contacte con soporte Gossan.");
         }
+
+        if (isSending()) {
+            throw new RuleException("Proceso en ejecución.");
+        }
+
+        setSending(true);
+        setStopShipping(false);
+        setPercentageSent(0f);
+
+        new Thread(new Runnable() {
+
+            @Override
+            public void run() {
+                try {
+                    SecurityContextHolder.getContext().setAuthentication(authentication);
+
+                    List<GetDebitoLogDTO> listGetDebitoLog = new ArrayList<>();
+                    setListGetDebitoLog(listGetDebitoLog);
+
+                    for (int keyLoop = 0; keyLoop < listCartera.size(); keyLoop++) {
+                        if (isStopShipping()) {
+                            break;
+                        }
+
+                        Thread.sleep(delay);
+
+                        send(listCartera.get(keyLoop), listGetDebitoLog);
+
+                        setPercentageSent((keyLoop + 1) * 100f / listCartera.size());
+                    }
+                } catch (InterruptedException e) {
+                    logger.error(e.getMessage(), e);
+                    Thread.currentThread().interrupt();
+                } finally {
+                    setSending(false);
+                    setStopShipping(false);
+                }
+            }
+        }).start();
+
     }
 
     private void setSending(boolean sending) {
@@ -174,6 +231,7 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
         }
     }
 
+    @Override
     public boolean isSending() {
         synchronized (GenDebitoB2BrouterBusiness.class) {
             if (applicationMap.get(applicationMapPreKey + KEY_APPLICATION_SENDING) == null) {
@@ -184,6 +242,7 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
         }
     }
 
+    @Override
     public void stopShipping() {
         synchronized (GenDebitoB2BrouterBusiness.class) {
             applicationMap.put(applicationMapPreKey + KEY_APPLICATION_STOP_SHIPPING, true);
@@ -196,6 +255,7 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
         }
     }
 
+    @Override
     public boolean isStopShipping() {
         if (applicationMap.get(applicationMapPreKey + KEY_APPLICATION_STOP_SHIPPING) == null) {
             return false;
@@ -204,6 +264,7 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
         return (boolean) applicationMap.get(applicationMapPreKey + KEY_APPLICATION_STOP_SHIPPING);
     }
 
+    @Override
     public float getPercentageSent() {
         synchronized (GenDebitoB2BrouterBusiness.class) {
             if (applicationMap.get(applicationMapPreKey + KEY_APPLICATION_PERCENTAGE_SENT) == null) {
@@ -220,6 +281,7 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
         }
     }
 
+    @Override
     @SuppressWarnings("unchecked")
     public List<GetDebitoLogDTO> getListGetDebitoLog() {
         synchronized (GenDebitoB2BrouterBusiness.class) {
@@ -283,16 +345,20 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
 
             // Si es nulo doy de alta el cliente antes de crear la factura
             if (clientB2Brouter == null) {
-                clientB2Brouter = new ClientDTO();
-                clientB2Brouter
-                        .setName(StringUtils.join(clienteGossan.getTxtNombre(), clienteGossan.getTxtApellido(), clienteGossan.getTxtLastApellido()));
-                clientB2Brouter.setPostalcode(listDireccionCliente.get(0).getDireccion().getCodPostal());
-                clientB2Brouter.setCountry(COUNTRY_ES);
-                clientB2Brouter.setCurrency(CURRENCY_EUR);
-                clientB2Brouter.setDocumentTypeCode(DocumentTypeCodeEnum.FACTURAE_3_2_2);
-                clientB2Brouter.setIntegrationCode(clienteGossan.getId().toString());
+                CreateClientDTO createClient = new CreateClientDTO();
+                createClient.setClient(new ClientDTO());
 
-                clientB2Brouter = clientsApi.createClientJson(clientB2Brouter, project);
+                createClient.getClient()
+                        .setName(StringUtils.join(clienteGossan.getTxtNombre(), clienteGossan.getTxtApellido(), clienteGossan.getTxtLastApellido()));
+                createClient.getClient().setTaxcode(clienteGossan.getTxtIndfiscal());
+                createClient.getClient().setPostalcode(listDireccionCliente.get(0).getDireccion().getCodPostal());
+                createClient.getClient().setCountry(COUNTRY_ES);
+                createClient.getClient().setCurrency(CURRENCY_EUR);
+                createClient.getClient().setIntegrationCode(clienteGossan.getId().toString());
+
+                createClient = clientsApi.createClientJson(createClient, project);
+
+                clientB2Brouter = createClient.getClient();
             }
 
             CreateIssuedInvoiceRequestDTO createIssuedInvoiceRequest = new CreateIssuedInvoiceRequestDTO();
@@ -343,7 +409,8 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
                 for (ClientDTO clientLoop : responseListClients.getClients()) {
                     totalProcesados++;
 
-                    if (clientLoop.getIntegrationCode().equals(integrationCode) || StringUtils.containsIgnoreCase(clientLoop.getTaxcode(), taxcode)) {
+                    if (StringUtils.equals(clientLoop.getIntegrationCode(), integrationCode)
+                            || StringUtils.containsIgnoreCase(clientLoop.getTaxcode(), taxcode)) {
                         client = clientLoop;
                         break;
                     }
@@ -364,8 +431,7 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
         Map<Long, Double> mapLineasIva = new TreeMap<>();
         FacturaConceptoBIDTO facturaConcepto = new FacturaConceptoBIDTO();
         facturaConcepto.setFactura(new FacturaBIDTO(numFactInterno));
-        facturaConcepto.setListConceptos(new ArrayList<>());
-        facturaConcepto.getListConceptos().add(TipoConcepto.IMPUESTO.getValue());
+        facturaConcepto.setTipConcepto(TipoConcepto.IMPUESTO.getValue());
         List<FacturaConceptoBIDTO> listFacturaConcepto = facturaConceptoBIBusiness.find(facturaConcepto);
 
         if (listFacturaConcepto != null) {
@@ -385,9 +451,6 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
 
         FacturaConceptoBIDTO facturaConcepto = new FacturaConceptoBIDTO();
         facturaConcepto.setFactura(new FacturaBIDTO(numFactInterno));
-        facturaConcepto.setListConceptos(new ArrayList<>());
-        facturaConcepto.getListConceptos().add(TipoConcepto.CARGOS.getValue());
-        facturaConcepto.getListConceptos().add(TipoConcepto.DESCUENTO.getValue());
         List<FacturaConceptoBIDTO> listFacturaConcepto = facturaConceptoBIBusiness.find(facturaConcepto);
 
         Map<Long, Double> mapIndOrdenIva = mapIndOrdenIva(numFactInterno);
@@ -424,7 +487,7 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
                     }
 
                     listInvoiceLineAttribute.add(invoiceLineAttribute);
-                } else {
+                } else if (facturaConceptoLoop.getTipConcepto().equals(TipoConcepto.DESCUENTO.getValue())) {
                     InvoiceLineAttributeDTO invoiceLineAttribute = new InvoiceLineAttributeDTO();
 
                     invoiceLineAttribute.setDescription(facturaConceptoLoop.getDesConcepto());
@@ -476,5 +539,14 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
 
     public void setFormaPagoCOBusiness(IFormaPagoCOBusiness formaPagoCOBusiness) {
         this.formaPagoCOBusiness = formaPagoCOBusiness;
+    }
+
+    public void setParamGSBusiness(IParamGSBusiness paramGSBusiness) {
+        this.paramGSBusiness = paramGSBusiness;
+    }
+
+    @Override
+    public boolean isActive() {
+        return active;
     }
 }
