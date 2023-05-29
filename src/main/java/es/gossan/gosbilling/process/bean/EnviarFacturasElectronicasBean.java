@@ -43,7 +43,7 @@ public class EnviarFacturasElectronicasBean extends BasicBean {
         try {
             cargarListFormaPago();
 
-            activeShippingProcess = genDebitoB2BrouterBusiness.isSending();
+            activeShippingProcess = genDebitoB2BrouterBusiness.isSending() || !genDebitoB2BrouterBusiness.getListGetDebitoLog().isEmpty();
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null,
@@ -82,6 +82,7 @@ public class EnviarFacturasElectronicasBean extends BasicBean {
 
     public void restoreShipping() {
         activeShippingProcess = false;
+        genDebitoB2BrouterBusiness.getListGetDebitoLog().clear();
     }
 
     public void send() {
