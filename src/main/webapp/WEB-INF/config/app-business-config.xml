@@ -1689,6 +1689,8 @@
         <property name="facturaBIBusiness"				ref="facturaBIBusiness" />
         <property name="facturaConceptoBIBusiness"		ref="facturaConceptoBIBusiness" />
         <property name="formaPagoCOBusiness"			ref="formaPagoCOBusiness" />
+        <property name="remesaCOBusiness"				ref="remesaCOBusiness" />
+        <property name="collectionCOBusiness"			ref="collectionCOBusiness" />
     </bean>
     
     <!-- mail -->

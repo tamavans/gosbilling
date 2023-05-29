@@ -1,6 +1,8 @@
 package es.gossan.gosbilling.facturae.business;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -17,7 +19,6 @@ import com.squareup.okhttp.logging.HttpLoggingInterceptor.Level;
 
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
-import es.gossan.core.dto.GosUser;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.gosbilling.clientes.cc.business.IClienteAtributoCCBusiness;
 import es.gossan.gosbilling.clientes.cc.business.IClienteCCBusiness;
@@ -27,7 +28,12 @@ import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
 import es.gossan.gosbilling.clientes.cc.dto.DireccionClienteCCDTO;
 import es.gossan.gosbilling.co.business.IFormaPagoCOBusiness;
 import es.gossan.gosbilling.co.dto.FormaPagoCODTO;
+import es.gossan.gosbilling.cobros.co.business.ICollectionCOBusiness;
+import es.gossan.gosbilling.cobros.co.business.IRemesaCOBusiness;
 import es.gossan.gosbilling.cobros.co.dto.CarteraCODTO;
+import es.gossan.gosbilling.cobros.co.dto.CodigoProcesoPagoEnum;
+import es.gossan.gosbilling.cobros.co.dto.CollectionsCODTO;
+import es.gossan.gosbilling.cobros.co.dto.RemesaCODTO;
 import es.gossan.gosbilling.direccion.cc.constantes.TipoDireccionEnum;
 import es.gossan.gosbilling.direccion.cc.dto.DireccionCCDTO;
 import es.gossan.gosbilling.direccion.cc.dto.TipoDireccionCCDTO;
@@ -54,6 +60,8 @@ import es.gossan.it.rest.client.ApiException;
 
 public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
 
+    private static final String B2_BROUTER = "B2Brouter";
+
     private static final int DELAY_DEFAULT = 100;
 
     private static final String FALTA_PARAMETRO = "Falta parámetro %s";
@@ -76,6 +84,8 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
     private IFacturaBIBusiness facturaBIBusiness;
     private IFacturaConceptoBIBusiness facturaConceptoBIBusiness;
     private IFormaPagoCOBusiness formaPagoCOBusiness;
+    private IRemesaCOBusiness remesaCOBusiness;
+    private ICollectionCOBusiness collectionCOBusiness;
 
     private ClientsApi clientsApi;
     private InvoicesApi invoicesApi;
@@ -148,9 +158,7 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
 
             applicationMap = FacesContext.getCurrentInstance().getExternalContext().getApplicationMap();
 
-            GosUser user = JSFUtils.instance.getUser();
-
-            applicationMapPreKey = GenDebitoB2BrouterBusiness.class.getName() + "." + user.getSessionProfile() + ".";
+            applicationMapPreKey = GenDebitoB2BrouterBusiness.class.getName() + "." + JSFUtils.instance.getUser().getSessionProfile() + ".";
 
             HttpLoggingInterceptor httpLoggingInterceptor = new HttpLoggingInterceptor(new HttpLoggingInterceptor.Logger() {
 
@@ -188,6 +196,12 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
             throw new RuleException("Proceso en ejecución.");
         }
 
+        if (listCartera == null || listCartera.isEmpty()) {
+            throw new RuleException("Seleccione al menos una deuda antes de solicitar el envío.");
+        }
+
+        RemesaCODTO remesa = createRemesa();
+
         setSending(true);
         setStopShipping(false);
         setPercentageSent(0f);
@@ -209,7 +223,9 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
 
                         Thread.sleep(delay);
 
-                        send(listCartera.get(keyLoop), listGetDebitoLog);
+                        if (send(listCartera.get(keyLoop), listGetDebitoLog)) {
+                            pay(listCartera.get(keyLoop), remesa, listGetDebitoLog);
+                        }
 
                         setPercentageSent((keyLoop + 1) * 100f / listCartera.size());
                     }
@@ -222,7 +238,6 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
                 }
             }
         }).start();
-
     }
 
     private void setSending(boolean sending) {
@@ -299,7 +314,7 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
         }
     }
 
-    private void send(CarteraCODTO cartera, List<GetDebitoLogDTO> listGetDebitoLog) {
+    private boolean send(CarteraCODTO cartera, List<GetDebitoLogDTO> listGetDebitoLog) {
         try {
             ClienteCCDTO clienteGossan = clienteCCBusiness.findById(new ClienteCCDTO(cartera.getCodCliente()));
 
@@ -379,6 +394,8 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
                     .setUnitatTramitadora(mapClienteAtributo.get(Constantes.ATRIBUTO_CODIGO_UNIDAD_TRAMITADORA).getValue());
 
             invoicesApi.createIssuedInvoiceJson(createIssuedInvoiceRequest, project);
+
+            return true;
         } catch (RuleException e) {
             listGetDebitoLog.add(new GetDebitoLogDTO(cartera.getFactura().getNumFactura(), e.getMessage()));
         } catch (ApiException e) {
@@ -386,6 +403,45 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
                     StringUtils.isNotBlank(e.getResponseBody()) ? e.getResponseBody() : e.getMessage()));
 
             logger.error(e.getMessage(), e);
+        } catch (Exception e) {
+            listGetDebitoLog.add(new GetDebitoLogDTO(cartera.getFactura().getNumFactura(), "Error interno, póngase en contacto con soporte Gossan"));
+
+            logger.error(e.getMessage(), e);
+        }
+
+        return false;
+    }
+
+    private RemesaCODTO createRemesa() throws BusinessException, RuleException {
+        RemesaCODTO remesa = new RemesaCODTO();
+        remesa.setFicheroRemesa(String.format(B2_BROUTER + "_%s", new SimpleDateFormat("yyyy_MM_dd_HH_mm_ss").format(new Date())));
+        remesa.setFecEnRemesa(new SimpleDateFormat("yyyyMMdd").format(new Date()));
+        remesa.setUsuario(JSFUtils.instance.getUser().getUsername());
+        remesaCOBusiness.create(remesa);
+        return remesa;
+    }
+
+    private void pay(CarteraCODTO cartera, RemesaCODTO remesa, List<GetDebitoLogDTO> listGetDebitoLog) {
+        try {
+            CollectionsCODTO collections = new CollectionsCODTO();
+            collections.setCodIntroCartera(cartera.getId());
+            collections.setImporte(cartera.getImpDebe());
+            collections.setCodRemesa(remesa.getId());
+            collections.setCodCliente(cartera.getCodCliente());
+            collections.setCodProceso(CodigoProcesoPagoEnum.PAGO_TRANSFERENCIA.getId());
+            collections.setCodFormaPago(cartera.getIndFormapago());
+            collections.setTxtFormaPago(cartera.getTxtNumformatopago());
+            collections.setNumfactinterno(cartera.getFactura().getId());
+            collections.setNumFact(cartera.getFactura().getNumFactura());
+            collections.setCodtipdocum(cartera.getTipDocum() != null ? cartera.getTipDocum().intValue() : null);
+            collections.setFecCargo(new Date());
+            collections.setFecIntro(new Date());
+            collections.setRealizaPago(3);
+            collections.setTxtObservaciones(B2_BROUTER);
+            collections.setUser(JSFUtils.instance.getUser().getUsername());
+            collectionCOBusiness.vfnPagos(collections, false);
+        } catch (RuleException e) {
+            listGetDebitoLog.add(new GetDebitoLogDTO(cartera.getFactura().getNumFactura(), e.getMessage()));
         } catch (Exception e) {
             listGetDebitoLog.add(new GetDebitoLogDTO(cartera.getFactura().getNumFactura(), "Error interno, póngase en contacto con soporte Gossan"));
 
@@ -548,5 +604,13 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
     @Override
     public boolean isActive() {
         return active;
+    }
+
+    public void setRemesaCOBusiness(IRemesaCOBusiness remesaCOBusiness) {
+        this.remesaCOBusiness = remesaCOBusiness;
+    }
+
+    public void setCollectionCOBusiness(ICollectionCOBusiness collectionCOBusiness) {
+        this.collectionCOBusiness = collectionCOBusiness;
     }
 }
