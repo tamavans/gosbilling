@@ -8,6 +8,9 @@ import java.util.Optional;
 import org.apache.log4j.LogManager;
 import org.apache.log4j.Logger;
 
+import com.squareup.okhttp.logging.HttpLoggingInterceptor;
+import com.squareup.okhttp.logging.HttpLoggingInterceptor.Level;
+
 import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
@@ -40,11 +43,28 @@ public class MasMovilCommunityBusiness implements IMasMovilCommunityBusiness {
     public void init() {
         try {
             if (masmovilCommunityConnector != null) {
-                queryUtilApi.getApiClient().setBasePath(masmovilCommunityConnector.urlContextService()).setDebugging(true)
-                        .setConnectTimeout(CONNECTION_TIMEOUT).setReadTimeout(CONNECTION_TIMEOUT);
 
-                cuentaApi.getApiClient().setBasePath(masmovilCommunityConnector.urlContextService()).setDebugging(true)
-                        .setConnectTimeout(CONNECTION_TIMEOUT).setReadTimeout(CONNECTION_TIMEOUT);
+                HttpLoggingInterceptor httpLoggingInterceptor = new HttpLoggingInterceptor(new HttpLoggingInterceptor.Logger() {
+
+                    @Override
+                    public void log(String message) {
+                        if (LOGGER.isInfoEnabled())
+                            LOGGER.info(message);
+                    }
+                });
+                httpLoggingInterceptor.setLevel(Level.BODY);
+
+                queryUtilApi.getApiClient().setBasePath(masmovilCommunityConnector.urlContextService());
+                queryUtilApi.getApiClient().setDebugging(true);
+                queryUtilApi.getApiClient().setConnectTimeout(CONNECTION_TIMEOUT);
+                queryUtilApi.getApiClient().setReadTimeout(CONNECTION_TIMEOUT);
+                queryUtilApi.getApiClient().setLoggingInterceptor(httpLoggingInterceptor);
+
+                cuentaApi.getApiClient().setBasePath(masmovilCommunityConnector.urlContextService());
+                cuentaApi.getApiClient().setDebugging(true);
+                cuentaApi.getApiClient().setConnectTimeout(CONNECTION_TIMEOUT);
+                cuentaApi.getApiClient().setReadTimeout(CONNECTION_TIMEOUT);
+                cuentaApi.getApiClient().setLoggingInterceptor(httpLoggingInterceptor);
             }
         } catch (Exception ex) {
             LOGGER.error(ex.getMessage(), ex);
