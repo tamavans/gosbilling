@@ -331,7 +331,9 @@ public enum GosPermisosEnum {
 
     PROC_DESHACER_REMESA("Deshacer la remesa", "COBROS"),
 
-    CARGOS_EN_TARJETA("Cargos en tarjeta", "CARGOS_EN_TARJETA"),
+    CARGOS_EN_TARJETA("Cargos en tarjeta", "COBROS"),
+
+    ENVIAR_FACTURAS_ELECTRONICAS("Enviar facturas electrónicas", "COBROS"),
 
     ASISTENTE_CALL_CENTER("Asistentes de Atención al cliente", "CALL_CENTER"),
 

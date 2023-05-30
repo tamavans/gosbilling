@@ -129,7 +129,10 @@ public class AccionesSistemaProcesos {
 
         DESHACER_PASO_A_COBROS("des_paso_cobros", "es.gossan.gosbilling.procesos.sistema.operaciones.facturacion.deshacer_paso_a_cobros"),
 
-        DESHACER_REMESA("des_remesa", "es.gossan.gosbilling.procesos.sistema.operaciones.cobros.deshacer_remesa");
+        DESHACER_REMESA("des_remesa", "es.gossan.gosbilling.procesos.sistema.operaciones.cobros.deshacer_remesa"),
+
+        ENVIAR_FACTURAS_ELECTRONICAS("enviar_facturas_electronicas",
+                "es.gossan.gosbilling.procesos.sistema.operaciones.cobros.enviar_facturas_electronicas");
 
         private String keyMessage;
         private String value; // Valor del parametro en bbdd. GSPARAM

@@ -221,6 +221,7 @@ public class StaticRed {
     // Procesos del sistema
     public static final String RECEPCION_CSB = "/user/general/recepcion-csb";
     public static final String CARGOS_EN_TARJETAS = "/user/general/cargos-en-tarjeta";
+    public static final String ENVIAR_FACTURAS_ELECTRONICAS = "/user/general/enviar-facturas-electronicas";
 
     // Call center
     public static final String CALL_CENTER_SELEC_ASISTENTE = "/user/callcenter/seleccionar-asistente";
