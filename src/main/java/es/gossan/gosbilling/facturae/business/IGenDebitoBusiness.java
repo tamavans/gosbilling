@@ -8,17 +8,33 @@ import es.gossan.gosbilling.cobros.co.dto.CarteraCODTO;
 
 public interface IGenDebitoBusiness {
 
+    /**
+     * Envío asíncrono de un listado de deudas.
+     */
     void send(List<CarteraCODTO> listCartera) throws BusinessException, RuleException;
 
+    /**
+     * @return Verdadero si está en ejecución el proceso de envío.
+     */
     boolean isSending();
 
+    /**
+     * Detiene el proceso de envío.
+     */
     void stopShipping();
 
-    boolean isStopShipping();
-
+    /**
+     * @return Porcentaje de envío del proceso.
+     */
     float getPercentageSent();
 
+    /**
+     * @return Lista de incidencias producidad durante el proceso de envío.
+     */
     List<GetDebitoLogDTO> getListGetDebitoLog();
 
+    /**
+     * @return Verdadero si está activa la funcionalidad de envío, en caso contrario Falso.
+     */
     boolean isActive();
 }

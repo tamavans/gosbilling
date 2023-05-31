@@ -488,6 +488,37 @@
          ORDER BY A.IND_FORMAPAGO,A.COD_CLIENTE,  A.NUM_FACTINTERNO
     </select>
     
+    <select id="enviarFacturasElectronicas" parameterType="CarteraCODTO" resultMap="carteraMapper">
+		<![CDATA[
+		SELECT COD_ABONADO,
+		       COD_CLIENTE,
+		       COD_CONCEPTO,
+		       COD_INCIDENCIA,
+		       COD_INTRO_CARTERA,
+		       FEC_ANTIGUEDAD,
+		       FEC_EFECTIVIDAD,
+		       FEC_GENERACION,
+		       FEC_PAGO,
+		       FEC_REQUERIDO,
+		       FEC_VENCIMIENTO,
+		       IMP_DEBE,
+		       IMP_HABER,
+		       IMP_SALDO,
+		       NUM_FACTINTERNO,
+		       NUM_FACTURA,
+		       TIP_DOCUM,
+		       IND_FORMAPAGO,
+		       TXT_NUMFORMATOPAGO,
+		       IND_REFINANCIACION,
+		       TXT_TITULAR
+		  FROM CO_CARTERA
+		 WHERE     IMP_DEBE > 0
+		       AND TRUNC (FEC_GENERACION) <= TRUNC (SYSDATE)
+		       AND IND_FORMAPAGO = #{indFormapago}
+		       AND TIP_DOCUM IN (2, 5)
+		]]>
+    </select>
+    
     <resultMap type="CarteraCODTO" id="carteraMapper">
         <id column="COD_INTRO_CARTERA" property="id" javaType="long"/>
         

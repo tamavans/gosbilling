@@ -1362,6 +1362,10 @@ public enum FinalParamGSEnum {
 
     B2BROUTER_PROJECT("B2BROUTER_PROJECT"),
 
+    B2BROUTER_TRANSPORT_TYPE_CODE("B2BROUTER_TRANSPORT_TYPE_CODE"),
+
+    B2BROUTER_DOCUMENT_TYPE_CODE("B2BROUTER_DOCUMENT_TYPE_CODE"),
+
     /**
      * Delay entre cada envío de factura, por defecto 100ms
      */

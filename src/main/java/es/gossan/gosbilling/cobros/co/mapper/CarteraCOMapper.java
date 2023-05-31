@@ -68,6 +68,8 @@ public interface CarteraCOMapper extends BaseMapperInterface<CarteraCODTO> {
 
     List<CarteraCODTO> remesaStripe(CarteraCODTO dto) throws SQLException, GossanMapperException;
 
+    List<CarteraCODTO> enviarFacturasElectronicas(CarteraCODTO dto) throws SQLException, GossanMapperException;
+
     /**
      * Actualiza la fecha de generación, sólo será obligatorio el id
      * 

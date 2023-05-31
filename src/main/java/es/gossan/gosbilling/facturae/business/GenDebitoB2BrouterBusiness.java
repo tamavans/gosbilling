@@ -50,12 +50,14 @@ import es.gossan.it.b2brouter.client.api.ClientsApi;
 import es.gossan.it.b2brouter.client.api.InvoicesApi;
 import es.gossan.it.b2brouter.client.model.ClientDTO;
 import es.gossan.it.b2brouter.client.model.CreateClientDTO;
-import es.gossan.it.b2brouter.client.model.CreateIssuedInvoiceRequestDTO;
+import es.gossan.it.b2brouter.client.model.CreateIssuedInvoiceDTO;
+import es.gossan.it.b2brouter.client.model.DocumentTypeCodeEnum;
 import es.gossan.it.b2brouter.client.model.InvoiceDTO;
 import es.gossan.it.b2brouter.client.model.InvoiceLineAttributeDTO;
 import es.gossan.it.b2brouter.client.model.PaymentMethodEnum;
 import es.gossan.it.b2brouter.client.model.ResponseListClientsDTO;
 import es.gossan.it.b2brouter.client.model.TaxesAttributesDTO;
+import es.gossan.it.b2brouter.client.model.TransportTypeCodeEnum;
 import es.gossan.it.rest.client.ApiException;
 
 public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
@@ -65,6 +67,7 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
     private static final int DELAY_DEFAULT = 100;
 
     private static final String FALTA_PARAMETRO = "Falta parámetro %s";
+    private static final String VALOR_NO_VALIDO_PARA_EL_PARAMETRO = "Valor \"%s\" no válido para el parámetro %s";
 
     private static final String KEY_APPLICATION_LIST_GET_DEBITO_LOG = "listGetDebitoLog";
     private static final String KEY_APPLICATION_PERCENTAGE_SENT = "percentageSent";
@@ -94,6 +97,8 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
     private boolean sendAfterImport;
     private int delay;
     private boolean active;
+    private TransportTypeCodeEnum transportTypeCode;
+    private DocumentTypeCodeEnum documentTypeCode;
 
     private String applicationMapPreKey;
 
@@ -133,22 +138,45 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
             project = param.getValor();
         }
 
-        param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.B2BROUTER_SEND_AFTER_IMPORT);
-
-        if (param == null || StringUtils.isBlank(param.getValor())) {
-            logger.warn(String.format(FALTA_PARAMETRO, FinalParamGSEnum.B2BROUTER_SEND_AFTER_IMPORT));
-            active = false;
-        } else {
-            sendAfterImport = param.getValor().equals("1");
-        }
-
         if (active) {
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.B2BROUTER_SEND_AFTER_IMPORT);
+
+            if (param == null || StringUtils.isBlank(param.getValor())) {
+                sendAfterImport = false;
+            } else {
+                sendAfterImport = param.getValor().equals("1");
+            }
+
             param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.B2BROUTER_DELAY);
 
             if (param == null || StringUtils.isBlank(param.getValor())) {
                 delay = DELAY_DEFAULT;
             } else {
                 delay = Integer.parseInt(param.getValor());
+            }
+
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.B2BROUTER_TRANSPORT_TYPE_CODE);
+
+            if (param == null || StringUtils.isBlank(param.getValor())) {
+                transportTypeCode = TransportTypeCodeEnum.FACE;
+            } else {
+                transportTypeCode = TransportTypeCodeEnum.fromValue(param.getValor());
+
+                if (transportTypeCode == null) {
+                    logger.warn(String.format(VALOR_NO_VALIDO_PARA_EL_PARAMETRO, param.getValor(), FinalParamGSEnum.B2BROUTER_DOCUMENT_TYPE_CODE));
+                }
+            }
+
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.B2BROUTER_DOCUMENT_TYPE_CODE);
+
+            if (param == null || StringUtils.isBlank(param.getValor())) {
+                documentTypeCode = DocumentTypeCodeEnum.FACTURAE_3_2;
+            } else {
+                documentTypeCode = DocumentTypeCodeEnum.fromValue(param.getValor());
+
+                if (documentTypeCode == null) {
+                    logger.warn(String.format(VALOR_NO_VALIDO_PARA_EL_PARAMETRO, param.getValor(), FinalParamGSEnum.B2BROUTER_DOCUMENT_TYPE_CODE));
+                }
             }
 
             /*
@@ -223,8 +251,10 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
 
                         Thread.sleep(delay);
 
-                        if (send(listCartera.get(keyLoop), listGetDebitoLog)) {
-                            pay(listCartera.get(keyLoop), remesa, listGetDebitoLog);
+                        InvoiceDTO invoice = send(listCartera.get(keyLoop), listGetDebitoLog);
+
+                        if (invoice != null) {
+                            pay(listCartera.get(keyLoop), remesa, invoice, listGetDebitoLog);
                         }
 
                         setPercentageSent((keyLoop + 1) * 100f / listCartera.size());
@@ -270,8 +300,7 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
         }
     }
 
-    @Override
-    public boolean isStopShipping() {
+    private boolean isStopShipping() {
         if (applicationMap.get(applicationMapPreKey + KEY_APPLICATION_STOP_SHIPPING) == null) {
             return false;
         }
@@ -314,7 +343,12 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
         }
     }
 
-    private boolean send(CarteraCODTO cartera, List<GetDebitoLogDTO> listGetDebitoLog) {
+    /**
+     * Envía una factura a B2Brouter.
+     * 
+     * @return La factura creada en B2Brouter si ha sido posible, en caso contrario null.
+     */
+    private InvoiceDTO send(CarteraCODTO cartera, List<GetDebitoLogDTO> listGetDebitoLog) {
         try {
             ClienteCCDTO clienteGossan = clienteCCBusiness.findById(new ClienteCCDTO(cartera.getCodCliente()));
 
@@ -347,55 +381,31 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
                 throw new RuleException(String.format("Falta IBAN en forma de pago %s", formaPago.getName()));
             }
 
-            // Busco la dirección de facturación del cliente
-            DireccionClienteCCDTO direccionCliente = new DireccionClienteCCDTO();
-            direccionCliente.setCliente(clienteGossan);
-            direccionCliente.setDireccion(new DireccionCCDTO());
-            direccionCliente.getDireccion().setTipoDireccion(new TipoDireccionCCDTO(TipoDireccionEnum.FACTURACION.getValor(), null));
-            List<DireccionClienteCCDTO> listDireccionCliente = direccionClienteCCBusiness.find(direccionCliente);
-
             FacturaBIDTO factura = facturaBIBusiness.findById(cartera.getFactura());
 
             ClientDTO clientB2Brouter = findClient(clienteGossan.getId().toString(), clienteGossan.getTxtIndfiscal());
 
             // Si es nulo doy de alta el cliente antes de crear la factura
             if (clientB2Brouter == null) {
-                CreateClientDTO createClient = new CreateClientDTO();
-                createClient.setClient(new ClientDTO());
-
-                createClient.getClient()
-                        .setName(StringUtils.join(clienteGossan.getTxtNombre(), clienteGossan.getTxtApellido(), clienteGossan.getTxtLastApellido()));
-                createClient.getClient().setTaxcode(clienteGossan.getTxtIndfiscal());
-                createClient.getClient().setPostalcode(listDireccionCliente.get(0).getDireccion().getCodPostal());
-                createClient.getClient().setCountry(COUNTRY_ES);
-                createClient.getClient().setCurrency(CURRENCY_EUR);
-                createClient.getClient().setIntegrationCode(clienteGossan.getId().toString());
-
-                createClient = clientsApi.createClientJson(createClient, project);
-
-                clientB2Brouter = createClient.getClient();
+                clientB2Brouter = createClient(clienteGossan);
             }
 
-            CreateIssuedInvoiceRequestDTO createIssuedInvoiceRequest = new CreateIssuedInvoiceRequestDTO();
+            CreateIssuedInvoiceDTO createIssuedInvoice = new CreateIssuedInvoiceDTO();
 
-            createIssuedInvoiceRequest.setSendAfterImport(sendAfterImport);
-            createIssuedInvoiceRequest.setInvoice(new InvoiceDTO());
-            createIssuedInvoiceRequest.getInvoice().setNumber(factura.getNumFactura());
-            createIssuedInvoiceRequest.getInvoice().setDate(factura.getFecEmision());
-            createIssuedInvoiceRequest.getInvoice().setDueDate(factura.getFecVencimiento());
-            createIssuedInvoiceRequest.getInvoice().setClientId(clientB2Brouter.getId());
-            createIssuedInvoiceRequest.getInvoice().setInvoiceLinesAttributes(listInvoiceLineAttribute(factura.getId()));
-            createIssuedInvoiceRequest.getInvoice().setPaymentMethod(PaymentMethodEnum.BANK_TRANSFER);
-            createIssuedInvoiceRequest.getInvoice().setIban(formaPago.getCodCCCCobro());
-            createIssuedInvoiceRequest.getInvoice()
-                    .setOficinaComptable(mapClienteAtributo.get(Constantes.ATRIBUTO_CODIGO_OFICINA_CONTABLE).getValue());
-            createIssuedInvoiceRequest.getInvoice().setOrganGestor(mapClienteAtributo.get(Constantes.ATRIBUTO_CODIGO_ORGANO_GESTOR).getValue());
-            createIssuedInvoiceRequest.getInvoice()
-                    .setUnitatTramitadora(mapClienteAtributo.get(Constantes.ATRIBUTO_CODIGO_UNIDAD_TRAMITADORA).getValue());
+            createIssuedInvoice.setSendAfterImport(sendAfterImport);
+            createIssuedInvoice.setInvoice(new InvoiceDTO());
+            createIssuedInvoice.getInvoice().setNumber(factura.getNumFactura());
+            createIssuedInvoice.getInvoice().setDate(factura.getFecEmision());
+            createIssuedInvoice.getInvoice().setDueDate(factura.getFecVencimiento());
+            createIssuedInvoice.getInvoice().setClientId(clientB2Brouter.getId());
+            createIssuedInvoice.getInvoice().setInvoiceLinesAttributes(listInvoiceLineAttribute(factura.getId()));
+            createIssuedInvoice.getInvoice().setPaymentMethod(PaymentMethodEnum.BANK_TRANSFER);
+            createIssuedInvoice.getInvoice().setIban(formaPago.getCodCCCCobro());
+            createIssuedInvoice.getInvoice().setOficinaComptable(mapClienteAtributo.get(Constantes.ATRIBUTO_CODIGO_OFICINA_CONTABLE).getValue());
+            createIssuedInvoice.getInvoice().setOrganGestor(mapClienteAtributo.get(Constantes.ATRIBUTO_CODIGO_ORGANO_GESTOR).getValue());
+            createIssuedInvoice.getInvoice().setUnitatTramitadora(mapClienteAtributo.get(Constantes.ATRIBUTO_CODIGO_UNIDAD_TRAMITADORA).getValue());
 
-            invoicesApi.createIssuedInvoiceJson(createIssuedInvoiceRequest, project);
-
-            return true;
+            return invoicesApi.createIssuedInvoiceJson(createIssuedInvoice, project).getInvoice();
         } catch (RuleException e) {
             listGetDebitoLog.add(new GetDebitoLogDTO(cartera.getFactura().getNumFactura(), e.getMessage()));
         } catch (ApiException e) {
@@ -409,9 +419,14 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
             logger.error(e.getMessage(), e);
         }
 
-        return false;
+        return null;
     }
 
+    /**
+     * Crea una remesa.
+     * 
+     * @return La remesa creada.
+     */
     private RemesaCODTO createRemesa() throws BusinessException, RuleException {
         RemesaCODTO remesa = new RemesaCODTO();
         remesa.setFicheroRemesa(String.format(B2_BROUTER + "_%s", new SimpleDateFormat("yyyy_MM_dd_HH_mm_ss").format(new Date())));
@@ -421,7 +436,10 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
         return remesa;
     }
 
-    private void pay(CarteraCODTO cartera, RemesaCODTO remesa, List<GetDebitoLogDTO> listGetDebitoLog) {
+    /**
+     * Realiza el pago de una deuda.
+     */
+    private void pay(CarteraCODTO cartera, RemesaCODTO remesa, InvoiceDTO invoice, List<GetDebitoLogDTO> listGetDebitoLog) {
         try {
             CollectionsCODTO collections = new CollectionsCODTO();
             collections.setCodIntroCartera(cartera.getId());
@@ -437,7 +455,7 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
             collections.setFecCargo(new Date());
             collections.setFecIntro(new Date());
             collections.setRealizaPago(3);
-            collections.setTxtObservaciones(B2_BROUTER);
+            collections.setTxtObservaciones(B2_BROUTER + " ID " + invoice.getId());
             collections.setUser(JSFUtils.instance.getUser().getUsername());
             collectionCOBusiness.vfnPagos(collections, false);
         } catch (RuleException e) {
@@ -451,6 +469,8 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
 
     /**
      * Busca un cliente por el código de integración, id cliente Gossan, o por el número de identificación fiscal
+     * 
+     * @return El cliente en B2Brouter si lo encuentra, en otro caso null.
      */
     private ClientDTO findClient(String integrationCode, String taxcode) throws ApiException {
         ClientDTO client = null;
@@ -481,7 +501,41 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
     }
 
     /**
-     * Devuelve una mapa que asocia a cada indOrden de BI_FACTURA el IVA que le corresponde
+     * Crea un cliente en B2Brouter
+     * 
+     * @return El cliente creado en B2Brouter.
+     */
+    private ClientDTO createClient(ClienteCCDTO clienteGossan) throws ApiException, BusinessException, RuleException {
+        CreateClientDTO createClient = new CreateClientDTO();
+        createClient.setClient(new ClientDTO());
+
+        createClient.getClient()
+                .setName(StringUtils.join(clienteGossan.getTxtNombre(), clienteGossan.getTxtApellido(), clienteGossan.getTxtLastApellido()));
+        createClient.getClient().setTaxcode(clienteGossan.getTxtIndfiscal());
+        createClient.getClient().setPostalcode(findDireccionFacturacion(clienteGossan).getCodPostal());
+        createClient.getClient().setCountry(COUNTRY_ES);
+        createClient.getClient().setCurrency(CURRENCY_EUR);
+        createClient.getClient().setIntegrationCode(clienteGossan.getId().toString());
+        createClient.getClient().setTransportTypeCode(transportTypeCode);
+        createClient.getClient().setDocumentTypeCode(documentTypeCode);
+
+        return clientsApi.createClientJson(createClient, project).getClient();
+    }
+
+    /**
+     * @return La dirección de facturación del cliente.
+     */
+    private DireccionCCDTO findDireccionFacturacion(ClienteCCDTO clienteGossan) throws BusinessException, RuleException {
+        DireccionClienteCCDTO direccionCliente = new DireccionClienteCCDTO();
+        direccionCliente.setCliente(clienteGossan);
+        direccionCliente.setDireccion(new DireccionCCDTO());
+        direccionCliente.getDireccion().setTipoDireccion(new TipoDireccionCCDTO(TipoDireccionEnum.FACTURACION.getValor(), null));
+        List<DireccionClienteCCDTO> listDireccionCliente = direccionClienteCCBusiness.find(direccionCliente);
+        return listDireccionCliente.get(0).getDireccion();
+    }
+
+    /**
+     * @return Mapa que asocia cada indOrden de BI_FACTURA_CONCEPTOS con el porcentaje de IVA que le corresponde.
      */
     private Map<Long, Double> mapIndOrdenIva(long numFactInterno) throws BusinessException, RuleException {
         Map<Long, Double> mapLineasIva = new TreeMap<>();
@@ -502,6 +556,9 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
         return mapLineasIva;
     }
 
+    /**
+     * @return La lista de atributos de una factura en B2Brouter
+     */
     private List<InvoiceLineAttributeDTO> listInvoiceLineAttribute(long numFactInterno) throws BusinessException, RuleException {
         List<InvoiceLineAttributeDTO> listInvoiceLineAttribute = new ArrayList<>();
 
@@ -555,7 +612,7 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
                         invoiceLineAttribute.setPrice(facturaConceptoLoop.getImpConcepto().floatValue());
                     }
 
-                    if (mapIndOrdenIva.containsKey(facturaConceptoLoop.getIndOrden())) {
+                    if (mapIndOrdenIva.containsKey(facturaConceptoLoop.getIndOrdenrel())) {
                         invoiceLineAttribute.setTaxesAttributes(new ArrayList<>());
 
                         TaxesAttributesDTO taxesAttributes = new TaxesAttributesDTO();

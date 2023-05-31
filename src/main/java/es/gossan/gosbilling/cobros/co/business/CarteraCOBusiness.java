@@ -320,6 +320,20 @@ public class CarteraCOBusiness extends AdapterBasicBusiness<CarteraCODTO, Carter
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
+    public List<CarteraCODTO> enviarFacturasElectronicas(CarteraCODTO dto) throws BusinessException {
+        if (dto == null)
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "DTO"));
+
+        try {
+            return getDao().enviarFacturasElectronicas(dto);
+        } catch (Exception ex) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+        }
+    }
+
+    @Override
+    @Transactional(rollbackFor = BusinessInternalException.class)
     public void updateFechaGeneracionCartera(CarteraCODTO dto) throws BusinessException {
         if (dto == null || dto.getId() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan Parámetros");

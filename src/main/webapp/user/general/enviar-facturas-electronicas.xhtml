@@ -65,7 +65,7 @@
 					             value="#{enviarFacturasElectronicasBean.listCartera}"
 					             var="item"
 					             paginator="true"
-					             rows="10"
+					             rows="50"
 					             paginatorPosition="bottom"
 					             currentPageReportTemplate="{currentPage}/{totalPages}"
 					             paginatorTemplate="{PreviousPageLink} {PageLinks} {NextPageLink}"
@@ -74,7 +74,8 @@
 					             rowKey="#{item.id}"
 					             selection="#{enviarFacturasElectronicasBean.listCarteraSelected}"
 					             styleClass="separartor_10"
-					             rendered="#{!enviarFacturasElectronicasBean.activeShippingProcess}" >
+					             rendered="#{!enviarFacturasElectronicasBean.activeShippingProcess}"
+					             rowsPerPageTemplate="25,50,100,150,200" >
 						<p:column selectionMode="multiple" width="18" />
 						<p:column headerText="Cliente">
 							<h:outputText value="#{item.codCliente} - #{item.txtTitular}" />
@@ -160,7 +161,7 @@
 					<p:dataTable value="#{enviarFacturasElectronicasBean.listGetDebitoLog}"
 					             var="item"
 					             paginator="true"
-					             rows="10"
+					             rows="50"
 					             paginatorPosition="bottom"
 					             currentPageReportTemplate="{currentPage}/{totalPages}"
 					             paginatorTemplate="{PreviousPageLink} {PageLinks} {NextPageLink}"
@@ -168,7 +169,8 @@
 					             paginatorAlwaysVisible="true"
 					             rowKey="#{item.id}"
 					             rendered="#{    not empty enviarFacturasElectronicasBean.listGetDebitoLog
-					                         and enviarFacturasElectronicasBean.activeShippingProcess}" >
+					                         and enviarFacturasElectronicasBean.activeShippingProcess}"
+					             rowsPerPageTemplate="25,50,100,150,200">
 						<p:column headerText="Factura">
 							<h:outputText value="#{item.numFactura}" />
 						</p:column>
