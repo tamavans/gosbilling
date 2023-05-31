@@ -211,6 +211,14 @@ public class FormaPagoCODTO extends BasicDTO {
         this.indPagoCobrado = indPagoCobrado;
     }
 
+    public boolean isBindPagoCobrado() {
+        return indPagoCobrado != null && indPagoCobrado == 1;
+    }
+
+    public void setBindPagoCobrado(boolean bIndPagoCobrado) {
+        this.indPagoCobrado = bIndPagoCobrado ? 1 : 0;
+    }
+
     /**
      * @return the filtroN19
      */
