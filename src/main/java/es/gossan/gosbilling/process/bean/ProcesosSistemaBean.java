@@ -300,6 +300,9 @@ public class ProcesosSistemaBean extends BasicBean {
                     case CARGOS_EN_TARJETA:
                         permisos = GosPermisosEnum.tienePermiso(GosPermisosEnum.CARGOS_EN_TARJETA);
                         break;
+                    case ENVIAR_FACTURAS_ELECTRONICAS:
+                        permisos = GosPermisosEnum.tienePermiso(GosPermisosEnum.ENVIAR_FACTURAS_ELECTRONICAS);
+                        break;
                     default:
                         permisos = false;
 
@@ -904,6 +907,8 @@ public class ProcesosSistemaBean extends BasicBean {
                         break;
                     case CARGOS_EN_TARJETA:
                         actionCobros = new StringBuilder(StaticRed.CARGOS_EN_TARJETAS).append(StaticRed.JSF_STATIC_REDIRECT).toString();
+                    case ENVIAR_FACTURAS_ELECTRONICAS:
+                        actionCobros = new StringBuilder(StaticRed.ENVIAR_FACTURAS_ELECTRONICAS).append(StaticRed.JSF_STATIC_REDIRECT).toString();
                         break;
                 }
             } else {

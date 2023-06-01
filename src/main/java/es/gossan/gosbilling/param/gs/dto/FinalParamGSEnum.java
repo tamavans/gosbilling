@@ -1356,6 +1356,26 @@ public enum FinalParamGSEnum {
      */
     COSTE_TOTAL_PAQUETE_CONTRATADO_CONSULTA("COSTE_TOTAL_PAQUETE_CONTRATADO_CONSULTA"),
 
+    B2BROUTER_BASE_PATH("B2BROUTER_BASE_PATH"),
+
+    B2BROUTER_API_KEY("B2BROUTER_API_KEY"),
+
+    B2BROUTER_PROJECT("B2BROUTER_PROJECT"),
+
+    B2BROUTER_TRANSPORT_TYPE_CODE("B2BROUTER_TRANSPORT_TYPE_CODE"),
+
+    B2BROUTER_DOCUMENT_TYPE_CODE("B2BROUTER_DOCUMENT_TYPE_CODE"),
+
+    /**
+     * Delay entre cada envío de factura, por defecto 100ms
+     */
+    B2BROUTER_DELAY("B2BROUTER_DELAY"),
+
+    /**
+     * Estable si después de importar las facturas se tiene que realizar el envío
+     */
+    B2BROUTER_SEND_AFTER_IMPORT("B2BROUTER_SEND_AFTER_IMPORT"),
+
     ;
 
     private String key;

@@ -1,0 +1,191 @@
+<ui:composition template="../../layout/template-view.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:sec="http://www.springframework.org/security/tags">
+	<ui:define name="centro">
+		<div class="contenido_principal">
+			<p:growl id="growl"
+			         showDetail="true"
+			         life="20000"
+			         showSummary="false" />
+			<h1>${msg['es.gossan.gosbilling.proc.sistema.general.enviar.facturas.electronicas.title']}</h1>
+			<h:form id="mainForm">
+				<!-- Filtros -->
+				<h:panelGroup id="containerFilters"
+				              layout="block">
+					<p:accordionPanel multiple="true"
+					                  rendered="#{!enviarFacturasElectronicasBean.activeShippingProcess}">
+						<p:tab title="Filtros" >
+							<h:panelGrid columns="2"
+							             cellpadding="5"
+							             width="100%"
+							             columnClasses="ancho_150, ">
+								<p:outputLabel for="formaPago"
+								               value="Forma pago" />
+								<p:selectOneMenu id="formaPago"
+								                 value="#{enviarFacturasElectronicasBean.codFormaPago}"
+								                 styleClass="width_270_combo_force" >
+									<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"/>
+									<f:selectItems value="#{enviarFacturasElectronicasBean.listFormaPago}"
+									               var="item"
+									               itemLabel="#{item.name}"
+									               itemValue="#{item.id}"/>
+								</p:selectOneMenu>
+							</h:panelGrid>
+						</p:tab>
+					</p:accordionPanel>
+					<!-- Botonera filtros -->
+					<h:panelGroup styleClass="separartor_10"
+					              layout="block"
+					              rendered="#{!enviarFacturasElectronicasBean.activeShippingProcess}">
+						<h:panelGrid columns="2">
+							<p:commandButton value="#{msg['es.gossan.core.generic.search.command']}"
+							                 actionListener="#{enviarFacturasElectronicasBean.find()}"
+							                 icon="ui-icon-search"
+							                 update=":growl, :mainForm:listCartera" />
+							<p:ajaxStatus style="width:16px;height:16px; margin-top: -10px; margin-left: 5px">
+								<f:facet name="start">
+									<h:graphicImage value="/img/ajax-loader.gif" />
+								</f:facet>
+								<f:facet name="complete">
+									<h:outputText value="" />
+								</f:facet>
+							</p:ajaxStatus>
+						</h:panelGrid>
+					</h:panelGroup>
+				</h:panelGroup>
+				<!-- Listado de cartera -->
+				<h:panelGroup id="containerCartera"
+				              layout="block"
+				              style="clear:both;">
+					<p:dataTable id="listCartera"
+					             value="#{enviarFacturasElectronicasBean.listCartera}"
+					             var="item"
+					             paginator="true"
+					             rows="50"
+					             paginatorPosition="bottom"
+					             currentPageReportTemplate="{currentPage}/{totalPages}"
+					             paginatorTemplate="{PreviousPageLink} {PageLinks} {NextPageLink}"
+					             emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"
+					             paginatorAlwaysVisible="true"
+					             rowKey="#{item.id}"
+					             selection="#{enviarFacturasElectronicasBean.listCarteraSelected}"
+					             styleClass="separartor_10"
+					             rendered="#{!enviarFacturasElectronicasBean.activeShippingProcess}"
+					             rowsPerPageTemplate="25,50,100,150,200" >
+						<p:column selectionMode="multiple" width="18" />
+						<p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.general.enviar.facturas.electronicas.field.cliente']}">
+							<h:outputText value="#{item.codCliente} - #{item.txtTitular}" />
+						</p:column> 
+						<p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.general.enviar.facturas.electronicas.field.factura']}">
+							<h:outputText value="#{item.factura.numFactura}" />  
+						</p:column>  
+						<p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.general.enviar.facturas.electronicas.field.importe']}">
+							<h:outputText value="#{item.impDebe}" converter="es.gossan.converter.dos.decimales" />  
+						</p:column>   
+						<p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.general.enviar.facturas.electronicas.field.fecha.deuda']}">
+							<h:outputText value="#{item.fecGeneracion}">
+								<f:convertDateTime pattern="dd/MM/yyyy" />
+							</h:outputText>
+						</p:column>
+					</p:dataTable>
+					<p:commandButton value="${msg['es.gossan.gosbilling.proc.sistema.general.enviar.facturas.electronicas.action.enviar.factura']}"
+					                 action="#{enviarFacturasElectronicasBean.send()}"
+					                 onclick="PF('myPoll').start();"
+					                 icon="ui-icon-play"
+					                 update=":growl, :mainForm:containerFilters, :mainForm:containerCartera, :mainForm:containerProgress"
+					                 styleClass="separartor_10"
+					                 rendered="#{!enviarFacturasElectronicasBean.activeShippingProcess}" />
+				</h:panelGroup>
+				<!-- Progress -->
+				<h:panelGroup id="containerProgress"
+				              layout="block"
+				              style="clear:both;">
+					<h:panelGroup layout="block"
+					              rendered="#{    enviarFacturasElectronicasBean.activeShippingProcess
+					                          and enviarFacturasElectronicasBean.sending
+					                          and enviarFacturasElectronicasBean.percentageSent lt 100}" >
+						<h2>${msg['es.gossan.gosbilling.proc.sistema.general.enviar.facturas.electronicas.title.enviando.facturas']}</h2>
+					</h:panelGroup>
+					<h:panelGroup layout="block"
+					              rendered="#{    enviarFacturasElectronicasBean.activeShippingProcess
+					                          and (   !enviarFacturasElectronicasBean.sending
+					                               or enviarFacturasElectronicasBean.percentageSent eq 100)}" >
+						<h2>${msg['es.gossan.gosbilling.proc.sistema.general.enviar.facturas.electronicas.title.proceso.de.envio.finalizado']}</h2>
+					</h:panelGroup>
+					<p:progressBar value="#{enviarFacturasElectronicasBean.percentageSent}"
+					               labelTemplate="{value}%"
+					               displayOnly="true"
+					               rendered="#{enviarFacturasElectronicasBean.activeShippingProcess}"/>
+					<!-- Botonera progress -->
+					<h:panelGroup styleClass="separartor_10"
+					              layout="block"
+					              rendered="#{enviarFacturasElectronicasBean.activeShippingProcess}">
+						<h:panelGrid columns="3">
+							<p:commandButton value="${msg['es.gossan.gosbilling.proc.sistema.general.enviar.facturas.electronicas.action.detener']}"
+							                 action="#{enviarFacturasElectronicasBean.stopShipping()}"
+							                 icon="ui-icon-stop"
+							                 rendered="#{    enviarFacturasElectronicasBean.activeShippingProcess
+							                             and enviarFacturasElectronicasBean.sending}"
+							                 disabled="#{enviarFacturasElectronicasBean.stopShipping}"
+							                 update=":mainForm:containerProgress" />
+							<p:commandButton value="${msg['es.gossan.gosbilling.proc.sistema.general.enviar.facturas.electronicas.action.restablecer']}"
+							                 action="#{enviarFacturasElectronicasBean.restoreShipping()}"
+							                 icon="ui-icon-arrowreturnthick-1-w"
+							                 rendered="#{    enviarFacturasElectronicasBean.activeShippingProcess
+							                             and !enviarFacturasElectronicasBean.sending}"
+							                 update=":mainForm:containerFilters, :mainForm:containerCartera, :mainForm:containerProgress, :mainForm:containerIndidences" />
+							<p:ajaxStatus style="width:16px;height:16px; margin-top: -10px; margin-left: 5px">
+								<f:facet name="start">
+									<h:graphicImage value="/img/ajax-loader.gif" />
+								</f:facet>
+								<f:facet name="complete">
+									<h:outputText value="" />
+								</f:facet>
+							</p:ajaxStatus>
+						</h:panelGrid>
+					</h:panelGroup>
+				</h:panelGroup>
+				<!-- Incidencias -->
+				<h:panelGroup id="containerIndidences"
+				              layout="block"
+				              style="clear:both;">
+					<h:panelGroup layout="block"
+					              rendered="#{    not empty enviarFacturasElectronicasBean.listGetDebitoLog
+					                          and enviarFacturasElectronicasBean.activeShippingProcess}" >
+						<h2>${msg['es.gossan.gosbilling.proc.sistema.general.enviar.facturas.electronicas.title.incidencias']}</h2>
+					</h:panelGroup>
+					<p:dataTable value="#{enviarFacturasElectronicasBean.listGetDebitoLog}"
+					             var="item"
+					             paginator="true"
+					             rows="50"
+					             paginatorPosition="bottom"
+					             currentPageReportTemplate="{currentPage}/{totalPages}"
+					             paginatorTemplate="{PreviousPageLink} {PageLinks} {NextPageLink}"
+					             emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"
+					             paginatorAlwaysVisible="true"
+					             rowKey="#{item.id}"
+					             rendered="#{    not empty enviarFacturasElectronicasBean.listGetDebitoLog
+					                         and enviarFacturasElectronicasBean.activeShippingProcess}"
+					             rowsPerPageTemplate="25,50,100,150,200">
+						<p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.general.enviar.facturas.electronicas.field.factura']}">
+							<h:outputText value="#{item.numFactura}" />
+						</p:column>
+						<p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.general.enviar.facturas.electronicas.field.mensaje']}">
+							<h:outputText value="#{item.message}" />
+						</p:column>
+					</p:dataTable>
+				</h:panelGroup>
+				<!-- Poll para mostrar el estado del proceso -->
+				<p:poll interval="3"
+				        widgetVar="myPoll"
+				        update=":mainForm:containerFilters, :mainForm:containerCartera, :mainForm:containerProgress, :mainForm:containerIndidences"
+				        autoStart="#{enviarFacturasElectronicasBean.isSending()}"
+				        stop="#{!enviarFacturasElectronicasBean.isSending()}"/>
+			</h:form>
+		</div>
+	</ui:define>
+</ui:composition>

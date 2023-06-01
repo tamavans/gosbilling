@@ -79,4 +79,6 @@ public interface ICarteraCOBusiness extends IBasicBusiness<CarteraCODTO, Cartera
     void changeIBAN(CarteraUpdatePayInfoDTO dto) throws BusinessException;
 
     void changeFormaPago(CarteraUpdatePayInfoDTO dto) throws BusinessException;
+
+    List<CarteraCODTO> enviarFacturasElectronicas(CarteraCODTO dto) throws BusinessException;
 }

@@ -235,9 +235,10 @@
         <sec:intercept-url pattern="/user/callcenter/manager-asistente.xhtml"               access="hasRole('GESTION_PARAMETROS')" />
         <sec:intercept-url pattern="/user/callcenter/editar-asistente.xhtml"                access="hasRole('GESTION_PARAMETROS')" />
         
-        <sec:intercept-url pattern="/user/general/procesos-sistema.xhtml"           access="hasRole('PROCESOS_SISTEMA')" />
-        <sec:intercept-url pattern="/user/general/recepcion-csb.xhtml"              access="hasRole('PROCESOS_SISTEMA')" />
-        <sec:intercept-url pattern="/user/general/proceso-verificacion.xhtml"       access="hasRole('PROCESO_VERIFICACION')" />
+        <sec:intercept-url pattern="/user/general/procesos-sistema.xhtml"					access="hasRole('PROCESOS_SISTEMA')" />
+        <sec:intercept-url pattern="/user/general/recepcion-csb.xhtml"						access="hasRole('PROCESOS_SISTEMA')" />
+        <sec:intercept-url pattern="/user/general/proceso-verificacion.xhtml"				access="hasRole('PROCESO_VERIFICACION')" />
+        <sec:intercept-url pattern="/user/general/enviar-facturas-electronicas.xhtml"		access="hasRole('ENVIAR_FACTURAS_ELECTRONICAS')" />
                 
         <sec:intercept-url pattern="/user/param/gs-param.xhtml"                     access="hasRole('PARAMETROS_SISTEMA')" />
         <sec:intercept-url pattern="/user/**"                                       access="isAuthenticated() and hasRole('ACCESO')" />
