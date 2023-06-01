@@ -11,7 +11,7 @@
 			         showDetail="true"
 			         life="20000"
 			         showSummary="false" />
-			<h1>Enviar facturas electrónica</h1>
+			<h1>${msg['es.gossan.gosbilling.proc.sistema.general.enviar.facturas.electronicas.title']}</h1>
 			<h:form id="mainForm">
 				<!-- Filtros -->
 				<h:panelGroup id="containerFilters"
@@ -77,22 +77,22 @@
 					             rendered="#{!enviarFacturasElectronicasBean.activeShippingProcess}"
 					             rowsPerPageTemplate="25,50,100,150,200" >
 						<p:column selectionMode="multiple" width="18" />
-						<p:column headerText="Cliente">
+						<p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.general.enviar.facturas.electronicas.field.cliente']}">
 							<h:outputText value="#{item.codCliente} - #{item.txtTitular}" />
 						</p:column> 
-						<p:column headerText="Factura">
+						<p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.general.enviar.facturas.electronicas.field.factura']}">
 							<h:outputText value="#{item.factura.numFactura}" />  
 						</p:column>  
-						<p:column headerText="Importe">
+						<p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.general.enviar.facturas.electronicas.field.importe']}">
 							<h:outputText value="#{item.impDebe}" converter="es.gossan.converter.dos.decimales" />  
 						</p:column>   
-						<p:column headerText="Fecha deuda">
+						<p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.general.enviar.facturas.electronicas.field.fecha.deuda']}">
 							<h:outputText value="#{item.fecGeneracion}">
 								<f:convertDateTime pattern="dd/MM/yyyy" />
 							</h:outputText>
-						</p:column>   
+						</p:column>
 					</p:dataTable>
-					<p:commandButton value="Enviar facturas"
+					<p:commandButton value="${msg['es.gossan.gosbilling.proc.sistema.general.enviar.facturas.electronicas.action.enviar.factura']}"
 					                 action="#{enviarFacturasElectronicasBean.send()}"
 					                 onclick="PF('myPoll').start();"
 					                 icon="ui-icon-play"
@@ -108,13 +108,13 @@
 					              rendered="#{    enviarFacturasElectronicasBean.activeShippingProcess
 					                          and enviarFacturasElectronicasBean.sending
 					                          and enviarFacturasElectronicasBean.percentageSent lt 100}" >
-						<h2>Enviando facturas</h2>
+						<h2>${msg['es.gossan.gosbilling.proc.sistema.general.enviar.facturas.electronicas.title.enviando.facturas']}</h2>
 					</h:panelGroup>
 					<h:panelGroup layout="block"
 					              rendered="#{    enviarFacturasElectronicasBean.activeShippingProcess
 					                          and (   !enviarFacturasElectronicasBean.sending
 					                               or enviarFacturasElectronicasBean.percentageSent eq 100)}" >
-						<h2>Proceso de envío finalizado</h2>
+						<h2>${msg['es.gossan.gosbilling.proc.sistema.general.enviar.facturas.electronicas.title.proceso.de.envio.finalizado']}</h2>
 					</h:panelGroup>
 					<p:progressBar value="#{enviarFacturasElectronicasBean.percentageSent}"
 					               labelTemplate="{value}%"
@@ -125,14 +125,14 @@
 					              layout="block"
 					              rendered="#{enviarFacturasElectronicasBean.activeShippingProcess}">
 						<h:panelGrid columns="3">
-							<p:commandButton value="Detener"
+							<p:commandButton value="${msg['es.gossan.gosbilling.proc.sistema.general.enviar.facturas.electronicas.action.detener']}"
 							                 action="#{enviarFacturasElectronicasBean.stopShipping()}"
 							                 icon="ui-icon-stop"
 							                 rendered="#{    enviarFacturasElectronicasBean.activeShippingProcess
 							                             and enviarFacturasElectronicasBean.sending}"
 							                 disabled="#{enviarFacturasElectronicasBean.stopShipping}"
 							                 update=":mainForm:containerProgress" />
-							<p:commandButton value="Restablecer"
+							<p:commandButton value="${msg['es.gossan.gosbilling.proc.sistema.general.enviar.facturas.electronicas.action.restablecer']}"
 							                 action="#{enviarFacturasElectronicasBean.restoreShipping()}"
 							                 icon="ui-icon-arrowreturnthick-1-w"
 							                 rendered="#{    enviarFacturasElectronicasBean.activeShippingProcess
@@ -156,7 +156,7 @@
 					<h:panelGroup layout="block"
 					              rendered="#{    not empty enviarFacturasElectronicasBean.listGetDebitoLog
 					                          and enviarFacturasElectronicasBean.activeShippingProcess}" >
-						<h2>Incidencias</h2>
+						<h2>${msg['es.gossan.gosbilling.proc.sistema.general.enviar.facturas.electronicas.title.incidencias']}</h2>
 					</h:panelGroup>
 					<p:dataTable value="#{enviarFacturasElectronicasBean.listGetDebitoLog}"
 					             var="item"
@@ -171,10 +171,10 @@
 					             rendered="#{    not empty enviarFacturasElectronicasBean.listGetDebitoLog
 					                         and enviarFacturasElectronicasBean.activeShippingProcess}"
 					             rowsPerPageTemplate="25,50,100,150,200">
-						<p:column headerText="Factura">
+						<p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.general.enviar.facturas.electronicas.field.factura']}">
 							<h:outputText value="#{item.numFactura}" />
 						</p:column>
-						<p:column headerText="Mensaje">
+						<p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.general.enviar.facturas.electronicas.field.mensaje']}">
 							<h:outputText value="#{item.message}" />
 						</p:column>
 					</p:dataTable>

@@ -20,6 +20,8 @@ import com.squareup.okhttp.logging.HttpLoggingInterceptor.Level;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.jsf.utils.JSFUtils;
+import es.gossan.core.utils.FinalKeyPropertiesEnum;
+import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.clientes.cc.business.IClienteAtributoCCBusiness;
 import es.gossan.gosbilling.clientes.cc.business.IClienteCCBusiness;
 import es.gossan.gosbilling.clientes.cc.business.IDireccionClienteCCBusiness;
@@ -217,15 +219,18 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
     @Override
     public void send(List<CarteraCODTO> listCartera) throws BusinessException, RuleException {
         if (!active) {
-            throw new RuleException("Funcionalidad no activa, contacte con soporte Gossan.");
+            throw new RuleException(
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GEN_DEBITO_B2BROUTER_BUSINESS_FUNCIONALIDAD_NO_ACTIVA));
         }
 
         if (isSending()) {
-            throw new RuleException("Proceso en ejecución.");
+            throw new RuleException(
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GEN_DEBITO_B2BROUTER_BUSINESS_PROCESO_EN_EJECUCION));
         }
 
         if (listCartera == null || listCartera.isEmpty()) {
-            throw new RuleException("Seleccione al menos una deuda antes de solicitar el envío.");
+            throw new RuleException(UtilsMessagesEnum.instance
+                    .getMessage(FinalKeyPropertiesEnum.MESSAGE_GEN_DEBITO_B2BROUTER_BUSINESS_SELECCIONE_AL_MENOS_UNA_DEUDA));
         }
 
         RemesaCODTO remesa = createRemesa();
@@ -362,23 +367,27 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
 
             if (!mapClienteAtributo.containsKey(Constantes.ATRIBUTO_CODIGO_OFICINA_CONTABLE)
                     || StringUtils.isBlank(mapClienteAtributo.get(Constantes.ATRIBUTO_CODIGO_OFICINA_CONTABLE).getValue())) {
-                throw new RuleException("Falta atributo Código oficina contable");
+                throw new RuleException(UtilsMessagesEnum.instance
+                        .getMessage(FinalKeyPropertiesEnum.MESSAGE_GEN_DEBITO_B2BROUTER_BUSINESS_FALTA_ATRIBUTO_CODIGO_OFICINA_CONTABLE));
             }
 
             if (!mapClienteAtributo.containsKey(Constantes.ATRIBUTO_CODIGO_ORGANO_GESTOR)
                     || StringUtils.isBlank(mapClienteAtributo.get(Constantes.ATRIBUTO_CODIGO_ORGANO_GESTOR).getValue())) {
-                throw new RuleException("Falta atributo Código órgano gestor");
+                throw new RuleException(UtilsMessagesEnum.instance
+                        .getMessage(FinalKeyPropertiesEnum.MESSAGE_GEN_DEBITO_B2BROUTER_BUSINESS_FALTA_ATRIBUTO_CODIGO_ORGANO_GESTOR));
             }
 
             if (!mapClienteAtributo.containsKey(Constantes.ATRIBUTO_CODIGO_UNIDAD_TRAMITADORA)
                     || StringUtils.isBlank(mapClienteAtributo.get(Constantes.ATRIBUTO_CODIGO_UNIDAD_TRAMITADORA).getValue())) {
-                throw new RuleException("Falta atributo Código unidad tramitadora");
+                throw new RuleException(UtilsMessagesEnum.instance
+                        .getMessage(FinalKeyPropertiesEnum.MESSAGE_GEN_DEBITO_B2BROUTER_BUSINESS_FALTA_ATRIBUTO_CODIGO_UNIDAD_TRAMITADORA));
             }
 
             FormaPagoCODTO formaPago = formaPagoCOBusiness.findById(new FormaPagoCODTO(cartera.getIndFormapago()));
 
             if (StringUtils.isBlank(formaPago.getCodCCCCobro())) {
-                throw new RuleException(String.format("Falta IBAN en forma de pago %s", formaPago.getName()));
+                throw new RuleException(UtilsMessagesEnum.instance
+                        .getMessage(FinalKeyPropertiesEnum.MESSAGE_GEN_DEBITO_B2BROUTER_BUSINESS_FALTA_IBAN_EN_FORMA_DE_PAGO, formaPago.getName()));
             }
 
             FacturaBIDTO factura = facturaBIBusiness.findById(cartera.getFactura());
@@ -414,7 +423,8 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
 
             logger.error(e.getMessage(), e);
         } catch (Exception e) {
-            listGetDebitoLog.add(new GetDebitoLogDTO(cartera.getFactura().getNumFactura(), "Error interno, póngase en contacto con soporte Gossan"));
+            listGetDebitoLog.add(new GetDebitoLogDTO(cartera.getFactura().getNumFactura(),
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GEN_DEBITO_B2BROUTER_BUSINESS_ERROR_INTERNO)));
 
             logger.error(e.getMessage(), e);
         }
@@ -461,7 +471,8 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
         } catch (RuleException e) {
             listGetDebitoLog.add(new GetDebitoLogDTO(cartera.getFactura().getNumFactura(), e.getMessage()));
         } catch (Exception e) {
-            listGetDebitoLog.add(new GetDebitoLogDTO(cartera.getFactura().getNumFactura(), "Error interno, póngase en contacto con soporte Gossan"));
+            listGetDebitoLog.add(new GetDebitoLogDTO(cartera.getFactura().getNumFactura(),
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GEN_DEBITO_B2BROUTER_BUSINESS_ERROR_INTERNO)));
 
             logger.error(e.getMessage(), e);
         }

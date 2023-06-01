@@ -1814,4 +1814,13 @@ public final class FinalKeyPropertiesEnum {
     public static final String MESSAGE_GE_MOTIVOS_OPERACION_FIELD_MOTIVO = "es.gossan.gosbilling.ge.motivos.operacion.field.motivo";
     public static final String MESSAGE_GE_MOTIVOS_OPERACION_FIELD_VISIBLE = "es.gossan.gosbilling.ge.motivos.operacion.field.visible";
     public static final String MESSAGE_GE_MOTIVOS_OPERACION_MANAGER_TITLE = "es.gossan.gosbilling.ge.motivos.operacion.manager.title_";
+
+    public static final String MESSAGE_GEN_DEBITO_B2BROUTER_BUSINESS_FUNCIONALIDAD_NO_ACTIVA = "es.gossan.gosbilling.gen.debito.b2brouter.business.msg.funcionalidad.no.activa";
+    public static final String MESSAGE_GEN_DEBITO_B2BROUTER_BUSINESS_PROCESO_EN_EJECUCION = "es.gossan.gosbilling.gen.debito.b2brouter.business.msg.proceso.en.ejecucion";
+    public static final String MESSAGE_GEN_DEBITO_B2BROUTER_BUSINESS_SELECCIONE_AL_MENOS_UNA_DEUDA = "es.gossan.gosbilling.gen.debito.b2brouter.business.msg.seleccione.al.menos.una.deuda";
+    public static final String MESSAGE_GEN_DEBITO_B2BROUTER_BUSINESS_FALTA_ATRIBUTO_CODIGO_OFICINA_CONTABLE = "es.gossan.gosbilling.gen.debito.b2brouter.business.msg.falta.atributo.codigo.oficina.contable";
+    public static final String MESSAGE_GEN_DEBITO_B2BROUTER_BUSINESS_FALTA_ATRIBUTO_CODIGO_ORGANO_GESTOR = "es.gossan.gosbilling.gen.debito.b2brouter.business.msg.falta.atributo.codigo.organo.gestor";
+    public static final String MESSAGE_GEN_DEBITO_B2BROUTER_BUSINESS_FALTA_ATRIBUTO_CODIGO_UNIDAD_TRAMITADORA = "es.gossan.gosbilling.gen.debito.b2brouter.business.msg.falta.atributo.codigo.unidad.tramitadora";
+    public static final String MESSAGE_GEN_DEBITO_B2BROUTER_BUSINESS_FALTA_IBAN_EN_FORMA_DE_PAGO = "es.gossan.gosbilling.gen.debito.b2brouter.business.msg.falta.iban.en.forma.de.pago";
+    public static final String MESSAGE_GEN_DEBITO_B2BROUTER_BUSINESS_ERROR_INTERNO = "es.gossan.gosbilling.gen.debito.b2brouter.business.msg.error.interno";
 }
