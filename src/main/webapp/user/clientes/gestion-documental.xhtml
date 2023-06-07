@@ -92,8 +92,17 @@
                                   <h:outputText value="#{item.usuario}" />
                             </p:column> 
                              
+                            <p:column headerText="${msg['es.gossan.core.generic.message.descargar.min']}"
+	                            priority="1" width="40">
+                                    <p:commandButton icon="ui-icon-arrowthickstop-1-s" 
+                                    	actionListener="#{gestionDocumentalBean.handleDownload}" ajax="false">
+                                    	<f:attribute value="#{item}" name="dto" />
+                                        <p:fileDownload value="#{gestionDocumentalBean.fileDownload}" />  
+                                    </p:commandButton>
+                            </p:column>  
+                             
                             <p:column
-								headerText="${msg['es.gossan.core.generic.message.descargar.min']}"
+								headerText="${msg['es.gossan.core.generic.messages.open']}"
 	                            priority="1"
 								width="40">
 
@@ -105,7 +114,7 @@
 									target="_blank"
 									actionListener="#{gestionDocumentalBean.handleDownload}" >
 									
-									<h:outputText class="ui-icon ui-icon-arrowthickstop-1-s" />
+									<h:outputText class="ui-icon ui-icon-extlink" />
 										<f:attribute value="#{item}" name="dto" />
 										<p:fileDownload contentDisposition="inline" value="#{gestionDocumentalBean.fileDownload}" />
 									</h:commandLink>
