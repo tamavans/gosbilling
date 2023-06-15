@@ -62,13 +62,13 @@ public class DescargaImgBean extends BasicBean {
         if (documento != null) {
             try {
 
-                StreamedContent stream = gestionDocumentalCCBusiness.getFile(documento, "image/png");
+                StreamedContent stream = gestionDocumentalCCBusiness.getFile(documento);
                 // Open file.
                 input = stream.getStream();
 
                 // Init servlet response.
                 response.reset();
-                response.setHeader("Content-Type", "img/png");
+                response.setHeader("Content-Type", stream.getContentType());
                 // response.setHeader("Content-Length", String.valueOf(file.length()));
                 response.setHeader("Content-Disposition", "inline; filename=\"" + fileName + "\"");
                 output = new BufferedOutputStream(response.getOutputStream(), DEFAULT_BUFFER_SIZE);

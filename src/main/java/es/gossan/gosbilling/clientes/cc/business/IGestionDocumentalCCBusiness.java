@@ -24,8 +24,6 @@ public interface IGestionDocumentalCCBusiness extends IBasicBusiness<GestionDocu
 
     StreamedContent getFile(GestionDocumentalCCDTO dto);
 
-    StreamedContent getFile(GestionDocumentalCCDTO dto, String contentType);
-
     byte[] getBytesFile(GestionDocumentalCCDTO dto);
 
     void cambiarAbonadoCliente(GestionDocumentalCCDTO gestionDoc) throws BusinessException;
