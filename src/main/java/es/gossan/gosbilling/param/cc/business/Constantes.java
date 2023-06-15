@@ -541,4 +541,18 @@ public final class Constantes {
             }
         }
     }
+
+    public static final class ClienteId {
+
+        private ClienteId() {
+
+        }
+
+        public static final String GRANOLLERS = "Granollers";
+        public static final String ESTABANELL = "estabanell";
+        public static final String MONTILLA = "montilla";
+        public static final String ONLY_CABLE = "OnlyCable";
+        public static final String CARAVACA = "Caravaca";
+        public static final String AVATEL_OMV = "avatel-omv";
+    }
 }

@@ -215,7 +215,7 @@ public class ClientePotencialBean extends BasicBean {
 
                 dto.setDireccion(dir);
 
-                if (StringUtils.equalsIgnoreCase(GosSystemEnum.instance.value(GosSystemEnum.CLIENTE_ID), "Granollers")) {
+                if (StringUtils.equalsIgnoreCase(GosSystemEnum.instance.value(GosSystemEnum.CLIENTE_ID), Constantes.ClienteId.GRANOLLERS)) {
                     serviciabilidad = ClientePotencialBean.this.obtenerServiciabilidad(dir);
                     if (serviciabilidad == null) {
                         serviciabilidad = UtilsMessagesEnum.instance
@@ -223,10 +223,8 @@ public class ClientePotencialBean extends BasicBean {
                     }
                     descripcionIncidencia = null;
                     if (serviciabilidad.equalsIgnoreCase(estadoServiciabilidadOK)) {
-                        // crearIncidencia = false;
                         crearIncidenciaServiciabilidad = false;
                     } else {
-                        // crearIncidencia = true;
                         direccionConverter = new DireccionCCConverter();
                         crearIncidenciaServiciabilidad = true;
                         descripcionIncidencia = direccionConverter.getAsString(FacesContext.getCurrentInstance(), null, dir) + "\n\n"

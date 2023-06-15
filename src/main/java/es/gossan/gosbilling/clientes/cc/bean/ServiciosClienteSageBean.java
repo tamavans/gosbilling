@@ -13,6 +13,7 @@ import es.gossan.core.bean.BasicBean;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
+import es.gossan.core.utils.GosSystemEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.core.utils.validate.ValidateCCCIBAN;
 import es.gossan.gosbilling.clientes.cc.business.IClienteAtributoCCBusiness;
@@ -282,25 +283,16 @@ public class ServiciosClienteSageBean extends BasicBean {
 
     private static synchronized void altaSageIDSync(IClienteAtributoCCBusiness cAtributoCCBusiness, GSContext sConect, SClienteDTO dto)
             throws GSException, BusinessException, RuleException {
-        DecimalFormat dfsageDir = new DecimalFormat("000");
 
-        String codigo = cAtributoCCBusiness.findMaxValue(new ClienteAtributoCCDTO(null, new AtributosDTO(Constantes.ATRIBUTO_SAGE_NCONTRATO)));
-        String ncontrato = null;
-        if (codigo == null) {
-            ncontrato = "TA000";
+        String ncontrato = cAtributoCCBusiness.findMaxValue(new ClienteAtributoCCDTO(null, new AtributosDTO(Constantes.ATRIBUTO_SAGE_NCONTRATO)));
+        String clienteId = GosSystemEnum.instance.value(GosSystemEnum.CLIENTE_ID);
+
+        if (StringUtils.equalsIgnoreCase(clienteId, Constantes.ClienteId.ESTABANELL)) {
+            ncontrato = siguienteNumeroContratoGossanIdEstabanell(ncontrato);
         } else {
-            char letra = codigo.charAt(1);
-            int secuencia = Integer.parseInt(StringUtils.right(codigo, 3));
-            if (secuencia == 999) {
-                letra++;
-                if (letra > 91) {
-                    throw new RuleException("Se ha superado el límite de identificadores de dirección. Consulte con los administradores.");
-                }
-                ncontrato = "T" + letra + "000";
-            } else {
-                ncontrato = "T" + letra + dfsageDir.format(secuencia + 1l);
-            }
+            ncontrato = siguienteNumeroContrato(ncontrato);
         }
+
         dto.setnContrato(ncontrato);
         sConect.crearCliente(dto);
 
@@ -319,6 +311,57 @@ public class ServiciosClienteSageBean extends BasicBean {
             atributo = new ClienteAtributoCCDTO(new ClienteCCDTO(dto.getCodCliente()), new AtributosDTO(Constantes.ATRIBUTO_SAGE_CODCLIENTE));
             cAtributoCCBusiness.delete(atributo);
             throw ex;
+        }
+    }
+
+    /**
+     * El formato del número de contrato sería TA000
+     */
+    private static String siguienteNumeroContrato(String numeroContrato) throws RuleException {
+        if (numeroContrato == null) {
+            return "TA000";
+        } else {
+            char letra = numeroContrato.charAt(1);
+            int secuencia = Integer.parseInt(StringUtils.right(numeroContrato, 3));
+
+            if (secuencia == 999) {
+                letra++;
+
+                if (letra >= 91) {
+                    throw new RuleException("Se ha superado el límite de identificadores de dirección. Consulte con los administradores.");
+                }
+
+                return "T" + letra + "000";
+            } else {
+                return "T" + letra + new DecimalFormat("000").format(secuencia + 1l);
+            }
+        }
+    }
+
+    private static String siguienteNumeroContratoGossanIdEstabanell(String numeroContrato) throws RuleException {
+        if (numeroContrato == null) {
+            return "GAA0000";
+        } else {
+            char letra2 = numeroContrato.charAt(1);
+            char letra1 = numeroContrato.charAt(2);
+            int secuencia = Integer.parseInt(StringUtils.right(numeroContrato, 4));
+
+            if (secuencia == 9999) {
+                letra1++;
+
+                if (letra1 >= 91) {
+                    letra1 = 'A';
+                    letra2++;
+                }
+
+                if (letra2 >= 91) {
+                    throw new RuleException("Se ha superado el límite de identificadores de dirección. Consulte con los administradores.");
+                }
+
+                return "G" + letra2 + letra1 + "0000";
+            } else {
+                return "G" + letra2 + letra1 + new DecimalFormat("0000").format(secuencia + 1l);
+            }
         }
     }
 

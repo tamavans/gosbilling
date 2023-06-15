@@ -51,6 +51,7 @@ import es.gossan.gosbilling.integracion.GosResourcesConn;
 import es.gossan.gosbilling.log.cc.business.ILogCCBusiness;
 import es.gossan.gosbilling.log.cc.business.LogCCBusiness;
 import es.gossan.gosbilling.log.cc.dto.LogCCDTO;
+import es.gossan.gosbilling.param.cc.business.Constantes;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
@@ -177,7 +178,7 @@ public class FacturaAbonoBean extends BasicBean {
 
     private boolean esClienteOMV() {
         return (GosSystemEnum.instance.value(GosSystemEnum.CLIENTE_ID) != null
-                && GosSystemEnum.instance.value(GosSystemEnum.CLIENTE_ID).equals("avatel-omv")) ? true : false;
+                && GosSystemEnum.instance.value(GosSystemEnum.CLIENTE_ID).equals(Constantes.ClienteId.AVATEL_OMV)) ? true : false;
     }
 
     private List<FacturaConceptoBIDTO> agruparConceptos(List<FacturaConceptoBIDTO> listadoConceptos) {

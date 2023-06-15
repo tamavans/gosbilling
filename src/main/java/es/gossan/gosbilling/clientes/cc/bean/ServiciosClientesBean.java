@@ -415,7 +415,7 @@ public class ServiciosClientesBean extends BasicBean {
                 param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GEN_CARGO_EXTRA_AB_ARTICULO);
                 genCargoExtra = param != null && "1".equalsIgnoreCase(param.getValor());
 
-                if (StringUtils.equalsIgnoreCase(GosSystemEnum.instance.value(GosSystemEnum.CLIENTE_ID), "montilla")) {
+                if (StringUtils.equalsIgnoreCase(GosSystemEnum.instance.value(GosSystemEnum.CLIENTE_ID), Constantes.ClienteId.MONTILLA)) {
                     montillaMikrotik = true;
                 } else {
                     montillaMikrotik = false;
@@ -3509,7 +3509,7 @@ public class ServiciosClientesBean extends BasicBean {
      * @throws RuleException
      */
     private void validarOnlyBonificacion(AbonadosCCDTO abonado) throws BusinessException, RuleException {
-        if (StringUtils.equalsIgnoreCase(GosSystemEnum.instance.value(GosSystemEnum.CLIENTE_ID), "OnlyCable")) {
+        if (StringUtils.equalsIgnoreCase(GosSystemEnum.instance.value(GosSystemEnum.CLIENTE_ID), Constantes.ClienteId.ONLY_CABLE)) {
             AbonadoServicioCCDTO ele = new AbonadoServicioCCDTO();
             ele.setAbonado(abonado);
             Long val = abonadoServicioCCBusiness.validarBonificaionOnly(ele);
@@ -3728,7 +3728,7 @@ public class ServiciosClientesBean extends BasicBean {
 
                 if (listArticulos != null && !listArticulos.isEmpty()) {
                     clienteMacs = new ArrayList<SelectItem>();
-                    if (StringUtils.equalsIgnoreCase(GosSystemEnum.instance.value(GosSystemEnum.CLIENTE_ID), "Caravaca")) {
+                    if (StringUtils.equalsIgnoreCase(GosSystemEnum.instance.value(GosSystemEnum.CLIENTE_ID), Constantes.ClienteId.CARAVACA)) {
                         for (AbonadoArticuloCCDTO item : listArticulos) {
                             if (UtilsEnum.instance.validarMAC(item.getNumSerie())) {
                                 clienteMacs

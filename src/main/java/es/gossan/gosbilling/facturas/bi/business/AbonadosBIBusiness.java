@@ -161,34 +161,6 @@ public class AbonadosBIBusiness extends AdapterBasicBusiness<AbonadosBIDTO, Abon
         } catch (Exception e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), new Exception(UtilsEnum.instance.toStringObject(dto), e));
         }
-
-        // AbonadosServicioBIDTO filtro = new AbonadosServicioBIDTO();
-        // filtro.setCodAbonado(dto.getId());
-        // List<AbonadosServicioBIDTO> list = abonadosServicioBIBusiness.findSinCodSec(filtro);
-        // filtro = null;
-        // try {
-        // if (list != null && !list.isEmpty()) {
-        // Date fbaja = dto.getFecHasta();
-        // for (AbonadosServicioBIDTO item : list) {
-        // if (item.getCodServicio().longValue() != AbonadoServicioCCBusiness.SUSPENSION_ABONADO) {
-        // if (!StringUtils.equalsIgnoreCase(GosSystemEnum.instance.value(GosSystemEnum.CLIENTE_ID), "OnlyCable")
-        // || item.getCodServicio().longValue() != AbonadoServicioCCBusiness.SERVICIO_BONIFICACION_ONLY) {
-        // if (UtilsEnum.instance.compararFechas(item.getFecDesde(), fbaja) >= 0) {
-        // abonadosServicioBIBusiness.delete(item);
-        // } else {
-        // if (item.getFecHasta() == null || UtilsEnum.instance.compararFechas(item.getFecHasta(), fbaja) > 0) {
-        // item.setFecHasta(fbaja);
-        // abonadosServicioBIBusiness.baja(item);
-        // }
-        // // el resto de registros no se tocan.
-        // }
-        // }
-        // }
-        // }
-        // }
-        // } catch (RuleException re) {
-        // throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), re);
-        // }
     }
 
     @Override
