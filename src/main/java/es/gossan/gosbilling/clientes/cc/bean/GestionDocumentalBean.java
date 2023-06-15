@@ -1,6 +1,5 @@
 package es.gossan.gosbilling.clientes.cc.bean;
 
-import java.io.UnsupportedEncodingException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -18,7 +17,6 @@ import org.primefaces.model.StreamedContent;
 import org.primefaces.model.UploadedFile;
 
 import es.gossan.core.bean.BasicBean;
-import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.MailBusinessException;
 import es.gossan.core.business.exception.RuleException;
@@ -156,17 +154,6 @@ public class GestionDocumentalBean extends BasicBean {
                 GosUser user = JSFUtils.instance.getUser();
                 if (user != null) {
                     dto.setUsuario(user.getUsername());
-                }
-
-                try {
-                    if (!StringUtils.isBlank(dto.getDescription())) {
-                        dto.setDescription(new String(dto.getDescription().getBytes("iso-8859-1"), "UTF-8"));
-                    }
-                    if (!StringUtils.isBlank(dto.getTipo())) {
-                        dto.setTipo(new String(dto.getTipo().getBytes("iso-8859-1"), "UTF-8"));
-                    }
-                } catch (UnsupportedEncodingException e) {
-                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametro");
                 }
 
                 if (!StringUtils.isBlank(dto.getTipo())) {
