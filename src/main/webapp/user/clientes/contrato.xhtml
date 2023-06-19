@@ -85,6 +85,20 @@
 			<h2>
 				<h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.contrato']}"/>
 			</h2>
+			<h:panelGrid columns="2"
+			             class="separartor_bajo_10"
+			             rendered="#{contratoBean.cliente != null}">
+				<h:outputText value="${msg['es.gossan.core.generic.messages.entity.client']}:"/>
+				<p:commandLink action="#{contratoBean.redireccionEditarCliente}"
+				               immediate="true"
+				               rendered="#{sec:areAnyGranted('CONSULTA_CLIENTE')}">
+					<h:outputText value="#{contratoBean.cliente.id} - #{contratoBean.cliente.txtNombre} #{contratoBean.cliente.txtApellido} #{contratoBean.cliente.txtLastApellido} "/>
+				</p:commandLink>
+				<h:panelGroup layout="block"
+				              rendered="#{not sec:areAnyGranted('CONSULTA_CLIENTE')}">
+					<h:outputText value="#{contratoBean.cliente.id} - #{contratoBean.cliente.txtNombre} #{contratoBean.cliente.txtApellido} #{contratoBean.cliente.txtLastApellido} "/>
+				</h:panelGroup>
+			</h:panelGrid>
 			<h:panelGroup layout="block"
 			              style="margin-top:10px">
 				<h:form id="formOpciones">
@@ -150,6 +164,58 @@
 					                 oncomplete="PF('buttonFirmarWacom').enable();"/>
 				</h:form>
 			</h:panelGroup>
+			<!-- Listado de abonados que se mostrarán en el contrato -->
+			<h:panelGroup layout="block"
+			              style="margin-top:10px;"
+			              rendered="#{not empty contratoBean.listAbonados}">
+				<p:accordionPanel multiple="true"
+				                  style="width: 100%">
+					<p:tab title="Seleccionar abonados">
+						<h:form>
+							<p:dataTable id="listCartera"
+							             value="#{contratoBean.listAbonados}"
+							             var="item"
+							             paginator="true"
+							             rows="20"
+							             paginatorPosition="bottom"
+							             currentPageReportTemplate="{currentPage}/{totalPages}"
+							             paginatorTemplate="{PreviousPageLink} {PageLinks} {NextPageLink}"
+							             emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"
+							             paginatorAlwaysVisible="false"
+							             rowKey="#{item.id}"
+							             selection="#{contratoBean.listAbonadosSelected}"
+							             rendered="#{not empty contratoBean.listAbonados}"
+							             rowsPerPageTemplate="10,20,30,40,50" >
+								<p:column selectionMode="multiple" width="18" />
+								<p:column headerText="Abonado">
+									<h:outputText value="#{item.txtTerminal}" />
+								</p:column> 
+								<p:column headerText="Paquete">
+									<h:outputText value="#{item.paquete.name}" />
+								</p:column>  
+								<p:column headerText="Fecha instalación">
+									<h:outputText value="#{item.fecInstalacion}">
+										<f:convertDateTime pattern="dd/MM/yyyy" />
+									</h:outputText>
+								</p:column>   
+								<p:column headerText="Fecha baja">
+									<h:outputText value="#{item.fecBaja}">
+										<f:convertDateTime pattern="dd/MM/yyyy" />
+									</h:outputText>
+								</p:column>
+							</p:dataTable>
+							<p:commandButton icon="fa fa-fw fa-refresh"
+							                 ajax="true"
+							                 value="Generar"
+							                 styleClass="separartor_10"
+							                 update="frame"
+							                 action="#{contratoBean.imprimeContrato}">
+							</p:commandButton>
+						</h:form>
+					</p:tab>
+				</p:accordionPanel>
+			</h:panelGroup>
+			<!-- Botonera -->
 			<h:panelGroup layout="block"
 			              style="margin-top:10px;">
 				<h:form style="float: left;">
@@ -191,6 +257,7 @@
 					              allowTypes="/(\.|\/)(pdf)$/"/>
 				</h:form>
 			</h:panelGroup>
+			<!-- Frame para mostrar el contrato -->
 			<h:panelGroup id="frame"
 			              layout="block"
 			              style="margin-top: 10px; height: 100%;">

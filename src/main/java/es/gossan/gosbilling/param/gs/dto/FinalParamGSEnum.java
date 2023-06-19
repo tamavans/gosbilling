@@ -1097,6 +1097,8 @@ public enum FinalParamGSEnum {
 
     FIRMAR_CONTRATO_CERTIFICADO_PASS("FIRMAR_CONTRATO_CERTIFICADO_PASS"),
 
+    FIRMAR_CONTRATO_SELECCIONAR_ABONADOS("FIRMAR_CONTRATO_SELECCIONAR_ABONADOS"),
+
     LEGACY_ABONADO_VALIDAR_TXT_TERMINAL("LEGACY_ABONADO_VALIDAR_TXT_TERMINAL"),
 
     // Si existe en el proceso de devolución informa a paymefy de la devolución y en los pagos manuales modifica el estado de la devolución

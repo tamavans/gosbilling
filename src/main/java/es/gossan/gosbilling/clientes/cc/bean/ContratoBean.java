@@ -25,8 +25,11 @@ import es.gossan.core.dto.GosUser;
 import es.gossan.core.dto.StreamDTO;
 import es.gossan.core.jsf.utils.AttributeEnum;
 import es.gossan.core.jsf.utils.JSFUtils;
+import es.gossan.core.jsf.utils.StaticRed;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
+import es.gossan.gosbilling.abonado.cc.business.IAbonadosCCBusiness;
+import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
 import es.gossan.gosbilling.clientes.cc.business.IClienteCCBusiness;
 import es.gossan.gosbilling.clientes.cc.business.IClienteCheckDomainBusiness;
 import es.gossan.gosbilling.clientes.cc.business.IContratoREBusiness;
@@ -47,6 +50,7 @@ public class ContratoBean extends BasicBean {
     private IClienteCheckDomainBusiness clienteCheckDomainBusiness;
     private IContratoREBusiness contratoREBusiness;
     private ISignatureREBusiness signatureREBusiness;
+    private IAbonadosCCBusiness abonadosCCBusiness;
 
     private String frameSrc;
     private StreamedContent fileDownload;
@@ -54,6 +58,8 @@ public class ContratoBean extends BasicBean {
     private ClienteCCDTO cliente;
     private StreamDTO streamContrato;
     private ContratoREDTO contrato;
+    private List<AbonadosCCDTO> listAbonados;
+    private AbonadosCCDTO[] listAbonadosSelected;
 
     // Wacom
     private boolean wacomIsActive = false;
@@ -126,8 +132,21 @@ public class ContratoBean extends BasicBean {
 
             cliente = clienteCCBusiness.findById(cliente);
 
+            if (paramGSBusiness.obtenerParametro(FinalParamGSEnum.FIRMAR_CONTRATO_SELECCIONAR_ABONADOS) != null) {
+                // Busco los abonados del cliente para mostrarlos
+                AbonadosCCDTO abonado = new AbonadosCCDTO();
+                abonado.setCliente(cliente);
+                listAbonados = abonadosCCBusiness.find(abonado);
+
+                // Por defecto todos los abonados están seleccionados
+                listAbonadosSelected = new AbonadosCCDTO[listAbonados.size()];
+                listAbonadosSelected = listAbonados.toArray(listAbonadosSelected);
+            }
+
             enviarPorMailAlCliente = (paramGSBusiness.obtenerParametro(FinalParamGSEnum.FIRMAR_CONTRATO_ENVIAR_POR_MAIL_POR_DEFECTO) != null);
             almacenarEnGestionDocumental = (paramGSBusiness.obtenerParametro(FinalParamGSEnum.FIRMAR_CONTRATO_ALMACENAR_POR_DEFECTO) != null);
+
+            contrato.setCodAbonados(listAbonadosSelectedToArrayId());
 
             streamContrato = contratoREBusiness.imprimeContrato(contrato);
 
@@ -191,6 +210,8 @@ public class ContratoBean extends BasicBean {
             }
 
             if (fileUpload == null) {
+                contrato.setCodAbonados(listAbonadosSelectedToArrayId());
+
                 streamContrato = contratoREBusiness.imprimeContrato(contrato);
             } else {
                 streamContrato = contratoREBusiness.firmarContratoDisco(fileUpload, contrato);
@@ -244,6 +265,46 @@ public class ContratoBean extends BasicBean {
 
     private String streamContratoToDataURLs() {
         return "data:" + streamContrato.getContentType() + ";base64," + Base64.encode(streamContrato.getStream());
+    }
+
+    public void imprimeContrato() {
+        try {
+            contrato.setCodAbonados(listAbonadosSelectedToArrayId());
+
+            streamContrato = contratoREBusiness.imprimeContrato(contrato);
+
+            fileDownload = new DefaultStreamedContent(new ByteArrayInputStream(streamContrato.getStream()), streamContrato.getContentType(),
+                    streamContrato.getName());
+
+            frameSrc = streamContratoToDataURLs();
+        } catch (BusinessException e) {
+            logger.error(e.getMessage(), e);
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+        }
+    }
+
+    private List<Long> listAbonadosSelectedToArrayId() {
+        List<Long> list = new ArrayList<>();
+
+        if (listAbonadosSelected != null) {
+            for (AbonadosCCDTO abonadoLoop : listAbonadosSelected) {
+                list.add(abonadoLoop.getId());
+            }
+        }
+
+        return list;
+    }
+
+    public String redireccionEditarCliente() {
+        String view = null;
+        if (cliente != null && cliente.getId() != null && cliente.getCodSec() != null) {
+            view = StaticRed.EDITAR_CLIENTE + "?faces-redirect=true&amp;id=" + cliente.getId() + "&amp;codSec=" + cliente.getCodSec();
+        }
+        return view;
     }
 
     public IClienteCCBusiness getClienteCCBusiness() {
@@ -381,5 +442,25 @@ public class ContratoBean extends BasicBean {
 
     public void setClienteCheckDomainBusiness(IClienteCheckDomainBusiness clienteCheckDomainBusiness) {
         this.clienteCheckDomainBusiness = clienteCheckDomainBusiness;
+    }
+
+    public List<AbonadosCCDTO> getListAbonados() {
+        return listAbonados;
+    }
+
+    public void setListAbonados(List<AbonadosCCDTO> listAbonados) {
+        this.listAbonados = listAbonados;
+    }
+
+    public AbonadosCCDTO[] getListAbonadosSelected() {
+        return listAbonadosSelected;
+    }
+
+    public void setListAbonadosSelected(AbonadosCCDTO[] listAbonadosSelected) {
+        this.listAbonadosSelected = listAbonadosSelected;
+    }
+
+    public void setAbonadosCCBusiness(IAbonadosCCBusiness abonadosCCBusiness) {
+        this.abonadosCCBusiness = abonadosCCBusiness;
     }
 }

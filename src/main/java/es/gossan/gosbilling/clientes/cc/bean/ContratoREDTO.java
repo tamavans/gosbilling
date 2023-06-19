@@ -1,6 +1,7 @@
 package es.gossan.gosbilling.clientes.cc.bean;
 
 import java.io.Serializable;
+import java.util.List;
 
 public class ContratoREDTO implements Serializable {
 
@@ -18,6 +19,7 @@ public class ContratoREDTO implements Serializable {
     private Boolean almacenar; // Indica si se tienen que almacenar en la gestión documental
     private String email; // Si se indica una cuenta de correo será enviado
     private String user;
+    private List<Long> codAbonados; // Al solicita la generación del contrato por el cliente permite filtrar por los códigos de abonados indicados
 
     public ContratoREDTO() {
         this.almacenar = false;
@@ -101,6 +103,14 @@ public class ContratoREDTO implements Serializable {
 
     public void setUser(String user) {
         this.user = user;
+    }
+
+    public List<Long> getCodAbonados() {
+        return codAbonados;
+    }
+
+    public void setCodAbonados(List<Long> codAbonados) {
+        this.codAbonados = codAbonados;
     }
 
 }

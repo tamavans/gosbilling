@@ -1870,10 +1870,11 @@
     
     <bean class="es.gossan.gosbilling.clientes.cc.bean.ContratoBean" id="contratoBean" init-method="init" scope="view">
         <property name="paramGSBusiness"                    ref="paramGSBusiness"/>
-        <property name="clienteCCBusiness"                    ref="clienteCCBusiness"/>
-        <property name="clienteCheckDomainBusiness"            ref="clienteCheckDomainBusiness"/>
-        <property name="contratoREBusiness"                    ref="contratoREBusiness"/>
+        <property name="clienteCCBusiness"                  ref="clienteCCBusiness"/>
+        <property name="clienteCheckDomainBusiness"         ref="clienteCheckDomainBusiness"/>
+        <property name="contratoREBusiness"                 ref="contratoREBusiness"/>
         <property name="signatureREBusiness"                ref="signatureREBusiness"/>
+        <property name="abonadosCCBusiness"                 ref="abonadosCCBusiness"/>
     </bean>
     
     <bean class="es.gossan.gosbilling.process.bean.CargosEnTarjetaBean" id="cargosEnTarjetaBean" init-method="init" scope="view">
