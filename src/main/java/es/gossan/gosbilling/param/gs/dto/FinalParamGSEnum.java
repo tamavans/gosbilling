@@ -1369,6 +1369,11 @@ public enum FinalParamGSEnum {
     B2BROUTER_DOCUMENT_TYPE_CODE("B2BROUTER_DOCUMENT_TYPE_CODE"),
 
     /**
+     * Después de hacer el envío de la factura a B2Brouter da por pagada la deuda
+     */
+    B2BROUTER_PAY_DEUDA("B2BROUTER_PAY_DEUDA"),
+
+    /**
      * Delay entre cada envío de factura, por defecto 100ms
      */
     B2BROUTER_DELAY("B2BROUTER_DELAY"),

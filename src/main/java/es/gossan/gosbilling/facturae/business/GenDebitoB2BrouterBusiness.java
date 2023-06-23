@@ -101,6 +101,7 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
     private boolean active;
     private TransportTypeCodeEnum transportTypeCode;
     private DocumentTypeCodeEnum documentTypeCode;
+    private boolean payDeuda;
 
     private String applicationMapPreKey;
 
@@ -181,6 +182,10 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
                 }
             }
 
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.B2BROUTER_PAY_DEUDA);
+
+            payDeuda = (param != null && StringUtils.isNotBlank(param.getValor()));
+
             /*
              * Neceistamos almacenar la autentificación para establecerla al contexto de ejecución del hilo para que esté disponible en los business
              */
@@ -258,7 +263,7 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
 
                         InvoiceDTO invoice = send(listCartera.get(keyLoop), listGetDebitoLog);
 
-                        if (invoice != null) {
+                        if (payDeuda && invoice != null) {
                             pay(listCartera.get(keyLoop), remesa, invoice, listGetDebitoLog);
                         }
 
