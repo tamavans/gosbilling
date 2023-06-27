@@ -10440,6 +10440,18 @@
                 <jdbc.default.password>BILLING</jdbc.default.password>
                 <jdbc.pool.max.conn>6</jdbc.pool.max.conn>
 
+                <securityDataSource>
+                <![CDATA[
+                    <bean id="securityDataSource"
+                            class="com.zaxxer.hikari.HikariDataSource" destroy-method="close">
+                            <property name="driverClassName" value="oracle.jdbc.OracleDriver" />
+                            <property name="maximumPoolSize"><value>3</value></property>
+                            <property name="connectionInitSql" value="alter session set nls_comp=linguistic nls_sort=binary_ai" />
+                            <property name="jdbcUrl" value="jdbc:oracle:thin:GSUSER/GSUSER@GOSSAN?TNS_ADMIN=/home/gossan/resources/config" />
+                    </bean>
+                ]]>
+                </securityDataSource>
+
                 <!-- # indica el numero de perfiles habilitados ademas del por defecto, 
                     si pone un dos están default, uno y dos -->
                 <goss.app.perfiles.conexion.habilitados>0</goss.app.perfiles.conexion.habilitados>
