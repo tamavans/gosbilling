@@ -555,4 +555,38 @@ public final class Constantes {
         public static final String CARAVACA = "Caravaca";
         public static final String AVATEL_OMV = "avatel-omv";
     }
+
+    // Existe una copia en common-gossan
+    public static class ImpresionContratoTipo {
+
+        private ImpresionContratoTipo() {
+
+        }
+
+        public static final int FORMULARIO_PDF = 1;
+        public static final int INFORME = 2;
+    }
+
+    // Existe una copia en gosresources y common-gossan
+    public static class ImpresionContratoParam {
+
+        private ImpresionContratoParam() {
+
+        }
+
+        public static final String INFORME = "informe";
+        public static final String COD_CLIENTE = "cod_cliente";
+        public static final String FIRMA_IMG = "firma_img";
+        public static final String FIRMA_TXT = "firma_txt";
+        public static final String NAME = "name";
+        public static final String USER = "user";
+        public static final String ABID = "abId";
+        public static final String ABSEQ = "abSeq";
+        public static final String SEC = "Sec";
+        public static final String COD = "Cod";
+        public static final String KEY = "key";
+        public static final String PDF = "pdf";
+        public static final String GETPDF = "GetPDF";
+        public static final String FILEPDF = "FilePDF";
+    }
 }

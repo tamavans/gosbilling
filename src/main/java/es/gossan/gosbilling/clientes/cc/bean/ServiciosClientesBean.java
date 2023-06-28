@@ -7,6 +7,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
@@ -59,6 +60,7 @@ import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.dto.GosUser;
 import es.gossan.core.jsf.converter.DecimalNumberConverter;
+import es.gossan.core.jsf.utils.AnchorTarget;
 import es.gossan.core.jsf.utils.AttributeEnum;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.jsf.utils.StaticRed;
@@ -1079,74 +1081,80 @@ public class ServiciosClientesBean extends BasicBean {
      */
     private void crearMenuCliente() throws BusinessException {
 
-        DefaultMenuItem mitem = null;
+        DefaultMenuItem menuItem = null;
         ParamGSDTO param = null;
 
         if (GosPermisosEnum.tienePermiso(GosPermisosEnum.CONSULTA_CLIENTE)) {
             StringBuilder sbuild = null;
-            Boolean habilitadaFirmaContrato = (paramGSBusiness.obtenerParametro(FinalParamGSEnum.FIRMAR_CONTRATO) != null);
+            boolean habilitadaFirmaContrato = (paramGSBusiness.obtenerParametro(FinalParamGSEnum.FIRMAR_CONTRATO) != null);
             String pagina;
 
             if (habilitadaFirmaContrato) {
-                pagina = "/user/clientes/contrato.xhtml?";
+                pagina = StaticRed.CONTRATO + StaticRed.HTTP_STATIC_REDIRECT;
             } else {
-                pagina = "/user/clientes/descarga-cliente.xhtml?";
+                pagina = StaticRed.DESCARGA_CLIENTE + StaticRed.HTTP_STATIC_REDIRECT;
             }
 
             for (int x = 0; x < 500; x++) { // condición sin significado, la uso para evitar un bucle infinito.
-                param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.CLI_OPERACION_KEY.getKey() + String.valueOf(x));
-                if (param != null) {
-                    mitem = new DefaultMenuItem(
-                            StringUtils.replace(StringUtils.trim(param.getValor()), "%COD_CLIENTE%", String.valueOf(clienteDTO.getId())));
 
-                    if (!habilitadaFirmaContrato && param.getItipo() != null && param.getItipo().intValue() == 2) {
-                        String name = StringUtils.replace(StringUtils.trim(param.getValor()), "%COD_CLIENTE%", String.valueOf(clienteDTO.getId()));
+                param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.CLI_OPERACION_KEY.getKey() + String.valueOf(x));
+
+                if (param != null) {
+
+                    menuItem = new DefaultMenuItem(StringUtils.replace(StringUtils.trim(param.getValor()),
+                            "%" + Constantes.ImpresionContratoParam.COD_CLIENTE.toUpperCase() + "%", String.valueOf(clienteDTO.getId())));
+
+                    if (!habilitadaFirmaContrato && param.getItipo() != null
+                            && param.getItipo().intValue() == Constantes.ImpresionContratoTipo.INFORME) {
+
+                        String name = StringUtils.replace(StringUtils.trim(param.getValor()),
+                                "%" + Constantes.ImpresionContratoParam.COD_CLIENTE.toUpperCase() + "%", String.valueOf(clienteDTO.getId()));
+
                         param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.CLI_OPERACION_VALUE.getKey() + String.valueOf(x));
+
                         if (param != null && !StringUtils.isBlank(param.getValor())) {
                             sbuild = new StringBuilder();
                             sbuild.append(StaticRed.INFORMES_DESCARGA).append(StaticRed.HTTP_STATIC_REDIRECT);
-                            sbuild.append(param.getValor()).append("&COD_CLIENTE=").append(String.valueOf(clienteDTO.getId()));
-                            if (!StringUtils.contains(param.getValor(), "name=")) {
+                            sbuild.append(param.getValor()).append("&").append(Constantes.ImpresionContratoParam.COD_CLIENTE.toUpperCase())
+                                    .append("=").append(clienteDTO.getId());
+
+                            if (!StringUtils.contains(param.getValor(), Constantes.ImpresionContratoParam.NAME + "=")) {
                                 try {
-                                    sbuild.append("&name=").append(URLEncoder.encode(name, "UTF-8")).append(".pdf");
+                                    sbuild.append("&").append(Constantes.ImpresionContratoParam.NAME).append("=")
+                                            .append(URLEncoder.encode(name, StandardCharsets.UTF_8.name())).append(".")
+                                            .append(Constantes.ImpresionContratoParam.PDF);
                                 } catch (UnsupportedEncodingException e) {
                                     logger.error(e.getMessage(), e);
                                 }
                             }
-                            mitem.setUrl(sbuild.toString());
+
+                            menuItem.setUrl(sbuild.toString());
                         } else {
-                            mitem = null;
+                            menuItem = null;
                         }
                     } else {
                         sbuild = new StringBuilder(pagina);
-                        sbuild.append(AttributeEnum.ID.name().toLowerCase()).append("=").append(String.valueOf(clienteDTO.getId()))
 
-                                .append("&").append(AttributeEnum.COD_SEC.name().toLowerCase()).append("=")
-                                .append(String.valueOf(clienteDTO.getCodSec()))
-
-                                .append("&").append(AttributeEnum.KEY.name().toLowerCase()).append("=")
-                                .append(FinalParamGSEnum.CLI_OPERACION_VALUE.getKey()).append(String.valueOf(x))
-
-                                .append("&").append(AttributeEnum.NAME.name().toLowerCase()).append("=")
-                                .append(StringUtils.replace(
-                                        StringUtils.replace(StringUtils.trim(param.getValor()), "%COD_CLIENTE%", String.valueOf(clienteDTO.getId())),
+                        sbuild.append(Constantes.ImpresionContratoParam.COD).append("=").append(String.valueOf(clienteDTO.getId())) //
+                                .append("&").append(Constantes.ImpresionContratoParam.SEC).append("=").append(clienteDTO.getCodSec()) //
+                                .append("&").append(Constantes.ImpresionContratoParam.KEY).append("=")
+                                .append(FinalParamGSEnum.CLI_OPERACION_VALUE.getKey()).append(x) //
+                                .append("&").append(Constantes.ImpresionContratoParam.NAME).append("=")
+                                .append(StringUtils.replace(StringUtils.replace(StringUtils.trim(param.getValor()),
+                                        "%" + Constantes.ImpresionContratoParam.COD_CLIENTE.toUpperCase() + "%", String.valueOf(clienteDTO.getId())),
                                         " ", "_"))
-                                .append(".pdf");
+                                .append(".").append(Constantes.ImpresionContratoParam.PDF);
 
-                        mitem.setUrl(sbuild.toString());
+                        menuItem.setUrl(sbuild.toString());
                     }
 
-                    if (mitem != null) {
-                        mitem.setTarget("_blank");
+                    if (menuItem != null) {
+                        menuItem.setTarget(AnchorTarget.BLANK.getValue());
                         if (menucliente == null) {
                             menucliente = new DefaultMenuModel();
                         }
-                        menucliente.addElement(mitem);
+                        menucliente.addElement(menuItem);
                     }
-                    /*
-                     * <p:menuitem value="#{item.label}" url="/user/clientes/descarga-cliente.xhtml?id=#{cc.attrs.bean.id}&amp;key=#{item.value}"
-                     * rendered="#{sec:areAllGranted('CONSULTA_CLIENTE')  and cc.attrs.mostrarContrato }" target="_blank"> </p:menuitem>
-                     */
                 } else {
                     break;
                 }
@@ -1159,45 +1167,46 @@ public class ServiciosClientesBean extends BasicBean {
      */
     private MenuModel crearMenuAbonado(AbonadosCCDTO ab) throws BusinessException {
 
-        MenuModel menuAbonado = null;
-        DefaultMenuItem mitem = null;
+        MenuModel menu = null;
+        DefaultMenuItem menuItem = null;
 
         if (GosPermisosEnum.tienePermiso(GosPermisosEnum.CONSULTA_CLIENTE)) {
             ParamGSDTO param = null;
             String pagina;
 
             if (paramGSBusiness.obtenerParametro(FinalParamGSEnum.FIRMAR_CONTRATO) != null) {
-                pagina = "/user/clientes/contrato.xhtml?";
+                pagina = StaticRed.CONTRATO + StaticRed.HTTP_STATIC_REDIRECT;
             } else {
-                pagina = "/user/clientes/descarga-cliente.xhtml?";
+                pagina = StaticRed.DESCARGA_CLIENTE + StaticRed.HTTP_STATIC_REDIRECT;
             }
 
             for (int x = 0; x < 500; x++) { // condición sin significado, la uso para evitar un bucle infinito.
-                param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.ABN_OPERACION_KEY.getKey() + String.valueOf(x));
+                param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.ABN_OPERACION_KEY.getKey() + x);
                 if (param != null) {
-                    mitem = new DefaultMenuItem(StringUtils.trim(param.getValor()));
+                    menuItem = new DefaultMenuItem(StringUtils.trim(param.getValor()));
 
-                    mitem.setUrl(pagina + AttributeEnum.ID.name().toLowerCase() + "=" + String.valueOf(clienteDTO.getId()) + "&"
-                            + AttributeEnum.COD_SEC.name().toLowerCase() + "=" + String.valueOf(clienteDTO.getCodSec()) + "&abId="
-                            + String.valueOf(ab.getId()) + "&abSeq=" + String.valueOf(ab.getCodSec()) + "&key="
-                            + FinalParamGSEnum.ABN_OPERACION_VALUE.getKey() + String.valueOf(x) + "&" + AttributeEnum.NAME.name().toLowerCase() + "="
-                            + StringUtils.replace(StringUtils.trim(param.getValor()), " ", "_") + ".pdf");
-                    mitem.setTarget("_blank");
+                    menuItem.setUrl(pagina + //
+                            Constantes.ImpresionContratoParam.COD + "=" + clienteDTO.getId() + //
+                            "&" + Constantes.ImpresionContratoParam.SEC + "=" + clienteDTO.getCodSec() + //
+                            "&" + Constantes.ImpresionContratoParam.ABID + "=" + ab.getId() + //
+                            "&" + Constantes.ImpresionContratoParam.ABSEQ + "=" + ab.getCodSec() + //
+                            "&" + Constantes.ImpresionContratoParam.KEY + "=" + FinalParamGSEnum.ABN_OPERACION_VALUE.getKey() + x + //
+                            "&" + Constantes.ImpresionContratoParam.NAME + "=" + StringUtils.replace(StringUtils.trim(param.getValor()), " ", "_")
+                            + "." + Constantes.ImpresionContratoParam.PDF);
 
-                    if (menuAbonado == null) {
-                        menuAbonado = new DefaultMenuModel();
+                    menuItem.setTarget(AnchorTarget.BLANK.getValue());
+
+                    if (menu == null) {
+                        menu = new DefaultMenuModel();
                     }
-                    menuAbonado.addElement(mitem);
-                    /*
-                     * <p:menuitem value="#{item.label}" url="/user/clientes/descarga-cliente.xhtml?id=#{cc.attrs.bean.id}&amp;key=#{item.value}"
-                     * rendered="#{sec:areAllGranted('CONSULTA_CLIENTE')  and cc.attrs.mostrarContrato }" target="_blank"> </p:menuitem>
-                     */
+
+                    menu.addElement(menuItem);
                 } else {
                     break;
                 }
             }
         }
-        return menuAbonado;
+        return menu;
     }
 
     public ClienteCCDTO processRequest() {

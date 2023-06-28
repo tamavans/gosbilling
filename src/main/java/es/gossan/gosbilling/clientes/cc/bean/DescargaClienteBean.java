@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 import java.net.URL;
 import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 
 import javax.faces.application.FacesMessage;
 import javax.faces.context.ExternalContext;
@@ -26,6 +27,7 @@ import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.clientes.cc.business.IClienteCheckDomainBusiness;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
+import es.gossan.gosbilling.param.cc.business.Constantes;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
@@ -50,10 +52,10 @@ public class DescargaClienteBean extends BasicBean {
     public void init() {
         String urlServiciosExternos = "/gossresources/FacadeServlet?GetConn=jdbc.1";
         try {
-            String id = JSFUtils.instance.getParameter(AttributeEnum.ID.name().toLowerCase());
-            String codSec = JSFUtils.instance.getParameter(AttributeEnum.COD_SEC.name().toLowerCase());
-            String abId = JSFUtils.instance.getParameter("abId");
-            String abSec = JSFUtils.instance.getParameter("abSeq");
+            String id = JSFUtils.instance.getParameter(Constantes.ImpresionContratoParam.COD);
+            String codSec = JSFUtils.instance.getParameter(Constantes.ImpresionContratoParam.SEC);
+            String abId = JSFUtils.instance.getParameter(Constantes.ImpresionContratoParam.ABID);
+            String abSec = JSFUtils.instance.getParameter(Constantes.ImpresionContratoParam.ABSEQ);
 
             fileName = JSFUtils.instance.getParameter(AttributeEnum.NAME.name().toLowerCase());
             if (StringUtils.isBlank(fileName)) {
@@ -78,21 +80,23 @@ public class DescargaClienteBean extends BasicBean {
                     param = paramGSBusiness.obtenerParametro(key);
                     if (param != null && !StringUtils.isBlank(param.getValor())) {
                         urlFile = urlServiciosExternos + StringUtils.trim(param.getValor());
-                        urlFile += "&Cod=" + String.valueOf(id) + "&Sec=" + String.valueOf(codSec);
+                        urlFile += "&" + Constantes.ImpresionContratoParam.COD + "=" + id + //
+                                "&" + Constantes.ImpresionContratoParam.SEC + "=" + codSec;
                     }
                 }
 
                 if (!StringUtils.isBlank(abId)) {
-                    urlFile += "&abId=" + abId;
+                    urlFile += "&" + Constantes.ImpresionContratoParam.ABID + "=" + abId;
                 }
                 if (!StringUtils.isBlank(abSec)) {
-                    urlFile += "&abSeq=" + abSec;
+                    urlFile += "&" + Constantes.ImpresionContratoParam.ABSEQ + "=" + abSec;
                 }
 
                 GosUser user = JSFUtils.instance.getUser();
                 if (!StringUtils.isBlank(user.getPersonalName())) {
                     try {
-                        urlFile += "&user=" + URLEncoder.encode(user.getPersonalName(), "UTF-8");
+                        urlFile += "&" + Constantes.ImpresionContratoParam.USER + "="
+                                + URLEncoder.encode(user.getPersonalName(), StandardCharsets.UTF_8.name());
                     } catch (UnsupportedEncodingException e) {
                         logger.error(e.getMessage());
                     }

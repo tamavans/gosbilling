@@ -237,4 +237,8 @@ public class StaticRed {
     public static final String CALL_CENTER_EDITAR_PLANTILLA = "/user/incidencias/editar-plantilla";
 
     public static final String EDITAR_SEAFILE = "/user/seafile/editar-seafile";
+
+    // Contratos
+    public static final String CONTRATO = "/user/clientes/contrato";
+    public static final String DESCARGA_CLIENTE = "/user/clientes/descarga-cliente";
 }

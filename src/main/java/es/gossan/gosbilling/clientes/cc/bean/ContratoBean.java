@@ -23,7 +23,6 @@ import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.dto.GosUser;
 import es.gossan.core.dto.StreamDTO;
-import es.gossan.core.jsf.utils.AttributeEnum;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.jsf.utils.StaticRed;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
@@ -36,6 +35,7 @@ import es.gossan.gosbilling.clientes.cc.business.IContratoREBusiness;
 import es.gossan.gosbilling.clientes.cc.business.ISignatureREBusiness;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
 import es.gossan.gosbilling.integration.lleidaNet.dto.ConfigDTO;
+import es.gossan.gosbilling.param.cc.business.Constantes;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 
@@ -80,8 +80,8 @@ public class ContratoBean extends BasicBean {
 
             cliente = new ClienteCCDTO();
 
-            cliente.setCodCliente(Long.parseLong(JSFUtils.instance.getParameter(AttributeEnum.ID.name().toLowerCase())));
-            cliente.setCodSec(Long.parseLong(JSFUtils.instance.getParameter(AttributeEnum.COD_SEC.name().toLowerCase())));
+            cliente.setCodCliente(Long.parseLong(JSFUtils.instance.getParameter(Constantes.ImpresionContratoParam.COD)));
+            cliente.setCodSec(Long.parseLong(JSFUtils.instance.getParameter(Constantes.ImpresionContratoParam.SEC)));
 
             clienteCheckDomainBusiness.comprobarDominio(cliente);
 
@@ -94,16 +94,16 @@ public class ContratoBean extends BasicBean {
             contrato.setCodCliente(cliente.getCodCliente());
             contrato.setCodSecCliente(cliente.getCodSec());
 
-            if (!StringUtils.isBlank(JSFUtils.instance.getParameter("abId"))) {
-                contrato.setCodAbonado(Long.parseLong(JSFUtils.instance.getParameter("abId")));
+            if (!StringUtils.isBlank(JSFUtils.instance.getParameter(Constantes.ImpresionContratoParam.ABID))) {
+                contrato.setCodAbonado(Long.parseLong(JSFUtils.instance.getParameter(Constantes.ImpresionContratoParam.ABID)));
             }
 
-            if (!StringUtils.isBlank(JSFUtils.instance.getParameter("abSeq"))) {
-                contrato.setCodSecAbonado(Long.parseLong(JSFUtils.instance.getParameter("abSeq")));
+            if (!StringUtils.isBlank(JSFUtils.instance.getParameter(Constantes.ImpresionContratoParam.ABSEQ))) {
+                contrato.setCodSecAbonado(Long.parseLong(JSFUtils.instance.getParameter(Constantes.ImpresionContratoParam.ABSEQ)));
             }
 
-            contrato.setContrato(JSFUtils.instance.getParameter(AttributeEnum.KEY.name().toLowerCase()));
-            contrato.setName(JSFUtils.instance.getParameter(AttributeEnum.NAME.name().toLowerCase()));
+            contrato.setContrato(JSFUtils.instance.getParameter(Constantes.ImpresionContratoParam.KEY));
+            contrato.setName(JSFUtils.instance.getParameter(Constantes.ImpresionContratoParam.NAME));
 
             if (StringUtils.isBlank(contrato.getName())) {
                 contrato.setName("contrato.pdf");
