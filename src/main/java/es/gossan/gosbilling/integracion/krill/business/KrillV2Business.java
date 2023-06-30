@@ -151,22 +151,28 @@ public class KrillV2Business implements IKrillBusiness {
         data.setName(dto.getName());
         data.setSurname(dto.getSurname());
 
-        try {
-            data.setLatitude(BigDecimal.valueOf(Long.parseLong(dto.getLatitude())));
-        } catch (NumberFormatException e) {
-            logger.error(e.getMessage(), e);
+        if (StringUtils.isNotBlank(dto.getLatitude())) {
+            try {
+                data.setLatitude(BigDecimal.valueOf(Long.parseLong(dto.getLatitude())));
+            } catch (NumberFormatException e) {
+                logger.error(e.getMessage(), e);
+            }
         }
 
-        try {
-            data.setLongitude(BigDecimal.valueOf(Long.parseLong(dto.getLongitude())));
-        } catch (NumberFormatException e) {
-            logger.error(e.getMessage(), e);
+        if (StringUtils.isNotBlank(dto.getLongitude())) {
+            try {
+                data.setLongitude(BigDecimal.valueOf(Long.parseLong(dto.getLongitude())));
+            } catch (NumberFormatException e) {
+                logger.error(e.getMessage(), e);
+            }
         }
 
-        try {
-            data.setPostalcode(Integer.parseInt(dto.getPostalcode()));
-        } catch (NumberFormatException e) {
-            logger.error(e.getMessage(), e);
+        if (StringUtils.isNotBlank(dto.getPostalcode())) {
+            try {
+                data.setPostalcode(Integer.parseInt(dto.getPostalcode()));
+            } catch (NumberFormatException e) {
+                logger.error(e.getMessage(), e);
+            }
         }
 
         try {
