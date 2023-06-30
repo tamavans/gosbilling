@@ -409,8 +409,8 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
             createIssuedInvoice.setSendAfterImport(sendAfterImport);
             createIssuedInvoice.setInvoice(new InvoiceDTO());
             createIssuedInvoice.getInvoice().setNumber(factura.getNumFactura());
-            createIssuedInvoice.getInvoice().setDate(factura.getFecEmision());
-            createIssuedInvoice.getInvoice().setDueDate(factura.getFecVencimiento());
+            createIssuedInvoice.getInvoice().setDate(factura.getFecVencimiento());
+            createIssuedInvoice.getInvoice().setDueDate(factura.getFecEmision());
             createIssuedInvoice.getInvoice().setClientId(clientB2Brouter.getId());
             createIssuedInvoice.getInvoice().setInvoiceLinesAttributes(listInvoiceLineAttribute(factura.getId()));
             createIssuedInvoice.getInvoice().setPaymentMethod(PaymentMethodEnum.BANK_TRANSFER);
