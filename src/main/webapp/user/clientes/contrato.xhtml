@@ -99,6 +99,20 @@
 					<h:outputText value="#{contratoBean.cliente.id} - #{contratoBean.cliente.txtNombre} #{contratoBean.cliente.txtApellido} #{contratoBean.cliente.txtLastApellido} "/>
 				</h:panelGroup>
 			</h:panelGrid>
+			<h:panelGrid columns="2"
+			             class="separartor_bajo_10"
+			             rendered="#{contratoBean.abonado != null}">
+				<h:outputText value="${msg['es.gossan.core.generic.messages.entity.subscriber']}:"/>
+				<p:commandLink action="#{contratoBean.redireccionEditarAbonado}"
+				               immediate="true"
+				               rendered="#{sec:areAnyGranted('CONSULTA_SERVICIOS')}">
+					<h:outputText value="#{contratoBean.abonado.txtTerminal} "/>
+				</p:commandLink>
+				<h:panelGroup layout="block"
+				              rendered="#{not sec:areAnyGranted('CONSULTA_SERVICIOS')}">
+					<h:outputText value="#{contratoBean.abonado.txtTerminal} "/>
+				</h:panelGroup>
+			</h:panelGrid>
 			<h:panelGroup layout="block"
 			              style="margin-top:10px">
 				<h:form id="formOpciones">

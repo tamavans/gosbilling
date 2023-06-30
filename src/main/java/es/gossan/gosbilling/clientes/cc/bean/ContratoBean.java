@@ -56,6 +56,7 @@ public class ContratoBean extends BasicBean {
     private StreamedContent fileDownload;
     private UploadedFile fileUpload;
     private ClienteCCDTO cliente;
+    private AbonadosCCDTO abonado;
     private StreamDTO streamContrato;
     private ContratoREDTO contrato;
     private List<AbonadosCCDTO> listAbonados;
@@ -80,7 +81,7 @@ public class ContratoBean extends BasicBean {
 
             cliente = new ClienteCCDTO();
 
-            cliente.setCodCliente(Long.parseLong(JSFUtils.instance.getParameter(Constantes.ImpresionContratoParam.COD)));
+            cliente.setId(Long.parseLong(JSFUtils.instance.getParameter(Constantes.ImpresionContratoParam.COD)));
             cliente.setCodSec(Long.parseLong(JSFUtils.instance.getParameter(Constantes.ImpresionContratoParam.SEC)));
 
             clienteCheckDomainBusiness.comprobarDominio(cliente);
@@ -94,12 +95,17 @@ public class ContratoBean extends BasicBean {
             contrato.setCodCliente(cliente.getCodCliente());
             contrato.setCodSecCliente(cliente.getCodSec());
 
-            if (!StringUtils.isBlank(JSFUtils.instance.getParameter(Constantes.ImpresionContratoParam.ABID))) {
-                contrato.setCodAbonado(Long.parseLong(JSFUtils.instance.getParameter(Constantes.ImpresionContratoParam.ABID)));
-            }
+            if (!StringUtils.isBlank(JSFUtils.instance.getParameter(Constantes.ImpresionContratoParam.ABID))
+                    && !StringUtils.isBlank(JSFUtils.instance.getParameter(Constantes.ImpresionContratoParam.ABSEQ))) {
 
-            if (!StringUtils.isBlank(JSFUtils.instance.getParameter(Constantes.ImpresionContratoParam.ABSEQ))) {
-                contrato.setCodSecAbonado(Long.parseLong(JSFUtils.instance.getParameter(Constantes.ImpresionContratoParam.ABSEQ)));
+                abonado = new AbonadosCCDTO();
+                abonado.setId(Long.parseLong(JSFUtils.instance.getParameter(Constantes.ImpresionContratoParam.ABID)));
+                abonado.setCodSec(Long.parseLong(JSFUtils.instance.getParameter(Constantes.ImpresionContratoParam.ABSEQ)));
+
+                contrato.setCodAbonado(abonado.getId());
+                contrato.setCodSecAbonado(abonado.getCodSec());
+
+                abonado = abonadosCCBusiness.findById(abonado);
             }
 
             contrato.setContrato(JSFUtils.instance.getParameter(Constantes.ImpresionContratoParam.KEY));
@@ -132,11 +138,12 @@ public class ContratoBean extends BasicBean {
 
             cliente = clienteCCBusiness.findById(cliente);
 
-            if (paramGSBusiness.obtenerParametro(FinalParamGSEnum.FIRMAR_CONTRATO_SELECCIONAR_ABONADOS) != null) {
+            // Se permite filtrar por abonados cuando se solicita el contrato a nivel de cliente
+            if (abonado == null && paramGSBusiness.obtenerParametro(FinalParamGSEnum.FIRMAR_CONTRATO_SELECCIONAR_ABONADOS) != null) {
                 // Busco los abonados del cliente para mostrarlos
-                AbonadosCCDTO abonado = new AbonadosCCDTO();
-                abonado.setCliente(cliente);
-                listAbonados = abonadosCCBusiness.find(abonado);
+                AbonadosCCDTO abonadoFind = new AbonadosCCDTO();
+                abonadoFind.setCliente(cliente);
+                listAbonados = abonadosCCBusiness.find(abonadoFind);
 
                 // Por defecto todos los abonados están seleccionados
                 listAbonadosSelected = new AbonadosCCDTO[listAbonados.size()];
@@ -307,6 +314,14 @@ public class ContratoBean extends BasicBean {
         return view;
     }
 
+    public String redireccionEditarAbonado() {
+        String view = null;
+        if (abonado != null && abonado.getId() != null) {
+            view = StaticRed.EDITAR_ABONADO + "?faces-redirect=true&amp;id=" + abonado.getId();
+        }
+        return view;
+    }
+
     public IClienteCCBusiness getClienteCCBusiness() {
         return clienteCCBusiness;
     }
@@ -462,5 +477,13 @@ public class ContratoBean extends BasicBean {
 
     public void setAbonadosCCBusiness(IAbonadosCCBusiness abonadosCCBusiness) {
         this.abonadosCCBusiness = abonadosCCBusiness;
+    }
+
+    public AbonadosCCDTO getAbonado() {
+        return abonado;
+    }
+
+    public void setAbonado(AbonadosCCDTO abonado) {
+        this.abonado = abonado;
     }
 }
