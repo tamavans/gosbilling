@@ -399,6 +399,10 @@
     <bean class="es.gossan.gosbilling.abonado.cc.bean.AsociarServicioArticulo" id="asociarServicioArticulo" init-method="init" scope="view">
     </bean>
     
+    <bean class="es.gossan.gosbilling.facturas.bi.bean.EmpresaBean" id="empresaBean" init-method="init" scope="view">
+    	<property name="empresaBIBusiness"	ref="empresaBIBusiness"/>
+    </bean>
+    
     <bean class="es.gossan.gosbilling.facturas.bi.bean.ViewFacturasClienteBean" id="viewFacturasClienteBean" init-method="init" scope="view">
         <property name="viewFacturaBIBusiness" ref="viewFacturaBIBusiness"/>
         <property name="clienteCCBusiness" ref="clienteCCBusiness" />

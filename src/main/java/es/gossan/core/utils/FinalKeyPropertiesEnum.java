@@ -60,6 +60,8 @@ public final class FinalKeyPropertiesEnum {
 
     public static final String MESSAGE_GENERIC_INCORRECT_PASSWORD = "es.gossan.core.generic.incorrect.password";
 
+    public static final String MESSAGE_GENERIC_LENGTH = "es.gossan.core.generic.messages.length";
+
     /**
      * GENERIC MESSAGES
      */
@@ -1033,6 +1035,28 @@ public final class FinalKeyPropertiesEnum {
     public static final String MESSAGE_OFERTA_COMERCIAL_MODIFICAR_DESCUENTO_NOMBRE_OBL = "es.gossan.gosbilling.oferta.comercial.modificar.descuento.comercial.campo.nombre";
     public static final String MESSAGE_OFERTA_COMERCIAL_MODIFICAR_DESCUENTO_IMPORTE_OBL = "es.gossan.gosbilling.oferta.comercial.modificar.descuento.comercial.campo.importe";
     public static final String MESSAGE_OFERTA_COMERCIAL_MODIFICAR_DESCUENTO_AGR_INFO = "es.gossan.gosbilling.oferta.comercial.modificar.descuento.comercial.agrupacion.info";
+
+    /**
+     * EMPRESAS
+     */
+    public static final String MESSAGE_EMPRESAS_FIELD_NAME = "es.gossan.gosbilling.empresas.field.name";
+    public static final String MESSAGE_EMPRESAS_FIELD_CIF = "es.gossan.gosbilling.empresas.field.cif";
+    public static final String MESSAGE_EMPRESAS_FIELD_DOMICILIO = "es.gossan.gosbilling.empresas.field.domicilio";
+    public static final String MESSAGE_EMPRESAS_FIELD_WEB = "es.gossan.gosbilling.empresas.field.web";
+    public static final String MESSAGE_EMPRESAS_FIELD_MAIL = "es.gossan.gosbilling.empresas.field.mail";
+    public static final String MESSAGE_EMPRESAS_FIELD_TELEFONO = "es.gossan.gosbilling.empresas.field.telefono";
+    public static final String MESSAGE_EMPRESAS_FIELD_FAX = "es.gossan.gosbilling.empresas.field.fax";
+    public static final String MESSAGE_EMPRESAS_FIELD_PERSONA_CONTACTO = "es.gossan.gosbilling.empresas.field.persona.contacto";
+    public static final String MESSAGE_EMPRESAS_FIELD_LOGO = "es.gossan.gosbilling.empresas.field.logo";
+    public static final String MESSAGE_EMPRESAS_FIELD_TIPO_RESIDENCIA = "es.gossan.gosbilling.empresas.field.tipo.residencia";
+    public static final String MESSAGE_EMPRESAS_FIELD_NOMBRE_CORPORATIVO = "es.gossan.gosbilling.empresas.field.nombre.corporativo";
+    public static final String MESSAGE_EMPRESAS_FIELD_CALLE = "es.gossan.gosbilling.empresas.field.calle";
+    public static final String MESSAGE_EMPRESAS_FIELD_TIPO_PERSONA = "es.gossan.gosbilling.empresas.field.tipo.persona";
+    public static final String MESSAGE_EMPRESAS_FIELD_CODIGO_POSTAL = "es.gossan.gosbilling.empresas.field.codigo.postal";
+    public static final String MESSAGE_EMPRESAS_FIELD_PROVINCIA = "es.gossan.gosbilling.empresas.field.provincia";
+    public static final String MESSAGE_EMPRESAS_FIELD_LOCALIDAD = "es.gossan.gosbilling.empresas.field.localidad";
+    public static final String MESSAGE_EMPRESAS_FIELD_PAIS = "es.gossan.gosbilling.empresas.field.pais";
+    public static final String MESSAGE_EMPRESAS_FIELD_CONFIGURACION_MAIL = "es.gossan.gosbilling.empresas.field.configuracion.mail";
 
     /**
      * BUSCAR FACTURAS

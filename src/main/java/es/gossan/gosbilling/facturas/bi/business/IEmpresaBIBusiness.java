@@ -4,11 +4,6 @@ import es.gossan.core.business.IBasicBusiness;
 import es.gossan.gosbilling.facturas.bi.dto.EmpresaBIDTO;
 import es.gossan.gosbilling.facturas.bi.mapper.EmpresaBIMapper;
 
-/**
- * * Definición de las operaciones de negocio específicas sobre el dominio CLASSNAME. * *
- * 
- * @author jmsanchezmartagon *
- */
 public interface IEmpresaBIBusiness extends IBasicBusiness<EmpresaBIDTO, EmpresaBIMapper> {
 
 }

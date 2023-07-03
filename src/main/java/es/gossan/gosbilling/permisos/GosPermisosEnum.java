@@ -160,6 +160,8 @@ public enum GosPermisosEnum {
 
     GESTION_CICLOS("Gestiona los ciclos y periodos de facturación", "FACTURACION"),
 
+    GESTION_EMPRESAS("Gestiona las empresas.", "FACTURACION"),
+
     GESTION_PARAMETROS("Gestiona los parámetros de dirección, clientes, grupos de impresión y mensajes.", "PARAMETRIZACION"),
 
     ALTA_ALMACEN("Permite crear un almacen", "ALMACEN"),

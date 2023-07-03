@@ -162,6 +162,9 @@
 				<p:menuitem value="#{msg['es.gossan.gosbilling.sii.manual.recibir']} SII"
 				            action="/user/facturas/generar-manual-sii?faces-redirect=true&amp;tipo=response"
 				            rendered="#{sec:areAnyGranted('GENERAR_MANUAL_SII')}"/>
+	            <p:menuitem value="${msg['es.gossan.gosbilling.empresas.title']}"
+					        action="/user/facturas/empresa?faces-redirect=true"
+					        rendered="#{sec:areAnyGranted('GESTION_EMPRESAS')}"/>
 			</p:submenu>
 			<!--
 				MENÚ TARIFICACIÓN
@@ -627,6 +630,9 @@
 					<p:menuitem value="#{msg['es.gossan.gosbilling.sii.manual.recibir']} SII"
 					            action="/user/facturas/generar-manual-sii?faces-redirect=true&amp;tipo=response"
 					            rendered="#{sec:areAnyGranted('GENERAR_MANUAL_SII')}"/>
+					<p:menuitem value="${msg['es.gossan.gosbilling.empresas.title']}"
+					            action="/user/facturas/empresa?faces-redirect=true"
+					            rendered="#{sec:areAnyGranted('GESTION_EMPRESAS')}"/>
 				</p:submenu>
 				<!--
 					MENÚ TARIFICACIÓN

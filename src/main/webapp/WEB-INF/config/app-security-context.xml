@@ -97,6 +97,7 @@
         <sec:intercept-url pattern="/user/facturas/ver-sii.xhtml"       					access="hasRole('GENERAR_MANUAL_SII')" />
         <sec:intercept-url pattern="/user/facturas/generar-sii.xhtml"       				access="hasRole('GENERAR_SII')" />
         <sec:intercept-url pattern="/user/facturas/generar-manual-sii.xhtml"       			access="hasRole('GENERAR_MANUAL_SII')" />
+        <sec:intercept-url pattern="/user/facturas/empresa.xhtml"       					access="hasRole('GESTION_EMPRESAS')" />
         
         <sec:intercept-url pattern="/user/llamadas/cargar-llamadas.xhtml"           access="hasRole('CARGAR_CDRS')" />
 
