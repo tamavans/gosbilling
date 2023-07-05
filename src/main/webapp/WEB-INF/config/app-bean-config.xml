@@ -702,6 +702,7 @@
     </bean>
     
     <bean class="es.gossan.gosbilling.process.bean.LanzadorFacturaClienteBean" id="lanzadorFacturaClienteBean" init-method="init" scope="view">
+        <property name="ciclosBIBusiness"             	ref="ciclosBIBusiness" />
         <property name="periodosBIBusiness"             ref="periodosBIBusiness" />
         <property name="formaPagoCOBusiness"            ref="formaPagoCOBusiness" />
         <property name="facturaBIBusiness"              ref="facturaBIBusiness" />

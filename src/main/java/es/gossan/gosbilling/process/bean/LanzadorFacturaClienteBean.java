@@ -28,9 +28,11 @@ import es.gossan.gosbilling.clientes.cc.business.IClienteCCBusiness;
 import es.gossan.gosbilling.co.business.IFormaPagoCOBusiness;
 import es.gossan.gosbilling.co.dto.FormaPagoCODTO;
 import es.gossan.gosbilling.cobros.co.business.IIntroCarteraCOBusiness;
+import es.gossan.gosbilling.facturas.bi.business.ICiclosBIBusiness;
 import es.gossan.gosbilling.facturas.bi.business.IFacturaBIBusiness;
 import es.gossan.gosbilling.facturas.bi.business.INumSerieBIBusiness;
 import es.gossan.gosbilling.facturas.bi.business.IPeriodosBIBusiness;
+import es.gossan.gosbilling.facturas.bi.dto.CiclosBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.FacturaBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.NumSerieBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.PeriodosBIDTO;
@@ -80,6 +82,7 @@ public class LanzadorFacturaClienteBean extends BasicBean {
     private static final Logger logger = Logger.getLogger(LanzadorFacturaClienteBean.class);
     private static final int ST_INI = 0, ST_FACT = 1, ST_PACOB = 2, ST_FIN = 3;
 
+    private ICiclosBIBusiness ciclosBIBusiness;
     private IPeriodosBIBusiness periodosBIBusiness;
     private IFormaPagoCOBusiness formaPagoCOBusiness;
     private IFacturaBIBusiness facturaBIBusiness;
@@ -90,11 +93,13 @@ public class LanzadorFacturaClienteBean extends BasicBean {
     private INumSerieBIBusiness numSerieBIBusiness;
 
     // valores formulario
+    private List<SelectItem> ciclos;
     private List<SelectItem> periodos;
     private List<SelectItem> formasPago;
     private List<SelectItem> numSeries;
     private List<SelectItem> clientesFacturasGsParam;
     private Long codFormaPago;
+    private Long codCiclo;
     private Long codPeriodo;
     private Long codNumSerie;
     private Long codClienteFacturaGsParam;
@@ -132,10 +137,13 @@ public class LanzadorFacturaClienteBean extends BasicBean {
     private Double medFacturaAnt = null;
     private String periodoAnt = null;
 
+    // calculo periodos
+    private SimpleDateFormat sdf = new SimpleDateFormat(UtilsEnum.instance.DATE_FORMAT);
+    private Date fechaLimite = null;
+    private List<PeriodosBIDTO> elist = null;
+
     @Override
     public void init() {
-        List<PeriodosBIDTO> elist = null;
-        SimpleDateFormat sdf = new SimpleDateFormat(UtilsEnum.instance.DATE_FORMAT);
         simulacion = true;
         visible = false;
         cliente = null;
@@ -149,35 +157,33 @@ public class LanzadorFacturaClienteBean extends BasicBean {
         procesosActivos = new AtomicInteger(0);
 
         try {
+            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.BI_FACTURA_CLIENTE_DIAS_PREVIOS_FIN_CICLO_SE_PERMITE_FACTURARLO);
+            if (param != null && !StringUtils.isBlank(param.getValor())) {
+                Calendar calendar = Calendar.getInstance();
+                calendar.add(Calendar.DAY_OF_YEAR, Integer.parseInt(param.getValor()));
+                fechaLimite = UtilsEnum.instance.limpiarFecha(calendar.getTime());
+            }
 
-            periodos = new ArrayList<>();
-            PeriodosBIDTO filtro = new PeriodosBIDTO();
-            filtro.setIndMostrar(1);
-            filtro.setFechaLimite(periodosBIBusiness.fechaLimiteMostrarPeriodosCombo());
-            elist = periodosBIBusiness.find(filtro);
+            ciclos = new ArrayList<>();
+            List<CiclosBIDTO> listCiclos = null;
+            listCiclos = ciclosBIBusiness.findAll(null);
 
-            if (elist != null && !elist.isEmpty()) {
-                Date fechaLimite = null;
-                ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.BI_FACTURA_CLIENTE_DIAS_PREVIOS_FIN_CICLO_SE_PERMITE_FACTURARLO);
-                if (param != null && !StringUtils.isBlank(param.getValor())) {
-                    Calendar calendar = Calendar.getInstance();
-                    calendar.add(Calendar.DAY_OF_YEAR, Integer.parseInt(param.getValor()));
-                    fechaLimite = UtilsEnum.instance.limpiarFecha(calendar.getTime());
-                }
-
-                for (PeriodosBIDTO item : elist) {
-                    if (fechaLimite == null || UtilsEnum.instance.compararFechas(item.getFecHasta(), fechaLimite) < 0) {
-                        periodos.add(new SelectItem(item.getId(),
-                                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CARGOS_EXTRA_CICLOS_PERIODOS,
-                                        String.valueOf(item.getCodCiclo()), sdf.format(item.getFecDesde()), sdf.format(item.getFecHasta()))));
-                    }
+            if (listCiclos != null && !listCiclos.isEmpty()) {
+                for (CiclosBIDTO item : listCiclos) {
+                    ciclos.add(new SelectItem(item.getId(), item.getName()));
                 }
             }
+
+            if (ciclos.size() == 1) {
+                codCiclo = (Long) ciclos.get(0).getValue();
+                loadPeriodos();
+            }
+
             formasPago = UtilsEnum.instance.parser2SelectItem(formaPagoCOBusiness.find(new FormaPagoCODTO().setIndVisibleObject(1)));
             numSeries = UtilsEnum.instance.parser2SelectItem(numSerieBIBusiness.findAll(null));
             loadClientesFacturasGsParam();
 
-            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.BI_FACTURA_CLIENTE_PASO_COBRO);
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.BI_FACTURA_CLIENTE_PASO_COBRO);
             biPasoCobro = (param != null && !StringUtils.isBlank(param.getValor()));
 
             param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.BI_FACTURA_CLIENTE_MULTIPROCESO);
@@ -185,10 +191,42 @@ public class LanzadorFacturaClienteBean extends BasicBean {
                 procesos = 1;
                 procesosDisabled = true;
             } else {
-                procesos = Integer.parseInt(paramGSBusiness.obtenerParametro(FinalParamGSEnum.BI_FACTURA_CLIENTE_MULTIPROCESO).getValor());
+                procesos = Integer.parseInt(param.getValor());
                 procesosDisabled = false;
             }
 
+        } catch (BusinessException e) {
+            logger.error(e.getMessage(), e);
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
+        } catch (RuleException e) {
+            logger.debug(e.getMessage(), e);
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+        }
+    }
+
+    private void loadPeriodos() throws BusinessException, RuleException {
+        periodos = new ArrayList<>();
+        if (codCiclo != null) {
+            PeriodosBIDTO filtro = new PeriodosBIDTO();
+            filtro.setCodCiclo(codCiclo);
+            filtro.setIndMostrar(1);
+            filtro.setFechaLimite(periodosBIBusiness.fechaLimiteMostrarPeriodosCombo());
+            elist = periodosBIBusiness.find(filtro);
+
+            if (elist != null && !elist.isEmpty()) {
+                for (PeriodosBIDTO item : elist) {
+                    if (fechaLimite == null || UtilsEnum.instance.compararFechas(item.getFecHasta(), fechaLimite) < 0) {
+                        periodos.add(new SelectItem(item.getId(), sdf.format(item.getFecDesde()) + " - " + sdf.format(item.getFecHasta())));
+                    }
+                }
+            }
+        }
+    }
+
+    public void handlePeriodos() {
+        try {
+            loadPeriodos();
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null,
@@ -615,6 +653,14 @@ public class LanzadorFacturaClienteBean extends BasicBean {
         }
     }
 
+    public ICiclosBIBusiness getCiclosBIBusiness() {
+        return ciclosBIBusiness;
+    }
+
+    public void setCiclosBIBusiness(ICiclosBIBusiness ciclosBIBusiness) {
+        this.ciclosBIBusiness = ciclosBIBusiness;
+    }
+
     public IPeriodosBIBusiness getPeriodosBIBusiness() {
         return periodosBIBusiness;
     }
@@ -663,6 +709,14 @@ public class LanzadorFacturaClienteBean extends BasicBean {
         this.paramGSBusiness = paramGSBusiness;
     }
 
+    public List<SelectItem> getCiclos() {
+        return ciclos;
+    }
+
+    public void setCiclos(List<SelectItem> ciclos) {
+        this.ciclos = ciclos;
+    }
+
     public List<SelectItem> getPeriodos() {
         return periodos;
     }
@@ -685,6 +739,14 @@ public class LanzadorFacturaClienteBean extends BasicBean {
 
     public void setCodFormaPago(Long codFormaPago) {
         this.codFormaPago = codFormaPago;
+    }
+
+    public Long getCodCiclo() {
+        return codCiclo;
+    }
+
+    public void setCodCiclo(Long codCiclo) {
+        this.codCiclo = codCiclo;
     }
 
     public Long getCodPeriodo() {

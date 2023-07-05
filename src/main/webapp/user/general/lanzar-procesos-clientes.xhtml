@@ -15,11 +15,34 @@
         
         <h:form rendered="#{lanzadorFacturaClienteBean.estado == 0}">
             <p:panelGrid columns="2">
-                <h:outputLabel for="codPeriodo" value="${msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.periodo']}" />
-                <p:selectOneMenu id="codPeriodo" value="#{lanzadorFacturaClienteBean.codPeriodo}"
-                    styleClass="width_270_combo_force"
-                    label="${msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.periodo']}">
-                    <f:selectItems value="#{lanzadorFacturaClienteBean.periodos}" />
+            
+            	<h:outputLabel for="codCiclo" 
+            				   value="${msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.ciclo']}" />
+                <p:selectOneMenu id="codCiclo" 
+                				 value="#{lanzadorFacturaClienteBean.codCiclo}"
+                    			 styleClass="width_270_combo_force"
+                    			 label="${msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.ciclo']}">
+                    <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"
+								  itemValue=""/>
+                    <f:selectItems value="#{lanzadorFacturaClienteBean.ciclos}" 
+                    				var="item"
+									itemLabel="#{item.label}"
+									itemValue="#{item.value}"/>
+                    <f:ajax listener="#{lanzadorFacturaClienteBean.handlePeriodos}"
+							render="codPeriodo"/>
+                </p:selectOneMenu> 
+                
+                <h:outputLabel for="codPeriodo" 
+                			   value="${msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.periodo']}" />
+                <p:selectOneMenu id="codPeriodo" 
+                				 value="#{lanzadorFacturaClienteBean.codPeriodo}"
+                    			 styleClass="width_270_combo_force"
+                    			 label="${msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.periodo']}"
+                    			 disabled="#{empty lanzadorFacturaClienteBean.periodos}">
+                    <f:selectItems value="#{lanzadorFacturaClienteBean.periodos}" 
+                    			   var="item"
+								   itemLabel="#{item.label}"
+								   itemValue="#{item.value}"/>
                 </p:selectOneMenu>
                 
                 <h:outputLabel for="fechaFactura" value="${msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.fechaFactura']}" />
