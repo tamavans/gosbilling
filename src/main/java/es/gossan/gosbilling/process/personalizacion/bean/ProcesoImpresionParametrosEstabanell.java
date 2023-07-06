@@ -23,6 +23,7 @@ import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 
 public class ProcesoImpresionParametrosEstabanell implements IProcesoImpresionParametros {
 
+    private static final long COD_CONCEPTO_LLAMADAS = 2000L;
     private IParamGSBusiness paramGSBusiness;
     private IClientesBIBusiness clientesBIBusiness;
     private IFacturaBIBusiness facturaBIBusiness;
@@ -59,15 +60,17 @@ public class ProcesoImpresionParametrosEstabanell implements IProcesoImpresionPa
 
         map.put("mes", StringUtils.capitalize(formatMonthName.format(f.getFecEmision()).toLowerCase()));
 
-        FacturaConceptoBIDTO filtroFact = new FacturaConceptoBIDTO();
-        filtroFact.setFactura(new FacturaBIDTO(f.getId()));
-        filtroFact.setListConceptos(Arrays.asList(2000L));
-        List<FacturaConceptoBIDTO> facturasConceptoList = facturaConceptosBIBusiness.find(filtroFact);
+        FacturaConceptoBIDTO facturaConceptoConsumoFiltro = new FacturaConceptoBIDTO();
+        facturaConceptoConsumoFiltro.setFactura(new FacturaBIDTO(f.getId()));
+        facturaConceptoConsumoFiltro.setListConceptos(Arrays.asList(COD_CONCEPTO_LLAMADAS));
+        List<FacturaConceptoBIDTO> listFacturasConceptoConsumo = facturaConceptosBIBusiness.find(facturaConceptoConsumoFiltro);
 
         Double importeConsumos = 0d;
-        for (FacturaConceptoBIDTO concepto : facturasConceptoList) {
-            if (concepto != null && concepto.getImpConcepto() != null) {
-                importeConsumos += concepto.getImpConcepto() * concepto.getNumUnidades();
+        if (listFacturasConceptoConsumo != null) {
+            for (FacturaConceptoBIDTO facturaConceptoConsumo : listFacturasConceptoConsumo) {
+                if (facturaConceptoConsumo.getImpConcepto() != null) {
+                    importeConsumos += facturaConceptoConsumo.getImpConcepto();
+                }
             }
         }
 
@@ -91,14 +94,11 @@ public class ProcesoImpresionParametrosEstabanell implements IProcesoImpresionPa
         if (clienteBI != null && clienteBI.getCatCliente() != null && clienteBI.getCatCliente().getId() != null) {
             catCliente = String.valueOf(clienteBI.getCatCliente().getId());
         }
+
         map.put("cat", catCliente);
 
-        // Se recuperan todos los datos de la factura cuando se necesiten usar como parametro de la plantilla
-        FacturaBIDTO factura = null;
+        FacturaBIDTO factura = facturaBIBusiness.findById(f);
 
-        if (factura == null) {
-            factura = facturaBIBusiness.findById(f);
-        }
         map.put("direccion", factura.getTxtCalle());
         map.put("importe", NumberFormat.getCurrencyInstance().format(factura.getTotFactura()));
 
