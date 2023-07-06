@@ -136,16 +136,6 @@
 							             rendered="#{not editarAbonado.readOnly}"/>
 							<h:outputText value="#{editarAbonado.dto.txtAlias}"
 							              rendered="#{editarAbonado.readOnly}"/>
-							<p:outputLabel for="cfciclo"
-							               value="${msg['es.gossan.gosbilling.cc.abonado.edit.abono.field.ciclo']}"/>
-							<p:selectOneMenu id="cfciclo"
-							                 value="#{editarAbonado.dto.ciclo.id}"
-							                 styleClass="width_combo_force"
-							                 rendered="#{not editarAbonado.readOnly}">
-								<f:selectItems value="#{editarAbonado.ciclos}"/>
-							</p:selectOneMenu>
-							<h:outputText value="#{editarAbonado.dto.ciclo.name}"
-							              rendered="#{editarAbonado.readOnly}"/>
 							<p:outputLabel for="cfacturas"
 							               value="${msg['es.gossan.gosbilling.cc.abonado.edit.abono.field.factura']}"
 							               rendered="#{not empty editarAbonado.facturas}"/>

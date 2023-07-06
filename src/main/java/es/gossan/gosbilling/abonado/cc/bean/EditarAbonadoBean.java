@@ -166,7 +166,6 @@ public class EditarAbonadoBean extends BasicBean {
     private ManagerArticuloAbonado managerArticuloAbonado;
 
     // combos
-    private List<SelectItem> ciclos;
     private List<SelectItem> facturas;
     private List<SelectItem> planTarifarios;
     private List<SelectItem> tecnologias;
@@ -382,6 +381,7 @@ public class EditarAbonadoBean extends BasicBean {
                     DireccionCCDTO instalacion = null;
                     bloquearFechaInstall = false;
                     cliente = clienteCCBusiness.findById(dto.getCliente());
+                    dto.setCiclo(dto.getCliente().getCiclo());
 
                     for (DireccionClienteCCDTO ele : cliente.getDirecciones()) {
                         if (ele.getDireccion() != null && ele.getDireccion().getTipoDireccion() != null
@@ -954,7 +954,6 @@ public class EditarAbonadoBean extends BasicBean {
     }
 
     private void inicializarCombos() throws BusinessException, RuleException {
-        ciclos = UtilsEnum.instance.parser2SelectItem(ciclosBIBusiness.findAll(null));
         descuentos = new ArrayList<>();
         planTarifarios = new ArrayList<>();
 
@@ -2186,21 +2185,6 @@ public class EditarAbonadoBean extends BasicBean {
      */
     public void setPatDescuLlamMKRABusiness(IPatDescuLlamMKRABusiness patDescuLlamMKRABusiness) {
         this.patDescuLlamMKRABusiness = patDescuLlamMKRABusiness;
-    }
-
-    /**
-     * @return the ciclos
-     */
-    public List<SelectItem> getCiclos() {
-        return ciclos;
-    }
-
-    /**
-     * @param ciclos
-     *            the ciclos to set
-     */
-    public void setCiclos(List<SelectItem> ciclos) {
-        this.ciclos = ciclos;
     }
 
     /**
