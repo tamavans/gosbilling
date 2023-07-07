@@ -36,6 +36,7 @@ public class AbonadoBuscadorCCDTO extends BasicDTO {
 
     private String observaciones;
     private String localidad;
+    private String mail;
 
     private ClienteCCDTO cliente;
 
@@ -109,6 +110,8 @@ public class AbonadoBuscadorCCDTO extends BasicDTO {
         dto.cliente = abonado.getCliente();
 
         dto.localidad = abonado.getLocalidad();
+
+        dto.mail = abonado.getCliente().getTxtEmail();
 
         // TODO: servicios y articulos
 
@@ -361,6 +364,14 @@ public class AbonadoBuscadorCCDTO extends BasicDTO {
 
     public final void setLocalidad(String localidad) {
         this.localidad = localidad;
+    }
+
+    public final String getMail() {
+        return mail;
+    }
+
+    public final void setMail(String localidad) {
+        this.mail = mail;
     }
 
 }

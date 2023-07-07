@@ -37,7 +37,7 @@ public class ParserBuscadorAbonado implements IParser {
     private static enum FIELDS {
         identificador, alias, codCliente, nombreCliente, direccion, codigopostal, localidad, provincia, fecAlta, fecBaja, fecInstalacion,
 
-        paquete, agrupacionDescuento, planTarifario, descuentoTarifario, ciclo, observaciones, telefono1, telefono2
+        paquete, agrupacionDescuento, planTarifario, descuentoTarifario, ciclo, observaciones, telefono1, telefono2, mail
     }
 
     @Override
@@ -232,6 +232,12 @@ public class ParserBuscadorAbonado implements IParser {
                 } else {
                     ParserUtils.instance.insertarCelda(fila, null);
                 }
+            }
+
+            if (item.getCliente() != null && !StringUtils.isBlank(item.getCliente().getTxtEmail())) {
+                ParserUtils.instance.insertarCelda(fila, item.getCliente().getTxtEmail());
+            } else {
+                ParserUtils.instance.insertarCelda(fila, null);
             }
 
             hojaDatos.addFila(fila);

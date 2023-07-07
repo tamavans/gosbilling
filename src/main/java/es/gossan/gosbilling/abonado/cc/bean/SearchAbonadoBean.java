@@ -466,7 +466,7 @@ public class SearchAbonadoBean extends BasicBean {
 
         checkBoxPopup.init(
                 Arrays.asList("alias", "nombreCliente", "direccion", "fecAlta", "fecBaja", "fecInstalacion", "paquete", "agrupacionDescuento",
-                        "planTarifario", "descuentoTarifario", "ciclo", "observaciones", "localidad"),
+                        "planTarifario", "descuentoTarifario", "ciclo", "observaciones", "localidad", "mail"),
                 cbAction, AbonadoBuscadorCCDTO.class, ABONADO_COOKIE, FinalKeyPropertiesEnum.MESSAGE_ABONADO_SEARCH_LIST_FIELD);
 
         if (!StringUtils.isBlank(cookie)) {
