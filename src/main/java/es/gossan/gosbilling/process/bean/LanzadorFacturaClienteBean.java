@@ -224,7 +224,7 @@ public class LanzadorFacturaClienteBean extends BasicBean {
         }
     }
 
-    public void handlePeriodos() {
+    public void handleCiclos() {
         try {
             loadPeriodos();
         } catch (BusinessException e) {
