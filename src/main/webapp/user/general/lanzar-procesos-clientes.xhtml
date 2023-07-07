@@ -28,8 +28,8 @@
                     				var="item"
 									itemLabel="#{item.label}"
 									itemValue="#{item.value}"/>
-                    <f:ajax listener="#{lanzadorFacturaClienteBean.handlePeriodos}"
-							render="codPeriodo"/>
+                    <p:ajax listener="#{lanzadorFacturaClienteBean.handlePeriodos}"
+							update="codPeriodo"/>
                 </p:selectOneMenu> 
                 
                 <h:outputLabel for="codPeriodo" 
