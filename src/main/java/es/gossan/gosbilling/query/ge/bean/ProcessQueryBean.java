@@ -25,7 +25,9 @@ import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
+import es.gossan.gosbilling.facturas.bi.business.ICiclosBIBusiness;
 import es.gossan.gosbilling.facturas.bi.business.IPeriodosBIBusiness;
+import es.gossan.gosbilling.facturas.bi.dto.CiclosBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.PeriodosBIDTO;
 import es.gossan.gosbilling.query.ge.business.IQueryGEBusiness;
 import es.gossan.gosbilling.query.ge.business.IQueryProcessGEBusiness;
@@ -43,6 +45,7 @@ public class ProcessQueryBean extends BasicBean {
 
     private DataSourceTransactionManager dsManager;
     private IQueryGEBusiness queryGEBusiness;
+    private ICiclosBIBusiness ciclosBIBusiness;
     private IPeriodosBIBusiness periodosBIBusiness;
     private IQueryProcessGEBusiness queryProcessGEBusiness;
     private QueryThread qth = null;
@@ -53,10 +56,14 @@ public class ProcessQueryBean extends BasicBean {
     private boolean pararPool = false;
     private boolean activo = false;
 
+    private List<SelectItem> ciclos;
     private List<SelectItem> periodos = null;
     private List<SelectItem> procesos = null;
-    private Long codPeriodo;
+    private Long codCiclo;
+    private Long codPeriodo = null;
     private Long codProceso;
+
+    private List<PeriodosBIDTO> plist = null;
 
     public ProcessQueryBean() {
     }
@@ -65,16 +72,42 @@ public class ProcessQueryBean extends BasicBean {
     public void init() {
         try {
             qth = null;
-            codPeriodo = null;
-
             procesos = UtilsEnum.instance.parser2SelectItem(queryProcessGEBusiness.findAll(null));
-            periodos = new ArrayList<SelectItem>();
 
+            ciclos = new ArrayList<>();
+            List<CiclosBIDTO> listCiclos = null;
+            listCiclos = ciclosBIBusiness.findAll(null);
+
+            if (listCiclos != null && !listCiclos.isEmpty()) {
+                for (CiclosBIDTO item : listCiclos) {
+                    ciclos.add(new SelectItem(item.getId(), item.getName()));
+                }
+            }
+
+            if (ciclos.size() == 1) {
+                codCiclo = (Long) ciclos.get(0).getValue();
+                loadPeriodosAndProcesos();
+            }
+
+        } catch (BusinessException e) {
+            logger.error(e.getMessage(), e);
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
+        } catch (RuleException e) {
+            logger.debug(e.getMessage(), e);
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+        }
+    }
+
+    private void loadPeriodosAndProcesos() throws BusinessException, RuleException {
+        periodos = new ArrayList<SelectItem>();
+        if (codCiclo != null) {
             PeriodosBIDTO filtro = new PeriodosBIDTO();
+            filtro.setCodCiclo(codCiclo);
             filtro.setIndFacturado(0);
             filtro.setIndMostrar(1);
             filtro.setFechaLimite(periodosBIBusiness.fechaLimiteMostrarPeriodosCombo());
-            List<PeriodosBIDTO> plist = periodosBIBusiness.find(filtro);
+            plist = periodosBIBusiness.find(filtro);
             filtro = null;
 
             if (plist != null && !plist.isEmpty()) {
@@ -95,6 +128,12 @@ public class ProcessQueryBean extends BasicBean {
                     }
                 }
             }
+        }
+    }
+
+    public void handlePeriodos() {
+        try {
+            loadPeriodosAndProcesos();
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null,
@@ -405,4 +444,27 @@ public class ProcessQueryBean extends BasicBean {
         this.codProceso = codProceso;
     }
 
+    public ICiclosBIBusiness getCiclosBIBusiness() {
+        return ciclosBIBusiness;
+    }
+
+    public void setCiclosBIBusiness(ICiclosBIBusiness ciclosBIBusiness) {
+        this.ciclosBIBusiness = ciclosBIBusiness;
+    }
+
+    public List<SelectItem> getCiclos() {
+        return ciclos;
+    }
+
+    public void setCiclos(List<SelectItem> ciclos) {
+        this.ciclos = ciclos;
+    }
+
+    public Long getCodCiclo() {
+        return codCiclo;
+    }
+
+    public void setCodCiclo(Long codCiclo) {
+        this.codCiclo = codCiclo;
+    }
 }

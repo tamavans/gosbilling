@@ -1171,6 +1171,7 @@
     <bean class="es.gossan.gosbilling.query.ge.bean.ProcessQueryBean" id="processQueryBean" init-method="init" scope="view">
        <property name="dsManager" ref="txManager"/>
        <property name="queryGEBusiness" ref="queryGEBusiness"/>
+       <property name="ciclosBIBusiness" ref="ciclosBIBusiness" />
        <property name="periodosBIBusiness" ref="periodosBIBusiness"/>
        <property name="queryProcessGEBusiness" ref="queryProcessGEBusiness"/>
     </bean>

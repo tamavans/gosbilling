@@ -21,28 +21,55 @@
                 <p:panelGrid id="processEstatus" columns="1" style="width: 100%" columnClasses="ancho_250,">
                     
                     <h:panelGrid columns="3" styleClass="noBorder" columnClasses="ancho_150,, " >
-                        <h:outputText value="${msg['es.gossan.gosbilling.proceso.verificacion.codigo.periodo']}:" styleClass="resaltar" />
-                        <p:selectOneMenu  value="#{processQueryBean.codPeriodo}"
-                                        styleClass="width_300_combo_force"
-                                        label="${msg['es.gossan.gosbilling.proceso.verificacion.codigo.periodo']}">
-                                        <f:selectItems value="#{processQueryBean.periodos}" />
+                    
+	                    <h:outputText for="codCiclo" 
+	                    			  value="${msg['es.gossan.gosbilling.proceso.verificacion.codigo.ciclo']}:" 
+	                    			  styleClass="resaltar" />
+                        <p:selectOneMenu id="codCiclo" 
+                        				 value="#{processQueryBean.codCiclo}"
+                                         styleClass="width_300_combo_force"
+                                         label="${msg['es.gossan.gosbilling.proceso.verificacion.codigo.ciclo']}">
+							<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"
+							  			  itemValue="" />
+	                        <f:selectItems value="#{processQueryBean.ciclos}" />
+							<f:ajax listener="#{processQueryBean.handlePeriodos}"
+									render="codPeriodo codProceso btnEjecutar"/>
+                        </p:selectOneMenu>
+						<h:outputText value="" /> 
+		                
+                        <h:outputText for="codPeriodo"
+                        			  value="${msg['es.gossan.gosbilling.proceso.verificacion.codigo.periodo']}:" 
+                        			  styleClass="resaltar" />
+                        <p:selectOneMenu id="codPeriodo"
+                        				 value="#{processQueryBean.codPeriodo}"
+                                         styleClass="width_300_combo_force"
+                                         label="${msg['es.gossan.gosbilling.proceso.verificacion.codigo.periodo']}"
+                                         disabled="#{empty processQueryBean.periodos}">
+                        	<f:selectItems value="#{processQueryBean.periodos}" />
+                            <f:ajax listener="#{processQueryBean.handleProcesos}" />
                         </p:selectOneMenu>
                         <h:outputText value="" />
                         
-                        <h:outputText value="${msg['es.gossan.gosbilling.proceso.verificacion.codigo.proceso']}:" styleClass="resaltar" />
-                        <p:selectOneMenu  value="#{processQueryBean.codProceso}"
-                                        styleClass="width_300_combo_force"
-                                        label="${msg['es.gossan.gosbilling.proceso.verificacion.codigo.proceso']}">
-                                        <f:selectItems value="#{processQueryBean.procesos}" />
+                        <h:outputText for="codProceso" 
+                        			  value="${msg['es.gossan.gosbilling.proceso.verificacion.codigo.proceso']}:" 
+                        			  styleClass="resaltar" />
+                        <p:selectOneMenu id="codProceso" 
+                        				 value="#{processQueryBean.codProceso}"
+                                         styleClass="width_300_combo_force"
+                                         label="${msg['es.gossan.gosbilling.proceso.verificacion.codigo.proceso']}"
+                                         disabled="#{empty processQueryBean.periodos}">
+                             <f:selectItems value="#{processQueryBean.procesos}" />
                         </p:selectOneMenu>
                         
-                        <p:commandButton value="#{msg['es.gossan.core.generic.button.run']}" 
-                                     actionListener="#{processQueryBean.lanzar}"
-                                     widgetVar="bstart"
-                                     onstart="PF('bstart').disable();"
-                                     oncomplete="PF('pollProcess').start();"
-                                     icon="ui-icon-check" 
-                                     update=":messages, :growl, fPEs:pbarEstatus, fPEs:textoEstado, fPEs:stopPollProcess, fPEs:logDatosProcesoVerificacion, fPEs:titleLog"/>
+                        <p:commandButton id="btnEjecutar"
+                        				 value="#{msg['es.gossan.core.generic.button.run']}" 
+	                                     actionListener="#{processQueryBean.lanzar}"
+	                                     widgetVar="bstart"
+	                                     onstart="PF('bstart').disable();"
+	                                     oncomplete="PF('pollProcess').start();"
+	                                     icon="ui-icon-check" 
+	                                     update=":messages, :growl, fPEs:pbarEstatus, fPEs:textoEstado, fPEs:stopPollProcess, fPEs:logDatosProcesoVerificacion, fPEs:titleLog"
+	                                     disabled="#{empty processQueryBean.periodos}"/>
                     </h:panelGrid>
                     
                     <h:panelGrid columns="2" styleClass="noBorder" columnClasses=" ,ancho_570">
