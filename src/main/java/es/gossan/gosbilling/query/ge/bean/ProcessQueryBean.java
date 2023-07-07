@@ -22,7 +22,6 @@ import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.jsf.table.ColumnModel;
 import es.gossan.core.jsf.utils.JSFUtils;
-import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.facturas.bi.business.ICiclosBIBusiness;
@@ -86,7 +85,7 @@ public class ProcessQueryBean extends BasicBean {
 
             if (ciclos.size() == 1) {
                 codCiclo = (Long) ciclos.get(0).getValue();
-                loadPeriodosAndProcesos();
+                loadPeriodos();
             }
 
         } catch (BusinessException e) {
@@ -99,7 +98,7 @@ public class ProcessQueryBean extends BasicBean {
         }
     }
 
-    private void loadPeriodosAndProcesos() throws BusinessException, RuleException {
+    private void loadPeriodos() throws BusinessException, RuleException {
         periodos = new ArrayList<SelectItem>();
         if (codCiclo != null) {
             PeriodosBIDTO filtro = new PeriodosBIDTO();
@@ -114,9 +113,7 @@ public class ProcessQueryBean extends BasicBean {
                 codPeriodo = plist.get(0).getId();
                 SimpleDateFormat sdf = new SimpleDateFormat(UtilsEnum.instance.DATE_FORMAT);
                 for (PeriodosBIDTO p : plist) {
-                    periodos.add(new SelectItem(p.getId(),
-                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CARGOS_EXTRA_CICLOS_PERIODOS,
-                                    String.valueOf(p.getCodCiclo()), sdf.format(p.getFecDesde()), sdf.format(p.getFecHasta()))));
+                    periodos.add(new SelectItem(p.getId(), sdf.format(p.getFecDesde()) + " - " + sdf.format(p.getFecHasta())));
                 }
 
                 String scodProc = JSFUtils.instance.getParameter("proc");
@@ -131,9 +128,9 @@ public class ProcessQueryBean extends BasicBean {
         }
     }
 
-    public void handlePeriodos() {
+    public void handleCiclos() {
         try {
-            loadPeriodosAndProcesos();
+            loadPeriodos();
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null,

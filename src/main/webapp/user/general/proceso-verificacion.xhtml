@@ -32,8 +32,8 @@
 							<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"
 							  			  itemValue="" />
 	                        <f:selectItems value="#{processQueryBean.ciclos}" />
-							<f:ajax listener="#{processQueryBean.handlePeriodos}"
-									render="codPeriodo codProceso btnEjecutar"/>
+							<p:ajax listener="#{processQueryBean.handleCiclos}"
+									update="codPeriodo codProceso btnEjecutar"/>
                         </p:selectOneMenu>
 						<h:outputText value="" /> 
 		                
@@ -46,7 +46,6 @@
                                          label="${msg['es.gossan.gosbilling.proceso.verificacion.codigo.periodo']}"
                                          disabled="#{empty processQueryBean.periodos}">
                         	<f:selectItems value="#{processQueryBean.periodos}" />
-                            <f:ajax listener="#{processQueryBean.handleProcesos}" />
                         </p:selectOneMenu>
                         <h:outputText value="" />
                         
