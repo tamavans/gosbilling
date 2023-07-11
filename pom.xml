@@ -11463,6 +11463,18 @@
                 <!-- # indica el numero de perfiles habilitados ademas del por defecto, 
                     si pone un dos están default, uno y dos -->
                 <goss.app.perfiles.conexion.habilitados>0</goss.app.perfiles.conexion.habilitados>
+                
+                <securityDataSource>
+                <![CDATA[
+                    <bean id="securityDataSource"
+                            class="com.zaxxer.hikari.HikariDataSource" destroy-method="close">
+                            <property name="driverClassName" value="oracle.jdbc.OracleDriver" />
+                            <property name="maximumPoolSize"><value>3</value></property>
+                            <property name="connectionInitSql" value="alter session set nls_comp=linguistic nls_sort=binary_ai" />
+                            <property name="jdbcUrl" value="jdbc:oracle:thin:GSUSER/GSUSER@localhost:1521:xe" />
+                    </bean>
+                ]]>
+                </securityDataSource>
 
                 <goss.app.context.cliente.id>archena</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
@@ -11874,6 +11886,18 @@
                     si pone un dos están default, uno y dos -->
                 <goss.app.perfiles.conexion.habilitados>4</goss.app.perfiles.conexion.habilitados>
 
+                <securityDataSource>
+                <![CDATA[
+                    <bean id="securityDataSource"
+                            class="com.zaxxer.hikari.HikariDataSource" destroy-method="close">
+                            <property name="driverClassName" value="oracle.jdbc.OracleDriver" />
+                            <property name="maximumPoolSize"><value>3</value></property>
+                            <property name="connectionInitSql" value="alter session set nls_comp=linguistic nls_sort=binary_ai" />
+                            <property name="jdbcUrl" value="jdbc:oracle:thin:GSUSER/GSUSER@localhost:1521:xe" />
+                    </bean>
+                ]]>
+                </securityDataSource>
+
                 <goss.app.context.cliente.id>cablemula-abaran</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
@@ -11923,6 +11947,7 @@
                         <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
                         <property name="username" value="${spring.jdbc.tres.username}" />
                         <property name="password" value="${spring.jdbc.tres.password}" />
+                         <property name="maximumPoolSize"><value>3</value></property>
                     </bean>
                     <bean id="txm03"
                             class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
@@ -11938,6 +11963,7 @@
                         <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
                         <property name="username" value="${spring.jdbc.cuatro.username}" />
                         <property name="password" value="${spring.jdbc.cuatro.password}" />
+                        <property name="maximumPoolSize"><value>3</value></property>
                     </bean>
                     <bean id="txm04"
                             class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
