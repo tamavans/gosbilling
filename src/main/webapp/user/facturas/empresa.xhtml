@@ -42,7 +42,7 @@
 									               value="#{msg['es.gossan.gosbilling.empresas.field.cif']}"
 									               styleClass="campo_obligatorio"/>
 									<p:inputText id="fieldCif"
-												 placeholder="ES"
+									             placeholder="ES"
 									             value="#{empresaBean.empresa.cif}"
 									             maxlength="20"
 									             style="width: 95%;"/>
@@ -233,6 +233,10 @@
 						</p:dataTable>
 					</h:panelGroup>
 					<p:contextMenu for="dataTable">
+						<p:menuitem value="${msg['es.gossan.gosbilling.series.title']}"
+						            action="#{empresaBean.redireccionSeriesFacturacion}"
+						            rendered="#{sec:areAnyGranted('GESTION_EMPRESAS')}"
+						            ajax="false"/>
 						<p:menuitem value="${msg['es.gossan.gosbilling.manager.command.modify']}"
 						            icon="ui-icon-pencil"
 						            actionListener="#{empresaBean.prepareModify}"

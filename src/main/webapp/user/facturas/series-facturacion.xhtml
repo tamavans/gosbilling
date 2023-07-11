@@ -1,0 +1,191 @@
+<ui:composition template="../../layout/template-view.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:sec="http://www.springframework.org/security/tags">
+	<!-- Contenido principal -->
+	<ui:define name="centro">
+		<div class="contenido_principal">
+			<p:growl id="growl"
+			         showDetail="true"
+			         life="6000"
+			         showSummary="false"/>
+			<h2>#{msg['es.gossan.gosbilling.series.title']}</h2>
+			<h:form style="margin-bottom: 15px;">
+				<p:commandLink action="/user/facturas/empresa?faces-redirect=true"
+				               immediate="true"
+				               rendered="#{sec:areAnyGranted('GESTION_EMPRESAS')}">
+					<h:outputText value="#{numSerieBean.empresa.id} - #{numSerieBean.empresa.name}"/>
+				</p:commandLink>
+				<h:panelGroup layout="block"
+				              rendered="#{not sec:areAnyGranted('GESTION_EMPRESAS')}">
+					<h:outputText value="#{numSerieBean.empresa.id} - #{numSerieBean.empresa.name}"/>
+				</h:panelGroup>
+			</h:form>
+			<h:panelGroup layout="block">
+				<h:form id="formulario">
+					<h:panelGroup layout="block"
+					              style="width: 100%;">
+						<p:panelGrid columns="2"
+						             cellpadding="10">
+							<f:facet name="header">
+								<f:subview rendered="#{numSerieBean.numSerie.id == null}">
+									#{msg['es.gossan.core.generic.form.create']} 
+								</f:subview>
+								<f:subview rendered="#{numSerieBean.numSerie.id != null}">
+									#{msg['es.gossan.core.generic.form.update']} 
+								</f:subview>
+							</f:facet>
+							<h:outputLabel for="fieldName"
+							               value="#{msg['es.gossan.gosbilling.series.field.name']}"
+							               styleClass="campo_obligatorio"/>
+							<p:inputText id="fieldName"
+							             value="#{numSerieBean.numSerie.name}"
+							             maxlength="200"
+							             style="width: 95%;"/>
+							<p:outputLabel for="ckeckVisible"
+							               value="${msg['es.gossan.gosbilling.series.field.visible']}"/>
+							<p:selectBooleanButton id="ckeckVisible"
+							                       value="#{numSerieBean.numSerie.bindVisible}"
+							                       onLabel="${msg['es.gossan.core.generic.si']}"
+							                       offLabel="${msg['es.gossan.core.generic.no']}"
+							                       onIcon="ui-icon-check"
+							                       offIcon="ui-icon-close"/>
+							<p:outputLabel for="ckeckVisible"
+							               value="${msg['es.gossan.gosbilling.series.field.visible.inmediata']}"/>
+							<p:selectBooleanButton id="ckeckInmediataVisible"
+							                       value="#{numSerieBean.numSerie.bindInmediataVisible}"
+							                       onLabel="${msg['es.gossan.core.generic.si']}"
+							                       offLabel="${msg['es.gossan.core.generic.no']}"
+							                       onIcon="ui-icon-check"
+							                       offIcon="ui-icon-close"/>
+							<f:facet name="footer">
+								<p:commandButton value="#{msg['es.gossan.core.generic.search.clean']}"
+								                 actionListener="#{numSerieBean.clean}"
+								                 icon="ui-icon-check"
+								                 process="@this"
+								                 update="@form"
+								                 immediate="true"/>
+								<p:commandButton value="#{msg['es.gossan.core.generic.button.save']}"
+								                 actionListener="#{numSerieBean.guardar}"
+								                 process="@form"
+								                 update=":messages, :growl, :formulario, :formDataTable"
+								                 icon="ui-icon-plus"
+								                 oncomplete="PF('listItem').filter();"/>
+							</f:facet>
+						</p:panelGrid>
+					</h:panelGroup>
+				</h:form>
+				<h:form>
+					<h:panelGroup layout="block"
+					              style="width:100%; clear:both;"
+					              class="separartor_10">
+						<p:ajaxStatus style="width:28px;height:28px;">
+							<f:facet name="start">
+								<h:graphicImage value="/img/ajax-loader.gif"/>
+							</f:facet>
+							<f:facet name="complete">
+								<h:outputText value=""/>
+							</f:facet>
+						</p:ajaxStatus>
+					</h:panelGroup>
+				</h:form>
+				<h:form id="formDataTable">
+					<h:panelGroup layout="block"
+					              style="width:100%; clear:both;"
+					              class="separartor_10">
+						<p:dataTable id="dataTable"
+						             widgetVar="listItem"
+						             value="#{numSerieBean.listNumSerie}"
+						             var="item"
+						             rowKey="#{item.id}"
+						             emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"
+						             selectionMode="single"
+						             selection="#{numSerieBean.numSerieSelected}"
+						             paginator="true"
+						             rows="20"
+						             paginatorPosition="bottom"
+						             paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+						             currentPageReportTemplate="{currentPage}/{totalPages}"
+						             rowsPerPageTemplate="10,20,30,40,50">
+							<p:ajax event="filter"
+							        ignoreAutoUpdate="true"/>
+							<!-- Evita que se oculte el growl al aplicar el filtro a la tabla -->
+							<p:column headerText="#{msg['es.gossan.gosbilling.series.field.name']}"
+							          filterBy="#{item.name}"
+							          sortBy="#{item.name}"
+							          filterMatchMode="contains">
+								<h:outputText value="#{item.name}"/>
+							</p:column>
+							<p:column headerText="${msg['es.gossan.gosbilling.series.field.visible']}"
+							          filterBy="#{item.bindVisible}"
+							          sortBy="#{item.bindVisible}"
+							          filterMatchMode="exact">
+								<f:facet name="filter">
+									<p:selectOneMenu onchange="PF('listItem').filter()"
+									                 styleClass="ui-custom-filter">
+										<f:selectItem itemLabel=""
+										              itemValue="#{null}"
+										              noSelectionOption="true"/>
+										<f:selectItem itemLabel="${msg['es.gossan.core.generic.si']}"
+										              itemValue="#{true}"/>
+										<f:selectItem itemLabel="${msg['es.gossan.core.generic.no']}"
+										              itemValue="#{false}"/>
+									</p:selectOneMenu>
+								</f:facet>
+								<h:outputText value="#{item.bindVisible}"
+								              converter="es.gossan.converter.booleano"/>
+							</p:column>
+							<p:column headerText="${msg['es.gossan.gosbilling.series.field.visible.inmediata']}"
+							          filterBy="#{item.bindInmediataVisible}"
+							          sortBy="#{item.bindInmediataVisible}"
+							          filterMatchMode="exact">
+								<f:facet name="filter">
+									<p:selectOneMenu onchange="PF('listItem').filter()"
+									                 styleClass="ui-custom-filter">
+										<f:selectItem itemLabel=""
+										              itemValue="#{null}"
+										              noSelectionOption="true"/>
+										<f:selectItem itemLabel="${msg['es.gossan.core.generic.si']}"
+										              itemValue="#{true}"/>
+										<f:selectItem itemLabel="${msg['es.gossan.core.generic.no']}"
+										              itemValue="#{false}"/>
+									</p:selectOneMenu>
+								</f:facet>
+								<h:outputText value="#{item.bindInmediataVisible}"
+								              converter="es.gossan.converter.booleano"/>
+							</p:column>
+						</p:dataTable>
+					</h:panelGroup>
+					<p:contextMenu for="dataTable">
+						<p:menuitem value="${msg['es.gossan.gosbilling.manager.command.modify']}"
+						            icon="ui-icon-pencil"
+						            actionListener="#{numSerieBean.prepareModify}"
+						            update=":formulario"/>
+						<p:menuitem value="${msg['es.gossan.gosbilling.manager.command.delete']}"
+						            icon="ui-icon-trash"
+						            onclick="PF('confirmDialogEliminar').show()"
+						            process="@form"/>
+					</p:contextMenu>
+					<p:confirmDialog message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
+					                 header="${msg['es.gossan.core.generic.panel.confirmation.title']}"
+					                 severity="alert"
+					                 widgetVar="confirmDialogEliminar">
+						<p:commandButton id="confirm"
+						                 value="${msg['es.gossan.core.generic.si']}"
+						                 update=":messages, :growl, :formDataTable"
+						                 oncomplete="PF('confirmDialogEliminar').hide(); PF('listItem').filter();"
+						                 actionListener="#{numSerieBean.eliminar}"/>
+						<p:commandButton id="decline"
+						                 value="${msg['es.gossan.core.generic.no']}"
+						                 onclick="PF('confirmDialogEliminar').hide()"
+						                 type="button"
+						                 update=":formDataTable"/>
+					</p:confirmDialog>
+				</h:form>
+			</h:panelGroup>
+		</div>
+	</ui:define>
+</ui:composition>

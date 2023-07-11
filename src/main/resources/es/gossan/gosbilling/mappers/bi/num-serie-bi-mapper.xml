@@ -10,8 +10,8 @@
         <selectKey keyProperty="id" resultType="Long" order="BEFORE">
             select BI_SEQ_NUM_SERIE.nextval as id from dual
         </selectKey>
-        INSERT INTO BI_NUM_SERIE(ID, TXT_NAME, COD_EMPRESA) 
-        VALUES (#{id}, #{name}, #{empresa.id})
+        INSERT INTO BI_NUM_SERIE(ID, TXT_NAME, COD_EMPRESA, IND_VISIBLE, IND_INMEDIATA_VISIBLE) 
+        VALUES (#{id}, #{name}, #{empresa.id}, #{indVisible}, #{indInmediataVisible})
     </insert>
     
 
@@ -19,7 +19,9 @@
         UPDATE BI_NUM_SERIE
         <set>
              TXT_NAME = #{name},
-             COD_EMPRESA = #{empresa.id}
+             COD_EMPRESA = #{empresa.id},
+             IND_VISIBLE = #{indVisible},
+			 IND_INMEDIATA_VISIBLE = #{indInmediataVisible}
         </set>
         WHERE ID = #{id}
     </update>

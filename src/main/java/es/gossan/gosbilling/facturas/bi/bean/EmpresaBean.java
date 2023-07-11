@@ -11,6 +11,7 @@ import org.apache.log4j.Logger;
 import es.gossan.core.bean.BasicBean;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
+import es.gossan.core.jsf.utils.StaticRed;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
@@ -104,6 +105,14 @@ public class EmpresaBean extends BasicBean {
             empresa = UtilsEnum.instance.clone(empresaSelected);
             empresaSelected = null;
         }
+    }
+
+    public String redireccionSeriesFacturacion() {
+        String view = null;
+        if (empresaSelected != null && empresaSelected.getId() != null) {
+            view = StaticRed.SERIES_FACTURACION + "?faces-redirect=true&amp;id=" + empresaSelected.getId();
+        }
+        return view;
     }
 
     public void setEmpresaBIBusiness(IEmpresaBIBusiness empresaBIBusiness) {
