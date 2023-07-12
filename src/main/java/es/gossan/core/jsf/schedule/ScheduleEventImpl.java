@@ -150,4 +150,9 @@ public class ScheduleEventImpl implements ScheduleEvent {
         return "";
     }
 
+    @Override
+    public String getUrl() {
+        return null;
+    }
+
 }

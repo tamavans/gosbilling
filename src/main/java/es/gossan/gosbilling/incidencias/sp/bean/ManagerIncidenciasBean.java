@@ -1260,7 +1260,11 @@ public class ManagerIncidenciasBean extends BasicBean {
 
                 @Override
                 public String getContentEncoding() {
-                    // TODO Auto-generated method stub
+                    return null;
+                }
+
+                @Override
+                public Integer getContentLength() {
                     return null;
                 }
             };
