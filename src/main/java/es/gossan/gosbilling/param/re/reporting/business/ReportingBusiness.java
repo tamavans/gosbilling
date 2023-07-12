@@ -21,6 +21,7 @@ import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.StreamDTO;
 import es.gossan.core.jsf.file.GosStreamedContent;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.user.bean.DomainDTO;
@@ -39,6 +40,7 @@ import es.gossan.gosbilling.facturas.bi.business.IPeriodosBIBusiness;
 import es.gossan.gosbilling.facturas.bi.dto.PeriodosBIDTO;
 import es.gossan.gosbilling.ge.business.ITecnologiaGEBusiness;
 import es.gossan.gosbilling.ge.dto.TecnologiaGEDTO;
+import es.gossan.gosbilling.integration.external.business.IExternalFunctionsBusiness;
 import es.gossan.gosbilling.param.cc.business.ICATClienteBusiness;
 import es.gossan.gosbilling.param.cc.business.IGRPImpresionBusiness;
 import es.gossan.gosbilling.param.cc.dto.CATClienteDTO;
@@ -84,6 +86,7 @@ public class ReportingBusiness implements IReportingBusiness, Serializable {
     private IProvinciaGEBusiness provinciaGEBusiness;
     private ITecnologiaGEBusiness tecnologiaGEBusiness;
     private IPlanTarifRABusiness planTarifRABusiness;
+    private IExternalFunctionsBusiness externalFunctionsBusiness;
 
     private boolean logInformesDDBB;
 
@@ -579,6 +582,26 @@ public class ReportingBusiness implements IReportingBusiness, Serializable {
 
     @Override
     public StreamedContent generarRecibo(Long numFactInterno, String numFactura) throws ReportingException, RuleException, BusinessException {
+        if (externalFunctionsBusiness.isActive()) {
+            StreamDTO stream = externalFunctionsBusiness.generarRecibo(numFactInterno, numFactura);
+
+            return new GosStreamedContent(new ByteArrayInputStream(stream.getStream()), stream.getName(), stream.getContentType());
+        } else {
+            return generarReciboInforme(numFactInterno, numFactura);
+        }
+    }
+
+    /**
+     * Genera el recibo mediante informes en Datavision o Jasper
+     * 
+     * @param numFactInterno
+     * @param numFactura
+     * @return
+     * @throws ReportingException
+     * @throws RuleException
+     * @throws BusinessException
+     */
+    private StreamedContent generarReciboInforme(Long numFactInterno, String numFactura) throws ReportingException, RuleException, BusinessException {
         InputStream is = null;
         StreamedContent recibo = null;
 
@@ -787,6 +810,14 @@ public class ReportingBusiness implements IReportingBusiness, Serializable {
 
     public final void setPlanTarifRABusiness(IPlanTarifRABusiness planTarifRABusiness) {
         this.planTarifRABusiness = planTarifRABusiness;
+    }
+
+    public IExternalFunctionsBusiness getExternalFunctionsBusiness() {
+        return externalFunctionsBusiness;
+    }
+
+    public void setExternalFunctionsBusiness(IExternalFunctionsBusiness externalFunctionsBusiness) {
+        this.externalFunctionsBusiness = externalFunctionsBusiness;
     }
 
 }

@@ -889,6 +889,7 @@
         <property name="provinciaGEBusiness"            ref="provinciaGEBusiness" />
         <property name="tecnologiaGEBusiness"           ref="tecnologiaGEBusiness" />
         <property name="planTarifRABusiness"            ref="planTarifRABusiness" />
+        <property name="externalFunctionsBusiness"      ref="externalFunctionsBusiness" />
     </bean>
     
     <bean id="carrierRABusiness" class="es.gossan.gosbilling.llamadas.ra.business.CarrierRABusiness" 
@@ -1691,6 +1692,11 @@
         <property name="formaPagoCOBusiness"			ref="formaPagoCOBusiness" />
         <property name="remesaCOBusiness"				ref="remesaCOBusiness" />
         <property name="collectionCOBusiness"			ref="collectionCOBusiness" />
+    </bean>
+    
+     <bean id="externalFunctionsBusiness" class="es.gossan.gosbilling.integration.external.business.ExternalFunctionsBusiness" scope="prototype" init-method="init"> 
+        <property name="paramGSBusiness"				ref="paramGSBusiness" /> 
+        <property name="dsManager"                      ref="txManager"/>
     </bean>
     
     <!-- mail -->

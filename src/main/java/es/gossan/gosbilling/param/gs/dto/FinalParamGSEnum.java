@@ -1383,6 +1383,16 @@ public enum FinalParamGSEnum {
      */
     B2BROUTER_SEND_AFTER_IMPORT("B2BROUTER_SEND_AFTER_IMPORT"),
 
+    /**
+     * Ruta del jar que contiene las funcionalidades externas
+     */
+    EXTERNAL_FUNCTIONS_PATH_JAR_FILE("EXTERNAL_FUNCTIONS_PATH_JAR_FILE"),
+
+    /**
+     * Clase external para generar el recibo
+     */
+    EXTERNAL_FUNCTIONS_CLASS_RECIBO("EXTERNAL_FUNCTIONS_CLASS_RECIBO"),
+
     ;
 
     private String key;
