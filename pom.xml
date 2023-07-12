@@ -13777,7 +13777,7 @@
 
                 <!-- TOTANA -->
                 <jdbc.default.username>ARCHENA</jdbc.default.username>
-                <jdbc.default.password>Arch3nA$$1234</jdbc.default.password>
+                <jdbc.default.password>Arch3nA__1234</jdbc.default.password>
 
                 <!-- ALHANA 
                 <jdbc.uno.username>TELEALHAMA</jdbc.uno.username>
