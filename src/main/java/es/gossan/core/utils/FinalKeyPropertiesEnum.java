@@ -1059,6 +1059,14 @@ public final class FinalKeyPropertiesEnum {
     public static final String MESSAGE_EMPRESAS_FIELD_CONFIGURACION_MAIL = "es.gossan.gosbilling.empresas.field.configuracion.mail";
 
     /**
+     * SERIES FORMATO
+     */
+    public static final String MESSAGE_SERIES_FORMATO_INVALID = "es.gossan.gosbilling.series.formato.invalid";
+    public static final String MESSAGE_SERIES_FORMATO_FIELD_NOMBRE = "es.gossan.gosbilling.series.formato.field.name";
+    public static final String MESSAGE_SERIES_FORMATO_FIELD_TIPO = "es.gossan.gosbilling.series.formato.field.tipo";
+    public static final String MESSAGE_SERIES_FORMATO_FIELD_NUMERACION = "es.gossan.gosbilling.series.formato.field.numeracion";
+
+    /**
      * BUSCAR FACTURAS
      */
     public static final String MESSAGE_BUSCAR_FACTURA_VALIDAR_DESAPLICAR = "es.gossan.gosbilling.buscar.facturas.validar.desaplicar";

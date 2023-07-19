@@ -45,6 +45,7 @@ public class StaticRed {
     public static final String BUSCAR_INCIDENCIA = "/user/incidencias/buscar-incidencias";
     public static final String CARGOS_EXTRAS = "/user/facturas/cargos-extras";
     public static final String SERIES_FACTURACION = "/user/facturas/series-facturacion";
+    public static final String FORMATO_SERIES_FACTURACION = "/user/facturas/formato-series-facturacion";
     public static final String LINEA_AIRE = "/user/abonados/alta-telefono-integracion";
     public static final String GESTION_DOCUMENTAL_AIRE = "/user/abonados/documentacion-linea-aire-integracion";
     public static final String LINEA_FIJA_PORTABILIDAD_AIRE = "/user/abonados/alta-portabilidad-fijo-aire";

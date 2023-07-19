@@ -135,6 +135,10 @@
     <bean id="numSerieBIDAO" parent="baseMapper" >
         <property name="mapperInterface" value="es.gossan.gosbilling.facturas.bi.mapper.NumSerieBIMapper" />
     </bean>
+        
+    <bean id="numSerieFormatoBIDAO" parent="baseMapper" >
+        <property name="mapperInterface" value="es.gossan.gosbilling.facturas.bi.mapper.NumSerieFormatoBIMapper" />
+    </bean>
     
     <bean id="empresaBIDAO" parent="baseMapper" >
         <property name="mapperInterface" value="es.gossan.gosbilling.facturas.bi.mapper.EmpresaBIMapper" />

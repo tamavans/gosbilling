@@ -407,6 +407,11 @@
     	<property name="numSerieBIBusiness"	ref="numSerieBIBusiness"/>
     	<property name="empresaBIBusiness"	ref="empresaBIBusiness"/>
     </bean>
+        
+    <bean class="es.gossan.gosbilling.facturas.bi.bean.NumSerieFormatoBean" id="numSerieFormatoBean" init-method="init" scope="view">
+    	<property name="numSerieFormatoBIBusiness"	ref="numSerieFormatoBIBusiness"/>
+    	<property name="numSerieBIBusiness"	ref="numSerieBIBusiness"/>
+    </bean>
     
     <bean class="es.gossan.gosbilling.facturas.bi.bean.ViewFacturasClienteBean" id="viewFacturasClienteBean" init-method="init" scope="view">
         <property name="viewFacturaBIBusiness" ref="viewFacturaBIBusiness"/>

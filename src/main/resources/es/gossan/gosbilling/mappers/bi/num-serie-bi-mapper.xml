@@ -70,16 +70,16 @@
     
     
     <select id="erasable" parameterType="NumSerieBIDTO" resultType="long">
-        SELECT count (1)
-        FROM (
-          (SELECT COD_NUM_SERIE FROM bi_clientes WHERE  COD_NUM_SERIE= #{id})
-          UNION
-          (SELECT COD_NUM_SERIE FROM cc_clientes WHERE  COD_NUM_SERIE= #{id})
-          UNION
-          (SELECT COD_NUM_SERIE FROM CC_CLIENTE_FACTURAS WHERE  COD_NUM_SERIE= #{id})
-          UNION
-          (SELECT COD_NUM_SERIE FROM BI_FACTURA WHERE  COD_NUM_SERIE= #{id})
-        )
+	SELECT count (1)
+	FROM (
+	(SELECT COD_NUM_SERIE FROM bi_clientes WHERE COD_NUM_SERIE= #{id})
+	UNION
+	(SELECT COD_NUM_SERIE FROM cc_clientes WHERE COD_NUM_SERIE= #{id})
+	UNION
+	(SELECT COD_NUM_SERIE FROM CC_CLIENTE_FACTURAS WHERE COD_NUM_SERIE= #{id})
+	UNION
+	(SELECT COD_NUM_SERIE FROM BI_FACTURA WHERE COD_NUM_SERIE= #{id})
+	)
     </select>
     
     <!-- Result Maps  -->

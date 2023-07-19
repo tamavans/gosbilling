@@ -53,7 +53,7 @@
 							                       offLabel="${msg['es.gossan.core.generic.no']}"
 							                       onIcon="ui-icon-check"
 							                       offIcon="ui-icon-close"/>
-							<p:outputLabel for="ckeckVisible"
+							<p:outputLabel for="ckeckInmediataVisible"
 							               value="${msg['es.gossan.gosbilling.series.field.visible.inmediata']}"/>
 							<p:selectBooleanButton id="ckeckInmediataVisible"
 							                       value="#{numSerieBean.numSerie.bindInmediataVisible}"
@@ -160,6 +160,10 @@
 						</p:dataTable>
 					</h:panelGroup>
 					<p:contextMenu for="dataTable">
+						<p:menuitem value="${msg['es.gossan.gosbilling.series.formato.title']}"
+						            action="#{numSerieBean.redireccionFormatoSeriesFacturacion}"
+						            rendered="#{sec:areAnyGranted('GESTION_EMPRESAS')}"
+						            ajax="false"/>
 						<p:menuitem value="${msg['es.gossan.gosbilling.manager.command.modify']}"
 						            icon="ui-icon-pencil"
 						            actionListener="#{numSerieBean.prepareModify}"

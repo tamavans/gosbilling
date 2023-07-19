@@ -132,6 +132,7 @@
         <typeAlias type="es.gossan.gosbilling.facturas.bi.dto.ZonaImpositivaProvinciaBIDTO" alias="ZonaImpositivaProvinciaBIDTO" />
         <typeAlias type="es.gossan.gosbilling.facturas.bi.dto.ClienteDescuentoTotalBIDTO"   alias="ClienteDescuentoTotalBIDTO" />
         <typeAlias type="es.gossan.gosbilling.facturas.bi.dto.NumSerieBIDTO"                alias="NumSerieBIDTO" />
+        <typeAlias type="es.gossan.gosbilling.facturas.bi.dto.NumSerieFormatoBIDTO"         alias="NumSerieFormatoBIDTO" />
         <typeAlias type="es.gossan.gosbilling.facturas.bi.dto.EmpresaBIDTO"                 alias="EmpresaBIDTO" />
         
         <typeAlias type="es.gossan.gosbilling.co.dto.FormaPagoCODTO"            alias="FormaPagoCODTO" />

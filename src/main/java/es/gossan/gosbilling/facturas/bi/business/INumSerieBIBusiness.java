@@ -10,5 +10,4 @@ import es.gossan.gosbilling.facturas.bi.mapper.NumSerieBIMapper;
  * @author jmsanchezmartagon *
  */
 public interface INumSerieBIBusiness extends IBasicBusiness<NumSerieBIDTO, NumSerieBIMapper> {
-
 }

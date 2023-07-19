@@ -13,6 +13,7 @@ import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.jsf.utils.AttributeEnum;
 import es.gossan.core.jsf.utils.JSFUtils;
+import es.gossan.core.jsf.utils.StaticRed;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
@@ -116,6 +117,14 @@ public class NumSerieBean extends BasicBean {
             numSerie = UtilsEnum.instance.clone(numSerieSelected);
             numSerieSelected = null;
         }
+    }
+
+    public String redireccionFormatoSeriesFacturacion() {
+        String view = null;
+        if (numSerieSelected != null && numSerieSelected.getId() != null) {
+            view = StaticRed.FORMATO_SERIES_FACTURACION + "?faces-redirect=true&amp;id=" + numSerieSelected.getId();
+        }
+        return view;
     }
 
     public void setEmpresaBIBusiness(IEmpresaBIBusiness empresaBIBusiness) {

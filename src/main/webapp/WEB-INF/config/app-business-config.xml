@@ -834,6 +834,11 @@
         <property name="dao" ref="numSerieBIDAO" />
     </bean>
     
+    <bean id="numSerieFormatoBIBusiness" class="es.gossan.gosbilling.facturas.bi.business.NumSerieFormatoBIBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="numSerieFormatoBIDAO" />
+    </bean>
+    
     <bean id="empresaBIBusiness" class="es.gossan.gosbilling.facturas.bi.business.EmpresaBIBusiness" 
              scope="prototype" init-method="init"> 
         <property name="dao" ref="empresaBIDAO" />
