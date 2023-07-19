@@ -10452,8 +10452,8 @@
             <properties>
                 <jdbc.default.driverClassName>oracle.jdbc.OracleDriver</jdbc.default.driverClassName>
                 <jdbc.default.url>jdbc:oracle:thin:@GOSSAN?TNS_ADMIN=/home/gossan/resources/config</jdbc.default.url>
-                <jdbc.default.username>billing</jdbc.default.username>
-                <jdbc.default.password>BILLING</jdbc.default.password>
+                <jdbc.default.username>PARLEM</jdbc.default.username>
+                <jdbc.default.password>PARLEM</jdbc.default.password>
                 <jdbc.pool.max.conn>6</jdbc.pool.max.conn>
 
                 <securityDataSource>
@@ -10463,7 +10463,7 @@
                             <property name="driverClassName" value="oracle.jdbc.OracleDriver" />
                             <property name="maximumPoolSize"><value>3</value></property>
                             <property name="connectionInitSql" value="alter session set nls_comp=linguistic nls_sort=binary_ai" />
-                            <property name="jdbcUrl" value="jdbc:oracle:thin:GSUSER/GSUSER@GOSSAN?TNS_ADMIN=/home/gossan/resources/config" />
+                            <property name="jdbcUrl" value="jdbc:oracle:thin:GSUSERPARLEM/GSUSER@GOSSAN?TNS_ADMIN=/home/gossan/resources/config" />
                     </bean>
                 ]]>
                 </securityDataSource>
