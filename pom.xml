@@ -1279,7 +1279,7 @@
                 <![CDATA[
                     <bean id="securityDataSource" class="org.springframework.jdbc.datasource.DriverManagerDataSource">
                         <property name="driverClassName" value="org.hsqldb.jdbcDriver" />
-                        <property name="url" value="jdbc:hsqldb:file:C:/resources/db/usuarios;ifexists=true" />
+                        <property name="url" value="jdbc:hsqldb:file:C:/home/gossan/resources/db/usuarios;ifexists=true" />
                         <property name="username" value="root" />
                         <property name="password" value="root" />
                     </bean>
@@ -1310,10 +1310,10 @@
                 <goss.app.context.process.system.server>127.0.0.1</goss.app.context.process.system.server>
 
                 <!-- lucene indexing -->
-                <goss.app.lucene.index.url>C:/resources/lucene/</goss.app.lucene.index.url>
+                <goss.app.lucene.index.url>C:/home/gossan/resources/lucene/DEFAULT/</goss.app.lucene.index.url>
 
                 <!-- logger -->
-                <goss.app.logger.url>C:/resources/log/gosbilling.log</goss.app.logger.url>
+                <goss.app.logger.url>C:/home/gossan/resources/log/gosbilling.log</goss.app.logger.url>
                 <goss.app.root.level>debug, stdout, file</goss.app.root.level>
                 <goss.app.log.especifico>log4j.logger.org.mybatis.spring=TRACE</goss.app.log.especifico>
 
@@ -1323,7 +1323,7 @@
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
 
-                <velocity.file.resource.loader.path>C:/resources/impresion/MAIL</velocity.file.resource.loader.path>
+                <velocity.file.resource.loader.path>C:/home/gossan/resources/impresion/MAIL</velocity.file.resource.loader.path>
                 
                 <!-- datasources -->
                 <datasource.uno>
@@ -1378,7 +1378,7 @@
                 <![CDATA[
                     <bean id="securityDataSource" class="org.springframework.jdbc.datasource.DriverManagerDataSource">
                         <property name="driverClassName" value="org.hsqldb.jdbcDriver" />
-                        <property name="url" value="jdbc:hsqldb:file:/home/gossan/resources/db/usuarios;ifexists=true" />
+                        <property name="url" value="jdbc:hsqldb:file:C:/home/gossan/resources/db/usuarios;ifexists=true" />
                         <property name="username" value="root" />
                         <property name="password" value="root" />
                     </bean>
@@ -1409,10 +1409,10 @@
                 <goss.app.context.process.system.server>127.0.0.1</goss.app.context.process.system.server>
 
                 <!-- lucene indexing -->
-                <goss.app.lucene.index.url>/home/gossan/resources/lucene/DEFAULT/</goss.app.lucene.index.url>
+                <goss.app.lucene.index.url>C:/home/gossan/resources/lucene/DEFAULT/</goss.app.lucene.index.url>
 
                 <!-- logger -->
-                <goss.app.logger.url>/home/gossan/resources/log/gosbilling.log</goss.app.logger.url>
+                <goss.app.logger.url>C:/home/gossan/resources/log/gosbilling.log</goss.app.logger.url>
                 <goss.app.root.level>debug, stdout, file</goss.app.root.level>
                 <goss.app.log.especifico>log4j.logger.org.mybatis.spring=TRACE</goss.app.log.especifico>
 
@@ -1422,7 +1422,7 @@
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
 
-                <velocity.file.resource.loader.path>/home/gossan/resources/impresion/MAIL</velocity.file.resource.loader.path>
+                <velocity.file.resource.loader.path>C:/home/gossan/resources/impresion/MAIL</velocity.file.resource.loader.path>
                 
                 <!-- datasources -->
                 <datasource.uno>
