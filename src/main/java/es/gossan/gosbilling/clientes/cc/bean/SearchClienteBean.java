@@ -148,6 +148,8 @@ public class SearchClienteBean extends BasicBean {
 
     private List<AdjuntoDTO> adjuntos;
 
+    private boolean mostrarFormulario;
+
     @Override
     public void init() {
         try {
@@ -615,6 +617,8 @@ public class SearchClienteBean extends BasicBean {
                         UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_PROCESO_ENVIO_MAIL_CLIENTE_BUSCADOR_INFO), adjuntos);
                 proceso.start();
                 JSFUtils.instance.addResponseParam(FinalResponseParamEnum.SUCCESS, true);
+
+                mostrarFormulario = false;
             }
         } catch (RuleException e) {
             logger.debug(e.getMessage(), e);
@@ -656,6 +660,8 @@ public class SearchClienteBean extends BasicBean {
                         UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_PROCESO_ENVIO_MAIL_CLIENTE_BUSCADOR_INFO));
                 proceso.start();
                 JSFUtils.instance.addResponseParam(FinalResponseParamEnum.SUCCESS, true);
+
+                mostrarFormulario = false;
             }
         } catch (RuleException e) {
             logger.debug(e.getMessage(), e);
@@ -710,6 +716,14 @@ public class SearchClienteBean extends BasicBean {
             }
             adjuntos.add(new AdjuntoDTO(event.getFile().getFileName(), event.getFile().getContents()));
         }
+    }
+
+    public void handleMostrarFormulario() {
+        mostrarFormulario = true;
+    }
+
+    public void handleOcultarFormulario() {
+        mostrarFormulario = false;
     }
 
     public String goToAssistant() {
@@ -1324,4 +1338,11 @@ public class SearchClienteBean extends BasicBean {
         this.logCCBusiness = logCCBusiness;
     }
 
+    public boolean isMostrarFormulario() {
+        return mostrarFormulario;
+    }
+
+    public void setMostrarFormulario(boolean mostrarFormulario) {
+        this.mostrarFormulario = mostrarFormulario;
+    }
 }

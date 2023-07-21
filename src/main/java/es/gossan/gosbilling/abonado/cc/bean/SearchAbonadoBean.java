@@ -178,6 +178,8 @@ public class SearchAbonadoBean extends BasicBean {
     private Long[] selectedPaquetes; // Dado que la pantalla al establecer los valores de filter.Fpaquetes los establece como string en
                                      // lugar de long se utiliza una variable intermedia para que opere correctamente
 
+    private boolean mostrarFormulario;
+
     @Override
     public void init() {
         try {
@@ -971,6 +973,8 @@ public class SearchAbonadoBean extends BasicBean {
                         UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_PROCESO_ENVIO_MAIL_CLIENTE_BUSCADOR_INFO), adjuntos);
                 proceso.start();
                 JSFUtils.instance.addResponseParam(FinalResponseParamEnum.SUCCESS, true);
+
+                mostrarFormulario = false;
             }
         } catch (RuleException e) {
             logger.debug(e.getMessage(), e);
@@ -1012,6 +1016,8 @@ public class SearchAbonadoBean extends BasicBean {
                         UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_PROCESO_ENVIO_MAIL_CLIENTE_BUSCADOR_INFO));
                 proceso.start();
                 JSFUtils.instance.addResponseParam(FinalResponseParamEnum.SUCCESS, true);
+
+                mostrarFormulario = false;
             }
         } catch (RuleException e) {
             logger.debug(e.getMessage(), e);
@@ -1021,6 +1027,14 @@ public class SearchAbonadoBean extends BasicBean {
             FacesContext.getCurrentInstance().addMessage(null,
                     new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
         }
+    }
+
+    public void handleMostrarFormulario() {
+        mostrarFormulario = true;
+    }
+
+    public void handleOcultarFormulario() {
+        mostrarFormulario = false;
     }
 
     /**
@@ -1713,5 +1727,13 @@ public class SearchAbonadoBean extends BasicBean {
 
     public void setComerciales(List<SelectItem> comerciales) {
         this.comerciales = comerciales;
+    }
+
+    public boolean isMostrarFormulario() {
+        return mostrarFormulario;
+    }
+
+    public void setMostrarFormulario(boolean mostrarFormulario) {
+        this.mostrarFormulario = mostrarFormulario;
     }
 }
