@@ -19,6 +19,7 @@ import es.gossan.core.mail.business.IMailBusiness;
 import es.gossan.core.mail.business.MailBusiness;
 import es.gossan.core.mail.dto.AttachementDTO;
 import es.gossan.core.mail.dto.MailDTO;
+import es.gossan.core.utils.UtilsEnum;
 import es.gossan.gosbilling.abonado.cc.business.IAbonadosCCBusiness;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
 import es.gossan.gosbilling.clientes.cc.bean.AdjuntoDTO;
@@ -40,8 +41,6 @@ public class ProcesoEnvioCorreoBusqueda extends Thread {
     private AbonadosCCDTO filtroAbonado = null;
     private List<AdjuntoDTO> adjuntos = null;
 
-    private Long delay = null;
-
     private IParamGSBusiness paramGSBusiness;
     private IMailBusiness mailBusiness;
     private IClienteMailBusiness clienteMailBusiness;
@@ -58,103 +57,111 @@ public class ProcesoEnvioCorreoBusqueda extends Thread {
         this.smsNotificacion = smsNotificacion;
         this.adjuntos = adjuntos;
 
-        delay = null;
-
         if (!StringUtils.isBlank(mailNotificacion)) {
             mailBusiness = (IMailBusiness) ContextLoader.getCurrentWebApplicationContext().getBean(Constantes.ContextObjectName.MAIL_BUSINESS);
         }
+
         clienteMailBusiness = (IClienteMailBusiness) ContextLoader.getCurrentWebApplicationContext()
                 .getBean(Constantes.ContextObjectName.MAIL_CLIENTE_BUSINESS);
+
         paramGSBusiness = (IParamGSBusiness) ContextLoader.getCurrentWebApplicationContext().getBean(Constantes.ContextObjectName.GS_PARAM_BUSINESS);
-        if (filtroCliente != null)
+
+        if (filtroCliente != null) {
             clienteCCBusiness = (IClienteCCBusiness) ContextLoader.getCurrentWebApplicationContext()
                     .getBean(Constantes.ContextObjectName.CLIENTE_BUSINESS);
-        if (filtroAbonado != null)
+        }
+
+        if (filtroAbonado != null) {
             abonadosCCBusiness = (IAbonadosCCBusiness) ContextLoader.getCurrentWebApplicationContext()
                     .getBean(Constantes.ContextObjectName.ABONADO_BUSINESS);
+        }
     }
 
     @Override
     public void run() {
-        Map<String, String> param = new HashMap<String, String>();
-        param.put("body", cuerpo);
+        Map<String, String> paramsMail = new HashMap<>();
+        paramsMail.put("body", cuerpo);
         StringBuilder sbuild = new StringBuilder();
+        Long delay = null;
+        String template = null;
 
         try {
-            ParamGSDTO paramgs = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DELAY_MAIL);
-            if (paramgs != null && !StringUtils.isBlank(paramgs.getValor())) {
-                try {
-                    delay = Long.parseLong(paramgs.getValor());
-                } catch (Exception ex) {
-                    logger.warn(ex.getMessage(), ex);
-                    delay = null;
-                }
+            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DELAY_MAIL);
+            if (param != null && !StringUtils.isBlank(param.getValor())) {
+                delay = Long.parseLong(param.getValor());
             }
 
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.TEMPLATE_MAIL_ENVIO_BUSCADOR);
+            if (param != null && !StringUtils.isBlank(param.getValor())) {
+                template = param.getValor();
+            } else {
+                logger.info(String.format("Falta parámetro %s", FinalParamGSEnum.TEMPLATE_MAIL_ENVIO_BUSCADOR));
+            }
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);
         }
-        List<ClienteCCDTO> clientes = null;
+
+        // Si template es vacío no podemos seguir.
+        if (StringUtils.isBlank(template)) {
+            return;
+        }
+
+        List<ClienteCCDTO> listClientes = null;
         if (filtroCliente != null) {
+            filtroCliente.setLimiteResultados(null);
             try {
-                filtroCliente.setLimiteResultados(null);
-                clientes = clienteCCBusiness.threadFind(filtroCliente);
+                listClientes = clienteCCBusiness.threadFind(filtroCliente);
             } catch (Exception ex) {
-                clientes = null;
+                listClientes = null;
                 logger.error(ex.getMessage(), ex);
             }
         }
-        if (clientes != null && !clientes.isEmpty()) {
-            MailDTO mdto = null;
-            String template = MailBusiness.TEMPLATE_MAIL_ENVIO_BUSCADOR;
-            try {
-                ParamGSDTO pdto;
-                pdto = paramGSBusiness.obtenerParametro(FinalParamGSEnum.TEMPLATE_MAIL_ENVIO_BUSCADOR);
-                if (pdto != null && !StringUtils.isBlank(pdto.getValor())) {
-                    template = pdto.getValor();
-                }
-                pdto = null;
-            } catch (BusinessException bex) {
-                logger.error(bex.getMessage(), bex);
-            }
-            for (ClienteCCDTO item : clientes) {
-                if (!StringUtils.isBlank(item.getTxtEmail())) {
-                    // usar un mapa con los codigos de clientes procesados. para los abonados
+
+        if (listClientes != null && !listClientes.isEmpty()) {
+
+            MailDTO mail = null;
+
+            for (ClienteCCDTO clienteLoop : listClientes) {
+
+                if (!StringUtils.isBlank(clienteLoop.getTxtEmail())) {
+
                     try {
                         if (delay != null) {
                             try {
                                 Thread.sleep(delay);
                             } catch (InterruptedException e) {
                                 logger.error(e.getMessage(), e);
+                                Thread.currentThread().interrupt();
                             }
                         }
-                        mdto = new MailDTO();
 
-                        mdto.setTemplate(template);
-                        mdto.setSubject(asunto);
+                        mail = new MailDTO();
+                        mail.setTemplate(template);
+                        mail.setSubject(asunto);
 
-                        String[] listMail = StringUtils.split(StringUtils.replace(item.getTxtEmail(), ",", ";"), ";");
+                        String[] listMail = UtilsEnum.instance.tokenizer(clienteLoop.getTxtEmail());
                         if (listMail != null && listMail.length > 0) {
-                            mdto.setMails(new ArrayList<>());
+                            mail.setMails(new ArrayList<>());
                             EmailValidator emv = EmailValidator.getInstance();
                             for (String sm : listMail) {
                                 if (emv.validarMail(sm)) {
-                                    mdto.getMails().add(sm);
+                                    mail.getMails().add(sm);
                                 }
                             }
                         }
 
                         if (adjuntos != null && !adjuntos.isEmpty()) {
-                            AttachementDTO[] atdto = new AttachementDTO[adjuntos.size()];
+                            AttachementDTO[] attachements = new AttachementDTO[adjuntos.size()];
                             int i = 0;
-                            for (AdjuntoDTO e : adjuntos) {
-                                atdto[i++] = new AttachementDTO(e.getName(), new ByteArrayInputStream(e.getData()));
+                            for (AdjuntoDTO adjunto : adjuntos) {
+                                attachements[i++] = new AttachementDTO(adjunto.getName(), new ByteArrayInputStream(adjunto.getData()));
                             }
-                            clienteMailBusiness.sendMail(mdto, param, atdto);
+                            clienteMailBusiness.sendMail(mail, paramsMail, attachements);
                         } else {
-                            clienteMailBusiness.sendMail(mdto, param);
+                            clienteMailBusiness.sendMail(mail, paramsMail);
                         }
-                        sbuild.append(String.valueOf(item.getId())).append(", ");
+
+                        sbuild.append(String.valueOf(clienteLoop.getId())).append(", ");
                     } catch (MailBusinessException e) {
                         logger.error(e.getMessage(), e);
                     }
@@ -162,58 +169,69 @@ public class ProcesoEnvioCorreoBusqueda extends Thread {
             }
         }
 
-        List<AbonadosCCDTO> abonados = null;
+        List<AbonadosCCDTO> listAbonados = null;
         if (filtroAbonado != null) {
             filtroAbonado.setLimiteQuery(null);
             try {
-                abonados = abonadosCCBusiness.threadFindGranular(filtroAbonado);
+                listAbonados = abonadosCCBusiness.threadFindGranular(filtroAbonado);
             } catch (Exception ex) {
-                abonados = null;
+                listAbonados = null;
                 logger.error(ex.getMessage(), ex);
             }
         }
-        Map<Long, Boolean> notificados = new HashMap<Long, Boolean>();
-        if (abonados != null && !abonados.isEmpty()) {
-            MailDTO mdto = null;
-            for (AbonadosCCDTO item : abonados) {
-                if (item.getCliente() != null && item.getCliente().getId() != null && !StringUtils.isBlank(item.getCliente().getTxtEmail())
-                        && !notificados.containsKey(item.getCliente().getId())) {
-                    notificados.put(item.getCliente().getId(), Boolean.TRUE);
+
+        Map<Long, Boolean> clientesNotificados = new HashMap<>();
+
+        if (listAbonados != null && !listAbonados.isEmpty()) {
+
+            MailDTO mail = null;
+
+            for (AbonadosCCDTO abonadoLoop : listAbonados) {
+
+                if (abonadoLoop.getCliente() != null //
+                        && abonadoLoop.getCliente().getId() != null //
+                        && !StringUtils.isBlank(abonadoLoop.getCliente().getTxtEmail()) //
+                        && !clientesNotificados.containsKey(abonadoLoop.getCliente().getId())) {
+
+                    clientesNotificados.put(abonadoLoop.getCliente().getId(), Boolean.TRUE);
+
                     try {
                         if (delay != null) {
                             try {
                                 Thread.sleep(delay);
                             } catch (InterruptedException e) {
                                 logger.error(e.getMessage(), e);
+                                Thread.currentThread().interrupt();
                             }
                         }
-                        mdto = new MailDTO();
-                        mdto.setTemplate(MailBusiness.TEMPLATE_MAIL_ENVIO_BUSCADOR);
-                        mdto.setSubject(asunto);
 
-                        String[] listMail = StringUtils.split(StringUtils.replace(item.getCliente().getTxtEmail(), ",", ";"), ";");
+                        mail = new MailDTO();
+                        mail.setTemplate(template);
+                        mail.setSubject(asunto);
+
+                        String[] listMail = UtilsEnum.instance.tokenizer(abonadoLoop.getCliente().getTxtEmail());
                         if (listMail != null && listMail.length > 0) {
-                            mdto.setMails(new ArrayList<>());
+                            mail.setMails(new ArrayList<>());
                             EmailValidator emv = EmailValidator.getInstance();
                             for (String sm : listMail) {
                                 if (emv.validarMail(sm)) {
-                                    mdto.getMails().add(sm);
+                                    mail.getMails().add(sm);
                                 }
                             }
                         }
 
                         if (adjuntos != null && !adjuntos.isEmpty()) {
-                            AttachementDTO[] atdto = new AttachementDTO[adjuntos.size()];
+                            AttachementDTO[] attachements = new AttachementDTO[adjuntos.size()];
                             int i = 0;
-                            for (AdjuntoDTO e : adjuntos) {
-                                atdto[i++] = new AttachementDTO(e.getName(), new ByteArrayInputStream(e.getData()));
+                            for (AdjuntoDTO adjunto : adjuntos) {
+                                attachements[i++] = new AttachementDTO(adjunto.getName(), new ByteArrayInputStream(adjunto.getData()));
                             }
-                            clienteMailBusiness.sendMail(mdto, param, atdto);
+                            clienteMailBusiness.sendMail(mail, paramsMail, attachements);
                         } else {
-                            clienteMailBusiness.sendMail(mdto, param);
+                            clienteMailBusiness.sendMail(mail, paramsMail);
                         }
 
-                        sbuild.append(String.valueOf(item.getCliente().getId())).append(", ");
+                        sbuild.append(String.valueOf(abonadoLoop.getCliente().getId())).append(", ");
                     } catch (MailBusinessException e) {
                         logger.error(e.getMessage(), e);
                     }
@@ -226,7 +244,7 @@ public class ProcesoEnvioCorreoBusqueda extends Thread {
 
         if (!StringUtils.isBlank(mailNotificacion)) {
             // notificar la finalización
-            Map<String, String> valores = new HashMap<String, String>();
+            Map<String, String> valores = new HashMap<>();
             valores.put("nombre_proceso", "Envío de Mail desde Buscador");
             valores.put("detalle_proceso", smsNotificacion + " " + (sbuild.length() > 0 ? sbuild.substring(0, sbuild.length() - 2) : "-"));
             try {
