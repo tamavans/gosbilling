@@ -1,0 +1,241 @@
+<ui:composition template="../../layout/template-view.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:sec="http://www.springframework.org/security/tags">
+	<ui:define name="centro">
+		<div class="contenido_principal">
+			<p:growl id="growl"
+			         showDetail="true"
+			         life="20000"
+			         showSummary="false"/>
+			<h1>${msg['es.gossan.gosbilling.proc.sistema.generar.csb.n19.extra.title']}</h1>
+			<p:messages id="messageGenerarCSBExtra"
+			            showDetail="true"
+			            autoUpdate="true"
+			            globalOnly="true"
+			            severity="info, warn, error"/>
+			<h:panelGroup layout="block"
+			              id="generarCSBExtraDialog">
+				<h:form id="contenedorRemesaExtra"
+				        rendered="#{not generarRemesaExtraBean.mostrarFicheros}">
+					<!-- Form -->
+					<h:panelGroup id="containerForm"
+					              layout="block">
+						<p:accordionPanel multiple="true"
+						                  rendered="#{!enviarFacturasElectronicasBean.activeShippingProcess}">
+							<p:tab title="${msg['es.gossan.gosbilling.edicion.forma.pago.title.configuracion']}">
+								<h:panelGrid columns="2"
+								             cellpadding="5"
+								             width="100%"
+								             columnClasses="ancho_150, ">
+									<h:outputLabel for="codFecha"
+									               value="${msg['es.gossan.gosbilling.proc.sistema.generar.csb.n19.extra.field.fecha.cargo']}"
+									               styleClass="campo_obligatorio"/>
+									<p:calendar id="codFecha"
+									            locale="#{localeManager.language}"
+									            value="#{generarRemesaExtraBean.fecha}"
+									            showOn="button"
+									            pattern="dd/MM/yyyy"
+									            styleClass="ancho_fecha_100"
+									            navigator="true"/>
+									<h:outputLabel for="codFichero"
+									               value="${msg['es.gossan.gosbilling.proc.sistema.generar.csb.n19.extra.field.fichero']}"
+									               styleClass="campo_obligatorio"/>
+									<p:inputText id="codFichero"
+									             value="#{generarRemesaExtraBean.fichero}"
+									             maxlength="100"/>
+									<h:outputLabel for="formaPago"
+									               value="${msg['es.gossan.gosbilling.proc.sistema.generar.csb.n19.extra.field.forma.pago']}"
+									               styleClass="campo_obligatorio"/>
+									<p:selectOneMenu id="formaPago"
+									                 value="#{generarRemesaExtraBean.formaPago}">
+										<f:selectItems value="#{generarRemesaExtraBean.listFormasPago}"/>
+									</p:selectOneMenu>
+									<h:outputLabel for="codSimulacion"
+									               value="${msg['es.gossan.gosbilling.proc.sistema.generar.csb.n19.extra.field.simulacion']}"/>
+									<h:panelGroup layout="block"
+									              style="display:table">
+										<p:selectBooleanButton id="codSimulacion"
+										                       value="#{generarRemesaExtraBean.simulacion}"
+										                       onLabel="${msg['es.gossan.core.generic.si']}"
+										                       offLabel="${msg['es.gossan.core.generic.no']}"
+										                       onIcon="ui-icon-check"
+										                       offIcon="ui-icon-close"
+										                       disabled="#{sec:areAnyGranted('GENERAR_CSB_N19_SIM') and not sec:areAnyGranted('GENERAR_CSB_N19')}"/>
+										<h:panelGrid columns="2">
+											<h:panelGroup layout="block"
+											              styleClass="ui-button-icon-left ui-icon ui-icon-info"/>
+											<h:outputText value="${msg['es.gossan.gosbilling.proc.sistema.generar.csb.n19.extra.field.simulacion.aviso']}"
+											              styleClass="nota_descriptiva"/>
+										</h:panelGrid>
+										<p:tooltip for="codSimulacion"
+										           value="${msg['es.gossan.gosbilling.proc.sistema.generar.csb.n19.extra.field.simulacion.aviso']}"
+										           style="width: 200px"/>
+									</h:panelGroup>
+									<h:outputLabel for="codSepa"
+									               value="${msg['es.gossan.gosbilling.proc.sistema.generar.csb.n19.field.sepa_nuevo']}"/>
+									<p:selectBooleanButton id="codSepa"
+									                       value="#{generarRemesaExtraBean.formatoXML}"
+									                       onLabel="${msg['es.gossan.core.generic.si']}"
+									                       offLabel="${msg['es.gossan.core.generic.no']}"
+									                       onIcon="ui-icon-check"
+									                       offIcon="ui-icon-close"/>
+									<h:outputText value="${msg['es.gossan.gosbilling.gen.impresion.field.eMail']}"/>
+									<p:inputText value="#{generarRemesaExtraBean.correoNotificacion}"
+									             maxlength="150"/>
+								</h:panelGrid>
+							</p:tab>
+						</p:accordionPanel>
+					</h:panelGroup>
+					<!-- Filtros -->
+					<h:panelGroup id="containerFilters"
+					              layout="block">
+						<p:accordionPanel multiple="true"
+						                  rendered="#{!enviarFacturasElectronicasBean.activeShippingProcess}">
+							<p:tab title="${msg['es.gossan.core.generic.search.filter.field.title']}">
+								<h:panelGrid columns="2"
+								             cellpadding="5"
+								             width="100%"
+								             columnClasses="ancho_150">
+									<h:outputText value="${msg['es.gossan.gosbilling.proc.sistema.generar.csb.n19.extra.txt.mostrar']}"/>
+									<p:selectOneButton id="console"
+									                   value="#{generarRemesaExtraBean.todosPagosPedientes}"
+									                   style="font-size:80%">
+										<f:selectItem itemLabel="${msg['es.gossan.gosbilling.proc.sistema.generar.csb.n19.extra.btn.mostrar.todos']}"
+										              itemValue="#{true}"/>
+										<f:selectItem itemLabel="${msg['es.gossan.gosbilling.proc.sistema.generar.csb.n19.extra.btn.mostrar.fecha']}"
+										              itemValue="#{false}"/>
+									</p:selectOneButton>
+									
+									<h:outputLabel for="fieldSeries"
+									               value="#{msg['es.gossan.gosbilling.series.title']}"/>
+									<p:selectManyMenu id="fieldSeries"
+									                  value="#{generarRemesaExtraBean.listaSeriesSelected}"
+									                  styleClass="width_300_combo_force"
+									                  scrollHeight="100">
+										<f:selectItems value="#{generarRemesaExtraBean.listaSeries}"
+													   var="item"
+										               itemValue="#{item.id}"
+										               itemLabel="#{item.name}"/>
+									</p:selectManyMenu>
+									
+									
+								</h:panelGrid>
+				                <p:commandButton value="${msg['es.gossan.core.generic.search.command']}"
+						                 actionListener="#{generarRemesaExtraBean.handleFiltroCartera}"
+						                 icon="ui-icon-search"
+						                 styleClass="separartor_10"
+						                 update="@form"/>
+							</p:tab>
+						</p:accordionPanel>
+					</h:panelGroup>
+					<!-- Listado de remesas -->
+					<h:panelGroup id="lbk_dtaTbleCartera"
+					              layout="block"
+					              style="clear:both; margin-top:45px;">
+						<h:panelGrid columns="3">
+							<h:outputText value="${msg['es.gossan.gosbilling.proc.sistema.generar.csb.n19.extra.field.seleccionar.banco']}"/>
+							<p:inputText value="#{ generarRemesaExtraBean.codigoBanco}"
+							             maxlength="4">
+								<p:ajax event="blur"
+								        listener="#{generarRemesaExtraBean.bancoOnFocusOff}"
+								        update=":generarCSBExtraDialog"/>
+							</p:inputText>
+							<p:commandButton actionListener="#{generarRemesaExtraBean.refrescar}"
+							                 title="${msg['es.gossan.core.generic.button.update']}"
+							                 icon="ui-icon-refresh"
+							                 process="@form"
+							                 update=":generarCSBExtraDialog"/>
+						</h:panelGrid>
+						<p:dataTable var="item"
+						             value="#{generarRemesaExtraBean.listCartera}"
+						             selection="#{generarRemesaExtraBean.seleccion}"
+						             rowKey="#{item.id}"
+						             emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"
+						             widgetVar="dtaTbleCartera"
+						             styleClass="separartor_10">
+							<p:column selectionMode="multiple"
+							          width="18"/>
+							<p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.generar.csb.n19.extra.field.cliente']}">
+								<h:outputText value="#{item.codCliente} - #{item.txtTitular}"
+								              rendered="#{not empty item.codCliente and not empty item.txtTitular}"/>
+								<h:outputText value="#{item.codCliente}"
+								              rendered="#{not empty item.codCliente and empty item.txtTitular}"/>
+								<h:outputText value="#{item.txtTitular}"
+								              rendered="#{empty item.codCliente and not empty item.txtTitular}"/>
+							</p:column>
+							<p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.generar.csb.n19.extra.field.factura']}">
+								<h:outputText value="#{item.factura.numFactura}"/>
+							</p:column>
+							<p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.generar.csb.n19.extra.field.importe']}">
+								<h:outputText value="#{item.impDebe}"
+								              converter="es.gossan.converter.dos.decimales"/>
+							</p:column>
+							<p:column headerText="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cartera.list.fecha.generacion']}">
+								<h:outputText value="#{item.fecGeneracion}">
+									<f:convertDateTime pattern="dd/MM/yyyy"/>
+								</h:outputText>
+							</p:column>
+						</p:dataTable>
+						<div style="float: left; margin-bottom: 10px;"
+						     class="separartor_10 botonera">
+							<p:commandButton actionListener="#{generarRemesaExtraBean.generarRemesaExtra}"
+							                 value="${msg['es.gossan.gosbilling.procesos.sistema.operaciones.cobros.generar.csb']}"
+							                 update=":generarCSBExtraDialog"
+							                 widgetVar="lanzarCSBExtra"
+							                 id="btnRemesarExtra"
+							                 onclick="PF('lanzarCSBExtra').disable()"
+							                 oncomplete="PF('lanzarCSBExtra').enable()"/>
+							<p:commandButton value="${msg['es.gossan.menu.general.process']}"
+							                 action="/user/general/procesos-sistema?faces-redirect=true"
+							                 rendered="#{sec:areAnyGranted('PROCESOS_SISTEMA')}"/>
+						</div>
+					</h:panelGroup>
+					<p:blockUI block="contenedorRemesaExtra"
+					           trigger="btnRemesarExtra"/>
+				</h:form>
+				<h:form rendered="#{generarRemesaExtraBean.mostrarFicheros}">
+					<div style="display: block; clear: both;">
+						<a href="#{request.contextPath}/visor-sepa.html"
+						   target="_blank">${msg['es.gossan.menu.general.viso.sepa']}</a>
+					</div>
+					<p:dataTable var="item"
+					             value="#{generarRemesaExtraBean.ficheros}"
+					             styleClass="separartor_10"
+					             paginator="true"
+					             rows="5"
+					             paginatorPosition="bottom"
+					             currentPageReportTemplate="{currentPage}/{totalPages}"
+					             paginatorTemplate="{PreviousPageLink} {PageLinks} {NextPageLink}"
+					             emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"
+					             paginatorAlwaysVisible="false">
+						<p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.mostrar.csb.list.field.fichero']}">
+							<h:outputText value="#{item.label}"/>
+						</p:column>
+						<p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.mostrar.csb.list.field.descargar']}"
+						          styleClass="ancho_100">
+							<center>
+								<p:commandButton icon="ui-icon-arrowthickstop-1-s"
+								                 actionListener="#{generarRemesaExtraBean.descargar}"
+								                 ajax="false">
+									<f:attribute value="#{item}"
+									             name="ele"/>
+									<p:fileDownload value="#{generarRemesaExtraBean.file}"/>
+								</p:commandButton>
+							</center>
+						</p:column>
+					</p:dataTable>
+					<div style="float: left;"
+					     class="separartor_10">
+						<p:commandButton value="${msg['es.gossan.menu.general.process']}"
+						                 action="/user/general/procesos-sistema?faces-redirect=true"
+						                 rendered="#{sec:areAnyGranted('PROCESOS_SISTEMA')}"/>
+					</div>
+				</h:form>
+			</h:panelGroup>
+		</div>
+	</ui:define>
+</ui:composition>

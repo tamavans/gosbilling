@@ -697,7 +697,6 @@
         <property name="recuperadorAnomaliasBean" ref="recuperadorAnomaliasBean" />
         <property name="pasoCobrosBean" ref="pasoCobrosBean" />
         <property name="generarCSBBean" ref="generarCSBBean" />
-        <property name="generarCSBExtraordinarioBean" ref="generarCSBExtraordinarioBean" />
         <property name="sshBusiness" ref="sshBusiness" />
         <property name="facturaSimulacionBIBusiness" ref="facturaSimulacionBIBusiness" />
         <property name="mostrarCSBN19Bean" ref="mostrarCSBN19Bean" />
@@ -755,10 +754,14 @@
         <property name="formaPagoCOBusiness" ref="formaPagoCOBusiness" />
     </bean>
     
-    <bean class="es.gossan.gosbilling.process.bean.GenerarCSBExtraordinarioBean" id="generarCSBExtraordinarioBean" init-method="init" scope="view">
-        <property name="carteraCOBusiness" ref="carteraCOBusiness" />
-        <property name="formaPagoCOBusiness" ref="formaPagoCOBusiness" />
-        <property name="paramGSBusiness" ref="paramGSBusiness" />
+    <bean class="es.gossan.gosbilling.process.bean.GenerarRemesaExtraBean" id="generarRemesaExtraBean" init-method="init" scope="view">
+        <property name="carteraCOBusiness"			ref="carteraCOBusiness" />
+        <property name="formaPagoCOBusiness"		ref="formaPagoCOBusiness" />
+        <property name="paramGSBusiness"			ref="paramGSBusiness" />
+        <property name="numSerieBIBusiness"			ref="numSerieBIBusiness" />
+        <property name="genDebitoBusiness"			ref="genDebitoBusiness" />
+      	<property name="genDebitoStripeBusiness"	ref="genDebitoStripeBusiness" />
+        <property name="sshBusiness"				ref="sshBusiness" />
     </bean>
     
     <bean class="es.gossan.gosbilling.process.bean.DeshacerAcciones" id="deshacerAcciones" init-method="init" scope="view">

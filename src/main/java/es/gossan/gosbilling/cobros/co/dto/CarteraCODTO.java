@@ -6,6 +6,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import es.gossan.core.dto.BasicDTO;
 import es.gossan.gosbilling.facturas.bi.bean.TipoDocumentoEnum;
+import es.gossan.gosbilling.facturas.bi.dto.ClientesBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.FacturaBIDTO;
 
 /**
@@ -37,6 +38,7 @@ public class CarteraCODTO extends BasicDTO {
     private FacturaBIDTO factura; /* -->numFactura + numinterno(id) * */
     private Long codAbonado; // BI_ABONADO or CC_ABONADO ?? --> BI
     private Long codCliente;// BI_CLIENTE or CC_CLIENTE ?? --> BI
+    private ClientesBIDTO cliente;
     private Long codIncidencia;
     private Double impSaldo;
     private Double impHaber;
@@ -305,6 +307,16 @@ public class CarteraCODTO extends BasicDTO {
      */
     public void setCodCliente(Long codCliente) {
         this.codCliente = codCliente;
+    }
+
+    @JsonIgnore
+    public ClientesBIDTO getCliente() {
+        return cliente;
+    }
+
+    @JsonIgnore
+    public void setCliente(ClientesBIDTO cliente) {
+        this.cliente = cliente;
     }
 
     /**

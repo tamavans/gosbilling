@@ -94,7 +94,7 @@
                                     
                                     <p:commandButton
                                     	value="${msg['es.gossan.core.generic.button.execute']}" 
-                                        update=":growl, :messages, @form, :viewProcesosSistema:pasoCobrosCo, :viewProcesosSistema:generarCSBN19, :viewProcesosSistema:generarCSBN19Extra, :viewProcesosSistema:cobroPasoContabilidad,  :viewProcesosSistema:pasoContabilidad, :viewProcesosSistema:mostrarPasoContabilidad, :viewProcesosSistema:mostrarCSBN19Panel, :viewProcesosSistema:deshacerAcciones"
+                                        update=":growl, :messages, @form, :viewProcesosSistema:pasoCobrosCo, :viewProcesosSistema:generarCSBN19, :viewProcesosSistema:cobroPasoContabilidad, :viewProcesosSistema:pasoContabilidad, :viewProcesosSistema:mostrarPasoContabilidad, :viewProcesosSistema:mostrarCSBN19Panel, :viewProcesosSistema:deshacerAcciones"
                                         actionListener="#{procesosSistemaBean.accionCobros}" 
                                         action="#{procesosSistemaBean.doActionCobros}"
                                         widgetVar="bntEjecutarProcesoCobros"
@@ -146,10 +146,6 @@
                 
                 <h:panelGroup layout="block" id="generarCSBN19">
                     <ui:include src="generar-csb-n19.xhtml" />
-                </h:panelGroup>
-                
-                <h:panelGroup layout="block" id="generarCSBN19Extra">
-                    <ui:include src="generar-csb-n19-extra.xhtml" />
                 </h:panelGroup>
                 
                 <h:panelGroup layout="block" id="cobroPasoContabilidad">

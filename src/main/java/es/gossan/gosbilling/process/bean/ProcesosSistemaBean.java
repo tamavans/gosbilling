@@ -87,7 +87,6 @@ public class ProcesosSistemaBean extends BasicBean {
     private RecuperadorAnomaliasBean recuperadorAnomaliasBean;
     private PasoCobrosBean pasoCobrosBean;
     private GenerarCSBBean generarCSBBean;
-    private GenerarCSBExtraordinarioBean generarCSBExtraordinarioBean;
     private IFacturaSimulacionBIBusiness facturaSimulacionBIBusiness;
     private MostrarCSBN19Bean mostrarCSBN19Bean;
     private MostrarLogMailBean mostrarLogMailBean;
@@ -580,7 +579,7 @@ public class ProcesosSistemaBean extends BasicBean {
 
         List<FacturaBIDTO> list = null;
 
-        if (!Boolean.TRUE.equals((Boolean) map.get(ProcesoImpresionFactura.FLAG_PROCESO_ARRANCADO))) {
+        if (!Boolean.TRUE.equals(map.get(ProcesoImpresionFactura.FLAG_PROCESO_ARRANCADO))) {
             try {
                 ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.SERVICIOS_EXTERNOS);
                 if (param != null) {
@@ -599,6 +598,7 @@ public class ProcesosSistemaBean extends BasicBean {
                             this.genImpresionBean.getPic().getQuery(), new String[] { String.valueOf(this.genImpresionBean.getCodPeriodo()),
                                     String.valueOf(genImpresionBean.getCodImpresion()), String.valueOf(this.genImpresionBean.getCodFormaPago()) },
                             new RowMapper<FacturaBIDTO>() {
+                                @Override
                                 public FacturaBIDTO mapRow(ResultSet rs, int rowNum) throws SQLException {
                                     FacturaBIDTO f = new FacturaBIDTO();
                                     f.setFecEmision(rs.getDate("fec_emision"));
@@ -620,7 +620,7 @@ public class ProcesosSistemaBean extends BasicBean {
                     list = jdbcTemplate.query(this.genImpresionBean.getPic().getQuery(), new String[] {
                             String.valueOf(this.genImpresionBean.getCodPeriodo()), String.valueOf(genImpresionBean.getCodImpresion()) },
                             new RowMapper<FacturaBIDTO>() {
-
+                                @Override
                                 public FacturaBIDTO mapRow(ResultSet rs, int rowNum) throws SQLException {
                                     FacturaBIDTO f = new FacturaBIDTO();
                                     f.setFecEmision(rs.getDate("fec_emision"));
@@ -873,12 +873,7 @@ public class ProcesosSistemaBean extends BasicBean {
                         });
                         break;
                     case GENERAR_CSB_EXTRAORDINARIO:
-                        generarCSBExtraordinarioBean.abrir(new CallBackAction() {
-                            @Override
-                            public void action() {
-                                accionCSBExtra();
-                            }
-                        });
+                        actionCobros = new StringBuilder(StaticRed.GENERAR_REMESA_EXTRA).append(StaticRed.JSF_STATIC_REDIRECT).toString();
                         break;
                     case RECEPCION_CSB:
 
@@ -1033,98 +1028,6 @@ public class ProcesosSistemaBean extends BasicBean {
         // CO_DIR_GENDEBITO a gs_param leer los ficheros.
         // CO_DIR_GENDEBITO=/home/web/GosBilling/CO/gendebito
         // TODO: mostrar el listado de ficheros
-    }
-
-    /**
-     * 
-     */
-    private void accionCSBExtra() {
-
-        if (formaPagoSTRIPE != null && generarCSBExtraordinarioBean.getFormaPago() == formaPagoSTRIPE.intValue()) {
-            genDebitoStripeBusiness.init();
-
-            genDebitoStripeBusiness.setSimular(generarCSBExtraordinarioBean.getSimulacion());
-            genDebitoStripeBusiness.setNombreFichero(generarCSBExtraordinarioBean.getFichero());
-            genDebitoStripeBusiness.setIdFormaPago(generarCSBExtraordinarioBean.getFormaPago());
-            genDebitoStripeBusiness.setRemesaExpress(Boolean.TRUE);
-            genDebitoStripeBusiness.setCorreoNotificacion(generarCSBExtraordinarioBean.getCorreoNotificacion());
-            GosUser go = JSFUtils.instance.getUser();
-            if (go != null)
-                genDebitoStripeBusiness.setUsername(go.getSessionProfile().name() + go.getUsername());
-            try {
-                genDebitoStripeBusiness.doRemesa();
-            } catch (RuleException re) {
-                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, re.getMessage()));
-            } catch (Exception ex) {
-                logger.error(ex.getMessage(), ex);
-                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
-                        UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_INTERNO.getCode())));
-            }
-        } else {
-
-            if (Boolean.TRUE.equals(generarCSBExtraordinarioBean.getJavaDebito())) {
-                genDebitoBusiness.init();
-                genDebitoBusiness.setSimular(generarCSBExtraordinarioBean.getSimulacion());
-                genDebitoBusiness.setNombreFichero(generarCSBExtraordinarioBean.getFichero());
-                genDebitoBusiness.setFechaCobro(generarCSBExtraordinarioBean.getFecha());
-                genDebitoBusiness.setIdFormaPago(null);
-                // genDebitoBean.setIdFormaPago(generarCSBExtraordinarioBean.getFormaPago());
-                genDebitoBusiness.setFormaCobro(generarCSBExtraordinarioBean.getFormaPago());
-                genDebitoBusiness.setRemesaExpress(Boolean.TRUE);
-                genDebitoBusiness.setCorreoNotificacion(generarCSBExtraordinarioBean.getCorreoNotificacion());
-                try {
-                    genDebitoBusiness.doRemesa();
-                } catch (RuleException re) {
-                    FacesContext.getCurrentInstance().addMessage(null,
-                            new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, re.getMessage()));
-                } catch (Exception ex) {
-                    logger.error(ex.getMessage());
-                    FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
-                            UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_INTERNO.getCode())));
-                }
-                // new Thread(genDebitoBean).start();
-                // FacesContext.getCurrentInstance().addMessage(null, new FacesMessage());
-            } else {
-                List<String> params = new ArrayList<String>();
-                SimpleDateFormat sdf = new SimpleDateFormat("ddMMyy");
-
-                if (GosPermisosEnum.tienePermiso(GosPermisosEnum.GENERAR_CSB_N19_EXTRA_SIM)
-                        && !GosPermisosEnum.tienePermiso(GosPermisosEnum.GENERAR_CSB_N19_EXTRA)) {
-                    generarCSBExtraordinarioBean.setSimulacion(true);
-                }
-
-                if (!StringUtils.isBlank(generarCSBExtraordinarioBean.getFichero())) {
-                    params.add(" -f " + generarCSBExtraordinarioBean.getFichero());
-                }
-
-                if (generarCSBExtraordinarioBean.getFecha() != null) {
-                    params.add(" -d " + sdf.format(generarCSBExtraordinarioBean.getFecha()));
-                }
-
-                if (generarCSBExtraordinarioBean.getFormaPago() != null) {
-                    params.add(" -m " + String.valueOf(generarCSBExtraordinarioBean.getFormaPago().longValue()));
-                } else {
-                    params.add(" -m "); // indica q es una extra ordinaria
-                }
-
-                if (Boolean.TRUE.equals(generarCSBExtraordinarioBean.getSimulacion())) {
-                    params.add(" -g 1");
-                }
-                try {
-                    sshBusiness.ejecutarComando(FinalParamGSEnum.CO_GENDEBITOLANZADOR, params.toArray(new String[] {}));
-                    FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
-                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_SUCCESS)));
-                } catch (RuleException re) {
-                    FacesContext.getCurrentInstance().addMessage(null,
-                            new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, re.getMessage()));
-                } catch (Exception ex) {
-                    logger.error(ex.getMessage(), ex);
-                    FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
-                            UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_INTERNO.getCode())));
-                }
-            }
-        }
-        generarCSBExtraordinarioBean.leerFicheros();
     }
 
     /**
@@ -1344,21 +1247,6 @@ public class ProcesosSistemaBean extends BasicBean {
      */
     public void setGenerarCSBBean(GenerarCSBBean generarCSBBean) {
         this.generarCSBBean = generarCSBBean;
-    }
-
-    /**
-     * @return the generarCSBExtraordinarioBean
-     */
-    public GenerarCSBExtraordinarioBean getGenerarCSBExtraordinarioBean() {
-        return generarCSBExtraordinarioBean;
-    }
-
-    /**
-     * @param generarCSBExtraordinarioBean
-     *            the generarCSBExtraordinarioBean to set
-     */
-    public void setGenerarCSBExtraordinarioBean(GenerarCSBExtraordinarioBean generarCSBExtraordinarioBean) {
-        this.generarCSBExtraordinarioBean = generarCSBExtraordinarioBean;
     }
 
     /**
