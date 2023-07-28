@@ -84,13 +84,17 @@ public class ParamGSBusiness extends AdapterBasicBusiness<ParamGSDTO, ParamGSMap
             ParamGSDTO dto = new ParamGSDTO();
             dto.setKey(parametro);
             dto = findById(dto);
-            if (dto != null && !StringUtils.isBlank(dto.getValor()) && !StringUtils.isBlank(dto.getToken()) && dto.getTipo() != null
-                    && dto.getTipo().getValue() == TipoGSEnum.MULTIPLE.getValue()) {
-                dto.setValorMultiple(dto.getValor().split(dto.getToken()));
-            }
+            setValorMultiple(dto);
             return dto;
         } catch (RuleException e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        }
+    }
+
+    private void setValorMultiple(ParamGSDTO dto) {
+        if (dto != null && !StringUtils.isBlank(dto.getValor()) && !StringUtils.isBlank(dto.getToken()) && dto.getTipo() != null
+                && dto.getTipo().getValue() == TipoGSEnum.MULTIPLE.getValue()) {
+            dto.setValorMultiple(dto.getValor().split(dto.getToken()));
         }
     }
 

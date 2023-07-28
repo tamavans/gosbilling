@@ -13,10 +13,9 @@ import org.apache.http.HttpResponse;
 import org.apache.http.HttpStatus;
 import org.apache.http.entity.ContentType;
 import org.apache.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
-import com.fasterxml.jackson.core.JsonParseException;
-import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import es.gossan.core.business.error.BusinessErrorCode;
@@ -28,18 +27,15 @@ import es.gossan.core.utils.HTTPUtils;
 import es.gossan.core.utils.HTTPUtils.AUTH_HEADER;
 import es.gossan.core.utils.HTTPUtils.METHOD;
 import es.gossan.core.utils.UtilsMessagesEnum;
-import es.gossan.gosbilling.clientes.cc.business.IClienteCCBusiness;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
 import es.gossan.gosbilling.cobros.co.business.IIntroCarteraCOBusiness;
 import es.gossan.gosbilling.cobros.co.dto.CodigoProcesoPagoEnum;
 import es.gossan.gosbilling.cobros.co.dto.IntroCarteraCODTO;
 import es.gossan.gosbilling.cobros.devoluciones.co.dto.DevolucionDTO;
 import es.gossan.gosbilling.facturas.bi.bean.TipoConcepto;
-import es.gossan.gosbilling.facturas.bi.business.IFacturaBIBusiness;
 import es.gossan.gosbilling.facturas.bi.dto.ErroresRecepcionCSBDTO;
 import es.gossan.gosbilling.facturas.bi.dto.FacturaBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.FacturaConceptoBIDTO;
-import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 import es.gossan.services.dto.paymefy.InvoiceConceptDTO;
@@ -52,25 +48,31 @@ public class PaymefyDevolucionDecorator extends DevolucionAbstractDecorator {
 
     private static final Logger logger = Logger.getLogger(PaymefyDevolucionDecorator.class);
 
-    private IParamGSBusiness paramGSBusiness;
-    private IFacturaBIBusiness facturaBIBusiness;
-    private IClienteCCBusiness clienteCCBusiness;
+    @Autowired
     private IIntroCarteraCOBusiness introCarteraCOBusiness;
 
     private String urlServicio = null;
     private String apiToken = null;
+    private Long customerId = null;
 
     public void init() {
         try {
             ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GOSSERVICES_API);
             if (param != null && !StringUtils.isBlank(param.getValor())) {
-                this.urlServicio = param.getValor();
+                urlServicio = param.getValor();
             }
 
             param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GOSSERVICES_TOKEN);
             if (param != null && !StringUtils.isBlank(param.getValor())) {
-                this.apiToken = param.getValor();
+                apiToken = param.getValor();
             }
+
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PAYMEFY);
+            if (param != null && !StringUtils.isBlank(param.getValor())) {
+                customerId = Long.parseLong(param.getValor());
+            }
+
+            cargarSeriesFacturacionListaNegra(FinalParamGSEnum.GESTIONDEUDA_PAYMEFY_SERIES_FACTURACION_LISTA_NEGRA);
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
         }
@@ -289,7 +291,7 @@ public class PaymefyDevolucionDecorator extends DevolucionAbstractDecorator {
             payer.setBirthDate(cliente.getFecNacimiento());
             // Información extra
 
-            invoiceRequest.setCustomerId(Long.parseLong(paramGSBusiness.obtenerParametro(FinalParamGSEnum.PAYMEFY).getValor()));
+            invoiceRequest.setCustomerId(customerId);
             invoiceRequest.setInvoice(invoice);
             invoiceRequest.setPayer(payer);
 
@@ -326,39 +328,14 @@ public class PaymefyDevolucionDecorator extends DevolucionAbstractDecorator {
                     }
                 }
             } else {
-                logger.error(HTTPUtils.client.readResponse(response).toString());
+                logger.error(HTTPUtils.client.readResponse(response));
                 throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CSB_ERROR_GENERICO));
             }
-        } catch (JsonParseException e) {
-            logger.error(e);
-            throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CSB_ERROR_GENERICO));
-        } catch (JsonMappingException e) {
-            logger.error(e);
-            throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CSB_ERROR_GENERICO));
-        } catch (IllegalStateException e) {
-            logger.error(e);
-            throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CSB_ERROR_GENERICO));
-        } catch (IOException e) {
+        } catch (IllegalStateException | IOException e) {
             logger.error(e);
             throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CSB_ERROR_GENERICO));
         }
 
         return error;
-    }
-
-    public void setParamGSBusiness(IParamGSBusiness paramGSBusiness) {
-        this.paramGSBusiness = paramGSBusiness;
-    }
-
-    public final void setFacturaBIBusiness(IFacturaBIBusiness facturaBIBusiness) {
-        this.facturaBIBusiness = facturaBIBusiness;
-    }
-
-    public void setClienteCCBusiness(IClienteCCBusiness clienteCCBusiness) {
-        this.clienteCCBusiness = clienteCCBusiness;
-    }
-
-    public void setIntroCarteraCOBusiness(IIntroCarteraCOBusiness introCarteraCOBusiness) {
-        this.introCarteraCOBusiness = introCarteraCOBusiness;
     }
 }

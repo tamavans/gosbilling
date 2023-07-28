@@ -1,18 +1,44 @@
 package es.gossan.gosbilling.cobros.devoluciones.co.business;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import org.apache.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
+
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
+import es.gossan.gosbilling.clientes.cc.business.IClienteCCBusiness;
+import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
 import es.gossan.gosbilling.cobros.devoluciones.co.dto.DevolucionDTO;
+import es.gossan.gosbilling.facturas.bi.business.IFacturaBIBusiness;
 import es.gossan.gosbilling.facturas.bi.dto.ErroresRecepcionCSBDTO;
+import es.gossan.gosbilling.facturas.bi.dto.FacturaBIDTO;
+import es.gossan.gosbilling.facturas.bi.dto.NumSerieBIDTO;
+import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
+import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
+import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 
 public abstract class DevolucionAbstractDecorator implements IDevolucionesBancarias {
 
+    private static final Logger logger = Logger.getLogger(DevolucionAbstractDecorator.class);
+
+    @Autowired
+    protected IParamGSBusiness paramGSBusiness;
+    @Autowired
+    protected IFacturaBIBusiness facturaBIBusiness;
+    @Autowired
+    protected IClienteCCBusiness clienteCCBusiness;
+
     private IDevolucionesBancarias componenteDevolucion;
-    
-    protected void comprobarRequisitosDecorador(DevolucionDTO dto) throws RuleException{};
-    
+
+    protected List<Long> seriesFacturacionListaNegra = new ArrayList<>();
+
+    protected void comprobarRequisitosDecorador(DevolucionDTO dto) throws RuleException {
+    };
+
     protected abstract ErroresRecepcionCSBDTO aplicarDevolucionDecorador(DevolucionDTO dto) throws BusinessException, RuleException;
-    
+
     @Override
     public void comprobarRequisitos(DevolucionDTO dto) throws RuleException {
         this.componenteDevolucion.comprobarRequisitos(dto);
@@ -22,14 +48,60 @@ public abstract class DevolucionAbstractDecorator implements IDevolucionesBancar
     @Override
     public ErroresRecepcionCSBDTO aplicarDevolucion(DevolucionDTO dto) throws BusinessException, RuleException {
         ErroresRecepcionCSBDTO error = componenteDevolucion.aplicarDevolucion(dto);
-        if (error == null) {
+        if (error == null && !enSeriesFacturacionListaNegra(dto)) {
             error = aplicarDevolucionDecorador(dto);
         }
         return error;
     }
-    
+
+    protected void cargarSeriesFacturacionListaNegra(FinalParamGSEnum finalParam) {
+        try {
+            ParamGSDTO param = paramGSBusiness.obtenerParametro(finalParam);
+            if (param != null) {
+                String[] valorMultiple = param.getValorMultiple();
+
+                if (valorMultiple != null) {
+                    for (String valor : valorMultiple) {
+                        seriesFacturacionListaNegra.add(Long.parseLong(valor.trim()));
+                    }
+                }
+            }
+        } catch (Exception ex) {
+            logger.warn(ex.getMessage(), ex);
+        }
+    }
+
+    /**
+     * Indica si una serie de facturación está en la lista negra del decorador
+     * 
+     * @param dto
+     * @return
+     * @throws BusinessException
+     * @throws RuleException
+     */
+    private boolean enSeriesFacturacionListaNegra(DevolucionDTO dto) throws BusinessException, RuleException {
+        if (!seriesFacturacionListaNegra.isEmpty() && dto.getCartera() != null) {
+            NumSerieBIDTO serie = null;
+
+            // Si la factura está informada obtenemos la serie de esta, en otro caso la obtenemos del cliente
+            if (dto.getCartera().getFactura() != null) {
+                FacturaBIDTO factura = facturaBIBusiness.findById(dto.getCartera().getFactura());
+                serie = factura.getNumSerieBIDTO();
+            } else {
+                ClienteCCDTO cliente = new ClienteCCDTO(dto.getCartera().getCodCliente());
+                cliente = clienteCCBusiness.findById(cliente);
+                serie = cliente.getNumSerie();
+            }
+
+            if (serie != null) {
+                return seriesFacturacionListaNegra.contains(serie.getId());
+            }
+        }
+
+        return false;
+    }
+
     public void setComponenteDevolucion(IDevolucionesBancarias componenteDevolucion) {
         this.componenteDevolucion = componenteDevolucion;
     }
-
 }

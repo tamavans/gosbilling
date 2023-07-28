@@ -4,6 +4,7 @@ import java.util.Date;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
@@ -11,14 +12,12 @@ import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.cobros.devoluciones.co.dto.DevolucionDTO;
 import es.gossan.gosbilling.facturas.bi.business.ICargosBIBusiness;
-import es.gossan.gosbilling.facturas.bi.business.IFacturaBIBusiness;
 import es.gossan.gosbilling.facturas.bi.business.IPeriodosBIBusiness;
 import es.gossan.gosbilling.facturas.bi.dto.CargosBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.ConceptosBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.ErroresRecepcionCSBDTO;
 import es.gossan.gosbilling.facturas.bi.dto.FacturaBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.PeriodosBIDTO;
-import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 
@@ -26,9 +25,9 @@ public class CargosExtrasDevolucionDecorator extends DevolucionAbstractDecorator
 
     private static final Logger logger = Logger.getLogger(CargosExtrasDevolucionDecorator.class);
 
-    private IParamGSBusiness paramGSBusiness;
+    @Autowired
     private IPeriodosBIBusiness periodosBIBusiness;
-    private IFacturaBIBusiness facturaBIBusiness;
+    @Autowired
     private ICargosBIBusiness cargosBIBusiness;
 
     private Long codConcepto = null;
@@ -48,6 +47,7 @@ public class CargosExtrasDevolucionDecorator extends DevolucionAbstractDecorator
             param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GESTION_DEV_PERIODO_FACTURA);
             recuperarPeridoFactura = param != null && !StringUtils.isBlank(param.getValor());
 
+            cargarSeriesFacturacionListaNegra(FinalParamGSEnum.GESTIONDEUDA_CARGO_EXTRA_SERIES_FACTURACION_LISTA_NEGRA);
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
         }
@@ -98,9 +98,6 @@ public class CargosExtrasDevolucionDecorator extends DevolucionAbstractDecorator
                         UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_DATA_RECEPCION_CSB_SEPA_CARGO_EXTRA_ERR_PERIODO));
                 logger.error(new StringBuilder("Error al aplicar el cargo Extra: no existe periodo").append(dto.getRefInterna()));
                 return error;
-                // throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),"El periodo no puede ser nulo ! para aplciar un cargo extra
-                // en la
-                // devolucion. CodCliente: "+ String.valueOf(dto.getCartera().getCodCliente()));
             }
 
             CargosBIDTO cargos = new CargosBIDTO();
@@ -121,33 +118,4 @@ public class CargosExtrasDevolucionDecorator extends DevolucionAbstractDecorator
         }
         return null;
     }
-
-    public void setParamGSBusiness(IParamGSBusiness paramGSBusiness) {
-        this.paramGSBusiness = paramGSBusiness;
-    }
-
-    public void setPeriodosBIBusiness(IPeriodosBIBusiness periodosBIBusiness) {
-        this.periodosBIBusiness = periodosBIBusiness;
-    }
-
-    public void setFacturaBIBusiness(IFacturaBIBusiness facturaBIBusiness) {
-        this.facturaBIBusiness = facturaBIBusiness;
-    }
-
-    public void setCargosBIBusiness(ICargosBIBusiness cargosBIBusiness) {
-        this.cargosBIBusiness = cargosBIBusiness;
-    }
-
-    public void setCodConcepto(Long codConcepto) {
-        this.codConcepto = codConcepto;
-    }
-
-    public void setImporte(Double importe) {
-        this.importe = importe;
-    }
-
-    public void setRecuperarPeridoFactura(boolean recuperarPeridoFactura) {
-        this.recuperarPeridoFactura = recuperarPeridoFactura;
-    }
-
 }

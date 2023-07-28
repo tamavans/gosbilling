@@ -4,6 +4,7 @@ import java.util.Arrays;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
@@ -16,7 +17,6 @@ import es.gossan.gosbilling.facturas.bi.dto.ErroresRecepcionCSBDTO;
 import es.gossan.gosbilling.incidencias.sp.business.IIncidenciasPasosSPBusiness;
 import es.gossan.gosbilling.incidencias.sp.dto.IncidenciasPasosSPDTO;
 import es.gossan.gosbilling.incidencias.sp.dto.IncidenciasSPDTO;
-import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 import es.gossan.gosbilling.param.sp.bean.EstadosSPEnum;
@@ -30,9 +30,10 @@ public class IncidenciaDevolucionDecorator extends DevolucionAbstractDecorator {
 
     private static final Logger logger = Logger.getLogger(IncidenciaDevolucionDecorator.class);
 
+    @Autowired
     private IIntroCarteraCOBusiness introCarteraCOBusiness;
+    @Autowired
     private IIncidenciasPasosSPBusiness incidenciasPasosSPBusiness;
-    private IParamGSBusiness paramGSBusiness;
 
     private Long estado = null;
     private String descripcion = null;
@@ -99,6 +100,8 @@ public class IncidenciaDevolucionDecorator extends DevolucionAbstractDecorator {
         } catch (Exception ex) {
             logger.warn(ex.getMessage(), ex);
         }
+
+        cargarSeriesFacturacionListaNegra(FinalParamGSEnum.GESTIONDEUDA_INCIDENCIA_SERIES_FACTURACION_LISTA_NEGRA);
     }
 
     @Override
@@ -145,17 +148,4 @@ public class IncidenciaDevolucionDecorator extends DevolucionAbstractDecorator {
         }
         return null;
     }
-
-    public void setIncidenciasPasosSPBusiness(IIncidenciasPasosSPBusiness incidenciasPasosSPBusiness) {
-        this.incidenciasPasosSPBusiness = incidenciasPasosSPBusiness;
-    }
-
-    public void setParamGSBusiness(IParamGSBusiness paramGSBusiness) {
-        this.paramGSBusiness = paramGSBusiness;
-    }
-
-    public void setIntroCarteraCOBusiness(IIntroCarteraCOBusiness introCarteraCOBusiness) {
-        this.introCarteraCOBusiness = introCarteraCOBusiness;
-    }
-
 }

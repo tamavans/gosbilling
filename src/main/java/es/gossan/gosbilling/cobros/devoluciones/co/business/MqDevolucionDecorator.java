@@ -17,6 +17,7 @@ import es.gossan.gosbilling.integration.mq.dto.ConstantesMQ;
 import es.gossan.gosbilling.integration.mq.dto.MessageMQDTO;
 import es.gossan.gosbilling.integration.mq.dto.QueueMQDTO;
 import es.gossan.gosbilling.integration.mq.dto.message.MessageDevolucionDTO;
+import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 
 public class MqDevolucionDecorator extends DevolucionAbstractDecorator {
 
@@ -30,6 +31,8 @@ public class MqDevolucionDecorator extends DevolucionAbstractDecorator {
     public void init() {
         mapper = new ObjectMapper();
         mapper.setSerializationInclusion(Include.NON_NULL);
+
+        cargarSeriesFacturacionListaNegra(FinalParamGSEnum.GESTIONDEUDA_MQ_SERIES_FACTURACION_LISTA_NEGRA);
     }
 
     @Override

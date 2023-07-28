@@ -2,6 +2,7 @@ package es.gossan.gosbilling.cobros.devoluciones.co.business;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
@@ -13,7 +14,6 @@ import es.gossan.gosbilling.cobros.co.dto.CarteraCODTO;
 import es.gossan.gosbilling.cobros.co.dto.IntroCarteraCODTO;
 import es.gossan.gosbilling.cobros.devoluciones.co.dto.DevolucionDTO;
 import es.gossan.gosbilling.facturas.bi.dto.ErroresRecepcionCSBDTO;
-import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 
@@ -21,9 +21,10 @@ public class CargoDirectoDevolucionDecorator extends DevolucionAbstractDecorator
 
     private static final Logger logger = Logger.getLogger(CargoDirectoDevolucionDecorator.class);
 
+    @Autowired
     private ICarteraCOBusiness carteraCOBusiness;
+    @Autowired
     private IIntroCarteraCOBusiness introCarteraCOBusiness;
-    private IParamGSBusiness paramGSBusiness;
 
     private Double cargoPorDevolucion = null;
 
@@ -35,12 +36,14 @@ public class CargoDirectoDevolucionDecorator extends DevolucionAbstractDecorator
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
         }
+
+        cargarSeriesFacturacionListaNegra(FinalParamGSEnum.GESTIONDEUDA_CARGO_DIRECTO_SERIES_FACTURACION_LISTA_NEGRA);
     }
 
     @Override
     protected ErroresRecepcionCSBDTO aplicarDevolucionDecorador(DevolucionDTO dto) throws BusinessException, RuleException {
         ErroresRecepcionCSBDTO error = null;
-        if (dto.getCartera() != null && dto.getCartera().getId() !=null) {
+        if (dto.getCartera() != null && dto.getCartera().getId() != null) {
             if (cargoPorDevolucion == null) {
                 error = new ErroresRecepcionCSBDTO();
                 error.setNombre(dto.getNombre());
@@ -61,21 +64,4 @@ public class CargoDirectoDevolucionDecorator extends DevolucionAbstractDecorator
         }
         return error;
     }
-
-    public void setCarteraCOBusiness(ICarteraCOBusiness carteraCOBusiness) {
-        this.carteraCOBusiness = carteraCOBusiness;
-    }
-
-    public void setIntroCarteraCOBusiness(IIntroCarteraCOBusiness introCarteraCOBusiness) {
-        this.introCarteraCOBusiness = introCarteraCOBusiness;
-    }
-
-    public void setParamGSBusiness(IParamGSBusiness paramGSBusiness) {
-        this.paramGSBusiness = paramGSBusiness;
-    }
-
-    public void setCargoPorDevolucion(Double cargoPorDevolucion) {
-        this.cargoPorDevolucion = cargoPorDevolucion;
-    }
-
 }

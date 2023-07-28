@@ -6,6 +6,7 @@ import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
@@ -18,13 +19,11 @@ import es.gossan.gosbilling.cobros.co.dto.DatosGeneralesCODTO;
 import es.gossan.gosbilling.cobros.devoluciones.co.dto.DevolucionDTO;
 import es.gossan.gosbilling.facturas.bi.bean.ModoFacturaEnum;
 import es.gossan.gosbilling.facturas.bi.business.IClientesBIBusiness;
-import es.gossan.gosbilling.facturas.bi.business.IFacturaBIBusiness;
 import es.gossan.gosbilling.facturas.bi.dto.ClientesBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.ErroresRecepcionCSBDTO;
 import es.gossan.gosbilling.facturas.bi.dto.FacturaBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.FacturaConceptoBIDTO;
 import es.gossan.gosbilling.log.cc.business.LogCCBusiness;
-import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 import es.gossan.gosbilling.ssh.business.ISSHBusiness;
@@ -34,12 +33,14 @@ public class FacturaInmediataDevolucionDecorator extends DevolucionAbstractDecor
     private static final Logger logger = Logger.getLogger(FacturaInmediataDevolucionDecorator.class);
     private static final String NUM_FACTURA = "#NUM_FACTURA#";
 
-    private IClientesBIBusiness clientesBIBusiness;
-    private IParamGSBusiness paramGSBusiness;
-    private IFacturaBIBusiness facturaBIBusiness;
+    @Autowired
     private ISSHBusiness sshBusiness;
+    @Autowired
     private IDatosGeneralesCOBusiness datosGeneralesCOBusiness;
+    @Autowired
     private IFormaPagoCOBusiness formaPagoCOBusiness;
+    @Autowired
+    private IClientesBIBusiness clientesBIBusiness;
 
     private Long codConcepto = null;
     private String descConcepto = null;
@@ -57,6 +58,8 @@ public class FacturaInmediataDevolucionDecorator extends DevolucionAbstractDecor
             importeDevolucion = Double.parseDouble(param.getValor());
             param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DEVOLUCION_FI_FPAGO);
             indFormaPago = Long.parseLong(param.getValor());
+
+            cargarSeriesFacturacionListaNegra(FinalParamGSEnum.GESTIONDEUDA_FACTURA_INMEDIATA_SERIES_FACTURACION_LISTA_NEGRA);
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
         }
@@ -158,37 +161,4 @@ public class FacturaInmediataDevolucionDecorator extends DevolucionAbstractDecor
 
         return error;
     }
-
-    public void setClientesBIBusiness(IClientesBIBusiness clientesBIBusiness) {
-        this.clientesBIBusiness = clientesBIBusiness;
-    }
-
-    public void setParamGSBusiness(IParamGSBusiness paramGSBusiness) {
-        this.paramGSBusiness = paramGSBusiness;
-    }
-
-    public void setFacturaBIBusiness(IFacturaBIBusiness facturaBIBusiness) {
-        this.facturaBIBusiness = facturaBIBusiness;
-    }
-
-    public void setSshBusiness(ISSHBusiness sshBusiness) {
-        this.sshBusiness = sshBusiness;
-    }
-
-    public IDatosGeneralesCOBusiness getDatosGeneralesCOBusiness() {
-        return datosGeneralesCOBusiness;
-    }
-
-    public void setDatosGeneralesCOBusiness(IDatosGeneralesCOBusiness datosGeneralesCOBusiness) {
-        this.datosGeneralesCOBusiness = datosGeneralesCOBusiness;
-    }
-
-    public IFormaPagoCOBusiness getFormaPagoCOBusiness() {
-        return formaPagoCOBusiness;
-    }
-
-    public void setFormaPagoCOBusiness(IFormaPagoCOBusiness formaPagoCOBusiness) {
-        this.formaPagoCOBusiness = formaPagoCOBusiness;
-    }
-
 }
