@@ -70,18 +70,24 @@ public class SHDParamGSBusiness extends AdapterBasicBusiness<ParamGSDTO, ParamGS
             dto.setKey(parametro);
             try {
                 dto = getDao().getById(dto);
-                if (dto != null && !StringUtils.isBlank(dto.getValor()) && !StringUtils.isBlank(dto.getToken()) && dto.getTipo() != null
-                        && dto.getTipo().getValue() == TipoGSEnum.MULTIPLE.getValue()) {
-                    dto.setValorMultiple(dto.getValor().split(dto.getToken()));
-                }
-            } catch (GossanMapperException e) {
-                throw new BusinessException(e.getMessage(), e, false);
-            } catch (SQLException e) {
+            } catch (GossanMapperException | SQLException e) {
                 throw new BusinessException(e.getMessage(), e, false);
             }
 
             return dto;
         }
+    }
+
+    @Override
+    public ParamGSDTO obtenerParametro(FinalParamGSEnum parametro, Filters filters) throws BusinessException {
+        // No implementamos el método hasta que sea necesario
+        return null;
+    }
+
+    @Override
+    public ParamGSDTO obtenerParametro(String parametro, Filters filters) throws BusinessException {
+        // No implementamos el método hasta que sea necesario
+        return null;
     }
 
 }

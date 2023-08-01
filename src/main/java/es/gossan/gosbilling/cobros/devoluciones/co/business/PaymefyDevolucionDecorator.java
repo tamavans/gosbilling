@@ -36,6 +36,7 @@ import es.gossan.gosbilling.facturas.bi.bean.TipoConcepto;
 import es.gossan.gosbilling.facturas.bi.dto.ErroresRecepcionCSBDTO;
 import es.gossan.gosbilling.facturas.bi.dto.FacturaBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.FacturaConceptoBIDTO;
+import es.gossan.gosbilling.param.gs.business.IParamGSBusiness.Filters;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 import es.gossan.services.dto.paymefy.InvoiceConceptDTO;
@@ -57,21 +58,6 @@ public class PaymefyDevolucionDecorator extends DevolucionAbstractDecorator {
 
     public void init() {
         try {
-            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GOSSERVICES_API);
-            if (param != null && !StringUtils.isBlank(param.getValor())) {
-                urlServicio = param.getValor();
-            }
-
-            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GOSSERVICES_TOKEN);
-            if (param != null && !StringUtils.isBlank(param.getValor())) {
-                apiToken = param.getValor();
-            }
-
-            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PAYMEFY);
-            if (param != null && !StringUtils.isBlank(param.getValor())) {
-                customerId = Long.parseLong(param.getValor());
-            }
-
             cargarSeriesFacturacionListaNegra(FinalParamGSEnum.GESTIONDEUDA_PAYMEFY_SERIES_FACTURACION_LISTA_NEGRA);
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
@@ -337,5 +323,27 @@ public class PaymefyDevolucionDecorator extends DevolucionAbstractDecorator {
         }
 
         return error;
+    }
+
+    @Override
+    protected void cargarParametros(Filters paramFilters) {
+        try {
+            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GOSSERVICES_API);
+            if (param != null && !StringUtils.isBlank(param.getValor())) {
+                urlServicio = param.getValor();
+            }
+
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GOSSERVICES_TOKEN);
+            if (param != null && !StringUtils.isBlank(param.getValor())) {
+                apiToken = param.getValor();
+            }
+
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PAYMEFY);
+            if (param != null && !StringUtils.isBlank(param.getValor())) {
+                customerId = Long.parseLong(param.getValor());
+            }
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+        }
     }
 }

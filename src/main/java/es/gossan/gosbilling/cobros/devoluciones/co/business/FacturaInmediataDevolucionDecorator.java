@@ -24,6 +24,7 @@ import es.gossan.gosbilling.facturas.bi.dto.ErroresRecepcionCSBDTO;
 import es.gossan.gosbilling.facturas.bi.dto.FacturaBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.FacturaConceptoBIDTO;
 import es.gossan.gosbilling.log.cc.business.LogCCBusiness;
+import es.gossan.gosbilling.param.gs.business.IParamGSBusiness.Filters;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 import es.gossan.gosbilling.ssh.business.ISSHBusiness;
@@ -50,15 +51,6 @@ public class FacturaInmediataDevolucionDecorator extends DevolucionAbstractDecor
 
     public void init() {
         try {
-            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DEVOLUCION_FI_CONCEPTO);
-            codConcepto = Long.parseLong(param.getValor());
-            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DEVOLUCION_FI_CONCEPTO_DESC);
-            descConcepto = StringUtils.trim(param.getValor());
-            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DEVOLUCION_FI_IMPORTE);
-            importeDevolucion = Double.parseDouble(param.getValor());
-            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DEVOLUCION_FI_FPAGO);
-            indFormaPago = Long.parseLong(param.getValor());
-
             cargarSeriesFacturacionListaNegra(FinalParamGSEnum.GESTIONDEUDA_FACTURA_INMEDIATA_SERIES_FACTURACION_LISTA_NEGRA);
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
@@ -160,5 +152,24 @@ public class FacturaInmediataDevolucionDecorator extends DevolucionAbstractDecor
         }
 
         return error;
+    }
+
+    @Override
+    protected void cargarParametros(Filters paramFilters) {
+        try {
+            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DEVOLUCION_FI_CONCEPTO, paramFilters);
+            codConcepto = Long.parseLong(param.getValor());
+
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DEVOLUCION_FI_CONCEPTO_DESC, paramFilters);
+            descConcepto = StringUtils.trim(param.getValor());
+
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DEVOLUCION_FI_IMPORTE, paramFilters);
+            importeDevolucion = Double.parseDouble(param.getValor());
+
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DEVOLUCION_FI_FPAGO, paramFilters);
+            indFormaPago = Long.parseLong(param.getValor());
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+        }
     }
 }

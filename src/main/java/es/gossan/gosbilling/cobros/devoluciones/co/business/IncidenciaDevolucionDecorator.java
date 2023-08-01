@@ -17,6 +17,7 @@ import es.gossan.gosbilling.facturas.bi.dto.ErroresRecepcionCSBDTO;
 import es.gossan.gosbilling.incidencias.sp.business.IIncidenciasPasosSPBusiness;
 import es.gossan.gosbilling.incidencias.sp.dto.IncidenciasPasosSPDTO;
 import es.gossan.gosbilling.incidencias.sp.dto.IncidenciasSPDTO;
+import es.gossan.gosbilling.param.gs.business.IParamGSBusiness.Filters;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 import es.gossan.gosbilling.param.sp.bean.EstadosSPEnum;
@@ -43,71 +44,18 @@ public class IncidenciaDevolucionDecorator extends DevolucionAbstractDecorator {
     private Long tipo = null;
 
     public void init() {
-        ParamGSDTO param = null;
         try {
-            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GESTIONDEUDA_MENSAJE_DEFECTO);
-            if (param != null && !StringUtils.isBlank(param.getValor())) {
-                descripcion = StringUtils.trim(param.getValor());
-            }
+            cargarSeriesFacturacionListaNegra(FinalParamGSEnum.GESTIONDEUDA_INCIDENCIA_SERIES_FACTURACION_LISTA_NEGRA);
         } catch (Exception ex) {
-            logger.warn(ex.getMessage(), ex);
+            logger.error(ex.getMessage(), ex);
         }
-
-        try {
-            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GESTIONDEUDA_ESTADO);
-            if (param != null && !StringUtils.isBlank(param.getValor())) {
-                estado = Long.parseLong(param.getValor());
-            }
-        } catch (Exception ex) {
-            estado = EstadosSPEnum.INICIAL.getValue();
-            logger.warn(ex.getMessage(), ex);
-        }
-
-        try {
-            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GESTIONDEUDA_ASIGNA);
-            if (param != null && !StringUtils.isBlank(param.getValor())) {
-                asignacion = Long.parseLong(param.getValor());
-            }
-        } catch (Exception ex) {
-            logger.warn(ex.getMessage(), ex);
-        }
-
-        try {
-            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GESTIONDEUDA_TRABAJO);
-            if (param != null && !StringUtils.isBlank(param.getValor())) {
-                trabajo = Long.parseLong(param.getValor());
-
-            }
-        } catch (Exception ex) {
-            logger.warn(ex.getMessage(), ex);
-        }
-
-        try {
-            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GESTIONDEUDA_PRIORID);
-            if (param != null && !StringUtils.isBlank(param.getValor())) {
-                prioridad = Long.parseLong(param.getValor());
-
-            }
-        } catch (Exception ex) {
-            logger.warn(ex.getMessage(), ex);
-        }
-
-        try {
-            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GESTIONDEUDA_TIPO);
-            if (param != null && !StringUtils.isBlank(param.getValor())) {
-                tipo = Long.parseLong(param.getValor());
-            }
-        } catch (Exception ex) {
-            logger.warn(ex.getMessage(), ex);
-        }
-
-        cargarSeriesFacturacionListaNegra(FinalParamGSEnum.GESTIONDEUDA_INCIDENCIA_SERIES_FACTURACION_LISTA_NEGRA);
     }
 
     @Override
     protected ErroresRecepcionCSBDTO aplicarDevolucionDecorador(DevolucionDTO dto) throws BusinessException, RuleException {
 
         if (dto.getCartera() != null && dto.getCartera().getId() != null) {
+
             IncidenciasPasosSPDTO incidencia = new IncidenciasPasosSPDTO();
 
             incidencia.setIncidencia(new IncidenciasSPDTO());
@@ -146,6 +94,68 @@ public class IncidenciaDevolucionDecorator extends DevolucionAbstractDecorator {
             intro.setCodIncidencia(incidencia.getIncidencia().getId());
             introCarteraCOBusiness.updateIncidencia(intro);
         }
+
         return null;
+    }
+
+    @Override
+    protected void cargarParametros(Filters paramFilters) {
+        ParamGSDTO param = null;
+        try {
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GESTIONDEUDA_MENSAJE_DEFECTO, paramFilters);
+            if (param != null && !StringUtils.isBlank(param.getValor())) {
+                descripcion = StringUtils.trim(param.getValor());
+            }
+        } catch (Exception ex) {
+            logger.warn(ex.getMessage(), ex);
+        }
+
+        try {
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GESTIONDEUDA_ESTADO, paramFilters);
+            if (param != null && !StringUtils.isBlank(param.getValor())) {
+                estado = Long.parseLong(param.getValor());
+            }
+        } catch (Exception ex) {
+            estado = EstadosSPEnum.INICIAL.getValue();
+            logger.warn(ex.getMessage(), ex);
+        }
+
+        try {
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GESTIONDEUDA_ASIGNA, paramFilters);
+            if (param != null && !StringUtils.isBlank(param.getValor())) {
+                asignacion = Long.parseLong(param.getValor());
+            }
+        } catch (Exception ex) {
+            logger.warn(ex.getMessage(), ex);
+        }
+
+        try {
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GESTIONDEUDA_TRABAJO, paramFilters);
+            if (param != null && !StringUtils.isBlank(param.getValor())) {
+                trabajo = Long.parseLong(param.getValor());
+
+            }
+        } catch (Exception ex) {
+            logger.warn(ex.getMessage(), ex);
+        }
+
+        try {
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GESTIONDEUDA_PRIORID, paramFilters);
+            if (param != null && !StringUtils.isBlank(param.getValor())) {
+                prioridad = Long.parseLong(param.getValor());
+
+            }
+        } catch (Exception ex) {
+            logger.warn(ex.getMessage(), ex);
+        }
+
+        try {
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GESTIONDEUDA_TIPO, paramFilters);
+            if (param != null && !StringUtils.isBlank(param.getValor())) {
+                tipo = Long.parseLong(param.getValor());
+            }
+        } catch (Exception ex) {
+            logger.warn(ex.getMessage(), ex);
+        }
     }
 }

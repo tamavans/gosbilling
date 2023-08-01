@@ -18,6 +18,7 @@ import es.gossan.gosbilling.facturas.bi.dto.ConceptosBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.ErroresRecepcionCSBDTO;
 import es.gossan.gosbilling.facturas.bi.dto.FacturaBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.PeriodosBIDTO;
+import es.gossan.gosbilling.param.gs.business.IParamGSBusiness.Filters;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 
@@ -36,17 +37,6 @@ public class CargosExtrasDevolucionDecorator extends DevolucionAbstractDecorator
 
     public void init() {
         try {
-            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.IMPPORTE_CARGO_GESTION_DEV_N19);
-            if (param != null && !StringUtils.isBlank(param.getValor()))
-                importe = Double.parseDouble(StringUtils.replace(param.getValor(), ",", "."));
-
-            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.COD_CONCEPTO_DEV_N19);
-            if (param != null && !StringUtils.isBlank(param.getValor())) {
-                codConcepto = Long.parseLong(StringUtils.trim(param.getValor()));
-            }
-            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GESTION_DEV_PERIODO_FACTURA);
-            recuperarPeridoFactura = param != null && !StringUtils.isBlank(param.getValor());
-
             cargarSeriesFacturacionListaNegra(FinalParamGSEnum.GESTIONDEUDA_CARGO_EXTRA_SERIES_FACTURACION_LISTA_NEGRA);
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
@@ -117,5 +107,24 @@ public class CargosExtrasDevolucionDecorator extends DevolucionAbstractDecorator
             cargosBIBusiness.create(cargos);
         }
         return null;
+    }
+
+    @Override
+    protected void cargarParametros(Filters paramFilters) {
+        try {
+            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.IMPPORTE_CARGO_GESTION_DEV_N19, paramFilters);
+            if (param != null && !StringUtils.isBlank(param.getValor()))
+                importe = Double.parseDouble(StringUtils.replace(param.getValor(), ",", "."));
+
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.COD_CONCEPTO_DEV_N19, paramFilters);
+            if (param != null && !StringUtils.isBlank(param.getValor())) {
+                codConcepto = Long.parseLong(StringUtils.trim(param.getValor()));
+            }
+
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GESTION_DEV_PERIODO_FACTURA, paramFilters);
+            recuperarPeridoFactura = param != null && !StringUtils.isBlank(param.getValor());
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+        }
     }
 }

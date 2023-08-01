@@ -16,6 +16,7 @@ import es.gossan.gosbilling.facturas.bi.dto.ErroresRecepcionCSBDTO;
 import es.gossan.gosbilling.facturas.bi.dto.FacturaBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.NumSerieBIDTO;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
+import es.gossan.gosbilling.param.gs.business.IParamGSBusiness.Filters;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 
@@ -35,9 +36,14 @@ public abstract class DevolucionAbstractDecorator implements IDevolucionesBancar
     protected List<Long> seriesFacturacionListaNegra = new ArrayList<>();
 
     protected void comprobarRequisitosDecorador(DevolucionDTO dto) throws RuleException {
-    };
+    }
 
     protected abstract ErroresRecepcionCSBDTO aplicarDevolucionDecorador(DevolucionDTO dto) throws BusinessException, RuleException;
+
+    /**
+     * Carga los parámetros de la funcionalidad atendiendo a las característica de la devolución
+     */
+    protected abstract void cargarParametros(Filters paramFilters);
 
     @Override
     public void comprobarRequisitos(DevolucionDTO dto) throws RuleException {
@@ -48,9 +54,53 @@ public abstract class DevolucionAbstractDecorator implements IDevolucionesBancar
     @Override
     public ErroresRecepcionCSBDTO aplicarDevolucion(DevolucionDTO dto) throws BusinessException, RuleException {
         ErroresRecepcionCSBDTO error = componenteDevolucion.aplicarDevolucion(dto);
-        if (error == null && !enSeriesFacturacionListaNegra(dto)) {
-            error = aplicarDevolucionDecorador(dto);
+
+        if (error == null) {
+            NumSerieBIDTO serie = null;
+            FacturaBIDTO factura = null;
+            ClienteCCDTO cliente = null;
+
+            if (dto.getCartera() != null && dto.getCartera().getId() != null) {
+                cliente = clienteCCBusiness.findById(new ClienteCCDTO(dto.getCartera().getCodCliente()));
+
+                // Si la factura está informada obtenemos la serie de esta, en otro caso la obtenemos del cliente
+                if (dto.getCartera().getFactura() != null) {
+                    factura = facturaBIBusiness.findById(dto.getCartera().getFactura());
+                    serie = factura.getNumSerieBIDTO();
+                } else {
+                    serie = cliente.getNumSerie();
+                }
+            }
+
+            if (!enSeriesFacturacionListaNegra(serie)) {
+                Filters paramFilters = null;
+
+                if (serie != null) {
+                    paramFilters = new Filters();
+                    paramFilters.setCodNumSerie(serie.getId());
+                }
+
+                if (factura != null) {
+                    if (paramFilters == null)
+                        paramFilters = new Filters();
+
+                    paramFilters.setIndTipoDocumento(factura.getTipDocum());
+                    paramFilters.setFechaEmision(factura.getFecEmision());
+                }
+
+                if (cliente != null) {
+                    if (paramFilters == null)
+                        paramFilters = new Filters();
+
+                    paramFilters.setCodCatCliente(cliente.getCatCliente().getId());
+                }
+
+                cargarParametros(paramFilters);
+
+                error = aplicarDevolucionDecorador(dto);
+            }
         }
+
         return error;
     }
 
@@ -74,28 +124,13 @@ public abstract class DevolucionAbstractDecorator implements IDevolucionesBancar
     /**
      * Indica si una serie de facturación está en la lista negra del decorador
      * 
-     * @param dto
-     * @return
-     * @throws BusinessException
-     * @throws RuleException
+     * @param serie
+     *            Serie de facturación
+     * @return True si está en la lista negra y false en caso contrario
      */
-    private boolean enSeriesFacturacionListaNegra(DevolucionDTO dto) throws BusinessException, RuleException {
-        if (!seriesFacturacionListaNegra.isEmpty() && dto.getCartera() != null) {
-            NumSerieBIDTO serie = null;
-
-            // Si la factura está informada obtenemos la serie de esta, en otro caso la obtenemos del cliente
-            if (dto.getCartera().getFactura() != null) {
-                FacturaBIDTO factura = facturaBIBusiness.findById(dto.getCartera().getFactura());
-                serie = factura.getNumSerieBIDTO();
-            } else {
-                ClienteCCDTO cliente = new ClienteCCDTO(dto.getCartera().getCodCliente());
-                cliente = clienteCCBusiness.findById(cliente);
-                serie = cliente.getNumSerie();
-            }
-
-            if (serie != null) {
-                return seriesFacturacionListaNegra.contains(serie.getId());
-            }
+    private boolean enSeriesFacturacionListaNegra(NumSerieBIDTO serie) {
+        if (!seriesFacturacionListaNegra.isEmpty() && serie != null) {
+            return seriesFacturacionListaNegra.contains(serie.getId());
         }
 
         return false;

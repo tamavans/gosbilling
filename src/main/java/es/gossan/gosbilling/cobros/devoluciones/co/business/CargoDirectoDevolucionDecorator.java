@@ -14,6 +14,7 @@ import es.gossan.gosbilling.cobros.co.dto.CarteraCODTO;
 import es.gossan.gosbilling.cobros.co.dto.IntroCarteraCODTO;
 import es.gossan.gosbilling.cobros.devoluciones.co.dto.DevolucionDTO;
 import es.gossan.gosbilling.facturas.bi.dto.ErroresRecepcionCSBDTO;
+import es.gossan.gosbilling.param.gs.business.IParamGSBusiness.Filters;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 
@@ -30,14 +31,10 @@ public class CargoDirectoDevolucionDecorator extends DevolucionAbstractDecorator
 
     public void init() {
         try {
-            ParamGSDTO pdto = paramGSBusiness.obtenerParametro(FinalParamGSEnum.CARGO_DIRECTO_DEVOLUCION);
-            if (pdto != null && !StringUtils.isBlank(pdto.getValor()))
-                cargoPorDevolucion = Double.parseDouble(pdto.getValor());
+            cargarSeriesFacturacionListaNegra(FinalParamGSEnum.GESTIONDEUDA_CARGO_DIRECTO_SERIES_FACTURACION_LISTA_NEGRA);
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
         }
-
-        cargarSeriesFacturacionListaNegra(FinalParamGSEnum.GESTIONDEUDA_CARGO_DIRECTO_SERIES_FACTURACION_LISTA_NEGRA);
     }
 
     @Override
@@ -63,5 +60,16 @@ public class CargoDirectoDevolucionDecorator extends DevolucionAbstractDecorator
             }
         }
         return error;
+    }
+
+    @Override
+    protected void cargarParametros(Filters paramFilters) {
+        try {
+            ParamGSDTO pdto = paramGSBusiness.obtenerParametro(FinalParamGSEnum.CARGO_DIRECTO_DEVOLUCION, paramFilters);
+            if (pdto != null && !StringUtils.isBlank(pdto.getValor()))
+                cargoPorDevolucion = Double.parseDouble(pdto.getValor());
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+        }
     }
 }

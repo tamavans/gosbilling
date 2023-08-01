@@ -1394,37 +1394,37 @@ public enum FinalParamGSEnum {
     EXTERNAL_FUNCTIONS_CLASS_RECIBO("EXTERNAL_FUNCTIONS_CLASS_RECIBO"),
 
     /**
-     * Listado de códigos de series de facturación separados por el carácter indicado en la columna TOKEN y TIPO=2 y no generarán incidencia al
+     * Listado de códigos de series de facturación separados por el carácter indicado en la columna TOKEN y TIPO=2 que no generarán incidencia al
      * procesar las devoluciones
      */
     GESTIONDEUDA_INCIDENCIA_SERIES_FACTURACION_LISTA_NEGRA("GESTIONDEUDA_INCIDENCIA_SERIES_FACTURACION_LISTA_NEGRA"),
 
     /**
-     * Listado de códigos de series de facturación separados por el carácter indicado en la columna TOKEN y TIPO=2 y no generarán incidencia al
+     * Listado de códigos de series de facturación separados por el carácter indicado en la columna TOKEN y TIPO=2 que no generarán incidencia al
      * procesar las devoluciones
      */
     GESTIONDEUDA_CARGO_DIRECTO_SERIES_FACTURACION_LISTA_NEGRA("GESTIONDEUDA_CARGO_DIRECTO_SERIES_FACTURACION_LISTA_NEGRA"),
 
     /**
-     * Listado de códigos de series de facturación separados por el carácter indicado en la columna TOKEN y TIPO=2 y no generarán cargo extra al
+     * Listado de códigos de series de facturación separados por el carácter indicado en la columna TOKEN y TIPO=2 que no generarán cargo extra al
      * procesar las devoluciones
      */
     GESTIONDEUDA_CARGO_EXTRA_SERIES_FACTURACION_LISTA_NEGRA("GESTIONDEUDA_CARGO_EXTRA_SERIES_FACTURACION_LISTA_NEGRA"),
 
     /**
-     * Listado de códigos de series de facturación separados por el carácter indicado en la columna TOKEN y TIPO=2 y no generarán factura inmediata al
-     * procesar las devoluciones
+     * Listado de códigos de series de facturación separados por el carácter indicado en la columna TOKEN y TIPO=2 que no generarán factura inmediata
+     * al procesar las devoluciones
      */
     GESTIONDEUDA_FACTURA_INMEDIATA_SERIES_FACTURACION_LISTA_NEGRA("GESTIONDEUDA_FACTURA_INMEDIATA_SERIES_FACTURACION_LISTA_NEGRA"),
 
     /**
-     * Listado de códigos de series de facturación separados por el carácter indicado en la columna TOKEN y TIPO=2 y no notificará a Paymefy al
+     * Listado de códigos de series de facturación separados por el carácter indicado en la columna TOKEN y TIPO=2 que no notificará a Paymefy al
      * procesar las devoluciones
      */
     GESTIONDEUDA_PAYMEFY_SERIES_FACTURACION_LISTA_NEGRA("GESTIONDEUDA_PAYMEFY_SERIES_FACTURACION_LISTA_NEGRA"),
 
     /**
-     * Listado de códigos de series de facturación separados por el carácter indicado en la columna TOKEN y TIPO=2 y no generarán mensaje para MQ al
+     * Listado de códigos de series de facturación separados por el carácter indicado en la columna TOKEN y TIPO=2 que no generarán mensaje para MQ al
      * procesar las devoluciones
      */
     GESTIONDEUDA_MQ_SERIES_FACTURACION_LISTA_NEGRA("GESTIONDEUDA_MQ_SERIES_FACTURACION_LISTA_NEGRA"),

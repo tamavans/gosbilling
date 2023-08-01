@@ -17,6 +17,7 @@ import es.gossan.gosbilling.integration.mq.dto.ConstantesMQ;
 import es.gossan.gosbilling.integration.mq.dto.MessageMQDTO;
 import es.gossan.gosbilling.integration.mq.dto.QueueMQDTO;
 import es.gossan.gosbilling.integration.mq.dto.message.MessageDevolucionDTO;
+import es.gossan.gosbilling.param.gs.business.IParamGSBusiness.Filters;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 
 public class MqDevolucionDecorator extends DevolucionAbstractDecorator {
@@ -29,10 +30,14 @@ public class MqDevolucionDecorator extends DevolucionAbstractDecorator {
     ObjectMapper mapper;
 
     public void init() {
-        mapper = new ObjectMapper();
-        mapper.setSerializationInclusion(Include.NON_NULL);
+        try {
+            mapper = new ObjectMapper();
+            mapper.setSerializationInclusion(Include.NON_NULL);
 
-        cargarSeriesFacturacionListaNegra(FinalParamGSEnum.GESTIONDEUDA_MQ_SERIES_FACTURACION_LISTA_NEGRA);
+            cargarSeriesFacturacionListaNegra(FinalParamGSEnum.GESTIONDEUDA_MQ_SERIES_FACTURACION_LISTA_NEGRA);
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+        }
     }
 
     @Override
@@ -47,5 +52,10 @@ public class MqDevolucionDecorator extends DevolucionAbstractDecorator {
         }
 
         return null;
+    }
+
+    @Override
+    protected void cargarParametros(Filters paramFilters) {
+        // No existen parámetros a caggar
     }
 }

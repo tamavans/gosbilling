@@ -1,5 +1,7 @@
 package es.gossan.gosbilling.param.gs.dto;
 
+import org.apache.commons.lang3.StringUtils;
+
 import es.gossan.core.dto.BasicDTO;
 
 public class ParamGSDTO extends BasicDTO {
@@ -13,7 +15,6 @@ public class ParamGSDTO extends BasicDTO {
     private TipoGSEnum tipo;
     private String token;
     private String valor;
-    private String[] valorMultiple;
     private String descripcion;
     private Integer itipo;
 
@@ -77,15 +78,13 @@ public class ParamGSDTO extends BasicDTO {
      * @return the valorMultiple
      */
     public String[] getValorMultiple() {
-        return valorMultiple;
-    }
-
-    /**
-     * @param valorMultiple
-     *            the valorMultiple to set
-     */
-    public void setValorMultiple(String[] valorMultiple) {
-        this.valorMultiple = valorMultiple;
+        if (StringUtils.isBlank(getValor()))
+            return null;
+        if (!StringUtils.isBlank(getToken()) && getTipo() != null && getTipo().getValue() == TipoGSEnum.MULTIPLE.getValue()) {
+            return getValor().split(getToken());
+        } else {
+            return new String[] { getValor() };
+        }
     }
 
     /**

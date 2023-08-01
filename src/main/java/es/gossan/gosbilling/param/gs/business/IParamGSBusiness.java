@@ -1,5 +1,7 @@
 package es.gossan.gosbilling.param.gs.business;
 
+import java.util.Date;
+
 import es.gossan.core.business.IBasicBusiness;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
@@ -13,7 +15,50 @@ import es.gossan.gosbilling.param.gs.mapper.ParamGSMapper;
  */
 public interface IParamGSBusiness extends IBasicBusiness<ParamGSDTO, ParamGSMapper> {
 
+    public static class Filters {
+        private Long codNumSerie; // Código de serie
+        private Long indTipoDocumento; // Indicador de tipo de documento en factura
+        private Date fechaEmision; // Fecha emisión factura
+        private Long codCatCliente; // Código categoría de cliente
+
+        public Long getCodNumSerie() {
+            return codNumSerie;
+        }
+
+        public void setCodNumSerie(Long codNumSerie) {
+            this.codNumSerie = codNumSerie;
+        }
+
+        public Long getIndTipoDocumento() {
+            return indTipoDocumento;
+        }
+
+        public void setIndTipoDocumento(Long indTipoDocumento) {
+            this.indTipoDocumento = indTipoDocumento;
+        }
+
+        public Date getFechaEmision() {
+            return fechaEmision;
+        }
+
+        public void setFechaEmision(Date fechaEmision) {
+            this.fechaEmision = fechaEmision;
+        }
+
+        public Long getCodCatCliente() {
+            return codCatCliente;
+        }
+
+        public void setCodCatCliente(Long codCatCliente) {
+            this.codCatCliente = codCatCliente;
+        }
+    }
+
     ParamGSDTO obtenerParametro(FinalParamGSEnum param) throws BusinessException;
 
     ParamGSDTO obtenerParametro(String param) throws BusinessException;
+
+    ParamGSDTO obtenerParametro(FinalParamGSEnum parametro, Filters filters) throws BusinessException;
+
+    ParamGSDTO obtenerParametro(String parametro, Filters filters) throws BusinessException;
 }
