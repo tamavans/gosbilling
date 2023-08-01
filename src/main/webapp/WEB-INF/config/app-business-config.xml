@@ -753,21 +753,10 @@
         scope="singleton"> 
     </bean>
     
-    <bean id="collectionCOBusiness" class="es.gossan.gosbilling.cobros.co.business.CollectionCOBusiness" 
-             scope="prototype" init-method="init"> 
-        <property name="canceladoCOBusiness" ref="canceladoCOBusiness" />
-        <property name="introCarteraCOBusiness" ref="introCarteraCOBusiness" />
-        <property name="incidenciasPasosSPBusiness" ref="incidenciasPasosSPBusiness" />
-        <property name="clienteCCBusiness" ref="clienteCCBusiness" />
-        <property name="carteraCOBusiness" ref="carteraCOBusiness" />
-        <property name="clienteBloqueoCCBusiness" ref="clienteBloqueoCCBusiness" />
-        <property name="logCCBusiness" ref="logCCBusiness" />
-        <property name="cabecerasCajaCOBusiness" ref="cabecerasCajaCOBusiness" />
-        <property name="operacionesCajaCOBusiness" ref="operacionesCajaCOBusiness" />
-        <property name="paramGSBusiness" ref="paramGSBusiness" />
-        <property name="paymefyBusiness" ref="paymefyBusiness" />
-        <property name="messageMQBusiness" ref="messageMQBusiness" />
-        <property name="comunicacionesBusiness" ref="comunicacionesBusiness" />
+    <bean id="collectionCOBusiness"
+          class="es.gossan.gosbilling.cobros.co.business.CollectionCOBusiness"
+          scope="prototype"
+          init-method="init"> 
     </bean>
 
     <bean id="incidenciasAtributosMastSPBusiness" class="es.gossan.gosbilling.incidencias.sp.business.IncidenciasAtributosMastSPBusiness" 

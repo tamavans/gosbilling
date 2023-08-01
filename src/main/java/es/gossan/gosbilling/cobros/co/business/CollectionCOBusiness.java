@@ -8,6 +8,7 @@ import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
@@ -45,6 +46,7 @@ import es.gossan.gosbilling.cobros.co.dto.IntroCarteraCODTO;
 import es.gossan.gosbilling.comunicaciones.business.IComunicacionesBusiness;
 import es.gossan.gosbilling.facturas.bi.bean.TipoDocumentoEnum;
 import es.gossan.gosbilling.facturas.bi.dto.FacturaBIDTO;
+import es.gossan.gosbilling.facturas.bi.dto.NumSerieBIDTO;
 import es.gossan.gosbilling.incidencias.sp.business.IIncidenciasPasosSPBusiness;
 import es.gossan.gosbilling.incidencias.sp.dto.IncidenciasPasosSPDTO;
 import es.gossan.gosbilling.integracion.paymefy.business.IPaymefyBusiness;
@@ -69,21 +71,35 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
 
     private static final Logger logger = Logger.getLogger(CollectionCOBusiness.class);
 
+    @Autowired
     private IClienteCCBusiness clienteCCBusiness;
+    @Autowired
     private ICarteraCOBusiness carteraCOBusiness;
+    @Autowired
     private ICanceladoCOBusiness canceladoCOBusiness;
+    @Autowired
     private IIntroCarteraCOBusiness introCarteraCOBusiness;
+    @Autowired
     private IIncidenciasPasosSPBusiness incidenciasPasosSPBusiness;
+    @Autowired
     private IClienteBloqueoCCBusiness clienteBloqueoCCBusiness;
+    @Autowired
     private ILogCCBusiness logCCBusiness;
+    @Autowired
     private ICabecerasCajaCOBusiness cabecerasCajaCOBusiness;
+    @Autowired
     private IOperacionesCajaCOBusiness operacionesCajaCOBusiness;
+    @Autowired
     private IParamGSBusiness paramGSBusiness;
+    @Autowired
     private IPaymefyBusiness paymefyBusiness;
+    @Autowired
     private IMessageMQBusiness messageMQBusiness;
+    @Autowired
     private IComunicacionesBusiness comunicacionesBusiness;
 
     public void init() {
+        // No hacemos nada
     }
 
     /**
@@ -1043,77 +1059,108 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
             return;
         }
 
-        if (GosPermisosEnum.tienePermiso(GosPermisosEnum.PAGO_MANUAL_NOTIFICAR_PAYMEFY)) {
+        if (!GosPermisosEnum.tienePermiso(GosPermisosEnum.PAGO_MANUAL_NOTIFICAR_PAYMEFY)) {
+            return;
+        }
 
-            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PAYMEFY);
-            if (param != null && !StringUtils.isBlank(param.getValor())) {
+        // Verificamos si la serie de facturación está en la lista negra, si es así finalizamos el proceso
+        param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PAGO_MANUAL_NOTIFICAR_PAYMEFY_SERIES_FACTURACION_LISTA_NEGRA);
+        if (param != null) {
+            String[] valorMultiple = param.getValorMultiple();
 
-                customerId = Long.parseLong(param.getValor());
+            if (valorMultiple != null) {
+                List<Long> seriesFacturacionListaNegra = new ArrayList<>();
 
-                param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GOSSERVICES_API);
-                if (param != null && !StringUtils.isBlank(param.getValor())) {
-                    urlServicio = param.getValor();
+                for (String valor : valorMultiple) {
+                    seriesFacturacionListaNegra.add(Long.parseLong(valor.trim()));
                 }
 
-                param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GOSSERVICES_TOKEN);
-                if (param != null && !StringUtils.isBlank(param.getValor())) {
-                    apiToken = param.getValor();
-                }
+                if (cartera.getId() != null) {
+                    NumSerieBIDTO serie = null;
 
-                if (apiToken == null || urlServicio == null) {
-                    throw new RuleException(
-                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_FALTAN_PARAMETROS) + " >> Gosservice");
-                }
-
-                invoiceUpdateRequest = new InvoiceUpdateRequestDTO();
-                invoiceUpdateRequest.setCustomerId(customerId);
-                invoiceUpdateRequest.setInvoiceId(cartera.getId());
-
-                deuda = (double) Math.round((cartera.getImpSaldo() - dto.getImporte()) * Constantes.Redondeo.DOS_DECIMALES)
-                        / Constantes.Redondeo.DOS_DECIMALES;
-
-                if (deuda > 0) { // Actualizo la deuda
-                    invoiceUpdateRequest.setAmount(deuda);
-                } else { // Doy la duda por pagada
-
-                    if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAGO_MANUAL.getId()) {
-                        invoiceUpdateRequest.setStatus(PaymefyConstantes.InvoiceStatus.STOP_CLAIM.name());
-                    } else if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAGO_TARJETA.getId()) {
-                        invoiceUpdateRequest.setStatus(PaymefyConstantes.InvoiceStatus.PAID.name());
-                        invoiceUpdateRequest.setPaymentMethod(PaymefyConstantes.InvoicePaymentMethod.CREDIT_CARD.name());
-                    } else if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAGO_TRANSFERENCIA.getId()) {
-                        invoiceUpdateRequest.setStatus(PaymefyConstantes.InvoiceStatus.PAID.name());
-                        invoiceUpdateRequest.setPaymentMethod(PaymefyConstantes.InvoicePaymentMethod.BANK_TRANSFER.name());
+                    // Si la factura está informada obtenemos la serie de esta, en otro caso la obtenemos del cliente
+                    if (cartera.getFactura() != null && cartera.getFactura().getNumSerieBIDTO() != null) {
+                        serie = cartera.getFactura().getNumSerieBIDTO();
                     } else {
-                        invoiceUpdateRequest.setStatus(PaymefyConstantes.InvoiceStatus.PAID.name());
-                        invoiceUpdateRequest.setPaymentMethod(PaymefyConstantes.InvoicePaymentMethod.OTHER.name());
+                        ClienteCCDTO cliente = clienteCCBusiness.findById(new ClienteCCDTO(cartera.getCodCliente()));
+                        serie = cliente.getNumSerie();
                     }
 
-                    invoiceUpdateRequest.setComments(dto.getTxtObservaciones());
+                    if (!seriesFacturacionListaNegra.isEmpty() && serie != null && seriesFacturacionListaNegra.contains(serie.getId())) {
+                        return;
+                    }
+                }
+            }
+        }
+
+        param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PAYMEFY);
+        if (param != null && !StringUtils.isBlank(param.getValor())) {
+
+            customerId = Long.parseLong(param.getValor());
+
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GOSSERVICES_API);
+            if (param != null && !StringUtils.isBlank(param.getValor())) {
+                urlServicio = param.getValor();
+            }
+
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GOSSERVICES_TOKEN);
+            if (param != null && !StringUtils.isBlank(param.getValor())) {
+                apiToken = param.getValor();
+            }
+
+            if (apiToken == null || urlServicio == null) {
+                throw new RuleException(
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_FALTAN_PARAMETROS) + " >> Gosservice");
+            }
+
+            invoiceUpdateRequest = new InvoiceUpdateRequestDTO();
+            invoiceUpdateRequest.setCustomerId(customerId);
+            invoiceUpdateRequest.setInvoiceId(cartera.getId());
+
+            deuda = (double) Math.round((cartera.getImpSaldo() - dto.getImporte()) * Constantes.Redondeo.DOS_DECIMALES)
+                    / Constantes.Redondeo.DOS_DECIMALES;
+
+            if (deuda > 0) { // Actualizo la deuda
+                invoiceUpdateRequest.setAmount(deuda);
+            } else { // Doy la duda por pagada
+
+                if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAGO_MANUAL.getId()) {
+                    invoiceUpdateRequest.setStatus(PaymefyConstantes.InvoiceStatus.STOP_CLAIM.name());
+                } else if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAGO_TARJETA.getId()) {
+                    invoiceUpdateRequest.setStatus(PaymefyConstantes.InvoiceStatus.PAID.name());
+                    invoiceUpdateRequest.setPaymentMethod(PaymefyConstantes.InvoicePaymentMethod.CREDIT_CARD.name());
+                } else if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAGO_TRANSFERENCIA.getId()) {
+                    invoiceUpdateRequest.setStatus(PaymefyConstantes.InvoiceStatus.PAID.name());
+                    invoiceUpdateRequest.setPaymentMethod(PaymefyConstantes.InvoicePaymentMethod.BANK_TRANSFER.name());
+                } else {
+                    invoiceUpdateRequest.setStatus(PaymefyConstantes.InvoiceStatus.PAID.name());
+                    invoiceUpdateRequest.setPaymentMethod(PaymefyConstantes.InvoicePaymentMethod.OTHER.name());
                 }
 
-                err = paymefyBusiness.invoiceUpdate(invoiceUpdateRequest);
+                invoiceUpdateRequest.setComments(dto.getTxtObservaciones());
+            }
 
-                if (err.getError()) {
-                    // En Parlmen inicialmente se notificafa el numFactInterno y después se cambió al codIntroCartera
-                    // Si se produce un error a la hora de notificar el cod intro cartera intentamos enviar el numFactInterno
-                    if (dto.getNumfactinterno() != null) {
-                        param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PARLEM_NUM_FACTINTERNO_NOTIFICACION_PAYMEFY);
-                        if (param != null && !StringUtils.isBlank(param.getValor()) && dto.getNumfactinterno() > Long.parseLong(param.getValor())) {
+            err = paymefyBusiness.invoiceUpdate(invoiceUpdateRequest);
 
-                            invoiceUpdateRequest.setInvoiceId(dto.getNumfactinterno());
+            if (err.getError()) {
+                // En Parlmen inicialmente se notificafa el numFactInterno y después se cambió al codIntroCartera
+                // Si se produce un error a la hora de notificar el cod intro cartera intentamos enviar el numFactInterno
+                if (dto.getNumfactinterno() != null) {
+                    param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PARLEM_NUM_FACTINTERNO_NOTIFICACION_PAYMEFY);
+                    if (param != null && !StringUtils.isBlank(param.getValor()) && dto.getNumfactinterno() > Long.parseLong(param.getValor())) {
 
-                            err = paymefyBusiness.invoiceUpdate(invoiceUpdateRequest);
+                        invoiceUpdateRequest.setInvoiceId(dto.getNumfactinterno());
 
-                            if (err.getError()) {
-                                throw new RuleException(err.sumary());
-                            }
-                        } else {
+                        err = paymefyBusiness.invoiceUpdate(invoiceUpdateRequest);
+
+                        if (err.getError()) {
                             throw new RuleException(err.sumary());
                         }
                     } else {
                         throw new RuleException(err.sumary());
                     }
+                } else {
+                    throw new RuleException(err.sumary());
                 }
             }
         }
@@ -1478,172 +1525,4 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
         }
     }
-
-    /**
-     * @return the introCarteraCOBusiness
-     */
-    public IIntroCarteraCOBusiness getIntroCarteraCOBusiness() {
-        return introCarteraCOBusiness;
-    }
-
-    /**
-     * @param introCarteraCOBusiness
-     *            the introCarteraCOBusiness to set
-     */
-    public void setIntroCarteraCOBusiness(IIntroCarteraCOBusiness introCarteraCOBusiness) {
-        this.introCarteraCOBusiness = introCarteraCOBusiness;
-    }
-
-    /**
-     * @return the incidenciasPasosSPBusiness
-     */
-    public IIncidenciasPasosSPBusiness getIncidenciasPasosSPBusiness() {
-        return incidenciasPasosSPBusiness;
-    }
-
-    /**
-     * @param incidenciasPasosSPBusiness
-     *            the incidenciasPasosSPBusiness to set
-     */
-    public void setIncidenciasPasosSPBusiness(IIncidenciasPasosSPBusiness incidenciasPasosSPBusiness) {
-        this.incidenciasPasosSPBusiness = incidenciasPasosSPBusiness;
-    }
-
-    /**
-     * @return the clienteCCBusiness
-     */
-    public IClienteCCBusiness getClienteCCBusiness() {
-        return clienteCCBusiness;
-    }
-
-    /**
-     * @param clienteCCBusiness
-     *            the clienteCCBusiness to set
-     */
-    public void setClienteCCBusiness(IClienteCCBusiness clienteCCBusiness) {
-        this.clienteCCBusiness = clienteCCBusiness;
-    }
-
-    /**
-     * @return the carteraCOBusiness
-     */
-    public ICarteraCOBusiness getCarteraCOBusiness() {
-        return carteraCOBusiness;
-    }
-
-    /**
-     * @param carteraCOBusiness
-     *            the carteraCOBusiness to set
-     */
-    public void setCarteraCOBusiness(ICarteraCOBusiness carteraCOBusiness) {
-        this.carteraCOBusiness = carteraCOBusiness;
-    }
-
-    /**
-     * @return the canceladoCOBusiness
-     */
-    public ICanceladoCOBusiness getCanceladoCOBusiness() {
-        return canceladoCOBusiness;
-    }
-
-    /**
-     * @param canceladoCOBusiness
-     *            the canceladoCOBusiness to set
-     */
-    public void setCanceladoCOBusiness(ICanceladoCOBusiness canceladoCOBusiness) {
-        this.canceladoCOBusiness = canceladoCOBusiness;
-    }
-
-    /**
-     * @return the clienteBloqueoCCBusiness
-     */
-    public IClienteBloqueoCCBusiness getClienteBloqueoCCBusiness() {
-        return clienteBloqueoCCBusiness;
-    }
-
-    /**
-     * @param clienteBloqueoCCBusiness
-     *            the clienteBloqueoCCBusiness to set
-     */
-    public void setClienteBloqueoCCBusiness(IClienteBloqueoCCBusiness clienteBloqueoCCBusiness) {
-        this.clienteBloqueoCCBusiness = clienteBloqueoCCBusiness;
-    }
-
-    /**
-     * @return the logCCBusiness
-     */
-    public ILogCCBusiness getLogCCBusiness() {
-        return logCCBusiness;
-    }
-
-    /**
-     * @param logCCBusiness
-     *            the logCCBusiness to set
-     */
-    public void setLogCCBusiness(ILogCCBusiness logCCBusiness) {
-        this.logCCBusiness = logCCBusiness;
-    }
-
-    /**
-     * @return the cabecerasCajaCOBusiness
-     */
-    public ICabecerasCajaCOBusiness getCabecerasCajaCOBusiness() {
-        return cabecerasCajaCOBusiness;
-    }
-
-    /**
-     * @param cabecerasCajaCOBusiness
-     *            the cabecerasCajaCOBusiness to set
-     */
-    public void setCabecerasCajaCOBusiness(ICabecerasCajaCOBusiness cabecerasCajaCOBusiness) {
-        this.cabecerasCajaCOBusiness = cabecerasCajaCOBusiness;
-    }
-
-    /**
-     * @return the operacionesCajaCOBusiness
-     */
-    public IOperacionesCajaCOBusiness getOperacionesCajaCOBusiness() {
-        return operacionesCajaCOBusiness;
-    }
-
-    /**
-     * @param operacionesCajaCOBusiness
-     *            the operacionesCajaCOBusiness to set
-     */
-    public void setOperacionesCajaCOBusiness(IOperacionesCajaCOBusiness operacionesCajaCOBusiness) {
-        this.operacionesCajaCOBusiness = operacionesCajaCOBusiness;
-    }
-
-    public final IParamGSBusiness getParamGSBusiness() {
-        return paramGSBusiness;
-    }
-
-    public final void setParamGSBusiness(IParamGSBusiness paramGSBusiness) {
-        this.paramGSBusiness = paramGSBusiness;
-    }
-
-    public IPaymefyBusiness getPaymefyBusiness() {
-        return paymefyBusiness;
-    }
-
-    public void setPaymefyBusiness(IPaymefyBusiness paymefyBusiness) {
-        this.paymefyBusiness = paymefyBusiness;
-    }
-
-    public IMessageMQBusiness getMessageMQBusiness() {
-        return messageMQBusiness;
-    }
-
-    public void setMessageMQBusiness(IMessageMQBusiness messageMQBusiness) {
-        this.messageMQBusiness = messageMQBusiness;
-    }
-
-    public IComunicacionesBusiness getComunicacionesBusiness() {
-        return comunicacionesBusiness;
-    }
-
-    public void setComunicacionesBusiness(IComunicacionesBusiness comunicacionesBusiness) {
-        this.comunicacionesBusiness = comunicacionesBusiness;
-    }
-
 }

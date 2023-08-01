@@ -1429,6 +1429,12 @@ public enum FinalParamGSEnum {
      */
     GESTIONDEUDA_MQ_SERIES_FACTURACION_LISTA_NEGRA("GESTIONDEUDA_MQ_SERIES_FACTURACION_LISTA_NEGRA"),
 
+    /**
+     * Listado de códigos de series de facturación separados por el carácter indicado en la columna TOKEN y TIPO=2 que no notificá a Paymefy el pago
+     * de la deuda
+     */
+    PAGO_MANUAL_NOTIFICAR_PAYMEFY_SERIES_FACTURACION_LISTA_NEGRA("PAGO_MANUAL_NOTIFICAR_PAYMEFY_SERIES_FACTURACION_LISTA_NEGRA"),
+
     ;
 
     private String key;
