@@ -189,6 +189,8 @@ public class GestionCobrosBean extends BasicBean {
     private String informeJustificantePago = null;
     private Boolean mostrarImporteCobroAdicional;
 
+    private Map<Long, FacturaBIDTO> cacheFacturas = new HashMap<>();
+
     @Override
     public void init() {
 
@@ -325,39 +327,46 @@ public class GestionCobrosBean extends BasicBean {
      */
     private void inicializarCartera() throws BusinessException, RuleException {
 
-        Map<Long, FacturaBIDTO> cacheFacturas = new HashMap<Long, FacturaBIDTO>();
         // motivos de las devoluciones
-        motivos = new HashMap<Long, String>();
+        motivos = new HashMap<>();
         List<MotivosDevCODTO> elist = motivosDevCOBusiness.findAll(null);
         if (elist != null && !elist.isEmpty()) {
             for (MotivosDevCODTO m : elist) {
                 motivos.put(m.getId(), m.getName());
             }
         }
-        elist = null;
 
         CarteraCODTO filtroCartera = new CarteraCODTO();
         filtroCartera.setCodCliente(cliente.getId());
         cartera = carteraCOBusiness.find(filtroCartera);
+
         if (cartera != null && !cartera.isEmpty()) {
-            FacturaBIDTO f = null;
-            for (CarteraCODTO c : cartera) {
-                if (c.getTipDocum() != null && c.getTipDocum().longValue() == TipoDocumentoEnum.ABONO.getId()) {
-                    f = facturaBIBusiness.obtenerFacturaDelAbono(c.getFactura());
-                    if (f != null) {
-                        c.setName(f.getNumFactura());
+            FacturaBIDTO factura = null;
+
+            for (CarteraCODTO carteraLoop : cartera) {
+
+                if (carteraLoop.getTipDocum() != null && carteraLoop.getTipDocum().longValue() == TipoDocumentoEnum.ABONO.getId()) {
+                    if (cacheFacturas.containsKey(carteraLoop.getFactura().getId())) {
+                        carteraLoop.setName(cacheFacturas.get(carteraLoop.getFactura().getId()).getNumFactura());
+                    } else {
+                        factura = facturaBIBusiness.obtenerFacturaDelAbono(carteraLoop.getFactura());
+
+                        if (factura != null && factura.getId() != null) {
+                            carteraLoop.setName(factura.getNumFactura());
+                            cacheFacturas.put(factura.getId(), factura);
+                        }
                     }
                 }
 
-                if (c.getFactura() != null && c.getFactura().getId() != null && c.getFactura().getId() > 0) {
-                    // obtener fecha de la factura para mostrar la fecha
-                    if (cacheFacturas.containsKey(c.getFactura().getId())) {
-                        c.setFactura(cacheFacturas.get(c.getFactura().getId()));
+                if (carteraLoop.getFactura() != null && carteraLoop.getFactura().getId() != null && carteraLoop.getFactura().getId() > 0) {
+                    if (cacheFacturas.containsKey(carteraLoop.getFactura().getId())) {
+                        carteraLoop.setFactura(cacheFacturas.get(carteraLoop.getFactura().getId()));
                     } else {
-                        f = facturaBIBusiness.findHeader(c.getFactura());
-                        if (f != null && f.getId() != null) {
-                            c.setFactura(f);
-                            cacheFacturas.put(f.getId(), f);
+                        factura = facturaBIBusiness.findHeader(carteraLoop.getFactura());
+
+                        if (factura != null && factura.getId() != null) {
+                            carteraLoop.setFactura(factura);
+                            cacheFacturas.put(factura.getId(), factura);
                         }
                     }
                 }
@@ -367,28 +376,40 @@ public class GestionCobrosBean extends BasicBean {
         IntroCarteraCODTO filtroIntroCartera = new IntroCarteraCODTO();
         filtroIntroCartera.setCodCliente(cliente.getCodCliente());
         datoscobros = introCarteraCOBusiness.find(filtroIntroCartera);
+
         if (datoscobros != null && !datoscobros.isEmpty()) {
-            FacturaBIDTO f = null;
-            for (IntroCarteraCODTO i : datoscobros) {
-                if (i.getIndDesaplicado() != null && i.getIndDesaplicado() > 0 && motivos.containsKey(i.getIndDesaplicado())) {
-                    i.setDescription(motivos.get(i.getIndDesaplicado()));
+            FacturaBIDTO factura = null;
+
+            for (IntroCarteraCODTO introCarteraLoop : datoscobros) {
+
+                if (introCarteraLoop.getIndDesaplicado() != null && introCarteraLoop.getIndDesaplicado() > 0
+                        && motivos.containsKey(introCarteraLoop.getIndDesaplicado())) {
+                    introCarteraLoop.setDescription(motivos.get(introCarteraLoop.getIndDesaplicado()));
                 }
-                if (i.getTipDocum() != null && i.getTipDocum().longValue() == TipoDocumentoEnum.ABONO.getId()) {
-                    f = facturaBIBusiness.obtenerFacturaDelAbono(i.getFactura());
-                    if (f != null) {
-                        i.setName(f.getNumFactura());
+
+                if (introCarteraLoop.getTipDocum() != null && introCarteraLoop.getTipDocum().longValue() == TipoDocumentoEnum.ABONO.getId()) {
+                    if (cacheFacturas.containsKey(introCarteraLoop.getFactura().getId())) {
+                        introCarteraLoop.setName(cacheFacturas.get(introCarteraLoop.getFactura().getId()).getNumFactura());
+                    } else {
+                        factura = facturaBIBusiness.obtenerFacturaDelAbono(introCarteraLoop.getFactura());
+
+                        if (factura != null && factura.getId() != null) {
+                            introCarteraLoop.setName(factura.getNumFactura());
+                            cacheFacturas.put(factura.getId(), factura);
+                        }
                     }
                 }
 
-                // obtener fecha de la factura para mostrar la fecha
-                if (i.getFactura() != null && i.getFactura().getId() != null && i.getFactura().getId() > 0) {
-                    if (cacheFacturas.containsKey(i.getFactura().getId())) {
-                        i.setFactura(cacheFacturas.get(i.getFactura().getId()));
+                if (introCarteraLoop.getFactura() != null && introCarteraLoop.getFactura().getId() != null
+                        && introCarteraLoop.getFactura().getId() > 0) {
+                    if (cacheFacturas.containsKey(introCarteraLoop.getFactura().getId())) {
+                        introCarteraLoop.setFactura(cacheFacturas.get(introCarteraLoop.getFactura().getId()));
                     } else {
-                        f = facturaBIBusiness.findHeader(i.getFactura());
-                        if (f != null && f.getId() != null) {
-                            i.setFactura(f);
-                            cacheFacturas.put(f.getId(), f);
+                        factura = facturaBIBusiness.findHeader(introCarteraLoop.getFactura());
+
+                        if (factura != null && factura.getId() != null) {
+                            introCarteraLoop.setFactura(factura);
+                            cacheFacturas.put(factura.getId(), factura);
                         }
                     }
                 }
@@ -396,26 +417,20 @@ public class GestionCobrosBean extends BasicBean {
         }
 
         todos = !todos;
+
         aplicarFiltro(null);
 
-        CanceladoCODTO candto = new CanceladoCODTO();
-        candto.setCodCliente(cliente.getId());
-        totalCancelado = canceladoCOBusiness.totalDeudaCancelada(candto);
-        candto = null;
+        CanceladoCODTO filtroCancelado = new CanceladoCODTO();
+        filtroCancelado.setCodCliente(cliente.getId());
+        totalCancelado = canceladoCOBusiness.totalDeudaCancelada(filtroCancelado);
+
         if (totalCancelado == null) {
             totalCancelado = 0.0;
         }
 
-        // if (datoscobros != null && !datoscobros.isEmpty()) {
-        // for (IntroCarteraCODTO item : datoscobros) {
-        // totalCancelado += item.getImpHaber();
-        // }
-        // }
-
-        CarteraCODTO cfiltro = new CarteraCODTO();
-        cfiltro.setCodCliente(cliente.getCodCliente());
-        totalDeuda = carteraCOBusiness.deudaTotalCliente(cfiltro);
-
+        filtroCartera = new CarteraCODTO();
+        filtroCartera.setCodCliente(cliente.getCodCliente());
+        totalDeuda = carteraCOBusiness.deudaTotalCliente(filtroCartera);
     }
 
     public void redireccionCliente(ActionEvent evt) {
