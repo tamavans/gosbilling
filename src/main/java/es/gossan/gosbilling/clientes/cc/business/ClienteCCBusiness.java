@@ -285,7 +285,8 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
 
         createBICliente(dto);
 
-        if (StringUtils.equalsIgnoreCase(GosSystemEnum.instance.value(GosSystemEnum.CLIENTE_ID), Constantes.ClienteId.GRANOLLERS)) {
+        if (StringUtils.equalsIgnoreCase(GosSystemEnum.instance.value(GosSystemEnum.CLIENTE_ID), Constantes.ClienteId.GRANOLLERS)
+                || StringUtils.equalsIgnoreCase(GosSystemEnum.instance.value(GosSystemEnum.CLIENTE_ID), Constantes.ClienteId.ESTABANELL)) {
             if (dto.getFormapago() != null && dto.getFormapago().getCodN19() != null && dto.getFormapago().getCodN19() > 0) {
                 ReferenciasRemesaCODTO rrco = new ReferenciasRemesaCODTO();
                 rrco.setCodCliente(dto.getId());
@@ -599,7 +600,8 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
 
         cambiociclocliente(dto);
 
-        if (StringUtils.equalsIgnoreCase(GosSystemEnum.instance.value(GosSystemEnum.CLIENTE_ID), Constantes.ClienteId.GRANOLLERS)) {
+        if (StringUtils.equalsIgnoreCase(GosSystemEnum.instance.value(GosSystemEnum.CLIENTE_ID), Constantes.ClienteId.GRANOLLERS)
+                || StringUtils.equalsIgnoreCase(GosSystemEnum.instance.value(GosSystemEnum.CLIENTE_ID), Constantes.ClienteId.ESTABANELL)) {
             if (dto.getFormapago() != null && dto.getFormapago().getCodN19() != null && dto.getFormapago().getCodN19() > 0) {
                 ReferenciasRemesaCODTO rrco = new ReferenciasRemesaCODTO();
                 rrco.setCodCliente(dto.getId());

@@ -370,7 +370,8 @@ public class EditarClienteBean extends BasicBean {
             /**
              * Personalización de la pantalla para Granollers
              */
-            if (StringUtils.equalsIgnoreCase(GosSystemEnum.instance.value(GosSystemEnum.CLIENTE_ID), Constantes.ClienteId.GRANOLLERS)) {
+            if (StringUtils.equalsIgnoreCase(GosSystemEnum.instance.value(GosSystemEnum.CLIENTE_ID), Constantes.ClienteId.GRANOLLERS)
+                    || StringUtils.equalsIgnoreCase(GosSystemEnum.instance.value(GosSystemEnum.CLIENTE_ID), Constantes.ClienteId.ESTABANELL)) {
                 catImpositivaVisible = false;
                 agrDescVisible = false;
                 imprGrpTipoVisible = false;
@@ -618,7 +619,8 @@ public class EditarClienteBean extends BasicBean {
         /**
          * Personalización de la pantalla para Granollers
          */
-        if (StringUtils.equalsIgnoreCase(GosSystemEnum.instance.value(GosSystemEnum.CLIENTE_ID), Constantes.ClienteId.GRANOLLERS)) {
+        if (StringUtils.equalsIgnoreCase(GosSystemEnum.instance.value(GosSystemEnum.CLIENTE_ID), Constantes.ClienteId.GRANOLLERS)
+                || StringUtils.equalsIgnoreCase(GosSystemEnum.instance.value(GosSystemEnum.CLIENTE_ID), Constantes.ClienteId.ESTABANELL)) {
             try {
                 if (StringUtils.equalsIgnoreCase(event.getNewValue().toString(),
                         paramGSBusiness.obtenerParametro(FinalParamGSEnum.GRANOLLERS_COD_CATCLIENTE_RESIDENCIAL).getValor())) {
@@ -814,8 +816,9 @@ public class EditarClienteBean extends BasicBean {
                         clienteCCBusiness.modify(dto);
                     }
 
-                    if (alta && StringUtils.equalsIgnoreCase(GosSystemEnum.instance.value(GosSystemEnum.CLIENTE_ID),
-                            Constantes.ClienteId.GRANOLLERS)) {
+                    if (alta && (StringUtils.equalsIgnoreCase(GosSystemEnum.instance.value(GosSystemEnum.CLIENTE_ID), Constantes.ClienteId.GRANOLLERS)
+                            || StringUtils.equalsIgnoreCase(GosSystemEnum.instance.value(GosSystemEnum.CLIENTE_ID),
+                                    Constantes.ClienteId.ESTABANELL))) {
                         outcome = StaticRed.CONFIRMAR_ACCION + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.ID.name().toLowerCase() + "="
                                 + dto.getId() + StaticRed.AND + AttributeEnum.TIPO.name().toLowerCase() + "=" + ConfirmarAccionBean.ALTA_SAGE;
                     } else {
