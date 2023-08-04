@@ -24,8 +24,7 @@
 					<!-- Form -->
 					<h:panelGroup id="containerForm"
 					              layout="block">
-						<p:accordionPanel multiple="true"
-						                  rendered="#{!enviarFacturasElectronicasBean.activeShippingProcess}">
+						<p:accordionPanel multiple="true">
 							<p:tab title="${msg['es.gossan.gosbilling.edicion.forma.pago.title.configuracion']}">
 								<h:panelGrid columns="2"
 								             cellpadding="5"
@@ -93,8 +92,7 @@
 					<!-- Filtros -->
 					<h:panelGroup id="containerFilters"
 					              layout="block">
-						<p:accordionPanel multiple="true"
-						                  rendered="#{!enviarFacturasElectronicasBean.activeShippingProcess}">
+						<p:accordionPanel multiple="true">
 							<p:tab title="${msg['es.gossan.core.generic.search.filter.field.title']}">
 								<h:panelGrid columns="2"
 								             cellpadding="5"
