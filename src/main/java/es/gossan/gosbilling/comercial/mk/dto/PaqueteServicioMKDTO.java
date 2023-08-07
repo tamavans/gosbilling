@@ -247,7 +247,7 @@ public class PaqueteServicioMKDTO extends BasicDTO {
     /**
      * @return the bIndOpcional
      */
-    public Boolean getbIndOpcional() {
+    public boolean getbIndOpcional() {
         return indOpcional != null && indOpcional.intValue() == 1;
     }
 
