@@ -58,6 +58,21 @@ public class PaymefyDevolucionDecorator extends DevolucionAbstractDecorator {
 
     public void init() {
         try {
+            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GOSSERVICES_API);
+            if (param != null && !StringUtils.isBlank(param.getValor())) {
+                urlServicio = param.getValor();
+            }
+
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GOSSERVICES_TOKEN);
+            if (param != null && !StringUtils.isBlank(param.getValor())) {
+                apiToken = param.getValor();
+            }
+
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PAYMEFY);
+            if (param != null && !StringUtils.isBlank(param.getValor())) {
+                customerId = Long.parseLong(param.getValor());
+            }
+
             cargarSeriesFacturacionListaNegra(FinalParamGSEnum.GESTIONDEUDA_PAYMEFY_SERIES_FACTURACION_LISTA_NEGRA);
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
@@ -327,23 +342,6 @@ public class PaymefyDevolucionDecorator extends DevolucionAbstractDecorator {
 
     @Override
     protected void cargarParametros(Filters paramFilters) {
-        try {
-            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GOSSERVICES_API);
-            if (param != null && !StringUtils.isBlank(param.getValor())) {
-                urlServicio = param.getValor();
-            }
-
-            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GOSSERVICES_TOKEN);
-            if (param != null && !StringUtils.isBlank(param.getValor())) {
-                apiToken = param.getValor();
-            }
-
-            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PAYMEFY);
-            if (param != null && !StringUtils.isBlank(param.getValor())) {
-                customerId = Long.parseLong(param.getValor());
-            }
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-        }
+        // No hacemos nada
     }
 }
