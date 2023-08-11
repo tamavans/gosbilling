@@ -1,102 +1,124 @@
-<ui:composition template="../../layout/template-view.xhtml" 
-    xmlns="http://www.w3.org/1999/xhtml" 
-    xmlns:ui="http://java.sun.com/jsf/facelets"
-    xmlns:f="http://java.sun.com/jsf/core" 
-    xmlns:h="http://java.sun.com/jsf/html"
-    xmlns:sec="http://www.springframework.org/security/tags" 
-    xmlns:p="http://primefaces.org/ui">
-    
-      <!-- Contenido principal -->
-    <ui:define name="listado">
-        <div class="contenido_principal">
-            
-            <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
-            
-            <h2>${msg['es.gossan.gosbilling.buscar.query.title']}</h2>
-            
-            <!-- Filtros -->
-            <h:panelGroup layout="block" style="display: block;"> 
-                <h:form id="filterform" >
-                        <p:accordionPanel multiple="true">
-                            <p:tab title="${msg['es.gossan.gosbilling.buscar.ciclos.filtros']}">
-                                <h:panelGrid columns="2" cellpadding="5" width="100%" columnClasses="ancho_150, ">
-                                
-                                    <p:outputLabel for="nombre" value="${msg['es.gossan.gosbilling.buscar.query.filtro.nombre']}" />
-                                    <p:inputText id="nombre" value="#{queryCRUDBean.criteria.name}" maxlength="100" />
-    
-                                    <p:outputLabel for="tipo" value="${msg['es.gossan.gosbilling.buscar.query.filtro.tipo']}" />
-                                    <p:selectOneMenu id="tipo" value="#{queryCRUDBean.criteria.tipo.id}" styleClass="width_270_combo_force">
-                                        <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"/>
-                                        <f:selectItems value="#{queryCRUDBean.tipoQuery}" />
-                                    </p:selectOneMenu>
-                                    
-                                </h:panelGrid>
-                            </p:tab>
-                        </p:accordionPanel>
-    
-                        <h:panelGroup id="botonera" styleClass="separartor_10" layout="block">
-                        <h:panelGrid columns="2">
-                            <p:commandButton value="#{msg['es.gossan.core.generic.search.command']}" actionListener="#{queryCRUDBean.find()}"
-                                        icon="ui-icon-search"  update=":panelResultados:listadoItem, :growl" />
-    
-                            <p:ajaxStatus style="width:16px;height:16px; margin-top: -10px; margin-left: 5px" id="ajaxStatusPanel">
-                                <f:facet name="start">
-                                    <h:graphicImage value="/img/ajax-loader.gif" />
-                                </f:facet>
-                                        
-                                <f:facet name="complete">
-                                    <h:outputText value="" />
-                                </f:facet>
-                            </p:ajaxStatus>
-                        </h:panelGrid>
-                    </h:panelGroup>
-                </h:form>
-            </h:panelGroup>
-            
-            <h:panelGroup layout="block" styleClass="separartor_10" style="clear:both;">
-                <!-- Listado -->
-                <h:form  id="panelResultados">
-                     
-                        
-                     <p:confirmDialog id="confirmDialog" message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
-                            header="${msg['es.gossan.core.generic.panel.confirmation.title']}" severity="alert" widgetVar="confirmation">
-                            <p:commandButton id="confirm" value="${msg['es.gossan.core.generic.si']}" update="@form"
-                                oncomplete="PF('confirmation').hide()" actionListener="#{queryCRUDBean.delete()}"
-                                process="@form" />
-                            <p:commandButton id="decline" value="${msg['es.gossan.core.generic.no']}" onclick="PF('confirmation').hide()" type="button" />
-                     </p:confirmDialog>
-                     
-                     <p:dataTable id="listadoItem" var="item" value="#{queryCRUDBean.list}" 
-                                selection="#{queryCRUDBean.selected}"
-                                paginator="true" rows="10" paginatorPosition="bottom" currentPageReportTemplate="{currentPage}/{totalPages}" 
-                                paginatorTemplate="{PreviousPageLink} {PageLinks} {NextPageLink}"
-                                emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}" 
-                                paginatorAlwaysVisible="false"
-                                selectionMode="single" rowKey="#{item.id}">
-
-                            <p:column headerText="${msg['es.gossan.gosbilling.buscar.query.filtro.nombre']}">
-                                <h:outputText value="#{item.name}" />
-                            </p:column>
-                            
-                            <p:column headerText="${msg['es.gossan.gosbilling.buscar.query.filtro.description']}">
-                                <h:outputText value="#{item.description}" />
-                            </p:column>
-
-                            <p:column headerText="${msg['es.gossan.gosbilling.buscar.query.filtro.tipo']}">
-                                <h:outputText value="#{item.tipo.name}" />
-                            </p:column>
-                    </p:dataTable>
-                    
-                     <p:contextMenu for="listadoItem" style="width: 320px;" rendered="#{sec:areAnyGranted('GESTION_INFORMES')}">
-                            <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.modify']}" icon="ui-icon-pencil"
-                                action="#{queryCRUDBean.redireccionaUpdate}"  update=":growl" />
-                            <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.delete']}" icon="ui-icon-trash"
-                                onclick="PF('confirmation').show()" process="@form" />
-                     </p:contextMenu>
-                    <div class="separartor_10">   </div>
-                </h:form> 
-            </h:panelGroup>
-            
-        </div>
-    </ui:define>
+<ui:composition template="../../layout/template-view.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:sec="http://www.springframework.org/security/tags"
+                xmlns:p="http://primefaces.org/ui">
+	<!-- Contenido principal -->
+	<ui:define name="listado">
+		<div class="contenido_principal">
+			<p:growl id="growl"
+			         showDetail="true"
+			         life="20000"
+			         showSummary="false"/>
+			<h2>${msg['es.gossan.gosbilling.buscar.query.title']}</h2>
+			<!-- Filtros -->
+			<h:panelGroup layout="block"
+			              style="display: block;">
+				<h:form id="filterform">
+					<p:accordionPanel multiple="true">
+						<p:tab title="${msg['es.gossan.gosbilling.buscar.ciclos.filtros']}">
+							<h:panelGrid columns="2"
+							             cellpadding="5"
+							             width="100%"
+							             columnClasses="ancho_150, ">
+								<p:outputLabel for="nombre"
+								               value="${msg['es.gossan.gosbilling.buscar.query.filtro.nombre']}"/>
+								<p:inputText id="nombre"
+								             value="#{queryCRUDBean.criteria.name}"
+								             maxlength="100"/>
+								<p:outputLabel for="tipo"
+								               value="${msg['es.gossan.gosbilling.buscar.query.filtro.tipo']}"/>
+								<p:selectOneMenu id="tipo"
+								                 value="#{queryCRUDBean.criteria.tipo.id}"
+								                 styleClass="width_270_combo_force">
+									<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"/>
+									<f:selectItems value="#{queryCRUDBean.tipoQuery}"/>
+								</p:selectOneMenu>
+							</h:panelGrid>
+						</p:tab>
+					</p:accordionPanel>
+					<h:panelGroup id="botonera"
+					              styleClass="separartor_10"
+					              layout="block">
+						<h:panelGrid columns="2">
+							<p:commandButton value="#{msg['es.gossan.core.generic.search.command']}"
+							                 actionListener="#{queryCRUDBean.find()}"
+							                 icon="ui-icon-search"
+							                 update=":panelResultados:listadoItem, :growl"/>
+							<p:ajaxStatus style="width:16px;height:16px; margin-top: -10px; margin-left: 5px"
+							              id="ajaxStatusPanel">
+								<f:facet name="start">
+									<h:graphicImage value="/img/ajax-loader.gif"/>
+								</f:facet>
+								<f:facet name="complete">
+									<h:outputText value=""/>
+								</f:facet>
+							</p:ajaxStatus>
+						</h:panelGrid>
+					</h:panelGroup>
+				</h:form>
+			</h:panelGroup>
+			<h:panelGroup layout="block"
+			              styleClass="separartor_10"
+			              style="clear:both;">
+				<!-- Listado -->
+				<h:form id="panelResultados">
+					<p:confirmDialog id="confirmDialog"
+					                 message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
+					                 header="${msg['es.gossan.core.generic.panel.confirmation.title']}"
+					                 severity="alert"
+					                 widgetVar="confirmation">
+						<p:commandButton id="confirm"
+						                 value="${msg['es.gossan.core.generic.si']}"
+						                 update="@form"
+						                 oncomplete="PF('confirmation').hide()"
+						                 actionListener="#{queryCRUDBean.delete()}"
+						                 process="@form"/>
+						<p:commandButton id="decline"
+						                 value="${msg['es.gossan.core.generic.no']}"
+						                 onclick="PF('confirmation').hide()"
+						                 type="button"/>
+					</p:confirmDialog>
+					<p:dataTable id="listadoItem"
+					             var="item"
+					             value="#{queryCRUDBean.list}"
+					             selection="#{queryCRUDBean.selected}"
+					             paginator="true"
+					             rows="10"
+					             paginatorPosition="bottom"
+					             currentPageReportTemplate="{currentPage}/{totalPages}"
+					             paginatorTemplate="{PreviousPageLink} {PageLinks} {NextPageLink}"
+					             emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"
+					             paginatorAlwaysVisible="false"
+					             selectionMode="single"
+					             rowKey="#{item.id}">
+						<p:column headerText="${msg['es.gossan.gosbilling.buscar.query.filtro.nombre']}">
+							<h:outputText value="#{item.name}"/>
+						</p:column>
+						<p:column headerText="${msg['es.gossan.gosbilling.buscar.query.filtro.description']}">
+							<h:outputText value="#{item.description}"/>
+						</p:column>
+						<p:column headerText="${msg['es.gossan.gosbilling.buscar.query.filtro.tipo']}">
+							<h:outputText value="#{item.tipo.name}"/>
+						</p:column>
+					</p:dataTable>
+					<p:contextMenu for="listadoItem"
+					               style="width: 320px;"
+					               rendered="#{sec:areAnyGranted('GESTION_INFORMES')}">
+						<p:menuitem value="${msg['es.gossan.gosbilling.manager.command.modify']}"
+						            icon="ui-icon-pencil"
+						            action="#{queryCRUDBean.redireccionaUpdate}"
+						            update=":growl"/>
+						<p:menuitem value="${msg['es.gossan.gosbilling.manager.command.delete']}"
+						            icon="ui-icon-trash"
+						            onclick="PF('confirmation').show()"
+						            process="@form"/>
+					</p:contextMenu>
+					<div class="separartor_10">   </div>
+				</h:form>
+			</h:panelGroup>
+		</div>
+	</ui:define>
 </ui:composition>

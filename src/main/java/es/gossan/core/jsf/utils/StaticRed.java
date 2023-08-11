@@ -193,9 +193,6 @@ public class StaticRed {
     public static final String EDICION_FORMA_PAGO = "/user/param/editar-forma-pago";
     public static final String BUSCAR_FORMA_PAGO = "/user/param/buscar-forma-pago";
 
-    public static final String EDICION_QUERY = "/user/param/editar-query";
-    public static final String BUSCAR_QUERY = "/user/param/buscar-query";
-
     public static final String EDITAR_LOCALIDAD = "/user/param/manager-town";
     public static final String EDITAR_CODIGO_POSTAL = "/user/param/manager-postal-code";
 

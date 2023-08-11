@@ -12,12 +12,10 @@ public enum JSFOutCome {
      * la operación ha finalizado con exito.s
      */
     SUCCESS,
-
     /**
      * indica que debemos navegar al contexto de usuario registrado. Navegaciones que usan este accion: - login - index
      */
     USER,
-
     /**
      * indica que debemos navegar al contexto de administración. Navegaciones que usan este accion: - login - index
      */
@@ -27,19 +25,21 @@ public enum JSFOutCome {
      */
     HOME,
     /**
-     * devuelve el flujo a la gestión.
+     * Devuelve el flujo a la gestión.
      */
     MANAGER,
-
     /**
      * Vista de modificación
      */
     MODIFY,
-
     /**
      * Vista de Alta
      */
     CREATE,
+    /**
+     * Vuelve a la pantalla anterior
+     */
+    BACK,
     /**
      * Acceso a la pantalla de asignación de permisos del usuario.
      */
@@ -68,12 +68,10 @@ public enum JSFOutCome {
      * GEstión de Stock
      */
     MENU_CC_VI_STOCK_MANAGER,
-
     /**
      * vista de gestión de stock
      */
     VIEW_CC_VI_STOCK_MANAGER,
-
     /**
      * vista edición situación stock
      */

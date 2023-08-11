@@ -5,6 +5,7 @@ import java.io.Serializable;
 import java.io.StringReader;
 import java.io.StringWriter;
 import java.lang.reflect.Field;
+import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 import java.security.cert.CertificateException;
 import java.security.cert.X509Certificate;
@@ -709,5 +710,16 @@ public enum UtilsEnum {
         long endTime = fecha2.getTime();
         long diffTime = endTime - startTime;
         return (int) TimeUnit.DAYS.convert(diffTime, TimeUnit.MILLISECONDS);
+    }
+
+    /**
+     * Devuelve el tamaño de una cadena en UTF_8
+     * 
+     * @param value
+     *            Cadena de la que queremos obtener el tamaño
+     * @return Tamaño de la cadena en UTF_8
+     */
+    public int stringLengthUTF8(String value) {
+        return (value != null) ? value.getBytes(StandardCharsets.UTF_8).length : 0;
     }
 }

@@ -1110,11 +1110,13 @@ public final class FinalKeyPropertiesEnum {
     /**
      * QUERY BUSINESS
      */
-    public static final String BUSINESS_QUERY_VALIDAR_NOMBRE = "es.gossan.gosbilling.query.ge.business.validar.nombre";
-    public static final String BUSINESS_QUERY_VALIDAR_QUERY = "es.gossan.gosbilling.query.ge.business.validar.query";
-    public static final String BUSINESS_QUERY_VALIDAR_CAMPOS = "es.gossan.gosbilling.query.ge.business.validar.campos";
-    public static final String BUSINESS_QUERY_VALIDAR_TIPO = "es.gossan.gosbilling.query.ge.business.validar.tipo";
-    public static final String BUSINESS_QUERY_VALIDAR_ORDEN = "es.gossan.gosbilling.query.ge.business.validar.tipo";
+    public static final String MESSAGE_QUERY_FIELD_NAME = "es.gossan.gosbilling.editar.query.field.name";
+    public static final String MESSAGE_QUERY_FIELD_TXT_QUERY = "es.gossan.gosbilling.editar.query.field.txt_query";
+    public static final String MESSAGE_QUERY_FIELD_TXT_FIELD = "es.gossan.gosbilling.editar.query.field.txt_field";
+    public static final String MESSAGE_QUERY_FIELD_TXT_PARAM = "es.gossan.gosbilling.editar.query.field.txt_param";
+    public static final String MESSAGE_QUERY_FIELD_TIPO = "es.gossan.gosbilling.editar.query.field.tipo";
+    public static final String MESSAGE_QUERY_FIELD_DESCRIPCION = "es.gossan.gosbilling.editar.query.field.descripcion";
+    public static final String MESSAGE_QUERY_FIELD_TXT_PERMISO = "es.gossan.gosbilling.editar.query.field.txt_permiso";
     public static final String BUSINESS_QUERY_VALIDAR_NO_SELECT = "es.gossan.gosbilling.query.ge.business.validar.no.select";
     public static final String BUSINESS_QUERY_VALIDAR_QUERY_INCORRECTA = "es.gossan.gosbilling.query.ge.business.validar.query.incorrecta";
     public static final String BUSINESS_QUERY_VALIDAR_NO_FROM = "es.gossan.gosbilling.query.ge.business.validar.no.from";

@@ -372,4 +372,29 @@
 			<redirect/>
 		</navigation-case>
 	</navigation-rule>
+	
+	<!-- EDITAR QUERY -->
+	<navigation-rule>
+		<from-view-id>/user/param/editar-query.xhtml</from-view-id>
+		<navigation-case>
+			<from-outcome>BACK</from-outcome>
+			<to-view-id>/user/param/buscar-query.xhtml</to-view-id>
+			<redirect/>
+		</navigation-case>
+	</navigation-rule>
+	
+	<!-- BUSCAR QUERY -->
+	<navigation-rule>
+		<from-view-id>/user/param/buscar-query.xhtml</from-view-id>
+		<navigation-case>
+			<from-outcome>MODIFY</from-outcome>
+			<to-view-id>/user/param/editar-query.xhtml</to-view-id>
+			<redirect include-view-params="true">
+				<view-param>
+					<name>id</name>
+					<value>#{queryCRUDBean.selected.id}</value>
+				</view-param>
+			</redirect>
+		</navigation-case>
+	</navigation-rule>
 </faces-config>

@@ -15,8 +15,8 @@ import es.gossan.core.bean.CRUDBean;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.jsf.utils.AttributeEnum;
+import es.gossan.core.jsf.utils.JSFOutCome;
 import es.gossan.core.jsf.utils.JSFUtils;
-import es.gossan.core.jsf.utils.StaticRed;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.permisos.GosPermisosEnum;
@@ -75,10 +75,7 @@ public class QueryCRUDBean extends CRUDBean<QueryGEDTO, IQueryGEBusiness> {
 
         setCriteria(new QueryGEDTO());
         getCriteria().setTipo(new TipoQueryGEDTO());
-        // tipoQuery = new ArrayList<SelectItem>();
-        // for (TipoQueryEnum item : TipoQueryEnum.values()) {
-        // tipoQuery.add(new SelectItem(item.getValor(), item.getEtiqueta()));
-        // }
+
         try {
             tipoQuery = UtilsEnum.instance.parser2SelectItem(tipoQueryGEBusiness.findAll(null));
             if (GosPermisosEnum.tienePermiso(GosPermisosEnum.PROCEDIMIENTO_VERIFICACION)) {
@@ -96,12 +93,10 @@ public class QueryCRUDBean extends CRUDBean<QueryGEDTO, IQueryGEBusiness> {
                 }
             }
         } catch (BusinessException e) {
-            // Error de sistema
             logger.error(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null,
                     new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
         } catch (RuleException e) {
-            // Error de sistema
             logger.debug(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
         }
@@ -135,7 +130,7 @@ public class QueryCRUDBean extends CRUDBean<QueryGEDTO, IQueryGEBusiness> {
         switch (ope) {
             case SAVE:
             case UPDATE:
-                setOutcome(StaticRed.BUSCAR_QUERY + StaticRed.JSF_STATIC_REDIRECT);
+                setOutcome(JSFOutCome.BACK.name());
                 break;
             case DELETE:
                 setSelected(null);
@@ -148,8 +143,7 @@ public class QueryCRUDBean extends CRUDBean<QueryGEDTO, IQueryGEBusiness> {
 
     public String redireccionaUpdate() {
         if (getSelected() != null) {
-            return StaticRed.EDICION_QUERY + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.ID.name().toLowerCase() + "="
-                    + String.valueOf(getSelected().getId());
+            return JSFOutCome.MODIFY.name();
         }
         return null;
     }
@@ -170,11 +164,12 @@ public class QueryCRUDBean extends CRUDBean<QueryGEDTO, IQueryGEBusiness> {
     }
 
     public String volver() {
-        return StaticRed.BUSCAR_QUERY + StaticRed.JSF_STATIC_REDIRECT;
+        return JSFOutCome.BACK.name();
     }
 
     @Override
     public void fail(es.gossan.core.bean.CRUDBean.OPERATIONS ope) {
+        // No hacemos nada
     }
 
     @Override
