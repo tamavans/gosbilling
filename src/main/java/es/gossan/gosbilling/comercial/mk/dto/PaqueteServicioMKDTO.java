@@ -255,7 +255,7 @@ public class PaqueteServicioMKDTO extends BasicDTO {
      * @param bIndOpcional
      *            the bIndOpcional to set
      */
-    public void setbIndOpcional(Boolean bIndOpcional) {
+    public void setbIndOpcional(boolean bIndOpcional) {
         this.indOpcional = Boolean.TRUE.equals(bIndOpcional) ? 1 : 0;
     }
 
