@@ -4,7 +4,6 @@ import java.util.Date;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
@@ -26,9 +25,7 @@ public class CargosExtrasDevolucionDecorator extends DevolucionAbstractDecorator
 
     private static final Logger logger = Logger.getLogger(CargosExtrasDevolucionDecorator.class);
 
-    @Autowired
     private IPeriodosBIBusiness periodosBIBusiness;
-    @Autowired
     private ICargosBIBusiness cargosBIBusiness;
 
     private Long codConcepto = null;
@@ -126,5 +123,13 @@ public class CargosExtrasDevolucionDecorator extends DevolucionAbstractDecorator
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
         }
+    }
+
+    public void setPeriodosBIBusiness(IPeriodosBIBusiness periodosBIBusiness) {
+        this.periodosBIBusiness = periodosBIBusiness;
+    }
+
+    public void setCargosBIBusiness(ICargosBIBusiness cargosBIBusiness) {
+        this.cargosBIBusiness = cargosBIBusiness;
     }
 }

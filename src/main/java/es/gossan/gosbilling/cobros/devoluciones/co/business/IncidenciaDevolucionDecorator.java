@@ -4,7 +4,6 @@ import java.util.Arrays;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
@@ -31,9 +30,7 @@ public class IncidenciaDevolucionDecorator extends DevolucionAbstractDecorator {
 
     private static final Logger logger = Logger.getLogger(IncidenciaDevolucionDecorator.class);
 
-    @Autowired
     private IIntroCarteraCOBusiness introCarteraCOBusiness;
-    @Autowired
     private IIncidenciasPasosSPBusiness incidenciasPasosSPBusiness;
 
     private Long estado = null;
@@ -157,5 +154,13 @@ public class IncidenciaDevolucionDecorator extends DevolucionAbstractDecorator {
         } catch (Exception ex) {
             logger.warn(ex.getMessage(), ex);
         }
+    }
+
+    public void setIntroCarteraCOBusiness(IIntroCarteraCOBusiness introCarteraCOBusiness) {
+        this.introCarteraCOBusiness = introCarteraCOBusiness;
+    }
+
+    public void setIncidenciasPasosSPBusiness(IIncidenciasPasosSPBusiness incidenciasPasosSPBusiness) {
+        this.incidenciasPasosSPBusiness = incidenciasPasosSPBusiness;
     }
 }

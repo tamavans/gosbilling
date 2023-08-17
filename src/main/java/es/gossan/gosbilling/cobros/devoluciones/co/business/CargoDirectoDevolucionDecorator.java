@@ -2,7 +2,6 @@ package es.gossan.gosbilling.cobros.devoluciones.co.business;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
@@ -22,9 +21,7 @@ public class CargoDirectoDevolucionDecorator extends DevolucionAbstractDecorator
 
     private static final Logger logger = Logger.getLogger(CargoDirectoDevolucionDecorator.class);
 
-    @Autowired
     private ICarteraCOBusiness carteraCOBusiness;
-    @Autowired
     private IIntroCarteraCOBusiness introCarteraCOBusiness;
 
     private Double cargoPorDevolucion = null;
@@ -71,5 +68,13 @@ public class CargoDirectoDevolucionDecorator extends DevolucionAbstractDecorator
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
         }
+    }
+
+    public void setCarteraCOBusiness(ICarteraCOBusiness carteraCOBusiness) {
+        this.carteraCOBusiness = carteraCOBusiness;
+    }
+
+    public void setIntroCarteraCOBusiness(IIntroCarteraCOBusiness introCarteraCOBusiness) {
+        this.introCarteraCOBusiness = introCarteraCOBusiness;
     }
 }

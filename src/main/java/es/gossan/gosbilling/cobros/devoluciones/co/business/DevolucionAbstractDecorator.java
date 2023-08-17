@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.apache.log4j.Logger;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
@@ -24,11 +23,8 @@ public abstract class DevolucionAbstractDecorator implements IDevolucionesBancar
 
     private static final Logger logger = Logger.getLogger(DevolucionAbstractDecorator.class);
 
-    @Autowired
     protected IParamGSBusiness paramGSBusiness;
-    @Autowired
     protected IFacturaBIBusiness facturaBIBusiness;
-    @Autowired
     protected IClienteCCBusiness clienteCCBusiness;
 
     private IDevolucionesBancarias componenteDevolucion;
@@ -138,5 +134,17 @@ public abstract class DevolucionAbstractDecorator implements IDevolucionesBancar
 
     public void setComponenteDevolucion(IDevolucionesBancarias componenteDevolucion) {
         this.componenteDevolucion = componenteDevolucion;
+    }
+
+    public void setParamGSBusiness(IParamGSBusiness paramGSBusiness) {
+        this.paramGSBusiness = paramGSBusiness;
+    }
+
+    public void setFacturaBIBusiness(IFacturaBIBusiness facturaBIBusiness) {
+        this.facturaBIBusiness = facturaBIBusiness;
+    }
+
+    public void setClienteCCBusiness(IClienteCCBusiness clienteCCBusiness) {
+        this.clienteCCBusiness = clienteCCBusiness;
     }
 }

@@ -6,7 +6,6 @@ import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
@@ -34,13 +33,9 @@ public class FacturaInmediataDevolucionDecorator extends DevolucionAbstractDecor
     private static final Logger logger = Logger.getLogger(FacturaInmediataDevolucionDecorator.class);
     private static final String NUM_FACTURA = "#NUM_FACTURA#";
 
-    @Autowired
     private ISSHBusiness sshBusiness;
-    @Autowired
     private IDatosGeneralesCOBusiness datosGeneralesCOBusiness;
-    @Autowired
     private IFormaPagoCOBusiness formaPagoCOBusiness;
-    @Autowired
     private IClientesBIBusiness clientesBIBusiness;
 
     private Long codConcepto = null;
@@ -171,5 +166,21 @@ public class FacturaInmediataDevolucionDecorator extends DevolucionAbstractDecor
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
         }
+    }
+
+    public void setSshBusiness(ISSHBusiness sshBusiness) {
+        this.sshBusiness = sshBusiness;
+    }
+
+    public void setDatosGeneralesCOBusiness(IDatosGeneralesCOBusiness datosGeneralesCOBusiness) {
+        this.datosGeneralesCOBusiness = datosGeneralesCOBusiness;
+    }
+
+    public void setFormaPagoCOBusiness(IFormaPagoCOBusiness formaPagoCOBusiness) {
+        this.formaPagoCOBusiness = formaPagoCOBusiness;
+    }
+
+    public void setClientesBIBusiness(IClientesBIBusiness clientesBIBusiness) {
+        this.clientesBIBusiness = clientesBIBusiness;
     }
 }

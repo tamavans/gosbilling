@@ -13,7 +13,6 @@ import org.apache.http.HttpResponse;
 import org.apache.http.HttpStatus;
 import org.apache.http.entity.ContentType;
 import org.apache.log4j.Logger;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -49,7 +48,6 @@ public class PaymefyDevolucionDecorator extends DevolucionAbstractDecorator {
 
     private static final Logger logger = Logger.getLogger(PaymefyDevolucionDecorator.class);
 
-    @Autowired
     private IIntroCarteraCOBusiness introCarteraCOBusiness;
 
     private String urlServicio = null;
@@ -343,5 +341,9 @@ public class PaymefyDevolucionDecorator extends DevolucionAbstractDecorator {
     @Override
     protected void cargarParametros(Filters paramFilters) {
         // No hacemos nada
+    }
+
+    public void setIntroCarteraCOBusiness(IIntroCarteraCOBusiness introCarteraCOBusiness) {
+        this.introCarteraCOBusiness = introCarteraCOBusiness;
     }
 }

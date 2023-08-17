@@ -951,47 +951,93 @@
             <property name="paramGSBusiness"     ref="paramGSBusiness"/>
         </bean>
     <!--  factory  -->
-        <bean id="componenteDevoluciones" class="es.gossan.gosbilling.cobros.devoluciones.co.business.DevolucionAbstractFactory" 
-            scope="prototype" />
-        <bean id="devolucion" class="es.gossan.gosbilling.cobros.devoluciones.co.business.Devolucion" 
-            scope="prototype" >
+        <bean id="componenteDevoluciones"
+              class="es.gossan.gosbilling.cobros.devoluciones.co.business.DevolucionAbstractFactory" 
+              scope="prototype" />
+        
+        <bean id="devolucionAbstractDecorator"
+              class="es.gossan.gosbilling.cobros.devoluciones.co.business.DevolucionAbstractDecorator" 
+              scope="prototype">
+              
+            <property name="paramGSBusiness"   ref="paramGSBusiness"/>
+            <property name="facturaBIBusiness" ref="facturaBIBusiness"/>
+            <property name="clienteCCBusiness" ref="clienteCCBusiness"/>
+         </bean>
+        
+        <bean id="devolucion"
+              class="es.gossan.gosbilling.cobros.devoluciones.co.business.Devolucion" 
+              scope="prototype" >
+              
             <property name="introCarteraCOBusiness" ref="introCarteraCOBusiness"/>
-            <property name="collectionCOBusiness" ref="collectionCOBusiness"/>
-            <property name="carteraCOBusiness" ref="carteraCOBusiness"/>
+            <property name="collectionCOBusiness"   ref="collectionCOBusiness"/>
+            <property name="carteraCOBusiness"      ref="carteraCOBusiness"/>
         </bean>
-        <bean id="fixDescriptionsDevolucion" class="es.gossan.gosbilling.cobros.devoluciones.co.business.FixDescriptionsDevolucion" 
-            scope="prototype" >
+        
+        <bean id="fixDescriptionsDevolucion"
+              class="es.gossan.gosbilling.cobros.devoluciones.co.business.FixDescriptionsDevolucion" 
+              scope="prototype" >
+              
             <property name="introCarteraCOBusiness" ref="introCarteraCOBusiness"/>
         </bean>
+        
         <bean id="cargoDirectoDevolucionDecorator"
               class="es.gossan.gosbilling.cobros.devoluciones.co.business.CargoDirectoDevolucionDecorator"
               scope="prototype"
-              init-method="init">
+              init-method="init"
+              parent="devolucionAbstractDecorator">
+              
+            <property name="carteraCOBusiness"      ref="carteraCOBusiness"/>
+            <property name="introCarteraCOBusiness" ref="introCarteraCOBusiness"/>
         </bean>
+        
         <bean id="cargosExtrasDevolucionDecorator"
               class="es.gossan.gosbilling.cobros.devoluciones.co.business.CargosExtrasDevolucionDecorator"
               scope="prototype"
-              init-method="init">
+              init-method="init"
+              parent="devolucionAbstractDecorator">
+              
+            <property name="periodosBIBusiness" ref="periodosBIBusiness"/>
+            <property name="cargosBIBusiness"   ref="cargosBIBusiness"/>
         </bean>
+        
         <bean id="facturaInmediataDevolucionDecorator"
               class="es.gossan.gosbilling.cobros.devoluciones.co.business.FacturaInmediataDevolucionDecorator" 
               scope="prototype"
-              init-method="init">
+              init-method="init"
+              parent="devolucionAbstractDecorator">
+              
+            <property name="sshBusiness"              ref="sshBusiness"/>
+            <property name="datosGeneralesCOBusiness" ref="datosGeneralesCOBusiness"/>
+            <property name="formaPagoCOBusiness"      ref="formaPagoCOBusiness"/>
+            <property name="clientesBIBusiness"       ref="clientesBIBusiness"/>
         </bean>
+        
         <bean id="incidenciaDevolucionDecorator"
               class="es.gossan.gosbilling.cobros.devoluciones.co.business.IncidenciaDevolucionDecorator" 
               scope="prototype"
-              init-method="init">
+              init-method="init"
+              parent="devolucionAbstractDecorator">
+              
+            <property name="introCarteraCOBusiness"     ref="introCarteraCOBusiness"/>
+            <property name="incidenciasPasosSPBusiness" ref="incidenciasPasosSPBusiness"/>
         </bean>
+        
         <bean id="paymefyDevolucionDecorator"
               class="es.gossan.gosbilling.cobros.devoluciones.co.business.PaymefyDevolucionDecorator" 
               scope="prototype"
-              init-method="init">
+              init-method="init"
+              parent="devolucionAbstractDecorator">
+              
+            <property name="introCarteraCOBusiness" ref="introCarteraCOBusiness"/>
         </bean>
+        
         <bean id="mqDevolucionDecorator"
               class="es.gossan.gosbilling.cobros.devoluciones.co.business.MqDevolucionDecorator" 
               scope="prototype"
-              init-method="init">
+              init-method="init"
+              parent="devolucionAbstractDecorator">
+              
+            <property name="messageMQBusiness" ref="messageMQBusiness"/>
         </bean>
     <!-- FIN DEV BANC -->
     

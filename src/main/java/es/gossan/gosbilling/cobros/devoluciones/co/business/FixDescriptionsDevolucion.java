@@ -72,4 +72,8 @@ public class FixDescriptionsDevolucion implements IDevolucionesBancarias {
         return error;
     }
 
+    public void setIntroCarteraCOBusiness(IIntroCarteraCOBusiness introCarteraCOBusiness) {
+        this.introCarteraCOBusiness = introCarteraCOBusiness;
+    }
+
 }

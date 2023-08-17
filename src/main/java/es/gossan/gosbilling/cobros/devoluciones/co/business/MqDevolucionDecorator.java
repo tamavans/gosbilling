@@ -3,7 +3,6 @@ package es.gossan.gosbilling.cobros.devoluciones.co.business;
 import java.io.IOException;
 
 import org.apache.log4j.Logger;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -24,7 +23,6 @@ public class MqDevolucionDecorator extends DevolucionAbstractDecorator {
 
     private static final Logger logger = Logger.getLogger(MqDevolucionDecorator.class);
 
-    @Autowired
     private IMessageMQBusiness messageMQBusiness;
 
     ObjectMapper mapper;
@@ -57,5 +55,9 @@ public class MqDevolucionDecorator extends DevolucionAbstractDecorator {
     @Override
     protected void cargarParametros(Filters paramFilters) {
         // No existen parámetros a caggar
+    }
+
+    public void setMessageMQBusiness(IMessageMQBusiness messageMQBusiness) {
+        this.messageMQBusiness = messageMQBusiness;
     }
 }
