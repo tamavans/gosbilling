@@ -1,0 +1,81 @@
+<ui:composition template="../../layout/template-view.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:sec="http://www.springframework.org/security/tags">
+                
+	<ui:define name="centro">
+
+		<link rel="stylesheet"
+		      href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/css/bootstrap.min.css"
+		      integrity="sha384-1q8mTJOASx8j1Au+a5WDVnPi2lkFfwwEAa8hDDdjZlpLegxhjVME1fgjWPGmkzs7"
+		      crossorigin="anonymous"/>
+				
+		<script src="js/iban/visor-devoluciones-sepa-bean.js"/>
+		<script src="js/iban/iban.js"/>
+		
+		<div class="contenido_principal">
+			<h2 style="font-size:19.5px; letter-spacing: 1px; font-weight: bold;">
+				#{msg['es.gossan.gosbilling.visor.devoluciones.sepa.titulo']}
+			</h2>
+			<h:panelGroup layout="block" style="width:100%; clear:both;">
+				<div class="panel panel-default">
+					<div class="panel-heading">
+						<strong>#{msg['es.gossan.gosbilling.visor.devoluciones.sepa.seleccione.remesa']}</strong>
+					</div>
+					<div class="panel-body">
+						<input type="file"
+						       id="files"/>
+					</div>
+				</div>
+				<p>
+					<strong>#{msg['es.gossan.gosbilling.visor.devoluciones.sepa.leidos']}: </strong>
+					<span id="procesados"/>
+				</p>
+				<div class="panel panel-default">
+					<div class="panel-heading">
+						<strong>#{msg['es.gossan.gosbilling.visor.devoluciones.sepa.resumen']}</strong>
+					</div>
+					<div class="panel-body">
+						<p>
+							<strong><strong>#{msg['es.gossan.gosbilling.visor.devoluciones.sepa.empresa']}</strong>:</strong>
+							<span id="nmEmpresa"/>
+						</p>
+						<p>
+							<strong><strong>#{msg['es.gossan.gosbilling.visor.devoluciones.sepa.importe']}</strong>:</strong>
+							<span id="impTotal"/>€</p>
+						<p>
+							<strong>#{msg['es.gossan.gosbilling.visor.devoluciones.sepa.fecha']}:</strong>
+							<span id="fecha"/>
+						</p>
+					</div>
+				</div>
+				<div class="panel panel-default">
+					<div class="panel-heading">
+						<strong>#{msg['es.gossan.gosbilling.visor.devoluciones.sepa.detalle.clientes']}</strong>
+					</div>
+					<table class="table">
+						<thead>
+							<th>#{msg['es.gossan.gosbilling.visor.devoluciones.sepa.referencia']}</th>
+							<th>#{msg['es.gossan.gosbilling.visor.devoluciones.sepa.nombre']}</th>
+							<th>#{msg['es.gossan.gosbilling.visor.devoluciones.sepa.observaciones']}</th>
+							<th>#{msg['es.gossan.gosbilling.visor.devoluciones.sepa.importe']}</th>
+							<th>#{msg['es.gossan.gosbilling.visor.devoluciones.sepa.cuenta']}</th>
+							<th>#{msg['es.gossan.gosbilling.visor.devoluciones.sepa.codigo']}</th>
+							<th>#{msg['es.gossan.gosbilling.visor.devoluciones.sepa.estado']}</th>
+							<th>#{msg['es.gossan.gosbilling.visor.devoluciones.sepa.motivo']}</th>
+						</thead>
+						<tbody id="tbody"></tbody>
+					</table>
+				</div>
+			</h:panelGroup>
+		</div>
+
+	    <script type="text/javascript">
+	    	document.getElementById('files').addEventListener('change', handleFileSelect, false);
+	    </script>
+
+	</ui:define>
+</ui:composition>

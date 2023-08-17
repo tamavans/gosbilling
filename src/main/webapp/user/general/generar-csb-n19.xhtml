@@ -65,7 +65,7 @@
         <h:form rendered="#{generarCSBBean.mostrarFicheros}">
             
             <div style="display: block; clear: both;">
-                <a href="#{request.contextPath}/visor-sepa.html" target="_blank">${msg['es.gossan.menu.general.viso.sepa']}</a>
+                <a href="#{request.contextPath}/user/general/visor-remesas-sepa.xhtml" target="_blank">${msg['es.gossan.menu.general.viso.sepa']}</a>
             </div>
 
             <p:dataTable var="item" value="#{generarCSBBean.ficheros}" styleClass="separartor_10" paginator="true" rows="5"

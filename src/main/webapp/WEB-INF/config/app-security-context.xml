@@ -240,6 +240,9 @@
         <sec:intercept-url pattern="/user/general/recepcion-csb.xhtml"						access="hasRole('PROCESOS_SISTEMA')" />
         <sec:intercept-url pattern="/user/general/proceso-verificacion.xhtml"				access="hasRole('PROCESO_VERIFICACION')" />
         <sec:intercept-url pattern="/user/general/enviar-facturas-electronicas.xhtml"		access="hasRole('ENVIAR_FACTURAS_ELECTRONICAS')" />
+        
+        <sec:intercept-url pattern="/user/general/visor-remesas-sepa.xhtml"			access="isAuthenticated() and hasRole('ACCESO')" />
+        <sec:intercept-url pattern="/user/general/visor-devoluciones-sepa.xhtml"	access="isAuthenticated() and hasRole('ACCESO')" />
                 
         <sec:intercept-url pattern="/user/param/gs-param.xhtml"                     access="hasRole('PARAMETROS_SISTEMA')" />
         <sec:intercept-url pattern="/user/**"                                       access="isAuthenticated() and hasRole('ACCESO')" />

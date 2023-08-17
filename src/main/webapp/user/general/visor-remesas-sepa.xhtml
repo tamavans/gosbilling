@@ -1,0 +1,92 @@
+<ui:composition template="../../layout/template-view.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:sec="http://www.springframework.org/security/tags">
+                
+	<ui:define name="centro">
+
+		<link rel="stylesheet"
+		      href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/css/bootstrap.min.css"
+		      integrity="sha384-1q8mTJOASx8j1Au+a5WDVnPi2lkFfwwEAa8hDDdjZlpLegxhjVME1fgjWPGmkzs7"
+		      crossorigin="anonymous"/>
+				
+		<script src="js/iban/visor-remesas-sepa-bean.js"/>
+		<script src="js/iban/iban.js"/>
+		
+		<div class="contenido_principal">
+			<h2 style="font-size:19.5px; letter-spacing: 1px; font-weight: bold;">
+				#{msg['es.gossan.gosbilling.visor.remesas.sepa.titulo']}
+			</h2>
+			<h:panelGroup layout="block" style="width:100%; clear:both;">
+				<div class="panel panel-default">
+					<div class="panel-heading">
+						<strong>#{msg['es.gossan.gosbilling.visor.remesas.sepa.seleccione.remesa']}</strong>
+					</div>
+					<div class="panel-body">
+						<input type="file"
+							   id="files"/>
+					</div>
+				</div>
+				<p>
+					<strong>#{msg['es.gossan.gosbilling.visor.remesas.sepa.leidos']}: </strong>
+					<span id="procesados"/>
+				</p>
+				<div class="panel panel-default">
+					<div class="panel-heading">
+						<strong>#{msg['es.gossan.gosbilling.visor.remesas.sepa.resumen']}</strong>
+					</div>
+				</div>
+				<div class="well well-lg">
+					<p>
+						<strong>#{msg['es.gossan.gosbilling.visor.remesas.sepa.presentador']}:</strong>
+						<span id="nmpresentador"/> - <span id="idpresentador"/>
+					</p>
+					<p>
+						<strong>#{msg['es.gossan.gosbilling.visor.remesas.sepa.remesa']}:</strong>
+						<span id="idRemesa"/>
+					</p>
+					<p>
+						<strong>#{msg['es.gossan.gosbilling.visor.remesas.sepa.fecha.creacion']}:</strong>
+						<span id="fechCre"/>
+					</p>
+					<p>
+						<strong>#{msg['es.gossan.gosbilling.visor.remesas.sepa.fecha.cobro']}:</strong>
+						<span id="fechCob"/>
+					</p>
+					<p>
+						<strong>#{msg['es.gossan.gosbilling.visor.remesas.sepa.importe']}:</strong>
+						<span id="impTotal"/>€</p>
+					<p>
+						<strong>#{msg['es.gossan.gosbilling.visor.remesas.sepa.operaciones']}:</strong>
+						<span id="numOperaciones"/>
+					</p>
+				</div>
+				<div class="panel panel-default">
+					<div class="panel-heading">
+						<strong>#{msg['es.gossan.gosbilling.visor.remesas.sepa.detalle.clientes']}</strong>
+					</div>
+					<table class="table">
+						<thead>
+							<th>#{msg['es.gossan.gosbilling.visor.remesas.sepa.numero.registro']}</th>
+							<th>#{msg['es.gossan.gosbilling.visor.remesas.sepa.nombre']}</th>
+							<th>#{msg['es.gossan.gosbilling.visor.remesas.sepa.observaciones']}</th>
+							<th>#{msg['es.gossan.gosbilling.visor.remesas.sepa.importe']}</th>
+							<th>#{msg['es.gossan.gosbilling.visor.remesas.sepa.cuenta']}</th>
+							<th>#{msg['es.gossan.gosbilling.visor.remesas.sepa.secuencia']}</th>
+							<th>#{msg['es.gossan.gosbilling.visor.remesas.sepa.tipo']}</th>
+						</thead>
+						<tbody id="tbody"/>
+					</table>
+				</div>
+			</h:panelGroup>
+		</div>
+
+	    <script type="text/javascript">
+			document.getElementById('files').addEventListener('change', handleFileSelect, false);
+	    </script>
+
+	</ui:define>
+</ui:composition>

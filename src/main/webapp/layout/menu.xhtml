@@ -460,11 +460,11 @@
 				</p:submenu>
 				<p:menuitem value="${msg['es.gossan.menu.general.viso.sepa']}"
 				            target="_blank"
-				            url="/visor-sepa.html"
+				            url="/user/general/visor-remesas-sepa.xhtml"
 				            rendered="#{sec:areAnyGranted('PROCESOS_SISTEMA')}"/>
 				<p:menuitem value="${msg['es.gossan.menu.general.viso.dev.sepa']}"
 				            target="_blank"
-				            url="/visor-devoluciones.html"
+				            url="/user/general/visor-devoluciones-sepa.xhtml"
 				            rendered="#{sec:areAnyGranted('PROCESOS_SISTEMA')}"/>
 				<p:menuitem value="Temas"
 				            action="/admin/manager-themes?faces-redirect=true"
@@ -928,11 +928,11 @@
 					</p:submenu>
 					<p:menuitem value="${msg['es.gossan.menu.general.viso.sepa']}"
 					            target="_blank"
-					            url="/visor-sepa.html"
+					            url="/user/general/visor-remesas-sepa.xhtml"
 					            rendered="#{sec:areAnyGranted('PROCESOS_SISTEMA')}"/>
 					<p:menuitem value="${msg['es.gossan.menu.general.viso.dev.sepa']}"
 					            target="_blank"
-					            url="/visor-devoluciones.html"
+					            url="/user/general/visor-devoluciones-sepa.xhtml"
 					            rendered="#{sec:areAnyGranted('PROCESOS_SISTEMA')}"/>
 					<p:menuitem value="Temas"
 					            action="/admin/manager-themes?faces-redirect=true"
