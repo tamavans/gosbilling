@@ -8,7 +8,6 @@ import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
@@ -71,31 +70,18 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
 
     private static final Logger logger = Logger.getLogger(CollectionCOBusiness.class);
 
-    @Autowired
     private IClienteCCBusiness clienteCCBusiness;
-    @Autowired
     private ICarteraCOBusiness carteraCOBusiness;
-    @Autowired
     private ICanceladoCOBusiness canceladoCOBusiness;
-    @Autowired
     private IIntroCarteraCOBusiness introCarteraCOBusiness;
-    @Autowired
     private IIncidenciasPasosSPBusiness incidenciasPasosSPBusiness;
-    @Autowired
     private IClienteBloqueoCCBusiness clienteBloqueoCCBusiness;
-    @Autowired
     private ILogCCBusiness logCCBusiness;
-    @Autowired
     private ICabecerasCajaCOBusiness cabecerasCajaCOBusiness;
-    @Autowired
     private IOperacionesCajaCOBusiness operacionesCajaCOBusiness;
-    @Autowired
     private IParamGSBusiness paramGSBusiness;
-    @Autowired
     private IPaymefyBusiness paymefyBusiness;
-    @Autowired
     private IMessageMQBusiness messageMQBusiness;
-    @Autowired
     private IComunicacionesBusiness comunicacionesBusiness;
 
     public void init() {
@@ -1525,4 +1511,57 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
         }
     }
+
+    public void setIntroCarteraCOBusiness(IIntroCarteraCOBusiness introCarteraCOBusiness) {
+        this.introCarteraCOBusiness = introCarteraCOBusiness;
+    }
+
+    public void setIncidenciasPasosSPBusiness(IIncidenciasPasosSPBusiness incidenciasPasosSPBusiness) {
+        this.incidenciasPasosSPBusiness = incidenciasPasosSPBusiness;
+    }
+
+    public void setClienteCCBusiness(IClienteCCBusiness clienteCCBusiness) {
+        this.clienteCCBusiness = clienteCCBusiness;
+    }
+
+    public void setCarteraCOBusiness(ICarteraCOBusiness carteraCOBusiness) {
+        this.carteraCOBusiness = carteraCOBusiness;
+    }
+
+    public void setCanceladoCOBusiness(ICanceladoCOBusiness canceladoCOBusiness) {
+        this.canceladoCOBusiness = canceladoCOBusiness;
+    }
+
+    public void setClienteBloqueoCCBusiness(IClienteBloqueoCCBusiness clienteBloqueoCCBusiness) {
+        this.clienteBloqueoCCBusiness = clienteBloqueoCCBusiness;
+    }
+
+    public void setLogCCBusiness(ILogCCBusiness logCCBusiness) {
+        this.logCCBusiness = logCCBusiness;
+    }
+
+    public void setCabecerasCajaCOBusiness(ICabecerasCajaCOBusiness cabecerasCajaCOBusiness) {
+        this.cabecerasCajaCOBusiness = cabecerasCajaCOBusiness;
+    }
+
+    public void setOperacionesCajaCOBusiness(IOperacionesCajaCOBusiness operacionesCajaCOBusiness) {
+        this.operacionesCajaCOBusiness = operacionesCajaCOBusiness;
+    }
+
+    public final void setParamGSBusiness(IParamGSBusiness paramGSBusiness) {
+        this.paramGSBusiness = paramGSBusiness;
+    }
+
+    public void setPaymefyBusiness(IPaymefyBusiness paymefyBusiness) {
+        this.paymefyBusiness = paymefyBusiness;
+    }
+
+    public void setMessageMQBusiness(IMessageMQBusiness messageMQBusiness) {
+        this.messageMQBusiness = messageMQBusiness;
+    }
+
+    public void setComunicacionesBusiness(IComunicacionesBusiness comunicacionesBusiness) {
+        this.comunicacionesBusiness = comunicacionesBusiness;
+    }
+
 }
