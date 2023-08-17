@@ -797,22 +797,15 @@
         <property name="incidenciasFirmasSPBusiness"        ref="incidenciasFirmasSPBusiness" />
         <property name="pdaRertornoSPBusiness"              ref="pdaRertornoSPBusiness" />
         <property name="introCarteraCOBusiness"             ref="introCarteraCOBusiness" />
-        
         <property name="luceneIncidenceBusiness"            ref="luceneIncidenceBusiness" />
+        <property name="logCCBusiness"                      ref="logCCBusiness" />
     </bean>
     
     <bean id="incidenciasAsignacionesSPBusiness" class="es.gossan.gosbilling.incidencias.sp.business.IncidenciasAsignacionesSPBusiness" 
              scope="prototype" init-method="init"> 
         <property name="dao" ref="incidenciasAsignacionesSPDAO" />
     </bean>
-    <!-- 
-    <bean id="operacionesQEBusiness" class="es.gossan.gosbilling.operaciones.qe.business.OperacionesQEBusiness" 
-             scope="prototype" init-method="init"> 
-        <property name="dao" ref="operacionesQEDAO" />
-    </bean>
-     -->
     
-     
     <bean id="periodosBIBusiness" class="es.gossan.gosbilling.facturas.bi.business.PeriodosBIBusiness" 
              scope="prototype" init-method="init"> 
         <property name="dao"                ref="periodosBIDAO" />

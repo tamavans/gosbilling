@@ -589,4 +589,15 @@ public final class Constantes {
         public static final String GETPDF = "GetPDF";
         public static final String FILEPDF = "FilePDF";
     }
+
+    public static class BusinessExceptionCause {
+
+        private BusinessExceptionCause() {
+
+        }
+
+        public static final String PARAMETROS_INCORRECTOS = "Parámetros incorrectos";
+        public static final String FALTAN_PARAMETROS = "Faltan Parámetros";
+        public static final String FALTA_PARAMETRO_X = "Falta Parámetro %s";
+    }
 }

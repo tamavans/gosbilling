@@ -1,5 +1,6 @@
 package es.gossan.gosbilling.incidencias.sp.dto;
 
+import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 
@@ -828,4 +829,78 @@ public class IncidenciasPasosSPDTO extends BasicDTO {
         this.filterNotStatus = filterNotStatus;
     }
 
+    public String toString() {
+        StringBuilder sbuild = new StringBuilder();
+        SimpleDateFormat sdf = new SimpleDateFormat(UtilsEnum.instance.DATE_FORMAT);
+
+        if (incidencia != null && incidencia.getId() != null) {
+            sbuild.append("#incidencia:" + incidencia.getId());
+        }
+
+        if (codSeq != null) {
+            sbuild.append("#codSeq:" + codSeq);
+        }
+
+        if (estado != null && estado.getId() != null) {
+            sbuild.append("#estado.id:" + estado.getId());
+        }
+
+        if (fecIntroduccion != null) {
+            sbuild.append("#fecIntroduccion" + sdf.format(fecIntroduccion));
+        }
+
+        if (asignaciones != null && !asignaciones.isEmpty()) {
+            sbuild.append("#asignaciones:");
+
+            for (AsignacionesSPDTO asignacionLoop : asignaciones) {
+                sbuild.append(asignacionLoop.getId());
+            }
+        }
+
+        if (trabajo != null && trabajo.getId() != null) {
+            sbuild.append("#trabajo.id:" + trabajo.getId());
+        }
+
+        if (prioridad != null && prioridad.getId() != null) {
+            sbuild.append("#prioridad.id:" + prioridad.getId());
+        }
+
+        if (tipo != null && tipo.getId() != null) {
+            sbuild.append("#tipo.id:" + tipo.getId());
+        }
+
+        if (fecCita != null) {
+            sbuild.append("#fecCita:" + fecCita);
+        }
+
+        if (horaCita != null) {
+            sbuild.append("#horaCita:" + horaCita);
+        }
+
+        if (txtDurcita != null) {
+            sbuild.append("txtDurcita:" + txtDurcita);
+        }
+
+        if (txtFinCita != null) {
+            sbuild.append("#txtFinCita:" + txtFinCita);
+        }
+
+        if (txtInicioCita != null) {
+            sbuild.append("#txtInicioCita:" + txtInicioCita);
+        }
+
+        if (resultadoFinal != null && resultadoFinal.getId() != null) {
+            sbuild.append("#resultadoFinal.id:" + resultadoFinal.getId());
+        }
+
+        if (txtAccion != null) {
+            sbuild.append("#txtAccion:" + txtAccion);
+        }
+
+        if (txtDescripcion != null) {
+            sbuild.append("#txtDescripcion:" + txtDescripcion);
+        }
+
+        return sbuild.toString();
+    }
 }

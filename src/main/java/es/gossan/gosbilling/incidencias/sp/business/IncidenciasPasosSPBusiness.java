@@ -3,7 +3,7 @@ package es.gossan.gosbilling.incidencias.sp.business;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
-import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -50,6 +50,9 @@ import es.gossan.gosbilling.incidencias.sp.dto.IncidenciasSPDTO;
 import es.gossan.gosbilling.incidencias.sp.dto.PDARertornoSPDTO;
 import es.gossan.gosbilling.incidencias.sp.dto.SubIncidenciaSPDTO;
 import es.gossan.gosbilling.incidencias.sp.mapper.IncidenciasPasosSPMapper;
+import es.gossan.gosbilling.log.cc.business.ILogCCBusiness;
+import es.gossan.gosbilling.log.cc.business.LogCCBusiness;
+import es.gossan.gosbilling.log.cc.dto.LogCCDTO;
 import es.gossan.gosbilling.lucene.business.IndexLuceneIncidenceBusiness;
 import es.gossan.gosbilling.param.cc.business.Constantes;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
@@ -103,11 +106,12 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
     private IIncidenciasFirmasSPBusiness incidenciasFirmasSPBusiness;
     private IPDARertornoSPBusiness pdaRertornoSPBusiness;
     private IIntroCarteraCOBusiness introCarteraCOBusiness;
-
     private IndexLuceneIncidenceBusiness luceneIncidenceBusiness;
+    private ILogCCBusiness logCCBusiness;
 
     @Override
     public void init() {
+        // No hacemos nada
     }
 
     @Override
@@ -210,6 +214,11 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
         }
 
         luceneIncidenceBusiness.createDocument(created);
+
+        LogCCDTO log = LogCCBusiness.getIncidenciasPasosASLogCCBusiness(created);
+        log.setClase(this.getClass());
+        log.setTxtOperacion(LogCCBusiness.OPERACION.CREAR.name());
+        logCCBusiness.create(log);
     }
 
     @Override
@@ -275,10 +284,10 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
         }
 
         if (notif != null || !StringUtils.isBlank(parteTrabajo)) {
-            String SEP = ": ";
-            SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+            String sep = ": ";
+            SimpleDateFormat sdf = new SimpleDateFormat(UtilsEnum.instance.DATE_FORMAT);
             MailDTO mdto = new MailDTO();
-            Map<String, String> map = new HashMap<String, String>();
+            Map<String, String> map = new HashMap<>();
 
             if (dto.getTipo() != null && dto.getTipo().getId() != null && StringUtils.isBlank(dto.getTipo().getName())) {
                 dto.setTipo(tiposSPBusiness.findById(dto.getTipo()));
@@ -289,10 +298,10 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
             } else {
                 param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.ENVIO_EMAIL_INCIDENCIA_ASUNTO_TIPO);
                 if (param == null || StringUtils.isBlank(param.getValor()) || dto.getTipo() == null || StringUtils.isBlank(dto.getTipo().getName())) {
-                    mdto.setSubject(preSubject + UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_INCIDENCIA_NUM) + SEP
+                    mdto.setSubject(preSubject + UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_INCIDENCIA_NUM) + sep
                             + String.valueOf(dto.getIncidencia().getId()));
                 } else {
-                    mdto.setSubject(preSubject + dto.getTipo().getName() + SEP + String.valueOf(dto.getIncidencia().getId()));
+                    mdto.setSubject(preSubject + dto.getTipo().getName() + sep + String.valueOf(dto.getIncidencia().getId()));
                 }
 
             }
@@ -308,11 +317,10 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
                 }
             }
 
-            mdto.setMails(new ArrayList<String>());
+            mdto.setMails(new ArrayList<>());
             if (notif != null && notif.getIndCliente() != null && notif.getIndCliente().intValue() == 1) {
                 if (!StringUtils.isBlank(dto.getIncidencia().getCliente().getTxtEmail())) {
-                    String mails = StringUtils.replace(dto.getIncidencia().getCliente().getTxtEmail(), ",", ";");
-                    for (String m : StringUtils.split(mails, ";"))
+                    for (String m : UtilsEnum.instance.tokenizer(dto.getIncidencia().getCliente().getTxtEmail()))
                         if (!StringUtils.isBlank(m))
                             mdto.getMails().add(StringUtils.trim(m));
                 }
@@ -321,7 +329,7 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
                 if (dto.getAsignaciones() != null && !dto.getAsignaciones().isEmpty()) {
                     for (AsignacionesSPDTO item : dto.getAsignaciones()) {
                         if (!StringUtils.isBlank(item.getEmail())) {
-                            for (String m : StringUtils.split(StringUtils.replace(item.getEmail(), ",", ";"), ";")) {
+                            for (String m : UtilsEnum.instance.tokenizer(item.getEmail())) {
                                 if (emv.validarMail(m)) {
                                     mdto.getMails().add(m);
                                 }
@@ -338,7 +346,7 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
                     if (mdto.getBccmails() == null)
                         mdto.setBccmails(new ArrayList<>());
 
-                    for (String m : StringUtils.split(StringUtils.replace(param.getValor(), ",", ";"), ";")) {
+                    for (String m : UtilsEnum.instance.tokenizer(param.getValor())) {
                         if (emv.validarMail(m)) {
                             mdto.getBccmails().add(m);
                         }
@@ -352,7 +360,7 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
                 map.put(Constantes.Mail.Body.Incidencias.SOLO_INCIDENCIA, String.valueOf(dto.getIncidencia().getId()));
 
                 map.put(Constantes.Mail.Body.Incidencias.CLIENTE,
-                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_INCIDENCIA_CLIENTE) + SEP
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_INCIDENCIA_CLIENTE) + sep
                                 + String.valueOf(dto.getIncidencia().getCliente().getId()));
                 map.put(Constantes.Mail.Body.Incidencias.SOLO_CLIENTE, String.valueOf(dto.getIncidencia().getCliente().getId()));
 
@@ -360,13 +368,13 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
 
                 if (dto.getIncidencia().getAbonado() != null && !StringUtils.isBlank(dto.getIncidencia().getAbonado().getTxtTerminal())) {
                     map.put(Constantes.Mail.Body.Incidencias.ABONADO,
-                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_INCIDENCIA_ABONADO) + SEP
+                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_INCIDENCIA_ABONADO) + sep
                                     + dto.getIncidencia().getAbonado().getTxtTerminal());
                 }
 
                 if (dto.getIncidencia().getAbonado() != null && dto.getIncidencia().getAbonado().getDireccion() != null) {
                     map.put(Constantes.Mail.Body.Incidencias.DIRECCION,
-                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_INCIDENCIA_DIRECCION) + SEP
+                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_INCIDENCIA_DIRECCION) + sep
                                     + (new DireccionCCConverter()).getAsString(null, null, dto.getIncidencia().getAbonado().getDireccion()));
                 }
 
@@ -377,7 +385,7 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
                     }
 
                     map.put(Constantes.Mail.Body.Incidencias.ESTADO,
-                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_INCIDENCIA_ESTADO) + SEP
+                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_INCIDENCIA_ESTADO) + sep
                                     + dto.getEstado().getName());
                 }
 
@@ -388,7 +396,7 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
                     }
 
                     map.put(Constantes.Mail.Body.Incidencias.TRABAJO,
-                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_INCIDENCIA_TRABAJO) + SEP
+                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_INCIDENCIA_TRABAJO) + sep
                                     + dto.getTrabajo().getName());
                 }
 
@@ -399,13 +407,13 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
                     }
 
                     map.put(Constantes.Mail.Body.Incidencias.PRIORIDAD,
-                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_INCIDENCIA_PRIORIDAD) + SEP
+                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_INCIDENCIA_PRIORIDAD) + sep
                                     + dto.getPrioridad().getName());
                 }
 
                 if (dto.getTipo() != null && !StringUtils.isBlank(dto.getTipo().getName())) {
                     map.put(Constantes.Mail.Body.Incidencias.RAZON,
-                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_INCIDENCIA_RAZON) + SEP + dto.getTipo().getName());
+                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_INCIDENCIA_RAZON) + sep + dto.getTipo().getName());
                 }
 
                 if (dto.getFecCita() != null) {
@@ -415,20 +423,20 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
                         hora = aux.substring(0, 2) + ":" + aux.substring(2, 4) + ":" + aux.substring(4);
                     }
                     map.put(Constantes.Mail.Body.Incidencias.CITA,
-                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_INCIDENCIA_CITA) + SEP + sdf.format(dto.getFecCita())
+                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_INCIDENCIA_CITA) + sep + sdf.format(dto.getFecCita())
                                     + " " + hora);
                 }
 
                 if (!StringUtils.isBlank(dto.getTxtDescripcion())) {
                     map.put(Constantes.Mail.Body.Incidencias.DESCRIPCION,
-                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_INCIDENCIA_DESCRIPCION) + SEP
+                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_INCIDENCIA_DESCRIPCION) + sep
                                     + dto.getTxtDescripcion());
                     map.put(Constantes.Mail.Body.Incidencias.SOLO_DESCRIPCION, dto.getTxtDescripcion());
                 }
 
                 if (!StringUtils.isBlank(dto.getTxtAccion())) {
                     map.put(Constantes.Mail.Body.Incidencias.ACCION_CORRECTIVA,
-                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_INCIDENCIA_ACCION_CORRECTIVA) + SEP
+                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_INCIDENCIA_ACCION_CORRECTIVA) + sep
                                     + dto.getTxtAccion());
                 }
 
@@ -447,7 +455,7 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
 
                 AttachementDTO attach = null;
                 attach = new AttachementDTO();
-                attach.setName("I" + String.valueOf(dto.getIncidencia().getId()) + ".pdf");
+                attach.setName("I" + dto.getIncidencia().getId() + ".pdf");
                 ByteArrayInputStream bais = null;
 
                 if (notif != null) {
@@ -477,9 +485,9 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
                 }
                 try {
                     if (attach.getStream() != null) {
-                        clienteMailBusiness.sendMail(mdto, map, new AttachementDTO[] { attach });
+                        clienteMailBusiness.sendMail(mdto, map, attach);
                     } else {
-                        clienteMailBusiness.sendMail(mdto, map, new AttachementDTO[] {});
+                        clienteMailBusiness.sendMail(mdto, map);
                     }
 
                     if (!StringUtils.isBlank(envioServiceTonic)) {
@@ -489,9 +497,9 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
                         if (bais != null) {
                             bais.reset();
                             attach.setStream(bais);
-                            clienteMailBusiness.sendMail(mdto, map, new AttachementDTO[] { attach });
+                            clienteMailBusiness.sendMail(mdto, map, attach);
                         } else {
-                            clienteMailBusiness.sendMail(mdto, map, new AttachementDTO[] {});
+                            clienteMailBusiness.sendMail(mdto, map);
                         }
                     }
                 } catch (MailBusinessException mbe) {
@@ -510,8 +518,8 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
             dto.setFichero(informe);
             dto = informesREBusiness.findById(dto);
 
-            repoDto.setFieldItem(ReportingParserFacade.instance
-                    .getParser(new ByteArrayInputStream(dto.getInforme().getBytes(Charset.forName("UTF-8")))).parserData());
+            repoDto.setFieldItem(ReportingParserFacade.instance.getParser(new ByteArrayInputStream(dto.getInforme().getBytes(StandardCharsets.UTF_8)))
+                    .parserData());
             if (repoDto.getFieldItem() != null && !repoDto.getFieldItem().isEmpty()) {
                 InformesREDTO infoFiltro = new InformesREDTO();
                 InformesREDTO infovalue = null;
@@ -521,18 +529,19 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
                     }
 
                     if (item.isSubreport()) {
-                        logger.info("###> CARGANDO SUBINFORME " + String.valueOf(item.getValue()));
+                        logger.info("###> CARGANDO SUBINFORME " + item.getValue());
                         infoFiltro.setFichero(item.getValue());
                         infovalue = informesREBusiness.findById(infoFiltro);
                         if (infovalue == null || infovalue.getInforme() == null) {
                             logger.info("###> NO EXISTE");
+                        } else {
+                            item.setIs(new ByteArrayInputStream(infovalue.getInforme().getBytes(StandardCharsets.UTF_8)));
                         }
-                        item.setIs(new ByteArrayInputStream(infovalue.getInforme().getBytes(Charset.forName("UTF-8"))));
                     }
                 }
             }
             repoDto.setName(dto.getFichero());
-            repoDto.setIstream(new ByteArrayInputStream(dto.getInforme().getBytes(Charset.forName("UTF-8"))));
+            repoDto.setIstream(new ByteArrayInputStream(dto.getInforme().getBytes(StandardCharsets.UTF_8)));
             repoDto.setTipo(TipoReportingEnum.PDF);
             return reportingBusiness.generarInforme(repoDto);
 
@@ -576,11 +585,9 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
     protected void afterModify(IncidenciasPasosSPDTO dto) throws RuleException, BusinessException {
         super.afterModify(dto);
 
-        if (Boolean.TRUE.equals(dto.getModificado())) {
-            if (dto.getAsignaciones() != null && !dto.getAsignaciones().isEmpty()) {
-                for (AsignacionesSPDTO asig : dto.getAsignaciones()) {
-                    incidenciasAsignacionesSPBusiness.create(new IncidenciasAsignacionesSPDTO(dto, asig));
-                }
+        if (Boolean.TRUE.equals(dto.getModificado()) && dto.getAsignaciones() != null && !dto.getAsignaciones().isEmpty()) {
+            for (AsignacionesSPDTO asig : dto.getAsignaciones()) {
+                incidenciasAsignacionesSPBusiness.create(new IncidenciasAsignacionesSPDTO(dto, asig));
             }
         }
 
@@ -626,7 +633,7 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
 
         if (dto.getSubIncidencias() != null && !dto.getSubIncidencias().isEmpty()) {
             List<SubIncidenciaSPDTO> silist = subIncidenciaSPBusiness.find(new SubIncidenciaSPDTO(dto.getIncidencia().getId(), null));
-            Map<Long, SubIncidenciaSPDTO> map = new HashMap<Long, SubIncidenciaSPDTO>();
+            Map<Long, SubIncidenciaSPDTO> map = new HashMap<>();
             if (silist != null) {
                 for (SubIncidenciaSPDTO item : silist) {
                     map.put(item.getCodSubIncidencia(), item);
@@ -657,6 +664,11 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
         }
 
         luceneIncidenceBusiness.updateDocument(dto);
+
+        LogCCDTO log = LogCCBusiness.getIncidenciasPasosASLogCCBusiness(dto);
+        log.setClase(this.getClass());
+        log.setTxtOperacion(LogCCBusiness.OPERACION.MODIFICAR.name());
+        logCCBusiness.create(log);
     }
 
     @Override
@@ -672,13 +684,11 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
                 dto = this.getDao().getById(dto);
 
                 incidenciasAsignacionesSPBusiness.actualizarIncidenciasAsignaciones(new IncidenciasAsignacionesSPDTO(dto, null));
-            } catch (GossanMapperException e) {
-                throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), e);
-            } catch (SQLException e) {
+            } catch (GossanMapperException | SQLException e) {
                 throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), e);
             }
         } else {
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), "Parametros incorrectos");
+            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), Constantes.BusinessExceptionCause.PARAMETROS_INCORRECTOS);
         }
     }
 
@@ -698,13 +708,11 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
                 asig.getIncidenciaPaso().setCodSeq(codsecPrevio);
                 // inserta lso registros para la incidencia avanzada. cod_sec, cod_incidencia
                 incidenciasAsignacionesSPBusiness.actualizarIncidenciasAsignaciones(asig);
-            } catch (GossanMapperException e) {
-                throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), e);
-            } catch (SQLException e) {
+            } catch (GossanMapperException | SQLException e) {
                 throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), e);
             }
         } else {
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), "Parametros incorrectos");
+            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), Constantes.BusinessExceptionCause.PARAMETROS_INCORRECTOS);
         }
     }
 
@@ -718,13 +726,11 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
                 && dto.getNumdias().longValue() > 0) {
             try {
                 return getDao().obtenerIncidenciasPorTrabajo(dto);
-            } catch (GossanMapperException e) {
-                throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), e);
-            } catch (SQLException e) {
+            } catch (GossanMapperException | SQLException e) {
                 throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), e);
             }
         } else {
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), "Parametros incorrectos");
+            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), Constantes.BusinessExceptionCause.PARAMETROS_INCORRECTOS);
         }
     }
 
@@ -737,13 +743,11 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
         if (dto != null && dto.getIncidencia() != null && dto.getIncidencia().getId() != null) {
             try {
                 return getDao().obtenerHistorico(dto);
-            } catch (GossanMapperException e) {
-                throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), e);
-            } catch (SQLException e) {
+            } catch (GossanMapperException | SQLException e) {
                 throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), e);
             }
         } else {
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), "Parametros incorrectos");
+            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), Constantes.BusinessExceptionCause.PARAMETROS_INCORRECTOS);
         }
     }
 
@@ -755,13 +759,11 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
         if (dto != null && dto.getIniCal() != null && dto.getFinCal() != null) {
             try {
                 return getDao().calendarioIncidencias(dto);
-            } catch (GossanMapperException e) {
-                throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), e);
-            } catch (SQLException e) {
+            } catch (GossanMapperException | SQLException e) {
                 throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), e);
             }
         } else {
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), "Parametros incorrectos");
+            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), Constantes.BusinessExceptionCause.PARAMETROS_INCORRECTOS);
         }
     }
 
@@ -781,7 +783,7 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
     public List<IncidenciasPasosSPDTO> obtenerIncidenciasDevolucionesComunicacion(IncidenciasPasosSPDTO dto) throws BusinessException {
         if (dto == null || dto.getTipo() == null || dto.getTipo().getId() == null || dto.getEstado() == null || dto.getEstado().getId() == null
                 || dto.getTrabajo() == null || dto.getTrabajo().getId() == null || dto.getCodAsignacion() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan Parámetros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), Constantes.BusinessExceptionCause.FALTAN_PARAMETROS);
         }
         try {
             return getDao().obtenerIncidenciasDevolucionesComunicacion(dto);
@@ -795,7 +797,7 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
     public List<IncidenciasPasosSPDTO> find4Home(IncidenciasPasosSPDTO dto) throws BusinessException {
         List<IncidenciasPasosSPDTO> list = null;
         if (dto == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), Constantes.BusinessExceptionCause.FALTAN_PARAMETROS);
         }
 
         if (dto.getAsignaciones() != null && !dto.getAsignaciones().isEmpty()) {
@@ -838,7 +840,7 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
     @Transactional(rollbackFor = BusinessInternalException.class)
     public Long obtenerCodSecMax(IncidenciasPasosSPDTO dto) throws BusinessException {
         if (dto == null || dto.getIncidencia() == null || dto.getIncidencia().getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), Constantes.BusinessExceptionCause.FALTAN_PARAMETROS);
         }
         try {
             return getDao().obtenerCodSecMax(dto);
@@ -852,7 +854,8 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
         super.beforeDelete(dto);
 
         if (dto.getIncidencia() == null || dto.getIncidencia().getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros. Codigo incidencia.");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+                    String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, "incidencia.id"));
         }
 
         try {
@@ -860,13 +863,11 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
                 throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_RECURSO_ELIMINAR_EN_USO));
             }
         } catch (SQLException | GossanMapperException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
-                    "Error al procesar la query - dao: " + getDao().getClass().getName());
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
         }
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     protected void afterDelete(IncidenciasPasosSPDTO dto) throws RuleException, BusinessException {
         super.afterDelete(dto);
         incidenciasSPBusiness.delete(dto.getIncidencia());
@@ -921,6 +922,11 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
         // No hacemos nada con PR_IPD_LOG, ya que se trata de un log.
 
         luceneIncidenceBusiness.deleteDocument(dto);
+
+        LogCCDTO log = LogCCBusiness.getIncidenciasPasosASLogCCBusiness(dto);
+        log.setClase(this.getClass());
+        log.setTxtOperacion(LogCCBusiness.OPERACION.ELIMINAR.name());
+        logCCBusiness.create(log);
     }
 
     @Override
@@ -936,8 +942,8 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
     public final void loadExtraData(List<IncidenciasPasosSPDTO> list, int ini, int max) throws BusinessException {
-        Map<Long, ClienteCCDTO> cacheCliente = new HashMap<Long, ClienteCCDTO>();
-        Map<Long, AbonadosCCDTO> cacheAbonado = new HashMap<Long, AbonadosCCDTO>();
+        Map<Long, ClienteCCDTO> cacheCliente = new HashMap<>();
+        Map<Long, AbonadosCCDTO> cacheAbonado = new HashMap<>();
         if (list != null && !list.isEmpty()) {
             try {
                 IncidenciasPasosSPDTO aux = null;
@@ -948,79 +954,76 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
                 int contador = 0;
                 for (IncidenciasPasosSPDTO i : list) {
 
-                    if (contador >= ini) {
-                        if (!Boolean.TRUE.equals(i.getActualizado())) {
-                            // tecnicos
-                            ntec = asignacionesSPBusiness.obtenerAsignacionesIncidencias(
-                                    new AsignacionesSPDTO().setCodIncidencia(i.getIncidencia().getId()).setCodSeq(i.getCodSeq()));
-                            if (ntec != null && !ntec.isEmpty()) {
-                                sbuild = new StringBuilder();
-                                for (AsignacionesSPDTO ele : ntec) {
-                                    sbuild.append(", ").append(ele.getName());
-                                }
-                                i.setTxtAsignaciones(StringUtils.substring(sbuild.toString(), 2));
-                                i.setAsignaciones(ntec);
+                    if (contador >= ini && !Boolean.TRUE.equals(i.getActualizado())) {
+                        // tecnicos
+                        ntec = asignacionesSPBusiness.obtenerAsignacionesIncidencias(
+                                new AsignacionesSPDTO().setCodIncidencia(i.getIncidencia().getId()).setCodSeq(i.getCodSeq()));
+                        if (ntec != null && !ntec.isEmpty()) {
+                            sbuild = new StringBuilder();
+                            for (AsignacionesSPDTO ele : ntec) {
+                                sbuild.append(", ").append(ele.getName());
                             }
-
-                            // fecha y usuario
-                            aux = getDao().obtenerFechaUsuarioCreacion(i);
-                            if (aux != null) {
-                                i.setFecCreacion(aux.getFecIntroduccion());
-                                i.setUsuCreacion(aux.getUsuario());
-                            }
-
-                            // obtener cliente.
-                            if (i.getIncidencia().getCliente() != null && i.getIncidencia().getCliente().getId() != null) {
-                                caux = cacheCliente.get(i.getIncidencia().getCliente().getId());
-                                if (caux == null) {
-                                    caux = getDao().obtenerCliente(i);
-                                    if (caux != null) {
-                                        cacheCliente.put(caux.getId(), caux);
-                                    }
-                                }
-                                i.getIncidencia().setCliente(caux);
-                                if (caux != null && caux.getDireccion() != null) {
-                                    i.setTxtLocalidadCliente(caux.getDireccion().getLocalidad().getName());
-                                }
-                            }
-
-                            // obtener abonados
-                            if (i.getIncidencia().getAbonado() != null && i.getIncidencia().getAbonado().getId() != null) {
-                                baux = cacheAbonado.get(i.getIncidencia().getAbonado().getId());
-                                if (baux == null) {
-                                    baux = getDao().obtenerAbonado(i);
-                                    if (baux != null) {
-                                        cacheAbonado.put(baux.getId(), baux);
-                                    }
-                                }
-                                i.getIncidencia().setAbonado(baux);
-                                if (baux != null && baux.getDireccion() != null)
-                                    i.setTxtLocalidadAbonado(i.getIncidencia().getAbonado().getDireccion().getLocalidad().getName());
-                            }
-
-                            try {
-                                IncidenciasPasosSPDTO iWtext = getDao().getHeavyTextField(i);
-                                if (iWtext != null) {
-                                    i.setTxtDescripcion(iWtext.getTxtDescripcion());
-                                    i.setTxtAccion(iWtext.getTxtAccion());
-                                }
-                            } catch (Exception ex) {
-                                logger.error(ex.getMessage(), ex);
-                            }
-
-                            IncidenciasAtributosSPDTO filtroAtributos = new IncidenciasAtributosSPDTO();
-                            filtroAtributos.setIncidencia(new IncidenciasSPDTO(i.getIncidencia().getId()));
-                            i.setAtributos(incidenciasAtributosSPBusiness.find(filtroAtributos));
-
-                            i.setActualizado(Boolean.TRUE);
+                            i.setTxtAsignaciones(StringUtils.substring(sbuild.toString(), 2));
+                            i.setAsignaciones(ntec);
                         }
+
+                        // fecha y usuario
+                        aux = getDao().obtenerFechaUsuarioCreacion(i);
+                        if (aux != null) {
+                            i.setFecCreacion(aux.getFecIntroduccion());
+                            i.setUsuCreacion(aux.getUsuario());
+                        }
+
+                        // obtener cliente.
+                        if (i.getIncidencia().getCliente() != null && i.getIncidencia().getCliente().getId() != null) {
+                            caux = cacheCliente.get(i.getIncidencia().getCliente().getId());
+                            if (caux == null) {
+                                caux = getDao().obtenerCliente(i);
+                                if (caux != null) {
+                                    cacheCliente.put(caux.getId(), caux);
+                                }
+                            }
+                            i.getIncidencia().setCliente(caux);
+                            if (caux != null && caux.getDireccion() != null) {
+                                i.setTxtLocalidadCliente(caux.getDireccion().getLocalidad().getName());
+                            }
+                        }
+
+                        // obtener abonados
+                        if (i.getIncidencia().getAbonado() != null && i.getIncidencia().getAbonado().getId() != null) {
+                            baux = cacheAbonado.get(i.getIncidencia().getAbonado().getId());
+                            if (baux == null) {
+                                baux = getDao().obtenerAbonado(i);
+                                if (baux != null) {
+                                    cacheAbonado.put(baux.getId(), baux);
+                                }
+                            }
+                            i.getIncidencia().setAbonado(baux);
+                            if (baux != null && baux.getDireccion() != null)
+                                i.setTxtLocalidadAbonado(i.getIncidencia().getAbonado().getDireccion().getLocalidad().getName());
+                        }
+
+                        try {
+                            IncidenciasPasosSPDTO iWtext = getDao().getHeavyTextField(i);
+                            if (iWtext != null) {
+                                i.setTxtDescripcion(iWtext.getTxtDescripcion());
+                                i.setTxtAccion(iWtext.getTxtAccion());
+                            }
+                        } catch (Exception ex) {
+                            logger.error(ex.getMessage(), ex);
+                        }
+
+                        IncidenciasAtributosSPDTO filtroAtributos = new IncidenciasAtributosSPDTO();
+                        filtroAtributos.setIncidencia(new IncidenciasSPDTO(i.getIncidencia().getId()));
+                        i.setAtributos(incidenciasAtributosSPBusiness.find(filtroAtributos));
+
+                        i.setActualizado(Boolean.TRUE);
                     }
+
                     if (++contador > (ini + max)) {
                         break;
                     }
-
                 }
-
             } catch (Exception e) {
                 logger.error(e.getMessage(), e);
                 throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
@@ -1033,7 +1036,7 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
     public Long incidenciasAbiertasImpagados(IncidenciasPasosSPDTO dto) throws BusinessException {
         if (dto == null || dto.getFecIntroduccion() == null || dto.getIncidencia() == null || dto.getIncidencia().getCliente() == null
                 || dto.getIncidencia().getCliente().getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan datos");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), Constantes.BusinessExceptionCause.FALTAN_PARAMETROS);
         }
 
         try {
@@ -1053,215 +1056,67 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
         return getDao().minFecIntroduccion();
     }
 
-    /**
-     * @return the incidenciasSPBusiness
-     */
-    public IIncidenciasSPBusiness getIncidenciasSPBusiness() {
-        return incidenciasSPBusiness;
-    }
-
-    /**
-     * @param incidenciasSPBusiness
-     *            the incidenciasSPBusiness to set
-     */
     public void setIncidenciasSPBusiness(IIncidenciasSPBusiness incidenciasSPBusiness) {
         this.incidenciasSPBusiness = incidenciasSPBusiness;
     }
 
-    /**
-     * @return the incidenciasAsignacionesSPBusiness
-     */
-    public IIncidenciasAsignacionesSPBusiness getIncidenciasAsignacionesSPBusiness() {
-        return incidenciasAsignacionesSPBusiness;
-    }
-
-    /**
-     * @param incidenciasAsignacionesSPBusiness
-     *            the incidenciasAsignacionesSPBusiness to set
-     */
     public void setIncidenciasAsignacionesSPBusiness(IIncidenciasAsignacionesSPBusiness incidenciasAsignacionesSPBusiness) {
         this.incidenciasAsignacionesSPBusiness = incidenciasAsignacionesSPBusiness;
     }
 
-    /**
-     * @return the alarmasRABusiness
-     */
-    public IAlarmasRABusiness getAlarmasRABusiness() {
-        return alarmasRABusiness;
-    }
-
-    /**
-     * @param alarmasRABusiness
-     *            the alarmasRABusiness to set
-     */
     public void setAlarmasRABusiness(IAlarmasRABusiness alarmasRABusiness) {
         this.alarmasRABusiness = alarmasRABusiness;
     }
 
-    /**
-     * @return the notificacionesSPBusiness
-     */
-    public INotificacionesSPBusiness getNotificacionesSPBusiness() {
-        return notificacionesSPBusiness;
-    }
-
-    /**
-     * @param notificacionesSPBusiness
-     *            the notificacionesSPBusiness to set
-     */
     public void setNotificacionesSPBusiness(INotificacionesSPBusiness notificacionesSPBusiness) {
         this.notificacionesSPBusiness = notificacionesSPBusiness;
     }
 
-    /**
-     * @return the clienteMailBusiness
-     */
-    public IClienteMailBusiness getClienteMailBusiness() {
-        return clienteMailBusiness;
-    }
-
-    /**
-     * @param clienteMailBusiness
-     *            the clienteMailBusiness to set
-     */
     public void setClienteMailBusiness(IClienteMailBusiness clienteMailBusiness) {
         this.clienteMailBusiness = clienteMailBusiness;
     }
 
-    /**
-     * @return the informesREBusiness
-     */
-    public IInformesREBusiness getInformesREBusiness() {
-        return informesREBusiness;
-    }
-
-    /**
-     * @param informesREBusiness
-     *            the informesREBusiness to set
-     */
     public void setInformesREBusiness(IInformesREBusiness informesREBusiness) {
         this.informesREBusiness = informesREBusiness;
     }
 
-    /**
-     * @return the reportingBusiness
-     */
-    public IReportingBusiness getReportingBusiness() {
-        return reportingBusiness;
-    }
-
-    /**
-     * @param reportingBusiness
-     *            the reportingBusiness to set
-     */
     public void setReportingBusiness(IReportingBusiness reportingBusiness) {
         this.reportingBusiness = reportingBusiness;
     }
 
-    /**
-     * @return the paramGSBusiness
-     */
-    public IParamGSBusiness getParamGSBusiness() {
-        return paramGSBusiness;
-    }
-
-    /**
-     * @param paramGSBusiness
-     *            the paramGSBusiness to set
-     */
     public void setParamGSBusiness(IParamGSBusiness paramGSBusiness) {
         this.paramGSBusiness = paramGSBusiness;
     }
 
-    /**
-     * @return the incidenciasAtributosSPBusiness
-     */
-    public final IIncidenciasAtributosSPBusiness getIncidenciasAtributosSPBusiness() {
-        return incidenciasAtributosSPBusiness;
-    }
-
-    /**
-     * @param incidenciasAtributosSPBusiness
-     *            the incidenciasAtributosSPBusiness to set
-     */
-    public final void setIncidenciasAtributosSPBusiness(IIncidenciasAtributosSPBusiness incidenciasAtributosSPBusiness) {
+    public void setIncidenciasAtributosSPBusiness(IIncidenciasAtributosSPBusiness incidenciasAtributosSPBusiness) {
         this.incidenciasAtributosSPBusiness = incidenciasAtributosSPBusiness;
     }
 
-    /**
-     * @return the gestionDocumentalCCBusiness
-     */
-    public final IGestionDocumentalCCBusiness getGestionDocumentalCCBusiness() {
-        return gestionDocumentalCCBusiness;
-    }
-
-    /**
-     * @param gestionDocumentalCCBusiness
-     *            the gestionDocumentalCCBusiness to set
-     */
-    public final void setGestionDocumentalCCBusiness(IGestionDocumentalCCBusiness gestionDocumentalCCBusiness) {
+    public void setGestionDocumentalCCBusiness(IGestionDocumentalCCBusiness gestionDocumentalCCBusiness) {
         this.gestionDocumentalCCBusiness = gestionDocumentalCCBusiness;
     }
 
-    /**
-     * @return the subIncidenciaSPBusiness
-     */
-    public final ISubIncidenciaSPBusiness getSubIncidenciaSPBusiness() {
-        return subIncidenciaSPBusiness;
-    }
-
-    /**
-     * @param subIncidenciaSPBusiness
-     *            the subIncidenciaSPBusiness to set
-     */
-    public final void setSubIncidenciaSPBusiness(ISubIncidenciaSPBusiness subIncidenciaSPBusiness) {
+    public void setSubIncidenciaSPBusiness(ISubIncidenciaSPBusiness subIncidenciaSPBusiness) {
         this.subIncidenciaSPBusiness = subIncidenciaSPBusiness;
     }
 
-    /**
-     * @return the asignacionesSPBusiness
-     */
-    public final IAsignacionesSPBusiness getAsignacionesSPBusiness() {
-        return asignacionesSPBusiness;
-    }
-
-    /**
-     * @param asignacionesSPBusiness
-     *            the asignacionesSPBusiness to set
-     */
-    public final void setAsignacionesSPBusiness(IAsignacionesSPBusiness asignacionesSPBusiness) {
+    public void setAsignacionesSPBusiness(IAsignacionesSPBusiness asignacionesSPBusiness) {
         this.asignacionesSPBusiness = asignacionesSPBusiness;
     }
 
-    public final ITiposSPBusiness getTiposSPBusiness() {
-        return tiposSPBusiness;
-    }
-
-    public final ITrabajosSPBusiness getTrabajosSPBusiness() {
-        return trabajosSPBusiness;
-    }
-
-    public final IPrioridadesSPBusiness getPrioridadesSPBusiness() {
-        return prioridadesSPBusiness;
-    }
-
-    public final IEstadosSPBusiness getEstadosSPBusiness() {
-        return estadosSPBusiness;
-    }
-
-    public final void setTiposSPBusiness(ITiposSPBusiness tiposSPBusiness) {
+    public void setTiposSPBusiness(ITiposSPBusiness tiposSPBusiness) {
         this.tiposSPBusiness = tiposSPBusiness;
     }
 
-    public final void setTrabajosSPBusiness(ITrabajosSPBusiness trabajosSPBusiness) {
+    public void setTrabajosSPBusiness(ITrabajosSPBusiness trabajosSPBusiness) {
         this.trabajosSPBusiness = trabajosSPBusiness;
     }
 
-    public final void setPrioridadesSPBusiness(IPrioridadesSPBusiness prioridadesSPBusiness) {
+    public void setPrioridadesSPBusiness(IPrioridadesSPBusiness prioridadesSPBusiness) {
         this.prioridadesSPBusiness = prioridadesSPBusiness;
     }
 
-    public final void setEstadosSPBusiness(IEstadosSPBusiness estadosSPBusiness) {
+    public void setEstadosSPBusiness(IEstadosSPBusiness estadosSPBusiness) {
         this.estadosSPBusiness = estadosSPBusiness;
     }
 
@@ -1269,28 +1124,19 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
         this.luceneIncidenceBusiness = luceneIncidenceBusiness;
     }
 
-    public IIncidenciasFirmasSPBusiness getIncidenciasFirmasSPBusiness() {
-        return incidenciasFirmasSPBusiness;
-    }
-
     public void setIncidenciasFirmasSPBusiness(IIncidenciasFirmasSPBusiness incidenciasFirmasSPBusiness) {
         this.incidenciasFirmasSPBusiness = incidenciasFirmasSPBusiness;
-    }
-
-    public IIntroCarteraCOBusiness getIntroCarteraCOBusiness() {
-        return introCarteraCOBusiness;
     }
 
     public void setIntroCarteraCOBusiness(IIntroCarteraCOBusiness introCarteraCOBusiness) {
         this.introCarteraCOBusiness = introCarteraCOBusiness;
     }
 
-    public IPDARertornoSPBusiness getPdaRertornoSPBusiness() {
-        return pdaRertornoSPBusiness;
-    }
-
     public void setPdaRertornoSPBusiness(IPDARertornoSPBusiness pdaRertornoSPBusiness) {
         this.pdaRertornoSPBusiness = pdaRertornoSPBusiness;
     }
 
+    public void setLogCCBusiness(ILogCCBusiness logCCBusiness) {
+        this.logCCBusiness = logCCBusiness;
+    }
 }
