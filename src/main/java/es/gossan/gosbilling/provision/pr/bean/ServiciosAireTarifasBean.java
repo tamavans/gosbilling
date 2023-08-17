@@ -14,7 +14,6 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.primefaces.event.FileUploadEvent;
 import org.primefaces.model.UploadedFile;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import es.gossan.core.bean.BasicBean;
 import es.gossan.core.business.exception.BusinessException;
@@ -36,7 +35,6 @@ public class ServiciosAireTarifasBean extends BasicBean {
     private static final Logger logger = Logger.getLogger(ServiciosAireTarifasBean.class);
     private static final char SEPARATOR = ';';
 
-    @Autowired
     private IAireBusiness aireBusiness;
 
     private UploadedFile file;
@@ -121,7 +119,7 @@ public class ServiciosAireTarifasBean extends BasicBean {
         if (!StringUtils.isBlank(line)) {
             // 0 TERMINAL: 1 TARIFA
 
-            String[] valores = CSVLine.reader.match(line, SEPARATOR, 2); // StringUtils.split(line, ":");
+            String[] valores = CSVLine.reader.match(line, SEPARATOR, 2);
             if (valores.length == 2) {
                 dto = new CambioTarifaDTO(AireUtils.formatoTerminal(valores[0].trim()), valores[1].trim());
             }
@@ -151,10 +149,6 @@ public class ServiciosAireTarifasBean extends BasicBean {
 
     public void setOutput(String output) {
         this.output = output;
-    }
-
-    public IAireBusiness getAireBusiness() {
-        return aireBusiness;
     }
 
     public void setAireBusiness(IAireBusiness aireBusiness) {
