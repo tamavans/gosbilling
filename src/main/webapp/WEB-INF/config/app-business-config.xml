@@ -39,11 +39,10 @@
 	<bean id="krillBusinessFactory" class="es.gossan.core.spring.factory.KrillBusinessFactory"/>
 	<bean id="krillBusiness" factory-bean="krillBusinessFactory" factory-method="business" scope="prototype"/>
     
-    <bean id="paramGSBusiness"
-          class="es.gossan.gosbilling.param.gs.business.ParamGSBusiness"
-          scope="prototype"
-          init-method="init"> 
+    <bean id="paramGSBusiness" class="es.gossan.gosbilling.param.gs.business.ParamGSBusiness" 
+             scope="prototype" init-method="init"> 
         <property name="dao" ref="paramGSDAO" />
+        <property name="cacheGSParamService" ref="cacheGSParamService" />
     </bean>
     
 <!--     <bean id="cacheGSParamService" class="es.gossan.gosbilling.param.gs.business.CacheGSParamService"  -->

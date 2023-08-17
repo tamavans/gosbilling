@@ -10,7 +10,6 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import es.gossan.core.business.AdapterBasicBusiness;
 import es.gossan.core.business.error.BusinessErrorCode;
@@ -31,7 +30,6 @@ public class ParamGSBusiness extends AdapterBasicBusiness<ParamGSDTO, ParamGSMap
     private static final String FILTER_KEY_TIP_DOCUM = "_TIP_DOCUM=";
     private static final String FILTER_KEY_SERIE = "_SERIE=";
 
-    @Autowired
     private CacheGSParamService cacheGSParamService;
 
     public void init() {
@@ -281,5 +279,9 @@ public class ParamGSBusiness extends AdapterBasicBusiness<ParamGSDTO, ParamGSMap
         } else {
             return Optional.of(value);
         }
+    }
+
+    public void setCacheGSParamService(CacheGSParamService cacheGSParamService) {
+        this.cacheGSParamService = cacheGSParamService;
     }
 }
