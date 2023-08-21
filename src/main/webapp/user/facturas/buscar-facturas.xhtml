@@ -158,6 +158,14 @@
 							                 actionListener="#{buscarFacturasBean.buscar}"
 							                 icon="ui-icon-search"
 							                 update=":estadoQuery, :panelResultados:contextMenuPR, :panelResultados:listadoItem, :growl"/>
+			                <p:commandButton icon="ui-icon-arrowthickstop-1-s"
+											 id="btnGenExcel"
+											 value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.exportar']}"
+											 ajax="false">
+								<p:dataExporter type="xls"
+												target=":panelResultados:listadoItem"
+												fileName="facturas"/>
+							</p:commandButton> 
 							<p:ajaxStatus style="width:16px;height:16px; margin-top: -10px; margin-left: 5px"
 							              id="ajaxStatusPanel">
 								<f:facet name="start">
@@ -241,16 +249,6 @@
 						                 onclick="PF('desConfirmDialog').hide()"
 						                 type="button"/>
 					</p:confirmDialog>
-					<h:panelGroup layout="block">
-						<h:commandLink style="text-decoration: none;color: black;">
-							<img src="/gosbilling/img/excel.png"
-							     alt="Excel"/>
-							<p:dataExporter type="xls"
-							                target="listadoItem"
-							                fileName="facturas"/>
-							<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.exportar']}"/>
-						</h:commandLink>
-					</h:panelGroup>
 					<p:dataTable id="listadoItem"
 					             var="item"
 					             value="#{buscarFacturasBean.list}"
@@ -275,7 +273,12 @@
 							<h:outputText value="#{item.numFactura}"/>
 						</p:column>
 						<p:column headerText="${msg['es.gossan.gosbilling.buscar.facturas.list.cliente']}">
-							<h:outputText value="#{item.txtNombre} #{item.txtApellido} #{item.txtLastApellido}"/>
+							<a href="#{request.contextPath}/user/clientes/servicios-clientes.xhtml?cod_cliente=#{item.codCliente}">
+                                 <h:outputText value="#{item.txtNombre} #{item.txtApellido} #{item.txtLastApellido}"/>
+                            </a>
+						</p:column>
+						<p:column style="display: none" headerText="${msg['es.gossan.gosbilling.buscar.facturas.list.codigo']}">
+							<h:outputText value="#{item.codCliente}"/>
 						</p:column>
 						<p:column headerText="${msg['es.gossan.gosbilling.buscar.facturas.list.total.factura']}">
 							<h:outputText value="#{item.totFactura}"
