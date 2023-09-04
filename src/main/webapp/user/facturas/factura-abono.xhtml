@@ -34,17 +34,15 @@
 							<h:outputText value="#{facturaAbonoBean.cliente.txtIndfiscal}"/>
 							<h:outputText value="${msg['es.gossan.gosbilling.bi.factura.abono.field.direccion']}"/>
 							<h:panelGroup>
-								<pre>
-									<h:outputText value="#{facturaAbonoBean.direccion}"
-									              converter="es.gossan.converter.DireccionCC"/>
-								</pre>
+								<pre><h:outputText value="#{facturaAbonoBean.direccion}" 
+								                   converter="es.gossan.converter.DireccionCC"/></pre>
 							</h:panelGroup>
 							<h:outputText value="${msg['es.gossan.gosbilling.bi.factura.abono.field.fpago']}"/>
 							<h:outputText value="#{facturaAbonoBean.formaPago} - #{facturaAbonoBean.dto.txtNumformatopago}"/>
 							<h:outputText value="${msg['es.gossan.gosbilling.bi.factura.abono.field.catImp']}"/>
 							<h:outputText value="#{facturaAbonoBean.dto.catImpositiva.name}"/>
 							<h:outputText value="${msg['es.gossan.gosbilling.bi.factura.inmediata.field.numdiasvenc']}"/>
-							<h:inputText value="#{facturaAbonoBean.cliente.numDiasvenc}"/>
+							<p:inputText value="#{facturaAbonoBean.cliente.numDiasvenc}"/>
 							<h:outputText value="${msg['es.gossan.gosbilling.bi.factura.abono.field.fechav']}"
 							              rendered="#{facturaAbonoBean.fechaAbono}"/>
 							<p:calendar locale="#{localeManager.language}"
@@ -70,7 +68,8 @@
 								<p:inputText maxlength="600"
 								             id="conceptoEditable"
 								             value="#{item.desConcepto}"
-								             rendered="#{not empty item.tipConcepto and item.tipConcepto eq 3 and ( empty  item.optTrafico or item.optTrafico ne 1)  }"/>
+								             rendered="#{not empty item.tipConcepto and item.tipConcepto eq 3 and ( empty  item.optTrafico or item.optTrafico ne 1)  }"
+											 style="width:98%" />
 								<h:outputText value="#{item.desConcepto}"
 								              rendered="#{not ( not empty item.tipConcepto and item.tipConcepto eq 3 and ( empty  item.optTrafico or item.optTrafico ne 1)  )}"/>
 							</p:column>
@@ -93,13 +92,13 @@
 										<f:attribute name="ele"
 										             value="#{item}"/>
 									</p:commandButton>
-									<h:inputText value="#{item.abono}"
+									<p:inputText value="#{item.abono}"
 									             styleClass="texto_numerico ancho_65"
 									             label="#{item.desConcepto}"
 									             onkeyup="cambiarPuntosPorComa(this);">
 										<f:converter converterId="es.gossan.converter.cinco.decimales"/>
 										<p:ajax update="@this"/>
-									</h:inputText>
+									</p:inputText>
 								</h:panelGroup>
 							</p:column>
 						</p:dataTable>
