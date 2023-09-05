@@ -917,20 +917,6 @@
              scope="prototype" init-method="init"> 
         <property name="dao" ref="desFranHorAsocRADAO" />
     </bean>
-    <!-- 
-    <bean id="recepcionDevBancariasBusiness" class="es.gossan.gosbilling.facturas.bi.business.RecepcionDevBancariasBusiness" 
-             scope="prototype" init-method="init"> 
-        <property name="cargosBIBusiness"                   ref="cargosBIBusiness" />
-        <property name="periodosBIBusiness"                 ref="periodosBIBusiness" />
-        <property name="collectionCOBusiness"               ref="collectionCOBusiness" />
-        <property name="introCarteraCOBusiness"             ref="introCarteraCOBusiness" />
-        <property name="incidenciasPasosSPBusiness"         ref="incidenciasPasosSPBusiness" />
-        <property name="incidenciasAsignacionesSPBusiness"  ref="incidenciasAsignacionesSPBusiness" />
-        <property name="paramGSBusiness"                    ref="paramGSBusiness" />
-        <property name="formaPagoCOBusiness"                ref="formaPagoCOBusiness" />
-        <property name="facturaBIBusiness"                  ref="facturaBIBusiness" />
-    </bean>
-     -->
     
     <!-- DEVOLUCIONES BANCARIAS -->
         <bean id="processDevolucionesBancariasBusiness" class="es.gossan.gosbilling.cobros.co.business.ProcessDevolucionesBancariasBusiness"

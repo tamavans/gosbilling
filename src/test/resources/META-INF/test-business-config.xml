@@ -620,17 +620,6 @@
     </bean>
      -->
     
-    <bean id="recepcionDevBancariasBusiness" class="es.gossan.gosbilling.facturas.bi.business.RecepcionDevBancariasBusiness" 
-             scope="prototype" init-method="init"> 
-        <property name="cargosBIBusiness" ref="cargosBIBusiness" />
-        <property name="periodosBIBusiness" ref="periodosBIBusiness" />
-        <property name="collectionCOBusiness" ref="collectionCOBusiness" />
-        <property name="introCarteraCOBusiness" ref="introCarteraCOBusiness" />
-        <property name="incidenciasPasosSPBusiness" ref="incidenciasPasosSPBusiness" />
-        <property name="incidenciasAsignacionesSPBusiness" ref="incidenciasAsignacionesSPBusiness" />
-        <property name="paramGSBusiness" ref="paramGSBusiness" />
-    </bean>
-    
     <bean id="cajasCOBusiness" class="es.gossan.gosbilling.cajas.co.business.CajasCOBusiness" 
              scope="prototype" init-method="init"> 
         <property name="dao" ref="cajasCODAO" />
