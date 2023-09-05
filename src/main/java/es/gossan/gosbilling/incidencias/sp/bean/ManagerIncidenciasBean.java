@@ -418,16 +418,18 @@ public class ManagerIncidenciasBean extends BasicBean {
 
                 // recuperamos el comercial del cliente
                 comercial = null;
+                ClienteAtributoCCDTO atributoComercial = null;
+
                 try {
-                    ClienteAtributoCCDTO atributoComercial = clienteAtributoCCBusiness
+                    atributoComercial = clienteAtributoCCBusiness
                             .findById(new ClienteAtributoCCDTO(cliente, new AtributosDTO(Constantes.ATRIBUTO_COMERCIAL_CLIENTE, "")));
-                    if (atributoComercial != null && !StringUtils.isBlank(atributoComercial.getName())
-                            && new EmailValidator().validarMail(StringUtils.trim(atributoComercial.getName()))) {
-                        comercial = StringUtils.trim(atributoComercial.getName());
-                    }
-                    atributoComercial = null;
-                } catch (Exception ex) {
-                    logger.debug(ex.getMessage(), ex);
+                } catch (RuleException e) {
+                    // Recurso no encontrado
+                }
+
+                if (atributoComercial != null && !StringUtils.isBlank(atributoComercial.getName())
+                        && new EmailValidator().validarMail(StringUtils.trim(atributoComercial.getName()))) {
+                    comercial = StringUtils.trim(atributoComercial.getName());
                 }
             }
 
@@ -1025,7 +1027,7 @@ public class ManagerIncidenciasBean extends BasicBean {
         }
 
         if (!error) {
-            cerrarRecordatorio(event);
+            recordatorio = false;
         }
         editarAlarmaBean.setValido(!error);
     }
@@ -1058,10 +1060,6 @@ public class ManagerIncidenciasBean extends BasicBean {
             }
             editarAlarmaBean.getDto().setTxtSubject(cadena);
         }
-    }
-
-    public void cerrarRecordatorio(ActionEvent event) {
-        recordatorio = false;
     }
 
     public void abrirCalendarioCitas(ActionEvent evt) {

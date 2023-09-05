@@ -358,7 +358,7 @@
                         <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.reparacion']}" />
                         <h:panelGrid columns="6" styleClass="noBorder">
                             <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.inicio']}:" />
-                            <h:inputText value="#{managerIncidenciasBean.dto.txtInicioCita}" maxlength="30" label="${msg['es.gossan.gosbilling.sp.incidencias.field.inicio']}"
+                            <p:inputText value="#{managerIncidenciasBean.dto.txtInicioCita}" maxlength="30" label="${msg['es.gossan.gosbilling.sp.incidencias.field.inicio']}"
                                     rendered="#{ ( ( sec:areAnyGranted('ALTA_INCIDENCIAS') and managerIncidenciasBean.alta ) or sec:areAnyGranted('EDITAR_INCIDENCIAS'))
                                                 and ( not managerIncidenciasBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) 
                                                 and not managerIncidenciasBean.soloLectura}" />
@@ -370,7 +370,7 @@
                                                 or  managerIncidenciasBean.soloLectura}"/>
                             
                             <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.fin']}:" />
-                            <h:inputText value="#{managerIncidenciasBean.dto.txtFinCita}" maxlength="30" label="${msg['es.gossan.gosbilling.sp.incidencias.field.fin']}" 
+                            <p:inputText value="#{managerIncidenciasBean.dto.txtFinCita}" maxlength="30" label="${msg['es.gossan.gosbilling.sp.incidencias.field.fin']}" 
                                     rendered="#{ (( sec:areAnyGranted('ALTA_INCIDENCIAS') and managerIncidenciasBean.alta ) or sec:areAnyGranted('EDITAR_INCIDENCIAS'))
                                                 and ( not managerIncidenciasBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) 
                                                 and not managerIncidenciasBean.soloLectura}" />
@@ -767,8 +767,17 @@
                     </p:dialog>
                 </h:form>
                 <h:form id="popupIncidencias">
-                    <p:dialog id="abonadoData" header="${msg['es.gossan.gosbilling.sp.incidencias.field.abonado']}" widgetVar="abDialog" draggable="true" modal="false" resizable="false" width="750">
+                    <p:dialog id="abonadoData"
+							  header="${msg['es.gossan.gosbilling.sp.incidencias.field.abonado']}"
+							  widgetVar="abDialog"
+							  draggable="true"
+							  modal="false"
+							  resizable="false"
+							  width="750"
+							  closeOnEscape="true" >
+							  
                         <gos:verDetalleAbonado bean="#{managerIncidenciasBean.abonado}" />
+						
                         <p:dataTable var="item" value="#{managerIncidenciasBean.articulos}"
                                         styleClass="separartor_10"
                                         emptyMessage="${msg['es.gossan.core.generic.search.sinDatos']}">  
@@ -800,17 +809,31 @@
                             </p:dataTable> 
                     </p:dialog>
                     
-                    <p:dialog id="tipoIncidenciaData" header="${msg['es.gossan.gosbilling.sp.incidencias.popup.recomendaciones']}" widgetVar="incidenciaDialog" draggable="true" modal="false" resizable="false" width="400"
-                        onHide="PF('btnRazonComment').enable(); PF('comboRazonIncidencia').enable()">
+                    <p:dialog id="tipoIncidenciaData"
+							  header="${msg['es.gossan.gosbilling.sp.incidencias.popup.recomendaciones']}"
+							  widgetVar="incidenciaDialog"
+							  draggable="true"
+							  modal="false"
+							  resizable="false"
+							  width="400"
+							  onHide="PF('btnRazonComment').enable(); PF('comboRazonIncidencia').enable()"
+							  closeOnEscape="true" >
                         <p>
                                 <h:outputText value="#{managerIncidenciasBean.recomendaciones}" rendered="#{not empty managerIncidenciasBean.recomendaciones}"  escape="false"/>
                                 <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.popup.recomendaciones.empty']}" rendered="#{empty managerIncidenciasBean.recomendaciones}" />
                         </p>  
                     </p:dialog>
                     
-                    <p:dialog id="historicoData" header="${msg['es.gossan.gosbilling.sp.incidencias.historico.title']}" 
-                            widgetVar="historicoDialog" draggable="true" modal="false" 
-                            resizable="false" width="820" maximizable="true">
+                    <p:dialog id="historicoData"
+					          header="${msg['es.gossan.gosbilling.sp.incidencias.historico.title']}"
+							  widgetVar="historicoDialog"
+							  draggable="true"
+							  modal="false"
+							  resizable="false"
+							  width="800"
+							  maximizable="true"
+							  closeOnEscape="true" >
+							  
                         <p:dataTable var="item" value="#{managerIncidenciasBean.historico}" emptyMessage="${msg['es.gossan.core.generic.search.sinDatos']}">
                             <p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.historico.fecha']}">
                                 <a href="#{request.contextPath}/user/incidencias/ma-incidencias.xhtml?id=#{item.incidencia.id}&amp;cod_sec=#{item.codSeq}" target="_blank">
@@ -848,9 +871,20 @@
                     </p:dialog>
                     
                     
-                    <p:dialog id="alarma" header="${msg['es.gossan.gosbilling.edtiar.alarmas.alta.title']}" widgetVar="wvdAlarma" draggable="false" modal="true" resizable="false" width="800" 
-                        visible="#{managerIncidenciasBean.recordatorio}" maximizable="false" fitViewport="true" >
-                        
+                    <p:dialog id="alarma"
+					          header="${msg['es.gossan.gosbilling.edtiar.alarmas.alta.title']}"
+							  widgetVar="wvdAlarma"
+							  draggable="false"
+							  modal="true"
+							  resizable="false"
+							  width="800"
+							  visible="#{managerIncidenciasBean.recordatorio}"
+							  maximizable="false"
+							  fitViewport="true"
+							  closeOnEscape="true" >
+					
+						<p:ajax event="close" /> <!-- Actualiza el valor de la propiedad asociada al atributo visible -->
+						
                         <p:messages id="messagesAlarma" showDetail="true" autoUpdate="true" globalOnly="true" severity="info, warn, error" />
                         
                         <alarma:editar-alarma 
@@ -862,9 +896,19 @@
                     
                     
                     <!-- Añadir atributos a la incidencia -->
-                    <p:dialog header="${msg['es.gossan.gosbilling.sp.incidencias.dialog.atributos.title']}" 
-                                widgetVar="popupAtribDlg" modal="true" height="275" width="750" rendered="true" 
-                                visible="#{managerIncidenciasBean.visibleAtributos}" draggable="false" resizable="false">
+                    <p:dialog header="${msg['es.gossan.gosbilling.sp.incidencias.dialog.atributos.title']}"
+					          widgetVar="popupAtribDlg"
+							  modal="true"
+							  height="275"
+							  width="750"
+							  rendered="true"
+							  visible="#{managerIncidenciasBean.visibleAtributos}"
+							  draggable="false"
+							  resizable="false"
+							  closeOnEscape="true" >
+						
+						<p:ajax event="close" /> <!-- Actualiza el valor de la propiedad asociada al atributo visible -->
+						
                         <p:dataTable id="atrdataTable" var="aitem" value="#{managerIncidenciasBean.listAtrib}"
                                      emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}" 
                                      paginator="true" rows="5" paginatorPosition="bottom"
