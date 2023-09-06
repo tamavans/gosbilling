@@ -55,6 +55,7 @@ import es.gossan.services.dto.krillws.TVProfileDTO;
 public class KrillV2Business implements IKrillBusiness {
 
     private static final String USER_AGENT = "gossan-gosbilling";
+    private static final int ISP_CPES_LIST_LIMIT = 1000;
 
     private static final long serialVersionUID = -7336532454377633205L;
     private static final Logger logger = Logger.getLogger(KrillV2Business.class);
@@ -316,7 +317,7 @@ public class KrillV2Business implements IKrillBusiness {
 
                 String idCustomer = String.valueOf(clientesList.get(0).getId());
                 InlineResponse2003 responseCpes = ispApi.ispCpesList(null, null, idCustomer, null, null, null, null, null, null, null, null, null,
-                        null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
+                        null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, ISP_CPES_LIST_LIMIT, null);
 
                 if (responseCpes != null && responseCpes.getResults() != null) {
                     List<CpeWithMetadata> cpesList = responseCpes.getResults();
@@ -540,13 +541,13 @@ public class KrillV2Business implements IKrillBusiness {
             if (referencia != null && referencia.length() == 12) {
                 // Filtrado por mac
                 dataCpe = ispApi.ispCpesList(null, null, null, null, null, null, null, null, referencia, null, null, null, null, null, null, null,
-                        null, null, null, null, null, null, null, null, null, null, null, null, null, null);
+                        null, null, null, null, null, null, null, null, null, null, null, null, ISP_CPES_LIST_LIMIT, null);
             }
 
             if (dataCpe == null || dataCpe.getResults() == null || dataCpe.getResults().isEmpty()) {
                 // Filtrado por sn
                 dataCpe = ispApi.ispCpesList(null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
-                        referencia, null, null, null, null, null, null, null, null, null, null, null, null);
+                        referencia, null, null, null, null, null, null, null, null, null, null, ISP_CPES_LIST_LIMIT, null);
             }
 
             if (dataCpe != null && dataCpe.getResults() != null && !dataCpe.getResults().isEmpty()) {
