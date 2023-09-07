@@ -56,6 +56,7 @@ public class KrillV2Business implements IKrillBusiness {
 
     private static final String USER_AGENT = "gossan-gosbilling";
     private static final int ISP_CPES_LIST_LIMIT = 1000;
+    private static final int ISP_POTSES_LIST_LIMIT = 1000;
 
     private static final long serialVersionUID = -7336532454377633205L;
     private static final Logger logger = Logger.getLogger(KrillV2Business.class);
@@ -326,7 +327,7 @@ public class KrillV2Business implements IKrillBusiness {
                     for (CpeWithMetadata cpes : cpesList) {
                         String idCpe = String.valueOf(cpes.getId());
                         InlineResponse2005 responsePotses = ispApi.ispPotsesList(idCpe, null, null, null, null, null, null, null, null, null, null,
-                                null, null, null, null, null, null, null, null, null, null, null, null);
+                                null, null, null, null, null, null, null, null, null, null, ISP_POTSES_LIST_LIMIT, null);
 
                         if (responsePotses != null) {
                             KrillCPEDTO cpedto = new KrillCPEDTO();
@@ -413,7 +414,7 @@ public class KrillV2Business implements IKrillBusiness {
 
         try {
             InlineResponse2005 response = ispApi.ispPotsesList(String.valueOf(dto.getId()), null, null, null, null, null, null, null, null, null,
-                    null, null, null, null, null, null, null, null, null, null, null, null, null);
+                    null, null, null, null, null, null, null, null, null, null, null, ISP_POTSES_LIST_LIMIT, null);
 
             if (response != null) {
                 List<Pots> potsList = response.getResults();
