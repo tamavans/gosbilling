@@ -58,7 +58,6 @@ public class ProvisionMikrokitWireless extends BasicBean {
     private MikrokitConnPRDTO dto;
     private String host;
 
-    private Long codAbonado;
     private Long codCliente;
     private ClienteCCDTO cliente;
     private String outcome;
@@ -86,7 +85,10 @@ public class ProvisionMikrokitWireless extends BasicBean {
 
     @Override
     public void init() {
+        Long codAbonado;
+
         dto = null;
+
         try {
             String sId = JSFUtils.instance.getParameter(AttributeEnum.COD_ABONADO.name().toLowerCase());
             codAbonado = Long.parseLong(sId);
@@ -125,7 +127,7 @@ public class ProvisionMikrokitWireless extends BasicBean {
                         IVArticulosCCDTO ele = null;
                         for (AbonadoArticuloCCDTO a : arts) {
                             if (UtilsEnum.instance.validarMAC(a.getRefArticulo())) {
-                                macs.add(new WrapperDTO<AbonadoArticuloCCDTO, Boolean>(a, null));
+                                macs.add(new WrapperDTO<>(a, null));
                                 ele = ivArticulosCCBusiness.findByIdMin(new IVArticulosCCDTO(a.getArticulo().getId()));
                                 a.setArticulo(ele);
                             }
@@ -145,7 +147,7 @@ public class ProvisionMikrokitWireless extends BasicBean {
                 }
 
                 hosts = mikrokitConnPRBusiness.findAll(null);
-                // indAutoConn
+
                 dto = null;
                 if (hosts != null) {
                     for (MikrokitConnPRDTO m : hosts) {
@@ -156,6 +158,7 @@ public class ProvisionMikrokitWireless extends BasicBean {
                         }
                     }
                 }
+
                 inicializarDatosConexion();
 
                 cliente = clienteCCBusiness.findById(new ClienteCCDTO(codCliente));
@@ -166,7 +169,6 @@ public class ProvisionMikrokitWireless extends BasicBean {
 
                 param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.MIKROTIK_WL_MOSTRAR_ACCESO);
                 mostrarConexiones = param != null && !StringUtils.isBlank(param.getValor()) && "1".equals(param.getValor());
-                param = null;
 
             } catch (BusinessException e) {
                 logger.error(e.getMessage(), e);
@@ -197,42 +199,44 @@ public class ProvisionMikrokitWireless extends BasicBean {
     private void inicializarDatosConexion() {
         ApiConnection con = null;
         try {
-            con = MikrotikAPIConnection.connect(dto.getHost(), dto.getPort() == null ? ApiConnection.DEFAULT_PORT : dto.getPort(),
-                    dto.getConnTLS() != null && dto.getConnTLS().intValue() == 1);
-            con.login(dto.getUser(), dto.getPass());
+            if (dto != null) {
+                con = MikrotikAPIConnection.connect(dto.getHost(), dto.getPort() == null ? ApiConnection.DEFAULT_PORT : dto.getPort(),
+                        dto.getConnTLS() != null && dto.getConnTLS().intValue() == 1);
 
-            List<Map<String, String>> result = con.execute("/tool/user-manager/profile/print ");
-            if (result != null) {
-                perfilesPPP = new ArrayList<SelectItem>();
-                for (Map<String, String> item : result) {
-                    perfilesPPP.add(new SelectItem(item.get("name"), item.get("name")));
+                con.login(dto.getUser(), dto.getPass());
+
+                List<Map<String, String>> result = con.execute("/tool/user-manager/profile/print ");
+                if (result != null) {
+                    perfilesPPP = new ArrayList<>();
+                    for (Map<String, String> item : result) {
+                        perfilesPPP.add(new SelectItem(item.get("name"), item.get("name")));
+                    }
                 }
-            }
 
-            if (modoMac) {
-                for (WrapperDTO<AbonadoArticuloCCDTO, Boolean> m : macs) {
-                    result = con.execute("/tool/user-manager/user/print where username='" + m.getDto().getRefArticulo() + "'");
+                if (modoMac) {
+                    for (WrapperDTO<AbonadoArticuloCCDTO, Boolean> m : macs) {
+                        result = con.execute("/tool/user-manager/user/print where username='" + m.getDto().getRefArticulo() + "'");
+                        if (result != null && !result.isEmpty()) {
+                            Map<String, String> ele = result.get(0);
+                            m.setValue("yes".equalsIgnoreCase(ele.get("disabled")));
+                        }
+                    }
+                } else {
+                    result = con.execute("/tool/user-manager/user/print where username='" + user + "'");
                     if (result != null && !result.isEmpty()) {
                         Map<String, String> ele = result.get(0);
-                        m.setValue("yes".equalsIgnoreCase(ele.get("disabled")));
-                    }
-                }
-            } else {
-                result = con.execute("/tool/user-manager/user/print where username='" + user + "'");
-                if (result != null && !result.isEmpty()) {
-                    Map<String, String> ele = result.get(0);
-                    active = ("no".equalsIgnoreCase(ele.get("disabled")) || "false".equalsIgnoreCase(ele.get("disabled")));
-                    profile = ele.get("actual-profile");
-                    profileOrig = profile;
-                    pass = ele.get("password");
-                    id = ele.get(".id");
-                } else {
-                    if (perfilesPPP != null && !perfilesPPP.isEmpty()) {
-                        profile = (String) perfilesPPP.get(0).getValue();
+                        active = ("no".equalsIgnoreCase(ele.get("disabled")) || "false".equalsIgnoreCase(ele.get("disabled")));
+                        profile = ele.get("actual-profile");
+                        profileOrig = profile;
+                        pass = ele.get("password");
+                        id = ele.get(".id");
+                    } else {
+                        if (perfilesPPP != null && !perfilesPPP.isEmpty()) {
+                            profile = (String) perfilesPPP.get(0).getValue();
+                        }
                     }
                 }
             }
-
         } catch (MikrotikApiException e) {
             logger.error(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "", e.getMessage()));
@@ -254,9 +258,6 @@ public class ProvisionMikrokitWireless extends BasicBean {
                     UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_MIKROTIK_ERR_PERFIL)));
         }
         if (StringUtils.isBlank(pass)) {
-            // valido = false;
-            // FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, "",
-            // UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_MIKROTIK_ERR_PASSWD)));
             pass = "";
         }
 
@@ -280,7 +281,7 @@ public class ProvisionMikrokitWireless extends BasicBean {
         if (selected != null) {
             user = selected.getDto().getRefArticulo();
             if (selected.getValue() == null) {
-                pass = (cliente != null) ? cliente.getTxtIndfiscal() : ""; // UtilsEnum.instance.generarCadenaAleatoria(SIZE_PASSWD);
+                pass = (cliente != null) ? cliente.getTxtIndfiscal() : "";
                 active = true;
                 profile = "";
                 id = null;
@@ -359,7 +360,7 @@ public class ProvisionMikrokitWireless extends BasicBean {
                 } else {
                     con.execute("/tool/user-manager/user/set .id=" + id + " disabled=" + (active ? "no" : "yes"));
                     con.execute("/tool/user-manager/user/set .id=" + id + " password=" + pass);
-                    // con.execute("/tool/user-manager/user/set .id=" + id + " profile='" + profile + "'");
+
                     if (!StringUtils.equalsIgnoreCase(profileOrig, profile)) {
                         con.execute("/tool/user-manager/user/create-and-activate-profile numbers='" + user + "' "
 
@@ -371,7 +372,6 @@ public class ProvisionMikrokitWireless extends BasicBean {
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
                         UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_SUCCESS)));
                 visible = false;
-
             } catch (MikrotikApiException ex) {
                 logger.error(ex.getMessage(), ex);
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "", ex.getMessage()));
@@ -392,8 +392,7 @@ public class ProvisionMikrokitWireless extends BasicBean {
     }
 
     public String volver() {
-        return StaticRed.SERVICIOS_CLIENTE + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "="
-                + String.valueOf(codCliente);
+        return StaticRed.SERVICIOS_CLIENTE + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "=" + codCliente;
     }
 
     public void redireccionCliente(ActionEvent evt) {

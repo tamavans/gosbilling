@@ -56,7 +56,6 @@ public class ProvisionMikrokitHotspot extends BasicBean {
     private MikrokitConnPRDTO dto;
     private String host;
 
-    private Long codAbonado;
     private Long codCliente;
     private ClienteCCDTO cliente;
     private String outcome;
@@ -70,16 +69,16 @@ public class ProvisionMikrokitHotspot extends BasicBean {
     private String profile;
     private boolean active = true;
     private String name = "";
-
-    // private boolean visible = false;
     private boolean mostrarConexiones = false;
     private String id = null;
-
     private String mac = "";
 
     @Override
     public void init() {
+        Long codAbonado;
+
         dto = null;
+
         try {
             String sId = JSFUtils.instance.getParameter(AttributeEnum.COD_ABONADO.name().toLowerCase());
             codAbonado = Long.parseLong(sId);
@@ -91,27 +90,24 @@ public class ProvisionMikrokitHotspot extends BasicBean {
         }
 
         if (codAbonado != null && codCliente != null) {
-
             try {
-
                 AbonadoAtributoCCDTO atrib = abonadoAtributoCCBusiness.findById(
                         new AbonadoAtributoCCDTO(new AbonadosCCDTO(codAbonado), new AtributosDTO(Constantes.ATRIBUTO_INTEGRACION_MITROKIT_USU)));
+
                 if (atrib != null && !StringUtils.isBlank(atrib.getName())) {
                     user = StringUtils.trim(atrib.getName());
                 }
+
                 if (StringUtils.isBlank(user))
-                    user = "m" + String.valueOf(codAbonado);
+                    user = "m" + codAbonado;
 
                 pass = UtilsEnum.instance.generarCadenaAleatoria(SIZE_PASSWD);
                 active = true;
                 profile = "";
                 id = null;
-                // visible = true;
                 mac = "";
-
                 hosts = mikrokitConnPRBusiness.findAll(null);
-                // indAutoConn
-                dto = null;
+
                 if (hosts != null) {
                     for (MikrokitConnPRDTO m : hosts) {
                         if (m.getIndAutoConn() != null && m.getIndAutoConn().intValue() == 1) {
@@ -121,17 +117,17 @@ public class ProvisionMikrokitHotspot extends BasicBean {
                         }
                     }
                 }
+
                 inicializarDatosConexion();
 
                 cliente = clienteCCBusiness.findById(new ClienteCCDTO(codCliente));
+
                 if (cliente != null) {
                     name = cliente.getName();
                     pass = cliente.getTxtIndfiscal();
                 }
 
-                // param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.MIKROTIK_WL_MOSTRAR_ACCESO);
                 mostrarConexiones = true;
-
             } catch (BusinessException e) {
                 logger.error(e.getMessage(), e);
                 FacesContext.getCurrentInstance().addMessage(null,
@@ -161,19 +157,20 @@ public class ProvisionMikrokitHotspot extends BasicBean {
     private void inicializarDatosConexion() {
         ApiConnection con = null;
         try {
-            con = MikrotikAPIConnection.connect(dto.getHost(), dto.getPort() == null ? ApiConnection.DEFAULT_PORT : dto.getPort(),
-                    dto.getConnTLS() != null && dto.getConnTLS().intValue() == 1);
-            con.login(dto.getUser(), dto.getPass());
+            if (dto != null) {
+                con = MikrotikAPIConnection.connect(dto.getHost(), dto.getPort() == null ? ApiConnection.DEFAULT_PORT : dto.getPort(),
+                        dto.getConnTLS() != null && dto.getConnTLS().intValue() == 1);
 
-            List<Map<String, String>> result = con.execute("/ip/hotspot/profile/print ");
-            if (result != null) {
-                perfilesPPP = new ArrayList<SelectItem>();
-                for (Map<String, String> item : result) {
-                    perfilesPPP.add(new SelectItem(item.get("name"), item.get("name")));
+                con.login(dto.getUser(), dto.getPass());
+
+                List<Map<String, String>> result = con.execute("/ip/hotspot/profile/print ");
+                if (result != null) {
+                    perfilesPPP = new ArrayList<>();
+                    for (Map<String, String> item : result) {
+                        perfilesPPP.add(new SelectItem(item.get("name"), item.get("name")));
+                    }
                 }
-            }
 
-            {
                 result = con.execute("/ip/hotspot/user/print where name='" + user + "'");
                 if (result != null && !result.isEmpty()) {
                     Map<String, String> ele = result.get(0);
@@ -188,7 +185,6 @@ public class ProvisionMikrokitHotspot extends BasicBean {
                     }
                 }
             }
-
         } catch (MikrotikApiException e) {
             logger.error(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "", e.getMessage()));
@@ -204,23 +200,23 @@ public class ProvisionMikrokitHotspot extends BasicBean {
 
     private boolean validar() {
         boolean valido = true;
+
         if (dto == null) {
             valido = false;
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, "",
                     UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_MIKROTIK_ERR_PERFIL)));
         }
+
         if (StringUtils.isBlank(pass)) {
-            // valido = false;
-            // FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, "",
-            // UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_MIKROTIK_ERR_PASSWD)));
             pass = "";
         }
 
-        if (StringUtils.isBlank(this.profile)) {
+        if (StringUtils.isBlank(profile)) {
             valido = false;
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, "",
                     UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_MIKROTIK_ERR_PERFIL)));
         }
+
         return valido;
     }
 
@@ -228,7 +224,7 @@ public class ProvisionMikrokitHotspot extends BasicBean {
         if (selected != null) {
             user = selected.getDto().getRefArticulo();
             if (selected.getValue() == null) {
-                pass = (cliente != null) ? cliente.getTxtIndfiscal() : ""; // UtilsEnum.instance.generarCadenaAleatoria(SIZE_PASSWD);
+                pass = (cliente != null) ? cliente.getTxtIndfiscal() : "";
                 active = true;
                 profile = "";
                 id = null;
@@ -240,6 +236,7 @@ public class ProvisionMikrokitHotspot extends BasicBean {
                 try {
                     con = MikrotikAPIConnection.connect(dto.getHost(), dto.getPort() == null ? ApiConnection.DEFAULT_PORT : dto.getPort(),
                             dto.getConnTLS() != null && dto.getConnTLS().intValue() == 1);
+
                     con.login(dto.getUser(), dto.getPass());
 
                     List<Map<String, String>> result = con.execute("/ip/hotspot/user/print where name='" + selected.getDto().getRefArticulo() + "'");
@@ -250,7 +247,6 @@ public class ProvisionMikrokitHotspot extends BasicBean {
                         pass = ele.get("password");
                         id = ele.get(".id");
                         mac = ele.get("mac-address");
-
                     }
                 } catch (MikrotikApiException e) {
                     logger.error(e.getMessage(), e);
@@ -264,20 +260,21 @@ public class ProvisionMikrokitHotspot extends BasicBean {
                         }
                 }
             }
-            // visible = true;
         }
     }
 
     public void guardar(ActionEvent evt) {
         if (validar()) {
+
             ApiConnection con = null;
+
             try {
                 con = MikrotikAPIConnection.connect(dto.getHost(), dto.getPort() == null ? ApiConnection.DEFAULT_PORT : dto.getPort(),
                         dto.getConnTLS() != null && dto.getConnTLS().intValue() == 1);
 
                 con.login(dto.getUser(), dto.getPass());
-                if (StringUtils.isBlank(id)) {
 
+                if (StringUtils.isBlank(id)) {
                     con.execute("/ip/hotspot/user/add name=" + user + " password=" + StringUtils.trim(pass) + " profile='" + StringUtils.trim(profile)
                             + "'" + " disabled=" + (active ? "no" : "yes") + " mac-address='" + mac + "'" + " comment='Gosbilling " + name + "'");
                 } else {
@@ -285,29 +282,12 @@ public class ProvisionMikrokitHotspot extends BasicBean {
                     con.execute("/ip/hotspot/user/set .id=" + id + " password=" + pass);
                     con.execute("/ip/hotspot/user/set .id=" + id + " profile='" + profile + "'");
                     con.execute("/ip/hotspot/user/set .id=" + id + " mac-address='" + mac + "'");
-
                 }
 
-                // selected.setValue(!active);
                 selected = null;
-
-                // AbonadoAtributoCCDTO atrib = new AbonadoAtributoCCDTO(new AbonadosCCDTO(codAbonado),
-                // new AtributosDTO(Constantes.ATRIBUTO_INTEGRACION_MITROKIT_USU));
-                // atrib = abonadoAtributoCCBusiness.findById(atrib);
-                //
-                // if (atrib != null && atrib.getId() != null) {
-                // abonadoAtributoCCBusiness.modify(atrib);
-                // } else {
-                // atrib = new AbonadoAtributoCCDTO(new AbonadosCCDTO(codAbonado), new AtributosDTO(Constantes.ATRIBUTO_INTEGRACION_MITROKIT_USU));
-                // atrib.setName(user);
-                // atrib.setId(1l);
-                // abonadoAtributoCCBusiness.create(atrib);
-                // }
 
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
                         UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_SUCCESS)));
-                // visible = false;
-
             } catch (MikrotikApiException ex) {
                 logger.error(ex.getMessage(), ex);
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, "", ex.getMessage()));
@@ -323,13 +303,11 @@ public class ProvisionMikrokitHotspot extends BasicBean {
     }
 
     public void cancelar(ActionEvent e) {
-        // visible = false;
         selected = null;
     }
 
     public String volver() {
-        return StaticRed.SERVICIOS_CLIENTE + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "="
-                + String.valueOf(codCliente);
+        return StaticRed.SERVICIOS_CLIENTE + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "=" + codCliente;
     }
 
     public void redireccionCliente(ActionEvent evt) {
@@ -429,14 +407,6 @@ public class ProvisionMikrokitHotspot extends BasicBean {
     public void setActive(boolean active) {
         this.active = active;
     }
-
-    // public boolean isVisible() {
-    // return visible;
-    // }
-    //
-    // public void setVisible(boolean visible) {
-    // this.visible = visible;
-    // }
 
     public IClienteCCBusiness getClienteCCBusiness() {
         return clienteCCBusiness;
