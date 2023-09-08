@@ -25,7 +25,7 @@
         <repository>
             <id>apache-repo</id>
             <name>Apache Repository</name>
-            <url>https://repository.apache.org</url> 
+            <url>https://repo.maven.apache.org/maven2/</url> 
         </repository>
     <!--
         <repository>
@@ -33,12 +33,12 @@
             <name>SpringSource Repository</name>
             <url>https://repo.springsource.org/release</url>
         </repository>
-        -->
+        
     <repository>
         <id>jasperreports</id>
         <url>https://jasperreports.sourceforge.net/maven2</url>
     </repository>
-    <!--
+   
     <repository>
         <id>jaspersoft-third-party</id>
         <url>https://jaspersoft.jfrog.io/ui/native/third-party-ce-artifacts/</url>
