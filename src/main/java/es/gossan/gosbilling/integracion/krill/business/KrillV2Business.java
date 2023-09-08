@@ -12,6 +12,7 @@ import org.apache.log4j.Logger;
 import com.squareup.okhttp.logging.HttpLoggingInterceptor;
 import com.squareup.okhttp.logging.HttpLoggingInterceptor.Level;
 
+import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.dto.ErrorDTO;
 import es.gossan.gosbilling.integracion.krill.mapper.KrillMapper;
@@ -183,7 +184,7 @@ public class KrillV2Business implements IKrillBusiness {
         } catch (ApiException e) {
             logger.error(e.getResponseBody(), e);
             error.setError(Boolean.TRUE);
-            error.addMessage(e.getMessage());
+            error.addMessage(StringUtils.isNotBlank(e.getResponseBody()) ? e.getResponseBody() : e.getMessage());
         }
 
         return error;
@@ -246,7 +247,7 @@ public class KrillV2Business implements IKrillBusiness {
             countryList = ispApi.ispCountriesList();
         } catch (ApiException e) {
             logger.error(e.getResponseBody(), e);
-            throw new BusinessException(e.getMessage(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
         }
 
         if (countryList == null) {
@@ -276,7 +277,7 @@ public class KrillV2Business implements IKrillBusiness {
             cityList = ispApi.ispCitiesList();
         } catch (ApiException e) {
             logger.error(e.getResponseBody(), e);
-            throw new BusinessException(e.getMessage(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
         }
 
         if (cityList == null) {
@@ -351,7 +352,7 @@ public class KrillV2Business implements IKrillBusiness {
             }
         } catch (ApiException e) {
             logger.error(e.getResponseBody(), e);
-            throw new BusinessException(e.getMessage(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
         }
         return dto;
     }
@@ -383,7 +384,7 @@ public class KrillV2Business implements IKrillBusiness {
         } catch (ApiException e) {
             logger.error(e.getResponseBody(), e);
             error.setError(Boolean.TRUE);
-            error.addMessage(e.getMessage());
+            error.addMessage(StringUtils.isNotBlank(e.getResponseBody()) ? e.getResponseBody() : e.getMessage());
         }
 
         return error;
@@ -403,18 +404,18 @@ public class KrillV2Business implements IKrillBusiness {
         } catch (ApiException e) {
             logger.error(e.getResponseBody(), e);
             error.setError(Boolean.TRUE);
-            error.addMessage(e.getMessage());
+            error.addMessage(StringUtils.isNotBlank(e.getResponseBody()) ? e.getResponseBody() : e.getMessage());
         }
 
         return error;
     }
 
-    private List<PotsDTO> readPots(CPEDTO dto) throws BusinessException {
+    private List<PotsDTO> readPots(String idCPE) throws BusinessException {
         List<PotsDTO> potsDtoList = new ArrayList<>();
 
         try {
-            InlineResponse2005 response = ispApi.ispPotsesList(String.valueOf(dto.getId()), null, null, null, null, null, null, null, null, null,
-                    null, null, null, null, null, null, null, null, null, null, null, ISP_POTSES_LIST_LIMIT, null);
+            InlineResponse2005 response = ispApi.ispPotsesList(idCPE, null, null, null, null, null, null, null, null, null, null, null, null, null,
+                    null, null, null, null, null, null, null, ISP_POTSES_LIST_LIMIT, null);
 
             if (response != null) {
                 List<Pots> potsList = response.getResults();
@@ -430,7 +431,7 @@ public class KrillV2Business implements IKrillBusiness {
             }
         } catch (ApiException e) {
             logger.error(e.getResponseBody(), e);
-            throw new BusinessException(e.getMessage(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
         }
 
         return potsDtoList;
@@ -450,7 +451,7 @@ public class KrillV2Business implements IKrillBusiness {
         } catch (ApiException e) {
             logger.error(e.getResponseBody(), e);
             error.setError(Boolean.TRUE);
-            error.addMessage(e.getMessage());
+            error.addMessage(StringUtils.isNotBlank(e.getResponseBody()) ? e.getResponseBody() : e.getMessage());
         }
 
         return error;
@@ -462,11 +463,9 @@ public class KrillV2Business implements IKrillBusiness {
         error.setError(Boolean.FALSE);
 
         try {
-            CpeWithMetadata data = KrillMapper.dtoToObject(dto);
+            CpeWithMetadata data = ispApi.ispCpesCreate(KrillMapper.dtoToObject(dto));
 
-            ispApi.ispCpesCreate(data);
-
-            List<PotsDTO> listPotsDTO = readPots(dto.getCpe());
+            List<PotsDTO> listPotsDTO = readPots(data.getId().toString());
             Map<Long, PotsDTO> potsMapCreated = new HashMap<>();
             for (PotsDTO potsDTO : listPotsDTO) {
                 if (potsDTO == null || potsDTO.getOrder() == null) {
@@ -491,19 +490,10 @@ public class KrillV2Business implements IKrillBusiness {
                     error.addMessage(err.sumary());
                 }
             }
-
         } catch (ApiException e) {
             logger.error(e.getResponseBody(), e);
             error.setError(Boolean.TRUE);
-            error.addMessage(e.getMessage());
-            try {
-                if (dto != null && dto.getCpe() != null && dto.getCpe().getId() != null) {
-                    Integer id = Integer.parseInt(String.valueOf(dto.getCpe().getId()));
-                    ispApi.ispCpesDelete(id);
-                }
-            } catch (ApiException | NumberFormatException e1) {
-                logger.warn(e1.getMessage(), e1);
-            }
+            error.addMessage(StringUtils.isNotBlank(e.getResponseBody()) ? e.getResponseBody() : e.getMessage());
         }
 
         return error;
@@ -521,12 +511,12 @@ public class KrillV2Business implements IKrillBusiness {
             }
 
             if (dto.getCpe() != null) {
-                dto.setPotses(readPots(dto.getCpe()));
+                dto.setPotses(readPots(dto.getCpe().getId().toString()));
             }
 
         } catch (ApiException e) {
             logger.error(e.getResponseBody(), e);
-            throw new BusinessException(e.getMessage(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
         }
 
         return dto;
@@ -553,7 +543,7 @@ public class KrillV2Business implements IKrillBusiness {
 
             if (dataCpe != null && dataCpe.getResults() != null && !dataCpe.getResults().isEmpty()) {
                 CPEDTO dtocpe = KrillMapper.objectToDto(dataCpe.getResults().get(0));
-                List<PotsDTO> dataPots = readPots(dtocpe);
+                List<PotsDTO> dataPots = readPots(dtocpe.getId().toString());
 
                 dto.setCpe(dtocpe);
                 dto.setPotses(dataPots);
@@ -561,7 +551,7 @@ public class KrillV2Business implements IKrillBusiness {
 
         } catch (ApiException e) {
             logger.error(e.getResponseBody(), e);
-            throw new BusinessException(e.getMessage(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
         }
 
         return dto;
@@ -577,7 +567,7 @@ public class KrillV2Business implements IKrillBusiness {
 
             ispApi.ispCpesUpdate(Integer.valueOf(dto.getCpe().getId().intValue()), data);
 
-            List<PotsDTO> listPotsDTO = readPots(dto.getCpe());
+            List<PotsDTO> listPotsDTO = readPots(dto.getCpe().getId().toString());
             Map<Long, PotsDTO> potsMapCreated = new HashMap<>();
             for (PotsDTO potsDTO : listPotsDTO) {
                 if (potsDTO == null || potsDTO.getOrder() == null) {
@@ -607,7 +597,7 @@ public class KrillV2Business implements IKrillBusiness {
         } catch (ApiException e) {
             logger.error(e.getResponseBody(), e);
             error.setError(Boolean.TRUE);
-            error.addMessage(e.getMessage());
+            error.addMessage(StringUtils.isNotBlank(e.getResponseBody()) ? e.getResponseBody() : e.getMessage());
         }
 
         return error;
@@ -627,7 +617,7 @@ public class KrillV2Business implements IKrillBusiness {
         } catch (ApiException e) {
             logger.error(e.getResponseBody(), e);
             error.setError(Boolean.TRUE);
-            error.addMessage(e.getMessage());
+            error.addMessage(StringUtils.isNotBlank(e.getResponseBody()) ? e.getResponseBody() : e.getMessage());
         }
 
         return error;
@@ -642,7 +632,7 @@ public class KrillV2Business implements IKrillBusiness {
             modelList = ispApi.ispCpeModelsList();
         } catch (ApiException e) {
             logger.error(e.getResponseBody(), e);
-            throw new BusinessException(e.getMessage(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
         }
 
         if (modelList == null) {
@@ -673,10 +663,10 @@ public class KrillV2Business implements IKrillBusiness {
 
         } catch (NumberFormatException e) {
             logger.error(e.getMessage(), e);
-            throw new BusinessException(e.getMessage(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
         } catch (ApiException e) {
             logger.error(e.getResponseBody(), e);
-            throw new BusinessException(e.getMessage(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
         }
 
         for (CpeProfile cpeprofile : cpeProfilesList) {
@@ -711,7 +701,7 @@ public class KrillV2Business implements IKrillBusiness {
 
         } catch (ApiException e) {
             logger.error(e.getResponseBody(), e);
-            throw new BusinessException(e.getMessage(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
         }
 
         return contextDtoList;
@@ -738,7 +728,7 @@ public class KrillV2Business implements IKrillBusiness {
 
         } catch (ApiException e) {
             logger.error(e.getResponseBody(), e);
-            throw new BusinessException(e.getMessage(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
         }
 
         return pbxDtoList;
@@ -753,7 +743,7 @@ public class KrillV2Business implements IKrillBusiness {
             tvProfileList = ispApi.ispTvProfilesList();
         } catch (ApiException e) {
             logger.error(e.getResponseBody(), e);
-            throw new BusinessException(e.getMessage(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
         }
 
         if (tvProfileList == null) {
@@ -784,7 +774,7 @@ public class KrillV2Business implements IKrillBusiness {
             lineProfilesList = ispApi.ispLineProfilesList();
         } catch (ApiException e) {
             logger.error(e.getResponseBody(), e);
-            throw new BusinessException(e.getMessage(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
         }
 
         if (lineProfilesList == null) {
@@ -815,7 +805,7 @@ public class KrillV2Business implements IKrillBusiness {
             addressProfileList = ispApi.ispAddressProfilesList();
         } catch (ApiException e) {
             logger.error(e.getResponseBody(), e);
-            throw new BusinessException(e.getMessage(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
         }
 
         if (addressProfileList == null) {
