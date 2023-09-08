@@ -17,7 +17,6 @@ import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Collections;
 import java.util.Date;
-import java.util.GregorianCalendar;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -230,7 +229,6 @@ public class ServiciosClientesBean extends BasicBean {
     private Boolean ateneaEliminarAbonado = null;
     private Boolean mostrarAvisoEliminarRefSepa = false;
     private Boolean mostrarFormularioCentinela = null;
-    private Boolean validarFechaBajaMes = null;
 
     // Centinela ...
     private String centinelaMAC;
@@ -2865,28 +2863,20 @@ public class ServiciosClientesBean extends BasicBean {
     private String preparaBajaAbonado(AbonadosSClientesDTO abonado) {
         outcome = null;
         mostrarBajaAbonado = true;
+
         try {
-            MotivosOperGEDTO filtro = new MotivosOperGEDTO();
-            filtro.setCodOperacion(MotivosOperEnum.BAJA_ABONADO.getValue()); // BAJA
-            motivos = UtilsEnum.instance.parser2SelectItem(motivosOperGEBusiness.find(filtro));
+            MotivosOperGEDTO motivoOperFiltro = new MotivosOperGEDTO();
+            motivoOperFiltro.setCodOperacion(MotivosOperEnum.BAJA_ABONADO.getValue());
+            motivos = UtilsEnum.instance.parser2SelectItem(motivosOperGEBusiness.find(motivoOperFiltro));
             observaciones = null;
             this.abonado = abonado;
-
             fecBaja = calcularFechaBajaAbonado();
-
             codMotivo = null;
-            validarFechaBajaMes = false;
-            ParamGSDTO p = paramGSBusiness.obtenerParametro(FinalParamGSEnum.FECHA_BAJA_MINMES);
-            validarFechaBajaMes = p != null && !StringUtils.isBlank(p.getValor());
 
             ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.BAJA_ABONADO_CON_HIJOS);
-
             if (param != null && !StringUtils.isBlank(param.getValor()) && param.getValor().equals("1")) {
-
                 showChildsWarningMessage(abonado);
-
             }
-
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null,
@@ -2895,6 +2885,7 @@ public class ServiciosClientesBean extends BasicBean {
             logger.debug(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
         }
+
         return outcome;
     }
 
@@ -3034,11 +3025,16 @@ public class ServiciosClientesBean extends BasicBean {
             mostrarAvisoPenalizacion = false;
             logger.debug(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
-        } catch (Exception e) {
+        } catch (BusinessException e) {
             mostrarAvisoPenalizacion = false;
             logger.error(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null,
                     new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
+        } catch (Exception e) {
+            mostrarAvisoPenalizacion = false;
+            logger.error(e.getMessage(), e);
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_INTERNO.getCode())));
         }
     }
 
@@ -3179,88 +3175,82 @@ public class ServiciosClientesBean extends BasicBean {
 
             }
 
-            if (Boolean.TRUE.equals(validarFechaBajaMes) && !validarFechaBajaMes()) {
+            if (codMotivo == null || codMotivo < 0) {
+                // el campo motivo es obligatorio
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
-                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_VALIDAR_FEC_BAJA_MES_ACTUAL)));
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_VALIDAR_MOTIVO)));
                 valido = false;
             } else {
-                if (codMotivo == null || codMotivo < 0) {
-                    // el campo motivo es obligatorio
-                    FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
-                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_VALIDAR_MOTIVO)));
-                    valido = false;
-                } else {
 
-                    ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.BAJA_ABONADO_CON_HIJOS);
+                ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.BAJA_ABONADO_CON_HIJOS);
 
-                    if (param == null || (param != null && !StringUtils.isBlank(param.getValor()) && !param.getValor().equals("1"))) {
+                if (param == null || (param != null && !StringUtils.isBlank(param.getValor()) && !param.getValor().equals("1"))) {
 
-                        StringBuilder abonadosAsociados = new StringBuilder();
+                    StringBuilder abonadosAsociados = new StringBuilder();
 
-                        AbonadosCCDTO rootSubscriber = new AbonadosCCDTO(abonado.getId());
-                        rootSubscriber.setTxtTerminal(abonado.getTxtTerminal());
+                    AbonadosCCDTO rootSubscriber = new AbonadosCCDTO(abonado.getId());
+                    rootSubscriber.setTxtTerminal(abonado.getTxtTerminal());
 
-                        if (abonadoConHijosActivos(rootSubscriber, abonadosAsociados)) {
+                    if (abonadoConHijosActivos(rootSubscriber, abonadosAsociados)) {
 
-                            valido = false;
+                        valido = false;
 
-                            FacesContext.getCurrentInstance().addMessage("messagesBajaAbonado",
-                                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
-                                            UtilsMessagesEnum.instance.getMessage(
-                                                    FinalKeyPropertiesEnum.MESSAGE_ABONADO_VALIDAR_BAJA_PADRE_CON_HIJOS_ACTIVOS,
-                                                    StringUtils.chop(abonadosAsociados.toString()))));
-
-                        }
-
-                    }
-
-                    if (valido) {
-
-                        if (abonado.getFecInstalacion() != null) {
-                            // obtenemos la fechaDesde inicial
-                            Date fecDesdeInicial = abonadosCCBusiness.obtenerFecDesdeInicial(abonado);
-                            if (fecDesdeInicial == null) {
-                                fecDesdeInicial = abonado.getFecDesde();
-                            }
-
-                            if (UtilsEnum.instance.compararFechas(abonado.getFecInstalacion(), fecDesdeInicial) <= 0) {
-                                if (UtilsEnum.instance.compararFechas(fecBaja, abonado.getFecInstalacion()) < 0) {
-                                    FacesContext.getCurrentInstance().addMessage(null,
-                                            new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
-                                                    UtilsMessagesEnum.instance.getMessage(
-                                                            FinalKeyPropertiesEnum.BUSINESS_ABONADO_VALIDAR_FEC_BAJA_INF_INSTA,
-                                                            new SimpleDateFormat("dd/MM/yyyy").format(abonado.getFecInstalacion()))));
-                                    JSFUtils.instance.addResponseParam(FinalResponseParamEnum.SUCCESS, false);
-                                    valido = false;
-                                }
-                            } else {
-                                if (UtilsEnum.instance.compararFechas(fecBaja, fecDesdeInicial) < 0) {
-                                    FacesContext.getCurrentInstance().addMessage(null,
-                                            new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
-                                                    UtilsMessagesEnum.instance.getMessage(
-                                                            FinalKeyPropertiesEnum.BUSINESS_ABONADO_VALIDAR_FEC_BAJA_INF_DESDE,
-                                                            new SimpleDateFormat("dd/MM/yyyy").format(fecDesdeInicial))));
-                                    JSFUtils.instance.addResponseParam(FinalResponseParamEnum.SUCCESS, false);
-                                    valido = false;
-                                }
-                            }
-                        } else {
-                            if (UtilsEnum.instance.compararFechas(fecBaja, abonado.getFecDesde()) < 0) {
-                                FacesContext.getCurrentInstance().addMessage(null,
-                                        new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
-                                                UtilsMessagesEnum.instance.getMessage(
-                                                        FinalKeyPropertiesEnum.BUSINESS_ABONADO_VALIDAR_FEC_BAJA_INF_DESDE,
-                                                        new SimpleDateFormat("dd/MM/yyyy").format(abonado.getFecDesde()))));
-                                JSFUtils.instance.addResponseParam(FinalResponseParamEnum.SUCCESS, false);
-                                valido = false;
-                            }
-                        }
+                        FacesContext.getCurrentInstance().addMessage("messagesBajaAbonado",
+                                new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
+                                        UtilsMessagesEnum.instance.getMessage(
+                                                FinalKeyPropertiesEnum.MESSAGE_ABONADO_VALIDAR_BAJA_PADRE_CON_HIJOS_ACTIVOS,
+                                                StringUtils.chop(abonadosAsociados.toString()))));
 
                     }
 
                 }
+
+                if (valido) {
+
+                    if (abonado.getFecInstalacion() != null) {
+                        // obtenemos la fechaDesde inicial
+                        Date fecDesdeInicial = abonadosCCBusiness.obtenerFecDesdeInicial(abonado);
+                        if (fecDesdeInicial == null) {
+                            fecDesdeInicial = abonado.getFecDesde();
+                        }
+
+                        if (UtilsEnum.instance.compararFechas(abonado.getFecInstalacion(), fecDesdeInicial) <= 0) {
+                            if (UtilsEnum.instance.compararFechas(fecBaja, abonado.getFecInstalacion()) < 0) {
+                                FacesContext.getCurrentInstance().addMessage(null,
+                                        new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                                                UtilsMessagesEnum.instance.getMessage(
+                                                        FinalKeyPropertiesEnum.BUSINESS_ABONADO_VALIDAR_FEC_BAJA_INF_INSTA,
+                                                        new SimpleDateFormat("dd/MM/yyyy").format(abonado.getFecInstalacion()))));
+                                JSFUtils.instance.addResponseParam(FinalResponseParamEnum.SUCCESS, false);
+                                valido = false;
+                            }
+                        } else {
+                            if (UtilsEnum.instance.compararFechas(fecBaja, fecDesdeInicial) < 0) {
+                                FacesContext.getCurrentInstance().addMessage(null,
+                                        new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                                                UtilsMessagesEnum.instance.getMessage(
+                                                        FinalKeyPropertiesEnum.BUSINESS_ABONADO_VALIDAR_FEC_BAJA_INF_DESDE,
+                                                        new SimpleDateFormat("dd/MM/yyyy").format(fecDesdeInicial))));
+                                JSFUtils.instance.addResponseParam(FinalResponseParamEnum.SUCCESS, false);
+                                valido = false;
+                            }
+                        }
+                    } else {
+                        if (UtilsEnum.instance.compararFechas(fecBaja, abonado.getFecDesde()) < 0) {
+                            FacesContext.getCurrentInstance().addMessage(null,
+                                    new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_VALIDAR_FEC_BAJA_INF_DESDE,
+                                                    new SimpleDateFormat("dd/MM/yyyy").format(abonado.getFecDesde()))));
+                            JSFUtils.instance.addResponseParam(FinalResponseParamEnum.SUCCESS, false);
+                            valido = false;
+                        }
+                    }
+
+                }
+
             }
         }
+
         return valido;
     }
 
@@ -3305,16 +3295,6 @@ public class ServiciosClientesBean extends BasicBean {
             logger.error(ex.getMessage(), ex);
         }
         return hijosActivos;
-    }
-
-    private boolean validarFechaBajaMes() {
-        GregorianCalendar gc = new GregorianCalendar();
-        gc.set(GregorianCalendar.DAY_OF_MONTH, 1);
-        gc.add(GregorianCalendar.DAY_OF_YEAR, -1);
-        if (UtilsEnum.instance.compararFechas(fecBaja, gc.getTime()) <= 0) {
-            return false;
-        }
-        return true;
     }
 
     public void cancelarBajaAbonado(ActionEvent evt) {
