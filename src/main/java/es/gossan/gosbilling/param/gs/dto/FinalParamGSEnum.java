@@ -633,6 +633,7 @@ public enum FinalParamGSEnum {
 
     SERVICIOS_CLIENTES_ABRIR_SECCIONES("SERVICIOS_CLIENTES_ABRIR_SECCIONES"),
 
+    // La fecha de baja de un abonado tiene que ser igual o superior al mes en curso
     FECHA_BAJA_MINMES("FECHA_BAJA_MINMES"),
 
     // lo usamos en gosbilling para saber si esta configurado, es un parametro obl para gosresources
