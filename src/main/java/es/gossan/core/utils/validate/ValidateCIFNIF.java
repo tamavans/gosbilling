@@ -57,10 +57,10 @@ public enum ValidateCIFNIF {
             final char caracterFin = cif.charAt(8);
 
             final boolean esControlValido =
-            // ¿el carácter de control es válido como letra?
-            (CONTROL_SOLO_NUMEROS.indexOf(letraIni) < 0 && CONTROL_NUMERO_A_LETRA.charAt(digitoD) == caracterFin) ||
-            // ¿el carácter de control es válido como dígito?
-                    (CONTROL_SOLO_LETRAS.indexOf(letraIni) < 0 && digitoD == Character.digit(caracterFin, 10));
+                    // ¿el carácter de control es válido como letra?
+                    (CONTROL_SOLO_NUMEROS.indexOf(letraIni) < 0 && CONTROL_NUMERO_A_LETRA.charAt(digitoD) == caracterFin) ||
+                    // ¿el carácter de control es válido como dígito?
+                            (CONTROL_SOLO_LETRAS.indexOf(letraIni) < 0 && digitoD == Character.digit(caracterFin, 10));
             return esControlValido;
 
         } catch (Exception e) {
@@ -95,15 +95,19 @@ public enum ValidateCIFNIF {
         if (!StringUtils.isBlank(nif)) {
             // si es NIE, eliminar la x,y,z inicial para tratarlo como nif
             String pletra = StringUtils.substring(nif.toUpperCase(), 0, 1);
+            if (StringUtils.equals(pletra, "M")) {
+                return validarNIF("0" + nif.substring(1));
+            }
             if (StringUtils.equals(pletra, "X")) {
                 return validarNIF("0" + nif.substring(1));
-            } else if (StringUtils.equals(pletra, "Y")) {
-                return validarNIF("1" + nif.substring(1));
-            } else if (StringUtils.equals(pletra, "Z")) {
-                return validarNIF("2" + nif.substring(1));
-            } else {
-                return false;
             }
+            if (StringUtils.equals(pletra, "Y")) {
+                return validarNIF("1" + nif.substring(1));
+            }
+            if (StringUtils.equals(pletra, "Z")) {
+                return validarNIF("2" + nif.substring(1));
+            }
+            return false;
         } else {
             return false;
         }
