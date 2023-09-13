@@ -70,6 +70,7 @@ public enum ValidateCIFNIF {
 
     public boolean validarNIF(String nif) {
         boolean correcto = false;
+        nif = formatNifIfHasCharAtInit(nif);
         if (!StringUtils.isBlank(nif)) {
             Matcher matcher = nifPattern.matcher(nif);
             if (matcher.matches()) {
@@ -91,13 +92,20 @@ public enum ValidateCIFNIF {
         return correcto;
     }
 
+    private String formatNifIfHasCharAtInit(String nif) {
+        // Si empieza por M (extranjeros sin NIE), sustituir la letra inicial por un 0
+        if (StringUtils.equals(StringUtils.substring(nif.toUpperCase(), 0, 1), "M")) {
+            return "0" + nif.substring(1);
+        }
+        // TO-DO caso K (menores) case L (residentes en el extranjero)
+        // no se consiguen ejemplos de NIF para probar el algoritmo
+        return nif;
+    }
+
     public boolean validarNIE(String nif) {
         if (!StringUtils.isBlank(nif)) {
             // si es NIE, eliminar la x,y,z inicial para tratarlo como nif
             String pletra = StringUtils.substring(nif.toUpperCase(), 0, 1);
-            if (StringUtils.equals(pletra, "M")) {
-                return validarNIF("0" + nif.substring(1));
-            }
             if (StringUtils.equals(pletra, "X")) {
                 return validarNIF("0" + nif.substring(1));
             }
