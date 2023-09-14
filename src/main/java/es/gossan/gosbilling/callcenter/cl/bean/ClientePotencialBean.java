@@ -388,28 +388,28 @@ public class ClientePotencialBean extends BasicBean {
         switch (TipoIdentificacionEnum.inverse(this.dto.getTipoIdentificador().getId().longValue())) {
 
             case NIF:
-                if (!ValidateCIFNIF.instance.validarNIF(dto.getTxtIndfiscal())) {
+                if (!ValidateCIFNIF.instance.validateNIF(dto.getTxtIndfiscal())) {
                     valido = false;
                     FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                             UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_NIF_NVALID)));
                 }
                 break;
             case DNI:
-                if (!ValidateCIFNIF.instance.validarNIF(dto.getTxtIndfiscal())) {
+                if (!ValidateCIFNIF.instance.validateNIF(dto.getTxtIndfiscal())) {
                     valido = false;
                     FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                             UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_DNI_NVALID)));
                 }
                 break;
             case CIF:
-                if (!ValidateCIFNIF.instance.validateCif(dto.getTxtIndfiscal())) {
+                if (!ValidateCIFNIF.instance.validateCIF(dto.getTxtIndfiscal())) {
                     valido = false;
                     FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                             UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_CIF_NVALID)));
                 }
                 break;
             case NIE:
-                if (!ValidateCIFNIF.instance.validarNIE(dto.getTxtIndfiscal())) {
+                if (!ValidateCIFNIF.instance.validateNIE(dto.getTxtIndfiscal())) {
                     valido = false;
                     FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                             UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_NIE_NVALID)));

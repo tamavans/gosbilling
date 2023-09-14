@@ -115,7 +115,7 @@ final class LineComponenteValidation {
                     UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CREATELINE_REQUIRED_NATION_PASS, line.getMsisdn())));
         }
 
-        if (titular.getDocumentType() == TipoIdentificacionEnum.CIF.getValue() && !ValidateCIFNIF.instance.validateCif(titular.getDocument())) {
+        if (titular.getDocumentType() == TipoIdentificacionEnum.CIF.getValue() && !ValidateCIFNIF.instance.validateCIF(titular.getDocument())) {
             passValidation = false;
             FacesContext.getCurrentInstance().addMessage(null,
                     new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
@@ -123,14 +123,14 @@ final class LineComponenteValidation {
         }
 
         if ((titular.getDocumentType() == TipoIdentificacionEnum.DNI.getValue() || titular.getDocumentType() == TipoIdentificacionEnum.NIF.getValue())
-                && !ValidateCIFNIF.instance.validarNIF(titular.getDocument())) {
+                && !ValidateCIFNIF.instance.validateNIF(titular.getDocument())) {
             passValidation = false;
             FacesContext.getCurrentInstance().addMessage(null,
                     new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
                             .getMessage(FinalKeyPropertiesEnum.MESSAGE_CREATELINE_REQUIRED_PORT_OTITULAR_IDFISCAL, line.getMsisdn())));
         }
 
-        if ((titular.getDocumentType() == TipoIdentificacionEnum.NIE.getValue()) && !ValidateCIFNIF.instance.validarNIE(titular.getDocument())) {
+        if ((titular.getDocumentType() == TipoIdentificacionEnum.NIE.getValue()) && !ValidateCIFNIF.instance.validateNIE(titular.getDocument())) {
             passValidation = false;
             FacesContext.getCurrentInstance().addMessage(null,
                     new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance

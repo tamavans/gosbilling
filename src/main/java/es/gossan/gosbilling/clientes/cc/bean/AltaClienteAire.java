@@ -183,21 +183,21 @@ public class AltaClienteAire extends BasicBean {
 
             case DNI:
             case NIF:
-                if (!ValidateCIFNIF.instance.validarNIF(clienteDTO.getTxtIndfiscal())) {
+                if (!ValidateCIFNIF.instance.validateNIF(clienteDTO.getTxtIndfiscal())) {
                     valido = false;
                     FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                             UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_NIF_NVALID)));
                 }
                 break;
             case CIF:
-                if (!ValidateCIFNIF.instance.validateCif(clienteDTO.getTxtIndfiscal())) {
+                if (!ValidateCIFNIF.instance.validateCIF(clienteDTO.getTxtIndfiscal())) {
                     valido = false;
                     FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                             UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_CIF_NVALID)));
                 }
                 break;
             case NIE:
-                if (!ValidateCIFNIF.instance.validarNIE(clienteDTO.getTxtIndfiscal())) {
+                if (!ValidateCIFNIF.instance.validateNIE(clienteDTO.getTxtIndfiscal())) {
                     valido = false;
                     FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                             UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_NIE_NVALID)));

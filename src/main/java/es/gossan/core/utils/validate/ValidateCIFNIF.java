@@ -17,11 +17,11 @@ public enum ValidateCIFNIF {
     private final Pattern nifPattern = Pattern.compile("(\\d{1,8})([TRWAGMYFPDXBNJZSQVHLCKEtrwagmyfpdxbnjzsqvhlcke])");
     private final Pattern cifPattern = Pattern.compile("[[A-H][J-N][P-S]UVW][0-9]{7}[0-9A-J]");
 
-    private final String CONTROL_SOLO_NUMEROS = "ABEH"; // Sólo admiten números como carácter de control
-    private final String CONTROL_SOLO_LETRAS = "KPQS"; // Sólo admiten letras como carácter de control
-    private final String CONTROL_NUMERO_A_LETRA = "JABCDEFGHI"; // Conversión de dígito a letra de control.
+    private static final String CONTROL_SOLO_NUMEROS = "ABEH"; // Sólo admiten números como carácter de control
+    private static final String CONTROL_SOLO_LETRAS = "KPQS"; // Sólo admiten letras como carácter de control
+    private static final String CONTROL_NUMERO_A_LETRA = "JABCDEFGHI"; // Conversión de dígito a letra de control.
 
-    public boolean validateCif(String cif) {
+    public boolean validateCIF(String cif) {
         try {
             if (!cifPattern.matcher(cif).matches()) {
                 // No cumple el patrón
@@ -56,64 +56,71 @@ public enum ValidateCIFNIF {
             final char letraIni = cif.charAt(0);
             final char caracterFin = cif.charAt(8);
 
-            final boolean esControlValido =
-                    // ¿el carácter de control es válido como letra?
-                    (CONTROL_SOLO_NUMEROS.indexOf(letraIni) < 0 && CONTROL_NUMERO_A_LETRA.charAt(digitoD) == caracterFin) ||
-                    // ¿el carácter de control es válido como dígito?
-                            (CONTROL_SOLO_LETRAS.indexOf(letraIni) < 0 && digitoD == Character.digit(caracterFin, 10));
-            return esControlValido;
-
+            return
+            // ¿el carácter de control es válido como letra?
+            (CONTROL_SOLO_NUMEROS.indexOf(letraIni) < 0 && CONTROL_NUMERO_A_LETRA.charAt(digitoD) == caracterFin) ||
+            // ¿el carácter de control es válido como dígito?
+                    (CONTROL_SOLO_LETRAS.indexOf(letraIni) < 0 && digitoD == Character.digit(caracterFin, 10));
         } catch (Exception e) {
             return false;
         }
     }
 
-    public boolean validarNIF(String nif) {
+    public boolean validateNIF(String nif) {
         boolean correcto = false;
-        nif = formatNifIfHasCharAtInit(nif);
-        if (!StringUtils.isBlank(nif)) {
-            Matcher matcher = nifPattern.matcher(nif);
-            if (matcher.matches()) {
-                String letra = matcher.group(2);
-                String letras = "TRWAGMYFPDXBNJZSQVHLCKE";
-                int index = Integer.parseInt(matcher.group(1));
-                index = index % 23;
-                String reference = letras.substring(index, index + 1);
 
-                if (reference.equalsIgnoreCase(letra)) {
-                    correcto = true;
-                } else {
-                    correcto = false;
-                }
+        if (StringUtils.isBlank(nif)) {
+            return false;
+        }
+
+        if (nif.length() != 9) {
+            return false;
+        }
+
+        if ("KLM".indexOf(StringUtils.substring(nif.toUpperCase(), 0, 1)) > -1) {
+            int dosPrimerosDigitos = Integer.parseInt(nif.substring(1, 3));
+
+            // Los dos primeros dígitos se limita de 01 a 56 ambos incluidos.
+            if (dosPrimerosDigitos < 1 || dosPrimerosDigitos > 56) {
+                return false;
+            }
+
+            // En el caso de los NIF K, L y M no se transforma la letra, de cara al cálculo del dígito de control es como si transformara en un 0
+            nif = "0" + nif.substring(1);
+        }
+
+        Matcher matcher = nifPattern.matcher(nif);
+        if (matcher.matches()) {
+            String letra = matcher.group(2);
+            String letras = "TRWAGMYFPDXBNJZSQVHLCKE";
+            int index = Integer.parseInt(matcher.group(1));
+            index = index % 23;
+            String reference = letras.substring(index, index + 1);
+
+            if (reference.equalsIgnoreCase(letra)) {
+                correcto = true;
             } else {
                 correcto = false;
             }
+        } else {
+            correcto = false;
         }
+
         return correcto;
     }
 
-    private String formatNifIfHasCharAtInit(String nif) {
-        // Si empieza por M (extranjeros sin NIE), sustituir la letra inicial por un 0
-        if (StringUtils.equals(StringUtils.substring(nif.toUpperCase(), 0, 1), "M")) {
-            return "0" + nif.substring(1);
-        }
-        // TO-DO caso K (menores) case L (residentes en el extranjero)
-        // no se consiguen ejemplos de NIF para probar el algoritmo
-        return nif;
-    }
-
-    public boolean validarNIE(String nif) {
+    public boolean validateNIE(String nif) {
         if (!StringUtils.isBlank(nif)) {
             // si es NIE, eliminar la x,y,z inicial para tratarlo como nif
             String pletra = StringUtils.substring(nif.toUpperCase(), 0, 1);
             if (StringUtils.equals(pletra, "X")) {
-                return validarNIF("0" + nif.substring(1));
+                return validateNIF("0" + nif.substring(1));
             }
             if (StringUtils.equals(pletra, "Y")) {
-                return validarNIF("1" + nif.substring(1));
+                return validateNIF("1" + nif.substring(1));
             }
             if (StringUtils.equals(pletra, "Z")) {
-                return validarNIF("2" + nif.substring(1));
+                return validateNIF("2" + nif.substring(1));
             }
             return false;
         } else {
