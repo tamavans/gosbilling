@@ -13844,15 +13844,15 @@
                 <jdbc.default.driverClassName>oracle.jdbc.OracleDriver</jdbc.default.driverClassName>
                 <jdbc.default.url>jdbc:oracle:thin:@FIBRANET?TNS_ADMIN=/home/gossan/resources/config</jdbc.default.url>
 
-                <!-- TOTANA -->
+                <!-- ARCHENA -->
                 <jdbc.default.username>ARCHENA</jdbc.default.username>
                 <jdbc.default.password>Arch3nA__1234</jdbc.default.password>
 
-                <!-- ALHANA 
-                <jdbc.uno.username>TELEALHAMA</jdbc.uno.username>
-                <jdbc.uno.password>gnorterc</jdbc.uno.password>
+                <!-- DITTREDMOVIL --> 
+                <jdbc.uno.username>DITTREDMOVIL</jdbc.uno.username>
+                <jdbc.uno.password>_D1TTR3dm0v1l_</jdbc.uno.password>
 
-                 T92  
+                <!-- T92  
                 <jdbc.dos.username>T92</jdbc.dos.username>
                 <jdbc.dos.password>MARMJ0000</jdbc.dos.password>
 
