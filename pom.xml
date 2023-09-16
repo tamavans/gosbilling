@@ -14170,7 +14170,7 @@
                 </datasource.quince>
 -->
                 <!-- sesion factories -->
-<!--
+
                 <sqlSession.uno>
                     <![CDATA[
                         <bean id="sqlSessionFactoryUno" class="org.mybatis.spring.SqlSessionFactoryBean">
@@ -14180,7 +14180,7 @@
                         </bean>
                     ]]>
                 </sqlSession.uno>
-
+<!--
                 <sqlSession.dos>
                     <![CDATA[
                         <bean id="sqlSessionFactoryDos" class="org.mybatis.spring.SqlSessionFactoryBean">
