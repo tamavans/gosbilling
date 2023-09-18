@@ -175,16 +175,16 @@
 						<!-- Indexar Incidencias -->
 						<h:panelGroup layout="block">
 							<h:outputLabel value="Indexar Incidencias."/>
-							<p:progressBar value="#{luceneIncidenceBusiness.indexAllPorcentajeProcesado}"
+							<p:progressBar value="#{luceneIncidenceBusiness.indexAllStatus.processPercentage}"
 							               labelTemplate="{value}%"
 							               displayOnly="true"/>
 							<h:outputText value="Fecha de inicio: " />
-							<h:outputText value="#{luceneIncidenceBusiness.indexAllFechaInicio}" >
+							<h:outputText value="#{luceneIncidenceBusiness.indexAllStatus.startDate}" >
 								<f:convertDateTime pattern="dd/MM/yyyy HH:mm:ss"/>
 							</h:outputText>
 							<br/>
 							<h:outputText value="Fecha de fin: " />
-							<h:outputText value="#{luceneIncidenceBusiness.indexAllFechaFin}" >
+							<h:outputText value="#{luceneIncidenceBusiness.indexAllStatus.endDate}" >
 								<f:convertDateTime pattern="dd/MM/yyyy HH:mm:ss"/>
 							</h:outputText>
 						</h:panelGroup>
@@ -192,17 +192,17 @@
 							<p:commandButton value="Indexar"
 											 actionListener="#{luceneIncidenceBusiness.indexAll()}"
 											 process="@this"
-											 update=":messages, :growl"
+											 update=":messages, :growl, :form2"
 											 immediate="true"
 											 onclick="PF('indexarIncidenciaPoll').start();"
 											 async="true"
-											 rendered="#{!luceneIncidenceBusiness.isIndexing()}" />
+											 rendered="#{!luceneIncidenceBusiness.indexAllStatus.isRunning()}" />
 							<p:commandButton value="Detener"
 											 actionListener="#{luceneIncidenceBusiness.indexAllStop()}"
 											 process="@this"
 											 update=":messages, :growl"
 											 immediate="true"
-											 rendered="#{luceneIncidenceBusiness.isIndexing()}" />
+											 rendered="#{luceneIncidenceBusiness.indexAllStatus.isRunning()}" />
 						</h:panelGroup>
 						<!-- Recorre todas las direcciones para establecer el formato pedefinido -->
 						<h:outputLabel for="formatearDir"
@@ -261,7 +261,7 @@
 					        widgetVar="indexarIncidenciaPoll"
 					        update=":form2"
 					        autoStart="true"
-					        stop="#{!luceneIncidenceBusiness.isIndexing()}"/>
+					        stop="#{!luceneIncidenceBusiness.indexAllStatus.isRunning()}"/>
 				</h:form>
 			</div>
 		</div>

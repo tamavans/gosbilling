@@ -1,28 +1,22 @@
 package es.gossan.gosbilling.lucene.business;
 
-import java.util.Date;
-
 import es.gossan.core.business.exception.BusinessException;
+import es.gossan.core.business.exception.RuleException;
 import es.gossan.gosbilling.incidencias.sp.dto.IncidenciasPasosSPDTO;
+import es.gossan.gosbilling.lucene.dto.IndexAllStatusDTO;
 
 public interface IndexLuceneIncidenceBusiness {
 
-    void indexAll() throws BusinessException;
+    void indexAll() throws BusinessException, RuleException;
 
-    void createDocument(IncidenciasPasosSPDTO incidence);
+    void createDocument(IncidenciasPasosSPDTO incidenciasPasos);
 
-    void updateDocument(IncidenciasPasosSPDTO incidence);
+    void updateDocument(IncidenciasPasosSPDTO incidenciasPasos);
 
-    void deleteDocument(IncidenciasPasosSPDTO incidence);
-
-    float getIndexAllPorcentajeProcesado();
-
-    Date getIndexAllFechaInicio();
-
-    Date getIndexAllFechaFin();
+    void deleteDocument(IncidenciasPasosSPDTO incidenciasPasos);
 
     void indexAllStop();
 
-    boolean isIndexing();
+    IndexAllStatusDTO getIndexAllStatus();
 
 }

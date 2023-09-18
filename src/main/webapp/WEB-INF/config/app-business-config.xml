@@ -748,8 +748,11 @@
         scope="singleton"> 
     </bean>
     
-    <bean id="luceneIncidenceBusiness" class="es.gossan.gosbilling.lucene.business.LuceneIncidenceBusiness"
-        scope="singleton"> 
+    <bean id="luceneIncidenceBusiness"
+          class="es.gossan.gosbilling.lucene.business.LuceneIncidenceBusiness"
+          scope="prototype"
+          init-method="init">
+        <property name="paramGSBusiness" ref="paramGSBusiness" />
     </bean>
     
     <bean id="collectionCOBusiness" class="es.gossan.gosbilling.cobros.co.business.CollectionCOBusiness" 

@@ -151,8 +151,6 @@ public class SearchIncidenciaBean extends BasicBean {
 
     private boolean visibleCheckBoxs = false;
 
-    private boolean luceneSearchActive = false;
-
     private Long userDomain = null;
 
     @Override
@@ -189,9 +187,6 @@ public class SearchIncidenciaBean extends BasicBean {
 
             ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.MOSTRAR_PARTE_TRABAJO);
             mostrarOpcParteCliente = param != null && !StringUtils.isBlank(param.getValor());
-
-            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.ACTIVE_LUCENE_SEARCH_INCIDENCE);
-            luceneSearchActive = param != null && !StringUtils.isBlank(param.getValor());
 
             if ((filtro.getIncidencia().getAbonado() != null && filtro.getIncidencia().getAbonado().getId() != null)
                     || (filtro.getIncidencia().getCliente() != null && filtro.getIncidencia().getCliente().getId() != null)) {
@@ -331,7 +326,7 @@ public class SearchIncidenciaBean extends BasicBean {
                     }
                     filtro.setFiltroVariosEstados(Arrays.asList(filtroVariosEstados));
 
-                    if (luceneSearchActive) {
+                    if (luceneIncidenceBusiness.isActiveSearch()) {
                         list = luceneIncidenceBusiness.search(filtro);
                     } else {
                         list = incidenciasPasosSPBusiness.find(filtro);
@@ -356,7 +351,7 @@ public class SearchIncidenciaBean extends BasicBean {
     }
 
     public void sortEvent(SortEvent se) {
-        if (!luceneSearchActive) {
+        if (!luceneIncidenceBusiness.isActiveSearch()) {
             try {
                 incidenciasPasosSPBusiness.loadExtraData(list, 0, list.size() + 1);
             } catch (BusinessException e) {
@@ -368,9 +363,8 @@ public class SearchIncidenciaBean extends BasicBean {
     }
 
     public void pageEvent(PageEvent pe) {
-        if (!luceneSearchActive) {
+        if (!luceneIncidenceBusiness.isActiveSearch()) {
             try {
-
                 incidenciasPasosSPBusiness.loadExtraData(list, 100 * (pe.getPage()), 101);
             } catch (BusinessException e) {
                 logger.error(e.getMessage(), e);
@@ -382,7 +376,7 @@ public class SearchIncidenciaBean extends BasicBean {
 
     public void generarExcel(ActionEvent event) {
         try {
-            if (!luceneSearchActive) {
+            if (!luceneIncidenceBusiness.isActiveSearch()) {
                 try {
                     incidenciasPasosSPBusiness.loadExtraData(list, 0, list.size() + 1);
                 } catch (BusinessException e) {

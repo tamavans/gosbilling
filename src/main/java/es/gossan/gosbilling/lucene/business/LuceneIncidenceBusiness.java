@@ -2,17 +2,20 @@ package es.gossan.gosbilling.lucene.business;
 
 import java.io.File;
 import java.io.IOException;
-import java.io.Serializable;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
+
+import javax.faces.context.FacesContext;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
@@ -31,11 +34,14 @@ import org.apache.lucene.search.SortedNumericSortField;
 import org.apache.lucene.search.TopDocs;
 import org.apache.lucene.store.Directory;
 import org.apache.lucene.store.FSDirectory;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.context.ContextLoader;
 
 import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
+import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
@@ -43,197 +49,297 @@ import es.gossan.gosbilling.incidencias.sp.business.IIncidenciasPasosSPBusiness;
 import es.gossan.gosbilling.incidencias.sp.dto.IncidenciasPasosSPDTO;
 import es.gossan.gosbilling.lucene.bean.IncidenciaFieldsLuceneDocument;
 import es.gossan.gosbilling.lucene.dto.GosLuceneQueryDTO;
+import es.gossan.gosbilling.lucene.dto.IndexAllStatusDTO;
 import es.gossan.gosbilling.param.cc.business.Constantes;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 
-public class LuceneIncidenceBusiness implements SearchLuceneIncidence, IndexLuceneIncidenceBusiness, Serializable {
+public class LuceneIncidenceBusiness implements SearchLuceneIncidence, IndexLuceneIncidenceBusiness {
 
-    /**
-     * serial uid
-     */
-    private static final long serialVersionUID = -548731251320337753L;
     private static final Logger logger = Logger.getLogger(LuceneIncidenceBusiness.class);
+
+    private IParamGSBusiness paramGSBusiness;
+
+    private static final int DELAY = 5000;
     private static final int MAX_HITS = 200;
+    private static final String FALTA_PARAMETRO = "Falta parámetro %s";
 
-    private static final Executor executor = Executors.newSingleThreadExecutor();
-    private static boolean indexing = false;
+    private static final String KEY_APPLICATION_EXECUTOR = "executor";
+    private static final String KEY_APPLICATION_INDEX_ALL_STATUS = "indexAllStatus";
+    private static final String KEY_APPLICATION_INDEX_ALL_STOP = "indexAllStop";
 
-    /*
-     * Actualmente podemos monitorizar el proceso de indexación porque el bean tiene un scope de SINGLETON, esto implica que no es posible
-     * concurrencia en el proceso de indexación.
-     * 
-     * Si fuese necesario concurrencia, una forma de atacar el problema sería tal y como lo hace el ProcesoImpresionFactura, utilizando el contexto de
-     * la aplicación para almacenar la información necesaria para controlar el proceso.
-     * 
-     * FacesContext.getCurrentInstance().getExternalContext().getApplicationMap()
-     */
-    private float indexAllPorcentajeProcesado = 0;
-    private Date indexAllFechaInicio = null;
-    private Date indexAllFechaFin = null;
-    private boolean stopIndexing = false;
+    private boolean active;
+    private boolean indexExist;
+    private Path pathDirectory;
+    private String applicationMapPreKey;
+    private Map<String, Object> applicationMap;
+    private Authentication authentication;
+    private boolean activeSearch;
+    private IndexAllStatusDTO indexAllStatus;
+    private Executor executor;
+
+    public void init() throws BusinessException {
+        active = true;
+        indexExist = false;
+
+        ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.LUCENE_INCIDENCIA_URL);
+
+        if (param == null || StringUtils.isBlank(param.getValor())) {
+            logger.warn(String.format(FALTA_PARAMETRO, FinalParamGSEnum.LUCENE_INCIDENCIA_URL));
+            active = false;
+        } else {
+            pathDirectory = Paths.get(param.getValor());
+
+            if (pathDirectory == null) {
+                logger.warn(String.format("Directorio %s no válido", param.getValor()));
+                active = false;
+            } else {
+                indexExist = Files.exists(pathDirectory) && Files.isDirectory(pathDirectory);
+            }
+        }
+
+        param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.ACTIVE_LUCENE_SEARCH_INCIDENCE);
+        activeSearch = param != null && !StringUtils.isBlank(param.getValor());
+
+        if (active) {
+            /*
+             * Necesitamos almacenar la autentificación para establecerla al contexto de ejecución del hilo para que esté disponible en los business
+             */
+            authentication = SecurityContextHolder.getContext().getAuthentication();
+
+            applicationMap = FacesContext.getCurrentInstance().getExternalContext().getApplicationMap();
+
+            applicationMapPreKey = LuceneIncidenceBusiness.class.getName() + "." + JSFUtils.instance.getUser().getSessionProfile() + ".";
+
+            if (applicationMap.get(applicationMapPreKey + KEY_APPLICATION_INDEX_ALL_STATUS) == null) {
+                applicationMap.put(applicationMapPreKey + KEY_APPLICATION_INDEX_ALL_STATUS, new IndexAllStatusDTO());
+            }
+
+            indexAllStatus = (IndexAllStatusDTO) applicationMap.get(applicationMapPreKey + KEY_APPLICATION_INDEX_ALL_STATUS);
+
+            if (applicationMap.get(applicationMapPreKey + KEY_APPLICATION_EXECUTOR) == null) {
+                applicationMap.put(applicationMapPreKey + KEY_APPLICATION_EXECUTOR, Executors.newSingleThreadExecutor());
+            }
+
+            executor = (Executor) applicationMap.get(applicationMapPreKey + KEY_APPLICATION_EXECUTOR);
+        }
+    }
 
     @Override
-    public void indexAll() throws BusinessException {
+    public void indexAll() throws BusinessException, RuleException {
+        if (!active) {
+            throw new RuleException(
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_LUCENE_INCIDENCE_BUSINESS_FUNCTIONALITY_NOT_ACTIVE));
+        }
 
-        if (setStartIndexing()) {
+        if (!indexAllRunningWait()) {
+            throw new RuleException(
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_LUCENE_INCIDENCE_BUSINESS_INDEX_ALL_IS_RUNNING));
+        }
 
-            logger.info("Index incidence: Start");
+        // No es posible realizar la inyección con Spring ya que se producen una referencia circular
+        IIncidenciasPasosSPBusiness incidenciasPasosSPBusiness = ContextLoader.getCurrentWebApplicationContext()
+                .getBean(Constantes.ContextObjectName.SP_INCIDENCIAS_PASOS_BUSINESS, IIncidenciasPasosSPBusiness.class);
 
-            indexAllFechaInicio = new Date();
-            indexAllFechaFin = null;
-            stopIndexing = false;
+        logger.info("Index all incidence: Start");
 
-            try {
-                Path indexPath = createNewIndexPath();
+        indexAllStatus.setStartDate(new Date());
+        indexAllStatus.setEndDate(null);
+        indexAllStatus.setProcessPercentage(0f);
 
-                if (indexPath != null) {
-                    IIncidenciasPasosSPBusiness incidenciasPasosSPBusiness = ContextLoader.getCurrentWebApplicationContext()
-                            .getBean(Constantes.ContextObjectName.SP_INCIDENCIAS_PASOS_BUSINESS, IIncidenciasPasosSPBusiness.class);
+        setIndexAllStop(false);
 
-                    Date maxFecIntroduccion = incidenciasPasosSPBusiness.maxFecIntroduccion();
-                    Date minFecIntroduccion = incidenciasPasosSPBusiness.minFecIntroduccion();
+        new Thread(new Runnable() {
 
-                    if (maxFecIntroduccion != null && minFecIntroduccion != null) {
-                        indexAllPorcentajeProcesado = 0;
+            @Override
+            public void run() {
+                try {
+                    SecurityContextHolder.getContext().setAuthentication(authentication);
 
-                        int numDiasProcesar = UtilsEnum.instance.numeroDiasEntreDosFechas(minFecIntroduccion, maxFecIntroduccion) + 1;
-                        int numDiasProcesados = 0;
+                    Path indexPath = createNewIndexPath();
 
-                        Calendar fechaProcesar = Calendar.getInstance();
-                        fechaProcesar.setTime(maxFecIntroduccion);
+                    if (indexPath != null) {
 
-                        while (!stopIndexing && fechaProcesar.getTime().compareTo(minFecIntroduccion) >= 0) {
-                            logger.info("Index incidence: Processing " + new SimpleDateFormat("dd/MM/yyyy").format(fechaProcesar.getTime()));
+                        Date maxFecIntroduccion = incidenciasPasosSPBusiness.maxFecIntroduccion();
+                        Date minFecIntroduccion = incidenciasPasosSPBusiness.minFecIntroduccion();
 
-                            IncidenciasPasosSPDTO incidenciasPasosFind = new IncidenciasPasosSPDTO();
+                        if (maxFecIntroduccion != null && minFecIntroduccion != null) {
 
-                            incidenciasPasosFind.setFecIntroduccion(fechaProcesar.getTime());
-                            incidenciasPasosFind.setFecHasta(fechaProcesar.getTime());
+                            int numDiasProcesar = UtilsEnum.instance.numeroDiasEntreDosFechas(minFecIntroduccion, maxFecIntroduccion) + 1;
+                            int numDiasProcesados = 0;
 
-                            List<IncidenciasPasosSPDTO> listIncidenciasPasosIndexar = incidenciasPasosSPBusiness.find(incidenciasPasosFind);
+                            Calendar fechaProcesar = Calendar.getInstance();
+                            fechaProcesar.setTime(maxFecIntroduccion);
 
-                            if (listIncidenciasPasosIndexar != null && !listIncidenciasPasosIndexar.isEmpty()) {
+                            while (!isIndexAllStop() && fechaProcesar.getTime().compareTo(minFecIntroduccion) >= 0) {
+                                logger.info("Index all incidence: Processing " + new SimpleDateFormat("dd/MM/yyyy").format(fechaProcesar.getTime()));
 
-                                // Carga la información extra de las incidencias superiores al índice 101, las 101 primeras ya viene la información al
-                                // hacer el find
-                                if (listIncidenciasPasosIndexar.size() > 101) {
-                                    incidenciasPasosSPBusiness.loadExtraData(listIncidenciasPasosIndexar, 102,
-                                            listIncidenciasPasosIndexar.size() - 1);
+                                IncidenciasPasosSPDTO incidenciasPasosFind = new IncidenciasPasosSPDTO();
+
+                                incidenciasPasosFind.setFecIntroduccion(fechaProcesar.getTime());
+                                incidenciasPasosFind.setFecHasta(fechaProcesar.getTime());
+
+                                List<IncidenciasPasosSPDTO> listIncidenciasPasosIndexar = incidenciasPasosSPBusiness.find(incidenciasPasosFind);
+
+                                if (listIncidenciasPasosIndexar != null && !listIncidenciasPasosIndexar.isEmpty()) {
+
+                                    // Carga la información extra de las incidencias superiores al índice 101, las 101 primeras ya viene la
+                                    // información al hacer el find
+                                    if (listIncidenciasPasosIndexar.size() > 101) {
+                                        incidenciasPasosSPBusiness.loadExtraData(listIncidenciasPasosIndexar, 102,
+                                                listIncidenciasPasosIndexar.size() - 1);
+                                    }
+
+                                    executor.execute(new CreateIncidenceLuceneRunnableImpl(indexPath, listIncidenciasPasosIndexar));
                                 }
 
-                                executor.execute(new CreateIncidenceLuceneRunnableImpl(indexPath, listIncidenciasPasosIndexar));
+                                fechaProcesar.add(Calendar.DAY_OF_MONTH, -1);
+
+                                numDiasProcesados++;
+
+                                indexAllStatus.setProcessPercentage((float) numDiasProcesados * 100 / numDiasProcesar);
+
+                                UtilsEnum.instance.sleep(DELAY);
                             }
-
-                            fechaProcesar.add(Calendar.DAY_OF_MONTH, -1);
-
-                            numDiasProcesados++;
-
-                            indexAllPorcentajeProcesado = (float) numDiasProcesados * 100 / numDiasProcesar;
-
-                            UtilsEnum.instance.sleep(10000);
                         }
                     }
+                } catch (Exception e) {
+                    logger.error(e.getMessage(), e);
+                } finally {
+                    indexAllRunningSignal();
                 }
-            } catch (Exception e) {
-                logger.error(e.getMessage(), e);
-            } finally {
-                setStopIndexing();
+
+                indexAllStatus.setEndDate(new Date());
+
+                logger.info("Index all incidence: End");
             }
-
-            indexAllFechaFin = new Date();
-
-            logger.info("Index incidence: End");
-        }
+        }).start();
     }
 
-    @Override
-    public void indexAllStop() {
-        stopIndexing = true;
-    }
-
-    private boolean setStartIndexing() {
+    // Si no está el proceso en ejecución, permite la ejecución
+    private boolean indexAllRunningWait() {
         synchronized (LuceneIncidenceBusiness.class) {
-            if (indexing) {
-                return false;
-            } else {
-                indexing = true;
+            if (!indexAllStatus.isRunning()) {
+                indexAllStatus.setRunning(true);
                 return true;
-            }
-        }
-    }
-
-    @Override
-    public boolean isIndexing() {
-        return indexing;
-    }
-
-    private void setStopIndexing() {
-        synchronized (LuceneIncidenceBusiness.class) {
-            indexing = false;
-        }
-    }
-
-    private Path createNewIndexPath() {
-        Path pathDirectory = pathDirectoryIndex();
-        if (pathDirectory != null) {
-            File directory = pathDirectory.toFile();
-            if (directory.exists()) {
-                for (File oldIndice : directory.listFiles()) {
-                    oldIndice.delete();
-                }
             } else {
-                directory.mkdirs();
+                return false;
             }
         }
+    }
+
+    private void indexAllRunningSignal() {
+        synchronized (LuceneIncidenceBusiness.class) {
+            indexAllStatus.setRunning(false);
+        }
+    }
+
+    private Path createNewIndexPath() throws IOException {
+        File directory = pathDirectory.toFile();
+
+        if (directory.exists()) {
+            for (File file : directory.listFiles()) {
+                Files.delete(file.toPath());
+            }
+        } else {
+            directory.mkdirs();
+        }
+
         return pathDirectory;
     }
 
-    private Path pathDirectoryIndex() {
-        try {
-            IParamGSBusiness paramGSBusiness = ContextLoader.getCurrentWebApplicationContext().getBean(Constantes.ContextObjectName.GS_PARAM_BUSINESS,
-                    IParamGSBusiness.class);
-            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.LUCENE_INCIDENCIA_URL);
-            if (param != null && !StringUtils.isBlank(param.getValor())) {
-                return Paths.get(param.getValor());
-            }
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
+    public List<IncidenciasPasosSPDTO> search(IncidenciasPasosSPDTO incidenciasPasos) throws RuleException, BusinessException {
+        if (!active) {
+            throw new RuleException(
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_LUCENE_INCIDENCE_BUSINESS_FUNCTIONALITY_NOT_ACTIVE));
         }
-        return null;
+
+        if (!indexExist) {
+            throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_LUCENE_INCIDENCE_BUSINESS_INDEX_NOT_EXIST));
+        }
+
+        List<IncidenciasPasosSPDTO> listIncidenciasPasos = new ArrayList<>();
+
+        try {
+            try (Directory directory = FSDirectory.open(pathDirectory);
+
+                    DirectoryReader dr = DirectoryReader.open(directory);) {
+
+                IndexSearcher searcher = new IndexSearcher(dr);
+
+                LuceneQuery incidenceQuery = LuceneParserIncidence.get.queryFromIncidence(incidenciasPasos);
+
+                MultiFieldQueryParser queryParser = new MultiFieldQueryParser(incidenceQuery.getFields().toArray(new String[] {}),
+                        new ClassicAnalyzer());
+                queryParser.setAllowLeadingWildcard(true);
+
+                Query query = queryParser.parse(incidenceQuery.getQueryString());
+                TopDocs topDocs = searcher.search(query, Integer.MAX_VALUE,
+                        new Sort(new SortField(IncidenciaFieldsLuceneDocument.DATE_UPDATE.name(), Type.STRING, true),
+                                new SortedNumericSortField(IncidenciaFieldsLuceneDocument.ID.name(), Type.LONG, true)));
+
+                ScoreDoc[] hits = topDocs.scoreDocs;
+                for (int i = 0; i < hits.length; i++) {
+                    int docId = hits[i].doc;
+                    Document d = searcher.doc(docId);
+                    listIncidenciasPasos.add(LuceneParserIncidence.get.incidenceFromDocument(d));
+                }
+
+            }
+        } catch (IOException e) {
+            logger.error(e.getMessage(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        } catch (ParseException e) {
+            logger.error(e.getMessage(), e);
+            throw new BusinessException(BusinessErrorCode.ILLEGAL_EXPRESSION.getCode(), e, false);
+        }
+
+        return listIncidenciasPasos;
     }
 
-    public List<IncidenciasPasosSPDTO> search(IncidenciasPasosSPDTO incidence) throws RuleException, BusinessException {
+    @Override
+    public List<IncidenciasPasosSPDTO> search(GosLuceneQueryDTO queryDTO) throws RuleException, BusinessException {
+        return this.search(queryDTO, IncidenciaFieldsLuceneDocument.valuesAsString());
+    }
 
-        List<IncidenciasPasosSPDTO> resultados = new ArrayList<>();
+    @Override
+    public List<IncidenciasPasosSPDTO> search(GosLuceneQueryDTO queryDTO, String[] fields) throws RuleException, BusinessException {
 
-        Path file = pathDirectoryIndex();
+        if (!active) {
+            throw new RuleException(
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_LUCENE_INCIDENCE_BUSINESS_FUNCTIONALITY_NOT_ACTIVE));
+        }
 
-        if (file != null && Files.exists(file) && Files.isDirectory(file)) {
+        if (!indexExist) {
+            throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_LUCENE_INCIDENCE_BUSINESS_INDEX_NOT_EXIST));
+        }
+
+        List<IncidenciasPasosSPDTO> listIncidenciasPasos = new ArrayList<>();
+
+        // comprobamos que se ha informado una query string
+        if (queryDTO != null && !StringUtils.isBlank(queryDTO.getQueryString())) {
             try {
-                try (Directory directory = FSDirectory.open(file); DirectoryReader dr = DirectoryReader.open(directory);) {
+                try (Directory directory = FSDirectory.open(pathDirectory);
+
+                        DirectoryReader dr = DirectoryReader.open(directory);) {
 
                     IndexSearcher searcher = new IndexSearcher(dr);
 
-                    LuceneQuery incidenceQuery = LuceneParserIncidence.get.queryFromIncidence(incidence);
-
                     // StandardAnalyzer
-                    MultiFieldQueryParser queryParser = new MultiFieldQueryParser(
-                            // IncidenciaFieldsLuceneDocument.valuesAsString()
-                            incidenceQuery.getFields().toArray(new String[] {}), new ClassicAnalyzer());
+                    MultiFieldQueryParser queryParser = new MultiFieldQueryParser(fields, new ClassicAnalyzer());
                     queryParser.setAllowLeadingWildcard(true);
 
-                    Query query = queryParser.parse(incidenceQuery.getQueryString());
-                    TopDocs topDocs = searcher.search(query, Integer.MAX_VALUE,
-                            new Sort(new SortField(IncidenciaFieldsLuceneDocument.DATE_UPDATE.name(), Type.STRING, true),
-                                    new SortedNumericSortField(IncidenciaFieldsLuceneDocument.ID.name(), Type.LONG, true)));
+                    Query query = queryParser.parse(queryDTO.getQueryString());
+
+                    TopDocs topDocs = searcher.search(query, MAX_HITS);
 
                     ScoreDoc[] hits = topDocs.scoreDocs;
+
                     for (int i = 0; i < hits.length; i++) {
                         int docId = hits[i].doc;
                         Document d = searcher.doc(docId);
-                        resultados.add(LuceneParserIncidence.get.incidenceFromDocument(d));
+                        listIncidenciasPasos.add(LuceneParserIncidence.get.incidenceFromDocument(d));
                     }
 
                 }
@@ -245,119 +351,88 @@ public class LuceneIncidenceBusiness implements SearchLuceneIncidence, IndexLuce
                 throw new BusinessException(BusinessErrorCode.ILLEGAL_EXPRESSION.getCode(), e, false);
             }
         } else {
-            logger.warn("Cuidado ---- No existe indice ---, sin indice la busqueda no funciona.");
+            throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.SEARCH_EMPTY_QUERY_STRING));
         }
-        return resultados;
 
+        return listIncidenciasPasos;
     }
 
     @Override
-    public List<IncidenciasPasosSPDTO> search(GosLuceneQueryDTO queryDTO) throws RuleException, BusinessException {
-        return this.search(queryDTO, IncidenciaFieldsLuceneDocument.valuesAsString());
-    }
-
-    @Override
-    public List<IncidenciasPasosSPDTO> search(GosLuceneQueryDTO queryDTO, String[] fields) throws RuleException, BusinessException {
-        List<IncidenciasPasosSPDTO> resultados = new ArrayList<>();
-
-        Path file = pathDirectoryIndex();
-        // comprobamos q existe indice
-        if (file != null && Files.exists(file) && Files.isDirectory(file)) {
-            // comprobamos que se ha informado una query string
-            if (queryDTO != null && !StringUtils.isBlank(queryDTO.getQueryString())) {
-                try {
-                    try (Directory directory = FSDirectory.open(pathDirectoryIndex()); DirectoryReader dr = DirectoryReader.open(directory);) {
-
-                        IndexSearcher searcher = new IndexSearcher(dr);
-
-                        // StandardAnalyzer
-                        MultiFieldQueryParser queryParser = new MultiFieldQueryParser(fields, new ClassicAnalyzer());
-                        queryParser.setAllowLeadingWildcard(true);
-
-                        Query query = queryParser.parse(queryDTO.getQueryString());
-
-                        TopDocs topDocs = searcher.search(query, MAX_HITS);
-
-                        ScoreDoc[] hits = topDocs.scoreDocs;
-
-                        for (int i = 0; i < hits.length; i++) {
-                            int docId = hits[i].doc;
-                            Document d = searcher.doc(docId);
-                            resultados.add(LuceneParserIncidence.get.incidenceFromDocument(d));
-                        }
-
-                    }
-                } catch (IOException e) {
-                    logger.error(e.getMessage(), e);
-                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
-                } catch (ParseException e) {
-                    logger.error(e.getMessage(), e);
-                    throw new BusinessException(BusinessErrorCode.ILLEGAL_EXPRESSION.getCode(), e, false);
-                }
-            } else {
-                throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.SEARCH_EMPTY_QUERY_STRING));
-            }
-        } else {
-            logger.warn("Cuidado ---- No existe indice ---, sin indice la busqueda no funciona.");
-        }
-        return resultados;
-    }
-
-    @Override
-    public void createDocument(IncidenciasPasosSPDTO incidence) {
+    public void createDocument(IncidenciasPasosSPDTO incidenciasPasos) {
         try {
-            Path pathDirectory = pathDirectoryIndex();
-
-            if (pathDirectory != null) {
-                List<IncidenciasPasosSPDTO> listIncidence = new ArrayList<>();
-                listIncidence.add(getEntity(incidence));
-                executor.execute(new CreateIncidenceLuceneRunnableImpl(pathDirectory, listIncidence));
+            if (!indexExist) {
+                return;
             }
+
+            executor.execute(new CreateIncidenceLuceneRunnableImpl(pathDirectory, Collections.singletonList(getEntity(incidenciasPasos))));
         } catch (Exception e) {
             logger.error(e.getMessage(), e);
         }
     }
 
-    private IncidenciasPasosSPDTO getEntity(IncidenciasPasosSPDTO incidence) throws BusinessException, RuleException {
+    private IncidenciasPasosSPDTO getEntity(IncidenciasPasosSPDTO incidenciasPasos) throws BusinessException, RuleException {
+        // No es posible realizar la inyección con Spring ya que se producen una referencia circular
         IIncidenciasPasosSPBusiness incidenciasPasosSPBusiness = ContextLoader.getCurrentWebApplicationContext()
                 .getBean(Constantes.ContextObjectName.SP_INCIDENCIAS_PASOS_BUSINESS, IIncidenciasPasosSPBusiness.class);
-        List<IncidenciasPasosSPDTO> list = incidenciasPasosSPBusiness.find(new IncidenciasPasosSPDTO(incidence.getIncidencia().getId()));
-        return list.get(0);
+        List<IncidenciasPasosSPDTO> listIncidenciasPasos = incidenciasPasosSPBusiness
+                .find(new IncidenciasPasosSPDTO(incidenciasPasos.getIncidencia().getId()));
+        return listIncidenciasPasos.get(0);
     }
 
     @Override
-    public void updateDocument(IncidenciasPasosSPDTO incidence) {
+    public void updateDocument(IncidenciasPasosSPDTO incidenciasPasos) {
         try {
-            Path pathDirectory = pathDirectoryIndex();
-
-            if (pathDirectory != null) {
-                executor.execute(new UpdateIncidenceLuceneRunnableImpl(pathDirectory, getEntity(incidence)));
+            if (!indexExist) {
+                return;
             }
+
+            executor.execute(new UpdateIncidenceLuceneRunnableImpl(pathDirectory, getEntity(incidenciasPasos)));
         } catch (Exception e) {
             logger.error(e.getMessage(), e);
         }
     }
 
     @Override
-    public void deleteDocument(IncidenciasPasosSPDTO incidence) {
-        Path pathDirectory = pathDirectoryIndex();
-        if (pathDirectory != null) {
-            executor.execute(new DeleteIncidenceLuceneRunnableImpl(pathDirectory, incidence));
+    public void deleteDocument(IncidenciasPasosSPDTO incidenciasPasos) {
+        try {
+            if (!indexExist) {
+                return;
+            }
+
+            executor.execute(new DeleteIncidenceLuceneRunnableImpl(pathDirectory, incidenciasPasos));
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
         }
     }
 
     @Override
-    public float getIndexAllPorcentajeProcesado() {
-        return indexAllPorcentajeProcesado;
+    public void indexAllStop() {
+        setIndexAllStop(true);
+    }
+
+    private void setIndexAllStop(boolean stop) {
+        applicationMap.put(applicationMapPreKey + KEY_APPLICATION_INDEX_ALL_STOP, stop);
+    }
+
+    private boolean isIndexAllStop() {
+        if (applicationMap.get(applicationMapPreKey + KEY_APPLICATION_INDEX_ALL_STOP) == null) {
+            return false;
+        } else {
+            return (boolean) applicationMap.get(applicationMapPreKey + KEY_APPLICATION_INDEX_ALL_STOP);
+        }
     }
 
     @Override
-    public Date getIndexAllFechaInicio() {
-        return indexAllFechaInicio;
+    public boolean isActiveSearch() {
+        return activeSearch;
     }
 
     @Override
-    public Date getIndexAllFechaFin() {
-        return indexAllFechaFin;
+    public IndexAllStatusDTO getIndexAllStatus() {
+        return new IndexAllStatusDTO(indexAllStatus);
+    }
+
+    public void setParamGSBusiness(IParamGSBusiness paramGSBusiness) {
+        this.paramGSBusiness = paramGSBusiness;
     }
 }

@@ -21,8 +21,6 @@ import es.gossan.gosbilling.incidencias.sp.business.IIncidenciasPasosSPBusiness;
 import es.gossan.gosbilling.incidencias.sp.dto.IncidenciasPasosSPDTO;
 import es.gossan.gosbilling.lucene.business.SearchLuceneIncidence;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
-import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
-import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 import es.gossan.gosbilling.param.sp.bean.EstadosSPEnum;
 import es.gossan.gosbilling.param.sp.business.IAsignacionesUsuariosSPBusiness;
 import es.gossan.gosbilling.param.sp.dto.AsignacionesSPDTO;
@@ -46,18 +44,10 @@ public class IncidenceHomeBean extends BasicBean {
     private String outcome = null;
 
     private boolean loaded = false;
-    private boolean activeLuceneIndex = false;
 
     @Override
     public void init() {
-        try {
-            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.ACTIVE_LUCENE_SEARCH_INCIDENCE);
-            activeLuceneIndex = param != null && !StringUtils.isBlank(param.getValor());
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
-        }
+
     }
 
     public void lazyLoader() {
@@ -77,7 +67,7 @@ public class IncidenceHomeBean extends BasicBean {
             IncidenciasPasosSPDTO filtroIPasos = new IncidenciasPasosSPDTO();
             filtroIPasos.setAsignaciones(asignaciones);
 
-            if (activeLuceneIndex) {
+            if (luceneIncidenceBusiness.isActiveSearch()) {
                 filtroIPasos.setFilterNotStatus(EstadosSPEnum.FINAL.getValue());
                 incidenciasPendientes = luceneIncidenceBusiness.search(filtroIPasos);
             } else {

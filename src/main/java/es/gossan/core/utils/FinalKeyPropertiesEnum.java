@@ -1860,4 +1860,8 @@ public final class FinalKeyPropertiesEnum {
 
     public static final String MESSAGE_RECEPCION_CSB_BUSINESS_PROCESO_EN_EJECUCION = "es.gossan.gosbilling.recepcion.csb.business.msg.proceso.en.ejecucion";
     public static final String MESSAGE_RECEPCION_CSB_BUSINESS_SELECCIONE_AL_MENOS_UNA_DEVOLUCION = "es.gossan.gosbilling.recepcion.csb.business.msg.seleccione.al.menos.una.devolucion";
+
+    public static final String MESSAGE_LUCENE_INCIDENCE_BUSINESS_FUNCTIONALITY_NOT_ACTIVE = "es.gossan.gosbilling.lucene.incidence.business.msg.functionality.not.active";
+    public static final String MESSAGE_LUCENE_INCIDENCE_BUSINESS_INDEX_ALL_IS_RUNNING = "es.gossan.gosbilling.lucene.incidence.business.msg.index.all.is.running";
+    public static final String MESSAGE_LUCENE_INCIDENCE_BUSINESS_INDEX_NOT_EXIST = "es.gossan.gosbilling.lucene.incidence.business.msg.index.not.exist";
 }
