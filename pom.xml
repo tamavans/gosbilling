@@ -13852,23 +13852,23 @@
                 <jdbc.uno.username>DITTREDMOVIL</jdbc.uno.username>
                 <jdbc.uno.password>_D1TTR3dm0v1l_</jdbc.uno.password>
 
-                <!-- T92  
-                <jdbc.dos.username>T92</jdbc.dos.username>
-                <jdbc.dos.password>MARMJ0000</jdbc.dos.password>
+                <!-- ABARAN --> 
+                <jdbc.dos.username>ABARAN</jdbc.dos.username>
+                <jdbc.dos.password>Ab4r4N__1234</jdbc.dos.password>
 
-                TELECABLEMURCIA  
-                <jdbc.tres.username>TELECABLEMURCIA</jdbc.tres.username>
-                <jdbc.tres.password>T0RMEn6666</jdbc.tres.password>
+                <!-- CABEZO -->  
+                <jdbc.tres.username>CABEZO</jdbc.tres.username>
+                <jdbc.tres.password>C4b3Zo__1234</jdbc.tres.password>
 
-                NADUNET 
-                <jdbc.cuatro.username>NADUNET</jdbc.cuatro.username>
-                <jdbc.cuatro.password>NMNMNM1</jdbc.cuatro.password>
+                <!-- SANGONERA -->
+                <jdbc.cuatro.username>SANGONERA</jdbc.cuatro.username>
+                <jdbc.cuatro.password>_S4ng0n3R4_</jdbc.cuatro.password>
 
-                OLE COMUNICACION 
-                <jdbc.cinco.username>OLECOMUNICACION</jdbc.cinco.username>
-                <jdbc.cinco.password>9idf3j3mkd</jdbc.cinco.password>
+                <!--DITTSEGURIDAD --> 
+                <jdbc.cinco.username>DITTSEGURIDAD</jdbc.cinco.username>
+                <jdbc.cinco.password>D1TT__S3gur1d4d</jdbc.cinco.password>
 
-                ADAMO
+                <!--ADAMO
                 <jdbc.seis.username>ADAMO</jdbc.seis.username>
                 <jdbc.seis.password>iiiivx77ww</jdbc.seis.password>
 
@@ -13958,7 +13958,7 @@
                         </bean>
                     ]]>
                 </datasource.uno>
-<!--
+
                 <datasource.dos>
                     <![CDATA[
                         <bean id="def_dataSourceDos" parent="baseDS" destroy-method="close">
@@ -14018,7 +14018,7 @@
                     </bean>
                     ]]>
                 </datasource.cinco>
-
+<!--
                 <datasource.seis>
                     <![CDATA[
                     <bean id="def_dataSourceSeis" parent="baseDS" destroy-method="close">
@@ -14180,7 +14180,7 @@
                         </bean>
                     ]]>
                 </sqlSession.uno>
-<!--
+
                 <sqlSession.dos>
                     <![CDATA[
                         <bean id="sqlSessionFactoryDos" class="org.mybatis.spring.SqlSessionFactoryBean">
@@ -14220,7 +14220,7 @@
                         </bean>
                     ]]>
                 </sqlSession.cinco>
-
+<!--
                 <sqlSession.seis>
                     <![CDATA[
                         <bean id="sqlSessionFactorySeis" class="org.mybatis.spring.SqlSessionFactoryBean">
