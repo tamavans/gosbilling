@@ -1857,4 +1857,7 @@ public final class FinalKeyPropertiesEnum {
     public static final String MESSAGE_GEN_DEBITO_B2BROUTER_BUSINESS_FALTA_ATRIBUTO_CODIGO_UNIDAD_TRAMITADORA = "es.gossan.gosbilling.gen.debito.b2brouter.business.msg.falta.atributo.codigo.unidad.tramitadora";
     public static final String MESSAGE_GEN_DEBITO_B2BROUTER_BUSINESS_FALTA_IBAN_EN_FORMA_DE_PAGO = "es.gossan.gosbilling.gen.debito.b2brouter.business.msg.falta.iban.en.forma.de.pago";
     public static final String MESSAGE_GEN_DEBITO_B2BROUTER_BUSINESS_ERROR_INTERNO = "es.gossan.gosbilling.gen.debito.b2brouter.business.msg.error.interno";
+
+    public static final String MESSAGE_RECEPCION_CSB_BUSINESS_PROCESO_EN_EJECUCION = "es.gossan.gosbilling.recepcion.csb.business.msg.proceso.en.ejecucion";
+    public static final String MESSAGE_RECEPCION_CSB_BUSINESS_SELECCIONE_AL_MENOS_UNA_DEVOLUCION = "es.gossan.gosbilling.recepcion.csb.business.msg.seleccione.al.menos.una.devolucion";
 }

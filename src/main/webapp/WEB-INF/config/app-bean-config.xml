@@ -778,8 +778,7 @@
     
     <bean class="es.gossan.gosbilling.process.bean.RecepcionCSBBean" id="recepcionCSBBean" init-method="init" scope="view">
         <property name="paramGSBusiness" ref="paramGSBusiness" />
-        <property name="processDevolucionesBancariasBusiness" ref="processDevolucionesBancariasBusiness" />
-        <property name="mailBusiness" ref="mailBusiness" />
+        <property name="genRecepcionCSBBusiness" ref="genRecepcionCSBBusiness" />
     </bean>
     
     <bean class="es.gossan.gosbilling.process.bean.MostrarCSBN19Bean" id="mostrarCSBN19Bean" init-method="init" scope="view">

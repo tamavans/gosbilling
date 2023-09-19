@@ -919,6 +919,13 @@
     </bean>
     
     <!-- DEVOLUCIONES BANCARIAS -->
+    	<bean id="genRecepcionCSBBusiness" class="es.gossan.gosbilling.process.business.GenRecepcionCSBBusiness"
+    		init-method="init"
+            scope="prototype">
+            <property name="processDevolucionesBancariasBusiness" 	ref="processDevolucionesBancariasBusiness" />
+            <property name="mailBusiness"                  			ref="mailBusiness" />
+        </bean>
+        
         <bean id="processDevolucionesBancariasBusiness" class="es.gossan.gosbilling.cobros.co.business.ProcessDevolucionesBancariasBusiness"
             scope="prototype">
             <property name="lecturaDevolucionesFactoryMethod"                    ref="lecturaDevolucionesFactoryMethod" />

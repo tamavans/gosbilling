@@ -1,0 +1,349 @@
+package es.gossan.gosbilling.process.business;
+
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import javax.faces.context.FacesContext;
+
+import org.apache.commons.lang3.StringUtils;
+import org.apache.log4j.Logger;
+import org.primefaces.model.UploadedFile;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+
+import com.squareup.okhttp.logging.HttpLoggingInterceptor;
+import com.squareup.okhttp.logging.HttpLoggingInterceptor.Level;
+
+import es.gossan.core.business.error.BusinessErrorCode;
+import es.gossan.core.business.exception.BusinessException;
+import es.gossan.core.business.exception.RuleException;
+import es.gossan.core.jsf.utils.JSFUtils;
+import es.gossan.core.mail.business.IMailBusiness;
+import es.gossan.core.mail.dto.AttachementDTO;
+import es.gossan.core.utils.FinalKeyPropertiesEnum;
+import es.gossan.core.utils.UtilsEnum;
+import es.gossan.core.utils.UtilsMessagesEnum;
+import es.gossan.gosbilling.cobros.co.business.IProcessDevolucionesBancariasBusiness;
+import es.gossan.gosbilling.facturas.bi.dto.ErroresRecepcionCSBDTO;
+import es.gossan.gosbilling.facturas.bi.dto.GenCSBSEPADTO;
+
+public class GenRecepcionCSBBusiness implements IGenRecepcionCSBBusiness {
+
+    private static final int DELAY_DEFAULT = 100;
+
+    private static final String KEY_APPLICATION_LIST_RECEPCION_CSB_LOG = "listRecepcionCSBLog";
+    private static final String KEY_APPLICATION_PERCENTAGE_SENT = "percentageSent";
+    private static final String KEY_APPLICATION_STOP_SHIPPING = "stopShipping";
+    private static final String KEY_APPLICATION_SENDING = "sending";
+
+    private static final Logger logger = Logger.getLogger(GenRecepcionCSBBusiness.class);
+
+    private int delay = DELAY_DEFAULT;
+
+    private String applicationMapPreKey;
+
+    private Map<String, Object> applicationMap;
+    private Authentication authentication;
+
+    private IProcessDevolucionesBancariasBusiness processDevolucionesBancariasBusiness;
+    private IMailBusiness mailBusiness;
+
+    private List<GetRecepcionCSBLogDTO> listRecepcionCSBLog = new ArrayList<>();
+
+    public void init() {
+        /*
+         * Neceistamos almacenar la autentificación para establecerla al contexto de ejecución del hilo para que esté disponible en los business
+         */
+        authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        applicationMap = FacesContext.getCurrentInstance().getExternalContext().getApplicationMap();
+
+        applicationMapPreKey = GenRecepcionCSBBusiness.class.getName() + "." + JSFUtils.instance.getUser().getSessionProfile() + ".";
+
+        HttpLoggingInterceptor httpLoggingInterceptor = new HttpLoggingInterceptor(new HttpLoggingInterceptor.Logger() {
+
+            @Override
+            public void log(String message) {
+                if (logger.isInfoEnabled())
+                    logger.info(message);
+            }
+        });
+        httpLoggingInterceptor.setLevel(Level.BODY);
+    }
+
+    @Override
+    public void send(List<UploadedFile> uploadedFiles, ParamsRecepcionCSBDTO params) throws BusinessException, RuleException {
+
+        if (isSending()) {
+            throw new RuleException(
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_RECEPCION_CSB_BUSINESS_PROCESO_EN_EJECUCION));
+        }
+
+        if (uploadedFiles == null || uploadedFiles.isEmpty()) {
+            throw new RuleException(
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_RECEPCION_CSB_BUSINESS_SELECCIONE_AL_MENOS_UNA_DEVOLUCION));
+        }
+
+        setSending(true);
+        setStopShipping(false);
+        setPercentageSent(0f);
+
+        new Thread(new Runnable() {
+
+            @Override
+            public void run() {
+                try {
+                    SecurityContextHolder.getContext().setAuthentication(authentication);
+
+                    setListRecepcionCSBLog(listRecepcionCSBLog);
+
+                    logger.info("#### Inicio del proceso de devoluciones bancarias #########");
+
+                    for (int keyLoop = 0; keyLoop < uploadedFiles.size(); keyLoop++) {
+                        if (isStopShipping()) {
+                            break;
+                        }
+
+                        UtilsEnum.instance.sleep(delay);
+
+                        devolucion(uploadedFiles.get(keyLoop), params);
+
+                        setPercentageSent((keyLoop + 1) * 100f / uploadedFiles.size());
+                    }
+
+                    logger.info("#### Fin del proceso de devoluciones bancarias ########");
+
+                    if (!StringUtils.isBlank(params.getMailUsuario())) {
+                        avisarPorMail(params.getMailUsuario());
+                    }
+                } catch (BusinessException be) {
+                    logger.error(be.getMessage(), be);
+                } finally {
+                    setSending(false);
+                    setStopShipping(false);
+                }
+            }
+        }).start();
+    }
+
+    public void devolucion(UploadedFile file, ParamsRecepcionCSBDTO params) throws BusinessException {
+
+        if (file == null || StringUtils.isBlank(file.getFileName())) {
+            logger.error(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_FILE_VAL));
+            throw new BusinessException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_FILE_VAL), "Fichero nulo");
+        }
+
+        String fileName = file.getFileName();
+
+        try {
+            if (!createBackup(file, params.getUrl())) {
+                logger.error(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_DATA_RECEPCION_CSB_NO_BACKUP));
+                listRecepcionCSBLog.add(new GetRecepcionCSBLogDTO(fileName, null, null,
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_DATA_RECEPCION_CSB_NO_BACKUP)));
+                return;
+            }
+
+            GenCSBSEPADTO dto = new GenCSBSEPADTO();
+            dto.setIs(file.getInputstream());
+            dto.setFileName(fileName);
+            dto.setFechaDevolucion(params.getFecha());
+            dto.setTipoFichero(params.getTipo());
+            dto.setValidarCodigoRemesa(params.getValidarCodigoRemesa());
+            dto.setValidarReferenciaSEPA(params.getValidarReferenciaSEPA());
+            loggerRequestInfo(dto, params, fileName);
+
+            List<ErroresRecepcionCSBDTO> errores = processDevolucionesBancariasBusiness.loadFromFile(dto);
+
+            if (errores != null && !errores.isEmpty()) {
+                logger.info("#### Errores detectados ####");
+                for (ErroresRecepcionCSBDTO error : errores) {
+                    logger.info(">>>> [Error: " + error.getCodigo() + "] [Nombre: " + error.getNombre() + "] [Detalle: " + error.getDetalleError()
+                            + "] ");
+                    listRecepcionCSBLog.add(new GetRecepcionCSBLogDTO(fileName, error.getNombre(), error.getCodigo(), error.getDetalleError()));
+                }
+            }
+
+            logger.info(new StringBuilder("#### Fin lectura fichero - [").append(fileName).append("] #########").toString());
+
+        } catch (IOException e) {
+            logger.error(e.getMessage(), e);
+            listRecepcionCSBLog.add(
+                    new GetRecepcionCSBLogDTO(fileName, null, null, UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_INTERNO.getCode())));
+        } catch (RuleException re) {
+            logger.debug(re.getMessage(), re);
+            listRecepcionCSBLog.add(new GetRecepcionCSBLogDTO(fileName, null, null, re.getMessage()));
+        }
+
+        System.out.println(System.currentTimeMillis());
+    }
+
+    private void loggerRequestInfo(GenCSBSEPADTO dto, ParamsRecepcionCSBDTO params, String fileName) {
+        logger.info(new StringBuilder("#### Inicio lectura fichero - [").append(fileName).append("] #########").toString());
+        logger.info(new StringBuilder("Fecha: [").append(params.getFecha()).append("]").append(" tipo: [").append(params.getTipo()).append("] ")
+                .append(" valida_codigo_remesa: [").append(params.getValidarCodigoRemesa()).append("]").append(" valida_ref_sepa: [")
+                .append(params.getValidarReferenciaSEPA()).append("]").toString());
+    }
+
+    private boolean createBackup(UploadedFile file, String url) {
+        FileOutputStream fbackup = null;
+        BufferedReader breader = null;
+        boolean success = false;
+        int dato = 0;
+        String fileName = file.getFileName();
+
+        try {
+            String nombreCompleto = url + fileName;
+            File f = new File(nombreCompleto);
+            if (f.exists()) {
+                nombreCompleto = url + new SimpleDateFormat("yyyyMMddhhmmss").format(new Date()) + "_" + file.getFileName();
+            }
+            fbackup = new FileOutputStream(nombreCompleto);
+            breader = new BufferedReader(new InputStreamReader(file.getInputstream()));
+
+            while ((dato = breader.read()) != -1) {
+                fbackup.write(dato);
+            }
+        } catch (NullPointerException | IOException e) {
+            logger.error(e.getMessage(), e);
+            listRecepcionCSBLog.add(new GetRecepcionCSBLogDTO(fileName, null, null,
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_DATA_RECEPCION_CSB_NO_BACKUP)));
+        } finally {
+            try {
+                fbackup.close();
+                breader.close();
+            } catch (IOException e) {
+                logger.error(e.getMessage(), e);
+                listRecepcionCSBLog.add(new GetRecepcionCSBLogDTO(fileName, null, null,
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_DATA_RECEPCION_CSB_NO_BACKUP)));
+            }
+            success = true;
+        }
+
+        return success;
+    }
+
+    private void avisarPorMail(String mailUsuario) {
+
+        new Thread(new Runnable() {
+
+            @Override
+            public void run() {
+                try {
+                    Map<String, String> mapMail = new HashMap<String, String>();
+                    List<String> mails = new ArrayList<>();
+                    for (String em : StringUtils.split(StringUtils.replace(mailUsuario, ",", ";"), ";")) {
+                        mails.add(em);
+                    }
+
+                    StringBuilder sbuild = new StringBuilder();
+                    if (listRecepcionCSBLog != null && !listRecepcionCSBLog.isEmpty()) {
+                        sbuild.append("<br/> Errores Detectados: <br />\n");
+                        for (GetRecepcionCSBLogDTO error : listRecepcionCSBLog) {
+                            sbuild.append(">>>> [Archivo: ").append(error.getFileName()).append("] [Error: ").append(error.getErrorCode())
+                                    .append("] [Nombre: ").append(error.getErrorName()).append("] [Detalle: ").append(error.getErrorDetail())
+                                    .append("]  <br />\n");
+                        }
+                    } else {
+                        sbuild.append("Finalizó Sin errores.");
+                    }
+                    mapMail.put("resumen", sbuild.toString());
+
+                    mapMail.put("proceso", "GOSBILLING DEVOLUCIONES");
+                    mailBusiness.sendMail("es/gossan/gosbilling/mail/notificacion_cliente.vm", "Proceso Devoluciones finalizado", mails, mapMail,
+                            (AttachementDTO[]) null);
+                } catch (Exception e) {
+                    logger.error(e.getMessage(), e);
+                }
+            }
+        }).start();
+    }
+
+    private void setSending(boolean sending) {
+        synchronized (GenRecepcionCSBBusiness.class) {
+            applicationMap.put(applicationMapPreKey + KEY_APPLICATION_SENDING, sending);
+        }
+    }
+
+    @Override
+    public boolean isSending() {
+        synchronized (GenRecepcionCSBBusiness.class) {
+            if (applicationMap.get(applicationMapPreKey + KEY_APPLICATION_SENDING) == null) {
+                return false;
+            }
+            return (boolean) applicationMap.get(applicationMapPreKey + KEY_APPLICATION_SENDING);
+        }
+    }
+
+    @Override
+    public void stopShipping() {
+        synchronized (GenRecepcionCSBBusiness.class) {
+            applicationMap.put(applicationMapPreKey + KEY_APPLICATION_STOP_SHIPPING, true);
+        }
+    }
+
+    private void setStopShipping(boolean stopShipping) {
+        synchronized (GenRecepcionCSBBusiness.class) {
+            applicationMap.put(applicationMapPreKey + KEY_APPLICATION_STOP_SHIPPING, stopShipping);
+        }
+    }
+
+    private boolean isStopShipping() {
+        if (applicationMap.get(applicationMapPreKey + KEY_APPLICATION_STOP_SHIPPING) == null) {
+            return false;
+        }
+
+        return (boolean) applicationMap.get(applicationMapPreKey + KEY_APPLICATION_STOP_SHIPPING);
+    }
+
+    @Override
+    public float getPercentageSent() {
+        synchronized (GenRecepcionCSBBusiness.class) {
+            if (applicationMap.get(applicationMapPreKey + KEY_APPLICATION_PERCENTAGE_SENT) == null) {
+                return 0;
+            } else {
+                return (Float) applicationMap.get(applicationMapPreKey + KEY_APPLICATION_PERCENTAGE_SENT);
+            }
+        }
+    }
+
+    private void setPercentageSent(float percentageSent) {
+        synchronized (GenRecepcionCSBBusiness.class) {
+            applicationMap.put(applicationMapPreKey + KEY_APPLICATION_PERCENTAGE_SENT, percentageSent);
+        }
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public List<GetRecepcionCSBLogDTO> getListRecepcionCSBLog() {
+        synchronized (GenRecepcionCSBBusiness.class) {
+            if (applicationMap.get(applicationMapPreKey + KEY_APPLICATION_LIST_RECEPCION_CSB_LOG) == null) {
+                return new ArrayList<>();
+            } else {
+                return (List<GetRecepcionCSBLogDTO>) applicationMap.get(applicationMapPreKey + KEY_APPLICATION_LIST_RECEPCION_CSB_LOG);
+            }
+        }
+    }
+
+    private void setListRecepcionCSBLog(List<GetRecepcionCSBLogDTO> listRecepcionCSBLog) {
+        synchronized (GenRecepcionCSBBusiness.class) {
+            applicationMap.put(applicationMapPreKey + KEY_APPLICATION_LIST_RECEPCION_CSB_LOG, listRecepcionCSBLog);
+        }
+    }
+
+    public void setProcessDevolucionesBancariasBusiness(IProcessDevolucionesBancariasBusiness processDevolucionesBancariasBusiness) {
+        this.processDevolucionesBancariasBusiness = processDevolucionesBancariasBusiness;
+    }
+
+    public void setMailBusiness(IMailBusiness mailBusiness) {
+        this.mailBusiness = mailBusiness;
+    }
+}
