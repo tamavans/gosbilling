@@ -70,7 +70,7 @@ public class GossanBEConnector {
             gc.setTime(exp);
             gc.add(GregorianCalendar.MINUTE, -2);
             if (now.before(gc.getTime())) {
-                return true;
+                return false;
             }
         } catch (JwtException jwt) {
             logger.warn(jwt.getCause(), jwt);

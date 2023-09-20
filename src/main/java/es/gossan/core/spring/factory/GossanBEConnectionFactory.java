@@ -11,7 +11,6 @@ import es.gossan.core.dto.GosUser;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.mapper.SessionProfileEnum;
 import es.gossan.gosbilling.integration.be.connector.GossanBEConnector;
-import es.gossan.gosbilling.integration.mq.connector.GossanMQConnector;
 import es.gossan.gosbilling.param.cc.business.Constantes;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
@@ -19,12 +18,12 @@ import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 
 public class GossanBEConnectionFactory {
 
-    private static final Logger logger = Logger.getLogger(GossanMQConnector.class);
+    private static final Logger logger = Logger.getLogger(GossanBEConnectionFactory.class);
 
     private static final Map<SessionProfileEnum, GossanBEConnector> cache;
 
     static {
-        cache = new TreeMap<SessionProfileEnum, GossanBEConnector>();
+        cache = new TreeMap<>();
     }
 
     public GossanBEConnector connection() {
@@ -62,7 +61,6 @@ public class GossanBEConnectionFactory {
                     passwd = param.getValor();
                 }
 
-                param = null;
                 conn = new GossanBEConnector(url, username, passwd);
             }
         } catch (Exception ex) {
