@@ -19,11 +19,13 @@
     	<property name="paramGSBusiness" ref="paramGSBusiness"/>
     </bean>
     
-    <bean class="es.gossan.gosbilling.home.bean.IncidenceHomeBean" id="incidenceHomeBean" init-method="init" scope="view">
-       <property name="incidenciasPasosSPBusiness" ref="incidenciasPasosSPBusiness"/>
-       <property name="asignacionesUsuariosSPBusiness" ref="asignacionesUsuariosSPBusiness"/>
-       <property name="luceneIncidenceBusiness" ref="luceneIncidenceBusiness"/>
-       <property name="paramGSBusiness" ref="paramGSBusiness"/>
+    <bean class="es.gossan.gosbilling.home.bean.IncidenceHomeBean"
+          id="incidenceHomeBean"
+          init-method="init"
+          scope="view">
+       <property name="incidenciasPasosSPBusiness"		ref="incidenciasPasosSPBusiness"/>
+       <property name="asignacionesUsuariosSPBusiness"	ref="asignacionesUsuariosSPBusiness"/>
+       <property name="luceneIncidenceBusiness"			ref="luceneIncidenceBusiness"/>
     </bean>
     
     <bean class="es.gossan.gosbilling.llamadas.ra.bean.AvisosTelefoniaBean" id="avisosTelefoniaBean" init-method="init" scope="view">
@@ -647,6 +649,7 @@
         <property name="business"                   ref="paramGSBusiness" />
         <property name="direccionCCBusiness"        ref="direccionCCBusiness" />
         <property name="cacheGSParamFactory"        ref="cacheGSParamFactory" />
+        <property name="luceneIncidenceBusiness"    ref="luceneIncidenceBusiness" />
     </bean>
 
     <bean class="es.gossan.gosbilling.provision.pr.bean.ProvisionStatusImpl" id="provisionStatus" init-method="init" scope="session">

@@ -748,12 +748,32 @@
         scope="singleton"> 
     </bean>
     
-    <bean id="luceneIncidenceBusiness"
-          class="es.gossan.gosbilling.lucene.business.LuceneIncidenceBusiness"
+    <bean id="luceneIncidenceBusinessLocal"
+          class="es.gossan.gosbilling.lucene.business.LuceneIncidenceBusinessLocal"
           scope="prototype"
           init-method="init">
         <property name="paramGSBusiness" ref="paramGSBusiness" />
     </bean>
+    
+    <bean id="luceneIncidenceBusinessBeGossan"
+          class="es.gossan.gosbilling.lucene.business.LuceneIncidenceBusinessBeGossan"
+          scope="prototype"
+          init-method="init">
+        <property name="gossanBEConnector"	ref="gossanBEConnector" />
+        <property name="objectMapper"		ref="objectMapper" />
+    </bean>
+    
+    <bean id="luceneIncidenceBusinessFactory"
+          class="es.gossan.core.spring.factory.LuceneIncidenceBusinessFactory"
+          scope="prototype">
+        <property name="luceneIncidenceBusinessLocal"		ref="luceneIncidenceBusinessLocal" />
+        <property name="luceneIncidenceBusinessBeGossan"	ref="luceneIncidenceBusinessBeGossan" />
+    </bean>
+    
+    <bean id="luceneIncidenceBusiness"
+          factory-bean="luceneIncidenceBusinessFactory"
+          factory-method="business"
+          scope="prototype" />
     
     <bean id="collectionCOBusiness" class="es.gossan.gosbilling.cobros.co.business.CollectionCOBusiness" 
              scope="prototype" init-method="init"> 

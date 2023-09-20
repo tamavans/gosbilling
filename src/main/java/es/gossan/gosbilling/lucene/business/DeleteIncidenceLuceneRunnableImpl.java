@@ -35,10 +35,11 @@ public class DeleteIncidenceLuceneRunnableImpl implements Runnable {
             MultiFieldQueryParser queryParser = new MultiFieldQueryParser(new String[] { IncidenciaFieldsLuceneDocument.ID.name() },
                     new StandardAnalyzer());
             queryParser.setPhraseSlop(0);
-            // queryParser.setLowercaseExpandedTerms(true);
+
             Query query = queryParser.parse(incidence.getIncidencia().getId().toString());
 
             indexWriter.deleteDocuments(query);
+            indexWriter.commit();
         } catch (Exception e) {
             logger.error(e.getMessage(), e);
         }

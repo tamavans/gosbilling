@@ -75,3 +75,7 @@ function inspeccionar(obj)
   }
   return msg;
 }
+
+function sleep(ms){
+	return new Promise(resolve => setTimeout(resolve, ms));
+};

@@ -51,7 +51,7 @@ import es.gossan.gosbilling.incidencias.sp.dto.IncidenciasAtributosMastSPDTO;
 import es.gossan.gosbilling.incidencias.sp.dto.IncidenciasAtributosSPDTO;
 import es.gossan.gosbilling.incidencias.sp.dto.IncidenciasPasosSPDTO;
 import es.gossan.gosbilling.incidencias.sp.dto.IncidenciasSPDTO;
-import es.gossan.gosbilling.lucene.business.SearchLuceneIncidence;
+import es.gossan.gosbilling.lucene.business.ILuceneIncidenceBusiness;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
@@ -94,7 +94,7 @@ public class SearchIncidenciaBean extends BasicBean {
     private IInformesREBusiness informesREBusiness;
     private IParamGSBusiness paramGSBusiness;
     private IIncidenciasAtributosMastSPBusiness incidenciasAtributosMastSPBusiness;
-    private SearchLuceneIncidence luceneIncidenceBusiness;
+    private ILuceneIncidenceBusiness luceneIncidenceBusiness;
 
     private List<IncidenciasPasosSPDTO> list;
     private IncidenciasPasosSPDTO filtro;
@@ -1366,7 +1366,7 @@ public class SearchIncidenciaBean extends BasicBean {
         this.colAccionCorrectiva = colAccionCorrectiva;
     }
 
-    public void setLuceneIncidenceBusiness(SearchLuceneIncidence luceneIncidenceBusiness) {
+    public void setLuceneIncidenceBusiness(ILuceneIncidenceBusiness luceneIncidenceBusiness) {
         this.luceneIncidenceBusiness = luceneIncidenceBusiness;
     }
 

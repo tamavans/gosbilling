@@ -19,8 +19,7 @@ import es.gossan.core.jsf.utils.StaticRed;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.incidencias.sp.business.IIncidenciasPasosSPBusiness;
 import es.gossan.gosbilling.incidencias.sp.dto.IncidenciasPasosSPDTO;
-import es.gossan.gosbilling.lucene.business.SearchLuceneIncidence;
-import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
+import es.gossan.gosbilling.lucene.business.ILuceneIncidenceBusiness;
 import es.gossan.gosbilling.param.sp.bean.EstadosSPEnum;
 import es.gossan.gosbilling.param.sp.business.IAsignacionesUsuariosSPBusiness;
 import es.gossan.gosbilling.param.sp.dto.AsignacionesSPDTO;
@@ -35,10 +34,9 @@ public class IncidenceHomeBean extends BasicBean {
 
     private static Logger logger = Logger.getLogger(IncidenceHomeBean.class);
 
-    private IParamGSBusiness paramGSBusiness;
     private IIncidenciasPasosSPBusiness incidenciasPasosSPBusiness;
     private IAsignacionesUsuariosSPBusiness asignacionesUsuariosSPBusiness;
-    private SearchLuceneIncidence luceneIncidenceBusiness;
+    private ILuceneIncidenceBusiness luceneIncidenceBusiness;
 
     private List<IncidenciasPasosSPDTO> incidenciasPendientes;
     private String outcome = null;
@@ -125,10 +123,6 @@ public class IncidenceHomeBean extends BasicBean {
         this.incidenciasPendientes = incidenciasPendientes;
     }
 
-    public void setParamGSBusiness(IParamGSBusiness paramGSBusiness) {
-        this.paramGSBusiness = paramGSBusiness;
-    }
-
     public void setIncidenciasPasosSPBusiness(IIncidenciasPasosSPBusiness incidenciasPasosSPBusiness) {
         this.incidenciasPasosSPBusiness = incidenciasPasosSPBusiness;
     }
@@ -137,7 +131,7 @@ public class IncidenceHomeBean extends BasicBean {
         this.asignacionesUsuariosSPBusiness = asignacionesUsuariosSPBusiness;
     }
 
-    public void setLuceneIncidenceBusiness(SearchLuceneIncidence luceneIncidenceBusiness) {
+    public void setLuceneIncidenceBusiness(ILuceneIncidenceBusiness luceneIncidenceBusiness) {
         this.luceneIncidenceBusiness = luceneIncidenceBusiness;
     }
 

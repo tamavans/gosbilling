@@ -6,13 +6,24 @@
                 xmlns:p="http://primefaces.org/ui">
 	<!-- Contenido principal -->
 	<ui:define name="centro">
+		<script>
+			async function indexarIncidenciaPollStart(){
+				PF('bntIndexarIncidenciaPollStart').disable();
+				await sleep(10000); // 10s. Hacemos una pausa para dar tiempo a que se active el proceso. Esta situación se produce cuando trabajamos con el API.
+				PF('indexarIncidenciaPoll').start();
+			};
+			
+			function indexarIncidenciaPollStop(){
+				PF('bntIndexarIncidenciaPollStop').disable();
+			}
+		</script>
 		<div class="contenido_principal">
-			<h2>Gestion de Parametros</h2>
-			<p>¿Ha llegado aquí por error o no está seguro de lo que está haciendo? Le recomendamos que se informe antes de realizar la operación.</p>
 			<p:growl id="growl"
 			         showDetail="true"
-			         life="3000"
+			         life="20000"
 			         showSummary="false"/>
+			<h2>Gestion de Parametros</h2>
+			<p>¿Ha llegado aquí por error o no está seguro de lo que está haciendo? Le recomendamos que se informe antes de realizar la operación.</p>
 			<div style="float: left; width: 100%;">
 				<h:form id="formCU">
 					<!-- formulraio de alta -->
@@ -119,6 +130,7 @@
 					             selectionMode="single"
 					             rowKey="#{item.dtoID}"
 					             filteredValue="#{paramGSCRUDBean.filterValue}">
+						<p:ajax event="filter" ignoreAutoUpdate="true" /> <!-- Evita que se oculte el growl al aplicar el filtro a la tabla -->
 						<p:column id="nameItem"
 						          filterBy="#{item.key}"
 						          headerText="Clave"
@@ -173,36 +185,43 @@
 						                 update=":messages, :growl"
 						                 immediate="true"/>
 						<!-- Indexar Incidencias -->
-						<h:panelGroup layout="block">
+						<h:panelGroup layout="block"
+						              rendered="#{paramGSCRUDBean.luceneIncidenceIsActiveLucence()}"
+									  id="pgIndexarIncidencias">
 							<h:outputLabel value="Indexar Incidencias."/>
-							<p:progressBar value="#{luceneIncidenceBusiness.indexAllStatus.processPercentage}"
+							<p:progressBar value="#{paramGSCRUDBean.luceneIncidenceIndexAllStatus().processPercentage}"
 							               labelTemplate="{value}%"
 							               displayOnly="true"/>
 							<h:outputText value="Fecha de inicio: " />
-							<h:outputText value="#{luceneIncidenceBusiness.indexAllStatus.startDate}" >
+							<h:outputText value="#{paramGSCRUDBean.luceneIncidenceIndexAllStatus().startDate}" >
 								<f:convertDateTime pattern="dd/MM/yyyy HH:mm:ss"/>
 							</h:outputText>
 							<br/>
 							<h:outputText value="Fecha de fin: " />
-							<h:outputText value="#{luceneIncidenceBusiness.indexAllStatus.endDate}" >
+							<h:outputText value="#{paramGSCRUDBean.luceneIncidenceIndexAllStatus().endDate}" >
 								<f:convertDateTime pattern="dd/MM/yyyy HH:mm:ss"/>
 							</h:outputText>
 						</h:panelGroup>
-						<h:panelGroup layout="block">
+						<h:panelGroup layout="block"
+						              rendered="#{paramGSCRUDBean.luceneIncidenceIsActiveLucence()}"
+									  id="pgIndexarIncidenciasBotonera" >
 							<p:commandButton value="Indexar"
-											 actionListener="#{luceneIncidenceBusiness.indexAll()}"
+											 actionListener="#{paramGSCRUDBean.luceneIncidenceIndexAll()}"
 											 process="@this"
-											 update=":messages, :growl, :form2"
+											 update=":messages, :growl, :form2:pgIndexarIncidencias"
 											 immediate="true"
-											 onclick="PF('indexarIncidenciaPoll').start();"
+											 onclick="indexarIncidenciaPollStart();"
 											 async="true"
-											 rendered="#{!luceneIncidenceBusiness.indexAllStatus.isRunning()}" />
+											 rendered="#{!paramGSCRUDBean.luceneIncidenceIndexAllStatus().isRunning()}"
+											 widgetVar="bntIndexarIncidenciaPollStart" />
 							<p:commandButton value="Detener"
-											 actionListener="#{luceneIncidenceBusiness.indexAllStop()}"
+											 actionListener="#{paramGSCRUDBean.luceneIncidenceIndexAllStop()}"
 											 process="@this"
-											 update=":messages, :growl"
+											 update=":messages, :growl, :form2:pgIndexarIncidencias"
 											 immediate="true"
-											 rendered="#{luceneIncidenceBusiness.indexAllStatus.isRunning()}" />
+											 onclick="indexarIncidenciaPollStop();"
+											 rendered="#{paramGSCRUDBean.luceneIncidenceIndexAllStatus().isRunning()}"
+											 widgetVar="bntIndexarIncidenciaPollStop" />
 						</h:panelGroup>
 						<!-- Recorre todas las direcciones para establecer el formato pedefinido -->
 						<h:outputLabel for="formatearDir"
@@ -257,11 +276,11 @@
 						</p:ajaxStatus>
 					</h:panelGroup>
 					<!-- Poll para mostrar el estado del proceso de indexación de incidencias -->
-					<p:poll interval="3"
+					<p:poll interval="10"
 					        widgetVar="indexarIncidenciaPoll"
-					        update=":form2"
-					        autoStart="true"
-					        stop="#{!luceneIncidenceBusiness.indexAllStatus.isRunning()}"/>
+					        update=":form2:pgIndexarIncidencias, :form2:pgIndexarIncidenciasBotonera"
+					        autoStart="#{paramGSCRUDBean.luceneIncidenceIndexAllStatus().isRunning()}"
+					        stop="#{!paramGSCRUDBean.luceneIncidenceIndexAllStatus().isRunning()}" />
 				</h:form>
 			</div>
 		</div>

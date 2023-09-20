@@ -11,6 +11,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
 import es.gossan.core.bean.CRUDBean;
+import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.jsf.utils.FormReset;
@@ -21,6 +22,8 @@ import es.gossan.core.utils.RestUtils.HTTP_METHOD;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.direccion.cc.business.IDireccionCCBusiness;
 import es.gossan.gosbilling.direccion.cc.dto.DireccionCCDTO;
+import es.gossan.gosbilling.lucene.business.ILuceneIncidenceBusiness;
+import es.gossan.gosbilling.lucene.dto.IndexAllStatusDTO;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
@@ -29,24 +32,22 @@ import es.gossan.gosbilling.systen.bean.CheckPointBean;
 
 public class ParamGSCRUDBean extends CRUDBean<ParamGSDTO, IParamGSBusiness> {
 
-    /**
-     * 
-     */
     private static final long serialVersionUID = 6333424416763047097L;
     public static final Logger logger = Logger.getLogger(ParamGSCRUDBean.class);
 
     private IDireccionCCBusiness direccionCCBusiness;
     private CacheGSParamFactory cacheGSParamFactory;
+    private ILuceneIncidenceBusiness luceneIncidenceBusiness;
 
     private List<ParamGSDTO> filterValue;
-    public boolean mode;
+    private boolean mode;
 
     @Override
     public void init() {
         setDto(new ParamGSDTO());
         getDto().setTipo(TipoGSEnum.SIMPLE.getValue());
         setCriteria(new ParamGSDTO());
-        setList(new ArrayList<ParamGSDTO>());
+        setList(new ArrayList<>());
         super.find();
         mode = true;
     }
@@ -75,6 +76,7 @@ public class ParamGSCRUDBean extends CRUDBean<ParamGSDTO, IParamGSBusiness> {
         mode = true;
     }
 
+    @Override
     public void prepareModify() {
         if (getSelected() != null) {
             setDto(getSelected());
@@ -85,10 +87,8 @@ public class ParamGSCRUDBean extends CRUDBean<ParamGSDTO, IParamGSBusiness> {
     }
 
     public void formatearDir(ActionEvent evt) {
-        List<DireccionCCDTO> direcciones;
-
         try {
-            direcciones = direccionCCBusiness.findAll(null);
+            List<DireccionCCDTO> direcciones = direccionCCBusiness.findAll(null);
 
             for (DireccionCCDTO direccion : direcciones) {
                 direccionCCBusiness.modify(direccion);
@@ -96,23 +96,25 @@ public class ParamGSCRUDBean extends CRUDBean<ParamGSDTO, IParamGSBusiness> {
 
             FacesContext.getCurrentInstance().addMessage(null,
                     new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY, "Operacion realizada con éxito."));
+        } catch (RuleException e) {
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null,
                     new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
-        } catch (RuleException e) {
+        } catch (Exception e) {
             logger.error(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_INTERNO.getCode())));
         }
     }
 
     public void refrescarGSPARAM() {
-
-        cacheGSParamFactory.refresh();
-
-        String urlRefresh = "https://localhost:8083/gosresources/FacadeServlet?GetConn=jdbc.1&updatec=true";
         try {
+            cacheGSParamFactory.refresh();
+
+            String urlRefresh = "https://localhost:8083/gosresources/FacadeServlet?GetConn=jdbc.1&updatec=true";
+
             ParamGSDTO param = super.getBusiness().obtenerParametro(FinalParamGSEnum.SERVICIOS_EXTERNOS);
             if (param != null && !StringUtils.isBlank(param.getValor())) {
                 urlRefresh = param.getValor().trim() + "&updatec=true";
@@ -131,7 +133,8 @@ public class ParamGSCRUDBean extends CRUDBean<ParamGSDTO, IParamGSBusiness> {
                     new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
         } catch (Exception e) {
             logger.error(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, e.getMessage()));
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_INTERNO.getCode())));
         }
     }
 
@@ -154,48 +157,73 @@ public class ParamGSCRUDBean extends CRUDBean<ParamGSDTO, IParamGSBusiness> {
 
     @Override
     public void fail(OPERATIONS ope) {
-        // TODO Auto-generated method stub
-
+        // No hacemos nada
     }
 
     @Override
     public Logger getLogger() {
-        // TODO Auto-generated method stub
         return logger;
     }
 
-    /**
-     * @return the mode
-     */
+    @Override
     public boolean isMode() {
         return mode;
     }
 
-    /**
-     * @param mode
-     *            the mode to set
-     */
     public void setMode(boolean mode) {
         this.mode = mode;
     }
 
-    /**
-     * @return the filterValue
-     */
     public List<ParamGSDTO> getFilterValue() {
         return filterValue;
     }
 
-    /**
-     * @param filterValue
-     *            the filterValue to set
-     */
     public void setFilterValue(List<ParamGSDTO> filterValue) {
         this.filterValue = filterValue;
     }
 
-    public final IDireccionCCBusiness getDireccionCCBusiness() {
-        return direccionCCBusiness;
+    public boolean luceneIncidenceIsActiveLucence() {
+        try {
+            return luceneIncidenceBusiness.isActiveLucence();
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_INTERNO.getCode())));
+        }
+
+        return false;
+    }
+
+    public IndexAllStatusDTO luceneIncidenceIndexAllStatus() {
+        try {
+            return luceneIncidenceBusiness.getIndexAllStatus();
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_INTERNO.getCode())));
+        }
+
+        return new IndexAllStatusDTO();
+    }
+
+    public void luceneIncidenceIndexAll() {
+        try {
+            luceneIncidenceBusiness.indexAll();
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_INTERNO.getCode())));
+        }
+    }
+
+    public void luceneIncidenceIndexAllStop() {
+        try {
+            luceneIncidenceBusiness.indexAllStop();
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_INTERNO.getCode())));
+        }
     }
 
     public final void setDireccionCCBusiness(IDireccionCCBusiness direccionCCBusiness) {
@@ -204,6 +232,10 @@ public class ParamGSCRUDBean extends CRUDBean<ParamGSDTO, IParamGSBusiness> {
 
     public void setCacheGSParamFactory(CacheGSParamFactory cacheGSParamFactory) {
         this.cacheGSParamFactory = cacheGSParamFactory;
+    }
+
+    public void setLuceneIncidenceBusiness(ILuceneIncidenceBusiness luceneIncidenceBusiness) {
+        this.luceneIncidenceBusiness = luceneIncidenceBusiness;
     }
 
 }

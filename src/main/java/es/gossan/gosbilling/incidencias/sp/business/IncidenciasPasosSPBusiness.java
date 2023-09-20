@@ -53,7 +53,7 @@ import es.gossan.gosbilling.incidencias.sp.mapper.IncidenciasPasosSPMapper;
 import es.gossan.gosbilling.log.cc.business.ILogCCBusiness;
 import es.gossan.gosbilling.log.cc.business.LogCCBusiness;
 import es.gossan.gosbilling.log.cc.dto.LogCCDTO;
-import es.gossan.gosbilling.lucene.business.IndexLuceneIncidenceBusiness;
+import es.gossan.gosbilling.lucene.business.ILuceneIncidenceBusiness;
 import es.gossan.gosbilling.param.cc.business.Constantes;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
@@ -106,7 +106,7 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
     private IIncidenciasFirmasSPBusiness incidenciasFirmasSPBusiness;
     private IPDARertornoSPBusiness pdaRertornoSPBusiness;
     private IIntroCarteraCOBusiness introCarteraCOBusiness;
-    private IndexLuceneIncidenceBusiness luceneIncidenceBusiness;
+    private ILuceneIncidenceBusiness luceneIncidenceBusiness;
     private ILogCCBusiness logCCBusiness;
 
     @Override
@@ -1120,7 +1120,7 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
         this.estadosSPBusiness = estadosSPBusiness;
     }
 
-    public void setLuceneIncidenceBusiness(IndexLuceneIncidenceBusiness luceneIncidenceBusiness) {
+    public void setLuceneIncidenceBusiness(ILuceneIncidenceBusiness luceneIncidenceBusiness) {
         this.luceneIncidenceBusiness = luceneIncidenceBusiness;
     }
 
