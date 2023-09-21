@@ -7,10 +7,12 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
 
 import javax.faces.context.FacesContext;
 
@@ -19,9 +21,6 @@ import org.apache.log4j.Logger;
 import org.primefaces.model.UploadedFile;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-
-import com.squareup.okhttp.logging.HttpLoggingInterceptor;
-import com.squareup.okhttp.logging.HttpLoggingInterceptor.Level;
 
 import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
@@ -71,21 +70,17 @@ public class GenRecepcionCSBBusiness implements IGenRecepcionCSBBusiness {
 
         applicationMapPreKey = GenRecepcionCSBBusiness.class.getName() + "." + JSFUtils.instance.getUser().getSessionProfile() + ".";
 
-        HttpLoggingInterceptor httpLoggingInterceptor = new HttpLoggingInterceptor(new HttpLoggingInterceptor.Logger() {
-
-            @Override
-            public void log(String message) {
-                if (logger.isInfoEnabled())
-                    logger.info(message);
+        synchronized (GenRecepcionCSBBusiness.class) {
+            if (applicationMap.get(applicationMapPreKey + KEY_APPLICATION_SENDING) == null) {
+                applicationMap.put(applicationMapPreKey + KEY_APPLICATION_SENDING, false);
             }
-        });
-        httpLoggingInterceptor.setLevel(Level.BODY);
+        }
     }
 
     @Override
     public void send(List<UploadedFile> uploadedFiles, ParamsRecepcionCSBDTO params) throws BusinessException, RuleException {
 
-        if (isSending()) {
+        if (!sendingWait()) {
             throw new RuleException(
                     UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_RECEPCION_CSB_BUSINESS_PROCESO_EN_EJECUCION));
         }
@@ -95,7 +90,6 @@ public class GenRecepcionCSBBusiness implements IGenRecepcionCSBBusiness {
                     UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_RECEPCION_CSB_BUSINESS_SELECCIONE_AL_MENOS_UNA_DEVOLUCION));
         }
 
-        setSending(true);
         setStopShipping(false);
         setPercentageSent(0f);
 
@@ -107,7 +101,7 @@ public class GenRecepcionCSBBusiness implements IGenRecepcionCSBBusiness {
                     SecurityContextHolder.getContext().setAuthentication(authentication);
                     setListRecepcionCSBLog(new ArrayList<>());
 
-                    Map<String, List<DevolucionDTO>> mapDevoluciones = new HashMap<String, List<DevolucionDTO>>();
+                    Map<String, List<DevolucionDTO>> mapDevoluciones = new HashMap<>();
 
                     logger.info("#### Inicio del proceso de devoluciones bancarias #########");
 
@@ -115,30 +109,38 @@ public class GenRecepcionCSBBusiness implements IGenRecepcionCSBBusiness {
                         if (isStopShipping()) {
                             break;
                         }
+
                         List<DevolucionDTO> devoluciones = procesarArchivo(file, params);
+
                         if (devoluciones != null)
                             totalDevoluciones += devoluciones.size();
+
                         mapDevoluciones.put(file.getFileName(), devoluciones);
                     }
 
-                    for (String fileName : mapDevoluciones.keySet()) {
-                        logger.info(
-                                new StringBuilder("#### Inicio proceso devoluciones fichero - [").append(fileName).append("] #########").toString());
+                    for (Entry<String, List<DevolucionDTO>> entry : mapDevoluciones.entrySet()) {
+                        if (isStopShipping()) {
+                            break;
+                        }
 
-                        procesarDevoluciones(fileName, mapDevoluciones.get(fileName));
-                        logger.info(new StringBuilder("#### Fin proceso devoluciones fichero - [").append(fileName).append("] #########").toString());
+                        logger.info(String.format("#### Inicio proceso devoluciones fichero - [%s] #########", entry.getKey()));
+
+                        procesarDevoluciones(entry.getKey(), entry.getValue());
+
+                        logger.info(String.format("#### Fin proceso devoluciones fichero - [%s] #########", entry.getKey()));
                     }
 
                     logger.info("#### Fin del proceso de devoluciones bancarias ########");
 
                     if (!StringUtils.isBlank(params.getMailUsuario()))
                         avisarPorMail(params.getMailUsuario());
+
                 } catch (BusinessException be) {
                     logger.error(be.getMessage(), be);
                 } catch (RuleException re) {
                     logger.error(re.getMessage(), re);
                 } finally {
-                    setSending(false);
+                    sendingSignal();
                     setStopShipping(false);
                     keyLoop = 0;
                     totalDevoluciones = 0;
@@ -180,7 +182,7 @@ public class GenRecepcionCSBBusiness implements IGenRecepcionCSBBusiness {
 
             devoluciones = processDevolucionesBancariasBusiness.leerDevoucionesDesdeArchivo(dto);
 
-            logger.info(new StringBuilder("#### Fin lectura fichero - [").append(fileName).append("] #########").toString());
+            logger.info(String.format("#### Fin lectura fichero - [%s] #########", fileName));
 
         } catch (IOException e) {
             logger.error(e.getMessage(), e);
@@ -191,50 +193,40 @@ public class GenRecepcionCSBBusiness implements IGenRecepcionCSBBusiness {
             getListRecepcionCSBLog().add(new GetRecepcionCSBLogDTO(fileName, null, null, re.getMessage()));
         }
 
-        System.out.println(System.currentTimeMillis());
-
         return devoluciones;
     }
 
     private void loggerRequestInfo(GenCSBSEPADTO dto) {
-        logger.info(new StringBuilder("#### Inicio lectura fichero - [").append(dto.getFileName()).append("] #########").toString());
-        logger.info(new StringBuilder("Fecha: [").append(dto.getFechaDevolucion()).append("]").append(" tipo: [").append(dto.getTipoFichero())
-                .append("] ").append(" valida_codigo_remesa: [").append(dto.getValidarCodigoRemesa()).append("]").append(" valida_ref_sepa: [")
-                .append(dto.getValidarReferenciaSEPA()).append("]").toString());
+        logger.info(String.format("#### Inicio lectura fichero - [%s] #########", dto.getFileName()));
+        logger.info(String.format("Fecha: [%s] tipo: [%d] valida_codigo_remesa: [%s] valida_ref_sepa: [%s]", dto.getFechaDevolucion(),
+                dto.getTipoFichero(), dto.getValidarCodigoRemesa(), dto.getValidarReferenciaSEPA()));
     }
 
     private boolean createBackup(UploadedFile file, String url) {
-        FileOutputStream fbackup = null;
-        BufferedReader breader = null;
         boolean success = false;
-        int dato = 0;
-        String fileName = file.getFileName();
 
         try {
-            String nombreCompleto = url + fileName;
-            File f = new File(nombreCompleto);
-            if (f.exists())
-                nombreCompleto = url + new SimpleDateFormat("yyyyMMddhhmmss").format(new Date()) + "_" + file.getFileName();
-            fbackup = new FileOutputStream(nombreCompleto);
-            breader = new BufferedReader(new InputStreamReader(file.getInputstream()));
+            String nombreCompleto = url + file.getFileName();
 
-            while ((dato = breader.read()) != -1) {
-                fbackup.write(dato);
+            if (new File(nombreCompleto).exists())
+                nombreCompleto = url + new SimpleDateFormat("yyyyMMddhhmmss").format(new Date()) + "_" + file.getFileName();
+
+            try (FileOutputStream fbackup = new FileOutputStream(nombreCompleto);
+
+                    BufferedReader breader = new BufferedReader(new InputStreamReader(file.getInputstream()));) {
+
+                int dato;
+
+                while ((dato = breader.read()) != -1) {
+                    fbackup.write(dato);
+                }
             }
+
+            success = true;
         } catch (NullPointerException | IOException e) {
             logger.error(e.getMessage(), e);
-            getListRecepcionCSBLog().add(new GetRecepcionCSBLogDTO(fileName, null, null,
+            getListRecepcionCSBLog().add(new GetRecepcionCSBLogDTO(file.getFileName(), null, null,
                     UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_DATA_RECEPCION_CSB_NO_BACKUP)));
-        } finally {
-            try {
-                fbackup.close();
-                breader.close();
-                success = true;
-            } catch (IOException e) {
-                logger.error(e.getMessage(), e);
-                getListRecepcionCSBLog().add(new GetRecepcionCSBLogDTO(fileName, null, null,
-                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_DATA_RECEPCION_CSB_NO_BACKUP)));
-            }
         }
 
         return success;
@@ -245,14 +237,15 @@ public class GenRecepcionCSBBusiness implements IGenRecepcionCSBBusiness {
 
         if (devoluciones == null || devoluciones.isEmpty()) {
             error = new ErroresRecepcionCSBDTO();
-            error.setCodigo("Fichero");
-            error.setNombre(fileName);
             error.setDetalleError(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CSB_ERROR_VACIO));
             loggerErroresRecepcionCSB(fileName, error);
             return;
         }
 
         for (DevolucionDTO devolucion : devoluciones) {
+            if (isStopShipping()) {
+                break;
+            }
 
             try {
                 error = processDevolucionesBancariasBusiness.procesarDevolucion(devolucion);
@@ -279,11 +272,10 @@ public class GenRecepcionCSBBusiness implements IGenRecepcionCSBBusiness {
             float percentageSent = (keyLoop) * 100f / totalDevoluciones;
             setPercentageSent(percentageSent);
         }
-
     }
 
     private void loggerErroresRecepcionCSB(String fileName, ErroresRecepcionCSBDTO error) {
-        logger.info(">>>> [Error: " + error.getCodigo() + "] [Nombre: " + error.getNombre() + "] [Detalle: " + error.getDetalleError() + "] ");
+        logger.info(String.format(">>>> [Error: %s] [Nombre: %s] [Detalle: %s] ", error.getCodigo(), error.getNombre(), error.getDetalleError()));
         getListRecepcionCSBLog().add(new GetRecepcionCSBLogDTO(fileName, error.getNombre(), error.getCodigo(), error.getDetalleError()));
     }
 
@@ -294,28 +286,23 @@ public class GenRecepcionCSBBusiness implements IGenRecepcionCSBBusiness {
             @Override
             public void run() {
                 try {
-                    Map<String, String> mapMail = new HashMap<String, String>();
-                    List<String> mails = new ArrayList<>();
-                    for (String em : StringUtils.split(StringUtils.replace(mailUsuario, ",", ";"), ";")) {
-                        mails.add(em);
-                    }
+                    Map<String, String> mapMail = new HashMap<>();
 
                     StringBuilder sbuild = new StringBuilder();
                     if (getListRecepcionCSBLog() != null && !getListRecepcionCSBLog().isEmpty()) {
-                        sbuild.append("<br/> Errores Detectados: <br />\n");
+                        sbuild.append("<br/> Errores Detectados: <br />");
                         for (GetRecepcionCSBLogDTO error : getListRecepcionCSBLog()) {
-                            sbuild.append(">>>> [Archivo: ").append(error.getFileName()).append("] [Error: ").append(error.getErrorCode())
-                                    .append("] [Nombre: ").append(error.getErrorName()).append("] [Detalle: ").append(error.getErrorDetail())
-                                    .append("]  <br />\n");
+                            sbuild.append(String.format(">>>> [Archivo: %s] [Error: %s] [Nombre: %s] [Detalle: %s]  <br />", error.getFileName(),
+                                    error.getErrorCode(), error.getErrorName(), error.getErrorDetail()));
                         }
                     } else {
-                        sbuild.append("Finalizó Sin errores.");
+                        sbuild.append("Finalizó sin errores.");
                     }
                     mapMail.put("resumen", sbuild.toString());
 
                     mapMail.put("proceso", "GOSBILLING DEVOLUCIONES");
-                    mailBusiness.sendMail("es/gossan/gosbilling/mail/notificacion_cliente.vm", "Proceso Devoluciones finalizado", mails, mapMail,
-                            (AttachementDTO[]) null);
+                    mailBusiness.sendMail("es/gossan/gosbilling/mail/notificacion_cliente.vm", "Proceso Devoluciones finalizado",
+                            Arrays.asList(UtilsEnum.instance.tokenizer(mailUsuario)), mapMail, (AttachementDTO[]) null);
                 } catch (Exception e) {
                     logger.error(e.getMessage(), e);
                 }
@@ -323,20 +310,27 @@ public class GenRecepcionCSBBusiness implements IGenRecepcionCSBBusiness {
         }).start();
     }
 
-    private void setSending(boolean sending) {
+    // Si no está el proceso en ejecución, permite la ejecución
+    private boolean sendingWait() {
         synchronized (GenRecepcionCSBBusiness.class) {
-            applicationMap.put(applicationMapPreKey + KEY_APPLICATION_SENDING, sending);
+            if (!isSending()) {
+                applicationMap.put(applicationMapPreKey + KEY_APPLICATION_SENDING, true);
+                return true;
+            } else {
+                return false;
+            }
+        }
+    }
+
+    private void sendingSignal() {
+        synchronized (GenRecepcionCSBBusiness.class) {
+            applicationMap.put(applicationMapPreKey + KEY_APPLICATION_SENDING, false);
         }
     }
 
     @Override
     public boolean isSending() {
-        synchronized (GenRecepcionCSBBusiness.class) {
-            if (applicationMap.get(applicationMapPreKey + KEY_APPLICATION_SENDING) == null) {
-                return false;
-            }
-            return (boolean) applicationMap.get(applicationMapPreKey + KEY_APPLICATION_SENDING);
-        }
+        return (boolean) applicationMap.get(applicationMapPreKey + KEY_APPLICATION_SENDING);
     }
 
     @Override
