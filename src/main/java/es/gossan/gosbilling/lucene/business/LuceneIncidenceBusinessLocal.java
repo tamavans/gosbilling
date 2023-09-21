@@ -111,17 +111,19 @@ public class LuceneIncidenceBusinessLocal implements ILuceneIncidenceBusiness {
 
             applicationMapPreKey = LuceneIncidenceBusinessLocal.class.getName() + "." + JSFUtils.instance.getUser().getSessionProfile() + ".";
 
-            if (applicationMap.get(applicationMapPreKey + KEY_APPLICATION_INDEX_ALL_STATUS) == null) {
-                applicationMap.put(applicationMapPreKey + KEY_APPLICATION_INDEX_ALL_STATUS, new IndexAllStatusDTO());
+            synchronized (LuceneIncidenceBusinessLocal.class) {
+                if (applicationMap.get(applicationMapPreKey + KEY_APPLICATION_INDEX_ALL_STATUS) == null) {
+                    applicationMap.put(applicationMapPreKey + KEY_APPLICATION_INDEX_ALL_STATUS, new IndexAllStatusDTO());
+                }
+
+                indexAllStatus = (IndexAllStatusDTO) applicationMap.get(applicationMapPreKey + KEY_APPLICATION_INDEX_ALL_STATUS);
+
+                if (applicationMap.get(applicationMapPreKey + KEY_APPLICATION_EXECUTOR) == null) {
+                    applicationMap.put(applicationMapPreKey + KEY_APPLICATION_EXECUTOR, Executors.newSingleThreadExecutor());
+                }
+
+                executor = (Executor) applicationMap.get(applicationMapPreKey + KEY_APPLICATION_EXECUTOR);
             }
-
-            indexAllStatus = (IndexAllStatusDTO) applicationMap.get(applicationMapPreKey + KEY_APPLICATION_INDEX_ALL_STATUS);
-
-            if (applicationMap.get(applicationMapPreKey + KEY_APPLICATION_EXECUTOR) == null) {
-                applicationMap.put(applicationMapPreKey + KEY_APPLICATION_EXECUTOR, Executors.newSingleThreadExecutor());
-            }
-
-            executor = (Executor) applicationMap.get(applicationMapPreKey + KEY_APPLICATION_EXECUTOR);
         }
     }
 
