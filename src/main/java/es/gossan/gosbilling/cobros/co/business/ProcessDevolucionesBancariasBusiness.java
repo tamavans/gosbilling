@@ -4,12 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.log4j.Logger;
 
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
-import es.gossan.core.utils.FinalKeyPropertiesEnum;
-import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.cobros.devoluciones.co.business.IDevolucionesBancariasBussines;
 import es.gossan.gosbilling.cobros.devoluciones.co.business.ILecturaDevolucionesFactoryMethod;
 import es.gossan.gosbilling.cobros.devoluciones.co.business.ILecturaDevolucionesTemplate;
@@ -20,52 +17,26 @@ import es.gossan.gosbilling.facturas.bi.dto.GenCSBSEPADTO;
 
 public class ProcessDevolucionesBancariasBusiness implements IProcessDevolucionesBancariasBusiness {
 
-    private static final Logger logger = Logger.getLogger(ProcessDevolucionesBancariasBusiness.class);
     private ILecturaDevolucionesFactoryMethod lecturaDevolucionesFactoryMethod;
     private IDevolucionesBancariasBussines devolucionesBancariasBusiness;
 
-    public List<ErroresRecepcionCSBDTO> loadFromFile(GenCSBSEPADTO dto) throws RuleException, BusinessException {
-        List<ErroresRecepcionCSBDTO> errores = new ArrayList<>();
-        ErroresRecepcionCSBDTO err = null;
+    @Override
+    public List<DevolucionDTO> leerDevoucionesDesdeArchivo(GenCSBSEPADTO dto) throws BusinessException, RuleException {
+
         TipoFicheroDevolucion tipoFichero = null;
+        List<DevolucionDTO> devoluciones = new ArrayList<>();
 
         tipoFichero = selecctFileType(dto);
         ILecturaDevolucionesTemplate lecturaDevolucionesTemplate = lecturaDevolucionesFactoryMethod.crearLector(tipoFichero);
 
-        List<DevolucionDTO> devoluciones = lecturaDevolucionesTemplate.leerDevoluciones(dto);
-        if (devoluciones != null && !devoluciones.isEmpty()) {
-            for (DevolucionDTO d : devoluciones) {
-                devolucionesBancariasBusiness.comprobarRequisitos(d);
-            }
-            for (DevolucionDTO d : devoluciones) {
-                try {
-                    err = devolucionesBancariasBusiness.aplicarDevolucion(d);
-                    if (err != null)
-                        errores.add(err);
-                } catch (RuleException ex) {
-                    err = new ErroresRecepcionCSBDTO();
-                    err.setCodigo(d.getRefInterna());
-                    err.setNombre(d.getNombre());
-                    err.setDetalleError(ex.getMessage());
-                    errores.add(err);
-                } catch (Exception ex) {
-                    logger.error(ex.getMessage(), ex);
-                    err = new ErroresRecepcionCSBDTO();
-                    err.setCodigo(d.getRefInterna());
-                    err.setNombre(d.getNombre());
-                    err.setDetalleError(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CSB_ERROR_GENERICO));
-                    errores.add(err);
-                }
-            }
-        } else {
-            err = new ErroresRecepcionCSBDTO();
-            err.setCodigo("Fichero");
-            err.setNombre(dto.getFileName());
-            err.setDetalleError(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CSB_ERROR_VACIO, tipoFichero.name()));
-            errores.add(err);
-        }
+        devoluciones = lecturaDevolucionesTemplate.leerDevoluciones(dto);
+        return devoluciones;
+    }
 
-        return errores;
+    @Override
+    public ErroresRecepcionCSBDTO procesarDevolucion(DevolucionDTO devolucion) throws RuleException, BusinessException {
+        devolucionesBancariasBusiness.comprobarRequisitos(devolucion);
+        return devolucionesBancariasBusiness.aplicarDevolucion(devolucion);
     }
 
     private TipoFicheroDevolucion selecctFileType(GenCSBSEPADTO dto) {

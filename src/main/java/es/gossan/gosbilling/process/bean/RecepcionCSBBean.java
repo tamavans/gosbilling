@@ -127,9 +127,6 @@ public class RecepcionCSBBean extends BasicBean {
             activeShippingProcess = true;
             stopShipping = false;
             uploadedFiles = new ArrayList<>();
-
-            // MESSAGE_DATA_RECEPCION_CSB_FIN_ERRORES
-            // MESSAGE_DATA_RECEPCION_CSB_FIN_EXITO
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null,

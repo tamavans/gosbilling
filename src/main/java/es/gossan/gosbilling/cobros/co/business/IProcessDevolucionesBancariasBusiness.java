@@ -4,10 +4,13 @@ import java.util.List;
 
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
+import es.gossan.gosbilling.cobros.devoluciones.co.dto.DevolucionDTO;
 import es.gossan.gosbilling.facturas.bi.dto.ErroresRecepcionCSBDTO;
 import es.gossan.gosbilling.facturas.bi.dto.GenCSBSEPADTO;
 
 public interface IProcessDevolucionesBancariasBusiness {
 
-    List<ErroresRecepcionCSBDTO> loadFromFile(GenCSBSEPADTO dto) throws RuleException, BusinessException;
+    List<DevolucionDTO> leerDevoucionesDesdeArchivo(GenCSBSEPADTO dto) throws BusinessException, RuleException;
+
+    ErroresRecepcionCSBDTO procesarDevolucion(DevolucionDTO devolucion) throws RuleException, BusinessException;
 }

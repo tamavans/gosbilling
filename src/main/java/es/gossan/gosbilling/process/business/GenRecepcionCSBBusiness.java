@@ -33,12 +33,13 @@ import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.cobros.co.business.IProcessDevolucionesBancariasBusiness;
+import es.gossan.gosbilling.cobros.devoluciones.co.dto.DevolucionDTO;
 import es.gossan.gosbilling.facturas.bi.dto.ErroresRecepcionCSBDTO;
 import es.gossan.gosbilling.facturas.bi.dto.GenCSBSEPADTO;
 
 public class GenRecepcionCSBBusiness implements IGenRecepcionCSBBusiness {
 
-    private static final int DELAY_DEFAULT = 100;
+    private static final int DELAY_DEFAULT = 50;
 
     private static final String KEY_APPLICATION_LIST_RECEPCION_CSB_LOG = "listRecepcionCSBLog";
     private static final String KEY_APPLICATION_PERCENTAGE_SENT = "percentageSent";
@@ -57,7 +58,8 @@ public class GenRecepcionCSBBusiness implements IGenRecepcionCSBBusiness {
     private IProcessDevolucionesBancariasBusiness processDevolucionesBancariasBusiness;
     private IMailBusiness mailBusiness;
 
-    private List<GetRecepcionCSBLogDTO> listRecepcionCSBLog = new ArrayList<>();
+    private int keyLoop = 0;
+    private int totalDevoluciones = 0;
 
     public void init() {
         /*
@@ -103,39 +105,51 @@ public class GenRecepcionCSBBusiness implements IGenRecepcionCSBBusiness {
             public void run() {
                 try {
                     SecurityContextHolder.getContext().setAuthentication(authentication);
+                    setListRecepcionCSBLog(new ArrayList<>());
 
-                    setListRecepcionCSBLog(listRecepcionCSBLog);
+                    Map<String, List<DevolucionDTO>> mapDevoluciones = new HashMap<String, List<DevolucionDTO>>();
 
                     logger.info("#### Inicio del proceso de devoluciones bancarias #########");
 
-                    for (int keyLoop = 0; keyLoop < uploadedFiles.size(); keyLoop++) {
+                    for (UploadedFile file : uploadedFiles) {
                         if (isStopShipping()) {
                             break;
                         }
+                        List<DevolucionDTO> devoluciones = procesarArchivo(file, params);
+                        if (devoluciones != null)
+                            totalDevoluciones += devoluciones.size();
+                        mapDevoluciones.put(file.getFileName(), devoluciones);
+                    }
 
-                        UtilsEnum.instance.sleep(delay);
+                    for (String fileName : mapDevoluciones.keySet()) {
+                        logger.info(
+                                new StringBuilder("#### Inicio proceso devoluciones fichero - [").append(fileName).append("] #########").toString());
 
-                        devolucion(uploadedFiles.get(keyLoop), params);
-
-                        setPercentageSent((keyLoop + 1) * 100f / uploadedFiles.size());
+                        procesarDevoluciones(fileName, mapDevoluciones.get(fileName));
+                        logger.info(new StringBuilder("#### Fin proceso devoluciones fichero - [").append(fileName).append("] #########").toString());
                     }
 
                     logger.info("#### Fin del proceso de devoluciones bancarias ########");
 
-                    if (!StringUtils.isBlank(params.getMailUsuario())) {
+                    if (!StringUtils.isBlank(params.getMailUsuario()))
                         avisarPorMail(params.getMailUsuario());
-                    }
                 } catch (BusinessException be) {
                     logger.error(be.getMessage(), be);
+                } catch (RuleException re) {
+                    logger.error(re.getMessage(), re);
                 } finally {
                     setSending(false);
                     setStopShipping(false);
+                    keyLoop = 0;
+                    totalDevoluciones = 0;
                 }
             }
         }).start();
     }
 
-    public void devolucion(UploadedFile file, ParamsRecepcionCSBDTO params) throws BusinessException {
+    public List<DevolucionDTO> procesarArchivo(UploadedFile file, ParamsRecepcionCSBDTO params) throws BusinessException {
+
+        List<DevolucionDTO> devoluciones = new ArrayList<>();
 
         if (file == null || StringUtils.isBlank(file.getFileName())) {
             logger.error(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_FILE_VAL));
@@ -145,11 +159,13 @@ public class GenRecepcionCSBBusiness implements IGenRecepcionCSBBusiness {
         String fileName = file.getFileName();
 
         try {
+
             if (!createBackup(file, params.getUrl())) {
                 logger.error(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_DATA_RECEPCION_CSB_NO_BACKUP));
-                listRecepcionCSBLog.add(new GetRecepcionCSBLogDTO(fileName, null, null,
+                getListRecepcionCSBLog().add(new GetRecepcionCSBLogDTO(fileName, null, null,
                         UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_DATA_RECEPCION_CSB_NO_BACKUP)));
-                return;
+                throw new BusinessException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_DATA_RECEPCION_CSB_NO_BACKUP),
+                        fileName);
             }
 
             GenCSBSEPADTO dto = new GenCSBSEPADTO();
@@ -159,38 +175,32 @@ public class GenRecepcionCSBBusiness implements IGenRecepcionCSBBusiness {
             dto.setTipoFichero(params.getTipo());
             dto.setValidarCodigoRemesa(params.getValidarCodigoRemesa());
             dto.setValidarReferenciaSEPA(params.getValidarReferenciaSEPA());
-            loggerRequestInfo(dto, params, fileName);
 
-            List<ErroresRecepcionCSBDTO> errores = processDevolucionesBancariasBusiness.loadFromFile(dto);
+            loggerRequestInfo(dto);
 
-            if (errores != null && !errores.isEmpty()) {
-                logger.info("#### Errores detectados ####");
-                for (ErroresRecepcionCSBDTO error : errores) {
-                    logger.info(">>>> [Error: " + error.getCodigo() + "] [Nombre: " + error.getNombre() + "] [Detalle: " + error.getDetalleError()
-                            + "] ");
-                    listRecepcionCSBLog.add(new GetRecepcionCSBLogDTO(fileName, error.getNombre(), error.getCodigo(), error.getDetalleError()));
-                }
-            }
+            devoluciones = processDevolucionesBancariasBusiness.leerDevoucionesDesdeArchivo(dto);
 
             logger.info(new StringBuilder("#### Fin lectura fichero - [").append(fileName).append("] #########").toString());
 
         } catch (IOException e) {
             logger.error(e.getMessage(), e);
-            listRecepcionCSBLog.add(
+            getListRecepcionCSBLog().add(
                     new GetRecepcionCSBLogDTO(fileName, null, null, UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_INTERNO.getCode())));
         } catch (RuleException re) {
             logger.debug(re.getMessage(), re);
-            listRecepcionCSBLog.add(new GetRecepcionCSBLogDTO(fileName, null, null, re.getMessage()));
+            getListRecepcionCSBLog().add(new GetRecepcionCSBLogDTO(fileName, null, null, re.getMessage()));
         }
 
         System.out.println(System.currentTimeMillis());
+
+        return devoluciones;
     }
 
-    private void loggerRequestInfo(GenCSBSEPADTO dto, ParamsRecepcionCSBDTO params, String fileName) {
-        logger.info(new StringBuilder("#### Inicio lectura fichero - [").append(fileName).append("] #########").toString());
-        logger.info(new StringBuilder("Fecha: [").append(params.getFecha()).append("]").append(" tipo: [").append(params.getTipo()).append("] ")
-                .append(" valida_codigo_remesa: [").append(params.getValidarCodigoRemesa()).append("]").append(" valida_ref_sepa: [")
-                .append(params.getValidarReferenciaSEPA()).append("]").toString());
+    private void loggerRequestInfo(GenCSBSEPADTO dto) {
+        logger.info(new StringBuilder("#### Inicio lectura fichero - [").append(dto.getFileName()).append("] #########").toString());
+        logger.info(new StringBuilder("Fecha: [").append(dto.getFechaDevolucion()).append("]").append(" tipo: [").append(dto.getTipoFichero())
+                .append("] ").append(" valida_codigo_remesa: [").append(dto.getValidarCodigoRemesa()).append("]").append(" valida_ref_sepa: [")
+                .append(dto.getValidarReferenciaSEPA()).append("]").toString());
     }
 
     private boolean createBackup(UploadedFile file, String url) {
@@ -203,9 +213,8 @@ public class GenRecepcionCSBBusiness implements IGenRecepcionCSBBusiness {
         try {
             String nombreCompleto = url + fileName;
             File f = new File(nombreCompleto);
-            if (f.exists()) {
+            if (f.exists())
                 nombreCompleto = url + new SimpleDateFormat("yyyyMMddhhmmss").format(new Date()) + "_" + file.getFileName();
-            }
             fbackup = new FileOutputStream(nombreCompleto);
             breader = new BufferedReader(new InputStreamReader(file.getInputstream()));
 
@@ -214,21 +223,68 @@ public class GenRecepcionCSBBusiness implements IGenRecepcionCSBBusiness {
             }
         } catch (NullPointerException | IOException e) {
             logger.error(e.getMessage(), e);
-            listRecepcionCSBLog.add(new GetRecepcionCSBLogDTO(fileName, null, null,
+            getListRecepcionCSBLog().add(new GetRecepcionCSBLogDTO(fileName, null, null,
                     UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_DATA_RECEPCION_CSB_NO_BACKUP)));
         } finally {
             try {
                 fbackup.close();
                 breader.close();
+                success = true;
             } catch (IOException e) {
                 logger.error(e.getMessage(), e);
-                listRecepcionCSBLog.add(new GetRecepcionCSBLogDTO(fileName, null, null,
+                getListRecepcionCSBLog().add(new GetRecepcionCSBLogDTO(fileName, null, null,
                         UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_DATA_RECEPCION_CSB_NO_BACKUP)));
             }
-            success = true;
         }
 
         return success;
+    }
+
+    private void procesarDevoluciones(String fileName, List<DevolucionDTO> devoluciones) throws RuleException, BusinessException {
+        ErroresRecepcionCSBDTO error = null;
+
+        if (devoluciones == null || devoluciones.isEmpty()) {
+            error = new ErroresRecepcionCSBDTO();
+            error.setCodigo("Fichero");
+            error.setNombre(fileName);
+            error.setDetalleError(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CSB_ERROR_VACIO));
+            loggerErroresRecepcionCSB(fileName, error);
+            return;
+        }
+
+        for (DevolucionDTO devolucion : devoluciones) {
+
+            try {
+                error = processDevolucionesBancariasBusiness.procesarDevolucion(devolucion);
+                if (error != null)
+                    loggerErroresRecepcionCSB(fileName, error);
+
+            } catch (RuleException ex) {
+                error = new ErroresRecepcionCSBDTO();
+                error.setCodigo(devolucion.getRefInterna());
+                error.setNombre(devolucion.getNombre());
+                error.setDetalleError(ex.getMessage());
+                loggerErroresRecepcionCSB(fileName, error);
+            } catch (Exception ex) {
+                logger.error(ex.getMessage(), ex);
+                error = new ErroresRecepcionCSBDTO();
+                error.setCodigo(devolucion.getRefInterna());
+                error.setNombre(devolucion.getNombre());
+                error.setDetalleError(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CSB_ERROR_GENERICO));
+                loggerErroresRecepcionCSB(fileName, error);
+            }
+
+            UtilsEnum.instance.sleep(delay);
+            keyLoop++;
+            float percentageSent = (keyLoop) * 100f / totalDevoluciones;
+            setPercentageSent(percentageSent);
+        }
+
+    }
+
+    private void loggerErroresRecepcionCSB(String fileName, ErroresRecepcionCSBDTO error) {
+        logger.info(">>>> [Error: " + error.getCodigo() + "] [Nombre: " + error.getNombre() + "] [Detalle: " + error.getDetalleError() + "] ");
+        getListRecepcionCSBLog().add(new GetRecepcionCSBLogDTO(fileName, error.getNombre(), error.getCodigo(), error.getDetalleError()));
     }
 
     private void avisarPorMail(String mailUsuario) {
@@ -245,9 +301,9 @@ public class GenRecepcionCSBBusiness implements IGenRecepcionCSBBusiness {
                     }
 
                     StringBuilder sbuild = new StringBuilder();
-                    if (listRecepcionCSBLog != null && !listRecepcionCSBLog.isEmpty()) {
+                    if (getListRecepcionCSBLog() != null && !getListRecepcionCSBLog().isEmpty()) {
                         sbuild.append("<br/> Errores Detectados: <br />\n");
-                        for (GetRecepcionCSBLogDTO error : listRecepcionCSBLog) {
+                        for (GetRecepcionCSBLogDTO error : getListRecepcionCSBLog()) {
                             sbuild.append(">>>> [Archivo: ").append(error.getFileName()).append("] [Error: ").append(error.getErrorCode())
                                     .append("] [Nombre: ").append(error.getErrorName()).append("] [Detalle: ").append(error.getErrorDetail())
                                     .append("]  <br />\n");
