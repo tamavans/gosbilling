@@ -7,15 +7,15 @@ public class GetRecepcionCSBLogDTO implements Serializable {
     private static final long serialVersionUID = 2478290261891233285L;
 
     private String fileName;
-    private String errorName;
-    private String errorCode;
+    private String customer;
+    private String code;
     private String errorDetail;
 
-    public GetRecepcionCSBLogDTO(String fileName, String errorName, String errorCode, String errorDetail) {
+    public GetRecepcionCSBLogDTO(String fileName, String customer, String code, String errorDetail) {
         super();
         this.fileName = fileName;
-        this.errorName = errorName;
-        this.errorCode = errorCode;
+        this.customer = customer;
+        this.code = code;
         this.errorDetail = errorDetail;
     }
 
@@ -27,20 +27,20 @@ public class GetRecepcionCSBLogDTO implements Serializable {
         this.fileName = fileName;
     }
 
-    public String getErrorName() {
-        return errorName;
+    public String getCustomer() {
+        return customer;
     }
 
-    public void setErrorName(String errorName) {
-        this.errorName = errorName;
+    public void setCustomer(String customer) {
+        this.customer = customer;
     }
 
-    public String getErrorCode() {
-        return errorCode;
+    public String getCode() {
+        return code;
     }
 
-    public void setErrorCode(String errorCode) {
-        this.errorCode = errorCode;
+    public void setCode(String code) {
+        this.code = code;
     }
 
     public String getErrorDetail() {

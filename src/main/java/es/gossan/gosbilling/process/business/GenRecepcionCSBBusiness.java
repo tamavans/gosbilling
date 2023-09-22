@@ -275,7 +275,7 @@ public class GenRecepcionCSBBusiness implements IGenRecepcionCSBBusiness {
     }
 
     private void loggerErroresRecepcionCSB(String fileName, ErroresRecepcionCSBDTO error) {
-        logger.info(String.format(">>>> [Error: %s] [Nombre: %s] [Detalle: %s] ", error.getCodigo(), error.getNombre(), error.getDetalleError()));
+        logger.info(String.format(">>>> [Codigo: %s] [Nombre: %s] [Detalle: %s] ", error.getCodigo(), error.getNombre(), error.getDetalleError()));
         getListRecepcionCSBLog().add(new GetRecepcionCSBLogDTO(fileName, error.getNombre(), error.getCodigo(), error.getDetalleError()));
     }
 
@@ -290,18 +290,30 @@ public class GenRecepcionCSBBusiness implements IGenRecepcionCSBBusiness {
 
                     StringBuilder sbuild = new StringBuilder();
                     if (getListRecepcionCSBLog() != null && !getListRecepcionCSBLog().isEmpty()) {
-                        sbuild.append("<br/> Errores Detectados: <br />");
+                        sbuild.append(String.format("<br/> [%s]: <br />",
+                                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_RECEPCION_CSB_BUSINESS_ERRORES_DETECTADOS)));
                         for (GetRecepcionCSBLogDTO error : getListRecepcionCSBLog()) {
-                            sbuild.append(String.format(">>>> [Archivo: %s] [Error: %s] [Nombre: %s] [Detalle: %s]  <br />", error.getFileName(),
-                                    error.getErrorCode(), error.getErrorName(), error.getErrorDetail()));
+                            sbuild.append(String.format(">>>> [%s: %s] [ %s: %s] [%s: %s] [%s: %s]  <br />",
+                                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_RECEPCION_CSB_BUSINESS_ERROR_FICHERO),
+                                    error.getFileName(),
+                                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_RECEPCION_CSB_BUSINESS_ERROR_CLIENTE),
+                                    error.getCustomer(),
+                                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_RECEPCION_CSB_BUSINESS_ERROR_CODIGO),
+                                    error.getCode(),
+                                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_RECEPCION_CSB_BUSINESS_ERROR_DETALLE),
+                                    error.getErrorDetail()));
                         }
                     } else {
-                        sbuild.append("Finalizó sin errores.");
+                        sbuild.append(UtilsMessagesEnum.instance
+                                .getMessage(FinalKeyPropertiesEnum.MESSAGE_RECEPCION_CSB_BUSINESS_PROCESO_FINALIZADO_SIN_ERRORES));
                     }
-                    mapMail.put("resumen", sbuild.toString());
+                    mapMail.put(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_RECEPCION_CSB_BUSINESS_RESUMEN),
+                            sbuild.toString());
 
-                    mapMail.put("proceso", "GOSBILLING DEVOLUCIONES");
-                    mailBusiness.sendMail("es/gossan/gosbilling/mail/notificacion_cliente.vm", "Proceso Devoluciones finalizado",
+                    mapMail.put(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_RECEPCION_CSB_BUSINESS_PROCESO),
+                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_RECEPCION_CSB_BUSINESS_GOSBILLING_DEVOLUCIONES));
+                    mailBusiness.sendMail("es/gossan/gosbilling/mail/notificacion_cliente.vm",
+                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_RECEPCION_CSB_BUSINESS_PROCESO_FINALIZADO),
                             Arrays.asList(UtilsEnum.instance.tokenizer(mailUsuario)), mapMail, (AttachementDTO[]) null);
                 } catch (Exception e) {
                     logger.error(e.getMessage(), e);

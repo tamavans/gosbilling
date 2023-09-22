@@ -198,35 +198,75 @@
 											  and recepcionCSBBean.activeShippingProcess}">
 						<h2>${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.title.incidencias']}</h2>
 					</h:panelGroup>
-					<p:dataTable value="#{recepcionCSBBean.listRecepcionCSBLog}"
+					<h:panelGroup id="botoneraIncidencias"
+								  style="margin-bottom:10px"
+					              layout="block">
+						<h:panelGrid columns="2">
+							<p:commandButton icon="ui-icon-arrowthickstop-1-s"
+											 id="btnGenExcel"
+											 value="${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.action.exportar']}"
+											 ajax="false"
+											 rendered="#{not empty recepcionCSBBean.listRecepcionCSBLog and sec:areAnyGranted('EXPORTAR_EXCEL')}">
+								<p:dataExporter type="xls"
+												target="listadoItem"
+												fileName="incidencias-devoluciones"/>
+							</p:commandButton> 
+							<p:ajaxStatus style="width:16px;height:16px; margin-top: -10px; margin-left: 5px"
+								id="ajaxLoaderIncidencias">
+								<f:facet name="start">
+									<h:graphicImage value="/img/ajax-loader.gif"/>
+								</f:facet>
+								<f:facet name="complete">
+									<h:outputText value=""/>
+								</f:facet>
+							</p:ajaxStatus>
+						</h:panelGrid>
+					</h:panelGroup>
+					<p:dataTable id="listadoItem"
+								 value="#{recepcionCSBBean.listRecepcionCSBLog}"
 					             var="item"
-					             paginator="true"
-					             rows="50"
-					             paginatorPosition="bottom"
-					             currentPageReportTemplate="{currentPage}/{totalPages}"
-					             paginatorTemplate="{PreviousPageLink} {PageLinks} {NextPageLink}"
-					             emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"
-					             paginatorAlwaysVisible="true"
 					             rowKey="#{item.id}"
+					             emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"
 					             rendered="#{    not empty recepcionCSBBean.listRecepcionCSBLog
 											 and recepcionCSBBean.activeShippingProcess}"
-					             rowsPerPageTemplate="25,50,100,150,200">
-						<p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.title.fichero']}">
+					             paginator="true"
+					             rows="20"
+					             paginatorPosition="bottom"
+					             paginatorAlwaysVisible="false"
+					             paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+					             currentPageReportTemplate="{currentPage}/{totalPages}"
+					             rowsPerPageTemplate="10,20,30,40,50">
+						<p:ajax event="filter"
+						        ignoreAutoUpdate="true"/>
+						<!-- Evita que se oculte el growl al aplicar el filtro a la tabla -->
+						<p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.title.fichero']}"
+								  filterBy="#{item.fileName}"
+							      sortBy="#{item.fileName}"
+							      filterMatchMode="contains">
 							<h:outputText value="#{item.fileName}"/>
 						</p:column>
-						<p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.title.error']}">
-							<h:outputText value="#{item.errorName}"/>
+						<p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.title.cliente']}"
+								  filterBy="#{item.customer}"
+							      sortBy="#{item.customer}"
+							      filterMatchMode="contains">
+							<h:outputText value="#{item.customer}"/>
 						</p:column>
-						<p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.title.codigo']}">
-							<h:outputText value="#{item.errorCode}"/>
+						<p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.title.codigo']}"		  
+								  filterBy="#{item.code}"
+							      sortBy="#{item.code}"
+							      filterMatchMode="contains">
+							<h:outputText value="#{item.code}"/>
 						</p:column>
-						<p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.title.detalle']}">
+						<p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.title.detalle']}"
+								  filterBy="#{item.errorDetail}"
+							      sortBy="#{item.errorDetail}"
+							      filterMatchMode="contains">
 							<h:outputText value="#{item.errorDetail}"/>
 						</p:column>
 					</p:dataTable>
 				</h:panelGroup>
 				<!-- Poll para mostrar el estado del proceso -->
-				<p:poll interval="1"
+				<p:poll interval="3"
 				        widgetVar="myPoll"
 				        update=":mainForm:containerProgress, :mainForm:containerIndidences, :mainForm:recepcionCSB"
 				        autoStart="#{recepcionCSBBean.isSending()}"

@@ -1858,8 +1858,18 @@ public final class FinalKeyPropertiesEnum {
     public static final String MESSAGE_GEN_DEBITO_B2BROUTER_BUSINESS_FALTA_IBAN_EN_FORMA_DE_PAGO = "es.gossan.gosbilling.gen.debito.b2brouter.business.msg.falta.iban.en.forma.de.pago";
     public static final String MESSAGE_GEN_DEBITO_B2BROUTER_BUSINESS_ERROR_INTERNO = "es.gossan.gosbilling.gen.debito.b2brouter.business.msg.error.interno";
 
-    public static final String MESSAGE_RECEPCION_CSB_BUSINESS_PROCESO_EN_EJECUCION = "es.gossan.gosbilling.recepcion.csb.business.msg.proceso.en.ejecucion";
-    public static final String MESSAGE_RECEPCION_CSB_BUSINESS_SELECCIONE_AL_MENOS_UNA_DEVOLUCION = "es.gossan.gosbilling.recepcion.csb.business.msg.seleccione.al.menos.una.devolucion";
+    public static final String MESSAGE_RECEPCION_CSB_BUSINESS_PROCESO_EN_EJECUCION = "es.gossan.gosbilling.proc.sistema.recepcion.csb.msg.proceso.en.ejecucion";
+    public static final String MESSAGE_RECEPCION_CSB_BUSINESS_SELECCIONE_AL_MENOS_UNA_DEVOLUCION = "es.gossan.gosbilling.proc.sistema.recepcion.csb.msg.seleccione.al.menos.una.devolucion";
+    public static final String MESSAGE_RECEPCION_CSB_BUSINESS_PROCESO_FINALIZADO = "es.gossan.gosbilling.proc.sistema.recepcion.csb.title.proceso.de.envio.finalizado";
+    public static final String MESSAGE_RECEPCION_CSB_BUSINESS_PROCESO_FINALIZADO_SIN_ERRORES = "es.gossan.gosbilling.proc.sistema.recepcion.csb.title.proceso.de.envio.finalizado.sin.errores";
+    public static final String MESSAGE_RECEPCION_CSB_BUSINESS_ERRORES_DETECTADOS = "es.gossan.gosbilling.proc.sistema.recepcion.csb.title.errores.detectados";
+    public static final String MESSAGE_RECEPCION_CSB_BUSINESS_ERROR_FICHERO = "es.gossan.gosbilling.proc.sistema.recepcion.csb.title.fichero";
+    public static final String MESSAGE_RECEPCION_CSB_BUSINESS_ERROR_CLIENTE = "es.gossan.gosbilling.proc.sistema.recepcion.csb.title.cliente";
+    public static final String MESSAGE_RECEPCION_CSB_BUSINESS_ERROR_CODIGO = "es.gossan.gosbilling.proc.sistema.recepcion.csb.title.codigo";
+    public static final String MESSAGE_RECEPCION_CSB_BUSINESS_ERROR_DETALLE = "es.gossan.gosbilling.proc.sistema.recepcion.csb.title.detalle";
+    public static final String MESSAGE_RECEPCION_CSB_BUSINESS_RESUMEN = "es.gossan.gosbilling.proc.sistema.recepcion.csb.title.resumen";
+    public static final String MESSAGE_RECEPCION_CSB_BUSINESS_PROCESO = "es.gossan.gosbilling.proc.sistema.recepcion.csb.title.proceso";
+    public static final String MESSAGE_RECEPCION_CSB_BUSINESS_GOSBILLING_DEVOLUCIONES = "es.gossan.gosbilling.proc.sistema.recepcion.csb.title.gosbilling.devoluciones";
 
     public static final String MESSAGE_LUCENE_INCIDENCE_BUSINESS_FUNCTIONALITY_NOT_ACTIVE = "es.gossan.gosbilling.lucene.incidence.business.msg.functionality.not.active";
     public static final String MESSAGE_LUCENE_INCIDENCE_BUSINESS_INDEX_ALL_IS_RUNNING = "es.gossan.gosbilling.lucene.incidence.business.msg.index.all.is.running";
