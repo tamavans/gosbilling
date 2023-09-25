@@ -61,8 +61,6 @@ public class LuceneIncidenceBusinessLocal implements ILuceneIncidenceBusiness {
     private IParamGSBusiness paramGSBusiness;
 
     private static final int DELAY = 5000;
-    private static final String FALTA_PARAMETRO = "Falta parámetro %s";
-
     private static final String KEY_APPLICATION_EXECUTOR = "executor";
     private static final String KEY_APPLICATION_INDEX_ALL_STATUS = "indexAllStatus";
     private static final String KEY_APPLICATION_INDEX_ALL_STOP = "indexAllStop";
@@ -85,7 +83,6 @@ public class LuceneIncidenceBusinessLocal implements ILuceneIncidenceBusiness {
         ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.LUCENE_INCIDENCIA_URL);
 
         if (param == null || StringUtils.isBlank(param.getValor())) {
-            logger.warn(String.format(FALTA_PARAMETRO, FinalParamGSEnum.LUCENE_INCIDENCIA_URL));
             activeLucence = false;
         } else {
             pathDirectory = Paths.get(param.getValor());
