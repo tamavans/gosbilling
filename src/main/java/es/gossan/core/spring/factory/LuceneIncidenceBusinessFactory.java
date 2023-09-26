@@ -8,7 +8,7 @@ public class LuceneIncidenceBusinessFactory {
     private ILuceneIncidenceBusiness luceneIncidenceBusinessBeGossan;
 
     public ILuceneIncidenceBusiness business() {
-        if (luceneIncidenceBusinessBeGossan.isActiveLucence()) {
+        if (luceneIncidenceBusinessBeGossan.isActiveLucene()) {
             return luceneIncidenceBusinessBeGossan;
         } else {
             return luceneIncidenceBusinessLocal;

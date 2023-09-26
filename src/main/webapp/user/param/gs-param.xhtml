@@ -186,7 +186,7 @@
 						                 immediate="true"/>
 						<!-- Indexar Incidencias -->
 						<h:panelGroup layout="block"
-						              rendered="#{paramGSCRUDBean.luceneIncidenceIsActiveLucence()}"
+						              rendered="#{paramGSCRUDBean.luceneIncidenceIsActiveLucene()}"
 									  id="pgIndexarIncidencias">
 							<h:outputLabel value="Indexar Incidencias."/>
 							<p:progressBar value="#{paramGSCRUDBean.luceneIncidenceIndexAllStatus().processPercentage}"
@@ -203,7 +203,7 @@
 							</h:outputText>
 						</h:panelGroup>
 						<h:panelGroup layout="block"
-						              rendered="#{paramGSCRUDBean.luceneIncidenceIsActiveLucence()}"
+						              rendered="#{paramGSCRUDBean.luceneIncidenceIsActiveLucene()}"
 									  id="pgIndexarIncidenciasBotonera" >
 							<p:commandButton value="Indexar"
 											 actionListener="#{paramGSCRUDBean.luceneIncidenceIndexAll()}"

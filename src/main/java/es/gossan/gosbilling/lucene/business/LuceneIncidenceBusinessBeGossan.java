@@ -258,32 +258,32 @@ public class LuceneIncidenceBusinessBeGossan implements ILuceneIncidenceBusiness
      * Establecemos una caché para eviter un exceso de llamadas al API
      */
     @Override
-    public boolean isActiveLucence() {
+    public boolean isActiveLucene() {
         if (gossanBEConnector == null) {
             return false;
         }
 
-        Boolean isActiveLucence = (Boolean) CachePool.service.getResource(LuceneIncidenceBusinessBeGossan.class.getName(), "isActiveLucence");
+        Boolean isActiveLucene = (Boolean) CachePool.service.getResource(LuceneIncidenceBusinessBeGossan.class.getName(), "isActiveLucene");
 
-        if (isActiveLucence == null) {
+        if (isActiveLucene == null) {
 
-            isActiveLucence = false;
+            isActiveLucene = false;
 
             try {
-                StringBuilder url = new StringBuilder().append(gossanBEConnector.urlService()).append(URI_INDEX).append("/isActiveLucence");
+                StringBuilder url = new StringBuilder().append(gossanBEConnector.urlService()).append(URI_INDEX).append("/isActiveLucene");
 
                 HttpResponse response = HTTPUtils.client.send(METHOD.GET, gossanBEConnector.headerWithToken(), url.toString(), null, null);
 
-                isActiveLucence = HTTPUtils.client.readJsonResponse(response, objectMapper, new TypeReference<Boolean>() {
+                isActiveLucene = HTTPUtils.client.readJsonResponse(response, objectMapper, new TypeReference<Boolean>() {
                 });
             } catch (Exception e) {
                 logger.error(e.getMessage(), e);
             }
 
-            CachePool.service.addResource(LuceneIncidenceBusinessBeGossan.class.getName(), "isActiveLucence", isActiveLucence, CACHE_MAX_TIME_ALIVE);
+            CachePool.service.addResource(LuceneIncidenceBusinessBeGossan.class.getName(), "isActiveLucene", isActiveLucene, CACHE_MAX_TIME_ALIVE);
         }
 
-        return isActiveLucence;
+        return isActiveLucene;
     }
 
     public void setGossanBEConnector(GossanBEConnector gossanBEConnector) {

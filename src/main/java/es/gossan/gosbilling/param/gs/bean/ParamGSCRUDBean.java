@@ -182,9 +182,9 @@ public class ParamGSCRUDBean extends CRUDBean<ParamGSDTO, IParamGSBusiness> {
         this.filterValue = filterValue;
     }
 
-    public boolean luceneIncidenceIsActiveLucence() {
+    public boolean luceneIncidenceIsActiveLucene() {
         try {
-            return luceneIncidenceBusiness.isActiveLucence();
+            return luceneIncidenceBusiness.isActiveLucene();
         } catch (Exception e) {
             logger.error(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
