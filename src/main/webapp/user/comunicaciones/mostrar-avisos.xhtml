@@ -1,107 +1,335 @@
-<ui:composition template="../../layout/template-view.xhtml" 
-    xmlns="http://www.w3.org/1999/xhtml" 
-    xmlns:ui="http://java.sun.com/jsf/facelets"
-    xmlns:f="http://java.sun.com/jsf/core" 
-    xmlns:h="http://java.sun.com/jsf/html" 
-    xmlns:p="http://primefaces.org/ui"
-    xmlns:c="http://java.sun.com/jsp/jstl/core" 
-    xmlns:sec="http://www.springframework.org/security/tags"
-    xmlns:gos="http://java.sun.com/jsf/composite/components/clientes">
-
-    <!-- Contenido principal -->
-    <ui:define name="listado">
-        <div class="contenido_principal" style="min-height: 400px">
-
-            <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
-
-            <h2>${msg['es.gossan.gosbilling.comunicaciones.mostrar.avisos.title']}</h2>
-            
-            <h:form  id="formularioEnvioAvisos">
-                <h:outputText value="${msg['es.gossan.gosbilling.comunicaciones.mostrar.avisos.vacio']}"  styleClass="cursiva" rendered="#{empty mostrarAvisosBean.list}"/>
-                <h:panelGroup id="tablaAvisos" layout="block" rendered="#{not empty mostrarAvisosBean.list}">
-                    <p:dataTable var="item" value="#{mostrarAvisosBean.list}"
-                         selection="#{mostrarAvisosBean.selected}" rowKey="#{item.id}">  
-                            <p:column selectionMode="multiple" width="18"/>  
-                            
-                            <p:column headerText="${msg['es.gossan.gosbilling.comunicaciones.mostrar.avisos.list.cliente']}" style="width:8%">
-                                <h:outputText value="#{item.cliente.id}" />  
-                            </p:column>  
-                      
-                            <p:column headerText="${msg['es.gossan.gosbilling.comunicaciones.mostrar.avisos.list.nombre']}" style="width:45%">  
-                                <h:panelGroup layout="block">
-                                    <h:outputText value="#{item.cliente.txtNombre}"  rendered="#{not empty item.cliente.txtNombre}"/>  
-                                    <h:outputText value="#{item.cliente.txtApellido}"  rendered="#{not empty item.cliente.txtApellido}"/>  
-                                    <h:outputText value="#{item.cliente.txtLastApellido}" rendered="#{not empty item.cliente.txtLastApellido}"/>  
-                                </h:panelGroup>
-                            </p:column>  
-                      
-                            <p:column headerText="${msg['es.gossan.gosbilling.comunicaciones.mostrar.avisos.list.aviso']}" style="width:45%">  
-                                <h:outputText value="#{item.txtSubject}" />  
-                            </p:column>  
-                    </p:dataTable>  
-                </h:panelGroup>
-                    
-                    
-                <p:confirmDialog id="confirmDialog" message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
-                        header="${msg['es.gossan.core.generic.panel.confirmation.title']}" severity="alert" widgetVar="confirmation">
-                            <p:commandButton id="confirm" value="${msg['es.gossan.core.generic.si']}" 
-                                    update=":growl, @form, :messages" 
-                                    oncomplete="PF('confirmation').hide()"
-                                    actionListener="#{mostrarAvisosBean.eliminarSeleccionados}"  />
-                            <p:commandButton id="decline" value="${msg['es.gossan.core.generic.no']}" onclick="PF('confirmation').hide()" type="button" />
-                </p:confirmDialog>
-                    
-                <h:panelGroup layout="block" styleClass="botonera" rendered="#{not empty mostrarAvisosBean.list}">
-                        <p:commandButton  
-                                          value="${msg['es.gossan.gosbilling.comunicaciones.mostrar.avisos.enviar']}" 
-                                          actionListener="#{mostrarAvisosBean.abrir}"
-                                          update=":formMailNotifProcesoEnvio"/>
-                        <p:commandButton value="${msg['es.gossan.gosbilling.manager.command.delete']}" onclick="PF('confirmation').show()"/>
-                </h:panelGroup>
-            </h:form>
-
-            <h:panelGrid id="formMailNotifProcesoEnvio">
-                <p:dialog 
-                        header="${msg['es.gossan.gosbilling.comunicaciones.mostrar.avisos.procesos.envio']}" 
-                        modal="true" height="150" width="400" 
-                        visible="#{mostrarAvisosBean.visible}"
-                        widgetVar="dialogNotificacion" 
-                        draggable="false" resizable="false" closable="false">
-                        <h:form>
-                            <h:panelGroup layout="block" styleClass="separartor_20">
-                                <p:messages id="messagesNotif" showDetail="true"  showSummary="false" autoUpdate="true" severity="info, warn, error" />
-                                <p:panelGrid columns="2" columnClasses="ancho_75, ">
-                                    <h:outputText value="${msg['es.gossan.gosbilling.comunicaciones.mostrar.avisos.procesos.email']}" />
-                                    <h:inputText value="#{mostrarAvisosBean.mailNotificaciones}"
-                                                 label="${msg['es.gossan.gosbilling.comunicaciones.mostrar.avisos.procesos.email']}"
-                                                 required="true" 
-                                                 styleClass="ancho_250" validator="es.gossan.validator.email"/>
-                                </p:panelGrid>
-                            </h:panelGroup>
-                            
-                            <div style="float: left;" class="separartor_10">
-                                <p:commandButton  
-                                      oncomplete="handleRequest(xhr, status, args)"
-                                      value="${msg['es.gossan.gosbilling.comunicaciones.mostrar.avisos.enviar']}" 
-                                      actionListener="#{mostrarAvisosBean.enviarSeleccionados}"
-                                      update="messagesNotif, :messages, :growl, :formularioEnvioAvisos, :formMailNotifProcesoEnvio"/>
-                                
-                                <p:commandButton actionListener="#{mostrarAvisosBean.cerrar}" value="${msg['es.gossan.core.generic.button.cerrar']}"
-                                                    onclick="PF('dialogNotificacion').hide()" 
-                                                    immediate="true"
-                                                    update=":formMailNotifProcesoEnvio" />
-                            </div>
-                        </h:form>
-                </p:dialog>
-                <script type="text/javascript">
-                       function handleRequest(xhr, status, args) {
-                          if (args.success) {
-                             PF('dialogNotificacion').hide();
-                          }
-                       }
-                    </script>
-            </h:panelGrid>
-            
-        </div>
-    </ui:define>
+<ui:composition template="../../layout/template-view.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:c="http://java.sun.com/jsp/jstl/core"
+                xmlns:sec="http://www.springframework.org/security/tags"
+                xmlns:gos="http://java.sun.com/jsf/composite/components/clientes">
+	<!-- Contenido principal -->
+	<ui:define name="centro">
+		<div class="contenido_principal">
+			<p:growl id="growl"
+			         showDetail="true"
+			         life="20000"
+			         showSummary="false"/>
+			<h1>${msg['es.gossan.gosbilling.comunicaciones.mostrar.avisos.title']}</h1>
+			<h:form id="mainForm">
+				<h:panelGroup id="formularioEnvioAvisos"
+				              layout="block">
+					<h:outputText value="${msg['es.gossan.gosbilling.comunicaciones.mostrar.avisos.vacio']}"
+					              styleClass="cursiva"
+					              rendered="#{   empty mostrarAvisosBean.list 
+					              				 and !mostrarAvisosBean.activeShippingProcess}"/>
+					<!-- Listado avisos -->
+					<h:panelGroup id="botoneraAvisos"
+					              style="margin-bottom:10px"
+					              layout="block">
+						<h:panelGrid columns="2">
+							<p:commandButton icon="ui-icon-arrowthickstop-1-s"
+							                 id="btnGenExcelAvisos"
+							                 value="${msg['es.gossan.gosbilling.comunicaciones.mostrar.avisos.action.exportar']}"
+							                 ajax="false"
+							                 rendered="#{   not empty mostrarAvisosBean.list 
+							                                and sec:areAnyGranted('EXPORTAR_EXCEL')}">
+								<p:dataExporter type="xls"
+								                target="listadoAvisos"
+								                fileName="avisos-comunicaciones"/>
+							</p:commandButton>
+							<p:ajaxStatus style="width:16px;height:16px; margin-top: -10px; margin-left: 5px"
+							              id="ajaxLoaderAvisos">
+								<f:facet name="start">
+									<h:graphicImage value="/img/ajax-loader.gif"/>
+								</f:facet>
+								<f:facet name="complete">
+									<h:outputText value=""/>
+								</f:facet>
+							</p:ajaxStatus>
+						</h:panelGrid>
+					</h:panelGroup>
+					<h:panelGroup id="tablaAvisos"
+					              layout="block"
+					              rendered="#{   not empty mostrarAvisosBean.list 
+					              				 and !mostrarAvisosBean.activeShippingProcess}">
+						<p:dataTable id="listadoAvisos"
+						             var="item"
+						             value="#{mostrarAvisosBean.list}"
+						             selection="#{mostrarAvisosBean.selected}"
+						             rowKey="#{item.id}"
+						             emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"
+						             paginator="true"
+						             rows="20"
+						             paginatorPosition="bottom"
+						             paginatorAlwaysVisible="false"
+						             paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+						             currentPageReportTemplate="{currentPage}/{totalPages}"
+						             rowsPerPageTemplate="10,20,30,40,50"
+						             widgetVar="tablaAvisos">
+							<!-- Evita que se oculte el growl al aplicar el filtro a la tabla -->
+							<p:ajax event="filter"
+							        ignoreAutoUpdate="true"/>
+							<p:column id="checkboxDT"
+							          selectionMode="multiple"
+							          width="25"
+							          style="text-align:center"/>
+							<p:column headerText="${msg['es.gossan.gosbilling.comunicaciones.mostrar.avisos.list.cliente']}"
+							          width="150"
+							          style="text-align:center"
+							          filterBy="#{item.cliente.id}"
+							          sortBy="#{item.cliente.id}"
+							          filterMatchMode="contains">
+								<h:outputText value="#{item.cliente.id}"/>
+							</p:column>
+							<p:column headerText="${msg['es.gossan.gosbilling.comunicaciones.mostrar.avisos.list.nombre']}"
+							          width="250"
+							          style="text-align:center"
+							          filterBy="#{item.cliente.txtNombre} #{item.cliente.txtApellido} #{item.cliente.txtLastApellido}"
+							          sortBy="#{item.cliente.txtNombre} #{item.cliente.txtApellido} #{item.cliente.txtLastApellido}"
+							          filterMatchMode="contains">
+								<h:panelGroup layout="block">
+									<h:outputText value="#{item.cliente.txtNombre}"
+									              rendered="#{not empty item.cliente.txtNombre}"/>
+									<h:outputText value="#{item.cliente.txtApellido}"
+									              rendered="#{not empty item.cliente.txtApellido}"/>
+									<h:outputText value="#{item.cliente.txtLastApellido}"
+									              rendered="#{not empty item.cliente.txtLastApellido}"/>
+								</h:panelGroup>
+							</p:column>
+							<p:column headerText="${msg['es.gossan.gosbilling.comunicaciones.mostrar.avisos.list.aviso']}"
+							          filterBy="#{item.txtSubject}"
+							          sortBy="#{item.txtSubject}"
+							          filterMatchMode="contains">
+								<h:outputText value="#{item.txtSubject}"/>
+							</p:column>
+						</p:dataTable>
+					</h:panelGroup>
+					<!-- Popup eliminar -->
+					<p:confirmDialog id="confirmDialog"
+					                 message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
+					                 header="${msg['es.gossan.core.generic.panel.confirmation.title']}"
+					                 severity="alert"
+					                 widgetVar="confirmation">
+						<p:commandButton id="confirm"
+						                 value="${msg['es.gossan.core.generic.si']}"
+						                 update=":growl, @form, :messages"
+						                 oncomplete="PF('confirmation').hide()"
+						                 actionListener="#{mostrarAvisosBean.eliminarSeleccionados}"/>
+						<p:commandButton id="decline"
+						                 value="${msg['es.gossan.core.generic.no']}"
+						                 onclick="PF('confirmation').hide()"
+						                 type="button"/>
+					</p:confirmDialog>
+					<!-- Botonera eliminar y envío -->
+					<h:panelGroup layout="block"
+					              styleClass="botonera"
+					              rendered="#{    not empty mostrarAvisosBean.list 
+					              				  and !mostrarAvisosBean.activeShippingProcess}">
+						<p:commandButton value="${msg['es.gossan.gosbilling.comunicaciones.mostrar.avisos.enviar']}"
+						                 actionListener="#{mostrarAvisosBean.abrir}"
+						                 update=":formMailNotifProcesoEnvio"/>
+						<p:commandButton value="${msg['es.gossan.gosbilling.comunicaciones.mostrar.avisos.seleccionarTodos']}"
+						                 onclick="selectAllWithPaginator()"/>
+						<p:commandButton value="${msg['es.gossan.gosbilling.manager.command.delete']}"
+						                 onclick="PF('confirmation').show()"/>
+					</h:panelGroup>
+				</h:panelGroup>
+				<!-- Progress -->
+				<h:panelGroup id="containerProgress"
+				              layout="block"
+				              style="clear:both;">
+					<h:panelGroup layout="block"
+					              rendered="#{    mostrarAvisosBean.activeShippingProcess
+                                                  and mostrarAvisosBean.sending
+                                                  and mostrarAvisosBean.percentageSent lt 100}">
+						<h2>${msg['es.gossan.gosbilling.comunicaciones.mostrar.avisos.title.enviando.comunicaciones']}</h2>
+					</h:panelGroup>
+					<h:panelGroup layout="block"
+					              rendered="#{    mostrarAvisosBean.activeShippingProcess
+                                                  and (   !mostrarAvisosBean.sending
+                                                       or mostrarAvisosBean.percentageSent eq 100)}">
+						<h2>${msg['es.gossan.gosbilling.comunicaciones.mostrar.avisos.title.proceso.de.envio.finalizado']}</h2>
+					</h:panelGroup>
+					<p:progressBar value="#{mostrarAvisosBean.percentageSent}"
+					               labelTemplate="{value}%"
+					               displayOnly="true"
+					               rendered="#{mostrarAvisosBean.activeShippingProcess}"/>
+					<!-- Botonera progress -->
+					<h:panelGroup styleClass="separartor_10"
+					              layout="block"
+					              rendered="#{mostrarAvisosBean.activeShippingProcess}">
+						<h:panelGrid columns="3">
+							<p:commandButton value="${msg['es.gossan.gosbilling.comunicaciones.mostrar.avisos.action.detener']}"
+							                 action="#{mostrarAvisosBean.stopShipping}"
+							                 icon="ui-icon-stop"
+							                 rendered="#{    mostrarAvisosBean.activeShippingProcess
+                                                             and mostrarAvisosBean.sending}"
+							                 disabled="#{mostrarAvisosBean.stopShipping}"
+							                 update=":mainForm:containerProgress"/>
+							<p:commandButton value="${msg['es.gossan.gosbilling.comunicaciones.mostrar.avisos.action.restablecer']}"
+							                 action="#{mostrarAvisosBean.restoreShipping}"
+							                 icon="ui-icon-arrowreturnthick-1-w"
+							                 rendered="#{    mostrarAvisosBean.activeShippingProcess
+                                                             and !mostrarAvisosBean.sending}"
+							                 update=":mainForm:containerProgress, :mainForm:containerIndidences, :mainForm:formularioEnvioAvisos"/>
+							<p:ajaxStatus style="width:16px;height:16px; margin-top: -10px; margin-left: 5px">
+								<f:facet name="start">
+									<h:graphicImage value="/img/ajax-loader.gif"/>
+								</f:facet>
+								<f:facet name="complete">
+									<h:outputText value=""/>
+								</f:facet>
+							</p:ajaxStatus>
+						</h:panelGrid>
+					</h:panelGroup>
+				</h:panelGroup>
+				<!-- Incidencias -->
+				<h:panelGroup id="containerIndidences"
+				              layout="block"
+				              style="clear:both;">
+					<h:panelGroup layout="block"
+					              rendered="#{    not empty mostrarAvisosBean.listEnvioComunicacionesLog
+                                                  and mostrarAvisosBean.activeShippingProcess}">
+						<h2>${msg['es.gossan.gosbilling.comunicaciones.mostrar.avisos.title.incidencias']}</h2>
+					</h:panelGroup>
+					<h:panelGroup id="botoneraIncidencias"
+					              style="margin-bottom:10px"
+					              layout="block">
+						<h:panelGrid columns="2">
+							<p:commandButton icon="ui-icon-arrowthickstop-1-s"
+							                 id="btnGenExcelIncidencias"
+							                 value="${msg['es.gossan.gosbilling.comunicaciones.mostrar.avisos.action.exportar']}"
+							                 ajax="false"
+							                 rendered="#{   not empty mostrarAvisosBean.listEnvioComunicacionesLog 
+							                                and sec:areAnyGranted('EXPORTAR_EXCEL')}">
+								<p:dataExporter type="xls"
+								                target="listadoItem"
+								                fileName="incidencias-comunicaciones"/>
+							</p:commandButton>
+							<p:ajaxStatus style="width:16px;height:16px; margin-top: -10px; margin-left: 5px"
+							              id="ajaxLoaderIncidencias">
+								<f:facet name="start">
+									<h:graphicImage value="/img/ajax-loader.gif"/>
+								</f:facet>
+								<f:facet name="complete">
+									<h:outputText value=""/>
+								</f:facet>
+							</p:ajaxStatus>
+						</h:panelGrid>
+					</h:panelGroup>
+					<p:dataTable id="listadoItem"
+					             value="#{mostrarAvisosBean.listEnvioComunicacionesLog}"
+					             var="item"
+					             rowKey="#{item.id}"
+					             emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"
+					             rendered="#{    not empty mostrarAvisosBean.listEnvioComunicacionesLog
+                                                 and mostrarAvisosBean.activeShippingProcess}"
+					             paginator="true"
+					             rows="20"
+					             paginatorPosition="bottom"
+					             paginatorAlwaysVisible="false"
+					             paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+					             currentPageReportTemplate="{currentPage}/{totalPages}"
+					             rowsPerPageTemplate="10,20,30,40,50">
+						<p:ajax event="filter"
+						        ignoreAutoUpdate="true"/>
+						<!-- Evita que se oculte el growl al aplicar el filtro a la tabla -->
+						<p:column headerText="${msg['es.gossan.gosbilling.comunicaciones.mostrar.avisos.title.cod.alarma']}"
+						          filterBy="#{item.codAlarma}"
+						          sortBy="#{item.codAlarma}"
+						          filterMatchMode="contains"
+						          width="150"
+						          style="text-align:center">
+							<h:outputText value="#{item.codAlarma}"/>
+						</p:column>
+						<p:column headerText="${msg['es.gossan.gosbilling.comunicaciones.mostrar.avisos.title.cod.cliente']}"
+						          filterBy="#{item.codCliente}"
+						          sortBy="#{item.codCliente}"
+						          filterMatchMode="contains"
+						          width="150"
+						          style="text-align:center">
+							<h:outputText value="#{item.codCliente}"/>
+						</p:column>
+						<p:column headerText="${msg['es.gossan.gosbilling.comunicaciones.mostrar.avisos.title.detalle']}"
+						          filterBy="#{item.errorDetail}"
+						          sortBy="#{item.errorDetail}"
+						          filterMatchMode="contains">
+							<h:outputText value="#{item.errorDetail}"/>
+						</p:column>
+					</p:dataTable>
+				</h:panelGroup>
+				<!-- Poll para mostrar el estado del proceso -->
+				<p:poll interval="3"
+				        widgetVar="myPoll"
+				        update=":mainForm:containerProgress, :mainForm:containerIndidences, :mainForm:formularioEnvioAvisos"
+				        autoStart="#{mostrarAvisosBean.isSending()}"
+				        stop="#{!mostrarAvisosBean.isSending()}"
+				        rendered="#{mostrarAvisosBean.activeShippingProcess}"/>
+			</h:form>
+			<!--  Popup envío -->
+			<h:panelGrid id="formMailNotifProcesoEnvio">
+				<p:dialog header="${msg['es.gossan.gosbilling.comunicaciones.mostrar.avisos.procesos.envio']}"
+				          modal="true"
+				          height="150"
+				          width="400"
+				          visible="#{mostrarAvisosBean.visible}"
+				          widgetVar="dialogNotificacion"
+				          draggable="false"
+				          resizable="false"
+				          closable="false">
+					<h:form>
+						<h:panelGroup layout="block"
+						              styleClass="separartor_20">
+							<p:messages id="messagesNotif"
+							            showDetail="true"
+							            showSummary="false"
+							            autoUpdate="true"
+							            severity="info, warn, error"/>
+							<p:panelGrid columns="2"
+							             columnClasses="ancho_75, ">
+								<h:outputText value="${msg['es.gossan.gosbilling.comunicaciones.mostrar.avisos.procesos.email']}"/>
+								<h:inputText value="#{mostrarAvisosBean.mailNotificaciones}"
+								             label="${msg['es.gossan.gosbilling.comunicaciones.mostrar.avisos.procesos.email']}"
+								             required="true"
+								             styleClass="ancho_250"
+								             validator="es.gossan.validator.email"/>
+							</p:panelGrid>
+						</h:panelGroup>
+						<div style="float: left;"
+						     class="separartor_10">
+							<p:commandButton oncomplete="handleRequest(xhr, status, args)"
+							                 value="${msg['es.gossan.gosbilling.comunicaciones.mostrar.avisos.enviar']}"
+							                 action="#{mostrarAvisosBean.send}"
+							                 onclick="PF('myPoll').start();"
+							                 update=":mainForm:containerProgress, :mainForm:containerIndidences, messagesNotif, :messages, :growl, :mainForm:formularioEnvioAvisos, :formMailNotifProcesoEnvio"/>
+							<p:commandButton actionListener="#{mostrarAvisosBean.cerrar}"
+							                 value="${msg['es.gossan.core.generic.button.cerrar']}"
+							                 onclick="PF('dialogNotificacion').hide()"
+							                 immediate="true"
+							                 update=":formMailNotifProcesoEnvio"/>
+						</div>
+					</h:form>
+				</p:dialog>
+				<script type="text/javascript">
+	                
+	                var checked = false;
+	                
+                   	function selectAllWithPaginator(){
+	               		checked = !checked;
+	               		if(checked == true){
+	               			PF('tablaAvisos').selectAllRows();
+	               		} else {
+	               			PF('tablaAvisos').unselectAllRows();
+	               		}		
+	               	}
+                   	
+	                function handleRequest(xhr, status, args) {
+	                   if (args.success) {
+	                      PF('dialogNotificacion').hide();
+	                   }
+	                }
+                </script>
+			</h:panelGrid>
+		</div>
+	</ui:define>
 </ui:composition>

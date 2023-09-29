@@ -1285,6 +1285,18 @@ public final class FinalKeyPropertiesEnum {
     public static final String MESSAGE_COMUNICACIONES_MOSTRAR_AVISOS_ELIMINAR = "es.gossan.gosbilling.comunicaciones.mostrar.avisos.eliminados";
     public static final String MESSAGE_COMUNICACIONES_MOSTRAR_AVISOS_ELIMINAR_ERROR = "es.gossan.gosbilling.comunicaciones.mostrar.avisos.eliminados.error";
     public static final String MESSAGE_COMUNICACIONES_MOSTRAR_AVISOS_SELECCIONAR_ELEMENTO = "es.gossan.gosbilling.comunicaciones.mostrar.avisos.seleccion";
+    public static final String MESSAGE_COMUNICACIONES_MOSTRAR_AVISOS_FALTA_DESTINATARIO_ALERTA = "es.gossan.gosbilling.comunicaciones.mostrar.avisos.error.falta.destinatario.alerta";
+
+    public static final String MESSAGE_COMUNICACIONES_ENVIOS_PROCESO_EN_EJECUCION = "es.gossan.gosbilling.comunicaciones.mostrar.avisos.msg.proceso.en.ejecucion";
+    public static final String MESSAGE_COMUNICACIONES_ENVIOS_SELECCIONE_AL_MENOS_UNA_COMUNICACION = "es.gossan.gosbilling.comunicaciones.mostrar.avisos.msg.seleccione.al.menos.una.devolucion";
+    public static final String MESSAGE_COMUNICACIONES_ERROR_COD_ALARMA = "es.gossan.gosbilling.comunicaciones.mostrar.avisos.title.cod.alarma";
+    public static final String MESSAGE_COMUNICACIONES_ERROR_COD_CLIENTE = "es.gossan.gosbilling.comunicaciones.mostrar.avisos.title.cod.cliente";
+    public static final String MESSAGE_COMUNICACIONES_ERROR_DETALLE = "es.gossan.gosbilling.comunicaciones.mostrar.avisos.title.detalle";
+    public static final String MESSAGE_COMUNICACIONES_PROCESO_FINALIZADO_SIN_ERRORES = "es.gossan.gosbilling.comunicaciones.mostrar.avisos.title.proceso.de.envio.finalizado.sin.errores";
+    public static final String MESSAGE_COMUNICACIONES_RESUMEN = "es.gossan.gosbilling.comunicaciones.mostrar.avisos.title.resumen";
+    public static final String MESSAGE_COMUNICACIONES_PROCESO = "es.gossan.gosbilling.comunicaciones.mostrar.avisos.title.proceso";
+    public static final String MESSAGE_COMUNICACIONES_GOSBILLING_ENVIO_AVISOS = "es.gossan.gosbilling.comunicaciones.mostrar.avisos.title.gosbilling.comunicaciones";
+    public static final String MESSAGE_COMUNICACIONES_PROCESO_FINALIZADO = "es.gossan.gosbilling.comunicaciones.mostrar.avisos.title.enviando.comunicaciones";
 
     /**
      * PROCESOS DE ENVIO DE CORREOS CLIENTES BUSCADOR

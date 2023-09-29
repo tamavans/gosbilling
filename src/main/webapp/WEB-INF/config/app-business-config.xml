@@ -1218,6 +1218,16 @@
         <property name="clienteMailBusiness"            ref="clienteMailBusiness" />
     </bean>
     
+    <bean id="envioComunicacionesBusiness" class="es.gossan.gosbilling.comunicaciones.business.EnvioComunicacionesBusiness"
+	  		init-method="init"
+          	scope="prototype">
+		<property name="mailBusiness"                  	ref="mailBusiness" />
+        <property name="alarmasRABusiness"              ref="alarmasRABusiness" />
+        <property name="clienteMailBusiness"            ref="clienteMailBusiness" />
+        <property name="paramGSBusiness"                ref="paramGSBusiness" />
+        <property name="smsFacade"                		ref="smsFacade" />
+    </bean>
+    
     <bean id="geoPositionPDASPBusiness" class="es.gossan.gosbilling.pda.sp.business.GeoPositionPDASPBusiness" 
              scope="prototype"> 
         <property name="dao" ref="geoPositionPDASPDAO"/>

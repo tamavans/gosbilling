@@ -1318,6 +1318,7 @@
     
     <bean class="es.gossan.gosbilling.comunicaciones.bean.MostrarAvisosBean" id="mostrarAvisosBean" init-method="init" scope="view">
        <property name="alarmasRABusiness" ref="alarmasRABusiness"/>
+       <property name="envioComunicacionesBusiness" ref="envioComunicacionesBusiness"/>
     </bean>
     
     <bean class="es.gossan.gosbilling.comunicaciones.bean.ProcesoAvanazarIncidencia" id="procesoAvanazarIncidencia" init-method="init" scope="view" lazy-init="true">

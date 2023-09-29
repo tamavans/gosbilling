@@ -13,24 +13,24 @@ import org.apache.log4j.Logger;
 import es.gossan.core.bean.BasicBean;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
-import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
-import es.gossan.core.utils.FinalResponseParamEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.alarmas.ra.business.IAlarmasRABusiness;
 import es.gossan.gosbilling.alarmas.ra.dto.AlarmasRADTO;
-import es.gossan.gosbilling.comunicaciones.procesos.EnvioAlarmaProceso;
+import es.gossan.gosbilling.comunicaciones.business.EnvioComunicacionesBusiness;
+import es.gossan.gosbilling.comunicaciones.business.EnvioComunicacionesLogDTO;
+import es.gossan.gosbilling.comunicaciones.business.IEnvioComunicacionesBusiness;
 
 public class MostrarAvisosBean extends BasicBean {
 
-    /**
-     * serial uid
-     */
     private static final long serialVersionUID = 2837861910149595747L;
-
     private Logger logger = Logger.getLogger(MostrarAvisosBean.class);
 
     private IAlarmasRABusiness alarmasRABusiness;
+    private IEnvioComunicacionesBusiness envioComunicacionesBusiness;
+
+    private boolean activeShippingProcess = false;
+    private boolean stopShipping;
 
     private List<AlarmasRADTO> list = null;
     private AlarmasRADTO[] selected = null;
@@ -42,6 +42,7 @@ public class MostrarAvisosBean extends BasicBean {
         selected = null;
         try {
             list = alarmasRABusiness.obtenerAvisosPendientes();
+            activeShippingProcess = envioComunicacionesBusiness.isSending() || !envioComunicacionesBusiness.getListEnvioComunicacionesLog().isEmpty();
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null,
@@ -83,34 +84,39 @@ public class MostrarAvisosBean extends BasicBean {
         }
     }
 
-    public void enviarSeleccionados(ActionEvent evt) {
-        if (selected != null && selected.length > 0) {
-            // Este bloque debe ser sincronizado, no queremos mas de un proceso en ejecución.
-            synchronized (this) {
-                Boolean run = (Boolean) FacesContext.getCurrentInstance().getExternalContext().getApplicationMap().get(EnvioAlarmaProceso.TOKEN);
-                logger.info("Control Hilo Envio avisos: " + String.valueOf(run));
-                if (run == null || Boolean.FALSE.equals(run)) {
-                    FacesContext.getCurrentInstance().getExternalContext().getApplicationMap().put(EnvioAlarmaProceso.TOKEN, Boolean.TRUE);
-                    EnvioAlarmaProceso proceso = new EnvioAlarmaProceso(FacesContext.getCurrentInstance().getExternalContext().getApplicationMap());
+    public void stopShipping() {
+        envioComunicacionesBusiness.stopShipping();
+        stopShipping = true;
+    }
 
-                    proceso.setAlarmasSeleccionadas(Arrays.asList(selected));
-                    proceso.setMailNotificacion(mailNotificaciones);
-                    proceso.start();
-                    FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
-                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_COMUNICACIONES_MOSTRAR_AVISOS_PROCESO_INFO)));
-                } else {
-                    FacesContext.getCurrentInstance().addMessage(null,
-                            new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                                    .getMessage(FinalKeyPropertiesEnum.MESSAGE_COMUNICACIONES_MOSTRAR_AVISOS_PROCESO_EN_EJECUCION)));
-                }
-            }
-            visible = false;
-            for (AlarmasRADTO item : selected)
-                list.remove(item);
-            JSFUtils.instance.addResponseParam(FinalResponseParamEnum.SUCCESS, true);
-        } else {
+    public void restoreShipping() throws BusinessException {
+        list = alarmasRABusiness.obtenerAvisosPendientes();
+        activeShippingProcess = false;
+        envioComunicacionesBusiness.getListEnvioComunicacionesLog().clear();
+    }
+
+    public void send() {
+        if (selected == null || selected.length == 0) {
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                     UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_COMUNICACIONES_MOSTRAR_AVISOS_SELECCIONAR_ELEMENTO)));
+            return;
+        }
+        try {
+            envioComunicacionesBusiness.setAlarmasSeleccionadas(Arrays.asList(selected));
+            envioComunicacionesBusiness.setMailNotificacion(mailNotificaciones);
+            envioComunicacionesBusiness.send();
+            for (AlarmasRADTO item : selected)
+                list.remove(item);
+            activeShippingProcess = true;
+            stopShipping = false;
+            visible = false;
+            selected = null;
+        } catch (BusinessException e) {
+            logger.error(e.getMessage(), e);
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
+        } catch (RuleException e) {
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
         }
     }
 
@@ -123,79 +129,71 @@ public class MostrarAvisosBean extends BasicBean {
         visible = false;
     }
 
-    /**
-     * @return the alarmasRABusiness
-     */
-    public IAlarmasRABusiness getAlarmasRABusiness() {
-        return alarmasRABusiness;
-    }
-
-    /**
-     * @param alarmasRABusiness
-     *            the alarmasRABusiness to set
-     */
-    public void setAlarmasRABusiness(IAlarmasRABusiness alarmasRABusiness) {
-        this.alarmasRABusiness = alarmasRABusiness;
-    }
-
-    /**
-     * @return the list
-     */
     public List<AlarmasRADTO> getList() {
         return list;
     }
 
-    /**
-     * @param list
-     *            the list to set
-     */
     public void setList(List<AlarmasRADTO> list) {
         this.list = list;
     }
 
-    /**
-     * @return the selected
-     */
     public AlarmasRADTO[] getSelected() {
         return selected;
     }
 
-    /**
-     * @param selected
-     *            the selected to set
-     */
     public void setSelected(AlarmasRADTO[] selected) {
         this.selected = selected;
     }
 
-    /**
-     * @return the visible
-     */
     public boolean isVisible() {
         return visible;
     }
 
-    /**
-     * @param visible
-     *            the visible to set
-     */
     public void setVisible(boolean visible) {
         this.visible = visible;
     }
 
-    /**
-     * @return the mailNotificaciones
-     */
     public String getMailNotificaciones() {
         return mailNotificaciones;
     }
 
-    /**
-     * @param mailNotificaciones
-     *            the mailNotificaciones to set
-     */
     public void setMailNotificaciones(String mailNotificaciones) {
         this.mailNotificaciones = mailNotificaciones;
     }
 
+    public IAlarmasRABusiness getAlarmasRABusiness() {
+        return alarmasRABusiness;
+    }
+
+    public void setAlarmasRABusiness(IAlarmasRABusiness alarmasRABusiness) {
+        this.alarmasRABusiness = alarmasRABusiness;
+    }
+
+    public boolean isSending() {
+        return envioComunicacionesBusiness.isSending();
+    }
+
+    public List<EnvioComunicacionesLogDTO> getListEnvioComunicacionesLog() {
+        return envioComunicacionesBusiness.getListEnvioComunicacionesLog();
+    }
+
+    public boolean isActiveShippingProcess() {
+        return activeShippingProcess;
+    }
+
+    public void setActiveShippingProcess(boolean activeShippingProcess) {
+        this.activeShippingProcess = activeShippingProcess;
+    }
+
+    public float getPercentageSent() {
+        return envioComunicacionesBusiness.getPercentageSent();
+    }
+
+    public boolean isStopShipping() {
+        return stopShipping;
+    }
+
+    public void setEnvioComunicacionesBusiness(EnvioComunicacionesBusiness envioComunicacionesBusiness) {
+        this.envioComunicacionesBusiness = envioComunicacionesBusiness;
+    }
 }
