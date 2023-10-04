@@ -2261,7 +2261,19 @@
                 <!-- puebla del rio -->
                 <jdbc.cuatro.username>BILLING4</jdbc.cuatro.username>
                 <jdbc.cuatro.password>BILLING4</jdbc.cuatro.password>
-                
+
+                <securityDataSource>
+                <![CDATA[
+                    <bean id="securityDataSource"
+                            class="com.zaxxer.hikari.HikariDataSource" destroy-method="close">
+                            <property name="driverClassName" value="oracle.jdbc.OracleDriver" />
+                            <property name="maximumPoolSize"><value>2</value></property>
+                            <property name="connectionInitSql" value="alter session set nls_comp=linguistic nls_sort=binary_ai" />
+                            <property name="jdbcUrl" value="jdbc:oracle:thin:GSUSER/GSUSER@localhost:1521:XE" />
+                    </bean>
+                ]]>
+                </securityDataSource>
+
                 <!-- # indica el numero de perfiles habilitados ademas del por defecto, 
                     si pone un dos están default, uno y dos -->
                 <goss.app.perfiles.conexion.habilitados>4</goss.app.perfiles.conexion.habilitados>
@@ -11932,6 +11944,19 @@
                 <jdbc.uno.password>BARBATE</jdbc.uno.password>
                 <jdbc.dos.username>CHICLANA</jdbc.dos.username>
                 <jdbc.dos.password>CHICLANA</jdbc.dos.password>
+
+                <securityDataSource>
+                <![CDATA[
+                    <bean id="securityDataSource"
+                            class="com.zaxxer.hikari.HikariDataSource" destroy-method="close">
+                            <property name="driverClassName" value="oracle.jdbc.OracleDriver" />
+                            <property name="maximumPoolSize"><value>2</value></property>
+                            <property name="connectionInitSql" value="alter session set nls_comp=linguistic nls_sort=binary_ai" />
+                            <property name="jdbcUrl" value="jdbc:oracle:thin:GSUSER/GSUSER@localhost:1521:XE" />
+                    </bean>
+                ]]>
+                </securityDataSource>
+
                 <!-- # indica el numero de perfiles habilitados ademas del por defecto, 
                     si pone un dos están default, uno y dos -->
                 <goss.app.perfiles.conexion.habilitados>2</goss.app.perfiles.conexion.habilitados>
