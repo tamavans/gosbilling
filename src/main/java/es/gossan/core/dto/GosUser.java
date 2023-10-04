@@ -7,10 +7,12 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.core.userdetails.User;
 
 import es.gossan.core.mapper.SessionProfileEnum;
 import es.gossan.core.user.bean.DomainDTO;
+import es.gossan.gosbilling.permisos.GosPermisosEnum;
 
 /**
  * Contiene los datos básicos del usuario
@@ -41,28 +43,34 @@ public class GosUser extends User implements Serializable {
 
     private Map<Long, DomainDTO> dominiosComoMapa;
 
-    public GosUser(String username, String password, Collection<? extends GrantedAuthority> authorities) {
-        this(username, password, true, true, true, true, authorities);
+    private boolean authAzureActiveDirectory = false; // Indica si la autenticación del usuario se realiza desde AAD
 
+    public GosUser(String username, String password, Collection<? extends GrantedAuthority> authorities) {
+        super(username, password, true, true, true, true, authorities);
     }
 
     public GosUser(String username, String password, boolean enabled, boolean accountNonExpired, boolean credentialsNonExpired,
             boolean accountNonLocked, Collection<? extends GrantedAuthority> authorities) {
-        this(username, password, enabled, accountNonExpired, credentialsNonExpired, accountNonLocked, "", "", authorities);
-    }
-
-    public GosUser(String username, String password, boolean enabled, boolean accountNonExpired, boolean credentialsNonExpired,
-            boolean accountNonLocked, String dataSource, String personalName, Collection<? extends GrantedAuthority> authorities) {
-        this(username, password, enabled, accountNonExpired, credentialsNonExpired, accountNonLocked, SessionProfileEnum.inverse(dataSource),
-                personalName, authorities);
-    }
-
-    public GosUser(String username, String password, boolean enabled, boolean accountNonExpired, boolean credentialsNonExpired,
-            boolean accountNonLocked, SessionProfileEnum dataSource, String personalName, Collection<? extends GrantedAuthority> authorities) {
         super(username, password, enabled, accountNonExpired, credentialsNonExpired, accountNonLocked, authorities);
-        this.personalName = personalName;
-        this.sessionProfile = dataSource;
     }
+
+    // public GosUser(String username, String password, boolean enabled, boolean accountNonExpired, boolean credentialsNonExpired,
+    // boolean accountNonLocked, Collection<? extends GrantedAuthority> authorities) {
+    // this(username, password, enabled, accountNonExpired, credentialsNonExpired, accountNonLocked, "", "", authorities);
+    // }
+
+    // public GosUser(String username, String password, boolean enabled, boolean accountNonExpired, boolean credentialsNonExpired,
+    // boolean accountNonLocked, String dataSource, String personalName, Collection<? extends GrantedAuthority> authorities) {
+    // this(username, password, enabled, accountNonExpired, credentialsNonExpired, accountNonLocked, SessionProfileEnum.inverse(dataSource),
+    // personalName, authorities);
+    // }
+
+    // public GosUser(String username, String password, boolean enabled, boolean accountNonExpired, boolean credentialsNonExpired,
+    // boolean accountNonLocked, SessionProfileEnum dataSource, String personalName, Collection<? extends GrantedAuthority> authorities) {
+    // super(username, password, enabled, accountNonExpired, credentialsNonExpired, accountNonLocked, authorities);
+    // this.personalName = personalName;
+    // this.sessionProfile = dataSource;
+    // }
 
     /**
      * @return the sessionProfile
@@ -126,16 +134,47 @@ public class GosUser extends User implements Serializable {
      */
     public final void setDominios(List<DomainDTO> dominios) {
         this.dominios = dominios;
+
         if (dominios != null && !dominios.isEmpty()) {
-            dominiosComoMapa = new HashMap<Long, DomainDTO>();
-            if (dominios != null && !dominios.isEmpty()) {
-                for (DomainDTO d : dominios) {
-                    dominiosComoMapa.put(d.getId(), d);
-                }
+
+            dominiosComoMapa = new HashMap<>();
+
+            for (DomainDTO d : dominios) {
+                dominiosComoMapa.put(d.getId(), d);
             }
         } else {
             dominiosComoMapa = null;
         }
     }
 
+    public boolean getAuthAzureActiveDirectory() {
+        return authAzureActiveDirectory;
+    }
+
+    public void setAuthAzureActiveDirectory(boolean authAzureActiveDirectory) {
+        this.authAzureActiveDirectory = authAzureActiveDirectory;
+    }
+
+    public static GosUser createFakeFullAuthorities(SessionProfileEnum sessionProfile) {
+        StringBuilder sbuild = new StringBuilder();
+
+        for (GosPermisosEnum p : GosPermisosEnum.values()) {
+            sbuild.append(",").append(p.name());
+        }
+
+        return createFake(sessionProfile, AuthorityUtils.commaSeparatedStringToAuthorityList(sbuild.toString().substring(1)));
+    }
+
+    public static GosUser createFakeNoAuthorities(SessionProfileEnum sessionProfile) {
+        return createFake(sessionProfile, AuthorityUtils.NO_AUTHORITIES);
+    }
+
+    public static GosUser createFake(SessionProfileEnum sessionProfile, Collection<? extends GrantedAuthority> authorities) {
+        GosUser gosUser = new GosUser("system", "", true, false, true, false, authorities);
+
+        gosUser.setSessionProfile(sessionProfile);
+        gosUser.setPersonalName(gosUser.getUsername());
+
+        return gosUser;
+    }
 }

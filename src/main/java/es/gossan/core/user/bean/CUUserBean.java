@@ -14,6 +14,7 @@ import org.apache.log4j.Logger;
 import org.springframework.security.core.authority.AuthorityUtils;
 
 import es.gossan.core.bean.BasicBean;
+import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.dto.GosUser;
@@ -90,25 +91,32 @@ public class CUUserBean extends BasicBean {
 
     private boolean appDataBase = false;
 
-    private List<SelectItem> datasources = new ArrayList<SelectItem>();
+    private List<SelectItem> datasources = new ArrayList<>();
 
     /**
      * CUUser
      */
     public CUUserBean() {
+        // No hacemos nada
     }
 
     /**
      * Metodo que inicializa el bean.
      */
     public void init() {
-
-        tipoAsignacion = 0;
-        selectedAsig = null;
-        asignaciones = null;
-
-        dto = new UserNodeData();
         try {
+            GosUser userlogin = JSFUtils.instance.getUser();
+
+            if (userlogin == null) {
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "No existe usuario identificado");
+            }
+
+            tipoAsignacion = 0;
+            selectedAsig = null;
+            asignaciones = null;
+
+            dto = new UserNodeData();
+
             String name = JSFUtils.instance.getParameter(AttributeEnum.NAME.name().toLowerCase());
 
             ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.USUARIO_APP_DATA);
@@ -117,11 +125,10 @@ public class CUUserBean extends BasicBean {
                 appDataBase = true;
             }
 
-            GosUser userlogin = JSFUtils.instance.getUser();
             if (StringUtils.isBlank(name) || !StringUtils.isBlank(JSFUtils.instance.getParameter(AttributeEnum.ALTA.name().toLowerCase()))) {
                 dto.setEnable(true);
             } else {
-                gosUser = (GosUser) this.gossanUserDetailsManager.findUserByUserName(name);
+                gosUser = gossanUserDetailsManager.findUserByUserName(name);
 
                 // comprobamos q no se editen otros perfiles salvo que sea el usaurio gossan.
                 if (!StringUtils.equalsIgnoreCase(userlogin.getUsername(), GOSSAN_USERNAME)
@@ -141,6 +148,7 @@ public class CUUserBean extends BasicBean {
                 dto.setEnable(gosUser.isEnabled());
                 dto.setName(gosUser.getUsername());
                 dto.setPersonalName(gosUser.getPersonalName());
+                dto.setAuthAzureActiveDirectory(gosUser.getAuthAzureActiveDirectory());
                 passd = gosUser.getPassword();
                 mode = true;
 
@@ -148,8 +156,8 @@ public class CUUserBean extends BasicBean {
                 List<AsignacionesSPDTO> elist = null;
                 elist = asignacionesSPBusiness.find(new AsignacionesSPDTO());
                 if (elist != null && !elist.isEmpty()) {
-                    asignaciones = new ArrayList<SelectItem>();
-                    selectedAsig = new ArrayList<String>();
+                    asignaciones = new ArrayList<>();
+                    selectedAsig = new ArrayList<>();
                     tipoAsignacion = 2;
                     for (AsignacionesSPDTO item : elist) {
                         asignaciones.add(new SelectItem(item.getId(), item.getName()));
@@ -168,13 +176,12 @@ public class CUUserBean extends BasicBean {
             if (asignaciones == null) {
                 List<AsignacionesSPDTO> elist = null;
                 elist = asignacionesSPBusiness.find(new AsignacionesSPDTO());
-                asignaciones = new ArrayList<SelectItem>();
-                if (elist != null & !elist.isEmpty()) {
+                asignaciones = new ArrayList<>();
+                if (elist != null && !elist.isEmpty()) {
 
                     for (AsignacionesSPDTO item : elist) {
                         // El problema de SelectItem y el objeto clave!! selectItem usa object por lo que puede ser cualquier objeto pero al
-                        // transformar
-                        // devuelve un String, por eso forzmos a usar Strign
+                        // transformar devuelve un String, por eso forzmos a usar Strign
                         asignaciones.add(new SelectItem(String.valueOf(item.getId()), item.getName()));
                     }
                 }
@@ -205,16 +212,14 @@ public class CUUserBean extends BasicBean {
                 });
             }
 
-            datasources = new ArrayList<SelectItem>();
+            datasources = new ArrayList<>();
 
-            if (userlogin != null && StringUtils.equalsIgnoreCase(GOSSAN_USERNAME, userlogin.getUsername())) {
+            if (StringUtils.equalsIgnoreCase(GOSSAN_USERNAME, userlogin.getUsername())) {
                 for (SessionProfileEnum profile : SessionProfileEnum.values()) {
                     if (profile.isActive()) {
                         datasources.add(new SelectItem(profile.name(), profile.name().toLowerCase()));
                     }
                 }
-            } else {
-                datasources.add(new SelectItem(userlogin.getSessionProfile().name(), userlogin.getSessionProfile().name().toLowerCase()));
             }
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);
@@ -226,7 +231,7 @@ public class CUUserBean extends BasicBean {
         }
 
         if (selectedAsig == null) {
-            selectedAsig = new ArrayList<String>();
+            selectedAsig = new ArrayList<>();
         }
 
     }
@@ -242,8 +247,14 @@ public class CUUserBean extends BasicBean {
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                         UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.CREATE_USER_VAL_USER_EXIST)));
             } else {
-                this.gossanUserDetailsManager.createUser(new GosUser(dto.getName(), dto.getPasswd(), dto.getEnable(), true, true, true,
-                        dto.getAccess(), dto.getPersonalName(), AuthorityUtils.NO_AUTHORITIES));
+                GosUser gosUserCreate = new GosUser(dto.getName(), dto.getPasswd(), dto.getEnable(), true, true, true, AuthorityUtils.NO_AUTHORITIES);
+
+                gosUserCreate.setSessionProfile(SessionProfileEnum.inverse(dto.getAccess()));
+                gosUserCreate.setPersonalName(dto.getPersonalName());
+                gosUserCreate.setAuthAzureActiveDirectory(dto.getAuthAzureActiveDirectory());
+
+                gossanUserDetailsManager.createUser(gosUserCreate);
+
                 gestionarAsignaciones();
 
                 if (appDataBase) {
@@ -270,8 +281,13 @@ public class CUUserBean extends BasicBean {
             dto.setRepasswd(passd);
         }
         if (validate()) {
-            this.gossanUserDetailsManager.updateExtendsUser(new GosUser(dto.getName(), dto.getPasswd(), dto.getEnable(), true, true, true,
-                    dto.getAccess(), dto.getPersonalName(), gosUser.getAuthorities()));
+            GosUser gosUserUpdate = new GosUser(dto.getName(), dto.getPasswd(), dto.getEnable(), true, true, true, gosUser.getAuthorities());
+
+            gosUserUpdate.setSessionProfile(SessionProfileEnum.inverse(dto.getAccess()));
+            gosUserUpdate.setPersonalName(dto.getPersonalName());
+            gosUserUpdate.setAuthAzureActiveDirectory(dto.getAuthAzureActiveDirectory());
+
+            gossanUserDetailsManager.updateExtendsUser(gosUserUpdate);
 
             if (appDataBase) {
                 respaldoUsuariosBusiness.save(new UsuarioUSDTO(dto.getName(), dto.getPasswd()));
@@ -305,13 +321,9 @@ public class CUUserBean extends BasicBean {
                                 encontrado = false;
                                 if (selectedAsig != null && !selectedAsig.isEmpty()) {
                                     for (String sid : selectedAsig) {
-                                        try {
-                                            if (item.getAsignacion().getId().longValue() == Long.parseLong(sid)) {
-                                                encontrado = true;
-                                                break;
-                                            }
-                                        } catch (Exception ex) {
-                                            logger.warn(ex.getMessage(), ex);
+                                        if (item.getAsignacion().getId().longValue() == Long.parseLong(sid)) {
+                                            encontrado = true;
+                                            break;
                                         }
                                     }
                                 }
@@ -327,22 +339,17 @@ public class CUUserBean extends BasicBean {
                             long id = 0;
                             for (String sid : selectedAsig) {
                                 encontrado = false;
-                                try {
-                                    id = Long.parseLong(sid);
-                                    if (originales != null && !originales.isEmpty()) {
-                                        for (AsignacionesUsuariosSPDTO item : originales) {
-                                            if (item.getAsignacion().getId().longValue() == id) {
-                                                encontrado = true;
-                                                break;
-                                            }
+                                id = Long.parseLong(sid);
+                                if (originales != null && !originales.isEmpty()) {
+                                    for (AsignacionesUsuariosSPDTO item : originales) {
+                                        if (item.getAsignacion().getId().longValue() == id) {
+                                            encontrado = true;
+                                            break;
                                         }
                                     }
-                                    if (!encontrado) {
-                                        asignacionesUsuariosSPBusiness
-                                                .create(new AsignacionesUsuariosSPDTO(new AsignacionesSPDTO(id), dto.getName()));
-                                    }
-                                } catch (Exception ex) {
-                                    logger.warn(ex.getMessage(), ex);
+                                }
+                                if (!encontrado) {
+                                    asignacionesUsuariosSPBusiness.create(new AsignacionesUsuariosSPDTO(new AsignacionesSPDTO(id), dto.getName()));
                                 }
                             }
                         }
@@ -390,7 +397,7 @@ public class CUUserBean extends BasicBean {
         boolean valid = true;
         FacesMessage msg;
 
-        if (StringUtils.isBlank(dto.getName()) || !dto.getName().matches("\\w+")) {
+        if (StringUtils.isBlank(dto.getName()) || !dto.getName().matches("[\\d\\w\\.@-]+")) {
             valid = false;
             msg = new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                     UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.CREATE_USER_VAL_NAME));

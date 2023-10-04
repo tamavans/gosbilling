@@ -15,9 +15,11 @@ import org.apache.log4j.Logger;
 public enum GosSystemEnum {
     instance;
 
-    private final String CONFIG_FILE = "es.gossan.core.system.goss_app_context";
-    private ResourceBundle gosSystemProperties = null;
     private Logger logger = Logger.getLogger(GosSystemEnum.class);
+
+    private ResourceBundle gosSystemProperties = null;
+
+    private static final String CONFIG_FILE = "es.gossan.core.system.goss_app_context";
 
     public static final String CLI_EDIT_ACTIVE_TAB = "goss.app.context.cliente.active.tab";
 
@@ -65,6 +67,8 @@ public enum GosSystemEnum {
     public static final String DEF_SEARCH_INCI_ESTADO = "goss.app.default.value.search.incidencia.estado";
     public static final String PF_THEME = "primefaces.style";
 
+    public static final String AUTHENTICATION_ADD_ACTIVE = "goss.app.authentication.aad.active";
+
     // LOGICA
     private GosSystemEnum() {
         gosSystemProperties = ResourceBundle.getBundle(CONFIG_FILE);
@@ -77,7 +81,6 @@ public enum GosSystemEnum {
             } else {
                 logger.error(
                         gosSystemProperties != null ? "Propiedad del sistema no encontrada: " + key : "El sistema no ha podido iniciar el recurso");
-                // TODO Enviar correo.
             }
         }
         return null;

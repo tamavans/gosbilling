@@ -11,6 +11,7 @@ import org.apache.log4j.Logger;
 import com.sun.faces.context.FacesFileNotFoundException;
 
 import es.gossan.core.bean.BasicBean;
+import es.gossan.core.business.RedirectBusiness;
 import es.gossan.core.business.exception.MailBusinessException;
 import es.gossan.core.dto.GosUser;
 import es.gossan.core.jsf.utils.JSFUtils;
@@ -79,11 +80,8 @@ public class ErrorInesperado extends BasicBean {
                     }
                 }
             }
-            try {
-                JSFUtils.instance.removeSessionAttribute("urlredirect");
-            } catch (Exception e) {
-                logger.error(e.getMessage(), e);
-            }
+
+            RedirectBusiness.removeUrl();
         }
     }
 

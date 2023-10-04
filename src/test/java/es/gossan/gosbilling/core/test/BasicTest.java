@@ -3,7 +3,6 @@ package es.gossan.gosbilling.core.test;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
@@ -14,14 +13,12 @@ import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 
 import es.gossan.core.dto.GosUser;
 import es.gossan.core.mapper.SessionProfileEnum;
-import es.gossan.gosbilling.permisos.GosPermisosEnum;
 
 @RunWith(SpringJUnit4ClassRunner.class)
 @ContextConfiguration({ "/META-INF/test-application-config.xml" })
@@ -101,18 +98,18 @@ public abstract class BasicTest {
     private void inicializaPermisos() {
         SecurityContextHolder.getContext().setAuthentication(new Authentication() {
 
-            private GosUser guser = new GosUser("Test", "Test", true, true, true, true, SessionProfileEnum.DEFAULT, "Test",
-                    AuthorityUtils.NO_AUTHORITIES);
+            private GosUser guser = GosUser.createFakeFullAuthorities(SessionProfileEnum.DEFAULT);
 
             private List<GrantedAuthority> auth = null;
 
             @Override
             public String getName() {
-                return "test";
+                return guser.getUsername();
             }
 
             @Override
             public void setAuthenticated(boolean isAuthenticated) throws IllegalArgumentException {
+                // No hacemos nada
             }
 
             @Override
@@ -132,19 +129,12 @@ public abstract class BasicTest {
 
             @Override
             public Object getCredentials() {
-                return null;
+                return guser.getAuthorities();
             }
 
             @Override
             public Collection<? extends GrantedAuthority> getAuthorities() {
-
-                if (auth == null || auth.isEmpty()) {
-                    auth = new ArrayList<GrantedAuthority>();
-                    for (GosPermisosEnum p : GosPermisosEnum.values()) {
-                        auth.addAll(AuthorityUtils.createAuthorityList(p.name()));
-                    }
-                }
-                return auth;
+                return guser.getAuthorities();
             }
         });
     }

@@ -81,6 +81,9 @@ public final class FinalKeyPropertiesEnum {
     public static final String LOGIN_SUCCESS = "es.gossan.core.login.success";
     public static final String LOGIN_FAIL_MESSAGE = "es.gossan.core.login.fail";
     public static final String LOGIN_FAIL_TITLE = "es.gossan.core.login.fail.title";
+    public static final String LOGIN_FAIL_ANOTHER_SESSION_OPEN = "es.gossan.core.login.fail.anotherSessionOpen";
+    public static final String LOGIN_FAIL_AZURE_ACTIVE_DIRECTORY = "es.gossan.core.login.fail.azureActiveDirectory";
+    public static final String LOGIN_FAIL_AZURE_ACTIVE_DIRECTORY_USER = "es.gossan.core.login.fail.azureActiveDirectory.user";
 
     /** CREATE USER **/
     public static final String CREATE_USER_VAL_NAME = "es.gossan.gosbilling.create.form.validation.name";

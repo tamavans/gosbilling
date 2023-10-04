@@ -67,6 +67,8 @@ public class UserNodeData implements Serializable {
      */
     private String oldPasswd;
 
+    private boolean authAzureActiveDirectory; // Indica si la autenticación del usuario se realiza desde AAD
+
     /**
      * Constructor vacio
      */
@@ -108,9 +110,11 @@ public class UserNodeData implements Serializable {
         this.access = accessPoint;
     }
 
-    public UserNodeData(String name, String group, String permission, Boolean enable, String accessPoint, String personalName) {
+    public UserNodeData(String name, String group, String permission, Boolean enable, String accessPoint, String personalName,
+            boolean authAzureActiveDirectory) {
         this(name, group, permission, enable, accessPoint);
         this.personalName = personalName;
+        this.authAzureActiveDirectory = authAzureActiveDirectory;
     }
 
     /**
@@ -300,6 +304,14 @@ public class UserNodeData implements Serializable {
      */
     public void setEnteroEnable(Integer enteroEnable) {
         this.enteroEnable = enteroEnable;
+    }
+
+    public boolean getAuthAzureActiveDirectory() {
+        return authAzureActiveDirectory;
+    }
+
+    public void setAuthAzureActiveDirectory(boolean authAzureActiveDirectory) {
+        this.authAzureActiveDirectory = authAzureActiveDirectory;
     }
 
 }

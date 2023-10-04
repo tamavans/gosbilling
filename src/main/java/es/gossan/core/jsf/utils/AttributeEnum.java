@@ -8,14 +8,6 @@ package es.gossan.core.jsf.utils;
  */
 public enum AttributeEnum {
     /**
-     * Contiene el nombre del usuario logado en el sistema.
-     */
-    USER_NAME,
-    /**
-     * contiene el logo a mostrar para el usuario.
-     */
-    USER_LOGO,
-    /**
      * Referencia al identificador de usuario. Sera de tipo String.
      */
     ID_USER,
@@ -157,8 +149,6 @@ public enum AttributeEnum {
 
     TELEFONO,
 
-    NOMBRE_PERFIL,
-
     SN,
 
     ICCID,
@@ -182,8 +172,6 @@ public enum AttributeEnum {
     COD_INTROCARTERA,
 
     NUM_FACTINTERNO,
-
-    HEADER_EXTERNAL_SCRIPT,
 
     ART,
 

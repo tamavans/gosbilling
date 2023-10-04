@@ -58,7 +58,7 @@
                     <f:selectItems value="#{cuUser.datasources}" var="item" itemLabel="#{item.label}" itemValue="#{item.value}"  />
                 </p:selectOneMenu>
 
-                <h:outputLabel for="userEnable" value="${msg['es.gossan.gosbilling.create.form.field.enabled']}"  />
+                <h:outputLabel for="userEnable" value="${msg['es.gossan.gosbilling.create.form.field.enabled']}" styleClass="campo_obligatorio" />
                 <p:selectBooleanButton id="userEnable" value="#{cuUser.dto.enable}" 
                     label="${msg['es.gossan.gosbilling.create.form.field.enabled']}" onLabel="${msg['es.gossan.core.generic.si']}"
                     offLabel="${msg['es.gossan.core.generic.no']}" onIcon="ui-icon-check" offIcon="ui-icon-close" />
@@ -66,7 +66,18 @@
                 <h:outputLabel for="personalName" value="${msg['es.gossan.gosbilling.create.form.field.personalName']}"  styleClass="campo_obligatorio" />
                 <p:inputText id="personalName" value="#{cuUser.dto.personalName}"  maxlength="80"
                     label="${msg['es.gossan.gosbilling.create.form.field.personalName']}" />
-                    
+                
+                <h:outputLabel for="authAzureActiveDirectory"
+                               value="${msg['es.gossan.gosbilling.create.form.field.authAzureActiveDirectory']}"
+                               styleClass="campo_obligatorio" />
+                <p:selectBooleanButton id="authAzureActiveDirectory"
+                                       value="#{cuUser.dto.authAzureActiveDirectory}"
+                                       label="¿Autentificación Azure Directorio Activo?"
+                                       onLabel="${msg['es.gossan.core.generic.si']}"
+                                       offLabel="${msg['es.gossan.core.generic.no']}"
+                                       onIcon="ui-icon-check"
+                                       offIcon="ui-icon-close" />
+                
                 <h:outputText value="${msg['es.gossan.gosbilling.create.form.field.asociar']}" />
                 <h:panelGrid columns="2"  styleClass="noBorder" columnClasses=",ancho_300">
                     <p:selectOneRadio value="#{cuUser.tipoAsignacion}">  

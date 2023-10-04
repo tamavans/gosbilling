@@ -6,6 +6,8 @@ public final class Constantes {
 
     }
 
+    public static final String GOSSAN = "Gossan";
+
     public static final int ACTIVE = 1;
     public static final int INACTIVE = 0;
 
@@ -293,15 +295,6 @@ public final class Constantes {
         public static final String AUTH = "Authorization";
         public static final String TOKEN_ID = "tokenId";
         public static final String TOKEN_ID_INTRANET = "token_id";
-    }
-
-    public static final class Cookie {
-
-        private Cookie() {
-
-        }
-
-        public static final String TRACKING_ID = "tracking_id";
     }
 
     public static final class Values {
@@ -599,5 +592,92 @@ public final class Constantes {
         public static final String PARAMETROS_INCORRECTOS = "Parámetros incorrectos";
         public static final String FALTAN_PARAMETROS = "Faltan Parámetros";
         public static final String FALTA_PARAMETRO_X = "Falta Parámetro %s";
+    }
+
+    public static class SessionAttribute {
+
+        private SessionAttribute() {
+
+        }
+
+        public static final String URL_REDIRECT = "urlredirect"; // Utilizada para redireccionar a la última página activa del usuario después del
+                                                                 // login por timeout de sesión
+        public static final String USER_LOGGED = "user_logged"; // Una cadena con 1 indica que el usuario está identificado en el sisteam
+        public static final String USER_LOGO = "user_logo"; // Contiene el logo a mostrar para el usuario.
+        public static final String USER_NAME = "user_name"; // Contiene el nombre del usuario logado en el sistema.
+        public static final String NOMBRE_PERFIL = "nombre_perfil";
+        public static final String HEADER_EXTERNAL_SCRIPT = "header_external_script"; // Contiene la URL de script JS externo que se ejecutará al
+                                                                                      // cargar las páginas
+        public static final String TRACKING_ID = "tracking_id"; // Identificador de cookie
+        public static final String AZURE_ACTIVE_DIRECTORY_ID_TOKEN_CLAIMS = "azure_active_directori_id_token_claims"; // Almacena la información
+                                                                                                                      // relacionada con el usuario
+                                                                                                                      // identificado en el directorio
+                                                                                                                      // activo de Azure. Un valor
+                                                                                                                      // nulo indica que no está
+                                                                                                                      // autentificado el usuario.
+    }
+
+    public static class ResponseParam {
+
+        private ResponseParam() {
+
+        }
+
+        public static final String REDIRECT = "redirect";
+    }
+
+    public static class AzureActiveDirectory {
+
+        private AzureActiveDirectory() {
+
+        }
+
+        public static final String PASS_FAKE = "02033d191d3cd852b81e401aa85793bbe050bf19f21f701ee9109e9c8656c91f"; // Contraseña que se utilizará para
+                                                                                                                   // realizar la autentication del
+                                                                                                                   // usuario en Gosbilling.
+
+        /**
+         * 
+         * @see https://learn.microsoft.com/en-us/azure/active-directory/develop/id-token-claims-reference
+         *
+         */
+        public static class PayloadClaims {
+
+            private PayloadClaims() {
+
+            }
+
+            public static final String PREFERRED_USERNAME = "preferred_username"; // The primary username that represents the user. It could be an
+                                                                                  // email address, phone number, or a generic username without a
+                                                                                  // specified
+                                                                                  // format. Its value is mutable and might change over time. Since
+                                                                                  // it's mutable, this value can't be used to make authorization
+                                                                                  // decisions. It can be used for username hints and in
+                                                                                  // human-readable UI as a username. The profile scope is required to
+                                                                                  // receive this claim.
+                                                                                  // Present only in v2.0 tokens.
+            public static final String NAME = "name"; // The name claim provides a human-readable value that identifies the subject of the token. The
+                                                      // value isn't guaranteed to be unique, it can be changed, and should be used only for display
+                                                      // purposes. The profile scope is required to receive this claim.
+            public static final String OID = "oid"; // The immutable identifier for an object, in this case, a user account. This ID uniquely
+                                                    // identifies the user across applications - two different applications signing in the same user
+                                                    // receives the
+                                                    // same value in the oid claim. Microsoft Graph returns this ID as the id property for a user
+                                                    // account.
+                                                    // Because the oid allows multiple apps to correlate users, the profile scope is required to
+                                                    // receive this claim. If a single user exists in multiple tenants, the user contains a different
+                                                    // object
+                                                    // ID in each tenant - they're considered different accounts, even though the user logs into each
+                                                    // account with the same credentials. The oid claim is a GUID and can't be reused.
+        }
+    }
+
+    public static class RequestQueryParam {
+
+        private RequestQueryParam() {
+
+        }
+
+        public static final String AUTH_ERROR_DETAILS = "authErrorDetails";
     }
 }

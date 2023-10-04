@@ -9,7 +9,6 @@ import java.util.Map;
 import java.util.TimeZone;
 
 import javax.faces.context.FacesContext;
-import javax.faces.event.ActionEvent;
 import javax.faces.model.SelectItem;
 
 import org.apache.commons.lang3.StringUtils;
@@ -28,15 +27,8 @@ import es.gossan.core.utils.UtilsMessagesEnum;
  */
 public class LocaleManagerBean extends BasicBean {
 
-    /**
-     * serial uid
-     */
     private static final long serialVersionUID = 8430271934350787819L;
 
-    public static final String SPRING_NAME = "localeManager";
-    /**
-     * locale de la aplicación.
-     */
     private Integer locale;
     private String localeLanguage;
     private String language;
@@ -45,7 +37,7 @@ public class LocaleManagerBean extends BasicBean {
     public static final Map<Integer, Locale> countries;
 
     static {
-        countries = new LinkedHashMap<Integer, Locale>();
+        countries = new LinkedHashMap<>();
         countries.put(0, new Locale("es", "ES"));
         countries.put(1, Locale.ENGLISH);
         countries.put(2, new Locale("ca", "ES"));
@@ -73,11 +65,8 @@ public class LocaleManagerBean extends BasicBean {
 
     /**
      * Establece el locale.
-     * 
-     * @param event
-     *            evento realizado por el usuario.
      */
-    public final void loadLocale(final ActionEvent event) {
+    public final void loadLocale() {
         for (Map.Entry<Integer, Locale> entry : countries.entrySet()) {
 
             if (entry.getKey().equals(locale)) {
@@ -97,23 +86,16 @@ public class LocaleManagerBean extends BasicBean {
         }
     }
 
-    /**
-     * @return the timeZone
-     */
     public TimeZone getTimeZone() {
         return timeZone;
     }
 
-    /**
-     * @param timeZone
-     *            the timeZone to set
-     */
     public void setTimeZone(TimeZone timeZone) {
         this.timeZone = timeZone;
     }
 
     public List<SelectItem> getListLocales() {
-        List<SelectItem> lista = new ArrayList<SelectItem>();
+        List<SelectItem> lista = new ArrayList<>();
 
         for (Map.Entry<Integer, Locale> entry : countries.entrySet()) {
             lista.add(new SelectItem(entry.getKey(),
@@ -123,47 +105,26 @@ public class LocaleManagerBean extends BasicBean {
         return lista;
     }
 
-    /**
-     * @return the locale
-     */
     public final Integer getLocale() {
         return locale;
     }
 
-    /**
-     * @param locale
-     *            the locale to set
-     */
     public final void setLocale(final Integer locale) {
         this.locale = locale;
     }
 
-    /**
-     * @return the localeLanguage
-     */
     public String getLocaleLanguage() {
         return localeLanguage;
     }
 
-    /**
-     * @param localeLanguage
-     *            the localeLanguage to set
-     */
     public void setLocaleLanguage(String localeLanguage) {
         this.localeLanguage = localeLanguage;
     }
 
-    /**
-     * @return the language
-     */
     public String getLanguage() {
         return language;
     }
 
-    /**
-     * @param language
-     *            the language to set
-     */
     public void setLanguage(String language) {
         this.language = language;
     }

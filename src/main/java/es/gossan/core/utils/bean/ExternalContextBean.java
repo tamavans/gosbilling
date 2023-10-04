@@ -7,7 +7,6 @@ import javax.servlet.http.HttpServletRequest;
 
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.context.ContextLoader;
 
@@ -36,6 +35,7 @@ public abstract class ExternalContextBean extends BasicBean {
 
     private Authentication createFakeAutentication(SessionProfileEnum session) {
         sessionWorking = session;
+
         return new Authentication() {
 
             /**
@@ -43,16 +43,16 @@ public abstract class ExternalContextBean extends BasicBean {
              */
             private static final long serialVersionUID = -2589278339584450775L;
 
-            private Object o = new GosUser("system", "", true, false, true, false, ExternalContextBean.this.sessionWorking.name().toLowerCase(),
-                    "system", AuthorityUtils.NO_AUTHORITIES);;
+            private GosUser gosUser = GosUser.createFakeNoAuthorities(sessionWorking);
 
             @Override
             public String getName() {
-                return "system";
+                return gosUser.getUsername();
             }
 
             @Override
             public void setAuthenticated(boolean isAuthenticated) throws IllegalArgumentException {
+                // No hacemos nada
             }
 
             @Override
@@ -62,7 +62,7 @@ public abstract class ExternalContextBean extends BasicBean {
 
             @Override
             public Object getPrincipal() {
-                return o;
+                return gosUser;
             }
 
             @Override
@@ -72,12 +72,12 @@ public abstract class ExternalContextBean extends BasicBean {
 
             @Override
             public Object getCredentials() {
-                return AuthorityUtils.NO_AUTHORITIES;
+                return gosUser.getAuthorities();
             }
 
             @Override
             public Collection<? extends GrantedAuthority> getAuthorities() {
-                return null;
+                return gosUser.getAuthorities();
             }
         };
     }

@@ -525,6 +525,23 @@
 			<artifactId>bcprov-jdk16</artifactId>
 			<version>1.44</version>
 		</dependency>
+		<!-- Azure Active Directory -->
+		<dependency>
+			<groupId>com.microsoft.azure</groupId>
+			<artifactId>msal4j</artifactId>
+			<version>1.13.10</version>
+		</dependency>
+		<dependency>
+			<groupId>com.microsoft.graph</groupId>
+			<artifactId>microsoft-graph</artifactId>
+			<version>5.5.0</version>
+		</dependency>
+		<dependency>
+			<groupId>com.nimbusds</groupId>
+			<artifactId>nimbus-jose-jwt</artifactId>
+			<version>9.0.1</version>
+		</dependency>
+		<!-- Azure Active Directory -->
 	</dependencies>
 	
 	<!--
@@ -808,7 +825,7 @@
 		<goss.app.email.pass>gossan2013</goss.app.email.pass>
 		<goss.app.email.extra/>
 		<goss.app.context.mail.from>app@gossan.es</goss.app.context.mail.from>
-		<goss.app.context.mail.alerta.error>ajara@gossan.es, jmsanchez@gossan.es, manuel@gossan.com</goss.app.context.mail.alerta.error>
+		<goss.app.context.mail.alerta.error>manuel@gossan.com</goss.app.context.mail.alerta.error>
 		
 		<!-- Envio mail cliente mail para las notificaciones a clientes -->
 		<goss.app.cliente.email.host/>
@@ -861,6 +878,16 @@
 		<goss.app.root.level>info, file</goss.app.root.level>
 		<goss.app.log.especifico/>
 		
+		<!--
+		===========================================================================================
+		AZURE ACTIVE DIRECTORY
+		===========================================================================================
+		-->
+		<goss.app.authentication.aad.active>false</goss.app.authentication.aad.active>
+		<goss.app.authentication.aad.clientId />
+		<goss.app.authentication.aad.clienteSecret /> 
+		<goss.app.authentication.aad.tenantId />
+
 		<!--
 		===========================================================================================
 		VALORES POR DEFECTO

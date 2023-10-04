@@ -1,0 +1,76 @@
+// Copyright (c) Microsoft Corporation. All rights reserved.
+// Licensed under the MIT License.
+
+package es.gossan.core.security.microsoft.aad.authservlets;
+
+import java.io.IOException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
+import javax.servlet.ServletException;
+import javax.servlet.annotation.WebServlet;
+import javax.servlet.http.HttpServlet;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+
+import es.gossan.core.jsf.utils.StaticRed;
+import es.gossan.core.security.microsoft.aad.helpers.AuthException;
+import es.gossan.core.security.microsoft.aad.helpers.AuthHelper;
+import es.gossan.core.security.microsoft.aad.helpers.IdentityContextAdapterServlet;
+import es.gossan.gosbilling.param.cc.business.Constantes;
+
+/**
+ * This class defines the endpoint for processing sign in MSAL Java apps using this sample's paradigm will require this.
+ */
+@WebServlet(name = "SignInServlet", urlPatterns = "/microsoft/aad/auth/sign_in")
+public class SignInServlet extends HttpServlet {
+
+    private static final long serialVersionUID = 2970774312307275934L;
+
+    private static Logger logger = Logger.getLogger(SignInServlet.class.getName());
+
+    @Override
+    protected void doGet(final HttpServletRequest req, final HttpServletResponse resp) throws ServletException, IOException {
+        try {
+            IdentityContextAdapterServlet identityContextAdapterServlet = new IdentityContextAdapterServlet(req, resp);
+
+            AuthHelper.signIn(identityContextAdapterServlet);
+
+            if (identityContextAdapterServlet.getContext().getAuthenticated()) {
+                // Almacenamos en sesión los detalles asociados al token de AAD
+                req.getSession().setAttribute(Constantes.SessionAttribute.AZURE_ACTIVE_DIRECTORY_ID_TOKEN_CLAIMS,
+                        identityContextAdapterServlet.getContext().getIdTokenClaims());
+
+                // Redireccionamos para realizar la autenficación en Gossan
+                resp.sendRedirect(
+                        resp.encodeRedirectURL(String.format("%s%s%s", req.getContextPath(), StaticRed.LOGIN_ADD, StaticRed.HTTP_STATIC_REDIRECT)));
+            }
+        } catch (AuthException ex) {
+            logger.log(Level.WARNING, ex.getMessage());
+            logger.log(Level.WARNING, Arrays.toString(ex.getStackTrace()));
+            logger.log(Level.INFO, "redirecting to error page to display auth error to user.");
+
+            // Redireccionamos al index y informámos del error
+            redirectError(req, resp, ex);
+        } catch (Exception ex) {
+            logger.log(Level.WARNING, ex.getMessage());
+            logger.log(Level.FINEST, Arrays.toString(ex.getStackTrace()));
+            logger.log(Level.INFO, "Detenemos la ejecución.");
+        }
+    }
+
+    private void redirectError(HttpServletRequest req, HttpServletResponse resp, AuthException ex) {
+        try {
+            resp.sendRedirect(
+                    resp.encodeRedirectURL(String.format("%s%s%s%s=%s", req.getContextPath(), StaticRed.INDEX, StaticRed.HTTP_STATIC_REDIRECT,
+                            Constantes.RequestQueryParam.AUTH_ERROR_DETAILS, URLEncoder.encode(ex.getMessage(), StandardCharsets.UTF_8.name()))));
+        } catch (Exception e) {
+            logger.log(Level.WARNING, ex.getMessage());
+            logger.log(Level.FINEST, Arrays.toString(e.getStackTrace()));
+            logger.log(Level.INFO, "Detenemos la ejecución.");
+        }
+    }
+}

@@ -5,6 +5,7 @@ package es.gossan.core.user.bean;
 
 import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.List;
 
@@ -13,12 +14,14 @@ import javax.faces.application.FacesMessage;
 import javax.faces.context.FacesContext;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.log4j.Logger;
 import org.primefaces.event.SelectEvent;
 import org.primefaces.model.DefaultTreeNode;
 import org.primefaces.model.TreeNode;
 
 import es.gossan.core.bean.BasicBean;
 import es.gossan.core.business.error.BusinessErrorCode;
+import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.dto.GosUser;
 import es.gossan.core.jsf.utils.AttributeEnum;
 import es.gossan.core.jsf.utils.JSFOutCome;
@@ -40,6 +43,8 @@ public class UserManagerBean extends BasicBean {
      * serial uid.
      */
     private static final long serialVersionUID = -8493740961698751989L;
+
+    private static final Logger logger = Logger.getLogger(UserManagerBean.class);
 
     private static final String GOSSAN_USERNAME = "GOSSAN";
 
@@ -78,19 +83,30 @@ public class UserManagerBean extends BasicBean {
 
     @Override
     public void init() {
-        root = new DefaultTreeNode("root", null);
-        filter = new UserNodeData();
-        filter.setEnable(null);
-        emptyList = true;
+        try {
+            gosuser = JSFUtils.instance.getUser();
 
-        gosuser = JSFUtils.instance.getUser();
-        userGossan = gosuser != null && StringUtils.equalsIgnoreCase(GOSSAN_USERNAME, gosuser.getUsername());
+            if (gosuser == null) {
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "No existe usuario identificado");
+            }
 
-        if (!userGossan) {
-            filter.setAccess(gosuser.getSessionProfile().name());
+            root = new DefaultTreeNode("root", null);
+            filter = new UserNodeData();
+            filter.setEnable(null);
+            emptyList = true;
+
+            userGossan = StringUtils.equalsIgnoreCase(GOSSAN_USERNAME, gosuser.getUsername());
+
+            if (!userGossan) {
+                filter.setAccess(gosuser.getSessionProfile().name());
+            }
+
+            initTableRoot(root, this.gossanUserDetailsManager.findUser(filter));
+        } catch (BusinessException e) {
+            logger.error(e.getMessage(), e);
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
         }
-        initTableRoot(root, this.gossanUserDetailsManager.findUser(filter));
-
     }
 
     /**
@@ -148,14 +164,18 @@ public class UserManagerBean extends BasicBean {
      *            true habilita/activa false deshabilita.
      */
     private void enableDisable(boolean enadis) {
-        GosUser gosUser = null;
         WrapperUserNode unode = (WrapperUserNode) element.getData();
 
-        gosUser = (GosUser) this.gossanUserDetailsManager.findUserByUserName(unode.getData().getName());
+        GosUser gosUserBd = gossanUserDetailsManager.findUserByUserName(unode.getData().getName());
 
-        this.gossanUserDetailsManager.updateUser(new GosUser(gosUser.getUsername(), gosUser.getPassword(), enadis, gosUser.isAccountNonExpired(),
-                gosUser.isCredentialsNonExpired(), gosUser.isAccountNonLocked(), gosUser.getSessionProfile(), gosUser.getPersonalName(), gosUser
-                        .getAuthorities()));
+        GosUser gosUser = new GosUser(gosUserBd.getUsername(), gosUserBd.getPassword(), enadis, gosUserBd.isAccountNonExpired(),
+                gosUserBd.isCredentialsNonExpired(), gosUserBd.isAccountNonLocked(), gosUserBd.getAuthorities());
+
+        gosUser.setSessionProfile(gosUserBd.getSessionProfile());
+        gosUser.setPersonalName(gosUserBd.getPersonalName());
+
+        gossanUserDetailsManager.updateUser(gosUser);
+
         unode.getData().setEnable(enadis);
     }
 
@@ -180,12 +200,10 @@ public class UserManagerBean extends BasicBean {
             if (!StringUtils.isBlank(itemSelect)) {
                 try {
                     return StaticRed.EDITAR_USUARIO + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.NAME.name().toLowerCase() + "="
-                            + URLEncoder.encode(itemSelect, "UTF-8");
+                            + URLEncoder.encode(itemSelect, StandardCharsets.UTF_8.name());
                 } catch (UnsupportedEncodingException e) {
-                    FacesContext.getCurrentInstance().addMessage(
-                            null,
-                            new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                                    .getError(BusinessErrorCode.ERROR_INTERNO.getCode())));
+                    FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
+                            UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_INTERNO.getCode())));
                 }
             }
         }
@@ -217,10 +235,8 @@ public class UserManagerBean extends BasicBean {
                         return StaticRed.PERMISOS_USUARIO + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.NAME.name().toLowerCase() + "="
                                 + URLEncoder.encode(itemSelect, "UTF-8");
                     } catch (UnsupportedEncodingException e) {
-                        FacesContext.getCurrentInstance().addMessage(
-                                null,
-                                new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                                        .getError(BusinessErrorCode.ERROR_INTERNO.getCode())));
+                        FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
+                                UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_INTERNO.getCode())));
                     }
                 }
             }
@@ -243,10 +259,8 @@ public class UserManagerBean extends BasicBean {
                         return StaticRed.DOMINIOS_USUARIO + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.ELEMENT.name().toLowerCase() + "="
                                 + URLEncoder.encode(itemSelect, "UTF-8");
                     } catch (UnsupportedEncodingException e) {
-                        FacesContext.getCurrentInstance().addMessage(
-                                null,
-                                new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                                        .getError(BusinessErrorCode.ERROR_INTERNO.getCode())));
+                        FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
+                                UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_INTERNO.getCode())));
                     }
                 }
             }
@@ -263,8 +277,8 @@ public class UserManagerBean extends BasicBean {
      *            datos.
      */
     private void initTableRoot(TreeNode root, List<UserNodeData> elements) {
-        HashMap<String, TreeNode> usuarios = new HashMap<String, TreeNode>();
-        HashMap<String, TreeNode> grupos = new HashMap<String, TreeNode>();
+        HashMap<String, TreeNode> usuarios = new HashMap<>();
+        HashMap<String, TreeNode> grupos = new HashMap<>();
 
         TreeNode user = null;
         TreeNode group = null;

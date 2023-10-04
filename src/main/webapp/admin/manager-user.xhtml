@@ -84,7 +84,7 @@
                             </f:facet -->
                             <!-- p:ajax event="rowDblselect" listener="#{userManager.onRowDblselect}" / --> 
 
-                            <p:column style="width:200px" rendered="#{not userManager.emptyList}">
+                            <p:column rendered="#{not userManager.emptyList}">
                                 <f:facet name="header">
                                     <h:outputLabel value="${msg['es.gossan.gosbilling.manager.user.table.column.name']}" />
                                 </f:facet>
@@ -93,7 +93,7 @@
                                 <h:outputText value="-" rendered="#{item.authority}" />
                             </p:column>
 
-                            <p:column style="width:250px" rendered="#{not userManager.emptyList}">
+                            <p:column rendered="#{not userManager.emptyList}">
                                 <f:facet name="header">
                                     <h:outputLabel value="${msg['es.gossan.gosbilling.manager.user.table.column.permissions']}" />
                                 </f:facet>
@@ -109,23 +109,27 @@
                                 <h:outputText value="#{item.data.personalName}" />
                             </p:column>
                             
-                            <p:column style="width:100px" rendered="#{not userManager.emptyList}">
+                            <p:column rendered="#{not userManager.emptyList}">
                                 <f:facet name="header">
                                     <h:outputLabel value="${msg['es.gossan.gosbilling.manager.user.table.column.enable']}" />
                                 </f:facet>
                                 <h:outputText value="${msg['es.gossan.core.generic.si']}" rendered="#{item.user and item.data.enable}" />
                                 <h:outputText value="${msg['es.gossan.core.generic.no']}" rendered="#{item.user and not item.data.enable}" />
-                                <h:outputText value="" rendered="#{item.group}" />
-                                <h:outputText value="" rendered="#{item.authority}" />
                             </p:column>
 
-                            <p:column style="width:150px" rendered="#{not userManager.emptyList}">
+                            <p:column rendered="#{not userManager.emptyList}">
                                 <f:facet name="header">
                                     <h:outputLabel value="${msg['es.gossan.gosbilling.manager.user.table.column.access']}" />
                                 </f:facet>
                                 <h:outputText value="#{item.data.access}" rendered="#{item.user}" />
-                                <h:outputText value="" rendered="#{item.group}" />
-                                <h:outputText value="" rendered="#{item.authority}" />
+                            </p:column>
+                            
+                            <p:column rendered="#{not userManager.emptyList}">
+                                <f:facet name="header">
+                                    <h:outputLabel value="${msg['es.gossan.gosbilling.create.form.field.authAzureActiveDirectory.short']}" />
+                                </f:facet>
+                                <h:outputText value="${msg['es.gossan.core.generic.si']}" rendered="#{item.user and item.data.authAzureActiveDirectory}" />
+                                <h:outputText value="${msg['es.gossan.core.generic.no']}" rendered="#{item.user and not item.data.authAzureActiveDirectory}" />
                             </p:column>
                         </p:treeTable>
                         

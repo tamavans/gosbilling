@@ -42,9 +42,11 @@
      <bean class="es.gossan.core.bean.SessionControllerBean" id="sessionController"  scope="singleton">
      </bean>
      
-     <bean class="es.gossan.core.bean.LoginBean" id="loginBean"  scope="prototype">
+     <bean class="es.gossan.core.bean.LoginBean" id="loginBean" init-method="init" scope="view">
      </bean>
      
+     <bean class="es.gossan.core.bean.LoginAADBean" id="loginAADBean" init-method="init" scope="view">
+     </bean>
     
     <bean class="es.gossan.core.user.bean.UserManagerBean" id="userManager" init-method="init" scope="view">
        <property name="gossanUserDetailsManager" ref="gossanUserDetailsManager"/>

@@ -16,7 +16,6 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.context.ContextLoader;
 
@@ -42,7 +41,6 @@ import es.gossan.gosbilling.param.re.reporting.dto.FieldItemDTO;
 import es.gossan.gosbilling.param.re.reporting.dto.ReportingDTO;
 import es.gossan.gosbilling.param.re.reporting.parser.ReportingParserFacade;
 import es.gossan.gosbilling.param.re.reporting.parser.TipoReportingEnum;
-import es.gossan.gosbilling.permisos.GosPermisosEnum;
 import es.gossan.gosbilling.query.ge.bean.ResultadosQuery;
 import es.gossan.gosbilling.systen.dto.DiskDTO;
 
@@ -256,11 +254,7 @@ public class CheckPointBean extends BasicBean {
 
     private Authentication createFakeAutentication(SessionProfileEnum session) {
         sessionWorking = session;
-        StringBuilder sbuild = new StringBuilder();
-        for (GosPermisosEnum p : GosPermisosEnum.values()) {
-            sbuild.append(",").append(p.name());
-        }
-        final List<GrantedAuthority> authorities = AuthorityUtils.commaSeparatedStringToAuthorityList(sbuild.toString().substring(1));
+
         return new Authentication() {
 
             /**
@@ -268,16 +262,16 @@ public class CheckPointBean extends BasicBean {
              */
             private static final long serialVersionUID = -2589278339584450775L;
 
-            private Object o = new GosUser("system", "", true, false, true, false, CheckPointBean.this.sessionWorking.name().toLowerCase(), "system",
-                    authorities);
+            private GosUser gosUser = GosUser.createFakeFullAuthorities(sessionWorking);
 
             @Override
             public String getName() {
-                return "system";
+                return gosUser.getUsername();
             }
 
             @Override
             public void setAuthenticated(boolean isAuthenticated) throws IllegalArgumentException {
+                // No hacemos nada
             }
 
             @Override
@@ -287,7 +281,7 @@ public class CheckPointBean extends BasicBean {
 
             @Override
             public Object getPrincipal() {
-                return o;
+                return gosUser;
             }
 
             @Override
@@ -297,12 +291,12 @@ public class CheckPointBean extends BasicBean {
 
             @Override
             public Object getCredentials() {
-                return authorities;
+                return gosUser.getAuthorities();
             }
 
             @Override
             public Collection<? extends GrantedAuthority> getAuthorities() {
-                return authorities;
+                return gosUser.getAuthorities();
             }
         };
     }

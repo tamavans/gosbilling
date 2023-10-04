@@ -1,64 +1,102 @@
 <f:subview xmlns="http://www.w3.org/1999/xhtml"
-        xmlns:ui="http://java.sun.com/jsf/facelets"
-        xmlns:h="http://java.sun.com/jsf/html"
-        xmlns:p="http://primefaces.org/ui"
-        xmlns:f="http://java.sun.com/jsf/core"
-        xmlns:sec="http://www.springframework.org/security/tags"
-        xmlns:a="http://xmlns.jcp.org/jsf/passthrough">
-    
-    <h:panelGroup rendered="#{not empty header_external_script}">
-    	<script type="text/javascript" src="${header_external_script}"></script>
-    </h:panelGroup>
-    
-    <div class="ui-state-active header_principal">
-        <div style="float: left;">
-            <h:panelGroup layout="block" rendered="#{empty user_logo}" style="float: left;">
-                <a href="#{request.contextPath}/">
-                    <img src="#{request.contextPath}/#{system['goss.app.context.cliente.img']}" alt="Cliente" style="max-height: 30px; margin-top: 10px; margin-left: 10px"/>
-                </a>
+           xmlns:ui="http://java.sun.com/jsf/facelets"
+           xmlns:h="http://java.sun.com/jsf/html"
+           xmlns:p="http://primefaces.org/ui"
+           xmlns:f="http://java.sun.com/jsf/core"
+           xmlns:sec="http://www.springframework.org/security/tags"
+           xmlns:a="http://xmlns.jcp.org/jsf/passthrough">
+	<h:panelGroup rendered="#{not empty header_external_script}">
+		<script type="text/javascript"
+		        src="${header_external_script}"/>
+	</h:panelGroup>
+	<div class="ui-state-active header_principal">
+		<div style="float: left;">
+			<h:panelGroup layout="block"
+			              rendered="#{empty user_logo}"
+			              style="float: left;">
+				<a href="#{request.contextPath}/">
+					<img src="#{request.contextPath}/#{system['goss.app.context.cliente.img']}"
+					     alt="Cliente"
+					     style="max-height: 30px; margin-top: 10px; margin-left: 10px"/>
+				</a>
+			</h:panelGroup>
+			<h:panelGroup layout="block"
+			              rendered="#{not empty user_logo}"
+			              style="float: left;">
+				<a href="#{request.contextPath}/user/home.xhtml">
+					<img src="#{request.contextPath}/${user_logo}"
+					     alt="Cliente"
+					     style="max-height: 30px; margin-top: 10px; margin-left: 10px"/>
+				</a>
+			</h:panelGroup>
+			<div class="header_barra_separadora"> <![CDATA[&nsbp;]]></div>
+			<h:panelGroup layout="block"
+			              rendered="#{empty user_logo}"
+			              styleClass="header_nombre_empresa">
+                Gossan
             </h:panelGroup>
-            <h:panelGroup layout="block"  rendered="#{not empty user_logo}" style="float: left;">
-                <a href="#{request.contextPath}/user/home.xhtml">
-                    <img src="#{request.contextPath}/${user_logo}" alt="Cliente" style="max-height: 30px; margin-top: 10px; margin-left: 10px"/>
-                </a>
-            </h:panelGroup>
-            <div class="header_barra_separadora"> <![CDATA[&nsbp;]]></div>
-            <h:panelGroup layout="block" rendered="#{empty user_logo}" styleClass="header_nombre_empresa">
-                ${mvn.gossan.app.appName}
-            </h:panelGroup>
-            <h:panelGroup layout="block"  rendered="#{not empty user_logo}" styleClass="hide-xs header_nombre_empresa">
+			<h:panelGroup layout="block"
+			              rendered="#{not empty user_logo}"
+			              styleClass="hide-xs header_nombre_empresa">
                 ${nombre_perfil}
             </h:panelGroup>
-            
-        </div>
-        <div style="float:right; margin-right: 5px;">
-                    <h:form>
-                        <h:panelGroup layout="block" >
-                            <h:panelGrid columns="3" rendered="#{not empty user_name}" style="margin-top: 2px" >
-                            
-                                    <h:panelGroup rendered="#{sec:areAnyGranted('BUSCADOR') and gosSearchBean.showMini}">
-                                        <h:inputText value="#{gosSearchBean.query}" maxlength="150"
-                                            a:placeholder="${msg['es.gossan.core.generic.search.command']}" 
-                                            styleClass="header_input_search"/>
-                                        <i class="fa fa-search header_icon_search" aria-hidden="true" ></i>
-                                        
-                                        <p:commandButton type="submit" icon="ui-icon-search" action="#{gosSearchBean.redireccionar}"
-                                                        style="display: none" 
-                                                         actionListener="#{gosSearchBean.redireccionarBusqueda}" process="@form" ajax="true" />
-                                    </h:panelGroup>
-                                <h:panelGroup>
-                            <h:panelGroup styleClass="header_user_name">
-                                 <span class="hide-sm"> ${user_name} | </span>
-                                 </h:panelGroup>     
-                                        <a href="#{request.contextPath}/j_spring_security_logout" onclick="stoptracking();">
-                                            <i class="fa fa-power-off" aria-hidden="true" style="font-size: 20px;"> </i>
-                                        </a>
-                                    </h:panelGroup>
-                                </h:panelGrid>
-                        </h:panelGroup>
-                    </h:form>
-                
-        </div>
-    </div>
-    
+		</div>
+		<div style="float:right; margin-right: 5px; margin-left: 5px; margin-top: 7px;">
+			<h:form>
+				<h:panelGroup layout="block">
+					<h:panelGrid columns="3"
+					             rendered="#{not empty user_name}"
+					             style="">
+						<h:panelGroup rendered="#{sec:areAnyGranted('BUSCADOR') and gosSearchBean.showMini}">
+							<h:inputText value="#{gosSearchBean.query}"
+							             maxlength="150"
+							             a:placeholder="${msg['es.gossan.core.generic.search.command']}"
+							             styleClass="header_input_search"/>
+							<i class="fa fa-search header_icon_search"
+							   aria-hidden="true"/>
+							<p:commandButton type="submit"
+							                 icon="ui-icon-search"
+							                 action="#{gosSearchBean.redireccionar}"
+							                 style="display: none"
+							                 actionListener="#{gosSearchBean.redireccionarBusqueda}"
+							                 process="@form"
+							                 ajax="true"/>
+						</h:panelGroup>
+						<h:panelGroup>
+							<h:panelGroup styleClass="header_user_name">
+								<span class="hide-sm"> ${user_name} | </span>
+							</h:panelGroup>
+							<a href="#{request.contextPath}/j_spring_security_logout"
+							   onclick="stoptracking();">
+								<i class="fa fa-power-off"
+								   aria-hidden="true"
+								   style="font-size: 20px;"> </i>
+							</a>
+						</h:panelGroup>
+					</h:panelGrid>
+				</h:panelGroup>
+			</h:form>
+		</div>
+		<!-- Selector de idiomas -->
+		<div style="float:right; margin-right: 5px; margin-top: 7px;">
+			<h:form>
+				<h:panelGroup layout="block">
+					<h:panelGrid columns="2">
+						<h:panelGroup>
+							<span> ${msg['es.gossan.core.login.form.field.language']} </span>
+						</h:panelGroup>
+						<h:panelGroup>
+							<p:selectOneMenu id="language"
+							                 value="#{localeManager.locale}"
+							                 required="true">
+								<f:selectItems value="#{localeManager.listLocales}"/>
+								<p:ajax listener="#{localeManager.loadLocale}"
+								        oncomplete="window.location.reload();"/>
+							</p:selectOneMenu>
+						</h:panelGroup>
+					</h:panelGrid>
+				</h:panelGroup>
+			</h:form>
+		</div>
+	</div>
 </f:subview>
