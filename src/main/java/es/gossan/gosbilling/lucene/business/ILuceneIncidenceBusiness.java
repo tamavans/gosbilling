@@ -15,7 +15,7 @@ public interface ILuceneIncidenceBusiness {
 
     void updateDocument(IncidenciasPasosSPDTO incidenciasPasos);
 
-    void deleteDocument(IncidenciasPasosSPDTO incidenciasPasos);
+    void deleteDocument(long codIncidence);
 
     void indexAllStop();
 

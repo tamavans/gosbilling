@@ -155,14 +155,13 @@ public class LuceneIncidenceBusinessBeGossan implements ILuceneIncidenceBusiness
     }
 
     @Override
-    public void deleteDocument(IncidenciasPasosSPDTO incidenciasPasos) {
+    public void deleteDocument(long codIncidence) {
         if (gossanBEConnector == null) {
             return;
         }
 
         try {
-            StringBuilder url = new StringBuilder().append(gossanBEConnector.urlService()).append(URI_INDEX).append("/")
-                    .append(incidenciasPasos.getIncidencia().getId());
+            StringBuilder url = new StringBuilder().append(gossanBEConnector.urlService()).append(URI_INDEX).append("/").append(codIncidence);
 
             HttpResponse response = HTTPUtils.client.send(METHOD.DELETE, gossanBEConnector.headerWithToken(), url.toString(), null,
                     ContentType.APPLICATION_JSON);

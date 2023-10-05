@@ -213,7 +213,8 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
             }
         }
 
-        luceneIncidenceBusiness.createDocument(created);
+        // Obtenemos la incidencia desde BD para traernos todos los datos necesarios para lucene
+        luceneIncidenceBusiness.createDocument(find(new IncidenciasPasosSPDTO(created.getIncidencia().getId())).get(0));
 
         LogCCDTO log = LogCCBusiness.getIncidenciasPasosASLogCCBusiness(created);
         log.setClase(this.getClass());
@@ -663,7 +664,8 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
             }
         }
 
-        luceneIncidenceBusiness.updateDocument(dto);
+        // Obtenemos la incidencia desde BD para traernos todos los datos necesarios para lucene
+        luceneIncidenceBusiness.updateDocument(find(new IncidenciasPasosSPDTO(dto.getIncidencia().getId())).get(0));
 
         LogCCDTO log = LogCCBusiness.getIncidenciasPasosASLogCCBusiness(dto);
         log.setClase(this.getClass());
@@ -921,7 +923,7 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
 
         // No hacemos nada con PR_IPD_LOG, ya que se trata de un log.
 
-        luceneIncidenceBusiness.deleteDocument(dto);
+        luceneIncidenceBusiness.deleteDocument(dto.getIncidencia().getId());
 
         LogCCDTO log = LogCCBusiness.getIncidenciasPasosASLogCCBusiness(dto);
         log.setClase(this.getClass());

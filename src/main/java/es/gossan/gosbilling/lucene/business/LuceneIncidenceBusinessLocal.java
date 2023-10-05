@@ -308,19 +308,10 @@ public class LuceneIncidenceBusinessLocal implements ILuceneIncidenceBusiness {
                 return;
             }
 
-            executor.execute(new CreateIncidenceLuceneRunnableImpl(pathDirectory, Collections.singletonList(getEntity(incidenciasPasos))));
+            executor.execute(new CreateIncidenceLuceneRunnableImpl(pathDirectory, Collections.singletonList(incidenciasPasos)));
         } catch (Exception e) {
             logger.error(e.getMessage(), e);
         }
-    }
-
-    private IncidenciasPasosSPDTO getEntity(IncidenciasPasosSPDTO incidenciasPasos) throws BusinessException, RuleException {
-        // No es posible realizar la inyección con Spring ya que se producen una referencia circular
-        IIncidenciasPasosSPBusiness incidenciasPasosSPBusiness = ContextLoader.getCurrentWebApplicationContext()
-                .getBean(Constantes.ContextObjectName.SP_INCIDENCIAS_PASOS_BUSINESS, IIncidenciasPasosSPBusiness.class);
-        List<IncidenciasPasosSPDTO> listIncidenciasPasos = incidenciasPasosSPBusiness
-                .find(new IncidenciasPasosSPDTO(incidenciasPasos.getIncidencia().getId()));
-        return listIncidenciasPasos.get(0);
     }
 
     @Override
@@ -330,20 +321,20 @@ public class LuceneIncidenceBusinessLocal implements ILuceneIncidenceBusiness {
                 return;
             }
 
-            executor.execute(new UpdateIncidenceLuceneRunnableImpl(pathDirectory, getEntity(incidenciasPasos)));
+            executor.execute(new UpdateIncidenceLuceneRunnableImpl(pathDirectory, incidenciasPasos));
         } catch (Exception e) {
             logger.error(e.getMessage(), e);
         }
     }
 
     @Override
-    public void deleteDocument(IncidenciasPasosSPDTO incidenciasPasos) {
+    public void deleteDocument(long codIncidence) {
         try {
             if (!indexExist) {
                 return;
             }
 
-            executor.execute(new DeleteIncidenceLuceneRunnableImpl(pathDirectory, incidenciasPasos));
+            executor.execute(new DeleteIncidenceLuceneRunnableImpl(pathDirectory, codIncidence));
         } catch (Exception e) {
             logger.error(e.getMessage(), e);
         }
