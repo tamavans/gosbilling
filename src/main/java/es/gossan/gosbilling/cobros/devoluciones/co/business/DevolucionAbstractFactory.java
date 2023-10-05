@@ -23,6 +23,7 @@ public class DevolucionAbstractFactory extends AbstractFactoryBean<IDevoluciones
         ParamGSDTO param = null;
         DevolucionAbstractDecorator decorador = null;
         DevolucionAbstractDecorator decoTmp = null;
+
         IParamGSBusiness paramGSBusiness = this.getBeanFactory().getBean("paramGSBusiness", IParamGSBusiness.class);
         Devolucion devolucion = this.getBeanFactory().getBean(Devolucion.class);
 
@@ -30,7 +31,7 @@ public class DevolucionAbstractFactory extends AbstractFactoryBean<IDevoluciones
         param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.CARGO_DIRECTO_DEVOLUCION);
         if (param != null && !StringUtils.isBlank(param.getValor())) {
             decoTmp = this.getBeanFactory().getBean(CargoDirectoDevolucionDecorator.class);
-            decoTmp.setComponenteDevolucion(decorador == null ? devolucion : decorador);
+            decoTmp.setComponenteDevolucion(devolucion);
             decorador = decoTmp;
         }
         // inicidencia
@@ -41,7 +42,7 @@ public class DevolucionAbstractFactory extends AbstractFactoryBean<IDevoluciones
             decorador = decoTmp;
         }
         // cargos extra
-        param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.IMPPORTE_CARGO_GESTION_DEV_N19);
+        param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DEVOLUCION_CARGO_EXTRA_IMPORTE);
         if (param != null && !StringUtils.isBlank(param.getValor())) {
             decoTmp = this.getBeanFactory().getBean(CargosExtrasDevolucionDecorator.class);
             decoTmp.setComponenteDevolucion(decorador == null ? devolucion : decorador);
@@ -67,11 +68,7 @@ public class DevolucionAbstractFactory extends AbstractFactoryBean<IDevoluciones
         decoTmp.setComponenteDevolucion(decorador == null ? devolucion : decorador);
         decorador = decoTmp;
 
-        decoTmp = null;
-        param = null;
-        paramGSBusiness = null;
-
-        return decorador != null ? decorador : devolucion;
+        return decorador;
     }
 
 }

@@ -24,6 +24,7 @@ import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 public class CargosExtrasDevolucionDecorator extends DevolucionAbstractDecorator {
 
     private static final Logger logger = Logger.getLogger(CargosExtrasDevolucionDecorator.class);
+    private static final String NUM_FACTURA = "#NUM_FACTURA#";
 
     private IPeriodosBIBusiness periodosBIBusiness;
     private ICargosBIBusiness cargosBIBusiness;
@@ -31,6 +32,7 @@ public class CargosExtrasDevolucionDecorator extends DevolucionAbstractDecorator
     private Long codConcepto = null;
     private Double importe = null;
     private boolean recuperarPeridoFactura = false;
+    private String descConcepto = null;
 
     public void init() {
         try {
@@ -52,6 +54,7 @@ public class CargosExtrasDevolucionDecorator extends DevolucionAbstractDecorator
             logger.error(new StringBuilder("Error al aplicar el cargo Extra: no existe el importe").append(dto.getRefInterna()));
             return error;
         }
+
         if (codConcepto == null) {
             ErroresRecepcionCSBDTO error = new ErroresRecepcionCSBDTO();
             error.setNombre(dto.getNombre());
@@ -101,6 +104,11 @@ public class CargosExtrasDevolucionDecorator extends DevolucionAbstractDecorator
             cargos.setNumUnidades(1d);
             cargos.setNumFactinterno(0l); // Si facturado numero interno de la factura, sino pues un 0
             cargos.setIndFacturable(1);
+
+            if (StringUtils.isNotBlank(descConcepto)) {
+                cargos.setTxtConcepto(StringUtils.replaceOnce(descConcepto, NUM_FACTURA, dto.getCartera().getFactura().getNumFactura()));
+            }
+
             cargosBIBusiness.create(cargos);
         }
         return null;
@@ -109,17 +117,23 @@ public class CargosExtrasDevolucionDecorator extends DevolucionAbstractDecorator
     @Override
     protected void cargarParametros(Filters paramFilters) {
         try {
-            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.IMPPORTE_CARGO_GESTION_DEV_N19, paramFilters);
-            if (param != null && !StringUtils.isBlank(param.getValor()))
+            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DEVOLUCION_CARGO_EXTRA_IMPORTE, paramFilters);
+            if (param != null && !StringUtils.isBlank(param.getValor())) {
                 importe = Double.parseDouble(StringUtils.replace(param.getValor(), ",", "."));
+            }
 
-            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.COD_CONCEPTO_DEV_N19, paramFilters);
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DEVOLUCION_CARGO_EXTRA_COD_CONCEPTO, paramFilters);
             if (param != null && !StringUtils.isBlank(param.getValor())) {
                 codConcepto = Long.parseLong(StringUtils.trim(param.getValor()));
             }
 
-            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GESTION_DEV_PERIODO_FACTURA, paramFilters);
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DEVOLUCION_CARGO_EXTRA_RECUPERAR_PERIODO_FACTURA, paramFilters);
             recuperarPeridoFactura = param != null && !StringUtils.isBlank(param.getValor());
+
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DEVOLUCION_CARGO_EXTRA_DESC_CONCEPTO, paramFilters);
+            if (param != null && !StringUtils.isBlank(param.getValor())) {
+                descConcepto = StringUtils.trim(param.getValor());
+            }
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
         }

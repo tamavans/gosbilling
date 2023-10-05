@@ -219,19 +219,30 @@ public enum FinalParamGSEnum {
     GESTIONDEUDA_MENSAJE_SMS("GESTIONDEUDA_MENSAJE_SMS"),
 
     /**
-     * Indicador si se procesan cargos en la lectura CSBN19 y el importe del mismo
+     * <b>Opcional</b><br>
+     * Si está definido se creará un cargo extra al procesar las devoluciones.<br>
+     * Importe a aplicar al cargo extra por devolución.
      */
-    IMPPORTE_CARGO_GESTION_DEV_N19("ImporteCargoGestionDevN19"),
+    DEVOLUCION_CARGO_EXTRA_IMPORTE("DEVOLUCION_CARGO_EXTRA_IMPORTE"),
 
     /**
-     * indicador para recuperar el periodo de la factura y q no sea el siguiente a facturar.
+     * <b>Opcional</b><br>
+     * Si está definido establece que, el cargo extra se asociará al periodo de la factura y no al siguiente periodo facturable.
      */
-    GESTION_DEV_PERIODO_FACTURA("GESTION_DEV_PERIODO_FACTURA"),
+    DEVOLUCION_CARGO_EXTRA_RECUPERAR_PERIODO_FACTURA("DEVOLUCION_CARGO_EXTRA_RECUPERAR_PERIODO_FACTURA"),
 
     /**
-     * codigo de concepto.
+     * <b>Obligatorio</b><br>
+     * Código del concepto a aplicar al cargo extra por devolución.
      */
-    COD_CONCEPTO_DEV_N19("CodConceptoDevN19"),
+    DEVOLUCION_CARGO_EXTRA_COD_CONCEPTO("DEVOLUCION_CARGO_EXTRA_COD_CONCEPTO"),
+
+    /**
+     * <b>Opcional</b><br>
+     * Descripción del concepto a aplicar al cargo extra por devolución.<br>
+     * Permite la etiqueta <code>#NUM_FACTURA#</code>, que será sustituida por el número de la factura devuelta.
+     */
+    DEVOLUCION_CARGO_EXTRA_DESC_CONCEPTO("DEVOLUCION_CARGO_EXTRA_DESC_CONCEPTO"),
 
     /**
      * Importe por devolución de domiciliación a aplicar directamente en la gestión de cobro
