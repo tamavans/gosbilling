@@ -12671,19 +12671,19 @@
                 <jdbc.cinco.username>DITTSEGURIDAD</jdbc.cinco.username>
                 <jdbc.cinco.password>D1TT__S3gur1d4d</jdbc.cinco.password>
 
-                <!--ADAMO
-                <jdbc.seis.username>ADAMO</jdbc.seis.username>
-                <jdbc.seis.password>iiiivx77ww</jdbc.seis.password>
+                <!--HUERCAL -->
+                <jdbc.seis.username>HUERCAL</jdbc.seis.username>
+                <jdbc.seis.password>Hu3rcAl__1234</jdbc.seis.password>
 
-                FIBRATOWN 
-                <jdbc.siete.username>FIBRATOWN</jdbc.siete.username>
-                <jdbc.siete.password>Fve73.fdih</jdbc.siete.password>
+                <!--AZURITA -->
+                <jdbc.siete.username>AZURITA</jdbc.siete.username>
+                <jdbc.siete.password>Azur1tA__1234</jdbc.siete.password>
 
-                 SUVOZ 
-                <jdbc.ocho.username>SUVOZ</jdbc.ocho.username>
-                <jdbc.ocho.password>Pid37a3hdi</jdbc.ocho.password>
+                 <!--ZARANDONA -->
+                <jdbc.ocho.username>ZARANDONA</jdbc.ocho.username>
+                <jdbc.ocho.password>ZArand0nA__1234</jdbc.ocho.password>
 
-                 DVBLAB 
+                 <!--DVBLAB 
                 <jdbc.nueve.username>DVBLAB</jdbc.nueve.username>
                 <jdbc.nueve.password>ciyrc73bah</jdbc.nueve.password>
 
@@ -12714,7 +12714,7 @@
                 <!-- # indica el numero de perfiles habilitados ademas del por defecto,
                     si pone un dos están default, uno y dos -->
 
-                <goss.app.perfiles.conexion.habilitados>0</goss.app.perfiles.conexion.habilitados>
+                <goss.app.perfiles.conexion.habilitados>8</goss.app.perfiles.conexion.habilitados>
 
                 <securityDataSource>
                 <![CDATA[
@@ -12821,7 +12821,7 @@
                     </bean>
                     ]]>
                 </datasource.cinco>
-<!--
+
                 <datasource.seis>
                     <![CDATA[
                     <bean id="def_dataSourceSeis" parent="baseDS" destroy-method="close">
@@ -12866,7 +12866,7 @@
                     </bean>
                     ]]>
                 </datasource.ocho>
-
+<!--
                 <datasource.nueve>
                     <![CDATA[
                     <bean id="def_dataSourceNueve" parent="baseDS" destroy-method="close">
@@ -13023,7 +13023,7 @@
                         </bean>
                     ]]>
                 </sqlSession.cinco>
-<!--
+
                 <sqlSession.seis>
                     <![CDATA[
                         <bean id="sqlSessionFactorySeis" class="org.mybatis.spring.SqlSessionFactoryBean">
@@ -13053,7 +13053,7 @@
                         </bean>
                     ]]>
                 </sqlSession.ocho>
-
+<!--
                 <sqlSession.nueve>
                     <![CDATA[
                         <bean id="sqlSessionFactoryNueve" class="org.mybatis.spring.SqlSessionFactoryBean">
