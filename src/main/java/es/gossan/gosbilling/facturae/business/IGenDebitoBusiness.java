@@ -1,12 +1,13 @@
 package es.gossan.gosbilling.facturae.business;
 
+import java.io.Serializable;
 import java.util.List;
 
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.gosbilling.cobros.co.dto.CarteraCODTO;
 
-public interface IGenDebitoBusiness {
+public interface IGenDebitoBusiness extends Serializable {
 
     /**
      * Envío asíncrono de un listado de deudas.

@@ -103,6 +103,8 @@ public class FacturaBIDTO extends BasicDTO {
 
     private Long codClienteFacturaGsParam; // Especial para Avatel para facturar por las cuentas facturas de los cliente
 
+    private Integer b2BrouterInvoiceId;
+
     public FacturaBIDTO() {
     }
 
@@ -1093,6 +1095,14 @@ public class FacturaBIDTO extends BasicDTO {
 
     public void setCodClienteFacturaGsParam(Long codClienteFacturaGsParam) {
         this.codClienteFacturaGsParam = codClienteFacturaGsParam;
+    }
+
+    public Integer getB2BrouterInvoiceId() {
+        return b2BrouterInvoiceId;
+    }
+
+    public void setB2BrouterInvoiceId(Integer b2BrouterInvoiceId) {
+        this.b2BrouterInvoiceId = b2BrouterInvoiceId;
     }
 
 }

@@ -113,4 +113,6 @@ public interface IFacturaBIBusiness extends IBasicBusiness<FacturaBIDTO, Factura
 
     boolean facturacionCiclicaMultiProceso(FacturaBIDTO factura, boolean simulacion) throws BusinessException;
 
+    void actualizarB2BrouterInvoiceId(FacturaBIDTO dto) throws RuleException, BusinessException;
+
 }

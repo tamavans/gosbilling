@@ -506,32 +506,34 @@
     
     <select id="enviarFacturasElectronicas" parameterType="CarteraCODTO" resultMap="carteraMapper">
 		<![CDATA[
-		SELECT COD_ABONADO,
-		       COD_CLIENTE,
-		       COD_CONCEPTO,
-		       COD_INCIDENCIA,
-		       COD_INTRO_CARTERA,
-		       FEC_ANTIGUEDAD,
-		       FEC_EFECTIVIDAD,
-		       FEC_GENERACION,
-		       FEC_PAGO,
-		       FEC_REQUERIDO,
-		       FEC_VENCIMIENTO,
-		       IMP_DEBE,
-		       IMP_HABER,
-		       IMP_SALDO,
-		       NUM_FACTINTERNO,
-		       NUM_FACTURA,
-		       TIP_DOCUM,
-		       IND_FORMAPAGO,
-		       TXT_NUMFORMATOPAGO,
-		       IND_REFINANCIACION,
-		       TXT_TITULAR
-		  FROM CO_CARTERA
-		 WHERE     IMP_DEBE > 0
-		       AND TRUNC (FEC_GENERACION) <= TRUNC (SYSDATE)
-		       AND IND_FORMAPAGO = #{indFormapago}
-		       AND TIP_DOCUM IN (2, 5)
+		SELECT C.COD_ABONADO,
+		       C.COD_CLIENTE,
+		       C.COD_CONCEPTO,
+		       C.COD_INCIDENCIA,
+		       C.COD_INTRO_CARTERA,
+		       C.FEC_ANTIGUEDAD,
+		       C.FEC_EFECTIVIDAD,
+		       C.FEC_GENERACION,
+		       C.FEC_PAGO,
+		       C.FEC_REQUERIDO,
+		       C.FEC_VENCIMIENTO,
+		       C.IMP_DEBE,
+		       C.IMP_HABER,
+		       C.IMP_SALDO,
+		       C.NUM_FACTINTERNO,
+		       C.NUM_FACTURA,
+		       C.TIP_DOCUM,
+		       C.IND_FORMAPAGO,
+		       C.TXT_NUMFORMATOPAGO,
+		       C.IND_REFINANCIACION,
+		       C.TXT_TITULAR
+		  FROM CO_CARTERA  C
+		       INNER JOIN BI_FACTURA F ON C.NUM_FACTINTERNO = F.NUM_FACTINTERNO
+		 WHERE     C.IMP_DEBE > 0
+		       AND TRUNC (C.FEC_GENERACION) <= TRUNC (SYSDATE)
+		       AND C.IND_FORMAPAGO = #{indFormapago}
+		       AND C.TIP_DOCUM IN (2, 5)
+		       AND F.B2BROUTER_INVOICE_ID IS NULL
 		]]>
     </select>
     

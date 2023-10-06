@@ -129,7 +129,9 @@ public class LogCCBusiness extends AdapterBasicBusiness<LogCCDTO, LogCCMapper> i
 
         ENVIO_SMS,
 
-        ENVIO_EMAIL
+        ENVIO_EMAIL,
+
+        ENVIO_FACTURA_B2BROUTER
     }
 
     public static final String TOKEN = " # ";

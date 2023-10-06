@@ -1754,6 +1754,7 @@
         <property name="formaPagoCOBusiness"			ref="formaPagoCOBusiness" />
         <property name="remesaCOBusiness"				ref="remesaCOBusiness" />
         <property name="collectionCOBusiness"			ref="collectionCOBusiness" />
+        <property name="logCCBusiness"					ref="logCCBusiness" />
     </bean>
     
      <bean id="externalFunctionsBusiness" class="es.gossan.gosbilling.integration.external.business.ExternalFunctionsBusiness" scope="prototype" init-method="init"> 

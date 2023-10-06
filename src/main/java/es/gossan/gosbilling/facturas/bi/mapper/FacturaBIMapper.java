@@ -69,4 +69,6 @@ public interface FacturaBIMapper extends BaseMapperInterface<FacturaBIDTO> {
     FacturaBIDTO totalesFacturas(FacturaBIDTO dto) throws SQLException, GossanMapperException;
 
     void actualizarFechaEnvio(FacturaBIDTO dto) throws SQLException, GossanMapperException;
+
+    void actualizarB2BrouterInvoiceId(FacturaBIDTO dto) throws SQLException, GossanMapperException;
 }

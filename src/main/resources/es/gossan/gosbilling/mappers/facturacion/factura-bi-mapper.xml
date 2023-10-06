@@ -124,6 +124,12 @@
             num_factinterno = #{id}
     </update>
     
+    <update id="actualizarB2BrouterInvoiceId" parameterType="FacturaBIDTO">
+        UPDATE BI_FACTURA 
+           SET B2BROUTER_INVOICE_ID = #{b2BrouterInvoiceId} 
+         WHERE NUM_FACTINTERNO = #{id}
+    </update>
+    
     <update id="actualizarFacturasFormatoM340" parameterType="FacturaBIDTO">
         UPDATE bi_factura 
         SET IND_M340  = 1 

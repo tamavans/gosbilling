@@ -44,6 +44,9 @@ import es.gossan.gosbilling.facturas.bi.business.IFacturaBIBusiness;
 import es.gossan.gosbilling.facturas.bi.business.IFacturaConceptoBIBusiness;
 import es.gossan.gosbilling.facturas.bi.dto.FacturaBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.FacturaConceptoBIDTO;
+import es.gossan.gosbilling.log.cc.business.ILogCCBusiness;
+import es.gossan.gosbilling.log.cc.business.LogCCBusiness;
+import es.gossan.gosbilling.log.cc.dto.LogCCDTO;
 import es.gossan.gosbilling.param.cc.business.Constantes;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
@@ -63,6 +66,8 @@ import es.gossan.it.b2brouter.client.model.TransportTypeCodeEnum;
 import es.gossan.it.rest.client.ApiException;
 
 public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
+
+    private static final long serialVersionUID = -2882462979769876017L;
 
     private static final String B2_BROUTER = "B2Brouter";
 
@@ -91,6 +96,7 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
     private IFormaPagoCOBusiness formaPagoCOBusiness;
     private IRemesaCOBusiness remesaCOBusiness;
     private ICollectionCOBusiness collectionCOBusiness;
+    private ILogCCBusiness logCCBusiness;
 
     private ClientsApi clientsApi;
     private InvoicesApi invoicesApi;
@@ -238,7 +244,13 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
                     .getMessage(FinalKeyPropertiesEnum.MESSAGE_GEN_DEBITO_B2BROUTER_BUSINESS_SELECCIONE_AL_MENOS_UNA_DEUDA));
         }
 
-        RemesaCODTO remesa = createRemesa();
+        final RemesaCODTO remesa;
+
+        if (payDeuda) {
+            remesa = createRemesa();
+        } else {
+            remesa = null;
+        }
 
         setSending(true);
         setStopShipping(false);
@@ -263,7 +275,7 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
 
                         InvoiceDTO invoice = send(listCartera.get(keyLoop), listGetDebitoLog);
 
-                        if (payDeuda && invoice != null) {
+                        if (remesa != null && invoice != null) {
                             pay(listCartera.get(keyLoop), remesa, invoice, listGetDebitoLog);
                         }
 
@@ -419,7 +431,16 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
             createIssuedInvoice.getInvoice().setOrganGestor(mapClienteAtributo.get(Constantes.ATRIBUTO_CODIGO_ORGANO_GESTOR).getValue());
             createIssuedInvoice.getInvoice().setUnitatTramitadora(mapClienteAtributo.get(Constantes.ATRIBUTO_CODIGO_UNIDAD_TRAMITADORA).getValue());
 
-            return invoicesApi.createIssuedInvoiceJson(createIssuedInvoice, project).getInvoice();
+            createIssuedInvoice = invoicesApi.createIssuedInvoiceJson(createIssuedInvoice, project);
+
+            factura.setB2BrouterInvoiceId(createIssuedInvoice.getInvoice().getId());
+
+            facturaBIBusiness.actualizarB2BrouterInvoiceId(factura);
+
+            log(factura);
+
+            return createIssuedInvoice.getInvoice();
+
         } catch (RuleException e) {
             listGetDebitoLog.add(new GetDebitoLogDTO(cartera.getFactura().getNumFactura(), e.getMessage()));
         } catch (ApiException e) {
@@ -435,6 +456,18 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
         }
 
         return null;
+    }
+
+    private void log(FacturaBIDTO factura) throws BusinessException, RuleException {
+        LogCCDTO log = new LogCCDTO();
+
+        log.setTxtOperacion(LogCCBusiness.OPERACION.ENVIO_FACTURA_B2BROUTER.name());
+        log.setClase(GenDebitoB2BrouterBusiness.class);
+        log.setDescription(String.format("Invoice [Id: %d]", factura.getB2BrouterInvoiceId()));
+        log.setCodCliente(factura.getCodCliente().toString());
+        log.setTxtDetalle(String.format("factura.id:%d#factura.numFactura:%s", factura.getId(), factura.getNumFactura()));
+
+        logCCBusiness.create(log);
     }
 
     /**
@@ -685,5 +718,9 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
 
     public void setCollectionCOBusiness(ICollectionCOBusiness collectionCOBusiness) {
         this.collectionCOBusiness = collectionCOBusiness;
+    }
+
+    public void setLogCCBusiness(ILogCCBusiness logCCBusiness) {
+        this.logCCBusiness = logCCBusiness;
     }
 }

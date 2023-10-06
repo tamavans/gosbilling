@@ -1658,9 +1658,20 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
         }
         try {
             getDao().actualizarFechaEnvio(dto);
-        } catch (SQLException e) {
+        } catch (SQLException | GossanMapperException e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
-        } catch (GossanMapperException e) {
+        }
+    }
+
+    @Override
+    @Transactional(rollbackFor = BusinessInternalException.class)
+    public void actualizarB2BrouterInvoiceId(FacturaBIDTO dto) throws RuleException, BusinessException {
+        if (dto == null || dto.getId() == null) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Error al actualizar fecha envio.");
+        }
+        try {
+            getDao().actualizarB2BrouterInvoiceId(dto);
+        } catch (SQLException | GossanMapperException e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
         }
     }
