@@ -95,6 +95,7 @@ import es.gossan.gosbilling.abonado.cc.dto.AbonadoServicioCCDTO;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadosSClientesDTO;
 import es.gossan.gosbilling.abonado.cc.dto.PenalizacionAbonadoCCDTO;
+import es.gossan.gosbilling.abonado.cc.dto.PenalizacionAbonadoGenerarCargoEnum;
 import es.gossan.gosbilling.clientes.cc.business.IClienteAtributoCCBusiness;
 import es.gossan.gosbilling.clientes.cc.business.IClienteBloqueoCCBusiness;
 import es.gossan.gosbilling.clientes.cc.business.IClienteCCBusiness;
@@ -3053,7 +3054,7 @@ public class ServiciosClientesBean extends BasicBean {
     }
 
     public void bajaAbonadoPenalizacionCargos(ActionEvent event) {
-        abonado.getPenalizacion().setGenerarCargo(2);
+        abonado.getPenalizacion().setGenerarCargo(PenalizacionAbonadoGenerarCargoEnum.CARGO_EXTRA);
         switch (llamarAccionPenalizacionDe) {
             case 1:
                 bajaDirecta(event);
@@ -3071,7 +3072,7 @@ public class ServiciosClientesBean extends BasicBean {
     }
 
     public void bajaAbonadoPenalizacionFI(ActionEvent event) {
-        abonado.getPenalizacion().setGenerarCargo(1);
+        abonado.getPenalizacion().setGenerarCargo(PenalizacionAbonadoGenerarCargoEnum.FACTURA_INMEDIATA);
         switch (llamarAccionPenalizacionDe) {
             case 1:
                 bajaDirecta(event);

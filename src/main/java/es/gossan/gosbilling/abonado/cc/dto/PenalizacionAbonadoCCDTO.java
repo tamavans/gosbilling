@@ -18,7 +18,7 @@ public class PenalizacionAbonadoCCDTO extends BasicDTO {
     private Date fecIntro;
     private Date fecDesde;
     private Integer indTipo; // aplicacion 0 : importe fijo, 1: prorrateo ;
-    private transient Integer generarCargo; // 1: factura inmediata ; 2 cargo extra;
+    private transient PenalizacionAbonadoGenerarCargoEnum generarCargo;
 
     private transient Boolean eliminar = null;
     private transient Long codCliente = null;
@@ -88,11 +88,11 @@ public class PenalizacionAbonadoCCDTO extends BasicDTO {
         this.eliminar = eliminar;
     }
 
-    public Integer getGenerarCargo() {
+    public PenalizacionAbonadoGenerarCargoEnum getGenerarCargo() {
         return generarCargo;
     }
 
-    public void setGenerarCargo(Integer generarCargo) {
+    public void setGenerarCargo(PenalizacionAbonadoGenerarCargoEnum generarCargo) {
         this.generarCargo = generarCargo;
     }
 

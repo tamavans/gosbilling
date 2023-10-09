@@ -46,6 +46,7 @@ import es.gossan.gosbilling.abonado.cc.dto.AbonadoServicioCCDTO;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadosDescTarifCCDTO;
 import es.gossan.gosbilling.abonado.cc.dto.PenalizacionAbonadoCCDTO;
+import es.gossan.gosbilling.abonado.cc.dto.PenalizacionAbonadoGenerarCargoEnum;
 import es.gossan.gosbilling.abonado.cc.mapper.AbonadosCCMapper;
 import es.gossan.gosbilling.alarmas.ra.business.IAlarmasRABusiness;
 import es.gossan.gosbilling.alarmas.ra.dto.AlarmaBoolEjecutadoEnum;
@@ -2116,6 +2117,12 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             abonadoBD.getAbonadoObs().setOperacion(abonado.getAbonadoObs().getOperacion());
         }
 
+        // Si el abonado tiene alguna penalización, en el atributo generarCargo se indica si hay que hacer una factura inmediata o cargo extra
+        if (abonado.getPenalizacion() != null) {
+            abonadoBD.setPenalizacion(new PenalizacionAbonadoCCDTO());
+            abonadoBD.getPenalizacion().setGenerarCargo(abonado.getPenalizacion().getGenerarCargo());
+        }
+
         return abonadoBD;
     }
 
@@ -2245,35 +2252,41 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
     private void gestionarPenalizaciones(AbonadosCCDTO dto, Date fechaAplicacion) throws BusinessException, RuleException {
 
-        List<PenalizacionAbonadoCCDTO> plist = penalizacionAbonadoCCBusiness.find(new PenalizacionAbonadoCCDTO(dto.getId()));
+        List<PenalizacionAbonadoCCDTO> penalizacionAbonadoList = penalizacionAbonadoCCBusiness.find(new PenalizacionAbonadoCCDTO(dto.getId()));
 
-        if (plist != null && !plist.isEmpty()) {
-            PenalizacionAbonadoCCDTO p = plist.get(0);// sólo una por abonado;
+        if (penalizacionAbonadoList != null && !penalizacionAbonadoList.isEmpty()) {
+            PenalizacionAbonadoCCDTO penalizacionAbonado = penalizacionAbonadoList.get(0);// sólo una por abonado;
 
-            p.setCodCliente(dto.getCliente().getId());
+            penalizacionAbonado.setCodCliente(dto.getCliente().getId());
 
-            if (!fechaAplicacion.before(p.getFecDesde()) && penalizacionAbonadoCCBusiness.diasRestantePenalizacion(p, fechaAplicacion) > 0) {
-                if (dto.getPenalizacion().getGenerarCargo().intValue() == 2) { // Genera cargo extra
+            if (!fechaAplicacion.before(penalizacionAbonado.getFecDesde())
+                    && penalizacionAbonadoCCBusiness.diasRestantePenalizacion(penalizacionAbonado, fechaAplicacion) > 0) {
+
+                if (dto.getPenalizacion() != null && dto.getPenalizacion().getGenerarCargo() != null
+                        && dto.getPenalizacion().getGenerarCargo().equals(PenalizacionAbonadoGenerarCargoEnum.CARGO_EXTRA)) {
+
                     CargosBIDTO cargoExtra = new CargosBIDTO();
-                    cargoExtra.setCodCliente(p.getCodCliente());
-                    cargoExtra.setConcepto(new ConceptosBIDTO(p.getPenalizacion().getCodConcepto()));
+                    cargoExtra.setCodCliente(penalizacionAbonado.getCodCliente());
+                    cargoExtra.setConcepto(new ConceptosBIDTO(penalizacionAbonado.getPenalizacion().getCodConcepto()));
                     cargoExtra.setNumUnidades(1d);
-                    cargoExtra.setImpCargo(penalizacionAbonadoCCBusiness.calcularImportePenalizacionSinImpuestos(p, fechaAplicacion));
+                    cargoExtra
+                            .setImpCargo(penalizacionAbonadoCCBusiness.calcularImportePenalizacionSinImpuestos(penalizacionAbonado, fechaAplicacion));
 
                     if (fechaAplicacion.toInstant().atZone(ZoneId.systemDefault()).toLocalDate().isBefore(LocalDate.now().plusMonths(1l))) {
-                        cargoExtra.setPeriodo(periodosBIBusiness
-                                .obtenerSiguientePeriodoAFacturarCliente(new PeriodosBIDTO().setCodClienteObject(p.getCodCliente())));
+                        cargoExtra.setPeriodo(periodosBIBusiness.obtenerSiguientePeriodoAFacturarCliente(
+                                new PeriodosBIDTO().setCodClienteObject(penalizacionAbonado.getCodCliente())));
                     } else {
 
                         List<PeriodosBIDTO> periodos = periodosBIBusiness
-                                .obtenerPeriodoFechaCliente(new PeriodosBIDTO().setCodClienteObject(p.getCodCliente())
+                                .obtenerPeriodoFechaCliente(new PeriodosBIDTO().setCodClienteObject(penalizacionAbonado.getCodCliente())
                                         .setFecDesdeObject(Date.from(fechaAplicacion.toInstant().atZone(ZoneId.systemDefault()).toLocalDate()
                                                 .minusMonths(1).atStartOfDay(ZoneId.systemDefault()).toInstant())));
                         if (periodos != null && !periodos.isEmpty())
                             cargoExtra.setPeriodo(periodos.get(0));
                     }
-                    cargoExtra.setTxtConcepto(UtilsMessagesEnum.instance
-                            .getMessage(FinalKeyPropertiesEnum.MESSAGE_PENALIZACION_TXT_PERMANENCIA_PENALIZACION, p.getPenalizacion().getName()));
+                    cargoExtra.setTxtConcepto(
+                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_PENALIZACION_TXT_PERMANENCIA_PENALIZACION,
+                                    penalizacionAbonado.getPenalizacion().getName()));
 
                     cargoExtra.setNumCargo(1l);
                     cargoExtra.setIndDebe(1);
@@ -2287,26 +2300,28 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                     if (!facturaBIBusiness.comprobarEstadoProceso()) {
                         facturaBIBusiness.arrancarProceso();
                     }
-                    FacturaBIDTO fd = new FacturaBIDTO();
+                    FacturaBIDTO factura = new FacturaBIDTO();
                     FacturaConceptoBIDTO concepto = new FacturaConceptoBIDTO();
-                    concepto.setCodConcepto(p.getPenalizacion().getCodConcepto());
-                    concepto.setDesConcepto(UtilsMessagesEnum.instance
-                            .getMessage(FinalKeyPropertiesEnum.MESSAGE_PENALIZACION_TXT_PERMANENCIA_PENALIZACION, p.getPenalizacion().getName()));
+                    concepto.setCodConcepto(penalizacionAbonado.getPenalizacion().getCodConcepto());
+                    concepto.setDesConcepto(
+                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_PENALIZACION_TXT_PERMANENCIA_PENALIZACION,
+                                    penalizacionAbonado.getPenalizacion().getName()));
                     ClientesBIDTO bcliente = clientesBIBusiness.findById(new ClientesBIDTO(dto.getCliente().getCodCliente()));
-                    fd.setCodCliente(dto.getCliente().getCodCliente());
-                    fd.setId(null);
-                    fd.setNumFactura(null);
-                    fd.setFecVencimiento(new Date());
-                    fd.setFecEmision(new Date());
-                    fd.setModoFactura(ModoFacturaEnum.INMEDIATA.getValue());
-                    List<FacturaConceptoBIDTO> c = new ArrayList<FacturaConceptoBIDTO>();
-                    concepto.setFactura(fd);
+                    factura.setCodCliente(dto.getCliente().getCodCliente());
+                    factura.setId(null);
+                    factura.setNumFactura(null);
+                    factura.setFecVencimiento(new Date());
+                    factura.setFecEmision(new Date());
+                    factura.setModoFactura(ModoFacturaEnum.INMEDIATA.getValue());
+                    List<FacturaConceptoBIDTO> c = new ArrayList<>();
+                    concepto.setFactura(factura);
                     concepto.setNumUnidades(1d);
-                    concepto.setImpConcepto(penalizacionAbonadoCCBusiness.calcularImportePenalizacionSinImpuestos(p, fechaAplicacion));
+                    concepto.setImpConcepto(
+                            penalizacionAbonadoCCBusiness.calcularImportePenalizacionSinImpuestos(penalizacionAbonado, fechaAplicacion));
                     c.add(concepto);
                     Long numf = null;
                     try {
-                        numf = facturaBIBusiness.crearFactura(bcliente, fd, c, LogCCBusiness.OPERACION.CREAR_FACTURA);
+                        numf = facturaBIBusiness.crearFactura(bcliente, factura, c, LogCCBusiness.OPERACION.CREAR_FACTURA);
                     } catch (Exception e) {
                         throw new RuleException(
                                 UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_PENALIZACION_AVISO_BAJA_CANCELADA), e);
@@ -2315,14 +2330,12 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                         throw new RuleException(
                                 UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_PENALIZACION_AVISO_BAJA_CANCELADA));
                     }
-                    // fd.setId(numf);
-                    // fd.setConceptos(c);
-                    fd = facturaBIBusiness.findHeader(new FacturaBIDTO(numf));
-                    if (fd.getIndPacobros() == null || fd.getIndPacobros().intValue() < 1)
+                    factura = facturaBIBusiness.findHeader(new FacturaBIDTO(numf));
+                    if (factura.getIndPacobros() == null || factura.getIndPacobros().intValue() < 1)
                         facturaBIBusiness.pasoACobros(new FacturaBIDTO(numf));
                 }
             }
-            penalizacionAbonadoCCBusiness.delete(p);
+            penalizacionAbonadoCCBusiness.delete(penalizacionAbonado);
         }
     }
 
