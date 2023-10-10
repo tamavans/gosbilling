@@ -220,6 +220,9 @@ public class CUUserBean extends BasicBean {
                         datasources.add(new SelectItem(profile.name(), profile.name().toLowerCase()));
                     }
                 }
+
+            } else {
+                datasources.add(new SelectItem(userlogin.getSessionProfile().name(), userlogin.getSessionProfile().name().toLowerCase()));
             }
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);
