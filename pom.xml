@@ -12695,25 +12695,25 @@
                 <jdbc.ocho.username>ZARANDONA</jdbc.ocho.username>
                 <jdbc.ocho.password>ZArand0nA__1234</jdbc.ocho.password>
 
-                 <!--DVBLAB 
-                <jdbc.nueve.username>DVBLAB</jdbc.nueve.username>
-                <jdbc.nueve.password>ciyrc73bah</jdbc.nueve.password>
+                 <!--MULA -->
+                <jdbc.nueve.username>MULA</jdbc.nueve.username>
+                <jdbc.nueve.password>MuLa__1234</jdbc.nueve.password>
 
-                 SAT4U 
-                <jdbc.diez.username>SAT4U</jdbc.diez.username>
-                <jdbc.diez.password>fu3UF7b3#E</jdbc.diez.password>
+                <!-- BULLAS -->
+                <jdbc.diez.username>BULLAS</jdbc.diez.username>
+                <jdbc.diez.password>BuLlaS__1234</jdbc.diez.password>
 
-                 PLIEGO -->
-<!--                <jdbc.once.username>PLIEGO</jdbc.once.username>-->
-<!--                <jdbc.once.password>GOGO7777</jdbc.once.password>-->
+                <!-- FORTUNA -->
+                <jdbc.once.username>FORTUNA</jdbc.once.username>-->
+                <jdbc.once.password>FoRtuNa__1234</jdbc.once.password>-->
 
-                <!-- ALBAWIFI -->
-<!--                <jdbc.doce.username>ALBAWIFI</jdbc.doce.username>-->
-<!--                <jdbc.doce.password>77HE36YUD</jdbc.doce.password>-->
+                <!-- CEHEGIN -->
+                <jdbc.doce.username>CEHEGIN</jdbc.doce.username>-->
+                <jdbc.doce.password>C3H3giN__1234</jdbc.doce.password>-->
 
-                <!-- ICTELECOM -->
-<!--                <jdbc.trece.username>ICTELECOM</jdbc.trece.username>-->
-<!--                <jdbc.trece.password>77HE72YUD</jdbc.trece.password>-->
+                <!-- CABLEHOGAR -->
+                <jdbc.trece.username>CABLEHOGAR</jdbc.trece.username>-->
+                <jdbc.trece.password>Cabl3h0gAR__1234</jdbc.trece.password>-->
 
                 <!-- TELITEC -->
 <!--                <jdbc.catorce.username>TELITEC</jdbc.catorce.username>-->
@@ -12726,7 +12726,7 @@
                 <!-- # indica el numero de perfiles habilitados ademas del por defecto,
                     si pone un dos están default, uno y dos -->
 
-                <goss.app.perfiles.conexion.habilitados>8</goss.app.perfiles.conexion.habilitados>
+                <goss.app.perfiles.conexion.habilitados>13</goss.app.perfiles.conexion.habilitados>
 
                 <securityDataSource>
                 <![CDATA[
@@ -12878,7 +12878,7 @@
                     </bean>
                     ]]>
                 </datasource.ocho>
-<!--
+
                 <datasource.nueve>
                     <![CDATA[
                     <bean id="def_dataSourceNueve" parent="baseDS" destroy-method="close">
@@ -12953,7 +12953,7 @@
                     </bean>
                     ]]>
                 </datasource.trece>
-
+<!--
                 <datasource.catorce>
                     <![CDATA[
                     <bean id="def_dataSourceCatorce" parent="baseDS" destroy-method="close">
@@ -13065,7 +13065,7 @@
                         </bean>
                     ]]>
                 </sqlSession.ocho>
-<!--
+
                 <sqlSession.nueve>
                     <![CDATA[
                         <bean id="sqlSessionFactoryNueve" class="org.mybatis.spring.SqlSessionFactoryBean">
@@ -13115,7 +13115,7 @@
                         </bean>
                     ]]>
                 </sqlSession.trece>
-
+<!--
                 <sqlSession.catorce>
                     <![CDATA[
                         <bean id="sqlSessionFactoryCatorce" class="org.mybatis.spring.SqlSessionFactoryBean">
