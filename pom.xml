@@ -12704,16 +12704,16 @@
                 <jdbc.diez.password>BuLlaS__1234</jdbc.diez.password>
 
                 <!-- FORTUNA -->
-                <jdbc.once.username>FORTUNA</jdbc.once.username>-->
-                <jdbc.once.password>FoRtuNa__1234</jdbc.once.password>-->
+                <jdbc.once.username>FORTUNA</jdbc.once.username>
+                <jdbc.once.password>FoRtuNa__1234</jdbc.once.password>
 
                 <!-- CEHEGIN -->
-                <jdbc.doce.username>CEHEGIN</jdbc.doce.username>-->
-                <jdbc.doce.password>C3H3giN__1234</jdbc.doce.password>-->
+                <jdbc.doce.username>CEHEGIN</jdbc.doce.username>
+                <jdbc.doce.password>C3H3giN__1234</jdbc.doce.password>
 
                 <!-- CABLEHOGAR -->
-                <jdbc.trece.username>CABLEHOGAR</jdbc.trece.username>-->
-                <jdbc.trece.password>Cabl3h0gAR__1234</jdbc.trece.password>-->
+                <jdbc.trece.username>CABLEHOGAR</jdbc.trece.username>
+                <jdbc.trece.password>Cabl3h0gAR__1234</jdbc.trece.password>
 
                 <!-- TELITEC -->
 <!--                <jdbc.catorce.username>TELITEC</jdbc.catorce.username>-->
