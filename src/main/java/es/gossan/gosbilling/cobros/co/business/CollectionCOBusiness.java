@@ -592,15 +592,11 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
 
         try {
             if (dtoCO != null && dtoCO.getCodIntroCartera() != null) {
-                synchronized (this.getClass()) {
+                synchronized (CollectionCOBusiness.class) {
 
                     dtoCO.setCodProceso(CodigoProcesoPagoEnum.AMORTIZACION.getId());
 
-                    try {
-                        deuda = carteraCOBusiness.findById(new CarteraCODTO().setCodIntroCartera(dtoCO.getCodIntroCartera()));
-                    } catch (RuleException re) {
-                        throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), re);
-                    }
+                    deuda = carteraCOBusiness.findById(new CarteraCODTO().setCodIntroCartera(dtoCO.getCodIntroCartera()));
 
                     // comprobar que es un deuda en cartera
                     if (deuda != null && deuda.getImpDebe() != null && deuda.getImpDebe() > 0) {
@@ -674,7 +670,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                                 }
 
                                 if (!Boolean.TRUE.equals(dtoCO.getSoloAbonoFactura())) {
-                                    List<CarteraCODTO> abonos = new ArrayList<CarteraCODTO>();
+                                    List<CarteraCODTO> abonos;
 
                                     if (dtoCO.getTipDocum() != null
                                             && TipoDocumentoEnum.OTRA_LINEA_FACTURACION.getId() == dtoCO.getTipDocum().longValue()) {
@@ -689,7 +685,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                                         abonos.addAll(0, listAbonos);
 
                                     if (abonos != null && !abonos.isEmpty()) {
-                                        double cantidadPendiente = 0d;
+                                        double cantidadPendiente;
                                         for (CarteraCODTO item : abonos) {
                                             cantidadPendiente = impDeuda - item.getImpHaber();
                                             if (cantidadPendiente == 0) {
@@ -744,7 +740,6 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                                                     break;
                                                 }
                                             }
-
                                         }
                                     }
                                 }
@@ -762,15 +757,11 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                         log.setClase(CollectionCOBusiness.class);
                         log.setCodCliente(String.valueOf(dtoCO.getCodCliente()));
                         log.setTxtOperacion(LogCCBusiness.OPERACION.AMORTIZAR.name());
-                        log.setDescription("[ cliente: " + String.valueOf(dtoCO.getCodCliente()) + "; cic:"
-                                + String.valueOf(dtoCO.getCodIntroCartera()) + "; nf:" + String.valueOf(dtoCO.getNumfactinterno()) + "] ");
-                        try {
-                            logCCBusiness.create(log);
-                        } catch (Exception e) {
-                            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
-                        }
-                    }
+                        log.setDescription("[ cliente: " + dtoCO.getCodCliente() + "; cic:" + dtoCO.getCodIntroCartera() + "; nf:"
+                                + dtoCO.getNumfactinterno() + "] ");
 
+                        logCCBusiness.create(log);
+                    }
                 }
             }
 
@@ -795,7 +786,6 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
         } catch (Exception ex) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
         }
-
     }
 
     /**
