@@ -16,7 +16,7 @@ import org.apache.log4j.Logger;
 import org.primefaces.event.FileUploadEvent;
 import org.primefaces.model.DefaultStreamedContent;
 import org.primefaces.model.StreamedContent;
-import org.primefaces.model.UploadedFile;
+import org.primefaces.model.file.UploadedFile;
 
 import es.gossan.core.bean.BasicBean;
 import es.gossan.core.business.exception.BusinessException;
@@ -266,12 +266,12 @@ public class ContratoBean extends BasicBean {
         }
 
         if (fileUpload.getContentType().equalsIgnoreCase("application/pdf")) {
-            streamContrato = new StreamDTO(fileUpload.getContents(), fileUpload.getContentType(), fileUpload.getFileName());
+            streamContrato = new StreamDTO(fileUpload.getContent(), fileUpload.getContentType(), fileUpload.getFileName());
 
             fileDownload = new DefaultStreamedContent(new ByteArrayInputStream(streamContrato.getStream()), streamContrato.getContentType(),
                     streamContrato.getName());
 
-            frameSrc = "data:" + fileUpload.getContentType() + ";base64," + Base64.encode(fileUpload.getContents());
+            frameSrc = "data:" + fileUpload.getContentType() + ";base64," + Base64.encode(fileUpload.getContent());
         } else {
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
                     UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_FAIL)));

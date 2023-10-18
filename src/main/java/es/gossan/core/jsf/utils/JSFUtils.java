@@ -12,7 +12,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
 import org.apache.commons.lang3.StringUtils;
-import org.primefaces.context.RequestContext;
+import org.primefaces.PrimeFaces;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 
@@ -248,7 +248,7 @@ public enum JSFUtils {
      *            valor.
      */
     public void addResponseParam(String key, Object value) {
-        RequestContext.getCurrentInstance().addCallbackParam(key, value);
+        PrimeFaces.current().ajax().addCallbackParam(key, value);
     }
 
     public void putViewMap(String key, Object obj) {

@@ -11,7 +11,9 @@
 
         <h:outputText value="${msg['es.gossan.gosbilling.procesos.paso.contabilidad.title']}" />
         
-        <p:messages id="messagesContabilidadDialog" showDetail="true" autoUpdate="true" globalOnly="true" severity="info, warn, error"  />
+        <p:messages id="messagesContabilidadDialog" showDetail="true" globalOnly="true" severity="info, warn, error">
+        	<p:autoUpdate />
+        </p:messages>
         
         <h:form rendered="#{empty pasoContabilidadClienteBean.items}">
             <p:panelGrid columns="2">

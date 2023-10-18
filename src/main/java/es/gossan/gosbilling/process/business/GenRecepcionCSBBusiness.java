@@ -18,7 +18,7 @@ import javax.faces.context.FacesContext;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
-import org.primefaces.model.UploadedFile;
+import org.primefaces.model.file.UploadedFile;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 
@@ -171,7 +171,7 @@ public class GenRecepcionCSBBusiness implements IGenRecepcionCSBBusiness {
             }
 
             GenCSBSEPADTO dto = new GenCSBSEPADTO();
-            dto.setIs(file.getInputstream());
+            dto.setIs(file.getInputStream());
             dto.setFileName(fileName);
             dto.setFechaDevolucion(params.getFecha());
             dto.setTipoFichero(params.getTipo());
@@ -213,7 +213,7 @@ public class GenRecepcionCSBBusiness implements IGenRecepcionCSBBusiness {
 
             try (FileOutputStream fbackup = new FileOutputStream(nombreCompleto);
 
-                    BufferedReader breader = new BufferedReader(new InputStreamReader(file.getInputstream()));) {
+                    BufferedReader breader = new BufferedReader(new InputStreamReader(file.getInputStream()));) {
 
                 int dato;
 

@@ -227,7 +227,9 @@
                 <h:panelGroup layout="block">
                     <h:form id="wOutForm">
                         <h:panelGroup layout="block" style="clear: both; width: 100%;">
-                            <p:messages id="messagesPopupBolsa" showDetail="true" autoUpdate="true" />
+                            <p:messages id="messagesPopupBolsa" showDetail="true">
+                            	<p:autoUpdate />
+                            </p:messages>
                         </h:panelGroup>
                         <p:accordionPanel>
                             <p:tab title="${msg['es.gossan.gosbilling.crear.descuento.llamada.bolsas.existentes']}">

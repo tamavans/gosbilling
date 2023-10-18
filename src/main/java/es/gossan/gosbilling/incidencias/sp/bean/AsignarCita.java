@@ -1,8 +1,10 @@
 package es.gossan.gosbilling.incidencias.sp.bean;
 
 import java.io.Serializable;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.List;
@@ -16,6 +18,7 @@ import org.primefaces.model.ScheduleModel;
 
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
+import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.core.utils.bean.CallBackAction;
 import es.gossan.gosbilling.incidencias.sp.business.IIncidenciasPasosSPBusiness;
@@ -27,14 +30,12 @@ import es.gossan.gosbilling.param.sp.dto.AsignacionesSPDTO;
 
 public class AsignarCita implements Serializable {
 
-    /**
-     * 
-     */
     private static final long serialVersionUID = -9093432913710256215L;
 
     private static final Logger logger = Logger.getLogger(AsignarCita.class);
 
-    private static int DURACION_CITA = 120;
+    private static final int DURACION_CITA = 120;
+
     private IIncidenciasPasosSPBusiness incidenciasPasosSPBusiness;
     private IParamGSBusiness paramGSBusiness;
 
@@ -43,62 +44,52 @@ public class AsignarCita implements Serializable {
     private AsignacionesSPDTO[] asignaciones = null;
     private ScheduleModel lazyEventModel;
     private CallBackAction cba = null;
-    private List<DefaultScheduleEvent> festivos = null;
+    private List<DefaultScheduleEvent<Object>> festivos = null;
 
     public AsignarCita() {
+        // No hacemos nada
     }
 
     public void inicializar() {
 
         lazyEventModel = new LazyScheduleModel() {
 
-            /**
-             * serial uid
-             */
             private static final long serialVersionUID = -3113940865117240650L;
 
             @Override
-            public void loadEvents(Date start, Date end) {
+            public void loadEvents(LocalDateTime start, LocalDateTime end) {
 
                 clear();
 
                 try {
                     if (AsignarCita.this.asignaciones != null && AsignarCita.this.asignaciones.length > 0) {
                         IncidenciasPasosSPDTO filtro = new IncidenciasPasosSPDTO();
-                        filtro.setIniCal(start);
-                        filtro.setFinCal(end);
+                        filtro.setIniCal(UtilsEnum.instance.localDateTimeToDate(start));
+                        filtro.setFinCal(UtilsEnum.instance.localDateTimeToDate(end));
                         filtro.setAsignaciones(Arrays.asList(AsignarCita.this.asignaciones));
                         filtro.setIncidencia(dto.getIncidencia());
                         List<IncidenciasPasosSPDTO> list = incidenciasPasosSPBusiness.calendarioIncidencias(filtro);
 
                         if (list != null && !list.isEmpty()) {
-                            Date fini = null, ffin = null;
-                            DefaultScheduleEvent evento = null;
-                            for (IncidenciasPasosSPDTO item : list) {
-                                // item.getFecCita() --> fini, item.getFecCita() --> ffin
-                                fini = calcularFechaIni(item);
-                                // int min = 15;
-                                //
-                                // if (item.getTxtDurcita() != null && !StringUtils.isBlank(item.getTxtDurcita())) {
-                                // try {
-                                // min = Integer.parseInt(item.getTxtDurcita());
-                                // } catch (Exception ex) {
-                                // logger.debug(ex);
-                                // min = 10;
-                                // }
-                                // }
 
-                                ffin = calcularFechaFin(fini, DURACION_CITA);
-                                evento = new DefaultScheduleEvent(
-                                        "#" + String.valueOf(item.getIncidencia().getId()) + " - " + item.getTipo().getName(), fini, ffin, item);
-                                evento.setEditable(false);
-                                this.addEvent(evento);
+                            Date fini = null;
+
+                            for (IncidenciasPasosSPDTO item : list) {
+
+                                fini = calcularFechaIni(item);
+
+                                this.addEvent(DefaultScheduleEvent.builder() //
+                                        .title("#" + item.getIncidencia().getId() + " - " + item.getTipo().getName()) //
+                                        .startDate(UtilsEnum.instance.dateToLocalDateTime(fini)) //
+                                        .endDate(UtilsEnum.instance.dateToLocalDateTime(calcularFechaFin(fini, DURACION_CITA))) //
+                                        .editable(false) //
+                                        .build());
                             }
                         }
                     }
 
                     if (festivos != null && !festivos.isEmpty()) {
-                        for (DefaultScheduleEvent fd : festivos) {
+                        for (DefaultScheduleEvent<Object> fd : festivos) {
                             this.addEvent(fd);
                         }
                     }
@@ -110,31 +101,30 @@ public class AsignarCita implements Serializable {
         };
 
         try {
-            festivos = new ArrayList<DefaultScheduleEvent>();
+            festivos = new ArrayList<>();
             ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.CALENDARIO_FESTIVOS);
             if (param != null && !StringUtils.isBlank(param.getValor())) {
-                DefaultScheduleEvent diaf = null;
+                DefaultScheduleEvent<Object> diaf = null;
                 GregorianCalendar gcalIni = new GregorianCalendar();
-                // gcalIni.setTime(UtilsEnum.instance.limpiarFecha(new Date()));
                 gcalIni.setTime(new Date());
-                gcalIni.set(GregorianCalendar.HOUR_OF_DAY, 0);
-                gcalIni.set(GregorianCalendar.MINUTE, 0);
-                gcalIni.set(GregorianCalendar.SECOND, 0);
+                gcalIni.set(Calendar.HOUR_OF_DAY, 0);
+                gcalIni.set(Calendar.MINUTE, 0);
+                gcalIni.set(Calendar.SECOND, 0);
 
                 GregorianCalendar gcalFin = new GregorianCalendar();
                 gcalFin.setTime(gcalIni.getTime());
-                gcalFin.set(GregorianCalendar.HOUR_OF_DAY, 23);
-                gcalFin.set(GregorianCalendar.MINUTE, 59);
-                gcalFin.set(GregorianCalendar.SECOND, 59);
+                gcalFin.set(Calendar.HOUR_OF_DAY, 23);
+                gcalFin.set(Calendar.MINUTE, 59);
+                gcalFin.set(Calendar.SECOND, 59);
                 for (String sday : StringUtils.split(param.getValor(), ",")) {
                     try {
-                        gcalIni.set(GregorianCalendar.DAY_OF_YEAR, Integer.parseInt(StringUtils.trim(sday)));
-                        gcalFin.set(GregorianCalendar.DAY_OF_YEAR, Integer.parseInt(StringUtils.trim(sday)));
-                        diaf = new DefaultScheduleEvent();
+                        gcalIni.set(Calendar.DAY_OF_YEAR, Integer.parseInt(StringUtils.trim(sday)));
+                        gcalFin.set(Calendar.DAY_OF_YEAR, Integer.parseInt(StringUtils.trim(sday)));
+                        diaf = new DefaultScheduleEvent<>();
                         diaf.setTitle(StringUtils.upperCase(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_FESTIVO_DIA)));
                         diaf.setStyleClass("calendario_festivo");
-                        diaf.setStartDate(gcalIni.getTime());
-                        diaf.setEndDate(gcalFin.getTime());
+                        diaf.setStartDate(UtilsEnum.instance.dateToLocalDateTime(gcalIni.getTime()));
+                        diaf.setEndDate(UtilsEnum.instance.dateToLocalDateTime(gcalFin.getTime()));
                         diaf.setEditable(false);
                         festivos.add(diaf);
                     } catch (Exception e) {
@@ -159,19 +149,10 @@ public class AsignarCita implements Serializable {
         lazyEventModel.clear();
         inicializarDTO();
         this.cba = cba;
-        //
-        // GregorianCalendar gc = new GregorianCalendar();
-        // gc.set(GregorianCalendar.DAY_OF_WEEK, GregorianCalendar.MONDAY);
-        // gc.add(GregorianCalendar.DAY_OF_YEAR, -1);
-        // GregorianCalendar gc2 = new GregorianCalendar();
-        // gc2.set(GregorianCalendar.DAY_OF_WEEK, GregorianCalendar.SUNDAY);
-        //
-        // cargarEventos(gc.getTime(), gc2.getTime());
-
     }
 
-    public void onDateSelect(SelectEvent e) {
-        Date date = (Date) e.getObject();
+    public void onDateSelect(SelectEvent<LocalDateTime> e) {
+        Date date = UtilsEnum.instance.localDateTimeToDate(e.getObject());
         if (dto == null) {
             dto = new IncidenciasPasosSPDTO();
         }
@@ -182,24 +163,20 @@ public class AsignarCita implements Serializable {
         }
     }
 
-    /**
-     * 
-     */
     private void inicializarDTO() {
         if (dto != null && dto.getFecCita() != null) {
-            Date fini = null, ffin = null;
+            Date fini = calcularFechaIni(dto);
 
-            fini = calcularFechaIni(dto);
-            ffin = calcularFechaFin(fini, DURACION_CITA);
-
-            DefaultScheduleEvent evento = new DefaultScheduleEvent(
-                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_INCIDENCIAS_CITA), fini, ffin, dto);
-            evento.setEditable(false);
-            this.lazyEventModel.addEvent(evento);
+            this.lazyEventModel.addEvent(DefaultScheduleEvent.builder() //
+                    .title(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_INCIDENCIAS_CITA)) //
+                    .startDate(UtilsEnum.instance.dateToLocalDateTime(fini)) //
+                    .endDate(UtilsEnum.instance.dateToLocalDateTime(calcularFechaFin(fini, DURACION_CITA))) //
+                    .editable(false) //
+                    .build());
         }
     }
 
-    public Date calcularFechaIni(IncidenciasPasosSPDTO item) {
+    private Date calcularFechaIni(IncidenciasPasosSPDTO item) {
         GregorianCalendar gc = new GregorianCalendar();
         if (item != null && item.getFecCita() != null) {
             gc.setTime(item.getFecCita());
@@ -213,14 +190,13 @@ public class AsignarCita implements Serializable {
                         int mm = Integer.parseInt(hora.substring(2, 4));
                         int ss = Integer.parseInt(hora.substring(4, 6));
 
-                        gc.set(GregorianCalendar.HOUR_OF_DAY, hh);
-                        gc.set(GregorianCalendar.MINUTE, mm);
-                        gc.set(GregorianCalendar.SECOND, ss);
+                        gc.set(Calendar.HOUR_OF_DAY, hh);
+                        gc.set(Calendar.MINUTE, mm);
+                        gc.set(Calendar.SECOND, ss);
                     }
 
                 } catch (Exception ex) {
-                    logger.debug(
-                            "No es una fecha valida para el calendario" + ((item != null && item.getHoraCita() != null) ? item.getHoraCita() : ""));
+                    logger.debug("No es una fecha valida para el calendario" + (item.getHoraCita() != null ? item.getHoraCita() : ""));
                 }
             }
         }
@@ -231,7 +207,7 @@ public class AsignarCita implements Serializable {
     public Date calcularFechaFin(Date ini, int minutos) {
         GregorianCalendar gc = new GregorianCalendar();
         gc.setTime(ini);
-        gc.set(GregorianCalendar.MINUTE, minutos);
+        gc.set(Calendar.MINUTE, minutos);
         return gc.getTime();
     }
 

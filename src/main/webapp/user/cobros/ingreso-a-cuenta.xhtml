@@ -7,7 +7,9 @@
         height="250" width="400" 
         visible="#{gestionCobrosBean.popupIngresoACuenta}" draggable="false" resizable="false">
 
-        <p:messages id="messagesIngresoACuenta" showDetail="true" autoUpdate="true" />
+        <p:messages id="messagesIngresoACuenta" showDetail="true">
+        	<p:autoUpdate />
+        </p:messages>
         
         <h:form>
             <p:panelGrid columns="2" styleClass="separartor_20" style="width: 100%">

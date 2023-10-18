@@ -12,7 +12,9 @@
         draggable="false" resizable="false">
         
         <h:form id="formAltaACM">
-            <p:messages id="messagesACM" showDetail="true" autoUpdate="true" globalOnly="true" severity="info, warn, error" />
+            <p:messages id="messagesACM" showDetail="true" globalOnly="true" severity="info, warn, error">
+            	<p:autoUpdate />
+            </p:messages>
             <p:panelGrid columns="2" styleClass="tabla_100">
                 <h:outputText value="${msg['es.gossan.gosbilling.abonado.consumo.minimo.campos.fdesde']}:" />
                 <p:calendar locale="#{localeManager.language}" 

@@ -5,7 +5,9 @@
         widgetVar="popupAjusteinternoDlg" modal="true" 
         height="270" width="400" visible="#{gestionCobrosBean.popupAjusteInterno}" draggable="false" resizable="false">
 
-        <p:messages id="messagesAjusteInterno" showDetail="true" autoUpdate="true" />
+        <p:messages id="messagesAjusteInterno" showDetail="true">
+        	<p:autoUpdate />
+        </p:messages>
         
         <h:form>
             <p:panelGrid columns="2" styleClass="separartor_20" style="width: 100%">

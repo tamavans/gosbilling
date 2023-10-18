@@ -36,7 +36,9 @@
                         </div>
                     </div>
                     <h:panelGroup layout="block" style="clear: both; width: 100%;">
-                        <p:messages id="messagesWizard" showDetail="true" autoUpdate="true" />
+                        <p:messages id="messagesWizard" showDetail="true">
+                        	<p:autoUpdate />
+                        </p:messages>
                     </h:panelGroup>
                 </ui:insert>
                 <ui:insert name="wizardBody">

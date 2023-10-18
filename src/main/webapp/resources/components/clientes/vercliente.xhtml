@@ -265,7 +265,7 @@
 						</p:row>
 						<p:row rendered="#{not empty cc.attrs.bean.deuda}">
 							<p:column colspan="2">
-								<a href="/gosbilling/user/cobros/gestion-cobros.xhtml?cod_cliente=#{cc.attrs.bean.id}"
+								<a href="#{request.contextPath}/user/cobros/gestion-cobros.xhtml?cod_cliente=#{cc.attrs.bean.id}"
 								   style="text-decoration:none;">
 									<h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.ver.field.deuda']}: "
 									              styleClass="alertTxt"/>
@@ -277,7 +277,7 @@
 						</p:row>
 						<p:row rendered="#{not empty cc.attrs.bean.cantidadAFavor}">
 							<p:column colspan="2">
-								<a href="/gosbilling/user/cobros/gestion-cobros.xhtml?cod_cliente=#{cc.attrs.bean.id}"
+								<a href="#{request.contextPath}/user/cobros/gestion-cobros.xhtml?cod_cliente=#{cc.attrs.bean.id}"
 								   style="text-decoration:none;">
 									<h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.ver.field.cantidadAFavor']}: "
 									              styleClass="alertBLUETxt"/>
@@ -366,7 +366,7 @@
 								<c:forEach var="item"
 								           items="#{cc.attrs.hijos}"
 								           varStatus="status">
-									<a href="/gosbilling/user/clientes/servicios-clientes.xhtml?cod_cliente=#{item.id}"
+									<a href="#{request.contextPath}/user/clientes/servicios-clientes.xhtml?cod_cliente=#{item.id}"
 									   target="_blank"> #{item.id}</a>
 								</c:forEach>
 							</p:column>

@@ -15,7 +15,7 @@ import org.apache.log4j.Logger;
 import org.primefaces.event.FileUploadEvent;
 import org.primefaces.model.DefaultStreamedContent;
 import org.primefaces.model.StreamedContent;
-import org.primefaces.model.UploadedFile;
+import org.primefaces.model.file.UploadedFile;
 
 import es.gossan.core.bean.BasicBean;
 import es.gossan.core.business.exception.BusinessException;
@@ -106,7 +106,7 @@ public class AireGestionDocumentalBean extends BasicBean {
         if (ufile != null) {
             try {
 
-                byte[] byteFile = ufile.getContents();
+                byte[] byteFile = ufile.getContent();
                 DocumentoTelefoniaDTO doc = new DocumentoTelefoniaDTO();
                 doc.setCodigoSolicitud(linea.getCod());
                 doc.setDocumento(Base64.encodeBase64String(byteFile));

@@ -15,7 +15,9 @@
             
             <f:subview rendered="#{not empty confirmarAccionBean.id}">
             <h:form>
-                <p:messages showDetail="true" autoUpdate="true" globalOnly="true" severity="info" />
+                <p:messages showDetail="true" globalOnly="true" severity="info">
+                	<p:autoUpdate />
+                </p:messages>
                 <h:panelGroup layout="block">
                     <h2>${msg['es.gossan.core.generic.messages.aviso']} <small>#{confirmarAccionBean.title}</small></h2>
                     <p:panel style="margin: 20px 0px 20px 0px">

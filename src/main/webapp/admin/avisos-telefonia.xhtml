@@ -44,7 +44,7 @@
             <h:form>
                 <h:panelGroup styleClass="botonera" layout="block">
                     <p:button value="#{msg['es.gossan.gosbilling.aviso.btn.verificar']}" 
-                        href="/user/general/proceso-verificacion.xhtml?proc=#{avisosTelefoniaBean.procesoVerificacionLlamadas}"
+                        href="#{request.contextPath}/user/general/proceso-verificacion.xhtml?proc=#{avisosTelefoniaBean.procesoVerificacionLlamadas}"
                         target="_blank"  onclick="clearMessages()" >
                         </p:button>
                      <p:remoteCommand name="clearMessages"  action="#{avisosTelefoniaBean.clearMessages()}" />

@@ -20,7 +20,7 @@ import javax.faces.model.SelectItem;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.primefaces.event.FileUploadEvent;
-import org.primefaces.model.UploadedFile;
+import org.primefaces.model.file.UploadedFile;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 
 import es.gossan.core.bean.BasicBean;
@@ -140,7 +140,7 @@ public class CargarCDRBean extends BasicBean {
         if (file != null && tipo != null && tipoFichero != null) {
             try {
                 Path ficheroDestino = Paths.get(directorio + (new SimpleDateFormat(MASK)).format(new Date()) + file.getFileName());
-                Files.copy(file.getInputstream(), ficheroDestino);
+                Files.copy(file.getInputStream(), ficheroDestino);
 
                 CDRClaseRADTO dto = null;
                 for (CDRClaseRADTO e : tipoFichero) {

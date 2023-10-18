@@ -370,7 +370,9 @@
                         visible="#{clientePotencialBean.mostrarAvisoNotificacionComercial}"
                         width="500">
                         <h:form>
-                            <p:messages showDetail="true" autoUpdate="true" globalOnly="true" severity="info, warn, error" />
+                            <p:messages showDetail="true" globalOnly="true" severity="info, warn, error">
+                            	<p:autoUpdate />
+                            </p:messages>
                             <br />
                             <h:outputText value="${msg['es.gossan.core.generic.panel.advertencia.nc.pregunta']} "/>
                             <br />

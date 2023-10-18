@@ -791,7 +791,7 @@ public class InformesConsultasBean extends BasicBean {
             if (adjuntos == null) {
                 adjuntos = new ArrayList<>();
             }
-            adjuntos.add(new AdjuntoDTO(event.getFile().getFileName(), event.getFile().getContents()));
+            adjuntos.add(new AdjuntoDTO(event.getFile().getFileName(), event.getFile().getContent()));
         }
     }
 

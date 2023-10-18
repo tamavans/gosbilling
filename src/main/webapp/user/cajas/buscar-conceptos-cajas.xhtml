@@ -98,7 +98,9 @@
                 modal="true" height="300" width="720" 
                 visible="#{conceptosCajaBean.visible}" draggable="false" resizable="false" closable="false">
 
-                <p:messages id="msgPopupEdicion" showDetail="true" showSummary="false" autoUpdate="true" severity="info, warn, error" />
+                <p:messages id="msgPopupEdicion" showDetail="true" showSummary="false" severity="info, warn, error">
+                	<p:autoUpdate />
+                </p:messages>
                 <h:form>
                     <p:panelGrid columns="2" style="width: 100%;" styleClass="separartor_10 separartor_bajo_10">
                         <h:outputText value="${msg['es.gossan.gosbilling.gestion.conceptos.cajas.field.nombre']}"  styleClass="campo_obligatorio" />

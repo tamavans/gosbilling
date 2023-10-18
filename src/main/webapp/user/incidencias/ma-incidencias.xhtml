@@ -519,12 +519,12 @@
                                 emptyMessage="${msg['es.gossan.core.generic.search.sinDatos']}"
                                 style="margin-top: 10px;">
                                
-                                <p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.field.tipo.trabajo']}"  rendered="#{empty item.incidencia.id}">
+                                <p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.field.tipo.trabajo']}"  rendered="#{empty item.codIncidencia}">
                                     <h:outputText value="#{item.trabajo.name}" />
                                 </p:column>  
                                
-                                <p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.field.tipo.trabajo']}" rendered="#{not empty item.incidencia.id}">
-                                    <a href="/gosbilling/user/incidencias/ma-incidencias.xhtml?id=#{item.incidencia.id}" target="_blank">
+                                <p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.field.tipo.trabajo']}" rendered="#{not empty item.codIncidencia}">
+                                    <a href="#{request.contextPath}/user/incidencias/ma-incidencias.xhtml?id=#{item.incidencia.id}" target="_blank">
                                         #{item.trabajo.name}
                                     </a>
                                 </p:column>  
@@ -570,7 +570,7 @@
                         
                         <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.files']}" />
                         <h:panelGroup layout="block"  style="margin-top: 10px; margin-bottom: 10px">
-                            <p:fileUpload fileUploadListener="#{managerIncidenciasBean.handleFileUpload}" multiple="true"  
+                            <p:fileUpload listener="#{managerIncidenciasBean.handleFileUpload}" multiple="true"  
                                 update=":viewAMIncidenciasRaiz:formIncidencia:listDocum"
                                 sizeLimit="5242880"
                                 invalidSizeMessage="${msg['es.gossan.gosbilling.sp.incidencias.file.size']}"
@@ -885,7 +885,9 @@
 					
 						<p:ajax event="close" /> <!-- Actualiza el valor de la propiedad asociada al atributo visible -->
 						
-                        <p:messages id="messagesAlarma" showDetail="true" autoUpdate="true" globalOnly="true" severity="info, warn, error" />
+                        <p:messages id="messagesAlarma" showDetail="true" globalOnly="true" severity="info, warn, error">
+                        	<p:autoUpdate />
+                        </p:messages>
                         
                         <alarma:editar-alarma 
                                     bean="#{managerIncidenciasBean.editarAlarmaBean}"  
@@ -944,7 +946,9 @@
                                draggable="false" resizable="false"
                                closable="true">
                                
-                        <p:messages id="messagesCartaImp" showDetail="true" autoUpdate="true" globalOnly="true" severity="info, warn, error" closable="true"/>
+                        <p:messages id="messagesCartaImp" showDetail="true" globalOnly="true" severity="info, warn, error" closable="true">
+                        	<p:autoUpdate />
+                        </p:messages>
                         <h:panelGrid columns="3" style="margin-top: 15px;">   
                             <h:outputText value="Mail" styleClass="resaltar"/>
                             <p:inputText value="#{managerIncidenciasBean.mailImpago}" />

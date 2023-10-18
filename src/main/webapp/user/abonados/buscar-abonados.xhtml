@@ -682,13 +682,14 @@
 								              height="150"
 								              style="width: 100% !important; background: #ffffff"
 								              styleClass="ancho_100p"
-								              placeholder="${msg['es.gossan.gosbilling.proceso.envio.correo.buscador.field.cuerpo']}"/>
+								              placeholder="${msg['es.gossan.gosbilling.proceso.envio.correo.buscador.field.cuerpo']}"
+								              secure="false"/>
 								<p:inputText value="#{searchAbonadoBean.mailNotificacion}"
 								             styleClass="ancho_200"
 								             placeholder="${msg['es.gossan.gosbilling.proceso.envio.correo.buscador.field.mailNotif']}"/>
 								<h:outputText value="${msg['es.gossan.gosbilling.proceso.envio.correo.buscador.field.adjuntos']}"
 								              styleClass="resaltar"/>
-								<p:fileUpload fileUploadListener="#{searchAbonadoBean.handleFileUpload}"
+								<p:fileUpload listener="#{searchAbonadoBean.handleFileUpload}"
 								              mode="advanced"
 								              update=":messages, :growl, listAdjuntos,@this"
 								              auto="false"

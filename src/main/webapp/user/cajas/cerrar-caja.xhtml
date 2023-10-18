@@ -68,7 +68,9 @@
                     </div>
                 </h:panelGroup>
                 
-                 <p:messages id="msgPopupEdicion" showDetail="true" autoUpdate="true" globalOnly="true" severity="info, warn, error" />
+                 <p:messages id="msgPopupEdicion" showDetail="true" globalOnly="true" severity="info, warn, error">
+                 	<p:autoUpdate />
+                 </p:messages>
                 <h:form>
                     <p:panelGrid columns="2" style="width: 100%;" styleClass="separartor_10 separartor_bajo_10">
                         <h:outputText value="${msg['es.gossan.gosbilling.gestion.cajas.field.descripcion']}" />

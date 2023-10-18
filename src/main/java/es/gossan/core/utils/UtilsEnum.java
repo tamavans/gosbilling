@@ -11,6 +11,10 @@ import java.security.cert.CertificateException;
 import java.security.cert.X509Certificate;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -721,5 +725,25 @@ public enum UtilsEnum {
      */
     public int stringLengthUTF8(String value) {
         return (value != null) ? value.getBytes(StandardCharsets.UTF_8).length : 0;
+    }
+
+    /**
+     * Transforma un tipo de dato LocalDateTime a Date tomando como Zona la zona del sistema.
+     * 
+     * @param localDateTime
+     * @return
+     */
+    public Date localDateTimeToDate(LocalDateTime localDateTime) {
+        return Date.from(localDateTime.toInstant(OffsetDateTime.now().getOffset()));
+    }
+
+    /**
+     * Transforma un tipo de dato Date a LocalDateTime tomando como Zona la zona del sistema.
+     * 
+     * @param date
+     * @return
+     */
+    public LocalDateTime dateToLocalDateTime(Date date) {
+        return Instant.ofEpochMilli(date.getTime()).atZone(ZoneId.systemDefault()).toLocalDateTime();
     }
 }

@@ -26,7 +26,7 @@ import org.apache.log4j.Logger;
 import org.primefaces.event.FileUploadEvent;
 import org.primefaces.model.DefaultStreamedContent;
 import org.primefaces.model.StreamedContent;
-import org.primefaces.model.UploadedFile;
+import org.primefaces.model.file.UploadedFile;
 
 import es.gossan.core.bean.BasicBean;
 import es.gossan.core.business.exception.BusinessException;
@@ -211,7 +211,7 @@ public class Modelo340 extends BasicBean {
             BufferedReader reader = null;
 
             try {
-                reader = new BufferedReader(new InputStreamReader(importFile.getInputstream(), "ISO-8859-1"));
+                reader = new BufferedReader(new InputStreamReader(importFile.getInputStream(), "ISO-8859-1"));
                 line = reader.readLine();
                 if (!String.valueOf(ejercicio).equals(StringUtils.substring(line, 4, 8)) && !periodo.equals(StringUtils.substring(line, 135, 137))) {
                     throw new RuleException("El ejercicio y/o periodo no coinciden con el indicado en el fichero");
@@ -635,7 +635,7 @@ public class Modelo340 extends BasicBean {
                     nombreCompleto = new SimpleDateFormat("yyyyMMddhhmmss").format(new Date()) + "_" + importFile.getFileName();
                 }
                 fbackup = new FileOutputStream(pathFiles + M340_RECIBIDOS + nombreCompleto);
-                breader = new BufferedReader(new InputStreamReader(importFile.getInputstream()));
+                breader = new BufferedReader(new InputStreamReader(importFile.getInputStream()));
 
                 while ((dato = breader.read()) != -1) {
                     fbackup.write(dato);

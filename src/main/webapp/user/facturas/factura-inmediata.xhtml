@@ -162,11 +162,12 @@
 							Messages AVISOS DUPLICAR FACTURA 
 						 -->
 						<p:messages showDetail="true"
-						            autoUpdate="true"
 						            severity="info, warn, error"
 						            redisplay="true"
 						            for="avisosDuplicarFactura"
-						            closable="true"/>
+						            closable="true">
+							<p:autoUpdate />
+						</p:messages>
 						<p:dataTable id="listadoConceptos"
 						             var="item"
 						             value="#{facturaInmediata.conceptos}"

@@ -14,7 +14,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.primefaces.event.FileUploadEvent;
 import org.primefaces.model.StreamedContent;
-import org.primefaces.model.UploadedFile;
+import org.primefaces.model.file.UploadedFile;
 
 import es.gossan.core.bean.BasicBean;
 import es.gossan.core.business.exception.BusinessException;
@@ -149,7 +149,7 @@ public class GestionDocumentalBean extends BasicBean {
                     filename = file.getFileName();
                 }
                 dto.setName(filename);
-                dto.setBinFichero(file.getContents());
+                dto.setBinFichero(file.getContent());
 
                 GosUser user = JSFUtils.instance.getUser();
                 if (user != null) {

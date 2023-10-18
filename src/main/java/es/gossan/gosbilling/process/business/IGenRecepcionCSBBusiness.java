@@ -2,7 +2,7 @@ package es.gossan.gosbilling.process.business;
 
 import java.util.List;
 
-import org.primefaces.model.UploadedFile;
+import org.primefaces.model.file.UploadedFile;
 
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;

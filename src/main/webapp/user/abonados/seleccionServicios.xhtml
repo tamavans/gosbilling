@@ -155,7 +155,9 @@
                     
                 </p:dataTable> 
             </h:panelGroup>
-            <p:messages id="messagesAbSOp" showDetail="true" autoUpdate="true" globalOnly="true" severity="info, warn, error" closable="true" />
+            <p:messages id="messagesAbSOp" showDetail="true" globalOnly="true" severity="info, warn, error" closable="true">
+            	<p:autoUpdate />
+            </p:messages>
             <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" action="#{selPaqueteServiciosBean.guardar}" styleClass="separartor_10 separartor_bajo_10"
                                 icon="ui-icon-check" update=":growl, :formCU:tabAbonado:bloqueDeFacturacion, :popupSeleccionServicios, :formCU:tabAbonado:bloqueTarificacion" type="submit" process="@form" />
         </h:form>

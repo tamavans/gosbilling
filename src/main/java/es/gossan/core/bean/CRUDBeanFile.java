@@ -4,7 +4,7 @@ import javax.faces.application.FacesMessage;
 import javax.faces.context.FacesContext;
 
 import org.apache.commons.lang3.StringUtils;
-import org.primefaces.model.UploadedFile;
+import org.primefaces.model.file.UploadedFile;
 
 import es.gossan.core.business.IBasicBusiness;
 import es.gossan.core.dto.BasicDTO;
@@ -19,8 +19,8 @@ import es.gossan.core.utils.UtilsMessagesEnum;
  * @param <E>
  * @param <BUSINESS>
  */
-public abstract class CRUDBeanFile<E extends BasicDTO, BUSINESS extends IBasicBusiness<E, ? extends BaseMapperInterface<E>>> extends
-        CRUDBean<E, BUSINESS> {
+public abstract class CRUDBeanFile<E extends BasicDTO, BUSINESS extends IBasicBusiness<E, ? extends BaseMapperInterface<E>>>
+        extends CRUDBean<E, BUSINESS> {
 
     /**
      * serial uid
@@ -51,10 +51,8 @@ public abstract class CRUDBeanFile<E extends BasicDTO, BUSINESS extends IBasicBu
             doBeforeSaveOrUpdate();
             super.saveOrUpdate();
         } else {
-            FacesContext.getCurrentInstance().addMessage(
-                    null,
-                    new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                            .getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_FILE_VAL)));
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_FILE_VAL)));
         }
     }
 

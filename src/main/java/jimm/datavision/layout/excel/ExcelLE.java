@@ -5,14 +5,6 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 
-import jimm.datavision.Section;
-import jimm.datavision.SectionArea;
-import jimm.datavision.field.Field;
-import jimm.datavision.field.Format;
-import jimm.datavision.field.ImageField;
-import jimm.datavision.field.Rectangle;
-import jimm.datavision.layout.LayoutEngine;
-
 import org.apache.poi.hssf.usermodel.HSSFCell;
 import org.apache.poi.hssf.usermodel.HSSFCellStyle;
 import org.apache.poi.hssf.usermodel.HSSFFont;
@@ -20,6 +12,15 @@ import org.apache.poi.hssf.usermodel.HSSFRichTextString;
 import org.apache.poi.hssf.usermodel.HSSFRow;
 import org.apache.poi.hssf.usermodel.HSSFSheet;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
+import org.apache.poi.ss.usermodel.HorizontalAlignment;
+import org.apache.poi.ss.util.CellRangeAddress;
+
+import jimm.datavision.Section;
+import jimm.datavision.SectionArea;
+import jimm.datavision.field.Field;
+import jimm.datavision.field.Format;
+import jimm.datavision.field.ImageField;
+import jimm.datavision.layout.LayoutEngine;
 
 /**
  * 
@@ -81,7 +82,7 @@ public class ExcelLE extends LayoutEngine {
 
         int[] offsetSizes = new int[FieldMap.MAXCOL];
         for (i = 0; i < FieldMap.MAXCOL - 1; i++)
-            offsetSizes[i] = (int) fm.getColOffset(i);
+            offsetSizes[i] = fm.getColOffset(i);
 
         /* Iterate throught the stored, mapped rows */
         Iterator it = fm.reportRows.iterator();
@@ -106,12 +107,12 @@ public class ExcelLE extends LayoutEngine {
                             }
                         }
                         HSSFCell cell = row.createCell(i);
-                        org.apache.poi.hssf.util.Region region;
+                        CellRangeAddress region;
 
                         /* Merge cells if required */
                         --endCell;
                         if (endCell != i) {
-                            region = new org.apache.poi.hssf.util.Region(rowAt, (short) i, rowAt, (short) endCell);
+                            region = new CellRangeAddress(rowAt, i, rowAt, endCell);
                             s.addMergedRegion(region);
                         }
 
@@ -169,7 +170,7 @@ public class ExcelLE extends LayoutEngine {
             tmpFont.setFontHeightInPoints((short) tmpField.getFormat().getFont().getSize());
 
             if (tmpField.getFormat().isBold())
-                tmpFont.setBoldweight(HSSFFont.BOLDWEIGHT_BOLD);
+                tmpFont.setBold(true);
             if (tmpField.getFormat().isUnderline())
                 tmpFont.setUnderline(HSSFFont.U_SINGLE);
 
@@ -177,11 +178,11 @@ public class ExcelLE extends LayoutEngine {
 
             /* Set proper alignment */
             if (tmpField.getFormat().getAlign() == Format.ALIGN_CENTER)
-                hcs.setAlignment(HSSFCellStyle.ALIGN_CENTER);
+                hcs.setAlignment(HorizontalAlignment.CENTER);
             if (tmpField.getFormat().getAlign() == Format.ALIGN_LEFT)
-                hcs.setAlignment(HSSFCellStyle.ALIGN_LEFT);
+                hcs.setAlignment(HorizontalAlignment.LEFT);
             if (tmpField.getFormat().getAlign() == Format.ALIGN_RIGHT)
-                hcs.setAlignment(HSSFCellStyle.ALIGN_RIGHT);
+                hcs.setAlignment(HorizontalAlignment.RIGHT);
 
             cache.put(token, hcs);
         }
@@ -190,6 +191,7 @@ public class ExcelLE extends LayoutEngine {
 
     }
 
+    @Override
     protected void doEnd() {
         try {
             dumpFieldMap();
@@ -199,13 +201,12 @@ public class ExcelLE extends LayoutEngine {
         }
     }
 
+    @Override
     protected void doStartPage() {
         pageNum++;
     }
 
     protected void doOutputField(Field field) {
-        Rectangle rect = null;
-        rect = field.getBounds();
         boolean showRow = true;
         if (!this.showPageHeaders) {
             if ((this.currentSection.getArea().getArea() == SectionArea.PAGE_HEADER) && (pageNum > 1))

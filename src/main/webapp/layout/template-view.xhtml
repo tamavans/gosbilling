@@ -47,7 +47,7 @@
 		                           <li>
 		                              <span class="ui-messages-error-detail">
 			                              #{sk_err_msg.msg} 
-			                              <p:link  value="#{msg['es.gossan.core.generic.button.detalle']}" target="_blank" href="#{sk_err_msg.url}" rendered="#{not empty sk_err_msg.url}" />
+			                              <p:link  value="#{msg['es.gossan.core.generic.button.detalle']}" target="_blank" href="#{request.contextPath}#{sk_err_msg.url}" rendered="#{not empty sk_err_msg.url}" />
 		                              </span>
 		                              
 		                           </li>
@@ -60,7 +60,9 @@
                 <main id="_body">
                     <section id="body_msg">
                         <div class="ui-grid ui-grid-responsive margin_full_screen">
-                            <p:messages id="messages" showDetail="true" autoUpdate="true" globalOnly="true" severity="info, warn, error" />
+                            <p:messages id="messages" showDetail="true" globalOnly="true" severity="info, warn, error">
+                            	<p:autoUpdate />
+                            </p:messages>
                         </div>
                     </section>
                     <section>

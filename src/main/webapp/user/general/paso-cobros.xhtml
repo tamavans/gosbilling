@@ -8,7 +8,9 @@
 
         <h:outputText value="${msg['es.gossan.gosbilling.proc.sistema.paso.cobros.title']}" />
         
-        <p:messages id="messagesCobrosDialog" showDetail="true" autoUpdate="true" globalOnly="true" severity="info, warn, error"  />
+        <p:messages id="messagesCobrosDialog" showDetail="true" globalOnly="true" severity="info, warn, error">
+        	<p:autoUpdate />
+        </p:messages>
         
         <h:form>
             <p:panelGrid columns="2" style="width: 100%;" styleClass="separartor_10 separartor_bajo_10">

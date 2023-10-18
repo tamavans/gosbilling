@@ -1153,7 +1153,7 @@ public class ManagerIncidenciasBean extends BasicBean {
         doc.setFecFichero(new Date());
         doc.setName(event.getFile().getFileName());
         doc.setTipo(event.getFile().getContentType());
-        doc.setBinFichero(event.getFile().getContents());
+        doc.setBinFichero(event.getFile().getContent());
         documentos.add(doc);
     }
 

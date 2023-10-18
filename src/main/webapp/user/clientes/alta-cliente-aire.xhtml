@@ -47,7 +47,7 @@
                                     <p:button  value="${msg['es.gossan.gosbilling.integracion.alta.telefonia.gestordocumental']}"
                                             icon="ui-icon-extlink"
                                             target="_blank"
-                                            href="/user/clientes/gestion-documental.xhtml?cod_cliente=#{altaClienteAire.clienteDTO.id}"
+                                            href="#{request.contextPath}/user/clientes/gestion-documental.xhtml?cod_cliente=#{altaClienteAire.clienteDTO.id}"
                                             rendered="#{altaClienteAire.showDoc}" 
                                             />
                                     <h:outputText value="#{altaClienteAire.selected.name}" rendered="#{not empty altaClienteAire.selected}"/>

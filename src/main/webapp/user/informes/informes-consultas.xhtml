@@ -248,7 +248,8 @@
 									<p:textEditor id="editor"
 												  value="#{informesConsultasBean.mensaje}"
 									              style="width: 100% !important; background: #ffffff"
-									              height="150"/>
+									              height="150"
+									              secure="false"/>
 								</h:panelGroup>
 								<h:panelGroup class="ui-g-12">
 									<hr/>
@@ -267,7 +268,7 @@
 								</h:panelGroup>
 								<h:panelGroup class="ui-g-12"
 								              rendered="#{informesConsultasBean.tipoNotificacion eq 2}">
-									<p:fileUpload fileUploadListener="#{informesConsultasBean.handleFileUpload}"
+									<p:fileUpload listener="#{informesConsultasBean.handleFileUpload}"
 									              mode="advanced"
 									              update=":messages, :growl, listAdjuntos,@this"
 									              auto="false"

@@ -386,7 +386,7 @@
 											             value="#{item}"/>
 										</p:commandButton>
 										<h:panelGroup rendered="#{not empty gestionCobrosBean.informeJustificantePago and not empty item.impHaber and item.impHaber gt 0 }">
-											<a href="/gosbilling/user/informes/descarga-informe.xhtml?informe=#{gestionCobrosBean.informeJustificantePago}&amp;cod_intro=#{item.id}"
+											<a href="#{request.contextPath}/user/informes/descarga-informe.xhtml?informe=#{gestionCobrosBean.informeJustificantePago}&amp;cod_intro=#{item.id}"
 											   target="_blank"
 											   title="${msg['es.gossan.gosbilling.bi.gestion.cobros.justificante']}"
 											   style="text-decoration: none !important;">

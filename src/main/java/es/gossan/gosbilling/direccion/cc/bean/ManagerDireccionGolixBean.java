@@ -12,7 +12,7 @@ import javax.faces.application.FacesMessage;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
-import org.primefaces.context.RequestContext;
+import org.primefaces.PrimeFaces;
 import org.springframework.context.annotation.Scope;
 
 import es.gossan.core.bean.BasicBean;
@@ -313,10 +313,10 @@ public class ManagerDireccionGolixBean extends BasicBean {
                     listenerDireccionGolix.guardarDireccion(direccion, idHogar);
                     listenerDireccionGolix = null;
                 }
-                RequestContext.getCurrentInstance().addCallbackParam("errorValidacion", false);
+                PrimeFaces.current().ajax().addCallbackParam("errorValidacion", false);
                 cerrar();
             } else {
-                RequestContext.getCurrentInstance().addCallbackParam("errorValidacion", true);
+                PrimeFaces.current().ajax().addCallbackParam("errorValidacion", true);
             }
         } catch (BusinessException | RuleException e) {
             e.printStackTrace();

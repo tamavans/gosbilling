@@ -8,7 +8,9 @@
 
         <h:outputText value="${msg['es.gossan.gosbilling.recuperador.anomalia.title']}" />
         
-        <p:messages id="recAnoMess" showDetail="true" autoUpdate="true" globalOnly="true" severity="info, warn, error" />
+        <p:messages id="recAnoMess" showDetail="true" globalOnly="true" severity="info, warn, error">
+        	<p:autoUpdate />
+        </p:messages>
         
         <h:form>
             <p:panelGrid columns="2">

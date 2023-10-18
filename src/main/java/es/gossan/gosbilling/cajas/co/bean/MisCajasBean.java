@@ -116,7 +116,7 @@ public class MisCajasBean extends BasicBean {
         return diferencia / (1000 * 60 * 60 * 24);
     }
 
-    public void onSelectedRow(SelectEvent evt) {
+    public void onSelectedRow(SelectEvent<CajasCODTO> evt) {
         try {
             if (!modoDia) {
                 sinoperaciones = !cajasCOBusiness.operacionesEnCurso(selected);

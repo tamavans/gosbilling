@@ -99,7 +99,7 @@ es.gossan.gosbilling.integracion.aire.fijo.alta.portabilidad.otro=Adjuntar Otro 
                                         <p:button  value="${msg['es.gossan.gosbilling.integracion.alta.telefonia.gestordocumental']}"
                                                 icon="ui-icon-extlink"
                                                 target="_blank"
-                                                href="/user/clientes/gestion-documental.xhtml?cod_cliente=#{altaPortabilidadAIREBean.cliente.id}"
+                                                href="#{request.contextPath}/user/clientes/gestion-documental.xhtml?cod_cliente=#{altaPortabilidadAIREBean.cliente.id}"
                                                 rendered="#{altaPortabilidadAIREBean.showFactura}" 
                                                 />
                                         <p:commandButton value="${msg['es.gossan.core.generic.button.cerrar']}"
@@ -162,7 +162,7 @@ es.gossan.gosbilling.integracion.aire.fijo.alta.portabilidad.otro=Adjuntar Otro 
                                         <p:button  value="${msg['es.gossan.gosbilling.integracion.alta.telefonia.gestordocumental']}"
                                                 icon="ui-icon-extlink"
                                                 target="_blank"
-                                                href="/user/clientes/gestion-documental.xhtml?cod_cliente=#{altaPortabilidadAIREBean.cliente.id}"
+                                                href="#{request.contextPath}/user/clientes/gestion-documental.xhtml?cod_cliente=#{altaPortabilidadAIREBean.cliente.id}"
                                                 rendered="#{altaPortabilidadAIREBean.showDNI}" 
                                                 />
                                         <p:commandButton value="${msg['es.gossan.core.generic.button.cerrar']}"
@@ -225,7 +225,7 @@ es.gossan.gosbilling.integracion.aire.fijo.alta.portabilidad.otro=Adjuntar Otro 
                                         <p:button  value="${msg['es.gossan.gosbilling.integracion.alta.telefonia.gestordocumental']}"
                                                 icon="ui-icon-extlink"
                                                 target="_blank"
-                                                href="/user/clientes/gestion-documental.xhtml?cod_cliente=#{altaPortabilidadAIREBean.cliente.id}"
+                                                href="#{request.contextPath}/user/clientes/gestion-documental.xhtml?cod_cliente=#{altaPortabilidadAIREBean.cliente.id}"
                                                 rendered="#{altaPortabilidadAIREBean.showOther}" 
                                                 />
                                         <p:commandButton value="${msg['es.gossan.core.generic.button.cerrar']}"

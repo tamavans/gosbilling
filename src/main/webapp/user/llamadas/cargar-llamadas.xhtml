@@ -41,7 +41,7 @@
                     <h:panelGroup>
                         <p:fileUpload id="fileRecepcion" styleClass="separartor_10" 
                                       invalidSizeMessage="${msg['es.gossan.gosbilling.gestion.documental.validar.file.size']}"
-                                      fileUploadListener="#{cargarCDRBean.handleFileUpload}"
+                                      listener="#{cargarCDRBean.handleFileUpload}"
                                       label="${msg['es.gossan.gosbilling.gestion.documental.field.seleccionar.fichero']}"
                                       update="fileInfo" 
                                       auto="true">

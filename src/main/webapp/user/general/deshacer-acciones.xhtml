@@ -11,7 +11,9 @@
 
         <h:form id="dhaccForm">
             <h:panelGroup layout="block" styleClass="separartor_20">
-               <p:messages showDetail="true" autoUpdate="true" globalOnly="true" severity="info, warn, error" />
+               <p:messages showDetail="true" globalOnly="true" severity="info, warn, error">
+               		<p:autoUpdate />
+               </p:messages>
                <p:panelGrid columns="2" style="width: 100%">
                     <h:outputLabel for="codPeriodo" value="#{deshacerAcciones.comboTitle}" />
                     <p:selectOneMenu id="codPeriodo" value="#{deshacerAcciones.valorCombo}"

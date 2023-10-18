@@ -86,7 +86,7 @@
              <h:form>  
                     <p:fileUpload 
                                     mode="advanced" dragDropSupport="false"
-                                    fileUploadListener="#{managerIVStockAtribCC.importar}"
+                                    listener="#{managerIVStockAtribCC.importar}"
                                     update="@form, :ffprincipalStock, :growl"
                                     process="@form, :ffprincipalStock"
                                     label="${msg['es.gossan.gosbilling.cc.vi.stock.team.bttn.importar']}" 

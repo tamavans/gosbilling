@@ -74,7 +74,7 @@
              <!-- Modo generar XML -->
             <h:panelGroup layout="block" styleClass="separartor_10">
                     <p:fileUpload id="fileRecepcion" 
-                                    fileUploadListener="#{aeatManualSIIBean.handleFileUpload}"
+                                    listener="#{aeatManualSIIBean.handleFileUpload}"
                                     update="file"
                                     label="${msg['es.gossan.gosbilling.sii.manual.data.fichero']}" 
                                     auto="true">
@@ -164,7 +164,7 @@
                         </p:column>
                         
                         <p:column headerText="${msg['es.gossan.gosbilling.sii.manual.data.fichero']}">
-                            <a href="/gosbilling/user/facturas/ver-xml-sii.xhtml?id=#{item.id}" target="_blank">
+                            <a href="#{request.contextPath}/user/facturas/ver-xml-sii.xhtml?id=#{item.id}" target="_blank">
                                 <h:outputText value="#{item.fichero}" />
                             </a>
                         </p:column>
@@ -195,7 +195,7 @@
                             rendered="#{aeatManualSIIBean.screenMode eq 0}"
                             width="80">
                             <center>
-                                <p:button href="/user/facturas/enviar-sii.xhtml?id=#{item.id}" value="AEAT" icon="ui-icon-refresh" style="margin-right:20px;"
+                                <p:button href="#{request.contextPath}/user/facturas/enviar-sii.xhtml?id=#{item.id}" value="AEAT" icon="ui-icon-refresh" style="margin-right:20px;"
                                     rendered="#{item.status eq 0}">
                                 </p:button>
                                 <h:outputText value="#{msg['es.gossan.gosbilling.sii.envios.realizados.sended']}" 

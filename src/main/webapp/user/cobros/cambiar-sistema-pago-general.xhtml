@@ -5,7 +5,9 @@
         widgetVar="popupCSPagoGeneralDlg" modal="true" 
         height="250" width="400" visible="#{gestionCobrosBean.popupSistemaPagoGeneral}" draggable="false" resizable="false">
             
-            <p:messages id="messagesCambiarSistemaPago" showDetail="true" autoUpdate="true" />
+            <p:messages id="messagesCambiarSistemaPago" showDetail="true">
+            	<p:autoUpdate />
+            </p:messages>
             <h:form id="formularioCambiarSistemaPago">
                 <p:panelGrid columns="2" styleClass="separartor_20" style="width: 100%" id="gridCSP">  
                     <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.cambiar.sistema.pago.general.field.cliente']}" />  

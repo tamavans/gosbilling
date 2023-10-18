@@ -1,24 +1,27 @@
 package es.gossan.core.jsf.schedule;
 
-import java.util.Date;
+import java.time.LocalDateTime;
+import java.util.Collections;
+import java.util.Map;
 
 import org.primefaces.model.ScheduleEvent;
+import org.primefaces.model.ScheduleRenderingMode;
 
-public class ScheduleEventImpl implements ScheduleEvent {
+public class ScheduleEventImpl implements ScheduleEvent<Object> {
 
     private String id;
     private String title;
     private Object data;
     private boolean allDay;
-    private Date endDate;
-    private Date startDate;
+    private LocalDateTime endDate;
+    private LocalDateTime startDate;
     private String styleClass;
     private boolean editable;
 
     public ScheduleEventImpl() {
     }
 
-    public ScheduleEventImpl(String title, Object data, Date startDate, Date endDate, boolean editable) {
+    public ScheduleEventImpl(String title, Object data, LocalDateTime startDate, LocalDateTime endDate, boolean editable) {
         this.title = title;
         this.data = data;
         this.startDate = startDate;
@@ -89,7 +92,7 @@ public class ScheduleEventImpl implements ScheduleEvent {
     /**
      * @return the endDate
      */
-    public Date getEndDate() {
+    public LocalDateTime getEndDate() {
         return endDate;
     }
 
@@ -97,14 +100,14 @@ public class ScheduleEventImpl implements ScheduleEvent {
      * @param endDate
      *            the endDate to set
      */
-    public void setEndDate(Date endDate) {
+    public void setEndDate(LocalDateTime endDate) {
         this.endDate = endDate;
     }
 
     /**
      * @return the startDate
      */
-    public Date getStartDate() {
+    public LocalDateTime getStartDate() {
         return startDate;
     }
 
@@ -112,7 +115,7 @@ public class ScheduleEventImpl implements ScheduleEvent {
      * @param startDate
      *            the startDate to set
      */
-    public void setStartDate(Date startDate) {
+    public void setStartDate(LocalDateTime startDate) {
         this.startDate = startDate;
     }
 
@@ -153,6 +156,26 @@ public class ScheduleEventImpl implements ScheduleEvent {
     @Override
     public String getUrl() {
         return null;
+    }
+
+    @Override
+    public ScheduleRenderingMode getRenderingMode() {
+        return null;
+    }
+
+    @Override
+    public Map<String, Object> getDynamicProperties() {
+        return Collections.emptyMap();
+    }
+
+    @Override
+    public String getGroupId() {
+        return null;
+    }
+
+    @Override
+    public boolean isOverlapAllowed() {
+        return false;
     }
 
 }

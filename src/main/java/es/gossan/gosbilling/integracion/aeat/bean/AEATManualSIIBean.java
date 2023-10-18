@@ -19,7 +19,7 @@ import javax.faces.event.ActionEvent;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.primefaces.event.FileUploadEvent;
-import org.primefaces.model.UploadedFile;
+import org.primefaces.model.file.UploadedFile;
 
 import es.gossan.core.bean.BasicBean;
 import es.gossan.core.business.error.BusinessErrorCode;
@@ -140,7 +140,7 @@ public class AEATManualSIIBean extends BasicBean {
     public void recibir() {
         if (fileUpload != null && fileUpload.getSize() > 0) {
             try {
-                errores = aeatSIIBusiness.procesarRespuestaXMLSii(fileUpload.getFileName(), fileUpload.getContents());
+                errores = aeatSIIBusiness.procesarRespuestaXMLSii(fileUpload.getFileName(), fileUpload.getContent());
                 logger.info("RECEPCION Finalizada");
                 fileUpload = null;
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "",

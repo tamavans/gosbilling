@@ -13,7 +13,7 @@ import javax.faces.context.FacesContext;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.primefaces.event.FileUploadEvent;
-import org.primefaces.model.UploadedFile;
+import org.primefaces.model.file.UploadedFile;
 
 import es.gossan.core.bean.BasicBean;
 import es.gossan.core.business.exception.BusinessException;
@@ -63,7 +63,7 @@ public class ServiciosAireTarifasBean extends BasicBean {
             return errList;
         }
 
-        try (BufferedReader reader = new BufferedReader(new InputStreamReader(file.getInputstream(), "UTF-8"))) {
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(file.getInputStream(), "UTF-8"))) {
 
             int pos = 1;
             String line = null;

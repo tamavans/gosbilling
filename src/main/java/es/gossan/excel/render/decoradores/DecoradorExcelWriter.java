@@ -11,6 +11,7 @@ import org.apache.poi.hssf.usermodel.HSSFCellStyle;
 import org.apache.poi.hssf.usermodel.HSSFRow;
 import org.apache.poi.hssf.usermodel.HSSFSheet;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
+import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.ss.util.CellRangeAddress;
 
 import es.gossan.core.business.error.BusinessErrorCode;
@@ -160,8 +161,8 @@ public abstract class DecoradorExcelWriter implements IExcelWriter {
 
                 if (celda != null
                         && (celda.getValor() != null && (celda.getValor() instanceof String || celda.getValor() instanceof Number
-                                || celda.getValor() instanceof Date || celda.getValor() instanceof Boolean)) || celdaVacia
-                        || (celda.getEstilo() != null && celda.getEstilo().equals(TipoEstilo.IMAGEN) && celda.getValor() != null)) {
+                                || celda.getValor() instanceof Date || celda.getValor() instanceof Boolean))
+                        || celdaVacia || (celda.getEstilo() != null && celda.getEstilo().equals(TipoEstilo.IMAGEN) && celda.getValor() != null)) {
 
                     boolean pintado = false;
 
@@ -321,7 +322,7 @@ public abstract class DecoradorExcelWriter implements IExcelWriter {
 
                 } else if (celda.getValor() instanceof Number) {
                     celda.setEstilo(TipoEstilo.DATOS_NUMERICOS);
-                    celdaExcel.setCellType(HSSFCell.CELL_TYPE_NUMERIC);
+                    celdaExcel.setCellType(CellType.NUMERIC);
                 } else if (celda.getValor() instanceof Date) {
                     celda.setEstilo(TipoEstilo.DATOS_FECHA);
                 }
@@ -329,16 +330,16 @@ public abstract class DecoradorExcelWriter implements IExcelWriter {
 
             switch (celda.getEstilo()) {
                 case DATOS:
-                    celdaExcel.setCellType(HSSFCell.CELL_TYPE_STRING);
+                    celdaExcel.setCellType(CellType.STRING);
                     break;
                 case DATOS_NUMERICOS:
-                    celdaExcel.setCellType(HSSFCell.CELL_TYPE_NUMERIC);
+                    celdaExcel.setCellType(CellType.NUMERIC);
                     if (celda.getValor() instanceof Double || celda.getValor() instanceof Float) {
                         celda.setEstilo(TipoEstilo.DATOS_NUMERICOS_DECIMAL);
                     }
                     break;
                 case DATOS_FECHA:
-                    celdaExcel.setCellType(HSSFCell.CELL_TYPE_STRING);
+                    celdaExcel.setCellType(CellType.STRING);
                     break;
             }
 

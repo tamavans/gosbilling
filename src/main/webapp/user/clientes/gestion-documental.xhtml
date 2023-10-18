@@ -191,7 +191,7 @@
                                          sizeLimit="10485760" 
                                          invalidSizeMessage="${msg['es.gossan.gosbilling.gestion.documental.validar.file.size']}"
                                         update="info"
-                                        fileUploadListener="#{gestionDocumentalBean.handleFileUpload}"
+                                        listener="#{gestionDocumentalBean.handleFileUpload}"
                                         label="${msg['es.gossan.gosbilling.gestion.documental.field.seleccionar.fichero']}" 
                                         auto="true">
                                     </p:fileUpload>
@@ -251,7 +251,9 @@
                             <header>
                                 <h3>${msg['es.gossan.gosbilling.gestion.documental.envio.mail.datos']}</h3>
                             </header>
-                            <p:messages id="messageEnvioCorreo" showDetail="true" autoUpdate="true" globalOnly="true" severity="info, warn, error" />
+                            <p:messages id="messageEnvioCorreo" showDetail="true" globalOnly="true" severity="info, warn, error">
+                            	<p:autoUpdate />
+                            </p:messages>
                             <h:panelGrid columns="1" width="100%">
                                 <p:inputText value="#{gestionDocumentalBean.correo}" maxlength="100" styleClass="ancho_100p"
                                              placeholder="${msg['es.gossan.gosbilling.gestion.documental.envio.mail.destino']}"/>
@@ -295,7 +297,9 @@
                         width="500" 
                         header="${msg['es.gossan.gosbilling.cambiar.abonado.cliente.popup.title']}">
                         <h:form>
-                            <p:messages id="messagesCambiar" showDetail="true" autoUpdate="true" globalOnly="true" severity="info, warn, error" />
+                            <p:messages id="messagesCambiar" showDetail="true" globalOnly="true" severity="info, warn, error">
+                            	<p:autoUpdate />
+                            </p:messages>
                             <h:panelGrid columns="2" columnClasses="ancho_150, ">
                                 <h:outputText value="${msg['es.gossan.gosbilling.cambiar.abonado.cliente.popup.field.cliente']}"  styleClass="campo_obligatorio"  />
                                 <p:autoComplete value="#{cambiarAbonadoClienteBean.selected}"

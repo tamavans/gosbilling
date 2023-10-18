@@ -23,7 +23,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.http.HttpResponse;
 import org.apache.http.entity.ContentType;
 import org.apache.log4j.Logger;
-import org.primefaces.model.UploadedFile;
+import org.primefaces.model.file.UploadedFile;
 
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -140,7 +140,7 @@ public class ContratoREBusiness implements IContratoREBusiness {
             StringBuilder builder = new StringBuilder();
 
             // Firmo el PDF
-            StreamDTO stream = firmarPDF(new StreamDTO(fileUpload.getContents(), fileUpload.getContentType(), fileUpload.getFileName()),
+            StreamDTO stream = firmarPDF(new StreamDTO(fileUpload.getContent(), fileUpload.getContentType(), fileUpload.getFileName()),
                     contrato.getSignature());
 
             // fileDownload = new DefaultStreamedContent(new ByteArrayInputStream(stream.getStream()), stream.getContentType(), stream.getName());

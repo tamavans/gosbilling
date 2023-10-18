@@ -86,7 +86,7 @@
                         
                         <h:outputText value="${msg['es.gossan.gosbilling.sii.manual.data.fichero']}" />
                         <h:panelGroup layout="block">
-                        <a href="/gosbilling/user/facturas/ver-xml-sii.xhtml?id=#{aeatEnvioSIIBean.aeatResponse.responseFile.id}" target="_blank">
+                        <a href="#{request.contextPath}/user/facturas/ver-xml-sii.xhtml?id=#{aeatEnvioSIIBean.aeatResponse.responseFile.id}" target="_blank">
                             <h:outputText value="#{aeatEnvioSIIBean.aeatResponse.responseFile.fichero}" />
                         </a>
                         </h:panelGroup>

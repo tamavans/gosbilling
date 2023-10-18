@@ -283,8 +283,9 @@
 							<p:messages id="messagesNotif"
 							            showDetail="true"
 							            showSummary="false"
-							            autoUpdate="true"
-							            severity="info, warn, error"/>
+							            severity="info, warn, error">
+								<p:autoUpdate />
+							</p:messages>
 							<p:panelGrid columns="2"
 							             columnClasses="ancho_75, ">
 								<h:outputText value="${msg['es.gossan.gosbilling.comunicaciones.mostrar.avisos.procesos.email']}"/>

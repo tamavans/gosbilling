@@ -134,7 +134,9 @@
                             rendered="#{operacionesCajaBean.dto.indOperacion != 1}" />
                     </b>
 
-                    <p:messages id="msgPopupEdicion" showDetail="true" autoUpdate="true" globalOnly="true" severity="info, warn, error" />
+                    <p:messages id="msgPopupEdicion" showDetail="true" globalOnly="true" severity="info, warn, error">
+                    	<p:autoUpdate />
+                    </p:messages>
                     <h:form>
                         <p:panelGrid columns="2" style="width: 100%;" styleClass="separartor_10 separartor_bajo_10">
                             <h:outputText value="${msg['es.gossan.gosbilling.listado.operaciones.list.field.concepto']}"  styleClass="campo_obligatorio" />
@@ -173,7 +175,9 @@
             </f:subview>
 
             <f:subview id="messagesError" rendered="#{operacionesCajaBean.error}">
-                <p:messages autoUpdate="true" showDetail="true" />
+                <p:messages showDetail="true">
+                	<p:autoUpdate />
+                </p:messages>
             </f:subview>
         </div>
 

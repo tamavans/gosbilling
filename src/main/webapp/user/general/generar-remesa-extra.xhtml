@@ -14,9 +14,10 @@
 			<h1>${msg['es.gossan.gosbilling.proc.sistema.generar.csb.n19.extra.title']}</h1>
 			<p:messages id="messageGenerarCSBExtra"
 			            showDetail="true"
-			            autoUpdate="true"
 			            globalOnly="true"
-			            severity="info, warn, error"/>
+			            severity="info, warn, error">
+				<p:autoUpdate />
+			</p:messages>
 			<h:panelGroup layout="block"
 			              id="generarCSBExtraDialog">
 				<h:form id="contenedorRemesaExtra"

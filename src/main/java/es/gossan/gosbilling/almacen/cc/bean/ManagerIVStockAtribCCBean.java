@@ -19,7 +19,7 @@ import javax.faces.event.ValueChangeEvent;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.primefaces.event.FileUploadEvent;
-import org.primefaces.model.UploadedFile;
+import org.primefaces.model.file.UploadedFile;
 
 import es.gossan.core.bean.BasicBean;
 import es.gossan.core.business.exception.BusinessException;
@@ -143,8 +143,8 @@ public class ManagerIVStockAtribCCBean extends BasicBean {
         if (listOrig != null && !listOrig.isEmpty()) {
             for (EquipoStock item : listOrig) {
                 for (AtributoStock att : item.getAtributo()) {
-                    result.add(new IVStocksAtributosCCDTO(item.getCodSeq(), dto.getAlmacen().getId(), dto.getArticulo().getId(),
-                            att.getCodAtributo(), att.getNombreAtributo(), item.getCodAbonado()));
+                    result.add(new IVStocksAtributosCCDTO(item.getCodSeq(), dto.getAlmacen().getId(), dto.getArticulo().getId(), att.getCodAtributo(),
+                            att.getNombreAtributo(), item.getCodAbonado()));
                 }
             }
         }
@@ -152,8 +152,8 @@ public class ManagerIVStockAtribCCBean extends BasicBean {
         if (listDel != null && !listDel.isEmpty()) {
             for (EquipoStock item : listDel) {
                 for (AtributoStock att : item.getAtributo()) {
-                    result.add(new IVStocksAtributosCCDTO(item.getCodSeq(), dto.getAlmacen().getId(), dto.getArticulo().getId(),
-                            att.getCodAtributo(), att.getNombreAtributo(), item.getCodAbonado(), true));
+                    result.add(new IVStocksAtributosCCDTO(item.getCodSeq(), dto.getAlmacen().getId(), dto.getArticulo().getId(), att.getCodAtributo(),
+                            att.getNombreAtributo(), item.getCodAbonado(), true));
                 }
             }
         }
@@ -176,8 +176,8 @@ public class ManagerIVStockAtribCCBean extends BasicBean {
                     ele.setAtributo(new ArrayList<AtributoStock>());
                     ele.setCodAbonado(item.getCodAbonado());
                     if (!StringUtils.isBlank(item.getTxtTerminal())) {
-                        ele.setTxtTerminal(item.getTxtTerminal()
-                                + (item.getCliente() != null ? " [CLI: " + String.valueOf(item.getCliente()) + "]" : ""));
+                        ele.setTxtTerminal(
+                                item.getTxtTerminal() + (item.getCliente() != null ? " [CLI: " + String.valueOf(item.getCliente()) + "]" : ""));
                     }
                     ele.setCodSeq(item.getCodSeq());
                 } else {
@@ -282,7 +282,7 @@ public class ManagerIVStockAtribCCBean extends BasicBean {
         UploadedFile file = event.getFile();
         if (file != null && file.getSize() > 0) {
             try {
-                BufferedReader bfr = new BufferedReader(new InputStreamReader(file.getInputstream(), "UTF-8"));
+                BufferedReader bfr = new BufferedReader(new InputStreamReader(file.getInputStream(), "UTF-8"));
                 String linea = null;
                 String[] contenido = null;
                 int maxcol = 0, maxrow = 0, temp = 0;

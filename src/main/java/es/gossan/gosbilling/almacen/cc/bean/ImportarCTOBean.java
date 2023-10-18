@@ -13,7 +13,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.primefaces.event.FileUploadEvent;
 import org.primefaces.model.StreamedContent;
-import org.primefaces.model.UploadedFile;
+import org.primefaces.model.file.UploadedFile;
 
 import es.gossan.core.bean.BasicBean;
 import es.gossan.core.business.exception.BusinessException;
@@ -77,7 +77,7 @@ public class ImportarCTOBean extends BasicBean {
             BufferedReader reader = null;
             ImportarCTODTO dto = null;
             try {
-                reader = new BufferedReader(new InputStreamReader(importFile.getInputstream(), "UTF-8"));
+                reader = new BufferedReader(new InputStreamReader(importFile.getInputStream(), "UTF-8"));
                 int pos = 1;
                 while ((line = reader.readLine()) != null) {
                     try {

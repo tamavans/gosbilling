@@ -6,7 +6,9 @@
 
         <h:outputText value="${msg['es.gossan.gosbilling.gen.impresion.title']}" />
 
-        <p:messages id="mssgImp" showDetail="true" autoUpdate="true" globalOnly="true" severity="info, warn, error" />
+        <p:messages id="mssgImp" showDetail="true" globalOnly="true" severity="info, warn, error">
+        	<p:autoUpdate />
+        </p:messages>
 
         <h:form rendered="#{empty genImpresionBean.items}">
             <p:panelGrid columns="2">

@@ -52,7 +52,9 @@
                     </f:facet>
                 </p:dataTable>
                 
-                <p:messages id="messagesRefinanciar" showDetail="true" autoUpdate="true" />
+                <p:messages id="messagesRefinanciar" showDetail="true">
+                	<p:autoUpdate />
+                </p:messages>
                 
                 <p:panelGrid columns="2" styleClass="separartor_20 tabla_100" id="totalesConcretos">  
                     <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.cambiar.sistema.pago.field.forma.pago']}" styleClass="campo_obligatorio" />

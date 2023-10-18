@@ -14,7 +14,7 @@ import javax.faces.model.SelectItem;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
-import org.primefaces.context.RequestContext;
+import org.primefaces.PrimeFaces;
 import org.springframework.context.annotation.Scope;
 import org.springframework.web.context.ContextLoader;
 
@@ -674,20 +674,20 @@ public class ManagerDireccionCCBean extends BasicBean {
                     notificacionDirecta.guardarDireccion(direccion);
                     notificacionDirecta = null;
                 }
-                RequestContext.getCurrentInstance().addCallbackParam("errorValidacion", false);
+                PrimeFaces.current().ajax().addCallbackParam("errorValidacion", false);
                 cerrar();
             } catch (BusinessException e) {
-                RequestContext.getCurrentInstance().addCallbackParam("errorValidacion", true);
+                PrimeFaces.current().ajax().addCallbackParam("errorValidacion", true);
                 logger.error(e.getMessage(), e);
                 FacesContext.getCurrentInstance().addMessage(null,
                         new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
             } catch (RuleException e) {
-                RequestContext.getCurrentInstance().addCallbackParam("errorValidacion", true);
+                PrimeFaces.current().ajax().addCallbackParam("errorValidacion", true);
                 logger.debug(e.getMessage(), e);
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
             }
         } else {
-            RequestContext.getCurrentInstance().addCallbackParam("errorValidacion", true);
+            PrimeFaces.current().ajax().addCallbackParam("errorValidacion", true);
         }
     }
 

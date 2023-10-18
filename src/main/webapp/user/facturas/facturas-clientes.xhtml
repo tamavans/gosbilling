@@ -441,7 +441,9 @@
                         width="500" 
                         header="${msg['es.gossan.gosbilling.cambiar.abonado.cliente.popup.title']}">
                         <h:form>
-                            <p:messages id="messagesCambiar" showDetail="true" autoUpdate="true" globalOnly="true" severity="info, warn, error" />
+                            <p:messages id="messagesCambiar" showDetail="true" globalOnly="true" severity="info, warn, error">
+                            	<p:autoUpdate />
+                            </p:messages>
                             <h:panelGrid columns="2" columnClasses="ancho_150, ">
                                 <h:outputText value="${msg['es.gossan.gosbilling.cambiar.abonado.cliente.popup.field.cliente']}"  styleClass="campo_obligatorio"  />
                                 <p:autoComplete value="#{cambiarClienteFacturaBean.selected}"

@@ -5,7 +5,9 @@
         widgetVar="popupPagoManualDlg" modal="true" 
         height="400" width="450" visible="#{gestionCobrosBean.popupPagoManual}" draggable="false" resizable="false">
         
-        <p:messages id="messagesPagoManual" showDetail="true" autoUpdate="true" />
+        <p:messages id="messagesPagoManual" showDetail="true">
+        	<p:autoUpdate />
+        </p:messages>
         
         <h:form>
             <p:panelGrid columns="2" styleClass="separartor_20" style="width: 100%">
@@ -99,7 +101,7 @@
                 <h:panelGrid columns="3" styleClass="separartor_10">
                     <p:button   value="${msg['es.gossan.gosbilling.bi.factura.cliente.acciones.mostrar.factura']}" 
                                 icon="ui-icon-note"
-                                href="/user/facturas/descarga-factura.xhtml?id=#{gestionCobrosBean.dtoCO.numfactinterno}&amp;name=#{gestionCobrosBean.dtoCO.numFact}.pdf" 
+                                href="#{request.contextPath}/user/facturas/descarga-factura.xhtml?id=#{gestionCobrosBean.dtoCO.numfactinterno}&amp;name=#{gestionCobrosBean.dtoCO.numFact}.pdf" 
                                 target="_blank">
                     </p:button>
                 </h:panelGrid>

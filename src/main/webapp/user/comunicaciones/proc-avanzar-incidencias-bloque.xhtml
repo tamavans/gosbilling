@@ -13,7 +13,9 @@
             draggable="false" resizable="false" closable="false">
             
         <h:form id="fpaibloque">
-            <p:messages id="messagesNotif" showDetail="true"  showSummary="false" autoUpdate="true" severity="info, warn, error" />
+            <p:messages id="messagesNotif" showDetail="true"  showSummary="false" severity="info, warn, error">
+            	<p:autoUpdate />
+            </p:messages>
             <p:panelGrid columns="2" rendered="#{not procesoAvanazarIncidencia.resultado}">
                 <h:outputText value="${msg['es.gossan.gosbilling.comunicaciones.procesos.avanzar.incidencia.field.trabajo.actual']}" />
                 <p:selectOneMenu value="#{procesoAvanazarIncidencia.dto.codTrabajoActual}" 

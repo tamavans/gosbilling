@@ -14,7 +14,7 @@ import javax.faces.model.SelectItem;
 
 import org.apache.commons.lang.StringUtils;
 import org.apache.log4j.Logger;
-import org.primefaces.context.RequestContext;
+import org.primefaces.PrimeFaces;
 import org.primefaces.event.CloseEvent;
 import org.springframework.context.annotation.Scope;
 
@@ -107,13 +107,11 @@ public class IVArticulosSearchComponent extends BasicBean {
         if (selected != null) {
             this.notificarListeners();
             visible = false;
-            RequestContext.getCurrentInstance().addCallbackParam("errorValidacion", false);
+            PrimeFaces.current().ajax().addCallbackParam("errorValidacion", false);
         } else {
-            RequestContext.getCurrentInstance().addCallbackParam("errorValidacion", true);
-            FacesContext.getCurrentInstance().addMessage(
-                    null,
-                    new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                            .getMessage(FinalKeyPropertiesEnum.MESSAGE_FAIL_SELECT)));
+            PrimeFaces.current().ajax().addCallbackParam("errorValidacion", true);
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_FAIL_SELECT)));
         }
     }
 

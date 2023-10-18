@@ -65,7 +65,7 @@
                                     style="margin-left: 5px;" 
                                     disabled="#{empty misCajasBean.selected }" />
                                     
-                    <p:button target="_blank" href="#{misCajasBean.urlInforme}" disabled="#{empty misCajasBean.selected  or empty misCajasBean.urlInforme}"
+                    <p:button target="_blank" href="#{request.contextPath}#{misCajasBean.urlInforme}" disabled="#{empty misCajasBean.selected or empty misCajasBean.urlInforme}"
                                 style="margin-left: 5px;" 
                                 icon="ui-icon-print"
                                 rendered="#{sec:areAnyGranted('GENERAR_INFORME')}"
