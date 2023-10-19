@@ -215,7 +215,8 @@
 								                style="max-width: 400px"
 								                widgetVar="obsClientePanel"
 								                dismissable="false"
-								                showCloseIcon="true">
+								                showCloseIcon="true"
+								                rendered="#{not empty cc.attrs.bean.txtObservaciones or not empty cc.attrs.bean.txtObsFactura}">
 									<h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.odatos.observaciones']}: "
 									              styleClass="resaltar"
 									              rendered="#{not empty cc.attrs.bean.txtObservaciones}"/>
