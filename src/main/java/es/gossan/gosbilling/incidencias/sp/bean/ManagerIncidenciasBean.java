@@ -1402,6 +1402,26 @@ public class ManagerIncidenciasBean extends BasicBean {
         fileDownload = gestionDocumentalCCBusiness.getFile((GestionDocumentalCCDTO) e.getComponent().getAttributes().get("dto"));
     }
 
+    public boolean renderedEditComponents() {
+        if (soloLectura) {
+            return false;
+        }
+
+        if (alta) {
+            return GosPermisosEnum.areAnyGranted(GosPermisosEnum.ALTA_INCIDENCIAS);
+        } else {
+            if (GosPermisosEnum.areAnyGranted(GosPermisosEnum.EDITAR_INCIDENCIAS)) {
+                if (bloqueado) {
+                    return GosPermisosEnum.areAllGranted(GosPermisosEnum.EDITAR_EN_BLOQUEO);
+                } else {
+                    return true;
+                }
+            } else {
+                return false;
+            }
+        }
+    }
+
     public StreamedContent getFileDownload() {
         return fileDownload;
     }

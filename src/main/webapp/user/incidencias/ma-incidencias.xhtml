@@ -1,991 +1,965 @@
-<ui:composition template="../../layout/template-view.xhtml" xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets"
-    xmlns:f="http://java.sun.com/jsf/core" xmlns:h="http://java.sun.com/jsf/html" 
-    xmlns:p="http://primefaces.org/ui"
-    xmlns:c="http://java.sun.com/jsp/jstl/core"
-    xmlns:sec="http://www.springframework.org/security/tags" 
-    xmlns:gos="http://java.sun.com/jsf/composite/components/clientes"
-    xmlns:alarma="http://java.sun.com/jsf/composite/components/alarma">
-
-    <!-- Contenido principal -->
-    <ui:define name="centro">
-        <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
-        
-        <f:subview id="viewAMIncidenciasRaiz" rendered="#{not empty managerIncidenciasBean.dto}">
-            <div class="contenido_principal" style="min-height: 750px">
-            
-                <h2>
-                    <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.alta.title']}" rendered="#{empty managerIncidenciasBean.dto.incidencia.id}" />
-                    <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.modificacion.title']}" rendered="#{not empty managerIncidenciasBean.dto.incidencia.id}" />
-                </h2>
-                <h:form id="formIncidencia">
-                    <p:panelGrid columns="2" style="width: 100%" columnClasses="ancho_200, ">  
-    
-                        <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.num']}" />
-                        <h:panelGrid columns="1" styleClass="noBorder">
-                            <h:outputText value="#{managerIncidenciasBean.dto.incidencia.id}" />
-                        </h:panelGrid>
-                      
-                        <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.fecha.creacion']}" />
-                        <h:panelGrid columns="1" styleClass="noBorder">
-                            <h:outputText value="#{managerIncidenciasBean.update}">
-                                   <f:convertDateTime pattern="dd/MM/yyyy HH:mm:ss" />
-                            </h:outputText>
-                        </h:panelGrid>
-                        
-                        <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.usuario.crea']}" />
-                        <h:panelGrid columns="1" styleClass="noBorder">
-                            <h:outputText value="#{managerIncidenciasBean.usuario}" />
-                        </h:panelGrid>
-                      
-                        
-                        <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.usuario.modif']}" />
-                        <h:panelGrid columns="1" styleClass="noBorder">
-                            <h:outputText value="#{managerIncidenciasBean.dto.usuario}" />
-                        </h:panelGrid>
-                      
-                      
-                        <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.fecha.modificacion']}" />
-                        <h:panelGrid columns="2" styleClass="noBorder">
-                            <h:outputText value="#{managerIncidenciasBean.lastdate}">
-                                   <f:convertDateTime pattern="dd/MM/yyyy" />
-                            </h:outputText> 
-                            <p:commandButton icon="ui-icon-plusthick" onclick="PF('historicoDialog').show()" value="${msg['es.gossan.gosbilling.sp.incidencias.action.historico']}" />
-                        </h:panelGrid>
-                        
-                        <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.cliente']}" />
-                        <h:panelGrid columns="1" styleClass="noBorder">
-                            <h:outputText id="textCliente" value="#{managerIncidenciasBean.cliente.id} - #{managerIncidenciasBean.cliente.txtNombre} #{managerIncidenciasBean.cliente.txtApellido} #{managerIncidenciasBean.cliente.txtLastApellido} " />
-                            <p:overlayPanel for="textCliente" showEffect="blind" hideEffect="explode" showEvent="mouseover" hideEvent="mousedown"
-                                            dismissable="false" showCloseIcon="true">
-                                <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.cliente.datos_de_contacto']}: " styleClass="resaltar"/>
-                                <hr />
-                                <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.cliente.datos_de_contacto.telef']}: " />
-                                <h:outputText value="#{managerIncidenciasBean.cliente.txtNumtelf1} #{managerIncidenciasBean.cliente.txtNumtelf2} "/>
-                                <br />
-                                <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.cliente.datos_de_contacto.fax']}: " />
-                                <h:outputText value="#{managerIncidenciasBean.cliente.txtNumfax} "/>
-                                <br />
-                                <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.cliente.datos_de_contacto.mail']}: " />
-                                <h:outputText value="#{managerIncidenciasBean.cliente.txtEmail} "/>
-                                <br />
-                            </p:overlayPanel>
-                        </h:panelGrid>
-                        
-                        <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.direccion']}" />
-                        <h:panelGrid columns="1" styleClass="noBorder">
-                            <h:panelGroup>
-                            <pre>
-                                <h:outputText value="#{managerIncidenciasBean.abonado.direccion}">
-                                    <f:converter converterId="es.gossan.converter.DireccionCC"/>
-                                </h:outputText>
-                            </pre>
-                            </h:panelGroup>
-                        </h:panelGrid>
-                        
-                        <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.abonado']}" />
-                        <h:panelGrid columns="2" styleClass="noBorder"> 
-                            <p:selectOneMenu value="#{managerIncidenciasBean.dto.incidencia.abonado.id}"  styleClass="width_combo_force" valueChangeListener="#{managerIncidenciasBean.actualizarAbonado}"
-                                rendered="#{ 
-                                    (( sec:areAnyGranted('ALTA_INCIDENCIAS') and managerIncidenciasBean.alta ) or sec:areAnyGranted('EDITAR_INCIDENCIAS') ) 
-                                    and (not managerIncidenciasBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') )
-                                    and not managerIncidenciasBean.soloLectura }">
-                                <p:ajax update=":viewAMIncidenciasRaiz:formIncidencia:btnDialogAb, :viewAMIncidenciasRaiz:popupIncidencias:abonadoData"  execute="@this"/>
-                                <f:selectItem  itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue=""/>
-                                <!-- 
-                                <f:selectItems value="#{managerIncidenciasBean.abonados}" var="item" itemLabel="#{item.txtTerminal}" itemValue="#{item.id}" />
-                                -->  
-                                <c:forEach var="item" items="#{managerIncidenciasBean.abonados}">
-                                    <c:if test="#{not empty item.fecBaja}">
-                                        <f:selectItem  itemLabel="#{msg['es.gossan.gosbilling.sp.incidencias.field.combo.baja']} - #{item.txtTerminal}" itemValue="#{item.id}" />
-                                    </c:if>
-                                    <c:if test="#{empty item.fecBaja}">
-                                        <f:selectItem  itemLabel="#{item.txtTerminal}" itemValue="#{item.id}" />
-                                    </c:if>
-                                </c:forEach> 
-                            </p:selectOneMenu>
-                            
-                            <!-- 
-                            <p:selectOneMenu id="advanced" value="#{selectOneMenuView.theme}" converter="themeConverter" panelStyle="width:180px"
-                                             effect="fade" var="t" style="width:160px" filter="true" filterMatchMode="startsWith">
-                                <f:selectItems value="#{selectOneMenuView.themes}" var="theme" itemLabel="#{theme.displayName}" itemValue="#{theme}" />
-                     
-                                <p:column style="width:10%">
-                                    <h:outputText styleClass="ui-theme ui-theme-#{t.name}" />
-                                </p:column>
-                     
-                                <p:column>
-                                    <h:outputText value="#{t.displayName}" />
-                                </p:column>
-                            </p:selectOneMenu>
-                             -->
-                            
-                            <h:outputText value="#{managerIncidenciasBean.abonado.txtTerminal}" 
-                                rendered="#{
-                                    ( not sec:areAnyGranted('ALTA_INCIDENCIAS,EDITAR_INCIDENCIAS') )
-                                     or ( sec:areAnyGranted('ALTA_INCIDENCIAS') and not  sec:areAnyGranted('EDITAR_INCIDENCIAS') and not managerIncidenciasBean.alta )
-                                     or ( managerIncidenciasBean.bloqueado and not sec:areAllGranted('EDITAR_EN_BLOQUEO') )
-                                     or  managerIncidenciasBean.soloLectura}"/>
-                            <h:panelGroup  id="btnDialogAb" layout="block">
-                                <p:commandButton icon="ui-icon-plusthick" onclick="PF('abDialog').show()" 
-                                                rendered="#{not empty managerIncidenciasBean.dto.incidencia.abonado.id}" />
-                            </h:panelGroup>
-                        </h:panelGrid>
-                        
-                        <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.factura']}" rendered="#{managerIncidenciasBean.factura != null}" />
-                        <h:panelGrid columns="1" styleClass="noBorder" rendered="#{managerIncidenciasBean.factura != null}" >
-                            <h:outputText value="#{managerIncidenciasBean.factura.numFactura}" />
-                        </h:panelGrid>
-                        
-                        <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.razon.incidencia']}"  styleClass="campo_obligatorio" />
-                        <h:panelGrid columns="3" styleClass="noBorder"> 
-                            <p:selectOneMenu value="#{managerIncidenciasBean.dto.tipo.id}"  styleClass="width_combo_force" 
-                                widgetVar="comboRazonIncidencia"
-                                rendered="#{ (( sec:areAnyGranted('ALTA_INCIDENCIAS') and managerIncidenciasBean.alta ) 
-                                                or sec:areAnyGranted('EDITAR_INCIDENCIAS'))
-                                             and ( not managerIncidenciasBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) 
-                                             and not  managerIncidenciasBean.soloLectura}">
-                                <p:ajax update=":viewAMIncidenciasRaiz:formIncidencia:idListAtrib,fResultado,fTrabajo" listener="#{managerIncidenciasBean.handleRazonIncidencia()}" />
-                                <f:selectItems value="#{managerIncidenciasBean.tipos}" var="item" itemLabel="#{item.name}" itemValue="#{item.id}" />  
-                            </p:selectOneMenu>
-                            <h:panelGroup layout="block"
-                                        rendered="#{
-                                    (( not sec:areAnyGranted('ALTA_INCIDENCIAS,EDITAR_INCIDENCIAS') ) or ( sec:areAnyGranted('ALTA_INCIDENCIAS') and not  sec:areAnyGranted('EDITAR_INCIDENCIAS') and not managerIncidenciasBean.alta ))
-                                    or ( managerIncidenciasBean.bloqueado and not sec:areAllGranted('EDITAR_EN_BLOQUEO') ) 
-                                    or  managerIncidenciasBean.soloLectura} ">
-                            
-                            <ui:repeat var="ele" value="#{managerIncidenciasBean.tipos}">
-                                <h:outputText value="#{ele.name}"  rendered="#{ele.id == managerIncidenciasBean.dto.tipo.id}"/>
-                            </ui:repeat>
-                            </h:panelGroup>
-                            
-                            <p:commandButton icon="ui-icon-lightbulb" oncomplete="PF('incidenciaDialog').show(); PF('btnRazonComment').disable(); PF('comboRazonIncidencia').disable()" widgetVar="btnRazonComment">
-                                <f:ajax render=":viewAMIncidenciasRaiz:popupIncidencias:tipoIncidenciaData" execute="@this"/>
-                            </p:commandButton>
-                            
-                             <h:panelGroup layout="block" >
-                                <p:ajaxStatus style="width:16px;height:16px;  margin-right: 5px" id="ajaxStatusPanel">
-                                    <f:facet name="start">
-                                        <h:graphicImage value="/img/ajax-loader.gif" />
-                                    </f:facet>
-                                            
-                                    <f:facet name="complete">
-                                        <h:outputText value="" />
-                                    </f:facet>
-                                </p:ajaxStatus>
-                            </h:panelGroup>
-                        </h:panelGrid>
-                         
-                        <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.tipo.trabajo']}"  styleClass="campo_obligatorio" />
-                        <h:panelGrid columns="1" styleClass="noBorder" id="fTrabajo">
-                            <p:selectOneMenu value="#{managerIncidenciasBean.dto.trabajo.id}"  styleClass="width_combo_force"
-                                rendered="#{ 
-                                 ( ( sec:areAnyGranted('ALTA_INCIDENCIAS') and managerIncidenciasBean.alta ) 
-                                        or sec:areAnyGranted('EDITAR_INCIDENCIAS')
-                                 ) and ( not managerIncidenciasBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) 
-                                 and not managerIncidenciasBean.soloLectura}">
-                                <f:selectItems value="#{managerIncidenciasBean.trabajos}" var="item" itemLabel="#{item.name}" itemValue="#{item.id}" />  
-                            </p:selectOneMenu>
-                            <h:outputText value="#{managerIncidenciasBean.dto.trabajo.name}"
-                                    rendered="#{
-                                        ( not sec:areAnyGranted('ALTA_INCIDENCIAS,EDITAR_INCIDENCIAS') ) 
-                                        or ( sec:areAnyGranted('ALTA_INCIDENCIAS') and not  sec:areAnyGranted('EDITAR_INCIDENCIAS') and not managerIncidenciasBean.alta )
-                                        or ( managerIncidenciasBean.bloqueado and not sec:areAllGranted('EDITAR_EN_BLOQUEO') )
-                                        or  managerIncidenciasBean.soloLectura}" />
-                        </h:panelGrid>
-                        
-                        <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.descripcion']}" />
-                        <h:panelGrid columns="1" styleClass="noBorder">
-                            <p:inputTextarea value="#{managerIncidenciasBean.dto.txtDescripcion}"  maxlength="4000"  autoResize="false" styleClass="ancho_720"
-                                            readonly="#{
-                                                ( not sec:areAnyGranted('ALTA_INCIDENCIAS,EDITAR_INCIDENCIAS') ) 
-                                                or ( sec:areAnyGranted('ALTA_INCIDENCIAS') and not  sec:areAnyGranted('EDITAR_INCIDENCIAS') and not managerIncidenciasBean.alta )
-                                                or ( managerIncidenciasBean.bloqueado and not sec:areAllGranted('EDITAR_EN_BLOQUEO') )
-                                                or  managerIncidenciasBean.soloLectura}"/>  
-                        </h:panelGrid>
-                        
-                        <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.accion_correctiva']}"  styleClass="#{managerIncidenciasBean.accionCorrectivaStyle}" />
-                        <h:panelGrid columns="1" styleClass="noBorder">
-                            <p:inputTextarea value="#{managerIncidenciasBean.dto.txtAccion}"  maxlength="4000"  autoResize="false" styleClass="ancho_720"
-                                            readonly="#{
-                                                ( not sec:areAnyGranted('ALTA_INCIDENCIAS,EDITAR_INCIDENCIAS') ) 
-                                                or ( sec:areAnyGranted('ALTA_INCIDENCIAS') and not  sec:areAnyGranted('EDITAR_INCIDENCIAS') and not managerIncidenciasBean.alta )
-                                                or ( managerIncidenciasBean.bloqueado and not sec:areAllGranted('EDITAR_EN_BLOQUEO') )
-                                                or  managerIncidenciasBean.soloLectura}"/>
-                        </h:panelGrid>
-                        
-                        <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.prioridad']}"  styleClass="campo_obligatorio" />
-                        <h:panelGrid columns="1" styleClass="noBorder">
-                            <p:selectOneMenu value="#{managerIncidenciasBean.dto.prioridad.id}"  styleClass="width_combo_force"
-                                rendered="#{ (( sec:areAnyGranted('ALTA_INCIDENCIAS') and managerIncidenciasBean.alta ) or sec:areAnyGranted('EDITAR_INCIDENCIAS'))
-                                            and ( not managerIncidenciasBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) 
-                                            and not managerIncidenciasBean.soloLectura}">
-                                <f:selectItems value="#{managerIncidenciasBean.prioridades}" var="item" itemLabel="#{item.label}" itemValue="#{item.value}" />  
-                            </p:selectOneMenu>
-                            <h:outputText value="#{managerIncidenciasBean.dto.prioridad.name}"
-                                    rendered="#{( not sec:areAnyGranted('ALTA_INCIDENCIAS,EDITAR_INCIDENCIAS') ) 
-                                                or ( sec:areAnyGranted('ALTA_INCIDENCIAS') and not  sec:areAnyGranted('EDITAR_INCIDENCIAS') and not managerIncidenciasBean.alta )
-                                                or ( managerIncidenciasBean.bloqueado and not sec:areAllGranted('EDITAR_EN_BLOQUEO') )
-                                                or  managerIncidenciasBean.soloLectura}" />
-                        </h:panelGrid>
-                        
-                        <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.estado']}"  styleClass="campo_obligatorio"  />
-                        <h:panelGrid columns="1" styleClass="noBorder">
-                            <p:selectOneMenu value="#{managerIncidenciasBean.dto.estado.id}"  styleClass="width_combo_force"
-                                rendered="#{ 
-                                    (  ( sec:areAnyGranted('ALTA_INCIDENCIAS') and managerIncidenciasBean.alta ) 
-                                        or sec:areAnyGranted('EDITAR_INCIDENCIAS') 
-                                    ) and ( not managerIncidenciasBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') )
-                                    and not managerIncidenciasBean.soloLectura}">
-                                <f:selectItems value="#{managerIncidenciasBean.estados}" var="item" itemLabel="#{item.label}" itemValue="#{item.value}" />  
-                            </p:selectOneMenu>
-                            <h:outputText value="#{managerIncidenciasBean.dto.estado.name}"
-                                    rendered="#{
-                                            ( not sec:areAnyGranted('ALTA_INCIDENCIAS,EDITAR_INCIDENCIAS') ) 
-                                            or ( sec:areAnyGranted('ALTA_INCIDENCIAS') and not  sec:areAnyGranted('EDITAR_INCIDENCIAS') and not managerIncidenciasBean.alta )
-                                            or ( managerIncidenciasBean.bloqueado and not sec:areAllGranted('EDITAR_EN_BLOQUEO') )
-                                            or  managerIncidenciasBean.soloLectura}" />
-                        </h:panelGrid>
-                      
-                        <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.resultado']}" />
-                        <h:panelGrid columns="1" styleClass="noBorder" id="fResultado">
-                            <p:selectOneMenu value="#{managerIncidenciasBean.dto.resultadoFinal.id}"  styleClass="width_combo_force"
-                                rendered="#{ 
-                                    (( sec:areAnyGranted('ALTA_INCIDENCIAS') and managerIncidenciasBean.alta ) or sec:areAnyGranted('EDITAR_INCIDENCIAS'))
-                                    and ( not managerIncidenciasBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) 
-                                    and not managerIncidenciasBean.soloLectura}">
-                                <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
-                                <f:selectItems value="#{managerIncidenciasBean.resultados}" var="item" itemLabel="#{item.name}" itemValue="#{item.id}" />  
-                            </p:selectOneMenu>
-                            
-                            <h:panelGroup layout="block"
-                                rendered="#{( not sec:areAnyGranted('ALTA_INCIDENCIAS,EDITAR_INCIDENCIAS') ) 
-                                                    or ( sec:areAnyGranted('ALTA_INCIDENCIAS') and not  sec:areAnyGranted('EDITAR_INCIDENCIAS') and not managerIncidenciasBean.alta )
-                                                    or ( managerIncidenciasBean.bloqueado and not sec:areAllGranted('EDITAR_EN_BLOQUEO') )
-                                                    or  managerIncidenciasBean.soloLectura
-                                          }" >
-                                <ui:repeat var="ele" value="#{managerIncidenciasBean.resultados}">
-                                    <h:outputText value="#{ele.name}" rendered="#{managerIncidenciasBean.dto.resultadoFinal.id == ele.id}"/>
-                                </ui:repeat>
-                            </h:panelGroup>
-                        </h:panelGrid>
-                        
-                        <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.asignacion']}" />
-                        <h:panelGroup style="width: 730px; margin: 0px 10px; display: block;" id="divAsignaciones">
-                                                      
-                            <p:dataTable var="item" value="#{managerIncidenciasBean.asignaciones}"
-                                        emptyMessage="${msg['es.gossan.core.generic.search.sinDatos']}"
-                                         selection="#{managerIncidenciasBean.asigSelected}" rowKey="#{item.id}" style="width: 100%"
-                                         rendered="#{not managerIncidenciasBean.asigModeSelect}">  
-                                
-                                <p:column selectionMode="multiple" width="18"  
-                                       rendered="#{ 
-                                    (( sec:areAnyGranted('ALTA_INCIDENCIAS') and managerIncidenciasBean.alta ) or sec:areAnyGranted('EDITAR_INCIDENCIAS'))
-                                    and ( not managerIncidenciasBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) 
-                                    and not managerIncidenciasBean.soloLectura}"/>  
-                          
-                                <p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.asignaciones.tecnicos']}">
-                                    #{item.name}  
-                                </p:column>  
-                          
-                                <p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.asignaciones.mail']}">  
-                                    <center>#{item.email}</center>  
-                                </p:column>  
-                            </p:dataTable> 
-                            
-                            
-                            
-                            <p:selectCheckboxMenu id="multipleAsignaciones" value="#{managerIncidenciasBean.tecnicosSelected}" 
-                                                multiple="true" label="${msg['es.gossan.core.generic.select.one']}" 
-                                                   filter="true" filterMatchMode="startsWith" updateLabel="true"
-                                                   rendered="#{managerIncidenciasBean.asigModeSelect}">
-                                 <f:selectItems value="#{managerIncidenciasBean.asignaciones}" var="ele" itemLabel="#{ele.name}" itemValue="#{ele.id}" />
-                            </p:selectCheckboxMenu>
-                        </h:panelGroup>
-                        
-                        <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.cita']}" />
-                        <h:panelGroup  id="fpanelcita" layout="block">
-                            <h:panelGrid columns="3" id="gridInputCalendar"  rendered="#{not asignarCita.mostrar}">
-                                <p:calendar locale="#{localeManager.language}" value="#{managerIncidenciasBean.dto.fecCita}"
-                                            label="${msg['es.gossan.gosbilling.sp.incidencias.field.cita']}" 
-                                            showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100" 
-                                            rendered="#{ ( ( sec:areAnyGranted('ALTA_INCIDENCIAS') and managerIncidenciasBean.alta ) or sec:areAnyGranted('EDITAR_INCIDENCIAS') )
-                                                        and ( not managerIncidenciasBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') )
-                                                        and not  managerIncidenciasBean.soloLectura}" navigator="true"/>
-                                <h:outputText value="#{managerIncidenciasBean.dto.fecCita}"
-                                            rendered="#{( not sec:areAnyGranted('ALTA_INCIDENCIAS,EDITAR_INCIDENCIAS') ) 
-                                                            or ( sec:areAnyGranted('ALTA_INCIDENCIAS') and not  sec:areAnyGranted('EDITAR_INCIDENCIAS') and not managerIncidenciasBean.alta )
-                                                            or ( managerIncidenciasBean.bloqueado and not sec:areAllGranted('EDITAR_EN_BLOQUEO') )
-                                                            or  managerIncidenciasBean.soloLectura}">
-                                    <f:convertDateTime pattern="dd/MM/yyyy"/>
-                                </h:outputText>
-    
-                                <p:inputMask  value="#{managerIncidenciasBean.dto.horaCita}" mask="99:99:99"
-                                       readonly="#{( not sec:areAnyGranted('ALTA_INCIDENCIAS,EDITAR_INCIDENCIAS') ) 
-                                            or ( sec:areAnyGranted('ALTA_INCIDENCIAS') and not  sec:areAnyGranted('EDITAR_INCIDENCIAS') and not managerIncidenciasBean.alta )
-                                            or ( managerIncidenciasBean.bloqueado and not sec:areAllGranted('EDITAR_EN_BLOQUEO') )
-                                            or  managerIncidenciasBean.soloLectura}"/>
-                                            
-                                <p:commandButton icon="ui-icon-plusthick" actionListener="#{managerIncidenciasBean.abrirCalendarioCitas}" 
-                                                process="fpanelcita, divAsignaciones"
-                                                update=":viewAMIncidenciasRaiz:formIncidencia:fpanelcita"
-                                                rendered="#{ (( sec:areAnyGranted('ALTA_INCIDENCIAS') and managerIncidenciasBean.alta ) or sec:areAnyGranted('EDITAR_INCIDENCIAS'))
-                                                            and ( not managerIncidenciasBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) 
-                                                            and not  managerIncidenciasBean.soloLectura}" />
-                            </h:panelGrid>
-                            
-                            <h:panelGroup layout="block" id="fpanelcitaSched"   styleClass="divCalendario" rendered="#{asignarCita.mostrar}">
-                                <p:schedule rightHeaderTemplate="prev,next" view="agendaWeek"  
-                                            value="#{asignarCita.lazyEventModel}"  
-                                            widgetVar="myschedule" 
-                                            locale="#{localeManager.language}" 
-                                            timeZone="#{localeManager.timeZone}" 
-                                            axisFormat="HH:mm" 
-                                            leftHeaderTemplate="today" 
-                                            allDaySlot="true" 
-                                            scrollTime="06:00:00">
-                                    <p:ajax event="dateSelect" listener="#{asignarCita.onDateSelect}" 
-                                            update=":viewAMIncidenciasRaiz:formIncidencia:fpanelcita" /> 
-                                </p:schedule>  
-                                <!-- 
-                               onsuccess="$('.divCalendario')[0].style='display:true'; PF('myschedule').update(); "
-                               -->
-                            </h:panelGroup>
-                           
-                        </h:panelGroup>
-                         
-                         
-                        
-                        <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.reparacion']}" />
-                        <h:panelGrid columns="6" styleClass="noBorder">
-                            <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.inicio']}:" />
-                            <p:inputText value="#{managerIncidenciasBean.dto.txtInicioCita}" maxlength="30" label="${msg['es.gossan.gosbilling.sp.incidencias.field.inicio']}"
-                                    rendered="#{ ( ( sec:areAnyGranted('ALTA_INCIDENCIAS') and managerIncidenciasBean.alta ) or sec:areAnyGranted('EDITAR_INCIDENCIAS'))
-                                                and ( not managerIncidenciasBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) 
-                                                and not managerIncidenciasBean.soloLectura}" />
-                            <h:outputText value="#{managerIncidenciasBean.dto.txtInicioCita}" 
-                                 rendered="#{
-                                                ( not sec:areAnyGranted('ALTA_INCIDENCIAS,EDITAR_INCIDENCIAS') ) 
-                                                or ( sec:areAnyGranted('ALTA_INCIDENCIAS') and not  sec:areAnyGranted('EDITAR_INCIDENCIAS') and not managerIncidenciasBean.alta )
-                                                or ( managerIncidenciasBean.bloqueado and not sec:areAllGranted('EDITAR_EN_BLOQUEO') )
-                                                or  managerIncidenciasBean.soloLectura}"/>
-                            
-                            <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.fin']}:" />
-                            <p:inputText value="#{managerIncidenciasBean.dto.txtFinCita}" maxlength="30" label="${msg['es.gossan.gosbilling.sp.incidencias.field.fin']}" 
-                                    rendered="#{ (( sec:areAnyGranted('ALTA_INCIDENCIAS') and managerIncidenciasBean.alta ) or sec:areAnyGranted('EDITAR_INCIDENCIAS'))
-                                                and ( not managerIncidenciasBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) 
-                                                and not managerIncidenciasBean.soloLectura}" />
-                            <h:outputText value="#{managerIncidenciasBean.dto.txtFinCita}" 
-                                 rendered="#{( not sec:areAnyGranted('ALTA_INCIDENCIAS,EDITAR_INCIDENCIAS') ) 
-                                                or ( sec:areAnyGranted('ALTA_INCIDENCIAS') and not  sec:areAnyGranted('EDITAR_INCIDENCIAS') and not managerIncidenciasBean.alta )
-                                                or ( managerIncidenciasBean.bloqueado and not sec:areAllGranted('EDITAR_EN_BLOQUEO') )
-                                                or  managerIncidenciasBean.soloLectura}"/>
-                            
-                            <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.duracion']}:" />
-                            <p:inputText value="#{managerIncidenciasBean.dto.txtDurcita}" maxlength="50" label="${msg['es.gossan.gosbilling.sp.incidencias.field.duracion']}"
-                                rendered="#{ ( ( sec:areAnyGranted('ALTA_INCIDENCIAS') and managerIncidenciasBean.alta ) or sec:areAnyGranted('EDITAR_INCIDENCIAS') )
-                                                and ( not managerIncidenciasBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') )
-                                                and not managerIncidenciasBean.soloLectura}">
-                                <!-- f:validateLongRange minimum="0" maximum="999" / -->
-                            </p:inputText>
-                            <h:outputText value="#{managerIncidenciasBean.dto.txtDurcita}" 
-                                 rendered="#{( not sec:areAnyGranted('ALTA_INCIDENCIAS,EDITAR_INCIDENCIAS') ) 
-                                                or ( sec:areAnyGranted('ALTA_INCIDENCIAS') and not  sec:areAnyGranted('EDITAR_INCIDENCIAS') and not managerIncidenciasBean.alta )
-                                                or ( managerIncidenciasBean.bloqueado and not sec:areAllGranted('EDITAR_EN_BLOQUEO') )
-                                                or  managerIncidenciasBean.soloLectura}"/>
-                            
-                        </h:panelGrid>
-                        
-                        <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.recordatorio']}" />
-                        <h:panelGrid columns="2" styleClass="noBorder" columnClasses="ancho_75,">
-                            <p:commandButton icon="ui-icon-plusthick" 
-                                actionListener="#{managerIncidenciasBean.abrirRecordatorio}"
-                                update=":viewAMIncidenciasRaiz:popupIncidencias:alarma"
-                                rendered="#{ (( sec:areAnyGranted('ALTA_INCIDENCIAS') and managerIncidenciasBean.alta ) or sec:areAnyGranted('EDITAR_INCIDENCIAS'))
-                                            and ( not managerIncidenciasBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) 
-                                            and not managerIncidenciasBean.soloLectura}" />
-                            
-                            <h:panelGroup id="avisoAlerta" layout="block">
-                                <h:panelGroup layout="block" styleClass="ui-messages ui-widget"
-                                    rendered="#{managerIncidenciasBean.editarAlarmaBean.valido}">
-                                    <div class="ui-messages-warn ui-corner-all">
-                                        <span class="ui-messages-warn-icon"></span>
-                                        <ul>
-                                            <li>
-                                                <span class="ui-messages-warn-detail">
-                                                    ${msg['es.gossan.gosbilling.sp.incidencias.recordatorio.aviso']} 
-                                                </span>
-                                            </li>
-                                        </ul>
-                                    </div>
-                                </h:panelGroup>
-                            </h:panelGroup>
-                        </h:panelGrid>
-                        
-                        <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.atributos']}" />
-                        <h:panelGroup layout="block">
-                            <p:panelGrid style="width: 100%;"  id="idListAtrib">
-                                <c:forEach var="atrb" items="#{managerIncidenciasBean.dto.atributos}" varStatus="status">
-                                            <p:row>
-                                                <p:column styleClass="width_max_150">
-                                                    <h:outputText value="#{atrb.atributo.name}" />
-                                                </p:column>
-                                                <p:column>
-                                                    <p:inputText value="#{atrb.txtValor}" maxlength="100" styleClass="width_input_350" 
-                                                                 rendered="#{ (empty atrb.atributo.indTipo or atrb.atributo.indTipo eq 1)  and ( ( sec:areAnyGranted('ALTA_INCIDENCIAS') and managerIncidenciasBean.alta ) or sec:areAnyGranted('EDITAR_INCIDENCIAS'))                                                                             
-                                                                            and ( not managerIncidenciasBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) and not managerIncidenciasBean.soloLectura }" />
-                                                    <p:selectBooleanButton  id="value2" value="#{atrb.bTxtValor}" 
-                                                                            onLabel="${msg['es.gossan.core.generic.si']}" offLabel="${msg['es.gossan.core.generic.no']}" 
-                                                                            onIcon="ui-icon-check" offIcon="ui-icon-close" style="width:60px"
-                                                                            rendered="#{ atrb.atributo.indTipo eq 2 and ( ( sec:areAnyGranted('ALTA_INCIDENCIAS') and managerIncidenciasBean.alta ) or sec:areAnyGranted('EDITAR_INCIDENCIAS'))
-                                                                                        and ( not managerIncidenciasBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) 
-                                                                                         and not managerIncidenciasBean.soloLectura }" />
-                                                    <p:selectOneMenu value="#{atrb.txtValor}" effect="fade"
-                                                        styleClass="width_300_combo_force"
-                                                        rendered="#{ atrb.atributo.indTipo eq 3 and ( ( sec:areAnyGranted('ALTA_INCIDENCIAS') and managerIncidenciasBean.alta ) or sec:areAnyGranted('EDITAR_INCIDENCIAS'))
-                                                                                        and ( not managerIncidenciasBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) 
-                                                                                         and not managerIncidenciasBean.soloLectura }" >
-                                                        <f:selectItems value="#{atrb.atributo.valores}" var="item" itemLabel="#{item.label}" itemValue="#{item.value}" />
-                                                    </p:selectOneMenu>
-                                                    
-                                                    <p:calendar  locale="#{localeManager.language}"  
-                                                                 value="#{atrb.txtValorDate}" showOn="button" pattern="dd/MM/yyyy" styleClass="ancho_180"
-                                                                 rendered="#{ atrb.atributo.indTipo eq 4 and ( ( sec:areAnyGranted('ALTA_INCIDENCIAS') and managerIncidenciasBean.alta ) or sec:areAnyGranted('EDITAR_INCIDENCIAS'))
-                                                                                        and ( not managerIncidenciasBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) 
-                                                                                         and not managerIncidenciasBean.soloLectura }" navigator="true"/>
-                                                             
-                                                    <h:outputText value="#{atrb.txtValor}" 
-                                                                  rendered="#{ ( not sec:areAnyGranted('ALTA_INCIDENCIAS,EDITAR_INCIDENCIAS') ) 
-                                                                                    or ( sec:areAnyGranted('ALTA_INCIDENCIAS') and not  sec:areAnyGranted('EDITAR_INCIDENCIAS') and not managerIncidenciasBean.alta )
-                                                                                    or ( managerIncidenciasBean.bloqueado and not sec:areAllGranted('EDITAR_EN_BLOQUEO') )
-                                                                                    or managerIncidenciasBean.soloLectura }"/>
-                                                </p:column>
-                                            </p:row>
-                                </c:forEach>
-                            </p:panelGrid>
-                                    
-                            <p:commandButton value="${msg['es.gossan.gosbilling.manager.command.anadir']}" actionListener="#{managerIncidenciasBean.abrirAtributos}" 
-                                            icon="ui-icon-plus" styleClass="separartor_10" 
-                                            update=":growl, :viewAMIncidenciasRaiz:popupIncidencias"  
-                                            rendered="#{ (empty atrb.atributo.indTipo or atrb.atributo.indTipo eq 1)  and ( ( sec:areAnyGranted('ALTA_INCIDENCIAS') and managerIncidenciasBean.alta ) or sec:areAnyGranted('EDITAR_INCIDENCIAS'))                                                                             
-                                                                            and ( not managerIncidenciasBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) and not managerIncidenciasBean.soloLectura }" 
-                                             />
-                        </h:panelGroup>
-                        
-                        <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.subincidencia']}" 
-                                      rendered="#{ sec:areAllGranted('SUB_INCIDENCIAS') }"/>
-                        <h:panelGroup layout="block" style="margin-top: 10px; margin-bottom: 10px"
-                                        rendered="#{ sec:areAllGranted('SUB_INCIDENCIAS') }">
-                            <h:panelGrid columns="2" id="comboPlantillas">
-                                <p:selectOneMenu
-                                            id="sOMenuIncidencia" 
-                                            value="#{managerIncidenciasBean.dto.incidencia.codPlantilla}" 
-                                            styleClass="width_400_combo_force"
-                                            rendered="#{not managerIncidenciasBean.bloquearPlantilla
-                                                        and (empty atrb.atributo.indTipo or atrb.atributo.indTipo eq 1)  
-                                                        and ( ( sec:areAnyGranted('ALTA_INCIDENCIAS') and managerIncidenciasBean.alta ) or sec:areAnyGranted('EDITAR_INCIDENCIAS'))                                                                             
-                                                        and ( not managerIncidenciasBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) and not managerIncidenciasBean.soloLectura }">
-                                        <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
-                                        <f:selectItems value="#{managerIncidenciasBean.plantillas}" />
-                                        <p:ajax update="viewAMIncidenciasRaiz:formIncidencia:listSubIncidencias" listener="#{managerIncidenciasBean.manejadorPlantilla}"/>
-                                </p:selectOneMenu>
-                                
-                                <p:selectOneMenu
-                                            value="#{managerIncidenciasBean.dto.incidencia.codPlantilla}" 
-                                            styleClass="width_400_combo_force"
-                                            disabled="true"
-                                            rendered="#{managerIncidenciasBean.bloquearPlantilla
-                                                        and (empty atrb.atributo.indTipo or atrb.atributo.indTipo eq 1)  
-                                                        and ( ( sec:areAnyGranted('ALTA_INCIDENCIAS') and managerIncidenciasBean.alta ) or sec:areAnyGranted('EDITAR_INCIDENCIAS'))                                                                             
-                                                        and ( not managerIncidenciasBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) and not managerIncidenciasBean.soloLectura }">
-                                        <f:selectItems value="#{managerIncidenciasBean.plantillas}" />
-                                </p:selectOneMenu>
-                                
-                                <p:commandButton value="${msg['es.gossan.gosbilling.sp.incidencias.field.btn.desbloquear']}"
-                                                 widgetVar="btnDesblPlantilla"
-                                                 rendered="#{managerIncidenciasBean.bloquearPlantilla}"
-                                                 update=":viewAMIncidenciasRaiz:formIncidencia:comboPlantillas"
-                                                 actionListener="#{managerIncidenciasBean.habilitarPlantillas}" 
-                                                 disabled="#{ not ( (empty atrb.atributo.indTipo or atrb.atributo.indTipo eq 1)  
-                                                                and ( ( sec:areAnyGranted('ALTA_INCIDENCIAS') and managerIncidenciasBean.alta ) 
-                                                                        or sec:areAnyGranted('EDITAR_INCIDENCIAS'))                                                                             
-                                                                and ( not managerIncidenciasBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) 
-                                                                and not managerIncidenciasBean.soloLectura) }" 
-                                             />
-                            </h:panelGrid>
-                                
-                            <p:dataTable
-                                id="listSubIncidencias" 
-                                value="#{managerIncidenciasBean.dto.subIncidencias}" var="item"
-                                emptyMessage="${msg['es.gossan.core.generic.search.sinDatos']}"
-                                style="margin-top: 10px;">
-                               
-                                <p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.field.tipo.trabajo']}"  rendered="#{empty item.codIncidencia}">
-                                    <h:outputText value="#{item.trabajo.name}" />
-                                </p:column>  
-                               
-                                <p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.field.tipo.trabajo']}" rendered="#{not empty item.codIncidencia}">
-                                    <a href="#{request.contextPath}/user/incidencias/ma-incidencias.xhtml?id=#{item.incidencia.id}" target="_blank">
-                                        #{item.trabajo.name}
-                                    </a>
-                                </p:column>  
-                                
-                                <p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.field.prioridad']}">
-                                    <h:outputText value="#{item.prioridad.name}" />
-                                </p:column>
-                                
-                                <p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.field.razon.incidencia']}">
-                                    <h:outputText value="#{item.tipo.name}" />
-                                </p:column>
-                                
-                                <p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.field.asignacion']}"
-                                            rendered="#{ (empty atrb.atributo.indTipo or atrb.atributo.indTipo eq 1)  
-                                                        and ( ( sec:areAnyGranted('ALTA_INCIDENCIAS') and managerIncidenciasBean.alta ) or sec:areAnyGranted('EDITAR_INCIDENCIAS'))                                                                             
-                                                        and ( not managerIncidenciasBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) and not managerIncidenciasBean.soloLectura  }">
-                                    <p:commandButton  
-                                         actionListener="#{managerIncidenciasBean.abrirAsigSubIncidencias}" 
-                                         icon="ui-icon-plus"
-                                         update=":viewAMIncidenciasRaiz:subIncForm">
-                                         <f:attribute value="#{item}" name="ele"/>
-                                    </p:commandButton>
-                                </p:column>
-                                
-                                <p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.field.resultado']}">
-                                    <h:outputText value="#{item.resultadoFinal.name}" />
-                                </p:column>
-                                
-                                <p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.field.estado']}">
-                                    <h:outputText value="#{item.estado.name}" />
-                                </p:column>  
-                                
-                                <p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.field.finalizar']}" 
-                                            rendered="#{ (empty atrb.atributo.indTipo or atrb.atributo.indTipo eq 1)  
-                                                        and ( ( sec:areAnyGranted('ALTA_INCIDENCIAS') and managerIncidenciasBean.alta ) or sec:areAnyGranted('EDITAR_INCIDENCIAS'))                                                                             
-                                                        and ( not managerIncidenciasBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) and not managerIncidenciasBean.soloLectura  }">
-                                    <p:selectBooleanCheckbox value="#{item.checkEstado}" disabled="#{item.estado.id eq 2}" 
-                                        style="margin: auto; display: block; width:20px;"/>
-                                </p:column>
-                                
-                            </p:dataTable>
-                        </h:panelGroup>
-                        
-                        <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.files']}" />
-                        <h:panelGroup layout="block"  style="margin-top: 10px; margin-bottom: 10px">
-                            <p:fileUpload listener="#{managerIncidenciasBean.handleFileUpload}" multiple="true"  
-                                update=":viewAMIncidenciasRaiz:formIncidencia:listDocum"
-                                sizeLimit="5242880"
-                                invalidSizeMessage="${msg['es.gossan.gosbilling.sp.incidencias.file.size']}"
-                                cancelLabel="${msg['es.gossan.core.generic.fileup.cancel']}"
-                                uploadLabel="${msg['es.gossan.core.generic.fileup.upload']}"
-                                label="${msg['es.gossan.core.generic.fileup.label']}"
-                                rendered="#{ (empty atrb.atributo.indTipo or atrb.atributo.indTipo eq 1)  and ( ( sec:areAnyGranted('ALTA_INCIDENCIAS') and managerIncidenciasBean.alta ) or sec:areAnyGranted('EDITAR_INCIDENCIAS'))                                                                             
-                                                                            and ( not managerIncidenciasBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) and not managerIncidenciasBean.soloLectura }" 
-                                />
-                            <h:panelGroup layout="block">
-                                
-                                <p:dataTable id="listDocum" value="#{managerIncidenciasBean.documentos}" var="item"
-                                         styleClass="separartor_20"
-                                         emptyMessage="${msg['es.gossan.core.generic.search.sinDatos']}"
-                                         sortMode="multiple"
-                                         lazy="true" >
-                                        
-                                        <p:column headerText="${msg['es.gossan.gosbilling.gestion.documental.field.nombre']}"
-                                                    sortBy="#{item.name}"
-                                                    priority="1">
-                                             <h:outputText value="#{item.name}" />
-                                        </p:column>  
-                                        
-                                        <p:column headerText="${msg['es.gossan.gosbilling.gestion.documental.field.fecha']}"
-                                               sortBy="#{item.fecFichero}"
-                                               priority="3"
-                                               width="80">
-                                            <center>
-                                                <h:outputText value="#{item.fecFichero}">
-                                                    <f:convertDateTime pattern="dd/MM/yyyy"/>
-                                                </h:outputText>
-                                            </center>
-                                        </p:column>  
-                                        
-                                        <p:column headerText="${msg['es.gossan.core.generic.message.descargar.min']}"
-                                            priority="1" width="40">
-                                            <center>
-                                                <p:commandButton icon="ui-icon-arrowthickstop-1-s" 
-                                                    actionListener="#{managerIncidenciasBean.handleDownload}" ajax="false">
-                                                    <f:attribute value="#{item}" name="dto" />
-                                                    <p:fileDownload value="#{managerIncidenciasBean.fileDownload}" />   
-                                                </p:commandButton>
-                                            </center>
-                                        </p:column>  
-                                        
-                                        <p:column headerText="${msg['es.gossan.gosbilling.cargos.extra.action.elim']}"
-                                            priority="1" width="30"
-                                            rendered="#{ (empty atrb.atributo.indTipo or atrb.atributo.indTipo eq 1)  and ( ( sec:areAnyGranted('ALTA_INCIDENCIAS') and managerIncidenciasBean.alta ) or sec:areAnyGranted('EDITAR_INCIDENCIAS'))                                                                             
-                                                                            and ( not managerIncidenciasBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) and not managerIncidenciasBean.soloLectura }">
-                                            <p:commandButton icon="ui-icon-trash"  
-                                                    actionListener="#{managerIncidenciasBean.deleteDocument}"
-                                                    ajax="true"
-                                                    update=":viewAMIncidenciasRaiz:formIncidencia:listDocum"
-                                                    process="@this"
-                                                    type="submit">
-                                                        <f:attribute name="ele" value="#{item}"/>
-                                            </p:commandButton>
-                                        </p:column>  
-                                        
-                                </p:dataTable>
-                            </h:panelGroup>
-                        </h:panelGroup>
-                        
-                    </p:panelGrid>
-
-                    <div class="float_left separartor_10" style="clear: both;">
-                        <div style="float: left;">
-                            <h:panelGrid columns="5">
-                                <p:commandButton value="#{msg['es.gossan.core.generic.button.back']}" action="#{managerIncidenciasBean.volver}"
-                                    icon="ui-icon-arrow-1-w" />
-    
-                                <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" 
-                                    action="#{managerIncidenciasBean.guardar}" styleClass="separartor_10 separartor_bajo_10"
-                                    icon="ui-icon-check" update=":growl, :viewAMIncidenciasRaiz:avisoRecargar" type="submit" process="@form"
-                                    widgetVar="saveBttnInc" 
-                                    rendered="#{ (( sec:areAnyGranted('ALTA_INCIDENCIAS') and managerIncidenciasBean.alta ) or sec:areAnyGranted('EDITAR_INCIDENCIAS'))
-                                                and ( not managerIncidenciasBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) 
-                                                and not managerIncidenciasBean.soloLectura}"
-                                    onclick="PF('saveBttnInc').disable();PF('saveBttnInc2').disable();"
-                                    onsuccess="handleRequestSaveIncidencia(data, status, xhr)" />
-                                    
-                                <p:commandButton value="#{msg['es.gossan.gosbilling.sp.incidencias.button.save.and.print']}" action="#{managerIncidenciasBean.guardar}" styleClass="separartor_10 separartor_bajo_10"
-                                    icon="ui-icon-print" update=":growl, :viewAMIncidenciasRaiz:avisoRecargar" type="submit" process="@form"
-                                    widgetVar="saveBttnInc2" 
-                                    rendered="#{ (( sec:areAnyGranted('ALTA_INCIDENCIAS') and managerIncidenciasBean.alta ) or sec:areAnyGranted('EDITAR_INCIDENCIAS'))
-                                                and ( not managerIncidenciasBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) 
-                                                and not managerIncidenciasBean.soloLectura }"
-                                    onclick="PF('saveBttnInc').disable();PF('saveBttnInc2').disable()" 
-                                    onsuccess="handleRequestIncidencia(data, status, xhr)"/>
-                                    
-                                    
-                                    <script type="text/javascript">
-                                            function handleRequestIncidencia(data, status, xhr) {
-                                                var xmlElement =data.getElementsByTagName("extension");
-                                                // <![CDATA[
-                                                if (xmlElement && xmlElement.length>0){
-                                                    var value = xmlElement[0].textContent.split(":");
-                                                    if (value && value.length>0){
-                                                        var url = new Object();
-                                                        if (/^([0-9])*$/.test(value[1].replace("}",""))){
-                                                            url.urlOpen='/gosbilling/user/incidencias/descarga-incidencia.xhtml?id='+value[1].replace("}","").trim();
-                                                        }
-                                                       openNewTab('', '', url);
-                                                    }
-                                                 } 
-                                                //        ]]>
-                                                if (data.getElementsByTagName("redirect").length==0){
-                                                    PF('saveBttnInc').enable();
-                                                    PF('saveBttnInc2').enable();
-                                                }
-                                            }
-                                            
-                                            function handleRequestSaveIncidencia(data, status, xhr) {
-                                                if (data.getElementsByTagName("redirect").length==0){
-                                                    PF('saveBttnInc').enable();
-                                                    PF('saveBttnInc2').enable();
-                                                }
-                                            }
-                                    </script>
-                                    
-                                 <p:commandButton value="Carta Impago" 
-                                    actionListener="#{managerIncidenciasBean.mostrarFormularioImpago}" 
-                                    styleClass="separartor_10 separartor_bajo_10"
-                                    icon="ui-icon-mail-closed" 
-                                    update=":viewAMIncidenciasRaiz:fenvioCarta" 
-                                    rendered="#{ managerIncidenciasBean.mostrarBtnImpago}" />
-                                    
-                                <p:ajaxStatus style="width:16px;height:16px; margin-right: 15px; margin-top: -10px">
-                                    <f:facet name="start">
-                                        <h:graphicImage value="/img/ajax-loader.gif" />
-                                    </f:facet>
-                                    
-                                    <f:facet name="complete">
-                                        <h:outputText value="" />
-                                    </f:facet>
-                                </p:ajaxStatus>
-                            </h:panelGrid>
-                        </div>
-                    </div>
-                        
-                </h:form>
-                
-                <h:form id="subIncForm">
-                    
-                    <!-- seleccionarAsignaciones -->
-                    <p:dialog  header="${msg['es.gossan.gosbilling.sp.incidencias.dialog.asigSubIncidencias']}" 
-                               widgetVar="dialogAsignacionesSubInc" modal="true" height="275" width="750" 
-                               visible="#{managerIncidenciasBean.editarAsignacionesSubincidencias}" 
-                               draggable="false" resizable="false"
-                               closable="true">
-                               
-                        <p:dataTable var="item" value="#{managerIncidenciasBean.asignaciones}"
-                                        emptyMessage="${msg['es.gossan.core.generic.search.sinDatos']}"
-                                         selection="#{managerIncidenciasBean.asignacionesSubIncidencias}" 
-                                         rowKey="#{item.id}" style="width: 100%; margin-top: 10px; margin-bottom: 15px;">  
-                                <p:column selectionMode="multiple" width="18"  
-                                       rendered="#{ 
-                                    (( sec:areAnyGranted('ALTA_INCIDENCIAS') and managerIncidenciasBean.alta ) or sec:areAnyGranted('EDITAR_INCIDENCIAS'))
-                                    and ( not managerIncidenciasBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) 
-                                    and not managerIncidenciasBean.soloLectura}"/>  
-                          
-                                <p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.asignaciones.tecnicos']}">
-                                    #{item.name}  
-                                </p:column>  
-                          <!-- 
-                                <p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.asignaciones.mail']}">  
-                                    <center>#{item.email}</center>  
-                                </p:column>  
-                           -->
-                        </p:dataTable>
-                        
-                        <hr />
-                        <h:panelGroup layout="block" styleClass="botonera">
-                            <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" 
-                                    actionListener="#{managerIncidenciasBean.guardarAsigSubIncidencias}"
-                                    onclick="PF('dialogAsignacionesSubInc').hide()" 
-                                    icon="ui-icon-check" type="submit" process="@form"
-                                    rendered="#{ (( sec:areAnyGranted('ALTA_INCIDENCIAS') and managerIncidenciasBean.alta ) or sec:areAnyGranted('EDITAR_INCIDENCIAS'))
-                                                and ( not managerIncidenciasBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) }" />
-                        </h:panelGroup>
-                    </p:dialog>
-                </h:form>
-                
-                <h:form id="avisoRecargar">
-                    <p:dialog header="${msg['es.gossan.gosbilling.sp.incidencias.aviso.title']}" visible="#{managerIncidenciasBean.mostrarAviso}" 
-                              draggable="false"
-                              closable="false"
-                              modal="true"
-                              width="300"
-                              resizable="false">
-                        <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.aviso.message']}" />
-                        <br />
-                        <p:commandButton value="${msg['es.gossan.core.generic.button.recargar']}" action="#{managerIncidenciasBean.actionReload}" />
-                    </p:dialog>
-                </h:form>
-                <h:form id="popupIncidencias">
-                    <p:dialog id="abonadoData"
-							  header="${msg['es.gossan.gosbilling.sp.incidencias.field.abonado']}"
-							  widgetVar="abDialog"
-							  draggable="true"
-							  modal="false"
-							  resizable="false"
-							  width="750"
-							  closeOnEscape="true" >
-							  
-                        <gos:verDetalleAbonado bean="#{managerIncidenciasBean.abonado}" />
-						
-                        <p:dataTable var="item" value="#{managerIncidenciasBean.articulos}"
-                                        styleClass="separartor_10"
-                                        emptyMessage="${msg['es.gossan.core.generic.search.sinDatos']}">  
-                          
-                                <p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.abonado.articulos.field.articulo']}">
-                                    #{item.articulo.name}  
-                                </p:column>  
-                          
-                                <p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.abonado.articulos.field.referencia']}">  
-                                    #{item.refArticulo}  
-                                </p:column>  
-                                
-                                <p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.abonado.articulos.field.nserie']}">  
-                                    #{item.numSerie}  
-                                </p:column>  
-                                
-                                <p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.abonado.articulos.field.fecInst']}">  
-                                    <h:outputText value="#{item.fecInst}">
-                                        <f:convertDateTime pattern="dd/MM/yyyy"/>
-                                    </h:outputText>   
-                                </p:column>  
-                                
-                                <p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.abonado.articulos.field.fecDest']}">  
-                                    <h:outputText value="#{item.fecDesinst}">
-                                        <f:convertDateTime pattern="dd/MM/yyyy"/>
-                                    </h:outputText>   
-                                </p:column>  
-                                
-                            </p:dataTable> 
-                    </p:dialog>
-                    
-                    <p:dialog id="tipoIncidenciaData"
-							  header="${msg['es.gossan.gosbilling.sp.incidencias.popup.recomendaciones']}"
-							  widgetVar="incidenciaDialog"
-							  draggable="true"
-							  modal="false"
-							  resizable="false"
-							  width="400"
-							  onHide="PF('btnRazonComment').enable(); PF('comboRazonIncidencia').enable()"
-							  closeOnEscape="true" >
-                        <p>
-                                <h:outputText value="#{managerIncidenciasBean.recomendaciones}" rendered="#{not empty managerIncidenciasBean.recomendaciones}"  escape="false"/>
-                                <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.popup.recomendaciones.empty']}" rendered="#{empty managerIncidenciasBean.recomendaciones}" />
-                        </p>  
-                    </p:dialog>
-                    
-                    <p:dialog id="historicoData"
+<ui:composition template="../../layout/template-view.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:c="http://java.sun.com/jsp/jstl/core"
+                xmlns:sec="http://www.springframework.org/security/tags"
+                xmlns:gos="http://java.sun.com/jsf/composite/components/clientes"
+                xmlns:alarma="http://java.sun.com/jsf/composite/components/alarma">
+	<!-- Contenido principal -->
+	<ui:define name="listado">
+		<p:growl id="growl"
+		         showDetail="true"
+		         life="20000"
+		         showSummary="false"/>
+		<f:subview id="viewAMIncidenciasRaiz"
+		           rendered="#{not empty managerIncidenciasBean.dto}">
+			<div class="contenido_principal"
+			     style="min-height: 750px">
+				<h2>
+					<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.alta.title']}"
+					              rendered="#{empty managerIncidenciasBean.dto.incidencia.id}"/>
+					<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.modificacion.title']}"
+					              rendered="#{not empty managerIncidenciasBean.dto.incidencia.id}"/>
+				</h2>
+				<h:form id="formIncidencia">
+					<p:panelGrid columns="2"
+					             style="width: 100%"
+					             columnClasses="ancho_200, ">
+						<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.num']}"/>
+						<h:panelGrid columns="1"
+						             styleClass="noBorder">
+							<h:outputText value="#{managerIncidenciasBean.dto.incidencia.id}"/>
+						</h:panelGrid>
+						<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.fecha.creacion']}"/>
+						<h:panelGrid columns="1"
+						             styleClass="noBorder">
+							<h:outputText value="#{managerIncidenciasBean.update}">
+								<f:convertDateTime pattern="dd/MM/yyyy HH:mm:ss"/>
+							</h:outputText>
+						</h:panelGrid>
+						<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.usuario.crea']}"/>
+						<h:panelGrid columns="1"
+						             styleClass="noBorder">
+							<h:outputText value="#{managerIncidenciasBean.usuario}"/>
+						</h:panelGrid>
+						<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.usuario.modif']}"/>
+						<h:panelGrid columns="1"
+						             styleClass="noBorder">
+							<h:outputText value="#{managerIncidenciasBean.dto.usuario}"/>
+						</h:panelGrid>
+						<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.fecha.modificacion']}"/>
+						<h:panelGrid columns="2"
+						             styleClass="noBorder">
+							<h:outputText value="#{managerIncidenciasBean.lastdate}">
+								<f:convertDateTime pattern="dd/MM/yyyy"/>
+							</h:outputText>
+							<p:commandButton icon="ui-icon-plusthick"
+							                 onclick="PF('historicoDialog').show()"
+							                 value="${msg['es.gossan.gosbilling.sp.incidencias.action.historico']}"/>
+						</h:panelGrid>
+						<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.cliente']}"/>
+						<h:panelGrid columns="1"
+						             styleClass="noBorder">
+							<h:outputText id="textCliente"
+							              value="#{managerIncidenciasBean.cliente.id} - #{managerIncidenciasBean.cliente.txtNombre} #{managerIncidenciasBean.cliente.txtApellido} #{managerIncidenciasBean.cliente.txtLastApellido} "/>
+							<p:overlayPanel for="textCliente"
+							                showEffect="blind"
+							                hideEffect="explode"
+							                showEvent="mouseover"
+							                hideEvent="mousedown"
+							                dismissable="false"
+							                showCloseIcon="true">
+								<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.cliente.datos_de_contacto']}: "
+								              styleClass="resaltar"/>
+								<hr/>
+								<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.cliente.datos_de_contacto.telef']}: "/>
+								<h:outputText value="#{managerIncidenciasBean.cliente.txtNumtelf1} #{managerIncidenciasBean.cliente.txtNumtelf2} "/>
+								<br/>
+								<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.cliente.datos_de_contacto.fax']}: "/>
+								<h:outputText value="#{managerIncidenciasBean.cliente.txtNumfax} "/>
+								<br/>
+								<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.cliente.datos_de_contacto.mail']}: "/>
+								<h:outputText value="#{managerIncidenciasBean.cliente.txtEmail} "/>
+								<br/>
+							</p:overlayPanel>
+						</h:panelGrid>
+						<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.direccion']}"/>
+						<h:panelGrid columns="1"
+						             styleClass="noBorder">
+							<h:panelGroup>
+								<pre>
+									<h:outputText value="#{managerIncidenciasBean.abonado.direccion}">
+										<f:converter converterId="es.gossan.converter.DireccionCC"/>
+									</h:outputText>
+								</pre>
+							</h:panelGroup>
+						</h:panelGrid>
+						<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.abonado']}"/>
+						<h:panelGrid columns="2"
+						             styleClass="noBorder">
+							<p:selectOneMenu value="#{managerIncidenciasBean.dto.incidencia.abonado.id}"
+							                 styleClass="width_combo_force"
+							                 valueChangeListener="#{managerIncidenciasBean.actualizarAbonado}"
+							                 rendered="#{ managerIncidenciasBean.renderedEditComponents() }">
+								<p:ajax update=":viewAMIncidenciasRaiz:formIncidencia:btnDialogAb, :viewAMIncidenciasRaiz:popupIncidencias:abonadoData"
+								        execute="@this"/>
+								<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"
+								              itemValue=""/>
+								<c:forEach var="item"
+								           items="#{managerIncidenciasBean.abonados}">
+									<c:if test="#{not empty item.fecBaja}">
+										<f:selectItem itemLabel="#{msg['es.gossan.gosbilling.sp.incidencias.field.combo.baja']} - #{item.txtTerminal}"
+										              itemValue="#{item.id}"/>
+									</c:if>
+									<c:if test="#{empty item.fecBaja}">
+										<f:selectItem itemLabel="#{item.txtTerminal}"
+										              itemValue="#{item.id}"/>
+									</c:if>
+								</c:forEach>
+							</p:selectOneMenu>
+							<h:outputText value="#{managerIncidenciasBean.abonado.txtTerminal}"
+							              rendered="#{ not managerIncidenciasBean.renderedEditComponents() }"/>
+							<h:panelGroup id="btnDialogAb"
+							              layout="block">
+								<p:commandButton icon="ui-icon-plusthick"
+								                 onclick="PF('abDialog').show()"
+								                 rendered="#{not empty managerIncidenciasBean.dto.incidencia.abonado.id}"/>
+							</h:panelGroup>
+						</h:panelGrid>
+						<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.factura']}"
+						              rendered="#{managerIncidenciasBean.factura != null}"/>
+						<h:panelGrid columns="1"
+						             styleClass="noBorder"
+						             rendered="#{managerIncidenciasBean.factura != null}">
+							<h:outputText value="#{managerIncidenciasBean.factura.numFactura}"/>
+						</h:panelGrid>
+						<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.razon.incidencia']}"
+						              styleClass="campo_obligatorio"/>
+						<h:panelGrid columns="3"
+						             styleClass="noBorder">
+							<p:selectOneMenu value="#{managerIncidenciasBean.dto.tipo.id}"
+							                 styleClass="width_combo_force"
+							                 widgetVar="comboRazonIncidencia"
+							                 rendered="#{ managerIncidenciasBean.renderedEditComponents() }">
+								<p:ajax update=":viewAMIncidenciasRaiz:formIncidencia:idListAtrib,fResultado,fTrabajo"
+								        listener="#{managerIncidenciasBean.handleRazonIncidencia()}"/>
+								<f:selectItems value="#{managerIncidenciasBean.tipos}"
+								               var="item"
+								               itemLabel="#{item.name}"
+								               itemValue="#{item.id}"/>
+							</p:selectOneMenu>
+							<h:panelGroup layout="block"
+							              rendered="#{ not managerIncidenciasBean.renderedEditComponents() }">
+								<ui:repeat var="ele"
+								           value="#{managerIncidenciasBean.tipos}">
+									<h:outputText value="#{ele.name}"
+									              rendered="#{ele.id == managerIncidenciasBean.dto.tipo.id}"/>
+								</ui:repeat>
+							</h:panelGroup>
+							<p:commandButton icon="ui-icon-lightbulb"
+							                 oncomplete="btnRazonCommentOncomplete()"
+							                 widgetVar="btnRazonComment">
+								<f:ajax render=":viewAMIncidenciasRaiz:popupIncidencias:tipoIncidenciaData"
+								        execute="@this"/>
+							</p:commandButton>
+							<h:panelGroup layout="block">
+								<p:ajaxStatus style="width:16px;height:16px;  margin-right: 5px"
+								              id="ajaxStatusPanel">
+									<f:facet name="start">
+										<h:graphicImage value="/img/ajax-loader.gif"/>
+									</f:facet>
+									<f:facet name="complete">
+										<h:outputText value=""/>
+									</f:facet>
+								</p:ajaxStatus>
+							</h:panelGroup>
+						</h:panelGrid>
+						<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.tipo.trabajo']}"
+						              styleClass="campo_obligatorio"/>
+						<h:panelGrid columns="1"
+						             styleClass="noBorder"
+						             id="fTrabajo">
+							<p:selectOneMenu value="#{managerIncidenciasBean.dto.trabajo.id}"
+							                 styleClass="width_combo_force"
+							                 rendered="#{ managerIncidenciasBean.renderedEditComponents() }">
+								<f:selectItems value="#{managerIncidenciasBean.trabajos}"
+								               var="item"
+								               itemLabel="#{item.name}"
+								               itemValue="#{item.id}"/>
+							</p:selectOneMenu>
+							<h:outputText value="#{managerIncidenciasBean.dto.trabajo.name}"
+							              rendered="#{ not managerIncidenciasBean.renderedEditComponents() }"/>
+						</h:panelGrid>
+						<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.descripcion']}"/>
+						<h:panelGrid columns="1"
+						             styleClass="noBorder">
+							<p:inputTextarea value="#{managerIncidenciasBean.dto.txtDescripcion}"
+							                 maxlength="4000"
+							                 autoResize="false"
+							                 styleClass="ancho_720"
+							                 rendered="#{ managerIncidenciasBean.renderedEditComponents() }"/>
+							<h:outputText value="#{managerIncidenciasBean.dto.txtDescripcion}"
+							              rendered="#{ not managerIncidenciasBean.renderedEditComponents() }"
+							              style="white-space: pre-wrap;" />
+						</h:panelGrid>
+						<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.accion_correctiva']}"
+						              styleClass="#{managerIncidenciasBean.accionCorrectivaStyle}"/>
+						<h:panelGrid columns="1"
+						             styleClass="noBorder">
+							<p:inputTextarea value="#{managerIncidenciasBean.dto.txtAccion}"
+							                 maxlength="4000"
+							                 autoResize="false"
+							                 styleClass="ancho_720"
+							                 rendered="#{ managerIncidenciasBean.renderedEditComponents() }"/>
+							<h:outputText value="#{managerIncidenciasBean.dto.txtAccion}"
+							              rendered="#{ not managerIncidenciasBean.renderedEditComponents() }"
+							              style="white-space: pre-wrap;" />
+						</h:panelGrid>
+						<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.prioridad']}"
+						              styleClass="campo_obligatorio"/>
+						<h:panelGrid columns="1"
+						             styleClass="noBorder">
+							<p:selectOneMenu value="#{managerIncidenciasBean.dto.prioridad.id}"
+							                 styleClass="width_combo_force"
+							                 rendered="#{ managerIncidenciasBean.renderedEditComponents() }">
+								<f:selectItems value="#{managerIncidenciasBean.prioridades}"
+								               var="item"
+								               itemLabel="#{item.label}"
+								               itemValue="#{item.value}"/>
+							</p:selectOneMenu>
+							<h:outputText value="#{managerIncidenciasBean.dto.prioridad.name}"
+							              rendered="#{ not managerIncidenciasBean.renderedEditComponents() }"/>
+						</h:panelGrid>
+						<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.estado']}"
+						              styleClass="campo_obligatorio"/>
+						<h:panelGrid columns="1"
+						             styleClass="noBorder">
+							<p:selectOneMenu value="#{managerIncidenciasBean.dto.estado.id}"
+							                 styleClass="width_combo_force"
+							                 rendered="#{ managerIncidenciasBean.renderedEditComponents() }">
+								<f:selectItems value="#{managerIncidenciasBean.estados}"
+								               var="item"
+								               itemLabel="#{item.label}"
+								               itemValue="#{item.value}"/>
+							</p:selectOneMenu>
+							<h:outputText value="#{managerIncidenciasBean.dto.estado.name}"
+							              rendered="#{ not managerIncidenciasBean.renderedEditComponents() }"/>
+						</h:panelGrid>
+						<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.resultado']}"/>
+						<h:panelGrid columns="1"
+						             styleClass="noBorder"
+						             id="fResultado">
+							<p:selectOneMenu value="#{managerIncidenciasBean.dto.resultadoFinal.id}"
+							                 styleClass="width_combo_force"
+							                 rendered="#{ managerIncidenciasBean.renderedEditComponents() }">
+								<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"
+								              itemValue=""/>
+								<f:selectItems value="#{managerIncidenciasBean.resultados}"
+								               var="item"
+								               itemLabel="#{item.name}"
+								               itemValue="#{item.id}"/>
+							</p:selectOneMenu>
+							<h:panelGroup layout="block"
+							              rendered="#{ not managerIncidenciasBean.renderedEditComponents() }">
+								<ui:repeat var="ele"
+								           value="#{managerIncidenciasBean.resultados}">
+									<h:outputText value="#{ele.name}"
+									              rendered="#{managerIncidenciasBean.dto.resultadoFinal.id == ele.id}"/>
+								</ui:repeat>
+							</h:panelGroup>
+						</h:panelGrid>
+						<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.asignacion']}"/>
+						<h:panelGroup style="width: 730px; margin: 0px 10px; display: block;"
+						              id="divAsignaciones">
+							<p:dataTable var="item"
+							             value="#{managerIncidenciasBean.asignaciones}"
+							             emptyMessage="${msg['es.gossan.core.generic.search.sinDatos']}"
+							             selection="#{managerIncidenciasBean.asigSelected}"
+							             rowKey="#{item.id}"
+							             style="width: 100%"
+							             rendered="#{not managerIncidenciasBean.asigModeSelect}">
+								<p:column selectionMode="multiple"
+								          width="18"
+								          rendered="#{ managerIncidenciasBean.renderedEditComponents() }"/>
+								<p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.asignaciones.tecnicos']}">
+									#{item.name}  
+								</p:column>
+								<p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.asignaciones.mail']}">
+									<center>#{item.email}</center>
+								</p:column>
+							</p:dataTable>
+							<p:selectCheckboxMenu id="multipleAsignaciones"
+							                      value="#{managerIncidenciasBean.tecnicosSelected}"
+							                      multiple="true"
+							                      label="${msg['es.gossan.core.generic.select.one']}"
+							                      filter="true"
+							                      filterMatchMode="startsWith"
+							                      updateLabel="true"
+							                      rendered="#{managerIncidenciasBean.asigModeSelect}">
+								<f:selectItems value="#{managerIncidenciasBean.asignaciones}"
+								               var="ele"
+								               itemLabel="#{ele.name}"
+								               itemValue="#{ele.id}"/>
+							</p:selectCheckboxMenu>
+						</h:panelGroup>
+						<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.cita']}"/>
+						<h:panelGroup id="fpanelcita"
+						              layout="block">
+							<h:panelGrid columns="3"
+							             id="gridInputCalendar"
+							             rendered="#{not asignarCita.mostrar}">
+								<p:calendar locale="#{localeManager.language}"
+								            value="#{managerIncidenciasBean.dto.fecCita}"
+								            label="${msg['es.gossan.gosbilling.sp.incidencias.field.cita']}"
+								            showOn="button"
+								            pattern="dd/MM/yyyy"
+								            styleClass="ancho_fecha_100"
+								            rendered="#{ managerIncidenciasBean.renderedEditComponents() }"
+								            navigator="true"/>
+								<h:outputText value="#{managerIncidenciasBean.dto.fecCita}"
+								              rendered="#{ not managerIncidenciasBean.renderedEditComponents() }">
+									<f:convertDateTime pattern="dd/MM/yyyy"/>
+								</h:outputText>
+								<p:inputMask value="#{managerIncidenciasBean.dto.horaCita}"
+								             mask="99:99:99"
+								             rendered="#{ managerIncidenciasBean.renderedEditComponents() }"/>
+								<h:outputText value="#{managerIncidenciasBean.dto.horaCita}"
+								              rendered="#{ not managerIncidenciasBean.renderedEditComponents() }"
+								              converter="es.gossan.converter.horas.minutos.segundos" />
+								<p:commandButton icon="ui-icon-plusthick"
+								                 actionListener="#{managerIncidenciasBean.abrirCalendarioCitas}"
+								                 process="fpanelcita, divAsignaciones"
+								                 update=":viewAMIncidenciasRaiz:formIncidencia:fpanelcita"
+								                 rendered="#{ managerIncidenciasBean.renderedEditComponents() }"/>
+							</h:panelGrid>
+							<h:panelGroup layout="block"
+							              id="fpanelcitaSched"
+							              styleClass="divCalendario"
+							              rendered="#{asignarCita.mostrar}">
+								<p:schedule rightHeaderTemplate="prev,next"
+								            view="agendaWeek"
+								            value="#{asignarCita.lazyEventModel}"
+								            widgetVar="myschedule"
+								            locale="#{localeManager.language}"
+								            timeZone="#{localeManager.timeZone}"
+								            axisFormat="HH:mm"
+								            leftHeaderTemplate="today"
+								            allDaySlot="true"
+								            scrollTime="06:00:00">
+									<p:ajax event="dateSelect"
+									        listener="#{asignarCita.onDateSelect}"
+									        update=":viewAMIncidenciasRaiz:formIncidencia:fpanelcita"/>
+								</p:schedule>
+							</h:panelGroup>
+						</h:panelGroup>
+						<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.reparacion']}"/>
+						<h:panelGrid columns="6"
+						             styleClass="noBorder">
+							<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.inicio']}:"/>
+							<p:inputMask value="#{managerIncidenciasBean.dto.txtInicioCita}"
+							             mask="99:99"
+							             rendered="#{ managerIncidenciasBean.renderedEditComponents() }"/>
+							<h:outputText value="#{managerIncidenciasBean.dto.txtInicioCita}"
+							              rendered="#{ not managerIncidenciasBean.renderedEditComponents() }"/>
+							<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.fin']}:"/>
+							<p:inputMask value="#{managerIncidenciasBean.dto.txtFinCita}"
+							             mask="99:99"
+							             rendered="#{ managerIncidenciasBean.renderedEditComponents() }"/>
+							<h:outputText value="#{managerIncidenciasBean.dto.txtFinCita}"
+							              rendered="#{ not managerIncidenciasBean.renderedEditComponents() }"/>
+							<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.duracion']}:"/>
+							<p:inputMask value="#{managerIncidenciasBean.dto.txtDurcita}"
+							             mask="9?99"
+							             rendered="#{ managerIncidenciasBean.renderedEditComponents() }" />
+							<h:outputText value="#{managerIncidenciasBean.dto.txtDurcita}"
+							              rendered="#{ not managerIncidenciasBean.renderedEditComponents() }"/>
+						</h:panelGrid>
+						<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.recordatorio']}"/>
+						<h:panelGrid columns="2"
+						             styleClass="noBorder"
+						             columnClasses="ancho_75,">
+							<p:commandButton icon="ui-icon-plusthick"
+							                 actionListener="#{managerIncidenciasBean.abrirRecordatorio}"
+							                 update=":viewAMIncidenciasRaiz:popupIncidencias:alarma"
+							                 rendered="#{ managerIncidenciasBean.renderedEditComponents() }"/>
+							<h:panelGroup id="avisoAlerta"
+							              layout="block">
+								<h:panelGroup layout="block"
+								              styleClass="ui-messages ui-widget"
+								              rendered="#{managerIncidenciasBean.editarAlarmaBean.valido}">
+									<div class="ui-messages-warn ui-corner-all">
+										<span class="ui-messages-warn-icon"/>
+										<ul>
+											<li>
+												<span class="ui-messages-warn-detail">
+													${msg['es.gossan.gosbilling.sp.incidencias.recordatorio.aviso']} 
+												</span>
+											</li>
+										</ul>
+									</div>
+								</h:panelGroup>
+							</h:panelGroup>
+						</h:panelGrid>
+						<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.atributos']}"/>
+						<h:panelGroup layout="block">
+							<p:panelGrid style="width: 100%;"
+							             id="idListAtrib">
+								<c:forEach var="atrb"
+								           items="#{managerIncidenciasBean.dto.atributos}"
+								           varStatus="status">
+									<p:row>
+										<p:column styleClass="width_max_150">
+											<h:outputText value="#{atrb.atributo.name}"/>
+										</p:column>
+										<p:column>
+											<p:inputText value="#{atrb.txtValor}"
+											             maxlength="100"
+											             styleClass="width_input_350"
+											             rendered="#{ (empty atrb.atributo.indTipo or atrb.atributo.indTipo eq 1) and managerIncidenciasBean.renderedEditComponents() }"/>
+											<p:selectBooleanButton id="value2"
+											                       value="#{atrb.bTxtValor}"
+											                       onLabel="${msg['es.gossan.core.generic.si']}"
+											                       offLabel="${msg['es.gossan.core.generic.no']}"
+											                       onIcon="ui-icon-check"
+											                       offIcon="ui-icon-close"
+											                       style="width:60px"
+											                       rendered="#{ atrb.atributo.indTipo eq 2 and managerIncidenciasBean.renderedEditComponents() }"/>
+											<p:selectOneMenu value="#{atrb.txtValor}"
+											                 effect="fade"
+											                 styleClass="width_300_combo_force"
+											                 rendered="#{ atrb.atributo.indTipo eq 3 and managerIncidenciasBean.renderedEditComponents() }">
+												<f:selectItems value="#{atrb.atributo.valores}"
+												               var="item"
+												               itemLabel="#{item.label}"
+												               itemValue="#{item.value}"/>
+											</p:selectOneMenu>
+											<p:calendar locale="#{localeManager.language}"
+											            value="#{atrb.txtValorDate}"
+											            showOn="button"
+											            pattern="dd/MM/yyyy"
+											            styleClass="ancho_180"
+											            rendered="#{ atrb.atributo.indTipo eq 4 and managerIncidenciasBean.renderedEditComponents() }"
+											            navigator="true"/>
+											<h:outputText value="#{atrb.txtValor}"
+											              rendered="#{ not managerIncidenciasBean.renderedEditComponents() }"/>
+										</p:column>
+									</p:row>
+								</c:forEach>
+							</p:panelGrid>
+							<p:commandButton value="${msg['es.gossan.gosbilling.manager.command.anadir']}"
+							                 actionListener="#{managerIncidenciasBean.abrirAtributos}"
+							                 icon="ui-icon-plus"
+							                 styleClass="separartor_10"
+							                 update=":growl, :viewAMIncidenciasRaiz:popupIncidencias"
+							                 rendered="#{ (empty atrb.atributo.indTipo or atrb.atributo.indTipo eq 1) and managerIncidenciasBean.renderedEditComponents() }"/>
+						</h:panelGroup>
+						<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.subincidencia']}"
+						              rendered="#{ sec:areAllGranted('SUB_INCIDENCIAS') }"/>
+						<h:panelGroup layout="block"
+						              style="margin-top: 10px; margin-bottom: 10px"
+						              rendered="#{ sec:areAllGranted('SUB_INCIDENCIAS') }">
+							<h:panelGrid columns="2"
+							             id="comboPlantillas">
+								<p:selectOneMenu id="sOMenuIncidencia"
+								                 value="#{managerIncidenciasBean.dto.incidencia.codPlantilla}"
+								                 styleClass="width_400_combo_force"
+								                 rendered="#{not managerIncidenciasBean.bloquearPlantilla and (empty atrb.atributo.indTipo or atrb.atributo.indTipo eq 1) and managerIncidenciasBean.renderedEditComponents() }">
+									<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"
+									              itemValue=""/>
+									<f:selectItems value="#{managerIncidenciasBean.plantillas}"/>
+									<p:ajax update="viewAMIncidenciasRaiz:formIncidencia:listSubIncidencias"
+									        listener="#{managerIncidenciasBean.manejadorPlantilla}"/>
+								</p:selectOneMenu>
+								<p:selectOneMenu value="#{managerIncidenciasBean.dto.incidencia.codPlantilla}"
+								                 styleClass="width_400_combo_force"
+								                 disabled="true"
+								                 rendered="#{managerIncidenciasBean.bloquearPlantilla and (empty atrb.atributo.indTipo or atrb.atributo.indTipo eq 1) and managerIncidenciasBean.renderedEditComponents() }">
+									<f:selectItems value="#{managerIncidenciasBean.plantillas}"/>
+								</p:selectOneMenu>
+								<p:commandButton value="${msg['es.gossan.gosbilling.sp.incidencias.field.btn.desbloquear']}"
+								                 widgetVar="btnDesblPlantilla"
+								                 rendered="#{managerIncidenciasBean.bloquearPlantilla}"
+								                 update=":viewAMIncidenciasRaiz:formIncidencia:comboPlantillas"
+								                 actionListener="#{managerIncidenciasBean.habilitarPlantillas}"
+								                 disabled="#{ not ((empty atrb.atributo.indTipo or atrb.atributo.indTipo eq 1) and managerIncidenciasBean.renderedEditComponents()) }"/>
+							</h:panelGrid>
+							<p:dataTable id="listSubIncidencias"
+							             value="#{managerIncidenciasBean.dto.subIncidencias}"
+							             var="item"
+							             emptyMessage="${msg['es.gossan.core.generic.search.sinDatos']}"
+							             style="margin-top: 10px;">
+								<p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.field.tipo.trabajo']}"
+								          rendered="#{empty item.codIncidencia}">
+									<h:outputText value="#{item.trabajo.name}"/>
+								</p:column>
+								<p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.field.tipo.trabajo']}"
+								          rendered="#{not empty item.codIncidencia}">
+									<a href="#{request.contextPath}/user/incidencias/ma-incidencias.xhtml?id=#{item.incidencia.id}"
+									   target="_blank">
+										#{item.trabajo.name}
+									</a>
+								</p:column>
+								<p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.field.prioridad']}">
+									<h:outputText value="#{item.prioridad.name}"/>
+								</p:column>
+								<p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.field.razon.incidencia']}">
+									<h:outputText value="#{item.tipo.name}"/>
+								</p:column>
+								<p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.field.asignacion']}"
+								          rendered="#{ (empty atrb.atributo.indTipo or atrb.atributo.indTipo eq 1) and managerIncidenciasBean.renderedEditComponents() }">
+									<p:commandButton actionListener="#{managerIncidenciasBean.abrirAsigSubIncidencias}"
+									                 icon="ui-icon-plus"
+									                 update=":viewAMIncidenciasRaiz:subIncForm">
+										<f:attribute value="#{item}"
+										             name="ele"/>
+									</p:commandButton>
+								</p:column>
+								<p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.field.resultado']}">
+									<h:outputText value="#{item.resultadoFinal.name}"/>
+								</p:column>
+								<p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.field.estado']}">
+									<h:outputText value="#{item.estado.name}"/>
+								</p:column>
+								<p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.field.finalizar']}"
+								          rendered="#{ (empty atrb.atributo.indTipo or atrb.atributo.indTipo eq 1) and managerIncidenciasBean.renderedEditComponents() }">
+									<p:selectBooleanCheckbox value="#{item.checkEstado}"
+									                         disabled="#{item.estado.id eq 2}"
+									                         style="margin: auto; display: block; width:20px;"/>
+								</p:column>
+							</p:dataTable>
+						</h:panelGroup>
+						<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.files']}"/>
+						<h:panelGroup layout="block"
+						              style="margin-top: 10px; margin-bottom: 10px">
+							<p:fileUpload listener="#{managerIncidenciasBean.handleFileUpload}"
+							              multiple="true"
+							              update=":viewAMIncidenciasRaiz:formIncidencia:listDocum"
+							              sizeLimit="5242880"
+							              invalidSizeMessage="${msg['es.gossan.gosbilling.sp.incidencias.file.size']}"
+							              cancelLabel="${msg['es.gossan.core.generic.fileup.cancel']}"
+							              uploadLabel="${msg['es.gossan.core.generic.fileup.upload']}"
+							              label="${msg['es.gossan.core.generic.fileup.label']}"
+							              rendered="#{ (empty atrb.atributo.indTipo or atrb.atributo.indTipo eq 1)  and managerIncidenciasBean.renderedEditComponents() }"/>
+							<h:panelGroup layout="block">
+								<p:dataTable id="listDocum"
+								             value="#{managerIncidenciasBean.documentos}"
+								             var="item"
+								             styleClass="separartor_20"
+								             emptyMessage="${msg['es.gossan.core.generic.search.sinDatos']}"
+								             sortMode="multiple"
+								             lazy="true">
+									<p:column headerText="${msg['es.gossan.gosbilling.gestion.documental.field.nombre']}"
+									          sortBy="#{item.name}"
+									          priority="1">
+										<h:outputText value="#{item.name}"/>
+									</p:column>
+									<p:column headerText="${msg['es.gossan.gosbilling.gestion.documental.field.fecha']}"
+									          sortBy="#{item.fecFichero}"
+									          priority="3"
+									          width="80">
+										<center>
+											<h:outputText value="#{item.fecFichero}">
+												<f:convertDateTime pattern="dd/MM/yyyy"/>
+											</h:outputText>
+										</center>
+									</p:column>
+									<p:column headerText="${msg['es.gossan.core.generic.message.descargar.min']}"
+									          priority="1"
+									          width="40">
+										<center>
+											<p:commandButton icon="ui-icon-arrowthickstop-1-s"
+											                 actionListener="#{managerIncidenciasBean.handleDownload}"
+											                 ajax="false">
+												<f:attribute value="#{item}"
+												             name="dto"/>
+												<p:fileDownload value="#{managerIncidenciasBean.fileDownload}"/>
+											</p:commandButton>
+										</center>
+									</p:column>
+									<p:column headerText="${msg['es.gossan.gosbilling.cargos.extra.action.elim']}"
+									          priority="1"
+									          width="30"
+									          rendered="#{ (empty atrb.atributo.indTipo or atrb.atributo.indTipo eq 1) and managerIncidenciasBean.renderedEditComponents() }">
+										<p:commandButton icon="ui-icon-trash"
+										                 actionListener="#{managerIncidenciasBean.deleteDocument}"
+										                 ajax="true"
+										                 update=":viewAMIncidenciasRaiz:formIncidencia:listDocum"
+										                 process="@this"
+										                 type="submit">
+											<f:attribute name="ele"
+											             value="#{item}"/>
+										</p:commandButton>
+									</p:column>
+								</p:dataTable>
+							</h:panelGroup>
+						</h:panelGroup>
+					</p:panelGrid>
+					<div class="float_left separartor_10"
+					     style="clear: both;">
+						<div style="float: left;">
+							<h:panelGrid columns="5">
+								<p:commandButton value="#{msg['es.gossan.core.generic.button.back']}"
+								                 action="#{managerIncidenciasBean.volver}"
+								                 icon="ui-icon-arrow-1-w"/>
+								<p:commandButton value="#{msg['es.gossan.core.generic.button.save']}"
+								                 action="#{managerIncidenciasBean.guardar}"
+								                 styleClass="separartor_10 separartor_bajo_10"
+								                 icon="ui-icon-check"
+								                 update=":growl, :viewAMIncidenciasRaiz:avisoRecargar"
+								                 type="submit"
+								                 process="@form"
+								                 widgetVar="saveBttnInc"
+								                 rendered="#{ managerIncidenciasBean.renderedEditComponents() }"
+								                 onclick="PF('saveBttnInc').disable();PF('saveBttnInc2').disable();"
+								                 onsuccess="handleRequestSaveIncidencia(data, status, xhr)"/>
+								<p:commandButton value="#{msg['es.gossan.gosbilling.sp.incidencias.button.save.and.print']}"
+								                 action="#{managerIncidenciasBean.guardar}"
+								                 styleClass="separartor_10 separartor_bajo_10"
+								                 icon="ui-icon-print"
+								                 update=":growl, :viewAMIncidenciasRaiz:avisoRecargar"
+								                 type="submit"
+								                 process="@form"
+								                 widgetVar="saveBttnInc2"
+								                 rendered="#{ managerIncidenciasBean.renderedEditComponents() }"
+								                 onclick="PF('saveBttnInc').disable();PF('saveBttnInc2').disable()"
+								                 onsuccess="handleRequestIncidencia(data, status, xhr)"/>
+								<p:commandButton value="Carta Impago"
+								                 actionListener="#{managerIncidenciasBean.mostrarFormularioImpago}"
+								                 styleClass="separartor_10 separartor_bajo_10"
+								                 icon="ui-icon-mail-closed"
+								                 update=":viewAMIncidenciasRaiz:fenvioCarta"
+								                 rendered="#{ managerIncidenciasBean.mostrarBtnImpago}"/>
+								<p:ajaxStatus style="width:16px;height:16px; margin-right: 15px; margin-top: -10px">
+									<f:facet name="start">
+										<h:graphicImage value="/img/ajax-loader.gif"/>
+									</f:facet>
+									<f:facet name="complete">
+										<h:outputText value=""/>
+									</f:facet>
+								</p:ajaxStatus>
+							</h:panelGrid>
+						</div>
+					</div>
+				</h:form>
+				<h:form id="subIncForm">
+					<!-- seleccionarAsignaciones -->
+					<p:dialog header="${msg['es.gossan.gosbilling.sp.incidencias.dialog.asigSubIncidencias']}"
+					          widgetVar="dialogAsignacionesSubInc"
+					          modal="true"
+					          height="275"
+					          width="750"
+					          visible="#{managerIncidenciasBean.editarAsignacionesSubincidencias}"
+					          draggable="false"
+					          resizable="false"
+					          closable="true">
+						<p:dataTable var="item"
+						             value="#{managerIncidenciasBean.asignaciones}"
+						             emptyMessage="${msg['es.gossan.core.generic.search.sinDatos']}"
+						             selection="#{managerIncidenciasBean.asignacionesSubIncidencias}"
+						             rowKey="#{item.id}"
+						             style="width: 100%; margin-top: 10px; margin-bottom: 15px;">
+							<p:column selectionMode="multiple"
+							          width="18"
+							          rendered="#{ managerIncidenciasBean.renderedEditComponents() }"/>
+							<p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.asignaciones.tecnicos']}">
+								#{item.name}  
+							</p:column>
+						</p:dataTable>
+						<hr/>
+						<h:panelGroup layout="block"
+						              styleClass="botonera">
+							<p:commandButton value="#{msg['es.gossan.core.generic.button.save']}"
+							                 actionListener="#{managerIncidenciasBean.guardarAsigSubIncidencias}"
+							                 onclick="PF('dialogAsignacionesSubInc').hide()"
+							                 icon="ui-icon-check"
+							                 type="submit"
+							                 process="@form"
+							                 rendered="#{ managerIncidenciasBean.renderedEditComponents() }"/>
+						</h:panelGroup>
+					</p:dialog>
+				</h:form>
+				<h:form id="avisoRecargar">
+					<p:dialog header="${msg['es.gossan.gosbilling.sp.incidencias.aviso.title']}"
+					          visible="#{managerIncidenciasBean.mostrarAviso}"
+					          draggable="false"
+					          closable="false"
+					          modal="true"
+					          width="300"
+					          resizable="false">
+						<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.aviso.message']}"/>
+						<br/>
+						<p:commandButton value="${msg['es.gossan.core.generic.button.recargar']}"
+						                 action="#{managerIncidenciasBean.actionReload}"/>
+					</p:dialog>
+				</h:form>
+				<h:form id="popupIncidencias">
+					<p:dialog id="abonadoData"
+					          header="${msg['es.gossan.gosbilling.sp.incidencias.field.abonado']}"
+					          widgetVar="abDialog"
+					          draggable="true"
+					          modal="false"
+					          resizable="false"
+					          width="750"
+					          closeOnEscape="true">
+						<gos:verDetalleAbonado bean="#{managerIncidenciasBean.abonado}"/>
+						<p:dataTable var="item"
+						             value="#{managerIncidenciasBean.articulos}"
+						             styleClass="separartor_10"
+						             emptyMessage="${msg['es.gossan.core.generic.search.sinDatos']}">
+							<p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.abonado.articulos.field.articulo']}">
+								#{item.articulo.name}  
+							</p:column>
+							<p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.abonado.articulos.field.referencia']}">  
+								#{item.refArticulo}  
+							</p:column>
+							<p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.abonado.articulos.field.nserie']}">  
+								#{item.numSerie}  
+							</p:column>
+							<p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.abonado.articulos.field.fecInst']}">
+								<h:outputText value="#{item.fecInst}">
+									<f:convertDateTime pattern="dd/MM/yyyy"/>
+								</h:outputText>
+							</p:column>
+							<p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.abonado.articulos.field.fecDest']}">
+								<h:outputText value="#{item.fecDesinst}">
+									<f:convertDateTime pattern="dd/MM/yyyy"/>
+								</h:outputText>
+							</p:column>
+						</p:dataTable>
+					</p:dialog>
+					<p:dialog id="tipoIncidenciaData"
+					          header="${msg['es.gossan.gosbilling.sp.incidencias.popup.recomendaciones']}"
+					          widgetVar="incidenciaDialog"
+					          draggable="true"
+					          modal="false"
+					          resizable="false"
+					          width="400"
+					          onHide="incidenciaDialogOnHide()"
+					          closeOnEscape="true">
+						<p>
+							<h:outputText value="#{managerIncidenciasBean.recomendaciones}"
+							              rendered="#{not empty managerIncidenciasBean.recomendaciones}"
+							              escape="false"/>
+							<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.popup.recomendaciones.empty']}"
+							              rendered="#{empty managerIncidenciasBean.recomendaciones}"/>
+						</p>
+					</p:dialog>
+					<p:dialog id="historicoData"
 					          header="${msg['es.gossan.gosbilling.sp.incidencias.historico.title']}"
-							  widgetVar="historicoDialog"
-							  draggable="true"
-							  modal="false"
-							  resizable="false"
-							  width="800"
-							  maximizable="true"
-							  closeOnEscape="true" >
-							  
-                        <p:dataTable var="item" value="#{managerIncidenciasBean.historico}" emptyMessage="${msg['es.gossan.core.generic.search.sinDatos']}">
-                            <p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.historico.fecha']}">
-                                <a href="#{request.contextPath}/user/incidencias/ma-incidencias.xhtml?id=#{item.incidencia.id}&amp;cod_sec=#{item.codSeq}" target="_blank">
-                                    <h:outputText value="#{item.fecIntroduccion}">
-                                        <f:convertDateTime pattern="dd/MM/yyyy HH:mm" />
-                                    </h:outputText>
-                                </a>
-                            </p:column>  
-                            
-                            <p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.historico.usuario']}">
-                                <h:outputText value="#{item.usuario}" />
-                            </p:column>  
-                            
-                            <p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.historico.estado']}">
-                                <h:outputText value="#{item.estado.name}" />
-                            </p:column>  
-                            
-                            <p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.historico.trabajo']}">
-                                <h:outputText value="#{item.trabajo.name}" />
-                            </p:column>  
-                            
-                            <p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.historico.asignacion']}">
-                                <h:panelGroup rendered="#{not empty item.asignaciones}">
-                                    <ui:repeat var="ele" value="#{item.asignaciones}" varStatus="status">
-                                        <h:outputText value="#{ele.name}, " rendered="#{not status.last}" />
-                                        <h:outputText value="#{ele.name}" rendered="#{status.last}" />
-                                    </ui:repeat>
-                                </h:panelGroup>
-                            </p:column>  
-                            
-                            <p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.historico.tipo_incidencia']}">
-                                <h:outputText value="#{item.tipo.name}" />
-                            </p:column>  
-                        </p:dataTable>
-                    </p:dialog>
-                    
-                    
-                    <p:dialog id="alarma"
+					          widgetVar="historicoDialog"
+					          draggable="true"
+					          modal="false"
+					          resizable="false"
+					          width="800"
+					          maximizable="true"
+					          closeOnEscape="true">
+						<p:dataTable var="item"
+						             value="#{managerIncidenciasBean.historico}"
+						             emptyMessage="${msg['es.gossan.core.generic.search.sinDatos']}">
+							<p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.historico.fecha']}">
+								<a href="#{request.contextPath}/user/incidencias/ma-incidencias.xhtml?id=#{item.incidencia.id}&amp;cod_sec=#{item.codSeq}"
+								   target="_blank">
+									<h:outputText value="#{item.fecIntroduccion}">
+										<f:convertDateTime pattern="dd/MM/yyyy HH:mm"/>
+									</h:outputText>
+								</a>
+							</p:column>
+							<p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.historico.usuario']}">
+								<h:outputText value="#{item.usuario}"/>
+							</p:column>
+							<p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.historico.estado']}">
+								<h:outputText value="#{item.estado.name}"/>
+							</p:column>
+							<p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.historico.trabajo']}">
+								<h:outputText value="#{item.trabajo.name}"/>
+							</p:column>
+							<p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.historico.asignacion']}">
+								<h:panelGroup rendered="#{not empty item.asignaciones}">
+									<ui:repeat var="ele"
+									           value="#{item.asignaciones}"
+									           varStatus="status">
+										<h:outputText value="#{ele.name}, "
+										              rendered="#{not status.last}"/>
+										<h:outputText value="#{ele.name}"
+										              rendered="#{status.last}"/>
+									</ui:repeat>
+								</h:panelGroup>
+							</p:column>
+							<p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.historico.tipo_incidencia']}">
+								<h:outputText value="#{item.tipo.name}"/>
+							</p:column>
+						</p:dataTable>
+					</p:dialog>
+					<p:dialog id="alarma"
 					          header="${msg['es.gossan.gosbilling.edtiar.alarmas.alta.title']}"
-							  widgetVar="wvdAlarma"
-							  draggable="false"
-							  modal="true"
-							  resizable="false"
-							  width="800"
-							  visible="#{managerIncidenciasBean.recordatorio}"
-							  maximizable="false"
-							  fitViewport="true"
-							  closeOnEscape="true" >
-					
-						<p:ajax event="close" /> <!-- Actualiza el valor de la propiedad asociada al atributo visible -->
-						
-                        <p:messages id="messagesAlarma" showDetail="true" globalOnly="true" severity="info, warn, error">
-                        	<p:autoUpdate />
-                        </p:messages>
-                        
-                        <alarma:editar-alarma 
-                                    bean="#{managerIncidenciasBean.editarAlarmaBean}"  
-                                    actionListener="#{managerIncidenciasBean.guardarAlarma}" 
-                                    action="#{managerIncidenciasBean.redireccionarAlarma}"
-                                    update=":viewAMIncidenciasRaiz:popupIncidencias:messagesAlarma, :viewAMIncidenciasRaiz:popupIncidencias:alarma, :viewAMIncidenciasRaiz:formIncidencia:avisoAlerta" />
-                    </p:dialog>
-                    
-                    
-                    <!-- Añadir atributos a la incidencia -->
-                    <p:dialog header="${msg['es.gossan.gosbilling.sp.incidencias.dialog.atributos.title']}"
+					          widgetVar="wvdAlarma"
+					          draggable="false"
+					          modal="true"
+					          resizable="false"
+					          width="800"
+					          visible="#{managerIncidenciasBean.recordatorio}"
+					          maximizable="false"
+					          fitViewport="true"
+					          closeOnEscape="true">
+						<p:ajax event="close"/>
+						<!-- Actualiza el valor de la propiedad asociada al atributo visible -->
+						<p:messages id="messagesAlarma"
+						            showDetail="true"
+						            globalOnly="true"
+						            severity="info, warn, error">
+							<p:autoUpdate/>
+						</p:messages>
+						<alarma:editar-alarma bean="#{managerIncidenciasBean.editarAlarmaBean}"
+						                      actionListener="#{managerIncidenciasBean.guardarAlarma}"
+						                      action="#{managerIncidenciasBean.redireccionarAlarma}"
+						                      update=":viewAMIncidenciasRaiz:popupIncidencias:messagesAlarma, :viewAMIncidenciasRaiz:popupIncidencias:alarma, :viewAMIncidenciasRaiz:formIncidencia:avisoAlerta"/>
+					</p:dialog>
+					<!-- Añadir atributos a la incidencia -->
+					<p:dialog header="${msg['es.gossan.gosbilling.sp.incidencias.dialog.atributos.title']}"
 					          widgetVar="popupAtribDlg"
-							  modal="true"
-							  height="275"
-							  width="750"
-							  rendered="true"
-							  visible="#{managerIncidenciasBean.visibleAtributos}"
-							  draggable="false"
-							  resizable="false"
-							  closeOnEscape="true" >
+					          modal="true"
+					          height="275"
+					          width="750"
+					          rendered="true"
+					          visible="#{managerIncidenciasBean.visibleAtributos}"
+					          draggable="false"
+					          resizable="false"
+					          closeOnEscape="true">
+						<p:ajax event="close"/>
+						<!-- Actualiza el valor de la propiedad asociada al atributo visible -->
+						<p:dataTable id="atrdataTable"
+						             var="aitem"
+						             value="#{managerIncidenciasBean.listAtrib}"
+						             emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"
+						             paginator="true"
+						             rows="5"
+						             paginatorPosition="bottom"
+						             paginatorTemplate="{CurrentPageReport}  {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+						             currentPageReportTemplate="{currentPage}/{totalPages}"
+						             rowKey="#{aitem.id}"
+						             selection="#{managerIncidenciasBean.selectedAtrib}"
+						             selectionMode="multiple"
+						             filteredValue="#{managerIncidenciasBean.filtersAttrib}">
+							<p:column id="anameItem"
+							          filterBy="#{aitem.name}"
+							          headerText="#{msg['es.gossan.gosbilling.sp.incidencias.dialog.atributos.name']}"
+							          filterMatchMode="contains">
+								<h:outputText value="#{aitem.name}"/>
+							</p:column>
+							<!--  tipo de incidencia -->
+							<p:column id="atipoItem"
+							          filterBy="#{aitem.description}"
+							          headerText="#{msg['es.gossan.gosbilling.sp.incidencias.dialog.atributos.tipo']}"
+							          filterMatchMode="contains">
+								<h:outputText value="#{aitem.description}"/>
+							</p:column>
+						</p:dataTable>
+						<p:commandButton value="${msg['es.gossan.gosbilling.manager.command.anadir']}"
+						                 actionListener="#{managerIncidenciasBean.asignarAtributos}"
+						                 icon="ui-icon-plus"
+						                 styleClass="separartor_10"
+						                 update=":viewAMIncidenciasRaiz:formIncidencia:idListAtrib, :viewAMIncidenciasRaiz:popupIncidencias"/>
+					</p:dialog>
+				</h:form>
+				<h:form id="fenvioCarta">
+					<!-- seleccionarAsignaciones -->
+					<p:dialog header="${msg['es.gossan.gosbilling.sp.incidencias.dialog.carta.impago']}"
+					          widgetVar="dialogCartaimpago"
+					          modal="true"
+					          width="550"
+					          visible="#{managerIncidenciasBean.mostrarCartaImpago}"
+					          draggable="false"
+					          resizable="false"
+					          closable="true">
+						<p:messages id="messagesCartaImp"
+						            showDetail="true"
+						            globalOnly="true"
+						            severity="info, warn, error"
+						            closable="true">
+							<p:autoUpdate/>
+						</p:messages>
+						<h:panelGrid columns="3"
+						             style="margin-top: 15px;">
+							<h:outputText value="Mail"
+							              styleClass="resaltar"/>
+							<p:inputText value="#{managerIncidenciasBean.mailImpago}"/>
+							<p:commandButton value="#{msg['es.gossan.gosbilling.sp.incidencias.dialog.carta.impago.envio']}"
+							                 actionListener="#{managerIncidenciasBean.envioCartaImpago}"
+							                 update="@form, :growl"
+							                 widgetVar="bntEnvioCImpago"
+							                 onclick="PF('bntEnvioCImpago').disable();"
+							                 oncomplete="PF('bntEnvioCImpago').enable();"
+							                 icon="ui-icon-mail-closed"/>
+						</h:panelGrid>
+						<hr/>
+						<h:panelGroup layout="block"
+						              styleClass="botonera">
+							<p:commandButton value="#{msg['es.gossan.gosbilling.sp.incidencias.dialog.carta.impago.impresion']}"
+							                 ajax="false"
+							                 actionListener="#{managerIncidenciasBean.imprimirCartaImpago}"
+							                 onclick="PF('dialogCartaimpago').hide();PrimeFaces.monitorDownload(start, stop);"
+							                 icon="ui-icon-arrowthick-1-s">
+								<p:fileDownload value="#{managerIncidenciasBean.cartaImpagoFile}"/>
+							</p:commandButton>
+							<p:commandButton value="#{msg['es.gossan.core.generic.button.cancel']}"
+							                 actionListener="#{managerIncidenciasBean.cancelarCartaEnvio}"
+							                 onclick="PF('dialogCartaimpago').hide()"
+							                 icon="ui-icon-cancel"/>
+						</h:panelGroup>
+					</p:dialog>
+				</h:form>
+			</div>
+		</f:subview>
+		<script type="text/javascript">
+			function btnRazonCommentOncomplete() {
+				PF('incidenciaDialog').show();
+				PF('btnRazonComment').disable();
+				
+				if (PrimeFaces.widgets['comboRazonIncidencia']) {
+					PF('comboRazonIncidencia').disable();
+				}
+			}
+			
+			function incidenciaDialogOnHide() {
+				PF('btnRazonComment').enable();
+				
+				if (PrimeFaces.widgets['comboRazonIncidencia']) {
+					PF('comboRazonIncidencia').enable();
+				}
+			}
+			
+			function handleRequestIncidencia(data, status, xhr) {
+				var xmlElement = data.getElementsByTagName("extension");
+				// <![CDATA[
+				if (xmlElement && xmlElement.length > 0) {
+					var value = xmlElement[0].textContent.split(":");
+					
+					if (value && value.length > 0) {
+						var url = new Object();
 						
-						<p:ajax event="close" /> <!-- Actualiza el valor de la propiedad asociada al atributo visible -->
-						
-                        <p:dataTable id="atrdataTable" var="aitem" value="#{managerIncidenciasBean.listAtrib}"
-                                     emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}" 
-                                     paginator="true" rows="5" paginatorPosition="bottom"
-                                     paginatorTemplate="{CurrentPageReport}  {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
-                                     currentPageReportTemplate="{currentPage}/{totalPages}" 
-                                     rowKey="#{aitem.id}" selection="#{managerIncidenciasBean.selectedAtrib}" selectionMode="multiple"
-                                     filteredValue="#{managerIncidenciasBean.filtersAttrib}"> 
-                                            
-                                        <p:column id="anameItem" filterBy="#{aitem.name}" headerText="#{msg['es.gossan.gosbilling.sp.incidencias.dialog.atributos.name']}"
-                                            filterMatchMode="contains">
-                                            <h:outputText value="#{aitem.name}" />
-                                        </p:column>
-                
-                                        <!--  tipo de incidencia -->
-                                        <p:column id="atipoItem" filterBy="#{aitem.description}" headerText="#{msg['es.gossan.gosbilling.sp.incidencias.dialog.atributos.tipo']}"
-                                            filterMatchMode="contains">
-                                            <h:outputText value="#{aitem.description}" />
-                                        </p:column>
-                        </p:dataTable>
-                        <p:commandButton value="${msg['es.gossan.gosbilling.manager.command.anadir']}" 
-                                         actionListener="#{managerIncidenciasBean.asignarAtributos}" icon="ui-icon-plus" styleClass="separartor_10" 
-                                         update=":viewAMIncidenciasRaiz:formIncidencia:idListAtrib, :viewAMIncidenciasRaiz:popupIncidencias" />
-                    </p:dialog>
-                    
-                </h:form>  
-                
-                <h:form id="fenvioCarta">
-                    
-                    <!-- seleccionarAsignaciones -->
-                    <p:dialog  header="${msg['es.gossan.gosbilling.sp.incidencias.dialog.carta.impago']}" 
-                               widgetVar="dialogCartaimpago" modal="true" width="550" 
-                               visible="#{managerIncidenciasBean.mostrarCartaImpago}" 
-                               draggable="false" resizable="false"
-                               closable="true">
-                               
-                        <p:messages id="messagesCartaImp" showDetail="true" globalOnly="true" severity="info, warn, error" closable="true">
-                        	<p:autoUpdate />
-                        </p:messages>
-                        <h:panelGrid columns="3" style="margin-top: 15px;">   
-                            <h:outputText value="Mail" styleClass="resaltar"/>
-                            <p:inputText value="#{managerIncidenciasBean.mailImpago}" />
-                            
-                            <p:commandButton value="#{msg['es.gossan.gosbilling.sp.incidencias.dialog.carta.impago.envio']}" 
-                                    actionListener="#{managerIncidenciasBean.envioCartaImpago}"
-                                    update="@form, :growl" 
-                                    widgetVar="bntEnvioCImpago"
-                                    onclick="PF('bntEnvioCImpago').disable();"
-                                    oncomplete="PF('bntEnvioCImpago').enable();"
-                                    icon="ui-icon-mail-closed" />
-                        </h:panelGrid>
-                        <hr />
-                        <h:panelGroup layout="block" styleClass="botonera">
-
-                            <p:commandButton value="#{msg['es.gossan.gosbilling.sp.incidencias.dialog.carta.impago.impresion']}" 
-                                ajax="false"
-                                actionListener="#{managerIncidenciasBean.imprimirCartaImpago}" 
-                                onclick="PF('dialogCartaimpago').hide();PrimeFaces.monitorDownload(start, stop);" icon="ui-icon-arrowthick-1-s">
-                                <p:fileDownload value="#{managerIncidenciasBean.cartaImpagoFile}" />
-                            </p:commandButton>
-
-                            <p:commandButton value="#{msg['es.gossan.core.generic.button.cancel']}" 
-                                    actionListener="#{managerIncidenciasBean.cancelarCartaEnvio}"
-                                    onclick="PF('dialogCartaimpago').hide()" icon="ui-icon-cancel" />
-                                    
-                            
-                        </h:panelGroup>
-                    </p:dialog>
-                </h:form>
-                
-<!--                  <script type="text/javascript"> 
-//                  alert('hola');
-//                             $('.divCalendario')[0].style='display:false';
-                           </script> -->
-            </div>
-        </f:subview>
-        
-    </ui:define>
+						if (/^([0-9])*$/.test(value[1].replace("}",""))) {
+							url.urlOpen='/gosbilling/user/incidencias/descarga-incidencia.xhtml?id='+value[1].replace("}","").trim();
+						}
+					
+						openNewTab('', '', url);
+					}
+				}
+				//]]>
+				if (data.getElementsByTagName("redirect").length == 0) {
+					PF('saveBttnInc').enable();
+					PF('saveBttnInc2').enable();
+				}
+			}
+			
+			function handleRequestSaveIncidencia(data, status, xhr) {
+				if (data.getElementsByTagName("redirect").length == 0) {
+					PF('saveBttnInc').enable();
+					PF('saveBttnInc2').enable();
+				}
+			}
+		</script>
+	</ui:define>
 </ui:composition>
