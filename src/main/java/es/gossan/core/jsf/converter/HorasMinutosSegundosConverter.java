@@ -33,6 +33,8 @@ public class HorasMinutosSegundosConverter implements Converter {
             result = ":" + df.format(seg % 60);
             result = ":" + df.format(Math.floor(seg / 60) % 60) + result;
             result = df.format(Math.floor(seg / 3600)) + result;
+        } else if (value instanceof String) {
+            result = ((String) value).substring(0, 2) + ":" + ((String) value).substring(2, 4) + ":" + ((String) value).substring(4, 6);
         }
 
         return result;
