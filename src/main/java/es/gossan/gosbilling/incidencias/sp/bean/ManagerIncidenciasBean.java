@@ -4,6 +4,7 @@ import java.io.InputStream;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.HashMap;
@@ -54,7 +55,6 @@ import es.gossan.gosbilling.clientes.cc.dto.ClienteBloqueoCCDTO;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
 import es.gossan.gosbilling.clientes.cc.dto.DireccionClienteCCDTO;
 import es.gossan.gosbilling.clientes.cc.dto.GestionDocumentalCCDTO;
-import es.gossan.gosbilling.cobros.co.bean.GestionCobrosBean;
 import es.gossan.gosbilling.cobros.co.business.ICarteraCOBusiness;
 import es.gossan.gosbilling.cobros.co.business.IIntroCarteraCOBusiness;
 import es.gossan.gosbilling.cobros.co.dto.CarteraCODTO;
@@ -104,7 +104,7 @@ public class ManagerIncidenciasBean extends BasicBean {
      */
     private static final long serialVersionUID = 2455564192373735573L;
 
-    private static final Logger logger = Logger.getLogger(GestionCobrosBean.class);
+    private static final Logger logger = Logger.getLogger(ManagerIncidenciasBean.class);
 
     private static final long TIPOS_NO_FILTRAR = -1l;
 
@@ -235,7 +235,6 @@ public class ManagerIncidenciasBean extends BasicBean {
 
             p = paramGSBusiness.obtenerParametro(FinalParamGSEnum.INC_VER_TECNICO_MODO_SELECT);
             asigModeSelect = p != null && !StringUtils.isBlank(p.getValor()) && "1".equalsIgnoreCase(p.getValor());
-            p = null;
 
             volverABuscador = !StringUtils.isBlank(JSFUtils.instance.getParameter(AttributeEnum.BACK_SEARCH.name().toLowerCase()));
             if (!volverABuscador)
@@ -337,7 +336,7 @@ public class ManagerIncidenciasBean extends BasicBean {
                     }
                 }
 
-                cacheAbonadoArticulo = new HashMap<Long, List<AbonadoArticuloCCDTO>>();
+                cacheAbonadoArticulo = new HashMap<>();
                 if (abonado != null && abonado.getId() != null) {
                     AbonadoArticuloCCDTO fart = new AbonadoArticuloCCDTO();
                     fart.setAbonado(abonado);
@@ -350,7 +349,6 @@ public class ManagerIncidenciasBean extends BasicBean {
                     IncidenciasPasosSPDTO iorig = historico.get(historico.size() - 1);
                     update = iorig.getFecIntroduccion();
                     usuario = iorig.getUsuario();
-                    iorig = null;
                 } else {
                     update = lastdate = new Date();
                 }
@@ -362,8 +360,8 @@ public class ManagerIncidenciasBean extends BasicBean {
                 inicializarTrabajosPorTipos(trabajos);
                 prioridades = UtilsEnum.instance.parser2SelectItem(prioridadesSPBusiness.findAll(null));
                 if (!GosPermisosEnum.tienePermiso(GosPermisosEnum.CERRAR_INCIDENCIA)) {
-                    estados = UtilsEnum.instance.parser2SelectItem(estadosSPBusiness.findAll(null),
-                            Arrays.asList(new Long[] { EstadosSPEnum.FINAL.getValue() }), false);
+                    estados = UtilsEnum.instance.parser2SelectItem(estadosSPBusiness.findAll(null), Arrays.asList(EstadosSPEnum.FINAL.getValue()),
+                            false);
                 } else {
                     estados = UtilsEnum.instance.parser2SelectItem(estadosSPBusiness.findAll(null));
                 }
@@ -442,7 +440,7 @@ public class ManagerIncidenciasBean extends BasicBean {
                             && !GosPermisosEnum.tienePermiso(GosPermisosEnum.CERRAR_INCIDENCIA));
                 }
             }
-            documentosEliminados = new ArrayList<GestionDocumentalCCDTO>();
+            documentosEliminados = new ArrayList<>();
 
         } catch (BusinessException e) {
             dto = null;
@@ -503,14 +501,14 @@ public class ManagerIncidenciasBean extends BasicBean {
             editarAlarmaBean.getDto().setCodAbonado(dto.getIncidencia().getAbonado().getId());
         }
 
-        editarAlarmaBean.setAbonados(new ArrayList<SelectItem>());
+        editarAlarmaBean.setAbonados(new ArrayList<>());
         if (abonados != null && !abonados.isEmpty()) {
             for (AbonadosCCDTO item : abonados) {
                 editarAlarmaBean.getAbonados().add(new SelectItem(item.getId(), item.getTxtTerminal()));
             }
         }
 
-        editarAlarmaBean.setFormasPago(new ArrayList<SelectItem>());
+        editarAlarmaBean.setFormasPago(new ArrayList<>());
         editarAlarmaBean.getFormasPago()
                 .add(new SelectItem(1, UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_EDITAR_ALARMA_FORMA_PAGO + "1")));
         editarAlarmaBean.getFormasPago()
@@ -620,7 +618,7 @@ public class ManagerIncidenciasBean extends BasicBean {
                 }
             } else {
                 if (asigSelected == null) {
-                    dto.setAsignaciones(new ArrayList<AsignacionesSPDTO>());
+                    dto.setAsignaciones(new ArrayList<>());
                 } else {
                     dto.setAsignaciones(Arrays.asList(asigSelected));
                 }
@@ -665,7 +663,7 @@ public class ManagerIncidenciasBean extends BasicBean {
             dto.setDocumentos(documentos);
             dto.setDocumentosEliminados(documentosEliminados);
 
-            final List<IncidenciasPasosSPDTO> subincidenciasNotificar = new ArrayList<IncidenciasPasosSPDTO>();
+            final List<IncidenciasPasosSPDTO> subincidenciasNotificar = new ArrayList<>();
             if (dto.getSubIncidencias() != null) {
                 IncidenciasPasosSPDTO subIncOrig = null;
                 for (IncidenciasPasosSPDTO sp : dto.getSubIncidencias()) {
@@ -718,9 +716,9 @@ public class ManagerIncidenciasBean extends BasicBean {
                 dto.getIncidencia().setAbonado(abonado);
                 if (asigComercial != null) {
                     if (dto.getAsignaciones() == null || dto.getAsignaciones().isEmpty())
-                        dto.setAsignaciones(new ArrayList<AsignacionesSPDTO>());
+                        dto.setAsignaciones(new ArrayList<>());
                     else {
-                        List<AsignacionesSPDTO> l = new ArrayList<AsignacionesSPDTO>();
+                        List<AsignacionesSPDTO> l = new ArrayList<>();
                         l.addAll(dto.getAsignaciones());
                         dto.setAsignaciones(l);
                     }
@@ -814,7 +812,7 @@ public class ManagerIncidenciasBean extends BasicBean {
 
         if (trabajos != null && !trabajos.isEmpty() && dto.getTrabajo() != null && dto.getTrabajo().getId() != null) {
             for (TrabajosSPDTO s : trabajos) {
-                if (dto.getTrabajo().getId().equals((Long) s.getId())) {
+                if (dto.getTrabajo().getId().equals(s.getId())) {
                     dto.getTrabajo().setName(s.getName());
                     break;
                 }
@@ -823,7 +821,7 @@ public class ManagerIncidenciasBean extends BasicBean {
 
         if (prioridades != null && !prioridades.isEmpty() && dto.getPrioridad() != null && dto.getPrioridad().getId() != null) {
             for (SelectItem s : prioridades) {
-                if (dto.getPrioridad().getId().equals((Long) s.getValue())) {
+                if (dto.getPrioridad().getId().equals(s.getValue())) {
                     dto.getPrioridad().setName(s.getLabel());
                     break;
                 }
@@ -832,7 +830,7 @@ public class ManagerIncidenciasBean extends BasicBean {
 
         if (estados != null && !estados.isEmpty() && dto.getEstado() != null && dto.getEstado().getId() != null) {
             for (SelectItem s : estados) {
-                if (dto.getEstado().getId().equals((Long) s.getValue())) {
+                if (dto.getEstado().getId().equals(s.getValue())) {
                     dto.getEstado().setName(s.getLabel());
                     break;
                 }
@@ -841,7 +839,7 @@ public class ManagerIncidenciasBean extends BasicBean {
 
         if (resultados != null && !resultados.isEmpty() && dto.getResultadoFinal() != null && dto.getResultadoFinal().getId() != null) {
             for (ResultadoFinalSPDTO s : resultados) {
-                if (dto.getResultadoFinal().getId().equals((Long) s.getId())) {
+                if (dto.getResultadoFinal().getId().equals(s.getId())) {
                     dto.getResultadoFinal().setName(s.getName());
                     break;
                 }
@@ -869,7 +867,7 @@ public class ManagerIncidenciasBean extends BasicBean {
 
     public String actionReload() {
         String outcome = StaticRed.ALTA_INCIDENCIA + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.ID.name().toLowerCase() + "="
-                + String.valueOf(dto.getIncidencia().getId());
+                + dto.getIncidencia().getId();
         if (volverABuscador) {
             outcome += StaticRed.AND + AttributeEnum.BACK_SEARCH.name().toLowerCase() + "=1";
         }
@@ -937,7 +935,7 @@ public class ManagerIncidenciasBean extends BasicBean {
             if (trabajoOriginal != null && trabajoOriginal.getId() != null) {
                 TrabajosSPDTO encontrado = UtilsEnum.instance.findSecuencial(trabajos, trabajoOriginal);
                 if (encontrado == null) {
-                    List<TrabajosSPDTO> temp = new ArrayList<TrabajosSPDTO>(trabajos.size() + 1);
+                    List<TrabajosSPDTO> temp = new ArrayList<>(trabajos.size() + 1);
                     temp.addAll(trabajos);
                     temp.add(trabajoOriginal);
                     trabajos = temp;
@@ -998,7 +996,7 @@ public class ManagerIncidenciasBean extends BasicBean {
         }
     }
 
-    public void guardarAlarma(ActionEvent event) {
+    public void guardarAlarma() {
 
         boolean error = false;
 
@@ -1007,12 +1005,6 @@ public class ManagerIncidenciasBean extends BasicBean {
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                     UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSINESS_ALARMA_VALIDAR_CLIENTE)));
         }
-
-        // if (editarAlarmaBean.getDto().getImpAlarma() == null) {
-        // error = true;
-        // FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
-        // UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSINESS_ALARMA_VALIDAR_IMPORTE)));
-        // }
 
         if (StringUtils.isBlank(editarAlarmaBean.getDto().getTxtDirmail())) {
             error = true;
@@ -1036,7 +1028,7 @@ public class ManagerIncidenciasBean extends BasicBean {
         return null;
     }
 
-    public void abrirRecordatorio(ActionEvent event) {
+    public void abrirRecordatorio() {
         recordatorio = true;
 
         if (StringUtils.isBlank(editarAlarmaBean.getDto().getTxtSubject()) || !editarAlarmaBean.isValido()) {
@@ -1052,7 +1044,7 @@ public class ManagerIncidenciasBean extends BasicBean {
 
             if (trabajos != null && !trabajos.isEmpty()) {
                 for (TrabajosSPDTO item : trabajos) {
-                    if (item.getId() != null && ((Long) item.getId()).longValue() == dto.getTrabajo().getId()) {
+                    if (item.getId() != null && item.getId().equals(dto.getTrabajo().getId())) {
                         cadena = (StringUtils.isBlank(cadena)) ? item.getName() : cadena + " - " + item.getName();
                         break;
                     }
@@ -1062,7 +1054,7 @@ public class ManagerIncidenciasBean extends BasicBean {
         }
     }
 
-    public void abrirCalendarioCitas(ActionEvent evt) {
+    public void abrirCalendarioCitas() {
 
         AsignacionesSPDTO[] selected = null;
         if (asigSelected == null && tecnicosSelected != null && tecnicosSelected.length > 0) {
@@ -1077,25 +1069,17 @@ public class ManagerIncidenciasBean extends BasicBean {
             @Override
             public void action() {
                 SimpleDateFormat sdf = new SimpleDateFormat("HH:mm:SS");
-                // if (TimeZone.getDefault().useDaylightTime() && TimeZone.getDefault().inDaylightTime(asignarCita.getDto().getFecCita())) {
-                // GregorianCalendar gc = new GregorianCalendar();
-                // gc.setTime(dto.getFecCita());
-                // gc.add(GregorianCalendar.HOUR_OF_DAY, -1);
-                // gc.setTimeZone(TimeZone.getDefault());
-                // dto.setFecCita(gc.getTime());
-                // } else {
                 dto.setFecCita(asignarCita.getDto().getFecCita());
-                // }
                 dto.setHoraCita(sdf.format(asignarCita.getDto().getFecCita()));
             }
         });
     }
 
-    public void asignarAtributos(ActionEvent evt) {
+    public void asignarAtributos() {
         visibleAtributos = false;
         if (selectedAtrib != null && !selectedAtrib.isEmpty()) {
             if (dto.getAtributos() == null) {
-                dto.setAtributos(new ArrayList<IncidenciasAtributosSPDTO>());
+                dto.setAtributos(new ArrayList<>());
             }
             for (IncidenciasAtributosMastSPDTO item : selectedAtrib) {
                 dto.getAtributos().add(new IncidenciasAtributosSPDTO().setAtributoObject(item));
@@ -1103,10 +1087,10 @@ public class ManagerIncidenciasBean extends BasicBean {
         }
     }
 
-    public void abrirAtributos(ActionEvent evt) {
+    public void abrirAtributos() {
         visibleAtributos = true;
-        listAtrib = new ArrayList<IncidenciasAtributosMastSPDTO>();
-        selectedAtrib = new ArrayList<IncidenciasAtributosMastSPDTO>();
+        listAtrib = new ArrayList<>();
+        selectedAtrib = new ArrayList<>();
         try {
             List<IncidenciasAtributosMastSPDTO> aux = incidenciasAtributosMastSPBusiness
                     .find(new IncidenciasAtributosMastSPDTO().setTipoIncidenciaObject(dto.getTipo() != null ? dto.getTipo().getId() : null));
@@ -1147,7 +1131,7 @@ public class ManagerIncidenciasBean extends BasicBean {
 
     public void handleFileUpload(FileUploadEvent event) {
         if (documentos == null) {
-            documentos = new ArrayList<GestionDocumentalCCDTO>();
+            documentos = new ArrayList<>();
         }
         GestionDocumentalCCDTO doc = new GestionDocumentalCCDTO();
         doc.setFecFichero(new Date());
@@ -1173,7 +1157,7 @@ public class ManagerIncidenciasBean extends BasicBean {
                 dto.setSubIncidencias(subIncidenciasOrig);
             } else {
                 PlantillaSPDTO p = plantillaSPBusiness.findById(new PlantillaSPDTO(dto.getIncidencia().getCodPlantilla()));
-                dto.setSubIncidencias(new ArrayList<IncidenciasPasosSPDTO>());
+                dto.setSubIncidencias(new ArrayList<>());
                 if (p.getIncidencias() != null && !p.getIncidencias().isEmpty()) {
                     IncidenciasPasosSPDTO i = null;
                     for (PlantillaIncidenciaSPDTO item : p.getIncidencias()) {
@@ -1186,7 +1170,7 @@ public class ManagerIncidenciasBean extends BasicBean {
                         i.setResultadoFinal(item.getResultado());
                         i.setTipo(item.getTipo());
                         i.setTrabajo(item.getTrabajo());
-                        i.setAsignaciones(new ArrayList<AsignacionesSPDTO>());
+                        i.setAsignaciones(new ArrayList<>());
                         if (item.getAsignaciones() != null && !item.getAsignaciones().isEmpty()) {
                             for (PlanIncAsignacionesSPDTO a : item.getAsignaciones()) {
                                 i.getAsignaciones().add(a.getAsignacion());
@@ -1206,7 +1190,7 @@ public class ManagerIncidenciasBean extends BasicBean {
         }
     }
 
-    public void habilitarPlantillas(ActionEvent evt) {
+    public void habilitarPlantillas() {
         bloquearPlantilla = false;
     }
 
@@ -1218,21 +1202,21 @@ public class ManagerIncidenciasBean extends BasicBean {
         }
     }
 
-    public void guardarAsigSubIncidencias(ActionEvent evt) {
+    public void guardarAsigSubIncidencias() {
         if (subIncidenciaSelect != null) {
             subIncidenciaSelect.setAsignaciones(asignacionesSubIncidencias);
         }
     }
 
-    public void mostrarFormularioImpago(ActionEvent evt) {
+    public void mostrarFormularioImpago() {
         this.mostrarCartaImpago = true;
     }
 
-    public void cerrarFormularioImpago(ActionEvent evt) {
+    public void cerrarFormularioImpago() {
         this.mostrarCartaImpago = false;
     }
 
-    public void imprimirCartaImpago(ActionEvent evt) {
+    public void imprimirCartaImpago() {
         try {
             NotificacionesSPDTO notif = notificacionesSPBusiness.obtenerNotificacion(notifImpago);
             InputStream is = incidenciasPasosSPBusiness.generarInforme(notif.getInforme().getFichero(), dto.getIncidencia().getId());
@@ -1277,7 +1261,7 @@ public class ManagerIncidenciasBean extends BasicBean {
         }
     }
 
-    public void envioCartaImpago(ActionEvent evt) {
+    public void envioCartaImpago() {
         try {
             if (!StringUtils.isBlank(mailImpago)) {
                 ParamGSDTO param = null;
@@ -1287,13 +1271,13 @@ public class ManagerIncidenciasBean extends BasicBean {
                 SimpleDateFormat fmesanio = new SimpleDateFormat(UtilsEnum.instance.MYEAR_FORMAT);
                 GregorianCalendar gc = new GregorianCalendar();
                 gc.setTime(new Date());
-                gc.add(GregorianCalendar.DAY_OF_YEAR, 15);
+                gc.add(Calendar.DAY_OF_YEAR, 15);
                 MailDTO mdto = new MailDTO();
 
                 NotificacionesSPDTO notif = notificacionesSPBusiness.obtenerNotificacion(notifImpago);
                 String locale = obtenerLocale(cliente.getId());
 
-                Map<String, String> map = new HashMap<String, String>();
+                Map<String, String> map = new HashMap<>();
 
                 if (notif != null && !StringUtils.isBlank(notif.getAsunto())) {
                     mdto.setSubject(notif.getAsunto());
