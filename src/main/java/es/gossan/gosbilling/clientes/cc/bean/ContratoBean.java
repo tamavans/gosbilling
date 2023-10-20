@@ -469,8 +469,8 @@ public class ContratoBean extends BasicBean {
         return lleidaNetIsActive;
     }
 
-    public void setLleidaNetIsActive(Boolean lleidaNetConfigIsActive) {
-        this.lleidaNetIsActive = lleidaNetConfigIsActive;
+    public void setLleidaNetIsActive(Boolean lleidaNetIsActive) {
+        this.lleidaNetIsActive = lleidaNetIsActive;
     }
 
     public List<SelectItem> getLleidaNetConfigListSelectItem() {

@@ -120,7 +120,7 @@
 			              style="margin-top:10px">
 				<h:form id="formOpciones">
 					<p:tabView rendered="#{   contratoBean.wacomIsActive
-					                       or contratoBean.lleidaNetConfigIsActive}">
+					                       or contratoBean.lleidaNetIsActive}">
 						<p:tab title="Wacom"
 						       rendered="#{contratoBean.wacomIsActive}">
 							<h:panelGrid columns="2">
@@ -276,7 +276,7 @@
 				                 value="${msg['es.gossan.core.generic.fileup.upload']}"
 				                 onclick="toggleFileUpload()"
 				                 rendered="#{   contratoBean.wacomIsActive
-				                             or contratoBean.lleidaNetConfigIsActive}"/>
+				                             or contratoBean.lleidaNetIsActive}"/>
 				<p:commandButton style="float: left;"
 				                 icon="fa fa-fw fa-arrows-alt"
 				                 value="${msg['es.gossan.gosbilling.cc.clientes.contrato.button.maximizar']}"
