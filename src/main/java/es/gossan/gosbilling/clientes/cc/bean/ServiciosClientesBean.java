@@ -694,7 +694,7 @@ public class ServiciosClientesBean extends BasicBean {
                 nextCliente = clienteCCBusiness.siguienteCliente(clienteDTO);
                 prevCliente = clienteCCBusiness.anteriorCliente(clienteDTO);
 
-                crearMenuCliente();
+                crearMenuImpresionCliente();
 
                 param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.URL_CENTINELA);
                 if (param != null && !StringUtils.isBlank(param.getValor())) {
@@ -782,7 +782,7 @@ public class ServiciosClientesBean extends BasicBean {
             AbonadosSClientesDTO abonadosSClientes = AbonadosSClientesDTO.of(abonadoLoop);
 
             abonadosSClientes.setEnvioSMS(UtilsEnum.instance.esTelefono(abonadosSClientes.getTxtTerminal()));
-            abonadosSClientes.setMenu(crearMenuAbonado(abonadosSClientes));
+            abonadosSClientes.setMenu(crearMenuImpresionAbonado(abonadosSClientes));
             abonadosSClientes.setCliente(clienteDTO);
 
             // Servicios vigentes del abonado
@@ -1078,7 +1078,7 @@ public class ServiciosClientesBean extends BasicBean {
     /**
      * @throws BusinessException
      */
-    private void crearMenuCliente() throws BusinessException {
+    private void crearMenuImpresionCliente() throws BusinessException {
 
         DefaultMenuItem menuItem = null;
         ParamGSDTO param = null;
@@ -1089,9 +1089,9 @@ public class ServiciosClientesBean extends BasicBean {
             String pagina;
 
             if (habilitadaFirmaContrato) {
-                pagina = StaticRed.CONTRATO + StaticRed.HTTP_STATIC_REDIRECT;
+                pagina = JSFUtils.instance.getContextPATH() + StaticRed.CONTRATO + StaticRed.HTTP_STATIC_REDIRECT;
             } else {
-                pagina = StaticRed.DESCARGA_CLIENTE + StaticRed.HTTP_STATIC_REDIRECT;
+                pagina = JSFUtils.instance.getContextPATH() + StaticRed.DESCARGA_CLIENTE + StaticRed.HTTP_STATIC_REDIRECT;
             }
 
             for (int x = 0; x < 500; x++) { // condición sin significado, la uso para evitar un bucle infinito.
@@ -1100,8 +1100,10 @@ public class ServiciosClientesBean extends BasicBean {
 
                 if (param != null) {
 
-                    menuItem = new DefaultMenuItem(StringUtils.replace(StringUtils.trim(param.getValor()),
-                            "%" + Constantes.ImpresionContratoParam.COD_CLIENTE.toUpperCase() + "%", String.valueOf(clienteDTO.getId())));
+                    menuItem = DefaultMenuItem.builder()
+                            .value(StringUtils.replace(StringUtils.trim(param.getValor()),
+                                    "%" + Constantes.ImpresionContratoParam.COD_CLIENTE.toUpperCase() + "%", String.valueOf(clienteDTO.getId())))
+                            .build();
 
                     if (!habilitadaFirmaContrato && param.getItipo() != null
                             && param.getItipo().intValue() == Constantes.ImpresionContratoTipo.INFORME) {
@@ -1113,7 +1115,8 @@ public class ServiciosClientesBean extends BasicBean {
 
                         if (param != null && !StringUtils.isBlank(param.getValor())) {
                             sbuild = new StringBuilder();
-                            sbuild.append(StaticRed.INFORMES_DESCARGA).append(StaticRed.HTTP_STATIC_REDIRECT);
+                            sbuild.append(JSFUtils.instance.getContextPATH()).append(StaticRed.INFORMES_DESCARGA)
+                                    .append(StaticRed.HTTP_STATIC_REDIRECT);
                             sbuild.append(param.getValor()).append("&").append(Constantes.ImpresionContratoParam.COD_CLIENTE.toUpperCase())
                                     .append("=").append(clienteDTO.getId());
 
@@ -1152,7 +1155,7 @@ public class ServiciosClientesBean extends BasicBean {
                         if (menucliente == null) {
                             menucliente = new DefaultMenuModel();
                         }
-                        menucliente.addElement(menuItem);
+                        menucliente.getElements().add(menuItem);
                     }
                 } else {
                     break;
@@ -1164,7 +1167,7 @@ public class ServiciosClientesBean extends BasicBean {
     /**
      * @throws BusinessException
      */
-    private MenuModel crearMenuAbonado(AbonadosCCDTO ab) throws BusinessException {
+    private MenuModel crearMenuImpresionAbonado(AbonadosCCDTO ab) throws BusinessException {
 
         MenuModel menu = null;
         DefaultMenuItem menuItem = null;
@@ -1174,15 +1177,15 @@ public class ServiciosClientesBean extends BasicBean {
             String pagina;
 
             if (paramGSBusiness.obtenerParametro(FinalParamGSEnum.FIRMAR_CONTRATO) != null) {
-                pagina = StaticRed.CONTRATO + StaticRed.HTTP_STATIC_REDIRECT;
+                pagina = JSFUtils.instance.getContextPATH() + StaticRed.CONTRATO + StaticRed.HTTP_STATIC_REDIRECT;
             } else {
-                pagina = StaticRed.DESCARGA_CLIENTE + StaticRed.HTTP_STATIC_REDIRECT;
+                pagina = JSFUtils.instance.getContextPATH() + StaticRed.DESCARGA_CLIENTE + StaticRed.HTTP_STATIC_REDIRECT;
             }
 
             for (int x = 0; x < 500; x++) { // condición sin significado, la uso para evitar un bucle infinito.
                 param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.ABN_OPERACION_KEY.getKey() + x);
                 if (param != null) {
-                    menuItem = new DefaultMenuItem(StringUtils.trim(param.getValor()));
+                    menuItem = DefaultMenuItem.builder().value(StringUtils.trim(param.getValor())).build();
 
                     menuItem.setUrl(pagina + //
                             Constantes.ImpresionContratoParam.COD + "=" + clienteDTO.getId() + //
@@ -1199,7 +1202,7 @@ public class ServiciosClientesBean extends BasicBean {
                         menu = new DefaultMenuModel();
                     }
 
-                    menu.addElement(menuItem);
+                    menu.getElements().add(menuItem);
                 } else {
                     break;
                 }

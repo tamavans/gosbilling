@@ -612,7 +612,7 @@
 								             value="EDITAR_ABONADO"/>
 							</p:menuitem>
 							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.atenea.alta_linea_movil']}"
-							            url="/user/abonados/atenea/linea-movil.xhtml?cod_cliente=#{cc.attrs.bean.id}"
+							            url="#{request.contextPath}/user/abonados/atenea/linea-movil.xhtml?cod_cliente=#{cc.attrs.bean.id}"
 							            rendered="#{sec:areAllGranted('PROVISION_ATENEA')}">
 							</p:menuitem>
 							<!--
