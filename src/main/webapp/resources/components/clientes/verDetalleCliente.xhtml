@@ -1,0 +1,106 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+   "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:ui="http://java.sun.com/jsf/facelets"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:composite="http://java.sun.com/jsf/composite">
+	<h:head>
+		<title>Componente ver detalle de cliente</title>
+	</h:head>
+	<h:body>
+		<composite:interface>
+			<composite:attribute name="cliente"
+			                     required="true"/>
+		</composite:interface>
+		<composite:implementation>
+			<p:fieldset id="pestanaPersonal"
+			            legend="${msg['es.gossan.gosbilling.cc.clientes.edit.pestana.personal']}"
+			            style="margin-bottom:20px"
+			            toggleable="true"
+			            toggleSpeed="500">
+				<p:panelGrid columns="2"
+							 style="width: 100%">
+					<h:outputText id="idLabel"
+					              value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.dpersonal.codigo']}"/>
+					<p:link id="id"
+					        outcome="/user/clientes/edicion-clientes.xhtml"
+					        value="#{cc.attrs.cliente.id}"
+					        target="_black">
+						<f:param name="id" value="#{cc.attrs.cliente.id}" />
+						<f:param name="codSec" value="#{cc.attrs.cliente.codSec}" />
+					</p:link>
+					<h:outputText id="txtNombreLabel"
+					              value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.dpersonal.nombre']}"/>
+					<h:outputText id="txtNombre"
+					              value="#{cc.attrs.cliente.txtNombre}"/>
+					<h:outputText id="txtApellidoLabel"
+					              value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.dpersonal.primer.apellido']}"/>
+					<h:outputText id="txtApellido"
+					              value="#{cc.attrs.cliente.txtApellido}"/>
+					<h:outputText id="txtLastApellidoLabel"
+					              value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.dpersonal.seg.apellido']}"/>
+					<h:outputText id="txtLastApellido"
+					              value="#{cc.attrs.cliente.txtLastApellido}"/>
+				</p:panelGrid>
+			</p:fieldset>
+			<p:fieldset id="pestanaOtrosDatos"
+			            legend="${msg['es.gossan.gosbilling.cc.clientes.edit.pestana.odatos']}"
+			            style="margin-bottom:20px"
+			            toggleable="true"
+			            toggleSpeed="500">
+				<p:panelGrid columns="2"
+							 style="width: 100%">
+					<h:outputText id="txtNumtelf1Label"
+					              value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.odatos.telef1']}"/>
+					<h:outputText id="txtNumtelf1"
+					              value="#{cc.attrs.cliente.txtNumtelf1}"
+					              rendered="#{ empty cc.attrs.cliente.txtDesctelf1 }"/>
+					<h:outputText id="txtNumtelf1-txtDesctelf1"
+					              value="#{cc.attrs.cliente.txtNumtelf1} (#{cc.attrs.cliente.txtDesctelf1})"
+					              rendered="#{ not empty cc.attrs.cliente.txtDesctelf1 }"/>
+					<h:outputText id="txtNumtelf2Label"
+					              value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.odatos.telef2']}"/>
+					<h:outputText id="txtNumtelf2"
+					              value="#{cc.attrs.cliente.txtNumtelf2}"
+					              rendered="#{ empty cc.attrs.cliente.txtDesctelf2 }"/>
+					<h:outputText id="txtNumtelf2-txtDesctelf2"
+					              value="#{cc.attrs.cliente.txtNumtelf2} (#{cc.attrs.cliente.txtDesctelf2})"
+					              rendered="#{ not empty cc.attrs.cliente.txtDesctelf2 }"/>
+					<h:outputText id="txtNumfaxLabel"
+					              value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.odatos.fax']}"/>
+					<h:outputText id="txtNumfax"
+					              value="#{cc.attrs.cliente.txtNumfax}"/>
+					<h:outputText id="txtEmailLabel"
+					              value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.odatos.email']}"/>
+					<h:outputLink id="txtEmail"
+					              value="mailto:#{cc.attrs.cliente.txtEmail}">
+						<h:outputText value="#{cc.attrs.cliente.txtEmail}" />
+					</h:outputLink>
+
+				</p:panelGrid>
+			</p:fieldset>
+			<p:fieldset id="pestanaFacturas"
+			            legend="${msg['es.gossan.gosbilling.cc.clientes.edit.pestana.facturas']}"
+			            style="margin-bottom:20px"
+			            toggleable="true"
+			            toggleSpeed="500"
+			            rendered="#{not empty cc.attrs.cliente.deuda}">
+				<p:panelGrid columns="2"
+							 style="width: 100%">
+					<h:outputText id="deudaLabel"
+					              value="${msg['es.gossan.gosbilling.cc.clientes.servicios.ver.field.deuda']}"/>
+					<h:outputLink id="deuda"
+					              value="#{request.contextPath}/user/cobros/gestion-cobros.xhtml"
+					              styleClass="alertTxt"
+					              target="_black">
+						<f:param name="cod_cliente" value="#{cc.attrs.cliente.id}" />
+						<h:outputText value="#{cc.attrs.cliente.deuda}"
+						              converter="es.gossan.converter.dos.decimales"/>
+					</h:outputLink>
+				</p:panelGrid>
+			</p:fieldset>
+		</composite:implementation>
+	</h:body>
+</html>

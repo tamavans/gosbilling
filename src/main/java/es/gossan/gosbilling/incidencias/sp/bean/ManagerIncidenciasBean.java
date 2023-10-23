@@ -299,10 +299,7 @@ public class ManagerIncidenciasBean extends BasicBean {
                     }
                 }
 
-                cliente = clienteCCBusiness.findById(dto.getIncidencia().getCliente());
-                dto.getIncidencia().setCliente(cliente);
-                bloqueado = clienteBloqueoCCBusiness.bloqueado(new ClienteBloqueoCCDTO(cliente.getId())) >= 1;
-                cliente.setBloqueado(bloqueado);
+                configCliente();
 
                 AbonadosCCDTO filtro = new AbonadosCCDTO();
                 filtro.setCliente(cliente);
@@ -451,6 +448,26 @@ public class ManagerIncidenciasBean extends BasicBean {
             dto = null;
             logger.debug(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+        }
+    }
+
+    private void configCliente() throws BusinessException, RuleException {
+        cliente = clienteCCBusiness.findById(dto.getIncidencia().getCliente());
+        dto.getIncidencia().setCliente(cliente);
+        bloqueado = clienteBloqueoCCBusiness.bloqueado(new ClienteBloqueoCCDTO(cliente.getId())) >= 1;
+        cliente.setBloqueado(bloqueado);
+
+        CarteraCODTO cfiltro = new CarteraCODTO();
+        cfiltro.setCodCliente(dto.getIncidencia().getCliente().getId());
+        Double deuda = carteraCOBusiness.deudaTotalCliente(cfiltro);
+
+        cfiltro = null;
+        if (deuda != null && deuda.doubleValue() > 0) {
+            dto.getIncidencia().getCliente().setDeuda(deuda);
+        } else {
+            if (deuda != null && deuda.doubleValue() < 0) {
+                dto.getIncidencia().getCliente().setCantidadAFavor(Math.abs(deuda));
+            }
         }
     }
 
@@ -1404,6 +1421,18 @@ public class ManagerIncidenciasBean extends BasicBean {
                 return false;
             }
         }
+    }
+
+    public boolean renderedAlertCliente() {
+        return cliente.getDeuda() != null;
+    }
+
+    public boolean renderedAlertAbonado() {
+        if (abonado.getFecInstalacion() == null) {
+            return true;
+        }
+
+        return abonado.getFecBaja() != null;
     }
 
     public StreamedContent getFileDownload() {

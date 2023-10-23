@@ -389,7 +389,57 @@ ul.ui-menu-child{
 	width: 250px !important;
 }
 
-/* ######################### ACCORDION PANEL ############################ **/
+/* ######################### ACCORDION PANEL ############################ */
 div.ui-accordion-header.tituloRojo {
     color: red !important;
+}
+
+/* ######################### INPUT TEXT AREA ######################### */
+
+/*
+ * Ajusta el control al ancho de la celda de la tabla, evitando que supere el ancho de la celda.
+ */
+.inputTextarea-adjust-table-cell-with{
+	width: 100%;
+	-webkit-box-sizing: border-box;
+	-moz-box-sizing: border-box;
+	box-sizing: border-box;
+}
+
+/* ######################### INPUT TEXT AREA ######################### */
+
+/*
+ * Permite que un elemento parpadee para llamar la atención
+ */
+.flash {
+	animation-name: flash;
+	animation-duration: 1.5s;
+	animation-timing-function: linear;
+	animation-iteration-count: infinite;
+
+	-webkit-animation-name:flash;
+	-webkit-animation-duration: 1.5s;
+	-webkit-animation-timing-function: linear;
+	-webkit-animation-iteration-count: infinite;
+}
+
+@-moz-keyframes flash{
+	0% { opacity: 1.0; }
+	59% { opacity: 1.0; }
+	60% { opacity: 0.0; }
+	100% { opacity: 0.0; }
+}
+
+@-webkit-keyframes flash {
+	0% { opacity: 1.0; }
+	59% { opacity: 1.0; }
+	60% { opacity: 0.0; }
+	100% { opacity: 0.0; }
+}
+
+@keyframes flash {
+	0% { opacity: 1.0; }
+	59% { opacity: 1.0; }
+	60% { opacity: 0.0; }
+	100% { opacity: 0.0; }
 }
