@@ -111,7 +111,7 @@
 							                 styleClass="width_combo_force"
 							                 valueChangeListener="#{managerIncidenciasBean.actualizarAbonado}"
 							                 rendered="#{ managerIncidenciasBean.renderedEditComponents() }">
-								<p:ajax update=":viewAMIncidenciasRaiz:formIncidencia:btnDialogAb, :viewAMIncidenciasRaiz:popupIncidencias:abonadoData"
+								<p:ajax update=":viewAMIncidenciasRaiz:formIncidencia:abonadoPanelButtonDialogAndAlert, :viewAMIncidenciasRaiz:popupIncidencias:abonadoData"
 								        execute="@this"/>
 								<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"
 								              itemValue=""/>
@@ -129,20 +129,20 @@
 							</p:selectOneMenu>
 							<h:outputText value="#{managerIncidenciasBean.abonado.txtTerminal}"
 							              rendered="#{ not managerIncidenciasBean.renderedEditComponents() }"/>
-							<h:panelGroup id="btnDialogAb"
-							              layout="block">
+							<h:panelGrid id="abonadoPanelButtonDialogAndAlert"
+							             columns="2">
 								<p:commandButton icon="ui-icon-plusthick"
 								                 onclick="PF('abDialog').show()"
 								                 rendered="#{not empty managerIncidenciasBean.dto.incidencia.abonado.id}"/>
-							</h:panelGroup>
-							<h:panelGroup layout="block"
-							              style="margin-top: 2px;padding: 4px;"
-							              class="rounded bg-danger flash"
-							              rendered="#{managerIncidenciasBean.renderedAlertAbonado()}">
-								<span class="fa fa-warning text-white"
-								      style="font-size:20px"
-								      title="${msg['es.gossan.gosbilling.sp.incidencias.cliente.warning']}"> </span>
-							</h:panelGroup>
+								<h:panelGroup layout="block"
+								              style="margin-top: 2px;padding: 4px;"
+								              class="rounded bg-danger flash"
+								              rendered="#{managerIncidenciasBean.renderedAlertAbonado()}">
+									<span class="fa fa-warning text-white"
+									      style="font-size:20px"
+									      title="${msg['es.gossan.gosbilling.sp.incidencias.abonado.warning']}"> </span>
+								</h:panelGroup>
+							</h:panelGrid>
 						</h:panelGrid>
 						<!-- Factura -->
 						<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.factura']}"
