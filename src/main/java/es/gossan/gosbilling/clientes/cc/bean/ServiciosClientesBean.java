@@ -2037,16 +2037,8 @@ public class ServiciosClientesBean extends BasicBean {
         }
 
         if (StringUtils.equals("ALTA_INCIDENCIA", accion)) {
-            StringBuilder outcome = new StringBuilder();
-
-            outcome.append(StaticRed.ALTA_INCIDENCIA).append("?faces-redirect=true&amp;").append(AttributeEnum.COD_CLIENTE.name().toLowerCase())
-                    .append("=").append(clienteDTO.getId());
-
-            if (this.list != null && !this.list.isEmpty()) {
-                return outcome.append("&amp;").append(AttributeEnum.COD_ABONADO.name().toLowerCase()).append("=").append(this.list.get(0).getId())
-                        .toString();
-            }
-            return outcome.toString();
+            return new StringBuilder(StaticRed.ALTA_INCIDENCIA).append("?faces-redirect=true&amp;")
+                    .append(AttributeEnum.COD_CLIENTE.name().toLowerCase()).append("=").append(clienteDTO.getId()).toString();
         }
 
         if (StringUtils.equals("VER_INCIDENCIA", accion)) {

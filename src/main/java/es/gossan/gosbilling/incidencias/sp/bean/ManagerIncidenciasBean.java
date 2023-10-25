@@ -60,6 +60,7 @@ import es.gossan.gosbilling.cobros.co.business.IIntroCarteraCOBusiness;
 import es.gossan.gosbilling.cobros.co.dto.CarteraCODTO;
 import es.gossan.gosbilling.cobros.co.dto.IntroCarteraCODTO;
 import es.gossan.gosbilling.direccion.cc.constantes.TipoDireccionEnum;
+import es.gossan.gosbilling.direccion.cc.dto.DireccionCCDTO;
 import es.gossan.gosbilling.facturas.bi.business.IFacturaBIBusiness;
 import es.gossan.gosbilling.facturas.bi.dto.FacturaBIDTO;
 import es.gossan.gosbilling.google.api.IGoogleCalendarFacade;
@@ -99,9 +100,6 @@ import es.gossan.gosbilling.permisos.GosPermisosEnum;
 
 public class ManagerIncidenciasBean extends BasicBean {
 
-    /**
-     * serial uid
-     */
     private static final long serialVersionUID = 2455564192373735573L;
 
     private static final Logger logger = Logger.getLogger(ManagerIncidenciasBean.class);
@@ -133,20 +131,29 @@ public class ManagerIncidenciasBean extends BasicBean {
     private IIntroCarteraCOBusiness introCarteraCOBusiness;
     private IClienteMailBusiness clienteMailBusiness;
 
+    private Long requestParamId = null;
+    private Long requestParamCodSec = null;
+    private Long requestParamCodCliente = null;
+    private Long requestParamCodAbonado = null;
+    private boolean requestParamVolverABuscador = false; // si es true se vuelve al buscador de incidencias.
+    private boolean requestParamVolverAHome = false; // si es true se vuelve al buscador de incidencias.
+
     private List<TiposSPDTO> tipos;
     private List<TrabajosSPDTO> trabajos;
     private List<SelectItem> prioridades;
     private List<SelectItem> estados;
     private List<ResultadoFinalSPDTO> resultados;
     private List<SelectItem> plantillas;
-
-    private Date update;
-    private Date lastdate;
-    private Date fecCita;
-    private IncidenciasPasosSPDTO dto;
-    private ClienteCCDTO cliente;
-    private AbonadosCCDTO abonado;
+    private List<AbonadoArticuloCCDTO> articulos;
     private List<AbonadosCCDTO> abonados;
+
+    private Date fechaCreacion;
+    private Date fechaModificacion;
+    private String usuarioCreacion;
+    private String usuarioModificacion;
+    private IncidenciasPasosSPDTO dtoBD = null; // Almacena el objeto con la información recuperada de la BD para realizar verificaciones posteriores
+    private IncidenciasPasosSPDTO dto;
+    private DireccionCCDTO direccion;
     private List<AsignacionesSPDTO> asignaciones;
     private AsignacionesSPDTO[] asigSelected;
     private Long[] tecnicosSelected = null;
@@ -156,31 +163,19 @@ public class ManagerIncidenciasBean extends BasicBean {
     private BasicAlarmaBean editarAlarmaBean;
     private FacturaBIDTO factura = null;
 
-    // cache para evitar consulta a la tabla de abonados articulos.
     private Map<Long, List<AbonadoArticuloCCDTO>> cacheAbonadoArticulo;
-    private List<AbonadoArticuloCCDTO> articulos;
+    private Map<Long, List<TrabajosSPDTO>> cacheTrabajosPorTipo = null;
+    private Map<Long, List<ResultadoFinalSPDTO>> cacheResultadosPorTipo = null;
 
-    // cache para evitar filtros y consultas reiterativas sobre resultado y trbajo.
-    private Map<Long, List<TrabajosSPDTO>> trabajosPorTipo = null;
-    private Map<Long, List<ResultadoFinalSPDTO>> resultadosPorTipo = null;
-    private ResultadoFinalSPDTO resultadoOriginal = null;
-    private TrabajosSPDTO trabajoOriginal = null;
-
-    private boolean volverABuscador = false; // si es true se vuelve al buscador de incidencias.
-    private boolean volverAHome = false; // si es true se vuelve al buscador de incidencias.
     private AsignarCita asignarCita;
 
     private boolean validarAsignaciones;
-
     private boolean alta = false;
     private boolean recordatorio = false;
     private boolean mostrarAviso = false;
-    private boolean bloqueado = true;
     private boolean validarFecCita = false;
 
     private boolean integarcionGoogleAPI = false;// GOOGLE_API_SC_KEY
-
-    private String usuario;
 
     private List<GestionDocumentalCCDTO> documentos = null;
     private List<GestionDocumentalCCDTO> documentosEliminados = null;
@@ -197,8 +192,6 @@ public class ManagerIncidenciasBean extends BasicBean {
     private boolean editarAsignacionesSubincidencias = false;
     private List<AsignacionesSPDTO> asignacionesSubIncidencias;
     private IncidenciasPasosSPDTO subIncidenciaSelect;
-    private List<IncidenciasPasosSPDTO> subIncidenciasOrig;
-    private Long codPlanOrig = null;
 
     private String accionCorrectivaStyle = "";
     private String comercial = null;
@@ -208,260 +201,333 @@ public class ManagerIncidenciasBean extends BasicBean {
     private boolean mostrarCartaImpago = false;
     private StreamedContent cartaImpagoFile = null;
     private NotificacionesSPDTO notifImpago = null;
-
     private StreamedContent fileDownload;
 
     @Override
     public void init() {
-        fecCita = null; // fecha de la cita del registro en bbdd.
-        soloLectura = false;
-
         try {
-            dto = processRequest();
-
-            alta = true;
-            // anotamos si esta habilitado la integracion con google,
-            ParamGSDTO p = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GOOGLE_API_SC_KEY);
-            integarcionGoogleAPI = p != null && !StringUtils.isBlank(p.getValor());
-
-            p = paramGSBusiness.obtenerParametro(FinalParamGSEnum.INC_VAL_FEC_CITA);
-            validarFecCita = p != null && !StringUtils.isBlank(p.getValor()) && "1".equalsIgnoreCase(p.getValor());
-
-            p = paramGSBusiness.obtenerParametro(FinalParamGSEnum.INC_VAL_ASIGNACION_TECNICO);
-            validarAsignaciones = p != null && !StringUtils.isBlank(p.getValor());
-
-            p = paramGSBusiness.obtenerParametro(FinalParamGSEnum.INC_VAL_OBL_ACCION_CORRECTIVA);
-            accionCorrectivaStyle = p != null && !StringUtils.isBlank(p.getValor()) ? "campo_obligatorio" : "";
-
-            p = paramGSBusiness.obtenerParametro(FinalParamGSEnum.INC_VER_TECNICO_MODO_SELECT);
-            asigModeSelect = p != null && !StringUtils.isBlank(p.getValor()) && "1".equalsIgnoreCase(p.getValor());
-
-            volverABuscador = !StringUtils.isBlank(JSFUtils.instance.getParameter(AttributeEnum.BACK_SEARCH.name().toLowerCase()));
-            if (!volverABuscador)
-                volverAHome = !StringUtils.isBlank(JSFUtils.instance.getParameter(AttributeEnum.BACK_HOME.name().toLowerCase()));
-
-            if (dto != null && dto.getIncidencia() != null
-                    && (dto.getIncidencia().getCliente() != null && dto.getIncidencia().getCliente().getId() != null
-                            || dto.getIncidencia().getId() != null)) {
-
-                if (dto.getIncidencia().getId() != null) {
-
-                    if (dto.getCodSeq() != null) {
-                        soloLectura = true;
-                    }
-                    dto = incidenciasPasosSPBusiness.findById(dto);
-                    dto.setAtributos(incidenciasAtributosSPBusiness.find(new IncidenciasAtributosSPDTO().setIncidenciaObject(dto.getIncidencia())));
-
-                    if (dto != null && dto.getAsignaciones() != null && !dto.getAsignaciones().isEmpty()) {
-                        if (asigModeSelect) {
-                            tecnicosSelected = new Long[dto.getAsignaciones().size()];
-                            int count = 0;
-                            for (AsignacionesSPDTO a : dto.getAsignaciones()) {
-                                tecnicosSelected[count++] = a.getId();
-                            }
-                        } else {
-                            asigSelected = dto.getAsignaciones().toArray(new AsignacionesSPDTO[0]);
-                        }
-                    }
-                    historico = incidenciasPasosSPBusiness.obtenerHistorico(dto);
-                    fecCita = dto.getFecCita();
-
-                    // recuperamos las subincidencias.
-                    dto.setSubIncidencias(incidenciasPasosSPBusiness
-                            .find(new IncidenciasPasosSPDTO(dto.getIncidencia().getId()).setFiltroSubIncidencias(Boolean.TRUE)));
-
-                    if (dto.getSubIncidencias() != null && !dto.getSubIncidencias().isEmpty()) {
-                        for (IncidenciasPasosSPDTO ele : dto.getSubIncidencias()) {
-                            ele.setCheckEstado(ele.getEstado() != null && ele.getEstado().getId() != null
-                                    && ele.getEstado().getId().longValue() == EstadosSPEnum.FINAL.getValue());
-                        }
-                    }
-                    bloquearPlantilla = dto.getIncidencia().getCodPlantilla() != null;
-                    codPlanOrig = dto.getIncidencia().getCodPlantilla();
-                    subIncidenciasOrig = dto.getSubIncidencias();
-
-                    if (dto.getTrabajo() != null && dto.getTrabajo().getId() != null) {
-                        trabajoOriginal = new TrabajosSPDTO(dto.getTrabajo().getId(), dto.getTrabajo().getName(), 1, null);
-                    }
-
-                    if (dto.getResultadoFinal() != null && dto.getResultadoFinal().getId() != null) {
-                        resultadoOriginal = new ResultadoFinalSPDTO(dto.getResultadoFinal().getId(), dto.getResultadoFinal().getName());
-                    }
-                } else {
-                    historico = null;
-                }
-
-                if (dto.getIncidencia().getNumFactinterno() != null && dto.getIncidencia().getNumFactinterno() != 0) {
-                    try {
-                        factura = facturaBIBusiness.findById(new FacturaBIDTO(dto.getIncidencia().getNumFactinterno()));
-                    } catch (RuleException rex) {
-                        factura = null;
-                    }
-                }
-
-                configCliente();
-
-                AbonadosCCDTO filtro = new AbonadosCCDTO();
-                filtro.setCliente(cliente);
-                abonados = abonadosCCBusiness.find(filtro);
-                if (abonados != null && !abonados.isEmpty() && dto.getIncidencia().getAbonado() != null
-                        && dto.getIncidencia().getAbonado().getId() != null) {
-                    for (AbonadosCCDTO item : abonados) {
-                        if (item.getId().longValue() == dto.getIncidencia().getAbonado().getId()) {
-                            abonado = item;
-                            break;
-                        }
-                    }
-                }
-
-                if (abonado == null || abonado.getDireccion() == null) {
-                    DireccionClienteCCDTO fl = new DireccionClienteCCDTO();
-                    fl.setCliente(cliente);
-                    List<DireccionClienteCCDTO> direcciones = direccionClienteCCBusiness.find(fl);
-                    if (direcciones != null && !direcciones.isEmpty()) {
-                        for (DireccionClienteCCDTO ele : direcciones) {
-                            if (ele.getDireccion() != null && ele.getDireccion().getTipoDireccion() != null
-                                    && ele.getDireccion().getTipoDireccion().getId().equals(TipoDireccionEnum.FACTURACION.getValor())) {
-                                if (abonado == null) {
-                                    abonado = new AbonadosCCDTO();
-                                    dto.getIncidencia().setAbonado(abonado);
-                                }
-                                abonado.setDireccion(ele.getDireccion());
-                                break;
-                            }
-                        }
-                    }
-                }
-
-                cacheAbonadoArticulo = new HashMap<>();
-                if (abonado != null && abonado.getId() != null) {
-                    AbonadoArticuloCCDTO fart = new AbonadoArticuloCCDTO();
-                    fart.setAbonado(abonado);
-                    articulos = abonadoArticuloCCBusiness.find(fart);
-                    cacheAbonadoArticulo.put(abonado.getId(), articulos);
-                }
-
-                if (historico != null && !historico.isEmpty()) {
-                    lastdate = historico.get(0).getFecIntroduccion();
-                    IncidenciasPasosSPDTO iorig = historico.get(historico.size() - 1);
-                    update = iorig.getFecIntroduccion();
-                    usuario = iorig.getUsuario();
-                } else {
-                    update = lastdate = new Date();
-                }
-
-                dto.setUsuario(JSFUtils.instance.getUser().getUsername());
-
-                tipos = tiposSPBusiness.findAll(null);
-                trabajos = trabajosSPBusiness.find(new TrabajosSPDTO());
-                inicializarTrabajosPorTipos(trabajos);
-                prioridades = UtilsEnum.instance.parser2SelectItem(prioridadesSPBusiness.findAll(null));
-                if (!GosPermisosEnum.tienePermiso(GosPermisosEnum.CERRAR_INCIDENCIA)) {
-                    estados = UtilsEnum.instance.parser2SelectItem(estadosSPBusiness.findAll(null), Arrays.asList(EstadosSPEnum.FINAL.getValue()),
-                            false);
-                } else {
-                    estados = UtilsEnum.instance.parser2SelectItem(estadosSPBusiness.findAll(null));
-                }
-                resultados = resultadoFinalSPBusiness.find(new ResultadoFinalSPDTO());
-                inicializarResultadosPorTipos(resultados);
-
-                asignaciones = asignacionesSPBusiness
-                        .find(new AsignacionesSPDTO().setCodIncidencia(dto.getIncidencia() != null ? dto.getIncidencia().getId() : null));
-                plantillas = UtilsEnum.instance.parser2SelectItem(plantillaSPBusiness.findAll(null));
-
-                if (dto.getTipo() == null) {
-                    dto.setTipo(new TiposSPDTO());
-                    if (tipos != null && !tipos.isEmpty())
-                        dto.getTipo().setId(tipos.get(0).getId());
-                }
-
-                if (dto.getTrabajo() == null) {
-                    dto.setTrabajo(new TrabajosSPDTO());
-                }
-
-                if (dto.getPrioridad() == null) {
-                    dto.setPrioridad(new PrioridadesSPDTO());
-                }
-
-                if (dto.getEstado() == null) {
-                    dto.setEstado(new EstadosSPDTO());
-                }
-
-                if (dto.getResultadoFinal() == null) {
-                    dto.setResultadoFinal(new ResultadoFinalSPDTO());
-                }
-
-                inicialiarAlarma();
-
-                if (dto.getEstado() != null && dto.getEstado().getId() != null && dto.getEstado().getId() == EstadosSPEnum.INICIAL.getValue()
-                        && dto.getTipo() != null && dto.getTipo().getId() != null
-                        && (dto.getTipo().getId() == Constantes.TiposImpagos.IMPAGO.getId()
-                                || dto.getTipo().getId() == Constantes.TiposImpagos.IMPAGO_RECUERRENTE.getId())
-                        && dto.getTrabajo() != null && dto.getTrabajo().getId() != null
-                        && (dto.getTrabajo().getId() == Constantes.TrabajosImpagos.AVISO_SUSPENSION.getId()
-                                || dto.getTrabajo().getId() == Constantes.TrabajosImpagos.AVISO_CORTE.getId())) {
-                    notifImpago = new NotificacionesSPDTO();
-                    notifImpago.setTipo(new TiposSPDTO(dto.getTipo().getId()));
-                    notifImpago.setTrabajo(new TrabajosSPDTO(dto.getTrabajo().getId()));
-                    notifImpago.setEstado(new EstadosSPDTO(dto.getEstado().getId()));
-                    mostrarBtnImpago = true;
-
-                    mailImpago = cliente.getTxtEmail();
-                }
-
-                handleRazonIncidencia();
-
-                // recuperamos el comercial del cliente
-                comercial = null;
-                ClienteAtributoCCDTO atributoComercial = null;
-
-                try {
-                    atributoComercial = clienteAtributoCCBusiness
-                            .findById(new ClienteAtributoCCDTO(cliente, new AtributosDTO(Constantes.ATRIBUTO_COMERCIAL_CLIENTE, "")));
-                } catch (RuleException e) {
-                    // Recurso no encontrado
-                }
-
-                if (atributoComercial != null && !StringUtils.isBlank(atributoComercial.getName())
-                        && new EmailValidator().validarMail(StringUtils.trim(atributoComercial.getName()))) {
-                    comercial = StringUtils.trim(atributoComercial.getName());
-                }
-            }
-
-            alta = dto == null || dto.getIncidencia() == null || dto.getIncidencia().getId() == null;
-
-            if (!alta) {
-                documentos = gestionDocumentalCCBusiness.find(new GestionDocumentalCCDTO().setCodIncidenciaObject(dto.getIncidencia().getId()));
-                if (!soloLectura) {
-                    soloLectura = (dto.getEstado().getId() != null && EstadosSPEnum.FINAL.getValue() == dto.getEstado().getId()
-                            && !GosPermisosEnum.tienePermiso(GosPermisosEnum.CERRAR_INCIDENCIA));
-                }
-            }
             documentosEliminados = new ArrayList<>();
 
-        } catch (BusinessException e) {
+            processRequest();
+
+            initAlta();
+
+            initGsParam();
+
+            if (alta) {
+                dto = new IncidenciasPasosSPDTO();
+                dto.setIncidencia(new IncidenciasSPDTO());
+                dto.getIncidencia().setCliente(new ClienteCCDTO(requestParamCodCliente));
+                dto.getIncidencia().setAbonado(new AbonadosCCDTO(requestParamCodAbonado));
+            } else {
+                dto = new IncidenciasPasosSPDTO(requestParamId);
+                dto.setCodSeq(requestParamCodSec);
+
+                dto = incidenciasPasosSPBusiness.findById(dto);
+
+                if (dto == null) {
+                    throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_RECURSO_NO_ENCONTRADO));
+                }
+
+                dtoBD = UtilsEnum.instance.clone(dto); // Realizamos una copia del objeto para poder hacer verificaciones posteriormente
+
+                initAtributosEdicion();
+
+                initAsignacionesEdicion();
+
+                initHistoricoEdicion();
+
+                initSubIncidenciasEdicion();
+
+                initFacturaEdicion();
+
+                initDocumentosEdicion();
+
+                initSoloLecturaEdicion();
+
+                initBloquearPlantillaEdicion();
+            }
+
+            initUsuarioFechaCreacionModificacion();
+
+            initDto();
+
+            initTrabajos();
+
+            initPrioridades();
+
+            initResultado();
+
+            initAsignaciones();
+
+            initPlantillas();
+
+            initEstados();
+
+            initCliente();
+
+            initAbonados();
+
+            initAbonado(dto.getIncidencia().getAbonado().getId());
+
+            initDireccion();
+
+            initCacheAbonadoArticulos();
+
+            initTipos();
+
+            initAlarma();
+
+            initNotificacionImpago();
+
+            initComercial();
+
+            handleValueChangeRazonIncidencia();
+
+        } catch (RuleException ruleException) {
             dto = null;
-            logger.error(e.getMessage(), e);
+            logger.debug(ruleException.getMessage(), ruleException);
             FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
-        } catch (RuleException e) {
+                    new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, ruleException.getMessage()));
+        } catch (Exception exception) {
             dto = null;
-            logger.debug(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+            logger.error(exception.getMessage(), exception);
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(exception.getMessage())));
         }
     }
 
-    private void configCliente() throws BusinessException, RuleException {
-        cliente = clienteCCBusiness.findById(dto.getIncidencia().getCliente());
-        dto.getIncidencia().setCliente(cliente);
-        bloqueado = clienteBloqueoCCBusiness.bloqueado(new ClienteBloqueoCCDTO(cliente.getId())) >= 1;
-        cliente.setBloqueado(bloqueado);
+    /**
+     * Determina si la pantalla va a trabajar para un alta o una modificación
+     * 
+     * @throws RuleException
+     */
+    private void initAlta() throws RuleException {
+        if (requestParamId != null) {
+            alta = false;
+        } else if (requestParamCodCliente != null) {
+            alta = true;
+        } else {
+            throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_NOT_ALLOWED));
+        }
+    }
 
-        CarteraCODTO cfiltro = new CarteraCODTO();
-        cfiltro.setCodCliente(dto.getIncidencia().getCliente().getId());
-        Double deuda = carteraCOBusiness.deudaTotalCliente(cfiltro);
+    /**
+     * Estable si las plantillas estan bloqueadas.
+     */
+    private void initBloquearPlantillaEdicion() {
+        bloquearPlantilla = dto.getIncidencia().getCodPlantilla() != null;
+    }
 
-        cfiltro = null;
+    /**
+     * Inicializa abritubos objetos de la incidencia.
+     */
+    private void initDto() {
+        if (dto.getTipo() == null) {
+            dto.setTipo(new TiposSPDTO());
+        }
+
+        if (dto.getTrabajo() == null) {
+            dto.setTrabajo(new TrabajosSPDTO());
+        }
+
+        if (dto.getPrioridad() == null) {
+            dto.setPrioridad(new PrioridadesSPDTO());
+        }
+
+        if (dto.getEstado() == null) {
+            dto.setEstado(new EstadosSPDTO());
+        }
+
+        if (dto.getResultadoFinal() == null) {
+            dto.setResultadoFinal(new ResultadoFinalSPDTO());
+        }
+
+        if (dto.getIncidencia().getAbonado() == null) {
+            dto.getIncidencia().setAbonado(new AbonadosCCDTO());
+        }
+    }
+
+    /**
+     * Inicializa los tipos de trabajo y genera la caché por tipos.
+     * 
+     * @throws BusinessException
+     * @throws RuleException
+     */
+    private void initTrabajos() throws BusinessException, RuleException {
+        trabajos = trabajosSPBusiness.find(new TrabajosSPDTO());
+
+        initCacheTrabajosPorTipos(trabajos);
+    }
+
+    /**
+     * Inicializa las prioridades.
+     * 
+     * @throws BusinessException
+     * @throws RuleException
+     */
+    private void initPrioridades() throws BusinessException, RuleException {
+        prioridades = UtilsEnum.instance.parser2SelectItem(prioridadesSPBusiness.findAll(null));
+    }
+
+    /**
+     * Inicializa los resultado y genera la caché por tipos.
+     * 
+     * @throws BusinessException
+     * @throws RuleException
+     */
+    private void initResultado() throws BusinessException, RuleException {
+        resultados = resultadoFinalSPBusiness.find(new ResultadoFinalSPDTO());
+
+        initCacheResultadosPorTipos(resultados);
+    }
+
+    /**
+     * Inicializa las asignaciones.
+     * 
+     * @throws BusinessException
+     * @throws RuleException
+     */
+    private void initAsignaciones() throws BusinessException, RuleException {
+        asignaciones = asignacionesSPBusiness
+                .find(new AsignacionesSPDTO().setCodIncidencia(dto.getIncidencia() != null ? dto.getIncidencia().getId() : null));
+    }
+
+    /**
+     * Inicializa las plantillas.
+     * 
+     * @throws BusinessException
+     * @throws RuleException
+     */
+    private void initPlantillas() throws BusinessException, RuleException {
+        plantillas = UtilsEnum.instance.parser2SelectItem(plantillaSPBusiness.findAll(null));
+    }
+
+    /**
+     * Inicializa los atributos de la incidencia en edición.
+     * 
+     * @throws BusinessException
+     * @throws RuleException
+     */
+    private void initAtributosEdicion() throws BusinessException, RuleException {
+        dto.setAtributos(incidenciasAtributosSPBusiness.find(new IncidenciasAtributosSPDTO().setIncidenciaObject(dto.getIncidencia())));
+    }
+
+    /**
+     * Inicializa la factura asociada a la incidencia en caso de tener alguna asignada.
+     * 
+     * @throws BusinessException
+     * @throws RuleException
+     */
+    private void initFacturaEdicion() throws BusinessException, RuleException {
+        if (dto.getIncidencia().getNumFactinterno() != null && dto.getIncidencia().getNumFactinterno() != 0) {
+            factura = facturaBIBusiness.findById(new FacturaBIDTO(dto.getIncidencia().getNumFactinterno()));
+        }
+    }
+
+    /**
+     * Inicializa los parámetros configurados en GS PARAM.
+     * 
+     * @throws BusinessException
+     */
+    private void initGsParam() throws BusinessException {
+        ParamGSDTO p = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GOOGLE_API_SC_KEY);
+        integarcionGoogleAPI = p != null && !StringUtils.isBlank(p.getValor());
+
+        p = paramGSBusiness.obtenerParametro(FinalParamGSEnum.INC_VAL_FEC_CITA);
+        validarFecCita = p != null && !StringUtils.isBlank(p.getValor()) && "1".equalsIgnoreCase(p.getValor());
+
+        p = paramGSBusiness.obtenerParametro(FinalParamGSEnum.INC_VAL_ASIGNACION_TECNICO);
+        validarAsignaciones = p != null && !StringUtils.isBlank(p.getValor());
+
+        p = paramGSBusiness.obtenerParametro(FinalParamGSEnum.INC_VAL_OBL_ACCION_CORRECTIVA);
+        accionCorrectivaStyle = p != null && !StringUtils.isBlank(p.getValor()) ? "campo_obligatorio" : "";
+
+        p = paramGSBusiness.obtenerParametro(FinalParamGSEnum.INC_VER_TECNICO_MODO_SELECT);
+        asigModeSelect = p != null && !StringUtils.isBlank(p.getValor()) && "1".equalsIgnoreCase(p.getValor());
+    }
+
+    /**
+     * Inicializa los documentos asociados a la incidencia en edición.
+     * 
+     * @throws BusinessException
+     * @throws RuleException
+     */
+    private void initDocumentosEdicion() throws BusinessException, RuleException {
+        documentos = gestionDocumentalCCBusiness.find(new GestionDocumentalCCDTO().setCodIncidenciaObject(dto.getIncidencia().getId()));
+    }
+
+    /**
+     * Establece si la incidencia en edición permite ser editada.
+     */
+    private void initSoloLecturaEdicion() {
+        soloLectura = false;
+
+        if (requestParamCodSec != null) {
+            soloLectura = true;
+        }
+
+        if (!soloLectura) {
+            soloLectura = (dto.getEstado().getId() != null && EstadosSPEnum.FINAL.getValue() == dto.getEstado().getId()
+                    && !GosPermisosEnum.tienePermiso(GosPermisosEnum.CERRAR_INCIDENCIA));
+        }
+    }
+
+    /**
+     * Inicializa el histórico, fecha de modificación, feccha de creación y usuario de creación de las incidencia en edición.
+     * 
+     * @throws BusinessException
+     */
+    private void initHistoricoEdicion() throws BusinessException {
+        historico = incidenciasPasosSPBusiness.obtenerHistorico(dto);
+
+    }
+
+    private void initUsuarioFechaCreacionModificacion() {
+        if (!alta) {
+            fechaModificacion = historico.get(0).getFecIntroduccion();
+            fechaCreacion = historico.get(historico.size() - 1).getFecIntroduccion();
+
+            usuarioModificacion = JSFUtils.instance.getUser().getUsername();
+            usuarioCreacion = historico.get(historico.size() - 1).getUsuario();
+        }
+
+        // En la incidencia establecemos el usuario logado
+        dto.setUsuario(JSFUtils.instance.getUser().getUsername());
+    }
+
+    /**
+     * Inicializa los tipos de incidencia, estableciendo como tipo de incidencia el primero en el caso de no tener ningún tipo asignado.
+     * 
+     * @throws BusinessException
+     * @throws RuleException
+     */
+    private void initTipos() throws BusinessException, RuleException {
+        tipos = tiposSPBusiness.findAll(null);
+
+        if (dto.getTipo().getId() == null && tipos != null && !tipos.isEmpty()) {
+            dto.getTipo().setId(tipos.get(0).getId());
+        }
+    }
+
+    /**
+     * Inicializa los datos del cliente.
+     * 
+     * @throws BusinessException
+     * @throws RuleException
+     */
+    private void initCliente() throws BusinessException, RuleException {
+        dto.getIncidencia().setCliente(clienteCCBusiness.findById(dto.getIncidencia().getCliente()));
+
+        dto.getIncidencia().getCliente()
+                .setBloqueado(clienteBloqueoCCBusiness.bloqueado(new ClienteBloqueoCCDTO(dto.getIncidencia().getCliente().getId())) >= 1);
+
+        CarteraCODTO carteraFilter = new CarteraCODTO();
+
+        carteraFilter.setCodCliente(dto.getIncidencia().getCliente().getId());
+
+        Double deuda = carteraCOBusiness.deudaTotalCliente(carteraFilter);
+
         if (deuda != null && deuda.doubleValue() > 0) {
             dto.getIncidencia().getCliente().setDeuda(deuda);
         } else {
@@ -471,23 +537,175 @@ public class ManagerIncidenciasBean extends BasicBean {
         }
     }
 
-    private void inicializarAtributos() {
-        List<IncidenciasAtributosMastSPDTO> atributos = null;
-        try {
-            IncidenciasAtributosMastSPDTO filtro = new IncidenciasAtributosMastSPDTO();
-            filtro.setBindVisible(true);
-            if (dto.getTipo() != null && dto.getTipo().getId() != null)
-                filtro.setCodTipoIncidencia(dto.getTipo().getId());
+    /**
+     * Inicializa los abonados a partir del cliente de la incidencia.
+     * 
+     * @throws BusinessException
+     * @throws RuleException
+     */
+    private void initAbonados() throws BusinessException, RuleException {
+        AbonadosCCDTO filtro = new AbonadosCCDTO();
 
-            atributos = incidenciasAtributosMastSPBusiness.find(filtro);
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
-        } catch (RuleException e) {
-            logger.debug(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+        filtro.setCliente(dto.getIncidencia().getCliente());
+
+        abonados = abonadosCCBusiness.find(filtro);
+    }
+
+    /**
+     * Inicializa el abonado en el caso de tener alguno asignado.
+     * 
+     * @param codAbonado
+     */
+    private void initAbonado(Long codAbonado) {
+        if (abonados != null && !abonados.isEmpty() && codAbonado != null) {
+            for (AbonadosCCDTO item : abonados) {
+                if (item.getId().longValue() == codAbonado) {
+                    dto.getIncidencia().setAbonado(item);
+                    break;
+                }
+            }
+        } else {
+            dto.getIncidencia().setAbonado(new AbonadosCCDTO());
         }
+    }
+
+    /**
+     * Inicializa la dirección de la incidencia, teniendo en cuenta si tiene o no abonado asignado. <br>
+     * La dirección que se muestra es solo a título informátivo, la dirección no se almacena en ningún sitio.
+     * 
+     * @throws BusinessException
+     * @throws RuleException
+     */
+    private void initDireccion() throws BusinessException, RuleException {
+        if (dto.getIncidencia().getAbonado().getDireccion() == null) {
+
+            // Obtenemos la dirección de instalación del cliente si no se ha seleccionado ningún abonado
+
+            DireccionClienteCCDTO direccionClienteFilter = new DireccionClienteCCDTO();
+            direccionClienteFilter.setCliente(dto.getIncidencia().getCliente());
+
+            List<DireccionClienteCCDTO> listDireccionCliente = direccionClienteCCBusiness.find(direccionClienteFilter);
+
+            if (listDireccionCliente != null && !listDireccionCliente.isEmpty()) {
+
+                for (DireccionClienteCCDTO direccionClienteLoop : listDireccionCliente) {
+
+                    if (direccionClienteLoop.getDireccion() != null && direccionClienteLoop.getDireccion().getTipoDireccion() != null
+                            && direccionClienteLoop.getDireccion().getTipoDireccion().getId().equals(TipoDireccionEnum.INSTALACION.getValor())) {
+
+                        direccion = direccionClienteLoop.getDireccion();
+                        break;
+                    }
+                }
+            }
+        } else {
+            direccion = dto.getIncidencia().getAbonado().getDireccion();
+        }
+    }
+
+    /**
+     * Inicializa la caché con los artículos del abonado seleccionado.
+     * 
+     * @throws BusinessException
+     * @throws RuleException
+     */
+    private void initCacheAbonadoArticulos() throws BusinessException, RuleException {
+        if (cacheAbonadoArticulo == null) {
+            cacheAbonadoArticulo = new HashMap<>();
+        }
+
+        if (dto.getIncidencia().getAbonado() != null && dto.getIncidencia().getAbonado().getId() != null) {
+
+            if (cacheAbonadoArticulo.containsKey(dto.getIncidencia().getAbonado().getId())) {
+                articulos = cacheAbonadoArticulo.get(dto.getIncidencia().getAbonado().getId());
+            } else {
+                AbonadoArticuloCCDTO abonadoArticuloFilter = new AbonadoArticuloCCDTO();
+                abonadoArticuloFilter.setAbonado(dto.getIncidencia().getAbonado());
+                articulos = abonadoArticuloCCBusiness.find(abonadoArticuloFilter);
+                cacheAbonadoArticulo.put(dto.getIncidencia().getAbonado().getId(), articulos);
+            }
+        }
+    }
+
+    /**
+     * Inicializa las asignaciones de la incidencia en edición.
+     */
+    private void initAsignacionesEdicion() {
+        if (dto.getAsignaciones() != null && !dto.getAsignaciones().isEmpty()) {
+
+            if (asigModeSelect) {
+                tecnicosSelected = new Long[dto.getAsignaciones().size()];
+
+                int count = 0;
+
+                for (AsignacionesSPDTO asignacionLoop : dto.getAsignaciones()) {
+                    tecnicosSelected[count++] = asignacionLoop.getId();
+                }
+            } else {
+                asigSelected = dto.getAsignaciones().toArray(new AsignacionesSPDTO[0]);
+            }
+        }
+    }
+
+    /**
+     * Inicializa las subincidencias de la incidencia en edición.
+     * 
+     * @throws BusinessException
+     * @throws RuleException
+     */
+    private void initSubIncidenciasEdicion() throws BusinessException, RuleException {
+        dto.setSubIncidencias(
+                incidenciasPasosSPBusiness.find(new IncidenciasPasosSPDTO(dto.getIncidencia().getId()).setFiltroSubIncidencias(Boolean.TRUE)));
+
+        if (dto.getSubIncidencias() != null && !dto.getSubIncidencias().isEmpty()) {
+
+            for (IncidenciasPasosSPDTO incidenciasPasosLoop : dto.getSubIncidencias()) {
+                incidenciasPasosLoop.setCheckEstado(incidenciasPasosLoop.getEstado() != null && incidenciasPasosLoop.getEstado().getId() != null
+                        && incidenciasPasosLoop.getEstado().getId().longValue() == EstadosSPEnum.FINAL.getValue());
+            }
+        }
+    }
+
+    /**
+     * Inicializa el comercial asociado a la incidencia. El nombre del comercial se toma del atributo 8000004.
+     * 
+     * @throws BusinessException
+     */
+    private void initComercial() throws BusinessException {
+        comercial = null;
+
+        ClienteAtributoCCDTO atributoComercial = null;
+
+        try {
+            atributoComercial = clienteAtributoCCBusiness.findById(
+                    new ClienteAtributoCCDTO(dto.getIncidencia().getCliente(), new AtributosDTO(Constantes.ATRIBUTO_COMERCIAL_CLIENTE, "")));
+        } catch (RuleException e) {
+            // Recurso no encontrado
+        }
+
+        if (atributoComercial != null && !StringUtils.isBlank(atributoComercial.getName())
+                && new EmailValidator().validarMail(StringUtils.trim(atributoComercial.getName()))) {
+            comercial = StringUtils.trim(atributoComercial.getName());
+        }
+    }
+
+    /**
+     * Inicializa los atributos disponibles atendiendo al tipo de incidencia si éste está establecida.
+     * 
+     * @throws BusinessException
+     * @throws RuleException
+     */
+    private void initAtributos() throws BusinessException, RuleException {
+        List<IncidenciasAtributosMastSPDTO> atributos = null;
+
+        IncidenciasAtributosMastSPDTO filtro = new IncidenciasAtributosMastSPDTO();
+
+        filtro.setBindVisible(true);
+
+        if (dto.getTipo() != null && dto.getTipo().getId() != null)
+            filtro.setCodTipoIncidencia(dto.getTipo().getId());
+
+        atributos = incidenciasAtributosMastSPBusiness.find(filtro);
 
         if (atributos != null && !atributos.isEmpty()) {
             if (dto.getAtributos() == null)
@@ -508,12 +726,46 @@ public class ManagerIncidenciasBean extends BasicBean {
         }
     }
 
-    private void inicialiarAlarma() {
+    private void initNotificacionImpago() {
+        if (dto.getEstado() != null && dto.getEstado().getId() != null && dto.getEstado().getId() == EstadosSPEnum.INICIAL.getValue()
+                && dto.getTipo() != null && dto.getTipo().getId() != null
+                && (dto.getTipo().getId() == Constantes.TiposImpagos.IMPAGO.getId()
+                        || dto.getTipo().getId() == Constantes.TiposImpagos.IMPAGO_RECUERRENTE.getId())
+                && dto.getTrabajo() != null && dto.getTrabajo().getId() != null
+                && (dto.getTrabajo().getId() == Constantes.TrabajosImpagos.AVISO_SUSPENSION.getId()
+                        || dto.getTrabajo().getId() == Constantes.TrabajosImpagos.AVISO_CORTE.getId())) {
+
+            notifImpago = new NotificacionesSPDTO();
+            notifImpago.setTipo(new TiposSPDTO(dto.getTipo().getId()));
+            notifImpago.setTrabajo(new TrabajosSPDTO(dto.getTrabajo().getId()));
+            notifImpago.setEstado(new EstadosSPDTO(dto.getEstado().getId()));
+
+            mostrarBtnImpago = true;
+
+            mailImpago = dto.getIncidencia().getCliente().getTxtEmail();
+        }
+    }
+
+    /**
+     * Inicializa los estados del aincidencia. Se mostrará el estado FINAL si el usuario tiene el permiso CERRAR_INCIDENCIA.
+     * 
+     * @throws BusinessException
+     * @throws RuleException
+     */
+    private void initEstados() throws BusinessException, RuleException {
+        if (!GosPermisosEnum.tienePermiso(GosPermisosEnum.CERRAR_INCIDENCIA)) {
+            estados = UtilsEnum.instance.parser2SelectItem(estadosSPBusiness.findAll(null), Arrays.asList(EstadosSPEnum.FINAL.getValue()), false);
+        } else {
+            estados = UtilsEnum.instance.parser2SelectItem(estadosSPBusiness.findAll(null));
+        }
+    }
+
+    private void initAlarma() {
         editarAlarmaBean = new BasicAlarmaBean();
         editarAlarmaBean.setEditar(false);
         editarAlarmaBean.setEnableVolver(false);
         editarAlarmaBean.setDto(new AlarmasRADTO());
-        editarAlarmaBean.getDto().setCliente(cliente);
+        editarAlarmaBean.getDto().setCliente(dto.getIncidencia().getCliente());
         if (dto.getIncidencia() != null && dto.getIncidencia().getAbonado() != null && dto.getIncidencia().getAbonado().getId() != null) {
             editarAlarmaBean.getDto().setCodAbonado(dto.getIncidencia().getAbonado().getId());
         }
@@ -532,17 +784,22 @@ public class ManagerIncidenciasBean extends BasicBean {
                 .add(new SelectItem(0, UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_EDITAR_ALARMA_FORMA_PAGO + "0")));
     }
 
-    private void inicializarTrabajosPorTipos(List<TrabajosSPDTO> trlist) {
+    /**
+     * Inicializa la caché de trabajos por tipos.
+     * 
+     * @param trlist
+     */
+    private void initCacheTrabajosPorTipos(List<TrabajosSPDTO> trlist) {
         if (trlist != null) {
-            trabajosPorTipo = new HashMap<>();
-            trabajosPorTipo.put(TIPOS_NO_FILTRAR, trlist);
+            cacheTrabajosPorTipo = new HashMap<>();
+            cacheTrabajosPorTipo.put(TIPOS_NO_FILTRAR, trlist);
             for (TrabajosSPDTO item : trlist) {
                 if (item.getTipos() != null) {
                     for (TiposSPDTO itipo : item.getTipos()) {
-                        if (!trabajosPorTipo.containsKey(itipo.getId())) {
-                            trabajosPorTipo.put(itipo.getId(), new ArrayList<>(Arrays.asList(item)));
+                        if (!cacheTrabajosPorTipo.containsKey(itipo.getId())) {
+                            cacheTrabajosPorTipo.put(itipo.getId(), new ArrayList<>(Arrays.asList(item)));
                         } else {
-                            trabajosPorTipo.get(itipo.getId()).add(item);
+                            cacheTrabajosPorTipo.get(itipo.getId()).add(item);
                         }
                     }
                 }
@@ -550,17 +807,22 @@ public class ManagerIncidenciasBean extends BasicBean {
         }
     }
 
-    private void inicializarResultadosPorTipos(List<ResultadoFinalSPDTO> rslist) {
+    /**
+     * Inicializa la caché de resultados por tipos.
+     * 
+     * @param rslist
+     */
+    private void initCacheResultadosPorTipos(List<ResultadoFinalSPDTO> rslist) {
         if (rslist != null) {
-            resultadosPorTipo = new HashMap<>();
-            resultadosPorTipo.put(TIPOS_NO_FILTRAR, rslist);
+            cacheResultadosPorTipo = new HashMap<>();
+            cacheResultadosPorTipo.put(TIPOS_NO_FILTRAR, rslist);
             for (ResultadoFinalSPDTO item : rslist) {
                 if (item.getTipos() != null) {
                     for (TiposSPDTO itipo : item.getTipos()) {
-                        if (!resultadosPorTipo.containsKey(itipo.getId())) {
-                            resultadosPorTipo.put(itipo.getId(), new ArrayList<>(Arrays.asList(item)));
+                        if (!cacheResultadosPorTipo.containsKey(itipo.getId())) {
+                            cacheResultadosPorTipo.put(itipo.getId(), new ArrayList<>(Arrays.asList(item)));
                         } else {
-                            resultadosPorTipo.get(itipo.getId()).add(item);
+                            cacheResultadosPorTipo.get(itipo.getId()).add(item);
                         }
                     }
                 }
@@ -568,38 +830,35 @@ public class ManagerIncidenciasBean extends BasicBean {
         }
     }
 
-    private IncidenciasPasosSPDTO processRequest() throws BusinessException, RuleException {
-        IncidenciasPasosSPDTO incidencia = null;
-        String sid = null;
-        String codCliente = null;
-        String codAbonado = null;
-
-        try {
-            sid = JSFUtils.instance.getParameter(AttributeEnum.ID.name().toLowerCase());
-            if (!StringUtils.isBlank(sid)) {
-                incidencia = new IncidenciasPasosSPDTO(Long.parseLong(StringUtils.trim(sid)));
-                String codSec = JSFUtils.instance.getParameter(AttributeEnum.COD_SEC.name().toLowerCase());
-                if (!StringUtils.isBlank(codSec)) {
-                    incidencia.setCodSeq(Long.parseLong(StringUtils.trim(codSec)));
-                }
-            } else {
-                codCliente = JSFUtils.instance.getParameter(AttributeEnum.COD_CLIENTE.name().toLowerCase());
-                codAbonado = JSFUtils.instance.getParameter(AttributeEnum.COD_ABONADO.name().toLowerCase());
-
-                if (!StringUtils.isBlank(codCliente)) {
-                    incidencia = new IncidenciasPasosSPDTO();
-                    incidencia.setIncidencia(new IncidenciasSPDTO());
-                    incidencia.getIncidencia().setCliente(clienteCCBusiness.findById(new ClienteCCDTO(Long.parseLong(codCliente))));
-                    if (!StringUtils.isBlank(codAbonado)) {
-                        incidencia.getIncidencia().setAbonado(new AbonadosCCDTO(Long.parseLong(codAbonado)));
-                    }
-                }
-            }
-        } catch (NumberFormatException nfe) {
-            incidencia = null;
+    /**
+     * Recupera los parámetros de la request.
+     */
+    private void processRequest() {
+        String param = JSFUtils.instance.getParameter(AttributeEnum.ID.name().toLowerCase());
+        if (!StringUtils.isBlank(param)) {
+            requestParamId = Long.parseLong(StringUtils.trim(param));
         }
 
-        return incidencia;
+        param = JSFUtils.instance.getParameter(AttributeEnum.COD_CLIENTE.name().toLowerCase());
+        if (!StringUtils.isBlank(param)) {
+            requestParamCodCliente = Long.parseLong(StringUtils.trim(param));
+        }
+
+        param = JSFUtils.instance.getParameter(AttributeEnum.COD_ABONADO.name().toLowerCase());
+        if (!StringUtils.isBlank(param)) {
+            requestParamCodAbonado = Long.parseLong(StringUtils.trim(param));
+        }
+
+        param = JSFUtils.instance.getParameter(AttributeEnum.COD_SEC.name().toLowerCase());
+        if (!StringUtils.isBlank(param)) {
+            requestParamCodSec = Long.parseLong(StringUtils.trim(param));
+        }
+
+        requestParamVolverABuscador = !StringUtils.isBlank(JSFUtils.instance.getParameter(AttributeEnum.BACK_SEARCH.name().toLowerCase()));
+
+        if (!requestParamVolverABuscador) {
+            requestParamVolverAHome = !StringUtils.isBlank(JSFUtils.instance.getParameter(AttributeEnum.BACK_HOME.name().toLowerCase()));
+        }
     }
 
     public String guardar() {
@@ -612,7 +871,6 @@ public class ManagerIncidenciasBean extends BasicBean {
         }
 
         try {
-
             if (tecnicosSelected != null && tecnicosSelected.length > 0) {
                 asigSelected = new AsignacionesSPDTO[tecnicosSelected.length];
                 int contador = 0;
@@ -645,7 +903,9 @@ public class ManagerIncidenciasBean extends BasicBean {
                 throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_INCIDENCIAS_ACCION_CORRECTIVA_OBL));
             }
 
-            if (validarFecCita && (fecCita == null || UtilsEnum.instance.compararFechas(fecCita, dto.getFecCita()) != 0) && dto.getFecCita() != null
+            if (validarFecCita //
+                    && dto.getFecCita() != null
+                    && (dtoBD == null || dtoBD.getFecCita() == null || UtilsEnum.instance.compararFechas(dtoBD.getFecCita(), dto.getFecCita()) != 0) //
                     && UtilsEnum.instance.compararFechas(dto.getFecCita(), new Date()) < 0) {
                 throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_INCIDENCIAS_FECHA_CITA));
             }
@@ -730,7 +990,6 @@ public class ManagerIncidenciasBean extends BasicBean {
             }
 
             if (!mostrarAviso) {
-                dto.getIncidencia().setAbonado(abonado);
                 if (asigComercial != null) {
                     if (dto.getAsignaciones() == null || dto.getAsignaciones().isEmpty())
                         dto.setAsignaciones(new ArrayList<>());
@@ -766,10 +1025,10 @@ public class ManagerIncidenciasBean extends BasicBean {
                     }
                 }).start();
 
-                if (volverABuscador) {
+                if (requestParamVolverABuscador) {
                     outcome = StaticRed.BUSCAR_INCIDENCIA + StaticRed.JSF_STATIC_REDIRECT;
                 }
-                if (volverAHome) {
+                if (requestParamVolverAHome) {
                     outcome = StaticRed.HOME + StaticRed.JSF_STATIC_REDIRECT;
                 }
                 if (StringUtils.isBlank(outcome)) {
@@ -779,7 +1038,7 @@ public class ManagerIncidenciasBean extends BasicBean {
 
                 JSFUtils.instance.addResponseParam(AttributeEnum.ID.name().toLowerCase(), dto.getIncidencia().getId());
             }
-        } catch (BusinessException e) {
+        } catch (RuleException ruleException) {
             if (alta) {
                 dto.getIncidencia().setId(null);
                 dto.setCodSeq(null);
@@ -787,10 +1046,10 @@ public class ManagerIncidenciasBean extends BasicBean {
             if (asigComercial != null)
                 dto.getAsignaciones().remove(asigComercial);
 
-            logger.error(e.getMessage(), e);
+            logger.debug(ruleException.getMessage(), ruleException);
             FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
-        } catch (RuleException e) {
+                    new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, ruleException.getMessage()));
+        } catch (Exception excepcion) {
             if (alta) {
                 dto.getIncidencia().setId(null);
                 dto.setCodSeq(null);
@@ -798,24 +1057,16 @@ public class ManagerIncidenciasBean extends BasicBean {
             if (asigComercial != null)
                 dto.getAsignaciones().remove(asigComercial);
 
-            logger.debug(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+            logger.error(excepcion.getMessage(), excepcion);
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(excepcion.getMessage())));
         }
 
         return outcome;
     }
 
     private void actualizarValoresIntegrarGoogleCalendar() {
-
-        if (abonados != null && !abonados.isEmpty() && dto.getIncidencia() != null && dto.getIncidencia().getAbonado() != null
-                && dto.getIncidencia().getAbonado().getId() != null) {
-            for (AbonadosCCDTO item : abonados) {
-                if (dto.getIncidencia().getAbonado().getId().equals(item.getId())) {
-                    dto.getIncidencia().setAbonado(item);
-                    break;
-                }
-            }
-        }
+        initAbonado(requestParamCodAbonado);
 
         // recuperamos los datos de los combos...
         if (tipos != null && !tipos.isEmpty() && dto.getTipo() != null && dto.getTipo().getId() != null) {
@@ -869,7 +1120,7 @@ public class ManagerIncidenciasBean extends BasicBean {
                     // actualizamos o creamos
                     if (dto.getIncidencia().getAbonado() == null) {
                         dto.getIncidencia().setAbonado(new AbonadosCCDTO());
-                        dto.getIncidencia().getAbonado().setDireccion(abonado.getDireccion());
+                        dto.getIncidencia().getAbonado().setDireccion(direccion);
                     }
                     googleCalendarFacade.addEvent(dto);
                 }
@@ -885,7 +1136,7 @@ public class ManagerIncidenciasBean extends BasicBean {
     public String actionReload() {
         String outcome = StaticRed.ALTA_INCIDENCIA + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.ID.name().toLowerCase() + "="
                 + dto.getIncidencia().getId();
-        if (volverABuscador) {
+        if (requestParamVolverABuscador) {
             outcome += StaticRed.AND + AttributeEnum.BACK_SEARCH.name().toLowerCase() + "=1";
         }
         return outcome;
@@ -893,10 +1144,10 @@ public class ManagerIncidenciasBean extends BasicBean {
 
     public String volver() {
         String outcome = "";
-        if (volverABuscador) {
+        if (requestParamVolverABuscador) {
             outcome = StaticRed.BUSCAR_INCIDENCIA + StaticRed.JSF_STATIC_REDIRECT;
         }
-        if (volverAHome) {
+        if (requestParamVolverAHome) {
             outcome = StaticRed.HOME + StaticRed.JSF_STATIC_REDIRECT;
         }
         if (StringUtils.isBlank(outcome)) {
@@ -906,139 +1157,139 @@ public class ManagerIncidenciasBean extends BasicBean {
         return outcome;
     }
 
-    public void handleRazonIncidencia(ValueChangeEvent evt) {
-        handleRazonIncidencia((Long) evt.getNewValue());
-
+    public void handleValueChangeRazonIncidencia() {
+        handleValueChangeRazonIncidencia(dto.getTipo().getId());
     }
 
-    public void handleRazonIncidencia() {
-        handleRazonIncidencia(dto.getTipo().getId());
-    }
-
-    public void handleRazonIncidencia(Long idTipo) {
-
-        recomendaciones = "";
-        if (idTipo != null && tipos != null && !tipos.isEmpty()) {
-            for (TiposSPDTO item : tipos) {
-                if (item.getId().equals(idTipo)) {
-                    recomendaciones = item.getDescriptionHTML();
-                    break;
-                }
-            }
-        }
-
-        if (dto.getAtributos() == null) {
-            dto.setAtributos(new ArrayList<>());
-        }
-
-        if (!dto.getAtributos().isEmpty()) {
-            List<IncidenciasAtributosSPDTO> toDel = new ArrayList<>();
-            for (IncidenciasAtributosSPDTO item : dto.getAtributos()) {
-                if (StringUtils.isBlank(item.getTxtValor()) && item.getAtributo().getCodTipoIncidencia() != null
-                        && !item.getAtributo().getCodTipoIncidencia().equals(idTipo)) {
-                    toDel.add(item);
+    private void handleValueChangeRazonIncidencia(Long idTipo) {
+        try {
+            recomendaciones = "";
+            if (idTipo != null && tipos != null && !tipos.isEmpty()) {
+                for (TiposSPDTO item : tipos) {
+                    if (item.getId().equals(idTipo)) {
+                        recomendaciones = item.getDescriptionHTML();
+                        break;
+                    }
                 }
             }
 
-            for (IncidenciasAtributosSPDTO item : toDel) {
-                dto.getAtributos().remove(item);
+            if (dto.getAtributos() == null) {
+                dto.setAtributos(new ArrayList<>());
             }
 
-        }
-        inicializarAtributos();
-
-        if (trabajosPorTipo.containsKey(idTipo)) {
-            trabajos = trabajosPorTipo.get(idTipo);
-            if (trabajoOriginal != null && trabajoOriginal.getId() != null) {
-                TrabajosSPDTO encontrado = UtilsEnum.instance.findSecuencial(trabajos, trabajoOriginal);
-                if (encontrado == null) {
-                    List<TrabajosSPDTO> temp = new ArrayList<>(trabajos.size() + 1);
-                    temp.addAll(trabajos);
-                    temp.add(trabajoOriginal);
-                    trabajos = temp;
+            if (!dto.getAtributos().isEmpty()) {
+                List<IncidenciasAtributosSPDTO> toDel = new ArrayList<>();
+                for (IncidenciasAtributosSPDTO item : dto.getAtributos()) {
+                    if (StringUtils.isBlank(item.getTxtValor()) && item.getAtributo().getCodTipoIncidencia() != null
+                            && !item.getAtributo().getCodTipoIncidencia().equals(idTipo)) {
+                        toDel.add(item);
+                    }
                 }
-            }
-        } else {
-            trabajos = trabajosPorTipo.get(TIPOS_NO_FILTRAR);
-        }
 
-        if (resultadosPorTipo.containsKey(idTipo)) {
-            resultados = resultadosPorTipo.get(idTipo);
-            if (resultadoOriginal != null && resultadoOriginal.getId() != null) {
-                ResultadoFinalSPDTO encontrado = UtilsEnum.instance.findSecuencial(resultados, resultadoOriginal);
-                if (encontrado == null) {
-                    List<ResultadoFinalSPDTO> temp = new ArrayList<>(resultados.size() + 1);
-                    temp.addAll(resultados);
-                    temp.add(resultadoOriginal);
-                    resultados = temp;
+                for (IncidenciasAtributosSPDTO item : toDel) {
+                    dto.getAtributos().remove(item);
                 }
+
             }
-        } else {
-            resultados = resultadosPorTipo.get(TIPOS_NO_FILTRAR);
-        }
-    }
 
-    public void actualizarAbonado(ValueChangeEvent evt) {
-        Long nid = (Long) evt.getNewValue();
+            initAtributos();
 
-        abonado = null;
-        if (nid != null && abonados != null && !abonados.isEmpty()) {
-            for (AbonadosCCDTO item : abonados) {
-                if (item.getId().equals(nid)) {
-                    abonado = item;
-                    break;
+            if (cacheTrabajosPorTipo.containsKey(idTipo)) {
+
+                trabajos = cacheTrabajosPorTipo.get(idTipo);
+
+                if (dtoBD != null && dtoBD.getTrabajo() != null && dtoBD.getTrabajo().getId() != null) {
+
+                    TrabajosSPDTO encontrado = UtilsEnum.instance.findSecuencial(trabajos, dtoBD.getTrabajo());
+
+                    if (encontrado == null) {
+                        List<TrabajosSPDTO> temp = new ArrayList<>(trabajos.size() + 1);
+                        temp.addAll(trabajos);
+                        temp.add(dtoBD.getTrabajo());
+                        trabajos = temp;
+                    }
                 }
-            }
-        }
-
-        if (abonado != null) {
-            if (cacheAbonadoArticulo.containsKey(abonado.getId())) {
-                articulos = cacheAbonadoArticulo.get(abonado.getId());
             } else {
-                try {
-                    AbonadoArticuloCCDTO fart = new AbonadoArticuloCCDTO();
-                    fart.setAbonado(abonado);
-                    articulos = abonadoArticuloCCBusiness.find(fart);
-                    cacheAbonadoArticulo.put(abonado.getId(), articulos);
-                } catch (BusinessException e) {
-                    logger.error(e.getMessage(), e);
-                    FacesContext.getCurrentInstance().addMessage(null,
-                            new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
-                } catch (RuleException e) {
-                    logger.debug(e.getMessage(), e);
-                    FacesContext.getCurrentInstance().addMessage(null,
-                            new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
-                }
+                trabajos = cacheTrabajosPorTipo.get(TIPOS_NO_FILTRAR);
             }
+
+            if (cacheResultadosPorTipo.containsKey(idTipo)) {
+
+                resultados = cacheResultadosPorTipo.get(idTipo);
+
+                if (dtoBD != null && dtoBD.getResultadoFinal() != null && dtoBD.getResultadoFinal().getId() != null) {
+
+                    ResultadoFinalSPDTO encontrado = UtilsEnum.instance.findSecuencial(resultados, dtoBD.getResultadoFinal());
+
+                    if (encontrado == null) {
+                        List<ResultadoFinalSPDTO> temp = new ArrayList<>(resultados.size() + 1);
+                        temp.addAll(resultados);
+                        temp.add(dtoBD.getResultadoFinal());
+                        resultados = temp;
+                    }
+                }
+            } else {
+                resultados = cacheResultadosPorTipo.get(TIPOS_NO_FILTRAR);
+            }
+        } catch (RuleException ruleException) {
+            logger.debug(ruleException.getMessage(), ruleException);
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, ruleException.getMessage()));
+        } catch (Exception exception) {
+            logger.error(exception.getMessage(), exception);
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(exception.getMessage())));
+        }
+    }
+
+    public void handleValueChangeAbonado(ValueChangeEvent evt) {
+        try {
+            initAbonado((Long) evt.getNewValue());
+            initDireccion();
+            initCacheAbonadoArticulos();
+        } catch (RuleException ruleException) {
+            logger.debug(ruleException.getMessage(), ruleException);
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, ruleException.getMessage()));
+        } catch (Exception exception) {
+            logger.error(exception.getMessage(), exception);
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(exception.getMessage())));
         }
     }
 
     public void guardarAlarma() {
+        try {
+            boolean error = false;
 
-        boolean error = false;
+            if (editarAlarmaBean.getDto().getCliente() == null || editarAlarmaBean.getDto().getCliente().getId() == null) {
+                error = true;
+                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSINESS_ALARMA_VALIDAR_CLIENTE)));
+            }
 
-        if (editarAlarmaBean.getDto().getCliente() == null || editarAlarmaBean.getDto().getCliente().getId() == null) {
-            error = true;
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
-                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSINESS_ALARMA_VALIDAR_CLIENTE)));
+            if (StringUtils.isBlank(editarAlarmaBean.getDto().getTxtDirmail())) {
+                error = true;
+                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSINESS_ALARMA_VALIDAR_DIRMAIL)));
+            }
+
+            if (StringUtils.isBlank(editarAlarmaBean.getDto().getTxtSubject())) {
+                error = true;
+                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSINESS_ALARMA_VALIDAR_SUBJECT)));
+            }
+
+            if (!error) {
+                recordatorio = false;
+            }
+
+            editarAlarmaBean.setValido(!error);
+        } catch (Exception exception) {
+            logger.error(exception.getMessage(), exception);
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(exception.getMessage())));
         }
-
-        if (StringUtils.isBlank(editarAlarmaBean.getDto().getTxtDirmail())) {
-            error = true;
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
-                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSINESS_ALARMA_VALIDAR_DIRMAIL)));
-        }
-
-        if (StringUtils.isBlank(editarAlarmaBean.getDto().getTxtSubject())) {
-            error = true;
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
-                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSINESS_ALARMA_VALIDAR_SUBJECT)));
-        }
-
-        if (!error) {
-            recordatorio = false;
-        }
-        editarAlarmaBean.setValido(!error);
     }
 
     public String redireccionarAlarma() {
@@ -1146,16 +1397,22 @@ public class ManagerIncidenciasBean extends BasicBean {
         }
     }
 
-    public void handleFileUpload(FileUploadEvent event) {
-        if (documentos == null) {
-            documentos = new ArrayList<>();
+    public void handleFileUpload(FileUploadEvent fileUploadEvent) {
+        try {
+            if (documentos == null) {
+                documentos = new ArrayList<>();
+            }
+            GestionDocumentalCCDTO doc = new GestionDocumentalCCDTO();
+            doc.setFecFichero(new Date());
+            doc.setName(fileUploadEvent.getFile().getFileName());
+            doc.setTipo(fileUploadEvent.getFile().getContentType());
+            doc.setBinFichero(fileUploadEvent.getFile().getContent());
+            documentos.add(doc);
+        } catch (Exception exception) {
+            logger.error(exception.getMessage(), exception);
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(exception.getMessage())));
         }
-        GestionDocumentalCCDTO doc = new GestionDocumentalCCDTO();
-        doc.setFecFichero(new Date());
-        doc.setName(event.getFile().getFileName());
-        doc.setTipo(event.getFile().getContentType());
-        doc.setBinFichero(event.getFile().getContent());
-        documentos.add(doc);
     }
 
     public void deleteDocument(ActionEvent e) {
@@ -1170,8 +1427,11 @@ public class ManagerIncidenciasBean extends BasicBean {
 
     public void manejadorPlantilla() {
         try {
-            if (codPlanOrig != null && codPlanOrig.equals(dto.getIncidencia().getCodPlantilla())) {
-                dto.setSubIncidencias(subIncidenciasOrig);
+            if (dtoBD != null //
+                    && dtoBD.getIncidencia().getCodPlantilla() != null //
+                    && dtoBD.getIncidencia().getCodPlantilla().equals(dto.getIncidencia().getCodPlantilla())) {
+
+                dto.setSubIncidencias(dtoBD.getSubIncidencias());
             } else {
                 PlantillaSPDTO p = plantillaSPBusiness.findById(new PlantillaSPDTO(dto.getIncidencia().getCodPlantilla()));
                 dto.setSubIncidencias(new ArrayList<>());
@@ -1238,7 +1498,7 @@ public class ManagerIncidenciasBean extends BasicBean {
             NotificacionesSPDTO notif = notificacionesSPBusiness.obtenerNotificacion(notifImpago);
             InputStream is = incidenciasPasosSPBusiness.generarInforme(notif.getInforme().getFichero(), dto.getIncidencia().getId());
             ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.IMPAGO_NOTIF_MAIL_FNAME_TRABAJO.getKey()
-                    + String.valueOf(notif.getTrabajo().getId()) + obtenerLocale(cliente.getId()));
+                    + String.valueOf(notif.getTrabajo().getId()) + obtenerLocale(dto.getIncidencia().getCliente().getId()));
             String name = (param != null && !StringUtils.isBlank(param.getValor())) ? param.getValor() : null;
 
             cartaImpagoFile = new StreamedContent() {
@@ -1268,13 +1528,14 @@ public class ManagerIncidenciasBean extends BasicBean {
                 }
             };
             mostrarCartaImpago = false;
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
+        } catch (RuleException exception) {
+            logger.debug(exception.getMessage(), exception);
             FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
-        } catch (RuleException e) {
-            logger.debug(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+                    new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, exception.getMessage()));
+        } catch (Exception esception) {
+            logger.error(esception.getMessage(), esception);
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(esception.getMessage())));
         }
     }
 
@@ -1292,7 +1553,7 @@ public class ManagerIncidenciasBean extends BasicBean {
                 MailDTO mdto = new MailDTO();
 
                 NotificacionesSPDTO notif = notificacionesSPBusiness.obtenerNotificacion(notifImpago);
-                String locale = obtenerLocale(cliente.getId());
+                String locale = obtenerLocale(dto.getIncidencia().getCliente().getId());
 
                 Map<String, String> map = new HashMap<>();
 
@@ -1324,7 +1585,7 @@ public class ManagerIncidenciasBean extends BasicBean {
                 map.put(Constantes.Mail.Body.Incidencias.CartaImpago.FECHA_PAGO, ffecha.format(gc.getTime())); // fec vencimiento
 
                 CarteraCODTO co = new CarteraCODTO();
-                co.setCodCliente(cliente.getId());
+                co.setCodCliente(dto.getIncidencia().getCliente().getId());
                 map.put(Constantes.Mail.Body.Incidencias.CartaImpago.DEUDA_ACUMULADA,
                         fdc.getAsString(null, null, carteraCOBusiness.obtenerImporteClienteCartera(co)));
 
@@ -1351,34 +1612,35 @@ public class ManagerIncidenciasBean extends BasicBean {
                 attach.setStream(incidenciasPasosSPBusiness.generarInforme(notif.getInforme().getFichero(), dto.getIncidencia().getId()));
 
                 param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.IMPAGO_NOTIF_MAIL_FROM);
-                try {
-                    if (param != null && !StringUtils.isBlank(param.getValor()) && EmailValidator.getInstance().validarMail(param.getValor())) {
-                        clienteMailBusiness.sendMail(mdto, map, "", param.getValor(),
-                                attach != null ? new AttachementDTO[] { attach } : new AttachementDTO[] {});
-                    } else {
-                        clienteMailBusiness.sendMail(mdto, map, attach != null ? new AttachementDTO[] { attach } : new AttachementDTO[] {});
-                    }
-                    // Carta enviada
-                    FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
-                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_INCIDENCIAS_IMPAGO_ENV)));
-                    mostrarCartaImpago = false;
-                } catch (MailBusinessException mbe) {
-                    logger.error(mbe.getMessage(), mbe);
-                    FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
-                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_FAIL_SEND_MAIL)));
+
+                if (param != null && !StringUtils.isBlank(param.getValor()) && EmailValidator.getInstance().validarMail(param.getValor())) {
+                    clienteMailBusiness.sendMail(mdto, map, "", param.getValor(),
+                            attach != null ? new AttachementDTO[] { attach } : new AttachementDTO[] {});
+                } else {
+                    clienteMailBusiness.sendMail(mdto, map, attach != null ? new AttachementDTO[] { attach } : new AttachementDTO[] {});
                 }
+                // Carta enviada
+                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_INCIDENCIAS_IMPAGO_ENV)));
+
+                mostrarCartaImpago = false;
             } else {
                 // No se indica destinatario
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
                         UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_INCIDENCIAS_IMPAGO_ENV_ERR)));
             }
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
+        } catch (MailBusinessException mailBusinessException) {
+            logger.error(mailBusinessException.getMessage(), mailBusinessException);
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_FAIL_SEND_MAIL)));
+        } catch (RuleException ruleExcepcion) {
+            logger.debug(ruleExcepcion.getMessage(), ruleExcepcion);
             FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
-        } catch (RuleException e) {
-            logger.debug(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+                    new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, ruleExcepcion.getMessage()));
+        } catch (Exception exception) {
+            logger.error(exception.getMessage(), exception);
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(exception.getMessage())));
         }
     }
 
@@ -1399,8 +1661,14 @@ public class ManagerIncidenciasBean extends BasicBean {
         return "";
     }
 
-    public void handleDownload(ActionEvent e) {
-        fileDownload = gestionDocumentalCCBusiness.getFile((GestionDocumentalCCDTO) e.getComponent().getAttributes().get("dto"));
+    public void handleFileDownload(ActionEvent actionEvent) {
+        try {
+            fileDownload = gestionDocumentalCCBusiness.getFile((GestionDocumentalCCDTO) actionEvent.getComponent().getAttributes().get("dto"));
+        } catch (Exception exception) {
+            logger.error(exception.getMessage(), exception);
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(exception.getMessage())));
+        }
     }
 
     public boolean renderedEditComponents() {
@@ -1412,7 +1680,7 @@ public class ManagerIncidenciasBean extends BasicBean {
             return GosPermisosEnum.areAnyGranted(GosPermisosEnum.ALTA_INCIDENCIAS);
         } else {
             if (GosPermisosEnum.areAnyGranted(GosPermisosEnum.EDITAR_INCIDENCIAS)) {
-                if (bloqueado) {
+                if (dto.getIncidencia().getCliente().getBloqueado().booleanValue()) {
                     return GosPermisosEnum.areAllGranted(GosPermisosEnum.EDITAR_EN_BLOQUEO);
                 } else {
                     return true;
@@ -1424,15 +1692,19 @@ public class ManagerIncidenciasBean extends BasicBean {
     }
 
     public boolean renderedAlertCliente() {
-        return cliente.getDeuda() != null;
+        return dto.getIncidencia().getCliente().getDeuda() != null;
     }
 
     public boolean renderedAlertAbonado() {
-        if (abonado.getFecInstalacion() == null) {
-            return true;
-        }
+        if (dto.getIncidencia().getAbonado().getId() == null) {
+            return false;
+        } else {
+            if (dto.getIncidencia().getAbonado().getFecInstalacion() == null) {
+                return true;
+            }
 
-        return abonado.getFecBaja() != null;
+            return dto.getIncidencia().getAbonado().getFecBaja() != null;
+        }
     }
 
     public StreamedContent getFileDownload() {
@@ -1443,392 +1715,142 @@ public class ManagerIncidenciasBean extends BasicBean {
         this.fileDownload = fileDownload;
     }
 
-    /**
-     * @return the incidenciasPasosSPBusiness
-     */
-    public IIncidenciasPasosSPBusiness getIncidenciasPasosSPBusiness() {
-        return incidenciasPasosSPBusiness;
-    }
-
-    /**
-     * @param incidenciasPasosSPBusiness
-     *            the incidenciasPasosSPBusiness to set
-     */
     public void setIncidenciasPasosSPBusiness(IIncidenciasPasosSPBusiness incidenciasPasosSPBusiness) {
         this.incidenciasPasosSPBusiness = incidenciasPasosSPBusiness;
     }
 
-    /**
-     * @return the tiposSPBusiness
-     */
-    public ITiposSPBusiness getTiposSPBusiness() {
-        return tiposSPBusiness;
-    }
-
-    /**
-     * @param tiposSPBusiness
-     *            the tiposSPBusiness to set
-     */
     public void setTiposSPBusiness(ITiposSPBusiness tiposSPBusiness) {
         this.tiposSPBusiness = tiposSPBusiness;
     }
 
-    /**
-     * @return the trabajosSPBusiness
-     */
-    public ITrabajosSPBusiness getTrabajosSPBusiness() {
-        return trabajosSPBusiness;
-    }
-
-    /**
-     * @param trabajosSPBusiness
-     *            the trabajosSPBusiness to set
-     */
     public void setTrabajosSPBusiness(ITrabajosSPBusiness trabajosSPBusiness) {
         this.trabajosSPBusiness = trabajosSPBusiness;
     }
 
-    /**
-     * @return the prioridadesSPBusiness
-     */
-    public IPrioridadesSPBusiness getPrioridadesSPBusiness() {
-        return prioridadesSPBusiness;
-    }
-
-    /**
-     * @param prioridadesSPBusiness
-     *            the prioridadesSPBusiness to set
-     */
     public void setPrioridadesSPBusiness(IPrioridadesSPBusiness prioridadesSPBusiness) {
         this.prioridadesSPBusiness = prioridadesSPBusiness;
     }
 
-    /**
-     * @return the estadosSPBusiness
-     */
-    public IEstadosSPBusiness getEstadosSPBusiness() {
-        return estadosSPBusiness;
-    }
-
-    /**
-     * @param estadosSPBusiness
-     *            the estadosSPBusiness to set
-     */
     public void setEstadosSPBusiness(IEstadosSPBusiness estadosSPBusiness) {
         this.estadosSPBusiness = estadosSPBusiness;
     }
 
-    /**
-     * @return the tipos
-     */
     public List<TiposSPDTO> getTipos() {
         return tipos;
     }
 
-    /**
-     * @param tipos
-     *            the tipos to set
-     */
     public void setTipos(List<TiposSPDTO> tipos) {
         this.tipos = tipos;
     }
 
-    /**
-     * @return the recomendaciones
-     */
     public String getRecomendaciones() {
         return recomendaciones;
     }
 
-    /**
-     * @param recomendaciones
-     *            the recomendaciones to set
-     */
     public void setRecomendaciones(String recomendaciones) {
         this.recomendaciones = recomendaciones;
     }
 
-    /**
-     * @return the prioridades
-     */
     public List<SelectItem> getPrioridades() {
         return prioridades;
     }
 
-    /**
-     * @param prioridades
-     *            the prioridades to set
-     */
     public void setPrioridades(List<SelectItem> prioridades) {
         this.prioridades = prioridades;
     }
 
-    /**
-     * @return the estados
-     */
     public List<SelectItem> getEstados() {
         return estados;
     }
 
-    /**
-     * @param estados
-     *            the estados to set
-     */
     public void setEstados(List<SelectItem> estados) {
         this.estados = estados;
     }
 
-    /**
-     * @return the dto
-     */
     public IncidenciasPasosSPDTO getDto() {
         return dto;
     }
 
-    /**
-     * @param dto
-     *            the dto to set
-     */
     public void setDto(IncidenciasPasosSPDTO dto) {
         this.dto = dto;
     }
 
-    /**
-     * @return the historico
-     */
     public List<IncidenciasPasosSPDTO> getHistorico() {
         return historico;
     }
 
-    /**
-     * @param historico
-     *            the historico to set
-     */
     public void setHistorico(List<IncidenciasPasosSPDTO> historico) {
         this.historico = historico;
     }
 
-    /**
-     * @return the update
-     */
-    public Date getUpdate() {
-        return update;
+    public Date getFechaCreacion() {
+        return fechaCreacion;
     }
 
-    /**
-     * @param update
-     *            the update to set
-     */
-    public void setUpdate(Date update) {
-        this.update = update;
+    public Date getFechaModificacion() {
+        return fechaModificacion;
     }
 
-    /**
-     * @return the lastdate
-     */
-    public Date getLastdate() {
-        return lastdate;
-    }
-
-    /**
-     * @param lastdate
-     *            the lastdate to set
-     */
-    public void setLastdate(Date lastdate) {
-        this.lastdate = lastdate;
-    }
-
-    /**
-     * @return the clienteCCBusiness
-     */
-    public IClienteCCBusiness getClienteCCBusiness() {
-        return clienteCCBusiness;
-    }
-
-    /**
-     * @param clienteCCBusiness
-     *            the clienteCCBusiness to set
-     */
     public void setClienteCCBusiness(IClienteCCBusiness clienteCCBusiness) {
         this.clienteCCBusiness = clienteCCBusiness;
     }
 
-    /**
-     * @return the abonadosCCBusiness
-     */
-    public IAbonadosCCBusiness getAbonadosCCBusiness() {
-        return abonadosCCBusiness;
-    }
-
-    /**
-     * @param abonadosCCBusiness
-     *            the abonadosCCBusiness to set
-     */
     public void setAbonadosCCBusiness(IAbonadosCCBusiness abonadosCCBusiness) {
         this.abonadosCCBusiness = abonadosCCBusiness;
     }
 
-    /**
-     * @return the cliente
-     */
-    public ClienteCCDTO getCliente() {
-        return cliente;
-    }
-
-    /**
-     * @param cliente
-     *            the cliente to set
-     */
-    public void setCliente(ClienteCCDTO cliente) {
-        this.cliente = cliente;
-    }
-
-    /**
-     * @return the abonado
-     */
-    public AbonadosCCDTO getAbonado() {
-        return abonado;
-    }
-
-    /**
-     * @param abonado
-     *            the abonado to set
-     */
-    public void setAbonado(AbonadosCCDTO abonado) {
-        this.abonado = abonado;
-    }
-
-    /**
-     * @return the abonados
-     */
     public List<AbonadosCCDTO> getAbonados() {
         return abonados;
     }
 
-    /**
-     * @param abonados
-     *            the abonados to set
-     */
     public void setAbonados(List<AbonadosCCDTO> abonados) {
         this.abonados = abonados;
     }
 
-    /**
-     * @return the asignaciones
-     */
     public List<AsignacionesSPDTO> getAsignaciones() {
         return asignaciones;
     }
 
-    /**
-     * @param asignaciones
-     *            the asignaciones to set
-     */
     public void setAsignaciones(List<AsignacionesSPDTO> asignaciones) {
         this.asignaciones = asignaciones;
     }
 
-    /**
-     * @return the asigSelected
-     */
     public AsignacionesSPDTO[] getAsigSelected() {
         return asigSelected;
     }
 
-    /**
-     * @param asigSelected
-     *            the asigSelected to set
-     */
     public void setAsigSelected(AsignacionesSPDTO[] asigSelected) {
         this.asigSelected = asigSelected;
     }
 
-    /**
-     * @return the asignacionesSPBusiness
-     */
-    public IAsignacionesSPBusiness getAsignacionesSPBusiness() {
-        return asignacionesSPBusiness;
-    }
-
-    /**
-     * @param asignacionesSPBusiness
-     *            the asignacionesSPBusiness to set
-     */
     public void setAsignacionesSPBusiness(IAsignacionesSPBusiness asignacionesSPBusiness) {
         this.asignacionesSPBusiness = asignacionesSPBusiness;
     }
 
-    /**
-     * @return the asignarCita
-     */
     public AsignarCita getAsignarCita() {
         return asignarCita;
     }
 
-    /**
-     * @param asignarCita
-     *            the asignarCita to set
-     */
     public void setAsignarCita(AsignarCita asignarCita) {
         this.asignarCita = asignarCita;
     }
 
-    /**
-     * @return the abonadoArticuloCCBusiness
-     */
-    public IAbonadoArticuloCCBusiness getAbonadoArticuloCCBusiness() {
-        return abonadoArticuloCCBusiness;
-    }
-
-    /**
-     * @param abonadoArticuloCCBusiness
-     *            the abonadoArticuloCCBusiness to set
-     */
     public void setAbonadoArticuloCCBusiness(IAbonadoArticuloCCBusiness abonadoArticuloCCBusiness) {
         this.abonadoArticuloCCBusiness = abonadoArticuloCCBusiness;
     }
 
-    /**
-     * @return the articulos
-     */
     public List<AbonadoArticuloCCDTO> getArticulos() {
         return articulos;
     }
 
-    /**
-     * @param articulos
-     *            the articulos to set
-     */
     public void setArticulos(List<AbonadoArticuloCCDTO> articulos) {
         this.articulos = articulos;
     }
 
-    /**
-     * @return the direccionClienteCCBusiness
-     */
-    public IDireccionClienteCCBusiness getDireccionClienteCCBusiness() {
-        return direccionClienteCCBusiness;
-    }
-
-    /**
-     * @param direccionClienteCCBusiness
-     *            the direccionClienteCCBusiness to set
-     */
     public void setDireccionClienteCCBusiness(IDireccionClienteCCBusiness direccionClienteCCBusiness) {
         this.direccionClienteCCBusiness = direccionClienteCCBusiness;
     }
 
-    /**
-     * @return the resultadoFinalSPBusiness
-     */
-    public IResultadoFinalSPBusiness getResultadoFinalSPBusiness() {
-        return resultadoFinalSPBusiness;
-    }
-
-    /**
-     * @param resultadoFinalSPBusiness
-     *            the resultadoFinalSPBusiness to set
-     */
     public void setResultadoFinalSPBusiness(IResultadoFinalSPBusiness resultadoFinalSPBusiness) {
         this.resultadoFinalSPBusiness = resultadoFinalSPBusiness;
     }
@@ -1849,377 +1871,150 @@ public class ManagerIncidenciasBean extends BasicBean {
         this.resultados = resultados;
     }
 
-    /**
-     * @return the alta
-     */
     public boolean isAlta() {
         return alta;
     }
 
-    /**
-     * @param alta
-     *            the alta to set
-     */
     public void setAlta(boolean alta) {
         this.alta = alta;
     }
 
-    /**
-     * @return the editarAlarmaBean
-     */
     public BasicAlarmaBean getEditarAlarmaBean() {
         return editarAlarmaBean;
     }
 
-    /**
-     * @param editarAlarmaBean
-     *            the editarAlarmaBean to set
-     */
     public void setEditarAlarmaBean(BasicAlarmaBean editarAlarmaBean) {
         this.editarAlarmaBean = editarAlarmaBean;
     }
 
-    /**
-     * @return the recordatorio
-     */
     public boolean isRecordatorio() {
         return recordatorio;
     }
 
-    /**
-     * @param recordatorio
-     *            the recordatorio to set
-     */
     public void setRecordatorio(boolean recordatorio) {
         this.recordatorio = recordatorio;
     }
 
-    /**
-     * @return the clienteBloqueoCCBusiness
-     */
-    public IClienteBloqueoCCBusiness getClienteBloqueoCCBusiness() {
-        return clienteBloqueoCCBusiness;
-    }
-
-    /**
-     * @param clienteBloqueoCCBusiness
-     *            the clienteBloqueoCCBusiness to set
-     */
     public void setClienteBloqueoCCBusiness(IClienteBloqueoCCBusiness clienteBloqueoCCBusiness) {
         this.clienteBloqueoCCBusiness = clienteBloqueoCCBusiness;
     }
 
-    /**
-     * @return the mostrarAviso
-     */
     public boolean isMostrarAviso() {
         return mostrarAviso;
     }
 
-    /**
-     * @param mostrarAviso
-     *            the mostrarAviso to set
-     */
     public void setMostrarAviso(boolean mostrarAviso) {
         this.mostrarAviso = mostrarAviso;
     }
 
-    /**
-     * @return the paramGSBusiness
-     */
-    public IParamGSBusiness getParamGSBusiness() {
-        return paramGSBusiness;
-    }
-
-    /**
-     * @param paramGSBusiness
-     *            the paramGSBusiness to set
-     */
     public void setParamGSBusiness(IParamGSBusiness paramGSBusiness) {
         this.paramGSBusiness = paramGSBusiness;
     }
 
-    /**
-     * @return the bloqueado
-     */
-    public boolean isBloqueado() {
-        return bloqueado;
-    }
-
-    /**
-     * @param bloqueado
-     *            the bloqueado to set
-     */
-    public void setBloqueado(boolean bloqueado) {
-        this.bloqueado = bloqueado;
-    }
-
-    /**
-     * @return the googleCalendarFacade
-     */
     public IGoogleCalendarFacade getGoogleCalendarFacade() {
         return googleCalendarFacade;
     }
 
-    /**
-     * @param googleCalendarFacade
-     *            the googleCalendarFacade to set
-     */
     public void setGoogleCalendarFacade(IGoogleCalendarFacade googleCalendarFacade) {
         this.googleCalendarFacade = googleCalendarFacade;
     }
 
-    /**
-     * @return the usuario
-     */
-    public final String getUsuario() {
-        return usuario;
+    public final String getUsuarioCreacion() {
+        return usuarioCreacion;
     }
 
-    /**
-     * @param usuario
-     *            the usuario to set
-     */
-    public final void setUsuario(String usuario) {
-        this.usuario = usuario;
-    }
-
-    /**
-     * @return the incidenciasAtributosSPBusiness
-     */
-    public final IIncidenciasAtributosSPBusiness getIncidenciasAtributosSPBusiness() {
-        return incidenciasAtributosSPBusiness;
-    }
-
-    /**
-     * @param incidenciasAtributosSPBusiness
-     *            the incidenciasAtributosSPBusiness to set
-     */
     public final void setIncidenciasAtributosSPBusiness(IIncidenciasAtributosSPBusiness incidenciasAtributosSPBusiness) {
         this.incidenciasAtributosSPBusiness = incidenciasAtributosSPBusiness;
     }
 
-    /**
-     * @return the filtersAttrib
-     */
     public final List<IncidenciasAtributosMastSPDTO> getFiltersAttrib() {
         return filtersAttrib;
     }
 
-    /**
-     * @param filtersAttrib
-     *            the filtersAttrib to set
-     */
     public final void setFiltersAttrib(List<IncidenciasAtributosMastSPDTO> filtersAttrib) {
         this.filtersAttrib = filtersAttrib;
     }
 
-    /**
-     * @return the selectedAtrib
-     */
     public final List<IncidenciasAtributosMastSPDTO> getSelectedAtrib() {
         return selectedAtrib;
     }
 
-    /**
-     * @param selectedAtrib
-     *            the selectedAtrib to set
-     */
     public final void setSelectedAtrib(List<IncidenciasAtributosMastSPDTO> selectedAtrib) {
         this.selectedAtrib = selectedAtrib;
     }
 
-    /**
-     * @return the listAtrib
-     */
     public final List<IncidenciasAtributosMastSPDTO> getListAtrib() {
         return listAtrib;
     }
 
-    /**
-     * @param listAtrib
-     *            the listAtrib to set
-     */
     public final void setListAtrib(List<IncidenciasAtributosMastSPDTO> listAtrib) {
         this.listAtrib = listAtrib;
     }
 
-    /**
-     * @return the visibleAtributos
-     */
     public final boolean isVisibleAtributos() {
         return visibleAtributos;
     }
 
-    /**
-     * @param visibleAtributos
-     *            the visibleAtributos to set
-     */
     public final void setVisibleAtributos(boolean visibleAtributos) {
         this.visibleAtributos = visibleAtributos;
     }
 
-    /**
-     * @return the incidenciasAtributosMastSPBusiness
-     */
-    public final IIncidenciasAtributosMastSPBusiness getIncidenciasAtributosMastSPBusiness() {
-        return incidenciasAtributosMastSPBusiness;
-    }
-
-    /**
-     * @param incidenciasAtributosMastSPBusiness
-     *            the incidenciasAtributosMastSPBusiness to set
-     */
     public final void setIncidenciasAtributosMastSPBusiness(IIncidenciasAtributosMastSPBusiness incidenciasAtributosMastSPBusiness) {
         this.incidenciasAtributosMastSPBusiness = incidenciasAtributosMastSPBusiness;
     }
 
-    /**
-     * @return the soloLectura
-     */
     public final boolean isSoloLectura() {
         return soloLectura;
     }
 
-    /**
-     * @param soloLectura
-     *            the soloLectura to set
-     */
     public final void setSoloLectura(boolean soloLectura) {
         this.soloLectura = soloLectura;
     }
 
-    /**
-     * @return the documentos
-     */
     public final List<GestionDocumentalCCDTO> getDocumentos() {
         return documentos;
     }
 
-    /**
-     * @param documentos
-     *            the documentos to set
-     */
     public final void setDocumentos(List<GestionDocumentalCCDTO> documentos) {
         this.documentos = documentos;
     }
 
-    /**
-     * @return the gestionDocumentalCCBusiness
-     */
-    public final IGestionDocumentalCCBusiness getGestionDocumentalCCBusiness() {
-        return gestionDocumentalCCBusiness;
-    }
-
-    /**
-     * @param gestionDocumentalCCBusiness
-     *            the gestionDocumentalCCBusiness to set
-     */
     public final void setGestionDocumentalCCBusiness(IGestionDocumentalCCBusiness gestionDocumentalCCBusiness) {
         this.gestionDocumentalCCBusiness = gestionDocumentalCCBusiness;
     }
 
-    /**
-     * @return the bloquearPlantilla
-     */
     public final boolean isBloquearPlantilla() {
         return bloquearPlantilla;
     }
 
-    /**
-     * @param bloquearPlantilla
-     *            the bloquearPlantilla to set
-     */
     public final void setBloquearPlantilla(boolean bloquearPlantilla) {
         this.bloquearPlantilla = bloquearPlantilla;
     }
 
-    /**
-     * @return the plantillaSPBusiness
-     */
-    public final IPlantillaSPBusiness getPlantillaSPBusiness() {
-        return plantillaSPBusiness;
-    }
-
-    /**
-     * @param plantillaSPBusiness
-     *            the plantillaSPBusiness to set
-     */
     public final void setPlantillaSPBusiness(IPlantillaSPBusiness plantillaSPBusiness) {
         this.plantillaSPBusiness = plantillaSPBusiness;
     }
 
-    /**
-     * @return the plantillas
-     */
     public final List<SelectItem> getPlantillas() {
         return plantillas;
     }
 
-    /**
-     * @param plantillas
-     *            the plantillas to set
-     */
     public final void setPlantillas(List<SelectItem> plantillas) {
         this.plantillas = plantillas;
     }
 
-    /**
-     * @return the subIncidenciasOrig
-     */
-    public final List<IncidenciasPasosSPDTO> getSubIncidenciasOrig() {
-        return subIncidenciasOrig;
-    }
-
-    /**
-     * @param subIncidenciasOrig
-     *            the subIncidenciasOrig to set
-     */
-    public final void setSubIncidenciasOrig(List<IncidenciasPasosSPDTO> subIncidenciasOrig) {
-        this.subIncidenciasOrig = subIncidenciasOrig;
-    }
-
-    /**
-     * @return the codPlanOrig
-     */
-    public final Long getCodPlanOrig() {
-        return codPlanOrig;
-    }
-
-    /**
-     * @param codPlanOrig
-     *            the codPlanOrig to set
-     */
-    public final void setCodPlanOrig(Long codPlanOrig) {
-        this.codPlanOrig = codPlanOrig;
-    }
-
-    /**
-     * @return the editarAsignacionesSubincidencias
-     */
     public final boolean isEditarAsignacionesSubincidencias() {
         return editarAsignacionesSubincidencias;
     }
 
-    /**
-     * @param editarAsignacionesSubincidencias
-     *            the editarAsignacionesSubincidencias to set
-     */
     public final void setEditarAsignacionesSubincidencias(boolean editarAsignacionesSubincidencias) {
         this.editarAsignacionesSubincidencias = editarAsignacionesSubincidencias;
     }
 
-    /**
-     * @return the asignacionesSubIncidencias
-     */
     public final List<AsignacionesSPDTO> getAsignacionesSubIncidencias() {
         return asignacionesSubIncidencias;
     }
 
-    /**
-     * @param asignacionesSubIncidencias
-     *            the asignacionesSubIncidencias to set
-     */
     public final void setAsignacionesSubIncidencias(List<AsignacionesSPDTO> asignacionesSubIncidencias) {
         this.asignacionesSubIncidencias = asignacionesSubIncidencias;
     }
@@ -2232,16 +2027,8 @@ public class ManagerIncidenciasBean extends BasicBean {
         this.accionCorrectivaStyle = accionCorrectivaStyle;
     }
 
-    public IClienteAtributoCCBusiness getClienteAtributoCCBusiness() {
-        return clienteAtributoCCBusiness;
-    }
-
     public void setClienteAtributoCCBusiness(IClienteAtributoCCBusiness clienteAtributoCCBusiness) {
         this.clienteAtributoCCBusiness = clienteAtributoCCBusiness;
-    }
-
-    public final IFacturaBIBusiness getFacturaBIBusiness() {
-        return facturaBIBusiness;
     }
 
     public final FacturaBIDTO getFactura() {
@@ -2256,32 +2043,16 @@ public class ManagerIncidenciasBean extends BasicBean {
         this.factura = factura;
     }
 
-    public INotificacionesSPBusiness getNotificacionesSPBusiness() {
-        return notificacionesSPBusiness;
-    }
-
     public void setNotificacionesSPBusiness(INotificacionesSPBusiness notificacionesSPBusiness) {
         this.notificacionesSPBusiness = notificacionesSPBusiness;
-    }
-
-    public IClienteMailBusiness getClienteMailBusiness() {
-        return clienteMailBusiness;
     }
 
     public void setClienteMailBusiness(IClienteMailBusiness clienteMailBusiness) {
         this.clienteMailBusiness = clienteMailBusiness;
     }
 
-    public ICarteraCOBusiness getCarteraCOBusiness() {
-        return carteraCOBusiness;
-    }
-
     public void setCarteraCOBusiness(ICarteraCOBusiness carteraCOBusiness) {
         this.carteraCOBusiness = carteraCOBusiness;
-    }
-
-    public IIntroCarteraCOBusiness getIntroCarteraCOBusiness() {
-        return introCarteraCOBusiness;
     }
 
     public void setIntroCarteraCOBusiness(IIntroCarteraCOBusiness introCarteraCOBusiness) {
@@ -2334,6 +2105,14 @@ public class ManagerIncidenciasBean extends BasicBean {
 
     public void setAsigModeSelect(boolean asigModeSelect) {
         this.asigModeSelect = asigModeSelect;
+    }
+
+    public DireccionCCDTO getDireccion() {
+        return direccion;
+    }
+
+    public String getUsuarioModificacion() {
+        return usuarioModificacion;
     }
 
 }
