@@ -20,6 +20,7 @@ public class LoginBean extends BasicBean {
 
     private static final long serialVersionUID = -6448231868985593953L;
 
+    private boolean authenticationClassicActive;
     private boolean authenticationAADActive;
 
     private String username;
@@ -27,6 +28,7 @@ public class LoginBean extends BasicBean {
 
     @Override
     public void init() {
+        authenticationClassicActive = Boolean.valueOf(GosSystemEnum.instance.value(GosSystemEnum.AUTHENTICATION_CLASSIC_ACTIVE));
         authenticationAADActive = Boolean.valueOf(GosSystemEnum.instance.value(GosSystemEnum.AUTHENTICATION_ADD_ACTIVE));
 
         if (!StringUtils.isBlank(JSFUtils.instance.getParameter(Constantes.RequestQueryParam.AUTH_ERROR_DETAILS))) {
@@ -92,4 +94,9 @@ public class LoginBean extends BasicBean {
     public boolean isAuthenticationAADActive() {
         return authenticationAADActive;
     }
+
+    public boolean isAuthenticationClassicActive() {
+        return authenticationClassicActive;
+    }
+
 }

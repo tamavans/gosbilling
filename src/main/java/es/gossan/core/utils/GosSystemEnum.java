@@ -67,6 +67,7 @@ public enum GosSystemEnum {
     public static final String DEF_SEARCH_INCI_ESTADO = "goss.app.default.value.search.incidencia.estado";
     public static final String PF_THEME = "primefaces.style";
 
+    public static final String AUTHENTICATION_CLASSIC_ACTIVE = "goss.app.authentication.classic.active";
     public static final String AUTHENTICATION_ADD_ACTIVE = "goss.app.authentication.aad.active";
 
     // LOGICA
