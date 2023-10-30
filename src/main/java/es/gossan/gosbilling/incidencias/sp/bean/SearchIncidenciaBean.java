@@ -621,6 +621,7 @@ public class SearchIncidenciaBean extends BasicBean {
                         UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_DELETE_SUCCESS)));
             }
         } catch (BusinessException e) {
+            logger.debug(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null,
                     new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
         } catch (RuleException e) {
