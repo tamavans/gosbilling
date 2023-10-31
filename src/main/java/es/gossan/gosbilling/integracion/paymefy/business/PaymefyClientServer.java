@@ -12,6 +12,10 @@ import es.gossan.gosbilling.integracion.GosServicesConn;
 import es.gossan.services.dto.paymefy.InvoiceRequestDTO;
 import es.gossan.services.dto.paymefy.InvoiceUpdateRequestDTO;
 
+/**
+ * @deprecated Cuando Parlem deje de usar la versión legacy de Paymefy se puede eliminar
+ */
+@Deprecated
 public class PaymefyClientServer extends GosServicesConn {
 
     public void init() {

@@ -6,6 +6,10 @@ import es.gossan.core.dto.ErrorDTO;
 import es.gossan.services.dto.paymefy.InvoiceRequestDTO;
 import es.gossan.services.dto.paymefy.InvoiceUpdateRequestDTO;
 
+/**
+ * @deprecated Cuando Parlem deje de usar la versión legacy de Paymefy se puede eliminar
+ */
+@Deprecated
 public interface IPaymefyBusiness {
     public ErrorDTO invoiceUpdate(InvoiceUpdateRequestDTO dto) throws BusinessException, RuleException;
 

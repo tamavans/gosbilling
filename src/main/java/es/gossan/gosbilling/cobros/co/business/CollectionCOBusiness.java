@@ -1017,6 +1017,10 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
         return this.vfnPagos(dto, true);
     }
 
+    /**
+     * @deprecated Cuando Parlem deje de usar la versión legacy de Paymefy se puede eliminar
+     */
+    @Deprecated
     private void paymefy(CollectionsCODTO dto, CarteraCODTO cartera) throws JsonProcessingException, Exception {
         InvoiceUpdateRequestDTO invoiceUpdateRequest;
         ErrorDTO err;

@@ -26,6 +26,10 @@ public abstract class ConstantesMQ {
         public static final long ELIMINAR_SERVICIO_OPCIONAL_ABONADO = 21l;
         public static final long DEVOLUCION = 22l;
         public static final long PAGO = 23l;
+        /**
+         * @deprecated Cuando Parlem deje de usar la versión legacy de Paymefy se puede eliminar
+         */
+        @Deprecated
         public static final long PAGO_MANUAL_PAYMEFY = 24l;
         public static final long PASO_A_COBROS = 25l;
         public static final long DIARIA = 26l;

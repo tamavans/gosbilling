@@ -1113,9 +1113,17 @@ public enum FinalParamGSEnum {
 
     LEGACY_ABONADO_VALIDAR_TXT_TERMINAL("LEGACY_ABONADO_VALIDAR_TXT_TERMINAL"),
 
+    /**
+     * @deprecated Cuando Parlem deje de usar la versión legacy de Paymefy se puede eliminar
+     */
+    @Deprecated
     // Si existe en el proceso de devolución informa a paymefy de la devolución y en los pagos manuales modifica el estado de la devolución
     PAYMEFY_GOSBILLING("PAYMEFY_GOSBILLING"),
 
+    /**
+     * @deprecated Cuando Parlem deje de usar la versión legacy de Paymefy se puede eliminar
+     */
+    @Deprecated
     // El valor indicado en el parámetro corresponderá al CUSTOMER_ID
     PAYMEFY("PAYMEFY"),
 
@@ -1129,6 +1137,10 @@ public enum FinalParamGSEnum {
 
     GOSSAN_MQ_PASSWD("GOSSAN_MQ_PASSWD"),
 
+    /**
+     * @deprecated Cuando Parlem deje de usar la versión legacy de Paymefy se puede eliminar
+     */
+    @Deprecated
     PARLEM_NUM_FACTINTERNO_NOTIFICACION_PAYMEFY("PARLEM_NUM_FACTINTERNO_NOTIFICACION_PAYMEFY"),
 
     INTRANET_URL("INTRANET_URL"),
@@ -1432,7 +1444,10 @@ public enum FinalParamGSEnum {
     /**
      * Listado de códigos de series de facturación separados por el carácter indicado en la columna TOKEN y TIPO=2 que no notificará a Paymefy al
      * procesar las devoluciones
+     * 
+     * @deprecated Cuando Parlem deje de usar la versión legacy de Paymefy se puede eliminar
      */
+    @Deprecated
     GESTIONDEUDA_PAYMEFY_SERIES_FACTURACION_LISTA_NEGRA("GESTIONDEUDA_PAYMEFY_SERIES_FACTURACION_LISTA_NEGRA"),
 
     /**
@@ -1444,7 +1459,10 @@ public enum FinalParamGSEnum {
     /**
      * Listado de códigos de series de facturación separados por el carácter indicado en la columna TOKEN y TIPO=2 que no notificá a Paymefy el pago
      * de la deuda
+     * 
+     * @deprecated Cuando Parlem deje de usar la versión legacy de Paymefy se puede eliminar
      */
+    @Deprecated
     PAGO_MANUAL_NOTIFICAR_PAYMEFY_SERIES_FACTURACION_LISTA_NEGRA("PAGO_MANUAL_NOTIFICAR_PAYMEFY_SERIES_FACTURACION_LISTA_NEGRA"),
 
     ;

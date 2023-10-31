@@ -92,6 +92,10 @@ public enum GosPermisosEnum {
 
     PAGO_MANUAL("Si tiene gestion de cobros, permite realizar pagos manuales", GosTypesOfPermissionsEnum.FACTURACION),
 
+    /**
+     * @deprecated Cuando Parlem deje de usar la versión legacy de Paymefy se puede eliminar
+     */
+    @Deprecated
     PAGO_MANUAL_NOTIFICAR_PAYMEFY("Al hacer un pago manual notifica a Paymefy que el cargo ha sigo pagado", GosTypesOfPermissionsEnum.FACTURACION),
 
     PAGO_TARJETA("Pago con tarjeta desde la gestión de cobros", GosTypesOfPermissionsEnum.GESTION_COBROS),

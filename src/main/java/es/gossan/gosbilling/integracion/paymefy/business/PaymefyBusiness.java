@@ -12,6 +12,10 @@ import es.gossan.core.dto.ErrorDTO;
 import es.gossan.services.dto.paymefy.InvoiceRequestDTO;
 import es.gossan.services.dto.paymefy.InvoiceUpdateRequestDTO;
 
+/**
+ * @deprecated Cuando Parlem deje de usar la versión legacy de Paymefy se puede eliminar
+ */
+@Deprecated
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class PaymefyBusiness implements IPaymefyBusiness, Serializable {
 

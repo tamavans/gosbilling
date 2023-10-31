@@ -44,6 +44,10 @@ import es.gossan.services.dto.paymefy.InvoiceRequestDTO;
 import es.gossan.services.dto.paymefy.PayerDTO;
 import es.gossan.services.dto.paymefy.PaymefyConstantes;
 
+/**
+ * @deprecated Cuando Parlem deje de usar la versión legacy de Paymefy se puede eliminar
+ */
+@Deprecated
 public class PaymefyDevolucionDecorator extends DevolucionAbstractDecorator {
 
     private static final Logger logger = Logger.getLogger(PaymefyDevolucionDecorator.class);
