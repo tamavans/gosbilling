@@ -1114,6 +1114,14 @@ public enum FinalParamGSEnum {
     LEGACY_ABONADO_VALIDAR_TXT_TERMINAL("LEGACY_ABONADO_VALIDAR_TXT_TERMINAL"),
 
     /**
+     * Url de conexión a la V1 del API de Paymefy
+     * 
+     * @deprecated Cuando Parlem deje de usar la versión legacy de Paymefy se puede eliminar
+     */
+    @Deprecated
+    PAYMEFY_V1_URL("PAYMEFY_V1_URL"),
+
+    /**
      * @deprecated Cuando Parlem deje de usar la versión legacy de Paymefy se puede eliminar
      */
     @Deprecated

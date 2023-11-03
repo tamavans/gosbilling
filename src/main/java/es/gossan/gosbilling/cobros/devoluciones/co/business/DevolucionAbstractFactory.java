@@ -58,9 +58,15 @@ public class DevolucionAbstractFactory extends AbstractFactoryBean<IDevoluciones
         // paymefy
         param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PAYMEFY_GOSBILLING);
         if (param != null && !StringUtils.isBlank(param.getValor())) {
-            decoTmp = this.getBeanFactory().getBean(PaymefyDevolucionDecorator.class);
-            decoTmp.setComponenteDevolucion(decorador == null ? devolucion : decorador);
-            decorador = decoTmp;
+
+            // Si existe la URL de la V1 del API de Paymefy, quiere decir que la versión legacy no se está usando, en ese caso la notificación de las
+            // devoluciones a Paymefy se están gestionando en MQ
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PAYMEFY_V1_URL);
+            if (param == null || StringUtils.isBlank(param.getValor())) {
+                decoTmp = this.getBeanFactory().getBean(PaymefyDevolucionDecorator.class);
+                decoTmp.setComponenteDevolucion(decorador == null ? devolucion : decorador);
+                decorador = decoTmp;
+            }
         }
 
         // MQ

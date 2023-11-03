@@ -1030,6 +1030,13 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
         Double deuda;
         Long customerId;
 
+        // Si existe la URL de la V1 del API de Paymefy, quiere decir que la versión legacy no se está usando, en ese caso los pagos manuales se están
+        // gestionando procesando en MQ
+        param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PAYMEFY_V1_URL);
+        if (param != null && StringUtils.isNotBlank(param.getValor())) {
+            return;
+        }
+
         param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PAYMEFY_GOSBILLING);
         if (param == null || StringUtils.isBlank(param.getValor())) {
             return;
@@ -1490,6 +1497,13 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                 messagePagoManual.setCollections(collections);
 
                 messageMQBusiness.create(new MessageMQDTO(mapper.writeValueAsString(messagePagoManual), new QueueMQDTO(ConstantesMQ.Queues.PAGO)));
+
+                // Si existe la URL de la V1 del API de Paymefy, quiere decir que la versión legacy no se está usando, en ese caso no es necesario un
+                // mensaje específico para los pagos de Paymefy
+                param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PAYMEFY_V1_URL);
+                if (param != null && StringUtils.isNotBlank(param.getValor())) {
+                    return;
+                }
 
                 if (GosPermisosEnum.tienePermiso(GosPermisosEnum.PAGO_MANUAL_NOTIFICAR_PAYMEFY)) {
                     messagePagoManual = new MessagePagoManualDTO();
