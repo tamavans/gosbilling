@@ -61,6 +61,12 @@
 							                       offLabel="${msg['es.gossan.core.generic.no']}"
 							                       onIcon="ui-icon-check"
 							                       offIcon="ui-icon-close"/>
+							<h:outputLabel for="fieldAliasPaymefy"
+							               value="#{msg['es.gossan.gosbilling.series.field.aliasPaymefy']}"/>
+							<p:inputText id="fieldAliasPaymefy"
+							             value="#{numSerieBean.numSerie.aliasPaymefy}"
+							             maxlength="50"
+							             style="width: 95%;"/>
 							<f:facet name="footer">
 								<p:commandButton value="#{msg['es.gossan.core.generic.search.clean']}"
 								                 actionListener="#{numSerieBean.clean}"
@@ -156,6 +162,12 @@
 								</f:facet>
 								<h:outputText value="#{item.bindInmediataVisible}"
 								              converter="es.gossan.converter.booleano"/>
+							</p:column>
+							<p:column headerText="#{msg['es.gossan.gosbilling.series.field.aliasPaymefy']}"
+							          filterBy="#{item.aliasPaymefy}"
+							          sortBy="#{item.aliasPaymefy}"
+							          filterMatchMode="contains">
+								<h:outputText value="#{item.aliasPaymefy}"/>
 							</p:column>
 						</p:dataTable>
 					</h:panelGroup>

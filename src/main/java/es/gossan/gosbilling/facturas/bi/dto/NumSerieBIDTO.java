@@ -7,10 +7,9 @@ public class NumSerieBIDTO extends BasicDTO {
     private static final long serialVersionUID = 8533736282490542680L;
 
     private Integer indVisible;
-
     private EmpresaBIDTO empresa;
-
     private Integer indInmediataVisible;
+    private String aliasPaymefy;
 
     public NumSerieBIDTO() {
     }
@@ -31,8 +30,8 @@ public class NumSerieBIDTO extends BasicDTO {
         return indVisible;
     }
 
-    public void setIndVisible(Integer value) {
-        this.indVisible = value;
+    public void setIndVisible(Integer indVisible) {
+        this.indVisible = indVisible;
     }
 
     public Integer getIndInmediataVisible() {
@@ -59,6 +58,14 @@ public class NumSerieBIDTO extends BasicDTO {
 
     public boolean isBindInmediataVisible() {
         return (indInmediataVisible != null && indInmediataVisible.intValue() == 1);
+    }
+
+    public String getAliasPaymefy() {
+        return aliasPaymefy;
+    }
+
+    public void setAliasPaymefy(String aliasPaymefy) {
+        this.aliasPaymefy = aliasPaymefy;
     }
 
 }
