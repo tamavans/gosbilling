@@ -352,22 +352,6 @@
 								              styleClass="separartor_10 separador_izq_10"
 								              style="display:block;"
 								              rendered="#{not empty editarAbonado.serviciosPaquetes}"/>
-								<p:confirmDialog id="confirmDialog"
-								                 message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
-								                 header="${msg['es.gossan.core.generic.panel.confirmation.title']}"
-								                 severity="alert"
-								                 widgetVar="confirmationSERV">
-									<p:commandButton id="confirm"
-									                 value="${msg['es.gossan.core.generic.si']}"
-									                 update="panelDatatableAbonado, datatableAbonado"
-									                 oncomplete="PF('confirmationSERV').hide()"
-									                 actionListener="#{editarAbonado.deleteItem}"
-									                 process=":formCU:tabAbonado:pfacturacion"/>
-									<p:commandButton id="decline"
-									                 value="${msg['es.gossan.core.generic.no']}"
-									                 onclick="PF('confirmationSERV').hide()"
-									                 type="button"/>
-								</p:confirmDialog>
 								<p:dataTable id="datatableAbonado"
 								             var="item"
 								             value="#{editarAbonado.serviciosPaquetes}"
@@ -438,7 +422,7 @@
 									            process=":formCU:tabAbonado:pfacturacion"/>
 									<p:menuitem value="${msg['es.gossan.gosbilling.manager.command.delete']}"
 									            icon="ui-icon-trash"
-									            onclick="PF('confirmationSERV').show()"
+									            onclick="PF('confirmDialogDeleteServicio').show()"
 									            process=":formCU:tabAbonado:pfacturacion"/>
 								</p:contextMenu>
 							</h:panelGroup>
@@ -457,22 +441,6 @@
 								                 value="${msg['es.gossan.core.generic.button.historico']}"
 								                 update=":mkHistoricoServicios"
 								                 process="@this"/>
-								<p:confirmDialog id="confirmDialogHSAID"
-								                 message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
-								                 header="${msg['es.gossan.core.generic.panel.confirmation.title']}"
-								                 severity="alert"
-								                 widgetVar="confirmDialogHSA">
-									<p:commandButton id="confirmHSA"
-									                 value="${msg['es.gossan.core.generic.si']}"
-									                 oncomplete="PF('confirmDialogHSA').hide()"
-									                 update=":mkHistoricoServicios"
-									                 actionListener="#{editarAbonado.deleteHistorico}"
-									                 process="@this"/>
-									<p:commandButton id="declineHSA"
-									                 value="${msg['es.gossan.core.generic.no']}"
-									                 onclick="PF('confirmDialogHSA').hide()"
-									                 type="button"/>
-								</p:confirmDialog>
 							</div>
 							<h:panelGroup id="panelFactPenAbonado"
 							              layout="block"
@@ -771,6 +739,24 @@
 						</p:ajaxStatus>
 					</div>
 				</h:panelGroup>
+				<!--
+				Diálogo de confirmación para la eliminación de servicios 
+				 -->
+				<p:confirmDialog id="confirmDialogDeleteServicio"
+				                 message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
+				                 header="${msg['es.gossan.core.generic.panel.confirmation.title']}"
+				                 severity="alert"
+				                 widgetVar="confirmDialogDeleteServicio">
+					<p:commandButton id="buttonYesDeleteServicio"
+					                 value="${msg['es.gossan.core.generic.si']}"
+					                 update=":formCU:tabAbonado:panelDatatableAbonado, :formCU:tabAbonado:datatableAbonado"
+					                 oncomplete="PF('confirmDialogDeleteServicio').hide()"
+					                 actionListener="#{editarAbonado.deleteItem}"/>
+					<p:commandButton id="buttonNoDeleteAbonado"
+					                 value="${msg['es.gossan.core.generic.no']}"
+					                 onclick="PF('confirmDialogDeleteServicio').hide()"
+					                 type="button"/>
+				</p:confirmDialog>
 			</h:form>
 			<h:panelGroup id="edcAbonadosAtrib">
 				<p:dialog header="${msg['es.gossan.gosbilling.cc.abonado.edit.popup.atributos']}"
