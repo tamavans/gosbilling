@@ -25,10 +25,6 @@
         <property name="mapperInterface" value="es.gossan.gosbilling.clientes.cc.mapper.IndexClienteCCMapper" />
     </bean>
     
-    <bean id="collectionCODAO" class="es.gossan.gosbilling.cobros.co.mapper.CollectionCOMapperImpl" scope="session" lazy-init="true">
-        <property name="dsManager" ref="txManager" />
-    </bean>
-    
     <!-- log seguimiento abo, cliente -->
     <bean id="logCCDAO" parent="baseMapper" >
         <property name="mapperInterface" value="es.gossan.gosbilling.log.cc.mapper.LogCCMapper" />

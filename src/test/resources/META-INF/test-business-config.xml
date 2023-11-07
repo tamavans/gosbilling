@@ -494,19 +494,6 @@
     <bean id="gosLuceneBusiness" class="es.gossan.gosbilling.lucene.business.GosLuceneBusiness"> 
         <property name="mailBusiness" ref="mailBusiness" />
     </bean>
-    
-    
-    <bean id="collectionCOBusiness" class="es.gossan.gosbilling.cobros.co.business.CollectionCOBusiness" 
-             scope="prototype" init-method="init"> 
-        <property name="dao" ref="collectionCODAO" />
-        <property name="canceladoCOBusiness" ref="canceladoCOBusiness" />
-        <property name="introCarteraCOBusiness" ref="introCarteraCOBusiness" />
-        <property name="incidenciasPasosSPBusiness" ref="incidenciasPasosSPBusiness" />
-        <property name="clienteCCBusiness" ref="clienteCCBusiness" />
-        <property name="carteraCOBusiness" ref="carteraCOBusiness" />
-        <property name="clienteBloqueoCCBusiness" ref="clienteBloqueoCCBusiness" />
-        <property name="logCCBusiness" ref="logCCBusiness" />
-    </bean>
 
     <bean id="incidenciasSPBusiness" class="es.gossan.gosbilling.incidencias.sp.business.IncidenciasSPBusiness" 
              scope="prototype" init-method="init"> 

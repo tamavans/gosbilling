@@ -339,10 +339,6 @@
         <property name="mapperInterface" value="es.gossan.gosbilling.cobros.co.mapper.ConceptosCOMapper" />
     </bean>
     
-    <bean id="collectionCODAO" class="es.gossan.gosbilling.cobros.co.mapper.CollectionCOMapperImpl" >
-        <property name="dsManager" ref="txManager" />
-    </bean>
-    
     <bean id="incidenciasSPDAO" parent="baseMapper" >
         <property name="mapperInterface" value="es.gossan.gosbilling.incidencias.sp.mapper.IncidenciasSPMapper" />
     </bean>
