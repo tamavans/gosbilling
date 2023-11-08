@@ -26,6 +26,7 @@ public interface ICollectionCOBusiness {
      *            <li>[txtObservacionesImporteAdicional]</li>
      *            <li>[realizaPago]</li>
      *            </ul>
+     * @return Identificador de IntroCartera generado
      */
     Long vfnPagos(final CollectionsCODTO dto) throws BusinessException, RuleException;
 
@@ -45,6 +46,7 @@ public interface ICollectionCOBusiness {
      *            </ul>
      * @param checkBloqueo
      *            Verifica si el cliente está en bloqueo
+     * @return Identificador de IntroCartera generado
      */
     Long vfnPagos(CollectionsCODTO dto, boolean checkBloqueo) throws BusinessException, RuleException;
 
