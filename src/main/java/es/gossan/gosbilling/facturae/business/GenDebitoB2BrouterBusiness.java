@@ -504,7 +504,6 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
             collections.setFecIntro(new Date());
             collections.setRealizaPago(3);
             collections.setTxtObservaciones(B2_BROUTER + " ID " + invoice.getId());
-            collections.setUser(JSFUtils.instance.getUser().getUsername());
             collectionCOBusiness.vfnPagos(collections, false);
         } catch (RuleException e) {
             listGetDebitoLog.add(new GetDebitoLogDTO(cartera.getFactura().getNumFactura(), e.getMessage()));

@@ -680,16 +680,11 @@
         <property name="introCarteraCOBusiness"         ref="introCarteraCOBusiness" />
         <property name="carteraCOBusiness"              ref="carteraCOBusiness" />
         <property name="canceladoCOBusiness"            ref="canceladoCOBusiness" />
-        <property name="acumuladoRABusiness"            ref="acumuladoRABusiness" />
-        <property name="cargosBIBusiness"               ref="cargosBIBusiness" />
-        <property name="abonadosBIBusiness"             ref="abonadosBIBusiness" />
         <property name="logCCBusiness"                  ref="logCCBusiness" />
         <property name="impuestoBIBusiness"             ref="impuestoBIBusiness" />
         <property name="conceptosBIBusiness"            ref="conceptosBIBusiness" />
         <property name="collectionCOBusiness"           ref="collectionCOBusiness" />
         <property name="formaPagoCOBusiness"            ref="formaPagoCOBusiness" />
-        <property name="cabecerasCajaCOBusiness"        ref="cabecerasCajaCOBusiness" />
-        <property name="cajasUsuariosCOBusiness"        ref="cajasUsuariosCOBusiness" />
         <property name="datosGeneralesCOBusiness"       ref="datosGeneralesCOBusiness" />
         <property name="grpServicioConceptoBusiness"    ref="grpServicioConceptoBusiness" />
         <property name="paramGSBusiness"                ref="paramGSBusiness" />
@@ -775,21 +770,25 @@
           factory-method="business"
           scope="prototype" />
     
-    <bean id="collectionCOBusiness" class="es.gossan.gosbilling.cobros.co.business.CollectionCOBusiness" 
-             scope="prototype" init-method="init"> 
-        <property name="canceladoCOBusiness" ref="canceladoCOBusiness" />
-        <property name="introCarteraCOBusiness" ref="introCarteraCOBusiness" />
-        <property name="incidenciasPasosSPBusiness" ref="incidenciasPasosSPBusiness" />
-        <property name="clienteCCBusiness" ref="clienteCCBusiness" />
-        <property name="carteraCOBusiness" ref="carteraCOBusiness" />
-        <property name="clienteBloqueoCCBusiness" ref="clienteBloqueoCCBusiness" />
-        <property name="logCCBusiness" ref="logCCBusiness" />
-        <property name="cabecerasCajaCOBusiness" ref="cabecerasCajaCOBusiness" />
-        <property name="operacionesCajaCOBusiness" ref="operacionesCajaCOBusiness" />
-        <property name="paramGSBusiness" ref="paramGSBusiness" />
-        <property name="paymefyBusiness" ref="paymefyBusiness" />
-        <property name="messageMQBusiness" ref="messageMQBusiness" />
-        <property name="comunicacionesBusiness" ref="comunicacionesBusiness" />
+    <bean id="collectionCOBusiness"
+          class="es.gossan.gosbilling.cobros.co.business.CollectionCOBusiness" 
+          scope="prototype"
+          init-method="init"> 
+        <property name="canceladoCOBusiness"        ref="canceladoCOBusiness"/>
+        <property name="introCarteraCOBusiness"     ref="introCarteraCOBusiness"/>
+        <property name="incidenciasPasosSPBusiness" ref="incidenciasPasosSPBusiness"/>
+        <property name="clienteCCBusiness"          ref="clienteCCBusiness"/>
+        <property name="carteraCOBusiness"          ref="carteraCOBusiness"/>
+        <property name="clienteBloqueoCCBusiness"   ref="clienteBloqueoCCBusiness"/>
+        <property name="logCCBusiness"              ref="logCCBusiness"/>
+        <property name="cabecerasCajaCOBusiness"    ref="cabecerasCajaCOBusiness"/>
+        <property name="operacionesCajaCOBusiness"  ref="operacionesCajaCOBusiness"/>
+        <property name="paramGSBusiness"            ref="paramGSBusiness"/>
+        <property name="paymefyBusiness"            ref="paymefyBusiness"/>
+        <property name="messageMQBusiness"          ref="messageMQBusiness"/>
+        <property name="comunicacionesBusiness"     ref="comunicacionesBusiness"/>
+        <property name="cajasCOBusiness"            ref="cajasCOBusiness"/>
+        <property name="formaPagoCOBusiness"        ref="formaPagoCOBusiness"/>
     </bean>
 
     <bean id="incidenciasAtributosMastSPBusiness" class="es.gossan.gosbilling.incidencias.sp.business.IncidenciasAtributosMastSPBusiness" 
@@ -1066,8 +1065,9 @@
     
     <bean id="cabecerasCajaCOBusiness" class="es.gossan.gosbilling.cajas.co.business.CabecerasCajaCOBusiness" 
              scope="prototype" init-method="init"> 
-        <property name="dao" ref="cabecerasCajaCOMapperDAO" />
-        <property name="arqueosCOBusiness" ref="arqueosCOBusiness" />
+        <property name="dao"                     ref="cabecerasCajaCOMapperDAO" />
+        <property name="arqueosCOBusiness"       ref="arqueosCOBusiness" />
+        <property name="cajasUsuariosCOBusiness" ref="cajasUsuariosCOBusiness"/>
     </bean>
     
     <bean id="cajasUsuariosCOBusiness" class="es.gossan.gosbilling.cajas.co.business.CajasUsuariosCOBusiness" 

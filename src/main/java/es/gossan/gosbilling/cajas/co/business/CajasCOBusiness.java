@@ -35,6 +35,7 @@ public class CajasCOBusiness extends AdapterBasicBusiness<CajasCODTO, CajasCOMap
 
     @Override
     public void init() {
+        // No hacemos nada
     }
 
     @Override
@@ -83,21 +84,8 @@ public class CajasCOBusiness extends AdapterBasicBusiness<CajasCODTO, CajasCOMap
 
         List<CajasUsuariosCODTO> clist = null;
         List<CabecerasCajaCODTO> list = null;
-        // Long operaciones = null;
         CabecerasCajaCODTO filtro = null;
         CajasUsuariosCODTO filtroCaja = null;
-
-        // // Validar operaciones en curso;
-        // try {
-        // // Valida si tiene operaciones asignadas la cabecera no cerrada.
-        // operaciones = getDao().operacionesEnCurso(dto);
-        // } catch (Exception e) {
-        // throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
-        // }
-        // if (operaciones != null && operaciones.longValue() > 0) {
-        // throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSSINESS_CAJA_CO_VALIDA_OPERACIONES));
-        // }
-        // operaciones = null; // liberamos la referencia
 
         filtro = new CabecerasCajaCODTO();
         filtro.setCaja(dto);
@@ -126,8 +114,6 @@ public class CajasCOBusiness extends AdapterBasicBusiness<CajasCODTO, CajasCOMap
                 cajasUsuariosCOBusiness.delete(item);
             }
         }
-        clist = null;
-
     }
 
     /**
@@ -135,10 +121,9 @@ public class CajasCOBusiness extends AdapterBasicBusiness<CajasCODTO, CajasCOMap
      */
     @Transactional(rollbackFor = BusinessInternalException.class)
     public boolean operacionesEnCurso(CajasCODTO dto) throws BusinessException {
-        Long value = 0l;
         if (dto != null && dto.getId() != null) {
             try {
-                value = getDao().operacionesEnCurso(dto);
+                Long value = getDao().operacionesEnCurso(dto);
                 return value != null && value.longValue() > 0;
             } catch (Exception ex) {
                 throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
@@ -148,32 +133,47 @@ public class CajasCOBusiness extends AdapterBasicBusiness<CajasCODTO, CajasCOMap
         }
     }
 
-    /**
-     * @return the cabecerasCajaCOBusiness
-     */
-    public ICabecerasCajaCOBusiness getCabecerasCajaCOBusiness() {
-        return cabecerasCajaCOBusiness;
+    @Override
+    public CajasCODTO cajaActiva() throws BusinessException, RuleException {
+        CajasCODTO caja = null;
+        GosUser user = JSFUtils.instance.getUser();
+        if (user != null) {
+            CajasUsuariosCODTO filtro = new CajasUsuariosCODTO();
+            filtro.setTxtUsuario(user.getUsername());
+
+            List<CajasUsuariosCODTO> cajasUsuariosList = cajasUsuariosCOBusiness.find(filtro);
+
+            if (cajasUsuariosList != null && !cajasUsuariosList.isEmpty()) {
+                caja = new CajasCODTO(cajasUsuariosList.get(0).getCodCaja());
+            }
+        }
+        return caja;
     }
 
-    /**
-     * @param cabecerasCajaCOBusiness
-     *            the cabecerasCajaCOBusiness to set
-     */
+    @Override
+    public boolean bloquearCaja(Long codCaja) {
+        return ControladorCajasEnum.instance.bloquearCaja(getKeyCajaBloqueada(codCaja));
+    }
+
+    @Override
+    public void liberarCaja(Long codCaja) {
+        ControladorCajasEnum.instance.liberarCaja(getKeyCajaBloqueada(codCaja));
+    }
+
+    @Override
+    public boolean estaBloqueada(Long codCaja) {
+        return ControladorCajasEnum.instance.estaBloqueada(getKeyCajaBloqueada(codCaja));
+    }
+
+    private String getKeyCajaBloqueada(Long codCaja) {
+        final String sessionName = JSFUtils.instance.getUser().getSessionProfile().name();
+        return sessionName.concat(String.valueOf(codCaja));
+    }
+
     public void setCabecerasCajaCOBusiness(ICabecerasCajaCOBusiness cabecerasCajaCOBusiness) {
         this.cabecerasCajaCOBusiness = cabecerasCajaCOBusiness;
     }
 
-    /**
-     * @return the cajasUsuariosCOBusiness
-     */
-    public ICajasUsuariosCOBusiness getCajasUsuariosCOBusiness() {
-        return cajasUsuariosCOBusiness;
-    }
-
-    /**
-     * @param cajasUsuariosCOBusiness
-     *            the cajasUsuariosCOBusiness to set
-     */
     public void setCajasUsuariosCOBusiness(ICajasUsuariosCOBusiness cajasUsuariosCOBusiness) {
         this.cajasUsuariosCOBusiness = cajasUsuariosCOBusiness;
     }

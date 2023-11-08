@@ -547,8 +547,6 @@
         <property name="collectionCOBusiness"           ref="collectionCOBusiness" />
         <property name="formaPagoCOBusiness"            ref="formaPagoCOBusiness" />
         <property name="incidenciasPasosSPBusiness"     ref="incidenciasPasosSPBusiness" />
-        <property name="cajasUsuariosCOBusiness"        ref="cajasUsuariosCOBusiness" />
-        <property name="cabecerasCajaCOBusiness"        ref="cabecerasCajaCOBusiness" />
         <property name="clienteBloqueoCCBusiness"       ref="clienteBloqueoCCBusiness" />
         <property name="canceladoCOBusiness"            ref="canceladoCOBusiness" />
         <property name="motivosDevCOBusiness"           ref="motivosDevCOBusiness" />
@@ -559,6 +557,7 @@
         <property name="ctasPagosCOBusiness"            ref="ctasPagosCOBusiness" />
         <property name="clientesBIBusiness"             ref="clientesBIBusiness" />
         <property name="pasarelaPagoCOBusiness"         ref="pasarelaPagoCOBusiness" />
+        <property name="cajasCOBusiness"                ref="cajasCOBusiness"/>
     </bean>
     
     <bean class="es.gossan.gosbilling.incidencias.sp.bean.ManagerIncidenciasBean" id="managerIncidenciasBean" init-method="init" scope="view">
@@ -639,12 +638,11 @@
 
     <bean class="es.gossan.gosbilling.cobros.co.bean.GestionCodigoBarra" id="gestionCodigoBarra" init-method="init" scope="view">
         <property name="collectionCOBusiness"       ref="collectionCOBusiness" />
+        <property name="facturaBIBusiness"          ref="facturaBIBusiness" />
         <property name="introCarteraCOBusiness"     ref="introCarteraCOBusiness" />
         <property name="carteraCOBusiness"          ref="carteraCOBusiness" />
         <property name="paramGSBusiness"            ref="paramGSBusiness" />
-        <property name="cajasUsuariosCOBusiness"    ref="cajasUsuariosCOBusiness" />
-        <property name="cabecerasCajaCOBusiness"    ref="cabecerasCajaCOBusiness" />
-        <property name="facturaBIBusiness"          ref="facturaBIBusiness" />
+        <property name="cajasCOBusiness"            ref="cajasCOBusiness"/>
     </bean>
 
     <bean class="es.gossan.gosbilling.param.gs.bean.ParamGSCRUDBean" id="paramGSCRUDBean" init-method="init" scope="view">
@@ -821,12 +819,13 @@
     </bean>
     
     <bean class="es.gossan.gosbilling.cajas.co.bean.OperacionesCajaBean" id="operacionesCajaBean" init-method="init" scope="view">
-       <property name="operacionesCajaCOBusiness"   ref="operacionesCajaCOBusiness" />
-       <property name="cajasUsuariosCOBusiness"     ref="cajasUsuariosCOBusiness"   />
-       <property name="cabecerasCajaCOBusiness"     ref="cabecerasCajaCOBusiness"   />
-       <property name="introCarteraCOBusiness"      ref="introCarteraCOBusiness"    />
-       <property name="collectionCOBusiness"        ref="collectionCOBusiness"      />
-       <property name="conceptosCajaCOBusiness"     ref="conceptosCajaCOBusiness"   />
+       <property name="operacionesCajaCOBusiness"   ref="operacionesCajaCOBusiness"/>
+       <property name="cajasUsuariosCOBusiness"     ref="cajasUsuariosCOBusiness"/>
+       <property name="cabecerasCajaCOBusiness"     ref="cabecerasCajaCOBusiness"/>
+       <property name="introCarteraCOBusiness"      ref="introCarteraCOBusiness"/>
+       <property name="collectionCOBusiness"        ref="collectionCOBusiness"/>
+       <property name="conceptosCajaCOBusiness"     ref="conceptosCajaCOBusiness" />
+       <property name="cajasCOBusiness"             ref="cajasCOBusiness"/>
     </bean>
     
     <bean class="es.gossan.gosbilling.cajas.co.bean.CerrarCajaBean" id="cerrarCajaBean" init-method="init" scope="view">

@@ -40,11 +40,6 @@ import es.gossan.core.utils.GosSystemEnum;
 import es.gossan.core.utils.RangoFechas;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
-import es.gossan.gosbilling.cajas.co.business.ICabecerasCajaCOBusiness;
-import es.gossan.gosbilling.cajas.co.business.ICajasUsuariosCOBusiness;
-import es.gossan.gosbilling.cajas.co.dto.CabecerasCajaCODTO;
-import es.gossan.gosbilling.cajas.co.dto.CajasCODTO;
-import es.gossan.gosbilling.cajas.co.dto.CajasUsuariosCODTO;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
 import es.gossan.gosbilling.clientes.cc.dto.DireccionClienteCCDTO;
 import es.gossan.gosbilling.co.business.IFormaPagoCOBusiness;
@@ -81,7 +76,6 @@ import es.gossan.gosbilling.integration.mq.dto.ConstantesMQ;
 import es.gossan.gosbilling.integration.mq.dto.MessageMQDTO;
 import es.gossan.gosbilling.integration.mq.dto.QueueMQDTO;
 import es.gossan.gosbilling.integration.mq.dto.message.MessagePasoACobrosDTO;
-import es.gossan.gosbilling.llamadas.ra.business.IAcumuladoRABusiness;
 import es.gossan.gosbilling.log.cc.business.ILogCCBusiness;
 import es.gossan.gosbilling.log.cc.business.LogCCBusiness;
 import es.gossan.gosbilling.log.cc.dto.LogCCDTO;
@@ -113,30 +107,26 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
 
     private IFacturaAbonadoBIBusiness facturaAbonadoBIBusiness;
     private IFacturaConceptoBIBusiness facturaConceptoBIBusiness;
-    private IConceptosBIBusiness conceptosBIBusiness;
     private IIntroCarteraCOBusiness introCarteraCOBusiness;
     private ICarteraCOBusiness carteraCOBusiness;
     private ICanceladoCOBusiness canceladoCOBusiness;
-    private IAcumuladoRABusiness acumuladoRABusiness;
-    private ICargosBIBusiness cargosBIBusiness;
-    private IAbonadosBIBusiness abonadosBIBusiness;
-    private IImpuestoBIBusiness impuestoBIBusiness;
     private ILogCCBusiness logCCBusiness;
+    private IImpuestoBIBusiness impuestoBIBusiness;
+    private IConceptosBIBusiness conceptosBIBusiness;
     private ICollectionCOBusiness collectionCOBusiness;
     private IFormaPagoCOBusiness formaPagoCOBusiness;
-    private ICabecerasCajaCOBusiness cabecerasCajaCOBusiness;
-    private ICajasUsuariosCOBusiness cajasUsuariosCOBusiness;
     private IDatosGeneralesCOBusiness datosGeneralesCOBusiness;
     private IGRPServicioConceptoBusiness grpServicioConceptoBusiness;
     private IParamGSBusiness paramGSBusiness;
-    private IProcessBusiness processBusiness;
     private IClientesBIBusiness clientesBIBusiness;
+    private IProcessBusiness processBusiness;
     private ISSHBusiness sshBusiness;
     private IMessageMQBusiness messageMQBusiness;
     private IBonoSocialBIBusiness bonoSocialBIBusiness;
 
     @Override
     public void init() {
+        // No hacemos nada
     }
 
     @Override
@@ -155,12 +145,9 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
             CollectionsCODTO c = new CollectionsCODTO();
             c.setNumfactinterno(dto.getId());
             collectionCOBusiness.bfnDesAplicarFactura(c);
-            c = null;
-            // throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_FACTURA_CLIENTES_ABONO_DELETE));
         }
 
         if (!GosPermisosEnum.tienePermiso(GosPermisosEnum.ELIMINAR_FACTURA_CONTABILIDAD)) {
-            // if (!(dto.getIndPacontable() == null || dto.getIndPacontable().intValue() == 0)) {
             if (dto.getIndPacontable() != null && dto.getIndPacontable().intValue() != 0) {
                 throw new RuleException(
                         UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_FACTURA_ELIMINAR_ERROR_CONTABILIDAD));
@@ -2115,28 +2102,6 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
         c.setCodProceso(codigoProcesoPago.getId());
         c.setCodIntroCartera(codCartera);
 
-        GosUser gosUser = JSFUtils.instance.getUser();
-        Long codCabeceraCaja = null;
-        if (gosUser != null && !StringUtils.isBlank(gosUser.getUsername())) {
-            CajasUsuariosCODTO filtro = new CajasUsuariosCODTO();
-            filtro.setTxtUsuario(gosUser.getUsername());
-            List<CajasUsuariosCODTO> ilist = cajasUsuariosCOBusiness.find(filtro);
-            filtro = null;
-            if (ilist != null && !ilist.isEmpty()) {
-                CabecerasCajaCODTO cabecera = new CabecerasCajaCODTO();
-                cabecera.setCaja(new CajasCODTO(ilist.get(0).getCodCaja()));
-                cabecera.setActiva(true);
-                List<CabecerasCajaCODTO> clist = cabecerasCajaCOBusiness.find(cabecera);
-                if (clist != null && !clist.isEmpty()) {
-                    codCabeceraCaja = clist.get(0).getId();
-                } else {
-                    codCabeceraCaja = null;
-                }
-            }
-        }
-
-        c.setCodCabeceraCaja(codCabeceraCaja);
-
         collectionCOBusiness.vfnPagos(c);
     }
 
@@ -2405,287 +2370,64 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
         }
     }
 
-    /**
-     * @return the facturaAbonadoBIBusiness
-     */
-    public IFacturaAbonadoBIBusiness getFacturaAbonadoBIBusiness() {
-        return facturaAbonadoBIBusiness;
-    }
-
-    /**
-     * @param facturaAbonadoBIBusiness
-     *            the facturaAbonadoBIBusiness to set
-     */
     public void setFacturaAbonadoBIBusiness(IFacturaAbonadoBIBusiness facturaAbonadoBIBusiness) {
         this.facturaAbonadoBIBusiness = facturaAbonadoBIBusiness;
     }
 
-    /**
-     * @return the facturaConceptoBIBusiness
-     */
-    public IFacturaConceptoBIBusiness getFacturaConceptoBIBusiness() {
-        return facturaConceptoBIBusiness;
-    }
-
-    /**
-     * @param facturaConceptoBIBusiness
-     *            the facturaConceptoBIBusiness to set
-     */
     public void setFacturaConceptoBIBusiness(IFacturaConceptoBIBusiness facturaConceptoBIBusiness) {
         this.facturaConceptoBIBusiness = facturaConceptoBIBusiness;
     }
 
-    /**
-     * @return the introCarteraCOBusiness
-     */
-    public IIntroCarteraCOBusiness getIntroCarteraCOBusiness() {
-        return introCarteraCOBusiness;
-    }
-
-    /**
-     * @param introCarteraCOBusiness
-     *            the introCarteraCOBusiness to set
-     */
     public void setIntroCarteraCOBusiness(IIntroCarteraCOBusiness introCarteraCOBusiness) {
         this.introCarteraCOBusiness = introCarteraCOBusiness;
     }
 
-    /**
-     * @return the carteraCOBusiness
-     */
-    public ICarteraCOBusiness getCarteraCOBusiness() {
-        return carteraCOBusiness;
-    }
-
-    /**
-     * @param carteraCOBusiness
-     *            the carteraCOBusiness to set
-     */
     public void setCarteraCOBusiness(ICarteraCOBusiness carteraCOBusiness) {
         this.carteraCOBusiness = carteraCOBusiness;
     }
 
-    /**
-     * @return the canceladoCOBusiness
-     */
-    public ICanceladoCOBusiness getCanceladoCOBusiness() {
-        return canceladoCOBusiness;
-    }
-
-    /**
-     * @param canceladoCOBusiness
-     *            the canceladoCOBusiness to set
-     */
     public void setCanceladoCOBusiness(ICanceladoCOBusiness canceladoCOBusiness) {
         this.canceladoCOBusiness = canceladoCOBusiness;
     }
 
-    /**
-     * @return the acumuladoRABusiness
-     */
-    public IAcumuladoRABusiness getAcumuladoRABusiness() {
-        return acumuladoRABusiness;
-    }
-
-    /**
-     * @param acumuladoRABusiness
-     *            the acumuladoRABusiness to set
-     */
-    public void setAcumuladoRABusiness(IAcumuladoRABusiness acumuladoRABusiness) {
-        this.acumuladoRABusiness = acumuladoRABusiness;
-    }
-
-    /**
-     * @return the cargosBIBusiness
-     */
-    public ICargosBIBusiness getCargosBIBusiness() {
-        return cargosBIBusiness;
-    }
-
-    /**
-     * @param cargosBIBusiness
-     *            the cargosBIBusiness to set
-     */
-    public void setCargosBIBusiness(ICargosBIBusiness cargosBIBusiness) {
-        this.cargosBIBusiness = cargosBIBusiness;
-    }
-
-    /**
-     * @return the abonadosBIBusiness
-     */
-    public IAbonadosBIBusiness getAbonadosBIBusiness() {
-        return abonadosBIBusiness;
-    }
-
-    /**
-     * @param abonadosBIBusiness
-     *            the abonadosBIBusiness to set
-     */
-    public void setAbonadosBIBusiness(IAbonadosBIBusiness abonadosBIBusiness) {
-        this.abonadosBIBusiness = abonadosBIBusiness;
-    }
-
-    /**
-     * @return the logCCBusiness
-     */
-    public ILogCCBusiness getLogCCBusiness() {
-        return logCCBusiness;
-    }
-
-    /**
-     * @param logCCBusiness
-     *            the logCCBusiness to set
-     */
     public void setLogCCBusiness(ILogCCBusiness logCCBusiness) {
         this.logCCBusiness = logCCBusiness;
     }
 
-    /**
-     * @return the conceptosBIBusiness
-     */
-    public IConceptosBIBusiness getConceptosBIBusiness() {
-        return conceptosBIBusiness;
-    }
-
-    /**
-     * @param conceptosBIBusiness
-     *            the conceptosBIBusiness to set
-     */
     public void setConceptosBIBusiness(IConceptosBIBusiness conceptosBIBusiness) {
         this.conceptosBIBusiness = conceptosBIBusiness;
     }
 
-    /**
-     * @return the impuestoBIBusiness
-     */
-    public IImpuestoBIBusiness getImpuestoBIBusiness() {
-        return impuestoBIBusiness;
-    }
-
-    /**
-     * @param impuestoBIBusiness
-     *            the impuestoBIBusiness to set
-     */
     public void setImpuestoBIBusiness(IImpuestoBIBusiness impuestoBIBusiness) {
         this.impuestoBIBusiness = impuestoBIBusiness;
     }
 
-    /**
-     * @return the collectionCOBusiness
-     */
-    public ICollectionCOBusiness getCollectionCOBusiness() {
-        return collectionCOBusiness;
-    }
-
-    /**
-     * @param collectionCOBusiness
-     *            the collectionCOBusiness to set
-     */
     public void setCollectionCOBusiness(ICollectionCOBusiness collectionCOBusiness) {
         this.collectionCOBusiness = collectionCOBusiness;
     }
 
-    /**
-     * @return the formaPagoCOBusiness
-     */
-    public final IFormaPagoCOBusiness getFormaPagoCOBusiness() {
-        return formaPagoCOBusiness;
-    }
-
-    /**
-     * @param formaPagoCOBusiness
-     *            the formaPagoCOBusiness to set
-     */
     public final void setFormaPagoCOBusiness(IFormaPagoCOBusiness formaPagoCOBusiness) {
         this.formaPagoCOBusiness = formaPagoCOBusiness;
     }
 
-    /**
-     * @return the cabecerasCajaCOBusiness
-     */
-    public final ICabecerasCajaCOBusiness getCabecerasCajaCOBusiness() {
-        return cabecerasCajaCOBusiness;
-    }
-
-    /**
-     * @param cabecerasCajaCOBusiness
-     *            the cabecerasCajaCOBusiness to set
-     */
-    public final void setCabecerasCajaCOBusiness(ICabecerasCajaCOBusiness cabecerasCajaCOBusiness) {
-        this.cabecerasCajaCOBusiness = cabecerasCajaCOBusiness;
-    }
-
-    /**
-     * @return the cajasUsuariosCOBusiness
-     */
-    public final ICajasUsuariosCOBusiness getCajasUsuariosCOBusiness() {
-        return cajasUsuariosCOBusiness;
-    }
-
-    /**
-     * @param cajasUsuariosCOBusiness
-     *            the cajasUsuariosCOBusiness to set
-     */
-    public final void setCajasUsuariosCOBusiness(ICajasUsuariosCOBusiness cajasUsuariosCOBusiness) {
-        this.cajasUsuariosCOBusiness = cajasUsuariosCOBusiness;
-    }
-
-    /**
-     * @return the datosGeneralesCOBusiness
-     */
-    public final IDatosGeneralesCOBusiness getDatosGeneralesCOBusiness() {
-        return datosGeneralesCOBusiness;
-    }
-
-    /**
-     * @param datosGeneralesCOBusiness
-     *            the datosGeneralesCOBusiness to set
-     */
     public final void setDatosGeneralesCOBusiness(IDatosGeneralesCOBusiness datosGeneralesCOBusiness) {
         this.datosGeneralesCOBusiness = datosGeneralesCOBusiness;
     }
 
-    /**
-     * @return the paramGSBusiness
-     */
-    public final IParamGSBusiness getParamGSBusiness() {
-        return paramGSBusiness;
-    }
-
-    /**
-     * @param paramGSBusiness
-     *            the paramGSBusiness to set
-     */
     public final void setParamGSBusiness(IParamGSBusiness paramGSBusiness) {
         this.paramGSBusiness = paramGSBusiness;
-    }
-
-    public IGRPServicioConceptoBusiness getGrpServicioConceptoBusiness() {
-        return grpServicioConceptoBusiness;
     }
 
     public void setGrpServicioConceptoBusiness(IGRPServicioConceptoBusiness grpServicioConceptoBusiness) {
         this.grpServicioConceptoBusiness = grpServicioConceptoBusiness;
     }
 
-    public IProcessBusiness getProcessBusiness() {
-        return processBusiness;
-    }
-
     public void setProcessBusiness(IProcessBusiness processBusiness) {
         this.processBusiness = processBusiness;
     }
 
-    public IClientesBIBusiness getClientesBIBusiness() {
-        return clientesBIBusiness;
-    }
-
     public void setClientesBIBusiness(IClientesBIBusiness clientesBIBusiness) {
         this.clientesBIBusiness = clientesBIBusiness;
-    }
-
-    public ISSHBusiness getSshBusiness() {
-        return sshBusiness;
     }
 
     public void setSshBusiness(ISSHBusiness sshBusiness) {
@@ -2694,10 +2436,6 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
 
     public void setMessageMQBusiness(IMessageMQBusiness messageMQBusiness) {
         this.messageMQBusiness = messageMQBusiness;
-    }
-
-    public IBonoSocialBIBusiness getBonoSocialBIBusiness() {
-        return bonoSocialBIBusiness;
     }
 
     public void setBonoSocialBIBusiness(IBonoSocialBIBusiness bonoSocialBIBusiness) {

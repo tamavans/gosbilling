@@ -136,7 +136,7 @@ public class GenDebitoStripeBusiness implements IGenDebitoBusiness {
                 writer = new BufferedWriter(new FileWriter(path.toFile()));
 
                 StringBuilder sbuild = null;
-                Integer codIntro = null;
+                Long codIntro = null;
                 Integer codError = null;
                 String desError = "";
                 ClienteCCDTO cliente = null;
@@ -228,7 +228,6 @@ public class GenDebitoStripeBusiness implements IGenDebitoBusiness {
                                             pago.setFecIntro(new Date());
                                             pago.setRealizaPago(3);
                                             pago.setTxtObservaciones(STRIPE + " " + charge.getId());
-                                            pago.setUser(GOSSAN);
                                             codIntro = collectionCOBusiness.vfnPagos(pago, false);
                                             pago = null;
                                         }

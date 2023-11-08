@@ -18,6 +18,8 @@ import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.cajas.co.dto.ArqueosCODTO;
 import es.gossan.gosbilling.cajas.co.dto.CabecerasCajaCODTO;
+import es.gossan.gosbilling.cajas.co.dto.CajasCODTO;
+import es.gossan.gosbilling.cajas.co.dto.CajasUsuariosCODTO;
 import es.gossan.gosbilling.cajas.co.mapper.CabecerasCajaCOMapper;
 
 public class CabecerasCajaCOBusiness extends AdapterBasicBusiness<CabecerasCajaCODTO, CabecerasCajaCOMapper> implements ICabecerasCajaCOBusiness {
@@ -25,12 +27,13 @@ public class CabecerasCajaCOBusiness extends AdapterBasicBusiness<CabecerasCajaC
      * 
      */
     private static final long serialVersionUID = -9210807774499091811L;
-    private IArqueosCOBusiness arqueosCOBusiness;
 
-    // private Logger logger = Logger.getLogger(CabecerasCajaCOBusiness.class);
+    private IArqueosCOBusiness arqueosCOBusiness;
+    private ICajasUsuariosCOBusiness cajasUsuariosCOBusiness;
 
     @Override
     public void init() {
+        // No hacemos nada
     }
 
     @Override
@@ -137,18 +140,38 @@ public class CabecerasCajaCOBusiness extends AdapterBasicBusiness<CabecerasCajaC
         }
     }
 
-    /**
-     * @return the arqueosCOBusiness
-     */
-    public IArqueosCOBusiness getArqueosCOBusiness() {
-        return arqueosCOBusiness;
+    @Override
+    public CabecerasCajaCODTO findCabeceraActiva() throws BusinessException, RuleException {
+        CabecerasCajaCODTO cabeceraCaja = null;
+
+        GosUser user = JSFUtils.instance.getUser();
+        if (user != null) {
+            CajasUsuariosCODTO filtro = new CajasUsuariosCODTO();
+            filtro.setTxtUsuario(user.getUsername());
+
+            List<CajasUsuariosCODTO> cajasUsuariosList = cajasUsuariosCOBusiness.find(filtro);
+
+            if (cajasUsuariosList != null && !cajasUsuariosList.isEmpty()) {
+                CabecerasCajaCODTO cabeceraCajaFind = new CabecerasCajaCODTO();
+                cabeceraCajaFind.setCaja(new CajasCODTO(cajasUsuariosList.get(0).getCodCaja()));
+                cabeceraCajaFind.setActiva(true);
+
+                List<CabecerasCajaCODTO> cabecerasCajaList = find(cabeceraCajaFind);
+
+                if (cabecerasCajaList != null && !cabecerasCajaList.isEmpty()) {
+                    cabeceraCaja = cabecerasCajaList.get(0);
+                }
+            }
+        }
+
+        return cabeceraCaja;
     }
 
-    /**
-     * @param arqueosCOBusiness
-     *            the arqueosCOBusiness to set
-     */
     public void setArqueosCOBusiness(IArqueosCOBusiness arqueosCOBusiness) {
         this.arqueosCOBusiness = arqueosCOBusiness;
+    }
+
+    public void setCajasUsuariosCOBusiness(ICajasUsuariosCOBusiness cajasUsuariosCOBusiness) {
+        this.cajasUsuariosCOBusiness = cajasUsuariosCOBusiness;
     }
 }

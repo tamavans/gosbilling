@@ -88,10 +88,9 @@ public class PasarelaBancariaBean extends ExternalContextBean {
                         pago.setFecCargo(new Date());
                         pago.setTxtObservaciones("PASARELA_PAGO: [" + (!StringUtils.isBlank(descrip) ? descrip : "") + "]");
                         pago.setFecCargo(new Date());
-                        pago.setCodCabeceraCaja(null);
                         pago.setCodIntroCartera(cartera.getId());
 
-                        Integer i = collectionCOBusiness.vfnPagos(pago);
+                        Long i = collectionCOBusiness.vfnPagos(pago);
                         if (i == null || i.intValue() < 0) {
                             throw new Exception("[PASARELA DE PAGO]: Collection no devolvió nada");
                         }

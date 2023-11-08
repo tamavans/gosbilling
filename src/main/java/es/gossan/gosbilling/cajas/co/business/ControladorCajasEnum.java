@@ -3,8 +3,6 @@ package es.gossan.gosbilling.cajas.co.business;
 import java.util.Hashtable;
 import java.util.Map;
 
-import es.gossan.core.jsf.utils.JSFUtils;
-
 /**
  * Controla el bloqueo de una caja, una caja está bloqueada si está en el mapa y el tiempo de bloqueo no ha superado el tiemout.
  * 
@@ -23,27 +21,26 @@ public enum ControladorCajasEnum {
         cajasBloqueadas = new Hashtable<>();
     }
 
-    public synchronized boolean bloquearCaja(Long codCaja) {
-        if (codCaja != null) {
-            final String keyCajaBloqueada = getKeyCajaBloqueada(codCaja);
-            Long time = cajasBloqueadas.get(keyCajaBloqueada);
+    public synchronized boolean bloquearCaja(String keyCodCaja) {
+        if (keyCodCaja != null) {
+            Long time = cajasBloqueadas.get(keyCodCaja);
             if (time == null || time + TIME_OUT - System.currentTimeMillis() < 0) {
-                cajasBloqueadas.put(keyCajaBloqueada, System.currentTimeMillis());
+                cajasBloqueadas.put(keyCodCaja, System.currentTimeMillis());
                 return true;
             }
         }
         return false;
     }
 
-    public void liberarCaja(Long codCaja) {
-        if (codCaja != null) {
-            cajasBloqueadas.remove(getKeyCajaBloqueada(codCaja));
+    public void liberarCaja(String keyCodCaja) {
+        if (keyCodCaja != null) {
+            cajasBloqueadas.remove(keyCodCaja);
         }
     }
 
-    public boolean estaBloqueada(Long codCaja) {
-        if (codCaja != null) {
-            Long time = cajasBloqueadas.get(getKeyCajaBloqueada(codCaja));
+    public boolean estaBloqueada(String keyCodCaja) {
+        if (keyCodCaja != null) {
+            Long time = cajasBloqueadas.get(keyCodCaja);
             if (time == null || time + TIME_OUT - System.currentTimeMillis() < 0) {
                 return false;
             }
@@ -51,10 +48,5 @@ public enum ControladorCajasEnum {
             return false;
         }
         return true;
-    }
-
-    private String getKeyCajaBloqueada(Long codCaja) {
-        final String sessionName = JSFUtils.instance.getUser().getSessionProfile().name();
-        return sessionName.concat(String.valueOf(codCaja));
     }
 }

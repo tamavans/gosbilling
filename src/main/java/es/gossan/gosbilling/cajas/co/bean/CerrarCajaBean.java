@@ -20,7 +20,6 @@ import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.jsf.utils.StaticRed;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
-import es.gossan.gosbilling.cajas.co.business.ControladorCajasEnum;
 import es.gossan.gosbilling.cajas.co.business.IArqueosCOBusiness;
 import es.gossan.gosbilling.cajas.co.business.ICabecerasCajaCOBusiness;
 import es.gossan.gosbilling.cajas.co.business.ICajasCOBusiness;
@@ -90,7 +89,7 @@ public class CerrarCajaBean extends BasicBean {
                     filtro.setCodCaja(caja.getCodCaja());
                     filtro.setTxtUsuario(user.getUsername());
 
-                    ControladorCajasEnum.instance.bloquearCaja(caja.getCodCaja());
+                    cajasCOBusiness.bloquearCaja(caja.getCodCaja());
 
                     cuList = cajasUsuariosCOBusiness.find(filtro);
                     filtro = null;
@@ -201,7 +200,7 @@ public class CerrarCajaBean extends BasicBean {
                         new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
                                 .getMessage(FinalKeyPropertiesEnum.MESSAGE_CERRAR_CAJA_INFO_FALTANTE, df.format(cabecera.getImpFaltante()))));
             }
-            ControladorCajasEnum.instance.liberarCaja(this.cabecera.getCaja().getId());
+            cajasCOBusiness.liberarCaja(this.cabecera.getCaja().getId());
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null,
@@ -300,13 +299,13 @@ public class CerrarCajaBean extends BasicBean {
     }
 
     public String volver() {
-        ControladorCajasEnum.instance.liberarCaja(this.cabecera.getCaja().getId());
+        cajasCOBusiness.liberarCaja(this.cabecera.getCaja().getId());
         return StaticRed.MIS_CAJAS + StaticRed.JSF_STATIC_REDIRECT;
     }
 
     public void cerrar() {
         visible = false;
-        ControladorCajasEnum.instance.liberarCaja(this.cabecera.getCaja().getId());
+        cajasCOBusiness.liberarCaja(this.cabecera.getCaja().getId());
     }
 
     /**

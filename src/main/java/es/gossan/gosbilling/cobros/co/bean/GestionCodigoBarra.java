@@ -15,16 +15,10 @@ import org.apache.log4j.Logger;
 import es.gossan.core.bean.BasicBean;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
-import es.gossan.core.dto.GosUser;
-import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
-import es.gossan.gosbilling.cajas.co.business.ControladorCajasEnum;
-import es.gossan.gosbilling.cajas.co.business.ICabecerasCajaCOBusiness;
-import es.gossan.gosbilling.cajas.co.business.ICajasUsuariosCOBusiness;
-import es.gossan.gosbilling.cajas.co.dto.CabecerasCajaCODTO;
+import es.gossan.gosbilling.cajas.co.business.ICajasCOBusiness;
 import es.gossan.gosbilling.cajas.co.dto.CajasCODTO;
-import es.gossan.gosbilling.cajas.co.dto.CajasUsuariosCODTO;
 import es.gossan.gosbilling.cobros.co.business.ICarteraCOBusiness;
 import es.gossan.gosbilling.cobros.co.business.ICollectionCOBusiness;
 import es.gossan.gosbilling.cobros.co.business.IIntroCarteraCOBusiness;
@@ -57,11 +51,11 @@ public class GestionCodigoBarra extends BasicBean {
     private IIntroCarteraCOBusiness introCarteraCOBusiness;
     private ICarteraCOBusiness carteraCOBusiness;
     private IParamGSBusiness paramGSBusiness;
+    private ICajasCOBusiness cajasCOBusiness;
+
+    private CodigoBarrasDTO codigoBarras;
     private List<CodigoBarrasDTO> list;
     private List<CodigoBarrasDTO> listPagosErrores;
-    private CodigoBarrasDTO codigoBarras;
-    private ICajasUsuariosCOBusiness cajasUsuariosCOBusiness;
-    private ICabecerasCajaCOBusiness cabecerasCajaCOBusiness;
     private Long codCabeceraCaja = null;
     private boolean desaplicar = false;
     private Double imptotal = null; // importe total de todos los recibos pagados/desplicados
@@ -76,12 +70,12 @@ public class GestionCodigoBarra extends BasicBean {
     private boolean bloqueadoPorCaja = false;
 
     public GestionCodigoBarra() {
+        // No hacemos nada
     }
 
     @Override
     public void init() {
         ParamGSDTO param;
-        List<CajasUsuariosCODTO> ilist = null;
         imptotal = 0d;
 
         try {
@@ -91,30 +85,11 @@ public class GestionCodigoBarra extends BasicBean {
             param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.BARCODE_DESAPLICA);
             desaplicar = param != null && StringUtils.equalsIgnoreCase(param.getValor(), MOD_DESAPLICA);
 
-            GosUser gosUser = JSFUtils.instance.getUser();
-            CajasUsuariosCODTO filtro = new CajasUsuariosCODTO();
-            filtro.setTxtUsuario(gosUser.getUsername());
-            ilist = cajasUsuariosCOBusiness.find(filtro);
-            filtro = null;
-            if (ilist == null || ilist.isEmpty()) {
-                // FacesContext.getCurrentInstance().addMessage(
-                // null,
-                // new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
-                // UtilsMessagesEnum.instance
-                // .getMessage(FinalKeyPropertiesEnum.MESSAGE_CODIGO_BARRAS_USUARIO_SIN_CAJA)));
-            } else {
-                CabecerasCajaCODTO cabecera = new CabecerasCajaCODTO();
-                cabecera.setCaja(new CajasCODTO(ilist.get(0).getCodCaja()));
-                cabecera.setActiva(true);
-                List<CabecerasCajaCODTO> clist = cabecerasCajaCOBusiness.find(cabecera);
-                if (clist != null && !clist.isEmpty()) {
-                    codCabeceraCaja = clist.get(0).getId();
-                } else {
-                    codCabeceraCaja = null;
-                }
-                bloqueadoPorCaja = ControladorCajasEnum.instance.estaBloqueada(cabecera.getCaja().getId());
+            CajasCODTO caja = cajasCOBusiness.cajaActiva();
+            if (caja != null) {
+                codCabeceraCaja = caja.getId();
+                bloqueadoPorCaja = cajasCOBusiness.estaBloqueada(codCabeceraCaja);
             }
-            ilist = null;
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);
             mode = false;
@@ -284,10 +259,9 @@ public class GestionCodigoBarra extends BasicBean {
                                     pago.setTxtObservaciones("BARCODE" + (StringUtils.isBlank(codigo.getObservaciones()) ? ""
                                             : " " + StringUtils.trim(codigo.getObservaciones())));
                                     pago.setFecCargo(new Date());
-                                    pago.setCodCabeceraCaja(codCabeceraCaja);
                                     pago.setCodIntroCartera(item.getId());
 
-                                    Integer i = collectionCOBusiness.vfnPagos(pago);
+                                    Long i = collectionCOBusiness.vfnPagos(pago);
                                     ispago = i != null && i.intValue() > 0;
                                 }
 
@@ -442,230 +416,84 @@ public class GestionCodigoBarra extends BasicBean {
         return error;
     }
 
-    /**
-     * @return the collectionCOBusiness
-     */
-    public ICollectionCOBusiness getCollectionCOBusiness() {
-        return collectionCOBusiness;
-    }
-
-    /**
-     * @param collectionCOBusiness
-     *            the collectionCOBusiness to set
-     */
     public void setCollectionCOBusiness(ICollectionCOBusiness collectionCOBusiness) {
         this.collectionCOBusiness = collectionCOBusiness;
     }
 
-    // /**
-    // * @return the introCarteraCOBusiness
-    // */
-    // public IIntroCarteraCOBusiness getIntroCarteraCOBusiness() {
-    // return introCarteraCOBusiness;
-    // }
-    //
-    // /**
-    // * @param introCarteraCOBusiness
-    // * the introCarteraCOBusiness to set
-    // */
-    // public void setIntroCarteraCOBusiness(IIntroCarteraCOBusiness
-    // introCarteraCOBusiness) {
-    // this.introCarteraCOBusiness = introCarteraCOBusiness;
-    // }
-
-    /**
-     * @return the paramGSBusiness
-     */
-    public IParamGSBusiness getParamGSBusiness() {
-        return paramGSBusiness;
-    }
-
-    /**
-     * @param paramGSBusiness
-     *            the paramGSBusiness to set
-     */
     public void setParamGSBusiness(IParamGSBusiness paramGSBusiness) {
         this.paramGSBusiness = paramGSBusiness;
     }
 
-    /**
-     * @return the list
-     */
     public List<CodigoBarrasDTO> getList() {
         return list;
     }
 
-    /**
-     * @param list
-     *            the list to set
-     */
     public void setList(List<CodigoBarrasDTO> list) {
         this.list = list;
     }
 
-    /**
-     * @return the codigoBarras
-     */
     public CodigoBarrasDTO getCodigoBarras() {
         return codigoBarras;
     }
 
-    /**
-     * @param codigoBarras
-     *            the codigoBarras to set
-     */
     public void setCodigoBarras(CodigoBarrasDTO codigoBarras) {
         this.codigoBarras = codigoBarras;
     }
 
-    /**
-     * @return the mode
-     */
     public boolean isMode() {
         return mode;
     }
 
-    /**
-     * @param mode
-     *            the mode to set
-     */
     public void setMode(boolean mode) {
         this.mode = mode;
     }
 
-    /**
-     * @return the cajasUsuariosCOBusiness
-     */
-    public ICajasUsuariosCOBusiness getCajasUsuariosCOBusiness() {
-        return cajasUsuariosCOBusiness;
-    }
-
-    /**
-     * @param cajasUsuariosCOBusiness
-     *            the cajasUsuariosCOBusiness to set
-     */
-    public void setCajasUsuariosCOBusiness(ICajasUsuariosCOBusiness cajasUsuariosCOBusiness) {
-        this.cajasUsuariosCOBusiness = cajasUsuariosCOBusiness;
-    }
-
-    /**
-     * @return the codCabeceraCaja
-     */
     public Long getCodCabeceraCaja() {
         return codCabeceraCaja;
     }
 
-    /**
-     * @param codCabeceraCaja
-     *            the codCabeceraCaja to set
-     */
     public void setCodCabeceraCaja(Long codCabeceraCaja) {
         this.codCabeceraCaja = codCabeceraCaja;
     }
 
-    /**
-     * @return the cabecerasCajaCOBusiness
-     */
-    public ICabecerasCajaCOBusiness getCabecerasCajaCOBusiness() {
-        return cabecerasCajaCOBusiness;
-    }
-
-    /**
-     * @param cabecerasCajaCOBusiness
-     *            the cabecerasCajaCOBusiness to set
-     */
-    public void setCabecerasCajaCOBusiness(ICabecerasCajaCOBusiness cabecerasCajaCOBusiness) {
-        this.cabecerasCajaCOBusiness = cabecerasCajaCOBusiness;
-    }
-
-    /**
-     * @return the desaplicar
-     */
     public boolean isDesaplicar() {
         return desaplicar;
     }
 
-    /**
-     * @param desaplicar
-     *            the desaplicar to set
-     */
     public void setDesaplicar(boolean desaplicar) {
         this.desaplicar = desaplicar;
     }
 
-    /**
-     * @return the facturaBIBusiness
-     */
-    public IFacturaBIBusiness getFacturaBIBusiness() {
-        return facturaBIBusiness;
-    }
-
-    /**
-     * @param facturaBIBusiness
-     *            the facturaBIBusiness to set
-     */
     public void setFacturaBIBusiness(IFacturaBIBusiness facturaBIBusiness) {
         this.facturaBIBusiness = facturaBIBusiness;
     }
 
-    /**
-     * @return the imptotal
-     */
     public final Double getImptotal() {
         return imptotal;
     }
 
-    /**
-     * @param imptotal
-     *            the imptotal to set
-     */
     public final void setImptotal(Double imptotal) {
         this.imptotal = imptotal;
     }
 
-    /**
-     * @return the introCarteraCOBusiness
-     */
-    public final IIntroCarteraCOBusiness getIntroCarteraCOBusiness() {
-        return introCarteraCOBusiness;
-    }
-
-    /**
-     * @param introCarteraCOBusiness
-     *            the introCarteraCOBusiness to set
-     */
     public final void setIntroCarteraCOBusiness(IIntroCarteraCOBusiness introCarteraCOBusiness) {
         this.introCarteraCOBusiness = introCarteraCOBusiness;
     }
 
-    /**
-     * @return the carteraCOBusiness
-     */
-    public final ICarteraCOBusiness getCarteraCOBusiness() {
-        return carteraCOBusiness;
-    }
-
-    /**
-     * @param carteraCOBusiness
-     *            the carteraCOBusiness to set
-     */
     public final void setCarteraCOBusiness(ICarteraCOBusiness carteraCOBusiness) {
         this.carteraCOBusiness = carteraCOBusiness;
     }
 
-    /**
-     * @return the bloqueadoPorCaja
-     */
     public final boolean isBloqueadoPorCaja() {
         return bloqueadoPorCaja;
     }
 
-    /**
-     * @param bloqueadoPorCaja
-     *            the bloqueadoPorCaja to set
-     */
     public final void setBloqueadoPorCaja(boolean bloqueadoPorCaja) {
         this.bloqueadoPorCaja = bloqueadoPorCaja;
+    }
+
+    public void setCajasCOBusiness(ICajasCOBusiness cajasCOBusiness) {
+        this.cajasCOBusiness = cajasCOBusiness;
     }
 
 }

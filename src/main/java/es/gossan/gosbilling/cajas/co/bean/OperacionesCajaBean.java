@@ -24,8 +24,8 @@ import es.gossan.core.jsf.utils.StaticRed;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
-import es.gossan.gosbilling.cajas.co.business.ControladorCajasEnum;
 import es.gossan.gosbilling.cajas.co.business.ICabecerasCajaCOBusiness;
+import es.gossan.gosbilling.cajas.co.business.ICajasCOBusiness;
 import es.gossan.gosbilling.cajas.co.business.ICajasUsuariosCOBusiness;
 import es.gossan.gosbilling.cajas.co.business.IConceptosCajaCOBusiness;
 import es.gossan.gosbilling.cajas.co.business.IOperacionesCajaCOBusiness;
@@ -60,6 +60,7 @@ public class OperacionesCajaBean extends BasicBean {
     private IIntroCarteraCOBusiness introCarteraCOBusiness;
     private ICollectionCOBusiness collectionCOBusiness;
     private IConceptosCajaCOBusiness conceptosCajaCOBusiness;
+    private ICajasCOBusiness cajasCOBusiness;
 
     private List<OperacionesCajaCODTO> list;
     private OperacionesCajaCODTO selected;
@@ -104,7 +105,7 @@ public class OperacionesCajaBean extends BasicBean {
         try {
             if (caja != null && caja.getCodCaja() != null) {
 
-                bloqueadoPorCaja = ControladorCajasEnum.instance.estaBloqueada(caja.getCodCaja());
+                bloqueadoPorCaja = cajasCOBusiness.estaBloqueada(caja.getCodCaja());
 
                 GosUser user = JSFUtils.instance.getUser();
                 if (user != null && !StringUtils.isBlank(user.getUsername())) {
@@ -172,9 +173,8 @@ public class OperacionesCajaBean extends BasicBean {
                                         if (item.getTipDocum() != null && TipoDocumentoEnum.ABONO.getId() == item.getTipDocum()) {
                                             operacion.getConcepto().setName(CodigoProcesoPagoEnum.ABONO.getName()); // codOrigen.
                                         } else {
-                                            operacion.getConcepto().setName(
-                                                    UtilsMessagesEnum.instance
-                                                            .getMessage(FinalKeyPropertiesEnum.MESSAGE_LISTADO_OPERACION_ESTADO_PAGO_MANUAL)); // codOrigen.
+                                            operacion.getConcepto().setName(UtilsMessagesEnum.instance
+                                                    .getMessage(FinalKeyPropertiesEnum.MESSAGE_LISTADO_OPERACION_ESTADO_PAGO_MANUAL)); // codOrigen.
                                         }
                                     }
                                     operacion.setDescription(item.getTxtObservaciones());
@@ -195,25 +195,19 @@ public class OperacionesCajaBean extends BasicBean {
 
                     } else {
                         // El usuario no tiene permisos para acceder al listado de operaciones de esta caja.
-                        FacesContext.getCurrentInstance().addMessage(
-                                null,
-                                new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                                        .getMessage(FinalKeyPropertiesEnum.MESSAGE_LISTADO_OPERACION_VALIDAR_USUARIO)));
+                        FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_LISTADO_OPERACION_VALIDAR_USUARIO)));
                     }
 
                 } else {
                     // Usuario no encontrado.
-                    FacesContext.getCurrentInstance().addMessage(
-                            null,
-                            new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                                    .getMessage(FinalKeyPropertiesEnum.MESSAGE_LISTADO_OPERACION_VALIDAR_USR_NO_ENCONTRADO)));
+                    FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_LISTADO_OPERACION_VALIDAR_USR_NO_ENCONTRADO)));
                 }
             } else {
                 // No se ha indicado una caja correcta
-                FacesContext.getCurrentInstance().addMessage(
-                        null,
-                        new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                                .getMessage(FinalKeyPropertiesEnum.MESSAGE_LISTADO_OPERACION_VALIDAR_CAJA)));
+                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_LISTADO_OPERACION_VALIDAR_CAJA)));
             }
         } catch (BusinessException e) {
             // Error de sistema
@@ -329,19 +323,16 @@ public class OperacionesCajaBean extends BasicBean {
                         coDto.setCodIntroCartera(selected.getCodIntroCartera());
                         coDto.setCodCausa(null);
                         coDto.setNomFichero(null);
-                        coDto.setCodCabeceraCaja(cabecera.getId());
                         collectionCOBusiness.bfnDesAplicarPago(coDto);
                 }
             }
             visible = false;
             list.remove(selected);
         } catch (BusinessException e) {
-            // Error de sistema
             logger.error(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null,
                     new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
         } catch (RuleException e) {
-            // Error de sistema
             logger.debug(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
         }
@@ -355,229 +346,108 @@ public class OperacionesCajaBean extends BasicBean {
         return StaticRed.MIS_CAJAS + StaticRed.JSF_STATIC_REDIRECT;
     }
 
-    /**
-     * @return the operacionesCajaCOBusiness
-     */
-    public IOperacionesCajaCOBusiness getOperacionesCajaCOBusiness() {
-        return operacionesCajaCOBusiness;
-    }
-
-    /**
-     * @param operacionesCajaCOBusiness
-     *            the operacionesCajaCOBusiness to set
-     */
     public void setOperacionesCajaCOBusiness(IOperacionesCajaCOBusiness operacionesCajaCOBusiness) {
         this.operacionesCajaCOBusiness = operacionesCajaCOBusiness;
     }
 
-    /**
-     * @return the cajasUsuariosCOBusiness
-     */
-    public ICajasUsuariosCOBusiness getCajasUsuariosCOBusiness() {
-        return cajasUsuariosCOBusiness;
-    }
-
-    /**
-     * @param cajasUsuariosCOBusiness
-     *            the cajasUsuariosCOBusiness to set
-     */
     public void setCajasUsuariosCOBusiness(ICajasUsuariosCOBusiness cajasUsuariosCOBusiness) {
         this.cajasUsuariosCOBusiness = cajasUsuariosCOBusiness;
     }
 
-    /**
-     * @return the cabecerasCajaCOBusiness
-     */
-    public ICabecerasCajaCOBusiness getCabecerasCajaCOBusiness() {
-        return cabecerasCajaCOBusiness;
-    }
-
-    /**
-     * @param cabecerasCajaCOBusiness
-     *            the cabecerasCajaCOBusiness to set
-     */
     public void setCabecerasCajaCOBusiness(ICabecerasCajaCOBusiness cabecerasCajaCOBusiness) {
         this.cabecerasCajaCOBusiness = cabecerasCajaCOBusiness;
     }
 
-    /**
-     * @return the introCarteraCOBusiness
-     */
     public IIntroCarteraCOBusiness getIntroCarteraCOBusiness() {
         return introCarteraCOBusiness;
     }
 
-    /**
-     * @param introCarteraCOBusiness
-     *            the introCarteraCOBusiness to set
-     */
     public void setIntroCarteraCOBusiness(IIntroCarteraCOBusiness introCarteraCOBusiness) {
         this.introCarteraCOBusiness = introCarteraCOBusiness;
     }
 
-    /**
-     * @return the list
-     */
     public List<OperacionesCajaCODTO> getList() {
         return list;
     }
 
-    /**
-     * @param list
-     *            the list to set
-     */
     public void setList(List<OperacionesCajaCODTO> list) {
         this.list = list;
     }
 
-    /**
-     * @return the cabecera
-     */
     public CabecerasCajaCODTO getCabecera() {
         return cabecera;
     }
 
-    /**
-     * @param cabecera
-     *            the cabecera to set
-     */
     public void setCabecera(CabecerasCajaCODTO cabecera) {
         this.cabecera = cabecera;
     }
 
-    /**
-     * @return the error
-     */
     public boolean isError() {
         return error;
     }
 
-    /**
-     * @param error
-     *            the error to set
-     */
     public void setError(boolean error) {
         this.error = error;
     }
 
-    /**
-     * @return the visible
-     */
     public boolean isVisible() {
         return visible;
     }
 
-    /**
-     * @param visible
-     *            the visible to set
-     */
     public void setVisible(boolean visible) {
         this.visible = visible;
     }
 
-    /**
-     * @return the dto
-     */
     public OperacionesCajaCODTO getDto() {
         return dto;
     }
 
-    /**
-     * @param dto
-     *            the dto to set
-     */
     public void setDto(OperacionesCajaCODTO dto) {
         this.dto = dto;
     }
 
-    /**
-     * @return the collectionCOBusiness
-     */
-    public ICollectionCOBusiness getCollectionCOBusiness() {
-        return collectionCOBusiness;
-    }
-
-    /**
-     * @param collectionCOBusiness
-     *            the collectionCOBusiness to set
-     */
     public void setCollectionCOBusiness(ICollectionCOBusiness collectionCOBusiness) {
         this.collectionCOBusiness = collectionCOBusiness;
     }
 
-    /**
-     * @return the selected
-     */
     public OperacionesCajaCODTO getSelected() {
         return selected;
     }
 
-    /**
-     * @param selected
-     *            the selected to set
-     */
     public void setSelected(OperacionesCajaCODTO selected) {
         this.selected = selected;
     }
 
-    /**
-     * @return the conceptosCajaCOBusiness
-     */
-    public IConceptosCajaCOBusiness getConceptosCajaCOBusiness() {
-        return conceptosCajaCOBusiness;
-    }
-
-    /**
-     * @param conceptosCajaCOBusiness
-     *            the conceptosCajaCOBusiness to set
-     */
     public void setConceptosCajaCOBusiness(IConceptosCajaCOBusiness conceptosCajaCOBusiness) {
         this.conceptosCajaCOBusiness = conceptosCajaCOBusiness;
     }
 
-    /**
-     * @return the conceptos
-     */
     public List<SelectItem> getConceptos() {
         return conceptos;
     }
 
-    /**
-     * @param conceptos
-     *            the conceptos to set
-     */
     public void setConceptos(List<SelectItem> conceptos) {
         this.conceptos = conceptos;
     }
 
-    /**
-     * @return the conceptoSeleccionado
-     */
     public String getConceptoSeleccionado() {
         return conceptoSeleccionado;
     }
 
-    /**
-     * @param conceptoSeleccionado
-     *            the conceptoSeleccionado to set
-     */
     public void setConceptoSeleccionado(String conceptoSeleccionado) {
         this.conceptoSeleccionado = conceptoSeleccionado;
     }
 
-    /**
-     * @return the bloqueadoPorCaja
-     */
     public final boolean isBloqueadoPorCaja() {
         return bloqueadoPorCaja;
     }
 
-    /**
-     * @param bloqueadoPorCaja
-     *            the bloqueadoPorCaja to set
-     */
     public final void setBloqueadoPorCaja(boolean bloqueadoPorCaja) {
         this.bloqueadoPorCaja = bloqueadoPorCaja;
+    }
+
+    public void setCajasCOBusiness(ICajasCOBusiness cajasCOBusiness) {
+        this.cajasCOBusiness = cajasCOBusiness;
     }
 
 }

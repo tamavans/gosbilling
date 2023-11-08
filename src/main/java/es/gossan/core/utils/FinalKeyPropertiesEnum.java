@@ -612,6 +612,11 @@ public final class FinalKeyPropertiesEnum {
     public static final String MESSAGE_GESTION_COBROS_ERROR_AMORTIZAR_NO_VALIDAD = "es.gossan.gosbilling.bi.gestion.cobros.amortizar.no.permitida";
 
     /**
+     * CARTERA
+     */
+    public static final String MESSAGE_BUSINESS_CARTERA_FIELD_FORMA_PAGO = "es.gossan.gosbilling.bi.gestion.cobros.popup.cambiar.sistema.pago.field.forma.pago";
+
+    /**
      * GESTION CODIGO DE BARRAS
      */
     public static final String MESSAGE_CODIGO_BARRAS_VALIDACION = "es.gossan.gosbilling.codigo.barras.validar.entrada";

@@ -27,7 +27,6 @@ import es.gossan.core.bean.BasicBean;
 import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
-import es.gossan.core.dto.GosUser;
 import es.gossan.core.jsf.utils.AttributeEnum;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.jsf.utils.StaticRed;
@@ -37,12 +36,8 @@ import es.gossan.core.utils.RestUtils;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.core.utils.validate.ValidateCCCIBAN;
-import es.gossan.gosbilling.cajas.co.business.ControladorCajasEnum;
-import es.gossan.gosbilling.cajas.co.business.ICabecerasCajaCOBusiness;
-import es.gossan.gosbilling.cajas.co.business.ICajasUsuariosCOBusiness;
-import es.gossan.gosbilling.cajas.co.dto.CabecerasCajaCODTO;
+import es.gossan.gosbilling.cajas.co.business.ICajasCOBusiness;
 import es.gossan.gosbilling.cajas.co.dto.CajasCODTO;
-import es.gossan.gosbilling.cajas.co.dto.CajasUsuariosCODTO;
 import es.gossan.gosbilling.clientes.cc.business.IClienteBloqueoCCBusiness;
 import es.gossan.gosbilling.clientes.cc.business.IClienteCCBusiness;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteBloqueoCCDTO;
@@ -103,8 +98,6 @@ public class GestionCobrosBean extends BasicBean {
     private ICollectionCOBusiness collectionCOBusiness;
     private IFormaPagoCOBusiness formaPagoCOBusiness;
     private IIncidenciasPasosSPBusiness incidenciasPasosSPBusiness;
-    private ICajasUsuariosCOBusiness cajasUsuariosCOBusiness;
-    private ICabecerasCajaCOBusiness cabecerasCajaCOBusiness;
     private IClienteBloqueoCCBusiness clienteBloqueoCCBusiness;
     private ILogCCBusiness logCCBusiness;
     private ICanceladoCOBusiness canceladoCOBusiness;
@@ -115,6 +108,7 @@ public class GestionCobrosBean extends BasicBean {
     private ICtasPagosCOBusiness ctasPagosCOBusiness;
     private IClientesBIBusiness clientesBIBusiness;
     private IPasarelaPagoCOBusiness pasarelaPagoCOBusiness;
+    private ICajasCOBusiness cajasCOBusiness;
 
     // listado de cartera
     private List<CarteraCODTO> cartera;
@@ -217,24 +211,13 @@ public class GestionCobrosBean extends BasicBean {
                 formaPago = formaPagoCOBusiness.find(new FormaPagoCODTO().setIndVisibleObject(1));
                 filtrarPasoCobros();
 
-                GosUser gosUser = JSFUtils.instance.getUser();
-                if (gosUser != null && !StringUtils.isBlank(gosUser.getUsername())) {
-                    CajasUsuariosCODTO filtro = new CajasUsuariosCODTO();
-                    filtro.setTxtUsuario(gosUser.getUsername());
-                    List<CajasUsuariosCODTO> ilist = cajasUsuariosCOBusiness.find(filtro);
-                    filtro = null;
-                    if (ilist == null || ilist.isEmpty()) {
-                        // FacesContext.getCurrentInstance().addMessage(
-                        // null,
-                        // new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                        // .getMessage(FinalKeyPropertiesEnum.MESSAGE_CODIGO_BARRAS_USUARIO_SIN_CAJA)));
-                    } else {
-                        idCaja = ilist.get(0).getCodCaja();
-                        bloqueadoPorCaja = ControladorCajasEnum.instance.estaBloqueada(idCaja);
-                    }
+                CajasCODTO caja = cajasCOBusiness.cajaActiva();
+                if (caja != null) {
+                    idCaja = caja.getId();
+                    bloqueadoPorCaja = cajasCOBusiness.estaBloqueada(idCaja);
                 }
 
-                tipoPago = new ArrayList<SelectItem>();
+                tipoPago = new ArrayList<>();
                 tipoPago.add(new SelectItem(CodigoProcesoPagoEnum.PAGO_MANUAL.getId(), CodigoProcesoPagoEnum.PAGO_MANUAL.getName()));
                 tipoPago.add(new SelectItem(CodigoProcesoPagoEnum.PAGO_TARJETA.getId(), CodigoProcesoPagoEnum.PAGO_TARJETA.getName()));
                 tipoPago.add(new SelectItem(CodigoProcesoPagoEnum.PAGO_TRANSFERENCIA.getId(), CodigoProcesoPagoEnum.PAGO_TRANSFERENCIA.getName()));
@@ -246,10 +229,6 @@ public class GestionCobrosBean extends BasicBean {
 
                 tipoPagoSubTipo = CodigoProcesoPagoSubTipoListSelectItem();
                 tipoPagoSubTipoSelect = CodigoProcesoPagoSubTipoEnum.PAGO_EFECTIVO.getId();
-                //
-                // CarteraCODTO cfiltro = new CarteraCODTO();
-                // cfiltro.setCodCliente(cliente.getCodCliente());
-                // totalDeuda = carteraCOBusiness.deudaTotalCliente(cfiltro);
 
                 ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GC_BLQ_FEC_PAGO_MANUAL);
                 bloqueoFechaPagoManual = (param != null && !StringUtils.isBlank(param.getValor())
@@ -273,7 +252,6 @@ public class GestionCobrosBean extends BasicBean {
                 if (param != null && !StringUtils.isBlank(param.getValor())) {
                     informeJustificantePago = param.getValor();
                 }
-                param = null;
 
                 listadoCuentas = UtilsEnum.instance.parser2SelectItem(ctasPagosCOBusiness.findAll(null));
 
@@ -647,7 +625,7 @@ public class GestionCobrosBean extends BasicBean {
      * @param evt
      */
     public void pagoManual(ActionEvent evt) {
-        if (ControladorCajasEnum.instance.estaBloqueada(idCaja)) {
+        if (cajasCOBusiness.estaBloqueada(idCaja)) {
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                     UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSINESS_OPERACIONES_CAJA_AVISO_BLOQUEO)));
         } else {
@@ -719,24 +697,7 @@ public class GestionCobrosBean extends BasicBean {
 
         if (valid) {
             try {
-
-                Long codCabeceraCaja = null;
-
-                if (idCaja != null) {
-                    CabecerasCajaCODTO cabecera = new CabecerasCajaCODTO();
-                    cabecera.setCaja(new CajasCODTO(idCaja));
-                    cabecera.setActiva(true);
-                    List<CabecerasCajaCODTO> clist = cabecerasCajaCOBusiness.find(cabecera);
-                    if (clist != null && !clist.isEmpty()) {
-                        codCabeceraCaja = clist.get(0).getId();
-                    } else {
-                        codCabeceraCaja = null;
-                    }
-                }
-
                 dtoCO.setCodProceso((tipoSelect != null) ? tipoSelect.intValue() : CodigoProcesoPagoEnum.PAGO_MANUAL.getId());
-                // ((tipoSelect != null) ? tipoSelect.intValue() : 3);
-                dtoCO.setCodCabeceraCaja(codCabeceraCaja);
 
                 if (Boolean.TRUE.equals(dtoCO.getCheckCargoDevolucion()) && dtoCO.getImporteDevolucion() != null
                         && dtoCO.getImporteDevolucion().doubleValue() > 0) {
@@ -1126,7 +1087,7 @@ public class GestionCobrosBean extends BasicBean {
     }
 
     public void preparaDesaplicar(ActionEvent evt) {
-        if (ControladorCajasEnum.instance.estaBloqueada(idCaja)) {
+        if (cajasCOBusiness.estaBloqueada(idCaja)) {
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                     UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSINESS_OPERACIONES_CAJA_AVISO_BLOQUEO)));
         } else {
@@ -1141,26 +1102,11 @@ public class GestionCobrosBean extends BasicBean {
 
         if (selectedCobros != null) {
             try {
-
-                Long codCabeceraCaja = null;
-
-                CabecerasCajaCODTO cabecera = new CabecerasCajaCODTO();
-                cabecera.setCaja(new CajasCODTO(idCaja));
-                cabecera.setActiva(true);
-                List<CabecerasCajaCODTO> clist = cabecerasCajaCOBusiness.find(cabecera);
-                if (clist != null && !clist.isEmpty()) {
-                    codCabeceraCaja = clist.get(0).getId();
-                } else {
-                    codCabeceraCaja = null;
-                }
-
-                // Negocio collections.desaplicar.
                 CollectionsCODTO dto = new CollectionsCODTO();
                 dto.setCodIntroCartera(selectedCobros.getCodIntroCartera());
                 dto.setCodCausa(null);
                 dto.setNomFichero(null);
                 dto.setTxtObservaciones(observacionesDevolucion);
-                dto.setCodCabeceraCaja(codCabeceraCaja);
                 collectionCOBusiness.bfnDesAplicarPago(dto);
                 inicializarCartera();
 
@@ -1215,7 +1161,7 @@ public class GestionCobrosBean extends BasicBean {
     }
 
     public void ingresoACuenta(ActionEvent evt) {
-        if (ControladorCajasEnum.instance.estaBloqueada(idCaja)) {
+        if (cajasCOBusiness.estaBloqueada(idCaja)) {
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                     UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSINESS_OPERACIONES_CAJA_AVISO_BLOQUEO)));
         } else {
@@ -1230,28 +1176,12 @@ public class GestionCobrosBean extends BasicBean {
     public void realizarIngresoACuenta(ActionEvent evt) {
         if (dtoCO.getImporte() != null && dtoCO.getImporte() > 0) {
             try {
-
-                Long codCabeceraCaja = null;
-
-                CabecerasCajaCODTO cabecera = new CabecerasCajaCODTO();
-                cabecera.setCaja(new CajasCODTO(idCaja));
-                cabecera.setActiva(true);
-                List<CabecerasCajaCODTO> clist = cabecerasCajaCOBusiness.find(cabecera);
-
                 dtoCO.setCodProcesoSubtipo(this.tipoPagoSubTipoSelect);
-
-                if (dtoCO.getCodProcesoSubtipo() == CodigoProcesoPagoSubTipoEnum.PAGO_EFECTIVO.getId() && clist != null && !clist.isEmpty()) {
-                    codCabeceraCaja = clist.get(0).getId();
-                } else {
-                    codCabeceraCaja = null;
-                }
-
                 dtoCO.setCodCliente(this.cliente.getId());
                 dtoCO.setTitular(cliente.getTxtNombre() + (StringUtils.isBlank(cliente.getTxtApellido()) ? "" : cliente.getTxtApellido())
                         + (StringUtils.isBlank(cliente.getTxtLastApellido()) ? "" : cliente.getTxtLastApellido()));
                 dtoCO.setCodFormaPago(cliente.getFormapago().getId());
                 dtoCO.setTxtFormaPago(cliente.getTxtNumformatopago());
-                dtoCO.setCodCabeceraCaja(codCabeceraCaja);
                 collectionCOBusiness.ingresoACuenta(dtoCO);
                 inicializarCartera();
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
@@ -1413,702 +1343,303 @@ public class GestionCobrosBean extends BasicBean {
         }
     }
 
-    /**
-     * redirección generica para las acciones secundarias.
-     * 
-     * @return
-     */
     public String volver() {
         return StaticRed.SERVICIOS_CLIENTE + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "=" + cliente.getId();
     }
 
-    /**
-     * @return the clienteCCBusiness
-     */
-    public IClienteCCBusiness getClienteCCBusiness() {
-        return clienteCCBusiness;
-    }
-
-    /**
-     * @param clienteCCBusiness
-     *            the clienteCCBusiness to set
-     */
     public void setClienteCCBusiness(IClienteCCBusiness clienteCCBusiness) {
         this.clienteCCBusiness = clienteCCBusiness;
     }
 
-    /**
-     * @return the carteraCOBusiness
-     */
-    public ICarteraCOBusiness getCarteraCOBusiness() {
-        return carteraCOBusiness;
-    }
-
-    /**
-     * @param carteraCOBusiness
-     *            the carteraCOBusiness to set
-     */
     public void setCarteraCOBusiness(ICarteraCOBusiness carteraCOBusiness) {
         this.carteraCOBusiness = carteraCOBusiness;
     }
 
-    /**
-     * @return the introCarteraCOBusiness
-     */
-    public IIntroCarteraCOBusiness getIntroCarteraCOBusiness() {
-        return introCarteraCOBusiness;
-    }
-
-    /**
-     * @param introCarteraCOBusiness
-     *            the introCarteraCOBusiness to set
-     */
     public void setIntroCarteraCOBusiness(IIntroCarteraCOBusiness introCarteraCOBusiness) {
         this.introCarteraCOBusiness = introCarteraCOBusiness;
     }
 
-    /**
-     * @return the cartera
-     */
     public List<CarteraCODTO> getCartera() {
         return cartera;
     }
 
-    /**
-     * @param cartera
-     *            the cartera to set
-     */
     public void setCartera(List<CarteraCODTO> cartera) {
         this.cartera = cartera;
     }
 
-    /**
-     * @return the cobros
-     */
     public List<IntroCarteraCODTO> getCobros() {
         return cobros;
     }
 
-    /**
-     * @param cobros
-     *            the cobros to set
-     */
     public void setCobros(List<IntroCarteraCODTO> cobros) {
         this.cobros = cobros;
     }
 
-    /**
-     * @return the cliente
-     */
     public ClienteCCDTO getCliente() {
         return cliente;
     }
 
-    /**
-     * @param cliente
-     *            the cliente to set
-     */
     public void setCliente(ClienteCCDTO cliente) {
         this.cliente = cliente;
     }
 
-    /**
-     * @return the selectedCartera
-     */
     public CarteraCODTO getSelectedCartera() {
         return selectedCartera;
     }
 
-    /**
-     * @param selectedCartera
-     *            the selectedCartera to set
-     */
     public void setSelectedCartera(CarteraCODTO selectedCartera) {
         this.selectedCartera = selectedCartera;
     }
 
-    /**
-     * @return the selectedCobros
-     */
     public IntroCarteraCODTO getSelectedCobros() {
         return selectedCobros;
     }
 
-    /**
-     * @param selectedCobros
-     *            the selectedCobros to set
-     */
     public void setSelectedCobros(IntroCarteraCODTO selectedCobros) {
         this.selectedCobros = selectedCobros;
     }
 
-    /**
-     * @return the todos
-     */
     public boolean isTodos() {
         return todos;
     }
 
-    /**
-     * @param todos
-     *            the todos to set
-     */
     public void setTodos(boolean todos) {
         this.todos = todos;
     }
 
-    /**
-     * @return the collectionCOBusiness
-     */
-    public ICollectionCOBusiness getCollectionCOBusiness() {
-        return collectionCOBusiness;
-    }
-
-    /**
-     * @param collectionCOBusiness
-     *            the collectionCOBusiness to set
-     */
     public void setCollectionCOBusiness(ICollectionCOBusiness collectionCOBusiness) {
         this.collectionCOBusiness = collectionCOBusiness;
     }
 
-    /**
-     * @return the datoscobros
-     */
     public List<IntroCarteraCODTO> getDatoscobros() {
         return datoscobros;
     }
 
-    /**
-     * @param datoscobros
-     *            the datoscobros to set
-     */
     public void setDatoscobros(List<IntroCarteraCODTO> datoscobros) {
         this.datoscobros = datoscobros;
     }
 
-    /**
-     * @return the outcome
-     */
     public String getOutcome() {
         return outcome;
     }
 
-    /**
-     * @param outcome
-     *            the outcome to set
-     */
     public void setOutcome(String outcome) {
         this.outcome = outcome;
     }
 
-    /**
-     * @return the dtoCO
-     */
     public CollectionsCODTO getDtoCO() {
         return dtoCO;
     }
 
-    /**
-     * @param dtoCO
-     *            the dtoCO to set
-     */
     public void setDtoCO(CollectionsCODTO dtoCO) {
         this.dtoCO = dtoCO;
     }
 
-    /**
-     * @return the carteraCODTO
-     */
     public CarteraCODTO getCarteraCODTO() {
         return carteraCODTO;
     }
 
-    /**
-     * @param carteraCODTO
-     *            the carteraCODTO to set
-     */
     public void setCarteraCODTO(CarteraCODTO carteraCODTO) {
         this.carteraCODTO = carteraCODTO;
     }
 
-    /**
-     * @return the popupPagoManual
-     */
     public boolean isPopupPagoManual() {
         return popupPagoManual;
     }
 
-    /**
-     * @param popupPagoManual
-     *            the popupPagoManual to set
-     */
     public void setPopupPagoManual(boolean popupPagoManual) {
         this.popupPagoManual = popupPagoManual;
     }
 
-    /**
-     * @return the popupAjusteInterno
-     */
     public boolean isPopupAjusteInterno() {
         return popupAjusteInterno;
     }
 
-    /**
-     * @param popupAjusteInterno
-     *            the popupAjusteInterno to set
-     */
     public void setPopupAjusteInterno(boolean popupAjusteInterno) {
         this.popupAjusteInterno = popupAjusteInterno;
     }
 
-    /**
-     * @return the popupSistemaPago
-     */
     public boolean isPopupSistemaPago() {
         return popupSistemaPago;
     }
 
-    /**
-     * @param popupSistemaPago
-     *            the popupSistemaPago to set
-     */
     public void setPopupSistemaPago(boolean popupSistemaPago) {
         this.popupSistemaPago = popupSistemaPago;
     }
 
-    /**
-     * @return the popupRefinanciar
-     */
     public boolean isPopupRefinanciar() {
         return popupRefinanciar;
     }
 
-    /**
-     * @param popupRefinanciar
-     *            the popupRefinanciar to set
-     */
     public void setPopupRefinanciar(boolean popupRefinanciar) {
         this.popupRefinanciar = popupRefinanciar;
     }
 
-    /**
-     * @return the popupSistemaPagoGeneral
-     */
     public boolean isPopupSistemaPagoGeneral() {
         return popupSistemaPagoGeneral;
     }
 
-    /**
-     * @param popupSistemaPagoGeneral
-     *            the popupSistemaPagoGeneral to set
-     */
     public void setPopupSistemaPagoGeneral(boolean popupSistemaPagoGeneral) {
         this.popupSistemaPagoGeneral = popupSistemaPagoGeneral;
     }
 
-    /**
-     * @return the formaPagoCOBusiness
-     */
-    public IFormaPagoCOBusiness getFormaPagoCOBusiness() {
-        return formaPagoCOBusiness;
-    }
-
-    /**
-     * @param formaPagoCOBusiness
-     *            the formaPagoCOBusiness to set
-     */
     public void setFormaPagoCOBusiness(IFormaPagoCOBusiness formaPagoCOBusiness) {
         this.formaPagoCOBusiness = formaPagoCOBusiness;
     }
 
-    /**
-     * @return the selectedRefinanciacion
-     */
     public CarteraCODTO[] getSelectedRefinanciacion() {
         return selectedRefinanciacion;
     }
 
-    /**
-     * @param selectedRefinanciacion
-     *            the selectedRefinanciacion to set
-     */
     public void setSelectedRefinanciacion(CarteraCODTO[] selectedRefinanciacion) {
         this.selectedRefinanciacion = selectedRefinanciacion;
         refrescarAjusteInterno();
     }
 
-    /**
-     * @return the totalCancelado
-     */
     public Double getTotalCancelado() {
         return totalCancelado;
     }
 
-    /**
-     * @param totalCancelado
-     *            the totalCancelado to set
-     */
     public void setTotalCancelado(Double totalCancelado) {
         this.totalCancelado = totalCancelado;
     }
 
-    /**
-     * @return the incidenciasPasosSPBusiness
-     */
-    public IIncidenciasPasosSPBusiness getIncidenciasPasosSPBusiness() {
-        return incidenciasPasosSPBusiness;
-    }
-
-    /**
-     * @param incidenciasPasosSPBusiness
-     *            the incidenciasPasosSPBusiness to set
-     */
     public void setIncidenciasPasosSPBusiness(IIncidenciasPasosSPBusiness incidenciasPasosSPBusiness) {
         this.incidenciasPasosSPBusiness = incidenciasPasosSPBusiness;
     }
 
-    /**
-     * @return the cajasUsuariosCOBusiness
-     */
-    public ICajasUsuariosCOBusiness getCajasUsuariosCOBusiness() {
-        return cajasUsuariosCOBusiness;
-    }
-
-    /**
-     * @param cajasUsuariosCOBusiness
-     *            the cajasUsuariosCOBusiness to set
-     */
-    public void setCajasUsuariosCOBusiness(ICajasUsuariosCOBusiness cajasUsuariosCOBusiness) {
-        this.cajasUsuariosCOBusiness = cajasUsuariosCOBusiness;
-    }
-
-    /**
-     * @return the cabecerasCajaCOBusiness
-     */
-    public ICabecerasCajaCOBusiness getCabecerasCajaCOBusiness() {
-        return cabecerasCajaCOBusiness;
-    }
-
-    /**
-     * @param cabecerasCajaCOBusiness
-     *            the cabecerasCajaCOBusiness to set
-     */
-    public void setCabecerasCajaCOBusiness(ICabecerasCajaCOBusiness cabecerasCajaCOBusiness) {
-        this.cabecerasCajaCOBusiness = cabecerasCajaCOBusiness;
-    }
-
-    /**
-     * @return the clienteBloqueoCCBusiness
-     */
-    public IClienteBloqueoCCBusiness getClienteBloqueoCCBusiness() {
-        return clienteBloqueoCCBusiness;
-    }
-
-    /**
-     * @param clienteBloqueoCCBusiness
-     *            the clienteBloqueoCCBusiness to set
-     */
     public void setClienteBloqueoCCBusiness(IClienteBloqueoCCBusiness clienteBloqueoCCBusiness) {
         this.clienteBloqueoCCBusiness = clienteBloqueoCCBusiness;
     }
 
-    /**
-     * @return the formaPago
-     */
     public List<FormaPagoCODTO> getFormaPago() {
         return formaPago;
     }
 
-    /**
-     * @param formaPago
-     *            the formaPago to set
-     */
     public void setFormaPago(List<FormaPagoCODTO> formaPago) {
         this.formaPago = formaPago;
     }
 
-    /**
-     * @return the logCCBusiness
-     */
-    public ILogCCBusiness getLogCCBusiness() {
-        return logCCBusiness;
-    }
-
-    /**
-     * @param logCCBusiness
-     *            the logCCBusiness to set
-     */
     public void setLogCCBusiness(ILogCCBusiness logCCBusiness) {
         this.logCCBusiness = logCCBusiness;
     }
 
-    /**
-     * @return the tipoPago
-     */
     public List<SelectItem> getTipoPago() {
         return tipoPago;
     }
 
-    /**
-     * @param tipoPago
-     *            the tipoPago to set
-     */
     public void setTipoPago(List<SelectItem> tipoPago) {
         this.tipoPago = tipoPago;
     }
 
-    /**
-     * @return the tipoSelect
-     */
     public Long getTipoSelect() {
         return tipoSelect;
     }
 
-    /**
-     * @param tipoSelect
-     *            the tipoSelect to set
-     */
     public void setTipoSelect(Long tipoSelect) {
         this.tipoSelect = tipoSelect;
     }
 
-    /**
-     * @return the canceladoCOBusiness
-     */
-    public ICanceladoCOBusiness getCanceladoCOBusiness() {
-        return canceladoCOBusiness;
-    }
-
-    /**
-     * @param canceladoCOBusiness
-     *            the canceladoCOBusiness to set
-     */
     public void setCanceladoCOBusiness(ICanceladoCOBusiness canceladoCOBusiness) {
         this.canceladoCOBusiness = canceladoCOBusiness;
     }
 
-    /**
-     * @return the bloqueado
-     */
     public boolean isBloqueado() {
         return bloqueado;
     }
 
-    /**
-     * @param bloqueado
-     *            the bloqueado to set
-     */
     public void setBloqueado(boolean bloqueado) {
         this.bloqueado = bloqueado;
     }
 
-    /**
-     * @return the totalDeuda
-     */
     public Double getTotalDeuda() {
         return totalDeuda;
     }
 
-    /**
-     * @param totalDeuda
-     *            the totalDeuda to set
-     */
     public void setTotalDeuda(Double totalDeuda) {
         this.totalDeuda = totalDeuda;
     }
 
-    /**
-     * @return the motivosDevCOBusiness
-     */
-    public IMotivosDevCOBusiness getMotivosDevCOBusiness() {
-        return motivosDevCOBusiness;
-    }
-
-    /**
-     * @param motivosDevCOBusiness
-     *            the motivosDevCOBusiness to set
-     */
     public void setMotivosDevCOBusiness(IMotivosDevCOBusiness motivosDevCOBusiness) {
         this.motivosDevCOBusiness = motivosDevCOBusiness;
     }
 
-    /**
-     * @return the popupDesaplica
-     */
     public boolean isPopupDesaplica() {
         return popupDesaplica;
     }
 
-    /**
-     * @param popupDesaplica
-     *            the popupDesaplica to set
-     */
     public void setPopupDesaplica(boolean popupDesaplica) {
         this.popupDesaplica = popupDesaplica;
     }
 
-    /**
-     * @return the observacionesDevolucion
-     */
     public String getObservacionesDevolucion() {
         return observacionesDevolucion;
     }
 
-    /**
-     * @param observacionesDevolucion
-     *            the observacionesDevolucion to set
-     */
     public void setObservacionesDevolucion(String observacionesDevolucion) {
         this.observacionesDevolucion = observacionesDevolucion;
     }
 
-    /**
-     * @return the bloqueoFechaPagoManual
-     */
     public boolean isBloqueoFechaPagoManual() {
         return bloqueoFechaPagoManual;
     }
 
-    /**
-     * @param bloqueoFechaPagoManual
-     *            the bloqueoFechaPagoManual to set
-     */
     public void setBloqueoFechaPagoManual(boolean bloqueoFechaPagoManual) {
         this.bloqueoFechaPagoManual = bloqueoFechaPagoManual;
     }
 
-    /**
-     * @return the paramGSBusiness
-     */
-    public IParamGSBusiness getParamGSBusiness() {
-        return paramGSBusiness;
-    }
-
-    /**
-     * @param paramGSBusiness
-     *            the paramGSBusiness to set
-     */
     public void setParamGSBusiness(IParamGSBusiness paramGSBusiness) {
         this.paramGSBusiness = paramGSBusiness;
     }
 
-    /**
-     * @return the reportingBusiness
-     */
-    public IReportingBusiness getReportingBusiness() {
-        return reportingBusiness;
-    }
-
-    /**
-     * @param reportingBusiness
-     *            the reportingBusiness to set
-     */
     public void setReportingBusiness(IReportingBusiness reportingBusiness) {
         this.reportingBusiness = reportingBusiness;
     }
 
-    /**
-     * @return the recibo
-     */
     public StreamedContent getRecibo() {
         return recibo;
     }
 
-    /**
-     * @param recibo
-     *            the recibo to set
-     */
     public void setRecibo(StreamedContent recibo) {
         this.recibo = recibo;
     }
 
-    /**
-     * @return the facturaBIBusiness
-     */
-    public IFacturaBIBusiness getFacturaBIBusiness() {
-        return facturaBIBusiness;
-    }
-
-    /**
-     * @param facturaBIBusiness
-     *            the facturaBIBusiness to set
-     */
     public void setFacturaBIBusiness(IFacturaBIBusiness facturaBIBusiness) {
         this.facturaBIBusiness = facturaBIBusiness;
     }
 
-    /**
-     * @return the ctasPagosCOBusiness
-     */
-    public final ICtasPagosCOBusiness getCtasPagosCOBusiness() {
-        return ctasPagosCOBusiness;
-    }
-
-    /**
-     * @param ctasPagosCOBusiness
-     *            the ctasPagosCOBusiness to set
-     */
     public final void setCtasPagosCOBusiness(ICtasPagosCOBusiness ctasPagosCOBusiness) {
         this.ctasPagosCOBusiness = ctasPagosCOBusiness;
     }
 
-    /**
-     * @return the listadoCuentas
-     */
     public final List<SelectItem> getListadoCuentas() {
         return listadoCuentas;
     }
 
-    /**
-     * @param listadoCuentas
-     *            the listadoCuentas to set
-     */
     public final void setListadoCuentas(List<SelectItem> listadoCuentas) {
         this.listadoCuentas = listadoCuentas;
     }
 
-    /**
-     * @return the carteraRefinanciacion
-     */
     public final List<CarteraCODTO> getCarteraRefinanciacion() {
         return carteraRefinanciacion;
     }
 
-    /**
-     * @param carteraRefinanciacion
-     *            the carteraRefinanciacion to set
-     */
     public final void setCarteraRefinanciacion(List<CarteraCODTO> carteraRefinanciacion) {
         this.carteraRefinanciacion = carteraRefinanciacion;
     }
 
-    /**
-     * @return the popupIngresoACuenta
-     */
     public final boolean isPopupIngresoACuenta() {
         return popupIngresoACuenta;
     }
 
-    /**
-     * @param popupIngresoACuenta
-     *            the popupIngresoACuenta to set
-     */
     public final void setPopupIngresoACuenta(boolean popupIngresoACuenta) {
         this.popupIngresoACuenta = popupIngresoACuenta;
     }
 
-    /**
-     * @return the bloqueadoPorCaja
-     */
     public final boolean isBloqueadoPorCaja() {
         return bloqueadoPorCaja;
     }
 
-    /**
-     * @param bloqueadoPorCaja
-     *            the bloqueadoPorCaja to set
-     */
     public final void setBloqueadoPorCaja(boolean bloqueadoPorCaja) {
         this.bloqueadoPorCaja = bloqueadoPorCaja;
     }
@@ -2127,10 +1658,6 @@ public class GestionCobrosBean extends BasicBean {
 
     public void setPayDTO(PayDTO payDTO) {
         this.payDTO = payDTO;
-    }
-
-    public IClientesBIBusiness getClientesBIBusiness() {
-        return clientesBIBusiness;
     }
 
     public void setClientesBIBusiness(IClientesBIBusiness clientesBIBusiness) {
@@ -2169,10 +1696,6 @@ public class GestionCobrosBean extends BasicBean {
         this.tipoPagoSubTipoSelect = tipoPagoSubTipoSelect;
     }
 
-    public IPasarelaPagoCOBusiness getPasarelaPagoCOBusiness() {
-        return pasarelaPagoCOBusiness;
-    }
-
     public void setPasarelaPagoCOBusiness(IPasarelaPagoCOBusiness pasarelaPagoCOBusiness) {
         this.pasarelaPagoCOBusiness = pasarelaPagoCOBusiness;
     }
@@ -2199,6 +1722,10 @@ public class GestionCobrosBean extends BasicBean {
 
     public void setMostrarImporteCobroAdicional(Boolean mostrarImporteCobroAdicional) {
         this.mostrarImporteCobroAdicional = mostrarImporteCobroAdicional;
+    }
+
+    public void setCajasCOBusiness(ICajasCOBusiness cajasCOBusiness) {
+        this.cajasCOBusiness = cajasCOBusiness;
     }
 
 }

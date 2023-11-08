@@ -4,50 +4,68 @@ import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.gosbilling.cobros.co.dto.CollectionsCODTO;
 
-/**
- * * Definición de las operaciones de negocio específicas sobre el dominio CLASSNAME. * *
- * 
- * @author jmsanchezmartagon *
- */
 public interface ICollectionCOBusiness {
 
-    /**
-     * Desaplica un pago.
-     * 
-     * @param dto
-     * @return
-     * @throws RuleException
-     *             , BusinessException
-     */
     Integer bfnDesAplicarPago(final CollectionsCODTO dto) throws BusinessException, RuleException;
 
     Long desaplicarPago(CollectionsCODTO dto, boolean validarBloqueoCliente) throws BusinessException, RuleException;
 
-    /**
-     * Refinancia la deuda
-     * 
-     * @param dto
-     * @return
-     * @throws RuleException
-     *             , BusinessException
-     */
     Double refinanciarDeuda(final CollectionsCODTO dto) throws BusinessException, RuleException;
 
     /**
-     * Ajuste interno o pago manual
-     * 
      * @param dto
-     * @return
-     * @throws RuleException
-     *             , BusinessException
+     *            Propiedades utilizadas:
+     *            <ul>
+     *            <li>[CheckBloqueaoCliente]</li>
+     *            <li>codIntroCartera</li>
+     *            <li>codProceso --> CodigoProcesoPagoEnum</li>
+     *            <li>fecCargo</li>
+     *            <li>importe</li>
+     *            <li>[importeAdicional]</li>
+     *            <li>[txtObservaciones]</li>
+     *            <li>[txtObservacionesImporteAdicional]</li>
+     *            <li>[realizaPago]</li>
+     *            </ul>
      */
-    Integer vfnPagos(final CollectionsCODTO dto) throws BusinessException, RuleException;
+    Long vfnPagos(final CollectionsCODTO dto) throws BusinessException, RuleException;
 
-    Integer vfnPagos(CollectionsCODTO dto, boolean checkBloqueo) throws BusinessException, RuleException;
+    /**
+     * @param dto
+     *            Propiedades utilizadas:
+     *            <ul>
+     *            <li>[CheckBloqueaoCliente]</li>
+     *            <li>codIntroCartera</li>
+     *            <li>codProceso --> CodigoProcesoPagoEnum</li>
+     *            <li>fecCargo</li>
+     *            <li>importe</li>
+     *            <li>[importeAdicional]</li>
+     *            <li>[txtObservaciones]</li>
+     *            <li>[txtObservacionesImporteAdicional]</li>
+     *            <li>[realizaPago]</li>
+     *            </ul>
+     * @param checkBloqueo
+     *            Verifica si el cliente está en bloqueo
+     */
+    Long vfnPagos(CollectionsCODTO dto, boolean checkBloqueo) throws BusinessException, RuleException;
 
     Integer bfnDesAplicarFactura(CollectionsCODTO dto) throws BusinessException, RuleException;
 
-    Long ingresoACuenta(CollectionsCODTO dtoCO) throws BusinessException;
+    /**
+     * @param dto
+     *            Propiedades utilizada:
+     *            <ul>
+     *            <li>codCliente</li>
+     *            <li>codFormaPago</li>
+     *            <li>codProceso</li>
+     *            <li>[codProcesoSubtipo]</li>
+     *            <li>importe</li>
+     *            <li>[titular]</li>
+     *            <li>[txtFormaPago]</li>
+     *            <li>[txtObservaciones]</li>
+     *            </ul>
+     * @return Identificador de cartera generado
+     */
+    Long ingresoACuenta(CollectionsCODTO dto) throws BusinessException, RuleException;
 
-    Double amortizar(CollectionsCODTO dtoCO) throws BusinessException;
+    Double amortizar(CollectionsCODTO dto) throws BusinessException;
 }
