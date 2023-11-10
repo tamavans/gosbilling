@@ -83,9 +83,6 @@ import es.gossan.it.atenea.AteneaServiceFactory;
 
 public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, ClienteCCMapper> implements IClienteCCBusiness {
 
-    /**
-     * 
-     */
     private static final long serialVersionUID = 7362407214554325098L;
     private static final Logger logger = Logger.getLogger(ClienteCCBusiness.class);
 
@@ -1000,15 +997,14 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
             dto.setFecDesde(UtilsEnum.instance.limpiarFecha(new Date()));
             dto.setFecHasta(null);
             dto.setCodSec(dto.getCodSec() + 1); // el insert ya lo calcula, actualizamos el objeto para que esté sinc con la bbdd.
+            dto.setCodPassTokenSave(System.currentTimeMillis());
 
             FormaPagoCODTO fpago = formaPagoCOBusiness.findById(dto.getFormapago());
-            if (!StringUtils.isBlank(dto.getTxtNumformatopago())) {
-                if (fpago != null && fpago.getCodN19() != null && fpago.getCodN19() > 0) {
-                    String ccc = StringUtils.replace(StringUtils.replace(dto.getTxtNumformatopago(), " ", ""), "-", "");
+            if (!StringUtils.isBlank(dto.getTxtNumformatopago()) && fpago != null && fpago.getCodN19() != null && fpago.getCodN19() > 0) {
+                String ccc = StringUtils.replace(StringUtils.replace(dto.getTxtNumformatopago(), " ", ""), "-", "");
 
-                    if (ValidateCCCIBAN.instance.validarCCCC(ccc)) {
-                        dto.setTxtNumformatopago(ValidateCCCIBAN.instance.getIBAN(ccc));
-                    }
+                if (ValidateCCCIBAN.instance.validarCCCC(ccc)) {
+                    dto.setTxtNumformatopago(ValidateCCCIBAN.instance.getIBAN(ccc));
                 }
             }
 
