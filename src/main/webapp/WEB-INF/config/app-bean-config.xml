@@ -1154,16 +1154,20 @@
     <bean class="es.gossan.gosbilling.clientes.cc.bean.DescargaImgBean" id="descargaImgBean" init-method="init" scope="view">
         <property name="gestionDocumentalCCBusiness" ref="gestionDocumentalCCBusiness" />
     </bean>
-    
-    <bean class="es.gossan.gosbilling.abonado.cc.bean.CambiarAbonadoClienteBean" id="cambiarAbonadoClienteBean" init-method="init" scope="view">
-        <property name="gosLuceneBusiness"                      ref="gosLuceneBusiness" />
-        <property name="abonadosCCBusiness"                     ref="abonadosCCBusiness" />
-        <property name="clientesBIBusiness"                     ref="clientesBIBusiness" />
-        <property name="clienteCCBusiness"                      ref="clienteCCBusiness" />
-        <property name="changeSubscriberAteneaBusiness"         ref="changeSubscriberAteneaBusiness" />
-        <property name="provisionStatus"                        ref="provisionStatus" />
-    </bean>
-    
+
+	<bean id="cambiarAbonadoClienteBean"
+	      class="es.gossan.gosbilling.abonado.cc.bean.CambiarAbonadoClienteBean"
+	      scope="view"
+	      init-method="init">
+
+		<property name="changeSubscriberAteneaBusiness"	ref="changeSubscriberAteneaBusiness" />
+		<property name="provisionStatus"				ref="provisionStatus" />
+		<property name="gosLuceneBusiness"				ref="gosLuceneBusiness" />
+		<property name="clientesBIBusiness"				ref="clientesBIBusiness" />
+		<property name="clienteCCBusiness"				ref="clienteCCBusiness" />
+		<property name="cambiarAbonadosCCBusiness"		ref="cambiarAbonadosCCBusiness" />
+	</bean>
+
     <bean class="es.gossan.gosbilling.incidencias.sp.bean.ParteTrabajoBean" id="parteTrabajoBean" init-method="init" scope="view">
         <property name="clienteCCBusiness"                  ref="clienteCCBusiness" />
         <property name="incidenciasFirmasSPBusiness"        ref="incidenciasFirmasSPBusiness" />

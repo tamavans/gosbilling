@@ -64,9 +64,7 @@ import es.gossan.gosbilling.almacen.cc.dto.IVOrdenListaCCDTO;
 import es.gossan.gosbilling.almacen.cc.dto.IVOrdenesCCDTO;
 import es.gossan.gosbilling.almacen.cc.dto.IVStocksAtributosCCDTO;
 import es.gossan.gosbilling.almacen.cc.dto.IVStocksCCDTO;
-import es.gossan.gosbilling.clientes.cc.business.IGestionDocumentalCCBusiness;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
-import es.gossan.gosbilling.clientes.cc.dto.GestionDocumentalCCDTO;
 import es.gossan.gosbilling.comercial.mk.business.IAgrupacionesMKBusiness;
 import es.gossan.gosbilling.comercial.mk.dto.AgrupacionesMKDTO;
 import es.gossan.gosbilling.comercial.mk.dto.CuadrantesDescuentoMKDTO;
@@ -92,8 +90,6 @@ import es.gossan.gosbilling.facturas.bi.dto.FacturaBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.FacturaConceptoBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.PeriodosBIDTO;
 import es.gossan.gosbilling.ge.business.IOperacionesLogGEBusiness;
-import es.gossan.gosbilling.incidencias.sp.business.IIncidenciasSPBusiness;
-import es.gossan.gosbilling.incidencias.sp.dto.IncidenciasSPDTO;
 import es.gossan.gosbilling.instalacion.acciones.ContextoAccion;
 import es.gossan.gosbilling.integration.atenea.CreateAteneaFactory;
 import es.gossan.gosbilling.integration.mq.business.IMessageMQBusiness;
@@ -101,16 +97,10 @@ import es.gossan.gosbilling.integration.mq.dto.ConstantesMQ;
 import es.gossan.gosbilling.integration.mq.dto.MessageMQDTO;
 import es.gossan.gosbilling.integration.mq.dto.QueueMQDTO;
 import es.gossan.gosbilling.integration.mq.dto.message.MessageAbonadoDTO;
-import es.gossan.gosbilling.llamadas.ra.business.IAcumuladoRABusiness;
 import es.gossan.gosbilling.llamadas.ra.business.IAnomaliaRABusiness;
-import es.gossan.gosbilling.llamadas.ra.business.IBolsasMinutosRABusiness;
 import es.gossan.gosbilling.llamadas.ra.business.ILlamadaCableMovilRABusiness;
-import es.gossan.gosbilling.llamadas.ra.business.ILlamadaRABusiness;
-import es.gossan.gosbilling.llamadas.ra.dto.AcumuladoRADTO;
 import es.gossan.gosbilling.llamadas.ra.dto.AnomaliaRADTO;
-import es.gossan.gosbilling.llamadas.ra.dto.BolsasMinutosRADTO;
 import es.gossan.gosbilling.llamadas.ra.dto.LlamadaCableMovilRADTO;
-import es.gossan.gosbilling.llamadas.ra.dto.LlamadaRADTO;
 import es.gossan.gosbilling.log.cc.business.ILogCCBusiness;
 import es.gossan.gosbilling.log.cc.business.LogCCBusiness;
 import es.gossan.gosbilling.log.cc.dto.LogCCDTO;
@@ -132,18 +122,12 @@ import es.gossan.it.atenea.AteneaDataException;
 import es.gossan.it.atenea.AteneaServiceFactory;
 import es.gossan.it.atenea.service.line.DismissLineService;
 
-/*
- * @TODO: !importante!! Recfactorizame! 
- * */
 public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, AbonadosCCMapper> implements IAbonadosCCBusiness {
-    /**
-     * 
-     */
+
     private static final long serialVersionUID = -376630386427787719L;
     private static final Logger logger = Logger.getLogger(AbonadosCCBusiness.class);
 
     private IDireccionCCBusiness direccionCCBusiness;
-
     private IAbonadoAtributoCCBusiness abonadoAtributoCCBusiness;
     private IAbonadoServicioCCBusiness abonadoServicioCCBusiness;
     private IAbonadosServicioBIBusiness abonadosServicioBIBusiness;
@@ -162,32 +146,19 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     private IAgrupacionesMKBusiness agrupacionesMKBusiness;
     private IAccionesProgramadasPRBusiness accionesProgramadasPRBusiness;
     private IIVCTOAbonadoCCBusiness ivCTOAbonadoCCBusiness;
-
     private IClientesBIBusiness clientesBIBusiness;
     private IFacturaBIBusiness facturaBIBusiness;
-
-    private ILlamadaRABusiness llamadaRABusiness;
     private IAbonadosBIBusiness abonadosBIBusiness;
-    private IAcumuladoRABusiness acumuladoRABusiness;
-    private IIncidenciasSPBusiness incidenciasSPBusiness;
     private ContextoValidacion contextoValidacion;
     private ContextoAccion contextoAccion;
-
     private IAbonadoObsCCBusiness abonadoObsCCBusiness;
-
     private ILogCCBusiness logCCBusiness;
-
     private IOperacionesLogGEBusiness operacionesLogGEBusiness;
     private IIVArticulosCCBusiness ivArticulosCCBusiness;
-
     private IPenalizacionAbonadoCCBusiness penalizacionAbonadoCCBusiness;
-
     private IMessageMQBusiness messageMQBusiness;
     private IAbonadoGolixCCBusiness abonadoGolixCCBusiness;
     private IAbonadoGolixVoipCCBusiness abonadoGolixVoipCCBusiness;
-    private IGestionDocumentalCCBusiness gestionDocumentalCCBusiness;
-    private IBolsasMinutosRABusiness bolsasMinutosRABusiness;
-
     private CreateAteneaFactory createAteneaFactory;
     private IProvisionStatus provisionStatus;
 
@@ -198,7 +169,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         try {
             ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.ALEA_ONOFF);
             activeAleaOnOff = param != null && !StringUtils.isBlank(param.getValor());
-            param = null;
         } catch (BusinessException e) {
             activeAleaOnOff = false;
             logger.error(e.getMessage(), e);
@@ -2632,127 +2602,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                 && (dto.getFecHasta() == null || UtilsEnum.instance.compararFechas(dto.getFecHasta(), dto.getFecInstalacion()) >= 0)
                 && ((dto.getPaquete() != null && dto.getPaquete().getId() != null)
                         || (dto.getPlanTarifario() != null && !StringUtils.isBlank(dto.getPlanTarifario().getCodPlantarif())));
-        // return ;
-    }
-
-    @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
-    public void cambiarAbonadoCliente(AbonadosCCDTO dto) throws BusinessException, RuleException {
-        if (dto == null || dto.getId() == null || dto.getCliente() == null || dto.getCliente().getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parámetros");
-        }
-
-        Long codAbonado = dto.getId();
-        Long codClienteDestino = dto.getCliente().getId();
-        Long codCiclo = dto.getCiclo() != null ? dto.getCiclo().getId() : null;
-
-        AbonadosCCDTO original = findById(new AbonadosCCDTO(codAbonado));
-
-        if (original.getCodAbonadoPadre() != null) {
-            throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CHANGE_CUSTOMER_SUBSCRIBER_REQUIRED_FATHER));
-        }
-
-        Long codClienteOrigen = original.getCliente().getId();
-
-        cambiarAbonadoClienteConHijos(original, codClienteOrigen, codClienteDestino, codCiclo);
-
-        gosLuceneBusiness.indexarClienteModificado(new ClienteCCDTO(codClienteOrigen));
-        gosLuceneBusiness.indexarClienteModificado(new ClienteCCDTO(codClienteDestino));
-    }
-
-    private void cambiarAbonadoClienteConHijos(AbonadosCCDTO original, Long codClienteOrigen, Long codClienteDestino, Long codCiclo)
-            throws BusinessException, RuleException {
-
-        if (original.getFecInstalacion() != null) {
-            AbonadosBIDTO ab = new AbonadosBIDTO();
-            ab.setId(original.getId());
-            ab.setCodCliente(codClienteDestino);
-            ab.setFecDesde(original.getFecInstalacion());
-            ab.setCodCiclo(codCiclo);
-            abonadosBIBusiness.cambiarAbonadoCliente(ab);
-        }
-
-        CargosBIDTO cargos = new CargosBIDTO();
-        cargos.setCodAbonado(original.getId());
-        cargos.setCodCliente(codClienteDestino);
-        cargosBIBusiness.cambiarAbonadoCliente(cargos);
-        cargos = null;
-
-        try {
-            AbonadosCCDTO cambioCC = new AbonadosCCDTO(original.getId());
-            cambioCC.setCliente(new ClienteCCDTO(codClienteDestino));
-            getDao().cambiarAbonadoCliente(cambioCC);
-            // vemos si usa la dirección del cliente
-            Long total = getDao().consultaDireccionAbonado(new AbonadosCCDTO(original.getId()));
-            if (total != null && total.longValue() > 0) {
-                // usa la direcciondel cliente --> actualizar con la dirección del cliente del cambio
-                getDao().acutalizarDireccionCambioCliente(cambioCC);
-            }
-        } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
-        }
-
-        // las llamadas y bolsa minutos antes xq filtramos por los registros que moveremos de ra acumulado.
-        LlamadaRADTO llamada = new LlamadaRADTO();
-        llamada.setCodAbonado(original.getId());
-        llamada.setCodCliente(codClienteDestino);
-        llamadaRABusiness.cambiarAbonadoCliente(llamada);
-        llamada = null;
-
-        BolsasMinutosRADTO bolsa = new BolsasMinutosRADTO();
-        bolsa.setCodAbonado(original.getId());
-        bolsa.setCodCliente(codClienteDestino);
-        bolsasMinutosRABusiness.cambiarAbonadoCliente(bolsa);
-        bolsa = null;
-
-        AcumuladoRADTO acum = new AcumuladoRADTO();
-        acum.setCodAbonado(original.getId());
-        acum.setCodCliente(codClienteDestino);
-        acumuladoRABusiness.cambiarAbonadoCliente(acum);
-        acum = null;
-
-        IncidenciasSPDTO incidencia = new IncidenciasSPDTO();
-        incidencia.setAbonado(new AbonadosCCDTO(original.getId()));
-        incidencia.setCliente(new ClienteCCDTO(codClienteDestino));
-        incidenciasSPBusiness.cambiarAbonadoCliente(incidencia);
-        incidencia = null;
-
-        AbonadoConsumoMinimoCCDTO consumoMinimo = new AbonadoConsumoMinimoCCDTO();
-        consumoMinimo.setCodAbonado(original.getId());
-        consumoMinimo.setCodCliente(codClienteDestino);
-        abonadoConsumoMinimoCCBusiness.cambiarAbonadoCliente(consumoMinimo);
-        consumoMinimo = null;
-
-        GestionDocumentalCCDTO gestionDoc = new GestionDocumentalCCDTO();
-        gestionDoc.setCodAbonado(original.getId());
-        gestionDoc.setCodCliente(codClienteDestino);
-        gestionDocumentalCCBusiness.cambiarAbonadoCliente(gestionDoc);
-        gestionDoc = null;
-
-        AlarmasRADTO alarmaRA = new AlarmasRADTO();
-        alarmaRA.setCodAbonado(original.getId());
-        alarmaRA.setCliente(new ClienteCCDTO(codClienteDestino));
-        alarmasRABusiness.cambiarAbonadoCliente(alarmaRA);
-        alarmaRA = null;
-
-        LogCCDTO entrada = LogCCBusiness.getAbonadoASLogCCBusiness(original);
-        entrada.setTxtOperacion(LogCCBusiness.OPERACION.CAMBIAR_ABONADO_CLIENTE.name());
-        entrada.setTxtDetalle("Cliente viejo:" + String.valueOf(codClienteOrigen) + " -> Cliente Nuevo: " + String.valueOf(codClienteDestino));
-        entrada.setClase(AbonadosCCBusiness.class);
-        try {
-            logCCBusiness.create(entrada);
-        } catch (RuleException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
-        }
-
-        operacionesLogGEBusiness.addOperacion(IOperacionesLogGEBusiness.USERTASK.CAMBIAR_CLIENTE);
-
-        List<AbonadosCCDTO> childs = getChilds(new AbonadosCCDTO(original.getId()));
-        if (childs != null && !childs.isEmpty()) {
-            for (AbonadosCCDTO item : childs) {
-                cambiarAbonadoClienteConHijos(item, codClienteOrigen, codClienteDestino, codCiclo);
-            }
-        }
     }
 
     @Override
@@ -3339,376 +3188,96 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
     }
 
-    /**
-     * @return the direccionCCBusiness
-     */
-    public IDireccionCCBusiness getDireccionCCBusiness() {
-        return direccionCCBusiness;
-    }
-
-    /**
-     * @param direccionCCBusiness
-     *            the direccionCCBusiness to set
-     */
     public void setDireccionCCBusiness(IDireccionCCBusiness direccionCCBusiness) {
         this.direccionCCBusiness = direccionCCBusiness;
     }
 
-    /**
-     * @return the logCCBusiness
-     */
-    public ILogCCBusiness getLogCCBusiness() {
-        return logCCBusiness;
-    }
-
-    /**
-     * @param logCCBusiness
-     *            the logCCBusiness to set
-     */
     public void setLogCCBusiness(ILogCCBusiness logCCBusiness) {
         this.logCCBusiness = logCCBusiness;
     }
 
-    /**
-     * @return the abonadoAtributoCCBusiness
-     */
-    public IAbonadoAtributoCCBusiness getAbonadoAtributoCCBusiness() {
-        return abonadoAtributoCCBusiness;
-    }
-
-    /**
-     * @param abonadoAtributoCCBusiness
-     *            the abonadoAtributoCCBusiness to set
-     */
     public void setAbonadoAtributoCCBusiness(IAbonadoAtributoCCBusiness abonadoAtributoCCBusiness) {
         this.abonadoAtributoCCBusiness = abonadoAtributoCCBusiness;
     }
 
-    /**
-     * @return the abonadoServicioCCBusiness
-     */
-    public IAbonadoServicioCCBusiness getAbonadoServicioCCBusiness() {
-        return abonadoServicioCCBusiness;
-    }
-
-    /**
-     * @param abonadoServicioCCBusiness
-     *            the abonadoServicioCCBusiness to set
-     */
     public void setAbonadoServicioCCBusiness(IAbonadoServicioCCBusiness abonadoServicioCCBusiness) {
         this.abonadoServicioCCBusiness = abonadoServicioCCBusiness;
     }
 
-    /**
-     * @return the abonadoArticuloCCBusiness
-     */
-    public IAbonadoArticuloCCBusiness getAbonadoArticuloCCBusiness() {
-        return abonadoArticuloCCBusiness;
-    }
-
-    /**
-     * @param abonadoArticuloCCBusiness
-     *            the abonadoArticuloCCBusiness to set
-     */
     public void setAbonadoArticuloCCBusiness(IAbonadoArticuloCCBusiness abonadoArticuloCCBusiness) {
         this.abonadoArticuloCCBusiness = abonadoArticuloCCBusiness;
     }
 
-    /**
-     * @return the ivOrdenesCCBusiness
-     */
-    public IIVOrdenesCCBusiness getIvOrdenesCCBusiness() {
-        return ivOrdenesCCBusiness;
-    }
-
-    /**
-     * @param ivOrdenesCCBusiness
-     *            the ivOrdenesCCBusiness to set
-     */
     public void setIvOrdenesCCBusiness(IIVOrdenesCCBusiness ivOrdenesCCBusiness) {
         this.ivOrdenesCCBusiness = ivOrdenesCCBusiness;
     }
 
-    /**
-     * @return the ivStocksAtributosCCBusiness
-     */
-    public IIVStocksAtributosCCBusiness getIvStocksAtributosCCBusiness() {
-        return ivStocksAtributosCCBusiness;
-    }
-
-    /**
-     * @param ivStocksAtributosCCBusiness
-     *            the ivStocksAtributosCCBusiness to set
-     */
     public void setIvStocksAtributosCCBusiness(IIVStocksAtributosCCBusiness ivStocksAtributosCCBusiness) {
         this.ivStocksAtributosCCBusiness = ivStocksAtributosCCBusiness;
     }
 
-    /**
-     * @return the gosLuceneBusiness
-     */
-    public IGosLuceneBusiness getGosLuceneBusiness() {
-        return gosLuceneBusiness;
-    }
-
-    /**
-     * @param gosLuceneBusiness
-     *            the gosLuceneBusiness to set
-     */
     public void setGosLuceneBusiness(IGosLuceneBusiness gosLuceneBusiness) {
         this.gosLuceneBusiness = gosLuceneBusiness;
     }
 
-    /**
-     * @return the abonadosDescTarifCCBusiness
-     */
-    public IAbonadosDescTarifCCBusiness getAbonadosDescTarifCCBusiness() {
-        return abonadosDescTarifCCBusiness;
-    }
-
-    /**
-     * @param abonadosDescTarifCCBusiness
-     *            the abonadosDescTarifCCBusiness to set
-     */
     public void setAbonadosDescTarifCCBusiness(IAbonadosDescTarifCCBusiness abonadosDescTarifCCBusiness) {
         this.abonadosDescTarifCCBusiness = abonadosDescTarifCCBusiness;
     }
 
-    /**
-     * @return the llamadaCableMovilRABusiness
-     */
-    public ILlamadaCableMovilRABusiness getLlamadaCableMovilRABusiness() {
-        return llamadaCableMovilRABusiness;
-    }
-
-    /**
-     * @param llamadaCableMovilRABusiness
-     *            the llamadaCableMovilRABusiness to set
-     */
     public void setLlamadaCableMovilRABusiness(ILlamadaCableMovilRABusiness llamadaCableMovilRABusiness) {
         this.llamadaCableMovilRABusiness = llamadaCableMovilRABusiness;
     }
 
-    /**
-     * @return the anomaliaRABusiness
-     */
-    public IAnomaliaRABusiness getAnomaliaRABusiness() {
-        return anomaliaRABusiness;
-    }
-
-    /**
-     * @param anomaliaRABusiness
-     *            the anomaliaRABusiness to set
-     */
     public void setAnomaliaRABusiness(IAnomaliaRABusiness anomaliaRABusiness) {
         this.anomaliaRABusiness = anomaliaRABusiness;
     }
 
-    /**
-     * @return the abonadoObsCCBusiness
-     */
-    public IAbonadoObsCCBusiness getAbonadoObsCCBusiness() {
-        return abonadoObsCCBusiness;
-    }
-
-    /**
-     * @param abonadoObsCCBusiness
-     *            the abonadoObsCCBusiness to set
-     */
     public void setAbonadoObsCCBusiness(IAbonadoObsCCBusiness abonadoObsCCBusiness) {
         this.abonadoObsCCBusiness = abonadoObsCCBusiness;
     }
 
-    /**
-     * @return the cargosBIBusiness
-     */
-    public ICargosBIBusiness getCargosBIBusiness() {
-        return cargosBIBusiness;
-    }
-
-    /**
-     * @param cargosBIBusiness
-     *            the cargosBIBusiness to set
-     */
     public void setCargosBIBusiness(ICargosBIBusiness cargosBIBusiness) {
         this.cargosBIBusiness = cargosBIBusiness;
     }
 
-    /**
-     * @return the abonadosBIBusiness
-     */
-    public IAbonadosBIBusiness getAbonadosBIBusiness() {
-        return abonadosBIBusiness;
-    }
-
-    /**
-     * @param abonadosBIBusiness
-     *            the abonadosBIBusiness to set
-     */
     public void setAbonadosBIBusiness(IAbonadosBIBusiness abonadosBIBusiness) {
         this.abonadosBIBusiness = abonadosBIBusiness;
     }
 
-    /**
-     * @return the acumuladoRABusiness
-     */
-    public IAcumuladoRABusiness getAcumuladoRABusiness() {
-        return acumuladoRABusiness;
-    }
-
-    /**
-     * @param acumuladoRABusiness
-     *            the acumuladoRABusiness to set
-     */
-    public void setAcumuladoRABusiness(IAcumuladoRABusiness acumuladoRABusiness) {
-        this.acumuladoRABusiness = acumuladoRABusiness;
-    }
-
-    /**
-     * @return the llamadaRABusiness
-     */
-    public ILlamadaRABusiness getLlamadaRABusiness() {
-        return llamadaRABusiness;
-    }
-
-    /**
-     * @param llamadaRABusiness
-     *            the llamadaRABusiness to set
-     */
-    public void setLlamadaRABusiness(ILlamadaRABusiness llamadaRABusiness) {
-        this.llamadaRABusiness = llamadaRABusiness;
-    }
-
-    /**
-     * @return the incidenciasSPBusiness
-     */
-    public IIncidenciasSPBusiness getIncidenciasSPBusiness() {
-        return incidenciasSPBusiness;
-    }
-
-    /**
-     * @param incidenciasSPBusiness
-     *            the incidenciasSPBusiness to set
-     */
-    public void setIncidenciasSPBusiness(IIncidenciasSPBusiness incidenciasSPBusiness) {
-        this.incidenciasSPBusiness = incidenciasSPBusiness;
-    }
-
-    /**
-     * @return the contextoValidacion
-     */
     public ContextoValidacion getContextoValidacion() {
         return contextoValidacion;
     }
 
-    /**
-     * @param contextoValidacion
-     *            the contextoValidacion to set
-     */
     public void setContextoValidacion(ContextoValidacion contextoValidacion) {
         this.contextoValidacion = contextoValidacion;
     }
 
-    /**
-     * @return the abonadoConsumoMinimoCCBusiness
-     */
-    public IAbonadoConsumoMinimoCCBusiness getAbonadoConsumoMinimoCCBusiness() {
-        return abonadoConsumoMinimoCCBusiness;
-    }
-
-    /**
-     * @param abonadoConsumoMinimoCCBusiness
-     *            the abonadoConsumoMinimoCCBusiness to set
-     */
     public void setAbonadoConsumoMinimoCCBusiness(IAbonadoConsumoMinimoCCBusiness abonadoConsumoMinimoCCBusiness) {
         this.abonadoConsumoMinimoCCBusiness = abonadoConsumoMinimoCCBusiness;
     }
 
-    /**
-     * @return the paramGSBusiness
-     */
-    public IParamGSBusiness getParamGSBusiness() {
-        return paramGSBusiness;
-    }
-
-    /**
-     * @param paramGSBusiness
-     *            the paramGSBusiness to set
-     */
     public void setParamGSBusiness(IParamGSBusiness paramGSBusiness) {
         this.paramGSBusiness = paramGSBusiness;
     }
 
-    /**
-     * @return the abonadosServicioBIBusiness
-     */
-    public IAbonadosServicioBIBusiness getAbonadosServicioBIBusiness() {
-        return abonadosServicioBIBusiness;
-    }
-
-    /**
-     * @param abonadosServicioBIBusiness
-     *            the abonadosServicioBIBusiness to set
-     */
     public void setAbonadosServicioBIBusiness(IAbonadosServicioBIBusiness abonadosServicioBIBusiness) {
         this.abonadosServicioBIBusiness = abonadosServicioBIBusiness;
     }
 
-    /**
-     * @return the operacionesLogGEBusiness
-     */
-    public IOperacionesLogGEBusiness getOperacionesLogGEBusiness() {
-        return operacionesLogGEBusiness;
-    }
-
-    /**
-     * @param operacionesLogGEBusiness
-     *            the operacionesLogGEBusiness to set
-     */
     public void setOperacionesLogGEBusiness(IOperacionesLogGEBusiness operacionesLogGEBusiness) {
         this.operacionesLogGEBusiness = operacionesLogGEBusiness;
     }
 
-    /**
-     * @return the periodosBIBusiness
-     */
-    public IPeriodosBIBusiness getPeriodosBIBusiness() {
-        return periodosBIBusiness;
-    }
-
-    /**
-     * @param periodosBIBusiness
-     *            the periodosBIBusiness to set
-     */
     public void setPeriodosBIBusiness(IPeriodosBIBusiness periodosBIBusiness) {
         this.periodosBIBusiness = periodosBIBusiness;
     }
 
-    /**
-     * @return the alarmasRABusiness
-     */
-    public IAlarmasRABusiness getAlarmasRABusiness() {
-        return alarmasRABusiness;
-    }
-
-    /**
-     * @param alarmasRABusiness
-     *            the alarmasRABusiness to set
-     */
     public void setAlarmasRABusiness(IAlarmasRABusiness alarmasRABusiness) {
         this.alarmasRABusiness = alarmasRABusiness;
     }
 
-    public IIVArticulosCCBusiness getIvArticulosCCBusiness() {
-        return ivArticulosCCBusiness;
-    }
-
     public void setIvArticulosCCBusiness(IIVArticulosCCBusiness ivArticulosCCBusiness) {
         this.ivArticulosCCBusiness = ivArticulosCCBusiness;
-    }
-
-    public IAgrupacionesMKBusiness getAgrupacionesMKBusiness() {
-        return agrupacionesMKBusiness;
     }
 
     public void setAgrupacionesMKBusiness(IAgrupacionesMKBusiness agrupacionesMKBusiness) {
@@ -3723,36 +3292,16 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         this.contextoAccion = contextoAccion;
     }
 
-    public IAccionesProgramadasPRBusiness getAccionesProgramadasPRBusiness() {
-        return accionesProgramadasPRBusiness;
-    }
-
     public void setAccionesProgramadasPRBusiness(IAccionesProgramadasPRBusiness accionesProgramadasPRBusiness) {
         this.accionesProgramadasPRBusiness = accionesProgramadasPRBusiness;
-    }
-
-    public IIVCTOAbonadoCCBusiness getIvCTOAbonadoCCBusiness() {
-        return ivCTOAbonadoCCBusiness;
     }
 
     public void setIvCTOAbonadoCCBusiness(IIVCTOAbonadoCCBusiness ivCTOAbonadoCCBusiness) {
         this.ivCTOAbonadoCCBusiness = ivCTOAbonadoCCBusiness;
     }
 
-    public IPenalizacionAbonadoCCBusiness getPenalizacionAbonadoCCBusiness() {
-        return penalizacionAbonadoCCBusiness;
-    }
-
     public void setPenalizacionAbonadoCCBusiness(IPenalizacionAbonadoCCBusiness penalizacionAbonadoCCBusiness) {
         this.penalizacionAbonadoCCBusiness = penalizacionAbonadoCCBusiness;
-    }
-
-    public IClientesBIBusiness getClientesBIBusiness() {
-        return clientesBIBusiness;
-    }
-
-    public IFacturaBIBusiness getFacturaBIBusiness() {
-        return facturaBIBusiness;
     }
 
     public void setClientesBIBusiness(IClientesBIBusiness clientesBIBusiness) {
@@ -3761,10 +3310,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
     public void setFacturaBIBusiness(IFacturaBIBusiness facturaBIBusiness) {
         this.facturaBIBusiness = facturaBIBusiness;
-    }
-
-    public IMessageMQBusiness getMessageMQBusiness() {
-        return messageMQBusiness;
     }
 
     public void setMessageMQBusiness(IMessageMQBusiness messageMQBusiness) {
@@ -3791,28 +3336,8 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         this.provisionStatus = provisionStatus;
     }
 
-    public IAbonadoGolixVoipCCBusiness getAbonadoGolixVoipCCBusiness() {
-        return abonadoGolixVoipCCBusiness;
-    }
-
     public void setAbonadoGolixVoipCCBusiness(IAbonadoGolixVoipCCBusiness abonadoGolixVoipCCBusiness) {
         this.abonadoGolixVoipCCBusiness = abonadoGolixVoipCCBusiness;
-    }
-
-    public IGestionDocumentalCCBusiness getGestionDocumentalCCBusiness() {
-        return gestionDocumentalCCBusiness;
-    }
-
-    public void setGestionDocumentalCCBusiness(IGestionDocumentalCCBusiness gestionDocumentalCCBusiness) {
-        this.gestionDocumentalCCBusiness = gestionDocumentalCCBusiness;
-    }
-
-    public IBolsasMinutosRABusiness getBolsasMinutosRABusiness() {
-        return bolsasMinutosRABusiness;
-    }
-
-    public void setBolsasMinutosRABusiness(IBolsasMinutosRABusiness bolsasMinutosRABusiness) {
-        this.bolsasMinutosRABusiness = bolsasMinutosRABusiness;
     }
 
 }

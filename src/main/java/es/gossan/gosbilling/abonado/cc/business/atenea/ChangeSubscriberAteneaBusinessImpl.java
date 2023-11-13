@@ -25,6 +25,7 @@ import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.abonado.cc.bean.atenea.GetUpdateCustomerRequest;
 import es.gossan.gosbilling.abonado.cc.business.IAbonadosCCBusiness;
+import es.gossan.gosbilling.abonado.cc.business.ICambiarAbonadosCCBusiness;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
 import es.gossan.gosbilling.clientes.cc.business.IClienteCCBusiness;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
@@ -41,9 +42,6 @@ import es.gossan.it.atenea.service.line.ServicesLineService;
 @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class ChangeSubscriberAteneaBusinessImpl implements ChangeSubscriberAteneaBusiness {
 
-    /**
-     * 
-     */
     private static final long serialVersionUID = -9087531114544966915L;
 
     private static final Logger logger = Logger.getLogger(ChangeSubscriberAteneaBusinessImpl.class);
@@ -53,8 +51,8 @@ public class ChangeSubscriberAteneaBusinessImpl implements ChangeSubscriberAtene
     private IClienteCCBusiness clienteCCBusiness;
     private IClienteMailBusiness clienteMailBusiness;
     private RollbackIndexChangeSubscriberAtenea rollbackIndexChangeSubscriberAtenea;
-
     private IParamGSBusiness paramGSBusiness;
+    private ICambiarAbonadosCCBusiness cambiarAbonadosCCBusiness;
 
     public void changeCustomer(AbonadosCCDTO subscriber) throws RuleException, BusinessException {
 
@@ -78,17 +76,17 @@ public class ChangeSubscriberAteneaBusinessImpl implements ChangeSubscriberAtene
 
                 validarNoHayTransaccionEnCursoParaLaOperacion(ateneaLineService, origenSubscriber, listChilds);
 
-                abonadosCCBusiness.cambiarAbonadoCliente(subscriber);
+                cambiarAbonadosCCBusiness.cambiarAbonadoCliente(subscriber);
 
                 changeAteneaSubscriber(ateneaLineChangeCustomerService, destinoCustomer, origenSubscriber, listChilds);
 
                 enviarMailParaMovilNoAteneaEnMigracion(ateneaLineService, origenCustomer, destinoCustomer, origenSubscriber, listChilds);
             } else {
-                abonadosCCBusiness.cambiarAbonadoCliente(subscriber);
+                cambiarAbonadosCCBusiness.cambiarAbonadoCliente(subscriber);
             }
 
         } else {
-            abonadosCCBusiness.cambiarAbonadoCliente(subscriber);
+            cambiarAbonadosCCBusiness.cambiarAbonadoCliente(subscriber);
         }
 
     }
@@ -244,6 +242,10 @@ public class ChangeSubscriberAteneaBusinessImpl implements ChangeSubscriberAtene
 
     public void setRollbackIndexChangeSubscriberAtenea(RollbackIndexChangeSubscriberAtenea rollbackIndexChangeSubscriberAtenea) {
         this.rollbackIndexChangeSubscriberAtenea = rollbackIndexChangeSubscriberAtenea;
+    }
+
+    public void setCambiarAbonadosCCBusiness(ICambiarAbonadosCCBusiness cambiarAbonadosCCBusiness) {
+        this.cambiarAbonadosCCBusiness = cambiarAbonadosCCBusiness;
     }
 
 }

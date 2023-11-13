@@ -17,7 +17,7 @@ import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.FinalResponseParamEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.core.utils.bean.CallBackAction;
-import es.gossan.gosbilling.abonado.cc.business.IAbonadosCCBusiness;
+import es.gossan.gosbilling.abonado.cc.business.ICambiarAbonadosCCBusiness;
 import es.gossan.gosbilling.abonado.cc.business.atenea.ChangeSubscriberAteneaBusiness;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoLockStatus;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
@@ -33,9 +33,6 @@ import es.gossan.gosbilling.provision.pr.bean.ProvisionEnum;
 
 public class CambiarAbonadoClienteBean extends BasicBean {
 
-    /**
-     * serial uid
-     */
     private static final long serialVersionUID = 2899391332719208517L;
 
     private static Logger logger = Logger.getLogger(CambiarAbonadoClienteBean.class);
@@ -43,11 +40,11 @@ public class CambiarAbonadoClienteBean extends BasicBean {
     private ChangeSubscriberAteneaBusiness changeSubscriberAteneaBusiness;
     private IProvisionStatus provisionStatus;
     private IGosLuceneBusiness gosLuceneBusiness;
-    private IAbonadosCCBusiness abonadosCCBusiness;
     private IClientesBIBusiness clientesBIBusiness;
     private IClienteCCBusiness clienteCCBusiness;
-    private GosLuceneDataDTO selected;
+    private ICambiarAbonadosCCBusiness cambiarAbonadosCCBusiness;
 
+    private GosLuceneDataDTO selected;
     private ClienteCCDTO origenCustomer = null;
     private AbonadosCCDTO origenSubscriber;
     private boolean mostrar;
@@ -59,6 +56,7 @@ public class CambiarAbonadoClienteBean extends BasicBean {
 
     @Override
     public void init() {
+        // No hacemos nada
     }
 
     public List<GosLuceneDataDTO> complete(String query) {
@@ -124,7 +122,6 @@ public class CambiarAbonadoClienteBean extends BasicBean {
                         boolean destinoFacturado = false;
 
                         ClienteCCDTO destinoCustomer = clienteCCBusiness.findById(selected.getCliente());
-                        abonado.setCiclo(destinoCustomer.getCiclo());
 
                         origenFacturado = clientesBIBusiness.estaFacturadoElPeriodoActual(origenCustomer);
 
@@ -152,7 +149,7 @@ public class CambiarAbonadoClienteBean extends BasicBean {
                                 if (provisionStatus.isActive(ProvisionEnum.ATENEA)) {
                                     changeSubscriberAteneaBusiness.changeCustomer(abonado);
                                 } else {
-                                    abonadosCCBusiness.cambiarAbonadoCliente(abonado);
+                                    cambiarAbonadosCCBusiness.cambiarAbonadoCliente(abonado);
                                 }
 
                                 mostrarConfirmacion = false;
@@ -222,122 +219,46 @@ public class CambiarAbonadoClienteBean extends BasicBean {
         }
     }
 
-    /**
-     * @return the gosLuceneBusiness
-     */
-    public IGosLuceneBusiness getGosLuceneBusiness() {
-        return gosLuceneBusiness;
-    }
-
-    /**
-     * @param gosLuceneBusiness
-     *            the gosLuceneBusiness to set
-     */
     public void setGosLuceneBusiness(IGosLuceneBusiness gosLuceneBusiness) {
         this.gosLuceneBusiness = gosLuceneBusiness;
     }
 
-    /**
-     * @return the selected
-     */
     public GosLuceneDataDTO getSelected() {
         return selected;
     }
 
-    /**
-     * @param selected
-     *            the selected to set
-     */
     public void setSelected(GosLuceneDataDTO selected) {
         this.selected = selected;
     }
 
-    /**
-     * @return the abonadosCCBusiness
-     */
-    public IAbonadosCCBusiness getAbonadosCCBusiness() {
-        return abonadosCCBusiness;
-    }
-
-    /**
-     * @param abonadosCCBusiness
-     *            the abonadosCCBusiness to set
-     */
-    public void setAbonadosCCBusiness(IAbonadosCCBusiness abonadosCCBusiness) {
-        this.abonadosCCBusiness = abonadosCCBusiness;
-    }
-
-    /**
-     * @return the mostrar
-     */
     public boolean isMostrar() {
         return mostrar;
     }
 
-    /**
-     * @param mostrar
-     *            the mostrar to set
-     */
     public void setMostrar(boolean mostrar) {
         this.mostrar = mostrar;
     }
 
-    /**
-     * @return the clientesBIBusiness
-     */
-    public final IClientesBIBusiness getClientesBIBusiness() {
-        return clientesBIBusiness;
-    }
-
-    /**
-     * @param clientesBIBusiness
-     *            the clientesBIBusiness to set
-     */
     public final void setClientesBIBusiness(IClientesBIBusiness clientesBIBusiness) {
         this.clientesBIBusiness = clientesBIBusiness;
     }
 
-    /**
-     * @return the clienteCCBusiness
-     */
-    public final IClienteCCBusiness getClienteCCBusiness() {
-        return clienteCCBusiness;
-    }
-
-    /**
-     * @param clienteCCBusiness
-     *            the clienteCCBusiness to set
-     */
     public final void setClienteCCBusiness(IClienteCCBusiness clienteCCBusiness) {
         this.clienteCCBusiness = clienteCCBusiness;
     }
 
-    /**
-     * @return the messageConfirmacion
-     */
     public final String getMessageConfirmacion() {
         return messageConfirmacion;
     }
 
-    /**
-     * @param messageConfirmacion
-     *            the messageConfirmacion to set
-     */
     public final void setMessageConfirmacion(String messageConfirmacion) {
         this.messageConfirmacion = messageConfirmacion;
     }
 
-    /**
-     * @return the mostrarConfirmacion
-     */
     public final boolean isMostrarConfirmacion() {
         return mostrarConfirmacion;
     }
 
-    /**
-     * @param mostrarConfirmacion
-     *            the mostrarConfirmacion to set
-     */
     public final void setMostrarConfirmacion(boolean mostrarConfirmacion) {
         this.mostrarConfirmacion = mostrarConfirmacion;
     }
@@ -348,6 +269,10 @@ public class CambiarAbonadoClienteBean extends BasicBean {
 
     public void setChangeSubscriberAteneaBusiness(ChangeSubscriberAteneaBusiness changeSubscriberAteneaBusiness) {
         this.changeSubscriberAteneaBusiness = changeSubscriberAteneaBusiness;
+    }
+
+    public void setCambiarAbonadosCCBusiness(ICambiarAbonadosCCBusiness cambiarAbonadosCCBusiness) {
+        this.cambiarAbonadosCCBusiness = cambiarAbonadosCCBusiness;
     }
 
 }

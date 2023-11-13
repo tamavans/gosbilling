@@ -334,6 +334,7 @@ public final class FinalKeyPropertiesEnum {
     public static final String MESSAGE_CLIENTE_SEARCH_LIST_FIELD = "es.gossan.gosbilling.cc.clientes.search.list.field.";
 
     /** ABONADO **/
+    public static final String MESSAGES_ABONADO_ESTADO_BLOQUEADO = "es.gossan.gosbilling.cc.abonado.validacion.bloqueado";
     public static final String MESSAGES_ABONADO_FAIL_LOAD = "es.gossan.gosbilling.cc.abonado.validacion.carga";
     public static final String MESSAGE_ABONADO_VALIDAR_ARTICULO = "es.gossan.gosbilling.cc.abonado.validacion.articulo";
     public static final String MESSAGE_ABONADO_AVISO_VALIDAR = "es.gossan.gosbilling.cc.abonado.validacion.aviso";
@@ -1864,6 +1865,8 @@ public final class FinalKeyPropertiesEnum {
     public static final String MESSAGES_PROVISION_GOLIX_MENU_CONFIRMAR_RESERVA_VALIDACION_FALTA_ABONADOS_TELEFONIA = "es.gossan.gosbilling.cc.abonado.edit.provision.golix.menu.confirmarReserva.validacion.faltaAbonadosTelefonia";
     public static final String MESSAGES_PROVISION_GOLIX_MENU_CONFIRMAR_RESERVA_VALIDACION_NO_MISMA_CONFIGURACION_PROXI_ABONADOS_TELEFONIA = "es.gossan.gosbilling.cc.abonado.edit.provision.golix.menu.confirmarReserva.validacion.noMismaConfiguracionProxiAbonadosTelefonia";
     public static final String MESSAGES_PROVISION_GOLIX_MENU_CONFIRMAR_RESERVA_VALIDACION_IDENTIFICADOR_ABONADO_NO_NUMERO_TELEFONO = "es.gossan.gosbilling.cc.abonado.edit.provision.golix.menu.confirmarReserva.validacion.identificadorAbonadoNoNumeroTelefono";
+
+    public static final String MESSAGES_ABONADOS_ESTADO_BLOQUEADO = "es.gossan.gosbilling.cc.abonado.edit.abonados.bloqueados";
 
     public static final String MESSAGE_GE_MOTIVOS_OPERACION_FIELD_OPERACION = "es.gossan.gosbilling.ge.motivos.operacion.field.operacion";
     public static final String MESSAGE_GE_MOTIVOS_OPERACION_FIELD_MOTIVO = "es.gossan.gosbilling.ge.motivos.operacion.field.motivo";
