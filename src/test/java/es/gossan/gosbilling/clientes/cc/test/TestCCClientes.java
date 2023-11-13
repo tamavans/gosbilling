@@ -11,8 +11,7 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 
-import junit.framework.Assert;
-
+import org.junit.Assert;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import es.gossan.core.utils.UtilsEnum;
@@ -87,16 +86,7 @@ public class TestCCClientes extends BasicTest {
         preparedStatement.close();
 
         insertTableSQL = " INSERT INTO BI_PERIODOS (COD_PERIODO,COD_CICLO,FEC_DESDE,FEC_HASTA,IND_FACTURADO,FEC_GENERACION,FEC_VENCIMIENTO,IND_MOSTRAR,FEC_DESDE_FACT,FEC_HASTA_FACT,FEC_DESDE_MOVIL,FEC_HASTA_MOVIL)"
-                + "                           VALUES ("
-                + COD_PERIODO
-                + ","
-                + COD_CICLO
-                + ","
-                + PFEC_DESDE
-                + ","
-                + PFEC_HASTA
-                + ",0,"
-                + PFEC_DESDE
+                + "                           VALUES (" + COD_PERIODO + "," + COD_CICLO + "," + PFEC_DESDE + "," + PFEC_HASTA + ",0," + PFEC_DESDE
                 + "," + PFEC_VENCIMIENTO + ",1,null,null,null,null)";
         preparedStatement = con.prepareStatement(insertTableSQL);
         preparedStatement.executeUpdate();
@@ -151,137 +141,16 @@ public class TestCCClientes extends BasicTest {
 
         insertTableSQL = "INSERT INTO  CC_CLIENTES "
                 + "   (COD_CLIENTE,COD_SEC,COD_CLIENTE_P,FEC_ALTA,FEC_BAJA,FEC_DESDE,FEC_HASTA,IND_ALTA,IND_ACTUACION,IND_IMPRESION,IND_FACTURABLE,COD_CATIMPOSITIVA,COD_CDESCUENTO,NUM_DIASVENC,TXT_NOMBRE,TXT_APELLIDO,TXT_LAST_APELLIDO,IND_FORMAPAGO,TXT_NUMFORMATOPAGO,COD_TIPINDFISCAL,TXT_INDFISCAL,COD_CATCLIENTE,COD_GRPIMPRESION,COD_CICLO,COD_TIPCLIENTE,TXT_NUMTELF1,TXT_NUMTELF2,TXT_NUMFAX,TXT_EMAIL,TXT_OBSERVACIONES,TXT_TITULAR,TXT_OBS_FACTURA,TXT_USUARIO_WEB,TXT_PASSWORD_WEB ) "
-                + " VALUES "
-                + " ("
-                + String.valueOf(COD_CLIENTE)
-                + ",1,null,"
-                + FEC_ALTA
-                + ","
-                + FEC_BAJA
-                + ","
-                + FEC_DESDE
-                + ","
-                + FEC_HASTA
+                + " VALUES " + " (" + String.valueOf(COD_CLIENTE) + ",1,null," + FEC_ALTA + "," + FEC_BAJA + "," + FEC_DESDE + "," + FEC_HASTA
                 + ",0,0,1,1,1,null,1,'NOMBRE 1','APLL1','APLL2',0,null,1,'123456789Z',1,1,1,1,'666555444','666555555','666555555','jmsanchez@gossan.es',null,null,null,null,null)";
         preparedStatement = con.prepareStatement(insertTableSQL);
         preparedStatement.executeUpdate();
         preparedStatement.close();
 
         insertTableSQL = "INSERT INTO BI_CLIENTES ( COD_CLIENTE, COD_CLIENTE_P, COD_PERIODO, FEC_DESDE, FEC_HASTA,IND_ALTA, IND_ACTUACION, IND_IMPRESION, IND_FACTURABLE, COD_CATIMPOSITIVA,COD_CDESCUENTO, NUM_DIASVENC, TXT_NOMBRE, TXT_APELLIDO, TXT_LAST_APELLIDO,TXT_CALLE, COD_LOCALIDAD, COD_PROVINCIA,COD_PAIS, IND_FORMAPAGO, TXT_NUMFORMATOPAGO, TXT_INDFISCAL,COD_CATCLIENTE, COD_GRPIMPRESION, COD_CICLO, COD_POSTAL,COD_TIPCLIENTE,IND_FACTURADO) "
-                + "   VALUES ("
-                + String.valueOf(COD_CLIENTE)
-                + ",null,"
-                + COD_PERIODO
-                + ","
-                + FEC_DESDE
-                + ","
-                + PFEC_HASTA
-                + ",2, 0,"
-                + "1, 1, 1, null, 1, 'NOMBRE 1', 'APLL1', 'APLL2', 'C FUENTE SANTA', 30542,41,340, 1, null, '123456789Z', 1, 1, null,"
-                + COD_CICLO
+                + "   VALUES (" + String.valueOf(COD_CLIENTE) + ",null," + COD_PERIODO + "," + FEC_DESDE + "," + PFEC_HASTA + ",2, 0,"
+                + "1, 1, 1, null, 1, 'NOMBRE 1', 'APLL1', 'APLL2', 'C FUENTE SANTA', 30542,41,340, 1, null, '123456789Z', 1, 1, null," + COD_CICLO
                 + ",'41000', 1)";
-        preparedStatement = con.prepareStatement(insertTableSQL);
-        preparedStatement.executeUpdate();
-        preparedStatement.close();
-    }
-
-    /**
-     * BAJA CLIENTE
-     * 
-     * @param con
-     * @throws SQLException
-     */
-    private void prepareDataSetTest003(Connection con) throws SQLException {
-        PreparedStatement preparedStatement = null;
-        String insertTableSQL = "";
-        String FEC_ALTA = "to_date('15/03/2014','DD/MM/YYYY')";
-        String FEC_BAJA = "null";
-        String FEC_DESDE = FEC_ALTA;
-        String FEC_HASTA = "null";
-        long COD_CLIENTE = 300;
-
-        insertTableSQL = "INSERT INTO  CC_CLIENTES "
-                + "   (COD_CLIENTE,COD_SEC,COD_CLIENTE_P,FEC_ALTA,FEC_BAJA,FEC_DESDE,FEC_HASTA,IND_ALTA,IND_ACTUACION,IND_IMPRESION,IND_FACTURABLE,COD_CATIMPOSITIVA,COD_CDESCUENTO,NUM_DIASVENC,TXT_NOMBRE,TXT_APELLIDO,TXT_LAST_APELLIDO,IND_FORMAPAGO,TXT_NUMFORMATOPAGO,COD_TIPINDFISCAL,TXT_INDFISCAL,COD_CATCLIENTE,COD_GRPIMPRESION,COD_CICLO,COD_TIPCLIENTE,TXT_NUMTELF1,TXT_NUMTELF2,TXT_NUMFAX,TXT_EMAIL,TXT_OBSERVACIONES,TXT_TITULAR,TXT_OBS_FACTURA,TXT_USUARIO_WEB,TXT_PASSWORD_WEB ) "
-                + " VALUES "
-                + " ("
-                + String.valueOf(COD_CLIENTE)
-                + ",1,null,"
-                + FEC_ALTA
-                + ","
-                + FEC_BAJA
-                + ","
-                + FEC_DESDE
-                + ","
-                + FEC_HASTA
-                + ",0,0,1,1,1,null,1,'NOMBRE 1','APLL1','APLL2',0,null,1,'123456789Z',1,1,1,1,'666555444','666555555','666555555','jmsanchez@gossan.es',null,null,null,null,null)";
-        preparedStatement = con.prepareStatement(insertTableSQL);
-        preparedStatement.executeUpdate();
-        preparedStatement.close();
-
-        insertTableSQL = "INSERT INTO BI_CLIENTES ( COD_CLIENTE, COD_CLIENTE_P, COD_PERIODO, FEC_DESDE, FEC_HASTA,IND_ALTA, IND_ACTUACION, IND_IMPRESION, IND_FACTURABLE, COD_CATIMPOSITIVA,COD_CDESCUENTO, NUM_DIASVENC, TXT_NOMBRE, TXT_APELLIDO, TXT_LAST_APELLIDO,TXT_CALLE, COD_LOCALIDAD, COD_PROVINCIA,COD_PAIS, IND_FORMAPAGO, TXT_NUMFORMATOPAGO, TXT_INDFISCAL,COD_CATCLIENTE, COD_GRPIMPRESION, COD_CICLO, COD_POSTAL,COD_TIPCLIENTE,IND_FACTURADO) "
-                + "   VALUES ("
-                + String.valueOf(COD_CLIENTE)
-                + ",null,"
-                + COD_PERIODO
-                + ","
-                + FEC_DESDE
-                + ","
-                + PFEC_HASTA
-                + ",2, 0,"
-                + "1, 1, 1, null, 1, 'NOMBRE 1', 'APLL1', 'APLL2', 'C FUENTE SANTA', 30542,41,340, 1, null, '123456789Z', 1, 1, null,"
-                + COD_CICLO
-                + ",'41000', 1, 0)";
-        preparedStatement = con.prepareStatement(insertTableSQL);
-        preparedStatement.executeUpdate();
-        preparedStatement.close();
-    }
-
-    /**
-     * Borrar cliente
-     * 
-     * @param con
-     * @throws SQLException
-     */
-    private void prepareDataSetTest004(Connection con) throws SQLException {
-        PreparedStatement preparedStatement = null;
-        String insertTableSQL = "";
-        String FEC_ALTA = "to_date('15/03/2014','DD/MM/YYYY')";
-        String FEC_BAJA = "null";
-        String FEC_DESDE = FEC_ALTA;
-        String FEC_HASTA = "null";
-        long COD_CLIENTE = 400;
-
-        insertTableSQL = "INSERT INTO  CC_CLIENTES "
-                + "   (COD_CLIENTE,COD_SEC,COD_CLIENTE_P,FEC_ALTA,FEC_BAJA,FEC_DESDE,FEC_HASTA,IND_ALTA,IND_ACTUACION,IND_IMPRESION,IND_FACTURABLE,COD_CATIMPOSITIVA,COD_CDESCUENTO,NUM_DIASVENC,TXT_NOMBRE,TXT_APELLIDO,TXT_LAST_APELLIDO,IND_FORMAPAGO,TXT_NUMFORMATOPAGO,COD_TIPINDFISCAL,TXT_INDFISCAL,COD_CATCLIENTE,COD_GRPIMPRESION,COD_CICLO,COD_TIPCLIENTE,TXT_NUMTELF1,TXT_NUMTELF2,TXT_NUMFAX,TXT_EMAIL,TXT_OBSERVACIONES,TXT_TITULAR,TXT_OBS_FACTURA,TXT_USUARIO_WEB,TXT_PASSWORD_WEB ) "
-                + " VALUES "
-                + " ("
-                + String.valueOf(COD_CLIENTE)
-                + ",1,null,"
-                + FEC_ALTA
-                + ","
-                + FEC_BAJA
-                + ","
-                + FEC_DESDE
-                + ","
-                + FEC_HASTA
-                + ",0,0,1,1,1,null,1,'NOMBRE 1','APLL1','APLL2',0,null,1,'123456789Z',1,1,1,1,'666555444','666555555','666555555','jmsanchez@gossan.es',null,null,null,null,null)";
-        preparedStatement = con.prepareStatement(insertTableSQL);
-        preparedStatement.executeUpdate();
-        preparedStatement.close();
-
-        insertTableSQL = "INSERT INTO BI_CLIENTES ( COD_CLIENTE, COD_CLIENTE_P, COD_PERIODO, FEC_DESDE, FEC_HASTA,IND_ALTA, IND_ACTUACION, IND_IMPRESION, IND_FACTURABLE, COD_CATIMPOSITIVA,COD_CDESCUENTO, NUM_DIASVENC, TXT_NOMBRE, TXT_APELLIDO, TXT_LAST_APELLIDO,TXT_CALLE, COD_LOCALIDAD, COD_PROVINCIA,COD_PAIS, IND_FORMAPAGO, TXT_NUMFORMATOPAGO, TXT_INDFISCAL,COD_CATCLIENTE, COD_GRPIMPRESION, COD_CICLO, COD_POSTAL,COD_TIPCLIENTE,IND_FACTURADO) "
-                + "   VALUES ("
-                + String.valueOf(COD_CLIENTE)
-                + ",null,"
-                + COD_PERIODO
-                + ","
-                + FEC_DESDE
-                + ","
-                + PFEC_HASTA
-                + ",2, 0,"
-                + "1, 1, 1, null, 1, 'NOMBRE 1', 'APLL1', 'APLL2', 'C FUENTE SANTA', 30542,41,340, 1, null, '123456789Z', 1, 1, null,"
-                + COD_CICLO
-                + ",'41000', 1, 0)";
         preparedStatement = con.prepareStatement(insertTableSQL);
         preparedStatement.executeUpdate();
         preparedStatement.close();
@@ -342,8 +211,8 @@ public class TestCCClientes extends BasicTest {
             ResultSet rs = null;
             try {
                 conn = getDSource().getConnection();
-                pstmt = conn
-                        .prepareStatement(" SELECT FEC_DESDE, FEC_HASTA, IND_ACTUACION, IND_ALTA, IND_FACTURABLE FROM BI_CLIENTES WHERE COD_CLIENTE = "
+                pstmt = conn.prepareStatement(
+                        " SELECT FEC_DESDE, FEC_HASTA, IND_ACTUACION, IND_ALTA, IND_FACTURABLE FROM BI_CLIENTES WHERE COD_CLIENTE = "
                                 + String.valueOf(cliente.getId()));
                 rs = pstmt.executeQuery();
                 Assert.assertTrue(rs.next());

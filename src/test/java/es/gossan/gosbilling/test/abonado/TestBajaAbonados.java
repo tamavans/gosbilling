@@ -8,6 +8,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 
+import org.junit.Assert;
 import org.junit.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -25,7 +26,6 @@ import es.gossan.gosbilling.facturas.bi.business.IndicadorActuacion;
 import es.gossan.gosbilling.facturas.bi.dto.AbonadosBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.AbonadosServicioBIDTO;
 import es.gossan.gosbilling.ge.dto.MotivosOperGEDTO;
-import junit.framework.Assert;
 
 public class TestBajaAbonados extends BasicTest {
 
@@ -596,6 +596,7 @@ public class TestBajaAbonados extends BasicTest {
                 }
                 rs.close();
                 rs = null;
+                pstmt.close();
 
                 // System.out.println("BI_MODIFICADOS...");
                 // verRegistros("400", "BI_ABONADOS");

@@ -3,6 +3,7 @@ package es.gossan.gosbilling.alarma.cc.test;
 import java.util.Date;
 import java.util.List;
 
+import org.junit.Assert;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,7 +15,6 @@ import es.gossan.gosbilling.alarmas.ra.dto.AlarmaBoolEjecutadoEnum;
 import es.gossan.gosbilling.alarmas.ra.dto.AlarmasRADTO;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
 import es.gossan.gosbilling.facturas.bi.dto.PeriodosBIDTO;
-import junit.framework.Assert;
 
 @RunWith(SpringJUnit4ClassRunner.class)
 @ContextConfiguration({ "/META-INF/test-application-config.xml" })

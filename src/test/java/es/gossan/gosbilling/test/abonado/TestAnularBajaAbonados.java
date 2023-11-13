@@ -7,8 +7,7 @@ import java.sql.SQLException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
-import junit.framework.Assert;
-
+import org.junit.Assert;
 import org.junit.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -67,15 +66,7 @@ public class TestAnularBajaAbonados extends BasicTest {
 
         insertTableSQL = " INSERT INTO CC_CLIENTES "
                 + " (COD_CATCLIENTE,COD_CATIMPOSITIVA,COD_CDESCUENTO,COD_CICLO,COD_CLIENTE,COD_CLIENTE_P,COD_GRPIMPRESION,COD_SEC,COD_TIPCLIENTE,COD_TIPINDFISCAL,FEC_ALTA,FEC_BAJA,FEC_DESDE,FEC_HASTA,IND_ACTUACION,IND_ALTA,IND_FACTURABLE,IND_FORMAPAGO,IND_IMPRESION,NUM_DIASVENC,TXT_APELLIDO,TXT_EMAIL,TXT_INDFISCAL,TXT_LAST_APELLIDO,TXT_NOMBRE,TXT_NUMFAX,TXT_NUMFORMATOPAGO,TXT_NUMTELF1,TXT_NUMTELF2,TXT_OBSERVACIONES,TXT_OBS_FACTURA,TXT_PASSWORD_WEB,TXT_TITULAR,TXT_USUARIO_WEB) "
-                + " VALUES"
-                + " (1,1,1,1,1000,null,1,1,1,1,"
-                + FEC_ALTA
-                + ","
-                + FEC_BAJA
-                + ","
-                + FEC_ALTA
-                + ","
-                + FEC_BAJA
+                + " VALUES" + " (1,1,1,1,1000,null,1,1,1,1," + FEC_ALTA + "," + FEC_BAJA + "," + FEC_ALTA + "," + FEC_BAJA
                 + ",1,1,1,1,1,1,'Primer Apellido','mail@mail.es','0193813424l','Segundo apellido','Nombre','999888777','777888998','777888998','777888998',null,null,null,null,null)";
         preparedStatement = con.prepareStatement(insertTableSQL);
         preparedStatement.executeUpdate();

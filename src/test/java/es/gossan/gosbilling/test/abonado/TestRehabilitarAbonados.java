@@ -7,6 +7,7 @@ import java.sql.SQLException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
+import org.junit.Assert;
 import org.junit.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -19,7 +20,6 @@ import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
 import es.gossan.gosbilling.core.test.BasicTest;
 import es.gossan.gosbilling.ge.dto.MotivosOperGEDTO;
-import junit.framework.Assert;
 
 public class TestRehabilitarAbonados extends BasicTest {
 

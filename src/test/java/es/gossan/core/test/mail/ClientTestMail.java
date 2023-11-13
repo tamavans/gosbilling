@@ -3,6 +3,7 @@ package es.gossan.core.test.mail;
 import java.util.Arrays;
 import java.util.Map;
 
+import org.junit.Assert;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,7 +14,6 @@ import es.gossan.core.mail.business.IClienteMailBusiness;
 import es.gossan.core.mail.dto.AttachementDTO;
 import es.gossan.core.mail.dto.MailDTO;
 import es.gossan.gosbilling.param.cc.business.Constantes;
-import junit.framework.Assert;
 
 /**
  * test para probar rowmapper de mybatis

@@ -15,6 +15,7 @@ import org.apache.http.impl.client.DefaultHttpClient;
 import org.codehaus.jackson.map.DeserializationConfig;
 import org.codehaus.jackson.map.ObjectMapper;
 import org.codehaus.jackson.type.TypeReference;
+import org.junit.Assert;
 import org.junit.Test;
 
 import es.gossan.core.business.exception.BusinessException;
@@ -23,7 +24,6 @@ import es.gossan.core.utils.UtilsEnum;
 import es.gossan.gosbilling.seafile.business.SeafileBusiness;
 import es.gossan.gosbilling.seafile.dto.RequestSeafileDTO;
 import es.gossan.gosbilling.seafile.dto.SeafileDTO;
-import junit.framework.Assert;
 
 public class SeafileTest {
 

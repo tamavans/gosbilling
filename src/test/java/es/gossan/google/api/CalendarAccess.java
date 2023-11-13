@@ -71,14 +71,6 @@ public class CalendarAccess {
         display(calservice.calendars().get("jmsanchez.gossan@gmail.com").execute());
     }
 
-    private static com.google.api.services.calendar.model.Calendar addCalendar(Calendar calservice) throws IOException {
-        com.google.api.services.calendar.model.Calendar entry = new com.google.api.services.calendar.model.Calendar();
-        entry.setSummary("Calendar for Billing");
-        com.google.api.services.calendar.model.Calendar result = calservice.calendars().insert(entry).execute();
-        display(result);
-        return result;
-    }
-
     static void display(com.google.api.services.calendar.model.Calendar entry) {
         System.out.println("ID: " + entry.getId());
         System.out.println("Summary: " + entry.getSummary());

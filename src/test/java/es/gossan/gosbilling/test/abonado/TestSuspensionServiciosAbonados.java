@@ -7,8 +7,7 @@ import java.sql.SQLException;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 
-import junit.framework.Assert;
-
+import org.junit.Assert;
 import org.junit.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -231,8 +230,8 @@ public class TestSuspensionServiciosAbonados extends BasicTest {
         ResultSet rs = null;
         try {
             conn = getDSource().getConnection();
-            pstmt = conn
-                    .prepareStatement(" SELECT COD_SEC, FEC_BAJA, FEC_DESDE, FEC_HASTA, IMP_PRECIO, IND_FACTURABLE, IND_PRORRATEO, NUM_CICLOS_APLICAR, NUM_CICLOS_FACT "
+            pstmt = conn.prepareStatement(
+                    " SELECT COD_SEC, FEC_BAJA, FEC_DESDE, FEC_HASTA, IMP_PRECIO, IND_FACTURABLE, IND_PRORRATEO, NUM_CICLOS_APLICAR, NUM_CICLOS_FACT "
                             + " FROM CC_ABONADO_SERVICIO b  WHERE COD_ABONADO = 100 AND COD_SERVICIO = -999 ");
             rs = pstmt.executeQuery();
             Assert.assertTrue(rs.next());
@@ -247,8 +246,8 @@ public class TestSuspensionServiciosAbonados extends BasicTest {
             rs.close();
             pstmt.close();
 
-            pstmt = conn
-                    .prepareStatement(" SELECT COD_SEC, FEC_DESDE, FEC_HASTA, IMP_SERVICIO, IND_PRORRATEO, NUM_CICLOS_APLICAR_SERVICIO, NUM_CONTADOR_DESC, NUM_CONTADOR_ORIG "
+            pstmt = conn.prepareStatement(
+                    " SELECT COD_SEC, FEC_DESDE, FEC_HASTA, IMP_SERVICIO, IND_PRORRATEO, NUM_CICLOS_APLICAR_SERVICIO, NUM_CONTADOR_DESC, NUM_CONTADOR_ORIG "
                             + " FROM BI_ABONADOSERVICIO b  WHERE COD_ABONADO = 100 AND COD_SERVICIO = -999 ");
             rs = pstmt.executeQuery();
             Assert.assertTrue(rs.next());
@@ -305,8 +304,8 @@ public class TestSuspensionServiciosAbonados extends BasicTest {
         ResultSet rs = null;
         try {
             conn = getDSource().getConnection();
-            pstmt = conn
-                    .prepareStatement(" SELECT COD_SEC, FEC_BAJA, FEC_DESDE, FEC_HASTA, IMP_PRECIO, IND_FACTURABLE, IND_PRORRATEO, NUM_CICLOS_APLICAR, NUM_CICLOS_FACT "
+            pstmt = conn.prepareStatement(
+                    " SELECT COD_SEC, FEC_BAJA, FEC_DESDE, FEC_HASTA, IMP_PRECIO, IND_FACTURABLE, IND_PRORRATEO, NUM_CICLOS_APLICAR, NUM_CICLOS_FACT "
                             + " FROM CC_ABONADO_SERVICIO b  WHERE COD_ABONADO = 200 AND COD_SERVICIO = -999 ");
             rs = pstmt.executeQuery();
             Assert.assertTrue(rs.next());
@@ -321,8 +320,8 @@ public class TestSuspensionServiciosAbonados extends BasicTest {
             rs.close();
             pstmt.close();
 
-            pstmt = conn
-                    .prepareStatement(" SELECT COD_SEC, FEC_DESDE, FEC_HASTA, IMP_SERVICIO, IND_PRORRATEO, NUM_CICLOS_APLICAR_SERVICIO, NUM_CONTADOR_DESC, NUM_CONTADOR_ORIG "
+            pstmt = conn.prepareStatement(
+                    " SELECT COD_SEC, FEC_DESDE, FEC_HASTA, IMP_SERVICIO, IND_PRORRATEO, NUM_CICLOS_APLICAR_SERVICIO, NUM_CONTADOR_DESC, NUM_CONTADOR_ORIG "
                             + " FROM BI_ABONADOSERVICIO b  WHERE COD_ABONADO = 200 AND COD_SERVICIO = -999 ");
             rs = pstmt.executeQuery();
             Assert.assertTrue(rs.next());
@@ -370,8 +369,8 @@ public class TestSuspensionServiciosAbonados extends BasicTest {
         ResultSet rs = null;
         try {
             conn = getDSource().getConnection();
-            pstmt = conn
-                    .prepareStatement(" SELECT COD_SEC, FEC_BAJA, FEC_DESDE, FEC_HASTA FROM CC_ABONADO_SERVICIO b  WHERE COD_ABONADO = 300 AND COD_SERVICIO = -999 ");
+            pstmt = conn.prepareStatement(
+                    " SELECT COD_SEC, FEC_BAJA, FEC_DESDE, FEC_HASTA FROM CC_ABONADO_SERVICIO b  WHERE COD_ABONADO = 300 AND COD_SERVICIO = -999 ");
             rs = pstmt.executeQuery();
             Assert.assertFalse(rs.next());
             rs.close();
@@ -425,8 +424,8 @@ public class TestSuspensionServiciosAbonados extends BasicTest {
         ResultSet rs = null;
         try {
             conn = getDSource().getConnection();
-            pstmt = conn
-                    .prepareStatement(" SELECT COD_SEC, FEC_BAJA, FEC_DESDE, FEC_HASTA, IMP_PRECIO, IND_FACTURABLE, IND_PRORRATEO, NUM_CICLOS_APLICAR, NUM_CICLOS_FACT "
+            pstmt = conn.prepareStatement(
+                    " SELECT COD_SEC, FEC_BAJA, FEC_DESDE, FEC_HASTA, IMP_PRECIO, IND_FACTURABLE, IND_PRORRATEO, NUM_CICLOS_APLICAR, NUM_CICLOS_FACT "
                             + " FROM CC_ABONADO_SERVICIO b  WHERE COD_ABONADO = 400 AND COD_SERVICIO = -999 ");
             rs = pstmt.executeQuery();
             Assert.assertTrue(rs.next());
@@ -441,8 +440,8 @@ public class TestSuspensionServiciosAbonados extends BasicTest {
             rs.close();
             pstmt.close();
 
-            pstmt = conn
-                    .prepareStatement(" SELECT COD_SEC, FEC_DESDE, FEC_HASTA, IMP_SERVICIO, IND_PRORRATEO, NUM_CICLOS_APLICAR_SERVICIO, NUM_CONTADOR_DESC, NUM_CONTADOR_ORIG "
+            pstmt = conn.prepareStatement(
+                    " SELECT COD_SEC, FEC_DESDE, FEC_HASTA, IMP_SERVICIO, IND_PRORRATEO, NUM_CICLOS_APLICAR_SERVICIO, NUM_CONTADOR_DESC, NUM_CONTADOR_ORIG "
                             + " FROM BI_ABONADOSERVICIO b  WHERE COD_ABONADO = 400 AND COD_SERVICIO = -999 ");
             rs = pstmt.executeQuery();
             Assert.assertFalse(rs.next());

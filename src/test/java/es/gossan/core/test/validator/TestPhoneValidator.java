@@ -15,7 +15,8 @@ import javax.faces.event.FacesListener;
 import javax.faces.render.Renderer;
 import javax.faces.validator.ValidatorException;
 
-import junit.framework.Assert;
+import org.junit.Assert;
+
 import es.gossan.core.jsf.validator.PhoneValidator;
 
 public class TestPhoneValidator {

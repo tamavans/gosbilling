@@ -4,7 +4,6 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.util.Collection;
-import java.util.List;
 
 import javax.sql.DataSource;
 
@@ -99,8 +98,6 @@ public abstract class BasicTest {
         SecurityContextHolder.getContext().setAuthentication(new Authentication() {
 
             private GosUser guser = GosUser.createFakeFullAuthorities(SessionProfileEnum.DEFAULT);
-
-            private List<GrantedAuthority> auth = null;
 
             @Override
             public String getName() {

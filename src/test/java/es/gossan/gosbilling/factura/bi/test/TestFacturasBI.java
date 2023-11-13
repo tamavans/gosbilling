@@ -2,8 +2,7 @@ package es.gossan.gosbilling.factura.bi.test;
 
 import java.util.Date;
 
-import junit.framework.Assert;
-
+import org.junit.Assert;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,7 +27,7 @@ public class TestFacturasBI {
 
     public TestFacturasBI() {
     }
- 
+
     @Test
     public void t50find() {
         try {

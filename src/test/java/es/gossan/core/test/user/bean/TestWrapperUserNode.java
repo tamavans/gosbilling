@@ -1,7 +1,6 @@
 package es.gossan.core.test.user.bean;
 
-import junit.framework.Assert;
-
+import org.junit.Assert;
 import org.junit.Test;
 
 import es.gossan.core.user.bean.WrapperUserNode;

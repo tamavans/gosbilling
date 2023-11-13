@@ -2,6 +2,7 @@ package es.gossan.gosbilling.direcciones;
 
 import java.util.List;
 
+import org.junit.Assert;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,7 +14,6 @@ import es.gossan.gosbilling.direccion.cc.business.IDireccionCCBusiness;
 import es.gossan.gosbilling.direccion.cc.dto.DireccionCCDTO;
 import es.gossan.gosbilling.direccion.ge.dto.PaisGEDTO;
 import es.gossan.gosbilling.direccion.ge.dto.ProvinciaGEDTO;
-import junit.framework.Assert;
 
 @RunWith(SpringJUnit4ClassRunner.class)
 @ContextConfiguration({ "/META-INF/test-application-config.xml" })

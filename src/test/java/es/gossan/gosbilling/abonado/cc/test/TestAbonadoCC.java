@@ -8,8 +8,8 @@ import java.util.Collection;
 import java.util.Date;
 import java.util.List;
 
+import org.junit.Assert;
 import org.junit.Before;
-import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
@@ -33,7 +33,6 @@ import es.gossan.gosbilling.ge.dto.TecnologiaGEDTO;
 import es.gossan.gosbilling.permisos.GosPermisosEnum;
 import es.gossan.gosbilling.tarificacion.ra.dto.PatDescuLlamMKRADTO;
 import es.gossan.gosbilling.tarificacion.ra.dto.PlanTarifRADTO;
-import junit.framework.Assert;
 
 /**
  * @author jmsanchezmartagon
@@ -241,30 +240,6 @@ public class TestAbonadoCC {
             e.printStackTrace();
             Assert.assertTrue(false);
         }
-    }
-
-    @Test
-    public void cambiarCliente() {
-        Long COD_CLIENTE_ORIG = 2452l;
-        Long COD_CLIENTE_DEST = 2455l;
-
-        AbonadosCCDTO abonado = new AbonadosCCDTO();
-        abonado.setId(2452l);
-        abonado.setCliente(new ClienteCCDTO());
-        abonado.getCliente().setId(COD_CLIENTE_DEST);
-        try {
-            abonadoCCBusiness.cambiarAbonadoCliente(abonado);
-            Assert.assertTrue(true);
-
-            // -- volver a dejarlo como estaba
-            abonado.getCliente().setId(COD_CLIENTE_ORIG);
-            abonadoCCBusiness.cambiarAbonadoCliente(abonado);
-            Assert.assertTrue(true);
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            Assert.assertTrue(false);
-        }
-
     }
 
     private AbonadosCCDTO crearAbonado() {

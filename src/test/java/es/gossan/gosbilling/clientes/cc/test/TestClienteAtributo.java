@@ -7,8 +7,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Random;
 
-import junit.framework.Assert;
-
+import org.junit.Assert;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -122,8 +121,8 @@ public class TestClienteAtributo {
     }
 
     private ClienteAtributoCCDTO createItem() {
-        ClienteAtributoCCDTO item = new ClienteAtributoCCDTO(Math.abs((new Random(90000)).nextInt() + 1l), 1l, 2l, 1l, "VALOR_"
-                + System.currentTimeMillis(), new Date(), new Date());
+        ClienteAtributoCCDTO item = new ClienteAtributoCCDTO(Math.abs((new Random(90000)).nextInt() + 1l), 1l, 2l, 1l,
+                "VALOR_" + System.currentTimeMillis(), new Date(), new Date());
         return item;
     }
 }
