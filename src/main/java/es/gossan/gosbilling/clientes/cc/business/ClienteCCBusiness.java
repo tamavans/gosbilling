@@ -31,7 +31,6 @@ import es.gossan.gosbilling.abonado.cc.bean.atenea.GetUpdateCustomerRequest;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
 import es.gossan.gosbilling.alarmas.ra.business.IAlarmasRABusiness;
 import es.gossan.gosbilling.alarmas.ra.dto.AlarmasRADTO;
-import es.gossan.gosbilling.almacen.cc.business.IIVStocksAtributosCCBusiness;
 import es.gossan.gosbilling.clientes.cc.bean.TipoCliente;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteAtributoCCDTO;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
@@ -89,22 +88,20 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     private IDireccionClienteCCBusiness direccionClienteCCBusiness;
     private IClienteAtributoCCBusiness clienteAtributoCCBusiness;
     private ILogCCBusiness logCCBusiness;
-    private IIVStocksAtributosCCBusiness ivStocksAtributosCCBusiness;
-    private IClientesBIBusiness clientesBIBusiness;
+    private IGosLuceneBusiness gosLuceneBusiness;
     private ContextoValidacion contextoValidacion;
-    private ITipoCalleCCBusiness tipoCalleCCBusiness;
+    private IClientesBIBusiness clientesBIBusiness;
     private IOperacionesLogGEBusiness operacionesLogGEBusiness;
+    private ITipoCalleCCBusiness tipoCalleCCBusiness;
     private IParamGSBusiness paramGSBusiness;
     private IReferenciasRemesaCOBusiness referenciasRemesaCOBusiness;
     private IAlarmasRABusiness alarmasRABusiness;
     private IFormaPagoCOBusiness formaPagoCOBusiness;
     private ICarteraCOBusiness carteraCOBusiness;
     private IUserIntranetBusiness userIntranetBusiness;
+    private IMessageMQBusiness messageMQBusiness;
     private CreateAteneaFactory createAteneaFactory;
     private IProvisionStatus provisionStatus;
-
-    private IGosLuceneBusiness gosLuceneBusiness; // operacionesLogGEBusiness
-    private IMessageMQBusiness messageMQBusiness;
 
     // Creo estas variables para saber si en el After Modify tengo que eliminar y/o crear el usuario en la Intranet
     // Estas variables tomarán valor en Before Modify
@@ -578,7 +575,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
 
                     // Si ya existe en bbdd sólo modificamos si han cambiado sus valores.
                     if (aux != null) {
-                        if (!StringUtils.equals(aux.getName(), atrib.getName())
+                        if (!StringUtils.equals(aux.getValue(), atrib.getValue())
                                 || (aux.getFecValor() != null && !aux.getFecValor().equals(atrib.getFecValor()))
                                 || aux.getFecValor() == null && atrib.getFecValor() != null) {
                             atrib.setCliente(dto);
@@ -718,37 +715,11 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     @Override
     protected void afterFindById(ClienteCCDTO dto) throws RuleException, BusinessException {
         super.afterFindById(dto);
-        List<DireccionClienteCCDTO> list = null;
 
-        if (direccionClienteCCBusiness != null) {
-            DireccionClienteCCDTO filtro = new DireccionClienteCCDTO();
-            filtro.setCliente(dto);
-            list = direccionClienteCCBusiness.find(filtro);
-
-            dto.setDirecciones(list);
+        if (dto.getId() != null) {
+            dto.setDirecciones(direccionClienteCCBusiness.find(new DireccionClienteCCDTO(dto, null)));
+            dto.setAtributos(clienteAtributoCCBusiness.obtenerAtributosCliente(new ClienteAtributoCCDTO().setClienteObject(dto)));
         }
-    }
-
-    @Override
-    protected void afterFind(List<ClienteCCDTO> dto) throws RuleException, BusinessException {
-        super.afterFind(dto);
-        // DireccionClienteCCDTO filtro = null;
-
-        // if (dto != null && !dto.isEmpty()) {
-        //
-        // for (ClienteCCDTO cliente : dto) {
-        // filtro = new DireccionClienteCCDTO();
-        // filtro.setCliente(cliente);
-        // cliente.setDirecciones(direccionClienteCCBusiness.find(filtro));
-        // }
-        //
-        // }
-    }
-
-    @Override
-    protected void beforeFindById(ClienteCCDTO dto) throws RuleException, BusinessException {
-        super.beforeFindById(dto);
-
     }
 
     @Override
@@ -1489,7 +1460,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
             ClienteAtributoCCDTO atributoClientePotencial = atributos.get(0);
 
             for (String afirmacion : Constantes.Values.CONFIRMACION_POSITIVA) {
-                if (StringUtils.equalsIgnoreCase(afirmacion, atributoClientePotencial.getName()))
+                if (StringUtils.equalsIgnoreCase(afirmacion, atributoClientePotencial.getValue()))
                     return true;
             }
         }
@@ -1543,205 +1514,64 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
         }
     }
 
-    /**
-     * @return the direccionClienteCCBusiness
-     */
-    public IDireccionClienteCCBusiness getDireccionClienteCCBusiness() {
-        return direccionClienteCCBusiness;
-    }
-
-    /**
-     * @param direccionClienteCCBusiness
-     *            the direccionClienteCCBusiness to set
-     */
     public void setDireccionClienteCCBusiness(IDireccionClienteCCBusiness direccionClienteCCBusiness) {
         this.direccionClienteCCBusiness = direccionClienteCCBusiness;
     }
 
-    /**
-     * @return the clienteAtributoCCBusiness
-     */
-    public IClienteAtributoCCBusiness getClienteAtributoCCBusiness() {
-        return clienteAtributoCCBusiness;
-    }
-
-    /**
-     * @param clienteAtributoCCBusiness
-     *            the clienteAtributoCCBusiness to set
-     */
     public void setClienteAtributoCCBusiness(IClienteAtributoCCBusiness clienteAtributoCCBusiness) {
         this.clienteAtributoCCBusiness = clienteAtributoCCBusiness;
     }
 
-    /**
-     * @return the logCCBusiness
-     */
-    public ILogCCBusiness getLogCCBusiness() {
-        return logCCBusiness;
-    }
-
-    /**
-     * @param logCCBusiness
-     *            the logCCBusiness to set
-     */
     public void setLogCCBusiness(ILogCCBusiness logCCBusiness) {
         this.logCCBusiness = logCCBusiness;
     }
 
-    /**
-     * @return the ivStocksAtributosCCBusiness
-     */
-    public IIVStocksAtributosCCBusiness getIvStocksAtributosCCBusiness() {
-        return ivStocksAtributosCCBusiness;
-    }
-
-    /**
-     * @param ivStocksAtributosCCBusiness
-     *            the ivStocksAtributosCCBusiness to set
-     */
-    public void setIvStocksAtributosCCBusiness(IIVStocksAtributosCCBusiness ivStocksAtributosCCBusiness) {
-        this.ivStocksAtributosCCBusiness = ivStocksAtributosCCBusiness;
-    }
-
-    /**
-     * @return the gosLuceneBusiness
-     */
-    public IGosLuceneBusiness getGosLuceneBusiness() {
-        return gosLuceneBusiness;
-    }
-
-    /**
-     * @param gosLuceneBusiness
-     *            the gosLuceneBusiness to set
-     */
     public void setGosLuceneBusiness(IGosLuceneBusiness gosLuceneBusiness) {
         this.gosLuceneBusiness = gosLuceneBusiness;
     }
 
-    /**
-     * @return the contextoValidacion
-     */
     public ContextoValidacion getContextoValidacion() {
         return contextoValidacion;
     }
 
-    /**
-     * @param contextoValidacion
-     *            the contextoValidacion to set
-     */
     public void setContextoValidacion(ContextoValidacion contextoValidacion) {
         this.contextoValidacion = contextoValidacion;
     }
 
-    /**
-     * @return the clientesBIBusiness
-     */
-    public IClientesBIBusiness getClientesBIBusiness() {
-        return clientesBIBusiness;
-    }
-
-    /**
-     * @param clientesBIBusiness
-     *            the clientesBIBusiness to set
-     */
     public void setClientesBIBusiness(IClientesBIBusiness clientesBIBusiness) {
         this.clientesBIBusiness = clientesBIBusiness;
     }
 
-    /**
-     * @return the tipoCalleCCBusiness
-     */
-    public ITipoCalleCCBusiness getTipoCalleCCBusiness() {
-        return tipoCalleCCBusiness;
-    }
-
-    /**
-     * @param tipoCalleCCBusiness
-     *            the tipoCalleCCBusiness to set
-     */
     public void setTipoCalleCCBusiness(ITipoCalleCCBusiness tipoCalleCCBusiness) {
         this.tipoCalleCCBusiness = tipoCalleCCBusiness;
     }
 
-    /**
-     * @return the operacionesLogGEBusiness
-     */
-    public IOperacionesLogGEBusiness getOperacionesLogGEBusiness() {
-        return operacionesLogGEBusiness;
-    }
-
-    /**
-     * @param operacionesLogGEBusiness
-     *            the operacionesLogGEBusiness to set
-     */
     public void setOperacionesLogGEBusiness(IOperacionesLogGEBusiness operacionesLogGEBusiness) {
         this.operacionesLogGEBusiness = operacionesLogGEBusiness;
     }
 
-    /**
-     * @return the paramGSBusiness
-     */
-    public final IParamGSBusiness getParamGSBusiness() {
-        return paramGSBusiness;
-    }
-
-    /**
-     * @param paramGSBusiness
-     *            the paramGSBusiness to set
-     */
     public final void setParamGSBusiness(IParamGSBusiness paramGSBusiness) {
         this.paramGSBusiness = paramGSBusiness;
     }
 
-    /**
-     * @return the referenciasRemesaCOBusiness
-     */
-    public final IReferenciasRemesaCOBusiness getReferenciasRemesaCOBusiness() {
-        return referenciasRemesaCOBusiness;
-    }
-
-    /**
-     * @param referenciasRemesaCOBusiness
-     *            the referenciasRemesaCOBusiness to set
-     */
     public final void setReferenciasRemesaCOBusiness(IReferenciasRemesaCOBusiness referenciasRemesaCOBusiness) {
         this.referenciasRemesaCOBusiness = referenciasRemesaCOBusiness;
-    }
-
-    public IAlarmasRABusiness getAlarmasRABusiness() {
-        return alarmasRABusiness;
     }
 
     public void setAlarmasRABusiness(IAlarmasRABusiness alarmasRABusiness) {
         this.alarmasRABusiness = alarmasRABusiness;
     }
 
-    public IFormaPagoCOBusiness getFormaPagoCOBusiness() {
-        return formaPagoCOBusiness;
-    }
-
     public void setFormaPagoCOBusiness(IFormaPagoCOBusiness formaPagoCOBusiness) {
         this.formaPagoCOBusiness = formaPagoCOBusiness;
-    }
-
-    public ICarteraCOBusiness getCarteraCOBusiness() {
-        return carteraCOBusiness;
     }
 
     public void setCarteraCOBusiness(ICarteraCOBusiness carteraCOBusiness) {
         this.carteraCOBusiness = carteraCOBusiness;
     }
 
-    public IUserIntranetBusiness getUserIntranetBusiness() {
-        return userIntranetBusiness;
-    }
-
     public void setUserIntranetBusiness(IUserIntranetBusiness userIntranetBusiness) {
         this.userIntranetBusiness = userIntranetBusiness;
-    }
-
-    public IMessageMQBusiness getMessageMQBusiness() {
-        return messageMQBusiness;
     }
 
     public void setMessageMQBusiness(IMessageMQBusiness messageMQBusiness) {

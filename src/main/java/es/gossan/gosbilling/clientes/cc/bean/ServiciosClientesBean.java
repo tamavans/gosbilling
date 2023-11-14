@@ -492,10 +492,12 @@ public class ServiciosClientesBean extends BasicBean {
                     String[] values = StringUtils.split(StringUtils.trim(param.getValor()), ",");
                     if (values != null && values.length > 0) {
                         Map<Long, ClienteAtributoCCDTO> mapCliAttr = new HashMap<>();
-                        clienteDTO.setAtributos(new ArrayList<ClienteAtributoCCDTO>());
-                        for (ClienteAtributoCCDTO a : clienteAtributoCCBusiness.obtenerAtributosCliente(new ClienteAtributoCCDTO(clienteDTO))) {
+
+                        for (ClienteAtributoCCDTO a : clienteDTO.getAtributos()) {
                             mapCliAttr.put(a.getAtributo().getId(), a);
                         }
+
+                        clienteDTO.setAtributos(new ArrayList<>());
 
                         String[] v = null;
                         for (String sid : values) {
@@ -995,10 +997,7 @@ public class ServiciosClientesBean extends BasicBean {
         item.setDescription(StringUtils.replace(StringUtils.replace(StringUtils.replace(item.getDescription(), "<", ""), ">", ""), "&", ""));
     }
 
-    /**
-     * @return the imgCliente
-     */
-    public final String getImgCliente() throws IOException {
+    public final String getImgCliente() {
         return imgCliente;
     }
 
@@ -4343,1088 +4342,488 @@ public class ServiciosClientesBean extends BasicBean {
             costeTotalPaqueteContratadoConsulta = CosteTotalPaqueteContratadoConsultaEnum.ACTUAL;
     }
 
-    /**
-     * @return the clienteCCBusiness
-     */
-    public IClienteCCBusiness getClienteCCBusiness() {
-        return clienteCCBusiness;
-    }
-
-    /**
-     * @param clienteCCBusiness
-     *            the clienteCCBusiness to set
-     */
     public void setClienteCCBusiness(IClienteCCBusiness clienteCCBusiness) {
         this.clienteCCBusiness = clienteCCBusiness;
     }
 
-    /**
-     * @return the clienteDTO
-     */
     public ClienteCCDTO getClienteDTO() {
         return clienteDTO;
     }
 
-    /**
-     * @param clienteDTO
-     *            the clienteDTO to set
-     */
     public void setClienteDTO(ClienteCCDTO clienteDTO) {
         this.clienteDTO = clienteDTO;
     }
 
-    /**
-     * @return the abonadosCCBusiness
-     */
-    public IAbonadosCCBusiness getAbonadosCCBusiness() {
-        return abonadosCCBusiness;
-    }
-
-    /**
-     * @param abonadosCCBusiness
-     *            the abonadosCCBusiness to set
-     */
     public void setAbonadosCCBusiness(IAbonadosCCBusiness abonadosCCBusiness) {
         this.abonadosCCBusiness = abonadosCCBusiness;
     }
 
-    /**
-     * @return the filtro
-     */
     public String getFiltro() {
         return filtro;
     }
 
-    /**
-     * @param filtro
-     *            the filtro to set
-     */
     public void setFiltro(String filtro) {
         this.filtro = filtro;
     }
 
-    /**
-     * @return the incidenciasSPBusiness
-     */
-    public IIncidenciasSPBusiness getIncidenciasSPBusiness() {
-        return incidenciasSPBusiness;
-    }
-
-    /**
-     * @param incidenciasSPBusiness
-     *            the incidenciasSPBusiness to set
-     */
     public void setIncidenciasSPBusiness(IIncidenciasSPBusiness incidenciasSPBusiness) {
         this.incidenciasSPBusiness = incidenciasSPBusiness;
     }
 
-    /**
-     * @return the viewFacturaBIBusiness
-     */
-    public IViewFacturaBIBusiness getViewFacturaBIBusiness() {
-        return viewFacturaBIBusiness;
-    }
-
-    /**
-     * @param viewFacturaBIBusiness
-     *            the viewFacturaBIBusiness to set
-     */
     public void setViewFacturaBIBusiness(IViewFacturaBIBusiness viewFacturaBIBusiness) {
         this.viewFacturaBIBusiness = viewFacturaBIBusiness;
     }
 
-    /**
-     * @return the mostrarConfirmacionEliminar
-     */
     public boolean isMostrarConfirmacionEliminar() {
         return mostrarConfirmacionEliminar;
     }
 
-    /**
-     * @return the passwdConfirmacion
-     */
     public String getPasswdConfirmacion() {
         return passwdConfirmacion;
     }
 
-    /**
-     * @param mostrarConfirmacionEliminar
-     *            the mostrarConfirmacionEliminar to set
-     */
     public void setMostrarConfirmacionEliminar(boolean mostrarConfirmacionEliminar) {
         this.mostrarConfirmacionEliminar = mostrarConfirmacionEliminar;
     }
 
-    /**
-     * @param passwdConfirmacion
-     *            the passwdConfirmacion to set
-     */
     public void setPasswdConfirmacion(String passwdConfirmacion) {
         this.passwdConfirmacion = passwdConfirmacion;
     }
 
-    /**
-     * @return the mostrarBajaAbonado
-     */
     public boolean isMostrarBajaAbonado() {
         return mostrarBajaAbonado;
     }
 
-    /**
-     * @return the avisoBaja
-     */
     public String getAvisoBaja() {
         return avisoBaja;
     }
 
-    /**
-     * @return the fecBaja
-     */
     public Date getFecBaja() {
         return fecBaja;
     }
 
-    /**
-     * @return the motivos
-     */
     public List<SelectItem> getMotivos() {
         return motivos;
     }
 
-    /**
-     * @return the codMotivo
-     */
     public Long getCodMotivo() {
         return codMotivo;
     }
 
-    /**
-     * @return the observaciones
-     */
     public String getObservaciones() {
         return observaciones;
     }
 
-    /**
-     * @param mostrarBajaAbonado
-     *            the mostrarBajaAbonado to set
-     */
     public void setMostrarBajaAbonado(boolean mostrarBajaAbonado) {
         this.mostrarBajaAbonado = mostrarBajaAbonado;
     }
 
-    /**
-     * @param avisoBaja
-     *            the avisoBaja to set
-     */
     public void setAvisoBaja(String avisoBaja) {
         this.avisoBaja = avisoBaja;
     }
 
-    /**
-     * @param fecBaja
-     *            the fecBaja to set
-     */
     public void setFecBaja(Date fecBaja) {
         this.fecBaja = fecBaja;
     }
 
-    /**
-     * @param motivos
-     *            the motivos to set
-     */
     public void setMotivos(List<SelectItem> motivos) {
         this.motivos = motivos;
     }
 
-    /**
-     * @param codMotivo
-     *            the codMotivo to set
-     */
     public void setCodMotivo(Long codMotivo) {
         this.codMotivo = codMotivo;
     }
 
-    /**
-     * @param observaciones
-     *            the observaciones to set
-     */
     public void setObservaciones(String observaciones) {
         this.observaciones = observaciones;
     }
 
-    /**
-     * @return the motivosOperGEBusiness
-     */
-    public IMotivosOperGEBusiness getMotivosOperGEBusiness() {
-        return motivosOperGEBusiness;
-    }
-
-    /**
-     * @param motivosOperGEBusiness
-     *            the motivosOperGEBusiness to set
-     */
     public void setMotivosOperGEBusiness(IMotivosOperGEBusiness motivosOperGEBusiness) {
         this.motivosOperGEBusiness = motivosOperGEBusiness;
     }
 
-    /**
-     * @return the mostrarAvisoBajaAbonado
-     */
     public boolean isMostrarAvisoBajaAbonado() {
         return mostrarAvisoBajaAbonado;
     }
 
-    /**
-     * @return the message
-     */
     public String getMessage() {
         return message;
     }
 
-    /**
-     * @param mostrarAvisoBajaAbonado
-     *            the mostrarAvisoBajaAbonado to set
-     */
     public void setMostrarAvisoBajaAbonado(boolean mostrarAvisoBajaAbonado) {
         this.mostrarAvisoBajaAbonado = mostrarAvisoBajaAbonado;
     }
 
-    /**
-     * @param message
-     *            the message to set
-     */
     public void setMessage(String message) {
         this.message = message;
     }
 
-    /**
-     * @return the facturarAlta
-     */
     public Boolean getFacturarAlta() {
         return facturarAlta;
     }
 
-    /**
-     * @return the mostrarRehabilitar
-     */
     public boolean isMostrarRehabilitar() {
         return mostrarRehabilitar;
     }
 
-    /**
-     * @param facturarAlta
-     *            the facturarAlta to set
-     */
     public void setFacturarAlta(Boolean facturarAlta) {
         this.facturarAlta = facturarAlta;
     }
 
-    /**
-     * @param mostrarRehabilitar
-     *            the mostrarRehabilitar to set
-     */
     public void setMostrarRehabilitar(boolean mostrarRehabilitar) {
         this.mostrarRehabilitar = mostrarRehabilitar;
     }
 
-    /**
-     * @return the abonado
-     */
     public AbonadosSClientesDTO getAbonado() {
         return abonado;
     }
 
-    /**
-     * @param abonado
-     *            the abonado to set
-     */
     public void setAbonado(AbonadosSClientesDTO abonado) {
         this.abonado = abonado;
     }
 
-    /**
-     * @return the observacionesAbonado
-     */
     public List<AbonadoObsCCDTO> getObservacionesAbonado() {
         return observacionesAbonado;
     }
 
-    /**
-     * @return the mostrarObservacionesAboandos
-     */
     public boolean isMostrarObservacionesAboandos() {
         return mostrarObservacionesAboandos;
     }
 
-    /**
-     * @param observacionesAbonado
-     *            the observacionesAbonado to set
-     */
     public void setObservacionesAbonado(List<AbonadoObsCCDTO> observacionesAbonado) {
         this.observacionesAbonado = observacionesAbonado;
     }
 
-    /**
-     * @param mostrarObservacionesAboandos
-     *            the mostrarObservacionesAboandos to set
-     */
     public void setMostrarObservacionesAboandos(boolean mostrarObservacionesAboandos) {
         this.mostrarObservacionesAboandos = mostrarObservacionesAboandos;
     }
 
-    /**
-     * @return the abonadoObsCCBusiness
-     */
-    public IAbonadoObsCCBusiness getAbonadoObsCCBusiness() {
-        return abonadoObsCCBusiness;
-    }
-
-    /**
-     * @param abonadoObsCCBusiness
-     *            the abonadoObsCCBusiness to set
-     */
     public void setAbonadoObsCCBusiness(IAbonadoObsCCBusiness abonadoObsCCBusiness) {
         this.abonadoObsCCBusiness = abonadoObsCCBusiness;
     }
 
-    /**
-     * @return the cambiarAbonadoClienteBean
-     */
     public CambiarAbonadoClienteBean getCambiarAbonadoClienteBean() {
         return cambiarAbonadoClienteBean;
     }
 
-    /**
-     * @param cambiarAbonadoClienteBean
-     *            the cambiarAbonadoClienteBean to set
-     */
     public void setCambiarAbonadoClienteBean(CambiarAbonadoClienteBean cambiarAbonadoClienteBean) {
         this.cambiarAbonadoClienteBean = cambiarAbonadoClienteBean;
     }
 
-    /**
-     * @return the carteraCOBusiness
-     */
-    public ICarteraCOBusiness getCarteraCOBusiness() {
-        return carteraCOBusiness;
-    }
-
-    /**
-     * @param carteraCOBusiness
-     *            the carteraCOBusiness to set
-     */
     public void setCarteraCOBusiness(ICarteraCOBusiness carteraCOBusiness) {
         this.carteraCOBusiness = carteraCOBusiness;
     }
 
-    /**
-     * @return the clienteBloqueoCCBusiness
-     */
-    public IClienteBloqueoCCBusiness getClienteBloqueoCCBusiness() {
-        return clienteBloqueoCCBusiness;
-    }
-
-    /**
-     * @param clienteBloqueoCCBusiness
-     *            the clienteBloqueoCCBusiness to set
-     */
     public void setClienteBloqueoCCBusiness(IClienteBloqueoCCBusiness clienteBloqueoCCBusiness) {
         this.clienteBloqueoCCBusiness = clienteBloqueoCCBusiness;
     }
 
-    /**
-     * @return the clienteBloqueado
-     */
     public ClienteBloqueoCCDTO getClienteBloqueado() {
         return clienteBloqueado;
     }
 
-    /**
-     * @param clienteBloqueado
-     *            the clienteBloqueado to set
-     */
     public void setClienteBloqueado(ClienteBloqueoCCDTO clienteBloqueado) {
         this.clienteBloqueado = clienteBloqueado;
     }
 
-    /**
-     * @return the tiposBloqueos
-     */
     public List<SelectItem> getTiposBloqueos() {
         return tiposBloqueos;
     }
 
-    /**
-     * @param tiposBloqueos
-     *            the tiposBloqueos to set
-     */
     public void setTiposBloqueos(List<SelectItem> tiposBloqueos) {
         this.tiposBloqueos = tiposBloqueos;
     }
 
-    /**
-     * @return the mostrarBloqueo
-     */
     public boolean isMostrarBloqueo() {
         return mostrarBloqueo;
     }
 
-    /**
-     * @param mostrarBloqueo
-     *            the mostrarBloqueo to set
-     */
     public void setMostrarBloqueo(boolean mostrarBloqueo) {
         this.mostrarBloqueo = mostrarBloqueo;
     }
 
-    /**
-     * @return the paramGSBusiness
-     */
-    public IParamGSBusiness getParamGSBusiness() {
-        return paramGSBusiness;
-    }
-
-    /**
-     * @param paramGSBusiness
-     *            the paramGSBusiness to set
-     */
     public void setParamGSBusiness(IParamGSBusiness paramGSBusiness) {
         this.paramGSBusiness = paramGSBusiness;
     }
 
-    /**
-     * @return the aleaBusiness
-     */
-    public IAleaBusiness getAleaBusiness() {
-        return aleaBusiness;
-    }
-
-    /**
-     * @param aleaBusiness
-     *            the aleaBusiness to set
-     */
     public void setAleaBusiness(IAleaBusiness aleaBusiness) {
         this.aleaBusiness = aleaBusiness;
     }
 
-    /**
-     * @return the nextCliente
-     */
     public Long getNextCliente() {
         return nextCliente;
     }
 
-    /**
-     * @param nextCliente
-     *            the nextCliente to set
-     */
     public void setNextCliente(Long nextCliente) {
         this.nextCliente = nextCliente;
     }
 
-    /**
-     * @return the prevCliente
-     */
     public Long getPrevCliente() {
         return prevCliente;
     }
 
-    /**
-     * @param prevCliente
-     *            the prevCliente to set
-     */
     public void setPrevCliente(Long prevCliente) {
         this.prevCliente = prevCliente;
     }
 
-    /**
-     * @return the abonadoServicioCCBusiness
-     */
-    public IAbonadoServicioCCBusiness getAbonadoServicioCCBusiness() {
-        return abonadoServicioCCBusiness;
-    }
-
-    /**
-     * @param abonadoServicioCCBusiness
-     *            the abonadoServicioCCBusiness to set
-     */
     public void setAbonadoServicioCCBusiness(IAbonadoServicioCCBusiness abonadoServicioCCBusiness) {
         this.abonadoServicioCCBusiness = abonadoServicioCCBusiness;
     }
 
-    /**
-     * @return the radiusBusiness
-     */
-    public IRadiusBusiness getRadiusBusiness() {
-        return radiusBusiness;
-    }
-
-    /**
-     * @param radiusBusiness
-     *            the radiusBusiness to set
-     */
     public void setRadiusBusiness(IRadiusBusiness radiusBusiness) {
         this.radiusBusiness = radiusBusiness;
     }
 
-    /**
-     * @return the abonadoAtributoCCBusiness
-     */
-    public IAbonadoAtributoCCBusiness getAbonadoAtributoCCBusiness() {
-        return abonadoAtributoCCBusiness;
-    }
-
-    /**
-     * @param abonadoAtributoCCBusiness
-     *            the abonadoAtributoCCBusiness to set
-     */
     public void setAbonadoAtributoCCBusiness(IAbonadoAtributoCCBusiness abonadoAtributoCCBusiness) {
         this.abonadoAtributoCCBusiness = abonadoAtributoCCBusiness;
     }
 
-    /**
-     * @return the mostrarConfirmacionEliminarAbonado
-     */
     public Boolean getMostrarConfirmacionEliminarAbonado() {
         return mostrarConfirmacionEliminarAbonado;
     }
 
-    /**
-     * @param mostrarConfirmacionEliminarAbonado
-     *            the mostrarConfirmacionEliminarAbonado to set
-     */
     public void setMostrarConfirmacionEliminarAbonado(Boolean mostrarConfirmacionEliminarAbonado) {
         this.mostrarConfirmacionEliminarAbonado = mostrarConfirmacionEliminarAbonado;
     }
 
-    /**
-     * @return the activeIndex
-     */
     public String getActiveIndex() {
         return activeIndex;
     }
 
-    /**
-     * @param activeIndex
-     *            the activeIndex to set
-     */
     public void setActiveIndex(String activeIndex) {
         this.activeIndex = activeIndex;
     }
 
-    /**
-     * @return the abonadoArticuloCCBusiness
-     */
-    public IAbonadoArticuloCCBusiness getAbonadoArticuloCCBusiness() {
-        return abonadoArticuloCCBusiness;
-    }
-
-    /**
-     * @param abonadoArticuloCCBusiness
-     *            the abonadoArticuloCCBusiness to set
-     */
     public void setAbonadoArticuloCCBusiness(IAbonadoArticuloCCBusiness abonadoArticuloCCBusiness) {
         this.abonadoArticuloCCBusiness = abonadoArticuloCCBusiness;
     }
 
-    /**
-     * @return the menucliente
-     */
     public MenuModel getMenucliente() {
         return menucliente;
     }
 
-    /**
-     * @param menucliente
-     *            the menucliente to set
-     */
     public void setMenucliente(MenuModel menucliente) {
         this.menucliente = menucliente;
     }
 
-    /**
-     * @return the mostrarFormularioCentinela
-     */
     public Boolean getMostrarFormularioCentinela() {
         return mostrarFormularioCentinela;
     }
 
-    /**
-     * @param mostrarFormularioCentinela
-     *            the mostrarFormularioCentinela to set
-     */
     public void setMostrarFormularioCentinela(Boolean mostrarFormularioCentinela) {
         this.mostrarFormularioCentinela = mostrarFormularioCentinela;
     }
 
-    /**
-     * @return the centinelaMAC
-     */
     public String getCentinelaMAC() {
         return centinelaMAC;
     }
 
-    /**
-     * @param centinelaMAC
-     *            the centinelaMAC to set
-     */
     public void setCentinelaMAC(String centinelaMAC) {
         this.centinelaMAC = centinelaMAC;
     }
 
-    /**
-     * @return the clienteMacs
-     */
     public List<SelectItem> getClienteMacs() {
         return clienteMacs;
     }
 
-    /**
-     * @param clienteMacs
-     *            the clienteMacs to set
-     */
     public void setClienteMacs(List<SelectItem> clienteMacs) {
         this.clienteMacs = clienteMacs;
     }
 
-    /**
-     * @return the urlCentinela
-     */
     public String getUrlCentinela() {
         return urlCentinela;
     }
 
-    /**
-     * @param urlCentinela
-     *            the urlCentinela to set
-     */
     public void setUrlCentinela(String urlCentinela) {
         this.urlCentinela = urlCentinela;
     }
 
-    /**
-     * @return the clearpass
-     */
     public boolean isClearpass() {
         return clearpass;
     }
 
-    /**
-     * @param clearpass
-     *            the clearpass to set
-     */
     public void setClearpass(boolean clearpass) {
         this.clearpass = clearpass;
     }
 
-    /**
-     * @return the clearPassBean
-     */
     public ClearPassBean getClearPassBean() {
         return clearPassBean;
     }
 
-    /**
-     * @param clearPassBean
-     *            the clearPassBean to set
-     */
     public void setClearPassBean(ClearPassBean clearPassBean) {
         this.clearPassBean = clearPassBean;
     }
 
-    /**
-     * @return the mostrarAvisoEliminarRefSepa
-     */
     public Boolean getMostrarAvisoEliminarRefSepa() {
         return mostrarAvisoEliminarRefSepa;
     }
 
-    /**
-     * @param mostrarAvisoEliminarRefSepa
-     *            the mostrarAvisoEliminarRefSepa to set
-     */
     public void setMostrarAvisoEliminarRefSepa(Boolean mostrarAvisoEliminarRefSepa) {
         this.mostrarAvisoEliminarRefSepa = mostrarAvisoEliminarRefSepa;
     }
 
-    /**
-     * @return the mostrarArticulos
-     */
     public boolean isMostrarArticulos() {
         return mostrarArticulos;
     }
 
-    /**
-     * @param mostrarArticulos
-     *            the mostrarArticulos to set
-     */
     public void setMostrarArticulos(boolean mostrarArticulos) {
         this.mostrarArticulos = mostrarArticulos;
     }
 
-    /**
-     * @return the listArticulos
-     */
     public List<WrapperDTO<AbonadoArticuloCCDTO, Boolean>> getListArticulos() {
         return listArticulos;
     }
 
-    /**
-     * @param listArticulos
-     *            the listArticulos to set
-     */
     public void setListArticulos(List<WrapperDTO<AbonadoArticuloCCDTO, Boolean>> listArticulos) {
         this.listArticulos = listArticulos;
     }
 
-    /**
-     * @return the showObs
-     */
     public boolean isShowObs() {
         return showObs;
     }
 
-    /**
-     * @param showObs
-     *            the showObs to set
-     */
     public void setShowObs(boolean showObs) {
         this.showObs = showObs;
     }
 
-    /**
-     * @return the clientesHijos
-     */
     public final List<ClienteCCDTO> getClientesHijos() {
         return clientesHijos;
     }
 
-    /**
-     * @param clientesHijos
-     *            the clientesHijos to set
-     */
     public final void setClientesHijos(List<ClienteCCDTO> clientesHijos) {
         this.clientesHijos = clientesHijos;
     }
 
-    /**
-     * @return the fieldNameCalsificacion
-     */
     public final String getFieldNameCalsificacion() {
         return fieldNameCalsificacion;
     }
 
-    /**
-     * @param fieldNameCalsificacion
-     *            the fieldNameCalsificacion to set
-     */
     public final void setFieldNameCalsificacion(String fieldNameCalsificacion) {
         this.fieldNameCalsificacion = fieldNameCalsificacion;
     }
 
-    /**
-     * @return the servicios
-     */
     public final List<AbonadosSClientesDTO> getServicios() {
         return servicios;
     }
 
-    /**
-     * @param servicios
-     *            the servicios to set
-     */
     public final void setServicios(List<AbonadosSClientesDTO> servicios) {
         this.servicios = servicios;
     }
 
-    /**
-     * @return the list
-     */
     public final List<AbonadosSClientesDTO> getList() {
         return list;
     }
 
-    /**
-     * @param list
-     *            the list to set
-     */
     public final void setList(List<AbonadosSClientesDTO> list) {
         this.list = list;
     }
 
-    /**
-     * @return the ajaxMessage
-     */
     public final String getAjaxMessage() {
         return ajaxMessage;
     }
 
-    /**
-     * @param ajaxMessage
-     *            the ajaxMessage to set
-     */
     public final void setAjaxMessage(String ajaxMessage) {
         this.ajaxMessage = ajaxMessage;
     }
 
-    /**
-     * @return the dataConnSafeView
-     */
     public final String getDataConnSafeView() {
         return dataConnSafeView;
     }
 
-    /**
-     * @param dataConnSafeView
-     *            the dataConnSafeView to set
-     */
     public final void setDataConnSafeView(String dataConnSafeView) {
         this.dataConnSafeView = dataConnSafeView;
     }
 
-    /**
-     * @return the mostrarSFW
-     */
     public final boolean isMostrarSFW() {
         return mostrarSFW;
     }
 
-    /**
-     * @param mostrarSFW
-     *            the mostrarSFW to set
-     */
     public final void setMostrarSFW(boolean mostrarSFW) {
         this.mostrarSFW = mostrarSFW;
     }
 
-    /**
-     * @return the gestionDocumentalCCBusiness
-     */
-    public final IGestionDocumentalCCBusiness getGestionDocumentalCCBusiness() {
-        return gestionDocumentalCCBusiness;
-    }
-
-    /**
-     * @param gestionDocumentalCCBusiness
-     *            the gestionDocumentalCCBusiness to set
-     */
     public final void setGestionDocumentalCCBusiness(IGestionDocumentalCCBusiness gestionDocumentalCCBusiness) {
         this.gestionDocumentalCCBusiness = gestionDocumentalCCBusiness;
     }
 
-    /**
-     * @return the llamarServiciosSegundoPlano
-     */
     public final boolean isLlamarServiciosSegundoPlano() {
         return llamarServiciosSegundoPlano;
     }
 
-    /**
-     * @param llamarServiciosSegundoPlano
-     *            the llamarServiciosSegundoPlano to set
-     */
     public final void setLlamarServiciosSegundoPlano(boolean llamarServiciosSegundoPlano) {
         this.llamarServiciosSegundoPlano = llamarServiciosSegundoPlano;
     }
 
-    /**
-     * @return the txtAnularBaja
-     */
     public final String getTxtAnularBaja() {
         return txtAnularBaja;
     }
 
-    /**
-     * @param txtAnularBaja
-     *            the txtAnularBaja to set
-     */
     public final void setTxtAnularBaja(String txtAnularBaja) {
         this.txtAnularBaja = txtAnularBaja;
     }
 
-    /**
-     * @return the clienteAtributoCCBusiness
-     */
-    public final IClienteAtributoCCBusiness getClienteAtributoCCBusiness() {
-        return clienteAtributoCCBusiness;
-    }
-
-    /**
-     * @param clienteAtributoCCBusiness
-     *            the clienteAtributoCCBusiness to set
-     */
     public final void setClienteAtributoCCBusiness(IClienteAtributoCCBusiness clienteAtributoCCBusiness) {
         this.clienteAtributoCCBusiness = clienteAtributoCCBusiness;
     }
 
-    /**
-     * @return the showStyleObsCliente
-     */
     public final String getShowStyleObsCliente() {
         return showStyleObsCliente;
     }
 
-    /**
-     * @param showStyleObsCliente
-     *            the showStyleObsCliente to set
-     */
     public final void setShowStyleObsCliente(String showStyleObsCliente) {
         this.showStyleObsCliente = showStyleObsCliente;
     }
 
-    /**
-     * @return the fecDesInstalarArticulo
-     */
     public final Date getFecDesInstalarArticulo() {
         return fecDesInstalarArticulo;
     }
 
-    /**
-     * @param fecDesInstalarArticulo
-     *            the fecDesInstalarArticulo to set
-     */
     public final void setFecDesInstalarArticulo(Date fecDesInstalarArticulo) {
         this.fecDesInstalarArticulo = fecDesInstalarArticulo;
     }
 
-    /**
-     * @return the articuloADesinstalar
-     */
     public final AbonadoArticuloCCDTO getArticuloADesinstalar() {
         return articuloADesinstalar;
     }
 
-    /**
-     * @param articuloADesinstalar
-     *            the articuloADesinstalar to set
-     */
     public final void setArticuloADesinstalar(AbonadoArticuloCCDTO articuloADesinstalar) {
         this.articuloADesinstalar = articuloADesinstalar;
     }
 
-    /**
-     * @return the cargosBIBusiness
-     */
-    public final ICargosBIBusiness getCargosBIBusiness() {
-        return cargosBIBusiness;
-    }
-
-    /**
-     * @param cargosBIBusiness
-     *            the cargosBIBusiness to set
-     */
     public final void setCargosBIBusiness(ICargosBIBusiness cargosBIBusiness) {
         this.cargosBIBusiness = cargosBIBusiness;
     }
 
-    /**
-     * @return the iptvActivo
-     */
     public final boolean isIptvActivo() {
         return iptvActivo;
     }
 
-    /**
-     * @param iptvActivo
-     *            the iptvActivo to set
-     */
     public final void setIptvActivo(boolean iptvActivo) {
         this.iptvActivo = iptvActivo;
     }
 
-    /**
-     * @return the iptvIntegrationBusiness
-     */
-    public final IIPTVIntegrationBusiness getIptvIntegrationBusiness() {
-        return iptvIntegrationBusiness;
-    }
-
-    /**
-     * @param iptvIntegrationBusiness
-     *            the iptvIntegrationBusiness to set
-     */
     public final void setIptvIntegrationBusiness(IIPTVIntegrationBusiness iptvIntegrationBusiness) {
         this.iptvIntegrationBusiness = iptvIntegrationBusiness;
     }
 
-    /**
-     * @return the iptvPRBusiness
-     */
-    public final IIPTVPRBusiness getIptvPRBusiness() {
-        return iptvPRBusiness;
-    }
-
-    /**
-     * @param iptvPRBusiness
-     *            the iptvPRBusiness to set
-     */
     public final void setIptvPRBusiness(IIPTVPRBusiness iptvPRBusiness) {
         this.iptvPRBusiness = iptvPRBusiness;
     }
 
-    /**
-     * @return the sageActivo
-     */
     public final boolean isSageActivo() {
         return sageActivo;
     }
 
-    /**
-     * @param sageActivo
-     *            the sageActivo to set
-     */
     public final void setSageActivo(boolean sageActivo) {
         this.sageActivo = sageActivo;
     }
 
-    /**
-     * @return the estaEnSage
-     */
-    // public final boolean isEstaEnSage() {
-    // return estaEnSage;
-    // }
-
-    /**
-     * @param estaEnSage
-     *            the estaEnSage to set
-     */
-    // public final void setEstaEnSage(boolean estaEnSage) {
-    // this.estaEnSage = estaEnSage;
-    // }
-
-    /**
-     * @return the confirmarBajaSage
-     */
     public final boolean isConfirmarBajaSage() {
         return confirmarBajaSage;
     }
 
-    /**
-     * @param confirmarBajaSage
-     *            the confirmarBajaSage to set
-     */
     public final void setConfirmarBajaSage(boolean confirmarBajaSage) {
         this.confirmarBajaSage = confirmarBajaSage;
-    }
-
-    /**
-     * @return the clienteActivoSage
-     */
-    // public final boolean isClienteActivoSage() {
-    // return clienteActivoSage;
-    // }
-
-    /**
-     * @param clienteActivoSage
-     *            the clienteActivoSage to set
-     */
-    // public final void setClienteActivoSage(boolean clienteActivoSage) {
-    // this.clienteActivoSage = clienteActivoSage;
-    // }
-
-    public ISeafileBusiness getSeafileBusiness() {
-        return seafileBusiness;
     }
 
     public void setSeafileBusiness(ISeafileBusiness seafileBusiness) {
@@ -5447,10 +4846,6 @@ public class ServiciosClientesBean extends BasicBean {
         this.clienteVinculadoEnFelix = clienteVinculadoEnFelix;
     }
 
-    public IAireBusiness getAireBusiness() {
-        return aireBusiness;
-    }
-
     public void setAireBusiness(IAireBusiness aireBusiness) {
         this.aireBusiness = aireBusiness;
     }
@@ -5469,10 +4864,6 @@ public class ServiciosClientesBean extends BasicBean {
 
     public void setExistAire(boolean existAire) {
         this.existAire = existAire;
-    }
-
-    public IIncidenciasPasosSPBusiness getIncidenciasPasosSPBusiness() {
-        return incidenciasPasosSPBusiness;
     }
 
     public void setIncidenciasPasosSPBusiness(IIncidenciasPasosSPBusiness incidenciasPasosSPBusiness) {
@@ -5495,10 +4886,6 @@ public class ServiciosClientesBean extends BasicBean {
         this.montillaMikrotik = montillaMikrotik;
     }
 
-    public IRESTCalixBusiness getRestCalixBusiness() {
-        return restCalixBusiness;
-    }
-
     public void setRestCalixBusiness(IRESTCalixBusiness restCalixBusiness) {
         this.restCalixBusiness = restCalixBusiness;
     }
@@ -5511,16 +4898,8 @@ public class ServiciosClientesBean extends BasicBean {
         this.calixActivo = calixActivo;
     }
 
-    public ICalixPRBusiness getCalixPRBusiness() {
-        return calixPRBusiness;
-    }
-
     public void setCalixPRBusiness(ICalixPRBusiness calixPRBusiness) {
         this.calixPRBusiness = calixPRBusiness;
-    }
-
-    public IKrillBusiness getKrillBusiness() {
-        return krillBusiness;
     }
 
     public void setKrillBusiness(IKrillBusiness krillBusiness) {
@@ -5533,10 +4912,6 @@ public class ServiciosClientesBean extends BasicBean {
 
     public void setKrillActivo(boolean krillActivo) {
         this.krillActivo = krillActivo;
-    }
-
-    public IPenalizacionAbonadoCCBusiness getPenalizacionAbonadoCCBusiness() {
-        return penalizacionAbonadoCCBusiness;
     }
 
     public void setPenalizacionAbonadoCCBusiness(IPenalizacionAbonadoCCBusiness penalizacionAbonadoCCBusiness) {
@@ -5567,16 +4942,8 @@ public class ServiciosClientesBean extends BasicBean {
         this.avisoAfuturo = avisoAfuturo;
     }
 
-    public ITVPlusBusiness getTvPlusBusiness() {
-        return tvPlusBusiness;
-    }
-
     public void setTvPlusBusiness(ITVPlusBusiness tvPlusBusiness) {
         this.tvPlusBusiness = tvPlusBusiness;
-    }
-
-    public ITVPlusBusiness getTvPlusExtraBusiness() {
-        return tvPlusExtraBusiness;
     }
 
     public void setTvPlusExtraBusiness(ITVPlusBusiness tvPlusExtraBusiness) {
@@ -5589,10 +4956,6 @@ public class ServiciosClientesBean extends BasicBean {
 
     public void setActivarSincronizacionManual(boolean activarSincronizacionManual) {
         this.activarSincronizacionManual = activarSincronizacionManual;
-    }
-
-    public IMasMovilBusiness getMasMovilBusiness() {
-        return masMovilBusiness;
     }
 
     public void setMasMovilBusiness(IMasMovilBusiness masMovilBusiness) {
@@ -5659,10 +5022,6 @@ public class ServiciosClientesBean extends BasicBean {
         this.golixBusiness = golixBusiness;
     }
 
-    public PTVMovilBusiness getpTVMovilBusiness() {
-        return pTVMovilBusiness;
-    }
-
     public void setpTVMovilBusiness(PTVMovilBusiness pTVMovilBusiness) {
         this.pTVMovilBusiness = pTVMovilBusiness;
     }
@@ -5679,17 +5038,6 @@ public class ServiciosClientesBean extends BasicBean {
         this.abonadoGolixVoipCCBusiness = abonadoGolixVoipCCBusiness;
     }
 
-    /**
-     * @return the clientesBIBusiness
-     */
-    public IClientesBIBusiness getClientesBIBusiness() {
-        return clientesBIBusiness;
-    }
-
-    /**
-     * @param clientesBIBusiness
-     *            the clientesBIBusiness to set
-     */
     public void setClientesBIBusiness(IClientesBIBusiness clientesBIBusiness) {
         this.clientesBIBusiness = clientesBIBusiness;
     }

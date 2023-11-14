@@ -292,30 +292,32 @@
            scope="prototype" init-method="init">
             <property name="dao" ref="tipoDireccionCCDAO" />
     </bean>
-    
-    <bean id="clienteCCBusiness" class="es.gossan.gosbilling.clientes.cc.business.ClienteCCBusiness" 
-             scope="prototype" init-method="init">
-            <property name="dao"                            ref="clienteCCDAO" />
-            <property name="direccionClienteCCBusiness"     ref="direccionClienteCCBusiness" />
-            <property name="clienteAtributoCCBusiness"      ref="clienteAtributoCCBusiness" />
-            <property name="ivStocksAtributosCCBusiness"    ref="ivStocksAtributosCCBusiness" />
-            <property name="logCCBusiness"                  ref="logCCBusiness" />
-            <property name="gosLuceneBusiness"              ref="gosLuceneBusiness" />
-            <property name="contextoValidacion"             ref="contextoValidacion" />
-            <property name="clientesBIBusiness"             ref="clientesBIBusiness" />
-            <property name="operacionesLogGEBusiness"       ref="operacionesLogGEBusiness" />
-            <property name="tipoCalleCCBusiness"            ref="tipoCalleCCBusiness" />
-            <property name="paramGSBusiness"                ref="paramGSBusiness" />
-            <property name="referenciasRemesaCOBusiness"    ref="referenciasRemesaCOBusiness" />
-            <property name="alarmasRABusiness"              ref="alarmasRABusiness" />
-            <property name="formaPagoCOBusiness"            ref="formaPagoCOBusiness" />
-            <property name="carteraCOBusiness"              ref="carteraCOBusiness" />
-            <property name="userIntranetBusiness"           ref="userIntranetBusiness" />
-            <property name="messageMQBusiness"              ref="messageMQBusiness" />
-            <property name="createAteneaFactory"            ref="createAteneaFactory" />
-            <property name="provisionStatus"                ref="provisionStatus" />
-    </bean>
-    
+
+	<bean id="clienteCCBusiness"
+	      class="es.gossan.gosbilling.clientes.cc.business.ClienteCCBusiness" 
+	      scope="prototype"
+	      init-method="init">
+	      
+		<property name="dao"							ref="clienteCCDAO" />
+		<property name="direccionClienteCCBusiness"		ref="direccionClienteCCBusiness" />
+		<property name="clienteAtributoCCBusiness"		ref="clienteAtributoCCBusiness" />
+		<property name="logCCBusiness"					ref="logCCBusiness" />
+		<property name="gosLuceneBusiness"				ref="gosLuceneBusiness" />
+		<property name="contextoValidacion"				ref="contextoValidacion" />
+		<property name="clientesBIBusiness"				ref="clientesBIBusiness" />
+		<property name="operacionesLogGEBusiness"		ref="operacionesLogGEBusiness" />
+		<property name="tipoCalleCCBusiness"			ref="tipoCalleCCBusiness" />
+		<property name="paramGSBusiness"				ref="paramGSBusiness" />
+		<property name="referenciasRemesaCOBusiness"	ref="referenciasRemesaCOBusiness" />
+		<property name="alarmasRABusiness"				ref="alarmasRABusiness" />
+		<property name="formaPagoCOBusiness"			ref="formaPagoCOBusiness" />
+		<property name="carteraCOBusiness"				ref="carteraCOBusiness" />
+		<property name="userIntranetBusiness"			ref="userIntranetBusiness" />
+		<property name="messageMQBusiness"				ref="messageMQBusiness" />
+		<property name="createAteneaFactory"			ref="createAteneaFactory" />
+		<property name="provisionStatus"				ref="provisionStatus" />
+	</bean>
+
     <bean id="clienteCheckDomainBusiness" class="es.gossan.gosbilling.clientes.cc.business.ClienteCheckDomainBusiness"
         scope="prototype">
         <property name="dao"                            ref="clienteCCDAO" />

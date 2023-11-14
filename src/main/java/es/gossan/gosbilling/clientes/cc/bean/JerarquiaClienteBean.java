@@ -59,7 +59,7 @@ public class JerarquiaClienteBean extends BasicBean {
         dto = null;
         int pos = 0; // nodo a precargar
 
-        cache = new HashMap<Long, ClienteCCDTO>();
+        cache = new HashMap<>();
         cliente = processRequest();
         if (cliente != null && cliente.getId() != null) {
             codCliente = cliente.getId();
@@ -81,14 +81,8 @@ public class JerarquiaClienteBean extends BasicBean {
                     // inicializar los datos del cliente a visualizar.
                     if (list.size() > 1) {
                         dto = clienteCCBusiness.findById(list.get(pos));
-                        ClienteAtributoCCDTO filtro = new ClienteAtributoCCDTO();
-                        filtro.setCliente(dto);
-                        dto.setAtributos(clienteAtributoCCBusiness.obtenerAtributosCliente(filtro));
                     } else {
                         dto = clienteCCBusiness.findById(list.get(0));
-                        ClienteAtributoCCDTO filtro = new ClienteAtributoCCDTO();
-                        filtro.setCliente(dto);
-                        dto.setAtributos(clienteAtributoCCBusiness.obtenerAtributosCliente(filtro));
                     }
                 }
 
@@ -125,7 +119,7 @@ public class JerarquiaClienteBean extends BasicBean {
 
     private void inicializarArbol(List<ClienteCCDTO> clientes) {
         // auxiliar para montar la jerarquía
-        Map<Long, TreeNode> map = new HashMap<Long, TreeNode>();
+        Map<Long, TreeNode> map = new HashMap<>();
         TreeNode nodo = null;
         TreeNode aux = null;
 
@@ -161,9 +155,6 @@ public class JerarquiaClienteBean extends BasicBean {
             } else {
                 try {
                     dto = clienteCCBusiness.findById(cliente);
-                    ClienteAtributoCCDTO filtro = new ClienteAtributoCCDTO();
-                    filtro.setCliente(dto);
-                    dto.setAtributos(clienteAtributoCCBusiness.obtenerAtributosCliente(filtro));
                     cache.put(dto.getId(), dto);
                 } catch (BusinessException e) {
                     dto = null;
@@ -198,107 +189,50 @@ public class JerarquiaClienteBean extends BasicBean {
         return StaticRed.SERVICIOS_CLIENTE + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "=" + codCliente;
     }
 
-    /**
-     * @return the clienteCCBusiness
-     */
-    public IClienteCCBusiness getClienteCCBusiness() {
-        return clienteCCBusiness;
-    }
-
-    /**
-     * @param clienteCCBusiness
-     *            the clienteCCBusiness to set
-     */
     public void setClienteCCBusiness(IClienteCCBusiness clienteCCBusiness) {
         this.clienteCCBusiness = clienteCCBusiness;
     }
 
-    /**
-     * @return the root
-     */
     public TreeNode getRoot() {
         return root;
     }
 
-    /**
-     * @param root
-     *            the root to set
-     */
     public void setRoot(TreeNode root) {
         this.root = root;
     }
 
-    /**
-     * @return the dto
-     */
     public ClienteCCDTO getDto() {
         return dto;
     }
 
-    /**
-     * @param dto
-     *            the dto to set
-     */
     public void setDto(ClienteCCDTO dto) {
         this.dto = dto;
     }
 
-    /**
-     * @return the fieldNameCalsificacion
-     */
     public String getFieldNameCalsificacion() {
         return fieldNameCalsificacion;
     }
 
-    /**
-     * @param fieldNameCalsificacion
-     *            the fieldNameCalsificacion to set
-     */
     public void setFieldNameCalsificacion(String fieldNameCalsificacion) {
         this.fieldNameCalsificacion = fieldNameCalsificacion;
     }
 
-    /**
-     * @return the atributosHistoricos
-     */
     public List<ClienteAtributoCCDTO> getAtributosHistoricos() {
         return atributosHistoricos;
     }
 
-    /**
-     * @param atributosHistoricos
-     *            the atributosHistoricos to set
-     */
     public void setAtributosHistoricos(List<ClienteAtributoCCDTO> atributosHistoricos) {
         this.atributosHistoricos = atributosHistoricos;
     }
 
-    /**
-     * @return the clienteAtributoCCBusiness
-     */
-    public IClienteAtributoCCBusiness getClienteAtributoCCBusiness() {
-        return clienteAtributoCCBusiness;
-    }
-
-    /**
-     * @param clienteAtributoCCBusiness
-     *            the clienteAtributoCCBusiness to set
-     */
     public void setClienteAtributoCCBusiness(IClienteAtributoCCBusiness clienteAtributoCCBusiness) {
         this.clienteAtributoCCBusiness = clienteAtributoCCBusiness;
     }
 
-    /**
-     * @return the fieldNameNDVencimiento
-     */
     public String getFieldNameNDVencimiento() {
         return fieldNameNDVencimiento;
     }
 
-    /**
-     * @param fieldNameNDVencimiento
-     *            the fieldNameNDVencimiento to set
-     */
     public void setFieldNameNDVencimiento(String fieldNameNDVencimiento) {
         this.fieldNameNDVencimiento = fieldNameNDVencimiento;
     }

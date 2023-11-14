@@ -271,11 +271,7 @@ public class EditarClienteBean extends BasicBean {
 
                 cargarSeries();
 
-                ClienteAtributoCCDTO filtro = new ClienteAtributoCCDTO();
-                filtro.setCliente(dto);
-                // Añadir los atributos asociados al cliente.
-                List<ClienteAtributoCCDTO> calist = clienteAtributoCCBusiness.obtenerAtributosCliente(filtro);
-                for (ClienteAtributoCCDTO ca : calist) {
+                for (ClienteAtributoCCDTO ca : dto.getAtributos()) {
                     addAtribute(ca);
                     clienteAtributos.put(ca.getAtributo().getId(), ca);
                 }
@@ -295,8 +291,8 @@ public class EditarClienteBean extends BasicBean {
             } else {
                 dto.setNumDiasvenc("1");
                 dto.setIndFacturable(1);
-                dto.setAtributos(new ArrayList<ClienteAtributoCCDTO>());
-                dto.setDirecciones(new ArrayList<DireccionClienteCCDTO>());
+                dto.setAtributos(new ArrayList<>());
+                dto.setDirecciones(new ArrayList<>());
                 dto.setFormapago(new FormaPagoCODTO());
                 dto.setCensado(true);
                 dto.setNumSerie(new NumSerieBIDTO());
@@ -346,13 +342,13 @@ public class EditarClienteBean extends BasicBean {
                                 switch (a.getIndTipoCampo()) {
                                     case 0:
                                     case 1:
-                                        clienteAtributo.setName(a.getDefecto());
+                                        clienteAtributo.setValue(a.getDefecto());
                                         break;
                                     case 2:
                                         if (StringUtils.equalsIgnoreCase(a.getDefecto(), "SYSDATE")) {
-                                            clienteAtributo.setName(sdf_DDMMYYYY.format(new Date()));
+                                            clienteAtributo.setValue(sdf_DDMMYYYY.format(new Date()));
                                         } else {
-                                            clienteAtributo.setName(a.getDefecto());
+                                            clienteAtributo.setValue(a.getDefecto());
                                         }
                                         break;
                                 }
@@ -847,6 +843,8 @@ public class EditarClienteBean extends BasicBean {
                                     case SAGE:
                                         tienePermiso = tienePermiso || GosPermisosEnum.tienePermiso(GosPermisosEnum.SAGE);
                                         break;
+                                    default:
+                                        // No hacemos nada
                                 }
                             }
 
@@ -1476,7 +1474,7 @@ public class EditarClienteBean extends BasicBean {
 
         if (dto.getAtributos() != null && !dto.getAtributos().isEmpty()) {
             for (ClienteAtributoCCDTO ca : dto.getAtributos()) {
-                if (ca.getAtributo().isBindObligatorio() && StringUtils.isBlank(ca.getName())) {
+                if (ca.getAtributo().isBindObligatorio() && StringUtils.isBlank(ca.getValue())) {
                     valido = false;
                     FacesContext.getCurrentInstance().addMessage(null,
                             new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
@@ -1670,15 +1668,17 @@ public class EditarClienteBean extends BasicBean {
                             switch (item.getIndTipoCampo()) {
                                 case 0:
                                 case 1:
-                                    clienteAtributos.setName(item.getDefecto());
+                                    clienteAtributos.setValue(item.getDefecto());
                                     break;
                                 case 2:
                                     if (StringUtils.equalsIgnoreCase(item.getDefecto(), "SYSDATE")) {
-                                        clienteAtributos.setName(sdf_DDMMYYYY.format(new Date()));
+                                        clienteAtributos.setValue(sdf_DDMMYYYY.format(new Date()));
                                     } else {
-                                        clienteAtributos.setName(item.getDefecto());
+                                        clienteAtributos.setValue(item.getDefecto());
                                     }
                                     break;
+                                default:
+                                    // No hacemos nada
                             }
                         }
 
@@ -1827,593 +1827,256 @@ public class EditarClienteBean extends BasicBean {
         }
     }
 
-    /**
-     * @return the tipoDireccionCCBusiness
-     */
-    public ITipoDireccionCCBusiness getTipoDireccionCCBusiness() {
-        return tipoDireccionCCBusiness;
-    }
-
-    /**
-     * @param tipoDireccionCCBusiness
-     *            the tipoDireccionCCBusiness to set
-     */
     public void setTipoDireccionCCBusiness(ITipoDireccionCCBusiness tipoDireccionCCBusiness) {
         this.tipoDireccionCCBusiness = tipoDireccionCCBusiness;
     }
 
-    /**
-     * @return the catClienteBusiness
-     */
-    public ICATClienteBusiness getCatClienteBusiness() {
-        return catClienteBusiness;
-    }
-
-    /**
-     * @param catClienteBusiness
-     *            the catClienteBusiness to set
-     */
     public void setCatClienteBusiness(ICATClienteBusiness catClienteBusiness) {
         this.catClienteBusiness = catClienteBusiness;
     }
 
-    /**
-     * @return the formaPagoCOBusiness
-     */
-    public IFormaPagoCOBusiness getFormaPagoCOBusiness() {
-        return formaPagoCOBusiness;
-    }
-
-    /**
-     * @param formaPagoCOBusiness
-     *            the formaPagoCOBusiness to set
-     */
     public void setFormaPagoCOBusiness(IFormaPagoCOBusiness formaPagoCOBusiness) {
         this.formaPagoCOBusiness = formaPagoCOBusiness;
     }
 
-    /**
-     * @return the catImpositivaBIBusiness
-     */
-    public ICatImpositivaBIBusiness getCatImpositivaBIBusiness() {
-        return catImpositivaBIBusiness;
-    }
-
-    /**
-     * @param catImpositivaBIBusiness
-     *            the catImpositivaBIBusiness to set
-     */
     public void setCatImpositivaBIBusiness(ICatImpositivaBIBusiness catImpositivaBIBusiness) {
         this.catImpositivaBIBusiness = catImpositivaBIBusiness;
     }
 
-    /**
-     * @return the ciclosBIBusiness
-     */
-    public ICiclosBIBusiness getCiclosBIBusiness() {
-        return ciclosBIBusiness;
-    }
-
-    /**
-     * @param ciclosBIBusiness
-     *            the ciclosBIBusiness to set
-     */
     public void setCiclosBIBusiness(ICiclosBIBusiness ciclosBIBusiness) {
         this.ciclosBIBusiness = ciclosBIBusiness;
     }
 
-    /**
-     * @return the grpImpresionBusiness
-     */
-    public IGRPImpresionBusiness getGrpImpresionBusiness() {
-        return grpImpresionBusiness;
-    }
-
-    /**
-     * @param grpImpresionBusiness
-     *            the grpImpresionBusiness to set
-     */
     public void setGrpImpresionBusiness(IGRPImpresionBusiness grpImpresionBusiness) {
         this.grpImpresionBusiness = grpImpresionBusiness;
     }
 
-    /**
-     * @return the catCliente
-     */
     public List<SelectItem> getCatCliente() {
         return catCliente;
     }
 
-    /**
-     * @param catCliente
-     *            the catCliente to set
-     */
     public void setCatCliente(List<SelectItem> catCliente) {
         this.catCliente = catCliente;
     }
 
-    /**
-     * @return the formaPago
-     */
     public List<SelectItem> getFormaPago() {
         return formaPago;
     }
 
-    /**
-     * @param formaPago
-     *            the formaPago to set
-     */
     public void setFormaPago(List<SelectItem> formaPago) {
         this.formaPago = formaPago;
     }
 
-    /**
-     * @return the catImpositiva
-     */
     public List<SelectItem> getCatImpositiva() {
         return catImpositiva;
     }
 
-    /**
-     * @param catImpositiva
-     *            the catImpositiva to set
-     */
     public void setCatImpositiva(List<SelectItem> catImpositiva) {
         this.catImpositiva = catImpositiva;
     }
 
-    /**
-     * @return the ciclos
-     */
     public List<SelectItem> getCiclos() {
         return ciclos;
     }
 
-    /**
-     * @param ciclos
-     *            the ciclos to set
-     */
     public void setCiclos(List<SelectItem> ciclos) {
         this.ciclos = ciclos;
     }
 
-    /**
-     * @return the grupoImpresion
-     */
     public List<SelectItem> getGrupoImpresion() {
         return grupoImpresion;
     }
 
-    /**
-     * @param grupoImpresion
-     *            the grupoImpresion to set
-     */
     public void setGrupoImpresion(List<SelectItem> grupoImpresion) {
         this.grupoImpresion = grupoImpresion;
     }
 
-    /**
-     * @return the clienteCCBusiness
-     */
-    public IClienteCCBusiness getClienteCCBusiness() {
-        return clienteCCBusiness;
-    }
-
-    /**
-     * @param clienteCCBusiness
-     *            the clienteCCBusiness to set
-     */
     public void setClienteCCBusiness(IClienteCCBusiness clienteCCBusiness) {
         this.clienteCCBusiness = clienteCCBusiness;
     }
 
-    /**
-     * @return the tipoIdentificadorCCBusiness
-     */
-    public ITipoIdentificadorCCBusiness getTipoIdentificadorCCBusiness() {
-        return tipoIdentificadorCCBusiness;
-    }
-
-    /**
-     * @param tipoIdentificadorCCBusiness
-     *            the tipoIdentificadorCCBusiness to set
-     */
     public void setTipoIdentificadorCCBusiness(ITipoIdentificadorCCBusiness tipoIdentificadorCCBusiness) {
         this.tipoIdentificadorCCBusiness = tipoIdentificadorCCBusiness;
     }
 
-    /**
-     * @return the dto
-     */
     public ClienteCCDTO getDto() {
         return dto;
     }
 
-    /**
-     * @param dto
-     *            the dto to set
-     */
     public void setDto(ClienteCCDTO dto) {
         this.dto = dto;
     }
 
-    /**
-     * @return the tipoIdentificador
-     */
     public List<SelectItem> getTipoIdentificador() {
         return tipoIdentificador;
     }
 
-    /**
-     * @param tipoIdentificador
-     *            the tipoIdentificador to set
-     */
     public void setTipoIdentificador(List<SelectItem> tipoIdentificador) {
         this.tipoIdentificador = tipoIdentificador;
     }
 
-    /**
-     * @return the managerDireccionCC
-     */
     public ManagerDireccionCCBean getManagerDireccionCC() {
         return managerDireccionCC;
     }
 
-    /**
-     * @param managerDireccionCC
-     *            the managerDireccionCC to set
-     */
     public void setManagerDireccionCC(ManagerDireccionCCBean managerDireccionCC) {
         this.managerDireccionCC = managerDireccionCC;
     }
 
-    /**
-     * @return the tipoImpresionGEBusiness
-     */
-    public ITipoImpresionGEBusiness getTipoImpresionGEBusiness() {
-        return tipoImpresionGEBusiness;
-    }
-
-    /**
-     * @param tipoImpresionGEBusiness
-     *            the tipoImpresionGEBusiness to set
-     */
     public void setTipoImpresionGEBusiness(ITipoImpresionGEBusiness tipoImpresionGEBusiness) {
         this.tipoImpresionGEBusiness = tipoImpresionGEBusiness;
     }
 
-    /**
-     * @return the agrupacionesMKBusiness
-     */
-    public IAgrupacionesMKBusiness getAgrupacionesMKBusiness() {
-        return agrupacionesMKBusiness;
-    }
-
-    /**
-     * @param agrupacionesMKBusiness
-     *            the agrupacionesMKBusiness to set
-     */
     public void setAgrupacionesMKBusiness(IAgrupacionesMKBusiness agrupacionesMKBusiness) {
         this.agrupacionesMKBusiness = agrupacionesMKBusiness;
     }
 
-    /**
-     * @return the fieldNameCalsificacion
-     */
     public String getFieldNameCalsificacion() {
         return fieldNameCalsificacion;
     }
 
-    /**
-     * @param fieldNameCalsificacion
-     *            the fieldNameCalsificacion to set
-     */
     public void setFieldNameCalsificacion(String fieldNameCalsificacion) {
         this.fieldNameCalsificacion = fieldNameCalsificacion;
     }
 
-    /**
-     * @return the tipoImpresion
-     */
     public List<SelectItem> getTipoImpresion() {
         return tipoImpresion;
     }
 
-    /**
-     * @param tipoImpresion
-     *            the tipoImpresion to set
-     */
     public void setTipoImpresion(List<SelectItem> tipoImpresion) {
         this.tipoImpresion = tipoImpresion;
     }
 
-    /**
-     * @return the agrupaciones
-     */
     public List<SelectItem> getAgrupaciones() {
         return agrupaciones;
     }
 
-    /**
-     * @param agrupaciones
-     *            the agrupaciones to set
-     */
     public void setAgrupaciones(List<SelectItem> agrupaciones) {
         this.agrupaciones = agrupaciones;
     }
 
-    /**
-     * @return the clienteAtributoCCBusiness
-     */
-    public IClienteAtributoCCBusiness getClienteAtributoCCBusiness() {
-        return clienteAtributoCCBusiness;
-    }
-
-    /**
-     * @param clienteAtributoCCBusiness
-     *            the clienteAtributoCCBusiness to set
-     */
     public void setClienteAtributoCCBusiness(IClienteAtributoCCBusiness clienteAtributoCCBusiness) {
         this.clienteAtributoCCBusiness = clienteAtributoCCBusiness;
     }
 
-    /**
-     * @return the atributosCCBusiness
-     */
-    public IAtributosBusiness getAtributosCCBusiness() {
-        return atributosCCBusiness;
-    }
-
-    /**
-     * @param atributosCCBusiness
-     *            the atributosCCBusiness to set
-     */
     public void setAtributosCCBusiness(IAtributosBusiness atributosCCBusiness) {
         this.atributosCCBusiness = atributosCCBusiness;
     }
 
-    /**
-     * @return the visibleAtributos
-     */
     public boolean isVisibleAtributos() {
         return visibleAtributos;
     }
 
-    /**
-     * @param visibleAtributos
-     *            the visibleAtributos to set
-     */
     public void setVisibleAtributos(boolean visibleAtributos) {
         this.visibleAtributos = visibleAtributos;
     }
 
-    /**
-     * @return the listAtrib
-     */
     public List<AtributosDTO> getListAtrib() {
         return listAtrib;
     }
 
-    /**
-     * @param listAtrib
-     *            the listAtrib to set
-     */
     public void setListAtrib(List<AtributosDTO> listAtrib) {
         this.listAtrib = listAtrib;
     }
 
-    /**
-     * @return the selectedAtrib
-     */
     public AtributosDTO[] getSelectedAtrib() {
         return selectedAtrib;
     }
 
-    /**
-     * @param selectedAtrib
-     *            the selectedAtrib to set
-     */
     public void setSelectedAtrib(AtributosDTO[] selectedAtrib) {
         this.selectedAtrib = selectedAtrib;
     }
 
-    /**
-     * @return the padre
-     */
     public ClienteCCDTO getPadre() {
         return padre;
     }
 
-    /**
-     * @param padre
-     *            the padre to set
-     */
     public void setPadre(ClienteCCDTO padre) {
         this.padre = padre;
     }
 
-    /**
-     * @return the alta
-     */
     public boolean isAlta() {
         return alta;
     }
 
-    /**
-     * @param alta
-     *            the alta to set
-     */
     public void setAlta(boolean alta) {
         this.alta = alta;
     }
 
-    /**
-     * @return the filteredAtribValue
-     */
     public List<AtributosDTO> getFilteredAtribValue() {
         return filteredAtribValue;
     }
 
-    /**
-     * @param filteredAtribValue
-     *            the filteredAtribValue to set
-     */
     public void setFilteredAtribValue(List<AtributosDTO> filteredAtribValue) {
         this.filteredAtribValue = filteredAtribValue;
     }
 
-    /**
-     * @return the codCuenta
-     */
     public boolean isCodCuenta() {
         return codCuenta;
     }
 
-    /**
-     * @param codCuenta
-     *            the codCuenta to set
-     */
     public void setCodCuenta(boolean codCuenta) {
         this.codCuenta = codCuenta;
     }
 
-    /**
-     * @return the atributosHistoricos
-     */
     public List<ClienteAtributoCCDTO> getAtributosHistoricos() {
         return atributosHistoricos;
     }
 
-    /**
-     * @param atributosHistoricos
-     *            the atributosHistoricos to set
-     */
     public void setAtributosHistoricos(List<ClienteAtributoCCDTO> atributosHistoricos) {
         this.atributosHistoricos = atributosHistoricos;
     }
 
-    /**
-     * @return the messageValidarCodCliente
-     */
     public String getMessageValidarCodCliente() {
         return messageValidarCodCliente;
     }
 
-    /**
-     * @param messageValidarCodCliente
-     *            the messageValidarCodCliente to set
-     */
     public void setMessageValidarCodCliente(String messageValidarCodCliente) {
         this.messageValidarCodCliente = messageValidarCodCliente;
     }
 
-    /**
-     * @return the clienteBloqueoCCBusiness
-     */
-    public IClienteBloqueoCCBusiness getClienteBloqueoCCBusiness() {
-        return clienteBloqueoCCBusiness;
-    }
-
-    /**
-     * @param clienteBloqueoCCBusiness
-     *            the clienteBloqueoCCBusiness to set
-     */
     public void setClienteBloqueoCCBusiness(IClienteBloqueoCCBusiness clienteBloqueoCCBusiness) {
         this.clienteBloqueoCCBusiness = clienteBloqueoCCBusiness;
     }
 
-    /**
-     * @return the activeTab
-     */
     public String getActiveTab() {
         return activeTab;
     }
 
-    /**
-     * @param activeTab
-     *            the activeTab to set
-     */
     public void setActiveTab(String activeTab) {
         this.activeTab = activeTab;
     }
 
-    /**
-     * @return the aviso
-     */
     public String getAviso() {
         return aviso;
     }
 
-    /**
-     * @param aviso
-     *            the aviso to set
-     */
     public void setAviso(String aviso) {
         this.aviso = aviso;
     }
 
-    /**
-     * @return the direccionClienteCCBusiness
-     */
-    public IDireccionClienteCCBusiness getDireccionClienteCCBusiness() {
-        return direccionClienteCCBusiness;
-    }
-
-    /**
-     * @param direccionClienteCCBusiness
-     *            the direccionClienteCCBusiness to set
-     */
     public void setDireccionClienteCCBusiness(IDireccionClienteCCBusiness direccionClienteCCBusiness) {
         this.direccionClienteCCBusiness = direccionClienteCCBusiness;
     }
 
-    /**
-     * @return the fieldNameNDVencimiento
-     */
     public String getFieldNameNDVencimiento() {
         return fieldNameNDVencimiento;
     }
 
-    /**
-     * @param fieldNameNDVencimiento
-     *            the fieldNameNDVencimiento to set
-     */
     public void setFieldNameNDVencimiento(String fieldNameNDVencimiento) {
         this.fieldNameNDVencimiento = fieldNameNDVencimiento;
     }
 
-    /**
-     * @return the paramGSBusiness
-     */
-    public IParamGSBusiness getParamGSBusiness() {
-        return paramGSBusiness;
-    }
-
-    /**
-     * @param paramGSBusiness
-     *            the paramGSBusiness to set
-     */
     public void setParamGSBusiness(IParamGSBusiness paramGSBusiness) {
         this.paramGSBusiness = paramGSBusiness;
     }
 
-    /**
-     * @return the validarTelefono
-     */
     public final boolean isValidarTelefono() {
         return validarTelefono;
     }
 
-    /**
-     * @param validarTelefono
-     *            the validarTelefono to set
-     */
     public final void setValidarTelefono(boolean validarTelefono) {
         this.validarTelefono = validarTelefono;
-    }
-
-    public final IBlackListCLBusiness getBlackListCLBusiness() {
-        return blackListCLBusiness;
     }
 
     public final void setBlackListCLBusiness(IBlackListCLBusiness blackListCLBusiness) {
@@ -2508,10 +2171,6 @@ public class EditarClienteBean extends BasicBean {
         this.repeatTxtPasswordWebVisible = repeatTxtPasswordWebVisible;
     }
 
-    public ISistemasProvisionPRBusiness getSistemasProvisionPRBusiness() {
-        return sistemasProvisionPRBusiness;
-    }
-
     public void setSistemasProvisionPRBusiness(ISistemasProvisionPRBusiness sistemasProvisionPRBusiness) {
         this.sistemasProvisionPRBusiness = sistemasProvisionPRBusiness;
     }
@@ -2556,10 +2215,6 @@ public class EditarClienteBean extends BasicBean {
         this.zonaDefault = zonaDefault;
     }
 
-    public IPaisGEBusiness getPaisGEBusiness() {
-        return paisGEBusiness;
-    }
-
     public void setPaisGEBusiness(IPaisGEBusiness paisGEBusiness) {
         this.paisGEBusiness = paisGEBusiness;
     }
@@ -2586,10 +2241,6 @@ public class EditarClienteBean extends BasicBean {
 
     public void setDominios(List<DomainDTO> dominios) {
         this.dominios = dominios;
-    }
-
-    public INumSerieBIBusiness getNumSerieBIBusiness() {
-        return numSerieBIBusiness;
     }
 
     public void setNumSerieBIBusiness(INumSerieBIBusiness numSerieBIBusiness) {

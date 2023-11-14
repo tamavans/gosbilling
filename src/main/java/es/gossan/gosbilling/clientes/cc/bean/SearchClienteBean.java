@@ -497,11 +497,6 @@ public class SearchClienteBean extends BasicBean {
                 filterInterno.setLimiteResultados(65000l);
                 elist = clienteCCBusiness.find(filterInterno);
 
-                /*
-                 * (SELECT rtrim(xmlagg(xmlelement(ciudades, A.TXT_ATRIBUTO || ': ' || CA.TXT_VALOR ||', ')).extract('//text()'), ', ') as atributos
-                 * FROM CC_CLIENTE_ATRIBUTO CA INNER JOIN CC_ATRIBUTOS A ON (CA.COD_ATRIBUTO = A.COD_ATRIBUTO) WHERE COD_CLIENTE =c.cod_cliente) as
-                 * atributos
-                 */
                 if (elist != null && !elist.isEmpty()) {
                     RequestBuscadorCliente req = new RequestBuscadorCliente();
                     req.setTipo(TipoParser.BUSCADOR_CLIENTES);
@@ -737,242 +732,114 @@ public class SearchClienteBean extends BasicBean {
         return actionCallCenter;
     }
 
-    /**
-     * @return the selected
-     */
     public ClienteBuscadorCCDTO getSelected() {
         return selected;
     }
 
-    /**
-     * @param selected
-     *            the selected to set
-     */
     public void setSelected(ClienteBuscadorCCDTO selected) {
         this.selected = selected;
     }
 
-    /**
-     * @return the filterInterno
-     */
     public ClienteCCDTO getFilterInterno() {
         return filterInterno;
     }
 
-    /**
-     * @param filterInterno
-     *            the filterInterno to set
-     */
     public void setFilterInterno(ClienteCCDTO filterInterno) {
         this.filterInterno = filterInterno;
     }
 
-    /**
-     * @return the mostrarEnvioMail
-     */
     public boolean isMostrarEnvioMail() {
         return mostrarEnvioMail;
     }
 
-    /**
-     * @param mostrarEnvioMail
-     *            the mostrarEnvioMail to set
-     */
     public void setMostrarEnvioMail(boolean mostrarEnvioMail) {
         this.mostrarEnvioMail = mostrarEnvioMail;
     }
 
-    /**
-     * @return the subjectMail
-     */
     public String getSubjectMail() {
         return subjectMail;
     }
 
-    /**
-     * @param subjectMail
-     *            the subjectMail to set
-     */
     public void setSubjectMail(String subjectMail) {
         this.subjectMail = subjectMail;
     }
 
-    /**
-     * @return the bodyMail
-     */
     public String getBodyMail() {
         return bodyMail;
     }
 
-    /**
-     * @param bodyMail
-     *            the bodyMail to set
-     */
     public void setBodyMail(String bodyMail) {
         this.bodyMail = bodyMail;
     }
 
-    /**
-     * @return the mailNotificacion
-     */
     public String getMailNotificacion() {
         return mailNotificacion;
     }
 
-    /**
-     * @param mailNotificacion
-     *            the mailNotificacion to set
-     */
     public void setMailNotificacion(String mailNotificacion) {
         this.mailNotificacion = mailNotificacion;
     }
 
-    /**
-     * @return the list
-     */
     public List<ClienteBuscadorCCDTO> getList() {
         return list;
     }
 
-    /**
-     * @param list
-     *            the list to set
-     */
     public void setList(List<ClienteBuscadorCCDTO> list) {
         this.list = list;
     }
 
-    /**
-     * @return the filter
-     */
     public ClienteCCDTO getFilter() {
         return filter;
     }
 
-    /**
-     * @param filter
-     *            the filter to set
-     */
     public void setFilter(ClienteCCDTO filter) {
         this.filter = filter;
     }
 
-    /**
-     * @return the clienteCCBusiness
-     */
-    public IClienteCCBusiness getClienteCCBusiness() {
-        return clienteCCBusiness;
-    }
-
-    /**
-     * @param clienteCCBusiness
-     *            the clienteCCBusiness to set
-     */
     public void setClienteCCBusiness(IClienteCCBusiness clienteCCBusiness) {
         this.clienteCCBusiness = clienteCCBusiness;
     }
 
-    /**
-     * @return the catClienteBusiness
-     */
-    public ICATClienteBusiness getCatClienteBusiness() {
-        return catClienteBusiness;
-    }
-
-    /**
-     * @param catClienteBusiness
-     *            the catClienteBusiness to set
-     */
     public void setCatClienteBusiness(ICATClienteBusiness catClienteBusiness) {
         this.catClienteBusiness = catClienteBusiness;
     }
 
-    /**
-     * @return the ciclosBIBusiness
-     */
-    public ICiclosBIBusiness getCiclosBIBusiness() {
-        return ciclosBIBusiness;
-    }
-
-    /**
-     * @param ciclosBIBusiness
-     *            the ciclosBIBusiness to set
-     */
     public void setCiclosBIBusiness(ICiclosBIBusiness ciclosBIBusiness) {
         this.ciclosBIBusiness = ciclosBIBusiness;
     }
 
-    /**
-     * @return the provinciaGEBusiness
-     */
-    public IProvinciaGEBusiness getProvinciaGEBusiness() {
-        return provinciaGEBusiness;
-    }
-
-    /**
-     * @param provinciaGEBusiness
-     *            the provinciaGEBusiness to set
-     */
     public void setProvinciaGEBusiness(IProvinciaGEBusiness provinciaGEBusiness) {
         this.provinciaGEBusiness = provinciaGEBusiness;
     }
 
-    /**
-     * @return the categorias
-     */
     public List<SelectItem> getCategorias() {
         return categorias;
     }
 
-    /**
-     * @param categorias
-     *            the categorias to set
-     */
     public void setCategorias(List<SelectItem> categorias) {
         this.categorias = categorias;
     }
 
-    /**
-     * @return the ciclos
-     */
     public List<SelectItem> getCiclos() {
         return ciclos;
     }
 
-    /**
-     * @param ciclos
-     *            the ciclos to set
-     */
     public void setCiclos(List<SelectItem> ciclos) {
         this.ciclos = ciclos;
     }
 
-    /**
-     * @return the provincias
-     */
     public List<SelectItem> getProvincias() {
         return provincias;
     }
 
-    /**
-     * @param provincias
-     *            the provincias to set
-     */
     public void setProvincias(List<SelectItem> provincias) {
         this.provincias = provincias;
     }
 
-    /**
-     * @return the ffechas
-     */
     public int getFfechas() {
         return ffechas;
     }
 
-    /**
-     * @param ffechas
-     *            the ffechas to set
-     */
     public void setFfechas(int ffechas) {
         this.ffechas = ffechas;
 
@@ -990,302 +857,134 @@ public class SearchClienteBean extends BasicBean {
         }
     }
 
-    /**
-     * @return the formaPagoCOBusiness
-     */
-    public IFormaPagoCOBusiness getFormaPagoCOBusiness() {
-        return formaPagoCOBusiness;
-    }
-
-    /**
-     * @param formaPagoCOBusiness
-     *            the formaPagoCOBusiness to set
-     */
     public void setFormaPagoCOBusiness(IFormaPagoCOBusiness formaPagoCOBusiness) {
         this.formaPagoCOBusiness = formaPagoCOBusiness;
     }
 
-    /**
-     * @return the formasPago
-     */
     public List<SelectItem> getFormasPago() {
         return formasPago;
     }
 
-    /**
-     * @param formasPago
-     *            the formasPago to set
-     */
     public void setFormasPago(List<SelectItem> formasPago) {
         this.formasPago = formasPago;
     }
 
-    /**
-     * @return the columns
-     */
     public List<ColumnModel> getColumns() {
         return columns;
     }
 
-    /**
-     * @param columns
-     *            the columns to set
-     */
     public void setColumns(List<ColumnModel> columns) {
         this.columns = columns;
     }
 
-    /**
-     * @return the size
-     */
     public int getSize() {
         return size;
     }
 
-    /**
-     * @param size
-     *            the size to set
-     */
     public void setSize(int size) {
         this.size = size;
     }
 
-    /**
-     * @return the checkBoxPopup
-     */
     public CheckBoxPopup getCheckBoxPopup() {
         return checkBoxPopup;
     }
 
-    /**
-     * @param checkBoxPopup
-     *            the checkBoxPopup to set
-     */
     public void setCheckBoxPopup(CheckBoxPopup checkBoxPopup) {
         this.checkBoxPopup = checkBoxPopup;
     }
 
-    /**
-     * @return the file
-     */
     public StreamedContent getFile() {
         return file;
     }
 
-    /**
-     * @param file
-     *            the file to set
-     */
     public void setFile(StreamedContent file) {
         this.file = file;
     }
 
-    /**
-     * @return the excelFacade
-     */
     public IExcelFacade getExcelFacade() {
         return excelFacade;
     }
 
-    /**
-     * @param excelFacade
-     *            the excelFacade to set
-     */
     public void setExcelFacade(IExcelFacade excelFacade) {
         this.excelFacade = excelFacade;
     }
 
-    /**
-     * @return the localidadGEBusiness
-     */
-    public ILocalidadGEBusiness getLocalidadGEBusiness() {
-        return localidadGEBusiness;
-    }
-
-    /**
-     * @param localidadGEBusiness
-     *            the localidadGEBusiness to set
-     */
     public void setLocalidadGEBusiness(ILocalidadGEBusiness localidadGEBusiness) {
         this.localidadGEBusiness = localidadGEBusiness;
     }
 
-    /**
-     * @return the localidad
-     */
     public BasicDTO getLocalidad() {
         return localidad;
     }
 
-    /**
-     * @param localidad
-     *            the localidad to set
-     */
     public void setLocalidad(BasicDTO localidad) {
         this.localidad = localidad;
     }
 
-    /**
-     * @return the grpImpresionBusiness
-     */
-    public IGRPImpresionBusiness getGrpImpresionBusiness() {
-        return grpImpresionBusiness;
-    }
-
-    /**
-     * @param grpImpresionBusiness
-     *            the grpImpresionBusiness to set
-     */
     public void setGrpImpresionBusiness(IGRPImpresionBusiness grpImpresionBusiness) {
         this.grpImpresionBusiness = grpImpresionBusiness;
     }
 
-    /**
-     * @return the grpImpresion
-     */
     public List<SelectItem> getGrpImpresion() {
         return grpImpresion;
     }
 
-    /**
-     * @param grpImpresion
-     *            the grpImpresion to set
-     */
     public void setGrpImpresion(List<SelectItem> grpImpresion) {
         this.grpImpresion = grpImpresion;
     }
 
-    /**
-     * @return the grpFieldImpresion
-     */
     public String getGrpFieldImpresion() {
         return grpFieldImpresion;
     }
 
-    /**
-     * @param grpFieldImpresion
-     *            the grpFieldImpresion to set
-     */
     public void setGrpFieldImpresion(String grpFieldImpresion) {
         this.grpFieldImpresion = grpFieldImpresion;
     }
 
-    /**
-     * @return the atributos
-     */
     public List<SelectItem> getAtributos() {
         return atributos;
     }
 
-    /**
-     * @param atributos
-     *            the atributos to set
-     */
     public void setAtributos(List<SelectItem> atributos) {
         this.atributos = atributos;
     }
 
-    /**
-     * @return the atributosCCBusiness
-     */
-    public IAtributosBusiness getAtributosCCBusiness() {
-        return atributosCCBusiness;
-    }
-
-    /**
-     * @param atributosCCBusiness
-     *            the atributosCCBusiness to set
-     */
     public void setAtributosCCBusiness(IAtributosBusiness atributosCCBusiness) {
         this.atributosCCBusiness = atributosCCBusiness;
     }
 
-    /**
-     * @return the fieldNameNDVencimiento
-     */
     public String getFieldNameNDVencimiento() {
         return fieldNameNDVencimiento;
     }
 
-    /**
-     * @param fieldNameNDVencimiento
-     *            the fieldNameNDVencimiento to set
-     */
     public void setFieldNameNDVencimiento(String fieldNameNDVencimiento) {
         this.fieldNameNDVencimiento = fieldNameNDVencimiento;
     }
 
-    /**
-     * @return the paramGSBusiness
-     */
-    public final IParamGSBusiness getParamGSBusiness() {
-        return paramGSBusiness;
-    }
-
-    /**
-     * @param paramGSBusiness
-     *            the paramGSBusiness to set
-     */
     public final void setParamGSBusiness(IParamGSBusiness paramGSBusiness) {
         this.paramGSBusiness = paramGSBusiness;
     }
 
-    /**
-     * @return the limiteResultados
-     */
     public final long getLimiteResultados() {
         return limiteResultados;
     }
 
-    /**
-     * @param limiteResultados
-     *            the limiteResultados to set
-     */
     public final void setLimiteResultados(long limiteResultados) {
         this.limiteResultados = limiteResultados;
     }
 
-    /**
-     * @return the clienteAtributoCCBusiness
-     */
-    public final IClienteAtributoCCBusiness getClienteAtributoCCBusiness() {
-        return clienteAtributoCCBusiness;
-    }
-
-    /**
-     * @param clienteAtributoCCBusiness
-     *            the clienteAtributoCCBusiness to set
-     */
     public final void setClienteAtributoCCBusiness(IClienteAtributoCCBusiness clienteAtributoCCBusiness) {
         this.clienteAtributoCCBusiness = clienteAtributoCCBusiness;
     }
 
-    /**
-     * @return the callCenter
-     */
     public final boolean isCallCenter() {
         return callCenter;
     }
 
-    /**
-     * @param callCenter
-     *            the callCenter to set
-     */
     public final void setCallCenter(boolean callCenter) {
         this.callCenter = callCenter;
     }
 
-    /**
-     * @return the blackListCLBusiness
-     */
-    public final IBlackListCLBusiness getBlackListCLBusiness() {
-        return blackListCLBusiness;
-    }
-
-    /**
-     * @param blackListCLBusiness
-     *            the blackListCLBusiness to set
-     */
     public final void setBlackListCLBusiness(IBlackListCLBusiness blackListCLBusiness) {
         this.blackListCLBusiness = blackListCLBusiness;
     }
@@ -1314,10 +1013,6 @@ public class SearchClienteBean extends BasicBean {
         this.tipoImpresion = tipoImpresion;
     }
 
-    public ITipoImpresionGEBusiness getTipoImpresionGEBusiness() {
-        return tipoImpresionGEBusiness;
-    }
-
     public void setTipoImpresionGEBusiness(ITipoImpresionGEBusiness tipoImpresionGEBusiness) {
         this.tipoImpresionGEBusiness = tipoImpresionGEBusiness;
     }
@@ -1328,10 +1023,6 @@ public class SearchClienteBean extends BasicBean {
 
     public void setMailNotificacionSms(String mailNotificacionSms) {
         this.mailNotificacionSms = mailNotificacionSms;
-    }
-
-    public ILogCCBusiness getLogCCBusiness() {
-        return logCCBusiness;
     }
 
     public void setLogCCBusiness(ILogCCBusiness logCCBusiness) {

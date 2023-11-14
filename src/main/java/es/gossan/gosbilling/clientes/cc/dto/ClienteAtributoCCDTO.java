@@ -5,27 +5,19 @@ import java.util.Date;
 
 import org.apache.commons.lang3.StringUtils;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import es.gossan.core.dto.BasicDTO;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.gosbilling.param.cc.dto.AtributosDTO;
 
 public class ClienteAtributoCCDTO extends BasicDTO {
 
-    /**
-     * serial uid
-     */
     private static final long serialVersionUID = 6324680070355126599L;
 
-    // COD_CLIENTE
     private ClienteCCDTO cliente;
-    // COD_ATRIBUTO
     private AtributosDTO atributo;
-
-    // COD_SEC --> id;
-    // TXT_VALOR --> name;
-    // FEC_VALOR
     private Date fecValor;
-    // FEC_SISTEMA
     private Date fecSistema;
     private String username;
     private SimpleDateFormat sdf = null;
@@ -59,7 +51,7 @@ public class ClienteAtributoCCDTO extends BasicDTO {
         atributo = new AtributosDTO();
         atributo.setId(idAtributo);
         this.setId(codSec);
-        this.setName(value);
+        this.setValue(value);
         this.fecSistema = fsys;
         this.fecValor = fecValor;
 
@@ -76,13 +68,13 @@ public class ClienteAtributoCCDTO extends BasicDTO {
     }
 
     public Date getNameDate() {
-        if (StringUtils.isBlank(getName())) {
+        if (StringUtils.isBlank(getValue())) {
             return null;
         } else {
             try {
                 if (sdf == null)
                     sdf = new SimpleDateFormat(UtilsEnum.instance.DATE_FORMAT);
-                return sdf.parse(getName());
+                return sdf.parse(getValue());
             } catch (Exception ex) {
                 return null;
             }
@@ -91,93 +83,50 @@ public class ClienteAtributoCCDTO extends BasicDTO {
 
     public void setNameDate(Date nameDate) {
         if (nameDate == null) {
-            setName("");
+            setValue("");
         } else {
             if (sdf == null)
                 sdf = new SimpleDateFormat(UtilsEnum.instance.DATE_FORMAT);
-            this.setName(sdf.format(nameDate));
+            this.setValue(sdf.format(nameDate));
         }
     }
 
-    public String getValue() {
-        return this.getName();
-    }
-
-    public void setValue(String value) {
-        setName(value);
-    }
-
-    /**
-     * @return the cliente
-     */
     public ClienteCCDTO getCliente() {
         return cliente;
     }
 
-    /**
-     * @param cliente
-     *            the cliente to set
-     */
     public void setCliente(ClienteCCDTO cliente) {
         this.cliente = cliente;
     }
 
-    /**
-     * @return the atributo
-     */
     public AtributosDTO getAtributo() {
         return atributo;
     }
 
-    /**
-     * @param atributo
-     *            the atributo to set
-     */
     public void setAtributo(AtributosDTO atributo) {
         this.atributo = atributo;
     }
 
-    /**
-     * @return the fecValor
-     */
     public Date getFecValor() {
         return fecValor;
     }
 
-    /**
-     * @param fecValor
-     *            the fecValor to set
-     */
     public void setFecValor(Date fecValor) {
         this.fecValor = fecValor;
     }
 
-    /**
-     * @return the fecSistema
-     */
     public Date getFecSistema() {
         return fecSistema;
     }
 
-    /**
-     * @param fecSistema
-     *            the fecSistema to set
-     */
     public void setFecSistema(Date fecSistema) {
         this.fecSistema = fecSistema;
     }
 
-    /**
-     * @return the username
-     */
     public final String getUsername() {
         return username;
     }
 
-    /**
-     * @param username
-     *            the username to set
-     */
     public final void setUsername(String username) {
         this.username = username;
     }
@@ -196,6 +145,32 @@ public class ClienteAtributoCCDTO extends BasicDTO {
 
     public void setStyleValue(String styleValue) {
         this.styleValue = styleValue;
+    }
+
+    /**
+     * @deprecated Reemplazar por getValue
+     */
+    @Deprecated
+    @JsonIgnore
+    public String getName() {
+        return super.getName();
+    }
+
+    /**
+     * @deprecated Reemplazar por setValue
+     */
+    @Deprecated
+    @JsonIgnore
+    public void setName(String name) {
+        super.setName(name);
+    }
+
+    public String getValue() {
+        return super.getName();
+    }
+
+    public void setValue(String value) {
+        super.setName(value);
     }
 
     @Override

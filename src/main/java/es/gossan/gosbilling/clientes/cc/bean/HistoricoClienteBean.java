@@ -1,6 +1,5 @@
 package es.gossan.gosbilling.clientes.cc.bean;
 
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -45,16 +44,14 @@ public class HistoricoClienteBean extends BasicBean {
     private String fieldNameCalsificacion = "";
     private String fieldNameNDVencimiento = "";
     private List<ClienteAtributoCCDTO> atributosHistoricos;
-    private List<ClienteAtributoCCDTO> atributosCache;
 
     @Override
     public void init() {
         List<ClienteCCDTO> list = null;
-        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
         dto = processRequest();
         if (dto != null && dto.getId() != null) {
             try {
-                historico = new ArrayList<SelectItem>();
+                historico = new ArrayList<>();
                 list = clienteCCBusiness.obtenerHistoricoCliente(dto);
                 if (list != null && !list.isEmpty()) {
                     for (ClienteCCDTO item : list) {
@@ -64,10 +61,6 @@ public class HistoricoClienteBean extends BasicBean {
                     selectedSec = dto.getCodSec();
 
                     dto = clienteCCBusiness.findById(dto);
-                    ClienteAtributoCCDTO filtro = new ClienteAtributoCCDTO();
-                    filtro.setCliente(dto);
-                    atributosCache = clienteAtributoCCBusiness.obtenerAtributosCliente(filtro);
-                    dto.setAtributos(atributosCache);
                 }
                 fieldNameCalsificacion = UtilsMessagesEnum.instance
                         .getMessage(GosSystemEnum.instance.value(GosSystemEnum.FIELD_CLIENT_CLASIFICACION));
@@ -85,8 +78,7 @@ public class HistoricoClienteBean extends BasicBean {
     }
 
     private String cli2String(ClienteCCDTO dto) {
-        // terminal - version - fechas - paquete y fec baja
-        String base = "V" + String.valueOf(dto.getCodSec()) + " - " + dto.getTxtNombre();
+        String base = "V" + dto.getCodSec() + " - " + dto.getTxtNombre();
 
         if (!StringUtils.isBlank(dto.getTxtApellido())) {
             base += " " + dto.getTxtApellido();
@@ -125,7 +117,6 @@ public class HistoricoClienteBean extends BasicBean {
         try {
             dto.setCodSec(selectedSec);
             dto = clienteCCBusiness.findById(dto);
-            dto.setAtributos(atributosCache);
         } catch (BusinessException e) {
             dto = null;
             logger.error(e.getMessage(), e);
@@ -155,122 +146,58 @@ public class HistoricoClienteBean extends BasicBean {
         }
     }
 
-    /**
-     * @return the clienteCCBusiness
-     */
-    public IClienteCCBusiness getClienteCCBusiness() {
-        return clienteCCBusiness;
-    }
-
-    /**
-     * @param clienteCCBusiness
-     *            the clienteCCBusiness to set
-     */
     public void setClienteCCBusiness(IClienteCCBusiness clienteCCBusiness) {
         this.clienteCCBusiness = clienteCCBusiness;
     }
 
-    /**
-     * @return the historico
-     */
     public List<SelectItem> getHistorico() {
         return historico;
     }
 
-    /**
-     * @param historico
-     *            the historico to set
-     */
     public void setHistorico(List<SelectItem> historico) {
         this.historico = historico;
     }
 
-    /**
-     * @return the selectedSec
-     */
     public Long getSelectedSec() {
         return selectedSec;
     }
 
-    /**
-     * @param selectedSec
-     *            the selectedSec to set
-     */
     public void setSelectedSec(Long selectedSec) {
         this.selectedSec = selectedSec;
     }
 
-    /**
-     * @return the dto
-     */
     public ClienteCCDTO getDto() {
         return dto;
     }
 
-    /**
-     * @param dto
-     *            the dto to set
-     */
     public void setDto(ClienteCCDTO dto) {
         this.dto = dto;
     }
 
-    /**
-     * @return the fieldNameCalsificacion
-     */
     public String getFieldNameCalsificacion() {
         return fieldNameCalsificacion;
     }
 
-    /**
-     * @param fieldNameCalsificacion
-     *            the fieldNameCalsificacion to set
-     */
     public void setFieldNameCalsificacion(String fieldNameCalsificacion) {
         this.fieldNameCalsificacion = fieldNameCalsificacion;
     }
 
-    /**
-     * @return the clienteAtributoCCBusiness
-     */
-    public IClienteAtributoCCBusiness getClienteAtributoCCBusiness() {
-        return clienteAtributoCCBusiness;
-    }
-
-    /**
-     * @param clienteAtributoCCBusiness
-     *            the clienteAtributoCCBusiness to set
-     */
     public void setClienteAtributoCCBusiness(IClienteAtributoCCBusiness clienteAtributoCCBusiness) {
         this.clienteAtributoCCBusiness = clienteAtributoCCBusiness;
     }
 
-    /**
-     * @return the atributosHistoricos
-     */
     public List<ClienteAtributoCCDTO> getAtributosHistoricos() {
         return atributosHistoricos;
     }
 
-    /**
-     * @param atributosHistoricos
-     *            the atributosHistoricos to set
-     */
     public void setAtributosHistoricos(List<ClienteAtributoCCDTO> atributosHistoricos) {
         this.atributosHistoricos = atributosHistoricos;
     }
 
-    /**
-     * @return the fieldNameNDVencimiento
-     */
     public String getFieldNameNDVencimiento() {
         return fieldNameNDVencimiento;
     }
 
-    /**
-     * @param fieldNameNDVencimiento
-     *            the fieldNameNDVencimiento to set
-     */
     public void setFieldNameNDVencimiento(String fieldNameNDVencimiento) {
         this.fieldNameNDVencimiento = fieldNameNDVencimiento;
     }
