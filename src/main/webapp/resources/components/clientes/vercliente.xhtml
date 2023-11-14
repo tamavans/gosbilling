@@ -127,6 +127,33 @@
 			                     default=""/>
 		</composite:interface>
 		<composite:implementation>
+			<p:overlayPanel id="observacionesClientePanel"
+			                for="observacionesCliente"
+			                showEffect="blind"
+			                hideEffect="explode"
+			                showEvent="mouseover"
+			                hideEvent="mousedown"
+			                widgetVar="observacionesClientePanel"
+			                dismissable="false"
+			                showCloseIcon="true"
+			                rendered="#{not empty cc.attrs.bean.txtObservaciones or not empty cc.attrs.bean.txtObsFactura}">
+				<h:panelGroup layout="block" style="max-width: 400px">
+					<h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.odatos.observaciones']}: "
+					              styleClass="resaltar"
+					              rendered="#{not empty cc.attrs.bean.txtObservaciones}"/>
+					<h:outputText value="#{cc.attrs.bean.txtObservaciones}"
+					              styleClass="#{cc.attrs.styleObservacionesCliente}"/>
+					<f:subview rendered="#{not empty cc.attrs.bean.txtObservaciones}">
+						<br/>
+						<br/>
+					</f:subview>
+					<h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.odatos.observaciones.fact']}: "
+					              styleClass="resaltar"
+					              rendered="#{not empty cc.attrs.bean.txtObsFactura}"/>
+					<h:outputText value="#{cc.attrs.bean.txtObsFactura}"
+					              styleClass="justificarTexto rojo_true"/>
+				</h:panelGroup>
+			</p:overlayPanel>
 			<p:fieldset legend="#{cc.attrs.bean.id}"
 			            toggleable="false">
 				<div class="float_left">
@@ -206,36 +233,10 @@
 									<span class="ui-icon ui-icon-extlink"
 									      title=""> </span>
 								</h:panelGroup>
-								<p:overlayPanel id="imgPanel"
-								                for="observacionesCliente"
-								                showEffect="blind"
-								                hideEffect="explode"
-								                showEvent="mouseover"
-								                hideEvent="mousedown"
-								                style="max-width: 400px"
-								                widgetVar="obsClientePanel"
-								                dismissable="false"
-								                showCloseIcon="true"
-								                rendered="#{not empty cc.attrs.bean.txtObservaciones or not empty cc.attrs.bean.txtObsFactura}">
-									<h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.odatos.observaciones']}: "
-									              styleClass="resaltar"
-									              rendered="#{not empty cc.attrs.bean.txtObservaciones}"/>
-									<h:outputText value="#{cc.attrs.bean.txtObservaciones}"
-									              styleClass="#{cc.attrs.styleObservacionesCliente}"/>
-									<f:subview rendered="#{not empty cc.attrs.bean.txtObservaciones}">
-										<br/>
-										<br/>
-									</f:subview>
-									<h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.odatos.observaciones.fact']}: "
-									              styleClass="resaltar"
-									              rendered="#{not empty cc.attrs.bean.txtObsFactura}"/>
-									<h:outputText value="#{cc.attrs.bean.txtObsFactura}"
-									              styleClass="justificarTexto rojo_true"/>
-								</p:overlayPanel>
 								<f:subview rendered="#{cc.attrs.showObservaciones and (not empty cc.attrs.bean.txtObservaciones or not empty cc.attrs.bean.txtObsFactura) }">
 									<script type="text/javascript">
 										setTimeout(function() {
-											PF('obsClientePanel').show();
+											PF('observacionesClientePanel').show();
 										}, 200);
 									</script>
 								</f:subview>
