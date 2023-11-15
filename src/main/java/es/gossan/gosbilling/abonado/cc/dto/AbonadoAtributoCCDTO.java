@@ -11,9 +11,6 @@ import es.gossan.gosbilling.param.cc.dto.AtributosDTO;
 
 public class AbonadoAtributoCCDTO extends BasicDTO {
 
-    /**
-     * serial uid
-     */
     private static final long serialVersionUID = 2664630087328319745L;
 
     private AbonadosCCDTO abonado;
@@ -23,11 +20,6 @@ public class AbonadoAtributoCCDTO extends BasicDTO {
     private String username;
 
     private SimpleDateFormat sdf = null;
-    /*
-     * COD_SEC --> id;
-     * 
-     * TXT_VALOR --> name;
-     */
 
     // solo para mostrar en pantalla de servicios de clientes
     private transient String styleTitle;
@@ -38,6 +30,14 @@ public class AbonadoAtributoCCDTO extends BasicDTO {
 
     public AbonadoAtributoCCDTO(AbonadosCCDTO abonado) {
         this.abonado = abonado;
+    }
+
+    public AbonadoAtributoCCDTO(AtributosDTO atributo) {
+        this(null, atributo);
+    }
+
+    public AbonadoAtributoCCDTO(AtributosDTO atributo, String value) {
+        this(null, atributo, value);
     }
 
     public AbonadoAtributoCCDTO(AbonadosCCDTO abonado, AtributosDTO atributo) {
@@ -60,35 +60,69 @@ public class AbonadoAtributoCCDTO extends BasicDTO {
         this.getAbonado().setId(idAbonado);
         this.setAtributo(new AtributosDTO(idAtrib, null));
         this.setId(idSec);
-        this.setName(value);
+        this.setValue(value);
         this.fecValor = fecValor;
     }
 
     public String getValue() {
-        return getName();
+        return super.getName();
     }
 
     public void setValue(String value) {
-        setName(value);
+        super.setName(value);
     }
 
+    /**
+     * @deprecated Reemplezar por getValue
+     */
+    @Deprecated
+    @Override
+    public String getName() {
+        return super.getName();
+    }
+
+    /**
+     * @deprecated Reemplazar por setValue
+     */
+    @Deprecated
+    @Override
+    public void setName(String name) {
+        super.setName(name);
+    }
+
+    /**
+     * @deprecated Reemplazar por getValueDate
+     */
+    @Deprecated
     public Date getNameDate() {
-        if (StringUtils.isBlank(getName())) {
+        return getValueDate();
+    }
+
+    public Date getValueDate() {
+        if (StringUtils.isBlank(super.getName())) {
             return null;
         } else {
             try {
-                return getSDF().parse(getName());
+                return getSDF().parse(super.getName());
             } catch (Exception ex) {
                 return null;
             }
         }
     }
 
+    /**
+     * @deprecated Reemplazar por setValueDate
+     */
+    @Deprecated
     public void setNameDate(Date nameDate) {
-        if (nameDate == null) {
-            setName("");
+        setValueDate(nameDate);
+    }
+
+    public void setValueDate(Date valueDate) {
+        if (valueDate == null) {
+            super.setName("");
         } else {
-            this.setName(getSDF().format(nameDate));
+            super.setName(getSDF().format(valueDate));
         }
     }
 
@@ -98,78 +132,43 @@ public class AbonadoAtributoCCDTO extends BasicDTO {
         return sdf;
     }
 
-    /**
-     * @return the abonado
-     */
     public AbonadosCCDTO getAbonado() {
         return abonado;
     }
 
-    /**
-     * @param abonado
-     *            the abonado to set
-     */
     public void setAbonado(AbonadosCCDTO abonado) {
         this.abonado = abonado;
     }
 
-    /**
-     * @return the atributo
-     */
     public AtributosDTO getAtributo() {
         return atributo;
     }
 
-    /**
-     * @param atributo
-     *            the atributo to set
-     */
     public void setAtributo(AtributosDTO atributo) {
         this.atributo = atributo;
     }
 
-    /**
-     * @return the fecValor
-     */
     public Date getFecValor() {
         return fecValor;
     }
 
-    /**
-     * @param fecValor
-     *            the fecValor to set
-     */
     public void setFecValor(Date fecValor) {
         this.fecValor = fecValor;
     }
 
-    /**
-     * @return the fecSistema
-     */
-    public final Date getFecSistema() {
+    public Date getFecSistema() {
         return fecSistema;
     }
 
-    /**
-     * @param fecSistema
-     *            the fecSistema to set
-     */
-    public final void setFecSistema(Date fecSistema) {
+    public void setFecSistema(Date fecSistema) {
         this.fecSistema = fecSistema;
     }
 
-    /**
-     * @return the username
-     */
-    public final String getUsername() {
+    public String getUsername() {
         return username;
     }
 
-    /**
-     * @param username
-     *            the username to set
-     */
-    public final void setUsername(String username) {
+    public void setUsername(String username) {
         this.username = username;
     }
 
@@ -211,5 +210,4 @@ public class AbonadoAtributoCCDTO extends BasicDTO {
     public void setStyleValue(String styleValue) {
         this.styleValue = styleValue;
     }
-
 }

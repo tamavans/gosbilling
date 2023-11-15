@@ -5,8 +5,6 @@ import java.util.Date;
 
 import org.apache.commons.lang3.StringUtils;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-
 import es.gossan.core.dto.BasicDTO;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.gosbilling.param.cc.dto.AtributosDTO;
@@ -40,6 +38,16 @@ public class ClienteAtributoCCDTO extends BasicDTO {
         this.atributo = atributo;
     }
 
+    public ClienteAtributoCCDTO(AtributosDTO atributo, String value) {
+        this(null, atributo, value);
+    }
+
+    public ClienteAtributoCCDTO(ClienteCCDTO cliente, AtributosDTO atributo, String value) {
+        this.cliente = cliente;
+        this.atributo = atributo;
+        setValue(value);
+    }
+
     public ClienteAtributoCCDTO(Long idCliente, Long secCliente, Long idAtributo, Long codSec, String value, Date fecValor) {
         this(idCliente, secCliente, idAtributo, codSec, value, fecValor, new Date());
     }
@@ -54,7 +62,6 @@ public class ClienteAtributoCCDTO extends BasicDTO {
         this.setValue(value);
         this.fecSistema = fsys;
         this.fecValor = fecValor;
-
     }
 
     public ClienteAtributoCCDTO setClienteObject(ClienteCCDTO c) {
@@ -67,7 +74,15 @@ public class ClienteAtributoCCDTO extends BasicDTO {
         return this;
     }
 
+    /**
+     * @deprecated Reemplazar por getValueDate
+     */
+    @Deprecated
     public Date getNameDate() {
+        return getValueDate();
+    }
+
+    public Date getValueDate() {
         if (StringUtils.isBlank(getValue())) {
             return null;
         } else {
@@ -81,13 +96,21 @@ public class ClienteAtributoCCDTO extends BasicDTO {
         }
     }
 
+    /**
+     * @deprecated Reemplazar por setValueDate
+     */
+    @Deprecated
     public void setNameDate(Date nameDate) {
-        if (nameDate == null) {
+        setValueDate(nameDate);
+    }
+
+    public void setValueDate(Date valueDate) {
+        if (valueDate == null) {
             setValue("");
         } else {
             if (sdf == null)
                 sdf = new SimpleDateFormat(UtilsEnum.instance.DATE_FORMAT);
-            this.setValue(sdf.format(nameDate));
+            this.setValue(sdf.format(valueDate));
         }
     }
 
@@ -123,11 +146,11 @@ public class ClienteAtributoCCDTO extends BasicDTO {
         this.fecSistema = fecSistema;
     }
 
-    public final String getUsername() {
+    public String getUsername() {
         return username;
     }
 
-    public final void setUsername(String username) {
+    public void setUsername(String username) {
         this.username = username;
     }
 
@@ -151,7 +174,6 @@ public class ClienteAtributoCCDTO extends BasicDTO {
      * @deprecated Reemplazar por getValue
      */
     @Deprecated
-    @JsonIgnore
     public String getName() {
         return super.getName();
     }
@@ -160,7 +182,6 @@ public class ClienteAtributoCCDTO extends BasicDTO {
      * @deprecated Reemplazar por setValue
      */
     @Deprecated
-    @JsonIgnore
     public void setName(String name) {
         super.setName(name);
     }
