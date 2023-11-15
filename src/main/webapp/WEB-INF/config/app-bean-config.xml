@@ -352,7 +352,6 @@
         <property name="managerDireccionCC"                     ref="managerDireccionCC"/>
         <property name="managerDireccionGolix"                  ref="managerDireccionGolix"/>
         <property name="abonadosCCBusiness"                     ref="abonadosCCBusiness"/>
-        <property name="ciclosBIBusiness"                       ref="ciclosBIBusiness"/>
         <property name="planTarifRABusiness"                    ref="planTarifRABusiness"/>
         <property name="patDescuLlamMKRABusiness"               ref="patDescuLlamMKRABusiness"/>
         <property name="clienteCCBusiness"                      ref="clienteCCBusiness"/>

@@ -86,7 +86,6 @@ import es.gossan.gosbilling.direccion.cc.constantes.TipoDireccionEnum;
 import es.gossan.gosbilling.direccion.cc.converter.DireccionCCConverter;
 import es.gossan.gosbilling.direccion.cc.dto.DireccionCCDTO;
 import es.gossan.gosbilling.direccion.cc.dto.TipoDireccionCCDTO;
-import es.gossan.gosbilling.facturas.bi.business.ICiclosBIBusiness;
 import es.gossan.gosbilling.facturas.bi.dto.CiclosBIDTO;
 import es.gossan.gosbilling.ge.business.ITecnologiaGEBusiness;
 import es.gossan.gosbilling.ge.dto.TecnologiaGEDTO;
@@ -110,17 +109,10 @@ import es.gossan.gosbilling.tarificacion.ra.dto.PTarifDTarifServiciosRADTO;
 import es.gossan.gosbilling.tarificacion.ra.dto.PatDescuLlamMKRADTO;
 import es.gossan.gosbilling.tarificacion.ra.dto.PlanTarifRADTO;
 
-/**
- * @author jmsanchezmartagon
- * 
- */
 public class EditarAbonadoBean extends BasicBean {
 
     private static final int NUM_MAX_DESCUENTOS = 20;
 
-    /**
-     * Serial uid
-     */
     private static final long serialVersionUID = -2655962779421320499L;
 
     public static final Logger logger = Logger.getLogger(EditarAbonadoBean.class);
@@ -128,11 +120,10 @@ public class EditarAbonadoBean extends BasicBean {
     private AbonadosCCDTO dto;
     private ClienteCCDTO cliente;
 
-    // Acceso a negocio y datos.
     private ManagerDireccionCCBean managerDireccionCC;
     private ManagerDireccionGolixBean managerDireccionGolix;
     private IAbonadosCCBusiness abonadosCCBusiness;
-    private ICiclosBIBusiness ciclosBIBusiness;
+
     private IPlanTarifRABusiness planTarifRABusiness;
     private IPatDescuLlamMKRABusiness patDescuLlamMKRABusiness;
     private IClienteCCBusiness clienteCCBusiness;
@@ -152,7 +143,6 @@ public class EditarAbonadoBean extends BasicBean {
     private IIVCTOAbonadoCCBusiness ivCTOAbonadoCCBusiness;
     private IIVCTOCCBusiness ivCTOCCBusiness;
     private IPenalizacionCCBusiness penalizacionCCBusiness;
-
     private AsociarServicioArticulo asociarServicioArticulo;
     private IClienteBloqueoCCBusiness clienteBloqueoCCBusiness;
     private CMAbonadoBean cmAbonadoBean;
@@ -172,7 +162,6 @@ public class EditarAbonadoBean extends BasicBean {
     private List<SelectItem> provision;
     private List<SelectItem> comerciales;
     private List<SelectItem> penalizaciones;
-    // private List<SelectItem> descuentosTarifarios;
 
     // Indica si comparte la dirección con el cliente.
     private boolean direccionCliente;
@@ -292,13 +281,11 @@ public class EditarAbonadoBean extends BasicBean {
                 indicarUnidades = "1".equals(param.getValor());
             }
 
-            param = null;
             fecInstalacionOriginal = null;
 
             dto = processRequest();
 
             if (dto != null && ((alta && dto.getCliente() != null && dto.getCliente().getId() != null) || (!alta && dto.getId() != null))) {
-                // if (dto != null && dto.getId() != null || (alta && dto != null && dto.getCliente() != null && dto.getCliente().getId() != null)) {
 
                 dto.setAtributos(new ArrayList<>());
                 zona0 = new ArrayList<>();
@@ -309,7 +296,7 @@ public class EditarAbonadoBean extends BasicBean {
                 zonaDefault = new ArrayList<>();
 
                 instalado = false;
-                descuentosSelect = new ArrayList<String>();
+                descuentosSelect = new ArrayList<>();
                 Map<Long, AbonadoAtributoCCDTO> abonadoAtributos = new HashMap<>();
                 if (!alta) {
                     // MODIFICACION
@@ -353,9 +340,11 @@ public class EditarAbonadoBean extends BasicBean {
                             }
                         }
                     }
+
                     inicializarAtributos();
 
                     inicializarArticulos();
+
                     inicializarServiciosContratados();
 
                     cmAbonadoBean.init4Abonado(dto);
@@ -369,7 +358,6 @@ public class EditarAbonadoBean extends BasicBean {
                         showHistoryBtn = true;
                         param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.EDITAR_ABONADO_CON_HISTORICO);
                         dto.setHistorico(param != null && !StringUtils.isBlank(param.getValor()) && "1".equals(StringUtils.trim(param.getValor())));
-                        param = null;
                     }
 
                     for (AbonadoAtributoCCDTO ca : toAttrList()) {
@@ -385,27 +373,24 @@ public class EditarAbonadoBean extends BasicBean {
 
                     for (DireccionClienteCCDTO ele : cliente.getDirecciones()) {
                         if (ele.getDireccion() != null && ele.getDireccion().getTipoDireccion() != null
-                                && ele.getDireccion().getTipoDireccion().getId() != null) {
-                            if (TipoDireccionEnum.INSTALACION.getValor() == ele.getDireccion().getTipoDireccion().getId().longValue()) {
-                                instalacion = ele.getDireccion();
-                                break;
-                            }
-                            // Queda anulado, si el cliente no tiene dirección de instalación será obligatorio informar una direccción
-                            // if (TipoDireccionEnum.FACTURACION.getValor() == ele.getDireccion().getTipoDireccion().getId().longValue()) {
-                            // facturacion = ele.getDireccion();
-                            // }
+                                && ele.getDireccion().getTipoDireccion().getId() != null
+                                && TipoDireccionEnum.INSTALACION.getValor() == ele.getDireccion().getTipoDireccion().getId().longValue()) {
+                            instalacion = ele.getDireccion();
+                            break;
                         }
                     }
+
                     // indicamos que la dirección asociada es la del cliente.
                     direccionCliente = true;
+
                     if (instalacion == null) {
                         instalacion = new DireccionCCDTO();
                         instalacion.setTipoDireccion(new TipoDireccionCCDTO(TipoDireccionEnum.INSTALACION.getValor(), null));
                     }
-                    dto.setDireccion(instalacion);
 
-                    dto.setArticulos(new ArrayList<AbonadoArticuloCCDTO>());
-                    dto.setAtributos(new ArrayList<AbonadoAtributoCCDTO>());
+                    dto.setDireccion(instalacion);
+                    dto.setArticulos(new ArrayList<>());
+                    dto.setAtributos(new ArrayList<>());
                     dto.setCiclo(new CiclosBIDTO());
                     dto.getCiclo().setId(cliente.getCiclo().getId());
                     dto.setDescuentoTarifario(new PatDescuLlamMKRADTO());
@@ -413,11 +398,10 @@ public class EditarAbonadoBean extends BasicBean {
                     dto.setAgrupaciones(new AgrupacionesMKDTO());
                     dto.setPlanTarifario(new PlanTarifRADTO());
 
-                    this.descuentosSelect = new ArrayList<String>();
-                    this.descuentos = new ArrayList<PatDescuLlamMKRADTO>();
+                    this.descuentosSelect = new ArrayList<>();
+                    this.descuentos = new ArrayList<>();
 
                     dto.setFechaOperacion(new Date());
-
                     dto.setHistorico(false);
 
                     // inicializamos la seleccion de identificador del abonado vía artículos
@@ -425,7 +409,6 @@ public class EditarAbonadoBean extends BasicBean {
                     List<IVArticulosCCDTO> l = ivArticulosCCBusiness.find(new IVArticulosCCDTO().setIdentificadorAbonadoObject(1));
                     if (l != null && !l.isEmpty())
                         articuloTelefono = new AbonadoArticuloCCDTO();
-                    l = null;
                 }
 
                 if (dto.getCodProvision() != null && dto.getCodProvision() == ProvisionEnum.ATENEA.getValue()
@@ -458,19 +441,17 @@ public class EditarAbonadoBean extends BasicBean {
                                     addAtribute(new AbonadoAtributoCCDTO(dto, a));
                             }
                         }
-                        visibles = null;
                     }
-                    inicializarCombos();
 
-                    // String modoHist = GosSystemEnum.instance.value(GosSystemEnum.MODO_HISTORICO_ABONADO);
-                    // dto.setHistorico(!StringUtils.isBlank(modoHist) && Boolean.parseBoolean(modoHist) && dto.getFecBaja() == null);
-                    // modoHist = null;
+                    inicializarCombos();
 
                     visibleAtributos = false;
 
                     dto.setCliente(cliente);
+
                     incializaAcciones();
-                    this.selPaqueteServiciosBean.inicializaPaquetes(cliente, dto.getPaquete());
+
+                    selPaqueteServiciosBean.inicializaPaquetes(cliente, dto.getPaquete());
 
                     if (dto.getPenalizacion() == null) {
                         dto.setPenalizacion(new PenalizacionAbonadoCCDTO());
@@ -480,7 +461,6 @@ public class EditarAbonadoBean extends BasicBean {
                         onlyReadPenalizacion = true;
                     }
                 }
-
             } else {
                 dto = null;
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
@@ -501,6 +481,7 @@ public class EditarAbonadoBean extends BasicBean {
                     }
                 }
             }
+
             if (zona0 != null)
                 Collections.sort(zona0, AbonadoAttributoComparator.instance);
             if (zona1 != null)
@@ -607,9 +588,6 @@ public class EditarAbonadoBean extends BasicBean {
         }
     }
 
-    /**
-     * 
-     */
     private void incializaAcciones() {
         managerArticuloAbonado.setAbonado(dto);
         managerArticuloAbonado.setCbAction(new CallBackAction() {
@@ -622,32 +600,29 @@ public class EditarAbonadoBean extends BasicBean {
         this.asociarServicioArticulo.setCbaction(new CallBackAction() {
             @Override
             public void action() {
-                String articulos = StringUtils.EMPTY;
+                StringBuilder articulos = new StringBuilder();
                 AbonadoArticuloCCDTO[] itemSelec = EditarAbonadoBean.this.asociarServicioArticulo.getSelecteds();
                 if (selected != null && itemSelec != null && itemSelec.length > 0) {
                     for (AbonadoArticuloCCDTO item : itemSelec) {
                         if (item != null) {
-                            articulos += item.getRefArticulo() + AbonadoServicioCCDTO.TOKEN;
+                            articulos.append(item.getRefArticulo() + AbonadoServicioCCDTO.TOKEN);
                         }
                     }
-                    articulos = articulos.substring(0, articulos.length() - AbonadoServicioCCDTO.TOKEN.length());
-                    selected.setArticulos(articulos);
-                }
 
+                    selected.setArticulos(articulos.toString().substring(0, articulos.toString().length() - AbonadoServicioCCDTO.TOKEN.length()));
+                }
             }
         });
     }
 
     /**
-     * @throws BusinessException
-     * @throws RuleException
+     * Inicialización popup de articulos
      */
     private void inicializarArticulos() throws BusinessException, RuleException {
-        // inicialización popup de articulos
         AbonadoArticuloCCDTO filtro = new AbonadoArticuloCCDTO(dto.getId(), null, null);
         filtro.setArticuloIdentificaAbonado(Boolean.FALSE);
         articulosAb = abonadoArticuloCCBusiness.find(filtro);
-        managerArticuloAbonado.setList(new ArrayList<AbonadoArticuloCCDTO>());
+        managerArticuloAbonado.setList(new ArrayList<>());
         if (articulosAb != null && !articulosAb.isEmpty()) {
             for (AbonadoArticuloCCDTO item : articulosAb) {
                 item.setErasable(item.getFecDesinst() != null);
@@ -664,7 +639,7 @@ public class EditarAbonadoBean extends BasicBean {
         // comprobar articulo telefono
         filtro.setArticuloIdentificaAbonado(Boolean.TRUE);
         List<AbonadoArticuloCCDTO> aux = abonadoArticuloCCBusiness.find(filtro);
-        filtro = null;
+
         if (aux != null && !aux.isEmpty()) {
             for (AbonadoArticuloCCDTO item : aux) {
                 if (item.getFecDesinst() == null) {
@@ -689,51 +664,36 @@ public class EditarAbonadoBean extends BasicBean {
             else
                 articuloTelefono = null;
         }
-        aux = null;
-
     }
 
-    /**
-     * @throws BusinessException
-     * @throws RuleException
-     */
     private void inicializarAtributos() throws BusinessException, RuleException {
-        AbonadoAtributoCCDTO filtro = new AbonadoAtributoCCDTO();
-        filtro.setAbonado(dto);
-        List<AbonadoAtributoCCDTO> aalist = abonadoAtributoCCBusiness.obtenerAtributosAbonado(filtro);
-        for (AbonadoAtributoCCDTO item : aalist) {
+        for (AbonadoAtributoCCDTO item : dto.getAtributos()) {
             addAtribute(item);
         }
 
         if (dto.getPaquete() != null && dto.getPaquete().getId() != null) {
             PaqueteServicioMKDTO filtroServ = new PaqueteServicioMKDTO();
-            List<PaqueteServicioMKDTO> listado = null;
 
             filtroServ.setPaquete(dto.getPaquete());
-            // filtroServ.setServicio(new ServiciosMKDTO());
-            // filtroServ.getServicio().setIndActivo(1);
 
             serviciosAsociados = paqueteServicioMKBusiness.find(filtroServ);
             if (serviciosAsociados == null)
                 serviciosAsociados = new ArrayList<>();
-
         }
-
     }
 
-    private void inicializarServiciosContratados() throws RuleException, BusinessException {
+    private void inicializarServiciosContratados() throws BusinessException {
         List<AbonadoServicioCCDTO> elist = null;
         AbonadoServicioCCDTO filtro = null;
 
-        serviciosPaquetes = new ArrayList<AbonadoServicioCCDTO>();
-        historicoServicios = new ArrayList<AbonadoServicioCCDTO>();
+        serviciosPaquetes = new ArrayList<>();
+        historicoServicios = new ArrayList<>();
         visibleHistorico = false;
 
         if (dto.getPaquete() != null && dto.getPaquete().getId() != null) {
             filtro = new AbonadoServicioCCDTO();
             filtro.setAbonado(dto);
             elist = abonadoServicioCCBusiness.obtenerTodosPorAbonado(filtro);
-            filtro = null;
 
             if (elist != null && !elist.isEmpty()) {
                 // recorremos todos los servicios si no esta vigente va al histórico o bien si no está en el paquete contratado.
@@ -761,13 +721,15 @@ public class EditarAbonadoBean extends BasicBean {
                     }
                 }
 
-                dto.setServicios(new ArrayList<AbonadoServicioCCDTO>());
+                dto.setServicios(new ArrayList<>());
                 dto.getServicios().addAll(serviciosPaquetes);
 
-                serviciosOriginales = new ArrayList<AbonadoServicioCCDTO>();
+                serviciosOriginales = new ArrayList<>();
+
                 if (serviciosPaquetes != null && !serviciosPaquetes.isEmpty()) {
-                    Map<Long, AbonadoServicioCCDTO> serviciosMaxCodSec = new HashMap<Long, AbonadoServicioCCDTO>();
+                    Map<Long, AbonadoServicioCCDTO> serviciosMaxCodSec = new HashMap<>();
                     AbonadoServicioCCDTO tmp = null;
+
                     for (AbonadoServicioCCDTO ele : serviciosPaquetes) {
                         if (serviciosMaxCodSec.containsKey(ele.getServicio().getId())) {
                             tmp = serviciosMaxCodSec.get(ele.getServicio().getId());
@@ -778,13 +740,13 @@ public class EditarAbonadoBean extends BasicBean {
                             serviciosMaxCodSec.put(ele.getServicio().getId(), ele);
                         }
                     }
+
                     for (AbonadoServicioCCDTO item : serviciosMaxCodSec.values()) {
                         serviciosOriginales.add(item);
                         if (item.getNumCiclosFact() != null && item.getNumCiclosFact().longValue() > 0) {
                             item.setNumCiclosAplicarDesc(abonadoServicioCCBusiness.obtenerCiclosPendientes(item));
                         }
                     }
-                    // serviciosOriginales.addAll(serviciosMaxCodSec.values());
                 }
             }
         }
@@ -837,15 +799,15 @@ public class EditarAbonadoBean extends BasicBean {
         puertosCTO = new ArrayList<>();
         try {
             DecimalFormat df = new DecimalFormat("000");
-            if (init) {
-                if (dto.getCto().getPuerto() != null) {
-                    puertosCTO.add(new SelectItem(dto.getCto().getPuerto(),
-                            "P" + df.format(dto.getCto().getPuerto()) + " - "
-                                    + UtilsMessagesEnum.instance.getMessage(
-                                            "es.gossan.gossbilling.cto.listado.puertos.list.estado_" + dto.getCto().getEstado().intValue()),
-                            dto.getCto().getDescription()));
-                }
+
+            if (init && dto.getCto().getPuerto() != null) {
+                puertosCTO.add(new SelectItem(dto.getCto().getPuerto(),
+                        "P" + df.format(dto.getCto().getPuerto()) + " - "
+                                + UtilsMessagesEnum.instance
+                                        .getMessage("es.gossan.gossbilling.cto.listado.puertos.list.estado_" + dto.getCto().getEstado().intValue()),
+                        dto.getCto().getDescription()));
             }
+
             dto.getCto().setPuerto(null);
             if (!StringUtils.isBlank(dto.getCto().getCto().getTxtReferencia())) {
                 List<IVCTOCCDTO> l = ivCTOCCBusiness.find(new IVCTOCCDTO(dto.getCto().getCto().getTxtReferencia()));
@@ -853,7 +815,7 @@ public class EditarAbonadoBean extends BasicBean {
                     List<IVCTOAbonadoCCDTO> lpuertos = ivCTOAbonadoCCBusiness.find(new IVCTOAbonadoCCDTO().add(l.get(0)));
                     if (lpuertos != null && !lpuertos.isEmpty()) {
                         for (IVCTOAbonadoCCDTO p : lpuertos) {
-                            if (EstadosPuertosCTOEnum.esLibre(p.getEstado().intValue())) {
+                            if (EstadosPuertosCTOEnum.esLibre(p.getEstado())) {
                                 puertosCTO.add(new SelectItem(p.getPuerto(),
                                         "P" + df.format(p.getPuerto()) + " - "
                                                 + UtilsMessagesEnum.instance.getMessage(
@@ -932,13 +894,13 @@ public class EditarAbonadoBean extends BasicBean {
                     for (AbonadoAtributoCCDTO ab : dto.getAtributos())
                         hash.add(ab.getAtributo().getId());
 
-                    for (AtributosDTO a : atribTec)
+                    for (AtributosDTO a : atribTec) {
                         if (!hash.contains(a.getId())) {
                             a.setTecnologia(dto.getTecnologia().getId());
                             a.setBindObligatorio(true);
                             addAtribute(new AbonadoAtributoCCDTO(dto, a));
                         }
-
+                    }
                 }
             } catch (BusinessException e) {
                 dto = null;
@@ -1035,9 +997,6 @@ public class EditarAbonadoBean extends BasicBean {
         return selectedProvisions;
     }
 
-    /**
-     * 
-     */
     private AbonadosCCDTO processRequest() {
         AbonadosCCDTO abo = null;
 
@@ -1081,9 +1040,9 @@ public class EditarAbonadoBean extends BasicBean {
                 filtro.setbVisible(true);
                 descuentos = patDescuLlamMKRABusiness.find(filtro);
             } else {
-                descuentos = new ArrayList<PatDescuLlamMKRADTO>();
+                descuentos = new ArrayList<>();
             }
-            descuentosSelect = new ArrayList<String>();
+            descuentosSelect = new ArrayList<>();
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null,
@@ -1173,13 +1132,11 @@ public class EditarAbonadoBean extends BasicBean {
 
         if (selectedAtrib != null) {
             for (AtributosDTO item : selectedAtrib) {
-                if (alta || !alta && !buscaYModificaAtributoEliminado(item)) {
-                    if (!exists(item)) {
-                        abonadoAtributo = new AbonadoAtributoCCDTO();
-                        abonadoAtributo.setAbonado(dto);
-                        abonadoAtributo.setAtributo(item);
-                        addAtribute(abonadoAtributo);
-                    }
+                if ((alta || !buscaYModificaAtributoEliminado(item)) && !exists(item)) {
+                    abonadoAtributo = new AbonadoAtributoCCDTO();
+                    abonadoAtributo.setAbonado(dto);
+                    abonadoAtributo.setAtributo(item);
+                    addAtribute(abonadoAtributo);
                 }
             }
 
@@ -1277,14 +1234,10 @@ public class EditarAbonadoBean extends BasicBean {
     }
 
     public void editarServiciosSeleccionados(ActionEvent aevent) {
-        List<AbonadoServicioCCDTO> serviciosContratados = new ArrayList<AbonadoServicioCCDTO>();
+        List<AbonadoServicioCCDTO> serviciosContratados = new ArrayList<>();
         if (this.serviciosPaquetes != null) {
             serviciosContratados.addAll(this.serviciosPaquetes);
         }
-
-        // if (this.serviciosVigentes != null && !this.serviciosVigentes.isEmpty()) {
-        // serviciosContratados.addAll(this.serviciosVigentes);
-        // }
 
         this.selPaqueteServiciosBean.inicilizar(dto.getFechaOperacion(), dto.getPaquete(), dto.getAgrupaciones(), serviciosContratados,
                 historicoServicios, dto.isHistorico(), new CallBackAction() {
@@ -1293,7 +1246,6 @@ public class EditarAbonadoBean extends BasicBean {
                         obtenerServiciosEditados();
                     }
                 });
-
     }
 
     private void obtenerServiciosEditados() {
@@ -1302,7 +1254,6 @@ public class EditarAbonadoBean extends BasicBean {
 
         dto.setPaquete(this.selPaqueteServiciosBean.getPkSelect());
         dto.setAgrupaciones(this.selPaqueteServiciosBean.getDescSelect());
-        // dto.setServicios(this.selPaqueteServiciosBean.getServiciosAsignados());
         serviciosPaquetes = this.selPaqueteServiciosBean.getServiciosAsignados();
 
         try {
@@ -1362,7 +1313,7 @@ public class EditarAbonadoBean extends BasicBean {
     public void deleteItem(ActionEvent ev) {
         if (selected != null) {
             if (serviciosBorrados == null) {
-                serviciosBorrados = new ArrayList<AbonadoServicioCCDTO>();
+                serviciosBorrados = new ArrayList<>();
             }
 
             if (selected.getId() != null) {
@@ -1376,7 +1327,7 @@ public class EditarAbonadoBean extends BasicBean {
     public void deleteHistorico(ActionEvent e) {
         if (selected != null) {
             if (serviciosBorrados == null) {
-                serviciosBorrados = new ArrayList<AbonadoServicioCCDTO>();
+                serviciosBorrados = new ArrayList<>();
             }
 
             if (selected.getId() != null) {
@@ -1444,7 +1395,7 @@ public class EditarAbonadoBean extends BasicBean {
                                     if (dto.getFecInstalacion() != null && dto.getFecInstalacion().before(fechaLimite)) {
 
                                         valid = false;
-                                        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+                                        SimpleDateFormat sdf = new SimpleDateFormat(UtilsEnum.instance.DATE_FORMAT);
                                         FacesContext.getCurrentInstance().addMessage(null,
                                                 new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                                                         UtilsMessagesEnum.instance.getMessage(
@@ -1577,7 +1528,7 @@ public class EditarAbonadoBean extends BasicBean {
                             // validamos atributos
                             if (dto.getAtributos() != null && !dto.getAtributos().isEmpty()) {
                                 for (AbonadoAtributoCCDTO ca : dto.getAtributos()) {
-                                    if (ca.getAtributo().isBindObligatorio() && StringUtils.isBlank(ca.getName())) {
+                                    if (ca.getAtributo().isBindObligatorio() && StringUtils.isBlank(ca.getValue())) {
                                         valid = false;
                                         FacesContext.getCurrentInstance().addMessage(null,
                                                 new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance.getMessage(
@@ -1602,8 +1553,8 @@ public class EditarAbonadoBean extends BasicBean {
                                             GregorianCalendar gc2 = new GregorianCalendar();
                                             gc.setTime(dto.getFechaOperacion());
                                             gc2.setTime(dto.getFecInstalacion());
-                                            if (gc.get(GregorianCalendar.MONTH) == gc2.get(GregorianCalendar.MONTH)
-                                                    && gc.get(GregorianCalendar.YEAR) == gc2.get(GregorianCalendar.YEAR)) {
+                                            if (gc.get(Calendar.MONTH) == gc2.get(Calendar.MONTH)
+                                                    && gc.get(Calendar.YEAR) == gc2.get(Calendar.YEAR)) {
                                                 mostrarAvisoFecInstalacion = true;
                                                 error = true;
                                             }
@@ -1622,12 +1573,11 @@ public class EditarAbonadoBean extends BasicBean {
 
                                     if (articuloTelefono != null && !StringUtils.isBlank(articuloTelefono.getRefArticulo())) {
                                         if (dto.getArticulos() == null) {
-                                            dto.setArticulos(new ArrayList<AbonadoArticuloCCDTO>());
+                                            dto.setArticulos(new ArrayList<>());
                                         }
                                         dto.getArticulos().add(articuloTelefono);
                                     }
 
-                                    // Ojo: ..... Solo por compatibilidad con la aplicación vieja y el proceso de facturación.
                                     if (modoCompatibilidad) {
                                         if (dto.getDescuentosTarif() != null && !dto.getDescuentosTarif().isEmpty()) {
                                             dto.setDescuentoTarifario(dto.getDescuentosTarif().get(0).getDescuento());
@@ -1637,10 +1587,9 @@ public class EditarAbonadoBean extends BasicBean {
                                         dto.setDescuentoTarifario(new PatDescuLlamMKRADTO());
                                         dto.setModoCompatibilidad(false);
                                     }
-                                    // Fin compatibilidad, esto se deberá eliminar!!!
 
                                     if (alta) {
-                                        logger.info("id: " + String.valueOf(dto.getId()) + "; codsec: " + String.valueOf(dto.getCodSec()));
+                                        logger.info("id: " + dto.getId() + "; codsec: " + dto.getCodSec());
                                         abonadosCCBusiness.create(dto);
                                     } else {
                                         dto.setServiciosBorrados(serviciosBorrados);
@@ -1670,9 +1619,8 @@ public class EditarAbonadoBean extends BasicBean {
                                                 }
                                             }
                                             outcome = StaticRed.PROVISION_CALIX + StaticRed.JSF_STATIC_REDIRECT
-                                                    + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "=" + String.valueOf(cliente.getId())
-                                                    + StaticRed.AND + AttributeEnum.COD_ABONADO.name().toLowerCase() + "="
-                                                    + String.valueOf(dto.getId());
+                                                    + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "=" + cliente.getId() + StaticRed.AND
+                                                    + AttributeEnum.COD_ABONADO.name().toLowerCase() + "=" + dto.getId();
                                             if (!StringUtils.isBlank(sn))
                                                 outcome = outcome + StaticRed.AND + AttributeEnum.SN.name().toLowerCase() + "=" + sn;
                                         } else {
@@ -1688,17 +1636,12 @@ public class EditarAbonadoBean extends BasicBean {
                                                         }
                                                     }
                                                 }
-                                                // outcome = StaticRed.PROVISION_KRILL + StaticRed.JSF_STATIC_REDIRECT
-                                                // + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "=" + String.valueOf(cliente.getId())
-                                                // + StaticRed.AND + AttributeEnum.COD_ABONADO.name().toLowerCase() + "="
-                                                // + String.valueOf(dto.getId()) + StaticRed.AND + AttributeEnum.ELEMENT.name().toLowerCase()
-                                                // + "=" + String.valueOf(ele);
+
                                                 if (!StringUtils.isBlank(ele)) {
                                                     outcome = StaticRed.PROVISION_ONT_KRILL + StaticRed.JSF_STATIC_REDIRECT
-                                                            + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "=" + String.valueOf(cliente.getId())
-                                                            + StaticRed.AND + AttributeEnum.ELEMENT.name().toLowerCase() + "=" + String.valueOf(ele)
-                                                            + StaticRed.AND + AttributeEnum.COD_DIRECCION.name().toLowerCase() + "="
-                                                            + String.valueOf(dto.getDireccion().getId());
+                                                            + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "=" + cliente.getId() + StaticRed.AND
+                                                            + AttributeEnum.ELEMENT.name().toLowerCase() + "=" + ele + StaticRed.AND
+                                                            + AttributeEnum.COD_DIRECCION.name().toLowerCase() + "=" + dto.getDireccion().getId();
 
                                                     if (UtilsEnum.instance.esTelefono(dto.getTxtTerminal())) {
                                                         outcome += StaticRed.AND + AttributeEnum.TELEFONO.name().toLowerCase() + "="
@@ -1715,7 +1658,6 @@ public class EditarAbonadoBean extends BasicBean {
                                                             + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "=" + dto.getCliente().getId();
                                                 }
                                             } else {
-                                                // JSFUtils.instance.addResponseParam(FinalResponseParamEnum.SUCCESS, Boolean.TRUE);
                                                 outcome = StaticRed.SERVICIOS_CLIENTE + StaticRed.JSF_STATIC_REDIRECT
                                                         + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "=" + dto.getCliente().getId();
                                             }
@@ -1731,7 +1673,7 @@ public class EditarAbonadoBean extends BasicBean {
                                     dto.setId(null);
                                 }
                                 // restauramos los servicios
-                                dto.setServicios(new ArrayList<AbonadoServicioCCDTO>());
+                                dto.setServicios(new ArrayList<>());
                                 dto.setServicios(serviciosPaquetes);
                             } catch (BusinessException e) {
                                 logger.error(e.getMessage(), e);
@@ -1743,7 +1685,7 @@ public class EditarAbonadoBean extends BasicBean {
                                     dto.setId(null);
                                 }
                                 // restauramos los servicios
-                                dto.setServicios(new ArrayList<AbonadoServicioCCDTO>());
+                                dto.setServicios(new ArrayList<>());
                                 dto.setServicios(serviciosPaquetes);
                             }
                         }
@@ -1792,11 +1734,6 @@ public class EditarAbonadoBean extends BasicBean {
         return valido;
     }
 
-    /**
-     * Cierra el popup de aviso por instalar sin plan tarifario ni paquete.
-     * 
-     * @param evt
-     */
     public void cerrarAvisoPaquetePlanTarif(ActionEvent evt) {
         avisoPaquetePlanTarif = false;
     }
@@ -1809,7 +1746,6 @@ public class EditarAbonadoBean extends BasicBean {
         mostrarAvisoFecInstalacion = false;
     }
 
-    // TODO: Probar a modificar los servicios con histórico y guardar finalmente sin histórico.
     public String continuarControlHistorico() {
         dto.setHistorico(false);
         return guardar();
@@ -1830,11 +1766,8 @@ public class EditarAbonadoBean extends BasicBean {
         }
     }
 
-    /**
-     * 
-     */
     private void preparaDescuentosTarifarios() {
-        dto.setDescuentosTarif(new ArrayList<AbonadosDescTarifCCDTO>());
+        dto.setDescuentosTarif(new ArrayList<>());
         if (this.descuentosSelect != null && !this.descuentosSelect.isEmpty()) {
             for (String ele : this.descuentosSelect) {
 
@@ -1849,9 +1782,6 @@ public class EditarAbonadoBean extends BasicBean {
         }
     }
 
-    /**
-     * prepara la información para guardar
-     */
     private void preparaArticulosGuardar() {
         boolean encontrado = false;
         if (this.articulosAb != null && !this.articulosAb.isEmpty()) {
@@ -1869,7 +1799,7 @@ public class EditarAbonadoBean extends BasicBean {
                 }
                 if (!encontrado) {
                     if (dto.getArticulos() == null) {
-                        dto.setArticulos(new ArrayList<AbonadoArticuloCCDTO>());
+                        dto.setArticulos(new ArrayList<>());
                     }
                     dto.getArticulos().add(item);
                     item.setBaja(true);
@@ -1883,10 +1813,10 @@ public class EditarAbonadoBean extends BasicBean {
      */
     private void preparaServiciosGuardar() {
 
-        List<AbonadoServicioCCDTO> serviciosDelAboando = new ArrayList<AbonadoServicioCCDTO>();
+        List<AbonadoServicioCCDTO> serviciosDelAboando = new ArrayList<>();
 
         // paso 1 nos quedamos con el útlimo codsec de cada servicio.
-        Map<Long, AbonadoServicioCCDTO> serviciosMaxCodSec = new HashMap<Long, AbonadoServicioCCDTO>();
+        Map<Long, AbonadoServicioCCDTO> serviciosMaxCodSec = new HashMap<>();
         if (serviciosPaquetes != null && !serviciosPaquetes.isEmpty()) {
             AbonadoServicioCCDTO tmp = null;
             for (AbonadoServicioCCDTO ele : serviciosPaquetes) {
@@ -1917,13 +1847,11 @@ public class EditarAbonadoBean extends BasicBean {
 
                 // / cuidado con los eliminados
                 borrado = false;
-                if (ab.getId() != null) {
-                    if (serviciosBorrados != null && !serviciosBorrados.isEmpty()) {
-                        for (AbonadoServicioCCDTO item : serviciosBorrados) {
-                            if (item.getServicio().getId().longValue() == ab.getServicio().getId().longValue() && item.getId().equals(ab.getId())) {
-                                borrado = true;
-                                break;
-                            }
+                if (ab.getId() != null && serviciosBorrados != null && !serviciosBorrados.isEmpty()) {
+                    for (AbonadoServicioCCDTO item : serviciosBorrados) {
+                        if (item.getServicio().getId().longValue() == ab.getServicio().getId().longValue() && item.getId().equals(ab.getId())) {
+                            borrado = true;
+                            break;
                         }
                     }
                 }
@@ -1962,11 +1890,6 @@ public class EditarAbonadoBean extends BasicBean {
         dto.setServicios(serviciosDelAboando);
     }
 
-    /**
-     * abrir el popup de articulos.
-     * 
-     * @param event
-     */
     public void abrirPopupArticulos(ActionEvent event) {
         List<String> listado = null;
 
@@ -1981,7 +1904,7 @@ public class EditarAbonadoBean extends BasicBean {
             }
 
             if (selected != null && encontrado) {
-                listado = new ArrayList<String>();
+                listado = new ArrayList<>();
 
                 String[] valores = null;
                 String strim = null;
@@ -2119,249 +2042,98 @@ public class EditarAbonadoBean extends BasicBean {
         }
     }
 
-    /**
-     * @return the dto
-     */
     public AbonadosCCDTO getDto() {
         return dto;
     }
 
-    /**
-     * @param abonadosCCBusiness
-     *            the abonadosCCBusiness to set
-     */
     public void setAbonadosCCBusiness(IAbonadosCCBusiness abonadosCCBusiness) {
         this.abonadosCCBusiness = abonadosCCBusiness;
     }
 
-    /**
-     * @param managerDireccionCC
-     *            the managerDireccionCC to set
-     */
     public void setManagerDireccionCC(ManagerDireccionCCBean managerDireccionCC) {
         this.managerDireccionCC = managerDireccionCC;
     }
 
-    /**
-     * @return the ciclosBIBusiness
-     */
-    public ICiclosBIBusiness getCiclosBIBusiness() {
-        return ciclosBIBusiness;
-    }
-
-    /**
-     * @param ciclosBIBusiness
-     *            the ciclosBIBusiness to set
-     */
-    public void setCiclosBIBusiness(ICiclosBIBusiness ciclosBIBusiness) {
-        this.ciclosBIBusiness = ciclosBIBusiness;
-    }
-
-    /**
-     * @return the planTarifRABusiness
-     */
-    public IPlanTarifRABusiness getPlanTarifRABusiness() {
-        return planTarifRABusiness;
-    }
-
-    /**
-     * @param planTarifRABusiness
-     *            the planTarifRABusiness to set
-     */
     public void setPlanTarifRABusiness(IPlanTarifRABusiness planTarifRABusiness) {
         this.planTarifRABusiness = planTarifRABusiness;
     }
 
-    /**
-     * @return the patDescuLlamMKRABusiness
-     */
-    public IPatDescuLlamMKRABusiness getPatDescuLlamMKRABusiness() {
-        return patDescuLlamMKRABusiness;
-    }
-
-    /**
-     * @param patDescuLlamMKRABusiness
-     *            the patDescuLlamMKRABusiness to set
-     */
     public void setPatDescuLlamMKRABusiness(IPatDescuLlamMKRABusiness patDescuLlamMKRABusiness) {
         this.patDescuLlamMKRABusiness = patDescuLlamMKRABusiness;
     }
 
-    /**
-     * @return the facturas
-     */
     public List<SelectItem> getFacturas() {
         return facturas;
     }
 
-    /**
-     * @param facturas
-     *            the facturas to set
-     */
     public void setFacturas(List<SelectItem> facturas) {
         this.facturas = facturas;
     }
 
-    /**
-     * @return the planTarifarios
-     */
     public List<SelectItem> getPlanTarifarios() {
         return planTarifarios;
     }
 
-    /**
-     * @param planTarifarios
-     *            the planTarifarios to set
-     */
     public void setPlanTarifarios(List<SelectItem> planTarifarios) {
         this.planTarifarios = planTarifarios;
     }
 
-    /**
-     * @return the abonadosCCBusiness
-     */
-    public IAbonadosCCBusiness getAbonadosCCBusiness() {
-        return abonadosCCBusiness;
-    }
-
-    /**
-     * @return the managerDireccionCC
-     */
     public ManagerDireccionCCBean getManagerDireccionCC() {
         return managerDireccionCC;
     }
 
-    /**
-     * @param dto
-     *            the dto to set
-     */
     public void setDto(AbonadosCCDTO dto) {
         this.dto = dto;
     }
 
-    /**
-     * @return the cliente
-     */
     public ClienteCCDTO getCliente() {
         return cliente;
     }
 
-    /**
-     * @param cliente
-     *            the cliente to set
-     */
     public void setCliente(ClienteCCDTO cliente) {
         this.cliente = cliente;
     }
 
-    /**
-     * @return the clienteCCBusiness
-     */
-    public IClienteCCBusiness getClienteCCBusiness() {
-        return clienteCCBusiness;
-    }
-
-    /**
-     * @param clienteCCBusiness
-     *            the clienteCCBusiness to set
-     */
     public void setClienteCCBusiness(IClienteCCBusiness clienteCCBusiness) {
         this.clienteCCBusiness = clienteCCBusiness;
     }
 
-    /**
-     * @return the clienteFacturasCCBusiness
-     */
-    public IClienteFacturasCCBusiness getClienteFacturasCCBusiness() {
-        return clienteFacturasCCBusiness;
-    }
-
-    /**
-     * @param clienteFacturasCCBusiness
-     *            the clienteFacturasCCBusiness to set
-     */
     public void setClienteFacturasCCBusiness(IClienteFacturasCCBusiness clienteFacturasCCBusiness) {
         this.clienteFacturasCCBusiness = clienteFacturasCCBusiness;
     }
 
-    /**
-     * @return the visibleAtributos
-     */
     public boolean isVisibleAtributos() {
         return visibleAtributos;
     }
 
-    /**
-     * @param visibleAtributos
-     *            the visibleAtributos to set
-     */
     public void setVisibleAtributos(boolean visibleAtributos) {
         this.visibleAtributos = visibleAtributos;
     }
 
-    /**
-     * @return the listAtrib
-     */
     public List<AtributosDTO> getListAtrib() {
         return listAtrib;
     }
 
-    /**
-     * @param listAtrib
-     *            the listAtrib to set
-     */
     public void setListAtrib(List<AtributosDTO> listAtrib) {
         this.listAtrib = listAtrib;
     }
 
-    /**
-     * @return the selectedAtrib
-     */
     public AtributosDTO[] getSelectedAtrib() {
         return selectedAtrib;
     }
 
-    /**
-     * @param selectedAtrib
-     *            the selectedAtrib to set
-     */
     public void setSelectedAtrib(AtributosDTO[] selectedAtrib) {
         this.selectedAtrib = selectedAtrib;
     }
 
-    /**
-     * @return the atributosCCBusiness
-     */
-    public IAtributosBusiness getAtributosCCBusiness() {
-        return atributosCCBusiness;
-    }
-
-    /**
-     * @param atributosCCBusiness
-     *            the atributosCCBusiness to set
-     */
     public void setAtributosCCBusiness(IAtributosBusiness atributosCCBusiness) {
         this.atributosCCBusiness = atributosCCBusiness;
     }
 
-    /**
-     * @return the abonadoAtributoCCBusiness
-     */
-    public IAbonadoAtributoCCBusiness getAbonadoAtributoCCBusiness() {
-        return abonadoAtributoCCBusiness;
-    }
-
-    /**
-     * @param abonadoAtributoCCBusiness
-     *            the abonadoAtributoCCBusiness to set
-     */
     public void setAbonadoAtributoCCBusiness(IAbonadoAtributoCCBusiness abonadoAtributoCCBusiness) {
         this.abonadoAtributoCCBusiness = abonadoAtributoCCBusiness;
     }
 
-    /**
-     * @return the selPaqueteServiciosBean
-     */
     public SelPaqueteServiciosBean getSelPaqueteServiciosBean() {
         return selPaqueteServiciosBean;
     }
@@ -2374,340 +2146,158 @@ public class EditarAbonadoBean extends BasicBean {
         this.puertosCTO = puertosCTO;
     }
 
-    /**
-     * @param selPaqueteServiciosBean
-     *            the selPaqueteServiciosBean to set
-     */
     public void setSelPaqueteServiciosBean(SelPaqueteServiciosBean selPaqueteServiciosBean) {
         this.selPaqueteServiciosBean = selPaqueteServiciosBean;
     }
 
-    /**
-     * @return the abonadoServicioCCBusiness
-     */
-    public IAbonadoServicioCCBusiness getAbonadoServicioCCBusiness() {
-        return abonadoServicioCCBusiness;
-    }
-
-    /**
-     * @param abonadoServicioCCBusiness
-     *            the abonadoServicioCCBusiness to set
-     */
     public void setAbonadoServicioCCBusiness(IAbonadoServicioCCBusiness abonadoServicioCCBusiness) {
         this.abonadoServicioCCBusiness = abonadoServicioCCBusiness;
     }
 
-    /**
-     * @return the paqueteServicioMKBusiness
-     */
-    public IPaqueteServicioMKBusiness getPaqueteServicioMKBusiness() {
-        return paqueteServicioMKBusiness;
-    }
-
-    /**
-     * @param paqueteServicioMKBusiness
-     *            the paqueteServicioMKBusiness to set
-     */
     public void setPaqueteServicioMKBusiness(IPaqueteServicioMKBusiness paqueteServicioMKBusiness) {
         this.paqueteServicioMKBusiness = paqueteServicioMKBusiness;
     }
 
-    /**
-     * @return the serviciosPaquetes
-     */
     public List<AbonadoServicioCCDTO> getServiciosPaquetes() {
         return serviciosPaquetes;
     }
 
-    /**
-     * @param serviciosPaquetes
-     *            the serviciosPaquetes to set
-     */
     public void setServiciosPaquetes(List<AbonadoServicioCCDTO> serviciosPaquetes) {
         this.serviciosPaquetes = serviciosPaquetes;
     }
 
-    /**
-     * @return the historicoServicios
-     */
     public List<AbonadoServicioCCDTO> getHistoricoServicios() {
         return historicoServicios;
     }
 
-    /**
-     * @param historicoServicios
-     *            the historicoServicios to set
-     */
     public void setHistoricoServicios(List<AbonadoServicioCCDTO> historicoServicios) {
         this.historicoServicios = historicoServicios;
     }
 
-    /**
-     * @return the visibleHistorico
-     */
     public boolean isVisibleHistorico() {
         return visibleHistorico;
     }
 
-    /**
-     * @param visibleHistorico
-     *            the visibleHistorico to set
-     */
     public void setVisibleHistorico(boolean visibleHistorico) {
         this.visibleHistorico = visibleHistorico;
     }
 
-    /**
-     * @return the selected
-     */
     public AbonadoServicioCCDTO getSelected() {
         return selected;
     }
 
-    /**
-     * @param selected
-     *            the selected to set
-     */
     public void setSelected(AbonadoServicioCCDTO selected) {
         this.selected = selected;
     }
 
-    /**
-     * @return the managerArticuloAbonado
-     */
     public ManagerArticuloAbonado getManagerArticuloAbonado() {
         return managerArticuloAbonado;
     }
 
-    /**
-     * @param managerArticuloAbonado
-     *            the managerArticuloAbonado to set
-     */
     public void setManagerArticuloAbonado(ManagerArticuloAbonado managerArticuloAbonado) {
         this.managerArticuloAbonado = managerArticuloAbonado;
     }
 
-    /**
-     * @return the abonadoArticuloCCBusiness
-     */
-    public IAbonadoArticuloCCBusiness getAbonadoArticuloCCBusiness() {
-        return abonadoArticuloCCBusiness;
-    }
-
-    /**
-     * @param abonadoArticuloCCBusiness
-     *            the abonadoArticuloCCBusiness to set
-     */
     public void setAbonadoArticuloCCBusiness(IAbonadoArticuloCCBusiness abonadoArticuloCCBusiness) {
         this.abonadoArticuloCCBusiness = abonadoArticuloCCBusiness;
     }
 
-    /**
-     * @return the asociarServicioArticulo
-     */
     public AsociarServicioArticulo getAsociarServicioArticulo() {
         return asociarServicioArticulo;
     }
 
-    /**
-     * @param asociarServicioArticulo
-     *            the asociarServicioArticulo to set
-     */
     public void setAsociarServicioArticulo(AsociarServicioArticulo asociarServicioArticulo) {
         this.asociarServicioArticulo = asociarServicioArticulo;
     }
 
-    /**
-     * @return the descuentos
-     */
     public List<PatDescuLlamMKRADTO> getDescuentos() {
         return descuentos;
     }
 
-    /**
-     * @param descuentos
-     *            the descuentos to set
-     */
     public void setDescuentos(List<PatDescuLlamMKRADTO> descuentos) {
         this.descuentos = descuentos;
     }
 
-    /**
-     * @return the descuentosSelect
-     */
     public List<String> getDescuentosSelect() {
         return descuentosSelect;
     }
 
-    /**
-     * @param descuentosSelect
-     *            the descuentosSelect to set
-     */
     public void setDescuentosSelect(List<String> descuentosSelect) {
         this.descuentosSelect = descuentosSelect;
     }
 
-    /**
-     * @return the filtersAttrib
-     */
     public List<AtributosDTO> getFiltersAttrib() {
         return filtersAttrib;
     }
 
-    /**
-     * @param filtersAttrib
-     *            the filtersAttrib to set
-     */
     public void setFiltersAttrib(List<AtributosDTO> filtersAttrib) {
         this.filtersAttrib = filtersAttrib;
     }
 
-    /**
-     * @return the alta
-     */
     public boolean isAlta() {
         return alta;
     }
 
-    /**
-     * @param alta
-     *            the alta to set
-     */
     public void setAlta(boolean alta) {
         this.alta = alta;
     }
 
-    /**
-     * @return the clienteBloqueoCCBusiness
-     */
-    public IClienteBloqueoCCBusiness getClienteBloqueoCCBusiness() {
-        return clienteBloqueoCCBusiness;
-    }
-
-    /**
-     * @param clienteBloqueoCCBusiness
-     *            the clienteBloqueoCCBusiness to set
-     */
     public void setClienteBloqueoCCBusiness(IClienteBloqueoCCBusiness clienteBloqueoCCBusiness) {
         this.clienteBloqueoCCBusiness = clienteBloqueoCCBusiness;
     }
 
-    /**
-     * @return the cmAbonadoBean
-     */
     public CMAbonadoBean getCmAbonadoBean() {
         return cmAbonadoBean;
     }
 
-    /**
-     * @param cmAbonadoBean
-     *            the cmAbonadoBean to set
-     */
     public void setCmAbonadoBean(CMAbonadoBean cmAbonadoBean) {
         this.cmAbonadoBean = cmAbonadoBean;
     }
 
-    /**
-     * @return the paramGSBusiness
-     */
-    public IParamGSBusiness getParamGSBusiness() {
-        return paramGSBusiness;
-    }
-
-    /**
-     * @param paramGSBusiness
-     *            the paramGSBusiness to set
-     */
     public void setParamGSBusiness(IParamGSBusiness paramGSBusiness) {
         this.paramGSBusiness = paramGSBusiness;
     }
 
-    /**
-     * @return the bloquearFechaInstall
-     */
     public boolean isBloquearFechaInstall() {
         return bloquearFechaInstall;
     }
 
-    /**
-     * @param bloquearFechaInstall
-     *            the bloquearFechaInstall to set
-     */
     public void setBloquearFechaInstall(boolean bloquearFechaInstall) {
         this.bloquearFechaInstall = bloquearFechaInstall;
     }
 
-    /**
-     * @return the mostrarAvisoHistorico
-     */
     public boolean isMostrarAvisoHistorico() {
         return mostrarAvisoHistorico;
     }
 
-    /**
-     * @param mostrarAvisoHistorico
-     *            the mostrarAvisoHistorico to set
-     */
     public void setMostrarAvisoHistorico(boolean mostrarAvisoHistorico) {
         this.mostrarAvisoHistorico = mostrarAvisoHistorico;
     }
 
-    /**
-     * @return the mostrarAvisoFecInstalacion
-     */
     public boolean isMostrarAvisoFecInstalacion() {
         return mostrarAvisoFecInstalacion;
     }
 
-    /**
-     * @param mostrarAvisoFecInstalacion
-     *            the mostrarAvisoFecInstalacion to set
-     */
     public void setMostrarAvisoFecInstalacion(boolean mostrarAvisoFecInstalacion) {
         this.mostrarAvisoFecInstalacion = mostrarAvisoFecInstalacion;
     }
 
-    /**
-     * @return the asociarTelefono
-     */
     public AsociarTelefono getAsociarTelefono() {
         return asociarTelefono;
     }
 
-    /**
-     * @param asociarTelefono
-     *            the asociarTelefono to set
-     */
     public void setAsociarTelefono(AsociarTelefono asociarTelefono) {
         this.asociarTelefono = asociarTelefono;
     }
 
-    /**
-     * @return the tecnologiaGEBusiness
-     */
-    public ITecnologiaGEBusiness getTecnologiaGEBusiness() {
-        return tecnologiaGEBusiness;
-    }
-
-    /**
-     * @param tecnologiaGEBusiness
-     *            the tecnologiaGEBusiness to set
-     */
     public void setTecnologiaGEBusiness(ITecnologiaGEBusiness tecnologiaGEBusiness) {
         this.tecnologiaGEBusiness = tecnologiaGEBusiness;
     }
 
-    /**
-     * @return the tecnologias
-     */
     public List<SelectItem> getTecnologias() {
         return tecnologias;
     }
 
-    /**
-     * @param tecnologias
-     *            the tecnologias to set
-     */
     public void setTecnologias(List<SelectItem> tecnologias) {
         this.tecnologias = tecnologias;
     }
@@ -2716,128 +2306,64 @@ public class EditarAbonadoBean extends BasicBean {
         return father;
     }
 
-    /**
-     * @return the articutoTelefono
-     */
     public AbonadoArticuloCCDTO getArticutoTelefono() {
         return articuloTelefono;
     }
 
-    /**
-     * @return the disableTxtTerminal
-     */
     public boolean isDisableTxtTerminal() {
         return disableTxtTerminal;
     }
 
-    /**
-     * @param disableTxtTerminal
-     *            the disableTxtTerminal to set
-     */
     public void setDisableTxtTerminal(boolean disableTxtTerminal) {
         this.disableTxtTerminal = disableTxtTerminal;
     }
 
-    /**
-     * @return the terminalValido
-     */
     public Boolean getTerminalValido() {
         return terminalValido;
     }
 
-    /**
-     * @param terminalValido
-     *            the terminalValido to set
-     */
     public void setTerminalValido(Boolean terminalValido) {
         this.terminalValido = terminalValido;
     }
 
-    /**
-     * @return the showAll
-     */
     public Boolean getShowAll() {
         return showAll;
     }
 
-    /**
-     * @param showAll
-     *            the showAll to set
-     */
     public void setShowAll(Boolean showAll) {
         this.showAll = showAll;
     }
 
-    /**
-     * @return the abonadosDescTarifCCBusiness
-     */
-    public IAbonadosDescTarifCCBusiness getAbonadosDescTarifCCBusiness() {
-        return abonadosDescTarifCCBusiness;
-    }
-
-    /**
-     * @param abonadosDescTarifCCBusiness
-     *            the abonadosDescTarifCCBusiness to set
-     */
     public void setAbonadosDescTarifCCBusiness(IAbonadosDescTarifCCBusiness abonadosDescTarifCCBusiness) {
         this.abonadosDescTarifCCBusiness = abonadosDescTarifCCBusiness;
     }
 
-    /**
-     * @return the avisoPaquetePlanTarif
-     */
     public boolean isAvisoPaquetePlanTarif() {
         return avisoPaquetePlanTarif;
     }
 
-    /**
-     * @param avisoPaquetePlanTarif
-     *            the avisoPaquetePlanTarif to set
-     */
     public void setAvisoPaquetePlanTarif(boolean avisoPaquetePlanTarif) {
         this.avisoPaquetePlanTarif = avisoPaquetePlanTarif;
     }
 
-    /**
-     * @return the showHistoryBtn
-     */
     public boolean isShowHistoryBtn() {
         return showHistoryBtn;
     }
 
-    /**
-     * @param showHistoryBtn
-     *            the showHistoryBtn to set
-     */
     public void setShowHistoryBtn(boolean showHistoryBtn) {
         this.showHistoryBtn = showHistoryBtn;
     }
 
-    /**
-     * @return the indexSeccion
-     */
     public final String getIndexSeccion() {
         return indexSeccion;
     }
 
-    /**
-     * @param indexSeccion
-     *            the indexSeccion to set
-     */
     public final void setIndexSeccion(String indexSeccion) {
         this.indexSeccion = indexSeccion;
     }
 
-    public IIVArticulosCCBusiness getIvArticulosCCBusiness() {
-        return ivArticulosCCBusiness;
-    }
-
     public void setIvArticulosCCBusiness(IIVArticulosCCBusiness ivArticulosCCBusiness) {
         this.ivArticulosCCBusiness = ivArticulosCCBusiness;
-    }
-
-    public IIVStocksAtributosCCBusiness getIvStocksAtributosCCBusiness() {
-        return ivStocksAtributosCCBusiness;
     }
 
     public void setIvStocksAtributosCCBusiness(IIVStocksAtributosCCBusiness ivStocksAtributosCCBusiness) {
@@ -2860,16 +2386,8 @@ public class EditarAbonadoBean extends BasicBean {
         this.go = go;
     }
 
-    public final IPTarifDTarifServiciosRABusiness getpTarifDTarifServiciosRABusiness() {
-        return pTarifDTarifServiciosRABusiness;
-    }
-
     public final void setpTarifDTarifServiciosRABusiness(IPTarifDTarifServiciosRABusiness pTarifDTarifServiciosRABusiness) {
         this.pTarifDTarifServiciosRABusiness = pTarifDTarifServiciosRABusiness;
-    }
-
-    public IIncidenciasPasosSPBusiness getIncidenciasPasosSPBusiness() {
-        return incidenciasPasosSPBusiness;
     }
 
     public void setIncidenciasPasosSPBusiness(IIncidenciasPasosSPBusiness incidenciasPasosSPBusiness) {
@@ -2884,10 +2402,6 @@ public class EditarAbonadoBean extends BasicBean {
         this.provision = provision;
     }
 
-    public IComercialMKBusiness getComercialMKBusiness() {
-        return comercialMKBusiness;
-    }
-
     public void setComercialMKBusiness(IComercialMKBusiness comercialMKBusiness) {
         this.comercialMKBusiness = comercialMKBusiness;
     }
@@ -2900,24 +2414,12 @@ public class EditarAbonadoBean extends BasicBean {
         this.comerciales = comerciales;
     }
 
-    public ISistemasProvisionPRBusiness getSistemasProvisionPRBusiness() {
-        return sistemasProvisionPRBusiness;
-    }
-
     public void setSistemasProvisionPRBusiness(ISistemasProvisionPRBusiness sistemasProvisionPRBusiness) {
         this.sistemasProvisionPRBusiness = sistemasProvisionPRBusiness;
     }
 
-    public IIVCTOAbonadoCCBusiness getIvCTOAbonadoCCBusiness() {
-        return ivCTOAbonadoCCBusiness;
-    }
-
     public void setIvCTOAbonadoCCBusiness(IIVCTOAbonadoCCBusiness ivCTOAbonadoCCBusiness) {
         this.ivCTOAbonadoCCBusiness = ivCTOAbonadoCCBusiness;
-    }
-
-    public IIVCTOCCBusiness getIvCTOCCBusiness() {
-        return ivCTOCCBusiness;
     }
 
     public void setIvCTOCCBusiness(IIVCTOCCBusiness ivCTOCCBusiness) {
@@ -2978,10 +2480,6 @@ public class EditarAbonadoBean extends BasicBean {
 
     public void setZonaDefault(List<AbonadoAtributoCCDTO> zonaDefault) {
         this.zonaDefault = zonaDefault;
-    }
-
-    public IPenalizacionCCBusiness getPenalizacionCCBusiness() {
-        return penalizacionCCBusiness;
     }
 
     public List<SelectItem> getPenalizaciones() {
