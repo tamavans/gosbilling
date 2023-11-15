@@ -12,13 +12,12 @@ import es.gossan.gosbilling.cobros.co.dto.RemesaCODTO;
 import es.gossan.gosbilling.cobros.co.mapper.RemesaCOMapper;
 
 public class RemesaCOBusiness extends AdapterBasicBusiness<RemesaCODTO, RemesaCOMapper> implements IRemesaCOBusiness {
-    /**
-     * serial uid
-     */
+
     private static final long serialVersionUID = -7521548805624822137L;
 
     @Override
     public void init() {
+        // No hacemos nada
     }
 
     @Override
