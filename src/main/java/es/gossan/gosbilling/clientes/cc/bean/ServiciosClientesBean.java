@@ -533,6 +533,8 @@ public class ServiciosClientesBean extends BasicBean {
                             }
                         }
                     }
+                } else {
+                    clienteDTO.setAtributos(null);
                 }
 
                 param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.MOSTAR_OBSERVACIONES_CLIENTES);
