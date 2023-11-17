@@ -25,6 +25,8 @@ import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.core.utils.bean.CallBackAction;
+import es.gossan.gosbilling.abonado.cc.business.IAbonadosCCBusiness;
+import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
 import es.gossan.gosbilling.almacen.cc.bean.IVArticulosSearchComponent;
 import es.gossan.gosbilling.almacen.cc.bean.ListenerArticulosSearch;
 import es.gossan.gosbilling.almacen.cc.business.IIVArticulosCCBusiness;
@@ -42,15 +44,8 @@ import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 
-/**
- * @author jmsanchezmartagon
- * 
- */
 public class CargosManagerBean extends BasicBean {
 
-    /**
-     * serial uid
-     */
     private static final long serialVersionUID = 7015576349993136894L;
     private static final Logger logger = Logger.getLogger(CargosManagerBean.class);
 
@@ -61,10 +56,12 @@ public class CargosManagerBean extends BasicBean {
     private IParamGSBusiness paramGSBusiness;
     private IIVArticulosCCBusiness ivArticulosCCBusiness;
     private IVArticulosSearchComponent articulosSearch;
+    private IAbonadosCCBusiness abonadosCCBusiness;
 
     private BuscarConceptos buscarConceptos;
 
     private ClienteCCDTO cliente;
+    private AbonadosCCDTO abonado;
     private List<SelectItem> comboPeriodos;
     private Map<Long, PeriodosBIDTO> cachePeriodos = null;
     private List<CargosBIDTO> eliminar;
@@ -72,79 +69,64 @@ public class CargosManagerBean extends BasicBean {
     private Map<Long, CargosBIDTO> cargosOriginales;
     private CargosBIDTO selected;
     private boolean showDeshacer;
-    // Actualiza el elemento del listado
-
     private boolean bloqueado = true;
     private String outcome;
-    private Long codAbonado;
     private boolean revisarConceptoArticulo = false;
     private boolean activoBuscadorArticulo = false;
     private Long codAlmacen = null;
 
     @Override
     public void init() {
-        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
-        List<PeriodosBIDTO> periodos = null;
-        cachePeriodos = new HashMap<>();
-        cliente = processRequest();
+        try {
+            SimpleDateFormat sdf = new SimpleDateFormat(UtilsEnum.DATE_FORMAT);
+            List<PeriodosBIDTO> periodos = null;
+            cachePeriodos = new HashMap<>();
 
-        if (cliente != null && cliente.getId() != null) {
-            eliminar = new ArrayList<CargosBIDTO>();
-            try {
-                ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GEN_CARGO_EXTRA_AB_ARTICULO);
-                revisarConceptoArticulo = param != null && !StringUtils.isBlank(param.getValor()) && "1".equals(StringUtils.trim(param.getValor()));
-                param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.CARGOS_EXTRA_ACTIVAR_BUSCADOR_ARTICULO);
-                activoBuscadorArticulo = param != null && !StringUtils.isBlank(param.getValor()) && "1".equals(param.getValor());
-                param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GEN_CARGO_EXTRA_AB_ARTICULO_ALMACEN);
-                if (param != null && !StringUtils.isBlank(param.getValor())) {
-                    codAlmacen = Long.parseLong(StringUtils.trim(param.getValor()));
-                }
-                param = null;
-                cliente = clienteCCBusiness.findById(cliente);
+            processRequest();
 
-                bloqueado = clienteBloqueoCCBusiness.bloqueado(new ClienteBloqueoCCDTO(cliente.getId())) >= 1;
+            eliminar = new ArrayList<>();
 
-                PeriodosBIDTO filtroPeriodos = new PeriodosBIDTO();
-                filtroPeriodos.setCodCiclo(cliente.getCiclo().getId());
-                filtroPeriodos.setIndMostrar(1);
-                filtroPeriodos.setFechaLimite(periodosBIBusiness.fechaLimiteMostrarPeriodosCombo());
-                // condición para no incluir los facturados del cliente.
-                filtroPeriodos.setCodClienteFacturado(cliente.getId());
-                comboPeriodos = new ArrayList<SelectItem>();
-                periodos = periodosBIBusiness.find(filtroPeriodos);
-                if (periodos != null && !periodos.isEmpty()) {
-                    for (PeriodosBIDTO item : periodos) {
-                        comboPeriodos.add(new SelectItem(item.getId(),
-                                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CARGOS_EXTRA_CICLOS_PERIODOS,
-                                        String.valueOf(item.getCodCiclo()), sdf.format(item.getFecDesde()), sdf.format(item.getFecHasta()))));
-                        cachePeriodos.put(item.getId(), item);
-                    }
-                }
-                periodos = null;
+            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GEN_CARGO_EXTRA_AB_ARTICULO);
+            revisarConceptoArticulo = param != null && !StringUtils.isBlank(param.getValor()) && "1".equals(StringUtils.trim(param.getValor()));
 
-                filtroPeriodos = null;
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.CARGOS_EXTRA_ACTIVAR_BUSCADOR_ARTICULO);
+            activoBuscadorArticulo = param != null && !StringUtils.isBlank(param.getValor()) && "1".equals(param.getValor());
 
-                loadCargos();
-
-            } catch (BusinessException e) {
-                cliente = null;
-                logger.error(e.getMessage(), e);
-                FacesContext.getCurrentInstance().addMessage(null,
-                        new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
-            } catch (RuleException e) {
-                cliente = null;
-                logger.debug(e.getMessage(), e);
-                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GEN_CARGO_EXTRA_AB_ARTICULO_ALMACEN);
+            if (param != null && !StringUtils.isBlank(param.getValor())) {
+                codAlmacen = Long.parseLong(StringUtils.trim(param.getValor()));
             }
 
+            bloqueado = clienteBloqueoCCBusiness.bloqueado(new ClienteBloqueoCCDTO(cliente.getId())) >= 1;
+
+            PeriodosBIDTO filtroPeriodos = new PeriodosBIDTO();
+            filtroPeriodos.setCodCiclo(cliente.getCiclo().getId());
+            filtroPeriodos.setIndMostrar(1);
+            filtroPeriodos.setFechaLimite(periodosBIBusiness.fechaLimiteMostrarPeriodosCombo());
+            // condición para no incluir los facturados del cliente.
+            filtroPeriodos.setCodClienteFacturado(cliente.getId());
+            comboPeriodos = new ArrayList<>();
+            periodos = periodosBIBusiness.find(filtroPeriodos);
+            if (periodos != null && !periodos.isEmpty()) {
+                for (PeriodosBIDTO item : periodos) {
+                    comboPeriodos.add(new SelectItem(item.getId(),
+                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CARGOS_EXTRA_CICLOS_PERIODOS,
+                                    String.valueOf(item.getCodCiclo()), sdf.format(item.getFecDesde()), sdf.format(item.getFecHasta()))));
+                    cachePeriodos.put(item.getId(), item);
+                }
+            }
+
+            loadCargos();
+
             // inicializamos el buscador de conceptos
-            this.buscarConceptos.getFiltro().setTipConcepto(TipoConcepto.CARGOS.getValue());
-            this.buscarConceptos.setBloquearConceptoCobro(true);
+            buscarConceptos.getFiltro().setTipConcepto(TipoConcepto.CARGOS.getValue());
+            buscarConceptos.setBloquearConceptoCobro(true);
 
             // inicializamos artículos
             if (articulosSearch.getFiltro() == null) {
                 articulosSearch.setFiltro(new IVArticulosCCDTO());
             }
+
             articulosSearch.getFiltro().setIndGenCargoExtra(1);
             articulosSearch.getFiltro().setNumAtributos(0l);
             articulosSearch.addListener(new ListenerArticulosSearch() {
@@ -158,10 +140,15 @@ public class CargosManagerBean extends BasicBean {
                     return 1;
                 }
             });
-        } else {
-            // TODO: messaje de error
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
-                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_RECURSO_NO_ENCONTRADO)));
+        } catch (RuleException e) {
+            cliente = null;
+            logger.debug(e.getMessage(), e);
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+        } catch (Exception e) {
+            cliente = null;
+            logger.error(e.getMessage(), e);
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
         }
     }
 
@@ -169,7 +156,7 @@ public class CargosManagerBean extends BasicBean {
         cargosOriginales = new HashMap<>();
         CargosBIDTO filtroCargo = new CargosBIDTO();
         filtroCargo.setCodCliente(cliente.getId());
-        filtroCargo.setCodAbonado(codAbonado);
+        filtroCargo.setCodAbonado(abonado != null ? abonado.getId() : null);
         cargos = cargosBIBusiness.find(filtroCargo);
         if (cargos != null && !cargos.isEmpty()) {
             for (CargosBIDTO item : cargos) {
@@ -203,29 +190,29 @@ public class CargosManagerBean extends BasicBean {
         return !cargo.getNumUnidades().equals(cargoOriginal.getNumUnidades());
     }
 
-    private ClienteCCDTO processRequest() {
-        ClienteCCDTO cli = null;
-        String sid = JSFUtils.instance.getParameter(AttributeEnum.COD_CLIENTE.name().toLowerCase());
-        if (!StringUtils.isBlank(sid)) {
-            cli = new ClienteCCDTO();
-            try {
-                cli.setId(Long.parseLong(sid.trim()));
-            } catch (Exception ex) {
-                cli = null;
-            }
+    private void processRequest() throws BusinessException, RuleException {
+        cliente = null;
+        abonado = null;
+
+        String pathParam = JSFUtils.instance.getParameter(AttributeEnum.COD_CLIENTE.name().toLowerCase());
+        if (!StringUtils.isBlank(pathParam) && StringUtils.isNumeric(pathParam)) {
+            cliente = new ClienteCCDTO(Long.parseLong(pathParam.trim()));
+            cliente = clienteCCBusiness.findById(cliente);
         }
 
-        codAbonado = null;
-        sid = JSFUtils.instance.getParameter(AttributeEnum.COD_ABONADO.name().toLowerCase());
-        if (!StringUtils.isBlank(sid)) {
-            try {
-                codAbonado = Long.parseLong(sid.trim());
-            } catch (Exception ex) {
-                codAbonado = null;
-            }
+        if (cliente == null || cliente.getId() == null) {
+            throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_RECURSO_NO_ENCONTRADO));
         }
 
-        return cli;
+        pathParam = JSFUtils.instance.getParameter(AttributeEnum.COD_ABONADO.name().toLowerCase());
+        if (!StringUtils.isBlank(pathParam) && StringUtils.isNumeric(pathParam)) {
+            abonado = new AbonadosCCDTO(Long.parseLong(pathParam.trim()));
+            abonado = abonadosCCBusiness.getMinimalById(abonado);
+
+            if (abonado == null || abonado.getId() == null) {
+                throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_RECURSO_NO_ENCONTRADO));
+            }
+        }
     }
 
     public void abrirBuscadorConceptos(ActionEvent evt) {
@@ -261,7 +248,7 @@ public class CargosManagerBean extends BasicBean {
                 selected.setCodArticulo(articulo.getId());
                 selected.setCodAlmacen(codAlmacen);
 
-                if (articulo != null && articulo.getIndGenCargoExtra() != null && articulo.getIndGenCargoExtra().intValue() == 1) {
+                if (articulo.getIndGenCargoExtra() != null && articulo.getIndGenCargoExtra().intValue() == 1) {
                     selected.setNumUnidades(1d);
                     selected.setImpCargo(articulo.getImpVenta());
                 }
@@ -275,7 +262,7 @@ public class CargosManagerBean extends BasicBean {
             selected.setConcepto(concepto);
             selected.setTxtConcepto(concepto.getName());
             selected.setIndDebe(concepto.getIndDebe() != null ? concepto.getIndDebe().intValue() : null);
-            selected.setImpCargo(concepto.getImporte());
+            selected.setImpCargo(concepto.getImporte() != null ? concepto.getImporte() : 0);
             if (revisarConceptoArticulo) {
                 IVArticulosCCDTO articulo = new IVArticulosCCDTO();
                 try {
@@ -295,7 +282,7 @@ public class CargosManagerBean extends BasicBean {
     public void anadir(ActionEvent evt) {
         showDeshacer = false;
         if (cargos == null) {
-            cargos = new ArrayList<CargosBIDTO>();
+            cargos = new ArrayList<>();
         }
 
         CargosBIDTO item = new CargosBIDTO();
@@ -339,7 +326,6 @@ public class CargosManagerBean extends BasicBean {
         try {
             outcome = null;
             if (validar()) {
-                // TODO Falta transaccionabilidad.
                 if (cargos != null && !cargos.isEmpty()) {
                     PeriodosBIDTO aux = null;
                     for (CargosBIDTO item : cargos) {
@@ -350,9 +336,8 @@ public class CargosManagerBean extends BasicBean {
                             item.getPeriodo().setCodCiclo(aux.getCodCiclo());
                         }
 
-                        if (codAbonado != null) {
-                            item.setCodAbonado(codAbonado);
-                        }
+                        item.setCodAbonado(abonado != null ? abonado.getId() : null);
+
                         if (item.getId() != null) {
                             if (cargoModificado(item))
                                 cargosBIBusiness.modify(item);
@@ -369,7 +354,7 @@ public class CargosManagerBean extends BasicBean {
                         }
                     }
                 }
-                volver(null);// Redireccionamos a la pantalla de servicios si todo ha ido ok
+                volver(null);
             }
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);
@@ -436,7 +421,7 @@ public class CargosManagerBean extends BasicBean {
                 && (selected.getNumFactinterno() == null || selected.getNumFactinterno().longValue() == 0)) {
             cargos.remove(selected);
             if (eliminar == null) {
-                eliminar = new ArrayList<CargosBIDTO>();
+                eliminar = new ArrayList<>();
             }
             eliminar.add(selected);
             showDeshacer = true;
@@ -460,10 +445,20 @@ public class CargosManagerBean extends BasicBean {
         }
     }
 
-    public void redireccionCliente(ActionEvent evt) {
+    public String redireccionEditarCliente() {
+        String view = null;
         if (cliente != null && cliente.getId() != null && cliente.getCodSec() != null) {
-            outcome = StaticRed.EDITAR_CLIENTE + "?faces-redirect=true&amp;id=" + cliente.getId() + "&amp;codSec=" + cliente.getCodSec();
+            view = StaticRed.EDITAR_CLIENTE + "?faces-redirect=true&amp;id=" + cliente.getId() + "&amp;codSec=" + cliente.getCodSec();
         }
+        return view;
+    }
+
+    public String redireccionEditarAbonado() {
+        String view = null;
+        if (abonado != null && abonado.getId() != null) {
+            view = StaticRed.EDITAR_ABONADO + "?faces-redirect=true&amp;id=" + abonado.getId();
+        }
+        return view;
     }
 
     public void volver(ActionEvent evt) {
@@ -475,229 +470,112 @@ public class CargosManagerBean extends BasicBean {
         return outcome;
     }
 
-    /**
-     * @return the clienteCCBusiness
-     */
-    public IClienteCCBusiness getClienteCCBusiness() {
-        return clienteCCBusiness;
-    }
-
-    /**
-     * @param clienteCCBusiness
-     *            the clienteCCBusiness to set
-     */
     public void setClienteCCBusiness(IClienteCCBusiness clienteCCBusiness) {
         this.clienteCCBusiness = clienteCCBusiness;
     }
 
-    /**
-     * @return the periodosBIBusiness
-     */
-    public IPeriodosBIBusiness getPeriodosBIBusiness() {
-        return periodosBIBusiness;
-    }
-
-    /**
-     * @param periodosBIBusiness
-     *            the periodosBIBusiness to set
-     */
     public void setPeriodosBIBusiness(IPeriodosBIBusiness periodosBIBusiness) {
         this.periodosBIBusiness = periodosBIBusiness;
     }
 
-    /**
-     * @return the cargosBIBusiness
-     */
-    public ICargosBIBusiness getCargosBIBusiness() {
-        return cargosBIBusiness;
-    }
-
-    /**
-     * @param cargosBIBusiness
-     *            the cargosBIBusiness to set
-     */
     public void setCargosBIBusiness(ICargosBIBusiness cargosBIBusiness) {
         this.cargosBIBusiness = cargosBIBusiness;
     }
 
-    /**
-     * @return the buscarConceptos
-     */
     public BuscarConceptos getBuscarConceptos() {
         return buscarConceptos;
     }
 
-    /**
-     * @param buscarConceptos
-     *            the buscarConceptos to set
-     */
     public void setBuscarConceptos(BuscarConceptos buscarConceptos) {
         this.buscarConceptos = buscarConceptos;
     }
 
-    /**
-     * @return the cliente
-     */
     public ClienteCCDTO getCliente() {
         return cliente;
     }
 
-    /**
-     * @param cliente
-     *            the cliente to set
-     */
     public void setCliente(ClienteCCDTO cliente) {
         this.cliente = cliente;
     }
 
-    /**
-     * @return the comboPeriodos
-     */
     public List<SelectItem> getComboPeriodos() {
         return comboPeriodos;
     }
 
-    /**
-     * @param comboPeriodos
-     *            the comboPeriodos to set
-     */
     public void setComboPeriodos(List<SelectItem> comboPeriodos) {
         this.comboPeriodos = comboPeriodos;
     }
 
-    /**
-     * @return the cargos
-     */
     public List<CargosBIDTO> getCargos() {
         return cargos;
     }
 
-    /**
-     * @param cargos
-     *            the cargos to set
-     */
     public void setCargos(List<CargosBIDTO> cargos) {
         this.cargos = cargos;
     }
 
-    /**
-     * @return the selected
-     */
     public CargosBIDTO getSelected() {
         return selected;
     }
 
-    /**
-     * @param selected
-     *            the selected to set
-     */
     public void setSelected(CargosBIDTO selected) {
         this.selected = selected;
     }
 
-    /**
-     * @return the showDeshacer
-     */
     public boolean isShowDeshacer() {
         return showDeshacer;
     }
 
-    /**
-     * @param showDeshacer
-     *            the showDeshacer to set
-     */
     public void setShowDeshacer(boolean showDeshacer) {
         this.showDeshacer = showDeshacer;
     }
 
-    /**
-     * @return the clienteBloqueoCCBusiness
-     */
-    public IClienteBloqueoCCBusiness getClienteBloqueoCCBusiness() {
-        return clienteBloqueoCCBusiness;
-    }
-
-    /**
-     * @param clienteBloqueoCCBusiness
-     *            the clienteBloqueoCCBusiness to set
-     */
     public void setClienteBloqueoCCBusiness(IClienteBloqueoCCBusiness clienteBloqueoCCBusiness) {
         this.clienteBloqueoCCBusiness = clienteBloqueoCCBusiness;
     }
 
-    /**
-     * @return the bloqueado
-     */
     public boolean isBloqueado() {
         return bloqueado;
     }
 
-    /**
-     * @param bloqueado
-     *            the bloqueado to set
-     */
     public void setBloqueado(boolean bloqueado) {
         this.bloqueado = bloqueado;
     }
 
-    /**
-     * @return the paramGSBusiness
-     */
-    public final IParamGSBusiness getParamGSBusiness() {
-        return paramGSBusiness;
-    }
-
-    /**
-     * @param paramGSBusiness
-     *            the paramGSBusiness to set
-     */
     public final void setParamGSBusiness(IParamGSBusiness paramGSBusiness) {
         this.paramGSBusiness = paramGSBusiness;
     }
 
-    /**
-     * @return the ivArticulosCCBusiness
-     */
-    public final IIVArticulosCCBusiness getIvArticulosCCBusiness() {
-        return ivArticulosCCBusiness;
-    }
-
-    /**
-     * @param ivArticulosCCBusiness
-     *            the ivArticulosCCBusiness to set
-     */
     public final void setIvArticulosCCBusiness(IIVArticulosCCBusiness ivArticulosCCBusiness) {
         this.ivArticulosCCBusiness = ivArticulosCCBusiness;
     }
 
-    /**
-     * @return the articulosSearch
-     */
     public final IVArticulosSearchComponent getArticulosSearch() {
         return articulosSearch;
     }
 
-    /**
-     * @param articulosSearch
-     *            the articulosSearch to set
-     */
     public final void setArticulosSearch(IVArticulosSearchComponent articulosSearch) {
         this.articulosSearch = articulosSearch;
     }
 
-    /**
-     * @return the activoBuscadorArticulo
-     */
     public final boolean isActivoBuscadorArticulo() {
         return activoBuscadorArticulo;
     }
 
-    /**
-     * @param activoBuscadorArticulo
-     *            the activoBuscadorArticulo to set
-     */
     public final void setActivoBuscadorArticulo(boolean activoBuscadorArticulo) {
         this.activoBuscadorArticulo = activoBuscadorArticulo;
+    }
+
+    public void setAbonadosCCBusiness(IAbonadosCCBusiness abonadosCCBusiness) {
+        this.abonadosCCBusiness = abonadosCCBusiness;
+    }
+
+    public AbonadosCCDTO getAbonado() {
+        return abonado;
+    }
+
+    public void setAbonado(AbonadosCCDTO abonado) {
+        this.abonado = abonado;
     }
 
 }

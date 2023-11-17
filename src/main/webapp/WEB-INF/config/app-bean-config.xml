@@ -655,17 +655,21 @@
         <property name="paramGSBusiness" ref="paramGSBusiness" />
     </bean>
 
-
-    <bean class="es.gossan.gosbilling.facturas.bi.bean.CargosManagerBean" id="cargosManagerBean" init-method="init" scope="view">
-        <property name="clienteCCBusiness"              ref="clienteCCBusiness" />
-        <property name="periodosBIBusiness"             ref="periodosBIBusiness" />
-        <property name="cargosBIBusiness"               ref="cargosBIBusiness" />
-        <property name="buscarConceptos"                ref="buscarConceptos" />
-        <property name="clienteBloqueoCCBusiness"       ref="clienteBloqueoCCBusiness" />
-        <property name="paramGSBusiness"                ref="paramGSBusiness" />
-        <property name="ivArticulosCCBusiness"          ref="ivArticulosCCBusiness" />
-        <property name="articulosSearch"                ref="articulosSearch" />
-    </bean>
+	<bean class="es.gossan.gosbilling.facturas.bi.bean.CargosManagerBean"
+	      id="cargosManagerBean"
+	      init-method="init"
+	      scope="view">
+		
+		<property name="clienteCCBusiness"			ref="clienteCCBusiness" />
+		<property name="periodosBIBusiness"			ref="periodosBIBusiness" />
+		<property name="cargosBIBusiness"			ref="cargosBIBusiness" />
+		<property name="buscarConceptos"			ref="buscarConceptos" />
+		<property name="clienteBloqueoCCBusiness"	ref="clienteBloqueoCCBusiness" />
+		<property name="paramGSBusiness"			ref="paramGSBusiness" />
+		<property name="ivArticulosCCBusiness"		ref="ivArticulosCCBusiness" />
+		<property name="articulosSearch"			ref="articulosSearch" />
+		<property name="abonadosCCBusiness"			ref="abonadosCCBusiness" />
+	</bean>
 
     <bean class="es.gossan.gosbilling.clientes.cc.bean.GestionDocumentalBean" id="gestionDocumentalBean" init-method="init" scope="view">
         <property name="gestionDocumentalCCBusiness"    ref="gestionDocumentalCCBusiness" />

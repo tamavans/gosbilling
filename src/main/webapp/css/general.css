@@ -34,18 +34,16 @@ p {
 
 .table_style_no_border td {
     border: 0px none !important;
-    vertical-align: bottom;
-    padding-left: 0px;
-    margin-left: 0px;
 }
 
 .table_style_no_border tr {
-    border: 0px none;
+    border: 0px none !important;
 }
 
-.table_style_no_border td input {
-    height:  22px;
+.table-no-padding td {
+    padding	: 0px !important;
 }
+
 .table_border table{
     border: 1px solid;
 }

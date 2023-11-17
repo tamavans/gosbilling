@@ -58,10 +58,9 @@ public enum UtilsEnum {
 
     public static final String TOKEN_COMA = ",";
     public static final String TOKEN_PTOCOMA = ";";
-
-    public final String DATE_FORMAT = "dd/MM/yyyy";
-    public final String MYEAR_FORMAT = "MM/yyyy";
-    public final String EXTEND_DATE_FORMAT = "dd/MM/yyyy HH:mm:ss";
+    public static final String DATE_FORMAT = "dd/MM/yyyy";
+    public static final String MYEAR_FORMAT = "MM/yyyy";
+    public static final String EXTEND_DATE_FORMAT = "dd/MM/yyyy HH:mm:ss";
     private static final String COMODIN_LIKE_SQL = "%";
     private static final String espacio = "qwertyuipasdfghjklzxcvbnm123456789QWERTYUIPASDFGHJKLZXCVBNM";
 
