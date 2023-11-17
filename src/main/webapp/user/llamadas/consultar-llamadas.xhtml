@@ -106,7 +106,7 @@
 									<h:outputText value="#{item.frajaHoraria.name}"/>
 								</p:column>
 								<p:column headerText="${msg['es.gossan.gosbilling.consultar.llamadas.acumulado.num']}"
-								          styleClass="texto-numerico">
+								          styleClass="texto-derecha">
 									<!--  DATOS -->
 									<h:outputText value="#{item.numConexiones}"
 									              rendered="#{item.tipoLlamada.id == 8}"/>
@@ -115,7 +115,7 @@
 									              rendered="#{item.tipoLlamada.id != 8}"/>
 								</p:column>
 								<p:column headerText="${msg['es.gossan.gosbilling.consultar.llamadas.acumulado.consumo']}"
-								          styleClass="texto-numerico">
+								          styleClass="texto-derecha">
 									<!-- SMS -->
 									<h:outputText value="#{item.durLlamadas2}"
 									              rendered="#{item.tipoLlamada.id == 7}"/>
@@ -130,7 +130,7 @@
 									              converter="es.gossan.converter.horas.minutos.segundos.con.unidades"/>
 								</p:column>
 								<p:column headerText="${msg['es.gossan.gosbilling.consultar.llamadas.acumulado.importe']}"
-								          styleClass="texto-numerico">
+								          styleClass="texto-derecha">
 									<h:outputText value="#{item.impLlamada}"
 									              converter="es.gossan.converter.dos.decimales"/>
 								</p:column>
@@ -148,7 +148,7 @@
 							             currentPageReportTemplate="{currentPage}/{totalPages}"
 							             rowsPerPageTemplate="25,50,100,150,200">
 								<p:column headerText="${msg['es.gossan.gosbilling.consultar.llamadas.llamadas.telefono']}"
-								          styleClass="texto-numerico">
+								          styleClass="texto-derecha">
 									<h:outputText value="#{item.numLlamado}"/>
 								</p:column>
 								<p:column headerText="${msg['es.gossan.gosbilling.consultar.llamadas.llamadas.destino']}">
@@ -180,17 +180,17 @@
 									</center>
 								</p:column>
 								<p:column headerText="${msg['es.gossan.gosbilling.consultar.llamadas.llamadas.coste']}"
-								          styleClass="texto-numerico">
+								          styleClass="texto-derecha">
 									<h:outputText value="#{item.impCoste}"
 									              converter="es.gossan.converter.cinco.decimales"/>
 								</p:column>
 								<p:column headerText="${msg['es.gossan.gosbilling.consultar.llamadas.llamadas.venta']}"
-								          styleClass="texto-numerico">
+								          styleClass="texto-derecha">
 									<h:outputText value="#{item.impVenta}"
 									              converter="es.gossan.converter.cinco.decimales"/>
 								</p:column>
 								<p:column headerText="${msg['es.gossan.gosbilling.consultar.llamadas.llamadas.importe']}"
-								          styleClass="texto-numerico">
+								          styleClass="texto-derecha">
 									<h:outputText value="#{item.impNeto}"
 									              converter="es.gossan.converter.cinco.decimales"/>
 								</p:column>
@@ -208,31 +208,31 @@
 									              rendered="#{item.indTipo eq 1 }"/>
 								</p:column>
 								<p:column headerText="${msg['es.gossan.gosbilling.consultar.llamadas.bolsa.min.libres.ini']}"
-								          styleClass="texto-numerico">
+								          styleClass="texto-derecha">
 									<h:outputText value="#{item.numMinutoslibresInicial}"
 									              rendered="#{item.indTipo ne 1 }"
-									              styleClass="texto-numerico"/>
+									              styleClass="texto-derecha"/>
 									<h:outputText value="#{item.numMinutoslibresInicial / 1024}"
 									              rendered="#{item.indTipo eq 1}"
-									              styleClass="texto-numerico"
+									              styleClass="texto-derecha"
 									              converter="es.gossan.converter.dos.decimales"/>
 									<h:outputText value="*"
 									              rendered="#{   empty item.codAbonado
 									                          or item.codAbonado eq '-1'}"/>
 								</p:column>
 								<p:column headerText="${msg['es.gossan.gosbilling.consultar.llamadas.bolsa.min.libres.actual']}"
-								          styleClass="texto-numerico">
+								          styleClass="texto-derecha">
 									<h:outputText rendered="#{     not empty item.numMinutoslibersActual
 									                          and  item.numMinutoslibersActual gt 0
 									                          and item.indTipo ne 1}"
 									              value="#{item.numMinutoslibersActual / 60}"
-									              styleClass="texto-numerico"
+									              styleClass="texto-derecha"
 									              converter="es.gossan.converter.dos.decimales"/>
 									<h:outputText rendered="#{     not empty item.numMinutoslibersActual
 									                          and  item.numMinutoslibersActual gt 0
 									                          and item.indTipo eq 1}"
 									              value="#{item.numMinutoslibersActual / 1024}"
-									              styleClass="texto-numerico"
+									              styleClass="texto-derecha"
 									              converter="es.gossan.converter.dos.decimales"/>
 									<h:outputText value="0"
 									              rendered="#{   empty item.numMinutoslibersActual

@@ -15,13 +15,13 @@
             <h:form>
                 <p:panelGrid columns="2" style="width: 100%">
                     <h:outputText  value="${msg['es.gossan.gosbilling.modificar.ciclo.field.name']}" 
-                                    styleClass="campo_obligatorio" />
+                                    styleClass="campo-obligatorio" />
                     <p:inputText id="nombreCiclo" value="#{crearCiclosBean.dto.name}"
                                 required="true" 
                                 label="${msg['es.gossan.gosbilling.modificar.ciclo.field.name']}" maxlength="100"/>
 
                     <h:outputText value="${msg['es.gossan.gosbilling.modificar.ciclo.field.periodicidad']}" 
-                                  styleClass="campo_obligatorio"/>
+                                  styleClass="campo-obligatorio"/>
                     <p:selectOneMenu id="periodicidad" value="#{crearCiclosBean.dto.periodicidad}"
                         label="${msg['es.gossan.gosbilling.modificar.ciclo.field.periodicidad']}"
                         required="true" 

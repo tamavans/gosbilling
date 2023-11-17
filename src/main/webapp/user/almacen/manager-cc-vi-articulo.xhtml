@@ -30,7 +30,7 @@
                             </f:subview>
                         </f:facet>
 
-                        <h:outputLabel for="ccIVArtiName" value="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.name']}"  styleClass="campo_obligatorio" />
+                        <h:outputLabel for="ccIVArtiName" value="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.name']}"  styleClass="campo-obligatorio" />
                         <p:inputText id="ccIVArtiName" value="#{managerIVArticulosCC.dto.name}"
                             immediate="true" 
                             label="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.name']}" maxlength="255">
@@ -38,7 +38,7 @@
                                     update="formCU:ffnombreConcepto"/>
                         </p:inputText>
 
-                        <h:outputLabel for="ccIVArtiMarca" value="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.marca']}" styleClass="campo_obligatorio" />
+                        <h:outputLabel for="ccIVArtiMarca" value="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.marca']}" styleClass="campo-obligatorio" />
                         <p:inputText id="ccIVArtiMarca" value="#{managerIVArticulosCC.dto.txtMarca}"
                             immediate="true" 
                             label="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.marca']}" maxlength="255">
@@ -46,7 +46,7 @@
                                     update="formCU:ffnombreConcepto"/>
                         </p:inputText>
                             
-                        <h:outputLabel for="ccIVArtiModelo" value="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.modelo']}" styleClass="campo_obligatorio" />
+                        <h:outputLabel for="ccIVArtiModelo" value="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.modelo']}" styleClass="campo-obligatorio" />
                         <p:inputText id="ccIVArtiModelo" value="#{managerIVArticulosCC.dto.txtModelo}"
                             immediate="true"
                             label="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.descr']}" maxlength="255">
@@ -147,7 +147,7 @@
                         </p:selectOneMenu>
     
                         <h:outputLabel for="ccgrpServicio" value="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.grp.servicio']}"
-                                        styleClass="campo_obligatorio"  
+                                        styleClass="campo-obligatorio"  
                                         rendered="#{empty managerIVArticulosCC.dto.id}"/>
                         <p:selectOneMenu id="ccgrpServicio" value="#{managerIVArticulosCC.dto.codGrupoServicio}"
                             label="${msg['es.gossan.gosbilling.cc.vi.articulo.field.grp.servicio']}" 
@@ -160,7 +160,7 @@
                         
                         
                         <h:outputLabel for="ccgrpProducto" value="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.productos']}"
-                                        styleClass="campo_obligatorio"  
+                                        styleClass="campo-obligatorio"  
                                         rendered="#{empty managerIVArticulosCC.dto.id}"/>
                         <p:selectOneMenu id="ccgrpProducto" 
                             value="#{managerIVArticulosCC.dto.codProducto}"

@@ -21,7 +21,7 @@
                     <p:panelGrid columns="2" cellpadding="5" width="100%" columnClasses="ancho-150, " styleClass="tabla-100">
                         <h:outputLabel for="cliente" 
                                        value="${msg['es.gossan.gosbilling.cc.vi.asignador_aticulos_clientes.form.cliente']}"
-                                       styleClass="campo_obligatorio" />
+                                       styleClass="campo-obligatorio" />
                         <p:autoComplete id="cliente"
                                         forceSelection="true"
                                         value="#{AsignadorArticulosClientesBean.clienteGosLucene}"
@@ -40,7 +40,7 @@
                                       
                         <p:outputLabel for="abonado"
                                        value="${msg['es.gossan.gosbilling.cc.vi.asignador_aticulos_clientes.form.abonado']}"
-                                       styleClass="campo_obligatorio" />
+                                       styleClass="campo-obligatorio" />
                         <p:selectOneMenu id="abonado"
                                          value="#{AsignadorArticulosClientesBean.abonado.id}"
                                          effect="fade"
@@ -52,7 +52,7 @@
                         
                         <h:outputLabel for="almacen"
                                        value="${msg['es.gossan.gosbilling.cc.vi.asignador_aticulos_clientes.form.almacen']}"
-                                       styleClass="campo_obligatorio" />
+                                       styleClass="campo-obligatorio" />
                         <p:selectOneMenu id="almacen"
                                          value="#{AsignadorArticulosClientesBean.almacen.id}"
                                          effect="fade"
@@ -65,7 +65,7 @@
                         </p:selectOneMenu>
                         
                         <h:outputLabel value="${msg['es.gossan.gosbilling.cc.vi.asignador_aticulos_clientes.form.articulo']}"
-                                       styleClass="campo_obligatorio" />
+                                       styleClass="campo-obligatorio" />
                         <h:panelGrid columns="1" cellpadding="0" cellspacing="0">
                             <h:panelGroup layout="block">
                                 <h:outputLabel for="codigoArticulo"
@@ -135,7 +135,7 @@
                         
                         <p:outputLabel for="fechaInstalacion"
                                        value="${msg['es.gossan.gosbilling.cc.vi.asignador_aticulos_clientes.form.fecha_instalacion']}"
-                                       styleClass="campo_obligatorio" />
+                                       styleClass="campo-obligatorio" />
                         <p:calendar id="fechaInstalacion"
                                     locale="#{localeManager.language}"
                                     navigator="true"

@@ -91,16 +91,16 @@
                     <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.cuota']}" />
                 </h:panelGroup>
                 <p:panelGrid columns="2" styleClass="tabla-100 separartor-10" columnClasses="ancho-250, ">
-                    <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.field.precio']}" styleClass="campo_obligatorio" />
+                    <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.field.precio']}" styleClass="campo-obligatorio" />
                     <h:panelGrid columns="1" styleClass="no-border" id="precioServicio">
-                        <p:inputText value="#{item.impPrecio}" styleClass="texto-numerico"
+                        <p:inputText value="#{item.impPrecio}" styleClass="texto-derecha"
                                 disabled="#{not item.bIndFacturable}"
                                 label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.field.precio']}"  
                                 onkeyup="cambiarPuntosPorComa(this);"
                                 converter="es.gossan.converter.cuatro.decimales" maxlength="15"/>
                     </h:panelGrid>
                     
-                    <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.field.fecDesde']}" styleClass="campo_obligatorio" />
+                    <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.field.fecDesde']}" styleClass="campo-obligatorio" />
                     <h:panelGrid columns="1" styleClass="no-border">
                         <p:calendar locale="#{localeManager.language}" value="#{item.fecDesde}" 
                                     showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100"
@@ -116,12 +116,12 @@
                     -->
                     <!-- 
                     <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.field.ciclo']}" />
-                    <p:inputText value="#{item.numCiclosFact}"  label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.field.ciclo']}"  styleClass="texto-numerico">
+                    <p:inputText value="#{item.numCiclosFact}"  label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.field.ciclo']}"  styleClass="texto-derecha">
                         <f:validateLongRange minimum="1" maximum="12" />
                     </p:inputText>
                     
                     <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.field.numciclo']}" />
-                    <p:inputText value="#{item.numCiclosAplicar}"  label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.field.numciclo']}"  styleClass="texto-numerico">
+                    <p:inputText value="#{item.numCiclosAplicar}"  label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.field.numciclo']}"  styleClass="texto-derecha">
                         <f:validateLongRange minimum="0" maximum="99999" />
                     </p:inputText>
                     
@@ -157,7 +157,7 @@
                                 <p:ajax update="cuandoAplica" />
                             </p:selectBooleanButton>
                             <h:panelGroup id="cuandoAplica"  layout="block">
-                                <p:inputText value="#{item.numCiclosFact}" rendered="#{not item.cuandoAplica}" styleClass="ancho-75 texto-numerico"
+                                <p:inputText value="#{item.numCiclosFact}" rendered="#{not item.cuandoAplica}" styleClass="ancho-75 texto-derecha"
                                     label="${msg['es.gossan.gosbilling.facturacion.general.field.numciclos']}" maxlength="7">
                                     <f:validateLongRange minimum="1" maximum="9999999" />
                                 </p:inputText>
@@ -173,7 +173,7 @@
                                 <p:ajax update="tiempoAplicacion" />  
                             </p:selectBooleanButton>
                             <h:panelGroup id="tiempoAplicacion"  layout="block">
-                                <p:inputText value="#{item.numCiclosAplicar}" rendered="#{not item.tiempoAplicacion}"  styleClass="ancho-75 texto-numerico"
+                                <p:inputText value="#{item.numCiclosAplicar}" rendered="#{not item.tiempoAplicacion}"  styleClass="ancho-75 texto-derecha"
                                         label="${msg['es.gossan.gosbilling.facturacion.general.field.numciclos.aplicar']}" maxlength="7">
                                     <f:validateLongRange minimum="1" maximum="9999999" />
                                 </p:inputText>

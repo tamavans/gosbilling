@@ -23,7 +23,7 @@
 								</f:subview>
 							</f:facet>
 						
-				            <h:outputLabel for="selectOneMenuServicio" value="${msg['es.gossan.gosbilling.pr.servicios.ptv.ftth.field.servicio.gossan']}" styleClass="campo_obligatorio" />
+				            <h:outputLabel for="selectOneMenuServicio" value="${msg['es.gossan.gosbilling.pr.servicios.ptv.ftth.field.servicio.gossan']}" styleClass="campo-obligatorio" />
 				            <p:selectOneMenu id="selectOneMenuServicio" value="#{ServiciosPTVFtthBean.codServicioSelected}">
 								<f:selectItem itemLabel="" itemValue="" />
 		                        <f:selectItems
@@ -33,7 +33,7 @@
 		                        	itemValue="#{item.id}"/>
 		                    </p:selectOneMenu>
 							
-		                    <h:outputLabel for="selectOneMenuTarifa" value="${msg['es.gossan.gosbilling.pr.servicios.ptv.ftth.field.tarifa.ptv']}" styleClass="campo_obligatorio" />
+		                    <h:outputLabel for="selectOneMenuTarifa" value="${msg['es.gossan.gosbilling.pr.servicios.ptv.ftth.field.tarifa.ptv']}" styleClass="campo-obligatorio" />
 				            <p:selectOneMenu id="selectOneMenuTarifa" value="#{ServiciosPTVFtthBean.codTarifaPTVSelected}">
 								<f:selectItem itemLabel="" itemValue="" />
 		                        <f:selectItems value="#{ServiciosPTVFtthBean.listTarifaPTV}" />

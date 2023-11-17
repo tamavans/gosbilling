@@ -42,7 +42,7 @@
                                                         and (empty cc.attrs.dto.atributo.indLectura or cc.attrs.dto.atributo.indLectura ne 1) }" />
                 <p:calendar  locale="#{localeManager.language}"  
                                      disabled="#{cc.attrs.readonly}"
-                                     value="#{cc.attrs.dto.nameDate}" showOn="button" pattern="dd/MM/yyyy" styleClass="ancho_180"
+                                     value="#{cc.attrs.dto.nameDate}" showOn="button" pattern="dd/MM/yyyy" styleClass="ancho-180"
                                      rendered="#{ ( not empty cc.attrs.dto.atributo.indTipoCampo  and cc.attrs.dto.atributo.indTipoCampo eq 2 )  
                                                             and (empty cc.attrs.dto.atributo.indLectura or cc.attrs.dto.atributo.indLectura ne 1) }" navigator="true"/>
                 <h:outputText value="#{cc.attrs.dto.value}"  

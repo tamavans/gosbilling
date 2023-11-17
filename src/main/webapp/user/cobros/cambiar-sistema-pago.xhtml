@@ -28,7 +28,7 @@
                     <f:converter converterId="es.gossan.converter.dos.decimales" />
                 </h:outputText>
                 
-                <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.cambiar.sistema.pago.field.forma.pago']}" styleClass="campo_obligatorio" />
+                <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.cambiar.sistema.pago.field.forma.pago']}" styleClass="campo-obligatorio" />
                 <p:selectOneMenu value="#{gestionCobrosBean.selectedCartera.indFormapago}"  styleClass="width-combo-force">
                     <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
                     <f:selectItems value="#{gestionCobrosBean.formaPago}" var="item" itemLabel="#{item.name}" itemValue="#{item.id}" />
@@ -51,7 +51,7 @@
                     <f:convertDateTime pattern="dd/MM/yyyy" />
                 </h:outputText>
 
-                <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.cambiar.sistema.pago.field.fecha.generacion']}"  styleClass="campo_obligatorio"  />
+                <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.cambiar.sistema.pago.field.fecha.generacion']}"  styleClass="campo-obligatorio"  />
                 <p:calendar  locale="#{localeManager.language}"  value="#{gestionCobrosBean.selectedCartera.fecGeneracion}" 
                                 showOn="button" pattern="dd/MM/yyyy"  label="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.cambiar.sistema.pago.field.fecha.generacion']}" navigator="true"/>
                 

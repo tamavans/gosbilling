@@ -71,7 +71,7 @@
 								<p:outputLabel for="importe"
 								               value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.importe']}"/>
 								<h:panelGrid columns="4"
-								             columnClasses="ancho-50, ancho-200, ancho-50 centrarTexto, ancho-150">
+								             columnClasses="ancho-50, ancho-200, ancho-50 centrar-texto, ancho-150">
 									<h:outputText value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.entre']}"/>
 									<p:inputText id="importe"
 									             value="#{buscarFacturasBean.filtro.importeMin}"
@@ -86,7 +86,7 @@
 								<p:outputLabel for="fecEmision"
 								               value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.fec.emision']}"/>
 								<h:panelGrid columns="4"
-								             columnClasses="ancho-50, ancho-200, ancho-50 centrarTexto, ancho-200">
+								             columnClasses="ancho-50, ancho-200, ancho-50 centrar-texto, ancho-200">
 									<h:outputText value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.entre']}"/>
 									<p:calendar id="fecEmision"
 									            locale="#{localeManager.language}"
@@ -107,7 +107,7 @@
 								<p:outputLabel for="fecVencimiento"
 								               value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.fec.vencimiento']}"/>
 								<h:panelGrid columns="4"
-								             columnClasses="ancho-50, ancho-200, ancho-50 centrarTexto, ancho-150">
+								             columnClasses="ancho-50, ancho-200, ancho-50 centrar-texto, ancho-150">
 									<h:outputText value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.entre']}"/>
 									<p:calendar id="fecVencimiento"
 									            locale="#{localeManager.language}"

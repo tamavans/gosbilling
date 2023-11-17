@@ -20,43 +20,43 @@
                     			filteredValue="#{modificarPeriodosBean.filterValue}"
                                 paginator="false">
                                 
-                                <p:column headerText="${msg['es.gossan.gosbilling.buscar.ciclos.dialog.titulo']}" styleClass="salto_linea"
+                                <p:column headerText="${msg['es.gossan.gosbilling.buscar.ciclos.dialog.titulo']}" styleClass="salto-linea"
                                 	filterBy="#{item.id}" filterMatchMode="contains">
                                 	<h:outputText value="#{item.id}"/>
                                 </p:column>
                                          
-                                <p:column headerText="${msg['es.gossan.gosbilling.buscar.ciclos.field.fdesde']}" styleClass="salto_linea"
+                                <p:column headerText="${msg['es.gossan.gosbilling.buscar.ciclos.field.fdesde']}" styleClass="salto-linea"
                                 	filterBy="#{item.fecDesde}" filterMatchMode="contains">
                                     <h:outputText value="#{item.fecDesde}">
                                         <f:convertDateTime pattern="dd/MM/yyyy"/>
                                     </h:outputText>
                                 </p:column>
-                                <p:column headerText="${msg['es.gossan.gosbilling.buscar.ciclos.field.fhasta']}"  styleClass="salto_linea">
+                                <p:column headerText="${msg['es.gossan.gosbilling.buscar.ciclos.field.fhasta']}"  styleClass="salto-linea">
                                     <h:outputText value="#{item.fecHasta}">
                                         <f:convertDateTime pattern="dd/MM/yyyy"/>
                                     </h:outputText>
                                 </p:column>
-                                <p:column headerText="${msg['es.gossan.gosbilling.buscar.ciclos.field.fdesde.fact']}"  styleClass="salto_linea">
+                                <p:column headerText="${msg['es.gossan.gosbilling.buscar.ciclos.field.fdesde.fact']}"  styleClass="salto-linea">
                                     <h:outputText value="#{item.fecDesdeFact}">
                                         <f:convertDateTime pattern="dd/MM/yyyy"/>
                                     </h:outputText>
                                 </p:column>
-                                <p:column headerText="${msg['es.gossan.gosbilling.buscar.ciclos.field.fhasta.fact']}"  styleClass="salto_linea">
+                                <p:column headerText="${msg['es.gossan.gosbilling.buscar.ciclos.field.fhasta.fact']}"  styleClass="salto-linea">
                                     <h:outputText value="#{item.fecHastaFact}">
                                         <f:convertDateTime pattern="dd/MM/yyyy"/>
                                     </h:outputText>
                                 </p:column>
-                                <p:column headerText="${msg['es.gossan.gosbilling.buscar.ciclos.field.fdesde.movil']}"  styleClass="salto_linea">
+                                <p:column headerText="${msg['es.gossan.gosbilling.buscar.ciclos.field.fdesde.movil']}"  styleClass="salto-linea">
                                     <h:outputText value="#{item.fecDesdeMovil}">
                                         <f:convertDateTime pattern="dd/MM/yyyy"/>
                                     </h:outputText>
                                 </p:column>
-                                <p:column headerText="${msg['es.gossan.gosbilling.buscar.ciclos.field.fhasta.movil']}"  styleClass="salto_linea">
+                                <p:column headerText="${msg['es.gossan.gosbilling.buscar.ciclos.field.fhasta.movil']}"  styleClass="salto-linea">
                                     <h:outputText value="#{item.fecHastaMovil}">
                                         <f:convertDateTime pattern="dd/MM/yyyy"/>
                                     </h:outputText>
                                 </p:column>
-                                <p:column headerText="${msg['es.gossan.gosbilling.buscar.ciclos.field.fvencimiento']}"  styleClass="salto_linea">
+                                <p:column headerText="${msg['es.gossan.gosbilling.buscar.ciclos.field.fvencimiento']}"  styleClass="salto-linea">
                                     <h:outputText value="#{item.fecVencimiento}">
                                         <f:convertDateTime pattern="dd/MM/yyyy"/>
                                     </h:outputText>

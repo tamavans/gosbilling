@@ -16,7 +16,7 @@
     <ui:define name="wizardBody">
         <h:panelGroup layout="block" styleClass="separartor-10 separartor-bajo-10">
             <p:panelGrid columns="2" styleClass="tabla-100">
-                <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.nueva.field.nombre']}" styleClass="campo_obligatorio"/>
+                <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.nueva.field.nombre']}" styleClass="campo-obligatorio"/>
                 <h:outputText value="#{confirmarModificarDescuentoComercial.oferta.name}" styleClass="ancho-300"/>
             </p:panelGrid>
         </h:panelGroup>
@@ -35,7 +35,7 @@
 
                         <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.nombre.descuento']}:"
                             title="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.nombre.descuento.detalle']}" 
-                             styleClass="campo_obligatorio" />
+                             styleClass="campo-obligatorio" />
                         <h:outputText value="#{item.cuadrante.name}"  maxlength="100" />
                         
                         <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.servicio']}: " 
@@ -46,13 +46,13 @@
                         <h:outputText
                                     value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.periodo.importe']}:" 
                                     title="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.periodo.importe']}" 
-                                    styleClass="campo_obligatorio" />
+                                    styleClass="campo-obligatorio" />
                                     
                         <h:panelGroup layout="block">
                             <ui:repeat var="ele" value="#{item.cuadrante.regCuadrantes}">
                                 <h:panelGrid columns="3" columnClasses="ancho-250,ancho-75, ">
                                     <h:outputText value="#{ele.impDescuento}" converter="es.gossan.converter.cuatro.decimales"
-                                        styleClass="texto-numerico" />
+                                        styleClass="texto-derecha" />
     
                                     <h:outputText
                                         value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.periodo.modo']}:" />

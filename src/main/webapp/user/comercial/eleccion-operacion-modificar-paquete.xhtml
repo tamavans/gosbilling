@@ -74,13 +74,13 @@
                 <p:column selectionMode="multiple" width="18" disabledSelection="#{not empty item.fecHasta}" /> 
                 
                 <p:column headerText="${msg['es.gossan.gosbilling.oferta.comercial.eleccion.operacion.modificar.list.servicio']}">
-                    <h:outputText value="#{item.servicio.name}" rendered="#{not empty item.fecHasta}" styleClass="alertTxt" />
+                    <h:outputText value="#{item.servicio.name}" rendered="#{not empty item.fecHasta}" styleClass="alert-txt" />
                     <h:outputText value="#{item.servicio.name}" rendered="#{empty item.fecHasta}" />
                 </p:column>
                 
                 <p:column headerText="${msg['es.gossan.gosbilling.oferta.comercial.eleccion.operacion.modificar.list.cuota']}">
-                    <h:outputText value="#{item.impPrecio}" converter="es.gossan.converter.cuatro.decimales" styleClass="texto-numerico alertTxt"  rendered="#{not empty item.fecHasta}" />
-                    <h:outputText value="#{item.impPrecio}" converter="es.gossan.converter.cuatro.decimales" styleClass="texto-numerico"  rendered="#{empty item.fecHasta}" />
+                    <h:outputText value="#{item.impPrecio}" converter="es.gossan.converter.cuatro.decimales" styleClass="texto-derecha alert-txt"  rendered="#{not empty item.fecHasta}" />
+                    <h:outputText value="#{item.impPrecio}" converter="es.gossan.converter.cuatro.decimales" styleClass="texto-derecha"  rendered="#{empty item.fecHasta}" />
                 </p:column>
                 
                 <p:column headerText="${msg['es.gossan.gosbilling.oferta.comercial.eleccion.operacion.modificar.list.vigencia']}">
@@ -94,7 +94,7 @@
                         </h:outputText>
                         <h:outputText value="..." rendered="#{empty item.fecHasta}"/>
                     </h:panelGroup>
-                    <h:panelGroup layout="block" rendered="#{not empty item.fecHasta}" styleClass="alertTxt">
+                    <h:panelGroup layout="block" rendered="#{not empty item.fecHasta}" styleClass="alert-txt">
                         <h:outputText value="#{item.fecDesde}">
                                 <f:convertDateTime pattern="dd/MM/yyyy"/>
                         </h:outputText>
@@ -111,7 +111,7 @@
                         <h:outputText value="${msg['es.gossan.core.generic.si']}" rendered="#{item.indOpcional == 1}" />
                         <h:outputText value="${msg['es.gossan.core.generic.no']}" rendered="#{item.indOpcional != 1}" />
                     </h:panelGroup>
-                    <h:panelGroup layout="block" rendered="#{not empty item.fecHasta}" styleClass="alertTxt">
+                    <h:panelGroup layout="block" rendered="#{not empty item.fecHasta}" styleClass="alert-txt">
                         <h:outputText value="${msg['es.gossan.core.generic.si']}" rendered="#{item.indOpcional == 1}" />
                         <h:outputText value="${msg['es.gossan.core.generic.no']}" rendered="#{item.indOpcional != 1}" />
                     </h:panelGroup>

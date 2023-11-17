@@ -68,14 +68,14 @@
                             <h:outputText value="#{item.desConcepto}" />
                         </p:column>
                         <p:column
-                            headerText="${msg['es.gossan.gosbilling.ver.factura.unidades']}" styleClass="texto_derecha">
+                            headerText="${msg['es.gossan.gosbilling.ver.factura.unidades']}" styleClass="texto-derecha">
                             <h:outputText value="#{item.numUnidades}"
                             rendered="#{item.tipConcepto eq 3}" >
                                 <f:converter converterId="es.gossan.converter.dos.decimales" />
                             </h:outputText>
                         </p:column>
                         <p:column
-                            headerText="${msg['es.gossan.gosbilling.ver.factura.importes']}" styleClass="texto_derecha">
+                            headerText="${msg['es.gossan.gosbilling.ver.factura.importes']}" styleClass="texto-derecha">
                             <h:outputText value=" - " rendered="#{(verFacturaBean.factura.tipDocum ne 6 and ( item.tipConcepto eq 2 or item.indDebe ne 1)) or (verFacturaBean.factura.tipDocum eq 6 and  item.tipConcepto ne 2 and item.indDebe eq 1)}"/>
                             <h:outputText value="#{item.impConcepto}">
                                 <f:converter converterId="es.gossan.converter.dos.decimales" />

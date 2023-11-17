@@ -165,7 +165,7 @@
 						</h:panelGrid>
 						<!-- Razón de la incidencias -->
 						<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.razon.incidencia']}"
-						              styleClass="campo_obligatorio"/>
+						              styleClass="campo-obligatorio"/>
 						<h:panelGrid columns="3"
 						             styleClass="no-border">
 							<p:selectOneMenu value="#{managerIncidenciasBean.dto.tipo.id}"
@@ -207,7 +207,7 @@
 						</h:panelGrid>
 						<!-- Tipo de trabajo -->
 						<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.tipo.trabajo']}"
-						              styleClass="campo_obligatorio"/>
+						              styleClass="campo-obligatorio"/>
 						<h:panelGrid columns="1"
 						             styleClass="no-border"
 						             id="fTrabajo">
@@ -251,7 +251,7 @@
 						</h:panelGrid>
 						<!-- Prioridad -->
 						<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.prioridad']}"
-						              styleClass="campo_obligatorio"/>
+						              styleClass="campo-obligatorio"/>
 						<h:panelGrid columns="1"
 						             styleClass="no-border">
 							<p:selectOneMenu value="#{managerIncidenciasBean.dto.prioridad.id}"
@@ -267,7 +267,7 @@
 						</h:panelGrid>
 						<!-- Estado -->
 						<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.estado']}"
-						              styleClass="campo_obligatorio"/>
+						              styleClass="campo-obligatorio"/>
 						<h:panelGrid columns="1"
 						             styleClass="no-border">
 							<p:selectOneMenu value="#{managerIncidenciasBean.dto.estado.id}"
@@ -478,7 +478,7 @@
 											            value="#{atrb.txtValorDate}"
 											            showOn="button"
 											            pattern="dd/MM/yyyy"
-											            styleClass="ancho_180"
+											            styleClass="ancho-180"
 											            rendered="#{ atrb.atributo.indTipo eq 4 and managerIncidenciasBean.renderedEditComponents() }"
 											            navigator="true"/>
 											<h:outputText value="#{atrb.txtValor}"

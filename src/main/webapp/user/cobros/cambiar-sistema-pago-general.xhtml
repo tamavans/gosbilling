@@ -13,7 +13,7 @@
                     <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.cambiar.sistema.pago.general.field.cliente']}" />  
                     <h:outputText value=" #{gestionCobrosBean.cliente.txtNombre}  #{gestionCobrosBean.cliente.txtApellido}  #{gestionCobrosBean.cliente.txtLastApellido} " />
                      
-                    <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.cambiar.sistema.pago.general.field.fpago']}"  styleClass="campo_obligatorio" />  
+                    <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.cambiar.sistema.pago.general.field.fpago']}"  styleClass="campo-obligatorio" />  
                     <p:selectOneMenu value="#{gestionCobrosBean.dtoCO.codFormaPago}"  styleClass="width-combo-force">
                         <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
                         <f:selectItems value="#{gestionCobrosBean.formaPago}" var="item" itemLabel="#{item.name}" itemValue="#{item.id}" />  

@@ -21,18 +21,18 @@
     <composite:implementation>
             <p:panelGrid columns="2" style="width: 100%;" columnClasses="ancho-150,">
             
-                <h:outputLabel value="${msg['es.gossan.gosbilling.servicios.alta.field.nombre']}"  styleClass="campo_obligatorio" />
+                <h:outputLabel value="${msg['es.gossan.gosbilling.servicios.alta.field.nombre']}"  styleClass="campo-obligatorio" />
                 <p:inputText value="#{cc.attrs.bean.dto.name}" 
                             label="${msg['es.gossan.gosbilling.servicios.alta.field.nombre']}" maxlength="100" class="input-text-name" />
                             
-                <h:outputLabel value="${msg['es.gossan.gosbilling.servicios.alta.field.producto']}"  styleClass="campo_obligatorio" />
+                <h:outputLabel value="${msg['es.gossan.gosbilling.servicios.alta.field.producto']}"  styleClass="campo-obligatorio" />
                 <p:selectOneMenu value="#{cc.attrs.bean.dto.producto.id}" 
                                 styleClass="width-combo-force"
                                 label="${msg['es.gossan.gosbilling.servicios.alta.field.producto']}">  
                     <f:selectItems value="#{cc.attrs.bean.productos}" />  
                 </p:selectOneMenu>  
                             
-                <h:outputLabel value="${msg['es.gossan.gosbilling.servicios.alta.field.fdesde']}"  styleClass="campo_obligatorio" />
+                <h:outputLabel value="${msg['es.gossan.gosbilling.servicios.alta.field.fdesde']}"  styleClass="campo-obligatorio" />
                 <p:calendar locale="#{localeManager.language}" value="#{cc.attrs.bean.dto.fecDesde}" 
                             showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100"
                             label="${msg['es.gossan.gosbilling.servicios.alta.field.fdesde']}" navigator="true"/>
@@ -42,7 +42,7 @@
                             showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100"
                             label="${msg['es.gossan.gosbilling.servicios.alta.field.fhasta']}" navigator="true"/>
                         
-                <h:outputLabel value="${msg['es.gossan.gosbilling.servicios.alta.field.modo.facturacion']}"  styleClass="campo_obligatorio" />
+                <h:outputLabel value="${msg['es.gossan.gosbilling.servicios.alta.field.modo.facturacion']}"  styleClass="campo-obligatorio" />
                 <h:panelGroup layout="block" id="anadirEtiqueta" >
                     <p:selectOneMenu value="#{cc.attrs.bean.dto.indFacturacion}" 
                                     styleClass="width-combo-force"

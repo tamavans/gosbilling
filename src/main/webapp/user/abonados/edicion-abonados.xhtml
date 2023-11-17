@@ -77,7 +77,7 @@
 						             columnClasses="ancho-150,">
 							<h:outputText for="txtTerminal"
 							              value="${msg['es.gossan.gosbilling.cc.abonado.edit.abono.field.identificador']}"
-							              styleClass="campo_obligatorio"/>
+							              styleClass="campo-obligatorio"/>
 							<h:panelGroup id="idTerminalDiv"
 							              layout="block"
 							              rendered="#{not editarAbonado.readOnly}">
@@ -115,7 +115,7 @@
 										<span class=" ui-icon ui-icon-circle-close"
 										      title="${msg['es.gossan.gosbilling.business.abonado.terminal']}"> </span>
 									</h:panelGroup>
-									<span class="alertTxt"
+									<span class="alert-txt"
 									      style="display:block; padding-top: 5px;"> ${msg['es.gossan.gosbilling.business.abonado.terminal']} </span>
 								</h:panelGroup>
 								<h:panelGroup rendered="#{not empty editarAbonado.terminalValido and editarAbonado.terminalValido}">
@@ -194,7 +194,7 @@
 							<p:outputLabel for="cComerciales"
 							               value="${msg['es.gossan.gosbilling.mk.comercial.field.name']}"
 							               rendered="#{not empty editarAbonado.comerciales and editarAbonado.comercialObligatorio}"
-							               styleClass="campo_obligatorio"/>
+							               styleClass="campo-obligatorio"/>
 							<p:selectOneMenu id="cComerciales"
 							                 value="#{editarAbonado.dto.codComercial}"
 							                 styleClass="width-combo-force"

@@ -51,7 +51,7 @@
 			                     default="false"/>
 			<composite:attribute name="styleObservacionesCliente"
 			                     required="false"
-			                     default="justificarTexto"/>
+			                     default="justificar-texto"/>
 			<composite:attribute name="fieldNameCalsificacion"
 			                     required="false"/>
 			<composite:attribute name="imgCliente"
@@ -151,7 +151,7 @@
 					              styleClass="resaltar"
 					              rendered="#{not empty cc.attrs.bean.txtObsFactura}"/>
 					<h:outputText value="#{cc.attrs.bean.txtObsFactura}"
-					              styleClass="justificarTexto rojo_true"/>
+					              styleClass="justificar-texto rojo-true"/>
 				</h:panelGroup>
 			</p:overlayPanel>
 			<p:fieldset legend="#{cc.attrs.bean.id}"
@@ -256,11 +256,11 @@
 						<p:row rendered="#{not empty cc.attrs.bean.fecBaja}">
 							<p:column>
 								<h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.fecha.baja']}: "
-								              styleClass="alertTxt"/>
+								              styleClass="alert-txt"/>
 							</p:column>
 							<p:column>
 								<h:outputText value="#{cc.attrs.bean.fecBaja}"
-								              styleClass="alertTxt">
+								              styleClass="alert-txt">
 									<f:convertDateTime pattern="dd/MM/yyyy"/>
 								</h:outputText>
 							</p:column>
@@ -270,10 +270,10 @@
 								<a href="#{request.contextPath}/user/cobros/gestion-cobros.xhtml?cod_cliente=#{cc.attrs.bean.id}"
 								   style="text-decoration:none;">
 									<h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.ver.field.deuda']}: "
-									              styleClass="alertTxt"/>
+									              styleClass="alert-txt"/>
 									<h:outputText value="#{cc.attrs.bean.deuda}"
 									              converter="es.gossan.converter.dos.decimales"
-									              styleClass="alertTxt"/>
+									              styleClass="alert-txt"/>
 								</a>
 							</p:column>
 						</p:row>
@@ -282,10 +282,10 @@
 								<a href="#{request.contextPath}/user/cobros/gestion-cobros.xhtml?cod_cliente=#{cc.attrs.bean.id}"
 								   style="text-decoration:none;">
 									<h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.ver.field.cantidadAFavor']}: "
-									              styleClass="alertBLUETxt"/>
+									              styleClass="alert-txt-blue"/>
 									<h:outputText value="#{cc.attrs.bean.cantidadAFavor}"
 									              converter="es.gossan.converter.dos.decimales"
-									              styleClass="alertBLUETxt"/>
+									              styleClass="alert-txt-blue"/>
 								</a>
 							</p:column>
 						</p:row>
@@ -343,7 +343,7 @@
 									<h:panelGroup layout="block"
 									              style="float: left; margin-left: 5px">
 										<p:commandLink value="${msg['es.gossan.gosbilling.cc.clientes.servicios.incidencias.ver']} ${msg['es.gossan.gosbilling.cc.clientes.servicios.incidencias']} "
-										               styleClass="alertTxt"
+										               styleClass="alert-txt"
 										               action="#{cc.attrs.action}"
 										               actionListener="#{cc.attrs.actionListener}">
 											<f:attribute name="doAction"
@@ -357,7 +357,7 @@
 							<p:column colspan="2">
 								<h:outputText value="#{cc.attrs.fieldNameCalsificacion}: "/>
 								<h:outputText value="#{cc.attrs.bean.grpImpresion.name}"
-								              styleClass="rojo_true"/>
+								              styleClass="rojo-true"/>
 								<!-- lo pide francisco only lo de rojo -->
 							</p:column>
 						</p:row>
@@ -421,7 +421,7 @@
 								</h:panelGroup>
 								<h:outputText value="M&Aacute;SM&Oacute;VIL"/>
 								<h:outputText value=" #{msg['es.gossan.provision.mm.newline.lineas.noregistradas']}: #{cc.attrs.mmLineasNoAsignadas}"
-								              styleClass="alertTxt nota_descriptiva"
+								              styleClass="alert-txt nota-descriptiva"
 								              rendered="#{cc.attrs.mmLineasNoAsignadas != null and not empty cc.attrs.mmLineasNoAsignadas}"/>
 							</p:column>
 						</p:row>

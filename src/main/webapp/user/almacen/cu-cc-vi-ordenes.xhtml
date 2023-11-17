@@ -37,7 +37,7 @@
                             </f:subview>
                         </f:facet>
                         
-                        <h:outputLabel for="ccOrdName" value="#{msg['es.gossan.gosbilling.cc.vi.ordenes.field.desc']}" styleClass="campo_obligatorio"  />
+                        <h:outputLabel for="ccOrdName" value="#{msg['es.gossan.gosbilling.cc.vi.ordenes.field.desc']}" styleClass="campo-obligatorio"  />
                         <p:inputText id="ccOrdName" value="#{managerIVOrdenesCC.dto.name}" 
                             label="#{msg['es.gossan.gosbilling.cc.vi.ordenes.field.desc']}" maxlength="200" rendered="#{empty managerIVOrdenesCC.dto.fecFin}" />
                         <h:outputText id="ccOrdNameTxt" value="#{managerIVOrdenesCC.dto.name}" 
@@ -57,12 +57,12 @@
                         
                         
                         
-                        <h:outputLabel for="ccOrdDest" value="#{msg['es.gossan.gosbilling.cc.vi.ordenes.field.destino']}" rendered="#{managerIVOrdenesCC.tipoOrden != 2}"  styleClass="campo_obligatorio"  />
+                        <h:outputLabel for="ccOrdDest" value="#{msg['es.gossan.gosbilling.cc.vi.ordenes.field.destino']}" rendered="#{managerIVOrdenesCC.tipoOrden != 2}"  styleClass="campo-obligatorio"  />
                         <p:selectOneMenu id="ccOrdDest" value="#{managerIVOrdenesCC.dto.codDestino}" rendered="#{managerIVOrdenesCC.tipoOrden != 2}"  styleClass="width-combo-force" disabled="#{not empty managerIVOrdenesCC.dto.fecFin}">
                             <f:selectItems value="#{managerIVOrdenesCC.ccIVAlmacen}" />
                         </p:selectOneMenu>
                         
-                        <h:outputLabel for="ccOrdCliOrig" value="#{msg['es.gossan.gosbilling.cc.vi.ordenes.field.cl']}" rendered="#{managerIVOrdenesCC.tipoOrden == 2}"  styleClass="campo_obligatorio" />
+                        <h:outputLabel for="ccOrdCliOrig" value="#{msg['es.gossan.gosbilling.cc.vi.ordenes.field.cl']}" rendered="#{managerIVOrdenesCC.tipoOrden == 2}"  styleClass="campo-obligatorio" />
                         <p:commandLink action="#{managerIVOrdenesCC.redireccionEditarCliente}" rendered="#{managerIVOrdenesCC.tipoOrden == 2}" >
                             <h:outputText value="#{managerIVOrdenesCC.dto.clienteDestino.id} - #{managerIVOrdenesCC.dto.clienteDestino.txtNombre} #{managerIVOrdenesCC.dto.clienteDestino.txtApellido} #{managerIVOrdenesCC.dto.clienteDestino.txtLastApellido} " />
                         </p:commandLink>
@@ -70,7 +70,7 @@
                         <!-- h:outputLabel for="ccOrdAlm" value="#{msg['es.gossan.gosbilling.cc.vi.ordenes.field.alm']}" rendered="#{managerIVOrdenesCC.tipoOrden == 5}" />
                         <h:outputText id="ccOrdAlm" value="#{managerIVOrdenesCC.dto.almacenDest.name}" rendered="#{managerIVOrdenesCC.tipoOrden == 5}" / -->
                         
-                        <h:outputLabel for="ccOrdEst" value="#{msg['es.gossan.gosbilling.cc.vi.ordenes.field.estado']}"  styleClass="campo_obligatorio" />
+                        <h:outputLabel for="ccOrdEst" value="#{msg['es.gossan.gosbilling.cc.vi.ordenes.field.estado']}"  styleClass="campo-obligatorio" />
                         <p:selectOneMenu id="ccOrdEst" value="#{managerIVOrdenesCC.dto.estado.id}" styleClass="width-combo-force" disabled="#{not empty managerIVOrdenesCC.dto.fecFin}">
                             <f:selectItems value="#{managerIVOrdenesCC.spEstados}" />
                         </p:selectOneMenu>

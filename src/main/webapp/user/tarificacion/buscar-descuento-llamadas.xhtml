@@ -49,12 +49,12 @@
                 </p:columnGroup>
 
                 <p:column styleClass="ancho-50">
-                    <h:outputText value="#{item.bolsa.numMinutos}" styleClass="texto-numerico" converter="es.gossan.converter.dos.decimales"
+                    <h:outputText value="#{item.bolsa.numMinutos}" styleClass="texto-derecha" converter="es.gossan.converter.dos.decimales"
                         rendered="#{not empty item.bolsa}"/>
                 </p:column>
                 
                 <p:column styleClass="ancho-50">
-                    <h:outputText value="#{item.bolsa.impConsumoMinimo}" styleClass="texto-numerico" converter="es.gossan.converter.dos.decimales"
+                    <h:outputText value="#{item.bolsa.impConsumoMinimo}" styleClass="texto-derecha" converter="es.gossan.converter.dos.decimales"
                         rendered="#{not empty item.bolsa}"/>
                 </p:column>
                 
@@ -87,11 +87,11 @@
                 </p:column>
                 
                 <p:column>
-                    <h:outputText value="#{item.impDescuento}" styleClass="texto-numerico" converter="es.gossan.converter.dos.decimales" />
+                    <h:outputText value="#{item.impDescuento}" styleClass="texto-derecha" converter="es.gossan.converter.dos.decimales" />
                 </p:column>
                 
                 <p:column>
-                    <h:outputText value="#{item.impEstablecimiento}" styleClass="texto-numerico" converter="es.gossan.converter.dos.decimales" />
+                    <h:outputText value="#{item.impEstablecimiento}" styleClass="texto-derecha" converter="es.gossan.converter.dos.decimales" />
                 </p:column>
                 
                 <p:column>

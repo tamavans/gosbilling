@@ -21,7 +21,7 @@
                             </f:subview>
                         </f:facet>
 
-                        <h:outputLabel for="spAtribIncName" value="#{msg['es.gossan.gosbilling.incidencias.atributos.field.name']}"  styleClass="campo_obligatorio"  />
+                        <h:outputLabel for="spAtribIncName" value="#{msg['es.gossan.gosbilling.incidencias.atributos.field.name']}"  styleClass="campo-obligatorio"  />
                         <p:inputText id="spAtribIncName" value="#{atributosIncidenciasBean.dto.name}" maxlength="500"/>
                         
                         <h:outputLabel for="spAtribIndTipo" value="#{msg['es.gossan.gosbilling.incidencias.atributos.field.tipo']}"    />
@@ -31,14 +31,14 @@
                              <p:ajax update="atribValCombo"/>
                         </p:selectOneMenu>
                         
-                        <h:outputLabel for="atribValCombo" value="#{msg['es.gossan.gosbilling.atributos.field.val.combo']}"  styleClass="campo_obligatorio" />
+                        <h:outputLabel for="atribValCombo" value="#{msg['es.gossan.gosbilling.atributos.field.val.combo']}"  styleClass="campo-obligatorio" />
                         <h:panelGroup id="atribValCombo"  layout="block">
 	                        <p:inputText value="#{atributosIncidenciasBean.dto.txtValores}"  maxlength="500" rendered="#{not empty atributosIncidenciasBean.dto.indTipo and atributosIncidenciasBean.dto.indTipo eq 3}"/>
 	                        <h:outputText value="-" rendered="#{empty atributosIncidenciasBean.dto.indTipo or atributosIncidenciasBean.dto.indTipo ne 3}"/>
                         </h:panelGroup>
                         
                         
-                        <h:outputLabel for="atribVisible" value="#{msg['es.gossan.gosbilling.atributos.field.visible']}"  styleClass="campo_obligatorio" />
+                        <h:outputLabel for="atribVisible" value="#{msg['es.gossan.gosbilling.atributos.field.visible']}"  styleClass="campo-obligatorio" />
                         <p:selectBooleanButton id="atribVisible" 
                             value="#{atributosIncidenciasBean.dto.bindVisible}" 
                             onLabel="${msg['es.gossan.core.generic.si']}" offLabel="${msg['es.gossan.core.generic.no']}" 
@@ -46,7 +46,7 @@
                             <p:ajax update="atribObligatorio" listener="#{atributosIncidenciasBean.checkIndObligatorio}" />
                         </p:selectBooleanButton>
                         
-                        <h:outputLabel for="atribObligatorio" value="#{msg['es.gossan.gosbilling.atributos.field.obligatorio']}"  styleClass="campo_obligatorio" />
+                        <h:outputLabel for="atribObligatorio" value="#{msg['es.gossan.gosbilling.atributos.field.obligatorio']}"  styleClass="campo-obligatorio" />
                         <p:selectBooleanButton id="atribObligatorio" 
                             value="#{atributosIncidenciasBean.dto.bindObligatorio}" 
                             disabled="#{not atributosIncidenciasBean.dto.bindVisible}" 

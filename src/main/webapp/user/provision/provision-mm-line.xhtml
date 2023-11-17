@@ -23,7 +23,7 @@
                            <p:outputLabel value="${msg['es.gossan.provision.mm.update.line.fecha']}" />
                            <p:calendar  value="#{masMovilUpdateLineBean.fechaCambio}"  locale="#{localeManager.language}"  showOn="button" pattern="dd/MM/yyyy" styleClass="ancho-fecha-100" navigator="true"/>
                            
-                           <p:outputLabel value="${msg['es.gossan.provision.mm.newline.tarifa']}" styleClass="campo_obligatorio" />
+                           <p:outputLabel value="${msg['es.gossan.provision.mm.newline.tarifa']}" styleClass="campo-obligatorio" />
                            <p:selectOneMenu id="console" value="#{masMovilUpdateLineBean.codTarifa}" style="width:125px">
                                 <f:selectItems value="#{masMovilUpdateLineBean.listaTarifas}"/>
                                 <p:ajax  update="gestionBonos" listener="#{masMovilUpdateLineBean.handleBonos()}"/>

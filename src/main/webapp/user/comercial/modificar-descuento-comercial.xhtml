@@ -16,7 +16,7 @@
     <ui:define name="wizardBody">
         <h:panelGroup layout="block" styleClass="separartor-10 separartor-bajo-10">
             <p:panelGrid columns="2" styleClass="tabla-100">
-                <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.nueva.field.nombre']}" styleClass="campo_obligatorio"/>
+                <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.nueva.field.nombre']}" styleClass="campo-obligatorio"/>
                 <p:inputText value="#{modificarDescuentoComercial.oferta.name}" maxlength="100" styleClass="ancho-300"/>
             </p:panelGrid>
         </h:panelGroup>
@@ -69,7 +69,7 @@
 
                         <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.nombre.descuento']}:"
                             title="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.nombre.descuento.detalle']}" 
-                             styleClass="campo_obligatorio" />
+                             styleClass="campo-obligatorio" />
                         <h:panelGrid columns="1">
                             <p:inputText id="nombreCuadID" value="#{item.cuadrante.name}"  maxlength="100" 
                                     title="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.nombre.descuento.detalle']}" 
@@ -84,12 +84,12 @@
                         <h:outputText
                                     value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.periodo.importe']}:" 
                                     title="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.periodo.importe']}" 
-                                    styleClass="campo_obligatorio" />
+                                    styleClass="campo-obligatorio" />
                                     
                         <h:panelGroup layout="block">
                                 <h:panelGrid columns="3" columnClasses="ancho-250,ancho-75, ">
                                     <p:inputText value="#{item.cuadrante.regCuadrantes[0].impDescuento}" converter="es.gossan.converter.cuatro.decimales"
-                                        styleClass="texto-numerico"
+                                        styleClass="texto-derecha"
                                         title="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.periodo.importe']} "
                                         label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.periodo.importe']} " />
     
@@ -112,7 +112,7 @@
                             <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.nueva.configuracion.avanzada.txt']}" />
                             
                             <p:panelGrid columns="2" styleClass="separartor-10 separartor-bajo-10 tabla-100" columnClasses="ancho-300,">
-                                <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.nueva.field.fec.vigencia']}" styleClass="campo_obligatorio"/>
+                                <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.nueva.field.fec.vigencia']}" styleClass="campo-obligatorio"/>
                                 <h:panelGrid columns="1" styleClass="no-border">
                                     <p:calendar locale="#{localeManager.language}" value="#{item.fecDesde}" showOn="button"
                                         pattern="dd/MM/yyyy"
@@ -127,7 +127,7 @@
                                         <p:ajax update="cuandoAplica" />
                                     </p:selectBooleanButton>
                                     <h:panelGroup id="cuandoAplica"  layout="block">
-                                        <p:inputText value="#{item.numCiclosDesc}" rendered="#{not item.cuandoAplica}" styleClass="ancho-75 texto-numerico"
+                                        <p:inputText value="#{item.numCiclosDesc}" rendered="#{not item.cuandoAplica}" styleClass="ancho-75 texto-derecha"
                                             label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.nueva.field.numciclos']}" maxlength="7">
                                             <f:validateLongRange minimum="1" maximum="9999999" />
                                         </p:inputText>
@@ -142,7 +142,7 @@
                                         <p:ajax update="tiempoAplicacion" />  
                                     </p:selectBooleanButton>
                                     <h:panelGroup id="tiempoAplicacion"  layout="block">
-                                        <p:inputText value="#{item.numCiclosAplicar}" rendered="#{not item.tiempoAplicacion}"  styleClass="ancho-75 texto-numerico"
+                                        <p:inputText value="#{item.numCiclosAplicar}" rendered="#{not item.tiempoAplicacion}"  styleClass="ancho-75 texto-derecha"
                                                 label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.nueva.field.numciclos.aplicar']}" maxlength="7">
                                             <f:validateLongRange minimum="1" maximum="9999999" />
                                         </p:inputText>

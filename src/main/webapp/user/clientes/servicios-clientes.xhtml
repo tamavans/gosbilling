@@ -157,12 +157,12 @@
                             </p:messages>
                             
                             <p:panelGrid columns="2" styleClass="ui-g-12">
-                                <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.baja.field.fecha_baja']}"  styleClass="campo_obligatorio" />
+                                <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.baja.field.fecha_baja']}"  styleClass="campo-obligatorio" />
                                 <p:calendar locale="#{localeManager.language}" value="#{serviciosClientes.fecBaja}" 
                                     showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100"
                                     label="${msg['es.gossan.gosbilling.cc.clientes.servicios.baja.field.fecha_baja']}" navigator="true"/>
                                 
-                                <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.baja.field.motivo']}"  styleClass="campo_obligatorio" />
+                                <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.baja.field.motivo']}"  styleClass="campo-obligatorio" />
                                 <p:selectOneMenu id="ccOrdDest" value="#{serviciosClientes.codMotivo}" styleClass="width-300-combo-force">
                                     <f:selectItems value="#{serviciosClientes.motivos}" />
                                 </p:selectOneMenu>
@@ -231,7 +231,7 @@
                             <p>
                                <h:outputText value="#{serviciosClientes.avisoPenalizacion}" />
                                <br /><br />
-                               <h:outputText value="#{serviciosClientes.avisoAfuturo}" styleClass="alertTxt cursiva" />
+                               <h:outputText value="#{serviciosClientes.avisoAfuturo}" styleClass="alert-txt cursiva" />
                             </p>
                             <h:panelGroup styleClass="float-right separartor-10" layout="block">
                                     <p:commandButton
@@ -277,16 +277,16 @@
                                     </p:messages>
                                     
                                     <p:panelGrid columns="2">
-                                        <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.baja.field.fecha_operacion']}"  styleClass="campo_obligatorio" />
+                                        <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.baja.field.fecha_operacion']}"  styleClass="campo-obligatorio" />
                                         <p:calendar locale="#{localeManager.language}" value="#{serviciosClientes.fecBaja}" 
                                             showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100"
                                             label="${msg['es.gossan.gosbilling.cc.clientes.servicios.baja.field.fecha_baja']}" navigator="true"/>
                                         
-                                        <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.baja.field.facturar.alta']}"  styleClass="campo_obligatorio" />
+                                        <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.baja.field.facturar.alta']}"  styleClass="campo-obligatorio" />
                                         <p:selectBooleanButton value="#{serviciosClientes.facturarAlta}" onLabel="${msg['es.gossan.core.generic.si']}"
                                             offLabel="${msg['es.gossan.core.generic.no']}" onIcon="ui-icon-check" offIcon="ui-icon-close"/> 
                                         
-                                        <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.baja.field.motivo']}"  styleClass="campo_obligatorio" />
+                                        <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.baja.field.motivo']}"  styleClass="campo-obligatorio" />
                                         <p:selectOneMenu id="ccOrdDest" value="#{serviciosClientes.codMotivo}" styleClass="width-300-combo-force">
                                             <f:selectItems value="#{serviciosClientes.motivos}" />
                                         </p:selectOneMenu>
@@ -647,7 +647,7 @@
                             	<p:autoUpdate />
                             </p:messages>
                             <h:panelGrid columns="2" columnClasses="ancho-150, ">
-                                <h:outputText value="${msg['es.gossan.gosbilling.cambiar.abonado.cliente.popup.field.cliente']}"  styleClass="campo_obligatorio"  />
+                                <h:outputText value="${msg['es.gossan.gosbilling.cambiar.abonado.cliente.popup.field.cliente']}"  styleClass="campo-obligatorio"  />
                                 <p:autoComplete value="#{cambiarAbonadoClienteBean.selected}"
                                                 completeMethod="#{cambiarAbonadoClienteBean.complete}"
                                                 forceSelection="true" 
@@ -692,7 +692,7 @@
                             </p:messages>
                             
                             <h:panelGrid columns="2" columnClasses="ancho-150, ">
-                                <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.centinela.mac']}"  styleClass="campo_obligatorio "  />
+                                <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.centinela.mac']}"  styleClass="campo-obligatorio "  />
                                 <p:selectOneMenu value="#{serviciosClientes.centinelaMAC}" effect="fade" styleClass="width-270-combo-force">
                                     <f:selectItems value="#{serviciosClientes.clienteMacs}" />
                                 </p:selectOneMenu>
@@ -732,16 +732,16 @@
                                 <p:tab title="${msg['es.gossan.gosbilling.cc.clientes.servicios.clearpass.alta']}">
                                     <h:panelGrid columns="1">
                                         <h:panelGrid columns="2" columnClasses="ancho-150, ancho-350 ">
-                                            <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.clearpass.usuario']}"  styleClass="campo_obligatorio "  />
+                                            <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.clearpass.usuario']}"  styleClass="campo-obligatorio "  />
                                             <p:inputText value="#{serviciosClientes.clearPassBean.dto.userName}" maxlength="300" styleClass="ancho-350" />
                                             
-                                            <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.clearpass.contrasenya']}"  styleClass="campo_obligatorio "  />
+                                            <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.clearpass.contrasenya']}"  styleClass="campo-obligatorio "  />
                                             <p:inputText value="#{serviciosClientes.clearPassBean.dto.password}" maxlength="300"  styleClass="ancho-350" />
                                             
-                                            <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.clearpass.mail']}"  styleClass="campo_obligatorio "  />
+                                            <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.clearpass.mail']}"  styleClass="campo-obligatorio "  />
                                             <p:inputText value="#{serviciosClientes.clearPassBean.dto.userid}" maxlength="200" styleClass="ancho-350"  />
                                             
-                                            <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.clearpass.mac']}"  styleClass="campo_obligatorio "  />
+                                            <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.clearpass.mac']}"  styleClass="campo-obligatorio "  />
                                             <p:inputText value="#{serviciosClientes.clearPassBean.dto.mac}" maxlength="17" styleClass="ancho-350"  />
                                         </h:panelGrid>
                                         <h:panelGroup layout="block" styleClass="float-right separartor-10">
@@ -758,7 +758,7 @@
                                 <p:tab title="${msg['es.gossan.gosbilling.cc.clientes.servicios.clearpass.busqueda']}">
                                     <h:panelGroup layout="block">
                                         <h:panelGrid columns="3" columnClasses="ancho-150, ancho-250, ancho-100">
-                                            <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.clearpass.mail']}"  styleClass="campo_obligatorio "  />
+                                            <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.clearpass.mail']}"  styleClass="campo-obligatorio "  />
                                             <p:inputText value="#{serviciosClientes.clearPassBean.userId}" maxlength="200" styleClass="ancho-250" />
                                             <p:commandButton
                                                         actionListener="#{serviciosClientes.clearPassBean.buscarVinculables}" 
@@ -807,16 +807,16 @@
                             <h:panelGroup layout="block" rendered="#{not serviciosClientes.clearPassBean.alta}">
                                     <h3>${msg['es.gossan.gosbilling.cc.clientes.servicios.clearpass.modificacion']}</h3>
                                     <h:panelGrid columns="2" columnClasses="ancho-150, ">
-                                        <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.clearpass.usuario']}"  styleClass="campo_obligatorio "  />
+                                        <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.clearpass.usuario']}"  styleClass="campo-obligatorio "  />
                                         <h:outputText value="#{serviciosClientes.clearPassBean.dto.userName}" maxlength="300" />
                                         
-                                        <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.clearpass.contrasenya']}"  styleClass="campo_obligatorio "  />
+                                        <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.clearpass.contrasenya']}"  styleClass="campo-obligatorio "  />
                                         <h:outputText value="#{serviciosClientes.clearPassBean.dto.password}" maxlength="300" />
                                         
-                                        <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.clearpass.mail']}"  styleClass="campo_obligatorio "  />
+                                        <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.clearpass.mail']}"  styleClass="campo-obligatorio "  />
                                         <h:outputText value="#{serviciosClientes.clearPassBean.dto.userid}" maxlength="200" />
                                         
-                                        <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.clearpass.mac']}"  styleClass="campo_obligatorio "  />
+                                        <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.clearpass.mac']}"  styleClass="campo-obligatorio "  />
                                         <p:inputText value="#{serviciosClientes.clearPassBean.dto.mac}" maxlength="17" />
                                     </h:panelGrid>
                                     <h:panelGroup layout="block" styleClass="float-right separartor-10">

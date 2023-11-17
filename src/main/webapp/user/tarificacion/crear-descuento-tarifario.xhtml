@@ -15,12 +15,12 @@
     <ui:define name="wizardBody">
         <p:panelGrid columns="2" columnClasses="ancho-150, " styleClass="tabla-100 separartor-bajo-10 separartor-10">
             <h:outputText value="${msg['es.gossan.gosbilling.crear.descuento.tarifario.campo.nombre']}" 
-                 styleClass="campo_obligatorio" />
+                 styleClass="campo-obligatorio" />
             <p:inputText value="#{crearDescuentoTarifarioBean.dto.name}" maxlength="35"
                     label="${msg['es.gossan.gosbilling.crear.descuento.tarifario.campo.nombre']}"/>
             
             <h:outputText value="${msg['es.gossan.gosbilling.crear.descuento.tarifario.campo.plan']}" 
-                styleClass="campo_obligatorio" />
+                styleClass="campo-obligatorio" />
             <p:selectOneMenu value="#{crearDescuentoTarifarioBean.dto.planTarifario.codPlantarif}" 
                                     styleClass="width-combo-force"
                                     label="${msg['es.gossan.gosbilling.crear.descuento.tarifario.campo.plan']}">  
@@ -28,8 +28,8 @@
              </p:selectOneMenu>  
              
              
-             <h:outputText value="${msg['es.gossan.gosbilling.crear.descuento.tarifario.campo.preciomensual']}"  styleClass="campo_obligatorio" />
-              <p:inputText value="#{crearDescuentoTarifarioBean.dto.impPrecio}" styleClass="texto-numerico"
+             <h:outputText value="${msg['es.gossan.gosbilling.crear.descuento.tarifario.campo.preciomensual']}"  styleClass="campo-obligatorio" />
+              <p:inputText value="#{crearDescuentoTarifarioBean.dto.impPrecio}" styleClass="texto-derecha"
                                 onkeyup="cambiarPuntosPorComa(this);"
                                 converter="es.gossan.converter.cuatro.decimales" maxlength="15"/>
               

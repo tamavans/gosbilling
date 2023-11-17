@@ -33,7 +33,7 @@
 								             columnClasses="ancho-150, ">
 									<h:outputLabel for="codFecha"
 									               value="${msg['es.gossan.gosbilling.proc.sistema.generar.csb.n19.extra.field.fecha.cargo']}"
-									               styleClass="campo_obligatorio"/>
+									               styleClass="campo-obligatorio"/>
 									<p:calendar id="codFecha"
 									            locale="#{localeManager.language}"
 									            value="#{generarRemesaExtraBean.fecha}"
@@ -43,13 +43,13 @@
 									            navigator="true"/>
 									<h:outputLabel for="codFichero"
 									               value="${msg['es.gossan.gosbilling.proc.sistema.generar.csb.n19.extra.field.fichero']}"
-									               styleClass="campo_obligatorio"/>
+									               styleClass="campo-obligatorio"/>
 									<p:inputText id="codFichero"
 									             value="#{generarRemesaExtraBean.fichero}"
 									             maxlength="100"/>
 									<h:outputLabel for="formaPago"
 									               value="${msg['es.gossan.gosbilling.proc.sistema.generar.csb.n19.extra.field.forma.pago']}"
-									               styleClass="campo_obligatorio"/>
+									               styleClass="campo-obligatorio"/>
 									<p:selectOneMenu id="formaPago"
 									                 value="#{generarRemesaExtraBean.formaPago}">
 										<f:selectItems value="#{generarRemesaExtraBean.listFormasPago}"/>
@@ -69,7 +69,7 @@
 											<h:panelGroup layout="block"
 											              styleClass="ui-button-icon-left ui-icon ui-icon-info"/>
 											<h:outputText value="${msg['es.gossan.gosbilling.proc.sistema.generar.csb.n19.extra.field.simulacion.aviso']}"
-											              styleClass="nota_descriptiva"/>
+											              styleClass="nota-descriptiva"/>
 										</h:panelGrid>
 										<p:tooltip for="codSimulacion"
 										           value="${msg['es.gossan.gosbilling.proc.sistema.generar.csb.n19.extra.field.simulacion.aviso']}"

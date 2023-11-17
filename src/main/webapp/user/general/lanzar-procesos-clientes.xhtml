@@ -175,9 +175,9 @@
                             style="margin-top: 5px"
                             rendered="#{not empty lanzadorFacturaClienteBean.periodoAnt}">            
                            <h:outputText value="#{msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.estadisticas.total']}:" 
-                                styleClass="#{ ( lanzadorFacturaClienteBean.totalAnt  != null and lanzadorFacturaClienteBean.total lt lanzadorFacturaClienteBean.totalAnt ) ? 'resaltar rojo_true' : 'resaltar' }"/> 
+                                styleClass="#{ ( lanzadorFacturaClienteBean.totalAnt  != null and lanzadorFacturaClienteBean.total lt lanzadorFacturaClienteBean.totalAnt ) ? 'resaltar rojo-true' : 'resaltar' }"/> 
                            <h:outputText value="#{lanzadorFacturaClienteBean.total}" 
-                                styleClass="#{ ( lanzadorFacturaClienteBean.totalAnt  != null and lanzadorFacturaClienteBean.total lt lanzadorFacturaClienteBean.totalAnt ) ? 'resaltar rojo_true' : 'resaltar' }">
+                                styleClass="#{ ( lanzadorFacturaClienteBean.totalAnt  != null and lanzadorFacturaClienteBean.total lt lanzadorFacturaClienteBean.totalAnt ) ? 'resaltar rojo-true' : 'resaltar' }">
                                <f:converter converterId="es.gossan.converter.dos.decimales" />
                            </h:outputText>
                            <h:outputText value="#{msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.estadisticas.ant.total']}:"  styleClass="resaltar" /> 

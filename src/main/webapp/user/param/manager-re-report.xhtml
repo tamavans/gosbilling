@@ -24,12 +24,12 @@
                             </f:subview>
                         </f:facet>
 
-                        <h:outputLabel for="reInfoName" value="#{msg['es.gossan.gosbilling.re.informes.field.name']}"  styleClass="campo_obligatorio" />
+                        <h:outputLabel for="reInfoName" value="#{msg['es.gossan.gosbilling.re.informes.field.name']}"  styleClass="campo-obligatorio" />
                         <p:inputText id="reInfoName" value="#{managerInformeRE.dto.description}" rendered="#{managerInformeRE.mode}"
                             label="#{msg['es.gossan.gosbilling.re.informes.field.name']}" maxlength="255" />
                         <h:outputText value="#{managerInformeRE.dto.description}" rendered="#{not managerInformeRE.mode}" />
 
-                        <h:outputLabel for="reInfoUpload" value="#{msg['es.gossan.gosbilling.re.informes.field.file']}"  styleClass="campo_obligatorio" />
+                        <h:outputLabel for="reInfoUpload" value="#{msg['es.gossan.gosbilling.re.informes.field.file']}"  styleClass="campo-obligatorio" />
                         <p:fileUpload id="reInfoUpload" value="#{managerInformeRE.file}" mode="simple"
                             label="#{msg['es.gossan.gosbilling.re.informes.field.file']}" rendered="#{managerInformeRE.mode}" />
                         <p:commandLink id="downloadLink" value="#{managerInformeRE.dto.fichero}" ajax="false" rendered="#{not managerInformeRE.mode}" >  
@@ -148,7 +148,7 @@
                         <h:form>
                             <h:outputText value="${msg['es.gossan.gosbilling.re.informes.anadir.permisos.title']}" style="display:block" styleClass="resaltar"/>
                             
-                            <p:panelGrid styleClass="separartor-10" columns="2" style="width: 100%;" columnClasses="ancho_180, ">
+                            <p:panelGrid styleClass="separartor-10" columns="2" style="width: 100%;" columnClasses="ancho-180, ">
                                 <h:outputText value="${msg['es.gossan.gosbilling.re.informes.campo.permiso']}" />
                                 <p:selectOneMenu value="#{managerInformeRE.selected.txtPermiso}" effect="fold" 
                                     editable="true" styleClass="width-300-combo-force">

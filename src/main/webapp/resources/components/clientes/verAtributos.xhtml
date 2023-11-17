@@ -43,7 +43,7 @@
                                                         and (empty atrb.atributo.indLectura or atrb.atributo.indLectura ne 1)
                                                         and cc.attrs.mostrar}" />
                         <p:calendar  locale="#{localeManager.language}"  
-                                     value="#{atrb.nameDate}" showOn="button" pattern="dd/MM/yyyy" styleClass="ancho_180"
+                                     value="#{atrb.nameDate}" showOn="button" pattern="dd/MM/yyyy" styleClass="ancho-180"
                                      rendered="#{ ( not empty atrb.atributo.indTipoCampo  and atrb.atributo.indTipoCampo eq 2 )  
                                                         	and cc.attrs.mostrar
                                                              and (empty atrb.atributo.indLectura or atrb.atributo.indLectura ne 1)}" navigator="true"/>

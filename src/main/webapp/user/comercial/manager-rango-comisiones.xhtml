@@ -67,7 +67,7 @@
                     <h3>${msg['es.gossan.core.generic.form.title']}</h3>
                     <p:panelGrid columns="1" style="width: 100%;" styleClass="separartor-10">
                         <h:panelGrid columns="4"  cellpadding="5">
-                            <h:outputText value="#{msg['es.gossan.gosbilling.mk.comercial.rangos.field.paquete']}" styleClass="campo_obligatorio"  />
+                            <h:outputText value="#{msg['es.gossan.gosbilling.mk.comercial.rangos.field.paquete']}" styleClass="campo-obligatorio"  />
                             <p:selectOneMenu value="#{managerRangoComisionesMKBean.dto.paquete.id}" style="width: 300px;">
                                 <f:selectItems value="#{managerRangoComisionesMKBean.paquetes}" var="item" itemLabel="#{item.name}" itemValue="#{item.id}"/>
                                 <p:ajax  listener="#{managerRangoComisionesMKBean.handlePackage}" update="paqServicio"/>
@@ -81,13 +81,13 @@
                         </h:panelGrid>
                         
                         <h:panelGrid columns="7"  cellpadding="5">
-                            <h:outputText value="#{msg['es.gossan.gosbilling.mk.comercial.rangos.field.min']}"  styleClass="campo_obligatorio" />
+                            <h:outputText value="#{msg['es.gossan.gosbilling.mk.comercial.rangos.field.min']}"  styleClass="campo-obligatorio" />
                             <p:inputText value="#{managerRangoComisionesMKBean.dto.numMin}" />
                             
-                            <h:outputText value="#{msg['es.gossan.gosbilling.mk.comercial.rangos.field.max']}"  styleClass="campo_obligatorio" />
+                            <h:outputText value="#{msg['es.gossan.gosbilling.mk.comercial.rangos.field.max']}"  styleClass="campo-obligatorio" />
                             <p:inputText value="#{managerRangoComisionesMKBean.dto.numMax}" />
                             
-                            <h:outputText value="#{msg['es.gossan.gosbilling.mk.comercial.rangos.field.valor']}"  styleClass="campo_obligatorio" />
+                            <h:outputText value="#{msg['es.gossan.gosbilling.mk.comercial.rangos.field.valor']}"  styleClass="campo-obligatorio" />
                                <p:selectOneMenu value="#{managerRangoComisionesMKBean.dto.indTipo}">
                                     <f:selectItems value="#{managerRangoComisionesMKBean.tipoValor}" />
                                </p:selectOneMenu>

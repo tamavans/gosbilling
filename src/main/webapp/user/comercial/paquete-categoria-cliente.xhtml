@@ -53,7 +53,7 @@
                     <h3>${msg['es.gossan.core.generic.form.title']}</h3>
                     <p:panelGrid columns="1" style="width: 100%;" styleClass="separartor-10">
                         <h:panelGrid columns="4"  cellpadding="5">
-                            <h:outputText value="#{msg['es.gossan.gosbilling.mk.paquete.cat.cliente.field.paquete']}" styleClass="campo_obligatorio"  />
+                            <h:outputText value="#{msg['es.gossan.gosbilling.mk.paquete.cat.cliente.field.paquete']}" styleClass="campo-obligatorio"  />
                             <p:selectOneMenu value="#{paqueteCategoriaClienteBean.dto.paquete.id}" style="width: 300px;">
                                 <f:selectItems value="#{paqueteCategoriaClienteBean.paquetes}" var="item" itemLabel="#{item.name}" itemValue="#{item.id}"/>
                             </p:selectOneMenu>

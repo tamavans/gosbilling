@@ -30,7 +30,7 @@
 						</f:facet>
 						<h:outputLabel for="atribName"
 						               value="#{msg['es.gossan.gosbilling.atributos.field.name']}"
-						               styleClass="campo_obligatorio"/>
+						               styleClass="campo-obligatorio"/>
 						<p:inputText id="atribName"
 						             value="#{managerAtributosCC.dto.name}"
 						             label="#{msg['es.gossan.gosbilling.atributos.field.name']}"
@@ -45,7 +45,7 @@
 						</p:selectOneMenu>
 						<h:outputLabel for="atribType"
 						               value="#{msg['es.gossan.gosbilling.atributos.field.type']}"
-						               styleClass="campo_obligatorio"/>
+						               styleClass="campo-obligatorio"/>
 						<p:selectOneMenu id="atribType"
 						                 value="#{managerAtributosCC.dto.tipo}"
 						                 effect="fade"
@@ -59,7 +59,7 @@
 						</p:selectOneMenu>
 						<h:outputLabel for="atribZoneField"
 						               value="#{msg['es.gossan.gosbilling.atributos.field.zona']}"
-						               styleClass="campo_obligatorio"/>
+						               styleClass="campo-obligatorio"/>
 						<p:selectOneMenu id="atribZoneField"
 						                 value="#{managerAtributosCC.dto.indZona}"
 						                 effect="fade">
@@ -68,7 +68,7 @@
 						</p:selectOneMenu>
 						<h:outputLabel for="atribTypeField"
 						               value="#{msg['es.gossan.gosbilling.atributos.field.type_field']}"
-						               styleClass="campo_obligatorio"/>
+						               styleClass="campo-obligatorio"/>
 						<p:selectOneMenu id="atribTypeField"
 						                 value="#{managerAtributosCC.dto.indTipoCampo}"
 						                 effect="fade"
@@ -83,7 +83,7 @@
 						</p:selectOneMenu>
 						<h:outputLabel for="atribValCombo"
 						               value="#{msg['es.gossan.gosbilling.atributos.field.val.combo']}"
-						               styleClass="campo_obligatorio"/>
+						               styleClass="campo-obligatorio"/>
 						<h:panelGroup id="atribValCombo"
 						              layout="block">
 							<p:inputText value="#{managerAtributosCC.dto.txtValores}"
@@ -94,7 +94,7 @@
 						</h:panelGroup>
 						<h:outputLabel for="atribVisible"
 						               value="#{msg['es.gossan.gosbilling.atributos.field.visible']}"
-						               styleClass="campo_obligatorio"/>
+						               styleClass="campo-obligatorio"/>
 						<p:selectBooleanButton id="atribVisible"
 						                       value="#{managerAtributosCC.dto.bindVisible}"
 						                       onLabel="${msg['es.gossan.core.generic.si']}"
@@ -106,7 +106,7 @@
 						</p:selectBooleanButton>
 						<h:outputLabel for="atribObligatorio"
 						               value="#{msg['es.gossan.gosbilling.atributos.field.obligatorio']}"
-						               styleClass="campo_obligatorio"/>
+						               styleClass="campo-obligatorio"/>
 						<p:selectBooleanButton id="atribObligatorio"
 						                       value="#{managerAtributosCC.dto.bindObligatorio}"
 						                       disabled="#{not managerAtributosCC.dto.bindVisible}"
@@ -117,7 +117,7 @@
 						</p:selectBooleanButton>
 						<h:outputLabel for="atribSoloLect"
 						               value="#{msg['es.gossan.gosbilling.atributos.field.solo_lectura']}"
-						               styleClass="campo_obligatorio"/>
+						               styleClass="campo-obligatorio"/>
 						<p:selectBooleanButton id="atribSoloLect"
 						                       value="#{managerAtributosCC.dto.bindLectura}"
 						                       onLabel="${msg['es.gossan.core.generic.si']}"

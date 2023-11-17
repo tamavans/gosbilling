@@ -20,7 +20,7 @@
                 <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.pago.manual.field.dni']}" />
                 <h:outputText value="#{gestionCobrosBean.cliente.txtIndfiscal}" />
                 
-                <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.pago.manual.field.importe']}"  styleClass="campo_obligatorio" />
+                <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.pago.manual.field.importe']}"  styleClass="campo-obligatorio" />
                 <p:inputText value="#{gestionCobrosBean.dtoCO.importe}" maxlength="15" onkeyup="cambiarPuntosPorComa(this);">
                     <f:converter converterId="es.gossan.converter.dos.decimales" />
                 </p:inputText>
@@ -28,7 +28,7 @@
                 <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.ajuste.interno.field.observaciones']}" />
                 <p:inputText value="#{gestionCobrosBean.dtoCO.txtObservaciones}"  maxlength="300"/>
                 
-                <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.pago.manual.field.tipo']}"  styleClass="campo_obligatorio" />
+                <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.pago.manual.field.tipo']}"  styleClass="campo-obligatorio" />
                 <p:selectOneMenu value="#{gestionCobrosBean.tipoPagoSubTipoSelect}" styleClass="width-combo-force">
                     <f:selectItems value="#{gestionCobrosBean.tipoPagoSubTipo}"/>
                 </p:selectOneMenu>

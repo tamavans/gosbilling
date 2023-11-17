@@ -21,12 +21,12 @@
                 <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.pago.manual.field.factura']}" />
                 <h:outputText value="#{gestionCobrosBean.dtoCO.numFact}" />
                 
-                <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.pago.manual.field.importe']}"  styleClass="campo_obligatorio" />
+                <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.pago.manual.field.importe']}"  styleClass="campo-obligatorio" />
                 <p:inputText value="#{gestionCobrosBean.dtoCO.importe}" maxlength="15" onkeyup="cambiarPuntosPorComa(this);">
                     <f:converter converterId="es.gossan.converter.dos.decimales" />
                 </p:inputText>
                 
-                <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.pago.manual.field.cargo']}"  styleClass="campo_obligatorio"  />
+                <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.pago.manual.field.cargo']}"  styleClass="campo-obligatorio"  />
                 <p:calendar  locale="#{localeManager.language}"  value="#{gestionCobrosBean.dtoCO.fecCargo}" showOn="button" pattern="dd/MM/yyyy"  label="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.pago.manual.field.cargo']}" navigator="true"/>
                 
                 <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.ajuste.interno.field.observaciones']}" />

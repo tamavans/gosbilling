@@ -19,7 +19,7 @@
                 
                 <h:panelGrid columns="3" style="margin-left:10px; margin-top: 15px;">
                     <h:panelGrid columns="1">
-                        <h:outputText value="${msg['es.gossan.gosbilling.domain.user.field.userdomain']}" styleClass="campo_obligatorio"/>
+                        <h:outputText value="${msg['es.gossan.gosbilling.domain.user.field.userdomain']}" styleClass="campo-obligatorio"/>
                         <p:selectManyMenu  value="#{managerUserDomainBean.selectedDomain}" style="width: 400px;" scrollHeight="125">
                             <f:selectItems value="#{managerUserDomainBean.list}" var="item" itemLabel="#{item.name}" itemValue="#{item.id}"/>
                         </p:selectManyMenu>
@@ -38,7 +38,7 @@
                     </h:panelGrid>
                     
                     <h:panelGrid columns="1">
-                        <h:outputText value="${msg['es.gossan.gosbilling.domain.user.field.otherdomain']}" styleClass="campo_obligatorio"/>
+                        <h:outputText value="${msg['es.gossan.gosbilling.domain.user.field.otherdomain']}" styleClass="campo-obligatorio"/>
                         <p:selectManyMenu  value="#{managerUserDomainBean.selectedOther}" style="width: 400px;" scrollHeight="125">
                             <f:selectItems value="#{managerUserDomainBean.other}" var="item" itemLabel="#{item.name}" itemValue="#{item.id}"/>
                         </p:selectManyMenu>

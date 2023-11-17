@@ -59,7 +59,8 @@
 					               value="${msg['es.gossan.core.generic.link.deshacer']}"
 					               actionListener="#{cargosManagerBean.deshacer}"/>
 				</h:form>
-				<div style="width: 100%; clear: both;">
+				<div class="ancho-100p"
+				     style="clear: both;">
 					<h:form id="cuForm"
 					        onkeypress="return checkEnter(event)">
 						<p:confirmDialog id="confirmDialog"
@@ -174,7 +175,7 @@
 								                         and (empty item.numFactinterno or item.numFactinterno == 0) 
 								                         and (not cargosManagerBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO'))}"
 								             onkeyup="cambiarPuntosPorComa(this);"
-								             class="input-adjust-table-cell-with texto_derecha">
+								             class="input-adjust-table-cell-with texto-derecha">
 									<f:converter converterId="es.gossan.converter.dos.decimales"/>
 									<f:validateDoubleRange minimum="0"
 									                       maximum="9999999999"/>
@@ -183,7 +184,7 @@
 									        update=":growl"/>
 								</p:inputText>
 								<h:panelGroup layout="block"
-								              styleClass="texto_derecha"
+								              styleClass="texto-derecha"
 								              rendered="#{   not sec:areAnyGranted('GESTIONAR_CARGOS_EXTRA')
 								                          or (not empty item.numFactinterno and item.numFactinterno != 0)
 								                          or (cargosManagerBean.bloqueado and not sec:areAllGranted('EDITAR_EN_BLOQUEO'))}">
@@ -201,13 +202,13 @@
 								                         and (empty item.numFactinterno or item.numFactinterno == 0)
 								                         and (not cargosManagerBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO'))}"
 								             onkeyup="cambiarPuntosPorComa(this);"
-								             class="input-adjust-table-cell-with texto_derecha">
+								             class="input-adjust-table-cell-with texto-derecha">
 									<f:converter converterId="es.gossan.converter.dos.decimales"/>
 									<f:validateDoubleRange minimum="0"
 									                       maximum="9999999999"/>
 								</p:inputText>
 								<h:panelGroup layout="block"
-								              styleClass="texto_derecha"
+								              styleClass="texto-derecha"
 								              rendered="#{   not sec:areAnyGranted('GESTIONAR_CARGOS_EXTRA') 
 								                          or (not empty item.numFactinterno and item.numFactinterno != 0)
 								                          or (cargosManagerBean.bloqueado and not  sec:areAllGranted('EDITAR_EN_BLOQUEO'))}">

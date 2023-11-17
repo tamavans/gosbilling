@@ -99,7 +99,7 @@
 						
 						<p:panelGrid style="width: 100%;" columns="2" columnClasses="ancho-150,">
 						
-							<p:outputLabel styleClass="campo_obligatorio" for="selectOneMenuTiposTest" value="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.label.test']}" />
+							<p:outputLabel styleClass="campo-obligatorio" for="selectOneMenuTiposTest" value="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.label.test']}" />
 							<p:selectOneMenu
 								id="selectOneMenuTiposTest"
 								value="#{golixInfoBean.selectedTest}"
@@ -141,19 +141,19 @@
 						
 						<p:panelGrid id="resultadoTestInfo" style="width: 100%;" columns="2" columnClasses="ancho-150,">
 							
-							<p:outputLabel styleClass="campo_obligatorio" value="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.resultadoTestInfo.label.test']}" />
+							<p:outputLabel styleClass="campo-obligatorio" value="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.resultadoTestInfo.label.test']}" />
 							<h:outputText value="#{golixInfoBean.selectedTest}" />
 							
-							<p:outputLabel styleClass="campo_obligatorio" value="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.resultadoTestInfo.label.codigo']}" />
+							<p:outputLabel styleClass="campo-obligatorio" value="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.resultadoTestInfo.label.codigo']}" />
 							<h:outputText value="#{golixInfoBean.resultadoTest.codigo}" />
 							
-							<p:outputLabel styleClass="campo_obligatorio" value="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.resultadoTestInfo.label.descripcion']}" />
+							<p:outputLabel styleClass="campo-obligatorio" value="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.resultadoTestInfo.label.descripcion']}" />
 							<h:outputText value="#{golixInfoBean.resultadoTest.descripcion}" />
 							
-							<p:outputLabel styleClass="campo_obligatorio" value="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.resultadoTestInfo.label.conclusion']}" />
+							<p:outputLabel styleClass="campo-obligatorio" value="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.resultadoTestInfo.label.conclusion']}" />
 							<h:outputText value="#{golixInfoBean.resultadoTest.conclusion}" />
 							
-							<p:outputLabel styleClass="campo_obligatorio" value="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.resultadoTestInfo.label.fecha']}" />
+							<p:outputLabel styleClass="campo-obligatorio" value="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.resultadoTestInfo.label.fecha']}" />
 							<h:outputText value="#{golixInfoBean.resultadoTest.fecha}" />
 						
 						</p:panelGrid>
@@ -162,65 +162,65 @@
 							<p:tab title="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.resultadoTestDatos.tab.datos']}">
 								<p:panelGrid columns="2" style="width: 100%">
 									<c:forEach var="item" items="#{golixInfoBean.resultadoTest.datos}">
-										<h:outputLabel styleClass="campo_obligatorio" value="#{item.key}" />
+										<h:outputLabel styleClass="campo-obligatorio" value="#{item.key}" />
 										<h:outputText value="#{item.value}" />
 									</c:forEach>
 								</p:panelGrid>
 							</p:tab>
 							<p:tab title="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.resultadoTestDatos.tab.datosConsultas']}">
 								<p:panelGrid columns="2" style="width: 100%">
-									<h:outputLabel styleClass="campo_obligatorio" value="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.resultadoTestDatos.tab.datosConsultas.label.codigoCaja']}" />
+									<h:outputLabel styleClass="campo-obligatorio" value="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.resultadoTestDatos.tab.datosConsultas.label.codigoCaja']}" />
 									<h:outputText value="#{golixInfoBean.resultadoTest.datosConsulta.codigocaja}" />
 									
-									<h:outputLabel styleClass="campo_obligatorio" value="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.resultadoTestDatos.tab.datosConsultas.label.codigoOcto']}" />
+									<h:outputLabel styleClass="campo-obligatorio" value="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.resultadoTestDatos.tab.datosConsultas.label.codigoOcto']}" />
 									<h:outputText value="#{golixInfoBean.resultadoTest.datosConsulta.codigocto}" />
 									
-									<h:outputLabel styleClass="campo_obligatorio" value="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.resultadoTestDatos.tab.datosConsultas.label.codigoOlt']}" />
+									<h:outputLabel styleClass="campo-obligatorio" value="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.resultadoTestDatos.tab.datosConsultas.label.codigoOlt']}" />
 									<h:outputText value="#{golixInfoBean.resultadoTest.datosConsulta.codigoolt}" />
 									
-									<h:outputLabel styleClass="campo_obligatorio" value="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.resultadoTestDatos.tab.datosConsultas.label.direccionCto']}" />
+									<h:outputLabel styleClass="campo-obligatorio" value="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.resultadoTestDatos.tab.datosConsultas.label.direccionCto']}" />
 									<h:outputText value="#{golixInfoBean.resultadoTest.datosConsulta.direccioncto}" />
 									
-									<h:outputLabel styleClass="campo_obligatorio" value="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.resultadoTestDatos.tab.datosConsultas.label.gestorVertical']}" />
+									<h:outputLabel styleClass="campo-obligatorio" value="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.resultadoTestDatos.tab.datosConsultas.label.gestorVertical']}" />
 									<h:outputText value="#{golixInfoBean.resultadoTest.datosConsulta.gestorvertical}" />
 									
-									<h:outputLabel styleClass="campo_obligatorio" value="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.resultadoTestDatos.tab.datosConsultas.label.idAdministrativo']}" />
+									<h:outputLabel styleClass="campo-obligatorio" value="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.resultadoTestDatos.tab.datosConsultas.label.idAdministrativo']}" />
 									<h:outputText value="#{golixInfoBean.resultadoTest.datosConsulta.idadministrativo}" />
 									
-									<h:outputLabel styleClass="campo_obligatorio" value="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.resultadoTestDatos.tab.datosConsultas.label.idSplitter']}" />
+									<h:outputLabel styleClass="campo-obligatorio" value="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.resultadoTestDatos.tab.datosConsultas.label.idSplitter']}" />
 									<h:outputText value="#{golixInfoBean.resultadoTest.datosConsulta.idsplitter}" />
 									
-									<h:outputLabel styleClass="campo_obligatorio" value="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.resultadoTestDatos.tab.datosConsultas.label.modeloOlt']}" />
+									<h:outputLabel styleClass="campo-obligatorio" value="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.resultadoTestDatos.tab.datosConsultas.label.modeloOlt']}" />
 									<h:outputText value="#{golixInfoBean.resultadoTest.datosConsulta.modeloolt}" />
 									
-									<h:outputLabel styleClass="campo_obligatorio" value="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.resultadoTestDatos.tab.datosConsultas.label.ontId']}" />
+									<h:outputLabel styleClass="campo-obligatorio" value="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.resultadoTestDatos.tab.datosConsultas.label.ontId']}" />
 									<h:outputText value="#{golixInfoBean.resultadoTest.datosConsulta.ontid}" />
 									
-									<h:outputLabel styleClass="campo_obligatorio" value="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.resultadoTestDatos.tab.datosConsultas.label.ontPwd']}" />
+									<h:outputLabel styleClass="campo-obligatorio" value="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.resultadoTestDatos.tab.datosConsultas.label.ontPwd']}" />
 									<h:outputText value="#{golixInfoBean.resultadoTest.datosConsulta.ontpwd}" />
 									
-									<h:outputLabel styleClass="campo_obligatorio" value="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.resultadoTestDatos.tab.datosConsultas.label.posicionSplitter']}" />
+									<h:outputLabel styleClass="campo-obligatorio" value="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.resultadoTestDatos.tab.datosConsultas.label.posicionSplitter']}" />
 									<h:outputText value="#{golixInfoBean.resultadoTest.datosConsulta.posicionsplitter}" />
 									
-									<h:outputLabel styleClass="campo_obligatorio" value="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.resultadoTestDatos.tab.datosConsultas.label.puertoGpom']}" />
+									<h:outputLabel styleClass="campo-obligatorio" value="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.resultadoTestDatos.tab.datosConsultas.label.puertoGpom']}" />
 									<h:outputText value="#{golixInfoBean.resultadoTest.datosConsulta.puertogpon}" />
 									
-									<h:outputLabel styleClass="campo_obligatorio" value="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.resultadoTestDatos.tab.datosConsultas.label.tarjetaOlt']}" />
+									<h:outputLabel styleClass="campo-obligatorio" value="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.resultadoTestDatos.tab.datosConsultas.label.tarjetaOlt']}" />
 									<h:outputText value="#{golixInfoBean.resultadoTest.datosConsulta.tarjetaolt}" />
 									
-									<h:outputLabel styleClass="campo_obligatorio" value="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.resultadoTestDatos.tab.datosConsultas.label.tipoCto']}" />
+									<h:outputLabel styleClass="campo-obligatorio" value="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.resultadoTestDatos.tab.datosConsultas.label.tipoCto']}" />
 									<h:outputText value="#{golixInfoBean.resultadoTest.datosConsulta.tipocto}" />
 									
-									<h:outputLabel styleClass="campo_obligatorio" value="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.resultadoTestDatos.tab.datosConsultas.label.tipoSplitter']}" />
+									<h:outputLabel styleClass="campo-obligatorio" value="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.resultadoTestDatos.tab.datosConsultas.label.tipoSplitter']}" />
 									<h:outputText value="#{golixInfoBean.resultadoTest.datosConsulta.tiposplitter}" />
 									
-									<h:outputLabel styleClass="campo_obligatorio" value="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.resultadoTestDatos.tab.datosConsultas.label.ubicacionCaja']}" />
+									<h:outputLabel styleClass="campo-obligatorio" value="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.resultadoTestDatos.tab.datosConsultas.label.ubicacionCaja']}" />
 									<h:outputText value="#{golixInfoBean.resultadoTest.datosConsulta.ubicacioncaja}" />
 									
-									<h:outputLabel styleClass="campo_obligatorio" value="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.resultadoTestDatos.tab.datosConsultas.label.versionSwolt']}" />
+									<h:outputLabel styleClass="campo-obligatorio" value="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.resultadoTestDatos.tab.datosConsultas.label.versionSwolt']}" />
 									<h:outputText value="#{golixInfoBean.resultadoTest.datosConsulta.versionswolt}" />
 									
-									<h:outputLabel styleClass="campo_obligatorio" value="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.resultadoTestDatos.tab.datosConsultas.label.vlan']}" />
+									<h:outputLabel styleClass="campo-obligatorio" value="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.resultadoTestDatos.tab.datosConsultas.label.vlan']}" />
 									<h:outputText value="#{golixInfoBean.resultadoTest.datosConsulta.vlan}" />
 								</p:panelGrid>
 							</p:tab>

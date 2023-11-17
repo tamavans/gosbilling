@@ -28,7 +28,7 @@
 						             columnClasses="column-25,column-25,column-25,column-25"
 						             styleClass="tabla-100">
 							<h:outputText value="${msg['es.gossan.gosbilling.bi.factura.inmediata.field.finmediata']}"
-							              styleClass="campo_obligatorio"/>
+							              styleClass="campo-obligatorio"/>
 							<p:inputText value="#{facturaInmediata.factura.numFactura}"
 							             label="${msg['es.gossan.gosbilling.bi.factura.inmediata.field.finmediata']}"
 							             style="width: 172px"
@@ -40,7 +40,7 @@
 							<h:outputText value=" "
 							              rendered="#{facturaInmediata.alta  and not empty facturaInmediata.series}"/>
 							<h:outputText value="${msg['es.gossan.gosbilling.bi.factura.inmediata.field.numSeries']}"
-							              styleClass="campo_obligatorio"
+							              styleClass="campo-obligatorio"
 							              rendered="#{facturaInmediata.alta  and not empty facturaInmediata.series}"/>
 							<p:selectOneMenu id="numSerieInmediata"
 							                 value="#{facturaInmediata.factura.numSerieBIDTO.id}"
@@ -58,13 +58,13 @@
 								               itemValue="#{item.id}"/>
 							</p:selectOneMenu>
 							<h:outputText value="${msg['es.gossan.gosbilling.bi.factura.inmediata.field.nombre']}"
-							              styleClass="campo_obligatorio"/>
+							              styleClass="campo-obligatorio"/>
 							<p:inputText label="${msg['es.gossan.gosbilling.bi.factura.inmediata.field.nombre']}"
 							             value="#{facturaInmediata.dto.txtNombre}"
 							             required="true"
 							             maxlength="100"/>
 							<h:outputText value="${msg['es.gossan.gosbilling.bi.factura.inmediata.field.fpago']}"
-							              styleClass="campo_obligatorio"/>
+							              styleClass="campo-obligatorio"/>
 							<h:panelGroup>
 								<p:selectOneMenu id="conceptCargo"
 								                 value="#{facturaInmediata.dto.formapago.id}"
@@ -92,7 +92,7 @@
 							             value="#{facturaInmediata.dto.txtApellido}"
 							             maxlength="100"/>
 							<h:outputText value="${msg['es.gossan.gosbilling.bi.factura.inmediata.field.tipo']}"
-							              styleClass="campo_obligatorio"/>
+							              styleClass="campo-obligatorio"/>
 							<p:selectOneMenu id="modofactura"
 							                 value="#{facturaInmediata.modoFactura}"
 							                 style="width: 180px"
@@ -112,7 +112,7 @@
 							             value="#{facturaInmediata.dto.txtLastApellido}"
 							             maxlength="100"/>
 							<h:outputText value="${msg['es.gossan.gosbilling.bi.factura.inmediata.field.femision']}"
-							              styleClass="campo_obligatorio"/>
+							              styleClass="campo-obligatorio"/>
 							<p:calendar locale="#{localeManager.language}"
 							            value="#{facturaInmediata.factura.fecEmision}"
 							            rendered="#{sec:areAllGranted('FACTURAI_EDITAR_FECHA') }"
@@ -127,7 +127,7 @@
 							</h:outputText>
 							<h:outputText value="${msg['es.gossan.gosbilling.bi.factura.inmediata.field.nifCif']}"
 							              required="true"
-							              styleClass="campo_obligatorio"/>
+							              styleClass="campo-obligatorio"/>
 							<p:inputText label="${msg['es.gossan.gosbilling.bi.factura.inmediata.field.nifCif']}"
 							             value="#{facturaInmediata.dto.txtIndfiscal}"
 							             maxlength="100"/>
@@ -194,11 +194,11 @@
 								              rendered="#{(not empty item.optTrafico and item.optTrafico eq 1)  or facturaInmediata.factura.tipDocum eq 6}"/>
 							</p:column>
 							<p:column headerText="${msg['es.gossan.gosbilling.bi.factura.inmediata.list.field.unidad']}"
-							          styleClass="ancho-200 texto-numerico">
+							          styleClass="ancho-200 texto-derecha">
 								<p:inputText value="#{item.numUnidades}"
 								             maxlength="10"
 								             label="${msg['es.gossan.gosbilling.bi.factura.inmediata.list.field.unidad']}"
-								             styleClass="texto-numerico"
+								             styleClass="texto-derecha"
 								             rendered="#{(empty item.optTrafico or item.optTrafico ne 1 ) and facturaInmediata.factura.tipDocum ne 6}"
 								             immediate="true">
 									<f:validateDoubleRange minimum="0"
@@ -209,11 +209,11 @@
 								</h:outputText>
 							</p:column>
 							<p:column headerText="${msg['es.gossan.gosbilling.bi.factura.inmediata.list.field.precio']}"
-							          styleClass="ancho-200  texto-numerico">
+							          styleClass="ancho-200  texto-derecha">
 								<p:inputText value="#{item.impConcepto}"
 								             label="${msg['es.gossan.gosbilling.bi.factura.inmediata.list.field.precio']}"
 								             rendered="#{ (empty item.optTrafico or item.optTrafico ne 1 ) and facturaInmediata.factura.tipDocum ne 6}"
-								             styleClass="texto-numerico"
+								             styleClass="texto-derecha"
 								             immediate="true"
 								             maxlength="15"
 								             onkeyup="cambiarPuntosPorComa(this);">

@@ -89,7 +89,7 @@
                                 <f:selectItem itemValue="" itemLabel="NO STOCK"/>  
                                 <f:selectItems value="#{item.valuesRefs}" />  
                             </p:selectOneMenu>  
-                            <p:inputText  value="#{item.refArticulo}" styleClass="ancho_180"  maxlength="100" 
+                            <p:inputText  value="#{item.refArticulo}" styleClass="ancho-180"  maxlength="100" 
                                             rendered="#{(empty item.articulo.numAtributos or item.articulo.numAtributos eq 0 )}" />
                                                 
                             <h:outputText value="#{item.refArticulo}"  rendered="#{not empty item.id  and item.enstock

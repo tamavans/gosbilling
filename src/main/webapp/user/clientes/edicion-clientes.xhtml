@@ -42,9 +42,9 @@
 				              style="margin-top: 10px; margin-bottom: 10px;"
 				              rendered="#{not editarClienteBean.alta}">
 					<h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.dpersonal.codigo']}"
-					              styleClass="campo_obligatorio"/>
+					              styleClass="campo-obligatorio"/>
 					<h:outputText value="#{editarClienteBean.dto.id}"
-					              styleClass="campo_obligatorio"
+					              styleClass="campo-obligatorio"
 					              style="margin-left: 10px;"/>
 				</h:panelGroup>
 				<!--  <p:tabView -->
@@ -58,7 +58,7 @@
                                                 and ((editarClienteBean.alta and sec:areAnyGranted('ASIGNAR_DOMINIOS_CLIENTES')) or not editarClienteBean.alta)}">
 								<p:column>
 									<p:outputLabel value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.dpersonal.dominio']}"
-									               styleClass="campo_obligatorio"/>
+									               styleClass="campo-obligatorio"/>
 								</p:column>
 								<p:column colspan="3">
 									<p:selectOneMenu required="false"
@@ -97,7 +97,7 @@
 							<p:row rendered="#{editarClienteBean.alta}">
 								<p:column>
 									<p:outputLabel value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.dpersonal.codigo']}"
-									               styleClass="campo_obligatorio"/>
+									               styleClass="campo-obligatorio"/>
 								</p:column>
 								<p:column colspan="3">
 									<h:panelGrid columns="2"
@@ -127,7 +127,7 @@
 													<span class=" ui-icon ui-icon-circle-close"
 													      title="#{editarClienteBean.messageValidarCodCliente}"> </span>
 												</h:panelGroup>
-												<span class="alertTxt"> #{editarClienteBean.messageValidarCodCliente} </span>
+												<span class="alert-txt"> #{editarClienteBean.messageValidarCodCliente} </span>
 											</h:panelGroup>
 											<h:panelGroup rendered="#{empty editarClienteBean.messageValidarCodCliente and not empty editarClienteBean.dto.id and editarClienteBean.dto.modoCodigoCliente}">
 												<h:panelGroup layout="block"
@@ -144,7 +144,7 @@
 								<p:column>
 									<p:outputLabel for="pdpname"
 									               value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.dpersonal.nombre']}"
-									               styleClass="campo_obligatorio"/>
+									               styleClass="campo-obligatorio"/>
 								</p:column>
 								<p:column colspan="3">
 									<p:inputText id="pdpname"
@@ -194,7 +194,7 @@
 								<p:column>
 									<p:outputLabel for="pdpnifcif"
 									               value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.dpersonal.nifcif']}"
-									               styleClass="campo_obligatorio"/>
+									               styleClass="campo-obligatorio"/>
 								</p:column>
 								<p:column>
 									<p:selectOneMenu id="pdpnifcifcbo"
@@ -391,7 +391,7 @@
 								<p:column>
 									<p:outputLabel for="numSerie"
 									               value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.facturacion.numserie']}"
-									               styleClass="campo_obligatorio"/>
+									               styleClass="campo-obligatorio"/>
 								</p:column>
 								<p:column colspan="2">
 									<p:selectOneMenu id="numSerie"
@@ -416,7 +416,7 @@
 								<p:column>
 									<p:outputLabel for="formaPagoCbo"
 									               value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.facturacion.forma.pago']}"
-									               styleClass="campo_obligatorio"/>
+									               styleClass="campo-obligatorio"/>
 								</p:column>
 								<p:column>
 									<p:selectOneMenu id="formaPagoCbo"
@@ -491,7 +491,7 @@
 								<p:column>
 									<p:outputLabel for="categoriaCliente"
 									               value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.facturacion.cateogoria']}"
-									               styleClass="campo_obligatorio"/>
+									               styleClass="campo-obligatorio"/>
 								</p:column>
 								<p:column colspan="2">
 									<p:selectOneMenu id="categoriaCliente"
@@ -526,7 +526,7 @@
 								<p:column>
 									<p:outputLabel for="catImpositiva"
 									               value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.facturacion.cat.impositiva']}"
-									               styleClass="campo_obligatorio"/>
+									               styleClass="campo-obligatorio"/>
 								</p:column>
 								<p:column colspan="2">
 									<p:selectOneMenu id="catImpositiva"
@@ -586,7 +586,7 @@
 								<p:column>
 									<p:outputLabel for="imprTipo"
 									               value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.facturacion.tipo.impresion']}"
-									               styleClass="campo_obligatorio"/>
+									               styleClass="campo-obligatorio"/>
 								</p:column>
 								<p:column>
 									<p:selectOneMenu id="imprTipo"
@@ -617,7 +617,7 @@
 								<p:column>
 									<p:outputLabel for="imprGrpTipo"
 									               value="#{editarClienteBean.fieldNameCalsificacion}"
-									               styleClass="campo_obligatorio"/>
+									               styleClass="campo-obligatorio"/>
 								</p:column>
 								<p:column colspan="2">
 									<p:selectOneMenu id="imprGrpTipo"
@@ -650,7 +650,7 @@
 								<p:column>
 									<p:outputLabel for="selectciclo"
 									               value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.facturacion.ciclo']}"
-									               styleClass="campo_obligatorio"/>
+									               styleClass="campo-obligatorio"/>
 								</p:column>
 								<p:column colspan="2">
 									<p:selectOneMenu id="selectciclo"

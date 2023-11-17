@@ -134,11 +134,11 @@ div.no-border div {
 	width: 150px;
 }
 
-.ancho_180 {
+.ancho-180 {
 	width: 180px;
 }
 
-.ancho_190 {
+.ancho-190 {
 	width: 190px;
 }
 
@@ -304,11 +304,6 @@ div.no-border div {
 	width: auto;
 }
 
-/* ######################### NUMERICO ############################  */
-.texto-numerico {
-	text-align: right;
-}
-
 .hide-style {
 	display: none;
 }
@@ -367,12 +362,16 @@ h2.titulo-informativo {
 }
 
 /* ######################### MENÚS ############################ */
+.ui-tieredmenu {
+	width: 250px !important;
+}
+
 ul.ui-menu-child {
 	width: 250px !important;
 }
 
 /* ######################### ACCORDION PANEL ############################ */
-div.ui-accordion-header.tituloRojo {
+div.ui-accordion-header.titulo-rojo {
 	color: red !important;
 }
 

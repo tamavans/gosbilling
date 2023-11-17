@@ -66,7 +66,7 @@
                         	<p:autoUpdate />
                         </p:messages>
                         <p:panelGrid columns="2" style="width: 100%;" styleClass="separartor-10 separartor-bajo-10">
-                                <h:outputText value="${msg['es.gossan.gosbilling.manager.ge.bancos.popup.field.codigo']}"  styleClass="campo_obligatorio" />
+                                <h:outputText value="${msg['es.gossan.gosbilling.manager.ge.bancos.popup.field.codigo']}"  styleClass="campo-obligatorio" />
                                 <p:inputText value="#{managerBancosBean.dto.codBanco}" maxlength="10" rendered="#{ empty managerBancosBean.selected}"/>
                                 <h:outputText value="#{managerBancosBean.dto.codBanco}" rendered="#{ not empty managerBancosBean.selected}"/>
                                     

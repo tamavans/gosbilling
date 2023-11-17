@@ -37,11 +37,11 @@
                             </f:subview>
                         </f:facet>
 
-                        <h:outputLabel for="ccIVProvName" value="#{msg['es.gossan.gosbilling.mk.comercial.field.name']}"  styleClass="campo_obligatorio"  />
+                        <h:outputLabel for="ccIVProvName" value="#{msg['es.gossan.gosbilling.mk.comercial.field.name']}"  styleClass="campo-obligatorio"  />
                         <p:inputText id="ccIVProvName" value="#{managerComercialesMKBean.dto.name}" 
                             label="#{msg['es.gossan.gosbilling.mk.comercial.field.name']}" maxlength="255" />
 
-                        <h:outputLabel value="#{msg['es.gossan.gosbilling.mk.comercial.field.plan']}"  styleClass="campo_obligatorio"  />
+                        <h:outputLabel value="#{msg['es.gossan.gosbilling.mk.comercial.field.plan']}"  styleClass="campo-obligatorio"  />
                         <p:selectOneMenu value="#{managerComercialesMKBean.dto.plan.id}" style="width: 300px;">
                             <f:selectItems value="#{managerComercialesMKBean.planesComisiones}" var="item" itemLabel="#{item.name}" itemValue="#{item.id}"/>
                         </p:selectOneMenu>

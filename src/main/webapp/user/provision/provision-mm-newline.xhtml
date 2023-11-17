@@ -21,10 +21,10 @@
                        <p>${msg['es.gossan.provision.mm.newline.explain']}</p>
                        <br />
                        <p:panelGrid columns="2" layout="grid" columnClasses="ui-g-2, ui-g-10" id="cliOriginal" style="border:0px">
-                           <p:outputLabel value="${msg['es.gossan.provision.mm.newline.iccid']}" styleClass="campo_obligatorio" />
+                           <p:outputLabel value="${msg['es.gossan.provision.mm.newline.iccid']}" styleClass="campo-obligatorio" />
                            <p:inputText value="#{masMovilNewLineBean.iccid}" maxlength="40"/>
                            
-                           <p:outputLabel value="${msg['es.gossan.provision.mm.newline.tarifa']}" styleClass="campo_obligatorio" />
+                           <p:outputLabel value="${msg['es.gossan.provision.mm.newline.tarifa']}" styleClass="campo-obligatorio" />
                            <p:selectOneMenu id="console" value="#{masMovilNewLineBean.codTarifa}" style="width:125px">
                                 <f:selectItems value="#{masMovilNewLineBean.listaTarifas}"/>
                                 <p:ajax  update="gestionBonos" listener="#{masMovilNewLineBean.handleBonos()}"/>

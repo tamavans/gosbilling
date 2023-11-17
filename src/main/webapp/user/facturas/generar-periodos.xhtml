@@ -78,7 +78,7 @@
                     	</p:calendar> 
                     </h:panelGrid>
 
-                    <h:outputText value="${msg['es.gossan.gosbilling.generar.periodos.field.limite']}"  styleClass="campo_obligatorio" />
+                    <h:outputText value="${msg['es.gossan.gosbilling.generar.periodos.field.limite']}"  styleClass="campo-obligatorio" />
                     <h:panelGrid columns="3" id="genPeriodo" styleClass="no-border">
                         <p:selectBooleanButton value="#{generarPeriodosBean.dto.limite}"
                             onLabel="${msg['es.gossan.gosbilling.generar.periodos.field.fecha.hasta']}"
@@ -88,12 +88,12 @@
                         <p:calendar locale="#{localeManager.language}" value="#{generarPeriodosBean.dto.fechaHasta}" 
                                     showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100"
                                     rendered="#{generarPeriodosBean.dto.limite}" navigator="true"/>
-                        <p:inputText value="#{generarPeriodosBean.dto.intervalos}" rendered="#{not generarPeriodosBean.dto.limite}" styleClass="texto-numerico" maxlength="3" />
+                        <p:inputText value="#{generarPeriodosBean.dto.intervalos}" rendered="#{not generarPeriodosBean.dto.limite}" styleClass="texto-derecha" maxlength="3" />
                     </h:panelGrid>
 
-                    <h:outputText value="${msg['es.gossan.gosbilling.generar.periodos.field.dias.vencimiento']}"  styleClass="campo_obligatorio" />
+                    <h:outputText value="${msg['es.gossan.gosbilling.generar.periodos.field.dias.vencimiento']}"  styleClass="campo-obligatorio" />
                     <h:panelGrid columns="2" styleClass="no-border">
-                        <p:inputText value="#{generarPeriodosBean.dto.diasVencimiento}" styleClass="texto-numerico" 
+                        <p:inputText value="#{generarPeriodosBean.dto.diasVencimiento}" styleClass="texto-derecha" 
                                     label="${msg['es.gossan.gosbilling.generar.periodos.field.dias.vencimiento']}" maxlength="3"/>
                     </h:panelGrid>
                 </p:panelGrid>

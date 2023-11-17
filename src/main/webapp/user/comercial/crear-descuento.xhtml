@@ -79,7 +79,7 @@
 
                         <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.nombre.descuento']}:"
                             title="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.nombre.descuento.detalle']}" 
-                             styleClass="campo_obligatorio" />
+                             styleClass="campo-obligatorio" />
                         <h:panelGrid columns="1">
                             <p:inputText value="#{item.cuadrante.name}"  maxlength="100" 
                                     title="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.nombre.descuento.detalle']}" 
@@ -126,13 +126,13 @@
                         <h:outputText
                                     value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.periodo.importe']}:" 
                                     title="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.periodo.importe']}" 
-                                    styleClass="campo_obligatorio" />
+                                    styleClass="campo-obligatorio" />
                         <h:panelGroup layout="block">
                             <h:panelGrid columns="3" columnClasses="ancho-250,ancho-75, ">
                                 
                                 <p:inputText value="#{item.cuadrante.importe}" converter="es.gossan.converter.cuatro.decimales"
                                     onkeyup="cambiarPuntosPorComa(this);"
-                                    styleClass="texto-numerico"
+                                    styleClass="texto-derecha"
                                     title="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.periodo.importe']} "
                                     label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.periodo.importe']} " />
 

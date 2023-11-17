@@ -74,7 +74,7 @@
 								              rendered="#{not ( not empty item.tipConcepto and item.tipConcepto eq 3 and ( empty  item.optTrafico or item.optTrafico ne 1)  )}"/>
 							</p:column>
 							<p:column headerText="${msg['es.gossan.gosbilling.bi.factura.abono.list.concepto.precio']}"
-							          styleClass="texto-numerico ancho-150">
+							          styleClass="texto-derecha ancho-150">
 								<h:outputText value="#{item.impFacturable}">
 									<f:converter converterId="es.gossan.converter.cinco.decimales"/>
 								</h:outputText>
@@ -93,7 +93,7 @@
 										             value="#{item}"/>
 									</p:commandButton>
 									<p:inputText value="#{item.abono}"
-									             styleClass="texto-numerico ancho-65"
+									             styleClass="texto-derecha ancho-65"
 									             label="#{item.desConcepto}"
 									             onkeyup="cambiarPuntosPorComa(this);">
 										<f:converter converterId="es.gossan.converter.cinco.decimales"/>
@@ -119,7 +119,7 @@
 								              styleClass="ancho-100"
 								              style="display:block;"/>
 								<h:outputText value="#{facturaAbonoBean.dto.totFactura}"
-								              styleClass="ancho-100 texto-numerico"
+								              styleClass="ancho-100 texto-derecha"
 								              style="display:block;">
 									<f:converter converterId="es.gossan.converter.dos.decimales"/>
 								</h:outputText>

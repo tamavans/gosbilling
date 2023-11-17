@@ -49,8 +49,8 @@
                     <!-- 
                     <h:panelGroup layout="block" id="fecBajaHist">
                         <h:panelGrid  rendered="#{not empty historicoAbonado.dto.fecBaja}" columns="2" styleClass="no-border">
-                            <h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.fecha.baja']}: " styleClass="alertTxt" />
-                            <h:outputText value="#{historicoAbonado.dto.fecBaja}" styleClass="alertTxt">
+                            <h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.fecha.baja']}: " styleClass="alert-txt" />
+                            <h:outputText value="#{historicoAbonado.dto.fecBaja}" styleClass="alert-txt">
                                 <f:convertDateTime pattern="dd/MM/yyyy" />
                             </h:outputText>
                         </h:panelGrid>
@@ -71,7 +71,7 @@
                         <p:panelGrid style="width: 100%;" columns="2">
 
                             <h:outputText for="txtTerminal" value="${msg['es.gossan.gosbilling.cc.abonado.edit.abono.field.identificador']}"
-                                styleClass="campo_obligatorio" />
+                                styleClass="campo-obligatorio" />
                             <h:outputText id="txtTerminal" value="#{historicoAbonado.dto.txtTerminal}" />
 
                             <p:outputLabel for="txtAlias" value="${msg['es.gossan.gosbilling.cc.abonado.edit.abono.field.alias']}" />

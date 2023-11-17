@@ -22,7 +22,7 @@
 				             style="width: 100%"
 				             columnClasses="ancho-250,">
 					<h:outputText value="${msg['es.gossan.gosbilling.editar.query.field.name']}"
-					              styleClass="campo_obligatorio"/>
+					              styleClass="campo-obligatorio"/>
 					<h:panelGrid columns="1"
 					             styleClass="no-border">
 						<p:inputText value="#{queryCRUDBean.dto.name}"
@@ -30,7 +30,7 @@
 						             maxlength="200"/>
 					</h:panelGrid>
 					<h:outputText value="${msg['es.gossan.gosbilling.editar.query.field.txt_query']}"
-					              styleClass="campo_obligatorio"/>
+					              styleClass="campo-obligatorio"/>
 					<h:panelGrid columns="3"
 					             styleClass="no-border">
 						<p:inputTextarea value="#{queryCRUDBean.dto.txtQuery}"
@@ -41,7 +41,7 @@
 						             styleClass="no-border"
 						             style="width: 80px;">
 							<h:outputText value="${msg['es.gossan.gosbilling.editar.query.field.txt_field']}"
-							              styleClass="campo_obligatorio ancho-50"/>
+							              styleClass="campo-obligatorio ancho-50"/>
 							<h:panelGroup layout="block">
 								<center>
 									<p:commandButton icon="ui-icon-arrowthick-1-e"
