@@ -35,7 +35,7 @@
 						<p:selectOneMenu id="paqueteSelectOne"
 						                 value="#{managerPTarifDTarifServiciosBean.dto.paqueteMKDTO.id}"
 						                 label="${msg['es.gossan.gosbilling.ra.manager_ptarif_dtarif_servicios.field.paquete']}"
-						                 styleClass="width_300_combo_force">
+						                 styleClass="width-300-combo-force">
 							<p:ajax listener="#{managerPTarifDTarifServiciosBean.handlePaqueteSelectOne}"
 							        update=":formCU:servicioOpcionalSelectOne"/>
 							<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"/>
@@ -46,7 +46,7 @@
 						<p:selectOneMenu id="servicioOpcionalSelectOne"
 						                 value="#{managerPTarifDTarifServiciosBean.dto.servicioMKDTO.id}"
 						                 label="${msg['es.gossan.gosbilling.ra.manager_ptarif_dtarif_servicios.field.servicio_opcional']}"
-						                 styleClass="width_300_combo_force">
+						                 styleClass="width-300-combo-force">
 							<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"/>
 							<f:selectItems value="#{managerPTarifDTarifServiciosBean.serviciosOpcionales}"/>
 						</p:selectOneMenu>
@@ -56,7 +56,7 @@
 						<p:selectOneMenu id="planTarifarioSelectOne"
 						                 value="#{managerPTarifDTarifServiciosBean.dto.planTarifarioRADTO.codPlantarif}"
 						                 label="${msg['es.gossan.gosbilling.ra.manager_ptarif_dtarif_servicios.field.plan_tarifario']}"
-						                 styleClass="width_300_combo_force">
+						                 styleClass="width-300-combo-force">
 							<p:ajax listener="#{managerPTarifDTarifServiciosBean.handlePlanTarifarioSelectOne}"
 							        update=":formCU:patronDescuentoSelectOne"/>
 							<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"/>
@@ -67,7 +67,7 @@
 						<p:selectOneMenu id="patronDescuentoSelectOne"
 						                 value="#{managerPTarifDTarifServiciosBean.dto.patronDescuentoMKRADTO.id}"
 						                 label="${msg['es.gossan.gosbilling.ra.manager_ptarif_dtarif_servicios.field.patron_descuento']}"
-						                 styleClass="width_300_combo_force">
+						                 styleClass="width-300-combo-force">
 							<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"/>
 							<f:selectItems value="#{managerPTarifDTarifServiciosBean.descuentosTarifarios}"/>
 						</p:selectOneMenu>
@@ -90,7 +90,7 @@
 				</h:form>
 			</div>
 			<div style="clear: both; "
-			     class="separartor_20">
+			     class="separartor-20">
 				<h:form id="formList">
 					<p:confirmDialog id="confirmDialog"
 					                 message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
@@ -128,28 +128,28 @@
 						          filterBy="#{item.paqueteMKDTO.name}"
 						          headerText="#{msg['es.gossan.gosbilling.ra.manager_ptarif_dtarif_servicios.field.paquete']}"
 						          filterMatchMode="contains"
-						          filterStyleClass="width_txt_filter">
+						          filterStyleClass="width-txt-filter">
 							<h:outputText value="#{item.paqueteMKDTO.name}"/>
 						</p:column>
 						<p:column id="servicioTxt"
 						          filterBy="#{item.servicioMKDTO.name}"
 						          headerText="#{msg['es.gossan.gosbilling.ra.manager_ptarif_dtarif_servicios.field.servicio_opcional']}"
 						          filterMatchMode="contains"
-						          filterStyleClass="width_txt_filter">
+						          filterStyleClass="width-txt-filter">
 							<h:outputText value="#{item.servicioMKDTO.name}"/>
 						</p:column>
 						<p:column id="planTarifrioTxt"
 						          filterBy="#{item.planTarifarioRADTO.name}"
 						          headerText="#{msg['es.gossan.gosbilling.ra.manager_ptarif_dtarif_servicios.field.plan_tarifario']}"
 						          filterMatchMode="contains"
-						          filterStyleClass="width_txt_filter">
+						          filterStyleClass="width-txt-filter">
 							<h:outputText value="#{item.planTarifarioRADTO.name}"/>
 						</p:column>
 						<p:column id="patronDescuentoTxt"
 						          filterBy="#{item.patronDescuentoMKRADTO.name}"
 						          headerText="#{msg['es.gossan.gosbilling.ra.manager_ptarif_dtarif_servicios.field.patron_descuento']}"
 						          filterMatchMode="contains"
-						          filterStyleClass="width_txt_filter">
+						          filterStyleClass="width-txt-filter">
 							<h:outputText value="#{item.patronDescuentoMKRADTO.name}"/>
 						</p:column>
 					</p:dataTable>

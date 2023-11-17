@@ -22,7 +22,7 @@
 							<h:panelGrid columns="2"
 							             cellpadding="5"
 							             width="100%"
-							             columnClasses="ancho_150, ">
+							             columnClasses="ancho-150, ">
 								<p:outputLabel for="nombre"
 								               value="${msg['es.gossan.gosbilling.buscar.query.filtro.nombre']}"/>
 								<p:inputText id="nombre"
@@ -32,7 +32,7 @@
 								               value="${msg['es.gossan.gosbilling.buscar.query.filtro.tipo']}"/>
 								<p:selectOneMenu id="tipo"
 								                 value="#{queryCRUDBean.criteria.tipo.id}"
-								                 styleClass="width_270_combo_force">
+								                 styleClass="width-270-combo-force">
 									<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"/>
 									<f:selectItems value="#{queryCRUDBean.tipoQuery}"/>
 								</p:selectOneMenu>
@@ -40,7 +40,7 @@
 						</p:tab>
 					</p:accordionPanel>
 					<h:panelGroup id="botonera"
-					              styleClass="separartor_10"
+					              styleClass="separartor-10"
 					              layout="block">
 						<h:panelGrid columns="2">
 							<p:commandButton value="#{msg['es.gossan.core.generic.search.command']}"
@@ -61,7 +61,7 @@
 				</h:form>
 			</h:panelGroup>
 			<h:panelGroup layout="block"
-			              styleClass="separartor_10"
+			              styleClass="separartor-10"
 			              style="clear:both;">
 				<!-- Listado -->
 				<h:form id="panelResultados">
@@ -116,7 +116,7 @@
 						            onclick="PF('confirmation').show()"
 						            process="@form"/>
 					</p:contextMenu>
-					<div class="separartor_10">   </div>
+					<div class="separartor-10">   </div>
 				</h:form>
 			</h:panelGroup>
 		</div>

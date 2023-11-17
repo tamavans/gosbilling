@@ -25,8 +25,8 @@
 					<h:form id="cuForm"
 					        onkeypress="return checkEnter(event)">
 						<p:panelGrid columns="4"
-						             columnClasses="column_25,column_25,column_25,column_25"
-						             styleClass="tabla_100">
+						             columnClasses="column-25,column-25,column-25,column-25"
+						             styleClass="tabla-100">
 							<h:outputText value="${msg['es.gossan.gosbilling.bi.factura.inmediata.field.finmediata']}"
 							              styleClass="campo_obligatorio"/>
 							<p:inputText value="#{facturaInmediata.factura.numFactura}"
@@ -118,7 +118,7 @@
 							            rendered="#{sec:areAllGranted('FACTURAI_EDITAR_FECHA') }"
 							            showOn="button"
 							            pattern="dd/MM/yyyy"
-							            styleClass="ancho_fecha_100"
+							            styleClass="ancho-fecha-100"
 							            required="true"
 							            navigator="true"/>
 							<h:outputText value="#{facturaInmediata.factura.fecEmision}"
@@ -171,7 +171,7 @@
 						<p:dataTable id="listadoConceptos"
 						             var="item"
 						             value="#{facturaInmediata.conceptos}"
-						             styleClass="separartor_10"
+						             styleClass="separartor-10"
 						             emptyMessage="#{msg['es.gossan.core.generic.search.sinDatos']}">
 							<p:column headerText="${msg['es.gossan.gosbilling.bi.factura.inmediata.list.field.concepto']}">
 								<p:commandButton icon="ui-icon-search"
@@ -185,7 +185,7 @@
 									             value="#{item}"/>
 								</p:commandButton>
 								<p:inputText value="#{item.desConcepto}"
-								             styleClass="separador_izq_10 ancho_350"
+								             styleClass="separador-izq-10 ancho-350"
 								             maxlength="1000"
 								             rendered="#{ (empty item.optTrafico or item.optTrafico ne 1) and facturaInmediata.factura.tipDocum ne 6}"
 								             disabled="#{empty item.codConcepto}"/>
@@ -194,11 +194,11 @@
 								              rendered="#{(not empty item.optTrafico and item.optTrafico eq 1)  or facturaInmediata.factura.tipDocum eq 6}"/>
 							</p:column>
 							<p:column headerText="${msg['es.gossan.gosbilling.bi.factura.inmediata.list.field.unidad']}"
-							          styleClass="ancho_200 texto_numerico">
+							          styleClass="ancho-200 texto-numerico">
 								<p:inputText value="#{item.numUnidades}"
 								             maxlength="10"
 								             label="${msg['es.gossan.gosbilling.bi.factura.inmediata.list.field.unidad']}"
-								             styleClass="texto_numerico"
+								             styleClass="texto-numerico"
 								             rendered="#{(empty item.optTrafico or item.optTrafico ne 1 ) and facturaInmediata.factura.tipDocum ne 6}"
 								             immediate="true">
 									<f:validateDoubleRange minimum="0"
@@ -209,11 +209,11 @@
 								</h:outputText>
 							</p:column>
 							<p:column headerText="${msg['es.gossan.gosbilling.bi.factura.inmediata.list.field.precio']}"
-							          styleClass="ancho_200  texto_numerico">
+							          styleClass="ancho-200  texto-numerico">
 								<p:inputText value="#{item.impConcepto}"
 								             label="${msg['es.gossan.gosbilling.bi.factura.inmediata.list.field.precio']}"
 								             rendered="#{ (empty item.optTrafico or item.optTrafico ne 1 ) and facturaInmediata.factura.tipDocum ne 6}"
-								             styleClass="texto_numerico"
+								             styleClass="texto-numerico"
 								             immediate="true"
 								             maxlength="15"
 								             onkeyup="cambiarPuntosPorComa(this);">
@@ -224,7 +224,7 @@
 									<f:converter converterId="es.gossan.converter.cinco.decimales"/>
 								</h:outputText>
 							</p:column>
-							<p:column styleClass="ancho_50">
+							<p:column styleClass="ancho-50">
 								<p:commandLink actionListener="#{facturaInmediata.prepareAction}"
 								               onclick="PF('confirmation').show()"
 								               process="@this"
@@ -274,7 +274,7 @@
 							                 onclick="PF('confirmation').hide()"
 							                 type="button"/>
 						</p:confirmDialog>
-						<div class="float_left separartor_10"
+						<div class="float-left separartor-10"
 						     style="clear: both;">
 							<div style="float: left;">
 								<p:commandButton value="#{msg['es.gossan.core.generic.button.back']}"
@@ -284,7 +284,7 @@
 								                 type="submit"
 								                 value="#{msg['es.gossan.core.generic.button.send']}"
 								                 action="#{facturaInmediata.enviar}"
-								                 styleClass="separartor_bajo_10"
+								                 styleClass="separartor-bajo-10"
 								                 onclick="PF('btnEnviarInmediata').disable();"
 								                 onerror="PF('btnEnviarInmediata').enable();"
 								                 icon="ui-icon-check"

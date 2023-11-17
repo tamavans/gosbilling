@@ -13,13 +13,13 @@
         <h:form rendered="#{empty genImpresionBean.items}">
             <p:panelGrid columns="2">
                 <h:outputLabel for="codPeriodo" value="${msg['es.gossan.gosbilling.gen.impresion.field.periodos']}" />
-                <p:selectOneMenu id="codPeriodo" value="#{genImpresionBean.codPeriodo}" styleClass="width_270_combo_force"
+                <p:selectOneMenu id="codPeriodo" value="#{genImpresionBean.codPeriodo}" styleClass="width-270-combo-force"
                     label="${msg['es.gossan.gosbilling.gen.impresion.field.periodos']}">
                     <f:selectItems value="#{genImpresionBean.periodos}" />
                 </p:selectOneMenu>
 
                 <h:outputLabel for="codImpresion" value="${msg['es.gossan.gosbilling.gen.impresion.field.tipos.impresion']}" />
-                <p:selectOneMenu id="codImpresion" value="#{genImpresionBean.codImpresion}" styleClass="width_270_combo_force"
+                <p:selectOneMenu id="codImpresion" value="#{genImpresionBean.codImpresion}" styleClass="width-270-combo-force"
                     label="${msg['es.gossan.gosbilling.gen.impresion.field.tipos.impresion']}">
                     <f:selectItems value="#{genImpresionBean.tipoImpresion}" />
                 </p:selectOneMenu>
@@ -27,7 +27,7 @@
                 <h:outputLabel for="codFpago" value="${msg['es.gossan.gosbilling.gen.impresion.field.fpago']}" 
                             rendered="#{genImpresionBean.envioPorFormaPago}"/>
                 <p:selectOneMenu id="codFpago" value="#{genImpresionBean.codFormaPago}" 
-                        styleClass="width_270_combo_force"
+                        styleClass="width-270-combo-force"
                         label="${msg['es.gossan.gosbilling.gen.impresion.field.fpago']}"
                         rendered="#{genImpresionBean.envioPorFormaPago}">
                     <f:selectItems value="#{genImpresionBean.formasPago}" />
@@ -47,18 +47,18 @@
 
                     <h:panelGroup layout="block" rendered="#{ele.mode == 3}">
                         <p:calendar locale="#{localeManager.language}" value="#{ele.dvalue}" showOn="button" pattern="dd/MM/yyyy"
-                            styleClass="ancho_fecha_100" navigator="true"/>
+                            styleClass="ancho-fecha-100" navigator="true"/>
                     </h:panelGroup>
 
                     <h:panelGroup layout="block" rendered="#{ele.mode == 4}">
-                        <p:selectOneMenu value="#{ele.value}" styleClass="width_270_combo_force" label="#{ele.label}">
+                        <p:selectOneMenu value="#{ele.value}" styleClass="width-270-combo-force" label="#{ele.label}">
                             <f:selectItem itemValue="1" itemLabel="${msg['es.gossan.core.generic.si']}" />
                             <f:selectItem itemValue="0" itemLabel="${msg['es.gossan.core.generic.no']}" />
                         </p:selectOneMenu>
                     </h:panelGroup>
 
                     <h:panelGroup layout="block" rendered="#{ele.mode == 5}">
-                        <p:selectOneMenu value="#{ele.value}" styleClass="width_270_combo_force" label="#{ele.label}">
+                        <p:selectOneMenu value="#{ele.value}" styleClass="width-270-combo-force" label="#{ele.label}">
                             <f:selectItems value="#{ele.list}" />
                         </p:selectOneMenu>
                     </h:panelGroup>
@@ -89,7 +89,7 @@
             </div>
         </h:form>
         
-        <h:panelGroup layout="block" rendered="#{not empty genImpresionBean.items}" styleClass="separartor_10 separartor_bajo_10">
+        <h:panelGroup layout="block" rendered="#{not empty genImpresionBean.items}" styleClass="separartor-10 separartor-bajo-10">
             <c:forEach var="it" items="#{genImpresionBean.items}" varStatus="status">
                 <a href="#{it.label}" target="_blank" style="clear: both; display: block; margin-top: 5px;"><img src="../../img/procesos/file.png" alt="fichero" />#{it.value}</a>
                 <h:panelGroup layout="block" rendered="#{status.index == 0}">

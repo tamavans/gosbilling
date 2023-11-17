@@ -68,7 +68,7 @@
 		</composite:interface>
 		<composite:implementation>
 			<h:panelGroup layout="block"
-			              class="float_left"
+			              class="float-left"
 			              rendered="#{ ( 
 			                                ( sec:areAllGranted('CONSULTA_ABONADO') and sec:areAnyGranted('EDITAR_ABONADO,EDITAR_ABONADO_SIN_INSTALAR') and empty cc.attrs.bean.fecBaja ) 
 			                             or ( not empty cc.attrs.bean.fecBaja and sec:areAllGranted('EDITAR_BAJA_ABONADO') ) 
@@ -88,7 +88,7 @@
 				</p:link>
 			</h:panelGroup>
 			<h:panelGroup layout="block"
-			              class="float_left"
+			              class="float-left"
 			              rendered="#{ not ( ( 
 			                                      ( sec:areAllGranted('CONSULTA_ABONADO') and sec:areAnyGranted('EDITAR_ABONADO,EDITAR_ABONADO_SIN_INSTALAR') and empty cc.attrs.bean.fecBaja ) 
 			                                   or ( not empty cc.attrs.bean.fecBaja and sec:areAllGranted('EDITAR_BAJA_ABONADO') ) 
@@ -97,7 +97,7 @@
 			                               ) }">
 				<p:graphicImage value="/img/abonado.png"/>
 			</h:panelGroup>
-			<div class="float_left separador_izq_10">
+			<div class="float-left separador-izq-10">
 				<h:panelGrid style="max-width: 590px">
 					<p:row>
 						<p:column colspan="2">
@@ -534,7 +534,7 @@
 					<gos:verabonadoPtvMovil bean="#{cc.attrs.bean}"/>
 				</h:panelGrid>
 			</div>
-			<div class="float_right"
+			<div class="float-right"
 			     style="margin-right: -10px;">
 				<h:panelGrid columns="3">
 					<p:ajaxStatus style="width:16px;height:16px; margin-right: 15px; margin-top: -10px"

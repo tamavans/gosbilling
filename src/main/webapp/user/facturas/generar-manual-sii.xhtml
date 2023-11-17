@@ -36,7 +36,7 @@
                 
                 <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.facturacion.numserie']}:"  rendered="#{not empty aeatManualSIIBean.listaSeries}"/>
                 <p:selectOneMenu id="numSerie" required="false"  
-                    value="#{aeatManualSIIBean.nserie}"  styleClass="width_combo_force"  rendered="#{not empty aeatManualSIIBean.listaSeries}">
+                    value="#{aeatManualSIIBean.nserie}"  styleClass="width-combo-force"  rendered="#{not empty aeatManualSIIBean.listaSeries}">
                     <f:selectItem itemLabel="" />
                     <f:selectItems value="#{aeatManualSIIBean.listaSeries}" var="item" itemLabel="#{item.name}" itemValue="#{item.id}" />  
                 </p:selectOneMenu>
@@ -72,7 +72,7 @@
             <h2>${msg['es.gossan.gosbilling.sii.manual.recibir']}</h2>
              
              <!-- Modo generar XML -->
-            <h:panelGroup layout="block" styleClass="separartor_10">
+            <h:panelGroup layout="block" styleClass="separartor-10">
                     <p:fileUpload id="fileRecepcion" 
                                     listener="#{aeatManualSIIBean.handleFileUpload}"
                                     update="file"
@@ -81,7 +81,7 @@
                     </p:fileUpload>
             </h:panelGroup>
             
-            <h:panelGroup  id="file" layout="block" styleClass="separartor_20">
+            <h:panelGroup  id="file" layout="block" styleClass="separartor-20">
                <h:outputText value="${msg['es.gossan.gosbilling.sii.manual.data.fichero']}: " styleClass="resaltar"/>
                <h:outputText value=" #{aeatManualSIIBean.fileUpload.fileName}" rendered="#{not empty aeatManualSIIBean.fileUpload}" />
                <h:outputText value=" -" rendered="#{empty aeatManualSIIBean.fileUpload}" />
@@ -114,7 +114,7 @@
                 <h:outputText value="#{msg['es.gossan.gosbilling.sii.manual.respuesta.errores']}:" styleClass="resaltar" rendered="#{not empty aeatManualSIIBean.errores}"/>
                 <p:dataScroller value="#{aeatManualSIIBean.errores}" var="item" chunkSize="10"
                         rendered="#{not empty aeatManualSIIBean.errores}"
-                        styleClass="separartor_10">
+                        styleClass="separartor-10">
                     <h:outputText value="#{item}"/>
                 </p:dataScroller>
             </h:panelGroup>
@@ -132,11 +132,11 @@
             
                 <h:outputText value="${msg['es.gossan.gosbilling.sii.manual.data.fechaDesde']}:" />
                 <p:calendar locale="#{localeManager.language}" value="#{aeatManualSIIBean.minFecha}" 
-                            showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100" navigator="true"/>
+                            showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100" navigator="true"/>
                 
                 <h:outputText value="${msg['es.gossan.gosbilling.sii.manual.data.fechaHasta']}:" />
                 <p:calendar locale="#{localeManager.language}" value="#{aeatManualSIIBean.maxFecha}" 
-                            showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100" navigator="true"/>
+                            showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100" navigator="true"/>
                 
                 <p:commandButton value="${msg['es.gossan.core.generic.search.command']}" 
                                 actionListener="#{aeatManualSIIBean.buscarRegistros()}"
@@ -145,7 +145,7 @@
              
              <p:dataTable var="item"  id="daTaFile"
                         value="#{aeatManualSIIBean.ficheros}" 
-                        styleClass="separartor_10" 
+                        styleClass="separartor-10" 
                         paginator="false"  
                         emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}">
                         

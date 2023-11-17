@@ -28,7 +28,7 @@
                 
                 <h:panelGroup id="fixedSection" >
                     <h:panelGroup rendered="#{abonadoCrearLineaMovil.fix}" 
-                                  layout="block" styleClass="separartor_20 ui-g ui-messages-error ui-corner-all">
+                                  layout="block" styleClass="separartor-20 ui-g ui-messages-error ui-corner-all">
                         <p:outputLabel value="OrderId" styleClass="ui-g-2  resaltar"/>
                         <p:inputText value="#{abonadoCrearLineaMovil.fixedOrderId}"  maxlength="100" styleClass="ui-g-4" />
                     </h:panelGroup>
@@ -40,16 +40,16 @@
                 
                 <h:panelGroup id="additionalLineSection" >
                     <h:panelGroup rendered="#{abonadoCrearLineaMovil.showBttnAdditonalLine and not abonadoCrearLineaMovil.linePrincipal.migrationMode}" 
-                                  layout="block" styleClass="separartor_20 ui-g">
+                                  layout="block" styleClass="separartor-20 ui-g">
                         
                         
                         <ui:repeat var="lineShare" value="#{abonadoCrearLineaMovil.linesAdditionals}" varStatus="status">
-                            <h:panelGroup styleClass="separartor_10" layout="block" rendered="#{abonadoCrearLineaMovil.showAdditonalLine}">
+                            <h:panelGroup styleClass="separartor-10" layout="block" rendered="#{abonadoCrearLineaMovil.showAdditonalLine}">
                                <h3>${msg['es.gossan.gosbilling.cc.abonado.create.mobile.adicional.title']} #{status.index}</h3>
                                <gos:line-component lineController="#{lineShare}"  />
                             </h:panelGroup>
                             
-                            <h:panelGroup styleClass="separartor_10, botonera" layout="block">
+                            <h:panelGroup styleClass="separartor-10, botonera" layout="block">
                             <p:commandButton value="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.btn.cancelAdditionalLine']}" 
                                         icon="ui-icon-minus"   
                                         actionListener="#{abonadoCrearLineaMovil.removeAdditionalLine}"
@@ -60,7 +60,7 @@
                             </h:panelGroup>
                         </ui:repeat>
                         
-                        <h:panelGroup styleClass="separartor_10, botonera" layout="block">
+                        <h:panelGroup styleClass="separartor-10, botonera" layout="block">
       
                             <p:commandButton  value="#{msg['es.gossan.gosbilling.cc.abonado.create.mobile.btn.addAddtionalLine']}" 
                                         icon="ui-icon-plus" 
@@ -71,7 +71,7 @@
                     </h:panelGroup>
                 </h:panelGroup>
                 
-                <h:panelGroup styleClass="separartor_10, botonera" layout="block">
+                <h:panelGroup styleClass="separartor-10, botonera" layout="block">
                     <p:commandButton    id="saveBtn"
                                         value="${msg['es.gossan.core.generic.button.crear']}" 
                                         icon="ui-icon-check"

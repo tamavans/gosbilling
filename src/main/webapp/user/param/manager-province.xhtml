@@ -38,13 +38,13 @@
                         
                         <h:outputLabel for="countryName" value="#{msg['es.gossan.gosbilling.province.field.country']}"  styleClass="campo_obligatorio" />
                         <p:selectOneMenu id="countryName" value="#{managerProvince.dto.paisGEDTO.id}" effect="fade" required="true"
-                                styleClass="width_270_combo_force">
+                                styleClass="width-270-combo-force">
                             <f:selectItems value="#{managerProvince.countries}" var="country" itemLabel="#{country.name}" itemValue="#{country.id}" />
                         </p:selectOneMenu>
     
                         <h:outputLabel for="zonaImpositiva" value="#{msg['es.gossan.gosbilling.province.field.zona_impositiva']}"  styleClass="campo_obligatorio" />
                             <p:selectOneMenu id="zonaImpositiva" value="#{managerProvince.dto.zonaImpositiva.id}" effect="fade" required="true"
-                                styleClass="width_270_combo_force">
+                                styleClass="width-270-combo-force">
                             <f:selectItems value="#{managerProvince.zonasImpositivas}" var="zonaImpositiva" itemLabel="#{zonaImpositiva.name}" itemValue="#{zonaImpositiva.id}" />
                         </p:selectOneMenu>
     

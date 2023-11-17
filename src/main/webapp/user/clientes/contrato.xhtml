@@ -89,7 +89,7 @@
 			<p:growl id="growl" showDetail="true" life="3000" showSummary="false" />
 			
 			<h:panelGrid columns="2"
-			             class="separartor_bajo_10"
+			             class="separartor-bajo-10"
 			             rendered="#{contratoBean.cliente != null}">
 				<h:outputText value="${msg['es.gossan.core.generic.messages.entity.client']}:"/>
 				<p:commandLink action="#{contratoBean.redireccionEditarCliente}"
@@ -103,7 +103,7 @@
 				</h:panelGroup>
 			</h:panelGrid>
 			<h:panelGrid columns="2"
-			             class="separartor_bajo_10"
+			             class="separartor-bajo-10"
 			             rendered="#{contratoBean.abonado != null}">
 				<h:outputText value="${msg['es.gossan.core.generic.messages.entity.subscriber']}:"/>
 				<p:commandLink action="#{contratoBean.redireccionEditarAbonado}"
@@ -158,7 +158,7 @@
 								             style="margin-right:10px">
 									<h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.contrato.field.plantilla']}"/>
 									<p:selectOneMenu value="#{contratoBean.lleidaNetConfigId}"
-									                 styleClass="width_combo_force">
+									                 styleClass="width-combo-force">
 										<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"
 										              itemValue=""/>
 										<f:selectItems value="#{contratoBean.lleidaNetConfigListSelectItem}"
@@ -184,7 +184,7 @@
 								             style="margin-right:10px">
 									<h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.contrato.field.dispositivo']}"/>
 									<p:selectOneMenu value="#{contratoBean.vIDsignerDeviceName}"
-									                 styleClass="width_combo_force">
+									                 styleClass="width-combo-force">
 										<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"
 										              itemValue=""/>
 										<f:selectItems value="#{contratoBean.vIDsignerDeviceListSelectItem}"
@@ -253,7 +253,7 @@
 							<p:commandButton icon="fa fa-fw fa-refresh"
 							                 ajax="true"
 							                 value="Generar"
-							                 styleClass="separartor_10"
+							                 styleClass="separartor-10"
 							                 update="frame"
 							                 action="#{contratoBean.imprimeContrato}">
 							</p:commandButton>

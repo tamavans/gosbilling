@@ -16,7 +16,7 @@
             <h1>${msg['es.gossan.provision.mm.portline.list.title']}</h1>
             <hr />
             <h:form id="formSearchLine">
-                <h:panelGroup layout="block" styleClass="ui-fluid separartor_20">
+                <h:panelGroup layout="block" styleClass="ui-fluid separartor-20">
                        <p:panelGrid columns="2" layout="grid" columnClasses="ui-g-3, ui-g-9" style="border:0px">
                            
                            <p:outputLabel value="${msg['es.gossan.provision.mm.portline.operador.donante']}" />
@@ -35,20 +35,20 @@
                            <p:inputText value="#{masMovilSearchPortBean.nombreCliente}"  maxlength="50" />
                                                       
                            <p:outputLabel value="#{msg['es.gossan.provision.mm.portline.fechadesde']} *" />
-                           <p:calendar  value="#{masMovilSearchPortBean.fecDesde}"  locale="#{localeManager.language}"  showOn="button" pattern="dd/MM/yyyy" styleClass="ancho_fecha_100" navigator="true"/>
+                           <p:calendar  value="#{masMovilSearchPortBean.fecDesde}"  locale="#{localeManager.language}"  showOn="button" pattern="dd/MM/yyyy" styleClass="ancho-fecha-100" navigator="true"/>
                            
                            <p:outputLabel value="#{msg['es.gossan.provision.mm.portline.fechahasta']} *" />
-                           <p:calendar  value="#{masMovilSearchPortBean.fecHasta}"  locale="#{localeManager.language}"  showOn="button" pattern="dd/MM/yyyy" styleClass="ancho_fecha_100" navigator="true"/>
+                           <p:calendar  value="#{masMovilSearchPortBean.fecHasta}"  locale="#{localeManager.language}"  showOn="button" pattern="dd/MM/yyyy" styleClass="ancho-fecha-100" navigator="true"/>
                            
                            <h:outputText value="" />
                            <h:outputText value="* #{msg['es.gossan.provision.mm.portline.filtro.fecha.desc']}" styleClass="nota_descriptiva" />
                        </p:panelGrid>
                        
                 </h:panelGroup>
-                <h:panelGroup id="botonera" styleClass="separartor_10" layout="block">
+                <h:panelGroup id="botonera" styleClass="separartor-10" layout="block">
                     <div style="float:left;">
                         <p:commandButton value="#{msg['es.gossan.core.generic.search.command']}" 
-                                        actionListener="#{masMovilSearchPortBean.search()}" styleClass="separartor_10"
+                                        actionListener="#{masMovilSearchPortBean.search()}" styleClass="separartor-10"
                                         icon="ui-icon-check" update=":messages, :growl, result" 
                                         type="submit" process="@form"  
                                         widgetVar="seach"
@@ -68,7 +68,7 @@
                     </div>
                    
                  </h:panelGroup>
-                 <h:panelGroup id="result" styleClass="ui-fluid separartor_20"  layout="block" style="float: left;">
+                 <h:panelGroup id="result" styleClass="ui-fluid separartor-20"  layout="block" style="float: left;">
                     <p:dataTable id="dataTable" var="item" value="#{masMovilSearchPortBean.list}" widgetVar="listItem"
                                     emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"  paginator="true" rows="15" paginatorPosition="bottom"
                                     paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"

@@ -28,7 +28,7 @@
                     </div>
                 </h:panelGroup>
 
-            <h:form id="panelResultados" styleClass="separartor_10">
+            <h:form id="panelResultados" styleClass="separartor-10">
                 <p:dataTable id="listado" var="item" value="#{misCajasBean.list}" widgetVar="listItem" paginator="false"
                     selection="#{misCajasBean.selected}" selectionMode="single" rowKey="#{item.id}"
                     emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}">
@@ -52,7 +52,7 @@
                     
                 </p:dataTable>
                 
-                <h:panelGroup id="panelBotones" layout="block" styleClass="separartor_10">
+                <h:panelGroup id="panelBotones" layout="block" styleClass="separartor-10">
                 
                     <p:commandButton value="${msg['es.gossan.gosbilling.mis.cajas.operaciones.cerrar']}" 
                                     action="#{misCajasBean.action}" 

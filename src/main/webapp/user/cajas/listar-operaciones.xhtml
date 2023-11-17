@@ -22,7 +22,7 @@
                 <h2>${msg['es.gossan.gosbilling.listado.operaciones.title']}</h2>
 
                 <!-- Listado -->
-                <h:form id="panelResultados" styleClass="separartor_10">
+                <h:form id="panelResultados" styleClass="separartor-10">
                     
 
                     <p:confirmDialog id="confirmDialog" header="${msg['es.gossan.core.generic.panel.confirmation.title']}" severity="alert"
@@ -59,7 +59,7 @@
                             <h:outputText value="#{item.concepto.name}" />
                         </p:column>
 
-                        <p:column styleClass="texto_numerico">
+                        <p:column styleClass="texto-numerico">
                             <f:facet name="header">  
                                     ${msg['es.gossan.gosbilling.listado.operaciones.list.field.importe']}  
                             </f:facet>
@@ -113,7 +113,7 @@
                             oncomplete="PF('confirmation').show()" update="confirmDialog" />
                     </p:contextMenu>
 
-                    <h:panelGroup layout="block" styleClass="separartor_10">
+                    <h:panelGroup layout="block" styleClass="separartor-10">
                         <p:commandButton value="${msg['es.gossan.core.generic.button.back']}" icon="ui-icon-arrow-1-w"
                             action="#{operacionesCajaBean.volver}" />
                         <p:commandButton value="${msg['es.gossan.gosbilling.listado.operaciones.buttons.pago']}" icon="ui-icon-arrowthickstop-1-w"
@@ -138,9 +138,9 @@
                     	<p:autoUpdate />
                     </p:messages>
                     <h:form>
-                        <p:panelGrid columns="2" style="width: 100%;" styleClass="separartor_10 separartor_bajo_10">
+                        <p:panelGrid columns="2" style="width: 100%;" styleClass="separartor-10 separartor-bajo-10">
                             <h:outputText value="${msg['es.gossan.gosbilling.listado.operaciones.list.field.concepto']}"  styleClass="campo_obligatorio" />
-                            <h:panelGrid columns="1" styleClass="noBorder">
+                            <h:panelGrid columns="1" styleClass="no-border">
                                 <p:selectOneMenu value="#{operacionesCajaBean.conceptoSeleccionado}" effect="fold" editable="true">
                                     <f:selectItems value="#{operacionesCajaBean.conceptos}" itemLabel="#{ele.label}" itemValue="#{ele.value}"
                                         var="ele" />
@@ -148,7 +148,7 @@
                             </h:panelGrid>
 
                             <h:outputText value="${msg['es.gossan.gosbilling.listado.operaciones.list.field.importe']}"  styleClass="campo_obligatorio" />
-                            <h:panelGrid columns="2" styleClass="noBorder">
+                            <h:panelGrid columns="2" styleClass="no-border">
                                 <p:inputText id="importeOperacion" value="#{operacionesCajaBean.dto.impOperacion}"
                                     onkeyup="cambiarPuntosPorComa(this);"
                                     converter="es.gossan.converter.dos.decimales" maxlength="16" />
@@ -156,7 +156,7 @@
                             </h:panelGrid>
 
                             <h:outputText value="${msg['es.gossan.gosbilling.listado.operaciones.list.field.descripcion']}" />
-                            <h:panelGrid columns="1" styleClass="noBorder">
+                            <h:panelGrid columns="1" styleClass="no-border">
                                 <p:inputTextarea value="#{operacionesCajaBean.dto.description}" style="width: 500px; height: 90px" maxlength="500" />
                             </h:panelGrid>
 

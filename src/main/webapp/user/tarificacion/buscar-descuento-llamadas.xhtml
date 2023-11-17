@@ -14,7 +14,7 @@
     
     <!-- Contenido principal -->
     <ui:define name="wizardBody">
-        <h:panelGroup layout="block" styleClass="separartor_10" >
+        <h:panelGroup layout="block" styleClass="separartor-10" >
             
             <p>
                 <h:outputText value="${msg['es.gossan.gosbilling.buscar.descuento.llamadas.txt']}" />
@@ -48,13 +48,13 @@
                     </p:row>  
                 </p:columnGroup>
 
-                <p:column styleClass="ancho_50">
-                    <h:outputText value="#{item.bolsa.numMinutos}" styleClass="texto_numerico" converter="es.gossan.converter.dos.decimales"
+                <p:column styleClass="ancho-50">
+                    <h:outputText value="#{item.bolsa.numMinutos}" styleClass="texto-numerico" converter="es.gossan.converter.dos.decimales"
                         rendered="#{not empty item.bolsa}"/>
                 </p:column>
                 
-                <p:column styleClass="ancho_50">
-                    <h:outputText value="#{item.bolsa.impConsumoMinimo}" styleClass="texto_numerico" converter="es.gossan.converter.dos.decimales"
+                <p:column styleClass="ancho-50">
+                    <h:outputText value="#{item.bolsa.impConsumoMinimo}" styleClass="texto-numerico" converter="es.gossan.converter.dos.decimales"
                         rendered="#{not empty item.bolsa}"/>
                 </p:column>
                 
@@ -87,11 +87,11 @@
                 </p:column>
                 
                 <p:column>
-                    <h:outputText value="#{item.impDescuento}" styleClass="texto_numerico" converter="es.gossan.converter.dos.decimales" />
+                    <h:outputText value="#{item.impDescuento}" styleClass="texto-numerico" converter="es.gossan.converter.dos.decimales" />
                 </p:column>
                 
                 <p:column>
-                    <h:outputText value="#{item.impEstablecimiento}" styleClass="texto_numerico" converter="es.gossan.converter.dos.decimales" />
+                    <h:outputText value="#{item.impEstablecimiento}" styleClass="texto-numerico" converter="es.gossan.converter.dos.decimales" />
                 </p:column>
                 
                 <p:column>

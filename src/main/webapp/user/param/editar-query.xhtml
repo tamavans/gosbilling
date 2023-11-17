@@ -20,28 +20,28 @@
 			<h:form rendered="#{not empty queryCRUDBean.dto}">
 				<p:panelGrid columns="2"
 				             style="width: 100%"
-				             columnClasses="ancho_250,">
+				             columnClasses="ancho-250,">
 					<h:outputText value="${msg['es.gossan.gosbilling.editar.query.field.name']}"
 					              styleClass="campo_obligatorio"/>
 					<h:panelGrid columns="1"
-					             styleClass="noBorder">
+					             styleClass="no-border">
 						<p:inputText value="#{queryCRUDBean.dto.name}"
-						             styleClass="ancho_250"
+						             styleClass="ancho-250"
 						             maxlength="200"/>
 					</h:panelGrid>
 					<h:outputText value="${msg['es.gossan.gosbilling.editar.query.field.txt_query']}"
 					              styleClass="campo_obligatorio"/>
 					<h:panelGrid columns="3"
-					             styleClass="noBorder">
+					             styleClass="no-border">
 						<p:inputTextarea value="#{queryCRUDBean.dto.txtQuery}"
-						                 styleClass="ancho_250"
+						                 styleClass="ancho-250"
 						                 autoResize="false"
 						                 maxlength="4000"/>
 						<h:panelGrid columns="1"
-						             styleClass="noBorder"
+						             styleClass="no-border"
 						             style="width: 80px;">
 							<h:outputText value="${msg['es.gossan.gosbilling.editar.query.field.txt_field']}"
-							              styleClass="campo_obligatorio ancho_50"/>
+							              styleClass="campo_obligatorio ancho-50"/>
 							<h:panelGroup layout="block">
 								<center>
 									<p:commandButton icon="ui-icon-arrowthick-1-e"
@@ -52,31 +52,31 @@
 						</h:panelGrid>
 						<p:inputTextarea id="txtField"
 						                 value="#{queryCRUDBean.dto.txtField}"
-						                 styleClass="ancho_250"
+						                 styleClass="ancho-250"
 						                 autoResize="false"
 						                 maxlength="4000"/>
 					</h:panelGrid>
 					<h:outputText value="${msg['es.gossan.gosbilling.editar.query.field.txt_param']}"/>
 					<h:panelGrid columns="1"
-					             styleClass="noBorder">
+					             styleClass="no-border">
 						<p:inputTextarea value="#{queryCRUDBean.dto.txtParam}"
-						                 styleClass="ancho_630"
+						                 styleClass="ancho-630"
 						                 autoResize="false"
 						                 maxlength="4000"/>
 					</h:panelGrid>
 					<h:outputText value="${msg['es.gossan.gosbilling.editar.query.field.descripcion']}"/>
 					<h:panelGrid columns="1"
-					             styleClass="noBorder">
+					             styleClass="no-border">
 						<p:inputTextarea value="#{queryCRUDBean.dto.description}"
-						                 styleClass="ancho_630"
+						                 styleClass="ancho-630"
 						                 autoResize="false"
 						                 maxlength="500"/>
 					</h:panelGrid>
 					<h:outputText value="${msg['es.gossan.gosbilling.editar.query.field.tipo']}"/>
 					<h:panelGrid columns="2"
-					             styleClass="noBorder">
+					             styleClass="no-border">
 						<p:selectOneMenu value="#{queryCRUDBean.dto.tipo.id}"
-						                 styleClass="width_260_combo_force">
+						                 styleClass="width-260-combo-force">
 							<f:selectItems value="#{queryCRUDBean.tipoQuery}"/>
 							<p:ajax update="panelCodTipo"/>
 						</p:selectOneMenu>
@@ -88,12 +88,12 @@
 								<h:outputText value="${msg['es.gossan.gosbilling.editar.query.field.orden']}"
 								              style="width: 68px; display: block;"/>
 								<p:inputText value="#{queryCRUDBean.dto.codOrden}"
-								             styleClass="ancho_50"
+								             styleClass="ancho-50"
 								             maxlength="10"/>
 								<h:outputText value="${msg['es.gossan.gosbilling.editar.query.field.proceso']}"
 								              style="width: 68px; display: block;"/>
 								<p:selectOneMenu value="#{queryCRUDBean.dto.codProceso}"
-								                 styleClass="width_260_combo_force">
+								                 styleClass="width-260-combo-force">
 									<f:selectItems value="#{queryCRUDBean.procesos}"/>
 								</p:selectOneMenu>
 							</h:panelGrid>
@@ -110,7 +110,7 @@
 					</p:selectOneMenu>
 				</p:panelGrid>
 				<h:panelGroup layout="block"
-				              styleClass="botonera separartor_10 separartor_bajo_10">
+				              styleClass="botonera separartor-10 separartor-bajo-10">
 					<p:commandButton value="#{msg['es.gossan.core.generic.button.save']}"
 					                 action="#{queryCRUDBean.navigateTo}"
 					                 actionListener="#{queryCRUDBean.saveOrUpdate()}"

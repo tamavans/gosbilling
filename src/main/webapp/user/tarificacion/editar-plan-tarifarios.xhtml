@@ -28,7 +28,7 @@
                 
                 <h:form  id="panelResultados" onkeypress="return checkEnter(event)">
                     
-                    <h:panelGrid columns="2" styleClass="separartor_bajo_15">
+                    <h:panelGrid columns="2" styleClass="separartor-bajo-15">
                         <h:outputText value="#{msg['es.gossan.gosbilling.tarificacion.editar.plan.tarifario.field.plan']}: "  styleClass="resaltar" />
                         <h:outputText value="#{editarPlanTarifBean.plan.name}" />
 
@@ -97,14 +97,14 @@
                              -->
                             
                             <p:column headerText="${msg['es.gossan.gosbilling.tarificacion.editar.plan.tarifario.field.importe']}">
-                                <p:inputText value="#{item.impFraccion}" styleClass="ancho_75"
+                                <p:inputText value="#{item.impFraccion}" styleClass="ancho-75"
                                              label="${msg['es.gossan.gosbilling.tarificacion.editar.plan.tarifario.field.importe']}">
                                     <f:converter converterId="es.gossan.converter.cinco.decimales" />
                                 </p:inputText>
                             </p:column>
                             
                             <p:column headerText="${msg['es.gossan.gosbilling.tarificacion.editar.plan.tarifario.field.establecimiento']}">
-                                <p:inputText value="#{item.redondeo.dto.impEstablecimiento}" styleClass="ancho_75"
+                                <p:inputText value="#{item.redondeo.dto.impEstablecimiento}" styleClass="ancho-75"
                                             label="${msg['es.gossan.gosbilling.tarificacion.editar.plan.tarifario.field.establecimiento']}">
                                     <f:converter converterId="es.gossan.converter.cinco.decimales" />
                                 </p:inputText>
@@ -120,7 +120,7 @@
                             
                     </p:dataTable>
                     
-                <h:panelGroup layout="block" styleClass="separartor_10 separartor_bajo_10 botonera">
+                <h:panelGroup layout="block" styleClass="separartor-10 separartor-bajo-10 botonera">
 
                     <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" 
                             action="#{editarPlanTarifBean.guardar}" 
@@ -132,7 +132,7 @@
                             action="/user/tarificacion/buscar-plan-tarifarios?faces-redirect=true" icon="ui-icon-arrow-1-w"    />
                 </h:panelGroup>
                     
-                    <div class="separartor_10">   </div>
+                    <div class="separartor-10">   </div>
                     
                     
                 </h:form> 

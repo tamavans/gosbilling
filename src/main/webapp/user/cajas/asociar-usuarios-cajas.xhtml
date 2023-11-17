@@ -16,7 +16,7 @@
                 <h2><h:outputText value="${msg['es.gossan.gosbilling.asociar.usuarios.cajas.title']}" /></h2>
                 
                 <h:form id="fAsoUser">
-                <h:panelGrid columns="2" styleClass="noBorder" style="width: 100%">
+                <h:panelGrid columns="2" styleClass="no-border" style="width: 100%">
                     
                     <h:panelGroup layout="block">
                         <p:panelGrid columns="1">
@@ -64,7 +64,7 @@
                                 </f:facet>
                                 
                                 <h:outputText value="${msg['es.gossan.gosbilling.asociar.usuarios.cajas.field.usuarios']}" />
-                                <p:selectOneMenu id="suburbs" value="#{asociarUsuariosCajasBean.usrSel}" styleClass="width_combo_force">
+                                <p:selectOneMenu id="suburbs" value="#{asociarUsuariosCajasBean.usrSel}" styleClass="width-combo-force">
                                     <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
                                     <f:selectItems value="#{asociarUsuariosCajasBean.usuarios}" />  
                                 </p:selectOneMenu> 

@@ -16,7 +16,7 @@
     <ui:define name="wizardBody">
 
         <p:fieldset legend="${msg['es.gossan.gosbilling.oferta.comercial.mostrar.paquete.field.paquete']}">
-            <p:panelGrid columns="2" styleClass="separartor_10 tabla_100" columnClasses="ancho_100, ">
+            <p:panelGrid columns="2" styleClass="separartor-10 tabla-100" columnClasses="ancho-100, ">
                 <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.mostrar.paquete.field.nombre']}" />
                 <h:outputText value="#{mostrarPaqueteBean.paquete.name}" />
     
@@ -33,11 +33,11 @@
                 </h:panelGroup>
             </p:panelGrid>
 
-            <h:panelGroup layout="block" styleClass="separartor_10" >
+            <h:panelGroup layout="block" styleClass="separartor-10" >
                 <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.mostrar.paquete.servicios.asociados']}" />
             </h:panelGroup>
             <p:dataTable id="list" var="item" value="#{mostrarPaqueteBean.paquete.servicios}"
-                        styleClass="separartor_10" 
+                        styleClass="separartor-10" 
                         emptyMessage="${msg['es.gossan.core.generic.search.noResult']}"
                         paginator="true" rows="5" paginatorPosition="bottom" currentPageReportTemplate="{currentPage}/{totalPages}"
                         paginatorAlwaysVisible="#{mostrarPaqueteBean.paquete.servicios.size()>5}"
@@ -50,8 +50,8 @@
                 </p:column>
                 
                 <p:column headerText="${msg['es.gossan.gosbilling.oferta.comercial.mostrar.paquete.list.cuota']}">
-                    <h:outputText value="#{item.impPrecio}" converter="es.gossan.converter.cuatro.decimales" styleClass="texto_numerico alertTxt"  rendered="#{not empty item.fecHasta}" />
-                    <h:outputText value="#{item.impPrecio}" converter="es.gossan.converter.cuatro.decimales" styleClass="texto_numerico"  rendered="#{empty item.fecHasta}" />
+                    <h:outputText value="#{item.impPrecio}" converter="es.gossan.converter.cuatro.decimales" styleClass="texto-numerico alertTxt"  rendered="#{not empty item.fecHasta}" />
+                    <h:outputText value="#{item.impPrecio}" converter="es.gossan.converter.cuatro.decimales" styleClass="texto-numerico"  rendered="#{empty item.fecHasta}" />
                 </p:column>
                 
                 <p:column headerText="${msg['es.gossan.gosbilling.oferta.comercial.mostrar.paquete.list.vigencia']}">
@@ -91,7 +91,7 @@
             </p:dataTable>
         </p:fieldset>
         
-         <h:panelGroup layout="block" styleClass="separador_izq_15 separartor_10" rendered="#{not empty mostrarPaqueteBean.message}">
+         <h:panelGroup layout="block" styleClass="separador-izq-15 separartor-10" rendered="#{not empty mostrarPaqueteBean.message}">
                 <h:outputText value="* " styleClass="alertTxt resaltar"/> <h:outputText value="#{mostrarPaqueteBean.message}" styleClass="alertTxt" />
          </h:panelGroup>
     </ui:define>

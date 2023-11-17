@@ -14,14 +14,14 @@
     
     <!-- Contenido principal -->
     <ui:define name="wizardBody">
-        <h:panelGroup layout="block" styleClass="separartor_10">
+        <h:panelGroup layout="block" styleClass="separartor-10">
 
-            <p:panelGrid columns="2" columnClasses="ancho_150, " styleClass="tabla_100">
+            <p:panelGrid columns="2" columnClasses="ancho-150, " styleClass="tabla-100">
                 <h:outputText value="${msg['es.gossan.gosbilling.buscar.descuento.tarifario.filtro.nombre']}" />
                 <p:inputText value="#{buscarDescuentoTarifarioBean.filtro.name}" />
 
                 <h:outputText value="${msg['es.gossan.gosbilling.buscar.descuento.tarifario.filtro.plan.tarif']}" />
-                <p:selectOneMenu value="#{buscarDescuentoTarifarioBean.filtro.planTarifario.codPlantarif}" styleClass="width_combo_force"
+                <p:selectOneMenu value="#{buscarDescuentoTarifarioBean.filtro.planTarifario.codPlantarif}" styleClass="width-combo-force"
                     label="${msg['es.gossan.gosbilling.buscar.descuento.tarifario.filtro.plan.tarif']}">
                     <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
                     <f:selectItems value="#{buscarDescuentoTarifarioBean.planTarifario}" />
@@ -36,7 +36,7 @@
             </p:panelGrid>
 
 
-            <h:panelGroup id="botonera" class="separartor_10 separartor_bajo_10" layout="block" style="height: 40px;">
+            <h:panelGroup id="botonera" class="separartor-10 separartor-bajo-10" layout="block" style="height: 40px;">
                 <div style="float: left;">
                     <p:commandButton value="#{msg['es.gossan.core.generic.search.command']}" actionListener="#{buscarDescuentoTarifarioBean.buscar}"
                         update=":wizardForm:list, :growl" icon="ui-icon-search" />
@@ -53,7 +53,7 @@
                 </div>
             </h:panelGroup>
 
-            <h:panelGroup id="panellist" class="separartor_10" layout="block">
+            <h:panelGroup id="panellist" class="separartor-10" layout="block">
 
                 <p:dataTable id="list" var="item" value="#{buscarDescuentoTarifarioBean.list}"
                     emptyMessage="${msg['es.gossan.core.generic.search.noResult']}" paginator="true" rows="5" paginatorPosition="bottom"

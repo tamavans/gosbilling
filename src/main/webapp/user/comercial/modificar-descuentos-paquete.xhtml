@@ -17,7 +17,7 @@
     
         <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.eleccion.operacion.modificar.field.paquete']}:" />
         
-        <p:panelGrid columns="2" styleClass="separartor_10 tabla_100" columnClasses="ancho_100, ">
+        <p:panelGrid columns="2" styleClass="separartor-10 tabla-100" columnClasses="ancho-100, ">
                 <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.eleccion.operacion.modificar.field.nombre']}" />
                 <h:outputText value="#{modificarDescuentoPaquetes.paquete.name}" />
                 
@@ -34,11 +34,11 @@
                  </h:panelGroup>
         </p:panelGrid>
             
-        <h:panelGroup layout="block" style="display: block;" styleClass="separartor_10">
+        <h:panelGroup layout="block" style="display: block;" styleClass="separartor-10">
             <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.desc.modificar.paquete.descuentos.title']}:"  />
         </h:panelGroup>
             
-        <h:panelGroup styleClass="separartor_10" layout="block">
+        <h:panelGroup styleClass="separartor-10" layout="block">
             
             <p:dataTable id="listPaq" var="item" value="#{modificarDescuentoPaquetes.list}" 
                     emptyMessage="${msg['es.gossan.gosbilling.oferta.comercial.desc.modificar.paquete.empty']}"

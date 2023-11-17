@@ -18,7 +18,7 @@
 
             <title>BILLING</title>
             <link rel="shortcut icon" href="#{request.contextPath}/#{system['goss.app.context.cliente.img.ico']}" />
-            <link rel="stylesheet" type="text/css" href="#{request.contextPath}/css/screen.css" media="screen" />
+            <link rel="stylesheet" type="text/css" href="#{request.contextPath}/css/screen.css?v=20231117" media="screen" />
             <script type="text/javascript" src="#{request.contextPath}/js/Utiles.js"></script>
             <script type="text/javascript" src="#{request.contextPath}/js/tracking.js"></script>
             <link href="https://fonts.googleapis.com/css?family=Architects+Daughter|Open+Sans|Orbitron" rel="stylesheet" />
@@ -32,7 +32,7 @@
                     </ui:insert>
                 </header>
                 
-                <ui:insert name="menu_principal">
+                <ui:insert name="menu-principal">
                     <div class="ui-grid ui-grid-responsive">
                         <ui:include src="menu.xhtml" />
                     </div>
@@ -59,18 +59,18 @@
             
                 <main id="_body">
                     <section id="body_msg">
-                        <div class="ui-grid ui-grid-responsive margin_full_screen">
+                        <div class="ui-grid ui-grid-responsive margin-full-screen">
                             <p:messages id="messages" showDetail="true" globalOnly="true" severity="info, warn, error">
                             	<p:autoUpdate />
                             </p:messages>
                         </div>
                     </section>
                     <section>
-                        <div class="ui-grid ui-grid-responsive margin_full_screen">
+                        <div class="ui-grid ui-grid-responsive margin-full-screen">
                             <ui:insert name="listado">
                             </ui:insert>
                         </div>
-                        <div class="ui-grid ui-grid-fixed margin_fixed_screen">
+                        <div class="ui-grid ui-grid-fixed margin-fixed-screen">
                             <ui:insert name="centro">
                             </ui:insert>
                         </div>

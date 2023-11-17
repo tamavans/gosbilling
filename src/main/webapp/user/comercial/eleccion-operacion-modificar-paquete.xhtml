@@ -15,7 +15,7 @@
     
             <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.eleccion.operacion.modificar.field.paquete']}" style="font-weight:bold"/>
         <!-- <p:fieldset legend="${msg['es.gossan.gosbilling.oferta.comercial.eleccion.operacion.modificar.field.paquete']}">  -->
-            <p:panelGrid columns="2" styleClass="separartor_10 tabla_100" columnClasses="ancho_100, ">
+            <p:panelGrid columns="2" styleClass="separartor-10 tabla-100" columnClasses="ancho-100, ">
                 <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.eleccion.operacion.modificar.field.nombre']}" />
                 <h:outputText value="#{eleccionOperacionModificarPaqueteBean.paquete.name}" />
                 
@@ -32,7 +32,7 @@
                  </h:panelGroup>
             </p:panelGrid>
             
-            <p:panelGrid columns="2" columnClasses="ancho_150, " styleClass="tabla_100 separartor_10">
+            <p:panelGrid columns="2" columnClasses="ancho-150, " styleClass="tabla-100 separartor-10">
         	    <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.eleccion.operacion.modificar.list.visible']}" />
             	<p:selectOneRadio id="console" value="#{eleccionOperacionModificarPaqueteBean.filtroIndVisible}">
             		<f:selectItem itemLabel="${msg['es.gossan.gosbilling.search.clientes.nofiltrar']}" itemValue="" />
@@ -44,7 +44,7 @@
         		<p:selectBooleanButton value="#{eleccionOperacionModificarPaqueteBean.filtro.vigenteSoloEntreFecha}" onLabel="${msg['es.gossan.core.generic.si']}" offLabel="${msg['es.gossan.core.generic.no']}" style="width:60px" />
 	        </p:panelGrid>
             
-	        <h:panelGroup id="botonera" class="separartor_10" layout="block" style="height: 30px;">
+	        <h:panelGroup id="botonera" class="separartor-10" layout="block" style="height: 30px;">
     	        <div style="float: left;">
         	        <p:commandButton value="#{msg['es.gossan.core.generic.search.command']}" 
             	        actionListener="#{eleccionOperacionModificarPaqueteBean.buscar}"
@@ -64,7 +64,7 @@
         	</h:panelGroup>
             
             <p:dataTable id="list" var="item" value="#{eleccionOperacionModificarPaqueteBean.list}"
-                        styleClass="separartor_10" 
+                        styleClass="separartor-10" 
                         emptyMessage="${msg['es.gossan.core.generic.search.noResult']}"
                         paginator="true" rows="10" paginatorPosition="bottom" currentPageReportTemplate="{currentPage}/{totalPages}"
                         paginatorAlwaysVisible="#{eleccionOperacionModificarPaqueteBean.list.size()>10}"
@@ -79,8 +79,8 @@
                 </p:column>
                 
                 <p:column headerText="${msg['es.gossan.gosbilling.oferta.comercial.eleccion.operacion.modificar.list.cuota']}">
-                    <h:outputText value="#{item.impPrecio}" converter="es.gossan.converter.cuatro.decimales" styleClass="texto_numerico alertTxt"  rendered="#{not empty item.fecHasta}" />
-                    <h:outputText value="#{item.impPrecio}" converter="es.gossan.converter.cuatro.decimales" styleClass="texto_numerico"  rendered="#{empty item.fecHasta}" />
+                    <h:outputText value="#{item.impPrecio}" converter="es.gossan.converter.cuatro.decimales" styleClass="texto-numerico alertTxt"  rendered="#{not empty item.fecHasta}" />
+                    <h:outputText value="#{item.impPrecio}" converter="es.gossan.converter.cuatro.decimales" styleClass="texto-numerico"  rendered="#{empty item.fecHasta}" />
                 </p:column>
                 
                 <p:column headerText="${msg['es.gossan.gosbilling.oferta.comercial.eleccion.operacion.modificar.list.vigencia']}">
@@ -124,7 +124,7 @@
             </p:dataTable>
        <!--  </p:fieldset>  -->
         
-        <p:fieldset legend="${msg['es.gossan.gosbilling.oferta.comercial.eleccion.operacion.modificar.paquete.txt']}" styleClass="separartor_10">
+        <p:fieldset legend="${msg['es.gossan.gosbilling.oferta.comercial.eleccion.operacion.modificar.paquete.txt']}" styleClass="separartor-10">
             <p:selectOneRadio value="#{eleccionOperacionModificarPaqueteBean.valor}" layout="pageDirection">
                 <f:selectItem itemLabel="${msg['es.gossan.gosbilling.oferta.comercial.eleccion.operacion.modificar.paquete.txt.resp0']}" itemValue="0" />
                 <f:selectItem itemLabel="${msg['es.gossan.gosbilling.oferta.comercial.eleccion.operacion.modificar.paquete.txt.resp1']}" itemValue="1" />

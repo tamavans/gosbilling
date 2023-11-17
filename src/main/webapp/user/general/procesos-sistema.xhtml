@@ -21,7 +21,7 @@
                 <h:panelGroup id="procesoSistema" layout="block" style="width: 100%; clear: both;">
                     <h:form  rendered="#{sec:areAnyGranted('APROC_FACTURACION, PPROC_FACTURACION, APROC_FACTURACION_CLIENTE, APROC_FACTURACION_CLIENTE_SIM, PROC_CONTABILIDAD_FACT, PROC_CONTABILIDAD_FACT_SIM, PROC_GEN_IMPRESION')}">
                         <ui:repeat var="item" value="#{procesosSistemaBean.facturas}">
-                            <p:panelGrid columns="4" styleClass="separartor_10" style="width: 100%" columnClasses="ancho_300, ancho_35,,">
+                            <p:panelGrid columns="4" styleClass="separartor-10" style="width: 100%" columnClasses="ancho-300, ancho-35,,">
                             
                                     <!-- Facturacion -->
                                     <h:outputText value="#{msg['es.gossan.gosbilling.procesos.sistema.field.facturacion']} - #{item.maquina} - #{item.pid} "  rendered="#{item.enabled}" />
@@ -30,7 +30,7 @@
                                     <h:graphicImage value="../../img/procesos/semaforo_verde.png" rendered="#{item.enabled}" />
                                     <h:graphicImage value="../../img/procesos/semaforo_rojo.png" rendered="#{not item.enabled}" />
                                     
-                                    <p:selectOneMenu value="#{item.valor}" styleClass="width_300_combo_force">
+                                    <p:selectOneMenu value="#{item.valor}" styleClass="width-300-combo-force">
                                         <f:selectItems value="#{item.operaciones}" />
                                     </p:selectOneMenu>
                                     
@@ -51,7 +51,7 @@
                     
                     <h:form rendered="#{sec:areAnyGranted('PROC_TARIFICACION')}">
                         <ui:repeat var="item" value="#{procesosSistemaBean.tarificacion}">
-                            <p:panelGrid columns="4" styleClass="separartor_10" style="width: 100%" columnClasses="ancho_300, ancho_35,,">
+                            <p:panelGrid columns="4" styleClass="separartor-10" style="width: 100%" columnClasses="ancho-300, ancho-35,,">
                             
                                     <!-- Facturacion -->
                                     <h:outputText value="#{msg['es.gossan.gosbilling.procesos.sistema.field.tarificacion']} - #{item.maquina}"  rendered="#{item.enabled}" />
@@ -60,7 +60,7 @@
                                     <h:graphicImage value="../../img/procesos/semaforo_verde.png" rendered="#{item.enabled}" />
                                     <h:graphicImage value="../../img/procesos/semaforo_rojo.png" rendered="#{not item.enabled}" />
                                     
-                                    <p:selectOneMenu value="#{item.valor}" styleClass="width_300_combo_force">
+                                    <p:selectOneMenu value="#{item.valor}" styleClass="width-300-combo-force">
                                         <f:selectItems value="#{item.operaciones}" />
                                     </p:selectOneMenu>
                                     
@@ -81,14 +81,14 @@
                     
                     <h:form rendered="#{sec:areAnyGranted('PASO_COBRO, GENERAR_CSB_N19, GENERAR_CSB_N19_SIM, GENERAR_CSB_N19_EXTRA, GENERAR_CSB_N19_EXTRA_SIM, RECEPCION_CSB_N19, PASO_CONTABILIDAD, PASO_CONTABILIDAD_SIM, CONSULTA_REMESA')}">
                         <ui:repeat var="item" value="#{procesosSistemaBean.cobros}">
-                            <p:panelGrid columns="4" styleClass="separartor_10" style="width: 100%" columnClasses="ancho_300, ancho_35,,">
+                            <p:panelGrid columns="4" styleClass="separartor-10" style="width: 100%" columnClasses="ancho-300, ancho-35,,">
                             
                                     <!-- Facturacion -->
                                     <h:outputText value="${msg['es.gossan.gosbilling.procesos.sistema.field.cobros']}" />
                                     
                                     <h:graphicImage value="../../img/procesos/cobros.png"/>
                                     
-                                    <p:selectOneMenu value="#{item.valor}" styleClass="width_300_combo_force">
+                                    <p:selectOneMenu value="#{item.valor}" styleClass="width-300-combo-force">
                                         <f:selectItems value="#{item.operaciones}" />
                                     </p:selectOneMenu>
                                     

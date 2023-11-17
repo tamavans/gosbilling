@@ -44,11 +44,11 @@
                             <p:commandButton id="decline" value="${msg['es.gossan.core.generic.no']}" onclick="PF('confirmation').hide()" type="button" />
                     </p:confirmDialog>
                     
-                    <h:panelGroup id="botonera" styleClass="separartor_10" layout="block">
+                    <h:panelGroup id="botonera" styleClass="separartor-10" layout="block">
                         <div style="float:left;">
                             <p:commandButton value="#{msg['es.gossan.core.generic.alta']}" 
                                             actionListener="#{managerBancosBean.prepareAlta}" 
-                                            styleClass="separartor_10 separartor_bajo_10"
+                                            styleClass="separartor-10 separartor-bajo-10"
                                             icon="ui-icon-plus" 
                                             update=":growl, :messages, :formTbBancos:altaEdicionDiv" 
                                             widgetVar="bsaveAbonado" />
@@ -65,7 +65,7 @@
                         <p:messages id="msgPopupEdicion" showDetail="true" showSummary="false" severity="info, warn, error">
                         	<p:autoUpdate />
                         </p:messages>
-                        <p:panelGrid columns="2" style="width: 100%;" styleClass="separartor_10 separartor_bajo_10">
+                        <p:panelGrid columns="2" style="width: 100%;" styleClass="separartor-10 separartor-bajo-10">
                                 <h:outputText value="${msg['es.gossan.gosbilling.manager.ge.bancos.popup.field.codigo']}"  styleClass="campo_obligatorio" />
                                 <p:inputText value="#{managerBancosBean.dto.codBanco}" maxlength="10" rendered="#{ empty managerBancosBean.selected}"/>
                                 <h:outputText value="#{managerBancosBean.dto.codBanco}" rendered="#{ not empty managerBancosBean.selected}"/>

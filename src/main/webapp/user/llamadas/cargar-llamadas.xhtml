@@ -16,17 +16,17 @@
             <h2><h:outputText value="${msg['es.gossan.gosbilling.carga.cdrs.title']}" /></h2>
                                     
              <h:form id="cuForm" enctype="multipart/form-data" acceptcharset="UTF-8">
-                <p:panelGrid columns="2" styleClass="separartor_20" style="width: 100%">
+                <p:panelGrid columns="2" styleClass="separartor-20" style="width: 100%">
                     
                     <h:outputText value="${msg['es.gossan.gosbilling.gestion.documental.field.tipo']}" />
-                    <p:selectOneMenu value="#{cargarCDRBean.tipo}" effect="fade" styleClass="width_300_combo_force">  
+                    <p:selectOneMenu value="#{cargarCDRBean.tipo}" effect="fade" styleClass="width-300-combo-force">  
                        <f:selectItems value="#{cargarCDRBean.tipoFichero}" var="ele" itemValue="#{ele.id}" itemLabel="#{ele.name}"/>
                        <p:ajax listener="#{cargarCDRBean.handleTipoFichero}" update="@form"/>
                     </p:selectOneMenu> 
                     
                     <h:outputText value="${msg['es.gossan.gosbilling.gestion.documental.field.periodo']}" 
                                     rendered="#{cargarCDRBean.mostrarPeriodo}"/>
-                    <p:selectOneMenu value="#{cargarCDRBean.codPeriodo}" effect="fade" styleClass="width_300_combo_force" 
+                    <p:selectOneMenu value="#{cargarCDRBean.codPeriodo}" effect="fade" styleClass="width-300-combo-force" 
                             rendered="#{cargarCDRBean.mostrarPeriodo}">
                           <f:selectItems value="#{cargarCDRBean.periodos}" var="ele" itemValue="#{ele.id}" itemLabel="#{ele.name}"/>
                     </p:selectOneMenu> 
@@ -39,7 +39,7 @@
                     
                     <h:outputText value="${msg['es.gossan.gosbilling.gestion.documental.field.documento']}" />
                     <h:panelGroup>
-                        <p:fileUpload id="fileRecepcion" styleClass="separartor_10" 
+                        <p:fileUpload id="fileRecepcion" styleClass="separartor-10" 
                                       invalidSizeMessage="${msg['es.gossan.gosbilling.gestion.documental.validar.file.size']}"
                                       listener="#{cargarCDRBean.handleFileUpload}"
                                       label="${msg['es.gossan.gosbilling.gestion.documental.field.seleccionar.fichero']}"
@@ -54,14 +54,14 @@
                             
                 </p:panelGrid>
                 
-                <h:panelGroup styleClass="separartor_20" rendered="#{not empty cargarCDRBean.resultado}">
+                <h:panelGroup styleClass="separartor-20" rendered="#{not empty cargarCDRBean.resultado}">
                     <h2>${msg['es.gossan.core.generic.messages.info']}</h2>
                     <h:outputText value="#{cargarCDRBean.resultado}"/>
                 </h:panelGroup>
                 
                 <h:panelGroup layout="block" styleClass="botonera">
                     <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" 
-                                                actionListener="#{cargarCDRBean.procesar}" styleClass="separartor_10"
+                                                actionListener="#{cargarCDRBean.procesar}" styleClass="separartor-10"
                                                 icon="ui-icon-check" 
                                                 update=":messages, :growl, :cuForm" 
                                                 type="submit" process="@form" />

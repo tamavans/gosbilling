@@ -18,16 +18,16 @@
             </h2>
 
             <h:form id="fPEs">
-                <p:panelGrid id="processEstatus" columns="1" style="width: 100%" columnClasses="ancho_250,">
+                <p:panelGrid id="processEstatus" columns="1" style="width: 100%" columnClasses="ancho-250,">
                     
-                    <h:panelGrid columns="3" styleClass="noBorder" columnClasses="ancho_150,, " >
+                    <h:panelGrid columns="3" styleClass="no-border" columnClasses="ancho-150,, " >
                     
 	                    <h:outputText for="codCiclo" 
 	                    			  value="${msg['es.gossan.gosbilling.proceso.verificacion.codigo.ciclo']}:" 
 	                    			  styleClass="resaltar" />
                         <p:selectOneMenu id="codCiclo" 
                         				 value="#{processQueryBean.codCiclo}"
-                                         styleClass="width_300_combo_force"
+                                         styleClass="width-300-combo-force"
                                          label="${msg['es.gossan.gosbilling.proceso.verificacion.codigo.ciclo']}">
 							<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"
 							  			  itemValue="" />
@@ -42,7 +42,7 @@
                         			  styleClass="resaltar" />
                         <p:selectOneMenu id="codPeriodo"
                         				 value="#{processQueryBean.codPeriodo}"
-                                         styleClass="width_300_combo_force"
+                                         styleClass="width-300-combo-force"
                                          label="${msg['es.gossan.gosbilling.proceso.verificacion.codigo.periodo']}"
                                          disabled="#{empty processQueryBean.periodos}">
                         	<f:selectItems value="#{processQueryBean.periodos}" />
@@ -54,7 +54,7 @@
                         			  styleClass="resaltar" />
                         <p:selectOneMenu id="codProceso" 
                         				 value="#{processQueryBean.codProceso}"
-                                         styleClass="width_300_combo_force"
+                                         styleClass="width-300-combo-force"
                                          label="${msg['es.gossan.gosbilling.proceso.verificacion.codigo.proceso']}"
                                          disabled="#{empty processQueryBean.periodos}">
                              <f:selectItems value="#{processQueryBean.procesos}" />
@@ -71,9 +71,9 @@
 	                                     disabled="#{empty processQueryBean.periodos}"/>
                     </h:panelGrid>
                     
-                    <h:panelGrid columns="2" styleClass="noBorder" columnClasses=" ,ancho_570">
+                    <h:panelGrid columns="2" styleClass="no-border" columnClasses=" ,ancho-570">
                     
-                        <h:panelGrid id="textoEstado" columns="2" styleClass="noBorder" columnClasses="ancho_100,ancho_150, ">
+                        <h:panelGrid id="textoEstado" columns="2" styleClass="no-border" columnClasses="ancho-100,ancho-150, ">
                             <h:outputText value="${msg['es.gossan.gosbilling.proceso.verificacion.estado']}:"  styleClass="resaltar"/>
                             <h:outputText value="${msg['es.gossan.gosbilling.proceso.verificacion.estado.parado']}"  rendered="#{not processQueryBean.activo}"  />
                             <h:outputText value="${msg['es.gossan.gosbilling.proceso.verificacion.estado.enejecucion']}"  rendered="#{processQueryBean.activo}" />
@@ -97,7 +97,7 @@
                 <p:poll interval="1" listener="#{processQueryBean.polling}" widgetVar="pollProcess"
                     update="fPEs:pbarEstatus, fPEs:textoEstado, stopPollProcess, logDatosProcesoVerificacion, titleLog"  autoStart="false"/>
                 
-                <h:panelGroup id="titleLog" styleClass=" separartor_20 separartor_bajo_10" layout="block">
+                <h:panelGroup id="titleLog" styleClass=" separartor-20 separartor-bajo-10" layout="block">
                     <h:outputText value="Log"  rendered="#{not empty processQueryBean.datos}"/> 
                 </h:panelGroup>
                 
@@ -105,7 +105,7 @@
                 <h:panelGroup id="logDatosProcesoVerificacion" layout="block" >
                     <h:panelGroup layout="block"
                                   rendered="#{not empty processQueryBean.datos}" 
-                                  styleClass="ui-widget-content separartor_10 separartor_bajo_10" 
+                                  styleClass="ui-widget-content separartor-10 separartor-bajo-10" 
                                   style="max-height: 400px !important; overflow-y:scroll">
                                   
                         <h:panelGroup layout="block" style="margin: 10px;">

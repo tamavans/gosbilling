@@ -16,11 +16,11 @@ es.gossan.gosbilling.integracion.aire.fijo.alta.portabilidad.otro=Adjuntar Otro 
 
         <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
         <h2>${msg['es.gossan.gosbilling.integracion.aire.fijo.alta.portabilidad.title']}</h2>
-        <h:panelGroup layout="block" styleClass="separartor_20" >
+        <h:panelGroup layout="block" styleClass="separartor-20" >
             <h:form id="formPortabilidad">
             
                 <p:fieldset legend="${msg['es.gossan.gosbilling.integracion.aire.fijo.alta.portabilidad.datos']}" style="margin-bottom:20px">
-                    <p:panelGrid columns="4" styleClass="ui-g-12 noBorder" columnClasses="ui-g-2, ui-g-4,ui-g-2, ui-g-4">
+                    <p:panelGrid columns="4" styleClass="ui-g-12 no-border" columnClasses="ui-g-2, ui-g-4,ui-g-2, ui-g-4">
                         <h:outputText value="${msg['es.gossan.gosbilling.integracion.aire.fijo.alta.portabilidad.tipo_cliente']}" 
                             styleClass="resaltar" />
                         <p:selectOneMenu value="#{altaPortabilidadAIREBean.dto.tipoCliente}">
@@ -76,8 +76,8 @@ es.gossan.gosbilling.integracion.aire.fijo.alta.portabilidad.otro=Adjuntar Otro 
                         <p:inputText value="#{altaPortabilidadAIREBean.dto.operadorDonante}" maxlength="200"/>
                     </p:panelGrid>
                 </p:fieldset>
-                <p:fieldset legend="${msg['es.gossan.gosbilling.integracion.aire.fijo.alta.portabilidad.documentacion']}" styleClass="separartor_20 ">
-                    <p:panelGrid columns="3" id="facturaSelect" styleClass="ui-g-12 separartor_20 noBorder" columnClasses="ui-g-3,ui-g-7,ui-g-2">
+                <p:fieldset legend="${msg['es.gossan.gosbilling.integracion.aire.fijo.alta.portabilidad.documentacion']}" styleClass="separartor-20 ">
+                    <p:panelGrid columns="3" id="facturaSelect" styleClass="ui-g-12 separartor-20 no-border" columnClasses="ui-g-3,ui-g-7,ui-g-2">
                         <h:outputText value="${msg['es.gossan.gosbilling.integracion.aire.fijo.alta.portabilidad.factura']}: " />
                         <h:outputText value="#{altaPortabilidadAIREBean.factura.name}"  rendered="#{not empty altaPortabilidadAIREBean.factura}"/>
                         <h:outputText value="-"  rendered="#{empty altaPortabilidadAIREBean.factura}"/>
@@ -109,7 +109,7 @@ es.gossan.gosbilling.integracion.aire.fijo.alta.portabilidad.otro=Adjuntar Otro 
                                                 rendered="#{altaPortabilidadAIREBean.showFactura}" />
                         </h:panelGrid>
                         <p:dataTable value="#{altaPortabilidadAIREBean.documentos}" var="item"
-                                         styleClass="separartor_20"
+                                         styleClass="separartor-20"
                                          emptyMessage="${msg['es.gossan.core.generic.search.sinDatos']}"
                                          sortMode="multiple"
                                          selectionMode="single"
@@ -140,7 +140,7 @@ es.gossan.gosbilling.integracion.aire.fijo.alta.portabilidad.otro=Adjuntar Otro 
                         </p:dataTable>
                     </h:panelGroup>
                     
-                    <p:panelGrid columns="3" id="dniSelect" styleClass="ui-g-12 separartor_20 noBorder"  columnClasses="ui-g-3,ui-g-7,ui-g-2">
+                    <p:panelGrid columns="3" id="dniSelect" styleClass="ui-g-12 separartor-20 no-border"  columnClasses="ui-g-3,ui-g-7,ui-g-2">
                         <h:outputText value="${msg['es.gossan.gosbilling.integracion.aire.fijo.alta.portabilidad.dnifichero']}: " />
                         <h:outputText value="#{altaPortabilidadAIREBean.dni.name}"  rendered="#{not empty altaPortabilidadAIREBean.dni}"/>
                         <h:outputText value="-"  rendered="#{empty altaPortabilidadAIREBean.dni}"/>
@@ -172,7 +172,7 @@ es.gossan.gosbilling.integracion.aire.fijo.alta.portabilidad.otro=Adjuntar Otro 
                                                 rendered="#{altaPortabilidadAIREBean.showDNI}" />
                         </h:panelGrid>
                         <p:dataTable value="#{altaPortabilidadAIREBean.documentos}" var="item"
-                                         styleClass="separartor_20"
+                                         styleClass="separartor-20"
                                          emptyMessage="${msg['es.gossan.core.generic.search.sinDatos']}"
                                          sortMode="multiple"
                                          selectionMode="single"
@@ -203,7 +203,7 @@ es.gossan.gosbilling.integracion.aire.fijo.alta.portabilidad.otro=Adjuntar Otro 
                         </p:dataTable>
                     </h:panelGroup>
                     
-                    <p:panelGrid columns="3" id="otroSelect" styleClass="ui-g-12 separartor_20 noBorder" columnClasses="ui-g-3,ui-g-7,ui-g-2">
+                    <p:panelGrid columns="3" id="otroSelect" styleClass="ui-g-12 separartor-20 no-border" columnClasses="ui-g-3,ui-g-7,ui-g-2">
                         <h:outputText value="${msg['es.gossan.gosbilling.integracion.aire.fijo.alta.portabilidad.otro']}: " />
                         <h:outputText value="#{altaPortabilidadAIREBean.otro.name}"  rendered="#{not empty altaPortabilidadAIREBean.otro}"/>
                         <h:outputText value="-"  rendered="#{empty altaPortabilidadAIREBean.otro}"/>
@@ -236,7 +236,7 @@ es.gossan.gosbilling.integracion.aire.fijo.alta.portabilidad.otro=Adjuntar Otro 
                                         
                         </h:panelGrid>
                         <p:dataTable value="#{altaPortabilidadAIREBean.documentos}" var="item"
-                                         styleClass="separartor_20"
+                                         styleClass="separartor-20"
                                          emptyMessage="${msg['es.gossan.core.generic.search.sinDatos']}"
                                          sortMode="multiple"
                                          selectionMode="single"
@@ -274,8 +274,8 @@ es.gossan.gosbilling.integracion.aire.fijo.alta.portabilidad.otro=Adjuntar Otro 
                                     action="#{altaPortabilidadAIREBean.guardar}"
                                     process="@form" 
                                     update=":growl"
-                                    icon="ui-icon-check" styleClass="separartor_10"  />
-                    <p:commandButton value="#{msg['es.gossan.core.generic.button.back']}" icon="ui-icon-arrow-1-w" styleClass="separartor_10" 
+                                    icon="ui-icon-check" styleClass="separartor-10"  />
+                    <p:commandButton value="#{msg['es.gossan.core.generic.button.back']}" icon="ui-icon-arrow-1-w" styleClass="separartor-10" 
                                         action="#{altaPortabilidadAIREBean.volver}"/>
                 </h:panelGroup>
             </h:form>

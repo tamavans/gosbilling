@@ -29,15 +29,15 @@
 					     style="max-height: 30px; margin-top: 10px; margin-left: 10px"/>
 				</a>
 			</h:panelGroup>
-			<div class="header_barra_separadora"> <![CDATA[&nsbp;]]></div>
+			<div class="header-barra-separadora"> <![CDATA[&nsbp;]]></div>
 			<h:panelGroup layout="block"
 			              rendered="#{empty user_logo}"
-			              styleClass="header_nombre_empresa">
+			              styleClass="header-nombre-empresa">
                 Gossan
             </h:panelGroup>
 			<h:panelGroup layout="block"
 			              rendered="#{not empty user_logo}"
-			              styleClass="hide-xs header_nombre_empresa">
+			              styleClass="hide-xs header-nombre-empresa">
                 ${nombre_perfil}
             </h:panelGroup>
 		</div>
@@ -51,8 +51,8 @@
 							<h:inputText value="#{gosSearchBean.query}"
 							             maxlength="150"
 							             a:placeholder="${msg['es.gossan.core.generic.search.command']}"
-							             styleClass="header_input_search"/>
-							<i class="fa fa-search header_icon_search"
+							             styleClass="header-input-search"/>
+							<i class="fa fa-search header-icon-search"
 							   aria-hidden="true"/>
 							<p:commandButton type="submit"
 							                 icon="ui-icon-search"
@@ -63,7 +63,7 @@
 							                 ajax="true"/>
 						</h:panelGroup>
 						<h:panelGroup>
-							<h:panelGroup styleClass="header_user_name">
+							<h:panelGroup styleClass="header-user-name">
 								<span class="hide-sm"> ${user_name} | </span>
 							</h:panelGroup>
 							<a href="#{request.contextPath}/j_spring_security_logout"

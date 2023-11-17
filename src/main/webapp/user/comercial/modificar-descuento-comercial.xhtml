@@ -14,19 +14,19 @@
     
     <!-- Contenido principal -->
     <ui:define name="wizardBody">
-        <h:panelGroup layout="block" styleClass="separartor_10 separartor_bajo_10">
-            <p:panelGrid columns="2" styleClass="tabla_100">
+        <h:panelGroup layout="block" styleClass="separartor-10 separartor-bajo-10">
+            <p:panelGrid columns="2" styleClass="tabla-100">
                 <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.nueva.field.nombre']}" styleClass="campo_obligatorio"/>
-                <p:inputText value="#{modificarDescuentoComercial.oferta.name}" maxlength="100" styleClass="ancho_300"/>
+                <p:inputText value="#{modificarDescuentoComercial.oferta.name}" maxlength="100" styleClass="ancho-300"/>
             </p:panelGrid>
         </h:panelGroup>
         
         
-        <h:panelGroup layout="block" styleClass="separartor_bajo_10, separartor_10">
+        <h:panelGroup layout="block" styleClass="separartor-bajo-10, separartor-10">
             <!-- h:outputText value="#{crearDescuentoBean.oferta.name}" style="font-weight: bold" / -->
             <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.modificar.descuento.comercial.anadir.title']}" style="font-weight: bold" />
         </h:panelGroup>
-        <h:panelGroup layout="block" styleClass="separartor_bajo_10, separartor_10">
+        <h:panelGroup layout="block" styleClass="separartor-bajo-10, separartor-10">
             <p:commandButton actionListener="#{modificarDescuentoComercial.anadirDescuentoNuevo}" 
                                          ajax="true"
                                          icon="ui-icon-plus" 
@@ -45,10 +45,10 @@
                                          alt="${msg['es.gossan.core.generic.button.anidir']}" />
 
         </h:panelGroup>
-        <h:panelGroup layout="block" styleClass="separartor_bajo_10, separartor_10">
+        <h:panelGroup layout="block" styleClass="separartor-bajo-10, separartor-10">
             <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.modificar.descuento.comercial.editar.title']}" style="font-weight: bold" />
         </h:panelGroup>
-        <h:panelGroup id="listadoDescuentosCom" layout="block" styleClass="separartor_bajo_10, separartor_10">
+        <h:panelGroup id="listadoDescuentosCom" layout="block" styleClass="separartor-bajo-10, separartor-10">
         
             <p:accordionPanel value="#{modificarDescuentoComercial.oferta.descuentos}" var="item">
 
@@ -65,7 +65,7 @@
                             </ul>
                         </div>
                     </h:panelGroup>
-                    <h:panelGrid columns="2" columnClasses="ancho_100, ">
+                    <h:panelGrid columns="2" columnClasses="ancho-100, ">
 
                         <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.nombre.descuento']}:"
                             title="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.nombre.descuento.detalle']}" 
@@ -87,15 +87,15 @@
                                     styleClass="campo_obligatorio" />
                                     
                         <h:panelGroup layout="block">
-                                <h:panelGrid columns="3" columnClasses="ancho_250,ancho_75, ">
+                                <h:panelGrid columns="3" columnClasses="ancho-250,ancho-75, ">
                                     <p:inputText value="#{item.cuadrante.regCuadrantes[0].impDescuento}" converter="es.gossan.converter.cuatro.decimales"
-                                        styleClass="texto_numerico"
+                                        styleClass="texto-numerico"
                                         title="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.periodo.importe']} "
                                         label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.periodo.importe']} " />
     
                                     <h:outputText
                                         value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.periodo.modo']}:" />
-                                    <p:selectOneMenu value="#{item.cuadrante.regCuadrantes[0].indTipoDescuento}" styleClass="width_combo_force">
+                                    <p:selectOneMenu value="#{item.cuadrante.regCuadrantes[0].indTipoDescuento}" styleClass="width-combo-force">
                                         <f:selectItem itemLabel="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.agrp.lista.cantidad']}"
                                             itemValue="M" />
                                         <f:selectItem
@@ -108,26 +108,26 @@
                     </h:panelGrid>
                         
                     <p:fieldset legend="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.nueva.configuracion.avanzada']}" 
-                                    toggleable="true" toggleSpeed="500" collapsed="true" styleClass="separartor_10">
+                                    toggleable="true" toggleSpeed="500" collapsed="true" styleClass="separartor-10">
                             <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.nueva.configuracion.avanzada.txt']}" />
                             
-                            <p:panelGrid columns="2" styleClass="separartor_10 separartor_bajo_10 tabla_100" columnClasses="ancho_300,">
+                            <p:panelGrid columns="2" styleClass="separartor-10 separartor-bajo-10 tabla-100" columnClasses="ancho-300,">
                                 <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.nueva.field.fec.vigencia']}" styleClass="campo_obligatorio"/>
-                                <h:panelGrid columns="1" styleClass="noBorder">
+                                <h:panelGrid columns="1" styleClass="no-border">
                                     <p:calendar locale="#{localeManager.language}" value="#{item.fecDesde}" showOn="button"
                                         pattern="dd/MM/yyyy"
                                         label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.nueva.field.fec.vigencia']}" navigator="true"/>
                                 </h:panelGrid>
         
                                 <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.nueva.field.numciclos']}" />
-                                <h:panelGrid columns="2" styleClass="noBorder">
+                                <h:panelGrid columns="2" styleClass="no-border">
                                     <p:selectBooleanButton value="#{item.cuandoAplica}"
                                         onLabel="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.nueva.field.numciclos.btn.siempre']}"
                                         offLabel="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.nueva.field.numciclos.btn.durante']}">
                                         <p:ajax update="cuandoAplica" />
                                     </p:selectBooleanButton>
                                     <h:panelGroup id="cuandoAplica"  layout="block">
-                                        <p:inputText value="#{item.numCiclosDesc}" rendered="#{not item.cuandoAplica}" styleClass="ancho_75 texto_numerico"
+                                        <p:inputText value="#{item.numCiclosDesc}" rendered="#{not item.cuandoAplica}" styleClass="ancho-75 texto-numerico"
                                             label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.nueva.field.numciclos']}" maxlength="7">
                                             <f:validateLongRange minimum="1" maximum="9999999" />
                                         </p:inputText>
@@ -135,14 +135,14 @@
                                 </h:panelGrid>
         
                                 <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.nueva.field.numciclos.aplicar']}" />
-                                <h:panelGrid columns="2" styleClass="noBorder">
+                                <h:panelGrid columns="2" styleClass="no-border">
                                     <p:selectBooleanButton value="#{item.tiempoAplicacion}"
                                         onLabel="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.nueva.field.numciclos.aplicar.btn.todos']}"
                                         offLabel="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.nueva.field.numciclos.aplicar.btn.cada']}">
                                         <p:ajax update="tiempoAplicacion" />  
                                     </p:selectBooleanButton>
                                     <h:panelGroup id="tiempoAplicacion"  layout="block">
-                                        <p:inputText value="#{item.numCiclosAplicar}" rendered="#{not item.tiempoAplicacion}"  styleClass="ancho_75 texto_numerico"
+                                        <p:inputText value="#{item.numCiclosAplicar}" rendered="#{not item.tiempoAplicacion}"  styleClass="ancho-75 texto-numerico"
                                                 label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.nueva.field.numciclos.aplicar']}" maxlength="7">
                                             <f:validateLongRange minimum="1" maximum="9999999" />
                                         </p:inputText>
@@ -152,7 +152,7 @@
                             </p:panelGrid>  
                     </p:fieldset>
                     
-                    <h:panelGroup layout="block" styleClass="menu_left separartor_10" style="display: block;">
+                    <h:panelGroup layout="block" styleClass="menu_left separartor-10" style="display: block;">
                         <p:commandButton actionListener="#{modificarDescuentoComercial.eliminar}" 
                                          ajax="true"
                                          immediate="true"
@@ -208,7 +208,7 @@
                             </p:column>
                         </p:dataTable>
 
-                        <h:panelGroup class="separartor_10 separartor_bajo_10" layout="block" style="height: 40px;">
+                        <h:panelGroup class="separartor-10 separartor-bajo-10" layout="block" style="height: 40px;">
                             <div style="float: left;">
                                 <p:commandButton value="#{msg['es.gossan.core.generic.button.anidir']}" oncomplete="handleRequestNuevo(xhr, status, args)"
                                     actionListener="#{modificarDescuentoComercial.anadirServicios}" 
@@ -234,15 +234,15 @@
                     <h:form id="formBuscDescCom">
                         <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.modificar.descuento.comercial.buscar.descuento']}" style="display:block; margin-bottom: 5px; margin-top: 10px;"/>
                         
-                        <p:panelGrid columns="2" columnClasses="ancho_150, " styleClass="tabla_100">
+                        <p:panelGrid columns="2" columnClasses="ancho-150, " styleClass="tabla-100">
                             <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.buscar.cuadrantes.filter.name']}" />
-                            <h:panelGrid columns="1" styleClass="noBorder">
+                            <h:panelGrid columns="1" styleClass="no-border">
                                 <p:inputText value="#{modificarDescuentoComercial.filtro.name}" />
                             </h:panelGrid>
 
                             <h:outputText
                                 value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.buscar.cuadrantes.filter.servicio']}" />
-                            <h:panelGrid columns="1" styleClass="noBorder">
+                            <h:panelGrid columns="1" styleClass="no-border">
                                 <p:selectOneMenu value="#{modificarDescuentoComercial.filtro.servicio.id}">
                                     <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
                                     <f:selectItems value="#{modificarDescuentoComercial.servicios}" var="sitem" itemLabel="#{sitem.name}"
@@ -251,7 +251,7 @@
                             </h:panelGrid>
                         </p:panelGrid>
 
-                        <h:panelGroup class="separartor_10 separartor_bajo_10" layout="block" style="height: 40px;">
+                        <h:panelGroup class="separartor-10 separartor-bajo-10" layout="block" style="height: 40px;">
                             <div style="float: left;">
                                 <p:commandButton value="#{msg['es.gossan.core.generic.search.command']}"
                                     actionListener="#{modificarDescuentoComercial.buscarCuadrantes}" update=":formBuscDescCom:listCuad,:growl"
@@ -259,7 +259,7 @@
                             </div>
                         </h:panelGroup>
 
-                        <h:panelGroup id="panellist" class="separartor_10" layout="block">
+                        <h:panelGroup id="panellist" class="separartor-10" layout="block">
 
                             <p:dataTable id="listCuad" var="item" value="#{modificarDescuentoComercial.cuadrantes}"
                                 widgetVar="wvlistCuad"
@@ -301,7 +301,7 @@
 
                         </h:panelGroup>
 
-                        <h:panelGroup class="separartor_10 separartor_bajo_10" layout="block" style="height: 40px;">
+                        <h:panelGroup class="separartor-10 separartor-bajo-10" layout="block" style="height: 40px;">
                             <div style="float: left;">
                                 <p:commandButton value="#{msg['es.gossan.core.generic.button.anidir']}" oncomplete="handleRequestExistente(xhr, status, args)"
                                     actionListener="#{modificarDescuentoComercial.anadirCuadrantes}" update=":growl, :wizardForm:listadoDescuentosCom"

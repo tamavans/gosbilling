@@ -19,11 +19,11 @@
             <p:ajax  update="vigenciaPanel" />
         </p:selectOneRadio>
         
-        <h:panelGroup id="vigenciaPanel" layout="block" styleClass="separador_izq_15">
-            <h:panelGrid  columns="2" rendered="#{not empty eliminarCuotaBean.valor and eliminarCuotaBean.valor == 1}" styleClass="noBorder separador_izq_15" >
+        <h:panelGroup id="vigenciaPanel" layout="block" styleClass="separador-izq-15">
+            <h:panelGrid  columns="2" rendered="#{not empty eliminarCuotaBean.valor and eliminarCuotaBean.valor == 1}" styleClass="no-border separador-izq-15" >
                 <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.eliminar.cuota.field.baja']}" />
                 <p:calendar locale="#{localeManager.language}" value="#{eliminarCuotaBean.fecBaja}" 
-                                showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100"
+                                showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100"
                                 label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.eliminar.cuota.field.baja']}" navigator="true"/>
             </h:panelGrid>
         </h:panelGroup>

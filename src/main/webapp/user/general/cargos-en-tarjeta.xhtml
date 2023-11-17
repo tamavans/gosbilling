@@ -14,20 +14,20 @@
 	            	<h2>${msg['es.gossan.gosbilling.proc.sistema.general.cargos.en.tarjeta.title']}</h2>
 	            	
 	            	<h:panelGrid columns="2"
-	                             styleClass="separartor_10"
+	                             styleClass="separartor-10"
 								 columnClasses="ancho_180, "
 								 cellspacing="5" 
 	                             width="100%">
 		                <h:outputLabel for="formaPago"
 		                			   value="${msg['es.gossan.gosbilling.proc.sistema.general.cargos.en.tarjeta.field.forma.pago']}" />
-		                <p:selectOneMenu id="formaPago" value="#{cargosEnTarjetaBean.codFormaPago}" styleClass="width_combo_force">  
+		                <p:selectOneMenu id="formaPago" value="#{cargosEnTarjetaBean.codFormaPago}" styleClass="width-combo-force">  
 		                    <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue=""/>
 		                    <f:selectItems value="#{cargosEnTarjetaBean.listSelectItemFormaPago}" />  
 		                </p:selectOneMenu>  
                 	</h:panelGrid>
                 
 	                <h:panelGrid columns="2"
-	                             styleClass="separartor_10"
+	                             styleClass="separartor-10"
 								 columnClasses="ancho_180, "
 								 cellspacing="5" 
 	                             width="100%">
@@ -35,7 +35,7 @@
 	                    <p:inputText type="email" value="#{cargosEnTarjetaBean.emailNotificacion}" maxlength="300"></p:inputText>
 	                </h:panelGrid>
 	                
-	                <h:panelGroup id="botoneraEnvio" layout="block" style="float: left;" styleClass="separartor_10 botonera">
+	                <h:panelGroup id="botoneraEnvio" layout="block" style="float: left;" styleClass="separartor-10 botonera">
 	                    <p:ajaxStatus  id="ajaxStatusPanel">
 	                            <f:facet name="start">
 	                                <h:graphicImage value="/img/ajax-loader.gif" />

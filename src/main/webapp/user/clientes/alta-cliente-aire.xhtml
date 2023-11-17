@@ -14,23 +14,23 @@
             <h:panelGroup layout="block">
                 <h:form id="mform" rendered="#{not empty altaClienteAire.clienteDTO}">
                 
-                    <h:panelGroup styleClass="text_zone">
+                    <h:panelGroup styleClass="text-zone">
                         <p:panelGrid columns="2" style="width: 100%;">
                             <h:outputText value="${msg['es.gossan.gosbilling.integracion.alta.telefonia.tipo_cliente']}" styleClass="campo_obligatorio" />
-                            <p:selectOneMenu value="#{altaClienteAire.suscriberType}" styleClass="width_300_combo_force">
+                            <p:selectOneMenu value="#{altaClienteAire.suscriberType}" styleClass="width-300-combo-force">
                                 <f:selectItems value="#{altaClienteAire.suscriberTypeList}" var="ele" 
                                                             itemLabel="#{ele.name}"  itemValue="#{ele.id}"/>
                             </p:selectOneMenu>
                                         
                             <h:outputText value="${msg['es.gossan.gosbilling.integracion.alta.telefonia.consentimiento']}" styleClass="campo_obligatorio" />
-                            <p:selectOneMenu value="#{altaClienteAire.consentimientoSelect}" styleClass="width_300_combo_force">
+                            <p:selectOneMenu value="#{altaClienteAire.consentimientoSelect}" styleClass="width-300-combo-force">
                                 <f:selectItems value="#{altaClienteAire.consentimiento}" var="ele" 
                                                             itemLabel="#{ele.name}"  itemValue="#{ele.id}"/>
                             </p:selectOneMenu>
                                         
                             <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.telefonia.cliente.fecha.nacimiento']}" styleClass="campo_obligatorio" />
                             <p:calendar locale="#{localeManager.language}" value="#{altaClienteAire.fecBirthAire}" 
-                                            showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100" navigator="true"/>
+                                            showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100" navigator="true"/>
                                             
                             <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.telefonia.cliente.fichero']}"  styleClass="campo_obligatorio" />
                             <h:panelGroup id="list">
@@ -53,7 +53,7 @@
                                     <h:outputText value="#{altaClienteAire.selected.name}" rendered="#{not empty altaClienteAire.selected}"/>
                                 </h:panelGrid>
                                 <p:dataTable value="#{altaClienteAire.documentos}" var="item"
-                                     styleClass="separartor_20"
+                                     styleClass="separartor-20"
                                      emptyMessage="${msg['es.gossan.core.generic.search.sinDatos']}"
                                      sortMode="multiple"
                                      selectionMode="single"
@@ -88,7 +88,7 @@
                         
                     </h:panelGroup> 
                                
-                    <h:panelGroup layout="block" styleClass="float_right" style="margin-top:10px">
+                    <h:panelGroup layout="block" styleClass="float-right" style="margin-top:10px">
                         <p:commandButton value="${msg['es.gossan.core.generic.button.crear']}"  update=":messages" 
                                          action="#{altaClienteAire.altaClienteTelefoniaAire}"
                                          widgetVar="btonAltaCli" 

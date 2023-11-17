@@ -65,7 +65,7 @@
 				<div>
 					<h:form id="gestCobrosForm">
 						<h:panelGrid columns="5"
-						             styleClass="separartor_20">
+						             styleClass="separartor-20">
 							<h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.duda.cancelada']}:"
 							              styleClass="resaltar"/>
 							<h:outputText value="#{gestionCobrosBean.totalCancelado}">
@@ -80,8 +80,8 @@
 							</h:outputText>
 						</h:panelGrid>
 						<h:panelGrid columns="2"
-						             columnClasses="ancho_100, ancho_350"
-						             styleClass="separartor_10">
+						             columnClasses="ancho-100, ancho-350"
+						             styleClass="separartor-10">
 							<h:panelGroup>
 								<h3>
 									<h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cartera']}"/>
@@ -159,7 +159,7 @@
 								</h:panelGroup>
 							</p:column>
 							<p:column sortBy="#{item.impDebe}"
-							          styleClass="texto_numerico">
+							          styleClass="texto-numerico">
 								<f:facet name="header">
 									<h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cartera.list.importe']}"/>
 								</f:facet>
@@ -198,7 +198,7 @@
 							</p:column>
 						</p:dataTable>
 						<p:contextMenu for="carteraList"
-						               styleClass="ancho_270"
+						               styleClass="ancho-270"
 						               rendered="#{    (sec:areAnyGranted('PAGO_MANUAL') or sec:areAnyGranted('AJUSTE_INTERNO') or sec:areAnyGranted('CAMBIAR_SISTEMA_PAGO') ) 
 						                           and ( not gestionCobrosBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') or sec:areAllGranted('COBRO_EN_BLOQUEO')) }">
 							<p:menuitem value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cartera.list.op.pago.manual']}"
@@ -239,7 +239,7 @@
 						<!--
 							TABLA MOVIMIENTOS 
 						 -->
-						<h:panelGroup styleClass="separartor_30"
+						<h:panelGroup styleClass="separartor-30"
 						              style="display: block;">
 							<h3>
 								<h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cobros']}"/>
@@ -303,7 +303,7 @@
 								</h:panelGroup>
 							</p:column>
 							<p:column sortBy="#{item.impDebe}"
-							          styleClass="texto_numerico">
+							          styleClass="texto-numerico">
 								<f:facet name="header">
 									<h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cobros.list.importe']}"/>
 								</f:facet>
@@ -402,7 +402,7 @@
 						</p:dataTable>
 						<p:commandLink update=":growl, gcobrosList, @this"
 						               actionListener="#{gestionCobrosBean.aplicarFiltro}"
-						               styleClass="separartor_10"
+						               styleClass="separartor-10"
 						               style="display: block;">
 							<h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cobros.list.op.ver.todos']}"
 							              rendered="#{not  gestionCobrosBean.todos}"/>
@@ -414,7 +414,7 @@
 						<p:commandButton value="${msg['es.gossan.core.generic.button.back']}"
 						                 action="#{gestionCobrosBean.volver}"
 						                 icon="ui-icon-arrow-1-w"
-						                 styleClass="separartor_10"/>
+						                 styleClass="separartor-10"/>
 					</h:form>
 				</div>
 				<h:panelGroup id="ajusteinternoPanel">
@@ -493,10 +493,10 @@
 								<h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.desaplicar.observaciones']}"/>
 								<p:inputText value="#{gestionCobrosBean.observacionesDevolucion}"
 								             maxlength="270"
-								             styleClass="ancho_250"/>
+								             styleClass="ancho-250"/>
 							</h:panelGrid>
 							<h:panelGroup layout="block"
-							              styleClass="float_right"
+							              styleClass="float-right"
 							              style="margin-top: 15px">
 								<p:commandButton value="${msg['es.gossan.core.generic.si']}"
 								                 update=":growl, :messages, :viewGestionCobros:gestCobrosForm"

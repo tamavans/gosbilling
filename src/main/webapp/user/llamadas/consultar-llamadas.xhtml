@@ -19,7 +19,7 @@
 					<h:outputText value="${msg['es.gossan.gosbilling.consultar.llamadas.title']}"/>
 				</h2>
 				<h:panelGrid columns="2"
-				             class="separartor_bajo_10"
+				             class="separartor-bajo-10"
 				             rendered="#{consultarLlamadasBean.cliente != null}">
 					<h:outputText value="${msg['es.gossan.core.generic.messages.entity.client']}:"/>
 					<p:commandLink action="#{consultarLlamadasBean.redireccionEditarCliente}"
@@ -33,7 +33,7 @@
 					</h:panelGroup>
 				</h:panelGrid>
 				<h:panelGrid columns="2"
-				             class="separartor_bajo_10"
+				             class="separartor-bajo-10"
 				             rendered="#{consultarLlamadasBean.abonado != null}">
 					<h:outputText value="${msg['es.gossan.core.generic.messages.entity.subscriber']}:"/>
 					<p:commandLink action="#{consultarLlamadasBean.redireccionEditarAbonado}"
@@ -50,16 +50,16 @@
 					<div style="clear: both;">
 						<h:form id="filter">
 							<p:panelGrid columns="2"
-							             styleClass="separartor_10"
+							             styleClass="separartor-10"
 							             style="width: 100%">
 								<h:outputText value="${msg['es.gossan.gosbilling.consultar.llamadas.filtro.periodo']}"/>
 								<p:selectOneMenu value="#{consultarLlamadasBean.filtro.id}"
-								                 styleClass="width_270_combo_force">
+								                 styleClass="width-270-combo-force">
 									<f:selectItems value="#{consultarLlamadasBean.periodos}"/>
 								</p:selectOneMenu>
 							</p:panelGrid>
 							<h:panelGroup id="botonera"
-							              class="separartor_10"
+							              class="separartor-10"
 							              style="clear:both; display: table;">
 								<div style="float:left;">
 									<p:commandButton value="#{msg['es.gossan.core.generic.search.command']}"
@@ -98,7 +98,7 @@
 							             value="#{consultarLlamadasBean.acumulados}"
 							             var="item"
 							             emptyMessage="${msg['es.gossan.core.generic.search.sinDatos']}"
-							             styleClass="separartor_20">
+							             styleClass="separartor-20">
 								<p:column headerText="${msg['es.gossan.gosbilling.consultar.llamadas.acumulado.tipo']}">
 									<h:outputText value="#{item.tipoLlamada.name}"/>
 								</p:column>
@@ -106,7 +106,7 @@
 									<h:outputText value="#{item.frajaHoraria.name}"/>
 								</p:column>
 								<p:column headerText="${msg['es.gossan.gosbilling.consultar.llamadas.acumulado.num']}"
-								          styleClass="texto_numerico">
+								          styleClass="texto-numerico">
 									<!--  DATOS -->
 									<h:outputText value="#{item.numConexiones}"
 									              rendered="#{item.tipoLlamada.id == 8}"/>
@@ -115,7 +115,7 @@
 									              rendered="#{item.tipoLlamada.id != 8}"/>
 								</p:column>
 								<p:column headerText="${msg['es.gossan.gosbilling.consultar.llamadas.acumulado.consumo']}"
-								          styleClass="texto_numerico">
+								          styleClass="texto-numerico">
 									<!-- SMS -->
 									<h:outputText value="#{item.durLlamadas2}"
 									              rendered="#{item.tipoLlamada.id == 7}"/>
@@ -130,7 +130,7 @@
 									              converter="es.gossan.converter.horas.minutos.segundos.con.unidades"/>
 								</p:column>
 								<p:column headerText="${msg['es.gossan.gosbilling.consultar.llamadas.acumulado.importe']}"
-								          styleClass="texto_numerico">
+								          styleClass="texto-numerico">
 									<h:outputText value="#{item.impLlamada}"
 									              converter="es.gossan.converter.dos.decimales"/>
 								</p:column>
@@ -140,7 +140,7 @@
 							             value="#{consultarLlamadasBean.llamadas}"
 							             var="item"
 							             emptyMessage="${msg['es.gossan.core.generic.search.sinDatos']}"
-							             styleClass="separartor_20"
+							             styleClass="separartor-20"
 							             paginator="true"
 							             rows="50"
 							             paginatorPosition="bottom"
@@ -148,7 +148,7 @@
 							             currentPageReportTemplate="{currentPage}/{totalPages}"
 							             rowsPerPageTemplate="25,50,100,150,200">
 								<p:column headerText="${msg['es.gossan.gosbilling.consultar.llamadas.llamadas.telefono']}"
-								          styleClass="texto_numerico">
+								          styleClass="texto-numerico">
 									<h:outputText value="#{item.numLlamado}"/>
 								</p:column>
 								<p:column headerText="${msg['es.gossan.gosbilling.consultar.llamadas.llamadas.destino']}">
@@ -180,17 +180,17 @@
 									</center>
 								</p:column>
 								<p:column headerText="${msg['es.gossan.gosbilling.consultar.llamadas.llamadas.coste']}"
-								          styleClass="texto_numerico">
+								          styleClass="texto-numerico">
 									<h:outputText value="#{item.impCoste}"
 									              converter="es.gossan.converter.cinco.decimales"/>
 								</p:column>
 								<p:column headerText="${msg['es.gossan.gosbilling.consultar.llamadas.llamadas.venta']}"
-								          styleClass="texto_numerico">
+								          styleClass="texto-numerico">
 									<h:outputText value="#{item.impVenta}"
 									              converter="es.gossan.converter.cinco.decimales"/>
 								</p:column>
 								<p:column headerText="${msg['es.gossan.gosbilling.consultar.llamadas.llamadas.importe']}"
-								          styleClass="texto_numerico">
+								          styleClass="texto-numerico">
 									<h:outputText value="#{item.impNeto}"
 									              converter="es.gossan.converter.cinco.decimales"/>
 								</p:column>
@@ -200,7 +200,7 @@
 							             value="#{consultarLlamadasBean.bolsas}"
 							             var="item"
 							             emptyMessage="${msg['es.gossan.core.generic.search.sinDatos']}"
-							             styleClass="separartor_20">
+							             styleClass="separartor-20">
 								<p:column headerText="${msg['es.gossan.gosbilling.consultar.llamadas.bolsa.tipo']}">
 									<h:outputText value="${msg['es.gossan.gosbilling.consultar.llamadas.bolsa.tipo.llamadas']}"
 									              rendered="#{item.indTipo ne 1 }"/>
@@ -208,31 +208,31 @@
 									              rendered="#{item.indTipo eq 1 }"/>
 								</p:column>
 								<p:column headerText="${msg['es.gossan.gosbilling.consultar.llamadas.bolsa.min.libres.ini']}"
-								          styleClass="texto_numerico">
+								          styleClass="texto-numerico">
 									<h:outputText value="#{item.numMinutoslibresInicial}"
 									              rendered="#{item.indTipo ne 1 }"
-									              styleClass="texto_numerico"/>
+									              styleClass="texto-numerico"/>
 									<h:outputText value="#{item.numMinutoslibresInicial / 1024}"
 									              rendered="#{item.indTipo eq 1}"
-									              styleClass="texto_numerico"
+									              styleClass="texto-numerico"
 									              converter="es.gossan.converter.dos.decimales"/>
 									<h:outputText value="*"
 									              rendered="#{   empty item.codAbonado
 									                          or item.codAbonado eq '-1'}"/>
 								</p:column>
 								<p:column headerText="${msg['es.gossan.gosbilling.consultar.llamadas.bolsa.min.libres.actual']}"
-								          styleClass="texto_numerico">
+								          styleClass="texto-numerico">
 									<h:outputText rendered="#{     not empty item.numMinutoslibersActual
 									                          and  item.numMinutoslibersActual gt 0
 									                          and item.indTipo ne 1}"
 									              value="#{item.numMinutoslibersActual / 60}"
-									              styleClass="texto_numerico"
+									              styleClass="texto-numerico"
 									              converter="es.gossan.converter.dos.decimales"/>
 									<h:outputText rendered="#{     not empty item.numMinutoslibersActual
 									                          and  item.numMinutoslibersActual gt 0
 									                          and item.indTipo eq 1}"
 									              value="#{item.numMinutoslibersActual / 1024}"
-									              styleClass="texto_numerico"
+									              styleClass="texto-numerico"
 									              converter="es.gossan.converter.dos.decimales"/>
 									<h:outputText value="0"
 									              rendered="#{   empty item.numMinutoslibersActual
@@ -248,7 +248,7 @@
 							<p:commandButton value="#{msg['es.gossan.core.generic.button.back']}"
 							                 action="#{consultarLlamadasBean.volver}"
 							                 icon="ui-icon-arrow-1-w"
-							                 styleClass="separartor_20"/>
+							                 styleClass="separartor-20"/>
 						</h:form>
 					</div>
 				</div>

@@ -9,12 +9,12 @@
             	<p:autoUpdate />
             </p:messages>
             <h:form id="formularioCambiarSistemaPago">
-                <p:panelGrid columns="2" styleClass="separartor_20" style="width: 100%" id="gridCSP">  
+                <p:panelGrid columns="2" styleClass="separartor-20" style="width: 100%" id="gridCSP">  
                     <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.cambiar.sistema.pago.general.field.cliente']}" />  
                     <h:outputText value=" #{gestionCobrosBean.cliente.txtNombre}  #{gestionCobrosBean.cliente.txtApellido}  #{gestionCobrosBean.cliente.txtLastApellido} " />
                      
                     <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.cambiar.sistema.pago.general.field.fpago']}"  styleClass="campo_obligatorio" />  
-                    <p:selectOneMenu value="#{gestionCobrosBean.dtoCO.codFormaPago}"  styleClass="width_combo_force">
+                    <p:selectOneMenu value="#{gestionCobrosBean.dtoCO.codFormaPago}"  styleClass="width-combo-force">
                         <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
                         <f:selectItems value="#{gestionCobrosBean.formaPago}" var="item" itemLabel="#{item.name}" itemValue="#{item.id}" />  
                         <f:ajax render=":viewGestionCobros:formularioCambiarSistemaPago:gridCSP" listener="#{gestionCobrosBean.handleFormaPagoGeneral}" />
@@ -33,7 +33,7 @@
                     
                 </p:panelGrid>  
                 
-                <h:panelGrid columns="2" styleClass="separartor_10">
+                <h:panelGrid columns="2" styleClass="separartor-10">
                         <p:commandButton actionListener="#{gestionCobrosBean.realizarCambioSPago}" 
                                         value="${msg['es.gossan.core.generic.button.send']}" 
                                         widgetVar="wvCambioPagoGen"

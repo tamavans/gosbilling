@@ -30,7 +30,7 @@
 								<h:panelGrid columns="2"
 								             cellpadding="5"
 								             width="100%"
-								             columnClasses="ancho_150, ">
+								             columnClasses="ancho-150, ">
 									<h:outputLabel for="codFecha"
 									               value="${msg['es.gossan.gosbilling.proc.sistema.generar.csb.n19.extra.field.fecha.cargo']}"
 									               styleClass="campo_obligatorio"/>
@@ -39,7 +39,7 @@
 									            value="#{generarRemesaExtraBean.fecha}"
 									            showOn="button"
 									            pattern="dd/MM/yyyy"
-									            styleClass="ancho_fecha_100"
+									            styleClass="ancho-fecha-100"
 									            navigator="true"/>
 									<h:outputLabel for="codFichero"
 									               value="${msg['es.gossan.gosbilling.proc.sistema.generar.csb.n19.extra.field.fichero']}"
@@ -98,7 +98,7 @@
 								<h:panelGrid columns="2"
 								             cellpadding="5"
 								             width="100%"
-								             columnClasses="ancho_150">
+								             columnClasses="ancho-150">
 									<h:outputText value="${msg['es.gossan.gosbilling.proc.sistema.generar.csb.n19.extra.txt.mostrar']}"/>
 									<p:selectOneButton id="console"
 									                   value="#{generarRemesaExtraBean.todosPagosPedientes}"
@@ -113,7 +113,7 @@
 									               value="#{msg['es.gossan.gosbilling.series.title']}"/>
 									<p:selectManyMenu id="fieldSeries"
 									                  value="#{generarRemesaExtraBean.listaSeriesSelected}"
-									                  styleClass="width_300_combo_force"
+									                  styleClass="width-300-combo-force"
 									                  scrollHeight="100">
 										<f:selectItems value="#{generarRemesaExtraBean.listaSeries}"
 													   var="item"
@@ -126,7 +126,7 @@
 				                <p:commandButton value="${msg['es.gossan.core.generic.search.command']}"
 						                 actionListener="#{generarRemesaExtraBean.handleFiltroCartera}"
 						                 icon="ui-icon-search"
-						                 styleClass="separartor_10"
+						                 styleClass="separartor-10"
 						                 update="@form"/>
 							</p:tab>
 						</p:accordionPanel>
@@ -155,7 +155,7 @@
 						             rowKey="#{item.id}"
 						             emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"
 						             widgetVar="dtaTbleCartera"
-						             styleClass="separartor_10">
+						             styleClass="separartor-10">
 							<p:column selectionMode="multiple"
 							          width="18"/>
 							<p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.generar.csb.n19.extra.field.cliente']}">
@@ -180,7 +180,7 @@
 							</p:column>
 						</p:dataTable>
 						<div style="float: left; margin-bottom: 10px;"
-						     class="separartor_10 botonera">
+						     class="separartor-10 botonera">
 							<p:commandButton actionListener="#{generarRemesaExtraBean.generarRemesaExtra}"
 							                 value="${msg['es.gossan.gosbilling.procesos.sistema.operaciones.cobros.generar.csb']}"
 							                 update=":generarCSBExtraDialog"
@@ -203,7 +203,7 @@
 					</div>
 					<p:dataTable var="item"
 					             value="#{generarRemesaExtraBean.ficheros}"
-					             styleClass="separartor_10"
+					             styleClass="separartor-10"
 					             paginator="true"
 					             rows="5"
 					             paginatorPosition="bottom"
@@ -215,7 +215,7 @@
 							<h:outputText value="#{item.label}"/>
 						</p:column>
 						<p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.mostrar.csb.list.field.descargar']}"
-						          styleClass="ancho_100">
+						          styleClass="ancho-100">
 							<center>
 								<p:commandButton icon="ui-icon-arrowthickstop-1-s"
 								                 actionListener="#{generarRemesaExtraBean.descargar}"
@@ -228,7 +228,7 @@
 						</p:column>
 					</p:dataTable>
 					<div style="float: left;"
-					     class="separartor_10">
+					     class="separartor-10">
 						<p:commandButton value="${msg['es.gossan.menu.general.process']}"
 						                 action="/user/general/procesos-sistema?faces-redirect=true"
 						                 rendered="#{sec:areAnyGranted('PROCESOS_SISTEMA')}"/>

@@ -19,8 +19,8 @@
             
             <h:form>
                
-                <h:panelGrid columns="2" rendered="#{not empty altaServiciosMKBean.rootServ}" rowClasses="vAlignTop" styleClass="tabla_100"> 
-                    <h:panelGrid columns="1"  styleClass="table_style_no_border"> 
+                <h:panelGrid columns="2" rendered="#{not empty altaServiciosMKBean.rootServ}" rowClasses="vertical-align-top" styleClass="tabla-100"> 
+                    <h:panelGrid columns="1"  styleClass="table-style-no-border"> 
                         <h:outputText value="${msg['es.gossan.gosbilling.servicios.title.conceptos']}" style="font-weight: bold" />
                         <p:tree id="docTree" value="#{altaServiciosMKBean.rootServ}" var="item" >    
                             <p:treeNode expandedIcon="ui-icon-folder-open"  
@@ -38,7 +38,7 @@
                 <h:panelGroup layout="block" style="width: 100%" rendered="#{empty altaServiciosMKBean.rootServ}"> 
                     <gos:componenteAltaServicios bean="#{altaServiciosMKBean}" />
                 </h:panelGroup>
-                <h:panelGroup layout="block" styleClass="separartor_10 separartor_bajo_10">
+                <h:panelGroup layout="block" styleClass="separartor-10 separartor-bajo-10">
                     <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" actionListener="#{altaServiciosMKBean.save}"
                         action="#{altaServiciosMKBean.redireccion}" icon="ui-icon-check" update=":messages, :growl" />
                 </h:panelGroup>

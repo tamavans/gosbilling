@@ -30,11 +30,11 @@
 
                     <h:form id="doclist">
                     
-                    <p:panelGrid columns="3" columnClasses="ancho_100, " styleClass="separartor_bajo_10 tabla_100">
+                    <p:panelGrid columns="3" columnClasses="ancho-100, " styleClass="separartor-bajo-10 tabla-100">
                         <h:outputText value="${msg['es.gossan.gosbilling.gestion.documental.field.tipo']}" />
                         
-                        <h:panelGrid columns="2" columnClasses="ancho_325," styleClass="noBorder">
-                            <p:selectOneMenu value="#{gestionDocumentalBean.dto.tipo}" effect="fade" styleClass="width_300_combo_force"> 
+                        <h:panelGrid columns="2" columnClasses="ancho-325," styleClass="no-border">
+                            <p:selectOneMenu value="#{gestionDocumentalBean.dto.tipo}" effect="fade" styleClass="width-300-combo-force"> 
                                 <p:ajax update=":viewGestionDocumental:doclist:list" listener="#{gestionDocumentalBean.handleFilter}" /> 
                                 <f:selectItem itemLabel="${msg['es.gossan.core.generic.messages.select.todos']}" />
                                 <f:selectItems value="#{gestionDocumentalBean.comboTipos}" var="item" itemLabel="#{item}" itemValue="#{item}" />  
@@ -53,7 +53,7 @@
                     </p:panelGrid>
                     
                     <p:dataTable id="list" value="#{gestionDocumentalBean.list}" var="item"
-                             styleClass="separartor_20"
+                             styleClass="separartor-20"
                              emptyMessage="${msg['es.gossan.core.generic.search.sinDatos']}"
                              sortMode="multiple" >
                             
@@ -174,7 +174,7 @@
                             acceptcharset="UTF-8">
                             
                         
-                        <p:panelGrid columns="2" styleClass="separartor_20" style="width: 100%">
+                        <p:panelGrid columns="2" styleClass="separartor-20" style="width: 100%">
                                 <!-- 
                                 <h:outputText value="${msg['es.gossan.gosbilling.gestion.documental.field.documento']}" styleClass="campo_obligatorio" />
                                 <p:fileUpload value="#{gestionDocumentalBean.file}" mode="simple" />
@@ -182,11 +182,11 @@
                                 <h:outputText value="${msg['es.gossan.gosbilling.gestion.documental.field.documento']}" />
                                 <h:panelGroup layout="block">
                                 
-                                    <h:panelGroup layout="block" id="info" styleClass="separartor_10">
+                                    <h:panelGroup layout="block" id="info" styleClass="separartor-10">
                                         <h:outputText value="${msg['es.gossan.gosbilling.gestion.documental.field.subir.fichero']}: " />
                                         <h:outputText value="#{gestionDocumentalBean.file.fileName}" rendered="#{not empty gestionDocumentalBean.file}" />
                                     </h:panelGroup>
-                                    <p:fileUpload id="fileRecepcion" styleClass="separartor_10" 
+                                    <p:fileUpload id="fileRecepcion" styleClass="separartor-10" 
                                         fileLimit="1"
                                          sizeLimit="52428800" 
                                          invalidSizeMessage="${msg['es.gossan.gosbilling.gestion.documental.validar.file.size']}"
@@ -201,13 +201,13 @@
                                 <p:inputTextarea value="#{gestionDocumentalBean.dto.description}" style="width: 95%;" rows="3" maxlength="500"  autoResize="false" />
                                 
                                 <h:outputText value="${msg['es.gossan.gosbilling.gestion.documental.field.tipo']}" />
-                                <p:selectOneMenu value="#{gestionDocumentalBean.dto.tipo}" effect="fade" editable="true" styleClass="width_300_combo_force">  
+                                <p:selectOneMenu value="#{gestionDocumentalBean.dto.tipo}" effect="fade" editable="true" styleClass="width-300-combo-force">  
                                     <f:selectItems value="#{gestionDocumentalBean.comboTipos}" var="item" itemLabel="#{item}" itemValue="#{item}" />  
                                 </p:selectOneMenu>  
                         </p:panelGrid>
                         
                         
-                        <h:panelGroup id="botonera" class="separartor_10" style="clear:both; display: block;">
+                        <h:panelGroup id="botonera" class="separartor-10" style="clear:both; display: block;">
                             <div style="float:left;">
                                             
                                 <p:commandButton value="#{msg['es.gossan.core.generic.button.back']}" 
@@ -255,14 +255,14 @@
                             	<p:autoUpdate />
                             </p:messages>
                             <h:panelGrid columns="1" width="100%">
-                                <p:inputText value="#{gestionDocumentalBean.correo}" maxlength="100" styleClass="ancho_100p"
+                                <p:inputText value="#{gestionDocumentalBean.correo}" maxlength="100" styleClass="ancho-100p"
                                              placeholder="${msg['es.gossan.gosbilling.gestion.documental.envio.mail.destino']}"/>
                                         
-                                <p:inputText value="#{gestionDocumentalBean.asunto}" maxlength="100" styleClass="ancho_100p"
+                                <p:inputText value="#{gestionDocumentalBean.asunto}" maxlength="100" styleClass="ancho-100p"
                                              placeholder="${msg['es.gossan.gosbilling.gestion.documental.envio.mail.asunto']}"/>
                                         
                                 <p:inputTextarea value="#{gestionDocumentalBean.body}" 
-                                                 autoResize="false"  style="height: 200px;" styleClass="ancho_100p"
+                                                 autoResize="false"  style="height: 200px;" styleClass="ancho-100p"
                                                  placeholder="${msg['es.gossan.gosbilling.gestion.documental.envio.mail.cuerpo']}"/>
                                         
                                 <h:outputText value="#{msg['es.gossan.gosbilling.gestion.documental.envio.mail.adjunto']} #{gestionDocumentalBean.selected.name}" />
@@ -300,7 +300,7 @@
                             <p:messages id="messagesCambiar" showDetail="true" globalOnly="true" severity="info, warn, error">
                             	<p:autoUpdate />
                             </p:messages>
-                            <h:panelGrid columns="2" columnClasses="ancho_150, ">
+                            <h:panelGrid columns="2" columnClasses="ancho-150, ">
                                 <h:outputText value="${msg['es.gossan.gosbilling.cambiar.abonado.cliente.popup.field.cliente']}"  styleClass="campo_obligatorio"  />
                                 <p:autoComplete value="#{cambiarAbonadoClienteBean.selected}"
                                                 completeMethod="#{cambiarAbonadoClienteBean.complete}"
@@ -311,11 +311,11 @@
                                                 itemLabel="#{item.cliente.id} #{item.cliente.txtNombre} #{item.cliente.txtApellido} #{item.cliente.txtLastApellido}"
                                                 itemValue="#{item}"
                                                 converter="es.gossan.converter.goslucen"
-                                                styleClass="width_auto_300"
+                                                styleClass="width-auto-300"
                                                 />
                             </h:panelGrid>
                             
-                            <h:panelGroup layout="block" styleClass="float_right separartor_10">
+                            <h:panelGroup layout="block" styleClass="float-right separartor-10">
                                 <p:commandButton
                                             actionListener="#{cambiarAbonadoClienteBean.realizarAccionGenerica}" 
                                             update="messagesCambiar,  :messages, :growl, :viewGestionDocumental:doclist:list"

@@ -17,7 +17,7 @@
             <h:form id="ffDescuentosTotales">
             	<h:panelGrid
             		columns="2"
-            		class="separartor_bajo_10">
+            		class="separartor-bajo-10">
             		
                     <h:outputText value="${msg['es.gossan.gosbilling.descuentos.totales.clientes.field.cliente']}:" />
                     <p:commandLink
@@ -37,7 +37,7 @@
                 
                 <h:panelGrid
                 	columns="2"
-                	class="separartor_bajo_10"
+                	class="separartor-bajo-10"
                 	rendered="#{clienteDescuentoTotalBean.abonado != null}">
                 	
                     <h:outputText value="${msg['es.gossan.gosbilling.descuentos.totales.clientes.field.abonado']}:" />
@@ -131,7 +131,7 @@
                     </p:confirmDialog>
                 </h:panelGroup>
                 
-                <h:panelGroup layout="block" styleClass="separartor_20">
+                <h:panelGroup layout="block" styleClass="separartor-20">
                     <p:panelGrid  columns="2" layout="grid">
                         <h:outputText value="${msg['es.gossan.gosbilling.descuentos.totales.clientes.field.concepto']}" />
                         
@@ -173,7 +173,7 @@
 							value="#{clienteDescuentoTotalBean.dto.fecDesde}"
 							showOn="button"
 							pattern="dd/MM/yyyy"
-							styleClass="ancho_fecha_100"
+							styleClass="ancho-fecha-100"
 							navigator="true">
 							
 							<p:ajax event="dateSelect" />
@@ -185,7 +185,7 @@
 							value="#{clienteDescuentoTotalBean.dto.fecHasta}"
 							showOn="button"
 							pattern="dd/MM/yyyy"
-							styleClass="ancho_fecha_100"
+							styleClass="ancho-fecha-100"
 							navigator="true">
 							
 							<p:ajax event="dateSelect" />
@@ -204,7 +204,7 @@
 							rendered="#{clienteDescuentoTotalBean.dto.indTipo == 1}" />
                     </p:panelGrid>
                     
-                    <h:panelGroup layout="block"  styleClass="botonera separartor_20">
+                    <h:panelGroup layout="block"  styleClass="botonera separartor-20">
                              
                         <p:commandButton value="${msg['es.gossan.core.generic.button.save']}" 
                             actionListener="#{clienteDescuentoTotalBean.guardar}"

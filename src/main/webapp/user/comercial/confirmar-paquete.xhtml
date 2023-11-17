@@ -13,10 +13,10 @@
     <!-- Contenido principal -->
     <ui:define name="wizardBody">
         <h:panelGroup layout="block" style="clear:both;height: 70px">
-            <h:panelGroup layout="block" styleClass="float_left" style="margin-left: 15px;">
+            <h:panelGroup layout="block" styleClass="float-left" style="margin-left: 15px;">
                 <h:graphicImage value="/img/maleta.png" />
             </h:panelGroup>
-            <h:panelGroup layout="block" styleClass="float_left" style="margin-left: 30px;">
+            <h:panelGroup layout="block" styleClass="float-left" style="margin-left: 30px;">
                 <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.confirmar.paquete.txt']}" />
                 <p:selectOneRadio value="#{confirmarPaqueteBean.valor}" layout="pageDirection">
                     <f:selectItem itemLabel="${msg['es.gossan.gosbilling.oferta.comercial.confirmar.paquete.txt.resp0']}" itemValue="0" />

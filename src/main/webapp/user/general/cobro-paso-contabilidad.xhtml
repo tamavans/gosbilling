@@ -18,10 +18,10 @@
         <h:form rendered="#{not cobroPasoContabilidadBean.mostrarFicheros}">
 
     
-            <p:panelGrid columns="2" styleClass="separartor_20">
+            <p:panelGrid columns="2" styleClass="separartor-20">
                 <h:outputLabel for="codPeriodo" value="${msg['es.gossan.gosbilling.cobro.paso.contabilidad.validacion.periodo']}" />
                 <p:selectOneMenu id="codPeriodo" value="#{cobroPasoContabilidadBean.codPeriodo}"
-                    styleClass="width_270_combo_force"
+                    styleClass="width-270-combo-force"
                     label="${msg['es.gossan.gosbilling.cobro.paso.contabilidad.validacion.periodo']}">
                     <f:selectItems value="#{cobroPasoContabilidadBean.periodos}" />
                 </p:selectOneMenu>
@@ -40,13 +40,13 @@
                 </div>
         </h:form>
 
-        <h:panelGroup layout="block" rendered="#{cobroPasoContabilidadBean.mostrarFicheros}" styleClass="separartor_10 separartor_bajo_10">
+        <h:panelGroup layout="block" rendered="#{cobroPasoContabilidadBean.mostrarFicheros}" styleClass="separartor-10 separartor-bajo-10">
             <h:form>
                 
-                <h:panelGroup layout="block" styleClass="separartor_20">
+                <h:panelGroup layout="block" styleClass="separartor-20">
                     <h:outputText value="${msg['es.gossan.gosbilling.cobro.paso.contabilidad.field.ficheros.hoy']}" />
 
-                    <p:dataTable var="item" value="#{cobroPasoContabilidadBean.ficheros}" styleClass="separartor_10"
+                    <p:dataTable var="item" value="#{cobroPasoContabilidadBean.ficheros}" styleClass="separartor-10"
                         paginator="true" rows="5" paginatorPosition="bottom" currentPageReportTemplate="{currentPage}/{totalPages}" 
                         paginatorTemplate="{PreviousPageLink} {PageLinks} {NextPageLink}"
                         emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"
@@ -56,7 +56,7 @@
                             <h:outputText value="#{item.label}" />
                         </p:column>
                         
-                        <p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.mostrar.csb.list.field.descargar']}" styleClass="ancho_100">
+                        <p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.mostrar.csb.list.field.descargar']}" styleClass="ancho-100">
                             <center>
                                 <p:commandButton icon="ui-icon-arrowthickstop-1-s" actionListener="#{cobroPasoContabilidadBean.descargar}" ajax="false">
                                         <f:attribute value="#{item}" name="ele"/>  
@@ -67,9 +67,9 @@
                     </p:dataTable>
                 </h:panelGroup>
                 
-                <h:panelGroup layout="block" styleClass="separartor_20">
+                <h:panelGroup layout="block" styleClass="separartor-20">
                     <h:outputText value="${msg['es.gossan.gosbilling.cobro.paso.contabilidad.field.ficheros.posteriores']}" />
-                    <p:dataTable var="item" value="#{cobroPasoContabilidadBean.ficherosViejos}" styleClass="separartor_10"
+                    <p:dataTable var="item" value="#{cobroPasoContabilidadBean.ficherosViejos}" styleClass="separartor-10"
                         paginator="true" rows="5" paginatorPosition="bottom" currentPageReportTemplate="{currentPage}/{totalPages}" 
                         paginatorTemplate="{PreviousPageLink} {PageLinks} {NextPageLink}"
                         emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"
@@ -79,7 +79,7 @@
                             <h:outputText value="#{item.label}" />
                         </p:column>
                         
-                        <p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.mostrar.csb.list.field.descargar']}" styleClass="ancho_100">
+                        <p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.mostrar.csb.list.field.descargar']}" styleClass="ancho-100">
                             <center>
                                 <p:commandButton icon="ui-icon-arrowthickstop-1-s" actionListener="#{cobroPasoContabilidadBean.descargar}" ajax="false">
                                         <f:attribute value="#{item}" name="ele"/>  
@@ -91,7 +91,7 @@
                 </h:panelGroup>
                 
                 
-                <div style="float: left;" class="separartor_10">
+                <div style="float: left;" class="separartor-10">
                     <p:commandButton actionListener="#{cobroPasoContabilidadBean.cerrar()}" value="${msg['es.gossan.core.generic.button.cerrar']}" update=":viewProcesosSistema:pasoCobroContabilidadDialog" />
                 </div>
             </h:form>

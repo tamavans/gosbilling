@@ -14,14 +14,14 @@
             <p:growl id="growl" showDetail="true" life="3000" showSummary="false" />
             
             <h:form id="cuForm" enctype="multipart/form-data" acceptcharset="UTF-8">
-           		<p:panelGrid columns="2" styleClass="separartor_20" style="width: 100%">
+           		<p:panelGrid columns="2" styleClass="separartor-20" style="width: 100%">
            			<h:outputText value="${msg['es.gossan.gosbilling.pr.servicios.aire.tarifas.field.entrada']}" />
 					<h:panelGroup layout="block">           			            
-	                    <h:panelGroup layout="block" id="info" styleClass="separartor_10">
+	                    <h:panelGroup layout="block" id="info" styleClass="separartor-10">
 	                        <h:outputText value="${msg['es.gossan.gosbilling.gestion.documental.field.subir.fichero']}: " />
 	                        <h:outputText value="#{serviciosAireTarifasBean.file.fileName}" rendered="#{not empty serviciosAireTarifasBean.file}" />
 	                    </h:panelGroup>
-	                    <p:fileUpload id="fileRecepcion" styleClass="separartor_10" 
+	                    <p:fileUpload id="fileRecepcion" styleClass="separartor-10" 
 	                        fileLimit="1"
 	                         sizeLimit="10485760" 
 	                         invalidSizeMessage="${msg['es.gossan.gosbilling.pr.servicios.aire.tarifas.validar.file.size']}"
@@ -36,7 +36,7 @@
 						<p:inputTextarea value="#{serviciosAireTarifasBean.output}" style="width: 95%;" readonly="true" autoResize="false" />
 					</h:panelGroup>
            		</p:panelGrid>
-				<h:panelGroup id="botonera" class="separartor_10" style="clear:both; display: block;">
+				<h:panelGroup id="botonera" class="separartor-10" style="clear:both; display: block;">
 					<div style="float:left;">
 					    <p:commandButton value="#{msg['es.gossan.core.generic.button.back']}" 
 			                action="#{serviciosAireTarifasBean.volver}"

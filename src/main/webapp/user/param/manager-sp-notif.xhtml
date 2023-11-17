@@ -34,7 +34,7 @@
 						<p:selectOneMenu id="spNotifEstado"
 						                 value="#{managerNotificacionesSP.dto.estado.id}"
 						                 label="${msg['es.gossan.gosbilling.sp.notif.field.state']}"
-						                 styleClass="width_270_combo_force">
+						                 styleClass="width-270-combo-force">
 							<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"/>
 							<f:selectItems value="#{managerNotificacionesSP.spEstados}"/>
 						</p:selectOneMenu>
@@ -43,7 +43,7 @@
 						<p:selectOneMenu id="spNotifTipo"
 						                 value="#{managerNotificacionesSP.dto.tipo.id}"
 						                 label="${msg['es.gossan.gosbilling.sp.notif.field.type']}"
-						                 styleClass="width_270_combo_force">
+						                 styleClass="width-270-combo-force">
 							<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"/>
 							<f:selectItems value="#{managerNotificacionesSP.spTipos}"/>
 						</p:selectOneMenu>
@@ -52,7 +52,7 @@
 						<p:selectOneMenu id="spNotifTrab"
 						                 value="#{managerNotificacionesSP.dto.trabajo.id}"
 						                 label="${msg['es.gossan.gosbilling.sp.notif.field.jobs']}"
-						                 styleClass="width_270_combo_force">
+						                 styleClass="width-270-combo-force">
 							<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"/>
 							<f:selectItems value="#{managerNotificacionesSP.spTrabajos}"/>
 						</p:selectOneMenu>
@@ -73,7 +73,7 @@
 						<p:selectOneMenu id="spNotifInf"
 						                 value="#{managerNotificacionesSP.dto.informe.fichero}"
 						                 label="${msg['es.gossan.gosbilling.sp.notif.field.report']}"
-						                 styleClass="width_270_combo_force">
+						                 styleClass="width-270-combo-force">
 							<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"/>
 							<f:selectItems value="#{managerNotificacionesSP.spInformes}"/>
 						</p:selectOneMenu>
@@ -111,7 +111,7 @@
 			</div>
 		</div>
 		<div style="float: left; width:100%;"
-		     class="separartor_10">
+		     class="separartor-10">
 			<h:form id="formList">
 				<p:confirmDialog id="confirmDialog"
 				                 message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"

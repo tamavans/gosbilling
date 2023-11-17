@@ -156,7 +156,7 @@
 			</p:overlayPanel>
 			<p:fieldset legend="#{cc.attrs.bean.id}"
 			            toggleable="false">
-				<div class="float_left">
+				<div class="float-left">
 					<h:panelGroup layout="block"
 					              rendered="#{ empty cc.attrs.actionListener or empty cc.attrs.action}">
 						<p:graphicImage value="#{cc.attrs.imgCliente}"
@@ -180,7 +180,7 @@
 						                hideEvent="mousedown"
 						                styleClass="ui-helper-clearfix"
 						                rendered="#{cc.attrs.showActions and not empty cc.attrs.bean.facturas}">
-							<p:panelMenu styleClass="pmenucliente">
+							<p:panelMenu styleClass="p-menu-cliente">
 								<p:submenu label="${msg['es.gossan.gosbilling.cc.clientes.utlimas.facturas']}">
 									<c:forEach var="item"
 									           items="#{cc.attrs.bean.facturas}">
@@ -193,7 +193,7 @@
 						</p:overlayPanel>
 					</h:panelGroup>
 				</div>
-				<div class="float_left separador_izq_10">
+				<div class="float-left separador-izq-10">
 					<h:panelGrid style="max-width:530px;">
 						<p:row>
 							<p:column colspan="2">
@@ -498,8 +498,8 @@
 						</p:row>
 					</h:panelGrid>
 				</div>
-				<div class="float_right">
-					<h:panelGroup styleClass="float_right separador_izq_10"
+				<div class="float-right">
+					<h:panelGroup styleClass="float-right separador-izq-10"
 					              rendered="#{cc.attrs.showActions}">
 						<p:commandButton  id="menuOperacionesCliente"
 						                  value="${msg['es.gossan.gosbilling.cc.vi.ordenes.command.opciones']}"
@@ -964,7 +964,7 @@
 							<p:menuButton model="#{cc.attrs.menucliente}"
 							              value="${msg['es.gossan.gosbilling.cc.vi.ordenes.command.opciones.impresion']}"
 							              style="float: right; margin-left: 10px"
-							              menuStyleClass="pmenuFullWidthItem"/>
+							              menuStyleClass="p-menu-full-width-item"/>
 						</f:subview>
 					</h:panelGroup>
 				</div>

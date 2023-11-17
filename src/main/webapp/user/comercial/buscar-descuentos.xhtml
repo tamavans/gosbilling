@@ -18,14 +18,14 @@
             <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.buscar.cuadrantes.info']}" />
         </p>
         
-        <p:panelGrid columns="2" columnClasses="ancho_150, " styleClass="tabla_100">
+        <p:panelGrid columns="2" columnClasses="ancho-150, " styleClass="tabla-100">
             <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.buscar.cuadrantes.filter.name']}" />
-            <h:panelGrid columns="1" styleClass="noBorder">
+            <h:panelGrid columns="1" styleClass="no-border">
                 <p:inputText value="#{buscadorCuadrantesBean.filtro.name}" />
             </h:panelGrid>
         </p:panelGrid>
         
-        <h:panelGroup id="botonera" class="separartor_10 separartor_bajo_10" layout="block" style="height: 40px;">
+        <h:panelGroup id="botonera" class="separartor-10 separartor-bajo-10" layout="block" style="height: 40px;">
             <div style="float: left;">
                 <p:commandButton value="#{msg['es.gossan.core.generic.search.command']}" 
                     actionListener="#{buscadorCuadrantesBean.buscar}"
@@ -44,7 +44,7 @@
             </div>
         </h:panelGroup>
         
-        <h:panelGroup id="panellist" class="separartor_10" layout="block">
+        <h:panelGroup id="panellist" class="separartor-10" layout="block">
             
             <p:dataTable id="list" var="item" value="#{buscadorCuadrantesBean.list}" 
                     emptyMessage="${msg['es.gossan.core.generic.search.noResult']}"
@@ -115,8 +115,8 @@
                             <h:outputText value="#{buscadorCuadrantesBean.message}" />
                           </p>
                           <hr />
-                          <div class="float_left" style="clear: both; width: 100%;">
-                                <div class="float_right" >
+                          <div class="float-left" style="clear: both; width: 100%;">
+                                <div class="float-right" >
                                     <p:commandButton action="#{ofertaComercialWorkFlow.siguiente}" 
                                                      ajax="true"
                                                      immediate="true"

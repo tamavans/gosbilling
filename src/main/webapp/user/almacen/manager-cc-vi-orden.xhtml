@@ -17,7 +17,7 @@
                 <p:accordionPanel activeIndex="#{managerIVOrdenesCC.activeIndex}" id="accordion" multiple="true">
                     <p:tab title="#{msg['es.gossan.core.generic.search.filter.title']}">
 
-                        <h:panelGrid id="panelSearch" columns="2" columnClasses="ancho_150, ">
+                        <h:panelGrid id="panelSearch" columns="2" columnClasses="ancho-150, ">
                             <h:outputLabel for="ccVIOrden" value="#{msg['es.gossan.gosbilling.cc.vi.ordenes.field.desc']}:" />
                             <h:panelGrid columns="1">
                                 <p:inputText id="ccVIOrden" value="#{managerIVOrdenesCC.criteria.name}" maxlength="200" />
@@ -25,7 +25,7 @@
 
                             <h:outputLabel value="#{msg['es.gossan.gosbilling.cc.vi.ordenes.field.estado']}:" />
                             <h:panelGrid columns="1">
-                                <p:selectOneMenu value="#{managerIVOrdenesCC.criteria.estado.id}" styleClass="width_combo_force">
+                                <p:selectOneMenu value="#{managerIVOrdenesCC.criteria.estado.id}" styleClass="width-combo-force">
                                     <f:selectItem itemLabel="#{msg['es.gossan.core.generic.select.one']}" />
                                     <f:selectItems value="#{managerIVOrdenesCC.spEstados}" var="item" itemLabel="#{item.label}"
                                         itemValue="#{item.value}" />
@@ -35,7 +35,7 @@
                             
                             <h:outputLabel value="#{msg['es.gossan.gosbilling.cc.vi.ordenes.field.articulo']}:" />
                             <h:panelGrid columns="1">
-                                <p:selectOneMenu value="#{managerIVOrdenesCC.criteria.articulo}" styleClass="width_400_combo_force">
+                                <p:selectOneMenu value="#{managerIVOrdenesCC.criteria.articulo}" styleClass="width-400-combo-force">
                                     <f:selectItem itemLabel="#{msg['es.gossan.core.generic.select.one']}" />
                                     <f:selectItems value="#{managerIVOrdenesCC.articulos}" />
                                 </p:selectOneMenu>
@@ -49,28 +49,28 @@
                                     <p:ajax update="filterProvAlmOrigDest" listener="#{managerIVOrdenesCC.handleTipoBusqueda}" />
                                 </p:selectBooleanButton>
 
-                                <p:selectOneMenu value="#{managerIVOrdenesCC.criteria.codOrigen}" styleClass="width_270_combo_force"
+                                <p:selectOneMenu value="#{managerIVOrdenesCC.criteria.codOrigen}" styleClass="width-270-combo-force"
                                     rendered="#{managerIVOrdenesCC.filtroOrigen != 1 and managerIVOrdenesCC.provalm}">
                                     <f:selectItem itemLabel="#{msg['es.gossan.core.generic.select.one']}" />
                                     <f:selectItems value="#{managerIVOrdenesCC.ccIVProveedor}" var="item" itemLabel="#{item.label}"
                                         itemValue="#{item.value}" />
                                 </p:selectOneMenu>
 
-                                <p:selectOneMenu value="#{managerIVOrdenesCC.criteria.codOrigen}" styleClass="width_270_combo_force"
+                                <p:selectOneMenu value="#{managerIVOrdenesCC.criteria.codOrigen}" styleClass="width-270-combo-force"
                                     rendered="#{managerIVOrdenesCC.filtroOrigen != 1 and not managerIVOrdenesCC.provalm}">
                                     <f:selectItem itemLabel="#{msg['es.gossan.core.generic.select.one']}" />
                                     <f:selectItems value="#{managerIVOrdenesCC.ccIVAlmacen}" var="item" itemLabel="#{item.label}"
                                         itemValue="#{item.value}" />
                                 </p:selectOneMenu>
 
-                                <p:selectOneMenu value="#{managerIVOrdenesCC.criteria.codDestino}" styleClass="width_270_combo_force"
+                                <p:selectOneMenu value="#{managerIVOrdenesCC.criteria.codDestino}" styleClass="width-270-combo-force"
                                     rendered="#{managerIVOrdenesCC.filtroOrigen == 1 and managerIVOrdenesCC.provalm}">
                                     <f:selectItem itemLabel="#{msg['es.gossan.core.generic.select.one']}" />
                                     <f:selectItems value="#{managerIVOrdenesCC.ccIVProveedor}" var="item" itemLabel="#{item.label}"
                                         itemValue="#{item.value}" />
                                 </p:selectOneMenu>
 
-                                <p:selectOneMenu value="#{managerIVOrdenesCC.criteria.codDestino}" styleClass="width_270_combo_force"
+                                <p:selectOneMenu value="#{managerIVOrdenesCC.criteria.codDestino}" styleClass="width-270-combo-force"
                                     rendered="#{managerIVOrdenesCC.filtroOrigen == 1 and not managerIVOrdenesCC.provalm}">
                                     <f:selectItem itemLabel="#{msg['es.gossan.core.generic.select.one']}" />
                                     <f:selectItems value="#{managerIVOrdenesCC.ccIVAlmacen}" var="item" itemLabel="#{item.label}"
@@ -88,7 +88,7 @@
                                 <p:commandButton value="#{msg['es.gossan.core.generic.search.command']}" actionListener="#{managerIVOrdenesCC.find}"
                                     ajax="true" icon="ui-icon-check" update=":growl, accordion, panelList" type="submit" process="@form"
                                     oncomplete="jQuery('h3[aria-expanded=false]').click();" />
-                                <p:ajaxStatus style="width:16px;height:16px;" id="ajaxStatusPanel" styleClass="float_right">
+                                <p:ajaxStatus style="width:16px;height:16px;" id="ajaxStatusPanel" styleClass="float-right">
                                     <f:facet name="start">
                                         <h:graphicImage value="/img/ajax-loader.gif" />
                                     </f:facet>

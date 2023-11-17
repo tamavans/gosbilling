@@ -15,18 +15,18 @@
             <p:messages id="messagesACM" showDetail="true" globalOnly="true" severity="info, warn, error">
             	<p:autoUpdate />
             </p:messages>
-            <p:panelGrid columns="2" styleClass="tabla_100">
+            <p:panelGrid columns="2" styleClass="tabla-100">
                 <h:outputText value="${msg['es.gossan.gosbilling.abonado.consumo.minimo.campos.fdesde']}:" />
                 <p:calendar locale="#{localeManager.language}" 
                                 value="#{cmAbonadoBean.dto.fecDesde}" 
                                 showOn="button" pattern="dd/MM/yyyy"  
-                                styleClass="ancho_fecha_100" navigator="true"/>
+                                styleClass="ancho-fecha-100" navigator="true"/>
                                 
                 <h:outputText value="${msg['es.gossan.gosbilling.abonado.consumo.minimo.campos.fhasta']}:" />
                 <p:calendar locale="#{localeManager.language}" 
                                 value="#{cmAbonadoBean.dto.fecHasta}" 
                                 showOn="button" pattern="dd/MM/yyyy"  
-                                styleClass="ancho_fecha_100" navigator="true"/>
+                                styleClass="ancho-fecha-100" navigator="true"/>
                     
                 <h:outputText value="${msg['es.gossan.gosbilling.abonado.consumo.minimo.campos.importe']}:" />
                 <h:panelGroup layout="block">
@@ -38,7 +38,7 @@
                 
             </p:panelGrid>
             
-            <h:panelGroup layout="block" rendered="#{not empty cmAbonadoBean.list}" styleClass="separartor_10">
+            <h:panelGroup layout="block" rendered="#{not empty cmAbonadoBean.list}" styleClass="separartor-10">
                 <h:panelGrid columns="2">
                     <span class="ui-icon-info ui-icon" style="display: inline-block; vertical-align: sub;"></span>
                     <h:outputText id="histOver" value="${msg['es.gossan.gosbilling.abonado.consumo.minimo.campos.consulta.historico']}" />
@@ -71,14 +71,14 @@
             
             <p:commandButton value="#{msg['es.gossan.core.generic.button.cerrar']}" 
                             actionListener="#{cmAbonadoBean.cerrarAlta}" 
-                            styleClass="separartor_10 separartor_bajo_10"
+                            styleClass="separartor-10 separartor-bajo-10"
                             icon="ui-icon-close" 
                             update=":popupAbonadoCM"
                             onsuccess="PF('popupAbonadoCMWV').hide()" />
                             
             <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" 
                             actionListener="#{cmAbonadoBean.guardar}" 
-                            styleClass="separartor_10 separartor_bajo_10"
+                            styleClass="separartor-10 separartor-bajo-10"
                             icon="ui-icon-check"
                             update="messagesACM, :popupAbonadoCM, :formCU:tabAbonado:consumoMinAb" 
                             process="@form" />
@@ -140,7 +140,7 @@
             
             <p:commandButton value="#{msg['es.gossan.core.generic.button.cerrar']}" 
                             actionListener="#{cmAbonadoBean.cerrarHistorico}" 
-                            styleClass="separartor_10 separartor_bajo_10"
+                            styleClass="separartor-10 separartor-bajo-10"
                             icon="ui-icon-close" 
                             update=":formCU:tabAbonado:consumoMinAb"
                             onsuccess="PF('popupHistAbonadoCMWV').hide()" />

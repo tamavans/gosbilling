@@ -78,11 +78,11 @@
                 <h:outputText value="${msg['es.gossan.gosbilling.modelo340.importar']}" />
                 <h:panelGroup layout="block">
                                 
-                    <h:panelGroup layout="block" id="info" styleClass="separartor_10">
+                    <h:panelGroup layout="block" id="info" styleClass="separartor-10">
                         <h:outputText value="${msg['es.gossan.gosbilling.gestion.documental.field.subir.fichero']}: " />
                         <h:outputText value="#{modelo340.importFile.fileName}" rendered="#{not empty modelo340.importFile}" />
                     </h:panelGroup>
-                    <p:fileUpload id="fileRecepcion" styleClass="separartor_10" 
+                    <p:fileUpload id="fileRecepcion" styleClass="separartor-10" 
                                          sizeLimit="10485760" 
                                          invalidSizeMessage="${msg['es.gossan.gosbilling.gestion.documental.validar.file.size']}"
                                         update="info"

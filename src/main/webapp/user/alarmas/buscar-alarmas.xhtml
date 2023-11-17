@@ -54,7 +54,7 @@
                                     showActions="false" />
                     </h:form>
                 </h:panelGroup>
-                <h:panelGroup layout="block" style="width: 100%; clear: both;" styleClass="separartor_10">
+                <h:panelGroup layout="block" style="width: 100%; clear: both;" styleClass="separartor-10">
                     
                     <h:form id="form">
                         
@@ -70,7 +70,7 @@
                                      paginator="true" rows="25" paginatorPosition="bottom" currentPageReportTemplate="{currentPage}/{totalPages}" 
                                      paginatorTemplate="{PreviousPageLink} {PageLinks} {NextPageLink}"
                                      paginatorAlwaysVisible="false"
-                                     selection="#{buscarAlarmasBean.selected}" selectionMode="single" styleClass="separartor_10" 
+                                     selection="#{buscarAlarmasBean.selected}" selectionMode="single" styleClass="separartor-10" 
                                      emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}">
                             
 							<p:ajax event="contextMenu"
@@ -118,11 +118,11 @@
                 
                 <p:commandButton value="${msg['es.gossan.core.generic.button.back']}" 
                             action="#{buscarAlarmasBean.volver}" 
-                            icon="ui-icon-arrow-1-w" styleClass="separartor_10" />
+                            icon="ui-icon-arrow-1-w" styleClass="separartor-10" />
                             
                 <p:commandButton value="${msg['es.gossan.core.generic.button.crear']}" 
                             action="#{buscarAlarmasBean.crearAlarma}" 
-                            icon="ui-icon-plusthick" styleClass="separartor_10" />
+                            icon="ui-icon-plusthick" styleClass="separartor-10" />
             </div>
         </f:subview>
     </ui:define>

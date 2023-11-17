@@ -15,14 +15,14 @@
             <h2><h:outputText value="${msg['es.gossan.gosbilling.pda.sp.seguimiento.title']}" /></h2>
 
             
-            <h:panelGroup layout="block" styleClass="separartor_20" style="width: 100%;display: block;" rendered="#{not empty seguimientoBean.tecnico}">
+            <h:panelGroup layout="block" styleClass="separartor-20" style="width: 100%;display: block;" rendered="#{not empty seguimientoBean.tecnico}">
                 <h:form >
-                    <h:panelGrid columns="4" columnClasses="ancho_100,  ancho_570,  ancho_100, ">
+                    <h:panelGrid columns="4" columnClasses="ancho-100,  ancho-570,  ancho-100, ">
                         <h:outputText value="${msg['es.gossan.gosbilling.pda.sp.seguimiento.tecnico']}" />
                         <h:outputText value="#{seguimientoBean.tecnico.name}" styleClass="resaltar" />
                         
                         <h:outputText value="${msg['es.gossan.gosbilling.pda.sp.seguimiento.fechas']}" rendered="#{not empty seguimientoBean.listadoFechas}"/>
-                        <p:selectOneMenu id="console" value="#{seguimientoBean.fecha}" styleClass="width_combo_force"
+                        <p:selectOneMenu id="console" value="#{seguimientoBean.fecha}" styleClass="width-combo-force"
                                             rendered="#{not empty seguimientoBean.listadoFechas}">
                             <f:selectItems value="#{seguimientoBean.listadoFechas}" />
                             <p:ajax update=":seguimientoView:mapaTecnico" listener="#{seguimientoBean.handleDates}"
@@ -34,7 +34,7 @@
                 
                 
             
-            <h:panelGroup id="mapaTecnico" layout="block" styleClass="separartor_10">
+            <h:panelGroup id="mapaTecnico" layout="block" styleClass="separartor-10">
                     <h:form>
                         <h:panelGroup layout="block" rendered="#{seguimientoBean.pintarMapa}" style="border: 2px solid black;">
                             <p:gmap id="gmap" center="#{seguimientoBean.center}" type="HYBRID"

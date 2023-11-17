@@ -59,7 +59,7 @@
                         <p:dataTable id="datatableAbonado" var="item" value="#{viewFacturasClienteBean.list}"
                             widgetVar="dtaResultFacturas"
                             rowIndexVar="rindex"
-                            styleClass="separartor_10" selection="#{viewFacturasClienteBean.selected}"
+                            styleClass="separartor-10" selection="#{viewFacturasClienteBean.selected}"
                             paginator="true" rows="10" paginatorPosition="bottom" currentPageReportTemplate="{currentPage}/{totalPages}" 
                             paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
                             emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}" paginatorAlwaysVisible="true"
@@ -236,17 +236,17 @@
                         <h:panelGrid columns="10" style="margin-left: -5px">
                         <p:commandButton value="${msg['es.gossan.core.generic.button.back']}" 
                             action="#{viewFacturasClienteBean.volver}" 
-                            icon="ui-icon-arrow-1-w" styleClass="separartor_10" />
+                            icon="ui-icon-arrow-1-w" styleClass="separartor-10" />
                             
                         <p:commandButton value="${msg['es.gossan.gosbilling.bi.factura.cliente.acciones.gestion.cobro']}" 
                             action="#{viewFacturasClienteBean.redireccionCobros}" 
                             rendered="#{sec:areAnyGranted('CONSULTA_GESTION_COBROS')}"
-                            icon="ui-icon-suitcase" styleClass="separartor_10" />
+                            icon="ui-icon-suitcase" styleClass="separartor-10" />
                             
                         <p:commandButton value="${msg['es.gossan.gosbilling.bi.factura.cliente.acciones.factura.inmedita']}" 
                             action="#{viewFacturasClienteBean.redireccionFacturaInmediata}" 
                             rendered="#{sec:areAnyGranted('ALTA_FACTURA_INMEDIATA')  and (not viewFacturasClienteBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO')  or sec:areAllGranted('COBRO_EN_BLOQUEO') ) }"
-                            icon="ui-icon-note" styleClass="separartor_10" />
+                            icon="ui-icon-note" styleClass="separartor-10" />
                             
                         <p:commandButton value="${msg['es.gossan.gosbilling.bi.factura.cliente.acciones.simular.factura.ciclica']}"
                             actionListener="#{viewFacturasClienteBean.generarFacturaSimulada}" 
@@ -254,7 +254,7 @@
                             rendered="#{sec:areAnyGranted('FACTURA_SIMULADA, EDITAR_FACTURA') 
                                             and (not viewFacturasClienteBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') )
                                             and (empty viewFacturasClienteBean.periodos or viewFacturasClienteBean.periodos.size() == 1)}"
-                            icon="ui-icon-suitcase" styleClass="separartor_10" 
+                            icon="ui-icon-suitcase" styleClass="separartor-10" 
                             update=":messages, :growl, @form" />
                             
                         <p:commandButton value="${msg['es.gossan.gosbilling.bi.factura.cliente.acciones.simular.factura.ciclica']}"
@@ -262,7 +262,7 @@
                             rendered="#{sec:areAnyGranted('FACTURA_SIMULADA, EDITAR_FACTURA') 
                                             and (not viewFacturasClienteBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') )
                                             and (not empty viewFacturasClienteBean.periodos and viewFacturasClienteBean.periodos.size() > 1)}"
-                            icon="ui-icon-suitcase" styleClass="separartor_10" 
+                            icon="ui-icon-suitcase" styleClass="separartor-10" 
                             update=":messages, :growl" />
                             
                         <p:commandButton value="${msg['es.gossan.gosbilling.bi.factura.cliente.acciones.factura.ciclica']}"
@@ -270,7 +270,7 @@
 							disabled="#{empty viewFacturasClienteBean.periodos}"
                             rendered="#{sec:areAllGranted('FACTURA_REAL, EDITAR_FACTURA') 
                                             and (not viewFacturasClienteBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') )}"
-                            icon="ui-icon-suitcase" styleClass="separartor_10" 
+                            icon="ui-icon-suitcase" styleClass="separartor-10" 
                             update=":messages, :growl" />
                         
                         <p:ajaxStatus style="width:16px;height:16px; margin-right: 15px; margin-top: -10px">
@@ -322,9 +322,9 @@
                                 <h:outputText value="${msg['es.gossan.gosbilling.buscar.facturas.dialog.mail']}" />
                                 <p:inputText id="mailCliente" value="#{viewFacturasClienteBean.email}"
                                         label="${msg['es.gossan.gosbilling.buscar.facturas.dialog.mail']}" 
-                                        styleClass="ancho_250" validator="es.gossan.validator.email" />
+                                        styleClass="ancho-250" validator="es.gossan.validator.email" />
                         </p:panelGrid>
-                        <h:panelGroup layout="block" styleClass="float_right">
+                        <h:panelGroup layout="block" styleClass="float-right">
                             <p:commandButton value="${msg['es.gossan.core.generic.button.send']}" 
                                             actionListener="#{viewFacturasClienteBean.enviarPorMail}" 
                                             update=":messages, :growl"
@@ -351,7 +351,7 @@
                             rendered="#{viewFacturasClienteBean.mostrarAvisoCobros}">
                     <h:form>
                         <h:outputText value="${msg['es.gossan.gosbilling.buscar.facturas.dialog.aviso.abono.cobros.title']}" />
-                        <h:panelGroup styleClass="float_right separartor_10" layout="block">
+                        <h:panelGroup styleClass="float-right separartor-10" layout="block">
                             <p:commandButton
                                             action="#{viewFacturasClienteBean.redireccion}"
                                             actionListener="#{viewFacturasClienteBean.generarFacturaAbonado}"
@@ -376,7 +376,7 @@
                             rendered="#{viewFacturasClienteBean.mostrarAvisoCartera}">
                     <h:form>
                         <h:outputText value="${msg['es.gossan.gosbilling.buscar.facturas.dialog.aviso.abono.cartera.title']}" />
-                        <h:panelGroup styleClass="float_right separartor_10" layout="block">
+                        <h:panelGroup styleClass="float-right separartor-10" layout="block">
                             <p:commandButton
                                             action="#{viewFacturasClienteBean.redireccion}"
                                             actionListener="#{viewFacturasClienteBean.generarFacturaAbonado}"
@@ -411,10 +411,10 @@
                         <h:panelGroup layout="block">
                         
                             <center>
-                                <p:password value="#{viewFacturasClienteBean.passwdConfirmacion}" styleClass="ancho_300 separartor_10" />
+                                <p:password value="#{viewFacturasClienteBean.passwdConfirmacion}" styleClass="ancho-300 separartor-10" />
                             </center>
                         </h:panelGroup>
-                        <h:panelGroup styleClass="float_right separartor_10" layout="block">
+                        <h:panelGroup styleClass="float-right separartor-10" layout="block">
                             <p:commandButton
                                             action="#{viewFacturasClienteBean.modificarEnContabilidad}"
                                             update=":growl, :messages"
@@ -444,7 +444,7 @@
                             <p:messages id="messagesCambiar" showDetail="true" globalOnly="true" severity="info, warn, error">
                             	<p:autoUpdate />
                             </p:messages>
-                            <h:panelGrid columns="2" columnClasses="ancho_150, ">
+                            <h:panelGrid columns="2" columnClasses="ancho-150, ">
                                 <h:outputText value="${msg['es.gossan.gosbilling.cambiar.abonado.cliente.popup.field.cliente']}"  styleClass="campo_obligatorio"  />
                                 <p:autoComplete value="#{cambiarClienteFacturaBean.selected}"
                                                 completeMethod="#{cambiarClienteFacturaBean.complete}"
@@ -455,11 +455,11 @@
                                                 itemLabel="#{item.cliente.id} #{item.cliente.txtNombre} #{item.cliente.txtApellido} #{item.cliente.txtLastApellido}"
                                                 itemValue="#{item}"
                                                 converter="es.gossan.converter.goslucen"
-                                                styleClass="width_auto_300"
+                                                styleClass="width-auto-300"
                                                 />
                             </h:panelGrid>
                             
-                            <h:panelGroup layout="block" styleClass="float_right separartor_10">
+                            <h:panelGroup layout="block" styleClass="float-right separartor-10">
                                 <p:commandButton
                                             actionListener="#{cambiarClienteFacturaBean.realizarAccionGenerica}" 
                                             update="messagesCambiar,  :messages, :growl, :viewFacturasClientesNodoRaiz:listFormAbono"

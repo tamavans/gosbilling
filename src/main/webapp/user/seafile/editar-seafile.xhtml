@@ -18,7 +18,7 @@
                 <h:form id="formCU" rendered="#{not empty seaFileBean.abonado and not seaFileBean.avisoMail}">
                     <!-- formulraio de alta -->
                     <p:fieldset legend="${msg['es.gossan.gosbilling.seafile.datos']}" style="margin-bottom:20px">
-                        <h:panelGrid columns="2"  columnClasses="ancho_135,">
+                        <h:panelGrid columns="2"  columnClasses="ancho-135,">
                         
                             <h:outputText value="${msg['es.gossan.gosbilling.seafile.username']}"/>
                             <h:outputText value="#{seaFileBean.dto.email}" />
@@ -30,7 +30,7 @@
                             </p:inputText>
     
                             <h:outputLabel for="storage" value="${msg['es.gossan.gosbilling.seafile.storage']}"  styleClass="campo_obligatorio" />
-                            <p:selectOneMenu id="storage" value="#{seaFileBean.dto.storage}" styleClass="width_combo_force">
+                            <p:selectOneMenu id="storage" value="#{seaFileBean.dto.storage}" styleClass="width-combo-force">
                                 <f:selectItems value="#{seaFileBean.servicios}"/>  
                             </p:selectOneMenu>
     

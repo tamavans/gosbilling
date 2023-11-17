@@ -18,16 +18,16 @@
         </p>
         
         
-        <p:panelGrid columns="2" columnClasses="ancho_150, " styleClass="tabla_100">
+        <p:panelGrid columns="2" columnClasses="ancho-150, " styleClass="tabla-100">
             <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso4.buscar.field.nombre']}" />
-            <h:panelGrid columns="1" styleClass="noBorder tabla_100">
-                <p:inputText value="#{buscadorServicioBean.filtro.name}" class="inputTextName" />
+            <h:panelGrid columns="1" styleClass="no-border tabla-100">
+                <p:inputText value="#{buscadorServicioBean.filtro.name}" class="input-text-name" />
             </h:panelGrid>
 
             <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso4.buscar.field.producto']}" />
-            <h:panelGrid columns="1" styleClass="noBorder">
+            <h:panelGrid columns="1" styleClass="no-border">
                 <p:selectOneMenu value="#{buscadorServicioBean.filtro.producto.id}" 
-                                styleClass="width_combo_force"
+                                styleClass="width-combo-force"
                                 label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso4.buscar.field.producto']}">
                     <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue=""/>  
                     <f:selectItems value="#{buscadorServicioBean.productos}" />  
@@ -35,39 +35,39 @@
             </h:panelGrid>
             
             <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso4.buscar.field.fecDesde']}" />
-            <h:panelGrid columns="3" styleClass="noBorder">
+            <h:panelGrid columns="3" styleClass="no-border">
                 <p:calendar locale="#{localeManager.language}" value="#{buscadorServicioBean.filtro.fecDesdeIni}" 
-                            showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100"
+                            showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100"
                             label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso4.buscar.field.fecDesde']}" navigator="true"/>
                 <h:outputText value="${msg['es.gossan.gosbilling.search.clientes.y']}" />
                 <p:calendar locale="#{localeManager.language}" value="#{buscadorServicioBean.filtro.fecDesdeFin}" 
-                            showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100"
+                            showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100"
                             label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso4.buscar.field.fecDesde']}" navigator="true"/>
             </h:panelGrid>
              
             <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso4.buscar.field.fecHasta']}" />
-            <h:panelGrid columns="3" styleClass="noBorder">
+            <h:panelGrid columns="3" styleClass="no-border">
                 <p:calendar locale="#{localeManager.language}" value="#{buscadorServicioBean.filtro.fecHastaIni}" 
-                            showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100"
+                            showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100"
                             label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso4.buscar.field.fecHasta']}" navigator="true"/>
                 <h:outputText value="${msg['es.gossan.gosbilling.search.clientes.y']}" />
                 <p:calendar locale="#{localeManager.language}" value="#{buscadorServicioBean.filtro.fecHastaFin}" 
-                            showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100"
+                            showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100"
                             label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso4.buscar.field.fecHasta']}" navigator="true"/>
             </h:panelGrid>
             
         </p:panelGrid>
 
-        <h:panelGrid columns="2" styleClass="tabla_100">
+        <h:panelGrid columns="2" styleClass="tabla-100">
             <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso4.buscar.field.filtro.ctacontable']}" />
-            <h:panelGrid columns="1" styleClass="noBorder">
+            <h:panelGrid columns="1" styleClass="no-border">
                 <p:selectBooleanButton value="#{buscadorServicioBean.filtro.filtrarCtaContable}" 
                             onLabel="${msg['es.gossan.core.generic.si']}" offLabel="${msg['es.gossan.core.generic.no']}" 
                             onIcon="ui-icon-check" offIcon="ui-icon-close" style="width:60px" />
             </h:panelGrid>
         </h:panelGrid>
         
-        <h:panelGroup id="botonera" class="separartor_10 separartor_bajo_10" layout="block" style="height: 40px;">
+        <h:panelGroup id="botonera" class="separartor-10 separartor-bajo-10" layout="block" style="height: 40px;">
             <div style="float: left;">
                 <p:commandButton value="#{msg['es.gossan.core.generic.search.command']}" 
                     actionListener="#{buscadorServicioBean.buscar}"
@@ -86,7 +86,7 @@
             </div>
         </h:panelGroup>
         
-        <h:panelGroup id="panellist" class="separartor_10" layout="block">
+        <h:panelGroup id="panellist" class="separartor-10" layout="block">
             
             <p:dataTable id="list" var="item" value="#{buscadorServicioBean.list}" 
                     emptyMessage="${msg['es.gossan.core.generic.search.noResult']}"

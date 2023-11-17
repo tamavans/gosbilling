@@ -82,7 +82,7 @@
                 </h:form>
             </div>
             
-            <div style="clear: both;width: 100%;" class="separartor_20">
+            <div style="clear: both;width: 100%;" class="separartor-20">
              <h:form>  
                     <p:fileUpload 
                                     mode="advanced" dragDropSupport="false"
@@ -97,7 +97,7 @@
 
             <h:form id="ffprincipalStock">
 
-            <div style="clear: both;width: 100%;" class="separartor_20">
+            <div style="clear: both;width: 100%;" class="separartor-20">
                 <h:outputText value="${msg['es.gossan.gosbilling.cc.vi.stock.field.list.empty']}" rendered="#{empty managerIVStockAtribCC.list}"/>
 
 
@@ -150,9 +150,9 @@
                 </p:panelGrid>
             </div>
             
-            <div style="clear: both;float: left; width: 100%;" class="separartor_10">
-                <p:commandButton value="#{msg['es.gossan.core.generic.button.back']}" action="#{managerIVStockAtribCC.volver}" icon="ui-icon-arrow-1-w" immediate="true" styleClass="separartor_10"/>
-                <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}"  action="#{managerIVStockAtribCC.update}" styleClass="separartor_10"
+            <div style="clear: both;float: left; width: 100%;" class="separartor-10">
+                <p:commandButton value="#{msg['es.gossan.core.generic.button.back']}" action="#{managerIVStockAtribCC.volver}" icon="ui-icon-arrow-1-w" immediate="true" styleClass="separartor-10"/>
+                <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}"  action="#{managerIVStockAtribCC.update}" styleClass="separartor-10"
                                 icon="ui-icon-check" update=":growl" type="submit" process="@parent, @form"/>
             </div>
             

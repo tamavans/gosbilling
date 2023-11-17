@@ -23,7 +23,7 @@
 				</h2>
 				<h:form id="enlaceClienteAbonado">
 					<h:panelGrid columns="2"
-					             class="separartor_bajo_10"
+					             class="separartor-bajo-10"
 					             rendered="#{cargosManagerBean.cliente != null}">
 						<h:outputText value="${msg['es.gossan.core.generic.messages.entity.client']}:"/>
 						<p:commandLink action="#{cargosManagerBean.redireccionEditarCliente}"
@@ -37,7 +37,7 @@
 						</h:panelGroup>
 					</h:panelGrid>
 					<h:panelGrid columns="2"
-					             class="separartor_bajo_10"
+					             class="separartor-bajo-10"
 					             rendered="#{cargosManagerBean.abonado != null}">
 						<h:outputText value="${msg['es.gossan.core.generic.messages.entity.subscriber']}:"/>
 						<p:commandLink action="#{cargosManagerBean.redireccionEditarAbonado}"
@@ -54,7 +54,7 @@
 				<h:form id="fdeshacer">
 					<p:commandLink rendered="#{cargosManagerBean.showDeshacer}"
 					               update=":viewCargosExtras:fdeshacer,  :viewCargosExtras:cuForm"
-					               styleClass="separador_izq_15 separartor_bajo_10"
+					               styleClass="separador-izq-15 separartor-bajo-10"
 					               style="display:block"
 					               value="${msg['es.gossan.core.generic.link.deshacer']}"
 					               actionListener="#{cargosManagerBean.deshacer}"/>
@@ -80,12 +80,12 @@
 						<p:dataTable id="list"
 						             var="item"
 						             value="#{cargosManagerBean.cargos}"
-						             styleClass="separartor_bajo_10"
+						             styleClass="separartor-bajo-10"
 						             emptyMessage="${msg['es.gossan.core.generic.search.sinDatos']}">
 							<p:column headerText="${msg['es.gossan.gosbilling.cargos.extra.field.periodo']}"
 							          style="width: 300px">
 								<p:selectOneMenu value="#{item.periodo.id}"
-								                 styleClass="width_270_combo_force"
+								                 styleClass="width-270-combo-force"
 								                 rendered="#{sec:areAnyGranted('GESTIONAR_CARGOS_EXTRA') and (empty item.numFactinterno or item.numFactinterno == 0)
 								                and ( not cargosManagerBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) 
 								                }">
@@ -104,7 +104,7 @@
 								            value="#{item.fecCargos}"
 								            showOn="button"
 								            pattern="dd/MM/yyyy"
-								            styleClass="ancho_fecha_75"
+								            styleClass="ancho-fecha-75"
 								            rendered="#{sec:areAnyGranted('GESTIONAR_CARGOS_EXTRA') 
 								                        and (empty item.numFactinterno or item.numFactinterno == 0)
 								                        and ( not cargosManagerBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) 
@@ -122,7 +122,7 @@
 								             rendered="#{    sec:areAnyGranted('GESTIONAR_CARGOS_EXTRA')
 								                         and (empty item.numFactinterno or item.numFactinterno == 0)
 								                         and (not cargosManagerBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO'))}"
-								             class="table_style_no_border table-no-padding">
+								             class="table-style-no-border table-no-padding">
 									<p:row>
 										<p:column style="width: max-content">
 											<p:commandButton icon="ui-icon-search"
@@ -155,7 +155,7 @@
 										<p:column>
 											<p:inputText value="#{item.txtConcepto}"
 											             maxlength="100"
-											             class="inputTextarea-adjust-table-cell-with"/>
+											             class="input-adjust-table-cell-with"/>
 										</p:column>
 									</p:row>
 								</p:panelGrid>
@@ -174,7 +174,7 @@
 								                         and (empty item.numFactinterno or item.numFactinterno == 0) 
 								                         and (not cargosManagerBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO'))}"
 								             onkeyup="cambiarPuntosPorComa(this);"
-								             class="inputTextarea-adjust-table-cell-with texto_derecha">
+								             class="input-adjust-table-cell-with texto_derecha">
 									<f:converter converterId="es.gossan.converter.dos.decimales"/>
 									<f:validateDoubleRange minimum="0"
 									                       maximum="9999999999"/>
@@ -201,7 +201,7 @@
 								                         and (empty item.numFactinterno or item.numFactinterno == 0)
 								                         and (not cargosManagerBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO'))}"
 								             onkeyup="cambiarPuntosPorComa(this);"
-								             class="inputTextarea-adjust-table-cell-with texto_derecha">
+								             class="input-adjust-table-cell-with texto_derecha">
 									<f:converter converterId="es.gossan.converter.dos.decimales"/>
 									<f:validateDoubleRange minimum="0"
 									                       maximum="9999999999"/>
@@ -238,7 +238,7 @@
 							</p:column>
 						</p:dataTable>
 						<h:panelGroup id="botonera"
-						              class="separartor_10"
+						              class="separartor-10"
 						              style="clear:both; display: block;">
 							<div style="float:left;">
 								<p:commandButton value="#{msg['es.gossan.core.generic.button.back']}"

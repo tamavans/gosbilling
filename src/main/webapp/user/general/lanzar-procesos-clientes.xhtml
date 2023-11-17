@@ -22,7 +22,7 @@
             				   value="${msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.ciclo']}" />
                 <p:selectOneMenu id="codCiclo" 
                 				 value="#{lanzadorFacturaClienteBean.codCiclo}"
-                    			 styleClass="width_270_combo_force"
+                    			 styleClass="width-270-combo-force"
                     			 label="${msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.ciclo']}">
                     <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"
 								  itemValue=""/>
@@ -38,7 +38,7 @@
                 			   value="${msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.periodo']}" />
                 <p:selectOneMenu id="codPeriodo" 
                 				 value="#{lanzadorFacturaClienteBean.codPeriodo}"
-                    			 styleClass="width_270_combo_force"
+                    			 styleClass="width-270-combo-force"
                     			 label="${msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.periodo']}"
                     			 disabled="#{empty lanzadorFacturaClienteBean.periodos}">
                     <f:selectItems value="#{lanzadorFacturaClienteBean.periodos}" 
@@ -50,13 +50,13 @@
                 <h:outputLabel for="fechaFactura" value="${msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.fechaFactura']}" />
                 <p:calendar id="fechaFactura"  locale="#{localeManager.language}" 
                             value="#{lanzadorFacturaClienteBean.fecha}" 
-                            showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100"
+                            showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100"
                             label="${msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.fechaFactura']}" navigator="true"/>
                         
                 
                 <h:outputLabel for="codFormaPago" value="${msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.forma.pago']}" />
                 <p:selectOneMenu id="codFormaPago" value="#{lanzadorFacturaClienteBean.codFormaPago}"
-                    styleClass="width_270_combo_force"
+                    styleClass="width-270-combo-force"
                     label="${msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.forma.pago']}">
                     <!-- 
                     <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
@@ -69,7 +69,7 @@
                 <p:selectOneMenu
                 	id="numSerie"
                 	value="#{lanzadorFacturaClienteBean.codNumSerie}"
-                    styleClass="width_270_combo_force"
+                    styleClass="width-270-combo-force"
                     label="${msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.num.serie']}">
                     
                     <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
@@ -83,7 +83,7 @@
                 <p:selectOneMenu
                 	id="clienteFacturaGsParam"
                 	value="#{lanzadorFacturaClienteBean.codClienteFacturaGsParam}"
-                    styleClass="width_270_combo_force"
+                    styleClass="width-270-combo-force"
                     label="${msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.cliente.factura.gs.param']}"
                     rendered="#{not empty lanzadorFacturaClienteBean.clientesFacturasGsParam}" >
                     
@@ -136,11 +136,11 @@
         
         <h:panelGroup id="lanzarProcesosView" layout="block">
             <h:form id="procesando" >
-                <h:panelGrid columns="2" columnClasses="noBorder separartor_20" rendered="#{lanzadorFacturaClienteBean.estado == 1}">
+                <h:panelGrid columns="2" columnClasses="no-border separartor-20" rendered="#{lanzadorFacturaClienteBean.estado == 1}">
                     <h:outputText id="txt_count" value="#{msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.facturas.procesadas']}: #{lanzadorFacturaClienteBean.numFacturasProcesadas}" />
                     <h:graphicImage value="/img/ajax-loader.gif" />
                 </h:panelGrid>
-                <h:panelGrid columns="2" columnClasses="noBorder separartor_20" rendered="#{lanzadorFacturaClienteBean.estado == 2}">
+                <h:panelGrid columns="2" columnClasses="no-border separartor-20" rendered="#{lanzadorFacturaClienteBean.estado == 2}">
                     <h:outputText  value="#{msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.facturas.procesadas']}: #{lanzadorFacturaClienteBean.numFacturasProcesadas}" />
                     <h:graphicImage value="/img/ajax-loader.gif" />
                 </h:panelGrid>
@@ -152,7 +152,7 @@
                    PF('vlanzarProcesosClientesDialog').initPosition();
                    PF('vlanzarProcesosClientesDialog').show();
                 </script>
-                <h:panelGrid columns="1" columnClasses="noBorder separartor_20">
+                <h:panelGrid columns="1" columnClasses="no-border separartor-20">
                     <h:outputText value="${msg['es.gossan.core.generic.messages.operacion.success']}" rendered="#{lanzadorFacturaClienteBean.error == 0}"/>
                     <h:outputText value="${msg['es.gossan.core.generic.messages.operacion.fail']}" rendered="#{lanzadorFacturaClienteBean.error != 0}" />
                     <h:outputText value="#{msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.fin.facturas.procesadas']}: #{lanzadorFacturaClienteBean.numFacturasProcesadas}" />

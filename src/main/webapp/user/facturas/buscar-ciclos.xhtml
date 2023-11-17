@@ -17,19 +17,19 @@
             <h:form id="filterform" >
                     <p:accordionPanel multiple="true">
                         <p:tab title="${msg['es.gossan.gosbilling.buscar.ciclos.filtros']}">
-                            <h:panelGrid columns="2" cellpadding="5" width="100%" columnClasses="ancho_150, ">
+                            <h:panelGrid columns="2" cellpadding="5" width="100%" columnClasses="ancho-150, ">
                                 <p:outputLabel for="nombre" value="${msg['es.gossan.gosbilling.buscar.ciclos.filter.nombre']}" />
                                 <p:inputText id="nombre" value="#{buscarCiclosBean.filtro.name}" maxlength="100" />
 
                                 <p:outputLabel for="periodicidad" value="${msg['es.gossan.gosbilling.buscar.ciclos.filter.periodicidad']}" />
-                                <p:selectOneMenu id="periodicidad" value="#{buscarCiclosBean.filtro.periodicidad}" styleClass="width_270_combo_force">
+                                <p:selectOneMenu id="periodicidad" value="#{buscarCiclosBean.filtro.periodicidad}" styleClass="width-270-combo-force">
                                     <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
                                     <f:selectItems value="#{buscarCiclosBean.periodicidad}" />
                                 </p:selectOneMenu>
                             </h:panelGrid>
                         </p:tab>
                     </p:accordionPanel>
-                    <h:panelGroup id="botonera" styleClass="separartor_10" layout="block">
+                    <h:panelGroup id="botonera" styleClass="separartor-10" layout="block">
                     <h:panelGrid columns="2">
                         <p:commandButton value="#{msg['es.gossan.core.generic.search.command']}" actionListener="#{buscarCiclosBean.buscar}"
                                     icon="ui-icon-search"  update=":panelResultados:listadoItem, :growl" />
@@ -48,7 +48,7 @@
             </h:form>
             
             </h:panelGroup>
-            <h:panelGroup layout="block" styleClass="separartor_10" style="clear:both;">
+            <h:panelGroup layout="block" styleClass="separartor-10" style="clear:both;">
                 <!-- Listado -->
                 <h:form  id="panelResultados">
                      
@@ -92,7 +92,7 @@
                             <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.delete']}" icon="ui-icon-trash"
                                 onclick="PF('confirmation').show()" process="@form" />
                      </p:contextMenu>
-                    <div class="separartor_10">   </div>
+                    <div class="separartor-10">   </div>
                 </h:form> 
             </h:panelGroup>
             

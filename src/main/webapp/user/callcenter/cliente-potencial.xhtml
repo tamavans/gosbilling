@@ -22,7 +22,7 @@
                             <h:outputText value="${msg['es.gossan.gosbilling.cliente.potencial.resumen.op.title']}"  escape="false" rendered="#{clientePotencialBean.pantalla eq 2}" />
                         </H2>
                         <f:subview id="viewAlta" rendered="#{clientePotencialBean.pantalla eq 0}" >
-                            <p:panelGrid columns="4" layout="grid" columnClasses="ancho_135, ,ancho_135,">
+                            <p:panelGrid columns="4" layout="grid" columnClasses="ancho-135, ,ancho-135,">
                                 <h:outputText value="${msg['es.gossan.gosbilling.cliente.potencial.formulario.alta.name']}" />
                                 <h:inputText  value="#{clientePotencialBean.dto.txtNombre}" maxlength="200"
                                                label="${msg['es.gossan.gosbilling.cliente.potencial.formulario.alta.name']}"/>
@@ -97,7 +97,7 @@
                         <f:subview id="viewPaq" rendered="#{clientePotencialBean.pantalla eq 1}">
                             <p:panelGrid columns="2" layout="grid">
                                 
-                                <h:panelGrid columns="1" id="parbol" styleClass="separartor_20">
+                                <h:panelGrid columns="1" id="parbol" styleClass="separartor-20">
                                     <h:outputText value="Contrato" styleClass="resaltar" />
                                     <p:tree value="#{clientePotencialBean.configuracion}" var="node" dynamic="true"
                                         selectionMode="single" 
@@ -123,12 +123,12 @@
                                     </h:panelGrid>
                                 </h:panelGrid>
                                 
-                                <h:panelGrid columns="1" id="peditor" styleClass="separartor_20">
+                                <h:panelGrid columns="1" id="peditor" styleClass="separartor-20">
                                     <h:panelGrid columns="2">
                                         <h:outputText value="${msg['es.gossan.gosbilling.cliente.potencial.conf.paquetes.paquete']}"
                                                     styleClass="resaltar" />
                                         <p:selectOneMenu value="#{clientePotencialBean.abonado.paquete.id}"
-                                            styleClass="width_300_combo_force">
+                                            styleClass="width-300-combo-force">
                                             <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue=""/>
                                             <f:selectItems value="#{clientePotencialBean.paquetes}" var="p" itemLabel="#{p.name}" itemValue="#{p.id}"/>
                                             <p:ajax process="@this" listener="#{clientePotencialBean.manejadorPaquete}"
@@ -136,7 +136,7 @@
                                         </p:selectOneMenu>
                                     </h:panelGrid>
                                     
-                                    <h:outputText value="${msg['es.gossan.gosbilling.cliente.potencial.conf.paquetes.servicios.obligatorios']}" styleClass="resaltar separartor_20"  style="display: block" />
+                                    <h:outputText value="${msg['es.gossan.gosbilling.cliente.potencial.conf.paquetes.servicios.obligatorios']}" styleClass="resaltar separartor-20"  style="display: block" />
                                     <p:dataTable value="#{clientePotencialBean.obligatorios}" var="item"
                                         emptyMessage="">
                                         <p:column headerText="${msg['es.gossan.gosbilling.cliente.potencial.conf.paquetes.servicios.nombre']}">
@@ -151,7 +151,7 @@
                                         </p:column>
                                     </p:dataTable>
                                     
-                                    <h:outputText value="${msg['es.gossan.gosbilling.cliente.potencial.conf.paquetes.servicios.opcionales']}" styleClass="resaltar separartor_20" style="display: block" />
+                                    <h:outputText value="${msg['es.gossan.gosbilling.cliente.potencial.conf.paquetes.servicios.opcionales']}" styleClass="resaltar separartor-20" style="display: block" />
                                     <p:dataTable value="#{clientePotencialBean.opcionales}" var="item"
                                         emptyMessage="">
                                         <p:column headerText=""  width="20">
@@ -165,10 +165,10 @@
                                         </p:column>
                                         <!--
                                         <p:column headerText="${msg['es.gossan.gosbilling.cliente.potencial.conf.paquetes.servicios.ciclos']}" width="50">
-                                            <p:inputText value="#{item.numCiclosFact}" styleClass="ancho_35"  />
+                                            <p:inputText value="#{item.numCiclosFact}" styleClass="ancho-35"  />
                                         </p:column>  
                                         <p:column headerText="${msg['es.gossan.gosbilling.cliente.potencial.conf.paquetes.servicios.nCiclos']}" width="50"> 
-                                            <p:inputText value="#{item.numCiclosAplicar}"  styleClass="ancho_35" rendered="#{not empty item.servicio.indFacturacion and item.servicio.indFacturacion eq 0}" /> 
+                                            <p:inputText value="#{item.numCiclosAplicar}"  styleClass="ancho-35" rendered="#{not empty item.servicio.indFacturacion and item.servicio.indFacturacion eq 0}" /> 
                                         </p:column>  
                                         <p:column headerText="${msg['es.gossan.gosbilling.cliente.potencial.conf.paquetes.servicios.facturable']}">
                                             <p:selectBooleanCheckbox value="#{item.bIndFacturable}" />
@@ -379,7 +379,7 @@
                             <br />
                             <h:inputText value="#{clientePotencialBean.comercialANotificar.email}" 
                                              maxlength="200"
-                                            styleClass="ancho_470" />
+                                            styleClass="ancho-470" />
                             
                             <h:panelGroup layout="block" styleClass="botonera" style="display: block;">
                                     <p:commandButton value="${msg['es.gossan.core.generic.no']}"

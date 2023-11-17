@@ -18,13 +18,13 @@
 			<h:form id="infoQuery">
 				<p:panelGrid columns="1"
 				             style="width: 100%"
-				             columnClasses="ancho_250,">
+				             columnClasses="ancho-250,">
 					<h:panelGrid columns="2"
-					             styleClass="noBorder"
-					             columnClasses="ancho_150, ">
+					             styleClass="no-border"
+					             columnClasses="ancho-150, ">
 						<h:outputText value="${msg['es.gossan.gosbilling.informes.consultas']}"/>
 						<p:selectOneMenu value="#{informesConsultasBean.selectedQuery}"
-						                 styleClass="width_300_combo_force">
+						                 styleClass="width-300-combo-force">
 							<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"/>
 							<f:selectItems value="#{informesConsultasBean.consultas}"/>
 							<p:ajax listener="#{informesConsultasBean.mostrarQuery}"
@@ -34,18 +34,18 @@
 				</p:panelGrid>
 				<h:panelGroup layout="block"
 				              id="mostrarInfo"
-				              styleClass="separartor_20 separartor_bajo_10">
+				              styleClass="separartor-20 separartor-bajo-10">
 					<p:panelGrid columns="2"
 					             rendered="#{not empty informesConsultasBean.dto}"
-					             styleClass="tabla_100"
-					             columnClasses="ancho_100, ">
+					             styleClass="tabla-100"
+					             columnClasses="ancho-100, ">
 						<h:outputText value="${msg['es.gossan.gosbilling.informes.consultas.field.title']}"/>
 						<h:outputText value="#{informesConsultasBean.dto.name}"/>
 						<h:outputText value="${msg['es.gossan.gosbilling.informes.consultas.field.descripcion']}"/>
 						<h:outputText value="#{informesConsultasBean.dto.description}"/>
 					</p:panelGrid>
 					<h:panelGroup layout="block"
-					              styleClass="separartor_20 separartor_bajo_10">
+					              styleClass="separartor-20 separartor-bajo-10">
 						<h:panelGrid columns="10"
 						             id="pbtnera">
 							<p:commandButton actionListener="#{informesConsultasBean.ejecutarConsulta}"
@@ -157,13 +157,13 @@
 									            showOn="button"
 									            pattern="dd/MM/yyyy"
 									            label="#{ele.label}"
-									            styleClass="ancho_fecha_100"
+									            styleClass="ancho-fecha-100"
 									            navigator="true"/>
 								</h:panelGroup>
 								<h:panelGroup layout="block"
 								              rendered="#{ele.mode == 4}">
 									<p:selectOneMenu value="#{ele.value}"
-									                 styleClass="width_270_combo_force"
+									                 styleClass="width-270-combo-force"
 									                 label="#{ele.label}">
 										<f:selectItem itemValue="1"
 										              itemLabel="${msg['es.gossan.core.generic.si']}"/>
@@ -174,7 +174,7 @@
 								<h:panelGroup layout="block"
 								              rendered="#{ele.mode == 5}">
 									<p:selectOneMenu value="#{ele.value}"
-									                 styleClass="width_270_combo_force"
+									                 styleClass="width-270-combo-force"
 									                 label="#{ele.label}">
 										<f:selectItems value="#{ele.list}"/>
 									</p:selectOneMenu>
@@ -182,7 +182,7 @@
 							</c:forEach>
 						</p:panelGrid>
 						<h:panelGroup layout="block"
-						              styleClass="separartor_10 separartor_bajo_10">
+						              styleClass="separartor-10 separartor-bajo-10">
 							<h:panelGrid columns="2">
 								<p:commandButton actionListener="#{informesConsultasBean.cerrarFormulario}"
 								                 oncomplete="PF('queryFormDialog').hide()"
@@ -335,7 +335,7 @@
 								</div>
 								<div class="ui-g-8">
 									<p:selectOneMenu value="#{informesConsultasBean.selectedAccion}"
-									                 styleClass="width_300_combo_force">
+									                 styleClass="width-300-combo-force">
 										<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"/>
 										<f:selectItems value="#{informesConsultasBean.acciones}"/>
 										<p:ajax update=":formAccionDialog"/>

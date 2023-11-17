@@ -15,7 +15,7 @@
                 
                 <h3>Info</h3>
                 <h:panelGroup layout="block">
-                    <p:panelGrid columns="4" styleClass="noBorder" layout="grid" columnClasses="ui-g-2, ui-g-4, ui-g-2, ui-g-4">
+                    <p:panelGrid columns="4" styleClass="no-border" layout="grid" columnClasses="ui-g-2, ui-g-4, ui-g-2, ui-g-4">
                         <h:outputText value="${msg['es.gossan.gosbilling.integracion.aire.gestion.documental.cliente']}" styleClass="resaltar"  />
                         <h:outputText value="#{aireGestionDocumentalBean.cliente.name}" />
                         
@@ -35,8 +35,8 @@
                 
             
                 <h:form>
-                    <h3 class="separador_medio">${msg['es.gossan.gosbilling.integracion.aire.gestion.documental.descargaDocumento']}</h3>
-                    <p:panelGrid columns="2" styleClass="noBorder" style="separartor_bajo_15" layout="grid" columnClasses="ui-g-2, ui-g-8, ui-g-2">
+                    <h3 class="separador-medio">${msg['es.gossan.gosbilling.integracion.aire.gestion.documental.descargaDocumento']}</h3>
+                    <p:panelGrid columns="2" styleClass="no-border" style="separartor-bajo-15" layout="grid" columnClasses="ui-g-2, ui-g-8, ui-g-2">
                         <h:outputText value="${msg['es.gossan.gosbilling.integracion.aire.gestion.documental.tipoDocumento']}" />
                         
                         <p:selectOneMenu value="#{aireGestionDocumentalBean.tipoDocDescarga}">
@@ -50,9 +50,9 @@
                     </p:panelGrid>
                         
                     
-                    <h3 class="separador_medio">${msg['es.gossan.gosbilling.integracion.aire.gestion.documental.subidaDocumento']}</h3>
+                    <h3 class="separador-medio">${msg['es.gossan.gosbilling.integracion.aire.gestion.documental.subidaDocumento']}</h3>
                     <h:panelGroup layout="block">
-                        <p:panelGrid columns="2" styleClass="noBorder" style="separartor_bajo_15" layout="grid" columnClasses="ui-g-2, ui-g-10">
+                        <p:panelGrid columns="2" styleClass="no-border" style="separartor-bajo-15" layout="grid" columnClasses="ui-g-2, ui-g-10">
                             <h:outputText value="${msg['es.gossan.gosbilling.integracion.aire.gestion.documental.tipoDocumento']}" />
                             
                             <p:selectOneMenu value="#{aireGestionDocumentalBean.tipoDocSubida}">
@@ -62,12 +62,12 @@
                             <h:outputText value="${msg['es.gossan.gosbilling.integracion.aire.gestion.documental.documento']}"/>
                             
                             <h:panelGroup layout="block">
-                                <h:panelGroup layout="block" id="info" styleClass="separartor_10">
+                                <h:panelGroup layout="block" id="info" styleClass="separartor-10">
                                     <h:outputText value="${msg['es.gossan.gosbilling.gestion.documental.field.subir.fichero']}: " />
                                     <h:outputText value="#{aireGestionDocumentalBean.ufile.fileName}" rendered="#{not empty aireGestionDocumentalBean.ufile}" />
                                 </h:panelGroup>
                                 
-                                <p:fileUpload id="fileRecepcion" styleClass="separartor_10" 
+                                <p:fileUpload id="fileRecepcion" styleClass="separartor-10" 
                                                      sizeLimit="10485760" 
                                                      invalidSizeMessage="${msg['es.gossan.gosbilling.gestion.documental.validar.file.size']}"
                                                      update="info"
@@ -83,11 +83,11 @@
                     
                 </h:form>
                 
-                <h3 id="docGestDoc" class="separador_medio">${msg['es.gossan.gosbilling.integracion.aire.gestion.documental.documentoSubidoAire']}</h3>
+                <h3 id="docGestDoc" class="separador-medio">${msg['es.gossan.gosbilling.integracion.aire.gestion.documental.documentoSubidoAire']}</h3>
                 
                 <h:form>
                     <p:dataTable id="list" value="#{aireGestionDocumentalBean.listado}" var="item"
-                             styleClass="separartor_20"
+                             styleClass="separartor-20"
                              emptyMessage="${msg['es.gossan.core.generic.search.sinDatos']}"
                              sortMode="multiple" >
                             

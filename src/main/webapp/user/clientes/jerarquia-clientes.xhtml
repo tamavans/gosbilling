@@ -20,7 +20,7 @@
                 <p>${msg['es.gossan.gosbilling.jerarquia.cliente.description']}</p>
                 
                 <h:form>
-                    <h:panelGrid styleClass="noBorder separartor_10" columns="2">
+                    <h:panelGrid styleClass="no-border separartor-10" columns="2">
                         <h:outputText value="${msg['es.gossan.gosbilling.jerarquia.cliente.field.combo']}" />
                         
                         <p:ajaxStatus style="margin-left: 15px" id="ajaxStatusPanel">
@@ -33,7 +33,7 @@
                             </f:facet>
                         </p:ajaxStatus>
                     </h:panelGrid>
-                    <h:panelGrid styleClass="noBorder separartor_bajo_10 " columns="1" style="width: 100%; height: 100px">
+                    <h:panelGrid styleClass="no-border separartor-bajo-10 " columns="1" style="width: 100%; height: 100px">
                         <p:tree value="#{jerarquiaClienteBean.root}" var="node" dynamic="true" cache="false" selectionMode="single"
                              id="tree" style="width: 100%;">
                             <p:ajax event="select" update=":formCU"  listener="#{jerarquiaClienteBean.seleccionarNodo}" />
@@ -56,7 +56,7 @@
                     <p:tab id="pdpersonales" title="${msg['es.gossan.gosbilling.cc.clientes.edit.pestana.personal']}">
                         <p:panelGrid style="width: 100%;">
                             <p:row>
-                                <p:column styleClass="ancho_200">
+                                <p:column styleClass="ancho-200">
                                     <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.dpersonal.nombre']}"/>
                                 </p:column>
                                 <p:column colspan="2">
@@ -97,7 +97,7 @@
                          <p:panelGrid style="width: 100%;" id="idListDir">
                              <f:facet name="header">
                                 <p:row>
-                                    <p:column styleClass="ancho_200">
+                                    <p:column styleClass="ancho-200">
                                         <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.direcciones.tipo.direccion']}" />
                                     </p:column>
                                     <p:column>
@@ -121,7 +121,7 @@
                     <p:tab id="pdfacturacion" title="${msg['es.gossan.gosbilling.cc.clientes.edit.pestana.facturas']}">
                         <p:panelGrid style="width: 100%;">
                             <p:row>
-                                <p:column styleClass="ancho_200">
+                                <p:column styleClass="ancho-200">
                                     <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.facturacion.cateogoria']}" />
                                 </p:column>
                                 <p:column colspan="2">
@@ -217,7 +217,7 @@
                     </p:tab>  
                     
                     <p:tab id="potrosdatos" title="${msg['es.gossan.gosbilling.cc.clientes.edit.pestana.odatos']}">
-                        <p:panelGrid columns="2" style="width: 100%;" columnClasses="ancho_200,">
+                        <p:panelGrid columns="2" style="width: 100%;" columnClasses="ancho-200,">
                             
                             <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.odatos.usuario.intra']}" />
                             <h:outputText value="#{jerarquiaClienteBean.dto.txtUsuarioWeb}"   />
@@ -252,7 +252,7 @@
                             <p:panelGrid style="width: 100%;"  id="idListAtrib">
                                  <c:forEach var="atrb" items="#{jerarquiaClienteBean.dto.atributos}" varStatus="status">
                                     <p:row>
-                                        <p:column styleClass="ancho_200">
+                                        <p:column styleClass="ancho-200">
                                             <h:outputText value="#{atrb.atributo.name}" />
                                         </p:column>
                                         <p:column>
@@ -264,7 +264,7 @@
                                              </h:outputText>
                                              <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.atributo.sin.fecha']}" rendered="#{empty atrb.fecValor}"/>
                                         </p:column>
-                                        <p:column  styleClass="ancho_25">
+                                        <p:column  styleClass="ancho-25">
                                             <p:commandButton process="@this" 
                                                 rendered="#{atrb.atributo.historico eq 1}"
                                                 alt="${msg['es.gossan.gosbilling.cc.clientes.edit.field.historico.atributo']}"
@@ -287,7 +287,7 @@
                     <gos:historico-atributo-cliente bean="#{jerarquiaClienteBean}" />
                 </h:panelGroup>
 
-                <p:commandButton value="#{msg['es.gossan.core.generic.button.back']}" styleClass="separartor_10" process="@this"
+                <p:commandButton value="#{msg['es.gossan.core.generic.button.back']}" styleClass="separartor-10" process="@this"
                                             action="#{jerarquiaClienteBean.volver}"
                                             immediate="true"
                                             icon="ui-icon-arrow-1-w"   />

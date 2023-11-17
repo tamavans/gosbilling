@@ -70,7 +70,7 @@
                           
                         <h:outputLabel for="ccIVArtiCategoria" value="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.categoria']}" />
                         <p:selectOneMenu id="ccIVArtiCategoria" value="#{managerIVArticulosCC.dto.categoria.id}"
-                            label="${msg['es.gossan.gosbilling.cc.vi.articulo.field.categoria']}" styleClass="width_300_combo_force">
+                            label="${msg['es.gossan.gosbilling.cc.vi.articulo.field.categoria']}" styleClass="width-300-combo-force">
                             <f:selectItem
                                 itemLabel="${msg['es.gossan.core.generic.select.one']}" />
                             <f:selectItems value="#{managerIVArticulosCC.categorias}" />
@@ -139,7 +139,7 @@
                         <h:outputLabel for="ccIVArtiConcep" value="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.concepto']}" />
                         <p:selectOneMenu id="ccIVArtiConcep" value="#{managerIVArticulosCC.dto.concepto.id}"
                             label="${msg['es.gossan.gosbilling.cc.vi.articulo.field.concepto']}" 
-                             styleClass="width_300_combo_force">
+                             styleClass="width-300-combo-force">
                             <p:ajax  listener="#{managerIVArticulosCC.handleConcepto}" update=":formCU:ccgrpServicio, :formCU:ccgrpProducto, :formCU:codCtacontable" />
                             <f:selectItem
                                 itemLabel="${msg['es.gossan.core.generic.select.one']}" />
@@ -165,7 +165,7 @@
                         <p:selectOneMenu id="ccgrpProducto" 
                             value="#{managerIVArticulosCC.dto.codProducto}"
                             label="${msg['es.gossan.gosbilling.cc.vi.articulo.field.productos']}" 
-                            styleClass="width_300_combo_force"
+                            styleClass="width-300-combo-force"
                             rendered="#{empty managerIVArticulosCC.dto.id}"
                             disabled="#{not empty managerIVArticulosCC.dto.concepto.id}" >
                             <f:selectItem
@@ -199,7 +199,7 @@
                 </h:form>
             </div>
             
-            <div style="clear: both; " class="separartor_20">
+            <div style="clear: both; " class="separartor-20">
                 <h:form id="formList">
                     
 
@@ -219,69 +219,69 @@
                         filteredValue="#{managerIVArticulosCC.filteredValue}">
 
                         <p:column id="nameItem" filterBy="#{item.name}" headerText="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.name']}"
-                            filterMatchMode="contains"  filterStyleClass="width_txt_filter">
+                            filterMatchMode="contains"  filterStyleClass="width-txt-filter">
                             <h:outputText value="#{item.name}" />
                         </p:column>
                         
                         <!-- 
                         <p:column id="impListaItem" filterBy="#{item.impLista}" headerText="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.impLista']}"
-                            filterMatchMode="contains" filterStyleClass="width_num_filter">
+                            filterMatchMode="contains" filterStyleClass="width-num-filter">
                             <h:outputText value="#{item.impLista}" />
                         </p:column>
                          -->
                         
                         <!-- 
                         <p:column id="impCosteItem" filterBy="#{item.impCoste}" headerText="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.impCoste']}"
-                            filterMatchMode="contains" filterStyleClass="width_num_filter">
+                            filterMatchMode="contains" filterStyleClass="width-num-filter">
                             <h:outputText value="#{item.impCoste}" />
                         </p:column>
                         
                         <p:column id="numMargenItem" filterBy="#{item.numMargen}" headerText="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.numMargen']}"
-                            filterMatchMode="contains" filterStyleClass="width_num_filter">
+                            filterMatchMode="contains" filterStyleClass="width-num-filter">
                             <h:outputText value="#{item.numMargen}" />
                         </p:column>
                          -->
                         
                         <p:column id="txtMarcaItem" filterBy="#{item.txtMarca}" headerText="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.marca']}"
-                            filterMatchMode="contains" filterStyleClass="width_txt_filter">
+                            filterMatchMode="contains" filterStyleClass="width-txt-filter">
                             <h:outputText value="#{item.txtMarca}" />
                         </p:column>
                         
                         <p:column id="txtModeloItem" filterBy="#{item.txtModelo}" headerText="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.modelo']}"
-                            filterMatchMode="contains"  filterStyleClass="width_txt_filter">
+                            filterMatchMode="contains"  filterStyleClass="width-txt-filter">
                             <h:outputText value="#{item.txtModelo}" />
                         </p:column>
                         
                         
                         <p:column id="categoriaItem" filterBy="#{item.categoria.name}" headerText="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.categoria']}"
-                            filterMatchMode="contains"  filterStyleClass="width_txt_filter">
+                            filterMatchMode="contains"  filterStyleClass="width-txt-filter">
                             <h:outputText value="#{item.categoria.name}" />
                         </p:column>
                         
                         <p:column id="impVentaItem" filterBy="#{item.impVenta}" headerText="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.impVenta']}"
-                            filterMatchMode="contains" filterStyleClass="width_num_filter">
+                            filterMatchMode="contains" filterStyleClass="width-num-filter">
                             <h:outputText value="#{item.impVenta}" />
                         </p:column>
                         
                         <!-- 
                         <p:column id="numUmbralMinItem" filterBy="#{item.numUmbralMin}" headerText="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.umbMin']}"
-                            filterMatchMode="contains" filterStyleClass="width_num_filter" style="white-space: normal">
+                            filterMatchMode="contains" filterStyleClass="width-num-filter" style="white-space: normal">
                             <h:outputText value="#{item.numUmbralMin}" />
                         </p:column>
                         
                         <p:column id="numUmbralMaxItem" filterBy="#{item.numUmbralMax}" headerText="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.umbMax']}"
-                            filterMatchMode="contains" filterStyleClass="width_num_filter" style="white-space: normal">
+                            filterMatchMode="contains" filterStyleClass="width-num-filter" style="white-space: normal">
                             <h:outputText value="#{item.numUmbralMax}" />
                         </p:column>
                          -->
                         
                         <p:column id="numAtributosItem" filterBy="#{item.numAtributos}" headerText="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.numAtrib']}"
-                            filterMatchMode="contains" filterStyleClass="width_num_filter">
+                            filterMatchMode="contains" filterStyleClass="width-num-filter">
                             <h:outputText value="#{item.numAtributos}" />
                         </p:column>
                         
                         <p:column id="conceptoItem" filterBy="#{item.concepto.name}" headerText="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.concepto']}"
-                            filterMatchMode="contains"  filterStyleClass="width_txt_filter">
+                            filterMatchMode="contains"  filterStyleClass="width-txt-filter">
                             <h:outputText value="#{item.concepto.name}" />
                         </p:column>
                     </p:dataTable>

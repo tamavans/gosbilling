@@ -20,56 +20,56 @@
             
             <h:form id="filterform">
             
-                    <p:panelGrid columns="2" cellpadding="5" width="100%" columnClasses="ancho_150, " styleClass="tabla_100">
+                    <p:panelGrid columns="2" cellpadding="5" width="100%" columnClasses="ancho-150, " styleClass="tabla-100">
 
                         <h:outputText value="${msg['es.gossan.gosbilling.buscar.conceptos.facturacion.field.nombre']}" />
                         <p:inputText value="#{buscadorConceptosBean.filtro.name}" maxlength="100" />
                         
                         <h:outputText value="${msg['es.gossan.gosbilling.buscar.conceptos.facturacion.field.producto']}" />
-                        <p:selectOneMenu value="#{buscadorConceptosBean.filtro.producto.id}" styleClass="width_270_combo_force">
+                        <p:selectOneMenu value="#{buscadorConceptosBean.filtro.producto.id}" styleClass="width-270-combo-force">
                             <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
                             <f:selectItems value="#{buscadorConceptosBean.productos}" />
                         </p:selectOneMenu>
                         
                         <h:outputText value="${msg['es.gossan.gosbilling.buscar.conceptos.facturacion.field.tipo']}" />
-                        <p:selectOneMenu value="#{buscadorConceptosBean.filtro.tipConcepto}" styleClass="width_270_combo_force">
+                        <p:selectOneMenu value="#{buscadorConceptosBean.filtro.tipConcepto}" styleClass="width-270-combo-force">
                             <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
                             <f:selectItems value="#{buscadorConceptosBean.tipo}" />
                         </p:selectOneMenu>
                         
                         <h:outputText value="${msg['es.gossan.gosbilling.buscar.conceptos.facturacion.field.ctocontable']}" />
-                        <p:selectOneMenu value="#{buscadorConceptosBean.filtro.codCtacontable}" styleClass="width_270_combo_force">
+                        <p:selectOneMenu value="#{buscadorConceptosBean.filtro.codCtacontable}" styleClass="width-270-combo-force">
                             <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
                             <f:selectItems value="#{buscadorConceptosBean.cuentaContable}" />
                         </p:selectOneMenu>
                         
                         <h:outputText value="${msg['es.gossan.gosbilling.buscar.conceptos.facturacion.field.activo']}" />
-                        <p:selectOneMenu value="#{buscadorConceptosBean.filtro.indActivo}" styleClass="width_270_combo_force">
+                        <p:selectOneMenu value="#{buscadorConceptosBean.filtro.indActivo}" styleClass="width-270-combo-force">
                             <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
                             <f:selectItems value="#{buscadorConceptosBean.activo}" />
                         </p:selectOneMenu>
                         
                         <h:outputText value="${msg['es.gossan.gosbilling.buscar.conceptos.facturacion.field.cargoAbono']}" />
-                        <p:selectOneMenu value="#{buscadorConceptosBean.filtro.indDebe}" styleClass="width_270_combo_force">
+                        <p:selectOneMenu value="#{buscadorConceptosBean.filtro.indDebe}" styleClass="width-270-combo-force">
                             <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
                             <f:selectItems value="#{buscadorConceptosBean.cargoAbono}" />
                         </p:selectOneMenu>
                         
                         
                         <h:outputText value="${msg['es.gossan.gosbilling.buscar.conceptos.facturacion.field.modulo.origen']}" />
-                        <p:selectOneMenu value="#{buscadorConceptosBean.filtro.codModulo}" styleClass="width_270_combo_force">
+                        <p:selectOneMenu value="#{buscadorConceptosBean.filtro.codModulo}" styleClass="width-270-combo-force">
                             <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
                             <f:selectItems value="#{buscadorConceptosBean.moduloOrigen}" />
                         </p:selectOneMenu>
                         
                         <h:outputText value="${msg['es.gossan.gosbilling.buscar.conceptos.facturacion.field.modulo.cargo']}" />
-                        <p:selectOneMenu value="#{buscadorConceptosBean.filtro.indAdelantado}" styleClass="width_270_combo_force">
+                        <p:selectOneMenu value="#{buscadorConceptosBean.filtro.indAdelantado}" styleClass="width-270-combo-force">
                             <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
                             <f:selectItems value="#{buscadorConceptosBean.modoCargo}" />
                         </p:selectOneMenu>
                         
                         <h:outputText value="${msg['es.gossan.gosbilling.buscar.conceptos.facturacion.field.modulo.conceptoCobro']}" />
-                        <p:selectOneMenu value="#{buscadorConceptosBean.filtro.conceptoCobros.id}" styleClass="width_270_combo_force">
+                        <p:selectOneMenu value="#{buscadorConceptosBean.filtro.conceptoCobros.id}" styleClass="width-270-combo-force">
                             <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
                             <f:selectItems value="#{buscadorConceptosBean.cobros}" />
                         </p:selectOneMenu>
@@ -77,7 +77,7 @@
 
                     </p:panelGrid>
 
-                    <h:panelGroup id="botonera" styleClass="separartor_10" layout="block">
+                    <h:panelGroup id="botonera" styleClass="separartor-10" layout="block">
                     <h:panelGrid columns="2">
                         <p:commandButton value="#{msg['es.gossan.core.generic.search.command']}" actionListener="#{buscadorConceptosBean.buscar}"
                                     icon="ui-icon-search"  update=":estadoQuery, :panelResultados:contextMenuPR, :panelResultados:listadoItem, :growl" />
@@ -102,7 +102,7 @@
                     <h:outputText value="#{buscadorConceptosBean.size}" rendered="#{not empty buscadorConceptosBean.list}" />
             </h:panelGroup>
                 
-            <h:panelGroup layout="block" styleClass="separartor_10" style="clear:both;">
+            <h:panelGroup layout="block" styleClass="separartor-10" style="clear:both;">
                 <!-- Listado -->
                 <h:form  id="panelResultados">
                 
@@ -144,7 +144,7 @@
                             <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.delete']}" icon="ui-icon-trash"
                                 onclick="PF('confirmation').show()" process="@form"  />
                      </p:contextMenu>
-                    <div class="separartor_10">   </div>
+                    <div class="separartor-10">   </div>
                 </h:form> 
             </h:panelGroup>
             

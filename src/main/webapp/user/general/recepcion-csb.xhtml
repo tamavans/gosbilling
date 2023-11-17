@@ -22,7 +22,7 @@
 				              layout="block">
 					<h:panelGroup rendered="#{!recepcionCSBBean.activeShippingProcess}">
 						<h:panelGrid columns="2"
-						             styleClass="separartor_10"
+						             styleClass="separartor-10"
 						             columnClasses="ancho_180, "
 						             cellspacing="5"
 						             width="100%">
@@ -72,7 +72,7 @@
 							               styleClass="resaltar"/>
 							<h:panelGroup id="file"
 							              layout="block"
-							              styleClass="separartor_10">
+							              styleClass="separartor-10">
 								<p:fileUpload id="fileRecepcion"
 								              listener="#{recepcionCSBBean.handleFileUpload}"
 								              multiple="true"
@@ -88,12 +88,12 @@
 						<!-- Listado archivos -->
 						<h:panelGroup id="info"
 						              layout="block"
-						              styleClass="separartor_10">
+						              styleClass="separartor-10">
 							<p:dataTable id="listDocum"
 							             rendered="#{not empty recepcionCSBBean.uploadedFiles}"
 							             value="#{recepcionCSBBean.uploadedFiles}"
 							             var="item"
-							             styleClass="separartor_20"
+							             styleClass="separartor-20"
 							             sortMode="multiple"
 							             lazy="true">
 								<p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.field.nombre']}"
@@ -121,7 +121,7 @@
 						<h:panelGroup id="botoneraEnvio"
 						              layout="block"
 						              style="float: left;"
-						              styleClass="separartor_10 botonera">
+						              styleClass="separartor-10 botonera">
 							<p:ajaxStatus id="ajaxStatusPanel">
 								<f:facet name="start">
 									<h:graphicImage value="/img/ajax-loader.gif"/>
@@ -134,7 +134,7 @@
 							                 action="#{recepcionCSBBean.send}"
 							                 onclick="PF('myPoll').start();"
 							                 update=":mainForm:containerProgress, :mainForm:containerIndidences, :mainForm:recepcionCSB"
-							                 styleClass="separartor_10"
+							                 styleClass="separartor-10"
 							                 rendered="#{!recepcionCSBBean.activeShippingProcess}"
 							                 disabled="#{!recepcionCSBBean.enabledSubmit}"/>
 						</h:panelGroup>
@@ -161,7 +161,7 @@
 					               displayOnly="true"
 					               rendered="#{recepcionCSBBean.activeShippingProcess}"/>
 					<!-- Botonera progress -->
-					<h:panelGroup styleClass="separartor_10"
+					<h:panelGroup styleClass="separartor-10"
 					              layout="block"
 					              rendered="#{recepcionCSBBean.activeShippingProcess}">
 						<h:panelGrid columns="3">

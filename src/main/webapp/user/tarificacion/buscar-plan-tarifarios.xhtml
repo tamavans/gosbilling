@@ -21,11 +21,11 @@
             <h:form id="filterform" > 
                 <p:accordionPanel multiple="true">  
                     <p:tab title="${msg['es.gossan.gosbilling.buscar.facturas.filtro.factura']}">  
-                        <h:panelGrid columns="2" cellpadding="5"  width="100%" columnClasses="ancho_150, ">
+                        <h:panelGrid columns="2" cellpadding="5"  width="100%" columnClasses="ancho-150, ">
                             
                             <!-- 
                             <h:outputText value="${msg['es.gossan.gosbilling.buscar.plan.tarifarios.field.producto']}"/>
-                            <p:selectOneMenu value="#{buscarPlanTarifario.filtro.producto.id}" effect="fade"  styleClass="width_270_combo_force">
+                            <p:selectOneMenu value="#{buscarPlanTarifario.filtro.producto.id}" effect="fade"  styleClass="width-270-combo-force">
                                 <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
                                 <f:selectItems value="#{buscarPlanTarifario.productos}"  />
                             </p:selectOneMenu>
@@ -38,7 +38,7 @@
                             <h:inputText value="#{buscarPlanTarifario.filtro.name}"  maxlength="30"/>
                             
                             <h:outputText value="${msg['es.gossan.gosbilling.buscar.plan.tarifarios.field.tipo.plan']}" />
-                            <p:selectOneMenu value="#{buscarPlanTarifario.filtro.tipPlanTarifRADTO.tipPlanTarif}" effect="fade"  styleClass="width_270_combo_force">
+                            <p:selectOneMenu value="#{buscarPlanTarifario.filtro.tipPlanTarifRADTO.tipPlanTarif}" effect="fade"  styleClass="width-270-combo-force">
                                 <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
                                 <f:selectItems value="#{buscarPlanTarifario.tipoPlan}"  />
                             </p:selectOneMenu>
@@ -47,27 +47,27 @@
                             -->
                             
                             <h:outputText value="${msg['es.gossan.gosbilling.buscar.plan.tarifarios.field.fec.desde']}" />
-                            <h:panelGrid columns="4" columnClasses="ancho_50, ancho_200, ancho_50, " styleClass="noBorder">
+                            <h:panelGrid columns="4" columnClasses="ancho-50, ancho-200, ancho-50, " styleClass="no-border">
                                 <h:outputText value="${msg['es.gossan.gosbilling.buscar.plan.tarifarios.field.fecha.entre']}" />
-                                <p:calendar locale="#{localeManager.language}" value="#{searchClienteBean.filter.fecDesde}" showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100" navigator="true"/>
+                                <p:calendar locale="#{localeManager.language}" value="#{searchClienteBean.filter.fecDesde}" showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100" navigator="true"/>
                                 
                                 <h:outputText value="${msg['es.gossan.gosbilling.buscar.plan.tarifarios.field.fecha.y']}" />
-                                <p:calendar locale="#{localeManager.language}" value="#{buscarPlanTarifario.filtro.fecDesdeHasta}"   showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100" navigator="true"/>
+                                <p:calendar locale="#{localeManager.language}" value="#{buscarPlanTarifario.filtro.fecDesdeHasta}"   showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100" navigator="true"/>
                             </h:panelGrid>
                             
                             <h:outputText value="${msg['es.gossan.gosbilling.buscar.plan.tarifarios.field.fec.hasta']}" />
-                            <h:panelGrid columns="4" columnClasses="ancho_50, ancho_200, ancho_50, " styleClass="noBorder">
+                            <h:panelGrid columns="4" columnClasses="ancho-50, ancho-200, ancho-50, " styleClass="no-border">
                                 <h:outputText value="${msg['es.gossan.gosbilling.buscar.plan.tarifarios.field.fecha.entre']}" />
-                                <p:calendar locale="#{localeManager.language}" value="#{searchClienteBean.filter.fecHasta}" showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100" navigator="true"/>
+                                <p:calendar locale="#{localeManager.language}" value="#{searchClienteBean.filter.fecHasta}" showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100" navigator="true"/>
                                 
                                 <h:outputText value="${msg['es.gossan.gosbilling.buscar.plan.tarifarios.field.fecha.y']}" />
-                                <p:calendar locale="#{localeManager.language}" value="#{buscarPlanTarifario.filtro.fecHastaHasta}"   showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100" navigator="true"/>
+                                <p:calendar locale="#{localeManager.language}" value="#{buscarPlanTarifario.filtro.fecHastaHasta}"   showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100" navigator="true"/>
                             </h:panelGrid>
                         </h:panelGrid>  
                     </p:tab>  
                 </p:accordionPanel>
                 
-                <h:panelGroup id="botonera" styleClass="separartor_10" layout="block">
+                <h:panelGroup id="botonera" styleClass="separartor-10" layout="block">
                     <h:panelGrid columns="2">
                         <p:commandButton value="#{msg['es.gossan.core.generic.search.command']}" actionListener="#{buscarPlanTarifario.buscar}"
                                     icon="ui-icon-search"  update=":estadoQuery,  :panelResultados:listadoItem, :growl" />
@@ -104,7 +104,7 @@
                     </h:panelGroup>
             </h:panelGroup>
                 
-            <h:panelGroup layout="block" styleClass="separartor_10" style="clear:both;">
+            <h:panelGroup layout="block" styleClass="separartor-10" style="clear:both;">
                 <!-- Listado -->
                 <h:form  id="panelResultados">
                     
@@ -158,7 +158,7 @@
                                 <p:fileDownload value="#{buscarPlanTarifario.file}" />
                         </p:menuitem>
                     </p:contextMenu>
-                    <div class="separartor_10">   </div>
+                    <div class="separartor-10">   </div>
                 </h:form> 
             </h:panelGroup>
             

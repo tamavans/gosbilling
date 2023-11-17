@@ -24,7 +24,7 @@
 				value="#{msg['es.gossan.core.generic.button.back']}"
 				action="#{golixInfoBean.volver}"
 				icon="ui-icon-arrow-1-w"
-				class="separartor_bajo_10" />
+				class="separartor-bajo-10" />
 			
 			<h:form id="form">
 				<p:accordionPanel id="accordionPanel" multiple="true" activeIndex="0,1,2,3">
@@ -33,7 +33,7 @@
 						title="${msg['es.gossan.gosiblling.integration.alea.golix.info.datosCliente.title']}"
 						rendered="#{ golixInfoBean.golixStatus.value eq 0 or golixInfoBean.golixStatus.value eq 1 or golixInfoBean.golixStatus.value eq 4 }">
 						
-						<p:panelGrid style="width: 100%;" columns="2" columnClasses="ancho_150,">
+						<p:panelGrid style="width: 100%;" columns="2" columnClasses="ancho-150,">
 							<p:outputLabel value="${msg['es.gossan.gosiblling.integration.alea.golix.info.datosCliente.label.nombre']}" />
 							<h:outputText value="#{golixInfoBean.clienteGolix.nombre}"/>
 							
@@ -49,7 +49,7 @@
 						title="${msg['es.gossan.gosiblling.integration.alea.golix.info.detallesTecnicos.title']}"
 						rendered="#{ golixInfoBean.golixStatus.value eq 0 or golixInfoBean.golixStatus.value eq 1 }">
 						
-						<p:panelGrid style="width: 100%;" columns="2" columnClasses="ancho_150,">
+						<p:panelGrid style="width: 100%;" columns="2" columnClasses="ancho-150,">
 							<p:outputLabel value="${msg['es.gossan.gosiblling.integration.alea.golix.info.detallesTecnicos.label.tipoCTO']}" />
 							<h:outputText value="#{golixInfoBean.clienteGolix.tipoCTO}"/>
 							
@@ -71,7 +71,7 @@
 						title="${msg['es.gossan.gosiblling.integration.alea.golix.info.configuracion.title']}"
 						rendered="#{ golixInfoBean.golixStatus.value eq 0 or golixInfoBean.golixStatus.value eq 1 or golixInfoBean.golixStatus.value eq 4 }">
 						
-						<p:panelGrid style="width: 100%;" columns="2" columnClasses="ancho_150,">
+						<p:panelGrid style="width: 100%;" columns="2" columnClasses="ancho-150,">
 							<p:outputLabel value="${msg['es.gossan.gosiblling.integration.alea.golix.info.configuracion.label.iddomicilio']}" />
 							<h:outputText value="#{golixInfoBean.clienteGolix.hogar.iddomicilioto}"/>
 							
@@ -87,8 +87,8 @@
 							<p:outputLabel />
 							<p:panelGrid style="width: 100%;">
 								<p:selectBooleanCheckbox disabled="true" value="#{golixInfoBean.deviceConfiguration.isVoip()}" itemLabel="VoIp" />
-								<p:selectBooleanCheckbox disabled="true" value="#{golixInfoBean.deviceConfiguration.isIptv()}" itemLabel="IPTV" class="separador_izq_10" />
-								<p:selectBooleanCheckbox disabled="true" value="#{golixInfoBean.deviceConfiguration.isCatv()}" itemLabel="CATV" class="separador_izq_10" />
+								<p:selectBooleanCheckbox disabled="true" value="#{golixInfoBean.deviceConfiguration.isIptv()}" itemLabel="IPTV" class="separador-izq-10" />
+								<p:selectBooleanCheckbox disabled="true" value="#{golixInfoBean.deviceConfiguration.isCatv()}" itemLabel="CATV" class="separador-izq-10" />
 							</p:panelGrid>
 						</p:panelGrid>
 					</p:tab>
@@ -97,13 +97,13 @@
 						title="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.title']}"
 						rendered="#{ golixInfoBean.golixStatus.value eq 0 or golixInfoBean.golixStatus.value eq 1 }">
 						
-						<p:panelGrid style="width: 100%;" columns="2" columnClasses="ancho_150,">
+						<p:panelGrid style="width: 100%;" columns="2" columnClasses="ancho-150,">
 						
 							<p:outputLabel styleClass="campo_obligatorio" for="selectOneMenuTiposTest" value="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.label.test']}" />
 							<p:selectOneMenu
 								id="selectOneMenuTiposTest"
 								value="#{golixInfoBean.selectedTest}"
-								styleClass="width_combo_force">
+								styleClass="width-combo-force">
 							
 								<p:ajax event="change" process="@this" update=":form:accordionPanel:commandButtonExeTest" />
 								<f:selectItem itemLabel="" itemValue="" />
@@ -116,14 +116,14 @@
 							<p:commandButton
 								style="float: left"
 								id="commandButtonExeTest"
-								styleClass="separartor_10"
+								styleClass="separartor-10"
 								actionListener="#{golixInfoBean.exeTest}"
 								value="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.button.exeTest']}"
 								update=":growl, :form:accordionPanel:resultadoTestInfo, :form:accordionPanel:resultadoTestDatos"
 								disabled="#{empty golixInfoBean.selectedTest}"
 								process="@this" />
 							
-							<p:ajaxStatus styleClass="separartor_10" style="float:left; margin-left: 5px">
+							<p:ajaxStatus styleClass="separartor-10" style="float:left; margin-left: 5px">
 								<f:facet name="start">
 									<h:panelGrid columns="2">
 										<h:graphicImage style="height: 22px" value="/img/ajax-loader.gif" />
@@ -139,7 +139,7 @@
 						
 						<h2>${msg['es.gossan.gosiblling.integration.alea.golix.info.test.title.resultadoTest']}</h2>
 						
-						<p:panelGrid id="resultadoTestInfo" style="width: 100%;" columns="2" columnClasses="ancho_150,">
+						<p:panelGrid id="resultadoTestInfo" style="width: 100%;" columns="2" columnClasses="ancho-150,">
 							
 							<p:outputLabel styleClass="campo_obligatorio" value="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.resultadoTestInfo.label.test']}" />
 							<h:outputText value="#{golixInfoBean.selectedTest}" />
@@ -158,7 +158,7 @@
 						
 						</p:panelGrid>
 						
-						<p:tabView id="resultadoTestDatos" styleClass="separartor_10">
+						<p:tabView id="resultadoTestDatos" styleClass="separartor-10">
 							<p:tab title="${msg['es.gossan.gosiblling.integration.alea.golix.info.test.resultadoTestDatos.tab.datos']}">
 								<p:panelGrid columns="2" style="width: 100%">
 									<c:forEach var="item" items="#{golixInfoBean.resultadoTest.datos}">
@@ -229,7 +229,7 @@
 				</p:accordionPanel>
 			</h:form>
         </div>
-		<div class="separartor_10" style="float:left;">
+		<div class="separartor-10" style="float:left;">
 			<p:commandButton
 				value="#{msg['es.gossan.core.generic.button.back']}"
 				action="#{golixInfoBean.volver}"

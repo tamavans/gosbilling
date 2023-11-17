@@ -20,12 +20,12 @@
 	    </composite:interface>
 	
 	    <composite:implementation>
-			<p:panelGrid style="width: 100%;" columns="2" columnClasses="ancho_150,">
+			<p:panelGrid style="width: 100%;" columns="2" columnClasses="ancho-150,">
 				<p:outputLabel for="compositveGolixTabSerialNumber" value="${msg['es.gossan.gosbilling.cc.abonado.edit.provision.golix.field.serialNumber']}" />
 				<p:inputText
 					id="compositveGolixTabSerialNumber"
 					value="#{cc.attrs.bean.dto.abonadoGolix.serialNumber}"
-					styleClass="width_input_350"
+					styleClass="width-input-350"
 					maxlength="100"
 					rendered="#{not cc.attrs.bean.readOnly}">
 					<f:ajax event="blur"></f:ajax>
@@ -38,7 +38,7 @@
 				<p:inputText
 					id="compositveGolixTabIdHogar"
 					value="#{cc.attrs.bean.dto.abonadoGolix.idHogar}"
-					styleClass="width_input_350"
+					styleClass="width-input-350"
 					maxlength="100"
 					rendered="#{not cc.attrs.bean.readOnly}">
 					<f:ajax event="blur"></f:ajax>

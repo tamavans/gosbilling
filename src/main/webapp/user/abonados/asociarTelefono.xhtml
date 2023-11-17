@@ -33,7 +33,7 @@
                 <p:dataTable 
                             var="item" value="#{asociarTelefono.list}"
                             rendered="#{not empty asociarTelefono.list and not asociarTelefono.modoReducido}" 
-                            styleClass="separartor_10" 
+                            styleClass="separartor-10" 
                             paginatorAlwaysVisible="false" 
                             paginator="true" rows="9" 
                             paginatorPosition="bottom" 
@@ -60,11 +60,11 @@
             </h:panelGroup>
             
             
-            <h:panelGroup layout="block" styleClass="float_right">
+            <h:panelGroup layout="block" styleClass="float-right">
                 <p:commandButton value="#{msg['es.gossan.gosbilling.cc.abonados.asociar.telefonos.btn.asociar']}" 
                                 actionListener="#{asociarTelefono.seleccionar}" 
                                 oncomplete="handleRequestAsociarTelef(xhr, status, args)"
-                                styleClass="separartor_10 separartor_bajo_10"
+                                styleClass="separartor-10 separartor-bajo-10"
                                 update=":growl, :formCU:tabAbonado:pabdatagrid"
                                 icon="ui-icon-check" />
                                     

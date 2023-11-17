@@ -21,11 +21,11 @@
              
             <h:form id="wizardForm"  onkeypress="return checkEnter(event)">
                 <ui:insert name="wizardHeader">
-                    <div class="float_left" style="display: block; clear: both; width: 100%;">
-                        <div class="float_left" >
+                    <div class="float-left" style="display: block; clear: both; width: 100%;">
+                        <div class="float-left" >
                             <h:outputText value="#{tarificacionWorkFlow.paso}"  style="font-weight: bold"/>
                         </div>
-                        <div class="float_right">
+                        <div class="float-right">
                             
                             <h:panelGrid columns="#{tarificacionWorkFlow.numPasos}">
                             <c:forEach step="1" begin="0" end="#{tarificacionWorkFlow.numPasos -1}" varStatus="status">
@@ -48,14 +48,14 @@
                 </ui:insert>
                 <ui:insert name="wizardFoot">
                     <hr />
-                    <div class="float_left" style="clear: both; width: 100%;">
-                        <div class="float_left" >
+                    <div class="float-left" style="clear: both; width: 100%;">
+                        <div class="float-left" >
                             <p:commandButton action="#{tarificacionWorkFlow.cancelar}" 
                                             immediate="true"
                                             rendered="#{tarificacionWorkFlow.visibleCancelar}"
                                             icon="ui-icon-circle-close" value="${msg['es.gossan.core.generic.button.cancel']}"/>
                         </div>
-                        <div class="float_right">
+                        <div class="float-right">
                              <p:commandButton action="#{tarificacionWorkFlow.atras}" 
                                             rendered="#{tarificacionWorkFlow.visibleAtras}"
                                             ajax="true"

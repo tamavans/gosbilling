@@ -17,10 +17,10 @@
                 <p:accordionPanel activeIndex="0" id="accordion">
                     <p:tab title="#{msg['es.gossan.core.generic.search.filter.title']}">
 
-                        <h:panelGrid columns="4" cellpadding="10" id="panelSearch" columnClasses="ancho_100, ancho_250, ancho_100, ">
+                        <h:panelGrid columns="4" cellpadding="10" id="panelSearch" columnClasses="ancho-100, ancho-250, ancho-100, ">
                         
                             <h:outputLabel value="#{msg['es.gossan.gosbilling.cc.vi.stock.field.search.almacen']}" />
-                            <p:selectOneMenu value="#{managerIVStocksCC.criteria.almacen.id}" styleClass="width_combo_force">
+                            <p:selectOneMenu value="#{managerIVStocksCC.criteria.almacen.id}" styleClass="width-combo-force">
                                  <f:selectItem
                                 itemLabel="${msg['es.gossan.core.generic.select.one']}"
                                 itemValue="" />
@@ -28,7 +28,7 @@
                             </p:selectOneMenu>
                             
                             <h:outputLabel value="#{msg['es.gossan.gosbilling.cc.vi.stock.field.search.art']}" />
-                            <p:selectOneMenu value="#{managerIVStocksCC.criteria.articulo.id}" styleClass="width_combo_force">
+                            <p:selectOneMenu value="#{managerIVStocksCC.criteria.articulo.id}" styleClass="width-combo-force">
                                  <f:selectItem
                                 itemLabel="${msg['es.gossan.core.generic.select.one']}"
                                 itemValue="" />
@@ -43,7 +43,7 @@
                             <f:facet name="footer">
                                 <p:commandButton value="#{msg['es.gossan.core.generic.search.command']}" actionListener="#{managerIVStocksCC.find}" ajax="true"
                                     icon="ui-icon-check" update=":growl, accordion, panelList" process="@form" oncomplete="jQuery('h3[aria-expanded=false]').click();"/>
-                                <p:ajaxStatus style="width:16px;height:16px;" id="ajaxStatusPanel" styleClass="float_right">
+                                <p:ajaxStatus style="width:16px;height:16px;" id="ajaxStatusPanel" styleClass="float-right">
                                     <f:facet name="start">
                                         <h:graphicImage value="/img/ajax-loader.gif" />
                                     </f:facet>

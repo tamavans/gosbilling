@@ -19,11 +19,11 @@
             <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.txt']}" />
         </p>
 
-        <h:panelGrid columns="2" styleClass="tabla_100" columnClasses="column_50, column_50">
+        <h:panelGrid columns="2" styleClass="tabla-100" columnClasses="column-50, column-50">
 
             <h:panelGroup layout="block" id="paquete">
                 <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.paquete.datos']}" style="font-weight: bold" />
-                <p:panelGrid columns="2" styleClass="table_style_no_border" style=" margin-left: 35px">
+                <p:panelGrid columns="2" styleClass="table-style-no-border" style=" margin-left: 35px">
                     <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.paquete.nombre']}" />
                     <h:outputText value="#{ofertaComercialWorkFlow.paquete.name}" />
     
@@ -44,7 +44,7 @@
 
             <h:panelGroup layout="block" id="descuento">
                 <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.mostrar.oferta.titulo.datos.oferta']}" style="font-weight: bold" />
-                <p:panelGrid columns="2" styleClass="table_style_no_border" style=" margin-left: 35px">
+                <p:panelGrid columns="2" styleClass="table-style-no-border" style=" margin-left: 35px">
                     <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.paquete.nombre']}" />
                     <h:outputText value="#{crearDescuentoBean.oferta.name}" />
     
@@ -66,16 +66,16 @@
         </h:panelGrid>
 
         
-        <h:panelGroup layout="block" styleClass="separartor_bajo_10, separartor_10">
+        <h:panelGroup layout="block" styleClass="separartor-bajo-10, separartor-10">
             <!-- h:outputText value="#{crearDescuentoBean.oferta.name}" style="font-weight: bold" / -->
             <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.title.descuentos']}" style="font-weight: bold" />
         </h:panelGroup>
 
-        <h:panelGroup layout="block" styleClass="separartor_bajo_10, separartor_10">
+        <h:panelGroup layout="block" styleClass="separartor-bajo-10, separartor-10">
             <p:accordionPanel value="#{crearDescuentoBean.oferta.descuentos}" var="item">
 
                 <p:tab title="#{item.cuadrante.servicio.name}" titletip="#{item.cuadrante.servicio.name}">
-                    <h:panelGrid columns="2" columnClasses="ancho_100, ">
+                    <h:panelGrid columns="2" columnClasses="ancho-100, ">
 
                         <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.nombre.descuento']}:"
                             title="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.nombre.descuento.detalle']}" 
@@ -128,17 +128,17 @@
                                     title="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.periodo.importe']}" 
                                     styleClass="campo_obligatorio" />
                         <h:panelGroup layout="block">
-                            <h:panelGrid columns="3" columnClasses="ancho_250,ancho_75, ">
+                            <h:panelGrid columns="3" columnClasses="ancho-250,ancho-75, ">
                                 
                                 <p:inputText value="#{item.cuadrante.importe}" converter="es.gossan.converter.cuatro.decimales"
                                     onkeyup="cambiarPuntosPorComa(this);"
-                                    styleClass="texto_numerico"
+                                    styleClass="texto-numerico"
                                     title="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.periodo.importe']} "
                                     label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.periodo.importe']} " />
 
                                 <h:outputText
                                     value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.periodo.modo']}:" />
-                                <p:selectOneMenu value="#{item.cuadrante.tipo}" styleClass="ancho_100">
+                                <p:selectOneMenu value="#{item.cuadrante.tipo}" styleClass="ancho-100">
                                     <f:selectItem itemLabel="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.agrp.lista.cantidad']}"
                                         itemValue="M" />
                                     <f:selectItem

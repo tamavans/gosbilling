@@ -22,7 +22,7 @@
                             id="listadoReglas" 
                             var="item" value="#{managerPaqueteIncidencia.list}" 
                             emptyMessage="${msg['es.gossan.core.generic.search.sinDatos']}" 
-                            styleClass="separartor_10">
+                            styleClass="separartor-10">
                             <p:column headerText="${msg['es.gossan.gosbilling.sp.manager.paquete.incidencia.item.paquete']}" style="word-wrap: break-word;">
                                 <ui:repeat var="ele" value="#{managerPaqueteIncidencia.paquetestodos}">
                                     <h:outputText value="#{ele.name}" rendered="#{item.id eq ele.id}"/>

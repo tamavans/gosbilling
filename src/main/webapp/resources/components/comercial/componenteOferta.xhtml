@@ -20,11 +20,11 @@
 
     <composite:implementation>
 
-        <h:panelGroup layout="block" styleClass="separartor_bajo_10, separartor_10">
+        <h:panelGroup layout="block" styleClass="separartor-bajo-10, separartor-10">
             <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.componente.oferta.titulo.descuentos']}" style="font-weight: bold" />
         </h:panelGroup>
 
-        <h:panelGroup layout="block" styleClass="separartor_bajo_10, separartor_10">
+        <h:panelGroup layout="block" styleClass="separartor-bajo-10, separartor-10">
             <p:accordionPanel value="#{cc.attrs.bean.descuentos}" var="item">
 
                 <p:tab title="#{item.cuadrante.name}">
@@ -59,19 +59,19 @@
                         <h:panelGroup rendered="#{not empty item.cuadrante.regCuadrantes and item.cuadrante.size != 1}">
                             <p:dataTable var="ele" value="#{item.cuadrante.regCuadrantes}">
                                 <p:column headerText="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.agrp.lista.desde']}"
-                                    styleClass="texto_numerico">
+                                    styleClass="texto-numerico">
                                     <h:outputText value="#{ele.numDesde}" converter="es.gossan.converter.dos.decimales" />
                                 </p:column>
                                 <p:column headerText="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.agrp.lista.hasta']}"
-                                    styleClass="texto_numerico">
+                                    styleClass="texto-numerico">
                                     <h:outputText value="#{ele.numHasta}" converter="es.gossan.converter.dos.decimales" />
                                 </p:column>
                                 <p:column headerText="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.agrp.lista.valor']}"
-                                    styleClass="texto_numerico">
+                                    styleClass="texto-numerico">
                                     <h:outputText value="#{ele.impDescuento}" converter="es.gossan.converter.cuatro.decimales" />
                                 </p:column>
                                 <p:column headerText="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.agrp.lista.tipo']}"
-                                    styleClass="texto_numerico">
+                                    styleClass="texto-numerico">
                                     <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.agrp.lista.cantidad']}"
                                         rendered="#{ele.indTipoDescuento == 'M'}" />
                                     <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.agrp.lista.porcentaje']}"

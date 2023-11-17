@@ -10,21 +10,21 @@
         visible="#{deshacerAcciones.visible}" draggable="false" resizable="false" closable="false">
 
         <h:form id="dhaccForm">
-            <h:panelGroup layout="block" styleClass="separartor_20">
+            <h:panelGroup layout="block" styleClass="separartor-20">
                <p:messages showDetail="true" globalOnly="true" severity="info, warn, error">
                		<p:autoUpdate />
                </p:messages>
                <p:panelGrid columns="2" style="width: 100%">
                     <h:outputLabel for="codPeriodo" value="#{deshacerAcciones.comboTitle}" />
                     <p:selectOneMenu id="codPeriodo" value="#{deshacerAcciones.valorCombo}"
-                        styleClass="width_270_combo_force" >
+                        styleClass="width-270-combo-force" >
                         <f:selectItems value="#{deshacerAcciones.datosCombo}" />
                     </p:selectOneMenu>
                     
                     <h:outputLabel for="codFormaPago" value="${msg['es.gossan.gosbilling.procesos.sistema.operaciones.deshacer.acciones.field.fpago']}"
                         rendered="#{not empty deshacerAcciones.formasDePago}" />
                     <p:selectOneMenu id="codFormaPago" value="#{deshacerAcciones.formaPago}"
-                        styleClass="width_270_combo_force" 
+                        styleClass="width-270-combo-force" 
                         rendered="#{not empty deshacerAcciones.formasDePago}">
                         <f:selectItem itemLabel="${msg['es.gossan.gosbilling.procesos.sistema.operaciones.deshacer.acciones.field.fpago.todas']}"/>
                         <f:selectItems value="#{deshacerAcciones.formasDePago}" />
@@ -40,7 +40,7 @@
                     <h:inputText value="#{deshacerAcciones.email}" maxlength="150"/>
                </p:panelGrid> 
                             
-               <div style="float: left;" class="separartor_10 botonera">
+               <div style="float: left;" class="separartor-10 botonera">
 					<p:commandButton actionListener="#{deshacerAcciones.cerrar()}"
 						value="${msg['es.gossan.core.generic.button.cerrar']}"
 						update=":viewProcesosSistema:deshacerAcciones"

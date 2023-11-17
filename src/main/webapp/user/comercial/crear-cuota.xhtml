@@ -13,7 +13,7 @@
     <!-- Contenido principal -->
     <ui:define name="wizardBody">
 
-        <h:panelGrid columns="2" styleClass="noBorder">
+        <h:panelGrid columns="2" styleClass="no-border">
             <h:panelGrid  id="paquete" columns="2">
                 <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.paquete']}" />
                 <h:panelGroup styleClass="ui-button-icon-left ui-icon ui-icon-suitcase"></h:panelGroup>
@@ -65,11 +65,11 @@
                 </h:panelGroup>
                 
                 <h:panelGrid id="servicio" columns="2">
-                    <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.servicio.datos']}" styleClass="separartor_10"/>
+                    <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.servicio.datos']}" styleClass="separartor-10"/>
                     <h:panelGroup styleClass="ui-button-icon-left ui-icon ui-icon-comment"></h:panelGroup>
                 </h:panelGrid>
                 <p:tooltip for="servicio" style="padding: 10px 15px 20px 15px">
-                    <p:panelGrid columns="2" styleClass="tabla_100 separartor_10" columnClasses="ancho_100, ">
+                    <p:panelGrid columns="2" styleClass="tabla-100 separartor-10" columnClasses="ancho-100, ">
                         <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.servicio.nombre']}" />
                         <h:outputText value="#{item.servicio.name}" />
                         
@@ -87,13 +87,13 @@
                     </p:panelGrid>
                 </p:tooltip>
                 
-                <h:panelGroup  styleClass="separartor_10"  layout="block">
+                <h:panelGroup  styleClass="separartor-10"  layout="block">
                     <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.cuota']}" />
                 </h:panelGroup>
-                <p:panelGrid columns="2" styleClass="tabla_100 separartor_10" columnClasses="ancho_250, ">
+                <p:panelGrid columns="2" styleClass="tabla-100 separartor-10" columnClasses="ancho-250, ">
                     <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.field.precio']}" styleClass="campo_obligatorio" />
-                    <h:panelGrid columns="1" styleClass="noBorder" id="precioServicio">
-                        <p:inputText value="#{item.impPrecio}" styleClass="texto_numerico"
+                    <h:panelGrid columns="1" styleClass="no-border" id="precioServicio">
+                        <p:inputText value="#{item.impPrecio}" styleClass="texto-numerico"
                                 disabled="#{not item.bIndFacturable}"
                                 label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.field.precio']}"  
                                 onkeyup="cambiarPuntosPorComa(this);"
@@ -101,9 +101,9 @@
                     </h:panelGrid>
                     
                     <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.field.fecDesde']}" styleClass="campo_obligatorio" />
-                    <h:panelGrid columns="1" styleClass="noBorder">
+                    <h:panelGrid columns="1" styleClass="no-border">
                         <p:calendar locale="#{localeManager.language}" value="#{item.fecDesde}" 
-                                    showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100"
+                                    showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100"
                                     label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.field.fecDesde']}" navigator="true"/>
                     </h:panelGrid>
                     
@@ -111,23 +111,23 @@
                     Sera transparente para el usuario
                     <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.field.fecHasta']}" />
                     <p:calendar locale="#{localeManager.language}" value="#{item.fecHasta}" 
-                                    showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100"
+                                    showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100"
                                     label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.field.fecHasta']}" navigator="true"/>
                     -->
                     <!-- 
                     <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.field.ciclo']}" />
-                    <p:inputText value="#{item.numCiclosFact}"  label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.field.ciclo']}"  styleClass="texto_numerico">
+                    <p:inputText value="#{item.numCiclosFact}"  label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.field.ciclo']}"  styleClass="texto-numerico">
                         <f:validateLongRange minimum="1" maximum="12" />
                     </p:inputText>
                     
                     <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.field.numciclo']}" />
-                    <p:inputText value="#{item.numCiclosAplicar}"  label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.field.numciclo']}"  styleClass="texto_numerico">
+                    <p:inputText value="#{item.numCiclosAplicar}"  label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.field.numciclo']}"  styleClass="texto-numerico">
                         <f:validateLongRange minimum="0" maximum="99999" />
                     </p:inputText>
                     
                      -->
                     <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.field.opcional']}" />
-                    <h:panelGrid columns="2" styleClass="noBorder">
+                    <h:panelGrid columns="2" styleClass="no-border">
                         <p:selectBooleanButton value="#{item.bIndOpcional}"  
                                             onLabel="${msg['es.gossan.core.generic.si']}" offLabel="${msg['es.gossan.core.generic.no']}" 
                                             onIcon="ui-icon-check" offIcon="ui-icon-close"
@@ -149,7 +149,7 @@
                     </h:panelGrid>
                     
                     <h:outputText value="${msg['es.gossan.gosbilling.facturacion.general.cuota.field.numciclos']}" />
-                    <h:panelGrid columns="2" styleClass="noBorder" id="cuandoAplicaDiv">
+                    <h:panelGrid columns="2" styleClass="no-border" id="cuandoAplicaDiv">
                             <p:selectBooleanButton value="#{item.cuandoAplica}"
                                 onLabel="${msg['es.gossan.gosbilling.facturacion.general.field.numciclos.btn.siempre']}"
                                 offLabel="${msg['es.gossan.gosbilling.facturacion.general.field.numciclos.btn.durante']}"
@@ -157,7 +157,7 @@
                                 <p:ajax update="cuandoAplica" />
                             </p:selectBooleanButton>
                             <h:panelGroup id="cuandoAplica"  layout="block">
-                                <p:inputText value="#{item.numCiclosFact}" rendered="#{not item.cuandoAplica}" styleClass="ancho_75 texto_numerico"
+                                <p:inputText value="#{item.numCiclosFact}" rendered="#{not item.cuandoAplica}" styleClass="ancho-75 texto-numerico"
                                     label="${msg['es.gossan.gosbilling.facturacion.general.field.numciclos']}" maxlength="7">
                                     <f:validateLongRange minimum="1" maximum="9999999" />
                                 </p:inputText>
@@ -165,7 +165,7 @@
                     </h:panelGrid>
                     
                     <h:outputText value="${msg['es.gossan.gosbilling.facturacion.general.cuota.field.numciclos.aplicar']}" />
-                    <h:panelGrid columns="2" styleClass="noBorder" id="tiempoAplicacionDiv">
+                    <h:panelGrid columns="2" styleClass="no-border" id="tiempoAplicacionDiv">
                             <p:selectBooleanButton value="#{item.tiempoAplicacion}"
                                 onLabel="${msg['es.gossan.gosbilling.facturacion.general.field.numciclos.aplicar.btn.todos']}"
                                 offLabel="${msg['es.gossan.gosbilling.facturacion.general.field.numciclos.aplicar.btn.cada']}"
@@ -173,7 +173,7 @@
                                 <p:ajax update="tiempoAplicacion" />  
                             </p:selectBooleanButton>
                             <h:panelGroup id="tiempoAplicacion"  layout="block">
-                                <p:inputText value="#{item.numCiclosAplicar}" rendered="#{not item.tiempoAplicacion}"  styleClass="ancho_75 texto_numerico"
+                                <p:inputText value="#{item.numCiclosAplicar}" rendered="#{not item.tiempoAplicacion}"  styleClass="ancho-75 texto-numerico"
                                         label="${msg['es.gossan.gosbilling.facturacion.general.field.numciclos.aplicar']}" maxlength="7">
                                     <f:validateLongRange minimum="1" maximum="9999999" />
                                 </p:inputText>
@@ -182,7 +182,7 @@
                     
                     
                     <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.field.facturable']}" />
-                    <h:panelGrid columns="1" styleClass="noBorder">
+                    <h:panelGrid columns="1" styleClass="no-border">
                         <p:selectBooleanButton value="#{item.bIndFacturable}"  
                                             onLabel="${msg['es.gossan.core.generic.si']}" offLabel="${msg['es.gossan.core.generic.no']}" 
                                             onIcon="ui-icon-check" offIcon="ui-icon-close" 

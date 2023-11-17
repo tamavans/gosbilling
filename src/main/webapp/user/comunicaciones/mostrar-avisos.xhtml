@@ -155,7 +155,7 @@
 					               displayOnly="true"
 					               rendered="#{mostrarAvisosBean.activeShippingProcess}"/>
 					<!-- Botonera progress -->
-					<h:panelGroup styleClass="separartor_10"
+					<h:panelGroup styleClass="separartor-10"
 					              layout="block"
 					              rendered="#{mostrarAvisosBean.activeShippingProcess}">
 						<h:panelGrid columns="3">
@@ -279,7 +279,7 @@
 				          closable="false">
 					<h:form>
 						<h:panelGroup layout="block"
-						              styleClass="separartor_20">
+						              styleClass="separartor-20">
 							<p:messages id="messagesNotif"
 							            showDetail="true"
 							            showSummary="false"
@@ -287,17 +287,17 @@
 								<p:autoUpdate />
 							</p:messages>
 							<p:panelGrid columns="2"
-							             columnClasses="ancho_75, ">
+							             columnClasses="ancho-75, ">
 								<h:outputText value="${msg['es.gossan.gosbilling.comunicaciones.mostrar.avisos.procesos.email']}"/>
 								<h:inputText value="#{mostrarAvisosBean.mailNotificaciones}"
 								             label="${msg['es.gossan.gosbilling.comunicaciones.mostrar.avisos.procesos.email']}"
 								             required="true"
-								             styleClass="ancho_250"
+								             styleClass="ancho-250"
 								             validator="es.gossan.validator.email"/>
 							</p:panelGrid>
 						</h:panelGroup>
 						<div style="float: left;"
-						     class="separartor_10">
+						     class="separartor-10">
 							<p:commandButton oncomplete="handleRequest(xhr, status, args)"
 							                 value="${msg['es.gossan.gosbilling.comunicaciones.mostrar.avisos.enviar']}"
 							                 action="#{mostrarAvisosBean.send}"

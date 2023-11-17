@@ -25,23 +25,23 @@
                             <f:param value="#{masMovilQueryNewLineBean.linea.cod}" />
                         </h:outputFormat>
                             
-                <h:panelGroup id="botonera" styleClass="separartor_10" layout="block">
+                <h:panelGroup id="botonera" styleClass="separartor-10" layout="block">
                     <div style="float:left;">
                         <p:commandButton value="#{msg['es.gossan.provision.mm.newline.query.btn.consultar']}"
                                         rendered="#{masMovilQueryNewLineBean.linea == null}" 
                                         actionListener="#{masMovilQueryNewLineBean.consulta()}" 
-                                        styleClass="separartor_10"
+                                        styleClass="separartor-10"
                                         icon="ui-icon-refresh" update=":messages, :growl, @form" 
                                         widgetVar="consultaBtn"
                                         onstart="PF('consultaBtn').disable();"
                                         oncomplete="PF('consultaBtn').enable();" />
                                         
                         <p:commandButton value="#{msg['es.gossan.provision.mm.newline.query.btn.abonado']}" 
-                                        action="#{masMovilQueryNewLineBean.verAbonado()}" styleClass="separartor_10"
+                                        action="#{masMovilQueryNewLineBean.verAbonado()}" styleClass="separartor-10"
                                         icon="ui-icon-pencil"  />
                                         
                         <p:commandButton value="#{msg['es.gossan.provision.mm.newline.query.btn.cliente']}" 
-                                        action="#{masMovilQueryNewLineBean.verCliente()}" styleClass="separartor_10"
+                                        action="#{masMovilQueryNewLineBean.verCliente()}" styleClass="separartor-10"
                                         icon="ui-icon-person" />
                     </div>
                     <div style="float: left;">

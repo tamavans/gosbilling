@@ -51,7 +51,7 @@
                             </p:column>
                             
                         </p:dataTable>
-                        <p:contextMenu for="facturaconfiglist" styleClass="ancho_200">
+                        <p:contextMenu for="facturaconfiglist" styleClass="ancho-200">
                             <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.modify']}" icon="ui-icon-pencil"
                                 actionListener="#{configuracionFactura.prepareUpdate}" update=":viewConfiguracionFactura:formConfigFactura" />
                             <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.delete']}" icon="ui-icon-trash" onclick="PF('confirmation').show()" />
@@ -73,17 +73,17 @@
                             <p:inputText value="#{configuracionFactura.dto.txtNumformatopago}" maxlength="400" style="text-transform: uppercase;" />
                             
                             <h:outputText value="${msg['es.gossan.gosbilling.configuracion.factura.numSerie']}" />
-                            <p:selectOneMenu id="numSerie" required="false" value="#{configuracionFactura.dto.numSerie.id}"  styleClass="width_combo_force">
+                            <p:selectOneMenu id="numSerie" required="false" value="#{configuracionFactura.dto.numSerie.id}"  styleClass="width-combo-force">
                                 <f:selectItems value="#{configuracionFactura.series}" var="item" itemLabel="#{item.name}" itemValue="#{item.id}" />  
                             </p:selectOneMenu>
                             
                         </p:panelGrid>
                         
                         
-                        <h:panelGroup id="botonera" styleClass="separartor_10" layout="block">
+                        <h:panelGroup id="botonera" styleClass="separartor-10" layout="block">
                             <div style="float:left;">
 
-                                <p:commandButton value="#{msg['es.gossan.core.generic.button.back']}" styleClass="separartor_10" process="@this"
+                                <p:commandButton value="#{msg['es.gossan.core.generic.button.back']}" styleClass="separartor-10" process="@this"
                                                             action="#{configuracionFactura.volver}"
                                                             immediate="true"
                                                             icon="ui-icon-arrow-1-w"   />
@@ -92,7 +92,7 @@
                                                 icon="ui-icon-check" process="@this" update=":viewConfiguracionFactura:formConfigFactura"  immediate="true"/>
                                                             
                                 <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" 
-                                                actionListener="#{configuracionFactura.guardar}" styleClass="separartor_10"
+                                                actionListener="#{configuracionFactura.guardar}" styleClass="separartor-10"
                                                 icon="ui-icon-check" 
                                                 update=":messages, :growl, :viewConfiguracionFactura:formConfigFactura, :viewConfiguracionFactura:formListaConfigFactura:facturaconfiglist" 
                                                 type="submit" process="@form" />

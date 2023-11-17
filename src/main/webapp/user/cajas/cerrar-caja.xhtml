@@ -10,7 +10,7 @@
             <h2>${msg['es.gossan.gosbilling.cerrar.caja.title']}</h2>
             
             <h:outputText value="${msg['es.gossan.gosbilling.cerrar.caja.sin.operaciones']}"  rendered="#{cerrarCajaBean.sinoperaciones}"/>
-            <h:form id="panelResultados" styleClass="separartor_10" rendered="#{not cerrarCajaBean.sinoperaciones}">
+            <h:form id="panelResultados" styleClass="separartor-10" rendered="#{not cerrarCajaBean.sinoperaciones}">
                 <p:panelGrid columns="4" style="width: 100%" rendered="#{not emptycerrarCajaBean.list}">
                     <c:forEach var="item" items="#{cerrarCajaBean.list}" varStatus="status">
                         <h:outputText value="#{item.moneda.name}" />
@@ -22,7 +22,7 @@
                     <h:outputText value="" rendered="#{cerrarCajaBean.cuadrar}" />
                 </p:panelGrid>
                 
-                <h:panelGroup id="panelBotones" layout="block" styleClass="separartor_10">
+                <h:panelGroup id="panelBotones" layout="block" styleClass="separartor-10">
                     <p:remoteCommand name="rcVolver" actionListener="#{cerrarCajaBean.volver()}" />
                     <script type="text/javascript">
 						var clickCerrarBack = false;
@@ -72,7 +72,7 @@
                  	<p:autoUpdate />
                  </p:messages>
                 <h:form>
-                    <p:panelGrid columns="2" style="width: 100%;" styleClass="separartor_10 separartor_bajo_10">
+                    <p:panelGrid columns="2" style="width: 100%;" styleClass="separartor-10 separartor-bajo-10">
                         <h:outputText value="${msg['es.gossan.gosbilling.gestion.cajas.field.descripcion']}" />
                         <p:inputTextarea value="#{cerrarCajaBean.cabecera.description}" style="width: 550px; height: 90px" autoResize="false" maxlength="500"/>
                         
