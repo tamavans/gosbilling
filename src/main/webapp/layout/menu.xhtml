@@ -61,48 +61,41 @@
 			<p:submenu label="${msg['es.gossan.menu.commercial']}"
 			           icon="ui-icon-suitcase"
 			           rendered="#{sec:areAnyGranted('CREAR_PAQUETE, MODIFICAR_PAQUETE, ELIMINAR_PAQUETE, CREAR_OFERTA, MODIFICAR_SERVICIO')}">
-				<p:menuitem value="${msg['es.gossan.menu.commercial.crear.paquete']}"
-				            action="/user/comercial/ini-crear-paquete?faces-redirect=true&amp;cod_operacion=0"
-				            rendered="#{sec:areAnyGranted('CREAR_PAQUETE')}"/>
-				<p:menuitem value="${msg['es.gossan.menu.commercial.modificar.paquete']}"
-				            action="/user/comercial/ini-modificar-paquete?faces-redirect=true&amp;cod_operacion=1"
-				            rendered="#{sec:areAnyGranted('MODIFICAR_PAQUETE')}"/>
-				<p:menuitem value="${msg['es.gossan.menu.commercial.eliminar.paquete']}"
-				            action="/user/comercial/ini-eliminar-paquete?faces-redirect=true&amp;cod_operacion=2"
-				            rendered="#{sec:areAnyGranted('ELIMINAR_PAQUETE')}"/>
-				<p:menuitem value="${msg['es.gossan.menu.commercial.paquete.catcliente']}"
-				            action="/user/comercial/paquete-categoria-cliente?faces-redirect=true"
-				            rendered="#{sec:areAnyGranted('MODIFICAR_PAQUETE')}"/>
-				<p:menuitem value="${msg['es.gossan.menu.commercial.crear.oferta']}"
-				            action="/user/comercial/ini-crear-oferta?faces-redirect=true&amp;cod_operacion=3"
-				            rendered="#{sec:areAnyGranted('CREAR_OFERTA')}"/>
-				<p:menuitem value="${msg['es.gossan.menu.commercial.modificar.desc.comercial']}"
-				            action="/user/comercial/ini-modificar-descuento-comercial?faces-redirect=true&amp;cod_operacion=9"
-				            rendered="#{sec:areAnyGranted('MODIFICAR_DESCUENTO_COMERCIAL')}"/>
-				<p:menuitem value="${msg['es.gossan.menu.commercial.modificar.servicio']}"
-				            action="/user/comercial/ini-modificar-servicio?faces-redirect=true&amp;cod_operacion=5"
-				            rendered="#{sec:areAnyGranted('MODIFICAR_SERVICIO')}"/>
-				<p:menuitem value="${msg['es.gossan.menu.commercial.eliminar.servicio']}"
-				            action="/user/comercial/eliminar-servicio?faces-redirect=true"
-				            rendered="#{sec:areAnyGranted('ELIMINAR_SERVICIO')}"/>
+			    								            
 				<p:menuitem value="${msg['es.gossan.menu.commercial.comerciales']}"
 				            action="/user/comercial/manager-comercial?faces-redirect=true"
-				            rendered="#{sec:areAnyGranted('BUSCAR_COMERCIAL')}"/>
-				<p:menuitem value="${msg['es.gossan.menu.commercial.planes.comerciales']}"
-				            action="/user/comercial/manager-plan-comisiones?faces-redirect=true"
-				            rendered="#{sec:areAnyGranted('BUSCAR_PLAN_COMISIONES')}"/>
-				<p:menuitem value="${msg['es.gossan.menu.commercial.paquete.incidencia']}"
-				            action="/user/incidencias/manager-paquete-incidencia?faces-redirect=true"
-				            rendered="#{sec:areAnyGranted('PAQUETE_INCIDENCIA')}"/>
-				<p:menuitem value="${msg['es.gossan.menu.commercial.penalizaciones.alta']}"
-				            action="/user/comercial/manager-penalizaciones?faces-redirect=true"
-				            rendered="#{sec:areAnyGranted('MANAGER_PENALIZACIONES')}"/>
-				<p:menuitem value="${msg['es.gossan.menu.commercial.penalizaciones']}"
-				            action="/user/comercial/search-penalizaciones?faces-redirect=true"
-				            rendered="#{sec:areAnyGranted('MANAGER_PENALIZACIONES')}"/>
-				<p:menuitem value="${msg['es.gossan.menu.commercial.paquete.penalizacion']}"
-				            action="/user/comercial/paquete-penalizacion?faces-redirect=true"
-				            rendered="#{sec:areAnyGranted('PAQUETE_PENALIZACION')}"/>
+				            rendered="#{sec:areAnyGranted('BUSCAR_COMERCIAL')}"/>   
+				                				
+				<!--
+					SUBMENÚ DESCUENTOS
+				-->
+				<p:submenu label="${msg['es.gossan.menu.commercial.descuentos']}">
+					<p:menuitem value="${msg['es.gossan.menu.commercial.crear.oferta']}"
+				            action="/user/comercial/ini-crear-oferta?faces-redirect=true&amp;cod_operacion=3"
+				            rendered="#{sec:areAnyGranted('CREAR_OFERTA')}"/>
+					<p:menuitem value="${msg['es.gossan.menu.commercial.modificar.desc.comercial']}"
+				            action="/user/comercial/ini-modificar-descuento-comercial?faces-redirect=true&amp;cod_operacion=9"
+				            rendered="#{sec:areAnyGranted('MODIFICAR_DESCUENTO_COMERCIAL')}"/>
+				</p:submenu> 
+				
+		        <!--
+					SUBMENÚ PAQUETES
+				-->
+				<p:submenu label="${msg['es.gossan.menu.commercial.paquetes']}">
+					<p:menuitem value="${msg['es.gossan.menu.commercial.crear.paquete']}"
+					            action="/user/comercial/ini-crear-paquete?faces-redirect=true&amp;cod_operacion=0"
+					            rendered="#{sec:areAnyGranted('CREAR_PAQUETE')}"/>
+					<p:menuitem value="${msg['es.gossan.menu.commercial.eliminar.paquete']}"
+					            action="/user/comercial/ini-eliminar-paquete?faces-redirect=true&amp;cod_operacion=2"
+					            rendered="#{sec:areAnyGranted('ELIMINAR_PAQUETE')}"/>
+					<p:menuitem value="${msg['es.gossan.menu.commercial.modificar.paquete']}"
+					            action="/user/comercial/ini-modificar-paquete?faces-redirect=true&amp;cod_operacion=1"
+					            rendered="#{sec:areAnyGranted('MODIFICAR_PAQUETE')}"/>
+					<p:menuitem value="${msg['es.gossan.menu.commercial.paquete.catcliente']}"
+					            action="/user/comercial/paquete-categoria-cliente?faces-redirect=true"
+					            rendered="#{sec:areAnyGranted('MODIFICAR_PAQUETE')}"/>	
+				</p:submenu> 
+				
 				<!--
 					SUBMENÚ INTEGRACIONES
 				-->
@@ -131,6 +124,31 @@
 	                      		action="/user/provision/servicios-aire-tarifas?faces-redirect=true"
 	                            rendered="#{sec:areAllGranted('GESTION_SERVICIOS_AIRE_TARIFAS')}"/>
 				</p:submenu>
+				  
+				<!--
+					SUBMENÚ SERVICIOS
+				-->  
+				<p:submenu label="${msg['es.gossan.menu.commercial.servicios']}">
+					<p:menuitem value="${msg['es.gossan.menu.commercial.eliminar.servicio']}"
+				            action="/user/comercial/eliminar-servicio?faces-redirect=true"
+				            rendered="#{sec:areAnyGranted('ELIMINAR_SERVICIO')}"/>
+					<p:menuitem value="${msg['es.gossan.menu.commercial.modificar.servicio']}"
+				            action="/user/comercial/ini-modificar-servicio?faces-redirect=true&amp;cod_operacion=5"
+				            rendered="#{sec:areAnyGranted('MODIFICAR_SERVICIO')}"/>
+				</p:submenu> 
+				
+				<p:menuitem value="${msg['es.gossan.menu.commercial.paquete.penalizacion']}"
+				            action="/user/comercial/paquete-penalizacion?faces-redirect=true"
+				            rendered="#{sec:areAnyGranted('PAQUETE_PENALIZACION')}"/>
+				            
+				<p:menuitem value="${msg['es.gossan.menu.commercial.penalizaciones']}"
+				            action="/user/comercial/search-penalizaciones?faces-redirect=true"
+				            rendered="#{sec:areAnyGranted('MANAGER_PENALIZACIONES')}"/>
+
+				<p:menuitem value="${msg['es.gossan.menu.commercial.planes.comerciales']}"
+				            action="/user/comercial/manager-plan-comisiones?faces-redirect=true"
+				            rendered="#{sec:areAnyGranted('BUSCAR_PLAN_COMISIONES')}"/>
+
 			</p:submenu>
 			<!--
 				MENÚ FACTURACIÓN
@@ -188,41 +206,14 @@
 				            action="/user/llamadas/cargar-llamadas?faces-redirect=true"
 				            rendered="#{sec:areAnyGranted('CARGAR_CDRS')}"/>
 			</p:submenu>
+			
 			<!--
 				MENÚ PARAMETRIZACIÓN
 			-->
 			<p:submenu label="${msg['es.gossan.menu.param']}"
 			           icon="ui-icon-calculator"
 			           rendered="#{sec:areAnyGranted('GESTION_PARAMETROS,GESTION_CAJAS, CONSULTA_ALMACEN, CONSULTA_ARTICULO, CONSULTAR_PROVEEDOR, BUSCAR_ORDEN, GESTION_STOCK')}">
-				<!--
-					SUBMENÚ DIRECCIÓN
-				-->
-				<p:submenu label="${msg['es.gossan.menu.param.address']}"
-				           icon="ui-icon-note"
-				           rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}">
-					<p:menuitem value="${msg['es.gossan.menu.param.address.country']}"
-					            action="MENU_COUNTRY_MANAGER"/>
-					<p:menuitem value="${msg['es.gossan.menu.param.address.province']}"
-					            action="MENU_PROVINCE_MANAGER"/>
-					<p:menuitem value="${msg['es.gossan.menu.param.address.town']}"
-					            action="MENU_TOWN_MANAGER"/>
-					<p:menuitem value="${msg['es.gossan.menu.param.address.street']}"
-					            action="/user/param/manager-cc-call-calles?faces-redirect=true"/>
-				</p:submenu>
-				<!--
-					SUBMENÚ CLIENTE
-				-->
-				<p:submenu label="${msg['es.gossan.menu.param.customer']}"
-				           icon="ui-icon-person"
-				           rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}">
-					<p:menuitem value="${msg['es.gossan.menu.param.customer.catcliente']}"
-					            action="MENU_CAT_CLIENT_MANAGER"/>
-					<p:menuitem value="${msg['es.gossan.menu.param.customer.atributoscc']}"
-					            action="MENU_ATRIB_CC_MANAGER"/>
-					<p:menuitem value="${GRUPO_IMPRESION_TAG}"
-					            action="MENU_GRP_IMPRESS_MANAGER"
-					            rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}"/>
-				</p:submenu>
+				
 				<!--
 					SUBMENÚ ABONADOS
 				-->
@@ -242,38 +233,84 @@
 					            action="MENU_MANAGER_GE_MOTIVO_OPERACION_ALTA_SUSPENSION"
 					            rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}" />
 				</p:submenu>
+				
+				<p:menuitem value="${msg['es.gossan.menu.asistente.admin']}"
+				            action="/user/callcenter/manager-asistente?faces-redirect=true"
+				            rendered="#{sec:areAnyGranted('GESTION_ASISTENTES_CALL_CENTER')}"/>
+				
+				
 				<!--
-					SUBMENÚ INCIDENCIAS
+					SUBMENÚ CAJAS
 				-->
-				<p:submenu label="${msg['es.gossan.menu.param.incidences']}"
-				           icon="ui-icon-alert"
-				           rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}">
-					<p:menuitem value="${msg['es.gossan.menu.param.customer.sp.state']}"
-					            action="MENU_STATE_SP_MANAGER"/>
-					<p:menuitem value="${msg['es.gossan.menu.param.customer.sp.resultados']}"
-					            action="/user/incidencias/manager-sp-resultados?faces-redirect=true"/>
-					<p:menuitem value="${msg['es.gossan.menu.param.customer.sp.type']}"
-					            action="MENU_TYPE_SP_MANAGER"/>
-					<p:menuitem value="${msg['es.gossan.menu.param.customer.sp.jobs']}"
-					            action="MENU_JOBS_SP_MANAGER"/>
-					<p:menuitem value="${msg['es.gossan.menu.param.customer.sp.priority']}"
-					            action="MENU_PRIORITY_SP_MANAGER"/>
-					<p:menuitem value="${msg['es.gossan.menu.param.customer.sp.notif']}"
-					            action="MENU_NOTIF_SP_MANAGER"/>
-					<p:menuitem value="${msg['es.gossan.menu.param.customer.sp.assign']}"
-					            action="MENU_ASSIGN_SP_MANAGER"/>
-					<p:menuitem value="${msg['es.gossan.menu.param.sp.mensajes']}"
-					            action="MENU_SP_MENSAJES_MANAGER"/>
-					<p:menuitem value="${msg['es.gossan.menu.param.customer.sp.atributos']}"
-					            action="/user/param/manager-sp-atrib-incidencias?faces-redirect=true"/>
-					<p:menuitem value="${msg['es.gossan.menu.param.customer.sp.tec']}"
-					            action="/user/pda/seguimiento?faces-redirect=true"
-					            rendered="#{sec:areAnyGranted('PDA_SEGUIMIENTO')}"/>
-					<p:menuitem value="${msg['es.gossan.menu.param.customer.sp.holiday']}"
-					            action="/user/param/manager-sp-holiday?faces-redirect=true"/>
-					<p:menuitem value="${msg['es.gossan.menu.param.customer.sp.templates']}"
-					            action="/user/incidencias/manager-plantilla?faces-redirect=true"/>
+				<p:submenu label="${msg['es.gossan.menu.charges.cash']}"
+				           icon="ui-icon-suitcase"
+				           rendered="#{sec:areAnyGranted('GESTION_CAJAS')}">
+					<p:menuitem value="${msg['es.gossan.menu.charges.cash.associate']}"
+					            action="/user/cajas/asociar-usuarios-cajas?faces-redirect=true"/>
+					<p:menuitem value="${msg['es.gossan.menu.charges.cash.up']}"
+					            action="/user/cajas/alta-cajas?faces-redirect=true"/>
+					<p:menuitem value="${msg['es.gossan.menu.charges.cash.search']}"
+					            action="/user/cajas/buscar-cajas?faces-redirect=true"/>
+					<!--
+						SUBMENÚ CONCENTOS DE CAJA
+					-->	
+					<p:submenu label="${msg['es.gossan.menu.charges.concept']}"
+					           rendered="#{sec:areAnyGranted('GESTION_CAJAS')}">
+						<p:menuitem value="${msg['es.gossan.menu.charges.concept.up']}"
+						            action="/user/cajas/alta-conceptos?faces-redirect=true"/>
+						<p:menuitem value="${msg['es.gossan.menu.charges.concept.search']}"
+						            action="/user/cajas/buscar-conceptos-cajas?faces-redirect=true"/>
+					</p:submenu>
 				</p:submenu>
+				
+				<p:menuitem value="${msg['es.gossan.menu.param.bancos']}"
+				            action="/user/param/manager-ge-bancos?faces-redirect=true"
+				            rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}"/>
+				
+				<!--
+					SUBMENÚ CLIENTE
+				-->
+				<p:submenu label="${msg['es.gossan.menu.param.customer']}"
+				           icon="ui-icon-person"
+				           rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}">
+					<p:menuitem value="${msg['es.gossan.menu.param.customer.atributoscc']}"
+					            action="MENU_ATRIB_CC_MANAGER"/>
+					<p:menuitem value="${msg['es.gossan.menu.param.customer.catcliente']}"
+					            action="MENU_CAT_CLIENT_MANAGER"/>
+					<p:menuitem value="${GRUPO_IMPRESION_TAG}"
+					            action="MENU_GRP_IMPRESS_MANAGER"
+					            rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}"/>
+				</p:submenu>
+				
+				<!--
+					SUBMENÚ DIRECCIÓN
+				-->
+				<p:submenu label="${msg['es.gossan.menu.param.address']}"
+				           icon="ui-icon-note"
+				           rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}">
+					<p:menuitem value="${msg['es.gossan.menu.param.address.street']}"
+					            action="/user/param/manager-cc-call-calles?faces-redirect=true"/>
+					<p:menuitem value="${msg['es.gossan.menu.param.address.town']}"
+					            action="MENU_TOWN_MANAGER"/>
+					<p:menuitem value="${msg['es.gossan.menu.param.address.country']}"
+					            action="MENU_COUNTRY_MANAGER"/>
+					<p:menuitem value="${msg['es.gossan.menu.param.address.province']}"
+					            action="MENU_PROVINCE_MANAGER"/>
+				</p:submenu>
+				
+				<!--
+					SUBMENÚ FORMAS DE PAGO
+				-->
+				<p:submenu label="${msg['es.gossan.menu.param.forma.pago']}"
+				           rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}">
+					<p:menuitem value="${msg['es.gossan.menu.param.forma.pago.buscar']}"
+					            action="/user/param/buscar-forma-pago?faces-redirect=true"
+					            rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}"/>
+					<p:menuitem value="${msg['es.gossan.menu.param.forma.pago.crear']}"
+					            action="/user/param/editar-forma-pago?faces-redirect=true"
+					            rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}"/>
+				</p:submenu>
+				
 				<!--
 					SUBMENÚ ALMACÉN
 				-->
@@ -283,24 +320,15 @@
 					<p:menuitem value="${msg['es.gossan.menu.param.stock.vi.stok']}"
 					            action="MENU_CC_VI_ALMACEN_MANAGER"
 					            rendered="#{sec:areAnyGranted('CONSULTA_ALMACEN')}"/>
-					<p:menuitem value="${msg['es.gossan.menu.param.stock.vi.item_category']}"
-					            action="/user/almacen/manager-cc-cat-articulos?faces-redirect=true"
-					            rendered="#{sec:areAnyGranted('CONSULTA_ARTICULO')}"/>
 					<p:menuitem value="${msg['es.gossan.menu.param.stock.vi.item']}"
 					            action="MENU_CC_VI_ARTICULO_MANAGER"
 					            rendered="#{sec:areAnyGranted('CONSULTA_ARTICULO')}"/>
-					<p:menuitem value="${msg['es.gossan.menu.param.stock.vi.prov']}"
-					            action="MENU_CC_VI_PROVEEDOR_MANAGER"
-					            rendered="#{sec:areAnyGranted('BUSCAR_PROVEEDOR')}"/>
-					<p:menuitem value="${msg['es.gossan.menu.param.stock.vi.orden']}"
-					            action="MENU_CC_VI_ORDENES_MANAGER"
-					            rendered="#{sec:areAnyGranted('BUSCAR_ORDEN')}"/>
-					<p:menuitem value="${msg['es.gossan.menu.param.stock.vi.stock_art']}"
-					            action="MENU_CC_VI_STOCK_MANAGER"
-					            rendered="#{sec:areAnyGranted('CONSULTA_STOCK')}"/>
 					<p:menuitem value="${msg['es.gossan.menu.param.stock.vi.asignador_articulos_clientes']}"
 					            action="MENU_ASIGNADOR_ARTICULOS_CLIENTES"
 					            rendered="#{sec:areAnyGranted('ASIGNADOR_ARTICULOS_CLIENTE')}"/>
+					<p:menuitem value="${msg['es.gossan.menu.param.stock.vi.item_category']}"
+					            action="/user/almacen/manager-cc-cat-articulos?faces-redirect=true"
+					            rendered="#{sec:areAnyGranted('CONSULTA_ARTICULO')}"/>
 					<!--
 						SUBMENÚ CTO
 					-->
@@ -316,63 +344,69 @@
 						            action="/user/almacen/cto-listado-modelos?faces-redirect=true"
 						            rendered="#{sec:areAnyGranted('MANAGER_CTO')}"/>
 					</p:submenu>
+					<p:menuitem value="${msg['es.gossan.menu.param.stock.vi.stock_art']}"
+					            action="MENU_CC_VI_STOCK_MANAGER"
+					            rendered="#{sec:areAnyGranted('CONSULTA_STOCK')}"/>
+					<p:menuitem value="${msg['es.gossan.menu.param.stock.vi.orden']}"
+					            action="MENU_CC_VI_ORDENES_MANAGER"
+					            rendered="#{sec:areAnyGranted('BUSCAR_ORDEN')}"/>
+					<p:menuitem value="${msg['es.gossan.menu.param.stock.vi.prov']}"
+					            action="MENU_CC_VI_PROVEEDOR_MANAGER"
+					            rendered="#{sec:areAnyGranted('BUSCAR_PROVEEDOR')}"/>
 				</p:submenu>
+				
 				<!--
-					SUBMENÚ CAJAS
+					SUBMENÚ INCIDENCIAS
 				-->
-				<p:submenu label="${msg['es.gossan.menu.charges.cash']}"
-				           icon="ui-icon-suitcase"
-				           rendered="#{sec:areAnyGranted('GESTION_CAJAS')}">
-					<p:menuitem value="${msg['es.gossan.menu.charges.cash.up']}"
-					            action="/user/cajas/alta-cajas?faces-redirect=true"/>
-					<p:menuitem value="${msg['es.gossan.menu.charges.cash.search']}"
-					            action="/user/cajas/buscar-cajas?faces-redirect=true"/>
-					<p:menuitem value="${msg['es.gossan.menu.charges.cash.associate']}"
-					            action="/user/cajas/asociar-usuarios-cajas?faces-redirect=true"/>
-					<!--
-						SUBMENÚ CONCENTOS DE CAJA
-					-->	
-					<p:submenu label="${msg['es.gossan.menu.charges.concept']}"
-					           rendered="#{sec:areAnyGranted('GESTION_CAJAS')}">
-						<p:menuitem value="${msg['es.gossan.menu.charges.concept.up']}"
-						            action="/user/cajas/alta-conceptos?faces-redirect=true"/>
-						<p:menuitem value="${msg['es.gossan.menu.charges.concept.search']}"
-						            action="/user/cajas/buscar-conceptos-cajas?faces-redirect=true"/>
-					</p:submenu>
-				</p:submenu>
-				<!--
-					SUBMENÚ FORMAS DE PAGO
-				-->
-				<p:submenu label="${msg['es.gossan.menu.param.forma.pago']}"
+				<p:submenu label="${msg['es.gossan.menu.param.incidences']}"
+				           icon="ui-icon-alert"
 				           rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}">
-					<p:menuitem value="${msg['es.gossan.menu.param.forma.pago.crear']}"
-					            action="/user/param/editar-forma-pago?faces-redirect=true"
-					            rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}"/>
-					<p:menuitem value="${msg['es.gossan.menu.param.forma.pago.buscar']}"
-					            action="/user/param/buscar-forma-pago?faces-redirect=true"
-					            rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}"/>
+					<p:menuitem value="${msg['es.gossan.menu.param.customer.sp.assign']}"
+					            action="MENU_ASSIGN_SP_MANAGER"/>
+					<p:menuitem value="${msg['es.gossan.menu.param.customer.sp.atributos']}"
+					            action="/user/param/manager-sp-atrib-incidencias?faces-redirect=true"/>
+					<p:menuitem value="${msg['es.gossan.menu.param.customer.sp.state']}"
+					            action="MENU_STATE_SP_MANAGER"/>
+					<p:menuitem value="${msg['es.gossan.menu.param.customer.sp.holiday']}"
+					            action="/user/param/manager-sp-holiday?faces-redirect=true"/>
+					<p:menuitem value="${msg['es.gossan.menu.param.customer.sp.notif']}"
+					            action="MENU_NOTIF_SP_MANAGER"/>
+		            <p:menuitem value="${msg['es.gossan.menu.commercial.paquete.incidencia']}"
+				            action="/user/incidencias/manager-paquete-incidencia?faces-redirect=true"
+				            rendered="#{sec:areAnyGranted('PAQUETE_INCIDENCIA')}"/>
+					<p:menuitem value="${msg['es.gossan.menu.param.customer.sp.templates']}"
+					            action="/user/incidencias/manager-plantilla?faces-redirect=true"/>
+					<p:menuitem value="${msg['es.gossan.menu.param.customer.sp.priority']}"
+					            action="MENU_PRIORITY_SP_MANAGER"/>
+					<p:menuitem value="${msg['es.gossan.menu.param.customer.sp.resultados']}"
+					            action="/user/incidencias/manager-sp-resultados?faces-redirect=true"/>
+					<p:menuitem value="${msg['es.gossan.menu.param.customer.sp.tec']}"
+					            action="/user/pda/seguimiento?faces-redirect=true"
+					            rendered="#{sec:areAnyGranted('PDA_SEGUIMIENTO')}"/>
+					<p:menuitem value="${msg['es.gossan.menu.param.customer.sp.type']}"
+					            action="MENU_TYPE_SP_MANAGER"/>
+					<p:menuitem value="${msg['es.gossan.menu.param.customer.sp.jobs']}"
+					            action="MENU_JOBS_SP_MANAGER"/>
 				</p:submenu>
+				
+				
+				<p:menuitem value="${msg['es.gossan.menu.param.blacklist']}"
+				            action="/user/callcenter/manager-black-list?faces-redirect=true"
+				            rendered="#{sec:areAnyGranted('GESTION_ASISTENTES_CALL_CENTER')}"/>
+				<p:menuitem value="${msg['es.gossan.menu.param.sp.mensajes']}"
+				            action="MENU_SP_MENSAJES_MANAGER"/>
 				<p:menuitem value="${msg['es.gossan.menu.param.manager.product']}"
 				            action="/user/param/manager-product?faces-redirect=true"
 				            rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}"/>
+				<p:menuitem value="${msg['es.gossan.menu.param.manager.felix.templates']}"
+				            action="/user/alea-felix/felix-seleccion-servicios?faces-redirect=true"
+				            rendered="#{sec:areAnyGranted('GESTION_PARAMETROS') and sec:areAnyGranted('ALEA_FELIX_TEMPLATE')}"/>
 				<p:menuitem value="${msg['es.gossan.menu.param.manager_ptarif_dtarif_servicios']}"
 				            action="/user/tarificacion/manager-ptarif-dtarif-servicios?faces-redirect=true"
 				            rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}"/>
 				<p:menuitem value="${msg['es.gossan.menu.param.tipo.query']}"
 				            action="/user/param/manager-tp-query?faces-redirect=true"
 				            rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}"/>
-				<p:menuitem value="${msg['es.gossan.menu.param.bancos']}"
-				            action="/user/param/manager-ge-bancos?faces-redirect=true"
-				            rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}"/>
-				<p:menuitem value="${msg['es.gossan.menu.asistente.admin']}"
-				            action="/user/callcenter/manager-asistente?faces-redirect=true"
-				            rendered="#{sec:areAnyGranted('GESTION_ASISTENTES_CALL_CENTER')}"/>
-				<p:menuitem value="${msg['es.gossan.menu.param.blacklist']}"
-				            action="/user/callcenter/manager-black-list?faces-redirect=true"
-				            rendered="#{sec:areAnyGranted('GESTION_ASISTENTES_CALL_CENTER')}"/>
-				<p:menuitem value="${msg['es.gossan.menu.param.manager.felix.templates']}"
-				            action="/user/alea-felix/felix-seleccion-servicios?faces-redirect=true"
-				            rendered="#{sec:areAnyGranted('GESTION_PARAMETROS') and sec:areAnyGranted('ALEA_FELIX_TEMPLATE')}"/>
 			</p:submenu>
 			<!--
 				MENÚ INFORMES
@@ -528,58 +562,51 @@
 					            rendered="#{sec:areAnyGranted('CAJA')}"/>
 				</p:submenu>
 				<!--
-					MENÚ COMERCIAL
+				MENÚ COMERCIAL
 				-->
 				<p:submenu label="${msg['es.gossan.menu.commercial']}"
 				           icon="ui-icon-suitcase"
 				           rendered="#{sec:areAnyGranted('CREAR_PAQUETE, MODIFICAR_PAQUETE, ELIMINAR_PAQUETE, CREAR_OFERTA, MODIFICAR_SERVICIO')}">
-					<p:menuitem value="${msg['es.gossan.menu.commercial.crear.paquete']}"
-					            action="/user/comercial/ini-crear-paquete?faces-redirect=true&amp;cod_operacion=0"
-					            rendered="#{sec:areAnyGranted('CREAR_PAQUETE')}"/>
-					<p:menuitem value="${msg['es.gossan.menu.commercial.modificar.paquete']}"
-					            action="/user/comercial/ini-modificar-paquete?faces-redirect=true&amp;cod_operacion=1"
-					            rendered="#{sec:areAnyGranted('MODIFICAR_PAQUETE')}"/>
-					<p:menuitem value="${msg['es.gossan.menu.commercial.eliminar.paquete']}"
-					            action="/user/comercial/ini-eliminar-paquete?faces-redirect=true&amp;cod_operacion=2"
-					            rendered="#{sec:areAnyGranted('ELIMINAR_PAQUETE')}"/>
-					<p:menuitem value="${msg['es.gossan.menu.commercial.paquete.catcliente']}"
-					            action="/user/comercial/paquete-categoria-cliente?faces-redirect=true"
-					            rendered="#{sec:areAnyGranted('MODIFICAR_PAQUETE')}"/>
-					<p:menuitem value="${msg['es.gossan.menu.commercial.crear.oferta']}"
-					            action="/user/comercial/ini-crear-oferta?faces-redirect=true&amp;cod_operacion=3"
-					            rendered="#{sec:areAnyGranted('CREAR_OFERTA')}"/>
-					<p:menuitem value="${msg['es.gossan.menu.commercial.modificar.desc.comercial']}"
-					            action="/user/comercial/ini-modificar-descuento-comercial?faces-redirect=true&amp;cod_operacion=9"
-					            rendered="#{sec:areAnyGranted('MODIFICAR_DESCUENTO_COMERCIAL')}"/>
-					<p:menuitem value="${msg['es.gossan.menu.commercial.modificar.servicio']}"
-					            action="/user/comercial/ini-modificar-servicio?faces-redirect=true&amp;cod_operacion=5"
-					            rendered="#{sec:areAnyGranted('MODIFICAR_SERVICIO')}"/>
-					<p:menuitem value="${msg['es.gossan.menu.commercial.eliminar.servicio']}"
-					            action="/user/comercial/eliminar-servicio?faces-redirect=true"
-					            rendered="#{sec:areAnyGranted('ELIMINAR_SERVICIO')}"/>
+				    								            
 					<p:menuitem value="${msg['es.gossan.menu.commercial.comerciales']}"
 					            action="/user/comercial/manager-comercial?faces-redirect=true"
-					            rendered="#{sec:areAnyGranted('BUSCAR_COMERCIAL')}"/>
-					<p:menuitem value="${msg['es.gossan.menu.commercial.planes.comerciales']}"
-					            action="/user/comercial/manager-plan-comisiones?faces-redirect=true"
-					            rendered="#{sec:areAnyGranted('BUSCAR_PLAN_COMISIONES')}"/>
-					<p:menuitem value="${msg['es.gossan.menu.commercial.paquete.incidencia']}"
-					            action="/user/incidencias/manager-paquete-incidencia?faces-redirect=true"
-					            rendered="#{sec:areAnyGranted('PAQUETE_INCIDENCIA')}"/>
-					<p:menuitem value="${msg['es.gossan.menu.commercial.penalizaciones.alta']}"
-					            action="/user/comercial/manager-penalizaciones?faces-redirect=true"
-					            rendered="#{sec:areAnyGranted('MANAGER_PENALIZACIONES')}"/>
-					<p:menuitem value="${msg['es.gossan.menu.commercial.penalizaciones']}"
-					            action="/user/comercial/search-penalizaciones?faces-redirect=true"
-					            rendered="#{sec:areAnyGranted('MANAGER_PENALIZACIONES')}"/>
-					<p:menuitem value="${msg['es.gossan.menu.commercial.paquete.penalizacion']}"
-					            action="/user/comercial/paquete-penalizacion?faces-redirect=true"
-					            rendered="#{sec:areAnyGranted('PAQUETE_PENALIZACION')}"/>
+					            rendered="#{sec:areAnyGranted('BUSCAR_COMERCIAL')}"/>   
+					                				
+					<!--
+						SUBMENÚ DESCUENTOS
+					-->
+					<p:submenu label="${msg['es.gossan.menu.commercial.descuentos']}">
+						<p:menuitem value="${msg['es.gossan.menu.commercial.crear.oferta']}"
+					            action="/user/comercial/ini-crear-oferta?faces-redirect=true&amp;cod_operacion=3"
+					            rendered="#{sec:areAnyGranted('CREAR_OFERTA')}"/>
+						<p:menuitem value="${msg['es.gossan.menu.commercial.modificar.desc.comercial']}"
+					            action="/user/comercial/ini-modificar-descuento-comercial?faces-redirect=true&amp;cod_operacion=9"
+					            rendered="#{sec:areAnyGranted('MODIFICAR_DESCUENTO_COMERCIAL')}"/>
+					</p:submenu> 
+					
+			        <!--
+						SUBMENÚ PAQUETES
+					-->
+					<p:submenu label="${msg['es.gossan.menu.commercial.paquetes']}">
+						<p:menuitem value="${msg['es.gossan.menu.commercial.crear.paquete']}"
+						            action="/user/comercial/ini-crear-paquete?faces-redirect=true&amp;cod_operacion=0"
+						            rendered="#{sec:areAnyGranted('CREAR_PAQUETE')}"/>
+						<p:menuitem value="${msg['es.gossan.menu.commercial.eliminar.paquete']}"
+						            action="/user/comercial/ini-eliminar-paquete?faces-redirect=true&amp;cod_operacion=2"
+						            rendered="#{sec:areAnyGranted('ELIMINAR_PAQUETE')}"/>
+						<p:menuitem value="${msg['es.gossan.menu.commercial.modificar.paquete']}"
+						            action="/user/comercial/ini-modificar-paquete?faces-redirect=true&amp;cod_operacion=1"
+						            rendered="#{sec:areAnyGranted('MODIFICAR_PAQUETE')}"/>
+						<p:menuitem value="${msg['es.gossan.menu.commercial.paquete.catcliente']}"
+						            action="/user/comercial/paquete-categoria-cliente?faces-redirect=true"
+						            rendered="#{sec:areAnyGranted('MODIFICAR_PAQUETE')}"/>	
+					</p:submenu> 
+					
 					<!--
 						SUBMENÚ INTEGRACIONES
 					-->
 					<p:submenu label="${msg['es.gossan.menu.commercial.integraciones']}"
-					           rendered="#{sec:areAnyGranted('GESTION_SERVICIOS_GOLIX,GESTION_SERVICIOS_MASMOVIL,GESTION_SERVICIOS_MASMOVIL_CLIENTE_EXTERNO,GESTION_SERVICIOS_PTV_MOVIL,GESTION_SERVICIOS_PTV_FIJO,GESTION_SERVICIOS_PTV_FTTH')}">
+					           rendered="#{sec:areAnyGranted('GESTION_SERVICIOS_GOLIX,GESTION_SERVICIOS_MASMOVIL,GESTION_SERVICIOS_MASMOVIL_CLIENTE_EXTERNO,GESTION_SERVICIOS_PTV_MOVIL,GESTION_SERVICIOS_PTV_FIJO,GESTION_SERVICIOS_PTV_FTTH,GESTION_SERVICIOS_AIRE_TARIFAS')}">
 						<p:menuitem value="${msg['es.gossan.menu.commercial.servicio.golix']}"
 						            action="/user/provision/servicio-golix?faces-redirect=true"
 						            rendered="#{sec:areAllGranted('GESTION_SERVICIOS_GOLIX')}"/>
@@ -598,7 +625,36 @@
 						<p:menuitem value="${msg['es.gossan.menu.commercial.servicio.ptv.ftth']}"
 						            action="/user/provision/servicios-ptv-ftth?faces-redirect=true"
 						            rendered="#{sec:areAllGranted('GESTION_SERVICIOS_PTV_FTTH')}"/>
+					    <p:menuitem
+		                      		value="${msg['es.gossan.menu.commercial.servicio.aire.tarifas']}"
+		                      		action="/user/provision/servicios-aire-tarifas?faces-redirect=true"
+		                            rendered="#{sec:areAllGranted('GESTION_SERVICIOS_AIRE_TARIFAS')}"/>
 					</p:submenu>
+					  
+					<!--
+						SUBMENÚ SERVICIOS
+					-->  
+					<p:submenu label="${msg['es.gossan.menu.commercial.servicios']}">
+						<p:menuitem value="${msg['es.gossan.menu.commercial.eliminar.servicio']}"
+					            action="/user/comercial/eliminar-servicio?faces-redirect=true"
+					            rendered="#{sec:areAnyGranted('ELIMINAR_SERVICIO')}"/>
+						<p:menuitem value="${msg['es.gossan.menu.commercial.modificar.servicio']}"
+					            action="/user/comercial/ini-modificar-servicio?faces-redirect=true&amp;cod_operacion=5"
+					            rendered="#{sec:areAnyGranted('MODIFICAR_SERVICIO')}"/>
+					</p:submenu> 
+					
+					<p:menuitem value="${msg['es.gossan.menu.commercial.paquete.penalizacion']}"
+					            action="/user/comercial/paquete-penalizacion?faces-redirect=true"
+					            rendered="#{sec:areAnyGranted('PAQUETE_PENALIZACION')}"/>
+					            
+					<p:menuitem value="${msg['es.gossan.menu.commercial.penalizaciones']}"
+					            action="/user/comercial/search-penalizaciones?faces-redirect=true"
+					            rendered="#{sec:areAnyGranted('MANAGER_PENALIZACIONES')}"/>
+	
+					<p:menuitem value="${msg['es.gossan.menu.commercial.planes.comerciales']}"
+					            action="/user/comercial/manager-plan-comisiones?faces-redirect=true"
+					            rendered="#{sec:areAnyGranted('BUSCAR_PLAN_COMISIONES')}"/>
+	
 				</p:submenu>
 				<!--
 					MENÚ FACTURACIÓN
@@ -657,40 +713,12 @@
 					            rendered="#{sec:areAnyGranted('CARGAR_CDRS')}"/>
 				</p:submenu>
 				<!--
-					MENÚ PARAMETRIZACIÓN
+				MENÚ PARAMETRIZACIÓN
 				-->
 				<p:submenu label="${msg['es.gossan.menu.param']}"
 				           icon="ui-icon-calculator"
 				           rendered="#{sec:areAnyGranted('GESTION_PARAMETROS,GESTION_CAJAS, CONSULTA_ALMACEN, CONSULTA_ARTICULO, CONSULTAR_PROVEEDOR, BUSCAR_ORDEN, GESTION_STOCK')}">
-					<!--
-						SUBMENÚ DIRECCIÓN
-					-->
-					<p:submenu label="${msg['es.gossan.menu.param.address']}"
-					           icon="ui-icon-note"
-					           rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}">
-						<p:menuitem value="${msg['es.gossan.menu.param.address.country']}"
-						            action="MENU_COUNTRY_MANAGER"/>
-						<p:menuitem value="${msg['es.gossan.menu.param.address.province']}"
-						            action="MENU_PROVINCE_MANAGER"/>
-						<p:menuitem value="${msg['es.gossan.menu.param.address.town']}"
-						            action="MENU_TOWN_MANAGER"/>
-						<p:menuitem value="${msg['es.gossan.menu.param.address.street']}"
-						            action="/user/param/manager-cc-call-calles?faces-redirect=true"/>
-					</p:submenu>
-					<!--
-						SUBMENÚ CLIENTE
-					-->
-					<p:submenu label="${msg['es.gossan.menu.param.customer']}"
-					           icon="ui-icon-person"
-					           rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}">
-						<p:menuitem value="${msg['es.gossan.menu.param.customer.catcliente']}"
-						            action="MENU_CAT_CLIENT_MANAGER"/>
-						<p:menuitem value="${msg['es.gossan.menu.param.customer.atributoscc']}"
-						            action="MENU_ATRIB_CC_MANAGER"/>
-						<p:menuitem value="${GRUPO_IMPRESION_TAG}"
-						            action="MENU_GRP_IMPRESS_MANAGER"
-						            rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}"/>
-					</p:submenu>
+					
 					<!--
 						SUBMENÚ ABONADOS
 					-->
@@ -710,38 +738,83 @@
 						            action="MENU_MANAGER_GE_MOTIVO_OPERACION_ALTA_SUSPENSION"
 						            rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}" />
 					</p:submenu>
+					
+					<p:menuitem value="${msg['es.gossan.menu.asistente.admin']}"
+					            action="/user/callcenter/manager-asistente?faces-redirect=true"
+					            rendered="#{sec:areAnyGranted('GESTION_ASISTENTES_CALL_CENTER')}"/>
+					
 					<!--
-						SUBMENÚ INCIDENCIAS
+						SUBMENÚ CAJAS
 					-->
-					<p:submenu label="${msg['es.gossan.menu.param.incidences']}"
-					           icon="ui-icon-alert"
-					           rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}">
-						<p:menuitem value="${msg['es.gossan.menu.param.customer.sp.state']}"
-						            action="MENU_STATE_SP_MANAGER"/>
-						<p:menuitem value="${msg['es.gossan.menu.param.customer.sp.resultados']}"
-						            action="/user/incidencias/manager-sp-resultados?faces-redirect=true"/>
-						<p:menuitem value="${msg['es.gossan.menu.param.customer.sp.type']}"
-						            action="MENU_TYPE_SP_MANAGER"/>
-						<p:menuitem value="${msg['es.gossan.menu.param.customer.sp.jobs']}"
-						            action="MENU_JOBS_SP_MANAGER"/>
-						<p:menuitem value="${msg['es.gossan.menu.param.customer.sp.priority']}"
-						            action="MENU_PRIORITY_SP_MANAGER"/>
-						<p:menuitem value="${msg['es.gossan.menu.param.customer.sp.notif']}"
-						            action="MENU_NOTIF_SP_MANAGER"/>
-						<p:menuitem value="${msg['es.gossan.menu.param.customer.sp.assign']}"
-						            action="MENU_ASSIGN_SP_MANAGER"/>
-						<p:menuitem value="${msg['es.gossan.menu.param.sp.mensajes']}"
-						            action="MENU_SP_MENSAJES_MANAGER"/>
-						<p:menuitem value="${msg['es.gossan.menu.param.customer.sp.atributos']}"
-						            action="/user/param/manager-sp-atrib-incidencias?faces-redirect=true"/>
-						<p:menuitem value="${msg['es.gossan.menu.param.customer.sp.tec']}"
-						            action="/user/pda/seguimiento?faces-redirect=true"
-						            rendered="#{sec:areAnyGranted('PDA_SEGUIMIENTO')}"/>
-						<p:menuitem value="${msg['es.gossan.menu.param.customer.sp.holiday']}"
-						            action="/user/param/manager-sp-holiday?faces-redirect=true"/>
-						<p:menuitem value="${msg['es.gossan.menu.param.customer.sp.templates']}"
-						            action="/user/incidencias/manager-plantilla?faces-redirect=true"/>
+					<p:submenu label="${msg['es.gossan.menu.charges.cash']}"
+					           icon="ui-icon-suitcase"
+					           rendered="#{sec:areAnyGranted('GESTION_CAJAS')}">
+						<p:menuitem value="${msg['es.gossan.menu.charges.cash.associate']}"
+						            action="/user/cajas/asociar-usuarios-cajas?faces-redirect=true"/>
+						<p:menuitem value="${msg['es.gossan.menu.charges.cash.up']}"
+						            action="/user/cajas/alta-cajas?faces-redirect=true"/>
+						<p:menuitem value="${msg['es.gossan.menu.charges.cash.search']}"
+						            action="/user/cajas/buscar-cajas?faces-redirect=true"/>
+						<!--
+							SUBMENÚ CONCENTOS DE CAJA
+						-->	
+						<p:submenu label="${msg['es.gossan.menu.charges.concept']}"
+						           rendered="#{sec:areAnyGranted('GESTION_CAJAS')}">
+							<p:menuitem value="${msg['es.gossan.menu.charges.concept.up']}"
+							            action="/user/cajas/alta-conceptos?faces-redirect=true"/>
+							<p:menuitem value="${msg['es.gossan.menu.charges.concept.search']}"
+							            action="/user/cajas/buscar-conceptos-cajas?faces-redirect=true"/>
+						</p:submenu>
 					</p:submenu>
+					
+					<p:menuitem value="${msg['es.gossan.menu.param.bancos']}"
+					            action="/user/param/manager-ge-bancos?faces-redirect=true"
+					            rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}"/>
+					
+					<!--
+						SUBMENÚ CLIENTE
+					-->
+					<p:submenu label="${msg['es.gossan.menu.param.customer']}"
+					           icon="ui-icon-person"
+					           rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}">
+						<p:menuitem value="${msg['es.gossan.menu.param.customer.atributoscc']}"
+						            action="MENU_ATRIB_CC_MANAGER"/>
+						<p:menuitem value="${msg['es.gossan.menu.param.customer.catcliente']}"
+						            action="MENU_CAT_CLIENT_MANAGER"/>
+						<p:menuitem value="${GRUPO_IMPRESION_TAG}"
+						            action="MENU_GRP_IMPRESS_MANAGER"
+						            rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}"/>
+					</p:submenu>
+					
+					<!--
+						SUBMENÚ DIRECCIÓN
+					-->
+					<p:submenu label="${msg['es.gossan.menu.param.address']}"
+					           icon="ui-icon-note"
+					           rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}">
+						<p:menuitem value="${msg['es.gossan.menu.param.address.street']}"
+						            action="/user/param/manager-cc-call-calles?faces-redirect=true"/>
+						<p:menuitem value="${msg['es.gossan.menu.param.address.town']}"
+						            action="MENU_TOWN_MANAGER"/>
+						<p:menuitem value="${msg['es.gossan.menu.param.address.country']}"
+						            action="MENU_COUNTRY_MANAGER"/>
+						<p:menuitem value="${msg['es.gossan.menu.param.address.province']}"
+						            action="MENU_PROVINCE_MANAGER"/>
+					</p:submenu>
+					
+					<!--
+						SUBMENÚ FORMAS DE PAGO
+					-->
+					<p:submenu label="${msg['es.gossan.menu.param.forma.pago']}"
+					           rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}">
+						<p:menuitem value="${msg['es.gossan.menu.param.forma.pago.buscar']}"
+						            action="/user/param/buscar-forma-pago?faces-redirect=true"
+						            rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}"/>
+						<p:menuitem value="${msg['es.gossan.menu.param.forma.pago.crear']}"
+						            action="/user/param/editar-forma-pago?faces-redirect=true"
+						            rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}"/>
+					</p:submenu>
+					
 					<!--
 						SUBMENÚ ALMACÉN
 					-->
@@ -751,24 +824,15 @@
 						<p:menuitem value="${msg['es.gossan.menu.param.stock.vi.stok']}"
 						            action="MENU_CC_VI_ALMACEN_MANAGER"
 						            rendered="#{sec:areAnyGranted('CONSULTA_ALMACEN')}"/>
-						<p:menuitem value="${msg['es.gossan.menu.param.stock.vi.item_category']}"
-						            action="/user/almacen/manager-cc-cat-articulos?faces-redirect=true"
-						            rendered="#{sec:areAnyGranted('CONSULTA_ARTICULO')}"/>
 						<p:menuitem value="${msg['es.gossan.menu.param.stock.vi.item']}"
 						            action="MENU_CC_VI_ARTICULO_MANAGER"
 						            rendered="#{sec:areAnyGranted('CONSULTA_ARTICULO')}"/>
-						<p:menuitem value="${msg['es.gossan.menu.param.stock.vi.prov']}"
-						            action="MENU_CC_VI_PROVEEDOR_MANAGER"
-						            rendered="#{sec:areAnyGranted('BUSCAR_PROVEEDOR')}"/>
-						<p:menuitem value="${msg['es.gossan.menu.param.stock.vi.orden']}"
-						            action="MENU_CC_VI_ORDENES_MANAGER"
-						            rendered="#{sec:areAnyGranted('BUSCAR_ORDEN')}"/>
-						<p:menuitem value="${msg['es.gossan.menu.param.stock.vi.stock_art']}"
-						            action="MENU_CC_VI_STOCK_MANAGER"
-						            rendered="#{sec:areAnyGranted('CONSULTA_STOCK')}"/>
 						<p:menuitem value="${msg['es.gossan.menu.param.stock.vi.asignador_articulos_clientes']}"
 						            action="MENU_ASIGNADOR_ARTICULOS_CLIENTES"
 						            rendered="#{sec:areAnyGranted('ASIGNADOR_ARTICULOS_CLIENTE')}"/>
+						<p:menuitem value="${msg['es.gossan.menu.param.stock.vi.item_category']}"
+						            action="/user/almacen/manager-cc-cat-articulos?faces-redirect=true"
+						            rendered="#{sec:areAnyGranted('CONSULTA_ARTICULO')}"/>
 						<!--
 							SUBMENÚ CTO
 						-->
@@ -784,63 +848,69 @@
 							            action="/user/almacen/cto-listado-modelos?faces-redirect=true"
 							            rendered="#{sec:areAnyGranted('MANAGER_CTO')}"/>
 						</p:submenu>
+						<p:menuitem value="${msg['es.gossan.menu.param.stock.vi.stock_art']}"
+						            action="MENU_CC_VI_STOCK_MANAGER"
+						            rendered="#{sec:areAnyGranted('CONSULTA_STOCK')}"/>
+						<p:menuitem value="${msg['es.gossan.menu.param.stock.vi.orden']}"
+						            action="MENU_CC_VI_ORDENES_MANAGER"
+						            rendered="#{sec:areAnyGranted('BUSCAR_ORDEN')}"/>
+						<p:menuitem value="${msg['es.gossan.menu.param.stock.vi.prov']}"
+						            action="MENU_CC_VI_PROVEEDOR_MANAGER"
+						            rendered="#{sec:areAnyGranted('BUSCAR_PROVEEDOR')}"/>
 					</p:submenu>
+					
 					<!--
-						SUBMENÚ CAJAS
+						SUBMENÚ INCIDENCIAS
 					-->
-					<p:submenu label="${msg['es.gossan.menu.charges.cash']}"
-					           icon="ui-icon-suitcase"
-					           rendered="#{sec:areAnyGranted('GESTION_CAJAS')}">
-						<p:menuitem value="${msg['es.gossan.menu.charges.cash.up']}"
-						            action="/user/cajas/alta-cajas?faces-redirect=true"/>
-						<p:menuitem value="${msg['es.gossan.menu.charges.cash.search']}"
-						            action="/user/cajas/buscar-cajas?faces-redirect=true"/>
-						<p:menuitem value="${msg['es.gossan.menu.charges.cash.associate']}"
-						            action="/user/cajas/asociar-usuarios-cajas?faces-redirect=true"/>
-						<!--
-							SUBMENÚ CONCENTOS DE CAJA
-						-->	
-						<p:submenu label="${msg['es.gossan.menu.charges.concept']}"
-						           rendered="#{sec:areAnyGranted('GESTION_CAJAS')}">
-							<p:menuitem value="${msg['es.gossan.menu.charges.concept.up']}"
-							            action="/user/cajas/alta-conceptos?faces-redirect=true"/>
-							<p:menuitem value="${msg['es.gossan.menu.charges.concept.search']}"
-							            action="/user/cajas/buscar-conceptos-cajas?faces-redirect=true"/>
-						</p:submenu>
-					</p:submenu>
-					<!--
-						SUBMENÚ FORMAS DE PAGO
-					-->
-					<p:submenu label="${msg['es.gossan.menu.param.forma.pago']}"
+					<p:submenu label="${msg['es.gossan.menu.param.incidences']}"
+					           icon="ui-icon-alert"
 					           rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}">
-						<p:menuitem value="${msg['es.gossan.menu.param.forma.pago.crear']}"
-						            action="/user/param/editar-forma-pago?faces-redirect=true"
-						            rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}"/>
-						<p:menuitem value="${msg['es.gossan.menu.param.forma.pago.buscar']}"
-						            action="/user/param/buscar-forma-pago?faces-redirect=true"
-						            rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}"/>
+						<p:menuitem value="${msg['es.gossan.menu.param.customer.sp.assign']}"
+						            action="MENU_ASSIGN_SP_MANAGER"/>
+						<p:menuitem value="${msg['es.gossan.menu.param.customer.sp.atributos']}"
+						            action="/user/param/manager-sp-atrib-incidencias?faces-redirect=true"/>
+						<p:menuitem value="${msg['es.gossan.menu.param.customer.sp.state']}"
+						            action="MENU_STATE_SP_MANAGER"/>
+						<p:menuitem value="${msg['es.gossan.menu.param.customer.sp.holiday']}"
+						            action="/user/param/manager-sp-holiday?faces-redirect=true"/>
+						<p:menuitem value="${msg['es.gossan.menu.param.customer.sp.notif']}"
+						            action="MENU_NOTIF_SP_MANAGER"/>
+			            <p:menuitem value="${msg['es.gossan.menu.commercial.paquete.incidencia']}"
+					            action="/user/incidencias/manager-paquete-incidencia?faces-redirect=true"
+					            rendered="#{sec:areAnyGranted('PAQUETE_INCIDENCIA')}"/>
+						<p:menuitem value="${msg['es.gossan.menu.param.customer.sp.templates']}"
+						            action="/user/incidencias/manager-plantilla?faces-redirect=true"/>
+						<p:menuitem value="${msg['es.gossan.menu.param.customer.sp.priority']}"
+						            action="MENU_PRIORITY_SP_MANAGER"/>
+						<p:menuitem value="${msg['es.gossan.menu.param.customer.sp.resultados']}"
+						            action="/user/incidencias/manager-sp-resultados?faces-redirect=true"/>
+						<p:menuitem value="${msg['es.gossan.menu.param.customer.sp.tec']}"
+						            action="/user/pda/seguimiento?faces-redirect=true"
+						            rendered="#{sec:areAnyGranted('PDA_SEGUIMIENTO')}"/>
+						<p:menuitem value="${msg['es.gossan.menu.param.customer.sp.type']}"
+						            action="MENU_TYPE_SP_MANAGER"/>
+						<p:menuitem value="${msg['es.gossan.menu.param.customer.sp.jobs']}"
+						            action="MENU_JOBS_SP_MANAGER"/>
 					</p:submenu>
+					
+					
+					<p:menuitem value="${msg['es.gossan.menu.param.blacklist']}"
+					            action="/user/callcenter/manager-black-list?faces-redirect=true"
+					            rendered="#{sec:areAnyGranted('GESTION_ASISTENTES_CALL_CENTER')}"/>
+					<p:menuitem value="${msg['es.gossan.menu.param.sp.mensajes']}"
+					            action="MENU_SP_MENSAJES_MANAGER"/>
 					<p:menuitem value="${msg['es.gossan.menu.param.manager.product']}"
 					            action="/user/param/manager-product?faces-redirect=true"
 					            rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}"/>
+					<p:menuitem value="${msg['es.gossan.menu.param.manager.felix.templates']}"
+					            action="/user/alea-felix/felix-seleccion-servicios?faces-redirect=true"
+					            rendered="#{sec:areAnyGranted('GESTION_PARAMETROS') and sec:areAnyGranted('ALEA_FELIX_TEMPLATE')}"/>
 					<p:menuitem value="${msg['es.gossan.menu.param.manager_ptarif_dtarif_servicios']}"
 					            action="/user/tarificacion/manager-ptarif-dtarif-servicios?faces-redirect=true"
 					            rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}"/>
 					<p:menuitem value="${msg['es.gossan.menu.param.tipo.query']}"
 					            action="/user/param/manager-tp-query?faces-redirect=true"
 					            rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}"/>
-					<p:menuitem value="${msg['es.gossan.menu.param.bancos']}"
-					            action="/user/param/manager-ge-bancos?faces-redirect=true"
-					            rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}"/>
-					<p:menuitem value="${msg['es.gossan.menu.asistente.admin']}"
-					            action="/user/callcenter/manager-asistente?faces-redirect=true"
-					            rendered="#{sec:areAnyGranted('GESTION_ASISTENTES_CALL_CENTER')}"/>
-					<p:menuitem value="${msg['es.gossan.menu.param.blacklist']}"
-					            action="/user/callcenter/manager-black-list?faces-redirect=true"
-					            rendered="#{sec:areAnyGranted('GESTION_ASISTENTES_CALL_CENTER')}"/>
-					<p:menuitem value="${msg['es.gossan.menu.param.manager.felix.templates']}"
-					            action="/user/alea-felix/felix-seleccion-servicios?faces-redirect=true"
-					            rendered="#{sec:areAnyGranted('GESTION_PARAMETROS') and sec:areAnyGranted('ALEA_FELIX_TEMPLATE')}"/>
 				</p:submenu>
 				<!--
 					MENÚ INFORMES
