@@ -127,29 +127,25 @@
 						<p:column id="paqueteTxt"
 						          filterBy="#{item.paqueteMKDTO.name}"
 						          headerText="#{msg['es.gossan.gosbilling.ra.manager_ptarif_dtarif_servicios.field.paquete']}"
-						          filterMatchMode="contains"
-						          filterStyleClass="width-txt-filter">
+						          filterMatchMode="contains">
 							<h:outputText value="#{item.paqueteMKDTO.name}"/>
 						</p:column>
 						<p:column id="servicioTxt"
 						          filterBy="#{item.servicioMKDTO.name}"
 						          headerText="#{msg['es.gossan.gosbilling.ra.manager_ptarif_dtarif_servicios.field.servicio_opcional']}"
-						          filterMatchMode="contains"
-						          filterStyleClass="width-txt-filter">
+						          filterMatchMode="contains">
 							<h:outputText value="#{item.servicioMKDTO.name}"/>
 						</p:column>
 						<p:column id="planTarifrioTxt"
 						          filterBy="#{item.planTarifarioRADTO.name}"
 						          headerText="#{msg['es.gossan.gosbilling.ra.manager_ptarif_dtarif_servicios.field.plan_tarifario']}"
-						          filterMatchMode="contains"
-						          filterStyleClass="width-txt-filter">
+						          filterMatchMode="contains">
 							<h:outputText value="#{item.planTarifarioRADTO.name}"/>
 						</p:column>
 						<p:column id="patronDescuentoTxt"
 						          filterBy="#{item.patronDescuentoMKRADTO.name}"
 						          headerText="#{msg['es.gossan.gosbilling.ra.manager_ptarif_dtarif_servicios.field.patron_descuento']}"
-						          filterMatchMode="contains"
-						          filterStyleClass="width-txt-filter">
+						          filterMatchMode="contains">
 							<h:outputText value="#{item.patronDescuentoMKRADTO.name}"/>
 						</p:column>
 					</p:dataTable>
