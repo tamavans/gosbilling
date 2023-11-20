@@ -21,11 +21,11 @@
             
                 <h:outputText value="${msg['es.gossan.gosbilling.sii.manual.data.fechaDesde']}:" />
                 <p:calendar locale="#{localeManager.language}" value="#{verSIIBean.minFecha}" 
-                            showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100" navigator="true"/>
+                            showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100" navigator="true"/>
                 
                 <h:outputText value="${msg['es.gossan.gosbilling.sii.manual.data.fechaHasta']}:" />
                 <p:calendar locale="#{localeManager.language}" value="#{verSIIBean.maxFecha}" 
-                			showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100" navigator="true"/>
+                			showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100" navigator="true"/>
         
                 <h:outputText value="#{msg['es.gossan.gosbilling.sii.manual.generar']} / #{msg['es.gossan.gosbilling.sii.manual.recibir']}:" />
                 <p:selectOneMenu value="#{verSIIBean.tipo}">
@@ -41,7 +41,7 @@
              
              <p:dataTable var="item"  id="daTaFile"
              			value="#{aeatManualSIIBean.ficheros}" 
-             			styleClass="separartor_10" 
+             			styleClass="separartor-10" 
                         paginator="false"  
                         emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}">
                         
@@ -64,7 +64,7 @@
              <h:panelGrid id="datosDelFichero">
              	<p:dataTable var="item"  
              			value="#{verSIIBean.generados}" 
-             			styleClass="separartor_10" 
+             			styleClass="separartor-10" 
                         paginator="false"
                         rendered="#{not empty verSIIBean.generados}"  
                         emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}">
@@ -77,7 +77,7 @@
              	
              	<p:dataTable var="item"  
              			value="#{verSIIBean.recibidos}" 
-             			styleClass="separartor_10" 
+             			styleClass="separartor-10" 
                         paginator="false"
                         rendered="#{not empty verSIIBean.recibidos}"  
                         emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}">

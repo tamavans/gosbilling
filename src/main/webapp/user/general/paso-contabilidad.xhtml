@@ -19,7 +19,7 @@
             <p:panelGrid columns="2">
                 <h:outputLabel for="codPeriodo" value="${msg['es.gossan.gosbilling.procesos.paso.contabilidad.periodo']}" />
                 <p:selectOneMenu id="codPeriodo" value="#{pasoContabilidadClienteBean.codPeriodo}"
-                    styleClass="width_270_combo_force"
+                    styleClass="width-270-combo-force"
                     label="${msg['es.gossan.gosbilling.procesos.paso.contabilidad.periodo']}">
                     <f:selectItems value="#{pasoContabilidadClienteBean.periodos}" />
                 </p:selectOneMenu>
@@ -62,7 +62,7 @@
             </div>
         </h:form>
         
-        <h:panelGroup layout="block" rendered="#{not empty pasoContabilidadClienteBean.items}" styleClass="separartor_10 separartor_bajo_10">
+        <h:panelGroup layout="block" rendered="#{not empty pasoContabilidadClienteBean.items}" styleClass="separartor-10 separartor-bajo-10">
             <c:forEach var="it" items="#{pasoContabilidadClienteBean.items}" varStatus="status">
                 <a href="#{it.label}" target="_blank" style="clear: both; display: block; margin-top: 5px;"><img src="../../img/procesos/file.png" alt="fichero" />#{it.value}</a>
                 <h:panelGroup layout="block" rendered="#{status.index == 0}">

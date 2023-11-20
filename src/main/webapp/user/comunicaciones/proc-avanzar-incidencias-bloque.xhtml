@@ -20,14 +20,14 @@
                 <h:outputText value="${msg['es.gossan.gosbilling.comunicaciones.procesos.avanzar.incidencia.field.trabajo.actual']}" />
                 <p:selectOneMenu value="#{procesoAvanazarIncidencia.dto.codTrabajoActual}" 
                         effect="fold" 
-                      styleClass="width_270_combo_force">
+                      styleClass="width-270-combo-force">
                     <f:selectItems value="#{procesoAvanazarIncidencia.trabajos}" var="ele" itemLabel="#{ele.label}" itemValue="#{ele.value}" />
                 </p:selectOneMenu>
 
                 <h:outputText value="${msg['es.gossan.gosbilling.comunicaciones.procesos.avanzar.incidencia.field.trabajo.siguiente']}" />
                 <p:selectOneMenu value="#{procesoAvanazarIncidencia.dto.codTrabajoSiguiente}" 
                         effect="fold" 
-                      styleClass="width_270_combo_force">
+                      styleClass="width-270-combo-force">
                     <f:selectItems value="#{procesoAvanazarIncidencia.trabajos}" var="ele" itemLabel="#{ele.label}" itemValue="#{ele.value}"/>
                 </p:selectOneMenu>
 
@@ -58,7 +58,7 @@
                         </p:ajaxStatus>
             </div>
             
-            <div style="float: right;" class="separartor_10">
+            <div style="float: right;" class="separartor-10">
                 
                 <p:commandButton actionListener="#{procesoAvanazarIncidencia.cerrar}" 
                                 value="${msg['es.gossan.core.generic.button.cerrar']}" 

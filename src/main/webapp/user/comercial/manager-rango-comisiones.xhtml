@@ -38,15 +38,15 @@
                                             <h:outputText value="#{item.servicio.name}" />
                                  </p:column>
                                  
-                                 <p:column headerText="#{msg['es.gossan.gosbilling.mk.comercial.rangos.field.min']}" styleClass="ancho_150">
+                                 <p:column headerText="#{msg['es.gossan.gosbilling.mk.comercial.rangos.field.min']}" styleClass="ancho-150">
                                             <h:outputText value="#{item.numMin}" />
                                  </p:column>
                                  
-                                 <p:column headerText="#{msg['es.gossan.gosbilling.mk.comercial.rangos.field.max']}" styleClass="ancho_150">
+                                 <p:column headerText="#{msg['es.gossan.gosbilling.mk.comercial.rangos.field.max']}" styleClass="ancho-150">
                                             <h:outputText value="#{item.numMax}" />
                                  </p:column>
                                  
-                                 <p:column headerText="#{msg['es.gossan.gosbilling.mk.comercial.rangos.field.valor']}" styleClass="ancho_150">
+                                 <p:column headerText="#{msg['es.gossan.gosbilling.mk.comercial.rangos.field.valor']}" styleClass="ancho-150">
                                             <h:outputText value="#{msg['es.gossan.gosbilling.mk.comercial.rangos.field.importe']}: " rendered="#{item.indTipo eq 1}" />
                                             <h:outputText value="#{msg['es.gossan.gosbilling.mk.comercial.rangos.field.porcentaje']}: " rendered="#{item.indTipo eq 2}"/>
                                             <h:outputText value="#{item.numImporte}" />
@@ -62,12 +62,12 @@
                 </h:form>
             </h:panelGroup>
             
-            <h:panelGroup layout="block" styleClass="separartor_20">
+            <h:panelGroup layout="block" styleClass="separartor-20">
                 <h:form id="formCrUp">
                     <h3>${msg['es.gossan.core.generic.form.title']}</h3>
-                    <p:panelGrid columns="1" style="width: 100%;" styleClass="separartor_10">
+                    <p:panelGrid columns="1" style="width: 100%;" styleClass="separartor-10">
                         <h:panelGrid columns="4"  cellpadding="5">
-                            <h:outputText value="#{msg['es.gossan.gosbilling.mk.comercial.rangos.field.paquete']}" styleClass="campo_obligatorio"  />
+                            <h:outputText value="#{msg['es.gossan.gosbilling.mk.comercial.rangos.field.paquete']}" styleClass="campo-obligatorio"  />
                             <p:selectOneMenu value="#{managerRangoComisionesMKBean.dto.paquete.id}" style="width: 300px;">
                                 <f:selectItems value="#{managerRangoComisionesMKBean.paquetes}" var="item" itemLabel="#{item.name}" itemValue="#{item.id}"/>
                                 <p:ajax  listener="#{managerRangoComisionesMKBean.handlePackage}" update="paqServicio"/>
@@ -81,13 +81,13 @@
                         </h:panelGrid>
                         
                         <h:panelGrid columns="7"  cellpadding="5">
-                            <h:outputText value="#{msg['es.gossan.gosbilling.mk.comercial.rangos.field.min']}"  styleClass="campo_obligatorio" />
+                            <h:outputText value="#{msg['es.gossan.gosbilling.mk.comercial.rangos.field.min']}"  styleClass="campo-obligatorio" />
                             <p:inputText value="#{managerRangoComisionesMKBean.dto.numMin}" />
                             
-                            <h:outputText value="#{msg['es.gossan.gosbilling.mk.comercial.rangos.field.max']}"  styleClass="campo_obligatorio" />
+                            <h:outputText value="#{msg['es.gossan.gosbilling.mk.comercial.rangos.field.max']}"  styleClass="campo-obligatorio" />
                             <p:inputText value="#{managerRangoComisionesMKBean.dto.numMax}" />
                             
-                            <h:outputText value="#{msg['es.gossan.gosbilling.mk.comercial.rangos.field.valor']}"  styleClass="campo_obligatorio" />
+                            <h:outputText value="#{msg['es.gossan.gosbilling.mk.comercial.rangos.field.valor']}"  styleClass="campo-obligatorio" />
                                <p:selectOneMenu value="#{managerRangoComisionesMKBean.dto.indTipo}">
                                     <f:selectItems value="#{managerRangoComisionesMKBean.tipoValor}" />
                                </p:selectOneMenu>
@@ -100,16 +100,16 @@
                             <p:commandButton value="#{msg['es.gossan.core.generic.button.back']}"
                                     style="float:left;"
                                     action="#{managerRangoComisionesMKBean.volver}" 
-                                    icon="ui-icon-arrow-1-w" styleClass="separartor_10"  />
+                                    icon="ui-icon-arrow-1-w" styleClass="separartor-10"  />
                             <p:commandButton value="#{msg['es.gossan.core.generic.fileup.cancel']}"
                                     actionListener="#{managerRangoComisionesMKBean.reset()}" 
                                     update=":formCrUp"
-                                    icon="ui-icon-cancel" styleClass="separartor_10"  />
+                                    icon="ui-icon-cancel" styleClass="separartor-10"  />
                             <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}"
                                     actionListener="#{managerRangoComisionesMKBean.guardar()}"
                                     process="@form" 
                                     update=":formTableOperations, :growl,:formCrUp"
-                                    icon="ui-icon-plus" styleClass="separartor_10"  />
+                                    icon="ui-icon-plus" styleClass="separartor-10"  />
                         </h:panelGroup>
                     </h:panelGroup>
                 </h:form>

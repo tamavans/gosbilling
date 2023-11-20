@@ -122,7 +122,7 @@ public class AsignarCita implements Serializable {
                         gcalFin.set(Calendar.DAY_OF_YEAR, Integer.parseInt(StringUtils.trim(sday)));
                         diaf = new DefaultScheduleEvent<>();
                         diaf.setTitle(StringUtils.upperCase(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_FESTIVO_DIA)));
-                        diaf.setStyleClass("calendario_festivo");
+                        diaf.setStyleClass("calendario-festivo");
                         diaf.setStartDate(UtilsEnum.instance.dateToLocalDateTime(gcalIni.getTime()));
                         diaf.setEndDate(UtilsEnum.instance.dateToLocalDateTime(gcalFin.getTime()));
                         diaf.setEditable(false);

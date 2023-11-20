@@ -48,12 +48,12 @@
                 </h:form>
             </h:panelGroup>
             
-            <h:panelGroup layout="block" styleClass="separartor_20">
+            <h:panelGroup layout="block" styleClass="separartor-20">
                 <h:form id="formCrUp">
                     <h3>${msg['es.gossan.core.generic.form.title']}</h3>
-                    <p:panelGrid columns="1" style="width: 100%;" styleClass="separartor_10">
+                    <p:panelGrid columns="1" style="width: 100%;" styleClass="separartor-10">
                         <h:panelGrid columns="4"  cellpadding="5">
-                            <h:outputText value="#{msg['es.gossan.gosbilling.mk.paquete.cat.cliente.field.paquete']}" styleClass="campo_obligatorio"  />
+                            <h:outputText value="#{msg['es.gossan.gosbilling.mk.paquete.cat.cliente.field.paquete']}" styleClass="campo-obligatorio"  />
                             <p:selectOneMenu value="#{paqueteCategoriaClienteBean.dto.paquete.id}" style="width: 300px;">
                                 <f:selectItems value="#{paqueteCategoriaClienteBean.paquetes}" var="item" itemLabel="#{item.name}" itemValue="#{item.id}"/>
                             </p:selectOneMenu>
@@ -71,12 +71,12 @@
                             <p:commandButton value="#{msg['es.gossan.core.generic.fileup.cancel']}"
                                     actionListener="#{paqueteCategoriaClienteBean.reset()}" 
                                     update=":formCrUp"
-                                    icon="ui-icon-cancel" styleClass="separartor_10"  />
+                                    icon="ui-icon-cancel" styleClass="separartor-10"  />
                             <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}"
                                     actionListener="#{paqueteCategoriaClienteBean.guardar()}"
                                     process="@form" 
                                     update=":formTableOperations, :growl,:formCrUp"
-                                    icon="ui-icon-plus" styleClass="separartor_10"  />
+                                    icon="ui-icon-plus" styleClass="separartor-10"  />
                         </h:panelGroup>
                     </h:panelGroup>
                 </h:form>

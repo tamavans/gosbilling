@@ -8,23 +8,23 @@
         <p>${msg['es.gossan.gosbilling.perm.user.description']}</p>
         <p:growl id="growl" showDetail="true" life="3000" showSummary="false" />
         <h:form onkeypress="return checkEnter(event)" id="formRuleUser">
-            <h:panelGroup layout="block" styleClass="separartor_10">
+            <h:panelGroup layout="block" styleClass="separartor-10">
                 <div style="float: left; width: 50%;">
                 <br />
                     <p:panelGrid columns="2" style="float: left; width: 80%;" id="gridGRPPERM">
                         <f:facet name="header"> #{msg['es.gossan.gosbilling.perm.user.field.title']} </f:facet>
     
                         <h:outputLabel for="groupsfield" value="#{msg['es.gossan.gosbilling.perm.user.field.group']}" />
-                        <h:panelGrid columns="1" styleClass="noBorder">
-                            <p:selectOneMenu id="groupsfield" value="#{authorityUser.groupSelected}" effect="fade" styleClass="width_270_combo_force">
+                        <h:panelGrid columns="1" styleClass="no-border">
+                            <p:selectOneMenu id="groupsfield" value="#{authorityUser.groupSelected}" effect="fade" styleClass="width-270-combo-force">
                                 <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
                                 <f:selectItems value="#{authorityUser.groupsUser}" />
                             </p:selectOneMenu>
                         </h:panelGrid>
 
                         <h:outputLabel for="authofield" value="#{msg['es.gossan.gosbilling.perm.user.field.perm']}" />
-                        <h:panelGrid id="authorityPanel" columns="2" styleClass="noBorder">
-                            <p:selectOneMenu id="authofield" value="#{authorityUser.authoSelected}" effect="fold" editable="true" styleClass="width_270_combo_force">
+                        <h:panelGrid id="authorityPanel" columns="2" styleClass="no-border">
+                            <p:selectOneMenu id="authofield" value="#{authorityUser.authoSelected}" effect="fold" editable="true" styleClass="width-270-combo-force">
                                 <!-- f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" / -->
                                 <f:selectItems value="#{authorityUser.authorizationUser}" />
                                  <p:ajax update="authorityPanel"  listener="#{authorityUser.handleAuthority}" />  

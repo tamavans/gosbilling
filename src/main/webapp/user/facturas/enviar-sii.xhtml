@@ -44,7 +44,7 @@
                 </p:panelGrid>
                 
                 
-                <h:panelGroup id="botonera" styleClass="separartor_10" layout="block">
+                <h:panelGroup id="botonera" styleClass="separartor-10" layout="block">
                     <div style="float:left;">
                             <p:commandButton value="#{msg['es.gossan.core.generic.button.send']}" 
                                         icon="ui-icon-check"  type="submit" 
@@ -110,7 +110,7 @@
                 <br />
                 <h:outputText value="#{msg['es.gossan.gosbilling.sii.manual.respuesta.errores']}:" styleClass="resaltar" />
                 <p:dataScroller value="#{aeatEnvioSIIBean.aeatResponse.messages}" var="item" chunkSize="10"
-                            styleClass="separartor_10">
+                            styleClass="separartor-10">
                     <h:outputText value="#{item}"/>
                 </p:dataScroller>
             </h:panelGroup>

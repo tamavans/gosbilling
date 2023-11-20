@@ -1134,7 +1134,7 @@ public class AbonadosCCDTO extends BasicDTO {
     }
 
     public String getTxtStyleClassBaja() {
-        return fecBaja != null ? "tituloRojo" : "";
+        return fecBaja != null ? "titulo-rojo" : "";
     }
 
     public void setTxtStyleClassBaja(String style) {

@@ -18,7 +18,7 @@
                 <h:form id="formCU">
                     
                     <p:panelGrid columns="2" style="width: 100%" >
-                        <h:outputText value="${msg['es.gossan.gosbilling.provision.mikrokit.formulario.host']}" styleClass="campo_obligatorio" />
+                        <h:outputText value="${msg['es.gossan.gosbilling.provision.mikrokit.formulario.host']}" styleClass="campo-obligatorio" />
                         <h:panelGroup layout="block">
                             <h:panelGroup layout="block" style="float:left;">
                                 <p:selectOneMenu value="#{provisionMikrokit.host}" 
@@ -41,20 +41,20 @@
                             </h:panelGroup>
                         </h:panelGroup>
                         
-                        <h:outputText value="${msg['es.gossan.gosbilling.provision.mikrokit.formulario.profile']}" styleClass="campo_obligatorio" />
+                        <h:outputText value="${msg['es.gossan.gosbilling.provision.mikrokit.formulario.profile']}" styleClass="campo-obligatorio" />
                         <p:selectOneMenu value="#{provisionMikrokit.perfil}" id="comboPerfiles"
                                 effect="fold">
                             <f:selectItems value="#{provisionMikrokit.perfilesPPP}" />
                         </p:selectOneMenu>
                         
-                        <h:outputText value="${msg['es.gossan.gosbilling.provision.mikrokit.formulario.user']}" styleClass="campo_obligatorio" />
+                        <h:outputText value="${msg['es.gossan.gosbilling.provision.mikrokit.formulario.user']}" styleClass="campo-obligatorio" />
                         <p:inputText value="#{provisionMikrokit.user}" maxlength="10" rendered="#{not provisionMikrokit.soloLectura}"/>
                         <h:outputText value="#{provisionMikrokit.user}" maxlength="10" rendered="#{provisionMikrokit.soloLectura}"/>
                         
-                        <h:outputText value="${msg['es.gossan.gosbilling.provision.mikrokit.formulario.pass']}" styleClass="campo_obligatorio" />
+                        <h:outputText value="${msg['es.gossan.gosbilling.provision.mikrokit.formulario.pass']}" styleClass="campo-obligatorio" />
                         <p:inputText value="#{provisionMikrokit.pass}" maxlength="10"/>
                         
-                        <h:outputText value="${msg['es.gossan.gosbilling.provision.mikrokit.formulario.active']}" styleClass="campo_obligatorio" />
+                        <h:outputText value="${msg['es.gossan.gosbilling.provision.mikrokit.formulario.active']}" styleClass="campo-obligatorio" />
                         <p:selectBooleanCheckbox value="#{provisionMikrokit.active}" />
                     </p:panelGrid>
                     

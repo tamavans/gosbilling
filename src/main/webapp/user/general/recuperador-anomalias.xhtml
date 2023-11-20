@@ -16,14 +16,14 @@
             <p:panelGrid columns="2">
                 <h:outputLabel for="codCarrier" value="${msg['es.gossan.gosbilling.recuperador.anomalia.field.carrier']}" />
                 <p:selectOneMenu id="codCarrier" value="#{recuperadorAnomaliasBean.selectedCarrier}"
-                    styleClass="width_270_combo_force"
+                    styleClass="width-270-combo-force"
                     label="${msg['es.gossan.gosbilling.recuperador.anomalia.field.carrier']}">
                     <f:selectItems value="#{recuperadorAnomaliasBean.carriers}" />
                 </p:selectOneMenu>
                 
                 <h:outputLabel for="codAnomalia" value="${msg['es.gossan.gosbilling.recuperador.anomalia.field.anomalia']}" />
                 <p:selectOneMenu id="codAnomalia" value="#{recuperadorAnomaliasBean.selectedAnomalia}"
-                    styleClass="width_270_combo_force"
+                    styleClass="width-270-combo-force"
                     label="${msg['es.gossan.gosbilling.recuperador.anomalia.field.anomalia']}">
                     <f:selectItems value="#{recuperadorAnomaliasBean.anomalias}" />
                 </p:selectOneMenu>

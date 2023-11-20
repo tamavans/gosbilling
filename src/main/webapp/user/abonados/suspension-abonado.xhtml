@@ -139,23 +139,23 @@
 								<p:panelGrid columns="2"
 								             style="width: 100%">
 									<h:outputText value="${msg['es.gossan.gosbilling.abonado.suspensiones.field.fecdesde']}"
-									              styleClass="campo_obligatorio"/>
+									              styleClass="campo-obligatorio"/>
 									<p:calendar locale="#{localeManager.language}"
 									            value="#{suspensionAbonadoBean.suspension.fecDesde}"
 									            navigator="true"
 									            showOn="button"
 									            pattern="dd/MM/yyyy"
-									            styleClass="ancho_fecha_100"/>
+									            styleClass="ancho-fecha-100"/>
 									<h:outputText value="${msg['es.gossan.gosbilling.abonado.suspensiones.field.fechasta']}"/>
 									<p:calendar locale="#{localeManager.language}"
 									            value="#{suspensionAbonadoBean.suspension.fecHasta}"
 									            navigator="true"
 									            showOn="button"
 									            pattern="dd/MM/yyyy"
-									            styleClass="ancho_fecha_100"/>
+									            styleClass="ancho-fecha-100"/>
 									<h:outputText value="${msg['es.gossan.gosbilling.abonado.suspensiones.field.motivoOper']}" />
 									<p:selectOneMenu value="#{suspensionAbonadoBean.suspension.motivoOper.id}"
-									                 styleClass="width_300_combo_force">
+									                 styleClass="width-300-combo-force">
 										<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"
 										              itemValue="" />
 										<f:selectItems value="#{suspensionAbonadoBean.motivosOper}" />
@@ -176,32 +176,32 @@
 								<p:panelGrid columns="2"
 								             style="width: 100%">
 									<h:outputText value="${msg['es.gossan.gosbilling.abonado.suspensiones.gen.por.periodos.field.mesIni']}"
-									              styleClass="campo_obligatorio"/>
+									              styleClass="campo-obligatorio"/>
 									<p:selectOneMenu value="#{suspensionAbonadoBean.mesInicio}"
-									                 styleClass="width_combo_force">
+									                 styleClass="width-combo-force">
 										<f:selectItems value="#{suspensionAbonadoBean.meses}"/>
 										<p:ajax update="fechas"/>
 									</p:selectOneMenu>
 									<h:outputText value="${msg['es.gossan.gosbilling.abonado.suspensiones.gen.por.periodos.field.anyoInicio']}"
-									              styleClass="campo_obligatorio"/>
+									              styleClass="campo-obligatorio"/>
 									<p:selectOneMenu value="#{suspensionAbonadoBean.anyoInicio}"
-									                 styleClass="width_combo_force">
+									                 styleClass="width-combo-force">
 										<f:selectItems value="#{suspensionAbonadoBean.anyosMasOriginal}"/>
 										<p:ajax update="fechas"/>
 									</p:selectOneMenu>
 									<h:outputText value="${msg['es.gossan.gosbilling.abonado.suspensiones.gen.por.periodos.field.mesFin']}"
-									              styleClass="campo_obligatorio"/>
+									              styleClass="campo-obligatorio"/>
 									<p:selectOneMenu value="#{suspensionAbonadoBean.mesFin}"
-									                 styleClass="width_combo_force">
+									                 styleClass="width-combo-force">
 										<f:selectItem itemLabel=""/>
 										<f:selectItems value="#{suspensionAbonadoBean.meses}"/>
 										<p:ajax update="fechas, anyoFinal"/>
 									</p:selectOneMenu>
 									<h:outputText value="${msg['es.gossan.gosbilling.abonado.suspensiones.gen.por.periodos.field.anyoFinal']}"
-									              styleClass="campo_obligatorio"/>
+									              styleClass="campo-obligatorio"/>
 									<p:selectOneMenu id="anyoFinal"
 									                 value="#{suspensionAbonadoBean.anyoFin}"
-									                 styleClass="width_combo_force"
+									                 styleClass="width-combo-force"
 									                 disabled="#{empty suspensionAbonadoBean.mesFin}">
 										<f:selectItem itemLabel=""/>
 										<f:selectItems value="#{suspensionAbonadoBean.anyos}"/>
@@ -209,7 +209,7 @@
 									</p:selectOneMenu>
 									<h:outputText value="${msg['es.gossan.gosbilling.abonado.suspensiones.field.motivoOper']}" />
 									<p:selectOneMenu value="#{suspensionAbonadoBean.suspension.motivoOper.id}"
-									                 styleClass="width_300_combo_force">
+									                 styleClass="width-300-combo-force">
 										<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"
 										              itemValue="" />
 										<f:selectItems value="#{suspensionAbonadoBean.motivosOper}" />
@@ -224,7 +224,7 @@
 									                 id="obsMotivoOper" />
 								</p:panelGrid>
 								<h:panelGrid id="fechas"
-								             styleClass="cursiva separador_izq_15">
+								             styleClass="cursiva separador-izq-15">
 									<h:outputText value="#{msg['es.gossan.gosbilling.abonado.suspensiones.gen.por.periodos.label']}: 01/#{suspensionAbonadoBean.mesInicio + 1 }/#{suspensionAbonadoBean.anyoInicio} - 01/01/#{suspensionAbonadoBean.anyoFin +1}"
 									              rendered="#{not empty suspensionAbonadoBean.anyoFin and not empty suspensionAbonadoBean.mesFin and suspensionAbonadoBean.mesFin eq 0}"/>
 									<h:outputText value="#{msg['es.gossan.gosbilling.abonado.suspensiones.gen.por.periodos.label']}: 01/#{suspensionAbonadoBean.mesInicio + 1 }/#{suspensionAbonadoBean.anyoInicio} - 01/#{suspensionAbonadoBean.mesFin + 1}/#{suspensionAbonadoBean.anyoFin}"
@@ -235,7 +235,7 @@
 							</f:subview>
 							<!-- BOTONERA -->
 							<h:panelGroup layout="block"
-							              styleClass="separartor_bajo_10 separartor_20">
+							              styleClass="separartor-bajo-10 separartor-20">
 								<p:commandButton icon="ui-icon-check"
 								                 value="${msg['es.gossan.core.generic.button.save']}"
 								                 actionListener="#{suspensionAbonadoBean.alta}"
@@ -276,32 +276,32 @@
 							<p:panelGrid columns="2"
 							             style="width: 100%">
 								<h:outputText value="${msg['es.gossan.gosbilling.abonado.suspensiones.gen.por.periodos.field.mesIni']}"
-								              styleClass="campo_obligatorio"/>
+								              styleClass="campo-obligatorio"/>
 								<p:selectOneMenu value="#{suspensionAbonadoBean.mesInicio}"
-								                 styleClass="width_combo_force">
+								                 styleClass="width-combo-force">
 									<f:selectItems value="#{suspensionAbonadoBean.meses}"/>
 								</p:selectOneMenu>
 								<h:outputText value="${msg['es.gossan.gosbilling.abonado.suspensiones.gen.por.periodos.field.mesFin']}"
-								              styleClass="campo_obligatorio"/>
+								              styleClass="campo-obligatorio"/>
 								<p:selectOneMenu value="#{suspensionAbonadoBean.mesFin}"
-								                 styleClass="width_combo_force">
+								                 styleClass="width-combo-force">
 									<f:selectItems value="#{suspensionAbonadoBean.mesesFin}"/>
 								</p:selectOneMenu>
 								<h:outputText value="${msg['es.gossan.gosbilling.abonado.suspensiones.gen.por.periodos.field.anyoInicio']}"
-								              styleClass="campo_obligatorio"/>
+								              styleClass="campo-obligatorio"/>
 								<p:selectOneMenu value="#{suspensionAbonadoBean.anyoInicio}"
-								                 styleClass="width_combo_force">
+								                 styleClass="width-combo-force">
 									<f:selectItems value="#{suspensionAbonadoBean.anyos}"/>
 								</p:selectOneMenu>
 								<h:outputText value="${msg['es.gossan.gosbilling.abonado.suspensiones.gen.por.periodos.field.anyoFinal']}"
-								              styleClass="campo_obligatorio"/>
+								              styleClass="campo-obligatorio"/>
 								<p:selectOneMenu value="#{suspensionAbonadoBean.anyoFin}"
-								                 styleClass="width_combo_force">
+								                 styleClass="width-combo-force">
 									<f:selectItems value="#{suspensionAbonadoBean.anyos}"/>
 								</p:selectOneMenu>
 								<h:outputText value="${msg['es.gossan.gosbilling.abonado.suspensiones.field.motivoOper']}" />
 								<p:selectOneMenu value="#{suspensionAbonadoBean.motivoOperId}"
-								                 styleClass="width_300_combo_force">
+								                 styleClass="width-300-combo-force">
 									<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"
 									              itemValue="" />
 									<f:selectItems value="#{suspensionAbonadoBean.motivosOper}" />
@@ -316,7 +316,7 @@
 								                 id="obsMotivoOper" />
 							</p:panelGrid>
 							<h:panelGroup layout="block"
-							              styleClass="separartor_bajo_10 separartor_20">
+							              styleClass="separartor-bajo-10 separartor-20">
 								<p:commandButton icon="ui-icon-check"
 								                 value="${msg['es.gossan.core.generic.button.generar']}"
 								                 actionListener="#{suspensionAbonadoBean.generarPeriodos}"

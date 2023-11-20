@@ -25,19 +25,19 @@
 						<h:panelGrid columns="2"
 						             style="width: 100%">
 							<h:panelGrid columns="2"
-							             columnClasses="ancho_100, "
+							             columnClasses="ancho-100, "
 							             style="width: 100%">
 								<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.numero']}"/>
 								<h:panelGrid columns="1"
-								             styleClass="noBorder">
+								             styleClass="no-border">
 									<p:inputText value="#{searchIncidenciaBean.filtro.incidencia.id}"/>
 								</h:panelGrid>
 							</h:panelGrid>
 							<h:panelGrid columns="2"
-							             columnClasses="ancho_100, "
+							             columnClasses="ancho-100, "
 							             style="width: 100%">
 								<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.localidad']}"/>
-								<h:panelGrid styleClass="noBorder">
+								<h:panelGrid styleClass="no-border">
 									<p:autoComplete forceSelection="true"
 									                value="#{searchIncidenciaBean.localidad}"
 									                completeMethod="#{searchIncidenciaBean.complete}"
@@ -52,19 +52,19 @@
 						<h:panelGrid columns="2"
 						             style="width: 100%">
 							<h:panelGrid columns="2"
-							             columnClasses="ancho_100, ">
+							             columnClasses="ancho-100, ">
 								<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.crea.fecha_entre']}"/>
 								<h:panelGrid columns="3"
-								             styleClass="noBorder"
-								             columnClasses=",ancho_25, ">
+								             styleClass="no-border"
+								             columnClasses=",ancho-25, ">
 									<p:calendar locale="#{localeManager.language}"
 									            navigator="true"
 									            value="#{searchIncidenciaBean.filtro.fecCreacionDesde}"
 									            showOn="button"
 									            pattern="dd/MM/yyyy"
-									            styleClass="ancho_fecha_100"/>
+									            styleClass="ancho-fecha-100"/>
 									<h:panelGroup layout="block"
-									              styleClass="centrarTexto">
+									              styleClass="centrar-texto">
 										<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.fecha_y']}"/>
 									</h:panelGroup>
 									<p:calendar locale="#{localeManager.language}"
@@ -72,24 +72,24 @@
 									            value="#{searchIncidenciaBean.filtro.fecCreacionHasta}"
 									            showOn="button"
 									            pattern="dd/MM/yyyy"
-									            styleClass="ancho_fecha_100"/>
+									            styleClass="ancho-fecha-100"/>
 								</h:panelGrid>
 							</h:panelGrid>
 							<h:panelGrid columns="2"
-							             columnClasses="ancho_100, "
+							             columnClasses="ancho-100, "
 							             style="margin-left: 20px">
 								<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.modif.fecha_entre']}"/>
 								<h:panelGrid columns="3"
-								             styleClass="noBorder"
-								             columnClasses=",ancho_25, ">
+								             styleClass="no-border"
+								             columnClasses=",ancho-25, ">
 									<p:calendar locale="#{localeManager.language}"
 									            navigator="true"
 									            value="#{searchIncidenciaBean.filtro.fecIntroduccion}"
 									            showOn="button"
 									            pattern="dd/MM/yyyy"
-									            styleClass="ancho_fecha_100"/>
+									            styleClass="ancho-fecha-100"/>
 									<h:panelGroup layout="block"
-									              styleClass="centrarTexto">
+									              styleClass="centrar-texto">
 										<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.fecha_y']}"/>
 									</h:panelGroup>
 									<p:calendar locale="#{localeManager.language}"
@@ -97,26 +97,26 @@
 									            value="#{searchIncidenciaBean.filtro.fecHasta}"
 									            showOn="button"
 									            pattern="dd/MM/yyyy"
-									            styleClass="ancho_fecha_100"/>
+									            styleClass="ancho-fecha-100"/>
 								</h:panelGrid>
 							</h:panelGrid>
 						</h:panelGrid>
 						<h:panelGrid columns="2"
 						             style="width: 100%">
 							<h:panelGrid columns="2"
-							             columnClasses="ancho_100, ">
+							             columnClasses="ancho-100, ">
 								<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.fcita.fecha_entre']}"/>
 								<h:panelGrid columns="3"
-								             styleClass="noBorder"
-								             columnClasses=",ancho_25, ">
+								             styleClass="no-border"
+								             columnClasses=",ancho-25, ">
 									<p:calendar locale="#{localeManager.language}"
 									            navigator="true"
 									            value="#{searchIncidenciaBean.filtro.fecCitaDesde}"
 									            showOn="button"
 									            pattern="dd/MM/yyyy"
-									            styleClass="ancho_fecha_100"/>
+									            styleClass="ancho-fecha-100"/>
 									<h:panelGroup layout="block"
-									              styleClass="centrarTexto">
+									              styleClass="centrar-texto">
 										<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.fecha_y']}"/>
 									</h:panelGroup>
 									<p:calendar locale="#{localeManager.language}"
@@ -124,7 +124,7 @@
 									            value="#{searchIncidenciaBean.filtro.fecCitaHasta}"
 									            showOn="button"
 									            pattern="dd/MM/yyyy"
-									            styleClass="ancho_fecha_100"/>
+									            styleClass="ancho-fecha-100"/>
 								</h:panelGrid>
 							</h:panelGrid>
 						</h:panelGrid>
@@ -133,12 +133,12 @@
 						<h:panelGrid columns="2"
 						             style="width: 100%">
 							<h:panelGrid columns="2"
-							             columnClasses="ancho_150, ancho_300 ">
+							             columnClasses="ancho-150, ancho-300 ">
 								<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.asiganciones']}"/>
 								<h:panelGrid columns="1"
-								             styleClass="noBorder">
+								             styleClass="no-border">
 									<p:selectManyMenu value="#{searchIncidenciaBean.filtro.asignaciones}"
-									                  styleClass="width_combo_force"
+									                  styleClass="width-combo-force"
 									                  converter="es.gossan.converter.asignaciones"
 									                  scrollHeight="150">
 										<f:selectItems value="#{searchIncidenciaBean.asigs}"
@@ -149,9 +149,9 @@
 								</h:panelGrid>
 								<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.tipo']}"/>
 								<h:panelGrid columns="1"
-								             styleClass="noBorder">
+								             styleClass="no-border">
 									<p:selectOneMenu value="#{searchIncidenciaBean.filtro.tipo.id}"
-									                 styleClass="width_combo_force">
+									                 styleClass="width-combo-force">
 										<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"
 										              itemValue=""/>
 										<f:selectItems value="#{searchIncidenciaBean.tipos}"
@@ -162,9 +162,9 @@
 								</h:panelGrid>
 								<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.trabajo']}"/>
 								<h:panelGrid columns="1"
-								             styleClass="noBorder">
+								             styleClass="no-border">
 									<p:selectOneMenu value="#{searchIncidenciaBean.filtro.trabajo.id}"
-									                 styleClass="width_combo_force">
+									                 styleClass="width-combo-force">
 										<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"
 										              itemValue=""/>
 										<f:selectItems value="#{searchIncidenciaBean.trabajos}"
@@ -175,12 +175,12 @@
 								</h:panelGrid>
 							</h:panelGrid>
 							<h:panelGrid columns="2"
-							             columnClasses="ancho_150,  ">
+							             columnClasses="ancho-150,  ">
 								<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.estado']}"/>
 								<h:panelGrid columns="1"
-								             styleClass="noBorder">
+								             styleClass="no-border">
 									<p:selectManyMenu value="#{searchIncidenciaBean.filtroVariosEstados}"
-									                  styleClass="width_combo_force"
+									                  styleClass="width-combo-force"
 									                  scrollHeight="150">
 										<f:selectItems value="#{searchIncidenciaBean.estados}"
 										               var="item"
@@ -190,9 +190,9 @@
 								</h:panelGrid>
 								<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.prioridad']}"/>
 								<h:panelGrid columns="1"
-								             styleClass="noBorder">
+								             styleClass="no-border">
 									<p:selectOneMenu value="#{searchIncidenciaBean.filtro.prioridad.id}"
-									                 styleClass="width_combo_force">
+									                 styleClass="width-combo-force">
 										<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"
 										              itemValue=""/>
 										<f:selectItems value="#{searchIncidenciaBean.prioridades}"
@@ -204,7 +204,7 @@
 							</h:panelGrid>
 						</h:panelGrid>
 						<h:panelGrid columns="4"
-						             columnClasses="ancho_150, ">
+						             columnClasses="ancho-150, ">
 							<h:outputText value="#{msg['es.gossan.gosbilling.incidencias.atributos.field.name']}"/>
 							<p:selectOneMenu value="#{searchIncidenciaBean.filtro.filtroAtributos.atributo.id}">
 								<f:selectItem itemLabel=""
@@ -221,7 +221,7 @@
 							              style="margin-left: 5px">
 								<p:inputText value="#{searchIncidenciaBean.filtro.filtroAtributos.txtValor}"
 								             maxlength="100"
-								             styleClass="width_input_350"
+								             styleClass="width-input-350"
 								             rendered="#{ not empty searchIncidenciaBean.filtro.filtroAtributos.atributo.id and (empty searchIncidenciaBean.filtro.filtroAtributos.atributo.indTipo or searchIncidenciaBean.filtro.filtroAtributos.atributo.indTipo eq 1 ) }"/>
 								<p:selectBooleanButton value="#{searchIncidenciaBean.filtro.filtroAtributos.bTxtValor}"
 								                       onLabel="${msg['es.gossan.core.generic.si']}"
@@ -232,7 +232,7 @@
 								                       rendered="#{ not empty searchIncidenciaBean.filtro.filtroAtributos.atributo.id and searchIncidenciaBean.filtro.filtroAtributos.atributo.indTipo eq  2 }"/>
 								<p:selectOneMenu value="#{searchIncidenciaBean.filtro.filtroAtributos.txtValor}"
 								                 effect="fade"
-								                 styleClass="width_300_combo_force"
+								                 styleClass="width-300-combo-force"
 								                 rendered="#{ not empty searchIncidenciaBean.filtro.filtroAtributos.atributo.id and searchIncidenciaBean.filtro.filtroAtributos.atributo.indTipo eq  3 }">
 									<f:selectItems value="#{searchIncidenciaBean.filtro.filtroAtributos.atributo.valores}"
 									               var="item"
@@ -243,7 +243,7 @@
 								            value="#{searchIncidenciaBean.filtro.filtroAtributos.txtValorDate}"
 								            showOn="button"
 								            pattern="dd/MM/yyyy"
-								            styleClass="ancho_180"
+								            styleClass="ancho-180"
 								            rendered="#{ not empty searchIncidenciaBean.filtro.filtroAtributos.atributo.id and searchIncidenciaBean.filtro.filtroAtributos.atributo.indTipo eq 4 }"
 								            navigator="true"/>
 							</h:panelGroup>
@@ -251,7 +251,7 @@
 					</p:tab>
 				</p:accordionPanel>
 				<h:panelGroup id="botonera"
-				              class="separartor_10"
+				              class="separartor-10"
 				              layout="block">
 					<div style="float:left;">
 						<p:commandButton value="#{msg['es.gossan.core.generic.search.command']}"
@@ -309,7 +309,7 @@
 			<div style="clear: both; padding-top: 10px; overflow: visible;">
 				<!-- Listado -->
 				<h:form id="panelResultadosClientes"
-				        styleClass="separartor_10">
+				        styleClass="separartor-10">
 					<p:confirmDialog id="confirmDialog"
 					                 header="${msg['es.gossan.core.generic.panel.confirmation.title']}"
 					                 severity="alert"
@@ -497,7 +497,7 @@
 						</p:column>
 					</p:dataTable>
 					<p:contextMenu for="listadoIncidencias"
-					               styleClass="ancho_200">
+					               styleClass="ancho-200">
 						<p:menuitem value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.operacion.open_new_tab']}"
 						            update=":growl, :messages"
 						            actionListener="#{searchIncidenciaBean.openNewTab}"
@@ -527,7 +527,7 @@
 						                 rendered="#{searchIncidenciaBean.volverCliente}"
 						                 icon="ui-icon-plus"/>
 					</h:panelGroup>
-					<div class="separartor_10">   </div>
+					<div class="separartor-10">   </div>
 				</h:form>
 			</div>
 			<h:panelGroup id="popupColumns">

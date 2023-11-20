@@ -18,12 +18,12 @@
                     <f:param value="#{editarAbonado.dto.fecDesde}" />
                 </h:outputFormat>
             </p>
-            <h:panelGroup layout="block" styleClass="float_right">
+            <h:panelGroup layout="block" styleClass="float-right">
                 <p:commandButton value="#{msg['es.gossan.gosbilling.abonado.control.btn.cancelar']}" 
                                 actionListener="#{editarAbonado.cerrarControlHistorico}"
                                 oncomplete="PF('wvdcontrolHistorico').hide()" 
                                 widgetVar="btnControlHistCerrar"
-                                styleClass="separartor_10 separartor_bajo_10"
+                                styleClass="separartor-10 separartor-bajo-10"
                                 icon="ui-icon-close" />
                                 
                 <p:commandButton value="#{msg['es.gossan.gosbilling.abonado.control.btn.guardar']}" 
@@ -32,7 +32,7 @@
                                 onclick="disableBTNHistoricoControl()"
                                 oncomplete="handleRequestGuardarBTNHistorico(xhr, status, args)"
                                 update=":growl, :formCU" 
-                                styleClass="separartor_10 separartor_bajo_10"
+                                styleClass="separartor-10 separartor-bajo-10"
                                 icon="ui-icon-check" />
                                 
                  <script type="text/javascript">

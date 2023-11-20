@@ -12,11 +12,11 @@
         
         
         <h:form id="fmostpasoContable">
-            <h:panelGroup layout="block" styleClass="separartor_20">
+            <h:panelGroup layout="block" styleClass="separartor-20">
                 
-                <h:panelGroup layout="block" styleClass="separartor_20" id="tablaFicheros">
+                <h:panelGroup layout="block" styleClass="separartor-20" id="tablaFicheros">
                 
-                    <p:dataTable var="item" value="#{mostrarFicherosContableBean.ficheros}" styleClass="separartor_10"
+                    <p:dataTable var="item" value="#{mostrarFicherosContableBean.ficheros}" styleClass="separartor-10"
                         paginator="true" rows="5" paginatorPosition="bottom" currentPageReportTemplate="{currentPage}/{totalPages}" 
                         paginatorTemplate="{PreviousPageLink} {PageLinks} {NextPageLink}"
                         emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"
@@ -25,7 +25,7 @@
                             <h:outputText value="#{item.label}" />
                         </p:column>
                         
-                        <p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.mostrar.paso.contable.list.field.descargar']}" styleClass="ancho_100">
+                        <p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.mostrar.paso.contable.list.field.descargar']}" styleClass="ancho-100">
                             <center>
                                 <p:commandButton icon="ui-icon-arrowthickstop-1-s" actionListener="#{mostrarFicherosContableBean.descargar}" ajax="false">
                                         <f:attribute value="#{item}" name="ele"/>  
@@ -38,7 +38,7 @@
             </h:panelGroup>
             
             
-            <div style="float: left;" class="separartor_10 botonera">
+            <div style="float: left;" class="separartor-10 botonera">
                 <p:commandButton actionListener="#{mostrarFicherosContableBean.cerrar()}" value="${msg['es.gossan.core.generic.button.cerrar']}" 
                                     update=":viewProcesosSistema:mostrarPasoContable" />
             </div>

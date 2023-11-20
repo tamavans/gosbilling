@@ -21,7 +21,7 @@
             	<h:form>
 				    <p:growl id="msgs" showDetail="true" />
 					
-	                <p:panelGrid columns="2" style="width: 100%" columnClasses="ancho_190,">
+	                <p:panelGrid columns="2" style="width: 100%" columnClasses="ancho-190,">
 	               		<h:outputText value="${msg['es.gossan.gosiblling.felix.estado.cpe.field.serialNumber']}" />
 	                    <h:outputText value="#{cpeStatus.cpesDTO.serial_number}" />
 	                    
@@ -58,7 +58,7 @@
 					
 					<c:forEach var="ppg" items="#{cpeStatus.ctirDTO.ppgs}">
 						<h3>PPG #{ppg.id}</h3>
-						<p:panelGrid columns="2" style="width: 100%" columnClasses="ancho_190,">
+						<p:panelGrid columns="2" style="width: 100%" columnClasses="ancho-190,">
 							<h:outputText value="${msg['es.gossan.gosiblling.felix.estado.ctir.field.ipv4']}" />
 							<h:outputText value="#{ppg.ipv4}" />
 							
@@ -67,7 +67,7 @@
 						</p:panelGrid>
 					</c:forEach>
 					
-	                <p:commandButton value="#{msg['es.gossan.core.generic.button.back']}" styleClass="separartor_10" process="@this" action="#{cpeStatus.volver}" immediate="true" icon="ui-icon-close" />
+	                <p:commandButton value="#{msg['es.gossan.core.generic.button.back']}" styleClass="separartor-10" process="@this" action="#{cpeStatus.volver}" immediate="true" icon="ui-icon-close" />
                 </h:form>             
             </f:subview>
         </div>

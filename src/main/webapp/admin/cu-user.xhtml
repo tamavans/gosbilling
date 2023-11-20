@@ -16,7 +16,7 @@
 
         <h:outputText value="${msg['es.gossan.core.generic.messages.error.carga']}" rendered="#{empty cuUser.dto}" />
         <h:form id="cuUserForm" rendered="#{not empty cuUser.dto}">
-            <p:panelGrid columns="2" style="width: 100%" columnClasses="ancho_200,">
+            <p:panelGrid columns="2" style="width: 100%" columnClasses="ancho-200,">
                 <f:facet name="header">
                     <f:subview rendered="#{not cuUser.mode}">
                         <h:outputLabel value="${msg['es.gossan.core.generic.form.create']}" />
@@ -26,7 +26,7 @@
                     </f:subview>
                 </f:facet>
 
-                <h:outputLabel for="up_username" value="${msg['es.gossan.gosbilling.create.form.field.username']}"  styleClass="campo_obligatorio" />
+                <h:outputLabel for="up_username" value="${msg['es.gossan.gosbilling.create.form.field.username']}"  styleClass="campo-obligatorio" />
                 <f:subview rendered="#{not cuUser.mode}">
                     <p:inputText id="up_username" value="#{cuUser.dto.name}"  maxlength="50"
                         label="${msg['es.gossan.gosbilling.create.form.field.username']}" />
@@ -35,7 +35,7 @@
                     <h:outputText id="username" value="#{cuUser.gosUser.username}" />
                 </f:subview>
 
-                <h:outputLabel for="up_passwd" value="${msg['es.gossan.gosbilling.create.form.field.passwd']}"  styleClass="campo_obligatorio" />
+                <h:outputLabel for="up_passwd" value="${msg['es.gossan.gosbilling.create.form.field.passwd']}"  styleClass="campo-obligatorio" />
                 <p:password id="up_passwd" value="#{cuUser.dto.passwd}" maxlength="50" label="${msg['es.gossan.gosbilling.create.form.field.passwd']}" feedback="true" 
                             weakLabel="${msg['es.gossan.gosbilling.passwd.weak']}"
                             goodLabel="${msg['es.gossan.gosbilling.passwd.good']}"
@@ -43,14 +43,14 @@
                             promptLabel="${msg['es.gossan.gosbilling.passwd.pront']}"
                              />
 
-                <h:outputLabel for="up_repasswd" value="${msg['es.gossan.gosbilling.create.form.field.repeat.passwd']}"  styleClass="campo_obligatorio" />
+                <h:outputLabel for="up_repasswd" value="${msg['es.gossan.gosbilling.create.form.field.repeat.passwd']}"  styleClass="campo-obligatorio" />
                 <p:password id="up_repasswd" value="#{cuUser.dto.repasswd}" maxlength="50"
                     label="${msg['es.gossan.gosbilling.create.form.field.repeat.passwd']}" />
 
-                <h:outputLabel for="datasource" value="${msg['es.gossan.gosbilling.create.form.field.dataSource']}"  styleClass="campo_obligatorio" />
+                <h:outputLabel for="datasource" value="${msg['es.gossan.gosbilling.create.form.field.dataSource']}"  styleClass="campo-obligatorio" />
                 <p:selectOneMenu id="datasource" value="#{cuUser.dto.access}" 
                     label="${msg['es.gossan.gosbilling.create.form.field.dataSource']}" effect="fade"
-                    styleClass="width_270_combo_force">
+                    styleClass="width-270-combo-force">
                     <!-- 
                     <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
                     <f:selectItems value="#{combosBean.datasources}" var="item" itemLabel="#{item.label}" itemValue="#{item.value}"  />
@@ -58,18 +58,18 @@
                     <f:selectItems value="#{cuUser.datasources}" var="item" itemLabel="#{item.label}" itemValue="#{item.value}"  />
                 </p:selectOneMenu>
 
-                <h:outputLabel for="userEnable" value="${msg['es.gossan.gosbilling.create.form.field.enabled']}" styleClass="campo_obligatorio" />
+                <h:outputLabel for="userEnable" value="${msg['es.gossan.gosbilling.create.form.field.enabled']}" styleClass="campo-obligatorio" />
                 <p:selectBooleanButton id="userEnable" value="#{cuUser.dto.enable}" 
                     label="${msg['es.gossan.gosbilling.create.form.field.enabled']}" onLabel="${msg['es.gossan.core.generic.si']}"
                     offLabel="${msg['es.gossan.core.generic.no']}" onIcon="ui-icon-check" offIcon="ui-icon-close" />
 
-                <h:outputLabel for="personalName" value="${msg['es.gossan.gosbilling.create.form.field.personalName']}"  styleClass="campo_obligatorio" />
+                <h:outputLabel for="personalName" value="${msg['es.gossan.gosbilling.create.form.field.personalName']}"  styleClass="campo-obligatorio" />
                 <p:inputText id="personalName" value="#{cuUser.dto.personalName}"  maxlength="80"
                     label="${msg['es.gossan.gosbilling.create.form.field.personalName']}" />
                 
                 <h:outputLabel for="authAzureActiveDirectory"
                                value="${msg['es.gossan.gosbilling.create.form.field.authAzureActiveDirectory']}"
-                               styleClass="campo_obligatorio" />
+                               styleClass="campo-obligatorio" />
                 <p:selectBooleanButton id="authAzureActiveDirectory"
                                        value="#{cuUser.dto.authAzureActiveDirectory}"
                                        label="¿Autentificación Azure Directorio Activo?"
@@ -79,7 +79,7 @@
                                        offIcon="ui-icon-close" />
                 
                 <h:outputText value="${msg['es.gossan.gosbilling.create.form.field.asociar']}" />
-                <h:panelGrid columns="2"  styleClass="noBorder" columnClasses=",ancho_300">
+                <h:panelGrid columns="2"  styleClass="no-border" columnClasses=",ancho-300">
                     <p:selectOneRadio value="#{cuUser.tipoAsignacion}">  
                         <f:selectItem itemLabel="${msg['es.gossan.core.generic.no']}" itemValue="0" />  
                         <f:selectItem itemLabel="${msg['es.gossan.gosbilling.create.form.field.crear.asig']}" itemValue="1"  itemDisabled="#{cuUser.mode}"/>  
@@ -89,7 +89,7 @@
                     
                     <h:panelGroup layout="block" id="multipleAsignaciones"> 
                             <p:selectManyMenu value="#{cuUser.selectedAsig}"
-                                    styleClass="ancho_250" 
+                                    styleClass="ancho-250" 
                                     scrollHeight="120"
                                     rendered="#{cuUser.tipoAsignacion == 2}">  
                                 <f:selectItems value="#{cuUser.asignaciones}" />  

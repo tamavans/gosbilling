@@ -441,7 +441,7 @@ public class ManagerIncidenciasBean extends BasicBean {
         validarAsignaciones = p != null && !StringUtils.isBlank(p.getValor());
 
         p = paramGSBusiness.obtenerParametro(FinalParamGSEnum.INC_VAL_OBL_ACCION_CORRECTIVA);
-        accionCorrectivaStyle = p != null && !StringUtils.isBlank(p.getValor()) ? "campo_obligatorio" : "";
+        accionCorrectivaStyle = p != null && !StringUtils.isBlank(p.getValor()) ? "campo-obligatorio" : "";
 
         p = paramGSBusiness.obtenerParametro(FinalParamGSEnum.INC_VER_TECNICO_MODO_SELECT);
         asigModeSelect = p != null && !StringUtils.isBlank(p.getValor()) && "1".equalsIgnoreCase(p.getValor());

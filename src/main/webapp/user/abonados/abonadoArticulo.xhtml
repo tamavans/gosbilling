@@ -10,7 +10,7 @@
         <p:messages id="growlpopupArti" showDetail="true" shautoUpdate="true" showSummary="false"/>
 
         <h:form id="fdeshacer">
-            <p:commandLink rendered="#{managerArticuloAbonado.showDeshacer}" update=":fdeshacer, :growlpopupArti, :formAbonadoArticulo"  styleClass="separador_izq_15"
+            <p:commandLink rendered="#{managerArticuloAbonado.showDeshacer}" update=":fdeshacer, :growlpopupArti, :formAbonadoArticulo"  styleClass="separador-izq-15"
             value="${msg['es.gossan.core.generic.link.deshacer']}" actionListener="#{managerArticuloAbonado.deshacer}" />
         </h:form>        
 
@@ -21,9 +21,9 @@
     
                 <div id="pabarfoperacion"></div>
      
-                <h:outputText value=" - " styleClass="separador_izq_15"/>
-                <h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.pselserv.noHistorico']}" rendered="#{ not editarAbonado.dto.historico}" styleClass="separador_izq_15"/>
-                <h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.pselserv.siHistorico']}" rendered="#{editarAbonado.dto.historico}" styleClass="separador_izq_15"/>
+                <h:outputText value=" - " styleClass="separador-izq-15"/>
+                <h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.pselserv.noHistorico']}" rendered="#{ not editarAbonado.dto.historico}" styleClass="separador-izq-15"/>
+                <h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.pselserv.siHistorico']}" rendered="#{editarAbonado.dto.historico}" styleClass="separador-izq-15"/>
             </h:panelGrid>
             <script type="text/javascript">
                 var ele = document.getElementById('formCU:dateAbonadoUpdate_input');
@@ -83,13 +83,13 @@
                                 <f:attribute name="item" value="#{item}" />
                             </p:autoComplete>
                              
-                            <p:selectOneMenu value="#{item.codAlmacen}" effect="fold"  styleClass="width_max_170_combo"
+                            <p:selectOneMenu value="#{item.codAlmacen}" effect="fold"  styleClass="width-max-170-combo"
                                              rendered="#{ (empty item.id or not item.enstock)
                                                 and (empty item.articulo.numAtributos or item.articulo.numAtributos eq 0 )}">
                                 <f:selectItem itemValue="" itemLabel="NO STOCK"/>  
                                 <f:selectItems value="#{item.valuesRefs}" />  
                             </p:selectOneMenu>  
-                            <p:inputText  value="#{item.refArticulo}" styleClass="ancho_180"  maxlength="100" 
+                            <p:inputText  value="#{item.refArticulo}" styleClass="ancho-180"  maxlength="100" 
                                             rendered="#{(empty item.articulo.numAtributos or item.articulo.numAtributos eq 0 )}" />
                                                 
                             <h:outputText value="#{item.refArticulo}"  rendered="#{not empty item.id  and item.enstock
@@ -99,7 +99,7 @@
                                        
                          <p:column headerText="#{msg['es.gossan.gosbilling.cc.abonados.articulo.field.unidades']}" width="35">
                             
-                            <p:inputText  value="#{item.numUnidades}" styleClass="ancho_25"  maxlength="100" 
+                            <p:inputText  value="#{item.numUnidades}" styleClass="ancho-25"  maxlength="100" 
                                             disabled="#{(item.deshabilitado or empty item.articulo.impVenta 
                                                         or empty item.articulo.bindGenCargoExtra or not item.articulo.bindGenCargoExtra
                                                         or not empty item.cargosExtra.id 
@@ -109,28 +109,28 @@
                                    <!-- <f:param  name="ele" value="#{item}"/>  --> 
                                  </p:ajax>
                              </p:inputText>
-                             <p:inputText  value="#{item.numUnidades}" styleClass="ancho_35"  maxlength="100" 
+                             <p:inputText  value="#{item.numUnidades}" styleClass="ancho-35"  maxlength="100" 
                                             disabled="#{not empty item.id  and item.enstock}"
                                             rendered="#{ empty item.articulo.numAtributos or item.articulo.numAtributos eq 0 }">
                              </p:inputText>
                          </p:column>
                          
                          <p:column headerText="#{msg['es.gossan.gosbilling.cc.abonados.articulo.field.nserie']}" width="60">
-                            <p:inputText  value="#{item.numSerie}" styleClass="ancho_50"  maxlength="100" disabled="#{item.deshabilitado}" />
+                            <p:inputText  value="#{item.numSerie}" styleClass="ancho-50"  maxlength="100" disabled="#{item.deshabilitado}" />
                          </p:column>
                                         
                          <p:column headerText="#{msg['es.gossan.gosbilling.cc.abonados.articulo.field.alias']}" width="90">
-                            <p:inputText  value="#{item.txtAlias}"  styleClass="ancho_80" maxlength="200" disabled="#{item.deshabilitado}" />
+                            <p:inputText  value="#{item.txtAlias}"  styleClass="ancho-80" maxlength="200" disabled="#{item.deshabilitado}" />
                          </p:column>
                                         
                          <p:column headerText="#{msg['es.gossan.gosbilling.cc.abonados.articulo.field.fecha.instalacion']}"
                                     width="135">
-                            <p:calendar locale="#{localeManager.language}" value="#{item.fecInst}" showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100" disabled="#{item.deshabilitado}" 
+                            <p:calendar locale="#{localeManager.language}" value="#{item.fecInst}" showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100" disabled="#{item.deshabilitado}" 
                                 label="${msg['es.gossan.gosbilling.cc.abonados.articulo.field.fecha.instalacion']}" navigator="true"/> 
                          </p:column>
                                         
                          <p:column headerText="#{msg['es.gossan.gosbilling.cc.abonados.articulo.field.fecha.desinstalacion']}" width="135">
-                            <p:calendar locale="#{localeManager.language}" value="#{item.fecDesinst}" showOn="button" pattern="dd/MM/yyyy" styleClass="ancho_fecha_100" disabled="#{item.deshabilitado}"
+                            <p:calendar locale="#{localeManager.language}" value="#{item.fecDesinst}" showOn="button" pattern="dd/MM/yyyy" styleClass="ancho-fecha-100" disabled="#{item.deshabilitado}"
                                 label="${msg['es.gossan.gosbilling.cc.abonados.articulo.field.fecha.desinstalacion']}" navigator="true">
                                 <p:ajax event="blur" listener="#{managerArticuloAbonado.reviewFecDesinst(item)}" update=":growlpopupArti" />
                             </p:calendar> 
@@ -151,16 +151,16 @@
                             <p:tooltip id="toolTipFadeRecuperarBTN" for="recuperarBTN" value="${msg['es.gossan.gosbilling.cc.abonados.articulo.btn.recuperar']}" />
                          </p:column>
             </p:dataTable>
-            <h:panelGroup layout="block" styleClass="float_left">
-                <p:commandButton value="#{msg['es.gossan.gosbilling.manager.command.anadir']}" actionListener="#{managerArticuloAbonado.anadirFila}" styleClass="separartor_10 separartor_bajo_10"
+            <h:panelGroup layout="block" styleClass="float-left">
+                <p:commandButton value="#{msg['es.gossan.gosbilling.manager.command.anadir']}" actionListener="#{managerArticuloAbonado.anadirFila}" styleClass="separartor-10 separartor-bajo-10"
                                 icon="ui-icon-plus" update=":growlpopupArti, :particulo, :formAbonadoArticulo" process="@form" />
                                     
-                <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" actionListener="#{managerArticuloAbonado.guardar}" styleClass="separartor_10 separartor_bajo_10"
+                <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" actionListener="#{managerArticuloAbonado.guardar}" styleClass="separartor-10 separartor-bajo-10"
                                 style="margin-left: 5px;"
                                 icon="ui-icon-check" update=":formCU:tabAbonado:articulosAbonados, :growlpopupArti,  :aboandoArticuloPopup" type="submit" process="@form" />
             </h:panelGroup>
-            <h:panelGroup layout="block" styleClass="float_right">
-                <p:commandButton value="#{msg['es.gossan.core.generic.button.cancel']}" styleClass="separartor_10 separartor_bajo_10" style="margin-left: 10px;"
+            <h:panelGroup layout="block" styleClass="float-right">
+                <p:commandButton value="#{msg['es.gossan.core.generic.button.cancel']}" styleClass="separartor-10 separartor-bajo-10" style="margin-left: 10px;"
                                 actionListener="#{managerArticuloAbonado.cerrar}"
                                 icon="ui-icon-close" update=":formCU:tabAbonado:articulosAbonados, :growlpopupArti, :aboandoArticuloPopup" type="submit" process="@this" />
             </h:panelGroup>

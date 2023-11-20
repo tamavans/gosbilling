@@ -40,7 +40,7 @@
 							</f:facet>
 							<h:outputLabel for="fieldName"
 							               value="#{msg['es.gossan.gosbilling.series.field.name']}"
-							               styleClass="campo_obligatorio"/>
+							               styleClass="campo-obligatorio"/>
 							<p:inputText id="fieldName"
 							             value="#{numSerieBean.numSerie.name}"
 							             maxlength="200"
@@ -87,7 +87,7 @@
 				<h:form>
 					<h:panelGroup layout="block"
 					              style="width:100%; clear:both;"
-					              class="separartor_10">
+					              class="separartor-10">
 						<p:ajaxStatus style="width:28px;height:28px;">
 							<f:facet name="start">
 								<h:graphicImage value="/img/ajax-loader.gif"/>
@@ -101,7 +101,7 @@
 				<h:form id="formDataTable">
 					<h:panelGroup layout="block"
 					              style="width:100%; clear:both;"
-					              class="separartor_10">
+					              class="separartor-10">
 						<p:dataTable id="dataTable"
 						             widgetVar="listItem"
 						             value="#{numSerieBean.listNumSerie}"

@@ -29,7 +29,7 @@
                 <h:form id="formCU">
                     
                     <p:panelGrid columns="2" style="width: 100%" rendered="#{provisionMikrokitWireless.mostrarConexiones}">
-                        <h:outputText value="${msg['es.gossan.gosbilling.provision.mikrokit.formulario.host']}" styleClass="campo_obligatorio" />
+                        <h:outputText value="${msg['es.gossan.gosbilling.provision.mikrokit.formulario.host']}" styleClass="campo-obligatorio" />
                         <h:panelGroup layout="block">
                             <h:panelGroup layout="block" style="float:left;">
                                 <p:selectOneMenu value="#{provisionMikrokitWireless.host}" 
@@ -86,24 +86,24 @@
                 <h:form id="formAltaEdicionProvision">
                     <h:panelGroup layout="block" rendered="#{provisionMikrokitWireless.visible}">
                         <br />
-                        <p:panelGrid columns="2" style="width: 100%" columnClasses="ancho_135, ">
+                        <p:panelGrid columns="2" style="width: 100%" columnClasses="ancho-135, ">
                             
-                            <h:outputText value="${msg['es.gossan.gosbilling.provision.mikrokit.formulario.user']}" styleClass="campo_obligatorio" />
+                            <h:outputText value="${msg['es.gossan.gosbilling.provision.mikrokit.formulario.user']}" styleClass="campo-obligatorio" />
                             <h:outputText value="#{provisionMikrokitWireless.user}" maxlength="10" />
                             
-                            <h:outputText value="${msg['es.gossan.gosbilling.provision.mikrokit.formulario.pass']}" styleClass="campo_obligatorio" />
+                            <h:outputText value="${msg['es.gossan.gosbilling.provision.mikrokit.formulario.pass']}" styleClass="campo-obligatorio" />
                             <h:panelGroup layout="block">
                                 <p:inputText value="#{provisionMikrokitWireless.pass}" maxlength="10" onkeyup="avisoPass(this);"/>
                                 <div id="avisoMensaje" />
                             </h:panelGroup>
                             
-                            <h:outputText value="${msg['es.gossan.gosbilling.provision.mikrokit.formulario.profile']}" styleClass="campo_obligatorio" />
+                            <h:outputText value="${msg['es.gossan.gosbilling.provision.mikrokit.formulario.profile']}" styleClass="campo-obligatorio" />
                             <p:selectOneMenu value="#{provisionMikrokitWireless.profile}" id="comboPerfiles"
                                     effect="fold">
                                 <f:selectItems value="#{provisionMikrokitWireless.perfilesPPP}" />
                             </p:selectOneMenu>
                             
-                            <h:outputText value="${msg['es.gossan.gosbilling.provision.mikrokit.formulario.active']}" styleClass="campo_obligatorio" />
+                            <h:outputText value="${msg['es.gossan.gosbilling.provision.mikrokit.formulario.active']}" styleClass="campo-obligatorio" />
                             <p:selectBooleanCheckbox value="#{provisionMikrokitWireless.active}" />
                         </p:panelGrid>
                          <h:panelGroup layout="block" styleClass="botonera">

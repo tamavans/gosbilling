@@ -23,7 +23,7 @@
 							<h:panelGrid columns="2"
 							             cellpadding="5"
 							             width="100%"
-							             columnClasses="ancho_150, ">
+							             columnClasses="ancho-150, ">
 								<p:outputLabel for="numFact"
 								               value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.num.factura']}"/>
 								<p:inputText id="numFact"
@@ -41,7 +41,7 @@
 								               value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.periodos']}"/>
 								<p:selectOneMenu id="period"
 								                 value="#{buscarFacturasBean.filtro.codPeriodo}"
-								                 styleClass="width_270_combo_force">
+								                 styleClass="width-270-combo-force">
 									<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"
 									              itemValue=""/>
 									<f:selectItems value="#{buscarFacturasBean.periodos}"/>
@@ -50,7 +50,7 @@
 								               value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.forma.pago']}"/>
 								<p:selectOneMenu id="fpago"
 								                 value="#{buscarFacturasBean.filtro.indFormapago}"
-								                 styleClass="width_270_combo_force">
+								                 styleClass="width-270-combo-force">
 									<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"
 									              itemValue=""/>
 									<f:selectItems value="#{buscarFacturasBean.formaPago}"/>
@@ -71,7 +71,7 @@
 								<p:outputLabel for="importe"
 								               value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.importe']}"/>
 								<h:panelGrid columns="4"
-								             columnClasses="ancho_50, ancho_200, ancho_50 centrarTexto, ancho_150">
+								             columnClasses="ancho-50, ancho-200, ancho-50 centrar-texto, ancho-150">
 									<h:outputText value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.entre']}"/>
 									<p:inputText id="importe"
 									             value="#{buscarFacturasBean.filtro.importeMin}"
@@ -86,14 +86,14 @@
 								<p:outputLabel for="fecEmision"
 								               value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.fec.emision']}"/>
 								<h:panelGrid columns="4"
-								             columnClasses="ancho_50, ancho_200, ancho_50 centrarTexto, ancho_200">
+								             columnClasses="ancho-50, ancho-200, ancho-50 centrar-texto, ancho-200">
 									<h:outputText value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.entre']}"/>
 									<p:calendar id="fecEmision"
 									            locale="#{localeManager.language}"
 									            value="#{buscarFacturasBean.filtro.fecEmisionDesde}"
 									            showOn="button"
 									            pattern="dd/MM/yyyy"
-									            styleClass="ancho_fecha_100"
+									            styleClass="ancho-fecha-100"
 									            navigator="true"/>
 									<h:outputText value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.y']}"
 									              style="text-align: center"/>
@@ -101,20 +101,20 @@
 									            value="#{buscarFacturasBean.filtro.fecEmisionHasta}"
 									            showOn="button"
 									            pattern="dd/MM/yyyy"
-									            styleClass="ancho_fecha_100"
+									            styleClass="ancho-fecha-100"
 									            navigator="true"/>
 								</h:panelGrid>
 								<p:outputLabel for="fecVencimiento"
 								               value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.fec.vencimiento']}"/>
 								<h:panelGrid columns="4"
-								             columnClasses="ancho_50, ancho_200, ancho_50 centrarTexto, ancho_150">
+								             columnClasses="ancho-50, ancho-200, ancho-50 centrar-texto, ancho-150">
 									<h:outputText value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.entre']}"/>
 									<p:calendar id="fecVencimiento"
 									            locale="#{localeManager.language}"
 									            value="#{buscarFacturasBean.filtro.fecVencimientoDesde}"
 									            showOn="button"
 									            pattern="dd/MM/yyyy"
-									            styleClass="ancho_fecha_100"
+									            styleClass="ancho-fecha-100"
 									            navigator="true"/>
 									<h:outputText value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.y']}"
 									              style="text-align: center"/>
@@ -122,7 +122,7 @@
 									            value="#{buscarFacturasBean.filtro.fecVencimientoHasta}"
 									            showOn="button"
 									            pattern="dd/MM/yyyy"
-									            styleClass="ancho_fecha_100"
+									            styleClass="ancho-fecha-100"
 									            navigator="true"/>
 								</h:panelGrid>
 							</h:panelGrid>
@@ -131,7 +131,7 @@
 							<h:panelGrid columns="2"
 							             cellpadding="5"
 							             width="100%"
-							             columnClasses="ancho_150, ">
+							             columnClasses="ancho-150, ">
 								<p:outputLabel for="cnomb"
 								               value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.cliente.nombre']}"/>
 								<p:inputText id="cnomb"
@@ -151,7 +151,7 @@
 						</p:tab>
 					</p:accordionPanel>
 					<h:panelGroup id="botonera"
-					              styleClass="separartor_10"
+					              styleClass="separartor-10"
 					              layout="block">
 						<h:panelGrid columns="2">
 							<p:commandButton value="#{msg['es.gossan.core.generic.search.command']}"
@@ -202,7 +202,7 @@
 				</h:panelGroup>
 			</h:panelGroup>
 			<h:panelGroup layout="block"
-			              styleClass="separartor_10"
+			              styleClass="separartor-10"
 			              style="clear:both;">
 				<!-- Listado -->
 				<h:form id="panelResultados">
@@ -395,7 +395,7 @@
 					                 ajax="false">
 						<p:fileDownload value="#{buscarFacturasBean.recibo}"/>
 					</p:commandButton>
-					<div class="separartor_10"/>
+					<div class="separartor-10"/>
 				</h:form>
 			</h:panelGroup>
 			<h:panelGroup layout="block">
@@ -414,11 +414,11 @@
 							<p:inputText id="mailCliente"
 							             value="#{buscarFacturasBean.email}"
 							             label="${msg['es.gossan.gosbilling.buscar.facturas.dialog.mail']}"
-							             styleClass="ancho_250"
+							             styleClass="ancho-250"
 							             validator="es.gossan.validator.email"/>
 						</p:panelGrid>
 						<h:panelGroup layout="block"
-						              styleClass="float_right">
+						              styleClass="float-right">
 							<p:commandButton value="${msg['es.gossan.core.generic.button.send']}"
 							                 actionListener="#{buscarFacturasBean.enviarPorMail}"
 							                 update=":messages, :growl"

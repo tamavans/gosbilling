@@ -20,11 +20,11 @@
         <h:panelGroup layout="block" style="margin-top: 15px;">
             <h:form id="formCU">
                 <p:panelGrid columns="2" style="width:100%">
-                    <h:outputText value="${msg['es.gossan.gosbilling.editar.pantalla.asistente.nombre']}" styleClass="campo_obligatorio" />
-                    <p:inputText  value="#{editarPantallaAsistente.dto.txtNombre}" maxlength="200" styleClass="ancho_400"/>
+                    <h:outputText value="${msg['es.gossan.gosbilling.editar.pantalla.asistente.nombre']}" styleClass="campo-obligatorio" />
+                    <p:inputText  value="#{editarPantallaAsistente.dto.txtNombre}" maxlength="200" styleClass="ancho-400"/>
                     
-                    <h:outputText value="${msg['es.gossan.gosbilling.editar.pantalla.asistente.comunicacion']}" styleClass="campo_obligatorio" />
-                    <p:inputTextarea  value="#{editarPantallaAsistente.dto.txtComunicacion}" maxlength="1000" styleClass="ancho_400"/>
+                    <h:outputText value="${msg['es.gossan.gosbilling.editar.pantalla.asistente.comunicacion']}" styleClass="campo-obligatorio" />
+                    <p:inputTextarea  value="#{editarPantallaAsistente.dto.txtComunicacion}" maxlength="1000" styleClass="ancho-400"/>
                     
                     <h:outputText value="${msg['es.gossan.gosbilling.editar.pantalla.asistente.tipo']} " />
                     <p:selectOneButton value="#{editarPantallaAsistente.tipo}">
@@ -110,7 +110,7 @@
                                 <f:selectItem itemLabel="${msg['es.gossan.gosbilling.editar.pantalla.asistente.tipo.url.otro']}" itemValue="1" />
                                 <p:ajax  update="urlExterna"/>
                             </p:selectOneButton>
-                            <p:inputText  id="urlExterna" value="#{editarPantallaAsistente.dto.url}" maxlength="200" styleClass="ancho_300"
+                            <p:inputText  id="urlExterna" value="#{editarPantallaAsistente.dto.url}" maxlength="200" styleClass="ancho-300"
                                     disabled="#{editarPantallaAsistente.tipoURL eq 0}"/>
                         </h:panelGroup>
                         
@@ -169,7 +169,7 @@
                 resizable="false"
                 closable="true" modal="true">
                 <h:form id="formEditarPantalla">
-                    <p:panelGrid columns="2" style="width: 100%;" columnClasses="ancho_135, ">
+                    <p:panelGrid columns="2" style="width: 100%;" columnClasses="ancho-135, ">
                         
                         <h:outputText value="${msg['es.gossan.gosbilling.editar.pantalla.asistente.acciones.nombre']}" />
                         <p:inputText value="#{nuevaAccionBean.accion.txtNombre}"/>

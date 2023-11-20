@@ -30,7 +30,7 @@
 					<p:panelGrid columns="2"
 					             style="float: left; width: 100%;"
 					             id="formCUCountry"
-					             columnClasses="ancho_150, ">
+					             columnClasses="ancho-150, ">
 						<f:facet name="header">
 							<f:subview rendered="#{paramGSCRUDBean.mode}">
 								Alta 
@@ -47,7 +47,7 @@
 						             label="key"
 						             maxlength="50"
 						             disabled="#{not paramGSCRUDBean.mode}"
-						             styleClass="ancho_400"/>
+						             styleClass="ancho-400"/>
 						<h:outputLabel for="valor"
 						               value="Valor"/>
 						<p:inputText id="valor"
@@ -55,7 +55,7 @@
 						             required="true"
 						             label="Valor"
 						             maxlength="200"
-						             styleClass="ancho_400"/>
+						             styleClass="ancho-400"/>
 						<h:outputLabel for="tipo"
 						               value="Tipo"/>
 						<p:selectOneMenu id="tipo"
@@ -72,7 +72,7 @@
 						             required="false"
 						             label="Token"
 						             maxlength="20"
-						             styleClass="ancho_400"/>
+						             styleClass="ancho-400"/>
 						<h:outputLabel for="dsc"
 						               value="Descripción"/>
 						<p:inputTextarea id="dsc"
@@ -81,7 +81,7 @@
 						                 label="Descripción"
 						                 rows="5"
 						                 maxlength="500"
-						                 styleClass="ancho_400"/>
+						                 styleClass="ancho-400"/>
 						<f:facet name="footer">
 							<p:commandButton value="#{msg['es.gossan.core.generic.search.clean']}"
 							                 actionListener="#{paramGSCRUDBean.clean}"
@@ -99,7 +99,7 @@
 				</h:form>
 			</div>
 			<div style="float: left; clear:both"
-			     class="separartor_20">
+			     class="separartor-20">
 				<h:form id="formList">
 					<p:confirmDialog id="confirmDialog"
 					                 message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
@@ -165,7 +165,7 @@
 				</h:form>
 			</div>
 			<div style="float: left; clear:both; width: 100%;"
-			     class="separartor_20">
+			     class="separartor-20">
 				<h:form id="form2">
 					<p:panelGrid columns="2"
 					             style="float: left; width: 100%;"

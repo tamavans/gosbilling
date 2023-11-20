@@ -31,7 +31,7 @@
                             </f:subview>
                         </f:facet>
 
-                        <h:outputLabel for="namePlanCom" value="#{msg['es.gossan.gosbilling.mk.comercial.field.plan']}"  styleClass="campo_obligatorio"  />
+                        <h:outputLabel for="namePlanCom" value="#{msg['es.gossan.gosbilling.mk.comercial.field.plan']}"  styleClass="campo-obligatorio"  />
                         <p:inputText id="namePlanCom" value="#{managerPlanComisionesMKBean.dto.name}" 
                             label="#{msg['es.gossan.gosbilling.mk.comercial.field.name']}" maxlength="255" />
 
@@ -48,7 +48,7 @@
             </div>
             <h:form>
                 <h:panelGroup layout="block" styleClass="botonera">
-                    <p:commandButton value="#{msg['es.gossan.core.generic.button.back']}" icon="ui-icon-arrow-1-w" styleClass="separartor_10" 
+                    <p:commandButton value="#{msg['es.gossan.core.generic.button.back']}" icon="ui-icon-arrow-1-w" styleClass="separartor-10" 
                                         action="#{managerPlanComisionesMKBean.volverEditar}"/>
                 </h:panelGroup>
             </h:form>

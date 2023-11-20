@@ -15,23 +15,23 @@
             <h:form>
                 <p:panelGrid columns="2" style="width: 100%">
                     <h:outputText  value="${msg['es.gossan.gosbilling.modificar.ciclo.field.name']}" 
-                                    styleClass="campo_obligatorio" />
+                                    styleClass="campo-obligatorio" />
                     <p:inputText id="nombreCiclo" value="#{crearCiclosBean.dto.name}"
                                 required="true" 
                                 label="${msg['es.gossan.gosbilling.modificar.ciclo.field.name']}" maxlength="100"/>
 
                     <h:outputText value="${msg['es.gossan.gosbilling.modificar.ciclo.field.periodicidad']}" 
-                                  styleClass="campo_obligatorio"/>
+                                  styleClass="campo-obligatorio"/>
                     <p:selectOneMenu id="periodicidad" value="#{crearCiclosBean.dto.periodicidad}"
                         label="${msg['es.gossan.gosbilling.modificar.ciclo.field.periodicidad']}"
                         required="true" 
-                        styleClass="width_270_combo_force">
+                        styleClass="width-270-combo-force">
                         <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
                         <f:selectItems value="#{crearCiclosBean.periodicidad}" />
                     </p:selectOneMenu>
                 </p:panelGrid>
     
-                <h:panelGroup layout="block" styleClass="separartor_10 botonera">
+                <h:panelGroup layout="block" styleClass="separartor-10 botonera">
                     <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" 
                         action="#{crearCiclosBean.crear}" icon="ui-icon-check" update=":messages, :growl" rendered="#{crearCiclosBean.alta}" />
                     <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" 

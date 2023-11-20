@@ -49,27 +49,27 @@
                             
                             <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.template.cliente.datos.admin']}" styleClass="resaltar"  style="display: block"/>
                             
-                            <p:panelGrid style="width: 100%;" columns="2" styleClass="separartor_10"  columnClasses="ancho_325, ">
+                            <p:panelGrid style="width: 100%;" columns="2" styleClass="separartor-10"  columnClasses="ancho-325, ">
                                     <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.template.cliente.nombre']}" />
-                                    <p:inputText value="#{felixClienteNoRegistradoBean.customer.name}" readonly="true"  styleClass="ancho_250"/>
+                                    <p:inputText value="#{felixClienteNoRegistradoBean.customer.name}" readonly="true"  styleClass="ancho-250"/>
                                     
                                     <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.template.cliente.apellidos']}" />
-                                    <p:inputText value="#{felixClienteNoRegistradoBean.customer.surname}"  readonly="true"  styleClass="ancho_250"/>
+                                    <p:inputText value="#{felixClienteNoRegistradoBean.customer.surname}"  readonly="true"  styleClass="ancho-250"/>
                                     
                                     <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.template.cliente.dir']}" />
-                                    <p:inputTextarea value="#{felixClienteNoRegistradoBean.customer.address}"  readonly="true"  styleClass="ancho_250"/>
+                                    <p:inputTextarea value="#{felixClienteNoRegistradoBean.customer.address}"  readonly="true"  styleClass="ancho-250"/>
                                     
                                     <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.template.cliente.telf']}" />
-                                    <p:inputText value="#{felixClienteNoRegistradoBean.customer.contact_phone}" readonly="true"  styleClass="ancho_250"/>
+                                    <p:inputText value="#{felixClienteNoRegistradoBean.customer.contact_phone}" readonly="true"  styleClass="ancho-250"/>
                                     
                                     <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.template.cliente.notas']}" />
-                                    <p:inputText value="#{felixClienteNoRegistradoBean.customer.customer_notes}" readonly="true"  styleClass="ancho_250"/>
+                                    <p:inputText value="#{felixClienteNoRegistradoBean.customer.customer_notes}" readonly="true"  styleClass="ancho-250"/>
                             </p:panelGrid>
                             
-                            <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.template.cliente.datos.tec']}" styleClass="resaltar separartor_20" style="display: block"/>
+                            <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.template.cliente.datos.tec']}" styleClass="resaltar separartor-20" style="display: block"/>
                             
-                            <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.cliente.nreg.tab.crear.gpon']}" style="display: block" styleClass="separartor_20"/>
-                            <p:panelGrid style="width: 100%;" columns="2" styleClass="separartor_10" columnClasses="ancho_325, " id="deviceConfig">
+                            <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.cliente.nreg.tab.crear.gpon']}" style="display: block" styleClass="separartor-20"/>
+                            <p:panelGrid style="width: 100%;" columns="2" styleClass="separartor-10" columnClasses="ancho-325, " id="deviceConfig">
 
 									<h:outputText value="${msg['es.gossan.gosbilling.alea.felix.cliente.nreg.tab.crear.gpon.tipo']}" />
                                     <p:selectOneRadio id="tipoDispositivo" value="#{felixClienteNoRegistradoBean.tipoDispositivo}">
@@ -79,11 +79,11 @@
                                     
                                     <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.cliente.nreg.tab.crear.gpon.serial_number']}"  styleClass="resaltar"/>
                                     <p:inputText value="#{felixClienteNoRegistradoBean.serial}" 
-                                                maxlength="200"  styleClass="ancho_250"
+                                                maxlength="200"  styleClass="ancho-250"
                                                 rendered="#{empty felixClienteNoRegistradoBean.serialNumber}"/>
                                     <p:selectOneMenu  value="#{felixClienteNoRegistradoBean.serial}" effect="fold" editable="true"
                                                 rendered="#{not empty felixClienteNoRegistradoBean.serialNumber}"
-                                                styleClass="width_270_combo_force">
+                                                styleClass="width-270-combo-force">
                                         <f:selectItems value="#{felixClienteNoRegistradoBean.serialNumber}" />
                                     </p:selectOneMenu>
                                     
@@ -92,7 +92,7 @@
                                     <p:selectOneMenu 
                                                 value="#{felixClienteNoRegistradoBean.customer.technical_data.huawei_gpon.mac_limit}"
                                                 rendered="#{felixClienteNoRegistradoBean.tipoDispositivo == felixClienteNoRegistradoBean.ONTDeviceID}"  
-                                                styleClass="ancho_250">
+                                                styleClass="ancho-250">
                                         <f:selectItem itemLabel="1" itemValue="1"/>
                                         <f:selectItem itemLabel="2" itemValue="2"/>
                                         <f:selectItem itemLabel="3" itemValue="3"/>
@@ -105,19 +105,19 @@
                                     
                                     <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.cliente.nreg.tab.crear.gpon.rgw.pppoe.user']}" 
                                     	rendered="#{felixClienteNoRegistradoBean.tipoDispositivo == felixClienteNoRegistradoBean.RWGDeviceID}"  />
-                                    <p:inputText value="#{felixClienteNoRegistradoBean.customer.technical_data.residential_gateway.pppoe_username}" maxlength="200"  styleClass="ancho_250"
+                                    <p:inputText value="#{felixClienteNoRegistradoBean.customer.technical_data.residential_gateway.pppoe_username}" maxlength="200"  styleClass="ancho-250"
                                     	rendered="#{felixClienteNoRegistradoBean.tipoDispositivo == felixClienteNoRegistradoBean.RWGDeviceID}" />
                                     
                                     <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.cliente.nreg.tab.crear.gpon.rgw.pppoe.passwd']}"
                                     	rendered="#{felixClienteNoRegistradoBean.tipoDispositivo == felixClienteNoRegistradoBean.RWGDeviceID}" />
-                                    <p:inputText value="#{felixClienteNoRegistradoBean.customer.technical_data.residential_gateway.pppoe_password}" maxlength="100"  styleClass="ancho_250"
+                                    <p:inputText value="#{felixClienteNoRegistradoBean.customer.technical_data.residential_gateway.pppoe_password}" maxlength="100"  styleClass="ancho-250"
                                     	rendered="#{felixClienteNoRegistradoBean.tipoDispositivo == felixClienteNoRegistradoBean.RWGDeviceID}"/>
                                     
                                     <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.cliente.nreg.tab.crear.gpon.wifi_password_pass']}" />
-                                    <p:inputText value="#{felixClienteNoRegistradoBean.wifipass}" maxlength="200"  styleClass="ancho_250"/>
+                                    <p:inputText value="#{felixClienteNoRegistradoBean.wifipass}" maxlength="200"  styleClass="ancho-250"/>
                                     
                                     <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.cliente.nreg.tab.crear.plantilla.paquetes']}" />
-                                    <p:selectOneMenu  value="#{felixClienteNoRegistradoBean.selectDeviceTemplate}" styleClass="ancho_250">
+                                    <p:selectOneMenu  value="#{felixClienteNoRegistradoBean.selectDeviceTemplate}" styleClass="ancho-250">
                                         <f:selectItems value="#{felixClienteNoRegistradoBean.deviceTemplates}"/>
                                     </p:selectOneMenu>
                                     
@@ -128,11 +128,11 @@
                                         onLabel="${msg['es.gossan.core.generic.si']}" offLabel="${msg['es.gossan.core.generic.no']}" style="width:60px" />
                                     
                                     <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.cliente.nreg.tab.crear.plantilla.paquetes.notas']}" />
-                                    <p:inputTextarea value="#{felixClienteNoRegistradoBean.customer.product_package_group_notes}"  maxlength="200" style="width: 80%"  styleClass="ancho_250" />
+                                    <p:inputTextarea value="#{felixClienteNoRegistradoBean.customer.product_package_group_notes}"  maxlength="200" style="width: 80%"  styleClass="ancho-250" />
                             </p:panelGrid>
                             
                                
-                            <h:panelGrid layout="block" style="display: block" styleClass="separartor_20" columns="2">
+                            <h:panelGrid layout="block" style="display: block" styleClass="separartor-20" columns="2">
                                    <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.cliente.nreg.tab.crear.voip']} "  />
 <!--                                    <p:selectOneMenu  value="#{felixClienteNoRegistradoBean.selectVoIpTemplate}"> -->
 <!--                                     	<f:selectItem itemLabel="No select"/> -->
@@ -142,12 +142,12 @@
                                                     update=":subCliNoReg:altaVOIPPOPUP"
                                                     icon="ui-icon-plus" /> 
                                    <h:outputText value="#{msg['es.gossan.gosiblling.felix.perfil.cliente.field.servicio']} "  rendered="#{not empty felixClienteNoRegistradoBean.servicesVoIp and felixClienteNoRegistradoBean.servicesVoIp.size() >1 }"/>
-			                       <p:selectOneMenu  value="#{felixClienteNoRegistradoBean.selectServiceVoIp}" styleClass="ancho_250" rendered="#{not empty felixClienteNoRegistradoBean.servicesVoIp and felixClienteNoRegistradoBean.servicesVoIp.size() >1 }">
+			                       <p:selectOneMenu  value="#{felixClienteNoRegistradoBean.selectServiceVoIp}" styleClass="ancho-250" rendered="#{not empty felixClienteNoRegistradoBean.servicesVoIp and felixClienteNoRegistradoBean.servicesVoIp.size() >1 }">
 			                            <f:selectItems value="#{felixClienteNoRegistradoBean.servicesVoIp}"/>
 			                       </p:selectOneMenu>
                             </h:panelGrid>
                             <p:dataTable id="voipList" value="#{felixClienteNoRegistradoBean.customer.technical_data.voip}" var="item"
-                                        styleClass="separartor_10 separartor_bajo_10 table_border" 
+                                        styleClass="separartor-10 separartor-bajo-10 table-border" 
                                         emptyMessage="${msg['es.gossan.core.generic.search.noResult']}">
                                         
                                         <p:column headerText="${msg['es.gossan.gosbilling.alea.felix.cliente.nreg.tab.crear.cli']}">
@@ -181,7 +181,7 @@
                                         
                                         <p:column headerText="${msg['es.gossan.gosbilling.alea.felix.cliente.nreg.tab.crear.op.editar_eliminar']}">
                                              <center>
-                                                 <h:panelGrid columns="2" styleClass="noBorder table_style_no_border">
+                                                 <h:panelGrid columns="2" styleClass="no-border table-style-no-border">
                                                     <p:commandLink
                                                         update=":subCliNoReg:altaVOIPPOPUP"
                                                         actionListener="#{felixClienteNoRegistradoBean.editarVoIp}">
@@ -199,9 +199,9 @@
                             </p:dataTable>
                             
                             
-                            <h:outputText value="IPTV" style="display: block" styleClass="separartor_20"
+                            <h:outputText value="IPTV" style="display: block" styleClass="separartor-20"
                             	rendered="#{not empty felixClienteNoRegistradoBean.iptvTemplates}"/>
-                            <p:panelGrid style="width: 100%;" columns="2" styleClass="separartor_10" columnClasses="ancho_325, " 
+                            <p:panelGrid style="width: 100%;" columns="2" styleClass="separartor-10" columnClasses="ancho-325, " 
                             	rendered="#{not empty felixClienteNoRegistradoBean.iptvTemplates}">
                                     <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.cliente.nreg.tab.crear.plantilla.paquetes']}" />
                                     <p:selectOneRadio  value="#{felixClienteNoRegistradoBean.selectIPTVTemplate}">
@@ -214,18 +214,18 @@
                                     </p:selectManyCheckbox>
                              </p:panelGrid>
                              
-                            <h:outputText value="TV" style="display: block" styleClass="separartor_20"
+                            <h:outputText value="TV" style="display: block" styleClass="separartor-20"
                             	rendered="#{felixClienteNoRegistradoBean.tipoDispositivo == felixClienteNoRegistradoBean.ONTDeviceID and not empty felixClienteNoRegistradoBean.tvTemplates}"/>
-                            <p:panelGrid style="width: 100%;" columns="2" styleClass="separartor_10" columnClasses="ancho_325, "
+                            <p:panelGrid style="width: 100%;" columns="2" styleClass="separartor-10" columnClasses="ancho-325, "
                             	rendered="#{felixClienteNoRegistradoBean.tipoDispositivo == felixClienteNoRegistradoBean.ONTDeviceID and not empty felixClienteNoRegistradoBean.tvTemplates}">
                                     <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.cliente.nreg.tab.crear.plantilla.paquetes']}" />
-                                    <p:selectOneRadio  value="#{felixClienteNoRegistradoBean.selectTVTemplate}" styleClass="ancho_250"> 
+                                    <p:selectOneRadio  value="#{felixClienteNoRegistradoBean.selectTVTemplate}" styleClass="ancho-250"> 
                                         <f:selectItems value="#{felixClienteNoRegistradoBean.tvTemplates}"/>
                                     </p:selectOneRadio>
                              </p:panelGrid>
                                     
                             <p:commandButton
-											styleClass="separartor_20"                            
+											styleClass="separartor-20"                            
                                             value="${msg['es.gossan.gosbilling.alea.felix.cliente.nreg.tab.crear.alta.felix']}"
                                             update=":messages, :growl" 
                                             action="#{felixClienteNoRegistradoBean.action}"
@@ -242,7 +242,7 @@
                         <p:commandButton value="${msg['es.gossan.core.generic.no']}" onclick="PF('confirmation').hide()" type="button" />
                     </p:confirmDialog>
 
-                    <p:commandButton value="#{msg['es.gossan.core.generic.button.back']}" styleClass="separartor_10" process="@this"
+                    <p:commandButton value="#{msg['es.gossan.core.generic.button.back']}" styleClass="separartor-10" process="@this"
                         action="#{felixClienteNoRegistradoBean.volver}" immediate="true" icon="ui-icon-arrow-1-w" />
                 </h:form>
                 
@@ -258,11 +258,11 @@
                         header="${msg['es.gossan.gosbilling.alea.felix.cliente.nreg.tab.buscar.op.asociar']}">
                         
                         <h:form>
-                            <h:panelGrid columns="2" columnClasses="ancho_150, " width="100%">
+                            <h:panelGrid columns="2" columnClasses="ancho-150, " width="100%">
                                 <alea:perfilFelix bean="#{felixClienteNoRegistradoBean.clienteFelix}" />
                             </h:panelGrid>
                             
-                            <h:panelGroup layout="block" styleClass="float_right separartor_10">
+                            <h:panelGroup layout="block" styleClass="float-right separartor-10">
                                 <p:commandButton
                                             actionListener="#{felixClienteNoRegistradoBean.asociarCliente}"
                                             action="#{felixClienteNoRegistradoBean.action}" 
@@ -290,13 +290,13 @@
                             
                             <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.cliente.nreg.tab.crear.alta.linea.voip']}" style="display:block" styleClass="resaltar"/>
                             
-                            <p:panelGrid styleClass="separartor_10" columns="2" style="width: 100%;">
+                            <p:panelGrid styleClass="separartor-10" columns="2" style="width: 100%;">
                                 <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.cliente.nreg.tab.crear.cli']}" />
-                                <p:inputText value="#{felixClienteNoRegistradoBean.voip.cli}" styleClass="ancho_180" 
+                                <p:inputText value="#{felixClienteNoRegistradoBean.voip.cli}" styleClass="ancho-180" 
                                        rendered="#{empty felixClienteNoRegistradoBean.telefono}" />
                                 <p:selectOneMenu  value="#{felixClienteNoRegistradoBean.voip.cli}" effect="fold" editable="true"
                                                 rendered="#{not empty felixClienteNoRegistradoBean.telefono}"
-                                                styleClass="width_270_combo_force">
+                                                styleClass="width-270-combo-force">
                                         <f:selectItems value="#{felixClienteNoRegistradoBean.telefono}" />
                                 </p:selectOneMenu>
                                     
@@ -310,7 +310,7 @@
                                             onLabel="${msg['es.gossan.core.generic.si']}" offLabel="${msg['es.gossan.core.generic.no']}" onIcon="ui-icon-check" offIcon="ui-icon-close" />
                                     
                                 <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.cliente.nreg.tab.crear.mailbox_pass']}" />
-                                <p:inputText value="#{felixClienteNoRegistradoBean.voip.mailbox_password}"  styleClass="ancho_180" />
+                                <p:inputText value="#{felixClienteNoRegistradoBean.voip.mailbox_password}"  styleClass="ancho-180" />
                                 
                                 <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.cliente.nreg.tab.crear.mailbox_lang']}" />
                                 <p:selectOneMenu value="#{felixClienteNoRegistradoBean.voip.language}">
@@ -319,32 +319,32 @@
                                 </p:selectOneMenu>
                                 
                                 <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.cliente.nreg.tab.crear.pbx_id']}" />
-                                <p:inputText value="#{felixClienteNoRegistradoBean.voip.pbx_id}"  styleClass="ancho_180" />
+                                <p:inputText value="#{felixClienteNoRegistradoBean.voip.pbx_id}"  styleClass="ancho-180" />
                                 
                                 <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.cliente.nreg.tab.crear.pbx_extension']}" />
                                 <p:selectBooleanButton value="#{felixClienteNoRegistradoBean.voip.pbx_extension}" 
                                             onLabel="${msg['es.gossan.core.generic.si']}" offLabel="${msg['es.gossan.core.generic.no']}" onIcon="ui-icon-check" offIcon="ui-icon-close" />
                                 
                                 <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.cliente.nreg.tab.crear.dmtf']}" />
-                                <p:inputText value="#{felixClienteNoRegistradoBean.voip.dtmf}"  styleClass="ancho_180" />
+                                <p:inputText value="#{felixClienteNoRegistradoBean.voip.dtmf}"  styleClass="ancho-180" />
                                 
                                 <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.cliente.nreg.tab.crear.noProxy']}" />
-                                <p:inputText value="#{felixClienteNoRegistradoBean.voip.no_proxy}"  styleClass="ancho_180" />
+                                <p:inputText value="#{felixClienteNoRegistradoBean.voip.no_proxy}"  styleClass="ancho-180" />
                                 
                                 <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.cliente.nreg.tab.crear.nat']}" />
-                                <p:inputText value="#{felixClienteNoRegistradoBean.voip.nat}"  styleClass="ancho_180" />
+                                <p:inputText value="#{felixClienteNoRegistradoBean.voip.nat}"  styleClass="ancho-180" />
                                 
                                 <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.cliente.nreg.tab.crear.hide_caller']}" />
                                 <p:selectBooleanButton value="#{felixClienteNoRegistradoBean.voip.hide_caller}" 
                                             onLabel="${msg['es.gossan.core.generic.si']}" offLabel="${msg['es.gossan.core.generic.no']}" onIcon="ui-icon-check" offIcon="ui-icon-close" />
                                     
                                 <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.cliente.nreg.tab.crear.digitmap']}" />
-                                <p:inputText value="#{felixClienteNoRegistradoBean.voip.digitmap}"  styleClass="ancho_180" />
+                                <p:inputText value="#{felixClienteNoRegistradoBean.voip.digitmap}"  styleClass="ancho-180" />
                                 
                             </p:panelGrid>
                             
                             
-                            <h:panelGroup layout="block" styleClass="float_right separartor_10">
+                            <h:panelGroup layout="block" styleClass="float-right separartor-10">
                                 <p:commandButton
                                             actionListener="#{felixClienteNoRegistradoBean.guardarVoIp}"
                                             value="${msg['es.gossan.core.generic.button.save']}"

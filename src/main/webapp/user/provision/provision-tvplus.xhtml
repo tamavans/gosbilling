@@ -30,7 +30,7 @@
                                     <h:outputText value="${msg['es.gossan.provision.tvplus.eliminar.cliente']}" />
                                 </p>
                                
-                                <h:panelGroup layout="block" styleClass="float_right">
+                                <h:panelGroup layout="block" styleClass="float-right">
                                     <p:commandButton value="${msg['es.gossan.core.generic.si']}"
                                         action="#{provisionTVPlusBean.eliminarCliente}"
                                         oncomplete="PF('dialogCliDelete').hide();"/>
@@ -94,7 +94,7 @@
                             
                             <h:outputText value="${msg['es.gossan.provision.tvplus.fbaja']}"/>
                             <p:calendar  value="#{provisionTVPlusBean.fecBaja}"  
-                            				locale="#{localeManager.language}"  showOn="button" pattern="dd/MM/yyyy" styleClass="ancho_fecha_100" navigator="true"/>
+                            				locale="#{localeManager.language}"  showOn="button" pattern="dd/MM/yyyy" styleClass="ancho-fecha-100" navigator="true"/>
 
                             
                        </p:panelGrid>

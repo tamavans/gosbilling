@@ -25,21 +25,21 @@
 						<h:panelGrid columns="4"
 						             cellpadding="5"
 						             width="100%"
-						             columnClasses="ancho_100, ancho_350, ancho_100, ancho_250">
+						             columnClasses="ancho-100, ancho-350, ancho-100, ancho-250">
 							<p:outputLabel for="identificador"
 							               value="${msg['es.gossan.gosbilling.cc.abonado.search.list.field.identificador']}"/>
 							<p:inputText id="identificador"
 							             value="#{searchAbonadoBean.filter.txtTerminal}"
 							             label="${msg['es.gossan.gosbilling.cc.abonado.search.list.field.identificador']}"
 							             maxlength="100"
-							             styleClass="ancho_270"/>
+							             styleClass="ancho-270"/>
 							<p:outputLabel for="alias"
 							               value="${msg['es.gossan.gosbilling.cc.abonado.search.list.field.alias']}"/>
 							<p:inputText id="alias"
 							             value="#{searchAbonadoBean.filter.txtAlias}"
 							             label="${msg['es.gossan.gosbilling.cc.abonado.search.list.field.alias']}"
 							             maxlength="100"
-							             styleClass="ancho_250"/>
+							             styleClass="ancho-250"/>
 							<p:outputLabel for="localidad"
 							               value="${msg['es.gossan.gosbilling.search.clientes.localidad']}"/>
 							<!-- 
@@ -54,27 +54,27 @@
 							                itemValue="#{item}"
 							                converter="es.gossan.converter.combo"
 							                maxResults="10"
-							                styleClass="ancho_270"/>
+							                styleClass="ancho-270"/>
 							<p:outputLabel for="calle"
 							               value="${msg['es.gossan.gosbilling.cc.abonado.search.list.field.calle']}"/>
 							<p:inputText id="calle"
 							             value="#{searchAbonadoBean.filter.calle}"
 							             label="${msg['es.gossan.gosbilling.cc.abonado.search.list.field.calle']}"
 							             maxlength="100"
-							             styleClass="ancho_250"/>
+							             styleClass="ancho-250"/>
 							<p:outputLabel for="cpostal"
 							               value="${msg['es.gossan.gosbilling.cc.abonado.search.list.field.cpostal']}"/>
 							<p:inputText id="cpostal"
 							             value="#{searchAbonadoBean.filter.postal}"
 							             label="${msg['es.gossan.gosbilling.cc.abonado.search.list.field.cpostal']}"
 							             maxlength="100"
-							             styleClass="ancho_270"/>
+							             styleClass="ancho-270"/>
 							<p:outputLabel for="comboTecnologia"
 							               value="${msg['es.gossan.gosbilling.cc.abonado.edit.abono.field.tecnologia']}"/>
 							<p:selectOneMenu id="comboTecnologia"
 							                 value="#{searchAbonadoBean.filter.tecnologia.id}"
 							                 effect="fade"
-							                 styleClass="width_combo_force">
+							                 styleClass="width-combo-force">
 								<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"
 								              itemValue=""/>
 								<f:selectItems value="#{searchAbonadoBean.tecnologias}"
@@ -87,7 +87,7 @@
 							<p:selectOneMenu id="comboComercial"
 							                 value="#{searchAbonadoBean.filter.codComercial}"
 							                 effect="fade"
-							                 styleClass="width_combo_force">
+							                 styleClass="width-combo-force">
 								<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"
 								              itemValue=""/>
 								<f:selectItems value="#{searchAbonadoBean.comerciales}"
@@ -98,7 +98,7 @@
 						</h:panelGrid>
 						<h:panelGrid columns="2"
 						             cellpadding="10"
-						             columnClasses="ancho_100, ancho_400">
+						             columnClasses="ancho-100, ancho-400">
 							<p:outputLabel for="ffechaAbonado"
 							               value="${msg['es.gossan.gosbilling.search.clientes.filtrarfecha']}"/>
 							<p:selectOneRadio id="ffechaAbonado"
@@ -118,7 +118,7 @@
 						</h:panelGrid>
 						<h:panelGrid columns="2"
 						             cellpadding="10"
-						             columnClasses="ancho_100, ancho_400"
+						             columnClasses="ancho-100, ancho-400"
 						             style="margin-left: 120px">
 							<!-- Fecha alta abonado -->
 							<h:outputText id="altaAbonadoLabel"
@@ -126,7 +126,7 @@
 							<h:panelGrid id="faltaAbonado"
 							             columns="4"
 							             width="100%"
-							             columnClasses="ancho_150, ancho_250, ancho_150, ancho_250">
+							             columnClasses="ancho-150, ancho-250, ancho-150, ancho-250">
 								<h:outputText value="${msg['es.gossan.gosbilling.search.clientes.entre']}"/>
 								<p:calendar locale="#{localeManager.language}"
 								            value="#{searchAbonadoBean.filter.fecAlta}"
@@ -134,7 +134,7 @@
 								            disabled="#{searchAbonadoBean.filter.filtroFechaAltaBaja != 1}"
 								            showOn="button"
 								            pattern="dd/MM/yyyy"
-								            styleClass="ancho_fecha_100"
+								            styleClass="ancho-fecha-100"
 								            navigator="true"/>
 								<h:outputText value="${msg['es.gossan.gosbilling.search.clientes.y']}"/>
 								<p:calendar locale="#{localeManager.language}"
@@ -143,7 +143,7 @@
 								            disabled="#{searchAbonadoBean.filter.filtroFechaAltaBaja != 1}"
 								            showOn="button"
 								            pattern="dd/MM/yyyy"
-								            styleClass="ancho_fecha_100"
+								            styleClass="ancho-fecha-100"
 								            navigator="true"/>
 							</h:panelGrid>
 							<!-- fecha baja abonado -->
@@ -152,7 +152,7 @@
 							<h:panelGrid id="fabonadoBaja"
 							             columns="4"
 							             width="100%"
-							             columnClasses="ancho_150, ancho_250, ancho_150, ancho_250">
+							             columnClasses="ancho-150, ancho-250, ancho-150, ancho-250">
 								<h:outputText value="${msg['es.gossan.gosbilling.search.clientes.entre']}"/>
 								<p:calendar locale="#{localeManager.language}"
 								            value="#{searchAbonadoBean.filter.fecBaja}"
@@ -160,7 +160,7 @@
 								            disabled="#{searchAbonadoBean.filter.filtroFechaAltaBaja != 2}"
 								            showOn="button"
 								            pattern="dd/MM/yyyy"
-								            styleClass="ancho_fecha_100"
+								            styleClass="ancho-fecha-100"
 								            navigator="true"/>
 								<h:outputText value="${msg['es.gossan.gosbilling.search.clientes.y']}"/>
 								<p:calendar locale="#{localeManager.language}"
@@ -169,13 +169,13 @@
 								            disabled="#{searchAbonadoBean.filter.filtroFechaAltaBaja != 2}"
 								            showOn="button"
 								            pattern="dd/MM/yyyy"
-								            styleClass="ancho_fecha_100"
+								            styleClass="ancho-fecha-100"
 								            navigator="true"/>
 							</h:panelGrid>
 						</h:panelGrid>
 						<h:panelGrid columns="2"
 						             cellpadding="10"
-						             columnClasses="ancho_100, ancho_400">
+						             columnClasses="ancho-100, ancho-400">
 							<p:outputLabel for="ffechaAbonadoInstall"
 							               value="${msg['es.gossan.gosbilling.search.clientes.filtrarfecha']}"/>
 							<p:selectOneRadio id="ffechaAbonadoInstall"
@@ -191,14 +191,14 @@
 						</h:panelGrid>
 						<h:panelGrid columns="2"
 						             cellpadding="10"
-						             columnClasses="ancho_100, ancho_400"
+						             columnClasses="ancho-100, ancho-400"
 						             style="margin-left: 120px">
 							<!-- Fecha de instalación  -->
 							<h:outputText value="${msg['es.gossan.gosbilling.search.clientes.fechaInstall']}"/>
 							<h:panelGrid id="fabonadoInstallDate"
 							             columns="4"
 							             width="100%"
-							             columnClasses="ancho_150, ancho_250, ancho_150, ancho_250">
+							             columnClasses="ancho-150, ancho-250, ancho-150, ancho-250">
 								<h:outputText value="${msg['es.gossan.gosbilling.search.clientes.entre']}"/>
 								<p:calendar locale="#{localeManager.language}"
 								            disabled="#{searchAbonadoBean.filter.filtroFechaInstall != 2}"
@@ -206,7 +206,7 @@
 								            label="${msg['es.gossan.gosbilling.search.clientes.fechaInstall']}"
 								            showOn="button"
 								            pattern="dd/MM/yyyy"
-								            styleClass="ancho_fecha_100"
+								            styleClass="ancho-fecha-100"
 								            navigator="true"/>
 								<h:outputText value="${msg['es.gossan.gosbilling.search.clientes.y']}"/>
 								<p:calendar locale="#{localeManager.language}"
@@ -215,7 +215,7 @@
 								            disabled="#{searchAbonadoBean.filter.filtroFechaInstall != 2}"
 								            showOn="button"
 								            pattern="dd/MM/yyyy"
-								            styleClass="ancho_fecha_100"
+								            styleClass="ancho-fecha-100"
 								            navigator="true"/>
 							</h:panelGrid>
 						</h:panelGrid>
@@ -225,13 +225,13 @@
 						<h:panelGrid columns="4"
 						             cellpadding="5"
 						             width="100%"
-						             columnClasses="ancho_100, ancho_350, ancho_100, ancho_250">
+						             columnClasses="ancho-100, ancho-350, ancho-100, ancho-250">
 							<p:outputLabel for="comboCatCliente"
 							               value="${msg['es.gossan.gosbilling.cc.abonado.search.list.field.catcliente']}"/>
 							<p:selectOneMenu id="comboCatCliente"
 							                 value="#{searchAbonadoBean.filter.cliente.catCliente.id}"
 							                 effect="fade"
-							                 styleClass="width_combo_force">
+							                 styleClass="width-combo-force">
 								<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"
 								              itemValue=""/>
 								<f:selectItems value="#{searchAbonadoBean.catclientes}"
@@ -244,7 +244,7 @@
 							<p:selectOneMenu id="comboGrpImpresionCliente"
 							                 value="#{searchAbonadoBean.filter.cliente.grpImpresion.id}"
 							                 effect="fade"
-							                 styleClass="width_combo_force">
+							                 styleClass="width-combo-force">
 								<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"
 								              itemValue=""/>
 								<f:selectItems value="#{searchAbonadoBean.grpImpresionClientes}"
@@ -260,13 +260,13 @@
 					<p:tab title="${msg['es.gossan.gosbilling.search.filtro_avanzado']}">
 						<h:panelGrid columns="4"
 						             cellpadding="10"
-						             columnClasses="ancho_100, ancho_350, ancho_100, ancho_250">
+						             columnClasses="ancho-100, ancho-350, ancho-100, ancho-250">
 							<p:outputLabel for="ptarif"
 							               value="${msg['es.gossan.gosbilling.cc.abonado.search.filtro.avanzado.ptarif']}"/>
 							<p:selectOneMenu id="ptarif"
 							                 value="#{searchAbonadoBean.filter.planTarifario.codPlantarif}"
 							                 effect="fade"
-							                 styleClass="width_300_combo_force">
+							                 styleClass="width-300-combo-force">
 								<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"
 								              itemValue=""/>
 								<f:selectItems value="#{searchAbonadoBean.planestarifario}"
@@ -282,7 +282,7 @@
 							                 value="#{searchAbonadoBean.filter.descuentoTarifario.id}"
 							                 disabled="#{empty searchAbonadoBean.filter.planTarifario.codPlantarif}"
 							                 effect="fade"
-							                 styleClass="width_combo_force">
+							                 styleClass="width-combo-force">
 								<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"
 								              itemValue=""/>
 								<f:selectItems value="#{searchAbonadoBean.descTarif}"
@@ -295,7 +295,7 @@
 							<p:selectOneMenu id="ciclo"
 							                 value="#{searchAbonadoBean.filter.ciclo.id}"
 							                 effect="fade"
-							                 styleClass="width_300_combo_force">
+							                 styleClass="width-300-combo-force">
 								<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"
 								              itemValue=""/>
 								<f:selectItems value="#{searchAbonadoBean.ciclos}"
@@ -311,7 +311,7 @@
 						</h:panelGrid>
 						<h:panelGrid columns="4"
 						             cellpadding="10"
-						             columnClasses="ancho_100, ancho_350, ancho_100, ancho_250">
+						             columnClasses="ancho-100, ancho-350, ancho-100, ancho-250">
 							<p:outputLabel for="spaquete"
 							               value="${msg['es.gossan.gosbilling.cc.abonado.search.filtro.servicios.paquete']}"/>
 							<h:panelGrid>
@@ -328,7 +328,7 @@
 								<p:row>
 									<p:selectManyMenu id="spaquete"
 									                  value="#{searchAbonadoBean.selectedPaquetes}"
-									                  styleClass="width_300_combo_force"
+									                  styleClass="width-300-combo-force"
 									                  scrollHeight="100">
 										<f:selectItems value="#{searchAbonadoBean.paquetes}"
 										               var="item"
@@ -356,7 +356,7 @@
 								</p:row>
 							</h:panelGrid>
 							<!-- 
-                            <p:selectOneMenu id="spaquete" value="#{searchAbonadoBean.filter.paquete.id}" effect="fade"  styleClass="width_combo_force">
+                            <p:selectOneMenu id="spaquete" value="#{searchAbonadoBean.filter.paquete.id}" effect="fade"  styleClass="width-combo-force">
                                 <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
                                 <f:selectItems value="#{searchAbonadoBean.paquetes}" var="item" itemLabel="#{item.name}" itemValue="#{item.id}" />
                             </p:selectOneMenu>
@@ -366,7 +366,7 @@
 							<p:selectOneMenu id="agrpDesc"
 							                 value="#{searchAbonadoBean.filter.agrupaciones.id}"
 							                 effect="fade"
-							                 styleClass="width_combo_force">
+							                 styleClass="width-combo-force">
 								<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"
 								              itemValue=""/>
 								<f:selectItems value="#{searchAbonadoBean.agrupaciones}"
@@ -390,7 +390,7 @@
 								<p:row>
 									<p:selectManyMenu id="servicios"
 									                  value="#{searchAbonadoBean.filter.fservicios}"
-									                  styleClass="width_300_combo_force"
+									                  styleClass="width-300-combo-force"
 									                  scrollHeight="100">
 										<f:selectItems value="#{searchAbonadoBean.servicios}"
 										               var="item"
@@ -418,7 +418,7 @@
 								</p:row>
 							</h:panelGrid>
 							<!-- 
-                            <p:selectOneMenu id="servicios" value="#{searchAbonadoBean.filter.codServicio}" effect="fade"  styleClass="width_combo_force">
+                            <p:selectOneMenu id="servicios" value="#{searchAbonadoBean.filter.codServicio}" effect="fade"  styleClass="width-combo-force">
                                 <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
                                 <f:selectItems value="#{searchAbonadoBean.servicios}" var="item" itemLabel="#{item.name}" itemValue="#{item.id}" />
                             </p:selectOneMenu>
@@ -437,7 +437,7 @@
 						</h:panelGrid>
 						<h:panelGrid columns="2"
 						             cellpadding="10"
-						             columnClasses="ancho_100, ancho_400"
+						             columnClasses="ancho-100, ancho-400"
 						             style="margin-left: 120px"
 						             id="groupFServicio">
 							<p:outputLabel for="ffservicio"
@@ -461,7 +461,7 @@
 						</h:panelGrid>
 						<h:panelGrid columns="2"
 						             cellpadding="10"
-						             columnClasses="ancho_100, ancho_400"
+						             columnClasses="ancho-100, ancho-400"
 						             style="margin-left: 240px"
 						             id="groupFServicioFields">
 							<!-- Fecha alta servicio -->
@@ -471,7 +471,7 @@
 							<h:panelGrid id="dfechaAltaServicio"
 							             columns="4"
 							             width="100%"
-							             columnClasses="ancho_50,ancho_150, ancho_50, ancho_150"
+							             columnClasses="ancho-50,ancho-150, ancho-50, ancho-150"
 							             rendered="#{not empty searchAbonadoBean.filter.fservicios}">
 								<h:outputText value="${msg['es.gossan.gosbilling.search.clientes.entre']}"/>
 								<p:calendar locale="#{localeManager.language}"
@@ -480,7 +480,7 @@
 								            disabled="#{searchAbonadoBean.filter.filtroFechaServicio != 1}"
 								            showOn="button"
 								            pattern="dd/MM/yyyy"
-								            styleClass="ancho_fecha_100"
+								            styleClass="ancho-fecha-100"
 								            navigator="true"/>
 								<h:outputText value="${msg['es.gossan.gosbilling.search.clientes.y']}"/>
 								<p:calendar locale="#{localeManager.language}"
@@ -489,7 +489,7 @@
 								            disabled="#{searchAbonadoBean.filter.filtroFechaServicio != 1}"
 								            showOn="button"
 								            pattern="dd/MM/yyyy"
-								            styleClass="ancho_fecha_100"
+								            styleClass="ancho-fecha-100"
 								            navigator="true"/>
 							</h:panelGrid>
 							<!-- fecha baja del servicio -->
@@ -498,7 +498,7 @@
 							              rendered="#{not empty searchAbonadoBean.filter.fservicios}"/>
 							<h:panelGrid id="dfechaBajaServicio"
 							             columns="4"
-							             columnClasses="ancho_50,ancho_150, ancho_50, ancho_150"
+							             columnClasses="ancho-50,ancho-150, ancho-50, ancho-150"
 							             rendered="#{not empty searchAbonadoBean.filter.fservicios}">
 								<h:outputText value="${msg['es.gossan.gosbilling.search.clientes.entre']}"/>
 								<p:calendar locale="#{localeManager.language}"
@@ -507,7 +507,7 @@
 								            disabled="#{searchAbonadoBean.filter.filtroFechaServicio != 2}"
 								            showOn="button"
 								            pattern="dd/MM/yyyy"
-								            styleClass="ancho_fecha_100"
+								            styleClass="ancho-fecha-100"
 								            navigator="true"/>
 								<h:outputText value="${msg['es.gossan.gosbilling.search.clientes.y']}"/>
 								<p:calendar locale="#{localeManager.language}"
@@ -516,7 +516,7 @@
 								            disabled="#{searchAbonadoBean.filter.filtroFechaServicio != 2}"
 								            showOn="button"
 								            pattern="dd/MM/yyyy"
-								            styleClass="ancho_fecha_100"
+								            styleClass="ancho-fecha-100"
 								            navigator="true"/>
 							</h:panelGrid>
 						</h:panelGrid>
@@ -524,13 +524,13 @@
 					<p:tab title="${msg['es.gossan.gosbilling.cc.abonado.search.filtro_articulos']}">
 						<h:panelGrid columns="2"
 						             cellpadding="10"
-						             columnClasses="ancho_100, ancho_400">
+						             columnClasses="ancho-100, ancho-400">
 							<p:outputLabel for="codArticulo"
 							               value="${msg['es.gossan.gosbilling.cc.abonado.search.filtro.articulo.articulo']}"/>
 							<p:selectOneMenu id="codArticulo"
 							                 value="#{searchAbonadoBean.filter.codArticulo}"
 							                 effect="fade"
-							                 styleClass="width_300_combo_force">
+							                 styleClass="width-300-combo-force">
 								<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"
 								              itemValue=""/>
 								<f:selectItems value="#{searchAbonadoBean.articulos}"
@@ -541,7 +541,7 @@
 						</h:panelGrid>
 						<h:panelGrid columns="4"
 						             cellpadding="10"
-						             columnClasses="ancho_100, ancho_200, ancho_100, ancho_250">
+						             columnClasses="ancho-100, ancho-200, ancho-100, ancho-250">
 							<p:outputLabel for="refarticulo"
 							               value="${msg['es.gossan.gosbilling.cc.abonado.search.filtro.articulo.referencia']}"/>
 							<p:inputText id="refarticulo"
@@ -555,7 +555,7 @@
 						</h:panelGrid>
 						<h:panelGrid columns="2"
 						             cellpadding="10"
-						             columnClasses="ancho_100, ancho_400">
+						             columnClasses="ancho-100, ancho-400">
 							<p:outputLabel for="ffinstalacion"
 							               value="${msg['es.gossan.gosbilling.search.clientes.filtrarfecha']}"/>
 							<p:selectOneRadio id="ffinstalacion"
@@ -571,7 +571,7 @@
 						</h:panelGrid>
 						<h:panelGrid columns="2"
 						             cellpadding="10"
-						             columnClasses="ancho_100, ancho_400"
+						             columnClasses="ancho-100, ancho-400"
 						             style="margin-left: 120px">
 							<!-- FechaInstalacion del servicio -->
 							<h:outputText id="dfecInstallabel"
@@ -579,7 +579,7 @@
 							<h:panelGrid id="dfecInstall"
 							             columns="4"
 							             width="100%"
-							             columnClasses="ancho_50,ancho_150, ancho_50, ancho_150">
+							             columnClasses="ancho-50,ancho-150, ancho-50, ancho-150">
 								<h:outputText value="${msg['es.gossan.gosbilling.search.clientes.entre']}"/>
 								<p:calendar locale="#{localeManager.language}"
 								            value="#{searchAbonadoBean.filter.fecInstalacionArticuloDesde}"
@@ -587,7 +587,7 @@
 								            disabled="#{searchAbonadoBean.filter.filtroFechaArticulo != 1 and searchAbonadoBean.filter.filtroFechaArticulo != 2}"
 								            showOn="button"
 								            pattern="dd/MM/yyyy"
-								            styleClass="ancho_fecha_100"
+								            styleClass="ancho-fecha-100"
 								            navigator="true"/>
 								<h:outputText value="${msg['es.gossan.gosbilling.search.clientes.y']}"/>
 								<p:calendar locale="#{localeManager.language}"
@@ -596,20 +596,20 @@
 								            disabled="#{searchAbonadoBean.filter.filtroFechaArticulo != 1  and searchAbonadoBean.filter.filtroFechaArticulo != 2}"
 								            showOn="button"
 								            pattern="dd/MM/yyyy"
-								            styleClass="ancho_fecha_100"
+								            styleClass="ancho-fecha-100"
 								            navigator="true"/>
 							</h:panelGrid>
 						</h:panelGrid>
 						<h:panelGrid columns="3"
 						             cellpadding="10"
-						             styleClass="noBorder"
-						             columnClasses="ancho_100, ">
+						             styleClass="no-border"
+						             columnClasses="ancho-100, ">
 							<p:outputLabel for="attrib"
 							               value="${msg['es.gossan.gosbilling.search.clientes.atributos']}"/>
 							<p:selectOneMenu id="attrib"
 							                 value="#{searchAbonadoBean.filter.codAtributo}"
 							                 effect="fade"
-							                 styleClass="width_270_combo_force">
+							                 styleClass="width-270-combo-force">
 								<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"
 								              itemValue=""/>
 								<f:selectItems value="#{searchAbonadoBean.atributos}"/>
@@ -621,7 +621,7 @@
 					</p:tab>
 				</p:accordionPanel>
 				<h:panelGroup id="botonera"
-				              styleClass="separartor_10"
+				              styleClass="separartor-10"
 				              layout="block">
 					<div style="float:left;">
 						<p:commandButton id="submit"
@@ -676,16 +676,16 @@
 							             width="100%">
 								<p:inputText value="#{searchAbonadoBean.subjectMail}"
 								             maxlength="100"
-								             styleClass="ancho_100p"
+								             styleClass="ancho-100p"
 								             placeholder="${msg['es.gossan.gosbilling.proceso.envio.correo.buscador.field.asunto']}"/>
 								<p:textEditor value="#{searchAbonadoBean.bodyMail}"
 								              height="150"
 								              style="width: 100% !important; background: #ffffff"
-								              styleClass="ancho_100p"
+								              styleClass="ancho-100p"
 								              placeholder="${msg['es.gossan.gosbilling.proceso.envio.correo.buscador.field.cuerpo']}"
 								              secure="false"/>
 								<p:inputText value="#{searchAbonadoBean.mailNotificacion}"
-								             styleClass="ancho_200"
+								             styleClass="ancho-200"
 								             placeholder="${msg['es.gossan.gosbilling.proceso.envio.correo.buscador.field.mailNotif']}"/>
 								<h:outputText value="${msg['es.gossan.gosbilling.proceso.envio.correo.buscador.field.adjuntos']}"
 								              styleClass="resaltar"/>
@@ -739,10 +739,10 @@
 											                 maxlength="160"
 											                 autoResize="false"
 											                 style="height: 100px;"
-											                 styleClass="ancho_100p"
+											                 styleClass="ancho-100p"
 											                 placeholder="${msg['es.gossan.gosbilling.proceso.envio.correo.buscador.field.cuerpo']}"/>
 											<p:inputText value="#{searchAbonadoBean.mailNotificacionSMS}"
-											             styleClass="ancho_200"
+											             styleClass="ancho-200"
 											             placeholder="${msg['es.gossan.gosbilling.proceso.envio.correo.buscador.field.mailNotif']}"/>
 										</h:panelGrid>
 										<h:panelGroup layout="block"
@@ -790,7 +790,7 @@
 					<div style="clear: both; padding-top: 10px;">
 						<!-- Listado -->
 						<h:form id="panelResultadosClientes"
-						        styleClass="separartor_10">
+						        styleClass="separartor-10">
 							<p:dataTable id="listadoClientes"
 							             var="item"
 							             value="#{searchAbonadoBean.list}"
@@ -842,7 +842,7 @@
                             </f:subview>
 								</p:columns>
 							</p:dataTable>
-							<div class="separartor_10">   </div>
+							<div class="separartor-10">   </div>
 						</h:form>
 					</div>
 					<h:panelGroup id="popupColumns">

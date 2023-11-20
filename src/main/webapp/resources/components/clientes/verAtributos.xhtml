@@ -31,19 +31,19 @@
                     </p:column>
                     <p:column>
                     	<p:selectOneMenu value="#{atrb.name}" effect="fade"
-                        	styleClass="width_300_combo_force"
+                        	styleClass="width-300-combo-force"
                             rendered="#{ not empty atrb.atributo.indTipoCampo  and atrb.atributo.indTipoCampo eq 1 
                                                 and (empty atrb.atributo.indLectura or atrb.atributo.indLectura ne 1)
                                                 and cc.attrs.mostrar }" >
                             <f:selectItems value="#{atrb.atributo.valores}" var="item" itemLabel="#{item.label}" itemValue="#{item.value}" />
                         </p:selectOneMenu>
                         
-                        <p:inputText value="#{atrb.name}" maxlength="1750" styleClass="width_input_350" 
+                        <p:inputText value="#{atrb.name}" maxlength="1750" styleClass="width-input-350" 
                         			 rendered="#{ ( empty atrb.atributo.indTipoCampo  or atrb.atributo.indTipoCampo eq 0 )
                                                         and (empty atrb.atributo.indLectura or atrb.atributo.indLectura ne 1)
                                                         and cc.attrs.mostrar}" />
                         <p:calendar  locale="#{localeManager.language}"  
-                                     value="#{atrb.nameDate}" showOn="button" pattern="dd/MM/yyyy" styleClass="ancho_180"
+                                     value="#{atrb.nameDate}" showOn="button" pattern="dd/MM/yyyy" styleClass="ancho-180"
                                      rendered="#{ ( not empty atrb.atributo.indTipoCampo  and atrb.atributo.indTipoCampo eq 2 )  
                                                         	and cc.attrs.mostrar
                                                              and (empty atrb.atributo.indLectura or atrb.atributo.indLectura ne 1)}" navigator="true"/>
@@ -52,8 +52,8 @@
                                                                 or (not empty atrb.atributo.indLectura and atrb.atributo.indLectura eq 1) }" />
                     </p:column>
                     
-                    <p:column styleClass="ancho_135">
-                    	<p:calendar  locale="#{localeManager.language}"  value="#{atrb.fecValor}" showOn="button" pattern="dd/MM/yyyy" styleClass="ancho_fecha_100"
+                    <p:column styleClass="ancho-135">
+                    	<p:calendar  locale="#{localeManager.language}"  value="#{atrb.fecValor}" showOn="button" pattern="dd/MM/yyyy" styleClass="ancho-fecha-100"
                         	rendered="#{ cc.attrs.mostrar }" navigator="true"/>
                                                         
                         <h:panelGroup
@@ -66,7 +66,7 @@
                        </h:panelGroup>
                     </p:column>
                     
-                    <p:column  styleClass="ancho_25">
+                    <p:column  styleClass="ancho-25">
                     	<p:commandButton process="@this" 
                         		rendered="#{atrb.atributo.historico eq 1}"
                             	alt="${msg['es.gossan.gosbilling.cc.clientes.edit.field.historico.atributo']}"
@@ -79,7 +79,7 @@
                         <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.historico.atributo.sin']}" rendered="#{atrb.atributo.historico ne 1}" />
                     </p:column>
                     
-                    <p:column  styleClass="ancho_25" rendered="#{sec:areAnyGranted('ELIMINAR_ATR_CLI_AB')}">
+                    <p:column  styleClass="ancho-25" rendered="#{sec:areAnyGranted('ELIMINAR_ATR_CLI_AB')}">
                     	<p:commandButton rendered="#{sec:areAnyGranted('ELIMINAR_ATR_CLI_AB')}"
                                          alt="${msg['es.gossan.core.generic.button.delete']}"
                                          title="${msg['es.gossan.core.generic.button.delete']}"

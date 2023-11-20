@@ -10,7 +10,7 @@
         </p:messages>
         
         <h:form>
-            <p:panelGrid columns="2" styleClass="separartor_20" style="width: 100%">
+            <p:panelGrid columns="2" styleClass="separartor-20" style="width: 100%">
                 <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.pago.manual.field.cliente']}" />
                 <h:outputText
                     value=" #{gestionCobrosBean.cliente.txtNombre}  #{gestionCobrosBean.cliente.txtApellido}  #{gestionCobrosBean.cliente.txtLastApellido} " />
@@ -21,12 +21,12 @@
                 <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.pago.manual.field.factura']}" />
                 <h:outputText value="#{gestionCobrosBean.dtoCO.numFact}" />
                 
-                <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.pago.manual.field.importe']}"  styleClass="campo_obligatorio" />
+                <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.pago.manual.field.importe']}"  styleClass="campo-obligatorio" />
                 <p:inputText value="#{gestionCobrosBean.dtoCO.importe}" maxlength="15" onkeyup="cambiarPuntosPorComa(this);">
                     <f:converter converterId="es.gossan.converter.dos.decimales" />
                 </p:inputText>
                 
-                <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.pago.manual.field.cargo']}"  styleClass="campo_obligatorio"  />
+                <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.pago.manual.field.cargo']}"  styleClass="campo-obligatorio"  />
                 <p:calendar  locale="#{localeManager.language}"  value="#{gestionCobrosBean.dtoCO.fecCargo}" showOn="button" pattern="dd/MM/yyyy"  label="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.pago.manual.field.cargo']}" navigator="true"/>
                 
                 <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.ajuste.interno.field.observaciones']}" />
@@ -35,7 +35,7 @@
                 
             </p:panelGrid>
             
-            <h:panelGrid columns="2" styleClass="separartor_10">
+            <h:panelGrid columns="2" styleClass="separartor-10">
                 <p:commandButton actionListener="#{gestionCobrosBean.realizarAjuste}" 
                                  value="${msg['es.gossan.core.generic.button.send']}" 
                                  widgetVar="ajusteInternoBtn"

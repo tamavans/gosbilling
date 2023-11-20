@@ -20,12 +20,12 @@
 	    </composite:interface>
 	
 	    <composite:implementation>
-			<p:panelGrid style="width: 100%;" columns="2" columnClasses="ancho_150,">
-				<p:outputLabel for="compositveGolixVoipTabDialContext" value="${msg['es.gossan.gosbilling.cc.abonado.edit.provision.golix.voip.field.dialContext']}" styleClass="campo_obligatorio" />
+			<p:panelGrid style="width: 100%;" columns="2" columnClasses="ancho-150,">
+				<p:outputLabel for="compositveGolixVoipTabDialContext" value="${msg['es.gossan.gosbilling.cc.abonado.edit.provision.golix.voip.field.dialContext']}" styleClass="campo-obligatorio" />
 				<p:selectOneMenu
 					id="compositveGolixVoipTabDialContext"
 					value="#{cc.attrs.bean.dto.abonadoGolixVoip.dialContext}"
-					styleClass="width_combo_force"
+					styleClass="width-combo-force"
 					rendered="#{not cc.attrs.bean.readOnly}" >
                    	
                    	<f:selectItem itemLabel="" itemValue="" />  
@@ -49,7 +49,7 @@
 				<p:inputText
 					id="compositveGolixVoipTabMailboxPassword"
 					value="#{cc.attrs.bean.dto.abonadoGolixVoip.mailboxPassword}"
-					styleClass="width_input_350"
+					styleClass="width-input-350"
 					maxlength="100"
 					rendered="#{not cc.attrs.bean.readOnly}">
 				</p:inputText>
@@ -61,7 +61,7 @@
 				<p:selectOneMenu
 					id="compositveGolixVoipTabExternalSipProxyId"
 					value="#{cc.attrs.bean.dto.abonadoGolixVoip.externalSipProxyId}"
-					styleClass="width_combo_force"
+					styleClass="width-combo-force"
 					rendered="#{not cc.attrs.bean.readOnly}" >
                    	
                    	<f:selectItem itemLabel="" itemValue="" />  
@@ -75,7 +75,7 @@
 				<p:selectOneMenu
 					id="compositveGolixVoipTabSipDomain"
 					value="#{cc.attrs.bean.dto.abonadoGolixVoip.sipDomain}"
-					styleClass="width_combo_force"
+					styleClass="width-combo-force"
 					rendered="#{not cc.attrs.bean.readOnly}" >
                    	
                    	<f:selectItem itemLabel="" itemValue="" />  
@@ -89,7 +89,7 @@
 				<p:inputText
 					id="compositveGolixVoipTabSipUsername"
 					value="#{cc.attrs.bean.dto.abonadoGolixVoip.sipUsername}"
-					styleClass="width_input_350"
+					styleClass="width-input-350"
 					maxlength="100"
 					rendered="#{not cc.attrs.bean.readOnly}">
 				</p:inputText>
@@ -101,7 +101,7 @@
 				<p:inputText
 					id="compositveGolixVoipTabSipPassword"
 					value="#{cc.attrs.bean.dto.abonadoGolixVoip.sipPassword}"
-					styleClass="width_input_350"
+					styleClass="width-input-350"
 					maxlength="100"
 					rendered="#{not cc.attrs.bean.readOnly}">
 				</p:inputText>
@@ -113,7 +113,7 @@
 				<p:selectOneMenu
 					id="compositveGolixVoipTabRtpInterface"
 					value="#{cc.attrs.bean.dto.abonadoGolixVoip.rtpInterface}"
-					styleClass="width_combo_force"
+					styleClass="width-combo-force"
 					rendered="#{not cc.attrs.bean.readOnly}" >
                    	
                    	<f:selectItem itemLabel="" itemValue="" />  

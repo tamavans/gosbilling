@@ -25,11 +25,11 @@
 
                 <h:form id="filterform">
 
-                    <p:panelGrid columns="2" cellpadding="5" width="100%" columnClasses="ancho_150, " styleClass="tabla_100">
+                    <p:panelGrid columns="2" cellpadding="5" width="100%" columnClasses="ancho-150, " styleClass="tabla-100">
 
-                        <h:outputText value="${msg['es.gossan.gosbilling.editar.conceptos.facturacion.field.nombre']}"  styleClass="campo_obligatorio"/>
+                        <h:outputText value="${msg['es.gossan.gosbilling.editar.conceptos.facturacion.field.nombre']}"  styleClass="campo-obligatorio"/>
                         <h:panelGroup layout="block">
-                            <p:inputText value="#{editarConceptos.dto.name}" maxlength="100" styleClass="ancho_350" />
+                            <p:inputText value="#{editarConceptos.dto.name}" maxlength="100" styleClass="ancho-350" />
                             <br/>
                             <h:outputLabel value="${msg['es.gossan.gosbilling.servicios.alta.field.mostrar.abonado']}: " 
                                     rendered="#{not editarConceptos.editar}"/>
@@ -40,20 +40,20 @@
                                                         onIcon="ui-icon-check" offIcon="ui-icon-close" />
                         </h:panelGroup>
                         
-                        <h:outputText value="${msg['es.gossan.gosbilling.editar.conceptos.facturacion.field.producto']}" styleClass="campo_obligatorio"/>
-                        <p:selectOneMenu value="#{editarConceptos.dto.producto.id}" styleClass="width_270_combo_force">
+                        <h:outputText value="${msg['es.gossan.gosbilling.editar.conceptos.facturacion.field.producto']}" styleClass="campo-obligatorio"/>
+                        <p:selectOneMenu value="#{editarConceptos.dto.producto.id}" styleClass="width-270-combo-force">
                             <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
                             <f:selectItems value="#{editarConceptos.productos}" />
                         </p:selectOneMenu>
                         
-                        <h:outputText value="${msg['es.gossan.gosbilling.editar.conceptos.facturacion.field.tipo']}" styleClass="campo_obligatorio" />
-                        <p:selectOneMenu value="#{editarConceptos.dto.tipConcepto}" styleClass="width_270_combo_force">
+                        <h:outputText value="${msg['es.gossan.gosbilling.editar.conceptos.facturacion.field.tipo']}" styleClass="campo-obligatorio" />
+                        <p:selectOneMenu value="#{editarConceptos.dto.tipConcepto}" styleClass="width-270-combo-force">
                             <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
                             <f:selectItems value="#{editarConceptos.tipo}" />
                         </p:selectOneMenu>
                         
                         <h:outputText value="${msg['es.gossan.gosbilling.editar.conceptos.facturacion.field.concepto.cargo']}" />
-                        <p:selectOneMenu id="conceptoPadre" value="#{editarConceptos.dto.codConceptoOrig}" styleClass="width_270_combo_force">
+                        <p:selectOneMenu id="conceptoPadre" value="#{editarConceptos.dto.codConceptoOrig}" styleClass="width-270-combo-force">
                             <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
                             <f:selectItems value="#{editarConceptos.conceptos}" />
                         </p:selectOneMenu>
@@ -66,7 +66,7 @@
                                                 offLabel="${msg['es.gossan.gosbilling.buscar.conceptos.facturacion.abonoCargo_0']}" /> 
                         
                         <h:outputText value="${msg['es.gossan.gosbilling.editar.conceptos.facturacion.field.cta.contable']}" />
-                        <p:selectOneMenu value="#{editarConceptos.dto.codCtacontable}" styleClass="width_270_combo_force" editable="true" maxlength="15">
+                        <p:selectOneMenu value="#{editarConceptos.dto.codCtacontable}" styleClass="width-270-combo-force" editable="true" maxlength="15">
                             <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
                             <f:selectItems value="#{editarConceptos.cuentaContable}" />
                         </p:selectOneMenu>
@@ -81,32 +81,32 @@
                                                 offLabel="${msg['es.gossan.gosbilling.buscar.conceptos.facturacion.modo_cargo_0']}" /> 
 
                         
-                        <h:outputText value="${msg['es.gossan.gosbilling.editar.conceptos.facturacion.field.conceptoCobro']}" styleClass="campo_obligatorio" />
-                        <p:selectOneMenu value="#{editarConceptos.dto.conceptoCobros.id}" styleClass="width_270_combo_force">
+                        <h:outputText value="${msg['es.gossan.gosbilling.editar.conceptos.facturacion.field.conceptoCobro']}" styleClass="campo-obligatorio" />
+                        <p:selectOneMenu value="#{editarConceptos.dto.conceptoCobros.id}" styleClass="width-270-combo-force">
                             <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
                             <f:selectItems value="#{editarConceptos.cobros}" />
                         </p:selectOneMenu>
                         
                         <h:outputText value="${msg['es.gossan.gosbilling.editar.conceptos.facturacion.field.importe']}" />
-                        <p:inputText value="#{editarConceptos.dto.importe}" maxlength="100" styleClass="ancho_350" />
+                        <p:inputText value="#{editarConceptos.dto.importe}" maxlength="100" styleClass="ancho-350" />
                    </p:panelGrid>
-                   <p:panelGrid id="conceptoActivo" columns="2" cellpadding="5" width="100%" columnClasses="ancho_150, " styleClass="tabla_100 separartor_10">
+                   <p:panelGrid id="conceptoActivo" columns="2" cellpadding="5" width="100%" columnClasses="ancho-150, " styleClass="tabla-100 separartor-10">
                         
                         <h:outputText value="${msg['es.gossan.gosbilling.editar.conceptos.facturacion.info.concepto.inactivo']}" 
-                                     styleClass="campo_obligatorio" rendered="#{empty editarConceptos.dto.grpservicios}" /> 
+                                     styleClass="campo-obligatorio" rendered="#{empty editarConceptos.dto.grpservicios}" /> 
                         <h:outputText value="${msg['es.gossan.gosbilling.editar.conceptos.facturacion.info.concepto.inactivo.desc']}" 
                                      rendered="#{empty editarConceptos.dto.grpservicios}" />
                                     
                                     
                         <h:outputText value="${msg['es.gossan.gosbilling.editar.conceptos.facturacion.info.concepto.activo']}" 
-                                     styleClass="campo_obligatorio" rendered="#{editarConceptos.editar and editarConceptos.dto.indActivo == 1 and not empty editarConceptos.dto.grpservicios}" />
+                                     styleClass="campo-obligatorio" rendered="#{editarConceptos.editar and editarConceptos.dto.indActivo == 1 and not empty editarConceptos.dto.grpservicios}" />
                         <p:commandButton value="${msg['es.gossan.gosbilling.editar.conceptos.facturacion.info.concepto.activo.btn.Desactivar']}" 
                                          update="@form"
                                          actionListener="#{editarConceptos.desactivar}"   
                                          rendered="#{editarConceptos.editar and editarConceptos.dto.indActivo == 1  and not empty editarConceptos.dto.grpservicios }" /> 
                                     
                         <h:outputText value="${msg['es.gossan.gosbilling.editar.conceptos.facturacion.info.concepto.inactivo']}" 
-                                     styleClass="campo_obligatorio" rendered="#{editarConceptos.editar and editarConceptos.dto.indActivo == 0  and not empty editarConceptos.dto.grpservicios}" />
+                                     styleClass="campo-obligatorio" rendered="#{editarConceptos.editar and editarConceptos.dto.indActivo == 0  and not empty editarConceptos.dto.grpservicios}" />
                         <p:commandButton value="${msg['es.gossan.gosbilling.editar.conceptos.facturacion.info.concepto.activo.btn.Activar']}" 
                                          update="@form"
                                          actionListener="#{editarConceptos.activar}"   
@@ -114,7 +114,7 @@
                                     
                     </p:panelGrid>
                     
-                    <h:panelGroup  layout="block" styleClass="separartor_20">
+                    <h:panelGroup  layout="block" styleClass="separartor-20">
                         <h:panelGrid columns="2">
                             <h:outputText value="${msg['es.gossan.gosbilling.editar.conceptos.facturacion.field.grp.servicio']} " styleClass="resaltar"/>
                             
@@ -148,7 +148,7 @@
                                 paginator="true" rows="15" paginatorPosition="bottom" currentPageReportTemplate="{currentPage}/{totalPages}"
                                 paginatorAlwaysVisible="false" 
                                 paginatorTemplate="{PreviousPageLink} {PageLinks} {NextPageLink}"
-                                styleClass="separartor_10" 
+                                styleClass="separartor-10" 
                                 emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}">
                                 
                                 <p:column headerText="${msg['es.gossan.gosbilling.editar.conceptos.facturacion.field.grp.servicio.nobmre']}">
@@ -193,7 +193,7 @@
                         
                     </h:panelGroup>
 
-                    <h:panelGroup layout="block" styleClass="separartor_10 separartor_bajo_10 botonera">
+                    <h:panelGroup layout="block" styleClass="separartor-10 separartor-bajo-10 botonera">
                         <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" 
                                          action="#{editarConceptos.guardar}" icon="ui-icon-check" 
                                          update=":growl, :messages" />
@@ -213,17 +213,17 @@
                             </p:messages>
                             <p:panelGrid columns="2">
                                 <h:outputText value="${msg['es.gossan.gosbilling.editar.conceptos.facturacion.field.grp.servicio']}" />
-                                <p:selectOneMenu value="#{editarConceptos.elemento.grupoServicio.id}" styleClass="width_270_combo_force">
+                                <p:selectOneMenu value="#{editarConceptos.elemento.grupoServicio.id}" styleClass="width-270-combo-force">
                                     <f:selectItems value="#{editarConceptos.agrupacionServicios}" />
                                 </p:selectOneMenu>
                                 
                                 <h:outputText value="${msg['es.gossan.gosbilling.editar.conceptos.facturacion.field.fini']}" />
                                 <p:calendar locale="#{localeManager.language}" value="#{editarConceptos.elemento.fecDesde}" 
-                                            showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100" navigator="true"/>
+                                            showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100" navigator="true"/>
                                 <!-- 
                                 <h:outputText value="${msg['es.gossan.gosbilling.editar.conceptos.facturacion.field.ffin']}" />
                                 <p:calendar locale="#{localeManager.language}" value="#{editarConceptos.elemento.fecHasta}" 
-                                            showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100" navigator="true"/>
+                                            showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100" navigator="true"/>
                                 -->
                             </p:panelGrid>
     

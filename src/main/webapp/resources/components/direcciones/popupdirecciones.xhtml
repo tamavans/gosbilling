@@ -59,7 +59,7 @@
 							<p:column colspan="3">
 								<p:selectManyCheckbox id="formCUGosPopupDir_tpDir"
 								                      value="#{cc.attrs.bean.selectedTiposDir}"
-								                      styleClass="table_style_no_border"
+								                      styleClass="table-style-no-border"
 								                      layout="grid"
 								                      columns="4"
 								                      disabled="#{cc.attrs.bean.bloqueo}">
@@ -95,7 +95,7 @@
 							</p:column>
 							<p:column>
 								<h:panelGrid columns="2"
-								             styleClass="noBorder"
+								             styleClass="no-border"
 								             rendered="#{not cc.attrs.bean.numLibre}">
 									<p:inputText tabindex="7"
 									             id="formCUGosPopupDir_num"
@@ -103,7 +103,7 @@
 									             label="#{msg['es.gossan.gosbilling.cc.direcciones.field.numero']}"
 									             onblur="formato(this);"
 									             disabled="#{cc.attrs.bean.sinNum}"
-									             styleClass="ancho_75"
+									             styleClass="ancho-75"
 									             maxlength="7"
 									             converter="es.gossan.converter.numero.direccion"/>
 									<p:selectBooleanCheckbox value="#{cc.attrs.bean.sinNum}"

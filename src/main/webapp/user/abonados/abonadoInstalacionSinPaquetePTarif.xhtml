@@ -15,12 +15,12 @@
             <p>
                 <h:outputFormat value="${msg['es.gossan.gosbilling.abonado.control.instalacion.sin.ppt']}" />
             </p>
-            <h:panelGroup layout="block" styleClass="float_right">
+            <h:panelGroup layout="block" styleClass="float-right">
                 <p:commandButton value="#{msg['es.gossan.gosbilling.abonado.control.instalacion.sin.ppt.btn.cancelar']}" 
                                 actionListener="#{editarAbonado.cerrarAvisoPaquetePlanTarif}"
                                 widgetVar="btnCancelInstallSinPaq"
                                 oncomplete="PF('wvdcontrolISPPT').hide()" 
-                                styleClass="separartor_10 separartor_bajo_10"
+                                styleClass="separartor-10 separartor-bajo-10"
                                 icon="ui-icon-close" />
                                 
                 <p:commandButton value="#{msg['es.gossan.gosbilling.abonado.control.instalacion.sin.ppt.btn.guardar']}" 
@@ -29,7 +29,7 @@
                                 onclick="PF('btnInstalSinPaq').disable(); PF('btnCancelInstallSinPaq').disable()"
                                 oncomplete="handleRequestGuardarBTNInstallSINPAQPLAN(xhr, status, args)"
                                 update=":growl, :formCU" 
-                                styleClass="separartor_10 separartor_bajo_10"
+                                styleClass="separartor-10 separartor-bajo-10"
                                 icon="ui-icon-check" />
                 <script type="text/javascript">
                     function handleRequestGuardarBTNInstallSINPAQPLAN(xhr, status, args) {

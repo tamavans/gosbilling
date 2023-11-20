@@ -17,9 +17,9 @@
                 <div id="pssfoperacion">
                 </div>
      
-                <h:outputText value=" - " styleClass="separador_izq_15"/>
-                <h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.pselserv.noHistorico']}" rendered="#{ not editarAbonado.dto.historico}" styleClass="separador_izq_15"/>
-                <h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.pselserv.siHistorico']}" rendered="#{editarAbonado.dto.historico}" styleClass="separador_izq_15"/>
+                <h:outputText value=" - " styleClass="separador-izq-15"/>
+                <h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.pselserv.noHistorico']}" rendered="#{ not editarAbonado.dto.historico}" styleClass="separador-izq-15"/>
+                <h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.pselserv.siHistorico']}" rendered="#{editarAbonado.dto.historico}" styleClass="separador-izq-15"/>
             </h:panelGrid>
             
             
@@ -30,17 +30,17 @@
                     document.getElementById('pssfoperacion').innerHTML = ele.value;
                 }
             </script>
-            <p:panelGrid style="width: 100%;" columns="2" styleClass="separartor_10" columnClasses="ancho_180, ">
+            <p:panelGrid style="width: 100%;" columns="2" styleClass="separartor-10" columnClasses="ancho-180, ">
 
                 <p:outputLabel for="pselservPaq" value="${msg['es.gossan.gosbilling.cc.abonados.pselserv.paquete']}" />
-                <p:selectOneMenu id="pselservPaq" value="#{selPaqueteServiciosBean.pkSelect.id}" styleClass="width_270_combo_force">
+                <p:selectOneMenu id="pselservPaq" value="#{selPaqueteServiciosBean.pkSelect.id}" styleClass="width-270-combo-force">
                     <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" />
                     <f:selectItems value="#{selPaqueteServiciosBean.paquetes}" />
                     <p:ajax update="pselservDesc, servOblList, servOpcList" listener="#{selPaqueteServiciosBean.handlePaquete}" />
                 </p:selectOneMenu>
 
                 <p:outputLabel for="pselservDesc" value="${msg['es.gossan.gosbilling.cc.abonados.pselserv.agrupacion']}" />
-                <p:selectOneMenu id="pselservDesc" value="#{selPaqueteServiciosBean.descSelect.id}"  styleClass="width_270_combo_force">
+                <p:selectOneMenu id="pselservDesc" value="#{selPaqueteServiciosBean.descSelect.id}"  styleClass="width-270-combo-force">
                     <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" />
                     <f:selectItems value="#{selPaqueteServiciosBean.descuentos}" />
                 </p:selectOneMenu>
@@ -48,10 +48,10 @@
             </p:panelGrid>
             
             <h:panelGroup id="servOblList">
-                <h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.pselserv.servicio']}" styleClass="resaltar separartor_10" style="display:block;"/>
-                <h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.pselserv.servObligatorios']}" styleClass="separartor_10 separador_izq_10" style="display:block;" 
+                <h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.pselserv.servicio']}" styleClass="resaltar separartor-10" style="display:block;"/>
+                <h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.pselserv.servObligatorios']}" styleClass="separartor-10 separador-izq-10" style="display:block;" 
                                 rendered="#{not empty selPaqueteServiciosBean.serviciosObligatorios}"/>
-                <h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.pselserv.servObl.empty']}" styleClass="separartor_10 separador_izq_10" style="display:block;"  
+                <h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.pselserv.servObl.empty']}" styleClass="separartor-10 separador-izq-10" style="display:block;"  
                             rendered="#{empty selPaqueteServiciosBean.serviciosObligatorios}"/>
                 
                 
@@ -86,16 +86,16 @@
             
             <h:panelGroup id="servOpcList" >
                 
-                <h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.pselserv.servOpcionales']}" styleClass="separartor_10 separador_izq_10 resaltar" style="display:block;"  
+                <h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.pselserv.servOpcionales']}" styleClass="separartor-10 separador-izq-10 resaltar" style="display:block;"  
                             />
-                <h:panelGroup layout="block" styleClass="separartor_10 separador_izq_10" >
+                <h:panelGroup layout="block" styleClass="separartor-10 separador-izq-10" >
                     <p:selectBooleanCheckbox value="#{selPaqueteServiciosBean.mostrarTodosServicios}">
                         <p:ajax update="servOpcList" listener="#{selPaqueteServiciosBean.handlePaquete()}" />
                     </p:selectBooleanCheckbox>
                     <h:outputText value="Mostrar todos los servicios"/>
                 </h:panelGroup>
                             
-                <h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.pselserv.servOpc.empty']}" styleClass="separartor_10 separador_izq_10 " style="display:block;" 
+                <h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.pselserv.servOpc.empty']}" styleClass="separartor-10 separador-izq-10 " style="display:block;" 
                                 rendered="#{empty selPaqueteServiciosBean.serviciosOpcionales}"/>
                 
                 
@@ -115,20 +115,20 @@
                     </p:column>  
               
                     <p:column headerText="${msg['es.gossan.gosbilling.cc.abonados.pselserv.sop.fecDesde']}" width="140"  styleClass="servicio_visible_#{item.visible} servicio_vigente_#{item.vigente}">
-                        <p:calendar  locale="#{localeManager.language}"  value="#{item.fecDesde}" showOn="button" pattern="dd/MM/yyyy" styleClass="ancho_fecha_100" navigator="true"/>  
+                        <p:calendar  locale="#{localeManager.language}"  value="#{item.fecDesde}" showOn="button" pattern="dd/MM/yyyy" styleClass="ancho-fecha-100" navigator="true"/>  
                     </p:column>  
               
                     <p:column headerText="${msg['es.gossan.gosbilling.cc.abonados.pselserv.sop.fecHasta']}"  width="140"  styleClass="servicio_visible_#{item.visible} servicio_vigente_#{item.vigente}">
-                        <p:calendar  locale="#{localeManager.language}"  value="#{item.fecHasta}" showOn="button" pattern="dd/MM/yyyy" styleClass="ancho_fecha_100" navigator="true"/>  
+                        <p:calendar  locale="#{localeManager.language}"  value="#{item.fecHasta}" showOn="button" pattern="dd/MM/yyyy" styleClass="ancho-fecha-100" navigator="true"/>  
                     </p:column>  
                     
                     <p:column headerText="${msg['es.gossan.gosbilling.cc.abonados.pselserv.sop.unidades']}" width="50"  styleClass="servicio_visible_#{item.visible} servicio_vigente_#{item.vigente}"
                         rendered="#{selPaqueteServiciosBean.indicarUnidades}">
-                        <p:inputText value="#{item.numUnidades}" styleClass="ancho_50" />
+                        <p:inputText value="#{item.numUnidades}" styleClass="ancho-50" />
                     </p:column> 
                     
                     <p:column headerText="${msg['es.gossan.gosbilling.cc.abonados.pselserv.sop.precio']}" width="50"  styleClass="servicio_visible_#{item.visible} servicio_vigente_#{item.vigente}">  
-                        <p:inputText value="#{item.impPrecio}"  styleClass="ancho_50" />
+                        <p:inputText value="#{item.impPrecio}"  styleClass="ancho-50" />
                     </p:column>  
                     
                     <p:column headerText="${msg['es.gossan.gosbilling.cc.abonados.pselserv.sop.descuento']}" width="150"  styleClass="servicio_visible_#{item.visible} servicio_vigente_#{item.vigente}"
@@ -138,15 +138,15 @@
                             <f:selectItem itemLabel="${msg['es.gossan.gosbilling.cc.abonados.servicio.tipo.descuento.1']}" itemValue="1"></f:selectItem>
                             <f:selectItem itemLabel="${msg['es.gossan.gosbilling.cc.abonados.servicio.tipo.descuento.2']}" itemValue="2"></f:selectItem>
                         </p:selectOneMenu>
-                       <p:inputText value="#{item.numDescuento}"  styleClass="ancho_50" />
+                       <p:inputText value="#{item.numDescuento}"  styleClass="ancho-50" />
                     </p:column>  
                     
                     <p:column headerText="${msg['es.gossan.gosbilling.cc.abonados.pselserv.sop.ciclos']}" width="50"  styleClass="servicio_visible_#{item.visible} servicio_vigente_#{item.vigente}">
-                        <p:inputText value="#{item.numCiclosFact}" styleClass="ancho_50"  />
+                        <p:inputText value="#{item.numCiclosFact}" styleClass="ancho-50"  />
                     </p:column>  
                     
                     <p:column headerText="${msg['es.gossan.gosbilling.cc.abonados.pselserv.sop.nCiclos']}" width="50"  styleClass="servicio_visible_#{item.visible} servicio_vigente_#{item.vigente}"> 
-                        <p:inputText value="#{item.numCiclosAplicar}"  styleClass="ancho_50" rendered="#{not empty item.servicio.indFacturacion and item.servicio.indFacturacion eq 0}" /> 
+                        <p:inputText value="#{item.numCiclosAplicar}"  styleClass="ancho-50" rendered="#{not empty item.servicio.indFacturacion and item.servicio.indFacturacion eq 0}" /> 
                     </p:column>  
                     
                     <p:column headerText="${msg['es.gossan.gosbilling.cc.abonados.pselserv.sop.facturable']}" width="50"  styleClass="servicio_visible_#{item.visible} servicio_vigente_#{item.vigente}">  
@@ -158,7 +158,7 @@
             <p:messages id="messagesAbSOp" showDetail="true" globalOnly="true" severity="info, warn, error" closable="true">
             	<p:autoUpdate />
             </p:messages>
-            <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" action="#{selPaqueteServiciosBean.guardar}" styleClass="separartor_10 separartor_bajo_10"
+            <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" action="#{selPaqueteServiciosBean.guardar}" styleClass="separartor-10 separartor-bajo-10"
                                 icon="ui-icon-check" update=":growl, :formCU:tabAbonado:bloqueDeFacturacion, :popupSeleccionServicios, :formCU:tabAbonado:bloqueTarificacion" type="submit" process="@form" />
         </h:form>
     </p:dialog>

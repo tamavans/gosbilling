@@ -13,42 +13,42 @@
 	<!-- Contenido principal -->
 	<ui:define name="wizardBody">
 		<p:panelGrid columns="2"
-		             styleClass="tabla_100"
-		             columnClasses="ancho_180,">
+		             styleClass="tabla-100"
+		             columnClasses="ancho-180,">
 			<h:outputLabel value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso2.field.nombre']}"
-			               styleClass="campo_obligatorio"/>
+			               styleClass="campo-obligatorio"/>
 			<p:inputText value="#{editarDatosPaqueteBean.paquete.name}"
 			             maxlength="100"
-			             styleClass="ancho_250"
+			             styleClass="ancho-250"
 			             tabindex="1"/>
 			<h:outputLabel value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso2.field.fdesde']}"
-			               styleClass="campo_obligatorio"/>
+			               styleClass="campo-obligatorio"/>
 			<p:calendar locale="#{localeManager.language}"
 			            value="#{editarDatosPaqueteBean.paquete.fecDesde}"
 			            showOn="button"
 			            pattern="dd/MM/yyyy"
-			            styleClass="ancho_fecha_100"
+			            styleClass="ancho-fecha-100"
 			            label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso2.field.fdesde']}"
 			            tabindex="2"
 			            navigator="true"/>
 			<h:outputLabel value="${msg['es.gossan.gosbilling.servicios.alta.field.producto']}"
-			               styleClass="campo_obligatorio"/>
+			               styleClass="campo-obligatorio"/>
 			<p:selectOneMenu value="#{editarDatosPaqueteBean.paquete.producto.id}"
-			                 styleClass="width_combo_force"
+			                 styleClass="width-combo-force"
 			                 tabindex="3">
 				<f:selectItems value="#{editarDatosPaqueteBean.productos}"/>
 			</p:selectOneMenu>
 			<h:outputLabel value="#{editarDatosPaqueteBean.fieldNameGRPImpresion}"
 			               rendered="#{not empty editarDatosPaqueteBean.fieldNameGRPImpresion}"/>
 			<p:selectManyMenu value="#{editarDatosPaqueteBean.paquete.impresiones}"
-			                  styleClass="width_combo_force"
+			                  styleClass="width-combo-force"
 			                  scrollHeight="100"
 			                  rendered="#{not empty editarDatosPaqueteBean.fieldNameGRPImpresion}"
 			                  tabindex="4">
 				<f:selectItems value="#{editarDatosPaqueteBean.impresiones}"/>
 			</p:selectManyMenu>
 			<h:outputLabel value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso2.field.telefon']}"
-			               styleClass="campo_obligatorio"/>
+			               styleClass="campo-obligatorio"/>
 			<p:outputPanel>
 				<p:selectBooleanButton value="#{editarDatosPaqueteBean.paquete.boolTelefonia}"
 			                           onLabel="${msg['es.gossan.core.generic.si']}"
@@ -60,7 +60,7 @@
 				<h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso2.field.telefon.info']}"/>
 			</p:outputPanel>
 			<h:outputLabel value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso2.field.tasaAutodeclaracion']}"
-			               styleClass="campo_obligatorio"
+			               styleClass="campo-obligatorio"
 			               rendered="#{editarDatosPaqueteBean.tasaAutodeclaracionVisible}"/>
 			<p:selectBooleanButton value="#{editarDatosPaqueteBean.paquete.boolTasaAutodeclaracion}"
 		                           onLabel="${msg['es.gossan.core.generic.si']}"
@@ -70,7 +70,7 @@
 		                           tabindex="5"
 		                           rendered="#{editarDatosPaqueteBean.tasaAutodeclaracionVisible}"/>
 			<h:outputLabel value="${msg['es.gossan.gosbilling.oferta.comercial.editar.paquete.mostrar']}"
-			               styleClass="campo_obligatorio"/>
+			               styleClass="campo-obligatorio"/>
 			<p:selectBooleanButton value="#{editarDatosPaqueteBean.paquete.bMostrar}"
 			                       onLabel="${msg['es.gossan.core.generic.si']}"
 			                       offLabel="${msg['es.gossan.core.generic.no']}"

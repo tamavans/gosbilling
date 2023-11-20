@@ -91,7 +91,7 @@
                     </p:dialog>   
                     
                     <h:panelGroup layout="block" id="infoPanelCMS">
-                        <p:fieldset legend="ONT Info"  styleClass="separartor_20"
+                        <p:fieldset legend="ONT Info"  styleClass="separartor-20"
                             rendered="#{altaCalixBean.modoEdicion}">
                             <h:panelGrid columns="4" style="width:100%" cellspacing="5">
                                 <h:outputText value="${msg['es.gossan.provision.calix.estado']}" styleClass="resaltar" />
@@ -154,7 +154,7 @@
                         </p:fieldset>
                     </h:panelGroup>
                     
-                    <p:fieldset legend="${msg['es.gossan.provision.calix.datos']}"  styleClass="separartor_20">
+                    <p:fieldset legend="${msg['es.gossan.provision.calix.datos']}"  styleClass="separartor-20">
                         <h:panelGrid columns="2" cellpadding="5">
                             <h:outputText value="${msg['es.gossan.core.generic.button.activar']}" />
                             <p:selectBooleanButton value="#{altaCalixBean.dto.dataServiceActive}" 
@@ -203,9 +203,9 @@
                        <br /> 
                        
                         <h:panelGroup layout="block" id="listadoConfiguracionEspecifica" >
-                            <h:outputText value="${msg['es.gossan.provision.calix.port.config']}" styleClass="resaltar separartor_20"/>
+                            <h:outputText value="${msg['es.gossan.provision.calix.port.config']}" styleClass="resaltar separartor-20"/>
                         
-                            <h:panelGroup layout="block" styleClass="separartor_10" id="tblaConfig">
+                            <h:panelGroup layout="block" styleClass="separartor-10" id="tblaConfig">
                                 <p:dataTable var="item" 
                                     value="#{altaCalixBean.dto.dataServiceDTO.configuracionesEspecificas}"
                                     emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"
@@ -249,7 +249,7 @@
                                 </p:dataTable>
                             </h:panelGroup>
                             
-                            <h:panelGroup layout="block" styleClass="botonera separartor_10"
+                            <h:panelGroup layout="block" styleClass="botonera separartor-10"
                                 rendered="#{ empty altaCalixBean.data}">
                                 <p:commandButton icon="ui-icon-plus"
                                                  value="${msg['es.gossan.core.generic.button.anidir']}"
@@ -257,7 +257,7 @@
                                                  actionListener="#{altaCalixBean.addItem}" />
                             </h:panelGroup>
                             
-                            <h:panelGroup layout="block" rendered="#{ not empty altaCalixBean.data}" styleClass="separartor_10" style="padding-left: 15px;">
+                            <h:panelGroup layout="block" rendered="#{ not empty altaCalixBean.data}" styleClass="separartor-10" style="padding-left: 15px;">
                                 <br />
                                 <h:outputText value="${msg['es.gossan.provision.calix.add.config']}" styleClass="resaltar"/>
                                  
@@ -310,7 +310,7 @@
                             
                         </h:panelGroup>
                     </p:fieldset>
-                    <p:fieldset legend="${msg['es.gossan.provision.calix.tv']}"  styleClass="separartor_20">
+                    <p:fieldset legend="${msg['es.gossan.provision.calix.tv']}"  styleClass="separartor-20">
                         <h:panelGrid columns="2" cellpadding="5">
                             <h:outputText value="${msg['es.gossan.core.generic.button.activar']}" />
                             <p:selectBooleanButton value="#{altaCalixBean.dto.videoService}" 
@@ -319,7 +319,7 @@
                                 onIcon="ui-icon-check" offIcon="ui-icon-close" />
                         </h:panelGrid>
                     </p:fieldset>
-                    <p:fieldset legend="${msg['es.gossan.provision.calix.voip']}" styleClass="separartor_20"
+                    <p:fieldset legend="${msg['es.gossan.provision.calix.voip']}" styleClass="separartor-20"
                         rendered="#{not empty altaCalixBean.codAbonado}">
                         <h:panelGrid columns="2" cellpadding="5">
                             <h:panelGroup layout="block">

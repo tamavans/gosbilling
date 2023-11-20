@@ -11,7 +11,7 @@
 
             <h:form>
                 <p:panelGrid columns="2">
-                    <h:outputText value="${msg['es.gossan.gosbilling.gestion.conceptos.cajas.field.nombre']}"  styleClass="campo_obligatorio" />
+                    <h:outputText value="${msg['es.gossan.gosbilling.gestion.conceptos.cajas.field.nombre']}"  styleClass="campo-obligatorio" />
                     <p:inputText value="#{conceptosCajaBean.dto.name}" label="${msg['es.gossan.gosbilling.gestion.cajas.field.nombre']}" maxlength="100"/>
                     
                     <h:outputText value="${msg['es.gossan.gosbilling.gestion.conceptos.cajas.field.descripcion']}" />
@@ -23,7 +23,7 @@
                     </p:inputText>
                 </p:panelGrid>
 
-                <h:panelGroup layout="block" styleClass="separartor_10 separartor_bajo_10">
+                <h:panelGroup layout="block" styleClass="separartor-10 separartor-bajo-10">
                     <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" actionListener="#{conceptosCajaBean.saveOrUpdate}"
                         action="#{conceptosCajaBean.navigateTo}" icon="ui-icon-check" update=":messages, :growl" />
                 </h:panelGroup>

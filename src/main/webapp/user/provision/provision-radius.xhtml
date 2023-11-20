@@ -17,15 +17,15 @@
 				<h:form> 
 					<h:panelGroup layout="block" style="padding: 5px">
 					
-                        <p:panelGrid columns="2" layout="grid" styleClass="separartor_20" >
+                        <p:panelGrid columns="2" layout="grid" styleClass="separartor-20" >
 							<h:outputText value="${msg['es.gossan.provision.form.radius.user']}" styleClass="resaltar" />
-							<p:inputText value="#{provisionRadius.dto.username}" styleClass="width_input_350" />
+							<p:inputText value="#{provisionRadius.dto.username}" styleClass="width-input-350" />
 							
 							<h:outputText value="${msg['es.gossan.provision.form.radius.pass']}" styleClass="resaltar" />
-							<p:inputText value="#{provisionRadius.dto.passwd}" styleClass="width_input_350" />
+							<p:inputText value="#{provisionRadius.dto.passwd}" styleClass="width-input-350" />
 							
 							<h:outputText value="${msg['es.gossan.provision.form.radius.userGroups']}" styleClass="resaltar" />
-                            <p:selectOneMenu value="#{provisionRadius.dto.groupId}" styleClass="width_input_350">
+                            <p:selectOneMenu value="#{provisionRadius.dto.groupId}" styleClass="width-input-350">
                             	<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" />
                                 <f:selectItems
 									value="#{provisionRadius.selectItemsUserGroups}" 
@@ -35,7 +35,7 @@
                             </p:selectOneMenu>
 							
 							<h:outputText value="${msg['es.gossan.provision.form.radius.service']}" styleClass="resaltar" />
-                            <p:selectOneMenu value="#{provisionRadius.dto.serviceId}" styleClass="width_input_350">
+                            <p:selectOneMenu value="#{provisionRadius.dto.serviceId}" styleClass="width-input-350">
                             	<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" />
                                 <f:selectItems
 									value="#{provisionRadius.selectItemsServices}" 
@@ -45,26 +45,26 @@
                             </p:selectOneMenu>
                             
                             <h:outputText value="${msg['es.gossan.provision.form.radius.firstname']}" styleClass="resaltar" />
-							<p:inputText value="#{provisionRadius.dto.firstname}" styleClass="width_input_350" />
+							<p:inputText value="#{provisionRadius.dto.firstname}" styleClass="width-input-350" />
 							
 							<h:outputText value="${msg['es.gossan.provision.form.radius.lastname']}" styleClass="resaltar" />
-							<p:inputText value="#{provisionRadius.dto.lastname}" styleClass="width_input_350" />
+							<p:inputText value="#{provisionRadius.dto.lastname}" styleClass="width-input-350" />
 							
 							<h:outputText value="${msg['es.gossan.provision.form.radius.phone']}" styleClass="resaltar" />
-							<p:inputText value="#{provisionRadius.dto.phone}" styleClass="width_input_350" />
+							<p:inputText value="#{provisionRadius.dto.phone}" styleClass="width-input-350" />
 							
 							<h:outputText value="${msg['es.gossan.provision.form.radius.city']}" styleClass="resaltar" />
-							<p:inputText value="#{provisionRadius.dto.city}" styleClass="width_input_350" />
+							<p:inputText value="#{provisionRadius.dto.city}" styleClass="width-input-350" />
 							
 							<h:outputText value="${msg['es.gossan.provision.form.radius.zip']}" styleClass="resaltar" />
-							<p:inputText value="#{provisionRadius.dto.zip}" styleClass="width_input_350" />
+							<p:inputText value="#{provisionRadius.dto.zip}" styleClass="width-input-350" />
 							
 							<h:outputText value="${msg['es.gossan.provision.form.radius.address']}" styleClass="resaltar" />
-							<p:inputText value="#{provisionRadius.dto.address}" styleClass="width_input_350" />
+							<p:inputText value="#{provisionRadius.dto.address}" styleClass="width-input-350" />
                         </p:panelGrid>
 					</h:panelGroup>
 					
-					<h:panelGroup layout="block" styleClass="botonera separartor_20">
+					<h:panelGroup layout="block" styleClass="botonera separartor-20">
                         <p:commandButton
                         	action="#{provisionRadius.guardar}"
                         	icon="ui-icon-disk"

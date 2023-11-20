@@ -22,8 +22,8 @@
 				<div style="width: 100%; clear: both;">
 					<h:form id="cuForm">
 						<p:panelGrid columns="2"
-						             columnClasses="column_25, column_75"
-						             styleClass="tabla_100">
+						             columnClasses="column-25, column-75"
+						             styleClass="tabla-100">
 							<h:outputText value="${msg['es.gossan.gosbilling.bi.factura.abono.field.nombre']}"/>
 							<h:outputText value="#{facturaAbonoBean.cliente.txtNombre}"/>
 							<h:outputText value="${msg['es.gossan.gosbilling.bi.factura.abono.field.primerApel']}"/>
@@ -49,7 +49,7 @@
 							            value="#{facturaAbonoBean.dto.fecEmision}"
 							            showOn="button"
 							            pattern="dd/MM/yyyy"
-							            styleClass="ancho_fecha_100"
+							            styleClass="ancho-fecha-100"
 							            rendered="#{facturaAbonoBean.fechaAbono}"
 							            navigator="true"/>
 							<h:outputText value="${msg['es.gossan.gosbilling.bi.factura.abono.field.imprimir']}"/>
@@ -61,7 +61,7 @@
 						<p:dataTable id="dataItems"
 						             var="item"
 						             value="#{facturaAbonoBean.dto.conceptos}"
-						             styleClass="separartor_10"
+						             styleClass="separartor-10"
 						             emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"
 						             reflow="true">
 							<p:column headerText="${msg['es.gossan.gosbilling.bi.factura.abono.list.concepto.concepto']}">
@@ -74,13 +74,13 @@
 								              rendered="#{not ( not empty item.tipConcepto and item.tipConcepto eq 3 and ( empty  item.optTrafico or item.optTrafico ne 1)  )}"/>
 							</p:column>
 							<p:column headerText="${msg['es.gossan.gosbilling.bi.factura.abono.list.concepto.precio']}"
-							          styleClass="texto_numerico ancho_150">
+							          styleClass="texto-derecha ancho-150">
 								<h:outputText value="#{item.impFacturable}">
 									<f:converter converterId="es.gossan.converter.cinco.decimales"/>
 								</h:outputText>
 							</p:column>
 							<p:column headerText="${msg['es.gossan.gosbilling.bi.factura.abono.list.concepto.abono']}"
-							          styleClass="ancho_150">
+							          styleClass="ancho-150">
 								<h:panelGroup layout="block"
 								              rendered="#{item.tipConcepto == 3}">
 									<p:commandButton icon="ui-icon-carat-1-e"
@@ -93,7 +93,7 @@
 										             value="#{item}"/>
 									</p:commandButton>
 									<p:inputText value="#{item.abono}"
-									             styleClass="texto_numerico ancho_65"
+									             styleClass="texto-derecha ancho-65"
 									             label="#{item.desConcepto}"
 									             onkeyup="cambiarPuntosPorComa(this);">
 										<f:converter converterId="es.gossan.converter.cinco.decimales"/>
@@ -113,30 +113,30 @@
 							<p:commandButton value="${msg['es.gossan.core.generic.button.continuar']}"
 							                 action="#{facturaAbonoBean.volver}"/>
 						</p:confirmDialog>
-						<div class="float_left separartor_10">
+						<div class="float-left separartor-10">
 							<p:panelGrid columns="2">
 								<h:outputText value="${msg['es.gossan.gosbilling.bi.factura.abono.field.total']}"
-								              styleClass="ancho_100"
+								              styleClass="ancho-100"
 								              style="display:block;"/>
 								<h:outputText value="#{facturaAbonoBean.dto.totFactura}"
-								              styleClass="ancho_100 texto_numerico"
+								              styleClass="ancho-100 texto-derecha"
 								              style="display:block;">
 									<f:converter converterId="es.gossan.converter.dos.decimales"/>
 								</h:outputText>
 							</p:panelGrid>
 						</div>
-						<div class="float_left separartor_10"
+						<div class="float-left separartor-10"
 						     style="clear:both;">
 							<h:panelGrid columns="3"
-							             styleClass="noBorder">
+							             styleClass="no-border">
 								<p:commandButton value="#{msg['es.gossan.core.generic.button.back']}"
 								                 action="#{facturaAbonoBean.volver}"
-								                 styleClass="separartor_bajo_10"
+								                 styleClass="separartor-bajo-10"
 								                 icon="ui-icon-arrow-1-w"
 								                 immediate="true"/>
 								<p:commandButton value="#{msg['es.gossan.core.generic.button.send']}"
 								                 action="#{facturaAbonoBean.enviar}"
-								                 styleClass="separartor_bajo_10"
+								                 styleClass="separartor-bajo-10"
 								                 icon="ui-icon-check"
 								                 update=":growl,@form"
 								                 process="@form"/>

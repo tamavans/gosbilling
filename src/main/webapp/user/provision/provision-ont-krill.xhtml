@@ -19,8 +19,8 @@
                     <h:panelGroup id="cpeFields" layout="block" style="padding: 5px">
                         
                         <h3>${msg['es.gossan.provision.krill.ont.address.install']}</h3>
-                        <p:panelGrid columns="2" layout="grid" styleClass="separartor_20" >
-                            <p:panelGrid columns="2" layout="grid" styleClass="noBorder" style="padding: 0px 5px 0px 5px">
+                        <p:panelGrid columns="2" layout="grid" styleClass="separartor-20" >
+                            <p:panelGrid columns="2" layout="grid" styleClass="no-border" style="padding: 0px 5px 0px 5px">
                                 <h:outputText value="${msg['es.gossan.provision.krill.ont.address.country']}" />
                                 <p:inputText value="#{provisionOntKrill.dto.cpe.country}"/>
                                 
@@ -50,7 +50,7 @@
                             </p:selectOneMenu>
                         </p:panelGrid>
                         
-                        <p:panelGrid columns="2" layout="grid" id="formPrincipal" styleClass="separartor_20" >
+                        <p:panelGrid columns="2" layout="grid" id="formPrincipal" styleClass="separartor-20" >
                             <h:outputText value="${msg['es.gossan.provision.krill.ont.tech']}"  styleClass="resaltar" />
                             <h:outputText id="techModel" value="#{provisionOntKrill.dto.cpe.tech}"  styleClass="resaltar" />
                         
@@ -147,13 +147,13 @@
                             
                             <h:outputText value="${msg['es.gossan.provision.krill.ont.expired.date']}"/>
                             <p:calendar locale="#{localeManager.language}" value="#{provisionOntKrill.dto.cpe.expiration_date}" 
-                                showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100"
+                                showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100"
                                 label="${msg['es.gossan.provision.krill.ont.expired.date']}" navigator="true"/>
                     
                          </p:panelGrid>
                      </h:panelGroup>
                      
-                     <h:panelGroup id="routerconfig" layout="block" styleClass="separartor_20" >
+                     <h:panelGroup id="routerconfig" layout="block" styleClass="separartor-20" >
                          <h:panelGroup 
                                 layout="block" 
                                 rendered="#{not empty provisionOntKrill.modelSelected and provisionOntKrill.modelSelected.is_router}">
@@ -180,7 +180,7 @@
                          </h:panelGroup>
                      </h:panelGroup>
                      
-                     <h:panelGroup layout="block" id="lineas" styleClass="separartor_20">
+                     <h:panelGroup layout="block" id="lineas" styleClass="separartor-20">
                      
                         <p:accordionPanel multiple="true" var="pots" value="#{provisionOntKrill.lineas}" rendered="#{not empty provisionOntKrill.lineas}">
                                 <p:tab title="#{msg['es.gossan.provision.krill.ont.linea']} #{pots.dto.order}">
@@ -249,7 +249,7 @@
                          </p:accordionPanel>
                      </h:panelGroup>
                      
-                     <h:panelGroup layout="block" styleClass="botonera separartor_20">
+                     <h:panelGroup layout="block" styleClass="botonera separartor-20">
                      
                         <p:commandButton action="#{provisionOntKrill.guardar}"  icon="ui-icon-disk"
                             update=":growl, :messages" 

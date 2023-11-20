@@ -74,10 +74,10 @@
 						<p:panelGrid style="width: 100%;"
 						             columns="2"
 						             id="pabdatagrid"
-						             columnClasses="ancho_150,">
+						             columnClasses="ancho-150,">
 							<h:outputText for="txtTerminal"
 							              value="${msg['es.gossan.gosbilling.cc.abonado.edit.abono.field.identificador']}"
-							              styleClass="campo_obligatorio"/>
+							              styleClass="campo-obligatorio"/>
 							<h:panelGroup id="idTerminalDiv"
 							              layout="block"
 							              rendered="#{not editarAbonado.readOnly}">
@@ -86,7 +86,7 @@
 									<p:inputText id="txtTerminal"
 									             required="false"
 									             value="#{editarAbonado.dto.txtTerminal}"
-									             styleClass="width_input_350"
+									             styleClass="width-input-350"
 									             label="${msg['es.gossan.gosbilling.cc.abonado.edit.abono.field.identificador']}"
 									             disabled="#{editarAbonado.disableTxtTerminal}"
 									             maxlength="100">
@@ -115,7 +115,7 @@
 										<span class=" ui-icon ui-icon-circle-close"
 										      title="${msg['es.gossan.gosbilling.business.abonado.terminal']}"> </span>
 									</h:panelGroup>
-									<span class="alertTxt"
+									<span class="alert-txt"
 									      style="display:block; padding-top: 5px;"> ${msg['es.gossan.gosbilling.business.abonado.terminal']} </span>
 								</h:panelGroup>
 								<h:panelGroup rendered="#{not empty editarAbonado.terminalValido and editarAbonado.terminalValido}">
@@ -131,7 +131,7 @@
 							               value="${msg['es.gossan.gosbilling.cc.abonado.edit.abono.field.alias']}"/>
 							<p:inputText id="txtAlias"
 							             value="#{editarAbonado.dto.txtAlias}"
-							             styleClass="width_input_350"
+							             styleClass="width-input-350"
 							             maxlength="100"
 							             rendered="#{not editarAbonado.readOnly}"/>
 							<h:outputText value="#{editarAbonado.dto.txtAlias}"
@@ -141,7 +141,7 @@
 							               rendered="#{not empty editarAbonado.facturas}"/>
 							<p:selectOneMenu id="cfacturas"
 							                 value="#{editarAbonado.dto.indCtafacturable}"
-							                 styleClass="width_combo_force"
+							                 styleClass="width-combo-force"
 							                 disabled="#{editarAbonado.readOnly}"
 							                 rendered="#{not empty editarAbonado.facturas}">
 								<f:selectItem itemLabel="${msg['es.gossan.gosbilling.cc.abonado.edit.abono.field.factura.generica']}"
@@ -153,7 +153,7 @@
 							               rendered="#{not empty editarAbonado.tecnologias}"/>
 							<p:selectOneMenu id="ctecnologias"
 							                 value="#{editarAbonado.dto.tecnologia.id}"
-							                 styleClass="width_combo_force"
+							                 styleClass="width-combo-force"
 							                 disabled="#{editarAbonado.readOnly}"
 							                 rendered="#{not empty editarAbonado.tecnologias}">
 								<p:ajax listener="#{editarAbonado.handleTecnologia()}"
@@ -168,7 +168,7 @@
 							<h:panelGroup rendered="#{not empty editarAbonado.provision}">
 								<p:selectOneMenu id="cProvision"
 								                 value="#{editarAbonado.dto.codProvision}"
-								                 styleClass="width_combo_force"
+								                 styleClass="width-combo-force"
 								                 disabled="#{editarAbonado.readOnly}">
 									<p:ajax event="itemSelect"
 									        listener="#{editarAbonado.provisionItemSelected()}"
@@ -194,10 +194,10 @@
 							<p:outputLabel for="cComerciales"
 							               value="${msg['es.gossan.gosbilling.mk.comercial.field.name']}"
 							               rendered="#{not empty editarAbonado.comerciales and editarAbonado.comercialObligatorio}"
-							               styleClass="campo_obligatorio"/>
+							               styleClass="campo-obligatorio"/>
 							<p:selectOneMenu id="cComerciales"
 							                 value="#{editarAbonado.dto.codComercial}"
-							                 styleClass="width_combo_force"
+							                 styleClass="width-combo-force"
 							                 disabled="#{editarAbonado.readOnly}"
 							                 rendered="#{not empty editarAbonado.comerciales}">
 								<f:selectItem itemLabel=""
@@ -209,7 +209,7 @@
 							               rendered="#{not empty editarAbonado.listFather}"/>
 							<p:selectOneMenu id="cListFathers"
 							                 value="#{editarAbonado.dto.codAbonadoPadre}"
-							                 styleClass="width_combo_force"
+							                 styleClass="width-combo-force"
 							                 disabled="#{editarAbonado.readOnly}"
 							                 rendered="#{not empty editarAbonado.listFather}">
 								<f:selectItem itemLabel=""
@@ -221,7 +221,7 @@
 							</p:selectOneMenu>
 						</p:panelGrid>
 						<h:panelGroup id="idListAtribDatosAbonado"
-						              styleClass="mostrarArticulos"
+						              styleClass="mostrar-articulos"
 						              layout="block">
 							<goscli:verAtributos atributos="#{editarAbonado.zona0}"
 							                     controller="#{editarAbonado}"
@@ -234,7 +234,7 @@
 					       title="${msg['es.gossan.gosbilling.cc.abonado.edit.pestana.instalacion']}">
 						<p:panelGrid style="width: 100%;"
 						             columns="2"
-						             styleClass="separartor_10"
+						             styleClass="separartor-10"
 						             id="paneldeInstalcion">
 							<h:outputText for="fchInstalacion"
 							              value="${msg['es.gossan.gosbilling.cc.abonado.edit.instal.field.fechaInstalacion']}"/>
@@ -251,13 +251,13 @@
 							</h:outputText>
 							<h:outputText value="${msg['es.gossan.gosbilling.cc.abonado.edit.instal.field.direccion']}"/>
 							<h:panelGroup id="registroDeInstalacion">
-								<div class="float_left">
+								<div class="float-left">
 									<pre>
 										<h:outputText value="#{editarAbonado.dto.direccion}"
 										              converter="es.gossan.converter.DireccionCC"/>
 									</pre>
 								</div>
-								<div class="float_left separartor_10  separador_izq_10">
+								<div class="float-left separartor-10  separador-izq-10">
 									<p:commandButton actionListener="#{editarAbonado.editarDireccion}"
 									                 icon="ui-icon-pencil"
 									                 rendered="#{not editarAbonado.readOnly}"
@@ -318,7 +318,7 @@
 							</h:panelGroup>
 						</p:panelGrid>
 						<h:panelGroup id="idListAtribDireccion"
-						              styleClass="mostrarArticulos"
+						              styleClass="mostrar-articulos"
 						              layout="block">
 							<goscli:verAtributos atributos="#{editarAbonado.zona1}"
 							                     controller="#{editarAbonado}"
@@ -331,7 +331,7 @@
 					       title="${msg['es.gossan.gosbilling.cc.abonado.edit.pestana.facturas']}">
 						<h:panelGroup id="bloqueDeFacturacion">
 							<h:panelGroup layout="block"
-							              styleClass="separartor_bajo_10">
+							              styleClass="separartor-bajo-10">
 								<h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.pselserv.paquete.contratado']}"
 								              styleClass="resaltar"/>
 								<br/>
@@ -339,8 +339,8 @@
 								              rendered="#{empty editarAbonado.dto.paquete.id}"/>
 							</h:panelGroup>
 							<p:panelGrid columns="2"
-							             styleClass="tabla_100"
-							             columnClasses="column_25, column_75"
+							             styleClass="tabla-100"
+							             columnClasses="column-25, column-75"
 							             rendered="#{not empty editarAbonado.dto.paquete.id}">
 								<h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.pselserv.paquete']}"/>
 								<h:outputText value="#{editarAbonado.dto.paquete.name}"/>
@@ -349,14 +349,14 @@
 							</p:panelGrid>
 							<h:panelGroup id="panelDatatableAbonado">
 								<h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.facturacion.servicios.actuales']}"
-								              styleClass="separartor_10 separador_izq_10"
+								              styleClass="separartor-10 separador-izq-10"
 								              style="display:block;"
 								              rendered="#{not empty editarAbonado.serviciosPaquetes}"/>
 								<p:dataTable id="datatableAbonado"
 								             var="item"
 								             value="#{editarAbonado.serviciosPaquetes}"
 								             rendered="#{not empty editarAbonado.serviciosPaquetes}"
-								             styleClass="separartor_10"
+								             styleClass="separartor-10"
 								             selection="#{editarAbonado.selected}"
 								             selectionMode="single"
 								             rowKey="#{item.dtoID}"
@@ -426,7 +426,7 @@
 									            process=":formCU:tabAbonado:pfacturacion"/>
 								</p:contextMenu>
 							</h:panelGroup>
-							<div class="separartor_10">
+							<div class="separartor-10">
 								<!--  botonera -->
 								<p:commandButton actionListener="#{editarAbonado.editarServiciosSeleccionados}"
 								                 icon="ui-icon-pencil"
@@ -444,13 +444,13 @@
 							</div>
 							<h:panelGroup id="panelFactPenAbonado"
 							              layout="block"
-							              styleClass="separartor_bajo_10 separartor_20">
+							              styleClass="separartor-bajo-10 separartor-20">
 								<h:outputText value="${msg['es.gossan.gosbilling.mk.comercial.manager.penalizaciones.field.gestionar.penalizacion']}"
 								              styleClass="resaltar"
 								              rendered="#{not editarAbonado.readOnly}"/>
 								<p:panelGrid style="width: 100%;"
 								             columns="2"
-								             styleClass="separartor_10"
+								             styleClass="separartor-10"
 								             rendered="#{    not editarAbonado.onlyReadPenalizacion
                                                                                                                      and not editarAbonado.readOnly}">
 									<h:outputText value="${msg['es.gossan.gosbilling.mk.comercial.manager.penalizaciones.field.fecha.penalizacion']}: "/>
@@ -475,7 +475,7 @@
 								</p:panelGrid>
 								<p:panelGrid style="width: 100%;"
 								             columns="2"
-								             styleClass="separartor_10"
+								             styleClass="separartor-10"
 								             rendered="#{editarAbonado.onlyReadPenalizacion}">
 									<h:outputText value="${msg['es.gossan.gosbilling.mk.comercial.manager.penalizaciones.field.fecha.penalizacion']}: "
 									              styleClass="resaltar"/>
@@ -499,7 +499,7 @@
 							</h:panelGroup>
 						</h:panelGroup>
 						<h:panelGroup id="idListAtribFacturacion"
-						              styleClass="mostrarArticulos"
+						              styleClass="mostrar-articulos"
 						              layout="block">
 							<goscli:verAtributos atributos="#{editarAbonado.zona2}"
 							                     controller="#{editarAbonado}"
@@ -515,13 +515,13 @@
 						<p:panelGrid id="bloqueTarificacion"
 						             style="width: 100%;"
 						             columns="2"
-						             styleClass="separartor_10"
-						             columnClasses="ancho_150,">
+						             styleClass="separartor-10"
+						             columnClasses="ancho-150,">
 							<p:outputLabel for="planTarif"
 							               value="${msg['es.gossan.gosbilling.cc.abonado.edit.tarif.field.planTarif']}"/>
 							<p:selectOneMenu id="planTarif"
 							                 value="#{editarAbonado.dto.planTarifario.codPlantarif}"
-							                 styleClass="width_combo_force"
+							                 styleClass="width-combo-force"
 							                 rendered="#{  not editarAbonado.readOnly}">
 								<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"
 								              itemValue=""/>
@@ -536,7 +536,7 @@
 							<p:selectManyCheckbox id="descTarif"
 							                      value="#{editarAbonado.descuentosSelect}"
 							                      layout="pageDirection"
-							                      styleClass="noBorder"
+							                      styleClass="no-border"
 							                      disabled="#{ editarAbonado.readOnly}">
 								<f:selectItems value="#{editarAbonado.descuentos}"
 								               var="ele"
@@ -556,15 +556,15 @@
 						<!--  id: formCU:tabAbonado:consumoMinAb -->
 						<h:panelGroup id="consumoMinAb"
 						              layout="block"
-						              styleClass="separartor_20">
+						              styleClass="separartor-20">
 							<h:outputText value="${msg['es.gossan.gosbilling.abonado.consumo.minimo.titulo']}"
 							              styleClass="resaltar"/>
 							<br/>
 							<h:outputText value="${msg['es.gossan.gosbilling.abonado.consumo.minimo.sin.cm']}"
 							              rendered="#{empty editarAbonado.cmAbonadoBean.vigente}"/>
 							<p:panelGrid columns="2"
-							             styleClass="tabla_100 "
-							             columnClasses="column_25, column_75"
+							             styleClass="tabla-100 "
+							             columnClasses="column-25, column-75"
 							             rendered="#{not empty editarAbonado.cmAbonadoBean.vigente}">
 								<h:outputText value="${msg['es.gossan.gosbilling.abonado.consumo.minimo.campos.importe.vigente']}: "/>
 								<h:outputText value="#{editarAbonado.cmAbonadoBean.vigente.impMinimo}"
@@ -584,7 +584,7 @@
 								</h:panelGroup>
 							</p:panelGrid>
 							<h:panelGroup layout="block"
-							              styleClass="separartor_10">
+							              styleClass="separartor-10">
 								<p:splitButton value="${msg['es.gossan.core.generic.button.anidir']}"
 								               actionListener="#{editarAbonado.cmAbonadoBean.abrirCrear}"
 								               icon="ui-icon-plus"
@@ -598,7 +598,7 @@
 							</h:panelGroup>
 						</h:panelGroup>
 						<h:panelGroup id="idListAtribTarificacion"
-						              styleClass="mostrarArticulos"
+						              styleClass="mostrar-articulos"
 						              layout="block">
 							<goscli:verAtributos atributos="#{editarAbonado.zona3}"
 							                     controller="#{editarAbonado}"
@@ -613,7 +613,7 @@
 						             var="item"
 						             value="#{editarAbonado.dto.articulos}"
 						             emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"
-						             rowStyleClass="#{ ( not empty item.fecDesinst and not editarAbonado.showAll)  ? 'hideStyle' : null}">
+						             rowStyleClass="#{ ( not empty item.fecDesinst and not editarAbonado.showAll)  ? 'hide-style' : null}">
 							<p:column headerText="#{msg['es.gossan.gosbilling.cc.abonados.articulo.field.descripcion']}">
 								<h:outputText value="#{item.articulo}"
 								              converter="es.gossan.gosbilling.converter.articulo.nombre"/>
@@ -647,13 +647,13 @@
 						</p:dataTable>
 						<p:commandButton value="${msg['es.gossan.gosbilling.manager.command.modify']}"
 						                 icon="ui-icon-pencil"
-						                 styleClass="separartor_10"
+						                 styleClass="separartor-10"
 						                 actionListener="#{managerArticuloAbonado.mostrar}"
 						                 update=":growl, :aboandoArticuloPopup"
 						                 process="@this"
 						                 rendered="#{not editarAbonado.readOnly}"/>
 						<p:selectBooleanButton value="#{editarAbonado.showAll}"
-						                       styleClass="separartor_10"
+						                       styleClass="separartor-10"
 						                       onLabel="${msg['es.gossan.gosbilling.cc.abonado.edit.articulos.show.install']}"
 						                       offLabel="${msg['es.gossan.gosbilling.cc.abonado.edit.articulos.show.all']}"
 						                       onIcon="ui-icon-minus"
@@ -661,7 +661,7 @@
 							<p:ajax update=":formCU:tabAbonado:articulosAbonados"/>
 						</p:selectBooleanButton>
 						<h:panelGroup id="idListAtribArticulos"
-						              styleClass="mostrarArticulos"
+						              styleClass="mostrar-articulos"
 						              layout="block">
 							<goscli:verAtributos atributos="#{editarAbonado.zona4}"
 							                     controller="#{editarAbonado}"
@@ -682,7 +682,7 @@
 							                 actionListener="#{editarAbonado.abrirAtributos}"
 							                 rendered="#{not editarAbonado.readOnly}"
 							                 icon="ui-icon-plus"
-							                 styleClass="separartor_10"
+							                 styleClass="separartor-10"
 							                 update=":growl, :edcAbonadosAtrib"
 							                 process=":formCU:tabAbonado:patributos"/>
 						</h:panelGroup>
@@ -693,18 +693,18 @@
 					<gosabo:historico-atributo-abonado bean="#{editarAbonado}"/>
 				</h:panelGroup>
 				<h:panelGroup id="botonera"
-				              styleClass="separartor_10"
+				              styleClass="separartor-10"
 				              layout="block">
 					<div style="float:left;">
 						<p:commandButton value="${msg['es.gossan.core.generic.button.cancel']}"
-						                 styleClass="separartor_10"
+						                 styleClass="separartor-10"
 						                 process="@this"
 						                 action="#{editarAbonado.volver}"
 						                 immediate="true"
 						                 icon="ui-icon-close"/>
 						<p:commandButton value="#{msg['es.gossan.core.generic.button.save']}"
 						                 action="#{editarAbonado.guardar}"
-						                 styleClass="separartor_10 separartor_bajo_10"
+						                 styleClass="separartor-10 separartor-bajo-10"
 						                 icon="ui-icon-check"
 						                 update=":growl, :formCU, :abControlHistorico, :abControlInstalacion, :abControlInstalacionSINpaquetePlan"
 						                 type="submit"
@@ -804,7 +804,7 @@
 						<p:commandButton value="${msg['es.gossan.gosbilling.manager.command.anadir']}"
 						                 actionListener="#{editarAbonado.asignarAtributos}"
 						                 icon="ui-icon-plus"
-						                 styleClass="separartor_10"
+						                 styleClass="separartor-10"
 						                 update=":edcAbonadosAtrib, :formCU:tabAbonado:idListAtrib, :formCU:tabAbonado:idListAtribDatosAbonado,:formCU:tabAbonado:idListAtribDireccion,:formCU:tabAbonado:idListAtribFacturacion,:formCU:tabAbonado:idListAtribTarificacion,:formCU:tabAbonado:idListAtribArticulos"/>
 					</h:form>
 				</p:dialog>
@@ -856,11 +856,11 @@
 						<h:form>
 							<h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.edit.panel.reload']}"/>
 							<h:panelGroup id="widgetbotonera"
-							              styleClass="separartor_10"
+							              styleClass="separartor-10"
 							              layout="block">
 								<div style="float:left;">
 									<p:commandButton value="#{msg['es.gossan.core.generic.reload']}"
-									                 styleClass="separartor_10"
+									                 styleClass="separartor-10"
 									                 icon="ui-icon-close"
 									                 onclick="document.location.href=document.location.href;"/>
 								</div>

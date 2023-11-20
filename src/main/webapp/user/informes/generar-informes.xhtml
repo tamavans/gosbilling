@@ -17,15 +17,15 @@
 			           rendered="#{generarInformesRE.load}">
 				<h:form id="mainForm">
 					<h:panelGroup layout="block"
-					              styleClass="separartor_10">
+					              styleClass="separartor-10">
 						<p:panelGrid columns="2"
 						             style="width: 100%;"
-						             columnClasses="ancho_200,  ">
+						             columnClasses="ancho-200,  ">
 							<h:outputLabel value="#{msg['es.gossan.gosbilling.generar.informes.field.tipo']}"/>
 							<h:panelGrid columns="2"
-							             styleClass="noBorder">
+							             styleClass="no-border">
 								<p:selectOneMenu value="#{generarInformesRE.filtro.tipo.id}"
-								                 styleClass="width_270_combo_force">
+								                 styleClass="width-270-combo-force">
 									<p:ajax update=":viewGenInfo:mainForm:list"
 									        listener="#{generarInformesRE.handleInformes}"/>
 									<f:selectItem itemLabel="${msg['es.gossan.core.generic.messages.select.todos']}"/>
@@ -47,7 +47,7 @@
 					</h:panelGroup>
 					<h:panelGroup layout="block"
 					              id="list"
-					              styleClass="separartor_10">
+					              styleClass="separartor-10">
 						<h:outputText value="${msg['es.gossan.gosbilling.generar.informes.field.list.title']}"/>
 						<p:dataTable var="item"
 						             value="#{generarInformesRE.list}"
@@ -84,7 +84,7 @@
 					          closable="true">
 						<h:form id="formPDialog">
 							<h:panelGroup layout="block"
-							              styleClass="separartor_10 separartor_bajo_10">
+							              styleClass="separartor-10 separartor-bajo-10">
 								<h:outputText value="#{msg['es.gossan.gosbilling.generar.informes.field.list.field.informe']}: #{generarInformesRE.dto.fichero}"/>
 							</h:panelGroup>
 							<p:messages id="messagesParamDialog"
@@ -120,13 +120,13 @@
 											            showOn="button"
 											            pattern="dd/MM/yyyy"
 											            label="#{ele.label}"
-											            styleClass="ancho_fecha_100"
+											            styleClass="ancho-fecha-100"
 											            navigator="true"/>
 										</h:panelGroup>
 										<h:panelGroup layout="block"
 										              rendered="#{ele.mode == 4}">
 											<p:selectOneMenu value="#{ele.value}"
-											                 styleClass="width_270_combo_force"
+											                 styleClass="width-270-combo-force"
 											                 label="#{ele.label}">
 												<f:selectItem itemValue="1"
 												              itemLabel="${msg['es.gossan.core.generic.si']}"/>
@@ -137,7 +137,7 @@
 										<h:panelGroup layout="block"
 										              rendered="#{ele.mode == 5}">
 											<p:selectOneMenu value="#{ele.value}"
-											                 styleClass="width_270_combo_force"
+											                 styleClass="width-270-combo-force"
 											                 label="#{ele.label}">
 												<f:selectItems value="#{ele.list}"/>
 											</p:selectOneMenu>
@@ -145,7 +145,7 @@
 									</c:forEach>
 									<h:outputText value="${msg['es.gossan.gosbilling.generar.informes.param.field.formato']}"/>
 									<p:selectOneMenu value="#{generarInformesRE.formatoSeleccionado}"
-									                 styleClass="width_270_combo_force">
+									                 styleClass="width-270-combo-force">
 										<f:selectItems value="#{generarInformesRE.formatoInforme}"/>
 									</p:selectOneMenu>
 									<h:outputText value="${msg['es.gossan.gosbilling.generar.informes.param.field.email']}"/>
@@ -154,7 +154,7 @@
 								</p:panelGrid>
 							</h:panelGroup>
 							<h:panelGroup layout="block"
-							              styleClass="separartor_10 separartor_bajo_10">
+							              styleClass="separartor-10 separartor-bajo-10">
 								<h:panelGrid columns="2">
 									<p:commandButton icon="ui-icon-arrowstop-1-s"
 									                 update="messagesParamDialog, :growl"

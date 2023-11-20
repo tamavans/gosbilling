@@ -68,13 +68,13 @@
                        </p:panelGrid>
                        
                 </h:panelGroup>
-                <h:panelGroup id="botonera" styleClass="separartor_10" layout="block">
+                <h:panelGroup id="botonera" styleClass="separartor-10" layout="block">
                     <div style="float:left;">
-                        <p:commandButton value="#{msg['es.gossan.core.generic.button.cancel']}" styleClass="separartor_10"
+                        <p:commandButton value="#{msg['es.gossan.core.generic.button.cancel']}" styleClass="separartor-10"
                                          action="#{masMovilDetallePortabilidadBean.volver()}" 
                                          icon="ui-icon-close"   rendered="#{not empty masMovilDetallePortabilidadBean.codCliente}"/>
                                          
-                        <p:commandButton value="#{msg['es.gossan.core.generic.button.cancel']}" styleClass="separartor_10"
+                        <p:commandButton value="#{msg['es.gossan.core.generic.button.cancel']}" styleClass="separartor-10"
                                          onclick="history.back();" 
                                          icon="ui-icon-close"   rendered="#{empty masMovilDetallePortabilidadBean.codCliente}"/>
                                                     

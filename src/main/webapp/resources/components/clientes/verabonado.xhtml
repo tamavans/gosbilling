@@ -68,7 +68,7 @@
 		</composite:interface>
 		<composite:implementation>
 			<h:panelGroup layout="block"
-			              class="float_left"
+			              class="float-left"
 			              rendered="#{ ( 
 			                                ( sec:areAllGranted('CONSULTA_ABONADO') and sec:areAnyGranted('EDITAR_ABONADO,EDITAR_ABONADO_SIN_INSTALAR') and empty cc.attrs.bean.fecBaja ) 
 			                             or ( not empty cc.attrs.bean.fecBaja and sec:areAllGranted('EDITAR_BAJA_ABONADO') ) 
@@ -88,7 +88,7 @@
 				</p:link>
 			</h:panelGroup>
 			<h:panelGroup layout="block"
-			              class="float_left"
+			              class="float-left"
 			              rendered="#{ not ( ( 
 			                                      ( sec:areAllGranted('CONSULTA_ABONADO') and sec:areAnyGranted('EDITAR_ABONADO,EDITAR_ABONADO_SIN_INSTALAR') and empty cc.attrs.bean.fecBaja ) 
 			                                   or ( not empty cc.attrs.bean.fecBaja and sec:areAllGranted('EDITAR_BAJA_ABONADO') ) 
@@ -97,7 +97,7 @@
 			                               ) }">
 				<p:graphicImage value="/img/abonado.png"/>
 			</h:panelGroup>
-			<div class="float_left separador_izq_10">
+			<div class="float-left separador-izq-10">
 				<h:panelGrid style="max-width: 590px">
 					<p:row>
 						<p:column colspan="2">
@@ -195,40 +195,40 @@
 					<p:row rendered="#{empty cc.attrs.bean.fecInstalacion}">
 						<p:column colspan="2">
 							<h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.sin.instalacion']}"
-							              styleClass="alertTxt"/>
+							              styleClass="alert-txt"/>
 						</p:column>
 					</p:row>
 					<p:row rendered="#{cc.attrs.bean.lockStatus != null and cc.attrs.bean.lockStatus == 3}">
 						<p:column colspan="2">
 							<h:outputText value="En Proceso de migración a Atenea"
-							              styleClass="alertTxt"/>
+							              styleClass="alert-txt"/>
 						</p:column>
 					</p:row>
 					<p:row rendered="#{not empty cc.attrs.bean.fecBaja}">
 						<p:column>
 							<h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.fecha.baja']}: "
-							              styleClass="alertTxt"/>
+							              styleClass="alert-txt"/>
 						</p:column>
 						<p:column>
 							<h:outputText value="#{cc.attrs.bean.fecBaja}"
-							              styleClass="alertTxt">
+							              styleClass="alert-txt">
 								<f:convertDateTime pattern="dd/MM/yyyy"/>
 							</h:outputText>
 							<h:outputText rendered="#{    not empty cc.attrs.bean.abonadoObs
 							                          and not empty cc.attrs.bean.abonadoObs.motivo}"
 							              value=" - #{cc.attrs.bean.abonadoObs.motivo.name}"
-							              styleClass="alertTxt"/>
+							              styleClass="alert-txt"/>
 							<h:outputText rendered="#{    not empty cc.attrs.bean.abonadoObs
 							                          and not empty cc.attrs.bean.abonadoObs.txtObservacion}"
 							              value=" ( #{cc.attrs.bean.abonadoObs.txtObservacion} )"
-							              styleClass="alertTxt nota_descriptiva"/>
+							              styleClass="alert-txt nota-descriptiva"/>
 						</p:column>
 					</p:row>
 					<p:row rendered="#{    cc.attrs.bean.suspendido
 					                   and empty cc.attrs.bean.fechaSuspension}">
 						<p:column colspan="2">
 							<h:outputText value="${msg['es.gossan.gosbilling.abonado.suspensiones.servicios.suspension.encurso']}"
-							              styleClass="alertTxt"/>
+							              styleClass="alert-txt"/>
 						</p:column>
 					</p:row>
 					<p:row rendered="#{    cc.attrs.bean.suspendido
@@ -534,7 +534,7 @@
 					<gos:verabonadoPtvMovil bean="#{cc.attrs.bean}"/>
 				</h:panelGrid>
 			</div>
-			<div class="float_right"
+			<div class="float-right"
 			     style="margin-right: -10px;">
 				<h:panelGrid columns="3">
 					<p:ajaxStatus style="width:16px;height:16px; margin-right: 15px; margin-top: -10px"

@@ -23,7 +23,7 @@
 								</f:subview>
 							</f:facet>
 						
-				            <h:outputLabel for="selectOneMenuServicio" value="${msg['es.gossan.gosbilling.pr.servicios.ptv.fijo.field.servicio.gossan']}" styleClass="campo_obligatorio" />
+				            <h:outputLabel for="selectOneMenuServicio" value="${msg['es.gossan.gosbilling.pr.servicios.ptv.fijo.field.servicio.gossan']}" styleClass="campo-obligatorio" />
 				            <p:selectOneMenu id="selectOneMenuServicio" value="#{ServiciosPTVFijoBean.codServicioSelected}">
 								<f:selectItem itemLabel="" itemValue="" />
 		                        <f:selectItems
@@ -45,7 +45,7 @@
 				        </p:panelGrid>
             		</h:panelGroup>
             		
-            		<h:panelGroup layout="block" style="width:100%; clear:both;" class="separartor_10">
+            		<h:panelGroup layout="block" style="width:100%; clear:both;" class="separartor-10">
 						<p:ajaxStatus style="width:28px;height:28px;">
 							<f:facet name="start">
 								<h:graphicImage value="/img/ajax-loader.gif" />
@@ -57,7 +57,7 @@
 						</p:ajaxStatus>
                     </h:panelGroup>
 				
-					<h:panelGroup layout="block" style="width:100%; clear:both;" class="separartor_10">
+					<h:panelGroup layout="block" style="width:100%; clear:both;" class="separartor-10">
 						<p:dataTable
 							id="dataTable"
 							widgetVar="listItem"

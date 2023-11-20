@@ -22,12 +22,12 @@
 							<h:panelGrid columns="2"
 							             cellpadding="5"
 							             width="100%"
-							             columnClasses="ancho_150, ">
+							             columnClasses="ancho-150, ">
 								<p:outputLabel for="formaPago"
 								               value="Forma pago" />
 								<p:selectOneMenu id="formaPago"
 								                 value="#{enviarFacturasElectronicasBean.codFormaPago}"
-								                 styleClass="width_270_combo_force" >
+								                 styleClass="width-270-combo-force" >
 									<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"/>
 									<f:selectItems value="#{enviarFacturasElectronicasBean.listFormaPago}"
 									               var="item"
@@ -38,7 +38,7 @@
 						</p:tab>
 					</p:accordionPanel>
 					<!-- Botonera filtros -->
-					<h:panelGroup styleClass="separartor_10"
+					<h:panelGroup styleClass="separartor-10"
 					              layout="block"
 					              rendered="#{!enviarFacturasElectronicasBean.activeShippingProcess}">
 						<h:panelGrid columns="2">
@@ -73,7 +73,7 @@
 					             paginatorAlwaysVisible="true"
 					             rowKey="#{item.id}"
 					             selection="#{enviarFacturasElectronicasBean.listCarteraSelected}"
-					             styleClass="separartor_10"
+					             styleClass="separartor-10"
 					             rendered="#{!enviarFacturasElectronicasBean.activeShippingProcess}"
 					             rowsPerPageTemplate="25,50,100,150,200" >
 						<p:column selectionMode="multiple" width="18" />
@@ -97,7 +97,7 @@
 					                 onclick="PF('myPoll').start();"
 					                 icon="ui-icon-play"
 					                 update=":growl, :mainForm:containerFilters, :mainForm:containerCartera, :mainForm:containerProgress"
-					                 styleClass="separartor_10"
+					                 styleClass="separartor-10"
 					                 rendered="#{!enviarFacturasElectronicasBean.activeShippingProcess}" />
 				</h:panelGroup>
 				<!-- Progress -->
@@ -121,7 +121,7 @@
 					               displayOnly="true"
 					               rendered="#{enviarFacturasElectronicasBean.activeShippingProcess}"/>
 					<!-- Botonera progress -->
-					<h:panelGroup styleClass="separartor_10"
+					<h:panelGroup styleClass="separartor-10"
 					              layout="block"
 					              rendered="#{enviarFacturasElectronicasBean.activeShippingProcess}">
 						<h:panelGrid columns="3">

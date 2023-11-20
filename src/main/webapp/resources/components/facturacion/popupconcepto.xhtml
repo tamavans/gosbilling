@@ -78,7 +78,7 @@
                 
             </p:panelGrid> 
             <p:commandButton value="#{msg['es.gossan.core.generic.search.command']}" actionListener="#{buscarConceptos.buscar}"
-                                icon="ui-icon-search"  update="listConceptos" styleClass="separartor_10" />
+                                icon="ui-icon-search"  update="listConceptos" styleClass="separartor-10" />
             <div style="clear:both; margin-top: 5px;">
                 <h:outputText value="${msg['es.gossan.core.generic.search.result.title']}" />
             </div> 
@@ -86,7 +86,7 @@
                          paginator="true" rows="5" paginatorPosition="bottom" currentPageReportTemplate="{currentPage}/{totalPages}" 
                          paginatorAlwaysVisible="false"
                          paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
-                         selection="#{buscarConceptos.selected}" selectionMode="single" styleClass="separartor_10" emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}">
+                         selection="#{buscarConceptos.selected}" selectionMode="single" styleClass="separartor-10" emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}">
                            
                 
                 <p:column headerText="${msg['es.gossan.gosbilling.bi.buscador.conceptos.field.nombre']}">  
@@ -101,8 +101,8 @@
                 </p:column>  
                 
             </p:dataTable>
-            <div class="float_left">
-                    <p:commandButton value="${msg['es.gossan.gosbilling.manager.command.anadir']}" icon="ui-icon-check" styleClass="separartor_10" 
+            <div class="float-left">
+                    <p:commandButton value="${msg['es.gossan.gosbilling.manager.command.anadir']}" icon="ui-icon-check" styleClass="separartor-10" 
                             update=":growl, #{cc.attrs.update}" actionListener="#{buscarConceptos.seleccionar}" oncomplete="handleSelectConceptRequest(xhr, status, args)" />
             </div>
             

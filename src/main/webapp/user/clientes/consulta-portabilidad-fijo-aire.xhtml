@@ -12,7 +12,7 @@
 
         <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
         <h2>${msg['es.gossan.gosbilling.integracion.aire.fijo.consulta.portabilidad.title']}</h2>
-        <h:panelGroup layout="block" styleClass="separartor_20" >
+        <h:panelGroup layout="block" styleClass="separartor-20" >
             <h:form>
                 <p:panelGrid columns="4">
                     <h:outputText value="${msg['es.gossan.gosbilling.integracion.aire.fijo.consulta.portabilidad.estado']}" />
@@ -47,7 +47,7 @@
             </h:form>
         </h:panelGroup>
         
-        <h:panelGroup layout="block" id="datos" styleClass="separartor_20">
+        <h:panelGroup layout="block" id="datos" styleClass="separartor-20">
             <p:dataTable id="tbl" var="item" value="#{portabilidadFijoAireBean.listado}" 
                     emptyMessage="${msg['es.gossan.core.generic.search.noResult']}"
                     paginator="false" paginatorAlwaysVisible="false">

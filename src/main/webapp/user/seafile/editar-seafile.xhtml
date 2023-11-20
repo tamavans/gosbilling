@@ -18,24 +18,24 @@
                 <h:form id="formCU" rendered="#{not empty seaFileBean.abonado and not seaFileBean.avisoMail}">
                     <!-- formulraio de alta -->
                     <p:fieldset legend="${msg['es.gossan.gosbilling.seafile.datos']}" style="margin-bottom:20px">
-                        <h:panelGrid columns="2"  columnClasses="ancho_135,">
+                        <h:panelGrid columns="2"  columnClasses="ancho-135,">
                         
                             <h:outputText value="${msg['es.gossan.gosbilling.seafile.username']}"/>
                             <h:outputText value="#{seaFileBean.dto.email}" />
     
-                            <h:outputLabel for="passwd" value="${msg['es.gossan.gosbilling.seafile.passwd']}"  styleClass="campo_obligatorio" />
+                            <h:outputLabel for="passwd" value="${msg['es.gossan.gosbilling.seafile.passwd']}"  styleClass="campo-obligatorio" />
                             <p:inputText id="passd" value="#{seaFileBean.dto.password}" 
                                 label="${msg['es.gossan.gosbilling.seafile.passwd']}" maxlength="8">
                                 <f:validateLength minimum="8" maximum="8" />
                             </p:inputText>
     
-                            <h:outputLabel for="storage" value="${msg['es.gossan.gosbilling.seafile.storage']}"  styleClass="campo_obligatorio" />
-                            <p:selectOneMenu id="storage" value="#{seaFileBean.dto.storage}" styleClass="width_combo_force">
+                            <h:outputLabel for="storage" value="${msg['es.gossan.gosbilling.seafile.storage']}"  styleClass="campo-obligatorio" />
+                            <p:selectOneMenu id="storage" value="#{seaFileBean.dto.storage}" styleClass="width-combo-force">
                                 <f:selectItems value="#{seaFileBean.servicios}"/>  
                             </p:selectOneMenu>
     
     <!-- 
-                            <h:outputLabel for="activo" value="${msg['es.gossan.gosbilling.seafile.activo']}"  styleClass="campo_obligatorio" />
+                            <h:outputLabel for="activo" value="${msg['es.gossan.gosbilling.seafile.activo']}"  styleClass="campo-obligatorio" />
                             <p:selectBooleanButton id="activo"
                                 value="#{seaFileBean.dto.is_active}" 
                                 onLabel="${msg['es.gossan.core.generic.si']}" 

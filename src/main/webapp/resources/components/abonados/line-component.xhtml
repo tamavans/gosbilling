@@ -28,7 +28,7 @@
     
         <div class="ui-g">
         
-                <h:panelGrid layout="grid" columns="2" styleClass="ui-g-12 noBorder" columnClasses="ui-g-2, ui-g-10"
+                <h:panelGrid layout="grid" columns="2" styleClass="ui-g-12 no-border" columnClasses="ui-g-2, ui-g-10"
                     rendered="#{cc.attrs.mode ne 'install'}">
                         <p:outputLabel value="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.type.line']}"></p:outputLabel>
                         <p:selectOneButton value="#{cc.attrs.lineController.newLine}" disabled="#{cc.attrs.mode ne 'new' or cc.attrs.lineController.migrationMode}">
@@ -38,7 +38,7 @@
                         </p:selectOneButton>
                 </h:panelGrid>
                 
-                <p:panel   header="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.data.line']}" styleClass="ui-g-12 separartor_20" >
+                <p:panel   header="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.data.line']}" styleClass="ui-g-12 separartor-20" >
                     <h:panelGroup layout="block" class="ui-g" rendered="#{cc.attrs.lineController.newLine}">
                         <p:outputLabel value="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.typeNumber']}" styleClass="ui-g-2" />
                         <div class="ui-g-8">
@@ -132,7 +132,7 @@
                         <div class="ui-g-4">
                             <p:calendar  value="#{cc.attrs.lineController.line.portability.cahngeTime}"  locale="#{localeManager.language}"  
                                 disabled="#{cc.attrs.mode eq 'install'}"
-                                        showOn="button" pattern="dd/MM/yyyy" styleClass="ancho_fecha_100" navigator="true"/>
+                                        showOn="button" pattern="dd/MM/yyyy" styleClass="ancho-fecha-100" navigator="true"/>
                         </div>
                         
                         <p:outputLabel value="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.other.titular']}" styleClass="ui-g-2"/>
@@ -151,7 +151,7 @@
                <h:panelGroup id="otherTitularPanel" layout="block" rendered="#{cc.attrs.mode ne 'install'}">
                    <p:panel header="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.other.titular']}" 
                         rendered="#{ not cc.attrs.lineController.newLine and cc.attrs.lineController.line.portability.otherTitular}"
-                        styleClass="ui-g-12 separartor_20">
+                        styleClass="ui-g-12 separartor-20">
                         <div class="ui-g">
                         
                             <p:outputLabel value="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.other.titular.tipoCliente']}" styleClass="ui-g-2"/>
@@ -212,12 +212,12 @@
                </h:panelGroup>
                
                 <h:panelGroup  layout="block">
-                   <p:panel header="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.other_info']}" styleClass="ui-g-12 separartor_20">
+                   <p:panel header="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.other_info']}" styleClass="ui-g-12 separartor-20">
                    
                         <div class="ui-g ui-fluid">
                             <p:outputLabel for="cfacturas" styleClass="ui-g-2" value="${msg['es.gossan.gosbilling.cc.abonado.edit.abono.field.factura']}" rendered="#{not empty cc.attrs.lineController.facturas}" />
 		                    <h:panelGroup styleClass="ui-g-4" rendered="#{not empty cc.attrs.lineController.facturas}" > 
-		                       <p:selectOneMenu id="cfacturas" value="#{cc.attrs.lineController.indCtafacturable}"  styleClass="width_combo_force" disabled="#{cc.attrs.dismiss}" >
+		                       <p:selectOneMenu id="cfacturas" value="#{cc.attrs.lineController.indCtafacturable}"  styleClass="width-combo-force" disabled="#{cc.attrs.dismiss}" >
 		                             <f:selectItem itemLabel="${msg['es.gossan.gosbilling.cc.abonado.edit.abono.field.factura.generica']}" itemValue="1" />  
 		                             <f:selectItems value="#{cc.attrs.lineController.facturas}"  var="factura" itemLabel="#{factura.name}" itemValue="#{factura.contador}"  />  
 		                       </p:selectOneMenu>               
@@ -238,7 +238,7 @@
                    </p:panel>
                 </h:panelGroup>
                 
-                <p:panel header="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.configure.product']}" styleClass="ui-g-12 separartor_20"
+                <p:panel header="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.configure.product']}" styleClass="ui-g-12 separartor-20"
                      id="configProduct">
                     <p:outputLabel value="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.product']}"  styleClass="ui-g-2"/>
                     <div class="ui-g-10">
@@ -272,7 +272,7 @@
                     </h:panelGroup>
                 </p:panel>
                 
-               <p:panel header="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.restrictions']}" styleClass="ui-g-12 separartor_20"
+               <p:panel header="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.restrictions']}" styleClass="ui-g-12 separartor-20"
                     rendered="#{cc.attrs.mode eq 'new' or cc.attrs.mode eq 'edit' }"
                     toggleable="true" collapsed="true" toggleSpeed="500">
                    <div class="ui-g">
@@ -373,7 +373,7 @@
                     </div>
                 </p:panel>
                 
-                <p:panel header="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.configure.limit_product']}" styleClass="ui-g-12 separartor_20"
+                <p:panel header="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.configure.limit_product']}" styleClass="ui-g-12 separartor-20"
                     rendered="#{cc.attrs.mode eq 'new' or cc.attrs.mode eq 'edit' }" 
                     toggleable="true" collapsed="true" toggleSpeed="500">
                     <div class="ui-g">
@@ -409,7 +409,7 @@
                     </div>
                 </p:panel>
                 
-                <p:panel header="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.configure.mailbox']}" styleClass="ui-g-12 separartor_20"
+                <p:panel header="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.configure.mailbox']}" styleClass="ui-g-12 separartor-20"
                     rendered="#{cc.attrs.mode eq 'new' or cc.attrs.mode eq 'edit' }" 
                     toggleable="true" collapsed="true" toggleSpeed="500">
                     <div class="ui-g">

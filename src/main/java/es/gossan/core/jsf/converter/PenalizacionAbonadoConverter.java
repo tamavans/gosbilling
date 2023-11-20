@@ -41,7 +41,7 @@ public class PenalizacionAbonadoConverter implements Converter {
                 } else {
                     gc.add(GregorianCalendar.MONTH, o.getPenalizacion().getNumDuracion().intValue());
                 }
-                svalue.append("<span class=\"alertTxt\">");
+                svalue.append("<span class=\"alert-txt\">");
                 svalue.append(sdf.format(gc.getTime()));
                 svalue.append("</span>");
 
@@ -49,7 +49,7 @@ public class PenalizacionAbonadoConverter implements Converter {
                 svalue.append(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_PENALIZACION_TXT_PENALIZACION)).append(": ");
 
                 if (o.getPenalizacion().getNumImporte() != null) {
-                    svalue.append("<span class=\"alertTxt\">");
+                    svalue.append("<span class=\"alert-txt\">");
                     svalue.append(new DecimalFormat(DecimalNumberConverter.DEF_FORMATO).format(o.getPenalizacion().getNumImporte())).append("€ ");
                     svalue.append("</span>");
                 }

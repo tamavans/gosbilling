@@ -33,30 +33,30 @@
         <h:panelGroup layout="block" style="margin-top: 15px;">
             <h:form id="formEditarPlantillaIncidenciaPopup">
                 <p:panelGrid columns="2">
-                    <h:outputText value="${msg['es.gossan.gosbilling.sp.estados.field.name']}" styleClass="campo_obligatorio" />
-                    <p:selectOneMenu value="#{editarPlantillaIncidenciaPopup.dto.estado.id}" styleClass="width_300_combo_force">
+                    <h:outputText value="${msg['es.gossan.gosbilling.sp.estados.field.name']}" styleClass="campo-obligatorio" />
+                    <p:selectOneMenu value="#{editarPlantillaIncidenciaPopup.dto.estado.id}" styleClass="width-300-combo-force">
                         <f:selectItems value="#{editarPlantillaIncidenciaPopup.estados}" />
                     </p:selectOneMenu>
                     
                     <h:outputText value="${msg['es.gossan.gosbilling.manager.resultados.sp.field.name']}" />
-                    <p:selectOneMenu value="#{editarPlantillaIncidenciaPopup.dto.resultado.id}" styleClass="width_300_combo_force">
+                    <p:selectOneMenu value="#{editarPlantillaIncidenciaPopup.dto.resultado.id}" styleClass="width-300-combo-force">
                         <f:selectItem itemValue="" itemLabel="${msg['es.gossan.core.generic.select.one']}"/>
                         <f:selectItems value="#{editarPlantillaIncidenciaPopup.resultados}" />
                     </p:selectOneMenu>
                     
                     <h:outputText value="${msg['es.gossan.gosbilling.sp.trabajos.field.name']}" />
-                    <p:selectOneMenu value="#{editarPlantillaIncidenciaPopup.dto.trabajo.id}" styleClass="width_300_combo_force">
+                    <p:selectOneMenu value="#{editarPlantillaIncidenciaPopup.dto.trabajo.id}" styleClass="width-300-combo-force">
                         <f:selectItems value="#{editarPlantillaIncidenciaPopup.trabajos}" />
                     </p:selectOneMenu>
                     
                     <h:outputText value="${msg['es.gossan.gosbilling.sp.priority.field.name']}" />
-                    <p:selectOneMenu value="#{editarPlantillaIncidenciaPopup.dto.prioridad.id}" styleClass="width_300_combo_force">
+                    <p:selectOneMenu value="#{editarPlantillaIncidenciaPopup.dto.prioridad.id}" styleClass="width-300-combo-force">
                         <f:selectItem itemValue="" itemLabel="${msg['es.gossan.core.generic.select.one']}"/>
                         <f:selectItems value="#{editarPlantillaIncidenciaPopup.prioridades}" />
                     </p:selectOneMenu>
                     
                     <h:outputText value="${msg['es.gossan.gosbilling.sp.tipos.field.name']}" />
-                    <p:selectOneMenu value="#{editarPlantillaIncidenciaPopup.dto.tipo.id}" styleClass="width_300_combo_force">
+                    <p:selectOneMenu value="#{editarPlantillaIncidenciaPopup.dto.tipo.id}" styleClass="width-300-combo-force">
                         <f:selectItem itemValue="" itemLabel="${msg['es.gossan.core.generic.select.one']}"/>
                         <f:selectItems value="#{editarPlantillaIncidenciaPopup.tipos}" />
                     </p:selectOneMenu>

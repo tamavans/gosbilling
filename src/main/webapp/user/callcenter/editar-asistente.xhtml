@@ -26,26 +26,26 @@
         <h:panelGroup layout="block" style="margin-top: 15px;">
             <h:form id="formCU">
                 <p:panelGrid columns="2">
-                    <h:outputText value="${msg['es.gossan.gosbilling.editar.asistente.nombre']}" styleClass="campo_obligatorio" />
+                    <h:outputText value="${msg['es.gossan.gosbilling.editar.asistente.nombre']}" styleClass="campo-obligatorio" />
                     <p:inputText  value="#{editarAsistente.dto.txtNombre}" maxlength="200"/>
                     
                     <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.resultado']}" />
-                    <p:selectOneMenu value="#{editarAsistente.dto.incResultado}" styleClass="width_300_combo_force">
+                    <p:selectOneMenu value="#{editarAsistente.dto.incResultado}" styleClass="width-300-combo-force">
                         <f:selectItems value="#{editarAsistente.resultados}" />
                     </p:selectOneMenu>
                     
                     <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.tipo.trabajo']}"  />
-                    <p:selectOneMenu value="#{editarAsistente.dto.incTrabajo}" styleClass="width_300_combo_force">
+                    <p:selectOneMenu value="#{editarAsistente.dto.incTrabajo}" styleClass="width-300-combo-force">
                         <f:selectItems value="#{editarAsistente.trabajos}" />
                     </p:selectOneMenu>
                     
                     <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.prioridad']}"  />
-                    <p:selectOneMenu value="#{editarAsistente.dto.incPrioridad}" styleClass="width_300_combo_force"> 
+                    <p:selectOneMenu value="#{editarAsistente.dto.incPrioridad}" styleClass="width-300-combo-force"> 
                         <f:selectItems value="#{editarAsistente.prioridades}" />
                     </p:selectOneMenu>
                     
                     <h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.razon.incidencia']}"  />
-                    <p:selectOneMenu value="#{editarAsistente.dto.incTipo}" styleClass="width_300_combo_force"> 
+                    <p:selectOneMenu value="#{editarAsistente.dto.incTipo}" styleClass="width-300-combo-force"> 
                         <f:selectItems value="#{editarAsistente.tipos}" />
                     </p:selectOneMenu>
                     

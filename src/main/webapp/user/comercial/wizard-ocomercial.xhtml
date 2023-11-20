@@ -21,11 +21,11 @@
              
             <h:form id="wizardForm" onkeypress="return checkEnter(event)">
                 <ui:insert name="wizardHeader">
-                    <div class="float_left" style="display: block; clear: both; width: 100%;">
-                        <div class="float_left" >
+                    <div class="float-left" style="display: block; clear: both; width: 100%;">
+                        <div class="float-left" >
                             <h:outputText value="#{ofertaComercialWorkFlow.paso}"  style="font-weight: bold"/>
                         </div>
-                        <div class="float_right">
+                        <div class="float-right">
                             
                             <h:panelGrid columns="#{ofertaComercialWorkFlow.numPasos}">
                             <c:forEach step="1" begin="0" end="#{ofertaComercialWorkFlow.numPasos -1}" varStatus="status">
@@ -52,8 +52,8 @@
                     
                     <ui:insert name="wizardFoot">
                         <hr />
-                        <div class="float_left" style="clear: both; width: 100%;">
-                            <div class="float_left" >
+                        <div class="float-left" style="clear: both; width: 100%;">
+                            <div class="float-left" >
                                 <p:commandButton immediate="true"
                                                 rendered="#{ofertaComercialWorkFlow.visibleCancelar}"
                                                 onclick="PF('confirmationCancel').show()"
@@ -71,7 +71,7 @@
                                     <p:commandButton id="decline" value="${msg['es.gossan.core.generic.no']}" onclick="PF('confirmationCancel').hide()" type="button" />
                                 </p:confirmDialog>
                             </div>
-                            <div class="float_right">
+                            <div class="float-right">
                                  <p:commandButton action="#{ofertaComercialWorkFlow.atras}" 
                                                 rendered="#{ofertaComercialWorkFlow.visibleAtras}"
                                                 ajax="true"

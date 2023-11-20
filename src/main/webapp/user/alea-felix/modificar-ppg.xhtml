@@ -41,12 +41,12 @@
                 
                 <h:form id="editForm">
 
-                    <h:panelGroup layout="block" style="display: block" styleClass="separartor_20">
+                    <h:panelGroup layout="block" style="display: block" styleClass="separartor-20">
                         <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.cliente.nreg.tab.crear.gpon.device']}" styleClass="resaltar"/>
                         <i class="fa fa-sitemap" aria-hidden="true" ></i>
                     </h:panelGroup>                    
                     
-                    <p:panelGrid style="width: 100%;" columns="2" styleClass="separartor_10" columnClasses="ancho_325, " id="deviceConfig">
+                    <p:panelGrid style="width: 100%;" columns="2" styleClass="separartor-10" columnClasses="ancho-325, " id="deviceConfig">
                     
                         <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.cliente.nreg.tab.crear.gpon.tipo']}" styleClass="resaltar" />
                         <p:selectOneRadio id="tipoDispositivo" value="#{editarPPGFelixBean.tipoDispositivo}" rendered="#{editarPPGFelixBean.alta}">
@@ -66,10 +66,10 @@
                                                 onIcon="ui-icon-check" offIcon="ui-icon-close" />
                                     
                         <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.cliente.nreg.tab.crear.gpon.serial_number']}"  styleClass="resaltar"/>
-                        <p:inputText value="#{editarPPGFelixBean.serial}" maxlength="200"  styleClass="ancho_250" />
+                        <p:inputText value="#{editarPPGFelixBean.serial}" maxlength="200"  styleClass="ancho-250" />
 
                         <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.cliente.nreg.tab.crear.plantilla.paquetes']}" styleClass="resaltar" />
-                        <p:selectOneMenu  value="#{editarPPGFelixBean.selectDeviceTemplate}" styleClass="ancho_250">
+                        <p:selectOneMenu  value="#{editarPPGFelixBean.selectDeviceTemplate}" styleClass="ancho-250">
                                         <f:selectItems value="#{editarPPGFelixBean.deviceTemplates}"/>
                         </p:selectOneMenu>
                         
@@ -77,7 +77,7 @@
                                     rendered="#{editarPPGFelixBean.tipoDispositivo == editarPPGFelixBean.ONTDeviceID}" />
                         <p:selectOneMenu value="#{editarPPGFelixBean.customer.technical_data.huawei_gpon.mac_limit}"
                                          rendered="#{editarPPGFelixBean.tipoDispositivo == editarPPGFelixBean.ONTDeviceID}"  
-                                         styleClass="ancho_250">
+                                         styleClass="ancho-250">
                             <f:selectItem itemLabel="1" itemValue="1"/>
                             <f:selectItem itemLabel="2" itemValue="2"/>
                             <f:selectItem itemLabel="3" itemValue="3"/>
@@ -90,16 +90,16 @@
                                     
                         <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.cliente.nreg.tab.crear.gpon.rgw.pppoe.user']}" 
                                         rendered="#{editarPPGFelixBean.tipoDispositivo == editarPPGFelixBean.RWGDeviceID}"  />
-                        <p:inputText value="#{editarPPGFelixBean.customer.technical_data.residential_gateway.pppoe_username}" maxlength="200"  styleClass="ancho_250"
+                        <p:inputText value="#{editarPPGFelixBean.customer.technical_data.residential_gateway.pppoe_username}" maxlength="200"  styleClass="ancho-250"
                                         rendered="#{editarPPGFelixBean.tipoDispositivo == editarPPGFelixBean.RWGDeviceID}" />
                                     
                         <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.cliente.nreg.tab.crear.gpon.rgw.pppoe.passwd']}"
                                         rendered="#{editarPPGFelixBean.tipoDispositivo == editarPPGFelixBean.RWGDeviceID}" />
-                        <p:inputText value="#{editarPPGFelixBean.customer.technical_data.residential_gateway.pppoe_password}" maxlength="100"  styleClass="ancho_250"
+                        <p:inputText value="#{editarPPGFelixBean.customer.technical_data.residential_gateway.pppoe_password}" maxlength="100"  styleClass="ancho-250"
                                         rendered="#{editarPPGFelixBean.tipoDispositivo == editarPPGFelixBean.RWGDeviceID}"/>
                                     
                         <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.cliente.nreg.tab.crear.gpon.wifi_password_pass']}" />
-                        <p:inputText value="#{editarPPGFelixBean.wifipass}" maxlength="200"  styleClass="ancho_250"/>
+                        <p:inputText value="#{editarPPGFelixBean.wifipass}" maxlength="200"  styleClass="ancho-250"/>
                                     
                         <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.cliente.nreg.tab.crear.gpon.rgw.ont_ext']}"
                                         rendered="#{editarPPGFelixBean.ontExt != null and editarPPGFelixBean.tipoDispositivo == editarPPGFelixBean.RWGDeviceID}" />
@@ -108,11 +108,11 @@
                                         onLabel="${msg['es.gossan.core.generic.si']}" offLabel="${msg['es.gossan.core.generic.no']}" style="width:60px" />
                                     
                         <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.cliente.nreg.tab.crear.plantilla.paquetes.notas']}" />
-                        <p:inputTextarea value="#{editarPPGFelixBean.customer.product_package_group_notes}"  maxlength="200" style="width: 80%"  styleClass="ancho_250" />
+                        <p:inputTextarea value="#{editarPPGFelixBean.customer.product_package_group_notes}"  maxlength="200" style="width: 80%"  styleClass="ancho-250" />
                     </p:panelGrid>
                                
                          
-                    <h:panelGrid layout="block" style="display: block" styleClass="separartor_20" 
+                    <h:panelGrid layout="block" style="display: block" styleClass="separartor-20" 
                         columns="4">
                         <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.cliente.nreg.tab.crear.voip']} "   styleClass="resaltar"/>
                         <p:commandButton actionListener="#{editarPPGFelixBean.abrirVoIp}" 
@@ -121,13 +121,13 @@
                         
                                                     
                         <h:outputText value="#{msg['es.gossan.gosiblling.felix.perfil.cliente.field.servicio']} "  rendered="#{not empty editarPPGFelixBean.servicesVoIp and editarPPGFelixBean.servicesVoIp.size() >1 }"/>
-                        <p:selectOneMenu  value="#{editarPPGFelixBean.selectServiceVoIp}" styleClass="ancho_250" rendered="#{not empty editarPPGFelixBean.servicesVoIp and editarPPGFelixBean.servicesVoIp.size() >1 }">
+                        <p:selectOneMenu  value="#{editarPPGFelixBean.selectServiceVoIp}" styleClass="ancho-250" rendered="#{not empty editarPPGFelixBean.servicesVoIp and editarPPGFelixBean.servicesVoIp.size() >1 }">
                             <f:selectItems value="#{editarPPGFelixBean.servicesVoIp}"/>
                         </p:selectOneMenu>
                         
                     </h:panelGrid>    
                     <p:dataTable id="voipList" value="#{editarPPGFelixBean.customer.technical_data.voip}" var="item"
-                                        styleClass="separartor_10 separartor_bajo_10 table_border" 
+                                        styleClass="separartor-10 separartor-bajo-10 table-border" 
                                         emptyMessage="${msg['es.gossan.core.generic.search.noResult']}">
                                         
                                         <p:column headerText="${msg['es.gossan.gosbilling.alea.felix.cliente.nreg.tab.crear.cli']}">
@@ -161,7 +161,7 @@
                                         
                                         <p:column headerText="${msg['es.gossan.gosbilling.alea.felix.cliente.nreg.tab.crear.op.editar_eliminar']}">
                                              <center>
-                                                 <h:panelGrid columns="2" styleClass="noBorder table_style_no_border">
+                                                 <h:panelGrid columns="2" styleClass="no-border table-style-no-border">
                                                     <p:commandLink
                                                         update=":ppgEditFelix:altaVOIPPOPUP"
                                                         actionListener="#{editarPPGFelixBean.editarVoIp}">
@@ -178,14 +178,14 @@
                                         </p:column>
                     </p:dataTable>
                         
-                    <h:panelGroup layout="block" style="display: block" styleClass="separartor_20"
+                    <h:panelGroup layout="block" style="display: block" styleClass="separartor-20"
                                     rendered="#{not empty editarPPGFelixBean.iptvTemplates}">
                                    <h:outputText value="IPTV "    styleClass="resaltar"/>
                                    <p:commandLink actionListener="#{editarPPGFelixBean.noIPTV()}" 
                                                     update="iptvTemplatePanel"
                                                     value="(No Configurar)" /> 
                     </h:panelGroup>
-                    <p:panelGrid style="width: 100%;" columns="2" styleClass="separartor_10" columnClasses="ancho_325, "
+                    <p:panelGrid style="width: 100%;" columns="2" styleClass="separartor-10" columnClasses="ancho-325, "
                                 id="iptvTemplatePanel" 
                                 rendered="#{not empty editarPPGFelixBean.iptvTemplates}">
                                     <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.cliente.nreg.tab.crear.plantilla.paquetes']}" />
@@ -200,18 +200,18 @@
                                     </p:selectManyCheckbox>
                     </p:panelGrid>
                              
-                    <h:panelGroup layout="block" style="display: block" styleClass="separartor_20"
+                    <h:panelGroup layout="block" style="display: block" styleClass="separartor-20"
                             rendered="#{editarPPGFelixBean.tipoDispositivo == editarPPGFelixBean.ONTDeviceID and not empty editarPPGFelixBean.tvTemplates}">
                                    <h:outputText value="TV "    styleClass="resaltar"/>
                                    <p:commandLink actionListener="#{editarPPGFelixBean.noTV()}" 
                                                     update="tvTemplatePanel"
                                                     value="(No Configurar)" /> 
                     </h:panelGroup>
-                    <p:panelGrid style="width: 100%;" columns="2" styleClass="separartor_10" columnClasses="ancho_325, "
+                    <p:panelGrid style="width: 100%;" columns="2" styleClass="separartor-10" columnClasses="ancho-325, "
                                 id="tvTemplatePanel"
                                 rendered="#{editarPPGFelixBean.tipoDispositivo == editarPPGFelixBean.ONTDeviceID and not empty editarPPGFelixBean.tvTemplates}">
                                     <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.cliente.nreg.tab.crear.plantilla.paquetes']}" />
-                                    <p:selectOneRadio  value="#{editarPPGFelixBean.selectTVTemplate}" styleClass="ancho_250"> 
+                                    <p:selectOneRadio  value="#{editarPPGFelixBean.selectTVTemplate}" styleClass="ancho-250"> 
                                         <f:selectItems value="#{editarPPGFelixBean.tvTemplates}"/>
                                     </p:selectOneRadio>
                     </p:panelGrid>
@@ -224,7 +224,7 @@
                             <p:commandButton value="${msg['es.gossan.core.generic.no']}" onclick="PF('confirmation').hide()" type="button" />
                     </p:confirmDialog>
                     
-                    <h:panelGroup layout="block" styleClass="separartor_10">
+                    <h:panelGroup layout="block" styleClass="separartor-10">
                             <p:commandButton value="#{msg['es.gossan.core.generic.button.back']}" process="@this"
                                 action="#{editarPPGFelixBean.volver}" immediate="true" icon="ui-icon-arrow-1-w" />
                             <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" 
@@ -246,9 +246,9 @@
                             
                             <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.cliente.nreg.tab.crear.alta.linea.voip']}" style="display:block" styleClass="resaltar"/>
                             
-                            <p:panelGrid styleClass="separartor_10" columns="2" style="width: 100%;">
+                            <p:panelGrid styleClass="separartor-10" columns="2" style="width: 100%;">
                                 <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.cliente.nreg.tab.crear.cli']}" />
-                                <p:inputText value="#{editarPPGFelixBean.voip.cli}" styleClass="ancho_180" />
+                                <p:inputText value="#{editarPPGFelixBean.voip.cli}" styleClass="ancho-180" />
                                 
                                 <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.cliente.nreg.tab.crear.dial_context']}" />
                                 <p:selectOneMenu value="#{editarPPGFelixBean.voip.dial_context}">
@@ -260,7 +260,7 @@
                                             onLabel="${msg['es.gossan.core.generic.si']}" offLabel="${msg['es.gossan.core.generic.no']}" onIcon="ui-icon-check" offIcon="ui-icon-close" />
                                     
                                 <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.cliente.nreg.tab.crear.mailbox_pass']}" />
-                                <p:inputText value="#{editarPPGFelixBean.voip.mailbox_password}"  styleClass="ancho_180" />
+                                <p:inputText value="#{editarPPGFelixBean.voip.mailbox_password}"  styleClass="ancho-180" />
                                 
                                 <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.cliente.nreg.tab.crear.mailbox_lang']}" />
                                 <p:selectOneMenu value="#{editarPPGFelixBean.voip.language}">
@@ -269,32 +269,32 @@
                                 </p:selectOneMenu>
                                 
                                 <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.cliente.nreg.tab.crear.pbx_id']}" />
-                                <p:inputText value="#{editarPPGFelixBean.voip.pbx_id}"  styleClass="ancho_180" />
+                                <p:inputText value="#{editarPPGFelixBean.voip.pbx_id}"  styleClass="ancho-180" />
                                 
                                 <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.cliente.nreg.tab.crear.pbx_extension']}" />
                                 <p:selectBooleanButton value="#{editarPPGFelixBean.voip.pbx_extension}" 
                                             onLabel="${msg['es.gossan.core.generic.si']}" offLabel="${msg['es.gossan.core.generic.no']}" onIcon="ui-icon-check" offIcon="ui-icon-close" />
                                 
                                 <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.cliente.nreg.tab.crear.dmtf']}" />
-                                <p:inputText value="#{editarPPGFelixBean.voip.dtmf}"  styleClass="ancho_180" />
+                                <p:inputText value="#{editarPPGFelixBean.voip.dtmf}"  styleClass="ancho-180" />
                                 
                                 <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.cliente.nreg.tab.crear.noProxy']}" />
-                                <p:inputText value="#{editarPPGFelixBean.voip.no_proxy}"  styleClass="ancho_180" />
+                                <p:inputText value="#{editarPPGFelixBean.voip.no_proxy}"  styleClass="ancho-180" />
                                 
                                 <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.cliente.nreg.tab.crear.nat']}" />
-                                <p:inputText value="#{editarPPGFelixBean.voip.nat}"  styleClass="ancho_180" />
+                                <p:inputText value="#{editarPPGFelixBean.voip.nat}"  styleClass="ancho-180" />
                                 
                                 <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.cliente.nreg.tab.crear.hide_caller']}" />
                                 <p:selectBooleanButton value="#{editarPPGFelixBean.voip.hide_caller}" 
                                             onLabel="${msg['es.gossan.core.generic.si']}" offLabel="${msg['es.gossan.core.generic.no']}" onIcon="ui-icon-check" offIcon="ui-icon-close" />
                                     
                                 <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.cliente.nreg.tab.crear.digitmap']}" />
-                                <p:inputText value="#{editarPPGFelixBean.voip.digitmap}"  styleClass="ancho_180" />
+                                <p:inputText value="#{editarPPGFelixBean.voip.digitmap}"  styleClass="ancho-180" />
                                 
                             </p:panelGrid>
                             
                             
-                            <h:panelGroup layout="block" styleClass="float_right separartor_10">
+                            <h:panelGroup layout="block" styleClass="float-right separartor-10">
                                 <p:commandButton
                                             actionListener="#{editarPPGFelixBean.guardarVoIp}"
                                             value="${msg['es.gossan.core.generic.button.save']}"

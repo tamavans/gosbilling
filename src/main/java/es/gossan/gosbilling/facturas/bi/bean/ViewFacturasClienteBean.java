@@ -213,6 +213,7 @@ public class ViewFacturasClienteBean extends BasicBean {
 
             try {
                 cliente = clienteCCBusiness.findById(new ClienteCCDTO(dto.getCodCliente()));
+                cliente.setAtributos(null); // No mostramos los atributos en la información del cliente
                 bloqueado = clienteBloqueoCCBusiness.bloqueado(new ClienteBloqueoCCDTO(cliente.getId())) >= 1;
             } catch (BusinessException e) {
                 cliente = null;

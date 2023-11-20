@@ -37,7 +37,7 @@
                             </f:subview>
                         </f:facet>
                         
-                        <h:outputLabel for="ccOrdName" value="#{msg['es.gossan.gosbilling.cc.vi.ordenes.field.desc']}" styleClass="campo_obligatorio"  />
+                        <h:outputLabel for="ccOrdName" value="#{msg['es.gossan.gosbilling.cc.vi.ordenes.field.desc']}" styleClass="campo-obligatorio"  />
                         <p:inputText id="ccOrdName" value="#{managerIVOrdenesCC.dto.name}" 
                             label="#{msg['es.gossan.gosbilling.cc.vi.ordenes.field.desc']}" maxlength="200" rendered="#{empty managerIVOrdenesCC.dto.fecFin}" />
                         <h:outputText id="ccOrdNameTxt" value="#{managerIVOrdenesCC.dto.name}" 
@@ -57,12 +57,12 @@
                         
                         
                         
-                        <h:outputLabel for="ccOrdDest" value="#{msg['es.gossan.gosbilling.cc.vi.ordenes.field.destino']}" rendered="#{managerIVOrdenesCC.tipoOrden != 2}"  styleClass="campo_obligatorio"  />
-                        <p:selectOneMenu id="ccOrdDest" value="#{managerIVOrdenesCC.dto.codDestino}" rendered="#{managerIVOrdenesCC.tipoOrden != 2}"  styleClass="width_combo_force" disabled="#{not empty managerIVOrdenesCC.dto.fecFin}">
+                        <h:outputLabel for="ccOrdDest" value="#{msg['es.gossan.gosbilling.cc.vi.ordenes.field.destino']}" rendered="#{managerIVOrdenesCC.tipoOrden != 2}"  styleClass="campo-obligatorio"  />
+                        <p:selectOneMenu id="ccOrdDest" value="#{managerIVOrdenesCC.dto.codDestino}" rendered="#{managerIVOrdenesCC.tipoOrden != 2}"  styleClass="width-combo-force" disabled="#{not empty managerIVOrdenesCC.dto.fecFin}">
                             <f:selectItems value="#{managerIVOrdenesCC.ccIVAlmacen}" />
                         </p:selectOneMenu>
                         
-                        <h:outputLabel for="ccOrdCliOrig" value="#{msg['es.gossan.gosbilling.cc.vi.ordenes.field.cl']}" rendered="#{managerIVOrdenesCC.tipoOrden == 2}"  styleClass="campo_obligatorio" />
+                        <h:outputLabel for="ccOrdCliOrig" value="#{msg['es.gossan.gosbilling.cc.vi.ordenes.field.cl']}" rendered="#{managerIVOrdenesCC.tipoOrden == 2}"  styleClass="campo-obligatorio" />
                         <p:commandLink action="#{managerIVOrdenesCC.redireccionEditarCliente}" rendered="#{managerIVOrdenesCC.tipoOrden == 2}" >
                             <h:outputText value="#{managerIVOrdenesCC.dto.clienteDestino.id} - #{managerIVOrdenesCC.dto.clienteDestino.txtNombre} #{managerIVOrdenesCC.dto.clienteDestino.txtApellido} #{managerIVOrdenesCC.dto.clienteDestino.txtLastApellido} " />
                         </p:commandLink>
@@ -70,8 +70,8 @@
                         <!-- h:outputLabel for="ccOrdAlm" value="#{msg['es.gossan.gosbilling.cc.vi.ordenes.field.alm']}" rendered="#{managerIVOrdenesCC.tipoOrden == 5}" />
                         <h:outputText id="ccOrdAlm" value="#{managerIVOrdenesCC.dto.almacenDest.name}" rendered="#{managerIVOrdenesCC.tipoOrden == 5}" / -->
                         
-                        <h:outputLabel for="ccOrdEst" value="#{msg['es.gossan.gosbilling.cc.vi.ordenes.field.estado']}"  styleClass="campo_obligatorio" />
-                        <p:selectOneMenu id="ccOrdEst" value="#{managerIVOrdenesCC.dto.estado.id}" styleClass="width_combo_force" disabled="#{not empty managerIVOrdenesCC.dto.fecFin}">
+                        <h:outputLabel for="ccOrdEst" value="#{msg['es.gossan.gosbilling.cc.vi.ordenes.field.estado']}"  styleClass="campo-obligatorio" />
+                        <p:selectOneMenu id="ccOrdEst" value="#{managerIVOrdenesCC.dto.estado.id}" styleClass="width-combo-force" disabled="#{not empty managerIVOrdenesCC.dto.fecFin}">
                             <f:selectItems value="#{managerIVOrdenesCC.spEstados}" />
                         </p:selectOneMenu>
                         
@@ -105,7 +105,7 @@
                         </p:confirmDialog>
                         
                         <p:dataTable var="item" value="#{managerIVOrdenesCC.dto.articulos}" id="ordenList" editable="true" rowKey="#{item.codSeq}"
-                                    styleClass="separartor_20" emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}">
+                                    styleClass="separartor-20" emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}">
                         
                             <p:column headerText="" width="30">
                                    <h:panelGroup layout="block" rendered="#{item.cerrado}">
@@ -132,7 +132,7 @@
                                     <f:subview rendered="#{managerIVOrdenesCC.tipoOrden ne 3}">
                                         <h:inputText value="#{item.numUnidades}"
                                             label="${msg['es.gossan.gosbilling.cc.vi.listado.ordenes.field.numU']}" 
-                                            maxlength="10" styleClass="ancho_50">
+                                            maxlength="10" styleClass="ancho-50">
                                             <f:validateLongRange minimum="1" />
                                         </h:inputText>
                                     </f:subview>
@@ -140,7 +140,7 @@
                                         <h:inputText value="#{item.numUnidades}"
                                             disabled="#{not empty item.articulo and not empty item.articulo.numAtributos and item.articulo.numAtributos ge 1}"
                                             label="${msg['es.gossan.gosbilling.cc.vi.listado.ordenes.field.numU']}" 
-                                            maxlength="10" styleClass="ancho_50">
+                                            maxlength="10" styleClass="ancho-50">
                                             <f:validateLongRange minimum="1" />
                                         </h:inputText>
                                         <p:commandButton icon="ui-icon-plus"
@@ -166,7 +166,7 @@
                                 <h:panelGroup layout="block" rendered="#{not item.cerrado}">
                                         <h:inputText value="#{item.impCoste}"
                                             label="${msg['es.gossan.gosbilling.cc.vi.listado.ordenes.field.importe']}" 
-                                            maxlength="10" styleClass="ancho_50">
+                                            maxlength="10" styleClass="ancho-50">
                                             <f:converter converterId="es.gossan.converter.dos.decimales" />
                                         </h:inputText>
                                 </h:panelGroup>
@@ -226,9 +226,9 @@
                         </p:dataTable>
                         
                         <h:panelGroup layout="block" styleClass="botonera">
-                            <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" actionListener="#{managerIVOrdenesCC.saveOrUpdate}" action="#{managerIVOrdenesCC.navigateTo}" styleClass="separartor_10"
+                            <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" actionListener="#{managerIVOrdenesCC.saveOrUpdate}" action="#{managerIVOrdenesCC.navigateTo}" styleClass="separartor-10"
                                     icon="ui-icon-check" update=":growl, :formCU" type="submit" process="@form"  rendered="#{empty managerIVOrdenesCC.dto.fecFin}" />
-                            <p:commandButton value="#{msg['es.gossan.core.generic.button.back']}" action="#{managerIVOrdenesCC.volver}" icon="ui-icon-arrow-1-w" immediate="true" styleClass="separartor_10"/>
+                            <p:commandButton value="#{msg['es.gossan.core.generic.button.back']}" action="#{managerIVOrdenesCC.volver}" icon="ui-icon-arrow-1-w" immediate="true" styleClass="separartor-10"/>
                         </h:panelGroup>
                     </div>
             
@@ -252,7 +252,7 @@
                                      paginator="true" rows="10" paginatorPosition="bottom" 
                                      currentPageReportTemplate="{currentPage}/{totalPages}" 
                                      paginatorTemplate="{PreviousPageLink} {PageLinks} {NextPageLink}"
-                                     styleClass="separartor_10" 
+                                     styleClass="separartor-10" 
                                      paginatorAlwaysVisible="false"
                                      emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"
                                      filteredValue="#{controlStockAtributosBean.filterValue}">
@@ -268,7 +268,7 @@
                             </p:column>  
                         </p:dataTable>
                         
-                        <h:panelGroup layout="block" styleClass="separartor_10">
+                        <h:panelGroup layout="block" styleClass="separartor-10">
                              <p:commandButton value="#{msg['es.gossan.core.generic.button.cerrar']}" actionListener="#{controlStockAtributosBean.cerrar}" 
                                             icon="ui-icon-close" update=":growl,:formCU:ordenList" oncomplete="PF('wvarticulosAtributosPopup').hide()" />
                              <p:commandButton value="${msg['es.gossan.gosbilling.manager.command.anadir']}" icon="ui-icon-check" 

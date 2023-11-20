@@ -36,10 +36,10 @@
                                 <p:selectBooleanCheckbox value="#{item.value}" />
                             </p:column>
                 </p:dataTable>
-                <h:panelGroup id="botonera" styleClass="separartor_10" layout="block">
+                <h:panelGroup id="botonera" styleClass="separartor-10" layout="block">
                     <div style="float:left;">
                         <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" 
-                                        action="#{managerFelixTemplateBean.save}" styleClass="separartor_10"
+                                        action="#{managerFelixTemplateBean.save}" styleClass="separartor-10"
                                         icon="ui-icon-check" update=":messages, :growl, :manageForm" type="submit" process="@form" 
                                         widgetVar="bttnsave"
                                         oncomplete="PF('bttnsave').enable();"

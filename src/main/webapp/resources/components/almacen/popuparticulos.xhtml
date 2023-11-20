@@ -26,7 +26,7 @@
              width="#{cc.attrs.width}" draggable="false" resizable="false" visible="#{articulosSearch.visible}" dynamic="true" closable="false">
              
         <h:form id="formCUGosPopupSearchArti">
-            <h:panelGroup layout="block" styleClass="separartor_bajo_10 separartor_10">
+            <h:panelGroup layout="block" styleClass="separartor-bajo-10 separartor-10">
                 <h:outputText value="${msg['es.gossan.core.generic.search.filter.title']}"  style="font-weight: bold"/>
             </h:panelGroup>
             <p:panelGrid columns="2" style="width: 100%;">
@@ -44,7 +44,7 @@
                 
                 <h:outputLabel for="ccIVArtiCategoria" value="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.categoria']}" />
                 <p:selectOneMenu id="ccIVArtiCategoria" value="#{articulosSearch.filtro.categoria.id}"
-                            label="${msg['es.gossan.gosbilling.cc.vi.articulo.field.categoria']}" styleClass="width_260_combo_force">
+                            label="${msg['es.gossan.gosbilling.cc.vi.articulo.field.categoria']}" styleClass="width-260-combo-force">
                             <f:selectItem
                                 itemLabel="${msg['es.gossan.core.generic.select.one']}" />
                             <f:selectItems value="#{articulosSearch.categorias}" />
@@ -52,18 +52,18 @@
                         
             </p:panelGrid> 
             
-            <h:panelGroup layout="block" styleClass="separartor_bajo_10 separartor_10">
+            <h:panelGroup layout="block" styleClass="separartor-bajo-10 separartor-10">
                 <p:commandButton value="#{msg['es.gossan.core.generic.search.command']}" actionListener="#{articulosSearch.find}"
                                 icon="ui-icon-search"  update="listSearchArticulos" />
             </h:panelGroup>
             
-            <h:panelGroup layout="block" styleClass="separartor_bajo_10 separartor_10">
+            <h:panelGroup layout="block" styleClass="separartor-bajo-10 separartor-10">
                 <h:outputText value="${msg['es.gossan.core.generic.search.result.title']}"  style="font-weight: bold"/>
             </h:panelGroup>
             <p:dataTable id="listSearchArticulos" var="item" value="#{articulosSearch.list}" rowKey="#{item.id}"
                          paginator="true" rows="5" paginatorPosition="bottom" currentPageReportTemplate="{currentPage}/{totalPages}" 
                          paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
-                         selection="#{articulosSearch.selected}" selectionMode="single" styleClass="separartor_10" emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}">
+                         selection="#{articulosSearch.selected}" selectionMode="single" styleClass="separartor-10" emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}">
                            
                 <f:facet name="header">  
                     
@@ -81,7 +81,7 @@
                 
             </p:dataTable>
             
-            <h:panelGroup layout="block" styleClass="separartor_10">
+            <h:panelGroup layout="block" styleClass="separartor-10">
                  <p:commandButton value="#{msg['es.gossan.core.generic.button.cerrar']}" actionListener="#{articulosSearch.cerrar}"
                                 oncomplete="handlePARTRequest(xhr, status, args)" 
                                 icon="ui-icon-close" update=":growl, #{cc.attrs.update}" />

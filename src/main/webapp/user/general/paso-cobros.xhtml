@@ -13,10 +13,10 @@
         </p:messages>
         
         <h:form>
-            <p:panelGrid columns="2" style="width: 100%;" styleClass="separartor_10 separartor_bajo_10">
+            <p:panelGrid columns="2" style="width: 100%;" styleClass="separartor-10 separartor-bajo-10">
                 <h:outputLabel for="codPeriodo" value="${msg['es.gossan.gosbilling.proc.sistema.paso.cobros.field.periodo']}" />
                 <p:selectOneMenu id="codPeriodo" value="#{pasoCobrosBean.codPeriodo}"
-                    styleClass="width_270_combo_force"
+                    styleClass="width-270-combo-force"
                     label="${msg['es.gossan.gosbilling.proc.sistema.paso.cobros.field.periodo']}">
                     <f:selectItems value="#{pasoCobrosBean.periodos}" />
                 </p:selectOneMenu>

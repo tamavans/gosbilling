@@ -28,19 +28,19 @@
                 <p:panelGrid columns="2" style="width:100%">
                     <h:outputText
                         value="${msg['es.gossan.gosbilling.manager.blackList.dtable.nombre']}"
-                        styleClass="campo_obligatorio" />
+                        styleClass="campo-obligatorio" />
                     <p:inputText
                         value="#{editarBlackList.dto.txtNombre}"
                         maxlength="75"
-                        styleClass="width_input_350" />
+                        styleClass="width-input-350" />
                     <h:outputText value="${msg['es.gossan.gosbilling.manager.blackList.dtable.apellidos']}" />
                     <p:inputText
                         value="#{editarBlackList.dto.txtApellidos}"
                         maxlength="225"
-                        styleClass="width_input_350" />
+                        styleClass="width-input-350" />
                     <h:outputText
                         value="${msg['es.gossan.gosbilling.manager.blackList.dtable.identificacionFiscal']}"
-                        styleClass="campo_obligatorio" />
+                        styleClass="campo-obligatorio" />
                     <p:inputText
                         value="#{editarBlackList.dto.txtIdentificadorFiscal}"
                         maxlength="20" />
@@ -53,20 +53,20 @@
                     <p:inputText
                         value="#{editarBlackList.dto.txtMail}"
                         maxlength="150" 
-                        styleClass="width_input_350" />
+                        styleClass="width-input-350" />
                     <h:outputText value="${msg['es.gossan.gosbilling.manager.blackList.dtable.fechaEntrada']}" />
                     <p:calendar locale="#{localeManager.language}"
                         value="#{editarBlackList.dto.fecEntrada}"
                         showOn="button"
                         pattern="dd/MM/yyyy"
-                        styleClass="ancho_fecha_100"
+                        styleClass="ancho-fecha-100"
                         navigator="true"/>
                     <h:outputText value="${msg['es.gossan.gosbilling.manager.blackList.dtable.fechaSalida']}" />
                     <p:calendar locale="#{localeManager.language}"
                         value="#{editarBlackList.dto.fecSalida}"
                         showOn="button"
                         pattern="dd/MM/yyyy"
-                        styleClass="ancho_fecha_100"
+                        styleClass="ancho-fecha-100"
                         navigator="true"/>
                     <h:outputText value="${msg['es.gossan.gosbilling.manager.blackList.dtable.codigoGossan']}" />
                     <p:inputText

@@ -16,7 +16,7 @@
                 
                 <h:panelGrid columns="3" style="margin-left:10px; margin-top: 15px;">
                     <h:panelGrid columns="1">
-                        <h:outputText value="${msg['es.gossan.gosbilling.domain.package.field.assignedPackagesList']}" styleClass="campo_obligatorio"/>
+                        <h:outputText value="${msg['es.gossan.gosbilling.domain.package.field.assignedPackagesList']}" styleClass="campo-obligatorio"/>
                         <p:selectManyMenu value="#{managerPackageDomainBean.selectedAssignedPackagesList}" style="width: 400px;" scrollHeight="400">
                             <f:selectItems
                             	value="#{managerPackageDomainBean.assignedPackagesList}"
@@ -41,7 +41,7 @@
                     </h:panelGrid>
                     
                     <h:panelGrid columns="1">
-                        <h:outputText value="${msg['es.gossan.gosbilling.domain.package.field.unassignedPackagesList']}" styleClass="campo_obligatorio"/>
+                        <h:outputText value="${msg['es.gossan.gosbilling.domain.package.field.unassignedPackagesList']}" styleClass="campo-obligatorio"/>
                         <p:selectManyMenu value="#{managerPackageDomainBean.selectedUnassignedPackagesList}" style="width: 400px;" scrollHeight="400">
                             <f:selectItems
                             	value="#{managerPackageDomainBean.unassignedPackagesList}"

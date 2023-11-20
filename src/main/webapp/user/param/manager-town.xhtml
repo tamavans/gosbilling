@@ -29,7 +29,7 @@
 						</f:facet>
 						<h:outputLabel for="townName"
 						               value="#{msg['es.gossan.gosbilling.town.field.name']}"
-						               styleClass="campo_obligatorio"/>
+						               styleClass="campo-obligatorio"/>
 						<p:inputText id="townName"
 						             value="#{managerTown.dto.name}"
 						             required="true"
@@ -37,7 +37,7 @@
 						             maxlength="100"/>
 						<h:outputLabel for="orderField"
 						               value="#{msg['es.gossan.gosbilling.town.field.cpostal']}"
-						               styleClass="campo_obligatorio"/>
+						               styleClass="campo-obligatorio"/>
 						<p:inputText id="orderField"
 						             value="#{managerTown.dto.postalCode}"
 						             maxlength="100"
@@ -46,11 +46,11 @@
 						</p:inputText>
 						<h:outputLabel for="countryName"
 						               value="#{msg['es.gossan.gosbilling.town.field.country']}"
-						               styleClass="campo_obligatorio"/>
+						               styleClass="campo-obligatorio"/>
 						<p:selectOneMenu id="countryName"
 						                 value="#{managerTown.dto.paisGEDTO.id}"
 						                 effect="fade"
-						                 styleClass="width_combo_force"
+						                 styleClass="width-combo-force"
 						                 label="#{msg['es.gossan.gosbilling.town.field.country']}">
 							<f:selectItems value="#{managerTown.countries}"
 							               var="item"
@@ -62,11 +62,11 @@
 						</p:selectOneMenu>
 						<h:outputLabel for="provinceName"
 						               value="#{msg['es.gossan.gosbilling.town.field.province']}"
-						               styleClass="campo_obligatorio"/>
+						               styleClass="campo-obligatorio"/>
 						<p:selectOneMenu id="provinceName"
 						                 value="#{managerTown.dto.provinciaGEDTO.id}"
 						                 effect="fade"
-						                 styleClass="width_combo_force"
+						                 styleClass="width-combo-force"
 						                 label="#{msg['es.gossan.gosbilling.town.field.province']}">
 							<f:selectItems value="#{managerTown.provincies}"
 							               var="item"

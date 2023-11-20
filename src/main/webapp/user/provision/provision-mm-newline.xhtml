@@ -21,17 +21,17 @@
                        <p>${msg['es.gossan.provision.mm.newline.explain']}</p>
                        <br />
                        <p:panelGrid columns="2" layout="grid" columnClasses="ui-g-2, ui-g-10" id="cliOriginal" style="border:0px">
-                           <p:outputLabel value="${msg['es.gossan.provision.mm.newline.iccid']}" styleClass="campo_obligatorio" />
+                           <p:outputLabel value="${msg['es.gossan.provision.mm.newline.iccid']}" styleClass="campo-obligatorio" />
                            <p:inputText value="#{masMovilNewLineBean.iccid}" maxlength="40"/>
                            
-                           <p:outputLabel value="${msg['es.gossan.provision.mm.newline.tarifa']}" styleClass="campo_obligatorio" />
+                           <p:outputLabel value="${msg['es.gossan.provision.mm.newline.tarifa']}" styleClass="campo-obligatorio" />
                            <p:selectOneMenu id="console" value="#{masMovilNewLineBean.codTarifa}" style="width:125px">
                                 <f:selectItems value="#{masMovilNewLineBean.listaTarifas}"/>
                                 <p:ajax  update="gestionBonos" listener="#{masMovilNewLineBean.handleBonos()}"/>
                             </p:selectOneMenu>
                             
                             <p:outputLabel value="${msg['es.gossan.provision.mm.newline.bonos']}" />
-                            <p:panelGrid id="gestionBonos" columns="2" layout="grid" columnClasses="ui-g-3, ui-g-9" styleClass="noBorder">
+                            <p:panelGrid id="gestionBonos" columns="2" layout="grid" columnClasses="ui-g-3, ui-g-9" styleClass="no-border">
                                <p:outputLabel value="${msg['es.gossan.provision.mm.newline.bonos.defecto']}:" />
                                <h:panelGroup rendered="#{not empty masMovilNewLineBean.listaBonos}" >
                                    <p:repeat value="#{masMovilNewLineBean.listaBonos}" var="item">
@@ -85,16 +85,16 @@
                        
                        
                 </h:panelGroup>
-                <h:panelGroup id="botonera" styleClass="separartor_10" layout="block">
+                <h:panelGroup id="botonera" styleClass="separartor-10" layout="block">
                     <div style="float:left;">
-                        <p:commandButton value="#{msg['es.gossan.core.generic.button.cancel']}" styleClass="separartor_10" 
+                        <p:commandButton value="#{msg['es.gossan.core.generic.button.cancel']}" styleClass="separartor-10" 
                                                     process="@this"
                                                     action="#{masMovilNewLineBean.volver}"
                                                     immediate="true"
                                                     icon="ui-icon-close"   />
                                                     
                         <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" 
-                                        action="#{masMovilNewLineBean.altaLinea()}" styleClass="separartor_10"
+                                        action="#{masMovilNewLineBean.altaLinea()}" styleClass="separartor-10"
                                         icon="ui-icon-check" update=":messages, :growl" 
                                         type="submit" process="@form" 
                                         widgetVar="mmNewLine"

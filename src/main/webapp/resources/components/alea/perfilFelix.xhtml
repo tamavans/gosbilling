@@ -40,12 +40,12 @@
                     <h:panelGroup layout="block" rendered="#{not empty cc.attrs.bean.paquete}">
                         <c:forEach var="item" items="#{cc.attrs.bean.paquete}">
                             
-                            <h:panelGroup layout="block" styleClass="separartor_20" >
+                            <h:panelGroup layout="block" styleClass="separartor-20" >
                                 <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.template.cliente.paquete']}: "  styleClass="resaltar" />
                                 <h:outputText value="#{item.id}" converter="es.gossan.felix.url.substring" />
                             </h:panelGroup>
                             <hr />
-                            <p:panelGrid columns="2" cellpadding="10" style="width: 100%" styleClass="separartor_10" >
+                            <p:panelGrid columns="2" cellpadding="10" style="width: 100%" styleClass="separartor-10" >
                                 <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.template.cliente.datos.xema_id']}: " />
                                 <h:outputText value="#{item.xema_id}" />
                             
@@ -55,19 +55,19 @@
                             </p:panelGrid>
                             
                             
-                            <h:panelGroup layout="block" styleClass="separartor_10" style="clear: both;">
+                            <h:panelGroup layout="block" styleClass="separartor-10" style="clear: both;">
                                 <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.template.cliente.producto']}:" styleClass="resaltar"/>
                             </h:panelGroup>
                             
                             <c:forEach var="ele" items="#{item.product_packages}">
                                
-                               <h:panelGroup layout="block" styleClass="separartor_10">
+                               <h:panelGroup layout="block" styleClass="separartor-10">
                                    <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.template.cliente.datos.cpe.id']}: " />
                                    <h:outputText value="#{ele.cpe_id}"  styleClass="resaltar" rendered="#{not empty ele.cpe_id}" />
                                    <h:outputText value="${msg['es.gossan.core.generic.no.informado']}"  styleClass="resaltar" rendered="#{empty ele.cpe_id}" />
                                </h:panelGroup>
                                     
-                                <p:panelGrid columns="4" cellpadding="10" style="width: 100%" styleClass="separartor_10">
+                                <p:panelGrid columns="4" cellpadding="10" style="width: 100%" styleClass="separartor-10">
                                     <h:outputText value="${msg['es.gossan.gosbilling.alea.felix.template.cliente.datos.tecn']}" />
                                     <h:outputText value="#{ele.template.technology}" rendered="#{not empty ele.template}"/>
                                     
@@ -81,7 +81,7 @@
                                     <h:outputText value="#{ele.serial_number}" />
                                 </p:panelGrid>
                               
-                                <p:dataTable var="linea" value="#{ele.lines}"  styleClass="separartor_10"
+                                <p:dataTable var="linea" value="#{ele.lines}"  styleClass="separartor-10"
                                         emptyMessage="${msg['es.gossan.core.generic.search.noResult']}">
                                     <p:column headerText="${msg['es.gossan.gosbilling.alea.felix.template.cliente.datos.linea.pbx']}">
                                         <h:outputText value="#{linea.pbx_id}" />

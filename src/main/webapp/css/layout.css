@@ -1,184 +1,180 @@
 @CHARSET "UTF-8";
 
-
 /* ######################## POSICIONAMIENTO ######################## */
-.float_left {
-    float: left;
+.float-left {
+	float: left;
 }
 
-.float_right {
-    float: right;
+.float-right {
+	float: right;
 }
 
 /* ######################## SEPARADORES ######################## */
-.message_separator{
-    padding-top: 10px;
-    display: block;
+.message-separator {
+	padding-top: 10px;
+	display: block;
 }
 
-.separartor_10{
-    margin-top: 10px;
+.separartor-10 {
+	margin-top: 10px;
 }
 
-.separartor_20{
-    margin-top: 20px;
+.separartor-20 {
+	margin-top: 20px;
 }
 
-
-.separartor_30{
-    margin-top: 30px;
+.separartor-30 {
+	margin-top: 30px;
 }
 
-.separador_izq_10 {
-    margin-left: 10px;
+.separador-izq-10 {
+	margin-left: 10px;
 }
 
-.separador_izq_15{
-    margin-left: 15px;
+.separador-izq-15 {
+	margin-left: 15px;
 }
 
-.separartor_bajo_10{
-    margin-bottom: 10px;
+.separartor-bajo-10 {
+	margin-bottom: 10px;
 }
 
-
-.separartor_bajo_15{
-    margin-bottom: 15px;
+.separartor-bajo-15 {
+	margin-bottom: 15px;
 }
 
-.separador_medio{
-    margin-top: 40px;
+.separador-medio {
+	margin-top: 40px;
 }
 
-.identacion{
-    margin-left: 10px;
+.identacion {
+	margin-left: 10px;
 }
 
 /** ######################## TABLA ######################## */
-.tabla_100 {
-    width: 100%;
+.tabla-100 {
+	width: 100%;
 }
 
-.column_25{
-    width: 25%;
+.column-25 {
+	width: 25%;
 }
 
-.column_50{
-    width: 50%;
+.column-50 {
+	width: 50%;
 }
 
-.column_75{
-    width: 75%;
+.column-75 {
+	width: 75%;
 }
 
-.column_16{
-    width: 16,6667%;
+.column-16 {
+	width: 16, 6667%;
 }
 
-.column_8{
-    width: 8,3333%;
+.column-8 {
+	width: 8, 3333%;
 }
 
-.vAlignTop {
-    vertical-align: top;
+.vertical-align-top {
+	vertical-align: top;
 }
 
 /** NO SCROLL **/
-.noScroll div{
-    overflow-x: hidden !important;
+.no-scroll div {
+	overflow-x: hidden !important;
 }
 
-
 .botonera {
-    margin-top: 15px;
-    clear: both;
-    width: 100%;
-    display: block;
+	margin-top: 15px;
+	clear: both;
+	width: 100%;
+	display: block;
 }
 
 .botonera * {
-    float: right;
- }
- 
- .botonera hr {
-    clear: none;
- }
-
-.botonera span {
-    float: left;
+	float: right;
 }
 
-.text_zone {
-    display: block;
-    clear: both;
+.botonera hr {
+	clear: none;
+}
+
+.botonera span {
+	float: left;
+}
+
+.text-zone {
+	display: block;
+	clear: both;
 }
 
 /** Background Colors https://getbootstrap.com/docs/4.0/utilities/colors/ **/
 .bg-primary {
-    background-color: #007bff !important;
+	background-color: #007bff !important;
 }
 
 .bg-secondary {
-    background-color: #6c757d !important;
+	background-color: #6c757d !important;
 }
 
 .bg-success {
-    background-color: #28a745 !important;
+	background-color: #28a745 !important;
 }
 
 .bg-danger {
-    background-color: #dc3545 !important;
+	background-color: #dc3545 !important;
 }
 
 .bg-warning {
-    background-color: #ffc107 !important;
+	background-color: #ffc107 !important;
 }
 
 .bg-info {
-    background-color: #17a2b8 !important;
+	background-color: #17a2b8 !important;
 }
 
 .bg-light {
-    background-color: #f8f9fa !important;
+	background-color: #f8f9fa !important;
 }
 
 .bg-dark {
-    background-color: #343a40 !important;
+	background-color: #343a40 !important;
 }
 
 .bg-white {
-    background-color: #fff !important;
+	background-color: #fff !important;
 }
 
 /** Border-radius https://getbootstrap.com/docs/4.0/utilities/borders/ **/
 .rounded {
-    border-radius: .25rem !important;
+	border-radius: .25rem !important;
 }
 
 .rounded-top {
-    border-top-left-radius: .25rem !important;
-    border-top-right-radius: .25rem !important;
+	border-top-left-radius: .25rem !important;
+	border-top-right-radius: .25rem !important;
 }
 
 .rounded-right {
-    border-top-right-radius: .25rem !important;
-    border-bottom-right-radius: .25rem !important;
+	border-top-right-radius: .25rem !important;
+	border-bottom-right-radius: .25rem !important;
 }
 
 .rounded-bottom {
-    border-bottom-right-radius: .25rem !important;
-    border-bottom-left-radius: .25rem !important;
+	border-bottom-right-radius: .25rem !important;
+	border-bottom-left-radius: .25rem !important;
 }
 
 .rounded-left {
-    border-top-left-radius: .25rem !important;
-    border-bottom-left-radius: .25rem !important;
+	border-top-left-radius: .25rem !important;
+	border-bottom-left-radius: .25rem !important;
 }
 
 .rounded-circle {
-    border-radius: 50% !important;
+	border-radius: 50% !important;
 }
 
 .rounded-0 {
-    border-radius: 0 !important;
+	border-radius: 0 !important;
 }

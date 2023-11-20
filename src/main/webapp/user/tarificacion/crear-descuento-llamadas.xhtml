@@ -16,59 +16,59 @@
     <ui:define name="wizardBody">
         <p:fieldset id="formularioLlamada" legend="${msg['es.gossan.gosbilling.crear.descuento.llamada.fieldset']}">  
           
-            <h:panelGroup layout="separartor_10">
-                <p:panelGrid columns="4" columnClasses="ancho_150, ancho_300 ,ancho_150, " styleClass="tabla_100">
+            <h:panelGroup layout="separartor-10">
+                <p:panelGrid columns="4" columnClasses="ancho-150, ancho-300 ,ancho-150, " styleClass="tabla-100">
                     <h:outputText value="${msg['es.gossan.gosbilling.crear.descuento.llamada.field.franja.horaria']}" />
                     <p:selectOneMenu value="#{crearDescuentoLlamadasBean.elemento.franjaHoraria.id}" 
-                                            styleClass="width_combo_force"
+                                            styleClass="width-combo-force"
                                             label="${msg['es.gossan.gosbilling.crear.descuento.llamada.field.franja.horaria']}">
                         <f:selectItems value="#{crearDescuentoLlamadasBean.desFranHorAsoc}" />  
                     </p:selectOneMenu>  
                     
                     <h:outputText value="${msg['es.gossan.gosbilling.crear.descuento.llamada.field.tipo.llamada']}" />
                     <p:selectOneMenu value="#{crearDescuentoLlamadasBean.elemento.tipoLlamada.id}" 
-                                            styleClass="width_combo_force"
+                                            styleClass="width-combo-force"
                                             label="${msg['es.gossan.gosbilling.crear.descuento.llamada.field.tipo.llamada']}">
                         <f:selectItems value="#{crearDescuentoLlamadasBean.tiposLlamada}" /> 
                         <p:ajax update="bolsaDatosLlamadas"  
                                         listener="#{crearDescuentoLlamadasBean.handleTipLlamada}" />   
                     </p:selectOneMenu> 
                     
-                    <h:outputText value="${msg['es.gossan.gosbilling.crear.descuento.llamada.field.nombre']}" styleClass="campo_obligatorio" />
+                    <h:outputText value="${msg['es.gossan.gosbilling.crear.descuento.llamada.field.nombre']}" styleClass="campo-obligatorio" />
                     <p:inputText value="#{crearDescuentoLlamadasBean.elemento.name}" maxlength="255"/>
                     
-                    <h:outputText value="${msg['es.gossan.gosbilling.crear.descuento.llamada.field.prefijo']}" styleClass="campo_obligatorio" />
+                    <h:outputText value="${msg['es.gossan.gosbilling.crear.descuento.llamada.field.prefijo']}" styleClass="campo-obligatorio" />
                     <!-- 
                     <p:inputText value="#{crearDescuentoLlamadasBean.elemento.numPrefijo}" maxlength="18"/>
                      -->
                     <p:selectOneMenu value="#{crearDescuentoLlamadasBean.elemento.numPrefijo}" 
-                                            styleClass="width_combo_force"
+                                            styleClass="width-combo-force"
                                             label="${msg['es.gossan.gosbilling.crear.descuento.llamada.field.prefijo']}">
                         <f:selectItems value="#{crearDescuentoLlamadasBean.prefijos}" /> 
                     </p:selectOneMenu> 
                     
-                    <h:outputText value="${msg['es.gossan.gosbilling.crear.descuento.llamada.field.fec.desde']}"  styleClass="campo_obligatorio" />
+                    <h:outputText value="${msg['es.gossan.gosbilling.crear.descuento.llamada.field.fec.desde']}"  styleClass="campo-obligatorio" />
                     <p:calendar locale="#{localeManager.language}" value="#{crearDescuentoLlamadasBean.elemento.fecDesde}" 
-                                    showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100"
+                                    showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100"
                                     label="${msg['es.gossan.gosbilling.crear.descuento.llamada.field.fec.desde']}" navigator="true"/>
                     
                     <h:outputText value="${msg['es.gossan.gosbilling.crear.descuento.llamada.field.fec.hasta']}" />
                     <p:calendar locale="#{localeManager.language}" value="#{crearDescuentoLlamadasBean.elemento.fecHasta}" 
-                                    showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho_fecha_100"
+                                    showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100"
                                     label="${msg['es.gossan.gosbilling.crear.descuento.llamada.field.fec.hasta']}" navigator="true"/>
                                     
-                    <h:outputText value="${msg['es.gossan.gosbilling.crear.descuento.llamada.field.importe']}"  styleClass="campo_obligatorio" />
+                    <h:outputText value="${msg['es.gossan.gosbilling.crear.descuento.llamada.field.importe']}"  styleClass="campo-obligatorio" />
                     <h:panelGroup layout="block">
-                        <p:inputText value="#{crearDescuentoLlamadasBean.elemento.impDescuento}" converter="es.gossan.converter.dos.decimales" styleClass="texto_numerico"
+                        <p:inputText value="#{crearDescuentoLlamadasBean.elemento.impDescuento}" converter="es.gossan.converter.dos.decimales" styleClass="texto-derecha"
                                         onkeyup="cambiarPuntosPorComa(this);" 
                                         label="${msg['es.gossan.gosbilling.crear.descuento.llamada.field.importe']}" maxlength="15"/>
                         <!-- 
                         <p:selectBooleanButton value="#{crearDescuentoLlamadasBean.elemento.bTipValor}"
                                 onLabel="${msg['es.gossan.gosbilling.crear.descuento.llamada.field.btn.importe']}" 
                                 offLabel="${msg['es.gossan.gosbilling.crear.descuento.llamada.field.btn.porcentaje']}" 
-                                styleClass="separador_izq_10"/>
+                                styleClass="separador-izq-10"/>
                                 -->
-                        <p:selectOneMenu value="#{crearDescuentoLlamadasBean.elemento.tipValor.id}" styleClass="width_270_combo_force separartor_10"
+                        <p:selectOneMenu value="#{crearDescuentoLlamadasBean.elemento.tipValor.id}" styleClass="width-270-combo-force separartor-10"
                             label="${msg['es.gossan.gosbilling.crear.descuento.llamada.field.importe']}">
                             <f:selectItems value="#{crearDescuentoLlamadasBean.tipoValor}" />
                             <p:ajax update="bolsaDatosLlamadas" listener="#{crearDescuentoLlamadasBean.handleTipoValor}" />
@@ -76,47 +76,47 @@
                     </h:panelGroup>
                     
                     <h:outputLabel for="establecimiento" value="${msg['es.gossan.gosbilling.crear.descuento.llamada.field.establecimiento']}" />
-                    <p:inputText id="establecimiento" value="#{crearDescuentoLlamadasBean.elemento.impEstablecimiento}"  converter="es.gossan.converter.dos.decimales" styleClass="texto_numerico"
+                    <p:inputText id="establecimiento" value="#{crearDescuentoLlamadasBean.elemento.impEstablecimiento}"  converter="es.gossan.converter.dos.decimales" styleClass="texto-derecha"
                                 onkeyup="cambiarPuntosPorComa(this);"
                                 label="${msg['es.gossan.gosbilling.crear.descuento.llamada.field.establecimiento']}"
                                 maxlength="15" />
                 </p:panelGrid>
             </h:panelGroup>
-            <h:panelGroup id="bolsaDatosLlamadas" layout="block" styleClass="separartor_10 separartor_bajo_10">
-                <p:panelGrid id="bolsaDatos" columns="2" columnClasses="ancho_150, " styleClass="tabla_100" rendered="#{crearDescuentoLlamadasBean.mostrarBolsa}">
+            <h:panelGroup id="bolsaDatosLlamadas" layout="block" styleClass="separartor-10 separartor-bajo-10">
+                <p:panelGrid id="bolsaDatos" columns="2" columnClasses="ancho-150, " styleClass="tabla-100" rendered="#{crearDescuentoLlamadasBean.mostrarBolsa}">
                     
                     <h:outputText value="${msg['es.gossan.gosbilling.crear.descuento.llamada.field.bolsa']}" />
-                    <h:panelGrid columns="5" styleClass="noBorder">
+                    <h:panelGrid columns="5" styleClass="no-border">
                         <h:outputText value="${msg['es.gossan.gosbilling.crear.descuento.llamada.field.bolsa.minutos']}" rendered="#{not empty crearDescuentoLlamadasBean.elemento.bolsa and not empty crearDescuentoLlamadasBean.elemento.bolsa.numMinutos}" />
-                        <h:outputText value="#{crearDescuentoLlamadasBean.elemento.bolsa.numMinutos}" styleClass="texto_numerico" converter="es.gossan.converter.dos.decimales"
+                        <h:outputText value="#{crearDescuentoLlamadasBean.elemento.bolsa.numMinutos}" styleClass="texto-derecha" converter="es.gossan.converter.dos.decimales"
                             rendered="#{not empty crearDescuentoLlamadasBean.elemento.bolsa and not empty crearDescuentoLlamadasBean.elemento.bolsa.numMinutos}" />
                         
                         <h:outputText value="${msg['es.gossan.gosbilling.crear.descuento.llamada.field.bolsa.consumo']}" rendered="#{not empty crearDescuentoLlamadasBean.elemento.bolsa and not empty crearDescuentoLlamadasBean.elemento.bolsa.impConsumoMinimo}" />
-                        <h:outputText value="#{crearDescuentoLlamadasBean.elemento.bolsa.impConsumoMinimo}" styleClass="texto_numerico" converter="es.gossan.converter.dos.decimales"
+                        <h:outputText value="#{crearDescuentoLlamadasBean.elemento.bolsa.impConsumoMinimo}" styleClass="texto-derecha" converter="es.gossan.converter.dos.decimales"
                             rendered="#{not empty crearDescuentoLlamadasBean.elemento.bolsa and not empty crearDescuentoLlamadasBean.elemento.bolsa.impConsumoMinimo}" />
                     
-                        <h:outputText value=" #{crearDescuentoLlamadasBean.elemento.bolsa.name} " styleClass="texto_numerico" />
+                        <h:outputText value=" #{crearDescuentoLlamadasBean.elemento.bolsa.name} " styleClass="texto-derecha" />
                         <p:commandButton  icon="ui-icon-plus"  
                                         process="@this"
                                         actionListener="#{crearDescuentoLlamadasBean.abrirPopupBolsa}"  oncomplete="PF('wpBolsa').show()" update=":buscarBolsa"/>
                     </h:panelGrid>
                 </p:panelGrid>
             </h:panelGroup>
-            <h:panelGroup layout="block" styleClass="float_right"> 
+            <h:panelGroup layout="block" styleClass="float-right"> 
                 <p:commandButton actionListener="#{crearDescuentoLlamadasBean.limpiar}" 
                                  value="${msg['es.gossan.core.generic.button.limpiar']}" 
                                  process=":wizardForm:formularioLlamada"
                                  update=":wizardForm:formularioLlamada">
                                  </p:commandButton>
                                  
-                <p:commandButton actionListener="#{crearDescuentoLlamadasBean.anadirRegistro}" styleClass="separador_izq_10"
+                <p:commandButton actionListener="#{crearDescuentoLlamadasBean.anadirRegistro}" styleClass="separador-izq-10"
                                  value="${msg['es.gossan.core.generic.button.save']}" 
                                  process=":wizardForm:formularioLlamada"
                                  update="messagesWizard, :wizardForm:pglist, :wizardForm:formularioLlamada" />
             </h:panelGroup>
         </p:fieldset>
         
-        <h:panelGroup layout="block" id="pglist" styleClass="separartor_10" >
+        <h:panelGroup layout="block" id="pglist" styleClass="separartor-10" >
             
             <p:dataTable id="list" var="item" value="#{crearDescuentoLlamadasBean.dto.descuentos}"
                         emptyMessage="${msg['es.gossan.core.generic.search.noResult']}"
@@ -147,13 +147,13 @@
                     </p:row>  
                 </p:columnGroup>
 
-                <p:column styleClass="ancho_50">
-                    <h:outputText value="#{item.bolsa.numMinutos}" styleClass="texto_numerico" converter="es.gossan.converter.dos.decimales"
+                <p:column styleClass="ancho-50">
+                    <h:outputText value="#{item.bolsa.numMinutos}" styleClass="texto-derecha" converter="es.gossan.converter.dos.decimales"
                         rendered="#{not empty item.bolsa}"/>
                 </p:column>
                 
-                <p:column styleClass="ancho_50">
-                    <h:outputText value="#{item.bolsa.impConsumoMinimo}" styleClass="texto_numerico" converter="es.gossan.converter.dos.decimales"
+                <p:column styleClass="ancho-50">
+                    <h:outputText value="#{item.bolsa.impConsumoMinimo}" styleClass="texto-derecha" converter="es.gossan.converter.dos.decimales"
                         rendered="#{not empty item.bolsa}"/>
                 </p:column>
                 
@@ -186,11 +186,11 @@
                 </p:column>
                 
                 <p:column>
-                    <h:outputText value="#{item.impDescuento}" styleClass="texto_numerico" converter="es.gossan.converter.dos.decimales" />
+                    <h:outputText value="#{item.impDescuento}" styleClass="texto-derecha" converter="es.gossan.converter.dos.decimales" />
                 </p:column>
                 
                 <p:column>
-                    <h:outputText value="#{item.impEstablecimiento}" styleClass="texto_numerico" converter="es.gossan.converter.dos.decimales" />
+                    <h:outputText value="#{item.impEstablecimiento}" styleClass="texto-derecha" converter="es.gossan.converter.dos.decimales" />
                 </p:column>
                 
                 <p:column>
@@ -237,25 +237,25 @@
                                     <p:dataTable  id="list" var="item" value="#{crearDescuentoLlamadasBean.bolsas}"
                                             emptyMessage="${msg['es.gossan.core.generic.search.noResult']}"
                                             paginatorAlwaysVisible="#{crearDescuentoLlamadasBean.bolsas.size()>5}"
-                                            styleClass="tabla_100"
+                                            styleClass="tabla-100"
                                             paginator="true" rows="5" paginatorPosition="bottom" currentPageReportTemplate="{currentPage}/{totalPages}"
                                             paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
                                             rowKey="#{item.dtoID}" 
                                             selection="#{crearDescuentoLlamadasBean.bolsaSelect}" 
                                             selectionMode="single">
                                             
-                                        <p:column headerText="${msg['es.gossan.gosbilling.crear.descuento.llamada.field.bolsa.minutos']}" styleClass="texto_numerico" >
+                                        <p:column headerText="${msg['es.gossan.gosbilling.crear.descuento.llamada.field.bolsa.minutos']}" styleClass="texto-derecha" >
                                             <h:outputText value="#{item.numMinutos}" converter="es.gossan.converter.dos.decimales" />
                                         </p:column>
-                                        <p:column headerText="${msg['es.gossan.gosbilling.crear.descuento.llamada.field.bolsa.consumo']}"  styleClass="texto_numerico">
+                                        <p:column headerText="${msg['es.gossan.gosbilling.crear.descuento.llamada.field.bolsa.consumo']}"  styleClass="texto-derecha">
                                             <h:outputText value="#{item.impConsumoMinimo}" converter="es.gossan.converter.dos.decimales" />
                                         </p:column>
-                                        <p:column headerText="${msg['es.gossan.gosbilling.crear.descuento.llamada.field.bolsa.nombre']}"  styleClass="texto_numerico">
+                                        <p:column headerText="${msg['es.gossan.gosbilling.crear.descuento.llamada.field.bolsa.nombre']}"  styleClass="texto-derecha">
                                             <h:outputText value="#{item.name}"  />
                                         </p:column>
                                         
                                     </p:dataTable>
-                                    <h:panelGroup layout="block" styleClass="float_right">
+                                    <h:panelGroup layout="block" styleClass="float-right">
                                         <p:commandButton icon="ui-icon-plus"  
                                                 value="${msg['es.gossan.core.generic.button.anidir']}"
                                                 actionListener="#{crearDescuentoLlamadasBean.seleccionarBolsa}" 
@@ -266,15 +266,15 @@
                             </p:tab>
                             <p:tab title="${msg['es.gossan.gosbilling.crear.descuento.llamada.no.encuentro']}">
                                 <h:panelGroup layout="block">
-                                    <p:panelGrid columns="2" styleClass="tabla_100">
+                                    <p:panelGrid columns="2" styleClass="tabla-100">
                                         <h:outputText value="${msg['es.gossan.gosbilling.crear.descuento.llamada.field.bolsa.minutos']}" />
-                                        <p:inputText value="#{crearDescuentoLlamadasBean.bolsaNueva.numMinutos}" converter="es.gossan.converter.dos.decimales" styleClass="texto_numerico"
+                                        <p:inputText value="#{crearDescuentoLlamadasBean.bolsaNueva.numMinutos}" converter="es.gossan.converter.dos.decimales" styleClass="texto-derecha"
                                                 onkeyup="cambiarPuntosPorComa(this);"
                                                 label="${msg['es.gossan.gosbilling.crear.descuento.llamada.field.bolsa.minutos']}" disabled="#{crearDescuentoLlamadasBean.mostrarConsumoMinimo}" 
                                                 maxlength="15" />
                                             
                                         <h:outputText value="${msg['es.gossan.gosbilling.crear.descuento.llamada.field.bolsa.consumo']}" />
-                                        <p:inputText value="#{crearDescuentoLlamadasBean.bolsaNueva.impConsumoMinimo}" converter="es.gossan.converter.dos.decimales" styleClass="texto_numerico"
+                                        <p:inputText value="#{crearDescuentoLlamadasBean.bolsaNueva.impConsumoMinimo}" converter="es.gossan.converter.dos.decimales" styleClass="texto-derecha"
                                                 onkeyup="cambiarPuntosPorComa(this);"
                                                 label="${msg['es.gossan.gosbilling.crear.descuento.llamada.field.bolsa.consumo']}" disabled="#{not crearDescuentoLlamadasBean.mostrarConsumoMinimo}" 
                                                 maxlength="10" />
@@ -285,7 +285,7 @@
                                                 maxlength="200" />
                                     </p:panelGrid>
                                     
-                                    <h:panelGroup layout="block" styleClass="float_right">
+                                    <h:panelGroup layout="block" styleClass="float-right">
                                         <p:commandButton icon="ui-icon-plus"  
                                                 value="${msg['es.gossan.core.generic.button.anidir']}"
                                                 actionListener="#{crearDescuentoLlamadasBean.crearBolsa}" 

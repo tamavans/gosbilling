@@ -23,21 +23,21 @@
                             </f:subview>
                         </f:facet>
 
-                        <h:outputLabel for="spAlloName" value="#{msg['es.gossan.gosbilling.sp.allocation.field.name']}" styleClass="campo_obligatorio" />
-                        <p:inputText id="spAlloName" value="#{managerAsignacionesSP.dto.name}" required="true"  styleClass="ancho_200"
+                        <h:outputLabel for="spAlloName" value="#{msg['es.gossan.gosbilling.sp.allocation.field.name']}" styleClass="campo-obligatorio" />
+                        <p:inputText id="spAlloName" value="#{managerAsignacionesSP.dto.name}" required="true"  styleClass="ancho-200"
                             label="#{msg['es.gossan.gosbilling.sp.allocation.field.name']}" maxlength="255" />
 
                         <h:outputLabel for="spAlloMail" value="#{msg['es.gossan.gosbilling.sp.allocation.field.email']}" />
-                        <p:inputText id="spAlloMail" value="#{managerAsignacionesSP.dto.email}" styleClass="ancho_200"
+                        <p:inputText id="spAlloMail" value="#{managerAsignacionesSP.dto.email}" styleClass="ancho-200"
                             label="#{msg['es.gossan.gosbilling.sp.allocation.field.email']}" maxlength="255" />
 
                         <h:outputLabel for="spAlloCal" value="#{msg['es.gossan.gosbilling.sp.allocation.field.calendario']}" />
-                        <p:inputText id="spAlloCal" value="#{managerAsignacionesSP.dto.calendario}" styleClass="ancho_200"
+                        <p:inputText id="spAlloCal" value="#{managerAsignacionesSP.dto.calendario}" styleClass="ancho-200"
                             label="#{msg['es.gossan.gosbilling.sp.allocation.field.calendario']}" maxlength="400" />
 
                         <h:outputLabel for="spAlloManager" value="#{msg['es.gossan.gosbilling.sp.allocation.field.resp']}" />
                         <p:selectOneMenu id="spAlloManager" value="#{managerAsignacionesSP.dto.manager.id}"
-                            label="${msg['es.gossan.gosbilling.sp.allocation.field.resp']}" styleClass="width_combo_force">
+                            label="${msg['es.gossan.gosbilling.sp.allocation.field.resp']}" styleClass="width-combo-force">
                             <f:selectItem
                                 itemLabel="${msg['es.gossan.core.generic.select.one']}" />
                             <f:selectItems value="#{managerAsignacionesSP.spManagers}" />

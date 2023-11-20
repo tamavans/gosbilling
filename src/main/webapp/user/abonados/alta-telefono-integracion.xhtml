@@ -16,44 +16,44 @@
 
             <h:form id="formaltamovil">
                 
-                <p:panelGrid columns="2" styleClass="tabla_gossan" rendered="#{not managerLineaAireBean.modificarLinea}">
-                    <h:outputText value="${msg['es.gossan.gosbilling.integracion.alta.telefonia.tipo_alta']}" styleClass="campo_obligatorio" />
+                <p:panelGrid columns="2" styleClass="tabla-gossan" rendered="#{not managerLineaAireBean.modificarLinea}">
+                    <h:outputText value="${msg['es.gossan.gosbilling.integracion.alta.telefonia.tipo_alta']}" styleClass="campo-obligatorio" />
                     <h:outputText value="#{managerLineaAireBean.tipoAlta}" />
                 </p:panelGrid>
                 
                 <h:panelGroup layout="block" id="portabilidad"  rendered="#{not managerLineaAireBean.modificarLinea}">
-                    <p:panelGrid columns="2" rendered="#{managerLineaAireBean.tipoAlta eq 'PORTABILIDAD'}"  styleClass="tabla_gossan">
-                        <h:outputText value="${msg['es.gossan.gosbilling.integracion.alta.telefonia.modalidad']}" styleClass="campo_obligatorio" />
-                        <p:selectOneMenu value="#{managerLineaAireBean.dto.modalidadActual}" styleClass="width_300_combo_force">
+                    <p:panelGrid columns="2" rendered="#{managerLineaAireBean.tipoAlta eq 'PORTABILIDAD'}"  styleClass="tabla-gossan">
+                        <h:outputText value="${msg['es.gossan.gosbilling.integracion.alta.telefonia.modalidad']}" styleClass="campo-obligatorio" />
+                        <p:selectOneMenu value="#{managerLineaAireBean.dto.modalidadActual}" styleClass="width-300-combo-force">
                             <f:selectItems value="#{managerLineaAireBean.modalidadPago}" var="ele" 
                                         itemLabel="#{ele.name}"  itemValue="#{ele.id}"/>
                             <p:ajax update=":formaltamovil:portabilidad"/>
                         </p:selectOneMenu>
                         
-                        <h:outputText value="ICC Origen" styleClass="campo_obligatorio" rendered="#{managerLineaAireBean.dto.modalidadActual eq 'prepago'}" />
+                        <h:outputText value="ICC Origen" styleClass="campo-obligatorio" rendered="#{managerLineaAireBean.dto.modalidadActual eq 'prepago'}" />
                         <h:outputText value="ICC Origen" rendered="#{managerLineaAireBean.dto.modalidadActual ne 'prepago'}" />
                         <p:inputText value="#{managerLineaAireBean.dto.icc_origen}" maxlength="100"/>
                         
-                        <h:outputText value="${msg['es.gossan.gosbilling.integracion.alta.telefonia.digito_control_origen']}" styleClass="campo_obligatorio" rendered="#{managerLineaAireBean.dto.modalidadActual eq 'prepago'}" />
+                        <h:outputText value="${msg['es.gossan.gosbilling.integracion.alta.telefonia.digito_control_origen']}" styleClass="campo-obligatorio" rendered="#{managerLineaAireBean.dto.modalidadActual eq 'prepago'}" />
                         <h:outputText value="${msg['es.gossan.gosbilling.integracion.alta.telefonia.digito_control_origen']}" rendered="#{managerLineaAireBean.dto.modalidadActual ne 'prepago'}" />
                         <p:inputText value="#{managerLineaAireBean.dto.dc_origen}" maxlength="100"/>
                     </p:panelGrid>
                 </h:panelGroup>
                 
-                <p:panelGrid columns="2" id="generico"  styleClass="tabla_gossan">
+                <p:panelGrid columns="2" id="generico"  styleClass="tabla-gossan">
                  
-                    <h:outputText value="${msg['es.gossan.gosbilling.integracion.alta.telefonia.tipo_cliente']}" styleClass="campo_obligatorio" />
-                    <p:selectOneMenu value="#{managerLineaAireBean.dto.suscriberType}" styleClass="width_300_combo_force" 
+                    <h:outputText value="${msg['es.gossan.gosbilling.integracion.alta.telefonia.tipo_cliente']}" styleClass="campo-obligatorio" />
+                    <p:selectOneMenu value="#{managerLineaAireBean.dto.suscriberType}" styleClass="width-300-combo-force" 
                         rendered="#{not managerLineaAireBean.modificarLinea}">
                         <f:selectItems value="#{managerLineaAireBean.suscriberType}" var="ele" 
                                         itemLabel="#{ele.name}"  itemValue="#{ele.id}"/>
                     </p:selectOneMenu>
                     <h:outputText value="#{managerLineaAireBean.dto.suscriberType}" rendered="#{managerLineaAireBean.modificarLinea}"/>
                     
-                    <h:outputText value="${msg['es.gossan.gosbilling.integracion.alta.telefonia.telefono']}" styleClass="campo_obligatorio" />
+                    <h:outputText value="${msg['es.gossan.gosbilling.integracion.alta.telefonia.telefono']}" styleClass="campo-obligatorio" />
                     <h:outputText value="#{managerLineaAireBean.dto.telefono}" maxlength="100" 
                             rendered="#{not managerLineaAireBean.modificarLinea and managerLineaAireBean.tipoAlta ne 'ALTA'}"/>
-                    <p:selectOneMenu value="#{managerLineaAireBean.dto.telefono}" styleClass="width_300_combo_force" 
+                    <p:selectOneMenu value="#{managerLineaAireBean.dto.telefono}" styleClass="width-300-combo-force" 
                         rendered="#{not managerLineaAireBean.modificarLinea and managerLineaAireBean.tipoAlta eq 'ALTA'}">
                         <f:selectItems value="#{managerLineaAireBean.telefonos}" var="ele" 
                                         itemLabel="#{ele.name}"  itemValue="#{ele.id}"/>
@@ -61,20 +61,20 @@
                     <h:outputText value="#{managerLineaAireBean.dto.telefono}" rendered="#{managerLineaAireBean.modificarLinea}"/>
                     
                     
-                    <h:outputText value="ICC" styleClass="campo_obligatorio" rendered="#{not managerLineaAireBean.modificarLinea}" />
+                    <h:outputText value="ICC" styleClass="campo-obligatorio" rendered="#{not managerLineaAireBean.modificarLinea}" />
                     <p:inputText value="#{managerLineaAireBean.dto.icc}" maxlength="100" rendered="#{not managerLineaAireBean.modificarLinea}" />
                     
-                    <h:outputText value="${msg['es.gossan.gosbilling.integracion.alta.telefonia.digito_control']}" styleClass="campo_obligatorio" rendered="#{not managerLineaAireBean.modificarLinea}" />
+                    <h:outputText value="${msg['es.gossan.gosbilling.integracion.alta.telefonia.digito_control']}" styleClass="campo-obligatorio" rendered="#{not managerLineaAireBean.modificarLinea}" />
                     <p:inputText value="#{managerLineaAireBean.dto.digitoControl}" maxlength="100" rendered="#{not managerLineaAireBean.modificarLinea}" />
                     
-                    <h:outputText value="${msg['es.gossan.gosbilling.integracion.alta.telefonia.activo']}" styleClass="campo_obligatorio" rendered="#{managerLineaAireBean.modificarLinea}" />
+                    <h:outputText value="${msg['es.gossan.gosbilling.integracion.alta.telefonia.activo']}" styleClass="campo-obligatorio" rendered="#{managerLineaAireBean.modificarLinea}" />
                     <h:outputText value="#{managerLineaAireBean.dto.activo}" rendered="#{managerLineaAireBean.modificarLinea}"/>
                 </p:panelGrid>
                 
-                <p:panelGrid columns="2" id="tarifasPanel"  styleClass="tabla_gossan">
+                <p:panelGrid columns="2" id="tarifasPanel"  styleClass="tabla-gossan">
                 
-                    <h:outputText value="${msg['es.gossan.gosbilling.integracion.alta.telefonia.tarifa']}" styleClass="campo_obligatorio" />
-                    <p:selectOneMenu value="#{managerLineaAireBean.dto.siglaTarifa}" styleClass="width_300_combo_force"
+                    <h:outputText value="${msg['es.gossan.gosbilling.integracion.alta.telefonia.tarifa']}" styleClass="campo-obligatorio" />
+                    <p:selectOneMenu value="#{managerLineaAireBean.dto.siglaTarifa}" styleClass="width-300-combo-force"
                             onchange="$('.bloque_bonos_aire')[0].innerHTML='#{msg['es.gossan.gosbilling.integracion.alta.telefonia.cargando']}';"
                             disabled="#{managerLineaAireBean.modificarLinea}">
                         <f:selectItems value="#{managerLineaAireBean.tarifas}" var="ele" 
@@ -83,7 +83,7 @@
                     </p:selectOneMenu>
                     
                     
-                    <h:outputText value="${msg['es.gossan.gosbilling.integracion.alta.telefonia.bonos']}" styleClass="campo_obligatorio" />
+                    <h:outputText value="${msg['es.gossan.gosbilling.integracion.alta.telefonia.bonos']}" styleClass="campo-obligatorio" />
                     <h:panelGroup layout="block" id="bloque_bonos" styleClass="bloque_bonos_aire" >
                         <p:accordionPanel style="padding: 15px 10px;" > 
                         <p:tab title="${msg['es.gossan.gosbilling.integracion.alta.telefonia.bonos.voz']}"
@@ -123,7 +123,7 @@
                 </p:panelGrid>
                 
     
-                <h:panelGroup layout="block" styleClass="botonera separartor_10 separartor_bajo_10">
+                <h:panelGroup layout="block" styleClass="botonera separartor-10 separartor-bajo-10">
                
                     <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" widgetVar="saveBTNLinea" 
                         onclick="PF('saveBTNLinea').disable();"
