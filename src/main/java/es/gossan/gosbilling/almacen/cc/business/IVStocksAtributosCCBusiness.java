@@ -60,6 +60,7 @@ public class IVStocksAtributosCCBusiness extends AdapterBasicBusiness<IVStocksAt
         }
     }
 
+    @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
     public void modifyAll(List<IVStocksAtributosCCDTO> entities) throws BusinessException, RuleException {
         long numUnid = 0; // numero de unidades borradas
@@ -195,6 +196,7 @@ public class IVStocksAtributosCCBusiness extends AdapterBasicBusiness<IVStocksAt
                 && item.getCodAtributo() != null;
     }
 
+    @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
     public List<IVStocksAtributosCCDTO> findByArticulo(IVStocksAtributosCCDTO dto) throws BusinessException, RuleException {
 
@@ -250,6 +252,7 @@ public class IVStocksAtributosCCBusiness extends AdapterBasicBusiness<IVStocksAt
         }
     }
 
+    @Override
     public List<IVStocksAtributosCCDTO> obtenerTelefonos(IVStocksAtributosCCDTO dto) throws BusinessException {
         if (dto == null || dto.getStock() == null || dto.getStock().getArticulo() == null || dto.getStock().getArticulo().getId() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
@@ -257,17 +260,6 @@ public class IVStocksAtributosCCBusiness extends AdapterBasicBusiness<IVStocksAt
         try {
             dto.setStock(new IVStocksCCDTO(null, dto.getStock().getArticulo().getId()));
             return getDao().obtenerTelefonos(dto);
-        } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
-        }
-    }
-
-    public List<IVStocksAtributosCCDTO> findReferencia(IVStocksAtributosCCDTO dto) throws BusinessException {
-        if (dto == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
-        }
-        try {
-            return getDao().findReferencia(dto);
         } catch (Exception e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
         }

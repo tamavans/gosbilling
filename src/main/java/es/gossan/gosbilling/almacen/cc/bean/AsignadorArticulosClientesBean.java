@@ -125,8 +125,8 @@ public class AsignadorArticulosClientesBean extends BasicBean {
         vIVStocksAtributosCCDTO.setCodAtributo(1l);
 
         try {
-            vList = ivStocksAtributosCCBusiness.findReferencia(vIVStocksAtributosCCDTO);
-        } catch (BusinessException e) {
+            vList = ivStocksAtributosCCBusiness.find(vIVStocksAtributosCCDTO);
+        } catch (BusinessException | RuleException e) {
             logger.error(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null,
                     new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));

@@ -25,6 +25,4 @@ public interface IIVStocksAtributosCCBusiness extends IBasicBusiness<IVStocksAtr
     List<IVStocksAtributosCCDTO> findWithAbonado(IVStocksAtributosCCDTO dto) throws BusinessException, RuleException;
 
     List<IVStocksAtributosCCDTO> obtenerTelefonos(IVStocksAtributosCCDTO dto) throws BusinessException;
-
-    List<IVStocksAtributosCCDTO> findReferencia(IVStocksAtributosCCDTO dto) throws BusinessException;
 }
