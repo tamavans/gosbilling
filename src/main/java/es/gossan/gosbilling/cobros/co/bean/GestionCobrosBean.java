@@ -204,6 +204,7 @@ public class GestionCobrosBean extends BasicBean {
                 bloqueoFechaPagoManual = false;
 
                 cliente = clienteCCBusiness.findById(cliente);
+                cliente.setAtributos(null); // No mostramos los atributos en la información del cliente
                 bloqueado = clienteBloqueoCCBusiness.bloqueado(new ClienteBloqueoCCDTO(cliente.getId())) >= 1;
 
                 inicializarCartera();
