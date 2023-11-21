@@ -321,6 +321,8 @@ public final class FinalKeyPropertiesEnum {
     public static final String MESSAGE_CLIENTES_CC_BLACK_LIST = "es.gossan.gosbilling.cc.clientes.validacion.blackList";
     public static final String MESSAGE_CLIENTES_CC_VALID_ATRIBUTO = "es.gossan.gosbilling.cc.clientes.validacion.atributo";
 
+    public static final String MESSAGE_CLIENTES_CC_VALID_BIRTH_DATE = "es.gossan.gosbilling.cc.clientes.validacion.birth.date";
+
     public static final String MESSAGE_CLIENTES_CC_PRIMER_APELL_OBL = "es.gossan.gosbilling.cc.clientes.validacion.primer.apellido.obl";
     public static final String MESSAGE_CLIENTES_CC_PAIS_ESP_OBL = "es.gossan.gosbilling.cc.clientes.validacion.pais.esp.obl"; // el campo nacionalidad
                                                                                                                               // debe España

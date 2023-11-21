@@ -2,6 +2,7 @@ package es.gossan.gosbilling.clientes.cc.business;
 
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.List;
@@ -108,6 +109,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     private String userIntranetOld = null;
     private String userIntranetNew = null;
 
+    @Override
     public void init() {
     }
 
@@ -160,6 +162,9 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     @Override
     protected void beforeCreate(ClienteCCDTO dto) throws RuleException, BusinessException {
         super.beforeCreate(dto);
+
+        checkBirthDateIsValid(dto.getFecNacimiento());
+
         if (dto.getCodSec() == null || dto.getCodSec().longValue() == 0) {
             if (Boolean.TRUE.equals(dto.getModoCodigoCliente())) {
                 if (dto.getId() == null || dto.getId().longValue() < 0) {
@@ -242,6 +247,13 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
                 && userIntranetBusiness.find(dto.getTxtUsuarioWeb()) != null) {
             throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSINESS_EDITAR_CLIENTE_USU_WEB_UNICO));
         }
+    }
+
+    private void checkBirthDateIsValid(Date birthDate) throws RuleException {
+        Calendar birthDateLimit = Calendar.getInstance();
+        birthDateLimit.set(1900, 1, 1);
+        if (birthDate.compareTo(birthDateLimit.getTime()) < 0)
+            throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_VALID_BIRTH_DATE));
     }
 
     @Override
@@ -415,6 +427,8 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     @Override
     protected void beforeModify(ClienteCCDTO dto) throws RuleException, BusinessException {
         super.beforeModify(dto);
+
+        checkBirthDateIsValid(dto.getFecNacimiento());
 
         ClienteCCDTO clienteOld = null;
         try {
@@ -749,6 +763,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
         }
     }
 
+    @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
     public Long obtenerCodPassToken(ClienteCCDTO dto) throws BusinessException {
         if (dto != null && dto.getId() != null) {
@@ -762,6 +777,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
         return null;
     }
 
+    @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
     public Long siguienteCliente(ClienteCCDTO dto) throws BusinessException {
         if (dto == null || dto.getId() == null) {
@@ -780,6 +796,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
         }
     }
 
+    @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
     public Long anteriorCliente(ClienteCCDTO dto) throws BusinessException {
         if (dto == null || dto.getId() == null) {
@@ -1020,6 +1037,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
         }
     }
 
+    @Override
     public void validarCodigo(ClienteCCDTO dto) throws RuleException, BusinessException {
         if (dto == null || dto.getId() == null || dto.getId().longValue() <= 0) {
             throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_EDITAR_CLIENTE_COD_NO_VALIDO));
