@@ -250,10 +250,12 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     }
 
     private void checkBirthDateIsValid(Date birthDate) throws RuleException {
-        Calendar birthDateLimit = Calendar.getInstance();
-        birthDateLimit.set(1900, 1, 1);
-        if (birthDate.compareTo(birthDateLimit.getTime()) < 0)
-            throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_VALID_BIRTH_DATE));
+        if (birthDate != null) {
+            Calendar birthDateLimit = Calendar.getInstance();
+            birthDateLimit.set(1900, 1, 1);
+            if (birthDate.compareTo(birthDateLimit.getTime()) < 0)
+                throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_VALID_BIRTH_DATE));
+        }
     }
 
     @Override
