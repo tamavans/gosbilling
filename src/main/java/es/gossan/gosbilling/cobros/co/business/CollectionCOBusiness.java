@@ -95,6 +95,11 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
         // No hacemos nada
     }
 
+    private static final String COD_CLIENTE = "codCliente";
+    private static final String COD_FORMA_PAGO = "codFormaPago";
+    private static final String COD_PROCESO = "codProceso";
+    private static final String IMPORTE = "importe";
+
     /**
      * return 1 en caso de exito y 0 en otro caso.
      */
@@ -452,7 +457,27 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
     @Transactional(rollbackFor = BusinessInternalException.class)
     public Long ingresoACuenta(CollectionsCODTO dto) throws BusinessException, RuleException {
         Long codCartera = null;
-        if (dto != null && dto.getImporte() != null) {
+        if (dto != null) {
+
+            if (dto.getCodCliente() == null)
+                throw new BusinessException( //
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO), //
+                        COD_CLIENTE);
+
+            if (dto.getCodFormaPago() == null)
+                throw new BusinessException( //
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO), //
+                        COD_FORMA_PAGO);
+
+            if (dto.getCodProceso() == null)
+                throw new BusinessException( //
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO), //
+                        COD_PROCESO);
+
+            if (dto.getImporte() == null)
+                throw new BusinessException( //
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO), //
+                        IMPORTE);
 
             IntroCarteraCODTO intro = new IntroCarteraCODTO();
 
@@ -476,6 +501,10 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                     intro.setCodOrigenIntroSubtipo((long) CodigoProcesoPagoSubTipoEnum.PAYPAL.getId());
                 } else if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAYME.getId()) {
                     intro.setCodOrigenIntroSubtipo((long) CodigoProcesoPagoSubTipoEnum.PAYME.getId());
+                } else {
+                    throw new BusinessException( //
+                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_BUSINESS_CARTERA_FIELD_FORMA_PAGO_INVALIDA), //
+                            "");
                 }
             } else {
                 intro.setCodOrigenIntroSubtipo((long) dto.getCodProcesoSubtipo());

@@ -612,6 +612,7 @@ public final class FinalKeyPropertiesEnum {
      * CARTERA
      */
     public static final String MESSAGE_BUSINESS_CARTERA_FIELD_FORMA_PAGO = "es.gossan.gosbilling.bi.gestion.cobros.popup.cambiar.sistema.pago.field.forma.pago";
+    public static final String MESSAGE_BUSINESS_CARTERA_FIELD_FORMA_PAGO_INVALIDA = "es.gossan.gosbilling.bi.gestion.cobros.popup.cambiar.sistema.pago.field.forma.invalida";
 
     /**
      * GESTION CODIGO DE BARRAS
