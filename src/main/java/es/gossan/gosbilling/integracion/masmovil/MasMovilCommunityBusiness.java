@@ -86,9 +86,9 @@ public class MasMovilCommunityBusiness implements IMasMovilCommunityBusiness {
 
     @Override
     public List<AssetListRows> getAssetHierarchy(String customerId) throws BusinessException {
-        try {
-            List<AssetListRows> assetListRows = new ArrayList<>();
+        List<AssetListRows> assetListRows = new ArrayList<>();
 
+        try {
             if (masmovilCommunityConnector != null) {
                 cuentaApi.getApiClient().setApiKey(masmovilCommunityConnector.getToken());
 
@@ -105,11 +105,15 @@ public class MasMovilCommunityBusiness implements IMasMovilCommunityBusiness {
                     actualPage++;
                 }
             }
-
-            return assetListRows;
+        } catch (ApiException e) {
+            if (e.getCode() != 404) {
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            }
         } catch (Exception e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
         }
+
+        return assetListRows;
     }
 
     @Override
