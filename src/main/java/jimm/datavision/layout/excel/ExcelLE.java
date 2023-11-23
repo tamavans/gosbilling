@@ -12,7 +12,8 @@ import org.apache.poi.hssf.usermodel.HSSFRichTextString;
 import org.apache.poi.hssf.usermodel.HSSFRow;
 import org.apache.poi.hssf.usermodel.HSSFSheet;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
-import org.apache.poi.ss.usermodel.HorizontalAlignment;
+import org.apache.poi.ss.usermodel.CellStyle;
+import org.apache.poi.ss.usermodel.Font;
 import org.apache.poi.ss.util.CellRangeAddress;
 
 import jimm.datavision.Section;
@@ -63,6 +64,7 @@ public class ExcelLE extends LayoutEngine {
         pageNum = 0;
     }
 
+    @Override
     protected void doStart() {
         /* Create our workbook and worksheet */
         wb = new HSSFWorkbook();
@@ -76,20 +78,22 @@ public class ExcelLE extends LayoutEngine {
      * FieldMapper
      */
     private void dumpFieldMap() {
-        short i;
+        int i;
 
-        Map<String, HSSFCellStyle> cache = new HashMap<String, HSSFCellStyle>();
+        Map<String, HSSFCellStyle> cache = new HashMap<>();
 
         int[] offsetSizes = new int[FieldMap.MAXCOL];
         for (i = 0; i < FieldMap.MAXCOL - 1; i++)
             offsetSizes[i] = fm.getColOffset(i);
 
         /* Iterate throught the stored, mapped rows */
+        @SuppressWarnings("rawtypes")
         Iterator it = fm.reportRows.iterator();
         rowAt = 0;
         while (it.hasNext()) {
             RowContainer rowCont = (RowContainer) it.next();
-            HSSFRow row = s.createRow(rowAt);
+            HSSFRow rowLocal = s.createRow(rowAt);
+            @SuppressWarnings("rawtypes")
             Iterator colit = rowCont.reportFields.iterator();
             colAt = 0;
             /* Iterate throught the stored, mapped columns */
@@ -106,7 +110,7 @@ public class ExcelLE extends LayoutEngine {
                                 break;
                             }
                         }
-                        HSSFCell cell = row.createCell(i);
+                        HSSFCell cell = rowLocal.createCell(i);
                         CellRangeAddress region;
 
                         /* Merge cells if required */
@@ -117,12 +121,6 @@ public class ExcelLE extends LayoutEngine {
                         }
 
                         cell.setCellValue(new HSSFRichTextString(tmpField.getStringValue()));
-
-                        /* Setup the correct cell formating */
-
-                        /* Enabling wordwrap seems to break stuff at the moment */
-                        // if(tmpField.getFormat().isWrap()) hcs.setWrapText(true);
-
                         cell.setCellStyle(getStyleCache(cache, tmpField));
 
                         break;
@@ -134,12 +132,11 @@ public class ExcelLE extends LayoutEngine {
 
         /* Set the appropriate column widths and convert pixels back into whatever Excel uses */
         for (i = 0; i < FieldMap.MAXCOL - 1; i++)
-            s.setColumnWidth(i, (short) (fm.colWidths[i] * 38.46));
+            s.setColumnWidth(i, (int) (fm.colWidths[i] * 38.46));
 
         /* Do some garbage collection as some of this stuff generates a lot of waste */
         fm.delete();
         fm = null;
-        Runtime.getRuntime().gc();
 
     }
 
@@ -147,8 +144,8 @@ public class ExcelLE extends LayoutEngine {
         HSSFCellStyle hcs = null;
 
         // generamos el token
-        String token = "#fs#" + String.valueOf(tmpField.getFormat().getFont().getSize()) + "#fb#" + (tmpField.getFormat().isBold() ? "1" : "0")
-                + "#fu#" + (tmpField.getFormat().isUnderline() ? "1" : "0");
+        String token = "#fs#" + tmpField.getFormat().getFont().getSize() + "#fb#" + (tmpField.getFormat().isBold() ? "1" : "0") + "#fu#"
+                + (tmpField.getFormat().isUnderline() ? "1" : "0");
 
         if (tmpField.getFormat().getAlign() == Format.ALIGN_CENTER)
             token = token + "#fa#CENTER";
@@ -170,19 +167,19 @@ public class ExcelLE extends LayoutEngine {
             tmpFont.setFontHeightInPoints((short) tmpField.getFormat().getFont().getSize());
 
             if (tmpField.getFormat().isBold())
-                tmpFont.setBold(true);
+                tmpFont.setBoldweight(Font.BOLDWEIGHT_BOLD);
             if (tmpField.getFormat().isUnderline())
-                tmpFont.setUnderline(HSSFFont.U_SINGLE);
+                tmpFont.setUnderline(Font.U_SINGLE);
 
             hcs.setFont(tmpFont);
 
             /* Set proper alignment */
             if (tmpField.getFormat().getAlign() == Format.ALIGN_CENTER)
-                hcs.setAlignment(HorizontalAlignment.CENTER);
+                hcs.setAlignment(CellStyle.ALIGN_CENTER);
             if (tmpField.getFormat().getAlign() == Format.ALIGN_LEFT)
-                hcs.setAlignment(HorizontalAlignment.LEFT);
+                hcs.setAlignment(CellStyle.ALIGN_LEFT);
             if (tmpField.getFormat().getAlign() == Format.ALIGN_RIGHT)
-                hcs.setAlignment(HorizontalAlignment.RIGHT);
+                hcs.setAlignment(CellStyle.ALIGN_RIGHT);
 
             cache.put(token, hcs);
         }
@@ -232,13 +229,11 @@ public class ExcelLE extends LayoutEngine {
     }
 
     protected void doOutputImage(ImageField imageField) {
-        /*
-         * TODO: Implement image export in POI-HSSF and then implement the image output in DataVision
-         */
+        // No hacemos nada
     }
 
     protected void doOutputLine(jimm.datavision.Line line) {
-        /* TODO: Just 'TODO' in general */
+        // No hacemos nada
     }
 
 }

@@ -14,6 +14,11 @@ public final class EstilosConstantes {
     public static final String TIPO_FUENTE_VERDANA = "Verdana";
 
     /**
+     * Constante para el estilo de fuente Negrita.
+     */
+    public static final short BOLDWEIGHT_BOLD = 0x02BC;
+
+    /**
      * Constante para definir el tamaño de fuente.
      */
     public static final short TAMANIO_FUENTE_10 = 0x00C8;

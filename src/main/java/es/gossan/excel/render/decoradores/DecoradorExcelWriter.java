@@ -3,6 +3,7 @@ package es.gossan.excel.render.decoradores;
 import java.io.ByteArrayOutputStream;
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -11,7 +12,7 @@ import org.apache.poi.hssf.usermodel.HSSFCellStyle;
 import org.apache.poi.hssf.usermodel.HSSFRow;
 import org.apache.poi.hssf.usermodel.HSSFSheet;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
-import org.apache.poi.ss.usermodel.CellType;
+import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.util.CellRangeAddress;
 
 import es.gossan.core.business.error.BusinessErrorCode;
@@ -41,7 +42,7 @@ public abstract class DecoradorExcelWriter implements IExcelWriter {
      */
     private HojaExcelDTO hoja;
 
-    private Map<TipoEstilo, HSSFCellStyle> cacheEstilos;
+    private EnumMap<TipoEstilo, HSSFCellStyle> cacheEstilos;
 
     /**
      * Método que rellena una excel un objeto LibroExcel.
@@ -57,48 +58,47 @@ public abstract class DecoradorExcelWriter implements IExcelWriter {
         HSSFWorkbook ws = null;
         if (this.getWriter() != null) {
             ws = this.getWriter().escribeDatos();
-        }
 
-        // Nos creamos la hoja que vamos a construir, nueva o a partir de
-        // plantilla.
-        HSSFSheet hojaExcel = null;
-        if (this.getHoja() != null) {
-            if (isTemplate()) {
-                hojaExcel = ws.getSheet(this.getHoja().getNombre());
-            } else {
-                hojaExcel = ws.createSheet(this.getHoja().getNombre());
-            }
-        }
-
-        if (hojaExcel != null) {
-            // Zoom de la hoja al 100%.
-            hojaExcel.setZoom(4, 4);
-
-            // Guardamos en una variable el numero de columnas escritas para
-            // esta
-            // hoja.
-            int numColumnasTotal = 0;
-            int nct = 0;
-
-            if (this.hoja != null && hoja.getFilas() != null && !hoja.getFilas().isEmpty()) {
-                cacheEstilos = new HashMap<TipoEstilo, HSSFCellStyle>();
-                Map<Integer, Integer> mapaBloqueo = new HashMap<Integer, Integer>();
-                // Recorremos las filas de la hoja excel.
-                for (int fila = 0; fila < hoja.getFilas().size(); fila++) {
-
-                    nct = construirFilas(hojaExcel, mapaBloqueo, fila, numColumnasTotal);
-
-                    if (nct > numColumnasTotal) {
-                        numColumnasTotal = nct;
-                    }
+            // Nos creamos la hoja que vamos a construir, nueva o a partir de
+            // plantilla.
+            HSSFSheet hojaExcel = null;
+            if (this.getHoja() != null) {
+                if (isTemplate()) {
+                    hojaExcel = ws.getSheet(this.getHoja().getNombre());
+                } else {
+                    hojaExcel = ws.createSheet(this.getHoja().getNombre());
                 }
             }
 
-            // Metodo privado que redimensiona el ancho de las columnas en
-            // función
-            // de la celda mas ancha de todas las filas para esa columna.
-            ajustarColumnas(hojaExcel, numColumnasTotal);
+            if (hojaExcel != null) {
+                // Zoom de la hoja al 100%.
+                hojaExcel.setZoom(4, 4);
+
+                // Guardamos en una variable el numero de columnas escritas para esta hoja.
+                int numColumnasTotal = 0;
+                int nct = 0;
+
+                if (this.hoja != null && hoja.getFilas() != null && !hoja.getFilas().isEmpty()) {
+                    cacheEstilos = new EnumMap<>(TipoEstilo.class);
+                    Map<Integer, Integer> mapaBloqueo = new HashMap<>();
+                    // Recorremos las filas de la hoja excel.
+                    for (int fila = 0; fila < hoja.getFilas().size(); fila++) {
+
+                        nct = construirFilas(hojaExcel, mapaBloqueo, fila, numColumnasTotal);
+
+                        if (nct > numColumnasTotal) {
+                            numColumnasTotal = nct;
+                        }
+                    }
+                }
+
+                // Metodo privado que redimensiona el ancho de las columnas en
+                // función
+                // de la celda mas ancha de todas las filas para esa columna.
+                ajustarColumnas(hojaExcel, numColumnasTotal);
+            }
         }
+
         return ws;
     }
 
@@ -111,8 +111,6 @@ public abstract class DecoradorExcelWriter implements IExcelWriter {
         // indice de la columna.
         if (hojaExcel != null && hojaExcel.getRow(0) != null) {
             for (int i = 0; i <= numColumnasTotal; i++) {
-                // hojaExcel.setColumnWidth(i,
-                // ParserConstantes.ANCHO_COLUMNA_POR_DEFECTO);
                 int anchoActualColumna = hojaExcel.getColumnWidth(i);
                 hojaExcel.autoSizeColumn(i);
                 if (hojaExcel.getColumnWidth(i) < anchoActualColumna) {
@@ -159,10 +157,17 @@ public abstract class DecoradorExcelWriter implements IExcelWriter {
                     celdaVacia = true;
                 }
 
-                if (celda != null
-                        && (celda.getValor() != null && (celda.getValor() instanceof String || celda.getValor() instanceof Number
-                                || celda.getValor() instanceof Date || celda.getValor() instanceof Boolean))
-                        || celdaVacia || (celda.getEstilo() != null && celda.getEstilo().equals(TipoEstilo.IMAGEN) && celda.getValor() != null)) {
+                if ((celda != null //
+                        && celda.getValor() != null //
+                        && ((celda.getValor() instanceof String //
+                                || celda.getValor() instanceof Number //
+                                || celda.getValor() instanceof Date //
+                                || celda.getValor() instanceof Boolean)
+                                || (celda.getEstilo() != null //
+                                        && celda.getEstilo().equals(TipoEstilo.IMAGEN) //
+                                ))) //
+                        || celdaVacia //
+                ) {
 
                     boolean pintado = false;
 
@@ -211,7 +216,7 @@ public abstract class DecoradorExcelWriter implements IExcelWriter {
             }
             // Guardamos la ultima columna para saber el tamaño de las columnas
             // de nuestra hoja.
-            numTotalColumnas = numTotalColumnas < columna ? numTotalColumnas = columna : numTotalColumnas;
+            numTotalColumnas = numTotalColumnas < columna ? columna : numTotalColumnas;
         }
 
         // decrementa en 1 todas las posiciones del mapa de bloqueo
@@ -299,7 +304,7 @@ public abstract class DecoradorExcelWriter implements IExcelWriter {
         } else if (celda.getValor() instanceof Date) {
             celdaExcel.setCellValue((Date) celda.getValor());
         } else if (celda.getValor() instanceof Boolean) {
-            if ((Boolean) celda.getValor().equals(Boolean.TRUE)) {
+            if (celda.getValor().equals(Boolean.TRUE)) {
                 celdaExcel.setCellValue(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.COMBOS_SI));
             } else {
                 celdaExcel.setCellValue(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.COMBOS_NO));
@@ -322,7 +327,7 @@ public abstract class DecoradorExcelWriter implements IExcelWriter {
 
                 } else if (celda.getValor() instanceof Number) {
                     celda.setEstilo(TipoEstilo.DATOS_NUMERICOS);
-                    celdaExcel.setCellType(CellType.NUMERIC);
+                    celdaExcel.setCellType(Cell.CELL_TYPE_NUMERIC);
                 } else if (celda.getValor() instanceof Date) {
                     celda.setEstilo(TipoEstilo.DATOS_FECHA);
                 }
@@ -330,16 +335,19 @@ public abstract class DecoradorExcelWriter implements IExcelWriter {
 
             switch (celda.getEstilo()) {
                 case DATOS:
-                    celdaExcel.setCellType(CellType.STRING);
+                    celdaExcel.setCellType(Cell.CELL_TYPE_STRING);
                     break;
                 case DATOS_NUMERICOS:
-                    celdaExcel.setCellType(CellType.NUMERIC);
+                    celdaExcel.setCellType(Cell.CELL_TYPE_NUMERIC);
                     if (celda.getValor() instanceof Double || celda.getValor() instanceof Float) {
                         celda.setEstilo(TipoEstilo.DATOS_NUMERICOS_DECIMAL);
                     }
                     break;
                 case DATOS_FECHA:
-                    celdaExcel.setCellType(CellType.STRING);
+                    celdaExcel.setCellType(Cell.CELL_TYPE_STRING);
+                    break;
+                default:
+                    // No hacemos nada
                     break;
             }
 
