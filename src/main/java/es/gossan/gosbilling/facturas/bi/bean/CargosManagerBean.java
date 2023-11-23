@@ -49,6 +49,8 @@ public class CargosManagerBean extends BasicBean {
     private static final long serialVersionUID = 7015576349993136894L;
     private static final Logger logger = Logger.getLogger(CargosManagerBean.class);
 
+    private static final long COD_ABONADO_DEFECTO = -1l;
+
     private IClienteCCBusiness clienteCCBusiness;
     private IPeriodosBIBusiness periodosBIBusiness;
     private ICargosBIBusiness cargosBIBusiness;
@@ -288,7 +290,7 @@ public class CargosManagerBean extends BasicBean {
         CargosBIDTO item = new CargosBIDTO();
         item.setNumCargo(1l);
         item.setCodCliente(cliente.getId());
-        item.setCodAbonado(-1l);
+        item.setCodAbonado(COD_ABONADO_DEFECTO);
         item.setCodModulo(6l);
         item.setNumUnidades(0d);
         item.setIndFacturable(1);
@@ -336,7 +338,7 @@ public class CargosManagerBean extends BasicBean {
                             item.getPeriodo().setCodCiclo(aux.getCodCiclo());
                         }
 
-                        item.setCodAbonado(abonado != null ? abonado.getId() : null);
+                        item.setCodAbonado(abonado != null ? abonado.getId() : COD_ABONADO_DEFECTO);
 
                         if (item.getId() != null) {
                             if (cargoModificado(item))
