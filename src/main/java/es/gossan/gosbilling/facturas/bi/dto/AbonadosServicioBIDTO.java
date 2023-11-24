@@ -1,5 +1,6 @@
 package es.gossan.gosbilling.facturas.bi.dto;
 
+import java.text.SimpleDateFormat;
 import java.util.Date;
 
 import es.gossan.core.dto.BasicDTO;
@@ -7,9 +8,6 @@ import es.gossan.core.utils.UtilsEnum;
 
 public class AbonadosServicioBIDTO extends BasicDTO {
 
-    /**
-     * serial uid
-     */
     private static final long serialVersionUID = 6371140095777862371L;
 
     private Long codAbonado;
@@ -17,7 +15,7 @@ public class AbonadosServicioBIDTO extends BasicDTO {
     private Date fecDesde;
     private Date fecHasta;
     private Double numUnidades;
-    private Double impServicio; // NUMBER(14,4)
+    private Double impServicio;
     private Integer indProrrate;
     private Long numCiclosAplicarServicio;
     private Long numContadorDesc;
@@ -32,6 +30,7 @@ public class AbonadosServicioBIDTO extends BasicDTO {
     private String txtDescuento;
 
     public AbonadosServicioBIDTO() {
+        // No hacemos nada
     }
 
     public AbonadosServicioBIDTO setCodAbonadoObject(Long codAbonado) {
@@ -85,190 +84,157 @@ public class AbonadosServicioBIDTO extends BasicDTO {
         return false;
     }
 
-    /**
-     * @return the codAbonado
-     */
+    public String toString() {
+        StringBuilder sbuild = new StringBuilder();
+        SimpleDateFormat sdf = new SimpleDateFormat(UtilsEnum.DATE_FORMAT);
+
+        if (codAbonado != null)
+            sbuild.append("#codAbonado:").append(codAbonado);
+
+        if (codServicio != null)
+            sbuild.append("#codServicio:").append(codServicio);
+
+        if (fecDesde != null)
+            sbuild.append("#fecDesde:").append(sdf.format(fecDesde));
+
+        if (fecHasta != null)
+            sbuild.append("#fecHasta:").append(sdf.format(fecHasta));
+
+        if (this.numUnidades != null)
+            sbuild.append("#numUnidades:").append(numUnidades);
+
+        if (this.impServicio != null)
+            sbuild.append("#impServicio:").append(impServicio);
+
+        if (this.indProrrate != null)
+            sbuild.append("#indProrrate:").append(indProrrate);
+
+        if (numCiclosAplicarServicio != null)
+            sbuild.append("#numCiclosAplicarServicio:").append(numCiclosAplicarServicio);
+
+        if (numDescuento != null)
+            sbuild.append("#numDescuento:").append(numDescuento);
+
+        if (numContadorOrig != null)
+            sbuild.append("#numContadorOrig:").append(numContadorOrig);
+
+        if (tipoFacturacion != null)
+            sbuild.append("#tipoFacturacion:").append(tipoFacturacion);
+
+        if (fecBaja != null)
+            sbuild.append("#fecBaja:").append(sdf.format(fecBaja));
+
+        if (indTipoDescuento != null)
+            sbuild.append("#indTipoDescuento:").append(indTipoDescuento);
+
+        if (numDescuento != null)
+            sbuild.append("#numDescuento:").append(numDescuento);
+
+        if (txtConcepto != null)
+            sbuild.append("#txtConcepto:").append(txtConcepto);
+
+        if (txtDescuento != null)
+            sbuild.append("#txtConcepto:").append(txtDescuento);
+
+        return sbuild.toString();
+    }
+
     public Long getCodAbonado() {
         return codAbonado;
     }
 
-    /**
-     * @return the codSec
-     */
     public Long getCodSec() {
         return getId();
     }
 
-    /**
-     * @return the codServicio
-     */
     public Long getCodServicio() {
         return codServicio;
     }
 
-    /**
-     * @return the fecDesde
-     */
     public Date getFecDesde() {
         return fecDesde;
     }
 
-    /**
-     * @return the fecHasta
-     */
     public Date getFecHasta() {
         return fecHasta;
     }
 
-    /**
-     * @return the impServicio
-     */
     public Double getImpServicio() {
         return impServicio;
     }
 
-    /**
-     * @return the indProrrate
-     */
     public Integer getIndProrrate() {
         return indProrrate;
     }
 
-    /**
-     * @return the numCiclosAplicarServicio
-     */
     public Long getNumCiclosAplicarServicio() {
         return numCiclosAplicarServicio;
     }
 
-    /**
-     * @return the numContadorDesc
-     */
     public Long getNumContadorDesc() {
         return numContadorDesc;
     }
 
-    /**
-     * @return the numContadorOrig
-     */
     public Long getNumContadorOrig() {
         return numContadorOrig;
     }
 
-    /**
-     * @param codAbonado
-     *            the codAbonado to set
-     */
     public void setCodAbonado(Long codAbonado) {
         this.codAbonado = codAbonado;
     }
 
-    /**
-     * @param codSec
-     *            the codSec to set
-     */
     public void setCodSec(Long codSec) {
         this.setId(codSec);
     }
 
-    /**
-     * @param codServicio
-     *            the codServicio to set
-     */
     public void setCodServicio(Long codServicio) {
         this.codServicio = codServicio;
     }
 
-    /**
-     * @param fecDesde
-     *            the fecDesde to set
-     */
     public void setFecDesde(Date fecDesde) {
         this.fecDesde = fecDesde;
     }
 
-    /**
-     * @param fecHasta
-     *            the fecHasta to set
-     */
     public void setFecHasta(Date fecHasta) {
         this.fecHasta = fecHasta;
     }
 
-    /**
-     * @param impServicio
-     *            the impServicio to set
-     */
     public void setImpServicio(Double impServicio) {
         this.impServicio = impServicio;
     }
 
-    /**
-     * @param indProrrate
-     *            the indProrrate to set
-     */
     public void setIndProrrate(Integer indProrrate) {
         this.indProrrate = indProrrate;
     }
 
-    /**
-     * @param numCiclosAplicarServicio
-     *            the numCiclosAplicarServicio to set
-     */
     public void setNumCiclosAplicarServicio(Long numCiclosAplicarServicio) {
         this.numCiclosAplicarServicio = numCiclosAplicarServicio;
     }
 
-    /**
-     * @param numContadorDesc
-     *            the numContadorDesc to set
-     */
     public void setNumContadorDesc(Long numContadorDesc) {
         this.numContadorDesc = numContadorDesc;
     }
 
-    /**
-     * @param numContadorOrig
-     *            the numContadorOrig to set
-     */
     public void setNumContadorOrig(Long numContadorOrig) {
         this.numContadorOrig = numContadorOrig;
     }
 
-    /**
-     * @return the tipoFacturacion
-     */
     public int getTipoFacturacion() {
         return tipoFacturacion;
     }
 
-    /**
-     * @param tipoFacturacion
-     *            the tipoFacturacion to set
-     */
     public void setTipoFacturacion(int tipoFacturacion) {
         this.tipoFacturacion = tipoFacturacion;
     }
 
-    /**
-     * @param tipoFacturacion
-     *            the tipoFacturacion to set
-     */
     public void setTipoFacturacion(Integer tipoFacturacion) {
         this.tipoFacturacion = tipoFacturacion;
     }
 
-    /**
-     * @return the fecBaja
-     */
     public Date getFecBaja() {
         return fecBaja;
     }
 
-    /**
-     * @param fecBaja
-     *            the fecBaja to set
-     */
     public void setFecBaja(Date fecBaja) {
         this.fecBaja = fecBaja;
     }
