@@ -7,7 +7,7 @@
     xmlns:gosFacturas="http://java.sun.com/jsf/composite/components/facturas">
 
     <!-- Contenido principal -->
-    <ui:define name="centro">
+    <ui:define name="listado">
         <p:growl id="growl" showDetail="true" life="10000" showSummary="false" />
         
         <f:subview id="viewFacturasClientesNodoRaiz" rendered="#{not empty viewFacturasClienteBean.cliente}">
@@ -74,15 +74,15 @@
                                 <h:outputText value="#{item.sinpleTag}" styleClass="resaltar"  rendered="#{item.tipoFactura ne 0}"/>
                             </p:column>
                             
-                            <p:column headerText="${msg['es.gossan.gosbilling.bi.factura.listado.codigo']}" width="90">
+                            <p:column headerText="${msg['es.gossan.gosbilling.bi.factura.listado.codigo']}">
                                 <h:outputText value="#{item.numFactura}" />
                             </p:column>
 
-                            <p:column style="text-align: right;" headerText="${msg['es.gossan.gosbilling.bi.factura.listado.total']}" width="70">
+                            <p:column style="text-align: right;" headerText="${msg['es.gossan.gosbilling.bi.factura.listado.total']}">
                                 <h:outputText value="#{(item.tipDocum eq 6) ? item.totFactura * -1 : item.totFactura}" />
                             </p:column>
 
-                            <p:column headerText="${msg['es.gossan.gosbilling.bi.factura.listado.fecha.emision']}" width="90">
+                            <p:column headerText="${msg['es.gossan.gosbilling.bi.factura.listado.fecha.emision']}" width="90" style="text-align:center">
                                 <h:outputText value="#{item.fecEmision}">
                                     <f:convertDateTime pattern="dd/MM/yyyy" />
                                 </h:outputText>
@@ -113,8 +113,7 @@
                                 </center>
                             </p:column>
                             
-                            <p:column headerText="${msg['es.gossan.gosbilling.bi.factura.listado.estado.cobro']}"
-                            		  width="60">
+                            <p:column headerText="${msg['es.gossan.gosbilling.bi.factura.listado.estado.cobro']}" width="60">
                                 <center>
                                 	<h:panelGroup layout="block"
 												  style="margin-top: 2px;padding: 4px;"
