@@ -55,12 +55,17 @@ public class DetailClienteCCConverter implements Converter {
             }
 
             if (!StringUtils.isBlank(cliente.getTxtObservaciones())) {
+                resultado += "\n" + UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GOSSEARCH_OBSERV) + ": ";
+
                 if (cliente.getTxtObservaciones().length() <= 200) {
-                    resultado += "\n" + UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GOSSEARCH_OBSERV) + ": "
-                            + cliente.getTxtObservaciones();
+                    resultado += cliente.getTxtObservaciones();
                 } else {
-                    resultado += "\n" + UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GOSSEARCH_OBSERV) + ": "
-                            + cliente.getTxtObservaciones().substring(0, cliente.getTxtObservaciones().substring(0, 200).lastIndexOf(" ")) + "...";
+                    if (cliente.getTxtObservaciones().contains(" ")) {
+                        resultado += cliente.getTxtObservaciones().substring(0, cliente.getTxtObservaciones().substring(0, 200).lastIndexOf(" "))
+                                + "...";
+                    } else {
+                        resultado += cliente.getTxtObservaciones().substring(0, 200) + "...";
+                    }
                 }
             }
         }
