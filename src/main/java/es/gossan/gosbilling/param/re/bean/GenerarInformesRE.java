@@ -5,7 +5,7 @@ package es.gossan.gosbilling.param.re.bean;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
-import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -24,6 +24,7 @@ import org.primefaces.model.StreamedContent;
 import es.gossan.core.bean.BasicBean;
 import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
+import es.gossan.core.business.exception.MailBusinessException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.jsf.file.GosStreamedContent;
 import es.gossan.core.jsf.utils.JSFUtils;
@@ -80,6 +81,7 @@ public class GenerarInformesRE extends BasicBean {
     private String templateEmail = "";
 
     public GenerarInformesRE() {
+        // No hacemos nada
     }
 
     @Override
@@ -94,7 +96,7 @@ public class GenerarInformesRE extends BasicBean {
             load = false;
             if (list != null && !list.isEmpty()) {
                 load = true;
-                List<InformesREDTO> auxList = new ArrayList<InformesREDTO>();
+                List<InformesREDTO> auxList = new ArrayList<>();
                 for (InformesREDTO i : list) {
                     if (StringUtils.isBlank(i.getTxtPermiso())) {
                         auxList.add(i);
@@ -107,20 +109,14 @@ public class GenerarInformesRE extends BasicBean {
                 list = auxList;
             }
 
-            formatoInforme = new ArrayList<SelectItem>();
-            for (TipoReportingEnum item : TipoReportingEnum.values()) {
-                formatoInforme.add(new SelectItem(item.getValue(), item.name()));
-            }
             ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PLANTILLA_ENVIO_INFORMES);
             templateEmail = param.getValor();
         } catch (BusinessException e) {
-            // Error de sistema
             load = false;
             logger.error(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null,
                     new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
         } catch (RuleException e) {
-            // Error de sistema
             load = false;
             logger.debug(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
@@ -131,12 +127,10 @@ public class GenerarInformesRE extends BasicBean {
         try {
             list = informesREBusiness.find(filtro);
         } catch (BusinessException e) {
-            // Error de sistema
             logger.error(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null,
                     new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
         } catch (RuleException e) {
-            // Error de sistema
             logger.debug(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
         }
@@ -150,14 +144,15 @@ public class GenerarInformesRE extends BasicBean {
             if (StringUtils.isBlank(dto.getTxtPermiso()) || GosPermisosEnum.tienePermiso(dto.getTxtPermiso())) {
                 ReportingDTO param = new ReportingDTO();
                 param.setName(dto.getFichero());
-                param.setIstream(new ByteArrayInputStream(dto.getInforme().getBytes(Charset.forName("UTF-8"))));
+                String extension = param.getName().substring(param.getName().indexOf(".") + 1);
+                setFormatoInforme(extension);
+                param.setIstream(new ByteArrayInputStream(dto.getInforme().getBytes(StandardCharsets.UTF_8)));
                 try {
                     param = reportingBusiness.obtenerParametros(param);
                     paramList = param.getFieldItem();
                     formatoSeleccionado = null;
                     visible = true;
                 } catch (BusinessException e) {
-                    // Error de sistema
                     logger.error(e.getMessage(), e);
                     FacesContext.getCurrentInstance().addMessage(null,
                             new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
@@ -166,6 +161,15 @@ public class GenerarInformesRE extends BasicBean {
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                         UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERAR_INFORME_FALTAN_PERMISOS)));
             }
+        }
+    }
+
+    private void setFormatoInforme(String extension) {
+        formatoInforme = new ArrayList<>();
+        for (TipoReportingEnum item : TipoReportingEnum.values()) {
+            if (extension.equals("xml") && !item.name().equals("PDF"))
+                continue;
+            formatoInforme.add(new SelectItem(item.getValue(), item.name()));
         }
     }
 
@@ -188,7 +192,7 @@ public class GenerarInformesRE extends BasicBean {
                     ReportingDTO repoDto = new ReportingDTO();
                     InputStream is = null;
                     repoDto.setFieldItem(paramList);
-                    repoDto.setIstream(new ByteArrayInputStream(dto.getInforme().getBytes(Charset.forName("UTF-8"))));
+                    repoDto.setIstream(new ByteArrayInputStream(dto.getInforme().getBytes(StandardCharsets.UTF_8)));
                     repoDto.setTipo(tipo);
 
                     if (repoDto.getFieldItem() != null && !repoDto.getFieldItem().isEmpty()) {
@@ -196,13 +200,14 @@ public class GenerarInformesRE extends BasicBean {
                         InformesREDTO infovalue = null;
                         for (FieldItemDTO i : repoDto.getFieldItem()) {
                             if (i.isSubreport()) {
-                                logger.info("###> CARGANDO SUBINFORME " + String.valueOf(i.getValue()));
+                                logger.info("###> CARGANDO SUBINFORME " + i.getValue());
                                 infoFiltro.setFichero(i.getValue());
                                 infovalue = informesREBusiness.findById(infoFiltro);
                                 if (infovalue == null || infovalue.getInforme() == null) {
                                     logger.info("###> NO EXISTE");
+                                    continue;
                                 }
-                                i.setIs(new ByteArrayInputStream(infovalue.getInforme().getBytes(Charset.forName("UTF-8"))));
+                                i.setIs(new ByteArrayInputStream(infovalue.getInforme().getBytes(StandardCharsets.UTF_8)));
                             }
                         }
                     }
@@ -239,22 +244,7 @@ public class GenerarInformesRE extends BasicBean {
                             }
 
                             EmailValidator validador = new EmailValidator();
-                            try {
-                                for (String item : listMails) {
-                                    validador.validate(FacesContext.getCurrentInstance(), null, item);
-                                }
-                                AttachementDTO attach = new AttachementDTO();
-                                attach.setName(fileName);
-                                attach.setStream(is);
-                                mailBusiness.sendMail(templateEmail, "GOSBILLING REPORTING", Arrays.asList(listMails), null, attach);
-                                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
-                                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERAR_INFORME_ENVIO_DIR, this.email)));
-                            } catch (ValidatorException ve) {
-                                file = null;
-                                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
-                                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERAR_INFORME_ENVIO_ERROR)));
-                            }
-                            // envío por email.
+                            sendByEmail(is, fileName, listMails, validador);
                         }
                         JSFUtils.instance.addResponseParam(FinalResponseParamEnum.SUCCESS, Boolean.TRUE);
                     } else {
@@ -265,7 +255,7 @@ public class GenerarInformesRE extends BasicBean {
 
                 } catch (BusinessException e) {
                     logger.error(e.getMessage(), e);
-                    logger.error("### < Error al generar el informe: " + String.valueOf(dto.getFichero()));
+                    logger.error("### < Error al generar el informe: " + dto.getFichero());
                     FacesContext.getCurrentInstance().addMessage(null,
                             new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
                 } catch (RuleException re) {
@@ -274,7 +264,7 @@ public class GenerarInformesRE extends BasicBean {
                             new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, re.getMessage()));
                 } catch (Exception ex) {
                     logger.error(ex.getMessage(), new BusinessException(ex.getMessage(), ex));
-                    logger.error("### < Error al generar el informe: " + String.valueOf(dto.getFichero()));
+                    logger.error("### < Error al generar el informe: " + dto.getFichero());
                     FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
                             UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_INTERNO.getCode())));
                 }
@@ -286,261 +276,160 @@ public class GenerarInformesRE extends BasicBean {
         }
     }
 
+    private void sendByEmail(InputStream is, String fileName, String[] listMails, EmailValidator validador) throws MailBusinessException {
+        try {
+            for (String item : listMails) {
+                validador.validate(FacesContext.getCurrentInstance(), null, item);
+            }
+            AttachementDTO attach = new AttachementDTO();
+            attach.setName(fileName);
+            attach.setStream(is);
+            mailBusiness.sendMail(templateEmail, "GOSBILLING REPORTING", Arrays.asList(listMails), null, attach);
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERAR_INFORME_ENVIO_DIR, this.email)));
+        } catch (ValidatorException ve) {
+            file = null;
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERAR_INFORME_ENVIO_ERROR)));
+        }
+    }
+
     public void cerrarVentana(ActionEvent evt) {
         visible = false;
     }
 
-    /**
-     * @return the tipoInformeREBusiness
-     */
     public ITipoInformeREBusiness getTipoInformeREBusiness() {
         return tipoInformeREBusiness;
     }
 
-    /**
-     * @param tipoInformeREBusiness
-     *            the tipoInformeREBusiness to set
-     */
     public void setTipoInformeREBusiness(ITipoInformeREBusiness tipoInformeREBusiness) {
         this.tipoInformeREBusiness = tipoInformeREBusiness;
     }
 
-    /**
-     * @return the informesREBusiness
-     */
     public IInformesREBusiness getInformesREBusiness() {
         return informesREBusiness;
     }
 
-    /**
-     * @param informesREBusiness
-     *            the informesREBusiness to set
-     */
     public void setInformesREBusiness(IInformesREBusiness informesREBusiness) {
         this.informesREBusiness = informesREBusiness;
     }
 
-    /**
-     * @return the list
-     */
     public List<InformesREDTO> getList() {
         return list;
     }
 
-    /**
-     * @param list
-     *            the list to set
-     */
     public void setList(List<InformesREDTO> list) {
         this.list = list;
     }
 
-    /**
-     * @return the tipos
-     */
     public List<SelectItem> getTipos() {
         return tipos;
     }
 
-    /**
-     * @param tipos
-     *            the tipos to set
-     */
     public void setTipos(List<SelectItem> tipos) {
         this.tipos = tipos;
     }
 
-    /**
-     * @return the filtro
-     */
     public InformesREDTO getFiltro() {
         return filtro;
     }
 
-    /**
-     * @param filtro
-     *            the filtro to set
-     */
     public void setFiltro(InformesREDTO filtro) {
         this.filtro = filtro;
     }
 
-    /**
-     * @return the load
-     */
     public boolean isLoad() {
         return load;
     }
 
-    /**
-     * @param load
-     *            the load to set
-     */
     public void setLoad(boolean load) {
         this.load = load;
     }
 
-    /**
-     * @return the visible
-     */
     public boolean isVisible() {
         return visible;
     }
 
-    /**
-     * @param visible
-     *            the visible to set
-     */
     public void setVisible(boolean visible) {
         this.visible = visible;
     }
 
-    /**
-     * @return the paramList
-     */
     public List<FieldItemDTO> getParamList() {
         return paramList;
     }
 
-    /**
-     * @param paramList
-     *            the paramList to set
-     */
     public void setParamList(List<FieldItemDTO> paramList) {
         this.paramList = paramList;
     }
 
-    /**
-     * @return the reportingBusiness
-     */
     public IReportingBusiness getReportingBusiness() {
         return reportingBusiness;
     }
 
-    /**
-     * @param reportingBusiness
-     *            the reportingBusiness to set
-     */
     public void setReportingBusiness(IReportingBusiness reportingBusiness) {
         this.reportingBusiness = reportingBusiness;
     }
 
-    /**
-     * @return the file
-     */
     public StreamedContent getFile() {
         return file;
     }
 
-    /**
-     * @param file
-     *            the file to set
-     */
     public void setFile(StreamedContent file) {
         this.file = file;
     }
 
-    /**
-     * @return the dto
-     */
     public InformesREDTO getDto() {
         return dto;
     }
 
-    /**
-     * @param dto
-     *            the dto to set
-     */
     public void setDto(InformesREDTO dto) {
         this.dto = dto;
     }
 
-    /**
-     * @return the formatoInforme
-     */
     public List<SelectItem> getFormatoInforme() {
         return formatoInforme;
     }
 
-    /**
-     * @param formatoInforme
-     *            the formatoInforme to set
-     */
     public void setFormatoInforme(List<SelectItem> formatoInforme) {
         this.formatoInforme = formatoInforme;
     }
 
-    /**
-     * @return the formatoSeleccionado
-     */
     public Integer getFormatoSeleccionado() {
         return formatoSeleccionado;
     }
 
-    /**
-     * @param formatoSeleccionado
-     *            the formatoSeleccionado to set
-     */
     public void setFormatoSeleccionado(Integer formatoSeleccionado) {
         this.formatoSeleccionado = formatoSeleccionado;
     }
 
-    /**
-     * @return the email
-     */
     public String getEmail() {
         return email;
     }
 
-    /**
-     * @param email
-     *            the email to set
-     */
     public void setEmail(String email) {
         this.email = email;
     }
 
-    /**
-     * @return the mailBusiness
-     */
     public IMailBusiness getMailBusiness() {
         return mailBusiness;
     }
 
-    /**
-     * @param mailBusiness
-     *            the mailBusiness to set
-     */
     public void setMailBusiness(IMailBusiness mailBusiness) {
         this.mailBusiness = mailBusiness;
     }
 
-    /**
-     * @return the paramGSBusiness
-     */
     public IParamGSBusiness getParamGSBusiness() {
         return paramGSBusiness;
     }
 
-    /**
-     * @param paramGSBusiness
-     *            the paramGSBusiness to set
-     */
     public void setParamGSBusiness(IParamGSBusiness paramGSBusiness) {
         this.paramGSBusiness = paramGSBusiness;
     }
 
-    /**
-     * @return the templateEmail
-     */
     public String getTemplateEmail() {
         return templateEmail;
     }
 
-    /**
-     * @param templateEmail
-     *            the templateEmail to set
-     */
     public void setTemplateEmail(String templateEmail) {
         this.templateEmail = templateEmail;
     }
