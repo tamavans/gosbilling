@@ -14,7 +14,9 @@ import org.springframework.web.context.ContextLoader;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.MailBusinessException;
 import es.gossan.core.jsf.validator.EmailValidator;
+import es.gossan.core.mail.business.ConfigMailDTO;
 import es.gossan.core.mail.business.IClienteMailBusiness;
+import es.gossan.core.mail.business.IConfigMailBusiness;
 import es.gossan.core.mail.business.IMailBusiness;
 import es.gossan.core.mail.business.MailBusiness;
 import es.gossan.core.mail.dto.AttachementDTO;
@@ -46,6 +48,7 @@ public class ProcesoEnvioCorreoBusqueda extends Thread {
     private IClienteMailBusiness clienteMailBusiness;
     private IClienteCCBusiness clienteCCBusiness = null;
     private IAbonadosCCBusiness abonadosCCBusiness = null;
+    private IConfigMailBusiness configMailBusiness;
 
     public ProcesoEnvioCorreoBusqueda(String asunto, String cuerpo, ClienteCCDTO filtroCliente, AbonadosCCDTO filtroAbonado, String mailNotificacion,
             String smsNotificacion, List<AdjuntoDTO> adjuntos) {
@@ -75,6 +78,9 @@ public class ProcesoEnvioCorreoBusqueda extends Thread {
             abonadosCCBusiness = (IAbonadosCCBusiness) ContextLoader.getCurrentWebApplicationContext()
                     .getBean(Constantes.ContextObjectName.ABONADO_BUSINESS);
         }
+
+        configMailBusiness = (IConfigMailBusiness) ContextLoader.getCurrentWebApplicationContext()
+                .getBean(Constantes.ContextObjectName.CONFIG_MAIL_BUSINESS);
     }
 
     @Override
@@ -150,6 +156,12 @@ public class ProcesoEnvioCorreoBusqueda extends Thread {
                             }
                         }
 
+                        ConfigMailDTO configMail = configMailBusiness.ofCliente(clienteLoop);
+
+                        if (configMail != null) {
+                            clienteMailBusiness.inicializarJavaMail(configMail.getConfig(), configMail.getProperties());
+                        }
+
                         if (adjuntos != null && !adjuntos.isEmpty()) {
                             AttachementDTO[] attachements = new AttachementDTO[adjuntos.size()];
                             int i = 0;
@@ -162,7 +174,7 @@ public class ProcesoEnvioCorreoBusqueda extends Thread {
                         }
 
                         sbuild.append(String.valueOf(clienteLoop.getId())).append(", ");
-                    } catch (MailBusinessException e) {
+                    } catch (Exception e) {
                         logger.error(e.getMessage(), e);
                     }
                 }
@@ -220,6 +232,12 @@ public class ProcesoEnvioCorreoBusqueda extends Thread {
                             }
                         }
 
+                        ConfigMailDTO configMail = configMailBusiness.ofCliente(abonadoLoop.getCliente());
+
+                        if (configMail != null) {
+                            clienteMailBusiness.inicializarJavaMail(configMail.getConfig(), configMail.getProperties());
+                        }
+
                         if (adjuntos != null && !adjuntos.isEmpty()) {
                             AttachementDTO[] attachements = new AttachementDTO[adjuntos.size()];
                             int i = 0;
@@ -232,7 +250,7 @@ public class ProcesoEnvioCorreoBusqueda extends Thread {
                         }
 
                         sbuild.append(String.valueOf(abonadoLoop.getCliente().getId())).append(", ");
-                    } catch (MailBusinessException e) {
+                    } catch (Exception e) {
                         logger.error(e.getMessage(), e);
                     }
                 }

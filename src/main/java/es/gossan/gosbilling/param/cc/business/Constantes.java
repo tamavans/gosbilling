@@ -221,6 +221,7 @@ public final class Constantes {
         public static final String MAIL_ERROR_BUSINESS = "mailErrorBusiness";
         public static final String MAIL_CLIENTE_BUSINESS = "clienteMailBusiness";
         public static final String MAIL_ENVIO_FACTURA_BUSINESS = "envioFacturasMailBusiness";
+        public static final String CONFIG_MAIL_BUSINESS = "configMailBusiness";
 
         public static final String SMS_FACADE = "smsFacade";
 

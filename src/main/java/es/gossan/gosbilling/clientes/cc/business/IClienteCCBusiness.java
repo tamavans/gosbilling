@@ -106,6 +106,9 @@ public interface IClienteCCBusiness extends IBasicBusiness<ClienteCCDTO, Cliente
 
     void altaClientePotencial(ClienteCCDTO dto) throws BusinessException, RuleException;
 
+    /**
+     * Realiza un find si aplicar los métodos: securityFind, beforeFind y afterFind
+     */
     List<ClienteCCDTO> threadFind(ClienteCCDTO dto) throws BusinessException;
 
     ClienteCCDTO clienteBasicoPorID(ClienteCCDTO dto) throws BusinessException;
