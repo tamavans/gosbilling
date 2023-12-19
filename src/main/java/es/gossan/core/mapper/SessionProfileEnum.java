@@ -12,6 +12,11 @@ import es.gossan.core.utils.GosJDBCEnum;
  * 
  */
 public enum SessionProfileEnum {
+
+    NOT_DEFINED(-1, "SIN CONEXION"),
+    /**
+     * Session Factory por defecto
+     */
     /**
      * Session Factory por defecto
      */

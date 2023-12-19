@@ -7,6 +7,8 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.dao.DataAccessException;
@@ -20,6 +22,8 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.provisioning.JdbcUserDetailsManager;
 
 import es.gossan.core.business.error.BusinessErrorCode;
+import es.gossan.core.business.exception.BusinessException;
+import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.dto.GosUser;
 import es.gossan.core.mapper.SessionProfileEnum;
 import es.gossan.core.user.bean.DomainDTO;
@@ -27,6 +31,7 @@ import es.gossan.core.user.bean.GroupDTO;
 import es.gossan.core.user.bean.UserNodeData;
 import es.gossan.core.utils.DigestUtilsEnum;
 import es.gossan.core.utils.DigestUtilsEnum.AlgorithmDigest;
+import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.gosbilling.param.cc.business.Constantes;
 
 abstract class GossanUserBaseDetailsManagerImpl extends JdbcUserDetailsManager implements GossanUserDetailsManager {
@@ -63,9 +68,6 @@ abstract class GossanUserBaseDetailsManagerImpl extends JdbcUserDetailsManager i
     private static final String DEF_DEL_USER_GROUP_MEMBERS = "delete from GROUP_MEMBERS  where USERNAME = ?";
     private static final String DEF_DEL_USER_AUTHORITIES = "delete from AUTHORITIES  where username = ? ";
 
-    /**
-     * Se sobreescrbie el metodo cargar usuario para que devuelva los datos necesarios para la aplicación.
-     */
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         List<UserDetails> users = loadUsersByUsername(StringUtils.upperCase(username));
@@ -122,12 +124,10 @@ abstract class GossanUserBaseDetailsManagerImpl extends JdbcUserDetailsManager i
         return g;
     }
 
-    /**
-     * Sobreescribimos el método que obtiene el usuario para que recupera la información del nombre usuario y datasource.
-     */
     @Override
     protected List<UserDetails> loadUsersByUsername(String username) {
         return getJdbcTemplate().query(super.getUsersByUsernameQuery(), new String[] { username }, new RowMapper<UserDetails>() {
+            @Override
             public UserDetails mapRow(ResultSet rs, int rowNum) throws SQLException {
 
                 GosUser gosUser = new GosUser(rs.getString("USERNAME"), rs.getString("PASSWORD"), rs.getBoolean("ENABLED"), true, true, true,
@@ -142,6 +142,7 @@ abstract class GossanUserBaseDetailsManagerImpl extends JdbcUserDetailsManager i
         });
     }
 
+    @Override
     public GosUser findUserByUserName(String username) {
         List<UserDetails> users = loadUsersByUsername(username);
         GosUser user = null;
@@ -171,12 +172,69 @@ abstract class GossanUserBaseDetailsManagerImpl extends JdbcUserDetailsManager i
     }
 
     @Override
+    public List<UserNodeData> findUser(UserNodeData filtro) {
+
+        // Nota: hay que doblar los parmámetros al usar un unión con las mismas entradas. Por tanto como tenemos dos filtros para el caso de no
+        // informar el valor activo introducimos 4 valores uno por cada ? y en el otro caso 6.
+        String paramName = StringUtils.isBlank(filtro.getName()) ? COMODIN_SQL : COMODIN_SQL + filtro.getName() + COMODIN_SQL;
+        String paramAccess = StringUtils.isBlank(filtro.getAccess()) ? COMODIN_SQL
+                : COMODIN_SQL + StringUtils.upperCase(filtro.getAccess()) + COMODIN_SQL;
+        Object[] params = filtro.getEnable() == null //
+                ? new Object[] { paramName, paramAccess, paramName, paramAccess } //
+                : new Object[] { paramName, paramAccess, filtro.getEnable(), paramName, paramAccess, filtro.getEnable() };
+
+        logger.debug("Filtro Enabled: " + filtro.getEnable());
+        if (logger.isDebugEnabled()) {
+            StringBuilder values = new StringBuilder();
+            for (int i = 0; i < params.length; i++) {
+                values.append(String.valueOf(params[i]));
+            }
+            logger.debug("Filtros:  [" + values.substring(0, values.length() - 2) + "]");
+        }
+
+        // Ha sido necesario usar un unición para devolver en una única consulta todos las autorizaciones del usuario.
+        String where = filtro.getEnable() == null ? WHERE_FILTER_AUTH_GRP_GOSUSER_SQL
+                : WHERE_FILTER_AUTH_GRP_GOSUSER_SQL + ADD_FILTER_ENABLE_GOSUSER_SQL;
+        String query = "(" + FIND_FILTER_AUTH_GOSUSER_SQL + where + " ) UNION ( " + FIND_FILTER_GROUP_GOSUSER_SQL + where
+                + " ) ORDER BY USERNAME, GROUP_NAME desc, AUTHORITY";
+
+        return getJdbcTemplate().query(query, params, new RowMapper<UserNodeData>() {
+            @Override
+            public UserNodeData mapRow(ResultSet rs, int rowNum) throws SQLException {
+                return new UserNodeData(StringUtils.upperCase(rs.getString(1)), //
+                        StringUtils.upperCase(rs.getString(2)), //
+                        StringUtils.upperCase(rs.getString(3)), //
+                        rs.getBoolean(4), //
+                        StringUtils.upperCase(rs.getString(5)), //
+                        rs.getString(6), //
+                        rs.getBoolean(7));
+            }
+        });
+    }
+
+    @Override
+    public List<GosUser> findAllUserNames() {
+
+        return getJdbcTemplate().query(FIND_ALL_USERNAMES, new Object[] {}, new RowMapper<GosUser>() {
+            @Override
+            public GosUser mapRow(ResultSet rs, int rowNum) throws SQLException {
+                GosUser g = new GosUser(rs.getString(1), "", AuthorityUtils.NO_AUTHORITIES);
+                g.setPersonalName(rs.getString(2));
+                g.setSessionProfile(SessionProfileEnum.inverse(rs.getString(3)));
+                g.setAuthAzureActiveDirectory(rs.getBoolean(4));
+                return g;
+            }
+
+        });
+    }
+
+    @Override
     public void createUser(final UserDetails user) throws DataAccessException {
-
         if (user instanceof GosUser) {
-
-            if (validateUser((GosUser) user)) {
+            try {
+                validateUser((GosUser) user);
                 getJdbcTemplate().update(DEF_CREATE_GOSUSER_SQL, new PreparedStatementSetter() {
+                    @Override
                     public void setValues(PreparedStatement ps) throws SQLException {
                         GosUser gosUser = null;
                         gosUser = (GosUser) user;
@@ -187,13 +245,14 @@ abstract class GossanUserBaseDetailsManagerImpl extends JdbcUserDetailsManager i
                         ps.setString(5, gosUser.getPersonalName());
                         ps.setBoolean(6, gosUser.getAuthAzureActiveDirectory());
                     }
-
                 });
-
                 insertUserAuthorities(user);
-            } else {
+            } catch (BusinessException e) {
                 throw new DataIntegrityViolationException(BusinessErrorCode.ERROR_INTERNO.getCode(),
-                        new Exception("No se han informado los valores obligatorios para dar de alta un usuario " + this.getClass().getName()));
+                        new BusinessException(e.getMessage(), e.getCause()));
+            } catch (RuleException e) {
+                throw new DataIntegrityViolationException(BusinessErrorCode.ERROR_INTERNO.getCode(), //
+                        new RuleException(e.getMessage()));
             }
         } else {
             super.createUser(user);
@@ -206,32 +265,74 @@ abstract class GossanUserBaseDetailsManagerImpl extends JdbcUserDetailsManager i
         }
     }
 
-    private boolean validateUser(GosUser user) {
-        return (user != null && !StringUtils.isBlank(user.getPassword()) && !StringUtils.isBlank(user.getUsername())
-                && user.getSessionProfile() != null && !StringUtils.isBlank(user.getPersonalName()));
-    }
-
+    @Override
     public void updateExtendsUser(final GosUser user) {
-        getJdbcTemplate().update(UPDATE_EXTENDS_USER_SQL, new PreparedStatementSetter() {
-            public void setValues(PreparedStatement ps) throws SQLException {
-                ps.setString(1, user.getPassword());
-                ps.setBoolean(2, user.isEnabled());
-                ps.setString(3, StringUtils.upperCase(user.getSessionProfile().name()));
-                ps.setString(4, user.getPersonalName());
-                ps.setBoolean(5, user.getAuthAzureActiveDirectory());
-                ps.setString(6, user.getUsername());
-            }
-        });
+        try {
+            validateUser(user);
+            getJdbcTemplate().update(UPDATE_EXTENDS_USER_SQL, new PreparedStatementSetter() {
+                @Override
+                public void setValues(PreparedStatement ps) throws SQLException {
+                    ps.setString(1, user.getPassword());
+                    ps.setBoolean(2, user.isEnabled());
+                    ps.setString(3, StringUtils.upperCase(user.getSessionProfile().name()));
+                    ps.setString(4, user.getPersonalName());
+                    ps.setBoolean(5, user.getAuthAzureActiveDirectory());
+                    ps.setString(6, user.getUsername());
+                }
+            });
+        } catch (BusinessException e) {
+            throw new DataIntegrityViolationException(BusinessErrorCode.ERROR_INTERNO.getCode(), new BusinessException(e.getMessage(), e.getCause()));
+        } catch (RuleException e) {
+            throw new DataIntegrityViolationException(BusinessErrorCode.ERROR_INTERNO.getCode(), //
+                    new RuleException(e.getMessage()));
+        }
     }
 
+    private void validateUser(GosUser user) throws RuleException, BusinessException {
+        if (user == null)
+            throw new BusinessException("El usuario no puede ser nulo", BusinessErrorCode.ERROR_INTERNO.getCode());
+        if (StringUtils.isBlank(user.getUsername()))
+            throw new RuleException(FinalKeyPropertiesEnum.CREATE_USER_VAL_NAME);
+        if (!user.getUsername().matches("[\\w\\.@-]+"))
+            throw new RuleException(FinalKeyPropertiesEnum.CREATE_USER_VAL_NAME_REGEX);
+        if (user.getUsername().length() < 4)
+            throw new RuleException(FinalKeyPropertiesEnum.CREATE_USER_VAL_NAME_LENGTH_MIN);
+        if (user.getUsername().length() > 50)
+            throw new RuleException(FinalKeyPropertiesEnum.CREATE_USER_VAL_NAME_LENGTH_MAX);
+        if (StringUtils.isBlank(user.getPassword()))
+            throw new RuleException(FinalKeyPropertiesEnum.CREATE_USER_VAL_PASS);
+        if (!checkPasswordWithRegex(user.getPassword()))
+            throw new RuleException(FinalKeyPropertiesEnum.CREATE_USER_VAL_PASS_REGEX);
+        if (user.getPassword().length() > 50)
+            throw new RuleException(FinalKeyPropertiesEnum.CREATE_USER_VAL_PASS_LENGTH_MAX);
+        if (StringUtils.isBlank(user.getPersonalName()))
+            throw new RuleException(FinalKeyPropertiesEnum.CREATE_USER_VAL_PERSONAL_NAME);
+        if (user.getPersonalName().length() > 80)
+            throw new RuleException(FinalKeyPropertiesEnum.CREATE_USER_VAL_PERSONAL_NAME_LENGTH_MAX);
+        if (user.getSessionProfile() == null)
+            throw new RuleException(FinalKeyPropertiesEnum.CREATE_USER_SESSION_PROFILE);
+        if (user.getSessionProfile().equals(SessionProfileEnum.NOT_DEFINED))
+            throw new RuleException(FinalKeyPropertiesEnum.CREATE_USER_SESSION_PROFILE_NOT_DEFINED);
+    }
+
+    public static boolean checkPasswordWithRegex(String password) {
+        String regex = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).{8,}$";
+        Pattern pattern = Pattern.compile(regex);
+        Matcher matcher = pattern.matcher(password);
+        return matcher.matches();
+    }
+
+    @Override
     public void actualizarDominio(final DomainDTO domain) {
         getJdbcTemplate().update(UPDATE_DOMAINS, domain.getName(), domain.getId());
     }
 
+    @Override
     public void eliminarDomino(final DomainDTO d) {
         getJdbcTemplate().update(DELETE_DOMAINS, d.getId());
     }
 
+    @Override
     public List<DomainDTO> obtenerDominios() {
         return getJdbcTemplate().query(SELECT_DOMAINS, new RowMapper<DomainDTO>() {
             @Override
@@ -244,6 +345,7 @@ abstract class GossanUserBaseDetailsManagerImpl extends JdbcUserDetailsManager i
         });
     }
 
+    @Override
     public void anadirDominios(final GosUser usuario) {
         if (usuario != null && usuario.getDominios() != null && !usuario.getDominios().isEmpty()) {
             for (DomainDTO d : usuario.getDominios()) {
@@ -252,14 +354,17 @@ abstract class GossanUserBaseDetailsManagerImpl extends JdbcUserDetailsManager i
         }
     }
 
+    @Override
     public void marcarDominioPorDefecto(final DomainDTO d, final GosUser usuario) {
         getJdbcTemplate().update(UPDATE_USERDOMAINS, (d.getDf() != null && d.getDf().intValue() == 1) ? 1 : 0, d.getId(), usuario.getUsername());
     }
 
+    @Override
     public void eliminarDominoUsuario(final DomainDTO d, final GosUser usuario) {
         getJdbcTemplate().update(DELETE_USERDOMAINS, d.getId(), usuario.getUsername());
     }
 
+    @Override
     public List<DomainDTO> dominiosDeUsuario(GosUser user) {
         return getJdbcTemplate().query(SELECT_USERDOMAINS, new Object[] { user.getUsername() }, new RowMapper<DomainDTO>() {
             @Override
@@ -276,135 +381,35 @@ abstract class GossanUserBaseDetailsManagerImpl extends JdbcUserDetailsManager i
         });
     }
 
-    /**
-     * Busca a los usuarios que cumplen con las condiciones de filtrado. Si los valores son vacíos devuelven todos los registros.
-     * 
-     * @param filtro
-     *            filtra por nombre, activo y punto de acceso.
-     * @return listado de usuarios con grupos y autorizaciones.
-     */
-    public List<UserNodeData> findUser(UserNodeData filtro) {
-
-        // Nota: hay que doblar los parmámetros al usar un unión con las mismas entradas. Por tanto como tenemos dos filtros para el caso de no
-        // informar el valor activo introducimos 4 valores uno por cada ? y en el otro caso 6.
-        Object[] params = filtro.getEnable() == null
-                ? new Object[] { StringUtils.isBlank(filtro.getName()) ? COMODIN_SQL : COMODIN_SQL + filtro.getName() + COMODIN_SQL,
-                        StringUtils.isBlank(filtro.getAccess()) ? COMODIN_SQL : COMODIN_SQL + StringUtils.upperCase(filtro.getAccess()) + COMODIN_SQL,
-                        StringUtils.isBlank(filtro.getName()) ? COMODIN_SQL : COMODIN_SQL + filtro.getName() + COMODIN_SQL,
-                        StringUtils.isBlank(filtro.getAccess()) ? COMODIN_SQL
-                                : COMODIN_SQL + StringUtils.upperCase(filtro.getAccess()) + COMODIN_SQL }
-
-                : new Object[] { StringUtils.isBlank(filtro.getName()) ? COMODIN_SQL : COMODIN_SQL + filtro.getName() + COMODIN_SQL,
-                        StringUtils.isBlank(filtro.getAccess()) ? COMODIN_SQL : COMODIN_SQL + StringUtils.upperCase(filtro.getAccess()) + COMODIN_SQL,
-                        filtro.getEnable(), StringUtils.isBlank(filtro.getName()) ? COMODIN_SQL : COMODIN_SQL + filtro.getName() + COMODIN_SQL,
-                        StringUtils.isBlank(filtro.getAccess()) ? COMODIN_SQL : COMODIN_SQL + StringUtils.upperCase(filtro.getAccess()) + COMODIN_SQL,
-                        filtro.getEnable() };
-
-        logger.debug("Filtro Enabled: " + filtro.getEnable());
-        if (logger.isDebugEnabled()) {
-            String values = "";
-            for (int i = 0; i < params.length; i++) {
-                values += String.valueOf(params[i]) + ", ";
-            }
-            logger.debug("Filtros:  [" + values.substring(0, values.length() - 2) + "]");
-        }
-        // Ha sido necesario usar un unición para devolver en una única consulta todos las autorizaciones del usuario.
-        String where = filtro.getEnable() == null ? WHERE_FILTER_AUTH_GRP_GOSUSER_SQL
-                : WHERE_FILTER_AUTH_GRP_GOSUSER_SQL + ADD_FILTER_ENABLE_GOSUSER_SQL;
-        String query = "(" + FIND_FILTER_AUTH_GOSUSER_SQL + where + " ) UNION ( " + FIND_FILTER_GROUP_GOSUSER_SQL + where
-                + " ) ORDER BY USERNAME, GROUP_NAME desc, AUTHORITY";
-
-        return getJdbcTemplate().query(query, params, new RowMapper<UserNodeData>() {
-            public UserNodeData mapRow(ResultSet rs, int rowNum) throws SQLException {
-                return new UserNodeData(StringUtils.upperCase(rs.getString(1)), //
-                        StringUtils.upperCase(rs.getString(2)), //
-                        StringUtils.upperCase(rs.getString(3)), //
-                        rs.getBoolean(4), //
-                        StringUtils.upperCase(rs.getString(5)), //
-                        rs.getString(6), //
-                        rs.getBoolean(7));
-            }
-
-        });
-    }
-
-    /**
-     * Devuelve el listado de usuarios
-     * 
-     * @param filtro
-     *            filtra por nombre, activo y punto de acceso.
-     * @return listado de usuarios con grupos y autorizaciones.
-     */
-    public List<GosUser> findAllUserNames() {
-
-        return getJdbcTemplate().query(FIND_ALL_USERNAMES, new Object[] {}, new RowMapper<GosUser>() {
-            public GosUser mapRow(ResultSet rs, int rowNum) throws SQLException {
-                GosUser g = new GosUser(rs.getString(1), "", AuthorityUtils.NO_AUTHORITIES);
-                g.setPersonalName(rs.getString(2));
-                g.setSessionProfile(SessionProfileEnum.inverse(rs.getString(3)));
-                g.setAuthAzureActiveDirectory(rs.getBoolean(4));
-                return g;
-            }
-
-        });
-    }
-
-    /**
-     * Devuelve el listado de autorizaciones disponibles en bbdd.
-     * 
-     * @return listado de autorizaciones.
-     */
+    @Override
     public List<String> findAllAuthorization() {
         return getJdbcTemplate().query(FIND_ALL_AUTHORITIES, new Object[] {}, new RowMapper<String>() {
+            @Override
             public String mapRow(ResultSet rs, int rowNum) throws SQLException {
                 return rs.getString(1);
             }
         });
     }
 
-    /**
-     * Añade una autorización al usuario
-     * 
-     * @param username
-     *            usuario objeto.
-     * @param authority
-     *            autorización.
-     */
+    @Override
     public void addAutorization(String username, String authority) {
         getJdbcTemplate().update(ADD_AUTORIZATION, username, authority);
     }
 
-    /**
-     * Borra una autorizacion del usuario indicado.
-     * 
-     * @param username
-     *            usuario
-     * @param authority
-     *            autorización a borrar.
-     */
+    @Override
     public void removeUserFromAutorization(String username, String authority) {
         getJdbcTemplate().update(REMOVE_AUTORIZATION, username, authority);
     }
 
-    /**
-     * Actualiza nobmre y apellidos del usuario.
-     * 
-     * @param username
-     *            usuario
-     * @param name
-     *            nombre y apellidos del usuario.
-     */
+    @Override
     public void updatePersonalNameFormUser(String username, String name) {
         getJdbcTemplate().update(UPDATE_PERSONAL_USER_USER_SQL, name, username);
     }
 
-    /**
-     * Devuelve un registro por cada autorización de cada grupo.
-     * 
-     * @return listado de autorizacioens y grupos.
-     */
+    @Override
     public List<GroupDTO> findAllGroupsWithAuthorization() {
         return getJdbcTemplate().query(FIND_GROUPS_WITH_AUTH_SQL, new Object[] {}, new RowMapper<GroupDTO>() {
+            @Override
             public GroupDTO mapRow(ResultSet rs, int rowNum) throws SQLException {
                 return new GroupDTO(rs.getLong(1), StringUtils.upperCase(rs.getString(2)), StringUtils.upperCase(rs.getString(3)));
             }

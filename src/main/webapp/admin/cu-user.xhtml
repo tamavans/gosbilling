@@ -36,16 +36,20 @@
                 </f:subview>
 
                 <h:outputLabel for="up_passwd" value="${msg['es.gossan.gosbilling.create.form.field.passwd']}"  styleClass="campo-obligatorio" />
-                <p:password id="up_passwd" value="#{cuUser.dto.passwd}" maxlength="50" label="${msg['es.gossan.gosbilling.create.form.field.passwd']}" feedback="true" 
-                            weakLabel="${msg['es.gossan.gosbilling.passwd.weak']}"
-                            goodLabel="${msg['es.gossan.gosbilling.passwd.good']}"
-                            strongLabel="${msg['es.gossan.gosbilling.passwd.strong']}"
-                            promptLabel="${msg['es.gossan.gosbilling.passwd.pront']}"
-                             />
+                <h:panelGroup layout="block" id="passwordAndText"> 
+	                <p:password id="up_passwd" value="#{cuUser.dto.passwd}" maxlength="50" style="margin-right: 10px" feedback="true" 
+	                			label="${msg['es.gossan.gosbilling.create.form.field.passwd']}" 
+	                            weakLabel="${msg['es.gossan.gosbilling.passwd.weak']}"
+	                            goodLabel="${msg['es.gossan.gosbilling.passwd.good']}"
+	                            strongLabel="${msg['es.gossan.gosbilling.passwd.strong']}"
+	                            promptLabel="${msg['es.gossan.gosbilling.passwd.pront']}" />
+	                <h:outputLabel value="${msg['es.gossan.gosbilling.create.form.validation.pass.regex']}" />
+                </h:panelGroup>  
 
                 <h:outputLabel for="up_repasswd" value="${msg['es.gossan.gosbilling.create.form.field.repeat.passwd']}"  styleClass="campo-obligatorio" />
                 <p:password id="up_repasswd" value="#{cuUser.dto.repasswd}" maxlength="50"
                     label="${msg['es.gossan.gosbilling.create.form.field.repeat.passwd']}" />
+                
 
                 <h:outputLabel for="datasource" value="${msg['es.gossan.gosbilling.create.form.field.dataSource']}"  styleClass="campo-obligatorio" />
                 <p:selectOneMenu id="datasource" value="#{cuUser.dto.access}" 

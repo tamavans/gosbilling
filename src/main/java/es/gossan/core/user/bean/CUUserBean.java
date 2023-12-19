@@ -11,6 +11,7 @@ import javax.faces.model.SelectItem;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.core.authority.AuthorityUtils;
 
 import es.gossan.core.bean.BasicBean;
@@ -35,54 +36,22 @@ import es.gossan.gosbilling.param.sp.dto.AsignacionesUsuariosSPDTO;
 import es.gossan.gosbilling.servicios.usuario.business.IRespaldoUsuariosBusiness;
 import es.gossan.gosbilling.servicios.usuario.dto.UsuarioUSDTO;
 
-/**
- * 
- * Create update user.
- * 
- * @author jmsanchezmartagon
- * 
- */
 public class CUUserBean extends BasicBean {
 
     private static final String GOSSAN_USERNAME = "GOSSAN";
-
-    /**
-     * serial uid
-     */
     private static final long serialVersionUID = 5162190060483592405L;
-
     private static final Logger logger = Logger.getLogger(CUUserBean.class);
 
-    /**
-     * business
-     */
     private IAsignacionesSPBusiness asignacionesSPBusiness;
-
     private IAsignacionesUsuariosSPBusiness asignacionesUsuariosSPBusiness;
-
     private IRespaldoUsuariosBusiness respaldoUsuariosBusiness;
     private IParamGSBusiness paramGSBusiness;
 
-    /**
-     * dao gossanUserDetailsManager
-     */
     private GossanUserDetailsManager gossanUserDetailsManager;
 
-    /**
-     * dto con los datos del usuario.
-     */
     private UserNodeData dto;
-
-    /**
-     * Usuario a modificar
-     */
-    private GosUser gosUser = null;
-
-    /**
-     * Indica el modo de la pantalla, si es false estamos en alta en otro caso modificación
-     */
-    private boolean mode = false;
-
+    private GosUser gosUser = null; // Usuario a modificar
+    private boolean mode = false; // Indica el modo de la pantalla, si es false estamos en alta en otro caso modificación
     private String passd = "";
 
     private List<String> selectedAsig;
@@ -93,16 +62,11 @@ public class CUUserBean extends BasicBean {
 
     private List<SelectItem> datasources = new ArrayList<>();
 
-    /**
-     * CUUser
-     */
     public CUUserBean() {
         // No hacemos nada
     }
 
-    /**
-     * Metodo que inicializa el bean.
-     */
+    @Override
     public void init() {
         try {
             GosUser userlogin = JSFUtils.instance.getUser();
@@ -239,74 +203,89 @@ public class CUUserBean extends BasicBean {
 
     }
 
-    /**
-     * Crea un usuario en el sistema
-     */
     public String save() {
         String outcome = null;
-        if (validate()) {
-            if (this.gossanUserDetailsManager.userExists(this.dto.getName())) {
+        try {
+            if (validate()) {
+                if (this.gossanUserDetailsManager.userExists(this.dto.getName())) {
 
-                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
-                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.CREATE_USER_VAL_USER_EXIST)));
+                    FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.CREATE_USER_VAL_USER_EXIST)));
+                } else {
+                    GosUser gosUserCreate = new GosUser(dto.getName(), dto.getPasswd(), dto.getEnable(), true, true, true,
+                            AuthorityUtils.NO_AUTHORITIES);
+
+                    gosUserCreate.setSessionProfile(SessionProfileEnum.inverse(dto.getAccess()));
+                    gosUserCreate.setPersonalName(dto.getPersonalName());
+                    gosUserCreate.setAuthAzureActiveDirectory(dto.getAuthAzureActiveDirectory());
+
+                    gossanUserDetailsManager.createUser(gosUserCreate);
+
+                    gestionarAsignaciones();
+
+                    if (appDataBase) {
+                        respaldoUsuariosBusiness.save(new UsuarioUSDTO(dto.getName(), dto.getPasswd()));
+                    }
+
+                    FacesContext.getCurrentInstance().addMessage("messages", new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
+                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_SUCCESS_CREATE)));
+
+                    outcome = JSFOutCome.MANAGER.name();
+                }
+            }
+
+        } catch (DataIntegrityViolationException e) {
+            if (e.getCause() instanceof BusinessException) {
+                logger.error(e.getMessage(), e);
+                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
+                        UtilsMessagesEnum.instance.getMessage(e.getCause().getMessage())));
             } else {
-                GosUser gosUserCreate = new GosUser(dto.getName(), dto.getPasswd(), dto.getEnable(), true, true, true, AuthorityUtils.NO_AUTHORITIES);
+                logger.debug(e.getMessage(), e);
+                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                        UtilsMessagesEnum.instance.getMessage(e.getCause().getMessage())));
+            }
+        }
+        return outcome;
+    }
 
-                gosUserCreate.setSessionProfile(SessionProfileEnum.inverse(dto.getAccess()));
-                gosUserCreate.setPersonalName(dto.getPersonalName());
-                gosUserCreate.setAuthAzureActiveDirectory(dto.getAuthAzureActiveDirectory());
+    public String update() {
+        String outcome = null;
+        try {
+            if (StringUtils.isBlank(dto.getPasswd()) && StringUtils.isBlank(dto.getRepasswd())) {
+                dto.setPasswd(passd);
+                dto.setRepasswd(passd);
+            }
+            if (validate()) {
+                GosUser gosUserUpdate = new GosUser(dto.getName(), dto.getPasswd(), dto.getEnable(), true, true, true, gosUser.getAuthorities());
 
-                gossanUserDetailsManager.createUser(gosUserCreate);
+                gosUserUpdate.setSessionProfile(SessionProfileEnum.inverse(dto.getAccess()));
+                gosUserUpdate.setPersonalName(dto.getPersonalName());
+                gosUserUpdate.setAuthAzureActiveDirectory(dto.getAuthAzureActiveDirectory());
 
-                gestionarAsignaciones();
+                gossanUserDetailsManager.updateExtendsUser(gosUserUpdate);
 
                 if (appDataBase) {
                     respaldoUsuariosBusiness.save(new UsuarioUSDTO(dto.getName(), dto.getPasswd()));
                 }
 
+                gestionarAsignaciones();
                 FacesContext.getCurrentInstance().addMessage("messages", new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
-                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_SUCCESS_CREATE)));
-
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_SUCCESS_UPDATE)));
                 outcome = JSFOutCome.MANAGER.name();
             }
-        }
-        return outcome;
-    }
-
-    /**
-     * Actualiza el usuario
-     */
-    public String update() {
-        String outcome = null;
-
-        if (StringUtils.isBlank(dto.getPasswd()) && StringUtils.isBlank(dto.getRepasswd())) {
-            dto.setPasswd(passd);
-            dto.setRepasswd(passd);
-        }
-        if (validate()) {
-            GosUser gosUserUpdate = new GosUser(dto.getName(), dto.getPasswd(), dto.getEnable(), true, true, true, gosUser.getAuthorities());
-
-            gosUserUpdate.setSessionProfile(SessionProfileEnum.inverse(dto.getAccess()));
-            gosUserUpdate.setPersonalName(dto.getPersonalName());
-            gosUserUpdate.setAuthAzureActiveDirectory(dto.getAuthAzureActiveDirectory());
-
-            gossanUserDetailsManager.updateExtendsUser(gosUserUpdate);
-
-            if (appDataBase) {
-                respaldoUsuariosBusiness.save(new UsuarioUSDTO(dto.getName(), dto.getPasswd()));
+        } catch (DataIntegrityViolationException e) {
+            if (e.getCause() instanceof BusinessException) {
+                logger.error(e.getMessage(), e);
+                FacesContext.getCurrentInstance().addMessage(null,
+                        new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
+            } else {
+                logger.debug(e.getMessage(), e);
+                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
             }
-
-            gestionarAsignaciones();
-            FacesContext.getCurrentInstance().addMessage("messages", new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
-                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_SUCCESS_UPDATE)));
-            outcome = JSFOutCome.MANAGER.name();
         }
         return outcome;
     }
 
-    /**
-     * 
-     */
     private void gestionarAsignaciones() {
         if (tipoAsignacion != null) {
             try {
@@ -391,34 +370,21 @@ public class CUUserBean extends BasicBean {
         }
     }
 
-    /**
-     * valida dto
-     * 
-     * @return true si es valido, false en caso contrario.
-     */
     private boolean validate() {
         boolean valid = true;
         FacesMessage msg;
 
-        if (StringUtils.isBlank(dto.getName()) || !dto.getName().matches("[\\d\\w\\.@-]+")) {
+        if (StringUtils.isBlank(dto.getName())) {
             valid = false;
             msg = new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                     UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.CREATE_USER_VAL_NAME));
             FacesContext.getCurrentInstance().addMessage(null, msg);
-
         }
 
         if (StringUtils.isBlank(dto.getAccess())) {
             valid = false;
             msg = new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                     UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.CREATE_USER_VAL_DATA_SOURCE));
-            FacesContext.getCurrentInstance().addMessage(null, msg);
-        }
-
-        if (StringUtils.isBlank(dto.getPersonalName())) {
-            valid = false;
-            msg = new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
-                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.CREATE_USER_VAL_PERSONAL_NAME));
             FacesContext.getCurrentInstance().addMessage(null, msg);
         }
 
@@ -429,22 +395,6 @@ public class CUUserBean extends BasicBean {
             FacesContext.getCurrentInstance().addMessage(null, msg);
         }
 
-        if (valid) {
-            valid = validPasswd();
-        }
-
-        return valid;
-    }
-
-    /**
-     * Valida la contraseña.
-     * 
-     * @return true si es valido, false en caso contrario.
-     */
-    private boolean validPasswd() {
-        boolean valid = true;
-        FacesMessage msg;
-
         if (StringUtils.isBlank(dto.getPasswd())) {
             valid = false;
             msg = new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
@@ -452,7 +402,7 @@ public class CUUserBean extends BasicBean {
             FacesContext.getCurrentInstance().addMessage(null, msg);
         }
 
-        if (valid && !StringUtils.equals(dto.getPasswd(), dto.getRepasswd())) {
+        if (!StringUtils.equals(dto.getPasswd(), dto.getRepasswd())) {
             valid = false;
             msg = new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                     UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.CREATE_USER_VAL_REPASS));
@@ -462,174 +412,94 @@ public class CUUserBean extends BasicBean {
         return valid;
     }
 
-    /**
-     * @return the dto
-     */
     public UserNodeData getDto() {
         return dto;
     }
 
-    /**
-     * @param dto
-     *            the dto to set
-     */
     public void setDto(UserNodeData dto) {
         this.dto = dto;
     }
 
-    /**
-     * @return the gossanUserDetailsManager
-     */
     public GossanUserDetailsManager getGossanUserDetailsManager() {
         return gossanUserDetailsManager;
     }
 
-    /**
-     * @param gossanUserDetailsManager
-     *            the gossanUserDetailsManager to set
-     */
     public void setGossanUserDetailsManager(GossanUserDetailsManager gossanUserDetailsManager) {
         this.gossanUserDetailsManager = gossanUserDetailsManager;
     }
 
-    /**
-     * @return the gosUser
-     */
     public GosUser getGosUser() {
         return gosUser;
     }
 
-    /**
-     * @return the mode
-     */
     public boolean isMode() {
         return mode;
     }
 
-    /**
-     * @param mode
-     *            the mode to set
-     */
     public void setMode(boolean mode) {
         this.mode = mode;
     }
 
-    /**
-     * @return the selectedAsig
-     */
     public List<String> getSelectedAsig() {
         return selectedAsig;
     }
 
-    /**
-     * @param selectedAsig
-     *            the selectedAsig to set
-     */
     public void setSelectedAsig(List<String> selectedAsig) {
         this.selectedAsig = selectedAsig;
     }
 
-    /**
-     * @return the asignaciones
-     */
     public List<SelectItem> getAsignaciones() {
         return asignaciones;
     }
 
-    /**
-     * @param asignaciones
-     *            the asignaciones to set
-     */
     public void setAsignaciones(List<SelectItem> asignaciones) {
         this.asignaciones = asignaciones;
     }
 
-    /**
-     * @return the asignacionesSPBusiness
-     */
     public IAsignacionesSPBusiness getAsignacionesSPBusiness() {
         return asignacionesSPBusiness;
     }
 
-    /**
-     * @param asignacionesSPBusiness
-     *            the asignacionesSPBusiness to set
-     */
     public void setAsignacionesSPBusiness(IAsignacionesSPBusiness asignacionesSPBusiness) {
         this.asignacionesSPBusiness = asignacionesSPBusiness;
     }
 
-    /**
-     * @return the tipoAsignacion
-     */
     public Integer getTipoAsignacion() {
         return tipoAsignacion;
     }
 
-    /**
-     * @param tipoAsignacion
-     *            the tipoAsignacion to set
-     */
     public void setTipoAsignacion(Integer tipoAsignacion) {
         this.tipoAsignacion = tipoAsignacion;
     }
 
-    /**
-     * @return the asignacionesUsuariosSPBusiness
-     */
     public IAsignacionesUsuariosSPBusiness getAsignacionesUsuariosSPBusiness() {
         return asignacionesUsuariosSPBusiness;
     }
 
-    /**
-     * @param asignacionesUsuariosSPBusiness
-     *            the asignacionesUsuariosSPBusiness to set
-     */
     public void setAsignacionesUsuariosSPBusiness(IAsignacionesUsuariosSPBusiness asignacionesUsuariosSPBusiness) {
         this.asignacionesUsuariosSPBusiness = asignacionesUsuariosSPBusiness;
     }
 
-    /**
-     * @return the datasources
-     */
     public List<SelectItem> getDatasources() {
         return datasources;
     }
 
-    /**
-     * @param datasources
-     *            the datasources to set
-     */
     public void setDatasources(List<SelectItem> datasources) {
         this.datasources = datasources;
     }
 
-    /**
-     * @return the respaldoUsuariosBusiness
-     */
     public final IRespaldoUsuariosBusiness getRespaldoUsuariosBusiness() {
         return respaldoUsuariosBusiness;
     }
 
-    /**
-     * @param respaldoUsuariosBusiness
-     *            the respaldoUsuariosBusiness to set
-     */
     public final void setRespaldoUsuariosBusiness(IRespaldoUsuariosBusiness respaldoUsuariosBusiness) {
         this.respaldoUsuariosBusiness = respaldoUsuariosBusiness;
     }
 
-    /**
-     * @return the paramGSBusiness
-     */
     public final IParamGSBusiness getParamGSBusiness() {
         return paramGSBusiness;
     }
 
-    /**
-     * @param paramGSBusiness
-     *            the paramGSBusiness to set
-     */
     public final void setParamGSBusiness(IParamGSBusiness paramGSBusiness) {
         this.paramGSBusiness = paramGSBusiness;
     }

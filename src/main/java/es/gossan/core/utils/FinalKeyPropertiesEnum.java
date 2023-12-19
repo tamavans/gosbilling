@@ -88,13 +88,21 @@ public final class FinalKeyPropertiesEnum {
 
     /** CREATE USER **/
     public static final String CREATE_USER_VAL_NAME = "es.gossan.gosbilling.create.form.validation.name";
+    public static final String CREATE_USER_VAL_NAME_REGEX = "es.gossan.gosbilling.create.form.validation.name.regex";
+    public static final String CREATE_USER_VAL_NAME_LENGTH_MIN = "es.gossan.gosbilling.create.form.validation.name.length.min";
+    public static final String CREATE_USER_VAL_NAME_LENGTH_MAX = "es.gossan.gosbilling.create.form.validation.name.length.max";
     public static final String CREATE_USER_VAL_PASS = "es.gossan.gosbilling.create.form.validation.pass";
+    public static final String CREATE_USER_VAL_PASS_REGEX = "es.gossan.gosbilling.create.form.validation.pass.regex";
+    public static final String CREATE_USER_VAL_PASS_LENGTH_MAX = "es.gossan.gosbilling.create.form.validation.pass.length.max";
     public static final String CREATE_USER_VAL_REPASS = "es.gossan.gosbilling.create.form.validation.repass";
     public static final String CREATE_USER_VAL_DATA_SOURCE = "es.gossan.gosbilling.create.form.validation.dataSource";
     public static final String CREATE_USER_VAL_ENABLE = "es.gossan.gosbilling.create.form.validation.enable";
     public static final String CREATE_USER_VAL_PERSONAL_NAME = "es.gossan.gosbilling.create.form.validation.personalName";
+    public static final String CREATE_USER_VAL_PERSONAL_NAME_LENGTH_MAX = "es.gossan.gosbilling.create.form.validation.personalName.length.max";
     public static final String CREATE_USER_VAL_USER_EXIST = "es.gossan.gosbilling.create.form.validation.exist";
     public static final String CREATE_USER_VAL_OLD_PASS = "es.gossan.gosbilling.create.form.validation.oldPass";
+    public static final String CREATE_USER_SESSION_PROFILE = "es.gossan.gosbilling.create.form.validation.session.profile";
+    public static final String CREATE_USER_SESSION_PROFILE_NOT_DEFINED = "es.gossan.gosbilling.create.form.validation.session.profile.not.defined";
 
     /** MESSAGES OP **/
     public static final String MESSAGE_SUCCESS_OPERATION = "es.gossan.core.generic.messages.operacion";
