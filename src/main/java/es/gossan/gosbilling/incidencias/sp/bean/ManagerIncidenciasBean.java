@@ -20,6 +20,7 @@ import javax.faces.model.SelectItem;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.primefaces.event.FileUploadEvent;
+import org.primefaces.model.DefaultStreamedContent;
 import org.primefaces.model.StreamedContent;
 
 import es.gossan.core.bean.BasicBean;
@@ -27,6 +28,7 @@ import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.MailBusinessException;
 import es.gossan.core.business.exception.RuleException;
+import es.gossan.core.dto.StreamDTO;
 import es.gossan.core.jsf.converter.DecimalNumberConverter;
 import es.gossan.core.jsf.utils.AttributeEnum;
 import es.gossan.core.jsf.utils.JSFUtils;
@@ -35,6 +37,7 @@ import es.gossan.core.jsf.validator.EmailValidator;
 import es.gossan.core.mail.business.IClienteMailBusiness;
 import es.gossan.core.mail.dto.AttachementDTO;
 import es.gossan.core.mail.dto.MailDTO;
+import es.gossan.core.primefaces.util.InputStreamSerializableSupplier;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
@@ -129,7 +132,7 @@ public class ManagerIncidenciasBean extends BasicBean {
     private INotificacionesSPBusiness notificacionesSPBusiness;
     private ICarteraCOBusiness carteraCOBusiness;
     private IIntroCarteraCOBusiness introCarteraCOBusiness;
-    private IClienteMailBusiness clienteMailBusiness;
+    private transient IClienteMailBusiness clienteMailBusiness;
 
     private Long requestParamId = null;
     private Long requestParamCodSec = null;
@@ -199,9 +202,9 @@ public class ManagerIncidenciasBean extends BasicBean {
     private boolean mostrarBtnImpago = false;
     private String mailImpago = "";
     private boolean mostrarCartaImpago = false;
-    private StreamedContent cartaImpagoFile = null;
+    private transient StreamedContent cartaImpagoFile = null;
     private NotificacionesSPDTO notifImpago = null;
-    private StreamedContent fileDownload;
+    private transient StreamedContent fileDownload;
 
     @Override
     public void init() {
@@ -683,9 +686,9 @@ public class ManagerIncidenciasBean extends BasicBean {
             // Recurso no encontrado
         }
 
-        if (atributoComercial != null && !StringUtils.isBlank(atributoComercial.getName())
-                && new EmailValidator().validarMail(StringUtils.trim(atributoComercial.getName()))) {
-            comercial = StringUtils.trim(atributoComercial.getName());
+        if (atributoComercial != null && !StringUtils.isBlank(atributoComercial.getValue())
+                && new EmailValidator().validarMail(StringUtils.trim(atributoComercial.getValue()))) {
+            comercial = StringUtils.trim(atributoComercial.getValue());
         }
     }
 
@@ -1545,8 +1548,8 @@ public class ManagerIncidenciasBean extends BasicBean {
                 ParamGSDTO param = null;
                 DecimalNumberConverter fdc = new DecimalNumberConverter();
 
-                SimpleDateFormat ffecha = new SimpleDateFormat(UtilsEnum.instance.DATE_FORMAT);
-                SimpleDateFormat fmesanio = new SimpleDateFormat(UtilsEnum.instance.MYEAR_FORMAT);
+                SimpleDateFormat ffecha = new SimpleDateFormat(UtilsEnum.DATE_FORMAT);
+                SimpleDateFormat fmesanio = new SimpleDateFormat(UtilsEnum.MYEAR_FORMAT);
                 GregorianCalendar gc = new GregorianCalendar();
                 gc.setTime(new Date());
                 gc.add(Calendar.DAY_OF_YEAR, 15);
@@ -1653,7 +1656,7 @@ public class ManagerIncidenciasBean extends BasicBean {
         try {
             List<ClienteAtributoCCDTO> list = clienteAtributoCCBusiness.find(filtro);
             if (list != null && !list.isEmpty()) {
-                return "_" + StringUtils.trim(list.get(0).getName());
+                return "_" + StringUtils.trim(list.get(0).getValue());
             }
         } catch (Exception e) {
             logger.error(e.getMessage(), e);
@@ -1663,7 +1666,10 @@ public class ManagerIncidenciasBean extends BasicBean {
 
     public void handleFileDownload(ActionEvent actionEvent) {
         try {
-            fileDownload = gestionDocumentalCCBusiness.getFile((GestionDocumentalCCDTO) actionEvent.getComponent().getAttributes().get("dto"));
+            StreamDTO stream = gestionDocumentalCCBusiness.getFile((GestionDocumentalCCDTO) actionEvent.getComponent().getAttributes().get("dto"));
+
+            fileDownload = DefaultStreamedContent.builder().name(stream.getName()).contentType(stream.getContentType())
+                    .stream(new InputStreamSerializableSupplier(stream.getStream())).build();
         } catch (Exception exception) {
             logger.error(exception.getMessage(), exception);
             FacesContext.getCurrentInstance().addMessage(null,

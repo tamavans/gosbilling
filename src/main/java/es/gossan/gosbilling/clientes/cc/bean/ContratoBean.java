@@ -1,6 +1,5 @@
 package es.gossan.gosbilling.clientes.cc.bean;
 
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -26,6 +25,7 @@ import es.gossan.core.dto.ItemDTO;
 import es.gossan.core.dto.StreamDTO;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.jsf.utils.StaticRed;
+import es.gossan.core.primefaces.util.InputStreamSerializableSupplier;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.abonado.cc.business.IAbonadosCCBusiness;
@@ -54,8 +54,8 @@ public class ContratoBean extends BasicBean {
     private IAbonadosCCBusiness abonadosCCBusiness;
 
     private String frameSrc;
-    private StreamedContent fileDownload;
-    private UploadedFile fileUpload;
+    private transient StreamedContent fileDownload;
+    private transient UploadedFile fileUpload;
     private ClienteCCDTO cliente;
     private AbonadosCCDTO abonado;
     private StreamDTO streamContrato;
@@ -177,8 +177,8 @@ public class ContratoBean extends BasicBean {
 
             streamContrato = contratoREBusiness.imprimeContrato(contrato);
 
-            fileDownload = new DefaultStreamedContent(new ByteArrayInputStream(streamContrato.getStream()), streamContrato.getContentType(),
-                    streamContrato.getName());
+            fileDownload = DefaultStreamedContent.builder().name(streamContrato.getName()).contentType(streamContrato.getContentType())
+                    .stream(new InputStreamSerializableSupplier(streamContrato.getStream())).build();
 
             frameSrc = streamContratoToDataURLs();
 
@@ -244,8 +244,8 @@ public class ContratoBean extends BasicBean {
                 streamContrato = contratoREBusiness.firmarContratoDisco(fileUpload, contrato);
             }
 
-            fileDownload = new DefaultStreamedContent(new ByteArrayInputStream(streamContrato.getStream()), streamContrato.getContentType(),
-                    streamContrato.getName());
+            fileDownload = DefaultStreamedContent.builder().name(streamContrato.getName()).contentType(streamContrato.getContentType())
+                    .stream(new InputStreamSerializableSupplier(streamContrato.getStream())).build();
 
             frameSrc = streamContratoToDataURLs();
         } catch (BusinessException e) {
@@ -268,8 +268,8 @@ public class ContratoBean extends BasicBean {
         if (fileUpload.getContentType().equalsIgnoreCase("application/pdf")) {
             streamContrato = new StreamDTO(fileUpload.getContent(), fileUpload.getContentType(), fileUpload.getFileName());
 
-            fileDownload = new DefaultStreamedContent(new ByteArrayInputStream(streamContrato.getStream()), streamContrato.getContentType(),
-                    streamContrato.getName());
+            fileDownload = DefaultStreamedContent.builder().name(streamContrato.getName()).contentType(streamContrato.getContentType())
+                    .stream(new InputStreamSerializableSupplier(streamContrato.getStream())).build();
 
             frameSrc = "data:" + fileUpload.getContentType() + ";base64," + Base64.encode(fileUpload.getContent());
         } else {
@@ -300,8 +300,8 @@ public class ContratoBean extends BasicBean {
 
             streamContrato = contratoREBusiness.imprimeContrato(contrato);
 
-            fileDownload = new DefaultStreamedContent(new ByteArrayInputStream(streamContrato.getStream()), streamContrato.getContentType(),
-                    streamContrato.getName());
+            fileDownload = DefaultStreamedContent.builder().name(streamContrato.getName()).contentType(streamContrato.getContentType())
+                    .stream(new InputStreamSerializableSupplier(streamContrato.getStream())).build();
 
             frameSrc = streamContratoToDataURLs();
         } catch (BusinessException e) {
@@ -372,10 +372,6 @@ public class ContratoBean extends BasicBean {
         }
     }
 
-    public IClienteCCBusiness getClienteCCBusiness() {
-        return clienteCCBusiness;
-    }
-
     public void setClienteCCBusiness(IClienteCCBusiness clienteCCBusiness) {
         this.clienteCCBusiness = clienteCCBusiness;
     }
@@ -394,10 +390,6 @@ public class ContratoBean extends BasicBean {
 
     public void setFrameSrc(String frameSrc) {
         this.frameSrc = frameSrc;
-    }
-
-    public IParamGSBusiness getParamGSBusiness() {
-        return paramGSBusiness;
     }
 
     public void setParamGSBusiness(IParamGSBusiness paramGSBusiness) {
@@ -457,10 +449,6 @@ public class ContratoBean extends BasicBean {
         this.fileUpload = fileUpload;
     }
 
-    public IContratoREBusiness getContratoREBusiness() {
-        return contratoREBusiness;
-    }
-
     public void setContratoREBusiness(IContratoREBusiness contratoREBusiness) {
         this.contratoREBusiness = contratoREBusiness;
     }
@@ -487,10 +475,6 @@ public class ContratoBean extends BasicBean {
 
     public void setLleidaNetConfigId(Integer lleidaNetConfigId) {
         this.lleidaNetConfigId = lleidaNetConfigId;
-    }
-
-    public ISignatureREBusiness getSignatureREBusiness() {
-        return signatureREBusiness;
     }
 
     public void setSignatureREBusiness(ISignatureREBusiness signatureREBusiness) {

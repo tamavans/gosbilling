@@ -2,18 +2,12 @@ package es.gossan.gosbilling.clientes.cc.business;
 
 import java.util.List;
 
-import org.primefaces.model.StreamedContent;
-
 import es.gossan.core.business.IBasicBusiness;
 import es.gossan.core.business.exception.BusinessException;
+import es.gossan.core.dto.StreamDTO;
 import es.gossan.gosbilling.clientes.cc.dto.GestionDocumentalCCDTO;
 import es.gossan.gosbilling.clientes.cc.mapper.GestionDocumentalCCMapper;
 
-/**
- * * Definición de las operaciones de negocio específicas sobre el dominio CLASSNAME. * *
- * 
- * @author jmsanchezmartagon *
- */
 public interface IGestionDocumentalCCBusiness extends IBasicBusiness<GestionDocumentalCCDTO, GestionDocumentalCCMapper> {
 
     List<String> obtenerComboTipos(GestionDocumentalCCDTO dto) throws BusinessException;
@@ -22,7 +16,7 @@ public interface IGestionDocumentalCCBusiness extends IBasicBusiness<GestionDocu
 
     void modificarEstado(GestionDocumentalCCDTO dto) throws BusinessException;
 
-    StreamedContent getFile(GestionDocumentalCCDTO dto);
+    StreamDTO getFile(GestionDocumentalCCDTO dto);
 
     byte[] getBytesFile(GestionDocumentalCCDTO dto);
 

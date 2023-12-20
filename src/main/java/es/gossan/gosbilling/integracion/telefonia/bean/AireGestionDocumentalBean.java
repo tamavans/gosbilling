@@ -1,6 +1,5 @@
 package es.gossan.gosbilling.integracion.telefonia.bean;
 
-import java.io.ByteArrayInputStream;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -23,6 +22,7 @@ import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.jsf.utils.AttributeEnum;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.jsf.utils.StaticRed;
+import es.gossan.core.primefaces.util.InputStreamSerializableSupplier;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
 import es.gossan.gosbilling.clientes.cc.business.IClienteCCBusiness;
@@ -36,9 +36,6 @@ import es.gossan.services.dto.telefonia.movil.LineaTelefonicaDTO;
 
 public class AireGestionDocumentalBean extends BasicBean {
 
-    /**
-     * serial uid
-     */
     private static final long serialVersionUID = -7048211799927112580L;
 
     private static final Logger logger = Logger.getLogger(AireGestionDocumentalBean.class);
@@ -47,23 +44,22 @@ public class AireGestionDocumentalBean extends BasicBean {
 
     private IGestionDocumentalCCBusiness gestionDocumentalCCBusiness;
     private IClienteCCBusiness clienteCCBusiness;
-    private IAireBusiness aireBusiness;
-    private String codCliente;
+    private transient IAireBusiness aireBusiness;
     private ClienteCCDTO cliente = null;
     private String telef = null;
-    private LineaTelefonicaDTO linea;
+    private transient LineaTelefonicaDTO linea;
     private List<GestionDocumentalCCDTO> listado = null;
     private String tipoDocDescarga;
     private String tipoDocSubida;
     private List<SelectItem> listTipoDocuentoDescarga;
     private List<SelectItem> listTipoDocuentoSubida;
 
-    private UploadedFile ufile;
-    private StreamedContent dfile;
+    private transient UploadedFile ufile;
+    private transient StreamedContent dfile;
 
     @Override
     public void init() {
-        codCliente = JSFUtils.instance.getParameter(AttributeEnum.COD_CLIENTE.name().toLowerCase());
+        String codCliente = JSFUtils.instance.getParameter(AttributeEnum.COD_CLIENTE.name().toLowerCase());
         telef = JSFUtils.instance.getParameter(AttributeEnum.TELEFONO.name().toLowerCase());
 
         if (!StringUtils.isBlank(codCliente) && !StringUtils.isBlank(telef)) {
@@ -140,15 +136,10 @@ public class AireGestionDocumentalBean extends BasicBean {
                 logger.debug(e.getMessage(), e);
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
             }
-        } else {
-            // Es obligatorio subir un documento
-            // FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
-            // UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.)));
         }
     }
 
     public void download() {
-        ByteArrayInputStream bais = null;
         dfile = null;
         if (!StringUtils.isBlank(tipoDocDescarga)) {
             try {
@@ -158,8 +149,8 @@ public class AireGestionDocumentalBean extends BasicBean {
                 doc = aireBusiness.descargaDocumento(doc);
 
                 if (doc != null && !StringUtils.isBlank(doc.getDocumento())) {
-                    bais = new ByteArrayInputStream(Base64.decodeBase64(doc.getDocumento()));
-                    dfile = new DefaultStreamedContent(bais, "application/pdf", tipoDocDescarga + "_" + telef + ".PDF");
+                    dfile = DefaultStreamedContent.builder().name(tipoDocDescarga + "_" + telef + ".PDF").contentType("application/pdf")
+                            .stream(new InputStreamSerializableSupplier(Base64.decodeBase64(doc.getDocumento()))).build();
                 }
             } catch (BusinessException e) {
                 logger.error(e.getMessage(), e);
@@ -173,24 +164,12 @@ public class AireGestionDocumentalBean extends BasicBean {
         return StaticRed.SERVICIOS_CLIENTE + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "=" + cliente.getId();
     }
 
-    public IGestionDocumentalCCBusiness getGestionDocumentalCCBusiness() {
-        return gestionDocumentalCCBusiness;
-    }
-
     public void setGestionDocumentalCCBusiness(IGestionDocumentalCCBusiness gestionDocumentalCCBusiness) {
         this.gestionDocumentalCCBusiness = gestionDocumentalCCBusiness;
     }
 
-    public IClienteCCBusiness getClienteCCBusiness() {
-        return clienteCCBusiness;
-    }
-
     public void setClienteCCBusiness(IClienteCCBusiness clienteCCBusiness) {
         this.clienteCCBusiness = clienteCCBusiness;
-    }
-
-    public IAireBusiness getAireBusiness() {
-        return aireBusiness;
     }
 
     public void setAireBusiness(IAireBusiness aireBusiness) {

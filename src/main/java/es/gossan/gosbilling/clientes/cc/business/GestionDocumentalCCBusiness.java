@@ -1,6 +1,5 @@
 package es.gossan.gosbilling.clientes.cc.business;
 
-import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.net.FileNameMap;
 import java.net.URLConnection;
@@ -11,8 +10,6 @@ import javax.activation.MimetypesFileTypeMap;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
-import org.primefaces.model.DefaultStreamedContent;
-import org.primefaces.model.StreamedContent;
 import org.springframework.transaction.annotation.Transactional;
 
 import es.gossan.core.business.AdapterBasicBusiness;
@@ -21,6 +18,7 @@ import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.BusinessInternalException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.StreamDTO;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsEnum;
@@ -37,16 +35,14 @@ import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 
 public class GestionDocumentalCCBusiness extends AdapterBasicBusiness<GestionDocumentalCCDTO, GestionDocumentalCCMapper>
         implements IGestionDocumentalCCBusiness {
-    /**
-     * serial uid
-     */
+
     private static final long serialVersionUID = 1991198278135954896L;
     private static final Logger logger = Logger.getLogger(GestionDocumentalCCBusiness.class);
 
     private IParamGSBusiness paramGSBusiness;
     private ILogCCBusiness logCCBusiness;
 
-    private IGestionDocumentalStrategy strategy = null;
+    private transient IGestionDocumentalStrategy strategy = null;
 
     @Override
     public void init() {
@@ -76,7 +72,6 @@ public class GestionDocumentalCCBusiness extends AdapterBasicBusiness<GestionDoc
                 if (ele != null && !StringUtils.isBlank(ele.getValor())) {
                     strategy = new GDDisk(ele.getValor());
                 }
-                ele = null;
             }
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
@@ -109,7 +104,7 @@ public class GestionDocumentalCCBusiness extends AdapterBasicBusiness<GestionDoc
         LogCCDTO log = new LogCCDTO();
         log.setCodAbonado(null);
         log.setCodCliente(String.valueOf(dto.getId()));
-        log.setDescription("Cliente [ id: " + String.valueOf(dto.getCodCliente()) + "] ");
+        log.setDescription("Cliente [ id: " + dto.getCodCliente() + "] ");
         log.setTxtOperacion(LogCCBusiness.OPERACION.BORRAR_DOCUMENTO.name());
         log.setClase(GestionDocumentalCCBusiness.class);
         logCCBusiness.create(log);
@@ -131,7 +126,7 @@ public class GestionDocumentalCCBusiness extends AdapterBasicBusiness<GestionDoc
             LogCCDTO log = new LogCCDTO();
             log.setCodAbonado(null);
             log.setCodCliente(String.valueOf(dto.getId()));
-            log.setDescription("Documento [ id:" + String.valueOf(dto.getId()) + " ; estado: " + String.valueOf(dto.getIndEstado()) + " ] ");
+            log.setDescription("Documento [ id:" + dto.getId() + " ; estado: " + dto.getIndEstado() + " ] ");
             log.setTxtOperacion(LogCCBusiness.OPERACION.MODIFICAR_ESTADO_DOCUMENTO.name());
             log.setClase(GestionDocumentalCCBusiness.class);
             logCCBusiness.create(log);
@@ -169,16 +164,7 @@ public class GestionDocumentalCCBusiness extends AdapterBasicBusiness<GestionDoc
         }
     }
 
-    /**
-     * @param dto
-     * @throws RuleException
-     * @throws BusinessException
-     */
     private void validar(GestionDocumentalCCDTO dto) throws RuleException, BusinessException {
-        // if (dto.getBinFichero() == null) {
-        // throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GESTION_DOCUMENTAL_VAL_DOCUMENTO));
-        // }
-
         if (dto.getCodCliente() == null && dto.getCodCliente().longValue() <= 0) {
             throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), "Falta el código de cliente.");
         }
@@ -191,7 +177,7 @@ public class GestionDocumentalCCBusiness extends AdapterBasicBusiness<GestionDoc
     }
 
     @Override
-    public StreamedContent getFile(GestionDocumentalCCDTO dto) {
+    public StreamDTO getFile(GestionDocumentalCCDTO dto) {
         if (dto != null && dto.getId() != null) {
             try {
                 if (StringUtils.isBlank(dto.getName())) {
@@ -202,8 +188,7 @@ public class GestionDocumentalCCBusiness extends AdapterBasicBusiness<GestionDoc
                     dto.setBinFichero(strategy.readFile(dto));
                 }
 
-                return new DefaultStreamedContent(new ByteArrayInputStream(dto.getBinFichero()), getContentTypeFromFilename(dto.getName()),
-                        dto.getName());
+                return new StreamDTO(dto.getBinFichero(), getContentTypeFromFilename(dto.getName()), dto.getName());
             } catch (Exception e) {
                 dto.setBinFichero(null);
                 logger.error(UtilsEnum.instance.toStringObject(dto), e);
@@ -222,7 +207,7 @@ public class GestionDocumentalCCBusiness extends AdapterBasicBusiness<GestionDoc
                 logger.error(UtilsEnum.instance.toStringObject(dto), e);
             }
         }
-        return null;
+        return new byte[0];
     }
 
     @Override
@@ -252,23 +237,8 @@ public class GestionDocumentalCCBusiness extends AdapterBasicBusiness<GestionDoc
         return mimeType;
     }
 
-    /**
-     * @return the paramGSBusiness
-     */
-    public IParamGSBusiness getParamGSBusiness() {
-        return paramGSBusiness;
-    }
-
-    /**
-     * @param paramGSBusiness
-     *            the paramGSBusiness to set
-     */
     public void setParamGSBusiness(IParamGSBusiness paramGSBusiness) {
         this.paramGSBusiness = paramGSBusiness;
-    }
-
-    public ILogCCBusiness getLogCCBusiness() {
-        return logCCBusiness;
     }
 
     public void setLogCCBusiness(ILogCCBusiness logCCBusiness) {

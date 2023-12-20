@@ -55,16 +55,13 @@ import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 
 public class ContratoREBusiness implements IContratoREBusiness {
 
-    /**
-     * 
-     */
     private static final long serialVersionUID = -5264711783972910740L;
 
     private static final Logger logger = Logger.getLogger(ContratoREBusiness.class);
 
     private IParamGSBusiness paramGSBusiness;
 
-    private GossanBEConnector gossanBEConnector;
+    private transient GossanBEConnector gossanBEConnector;
 
     private ObjectMapper mapper;
 
@@ -142,10 +139,6 @@ public class ContratoREBusiness implements IContratoREBusiness {
             // Firmo el PDF
             StreamDTO stream = firmarPDF(new StreamDTO(fileUpload.getContent(), fileUpload.getContentType(), fileUpload.getFileName()),
                     contrato.getSignature());
-
-            // fileDownload = new DefaultStreamedContent(new ByteArrayInputStream(stream.getStream()), stream.getContentType(), stream.getName());
-
-            // frameSrc = "data:" + stream.getContentType() + ";base64," + Base64.encode(stream.getStream());
 
             // Subo el PDF a la gestión documental
             if (contrato.getAlmacenar()) {
@@ -289,10 +282,6 @@ public class ContratoREBusiness implements IContratoREBusiness {
 
     public static Logger getLogger() {
         return logger;
-    }
-
-    public IParamGSBusiness getParamGSBusiness() {
-        return paramGSBusiness;
     }
 
     public void setParamGSBusiness(IParamGSBusiness paramGSBusiness) {

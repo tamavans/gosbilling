@@ -33,6 +33,7 @@ import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.dto.WrapperDTO;
 import es.gossan.core.jsf.utils.JSFUtils;
+import es.gossan.core.primefaces.util.InputStreamSerializableSupplier;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
@@ -48,6 +49,14 @@ import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 import es.gossan.gosbilling.provision.pr.business.ILibro340PRBusiness;
 import es.gossan.gosbilling.provision.pr.dto.Libro340PRDTO;
 
+/**
+ * @deprecated La entrada en vigor del Suministro Inmediato de Información del IVA (SII) ha dejado obsoleto el modelo 340. Esto se debe a que los
+ *             sujetos obligados a llevar los libros registros del IVA a través de la Sede Electrónica de la AEAT quedan exonerados de la obligación
+ *             de presentar los modelos 340, 347 y 390, no quedando en la actualidad ningún colectivo que deba presentar el modelo 340 sin estar
+ *             obligado a aplicar el SII.<br>
+ *             A principios de 2024 se empezó a informar a los clientes que la funcionalidad está obsoleta y que se eliminará a partir de 2025.<br>
+ *             A partir del 2026 se puede borrar la funcionalidad si durante este tiempo ningún cliente la reclama.
+ */
 @Deprecated
 public class Modelo340 extends BasicBean {
 
@@ -362,9 +371,8 @@ public class Modelo340 extends BasicBean {
                     facturaBIBusiness.actualizarFacturasFormatoM340(filtro);
                 }
 
-                file = new DefaultStreamedContent(new ByteArrayInputStream(wr), "text/plain", "M340_" + String.valueOf(ejercicio) + periodo + ".TXT",
-                        "ISO-8859-1");
-
+                file = DefaultStreamedContent.builder().name("M340_" + ejercicio + periodo + ".TXT").contentType("text/plain")
+                        .stream(new InputStreamSerializableSupplier(wr)).contentEncoding("ISO-8859-1").build();
             } else {
                 // no hay facturas en gossan
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,

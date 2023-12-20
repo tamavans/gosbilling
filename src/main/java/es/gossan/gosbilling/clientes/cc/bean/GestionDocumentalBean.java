@@ -1,5 +1,6 @@
 package es.gossan.gosbilling.clientes.cc.bean;
 
+import java.io.ByteArrayInputStream;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -13,14 +14,15 @@ import javax.faces.event.ActionEvent;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.primefaces.event.FileUploadEvent;
+import org.primefaces.model.DefaultStreamedContent;
 import org.primefaces.model.StreamedContent;
 import org.primefaces.model.file.UploadedFile;
 
 import es.gossan.core.bean.BasicBean;
-import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.MailBusinessException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.StreamDTO;
 import es.gossan.core.jsf.utils.AttributeEnum;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.jsf.utils.StaticRed;
@@ -31,6 +33,7 @@ import es.gossan.core.mail.business.IClienteMailBusiness;
 import es.gossan.core.mail.business.IConfigMailBusiness;
 import es.gossan.core.mail.dto.AttachementDTO;
 import es.gossan.core.mail.dto.MailDTO;
+import es.gossan.core.primefaces.util.InputStreamSerializableSupplier;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.FinalResponseParamEnum;
 import es.gossan.core.utils.StringComparator;
@@ -51,18 +54,17 @@ import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 public class GestionDocumentalBean extends BasicBean {
 
     private static final int MAX_NOMBRE_FICHERO = 90;
-    /**
-     * serial uid
-     */
+
     private static final long serialVersionUID = -2122532649711091293L;
+
     private static final Logger logger = Logger.getLogger(GestionDocumentalBean.class);
 
     private IGestionDocumentalCCBusiness gestionDocumentalCCBusiness;
     private IClienteCheckDomainBusiness clienteCheckDomainBusiness;
     private IClienteBloqueoCCBusiness clienteBloqueoCCBusiness;
-    private IClienteMailBusiness clienteMailBusiness;
+    private transient IClienteMailBusiness clienteMailBusiness;
     private IParamGSBusiness paramGSBusiness;
-    private IConfigMailBusiness configMailBusiness;
+    private transient IConfigMailBusiness configMailBusiness;
     private IClienteCCBusiness clienteCCBusiness;
 
     private CambiarAbonadoClienteBean cambiarAbonadoClienteBean;
@@ -75,17 +77,14 @@ public class GestionDocumentalBean extends BasicBean {
 
     private GestionDocumentalCCDTO filtro = null;
     private List<String> comboTipos;
-    private UploadedFile file;
-    private StreamedContent fileDownload;
+    private transient UploadedFile file;
+    private transient StreamedContent fileDownload;
     private boolean bloqueado = false;
 
     private boolean envioCorreo = false;
     private String asunto = null;
     private String body = null;
     private String correo = null;
-
-    public GestionDocumentalBean() {
-    }
 
     @Override
     public void init() {
@@ -104,15 +103,15 @@ public class GestionDocumentalBean extends BasicBean {
                 dto = new GestionDocumentalCCDTO();
                 dto.setCodCliente(cliente.getId());
                 comboTipos = gestionDocumentalCCBusiness.obtenerComboTipos(null);
-            } catch (BusinessException e) {
-                cliente = null;
-                logger.error(e.getMessage(), e);
-                FacesContext.getCurrentInstance().addMessage(null,
-                        new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
             } catch (RuleException e) {
                 cliente = null;
                 logger.debug(e.getMessage(), e);
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+            } catch (Exception e) {
+                cliente = null;
+                logger.error(e.getMessage(), e);
+                FacesContext.getCurrentInstance().addMessage(null,
+                        new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
             }
         }
     }
@@ -127,19 +126,24 @@ public class GestionDocumentalBean extends BasicBean {
             }
             filtro.setCodAbonado(codAbonado);
             list = this.gestionDocumentalCCBusiness.find(filtro);
-        } catch (BusinessException e) {
-            cliente = null;
-            logger.error(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
         } catch (RuleException e) {
             cliente = null;
             logger.debug(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+        } catch (Exception e) {
+            cliente = null;
+            logger.error(e.getMessage(), e);
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
         }
     }
 
-    public void anadir(ActionEvent evt) {
+    /**
+     * @param event
+     *            El evento del sistema que ha ocurrido y que está siendo manejado.<br>
+     *            Proporciona información relacionada con el evento y el componente asociado.
+     */
+    public void anadir(ActionEvent event) {
         if (file != null) {
             try {
                 String filename = "";
@@ -172,7 +176,7 @@ public class GestionDocumentalBean extends BasicBean {
                         }
                     } else {
                         if (comboTipos == null) {
-                            comboTipos = new ArrayList<String>();
+                            comboTipos = new ArrayList<>();
                         }
                         comboTipos.add(dto.getTipo());
                         ordernarCombo();
@@ -188,15 +192,15 @@ public class GestionDocumentalBean extends BasicBean {
                 dto = new GestionDocumentalCCDTO();
                 dto.setCodCliente(cliente.getId());
                 file = null;
-            } catch (BusinessException e) {
-                cliente = null;
-                logger.error(e.getMessage(), e);
-                FacesContext.getCurrentInstance().addMessage(null,
-                        new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
             } catch (RuleException e) {
                 cliente = null;
                 logger.debug(e.getMessage(), e);
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+            } catch (Exception e) {
+                cliente = null;
+                logger.error(e.getMessage(), e);
+                FacesContext.getCurrentInstance().addMessage(null,
+                        new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
             }
         } else {
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
@@ -204,20 +208,22 @@ public class GestionDocumentalBean extends BasicBean {
         }
     }
 
-    /**
-     * 
-     */
     private void ordernarCombo() {
         Collections.sort(comboTipos, StringComparator.instance.DEFAULT);
     }
 
-    public void eliminar(ActionEvent evt) {
+    /**
+     * @param event
+     *            El evento del sistema que ha ocurrido y que está siendo manejado.<br>
+     *            Proporciona información relacionada con el evento y el componente asociado.
+     */
+    public void eliminar(ActionEvent event) {
         if (selected != null) {
             try {
                 selected.setIndEstado(EstadosDocumentoEnum.ELIMINADO.getValor());
                 gestionDocumentalCCBusiness.modificarEstado(selected);
                 list.remove(selected);
-            } catch (BusinessException e) {
+            } catch (Exception e) {
                 cliente = null;
                 logger.error(e.getMessage(), e);
                 FacesContext.getCurrentInstance().addMessage(null,
@@ -226,27 +232,24 @@ public class GestionDocumentalBean extends BasicBean {
         }
     }
 
-    public void preparaEliminar(ActionEvent evt) {
-        selected = (GestionDocumentalCCDTO) evt.getComponent().getAttributes().get("ele");
+    public void preparaEliminar(ActionEvent event) {
+        selected = (GestionDocumentalCCDTO) event.getComponent().getAttributes().get("ele");
     }
 
-    public void preparEnvioMail(ActionEvent evt) {
-        selected = (GestionDocumentalCCDTO) evt.getComponent().getAttributes().get("ele");
+    public void preparEnvioMail(ActionEvent event) {
+        selected = (GestionDocumentalCCDTO) event.getComponent().getAttributes().get("ele");
         this.envioCorreo = true;
         correo = cliente.getTxtEmail();
         asunto = "";
         body = "";
-
-        //
-        // if (!StringUtils.isBlank(cliente.getTxtEmail())) {
-        // String[] listMail = StringUtils.split(StringUtils.replace(cliente.getTxtEmail(), ",", ";"), ";");
-        // if (listMail != null && listMail.length > 0) {
-        // correo = listMail[0];
-        // }
-        // }
     }
 
-    public void enviarDocumento(ActionEvent evt) {
+    /**
+     * @param event
+     *            El evento del sistema que ha ocurrido y que está siendo manejado.<br>
+     *            Proporciona información relacionada con el evento y el componente asociado.
+     */
+    public void enviarDocumento(ActionEvent event) {
         boolean valido = true;
 
         if (StringUtils.isBlank(correo)) {
@@ -297,26 +300,25 @@ public class GestionDocumentalBean extends BasicBean {
                 }
                 AttachementDTO adjunto = new AttachementDTO();
                 adjunto.setName(selected.getName());
-                adjunto.setStream(gestionDocumentalCCBusiness.getFile(selected).getStream());
+                adjunto.setStream(new ByteArrayInputStream(gestionDocumentalCCBusiness.getFile(selected).getStream()));
                 clienteMailBusiness.sendMail(mdto, param, adjunto);
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
                         UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.GESTOR_DOCUMENTAL_CORREO_ENVIADO)));
                 JSFUtils.instance.addResponseParam(FinalResponseParamEnum.SUCCESS, true);
-            } catch (BusinessException | RuleException e) {
-                logger.error(e.getMessage(), e);
-                FacesContext.getCurrentInstance().addMessage(null,
-                        new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
             } catch (MailBusinessException e) {
                 logger.error(e.getMessage(), e);
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
                         UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_FAIL_SEND_MAIL)));
-
+            } catch (Exception e) {
+                logger.error(e.getMessage(), e);
+                FacesContext.getCurrentInstance().addMessage(null,
+                        new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
             }
         }
     }
 
-    public void preparaCambioCliente(ActionEvent evt) {
-        selected = (GestionDocumentalCCDTO) evt.getComponent().getAttributes().get("ele");
+    public void preparaCambioCliente(ActionEvent event) {
+        selected = (GestionDocumentalCCDTO) event.getComponent().getAttributes().get("ele");
         if (selected != null) {
             cambiarAbonadoClienteBean.abrir(cliente, null, new CallBackAction() {
                 @Override
@@ -337,7 +339,7 @@ public class GestionDocumentalBean extends BasicBean {
                 update.setCodCliente(cambiarAbonadoClienteBean.getSelected().getCliente().getId());
                 gestionDocumentalCCBusiness.cambioCliente(update);
                 list.remove(selected);
-            } catch (BusinessException e) {
+            } catch (Exception e) {
                 cliente = null;
                 logger.error(e.getMessage(), e);
                 FacesContext.getCurrentInstance().addMessage(null,
@@ -348,7 +350,6 @@ public class GestionDocumentalBean extends BasicBean {
 
     private ClienteCCDTO processRequest() {
         String sid = null;
-        ClienteCCDTO cliente = null;
 
         codAbonado = null;
 
@@ -357,21 +358,20 @@ public class GestionDocumentalBean extends BasicBean {
             try {
                 codAbonado = Long.parseLong(sid);
             } catch (Exception ex) {
-                codAbonado = null;
+                // No hacemos nada
             }
         }
 
         sid = JSFUtils.instance.getParameter(AttributeEnum.COD_CLIENTE.name().toLowerCase());
         if (!StringUtils.isBlank(sid)) {
             try {
-                cliente = new ClienteCCDTO();
-                cliente.setId(Long.parseLong(sid));
+                return new ClienteCCDTO(Long.parseLong(sid));
             } catch (Exception ex) {
-                cliente = null;
+                return null;
             }
         }
 
-        return cliente;
+        return null;
     }
 
     public String volver() {
@@ -382,81 +382,51 @@ public class GestionDocumentalBean extends BasicBean {
         file = event.getFile();
     }
 
-    public void handleDownload(ActionEvent e) {
-        fileDownload = gestionDocumentalCCBusiness.getFile((GestionDocumentalCCDTO) e.getComponent().getAttributes().get("dto"));
+    public void handleDownload(ActionEvent event) {
+        try {
+            StreamDTO stream = gestionDocumentalCCBusiness.getFile((GestionDocumentalCCDTO) event.getComponent().getAttributes().get("dto"));
+
+            fileDownload = DefaultStreamedContent.builder().name(stream.getName()).contentType(stream.getContentType())
+                    .stream(new InputStreamSerializableSupplier(stream.getStream())).build();
+        } catch (Exception exception) {
+            logger.error(exception.getMessage(), exception);
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(exception.getMessage())));
+        }
     }
 
-    /**
-     * @return the gestionDocumentalCCBusiness
-     */
-    public IGestionDocumentalCCBusiness getGestionDocumentalCCBusiness() {
-        return gestionDocumentalCCBusiness;
-    }
-
-    /**
-     * @param gestionDocumentalCCBusiness
-     *            the gestionDocumentalCCBusiness to set
-     */
     public void setGestionDocumentalCCBusiness(IGestionDocumentalCCBusiness gestionDocumentalCCBusiness) {
         this.gestionDocumentalCCBusiness = gestionDocumentalCCBusiness;
     }
 
-    /**
-     * @return the list
-     */
     public List<GestionDocumentalCCDTO> getList() {
         return list;
     }
 
-    /**
-     * @param list
-     *            the list to set
-     */
     public void setList(List<GestionDocumentalCCDTO> list) {
         this.list = list;
     }
 
-    /**
-     * @return the dto
-     */
     public GestionDocumentalCCDTO getDto() {
         return dto;
     }
 
-    /**
-     * @param dto
-     *            the dto to set
-     */
     public void setDto(GestionDocumentalCCDTO dto) {
         this.dto = dto;
     }
 
-    /**
-     * @return the selected
-     */
     public GestionDocumentalCCDTO getSelected() {
         return selected;
     }
 
-    /**
-     * @param selected
-     *            the selected to set
-     */
     public void setSelected(GestionDocumentalCCDTO selected) {
         this.selected = selected;
     }
 
-    /**
-     * @return the cliente
-     */
     public ClienteCCDTO getCliente() {
         return cliente;
     }
 
-    /**
-     * @param cliente
-     *            the cliente to set
-     */
     public void setCliente(ClienteCCDTO cliente) {
         this.cliente = cliente;
     }
@@ -469,47 +439,22 @@ public class GestionDocumentalBean extends BasicBean {
         this.file = file;
     }
 
-    /**
-     * @return the comboTipos
-     */
     public List<String> getComboTipos() {
         return comboTipos;
     }
 
-    /**
-     * @param comboTipos
-     *            the comboTipos to set
-     */
     public void setComboTipos(List<String> comboTipos) {
         this.comboTipos = comboTipos;
     }
 
-    /**
-     * @return the clienteBloqueoCCBusiness
-     */
-    public IClienteBloqueoCCBusiness getClienteBloqueoCCBusiness() {
-        return clienteBloqueoCCBusiness;
-    }
-
-    /**
-     * @param clienteBloqueoCCBusiness
-     *            the clienteBloqueoCCBusiness to set
-     */
     public void setClienteBloqueoCCBusiness(IClienteBloqueoCCBusiness clienteBloqueoCCBusiness) {
         this.clienteBloqueoCCBusiness = clienteBloqueoCCBusiness;
     }
 
-    /**
-     * @return the bloqueado
-     */
     public boolean isBloqueado() {
         return bloqueado;
     }
 
-    /**
-     * @param bloqueado
-     *            the bloqueado to set
-     */
     public void setBloqueado(boolean bloqueado) {
         this.bloqueado = bloqueado;
     }
@@ -518,17 +463,10 @@ public class GestionDocumentalBean extends BasicBean {
         this.clienteCheckDomainBusiness = clienteCheckDomainBusiness;
     }
 
-    /**
-     * @return the cambiarAbonadoClienteBean
-     */
     public final CambiarAbonadoClienteBean getCambiarAbonadoClienteBean() {
         return cambiarAbonadoClienteBean;
     }
 
-    /**
-     * @param cambiarAbonadoClienteBean
-     *            the cambiarAbonadoClienteBean to set
-     */
     public final void setCambiarAbonadoClienteBean(CambiarAbonadoClienteBean cambiarAbonadoClienteBean) {
         this.cambiarAbonadoClienteBean = cambiarAbonadoClienteBean;
     }
@@ -565,10 +503,6 @@ public class GestionDocumentalBean extends BasicBean {
         this.correo = correo;
     }
 
-    public IClienteMailBusiness getClienteMailBusiness() {
-        return clienteMailBusiness;
-    }
-
     public void setClienteMailBusiness(IClienteMailBusiness clienteMailBusiness) {
         this.clienteMailBusiness = clienteMailBusiness;
     }
@@ -579,10 +513,6 @@ public class GestionDocumentalBean extends BasicBean {
 
     public void setFileDownload(StreamedContent fileDownload) {
         this.fileDownload = fileDownload;
-    }
-
-    public IParamGSBusiness getParamGSBusiness() {
-        return paramGSBusiness;
     }
 
     public void setParamGSBusiness(IParamGSBusiness paramGSBusiness) {
