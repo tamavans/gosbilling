@@ -20,6 +20,7 @@ import es.gossan.core.jsf.utils.AttributeEnum;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.jsf.utils.StaticRed;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
+import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.clientes.cc.bean.ServiciosClienteSageBean;
 import es.gossan.gosbilling.clientes.cc.business.IClienteAtributoCCBusiness;
@@ -48,9 +49,6 @@ import es.gossan.services.dto.telefonia.movil.ErrorDTO;
 
 public class ProvisionClienteBean extends BasicBean {
 
-    /**
-     * serial uid
-     */
     private static final long serialVersionUID = 5511487540585972685L;
 
     private static final Logger logger = Logger.getLogger(ProvisionClienteBean.class);
@@ -72,7 +70,7 @@ public class ProvisionClienteBean extends BasicBean {
     private Map<Long, SistemasProvisionPRDTO> map = null;
 
     public ProvisionClienteBean() {
-
+        // No hacemos nada
     }
 
     @Override
@@ -99,13 +97,7 @@ public class ProvisionClienteBean extends BasicBean {
                 }
             }
 
-            try {
-                aleaBusiness.configure(new ClienteCCDTO(Long.parseLong(codCliente)));
-            } catch (RuleException | BusinessException e) {
-                logger.error(e.getMessage(), e);
-                FacesContext.getCurrentInstance().addMessage(null,
-                        new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
-            }
+            configureAleaBusiness();
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null,
@@ -115,6 +107,16 @@ public class ProvisionClienteBean extends BasicBean {
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
         }
 
+    }
+
+    private void configureAleaBusiness() {
+        try {
+            aleaBusiness.configure(new ClienteCCDTO(Long.parseLong(codCliente)));
+        } catch (RuleException | BusinessException e) {
+            logger.error(e.getMessage(), e);
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
+        }
     }
 
     private boolean tienePermisos(SistemasProvisionPRDTO o) {
@@ -131,6 +133,8 @@ public class ProvisionClienteBean extends BasicBean {
                 return GosPermisosEnum.tienePermiso(GosPermisosEnum.MASMOVIL);
             case SAGE:
                 return GosPermisosEnum.tienePermiso(GosPermisosEnum.SAGE);
+            default:
+                break;
         }
         return false;
     }
@@ -169,7 +173,7 @@ public class ProvisionClienteBean extends BasicBean {
                             break;
                         case AIRENETWORK:
                             if (alta) {
-                                outcome = StaticRed.ALTA_AIRE + "?faces-redirect=true&amp;cod_cliente=" + codCliente;
+                                outcome = StaticRed.ALTA_AIRE + StaticRed.JSF_STATIC_REDIRECT + "cod_cliente=" + codCliente;
                             } else {
                                 actualizarAire();
                             }
@@ -193,6 +197,8 @@ public class ProvisionClienteBean extends BasicBean {
                             } else {
                                 actualizarSage();
                             }
+                            break;
+                        default:
                             break;
                     }
                 }
@@ -268,20 +274,7 @@ public class ProvisionClienteBean extends BasicBean {
             }
 
             sageClient = serviciosClienteSage.gossan2sageClient(clienteDTO, idSAGE, nContratoSAGE);
-            try {
-                sageContext.actualizarCliente(sageClient);
-                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
-                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SERVICE_SAGE_ACTUALIZADO)));
-            } catch (GSException e) {
-                if (e.getErrores() != null && !e.getErrores().isEmpty()) {
-                    for (String msg : e.getErrores())
-                        FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, msg));
-                } else {
-                    logger.error(e.getMessage(), e);
-                    FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
-                            UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_SAGE.getCode())));
-                }
-            }
+            actualizarClienteSage(sageContext, sageClient);
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null,
@@ -292,19 +285,35 @@ public class ProvisionClienteBean extends BasicBean {
         }
     }
 
+    private void actualizarClienteSage(GSContext sageContext, SClienteDTO sageClient) {
+        try {
+            sageContext.actualizarCliente(sageClient);
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SERVICE_SAGE_ACTUALIZADO)));
+        } catch (GSException e) {
+            if (e.getErrores() != null && !e.getErrores().isEmpty()) {
+                for (String msg : e.getErrores())
+                    FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, msg));
+            } else {
+                logger.error(e.getMessage(), e);
+                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
+                        UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_SAGE.getCode())));
+            }
+        }
+    }
+
     private String redireccionFelix() {
         String outcome = null;
         if (clienteDTO != null && clienteDTO.getId() != null) {
 
-            outcome = null;
             for (int i = 0; i < 3; i++) {
                 try {
                     String idFelix = aleaBusiness.existeCliente(clienteDTO);
                     if (StringUtils.isBlank(idFelix)) {
-                        outcome = StaticRed.BUSCAR_USUARIO_ALEA_FELIX + "?faces-redirect=true&amp;id=" + String.valueOf(clienteDTO.getId());
+                        outcome = StaticRed.BUSCAR_USUARIO_ALEA_FELIX + StaticRed.JSF_STATIC_REDIRECT + "id=" + clienteDTO.getId();
                     } else {
-                        outcome = StaticRed.PERFIL_USUARIO_ALEA_FELIX + "?faces-redirect=true&amp;" + AttributeEnum.COD_CLIENTE.name().toLowerCase()
-                                + "=" + String.valueOf(clienteDTO.getId());
+                        outcome = StaticRed.PERFIL_USUARIO_ALEA_FELIX + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase()
+                                + "=" + clienteDTO.getId();
                     }
                     break;
                 } catch (BusinessException e) {
@@ -312,12 +321,8 @@ public class ProvisionClienteBean extends BasicBean {
                     logger.error(e.getMessage(), e);
                     FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
                             UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ALEA_FELIX_INTEGRATION_ACCESO)));
-                    try {
-                        Thread.sleep(1000l);
-                    } catch (InterruptedException e1) {
-                        // TODO Auto-generated catch block
-                        e1.printStackTrace();
-                    }
+
+                    UtilsEnum.instance.sleep(1000l);
                 }
             }
         }
@@ -412,19 +417,22 @@ public class ProvisionClienteBean extends BasicBean {
                 }
             }
             dto.getCustomer().setSurname(surname);
-            try {
-                es.gossan.core.dto.ErrorDTO err = krillBusiness.updateCustomer(dto.getCustomer());
-                if (Boolean.TRUE.equals(err.getError())) {
-                    FacesContext.getCurrentInstance().addMessage(null,
-                            new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, err.sumary()));
-                } else {
-                    FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
-                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_SUCCESS)));
-                }
-            } catch (BusinessException e) {
-                logger.error(e.getMessage(), e);
-                FacesContext.getCurrentInstance().addMessage(null,
-                        new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
+            updateKrillCustomer(dto);
+        } catch (BusinessException e) {
+            logger.error(e.getMessage(), e);
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
+        }
+    }
+
+    private void updateKrillCustomer(KrillCustomerDTO dto) {
+        try {
+            es.gossan.core.dto.ErrorDTO err = krillBusiness.updateCustomer(dto.getCustomer());
+            if (Boolean.TRUE.equals(err.getError())) {
+                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, err.sumary()));
+            } else {
+                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_SUCCESS)));
             }
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);

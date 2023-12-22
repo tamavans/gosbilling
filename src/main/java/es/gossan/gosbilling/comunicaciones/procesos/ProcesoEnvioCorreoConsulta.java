@@ -33,8 +33,8 @@ public class ProcesoEnvioCorreoConsulta extends Thread {
     private static final String SUBJECT = "Gosbilling Envio Mails";
 
     public static class LogItem {
-        public String label;
-        public String value;
+        private String label;
+        private String value;
 
         LogItem(String label, String value) {
             this.label = label;
@@ -56,9 +56,9 @@ public class ProcesoEnvioCorreoConsulta extends Thread {
     }
 
     public static class LogItemSend {
-        public String destiny;
-        public String date;
-        public String result;
+        private String destiny;
+        private String date;
+        private String result;
 
         LogItemSend(String destiny, String date, String result) {
             this.destiny = destiny;
@@ -121,7 +121,7 @@ public class ProcesoEnvioCorreoConsulta extends Thread {
     public void run() {
         Map<String, String> param = new HashMap<>();
         List<LogItemSend> listLogItemSend = new ArrayList<>();
-        SimpleDateFormat sdf = new SimpleDateFormat(UtilsEnum.instance.EXTEND_DATE_FORMAT);
+        SimpleDateFormat sdf = new SimpleDateFormat(UtilsEnum.EXTEND_DATE_FORMAT);
         boolean error;
 
         if (datos != null && !datos.isEmpty()) {
@@ -234,12 +234,7 @@ public class ProcesoEnvioCorreoConsulta extends Thread {
 
     private void sleep() {
         if (delay != null) {
-            try {
-                Thread.sleep(delay);
-            } catch (InterruptedException e) {
-                logger.error(e.getMessage(), e);
-                Thread.currentThread().interrupt();
-            }
+            UtilsEnum.instance.sleep(delay);
         }
     }
 }

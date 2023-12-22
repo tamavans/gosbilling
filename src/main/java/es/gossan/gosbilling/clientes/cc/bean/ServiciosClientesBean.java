@@ -170,18 +170,16 @@ import es.gossan.services.dto.telefonia.movil.LineaTelefonicaDTO;
 
 public class ServiciosClientesBean extends BasicBean {
 
-    private static final long DEFAULT_MAX_SUBSCRIBER = IAbonadosCCBusiness.LIMIT_SEARCH_BY_CUSTOMER;
-
-    /**
-     * 
-     */
     private static final long serialVersionUID = 2234304217605173574L;
 
     public static final Logger logger = Logger.getLogger(ServiciosClientesBean.class);
 
-    /**
-     * acceso a negocio
-     */
+    private static final long DEFAULT_MAX_SUBSCRIBER = IAbonadosCCBusiness.LIMIT_SEARCH_BY_CUSTOMER;
+
+    private static final String COLOR_HEXADECIMAL = "color: #";
+    private static final String UTF_8 = "UTF-8";
+    private static final String COD_CONTRATO_EQUAL_NEW = "&codContrato=new";
+
     private IClienteCCBusiness clienteCCBusiness;
     private IAbonadosCCBusiness abonadosCCBusiness;
     private IAbonadoGolixCCBusiness abonadoGolixCCBusiness;
@@ -206,9 +204,6 @@ public class ServiciosClientesBean extends BasicBean {
     private ICargosBIBusiness cargosBIBusiness;
     private IIPTVIntegrationBusiness iptvIntegrationBusiness;
     private IIPTVPRBusiness iptvPRBusiness;
-    // private IBancosGEBusiness bancosGEBusiness;
-    // private IReferenciasRemesaCOBusiness referenciasRemesaCOBusiness;
-    // private IFormaPagoCOBusiness formaPagoCOBusiness;
     private ISeafileBusiness seafileBusiness;
     private ServiciosClienteSageBean serviciosClienteSage;
     private IAireBusiness aireBusiness;
@@ -231,38 +226,28 @@ public class ServiciosClientesBean extends BasicBean {
     private Boolean mostrarAvisoEliminarRefSepa = false;
     private Boolean mostrarFormularioCentinela = null;
 
-    // Centinela ...
     private String centinelaMAC;
     private List<SelectItem> clienteMacs;
     private String urlCentinela;
 
-    // redireccion
-    private String outcome;
+    private String outcome; // redireccion
 
-    /**
-     * Cliente seleccionado
-     */
     private ClienteCCDTO clienteDTO;
-    // clientes que dependen del padre
-    private List<ClienteCCDTO> clientesHijos;
+    private List<ClienteCCDTO> clientesHijos; // clientes que dependen del padre
 
-    // Listado de todos los abonados
-    private List<AbonadosSClientesDTO> list;
-    // Listado de abonados filtrados
-    private List<AbonadosSClientesDTO> servicios;
-    private String filtro; // filtro: cadena utilizada para filtrar
-    // abonado seleccionado
+    private List<AbonadosSClientesDTO> list; // Listado de todos los abonados
+    private List<AbonadosSClientesDTO> servicios; // Listado de abonados filtrados
+    private String filtro;
+
     private AbonadosSClientesDTO abonado;
 
     private DireccionCCConverter dirConverter = null;
 
     private String activeIndex = "";
 
-    // validar eliminar usuario
-    private boolean mostrarConfirmacionEliminar = false;
-    private String passwdConfirmacion = "";// pass para confirmar el borrado fisico del usuario.
+    private boolean mostrarConfirmacionEliminar = false; // validar eliminar usuario
+    private String passwdConfirmacion = ""; // pass para confirmar el borrado fisico del usuario.
 
-    // baja/ cancelar baja/ rehabilitar abonado
     private boolean mostrarBajaAbonado = false;
     private boolean mostrarAvisoBajaAbonado = false;
     private String message = "";
@@ -274,20 +259,16 @@ public class ServiciosClientesBean extends BasicBean {
     private Boolean facturarAlta;
     private boolean mostrarRehabilitar;
 
-    // MOSTRAR ARTICULOS
     private boolean mostrarArticulos;
     private List<WrapperDTO<AbonadoArticuloCCDTO, Boolean>> listArticulos;
 
-    // Mostrar observaciones abonados
     private List<AbonadoObsCCDTO> observacionesAbonado = null;
     private boolean mostrarObservacionesAboandos;
 
-    // GESTION DEL BLOQUEO
     private List<SelectItem> tiposBloqueos = null;
     private boolean mostrarBloqueo = false;
     private ClienteBloqueoCCDTO clienteBloqueado = null;
 
-    // NAVEGACION
     private Long nextCliente = null;
     private Long prevCliente = null;
 
@@ -321,11 +302,9 @@ public class ServiciosClientesBean extends BasicBean {
 
     private String imgCliente;
 
-    // nombre del campo anular baja del abonado --> petición de polaris
-    private String txtAnularBaja = "";
+    private String txtAnularBaja = ""; // nombre del campo anular baja del abonado --> petición de polaris
 
-    // indica a la vista los estilos con los que tiene que mostrar las observaciones del cliente.
-    private String showStyleObsCliente = "";
+    private String showStyleObsCliente = ""; // indica a la vista los estilos con los que tiene que mostrar las observaciones del cliente.
 
     private Date fecDesInstalarArticulo;
     private AbonadoArticuloCCDTO articuloADesinstalar = null;
@@ -338,8 +317,6 @@ public class ServiciosClientesBean extends BasicBean {
 
     private GSContext sageContext = null;
     private boolean sageActivo = false;
-    // private boolean estaEnSage = false;
-    // private boolean clienteActivoSage = false;
     private SClienteDTO sageClient = null;
     private boolean confirmarBajaSage = false;
     private String idSAGE = "";
@@ -458,11 +435,7 @@ public class ServiciosClientesBean extends BasicBean {
                             .getBean(Constantes.ContextObjectName.CLEAR_PASS_BEAN);
                     param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.CLEAR_PASS_ELIMINAR_ENDPOINT);
                     if (param != null && !StringUtils.isBlank(param.getValor())) {
-                        try {
-                            codPaqueteEndPoint = Long.parseLong(param.getValor());
-                        } catch (Exception ex) {
-                            logger.error(ex.getMessage(), ex);
-                        }
+                        setCodPaqueteEndpoint(param);
                     }
                 }
 
@@ -476,10 +449,7 @@ public class ServiciosClientesBean extends BasicBean {
 
                 param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.SERVICIOS_EXTERNOS);
                 if (param != null) {
-                    urlServiciosExternos = param.getValor();
-                    if (StringUtils.isBlank(urlServiciosExternos)) {
-                        urlServiciosExternos = "/gossresources/FacadeServlet?GetConn=jdbc.1";
-                    }
+                    urlServiciosExternos = !StringUtils.isBlank(param.getValor()) ? param.getValor() : "/gossresources/FacadeServlet?GetConn=jdbc.1";
                 }
 
                 param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.TVPLUS_PKGS);
@@ -501,36 +471,7 @@ public class ServiciosClientesBean extends BasicBean {
 
                         String[] v = null;
                         for (String sid : values) {
-                            try {
-                                v = StringUtils.split(sid, "#");
-                                if (v.length > 0 && mapCliAttr.containsKey(Long.valueOf(v[0]))) {
-                                    ClienteAtributoCCDTO a = mapCliAttr.get(Long.valueOf(v[0]));
-                                    a.setStyleTitle("");
-                                    a.setStyleValue("");
-                                    clienteDTO.getAtributos().add(a);
-
-                                    String[] colores = null;
-                                    if (v.length > 1) {
-                                        colores = StringUtils.split(v[1], ";");
-                                    } else {
-                                        colores = new String[0];
-                                    }
-
-                                    if (colores != null) {
-                                        switch (colores.length) {
-                                            case 1:
-                                                a.setStyleValue("color: #" + colores[0]);
-                                                break;
-                                            case 2:
-                                                a.setStyleTitle("color: #" + colores[0]);
-                                                a.setStyleValue("color: #" + colores[1]);
-                                                break;
-                                        }
-                                    }
-
-                                }
-                            } catch (Exception ex) {
-                            }
+                            procesarAtributosCliente(mapCliAttr, sid);
                         }
                     }
                 } else {
@@ -542,11 +483,7 @@ public class ServiciosClientesBean extends BasicBean {
 
                 param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.HTTP_CLIENT_TIMEOUT);
                 if (param != null && !StringUtils.isBlank(param.getValor())) {
-                    try {
-                        timeOut = Integer.parseInt(param.getValor());
-                    } catch (Exception ex) {
-                        timeOut = 30000;
-                    }
+                    setTimeOut(param);
                 }
 
                 param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.MOSTAR_CAMPO_CLASIFICACION_CLIENTES);
@@ -635,7 +572,6 @@ public class ServiciosClientesBean extends BasicBean {
                 cfiltro.setCodCliente(clienteDTO.getCodCliente());
                 Double deuda = carteraCOBusiness.deudaTotalCliente(cfiltro);
 
-                cfiltro = null;
                 if (deuda != null && deuda.doubleValue() > 0) {
                     clienteDTO.setDeuda(deuda);
                 } else {
@@ -649,7 +585,6 @@ public class ServiciosClientesBean extends BasicBean {
                     ClienteCCDTO padre = new ClienteCCDTO();
                     padre.setCodClienteP(clienteDTO.getId());
                     clientesHijos = clienteCCBusiness.obtenerClientesHijos(padre);
-                    padre = null;
                 }
 
                 List<AbonadosCCDTO> entityList = getSubscriberByCustomer(clienteDTO);
@@ -674,26 +609,22 @@ public class ServiciosClientesBean extends BasicBean {
                     clienteDTO.setTieneIncidencias(Boolean.FALSE);
                     clienteDTO.setTieneIncidenciasPendientes(Boolean.FALSE);
                 }
-                fincidencias = null;
 
                 // obtener facturas
                 ViewFacturaBIDTO filtroDTO = new ViewFacturaBIDTO();
                 filtroDTO.setCodCliente(clienteDTO.getId());
                 filtroDTO.setMax(3);
                 clienteDTO.setFacturas(viewFacturaBIBusiness.findFacturasByCliente(filtroDTO));
-                filtroDTO = null;
 
                 clienteDTO.setBloqueado(clienteBloqueoCCBusiness.bloqueado(new ClienteBloqueoCCDTO(clienteDTO.getId())) >= 1);
                 mostrarBloqueo = false;
                 clienteBloqueado = new ClienteBloqueoCCDTO();
                 clienteBloqueado.setCodTipoBloqueo(2l);
-                tiposBloqueos = new ArrayList<SelectItem>();
+                tiposBloqueos = new ArrayList<>();
                 tiposBloqueos.add(
                         new SelectItem(1l, UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_BLOQUEO_TIPO_BLQ + "1")));
                 tiposBloqueos.add(
                         new SelectItem(2l, UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_BLOQUEO_TIPO_BLQ + "2")));
-                // tiposBloqueos.add(new SelectItem(2l, UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_BLOQUEO_TIPO_BLQ+
-                // "3")));
 
                 nextCliente = clienteCCBusiness.siguienteCliente(clienteDTO);
                 prevCliente = clienteCCBusiness.anteriorCliente(clienteDTO);
@@ -707,13 +638,12 @@ public class ServiciosClientesBean extends BasicBean {
                     urlCentinela = null;
                 }
                 mostrarObservacionesAboandos = false;
-                param = null;
 
                 // obtener imagen
                 List<GestionDocumentalCCDTO> listDoc = gestionDocumentalCCBusiness
                         .find((new GestionDocumentalCCDTO()).setCodClienteObject(clienteDTO.getId()).setNameDoc("cliente.png"));
                 if (listDoc != null && !listDoc.isEmpty()) {
-                    imgCliente = "/user/clientes/descarga-img.xhtml?idFile=" + String.valueOf(listDoc.get(0).getId());
+                    imgCliente = "/user/clientes/descarga-img.xhtml?idFile=" + listDoc.get(0).getId();
                 } else {
                     imgCliente = "/img/usuario.png";
                 }
@@ -743,15 +673,7 @@ public class ServiciosClientesBean extends BasicBean {
                 }
 
                 if (Boolean.TRUE.equals(clienteDTO.getActiveFelix())) {
-
-                    try {
-                        aleaBusiness.configure(clienteDTO);
-                        txtFelixConnection = aleaBusiness.connectionID();
-                    } catch (RuleException | BusinessException e) {
-                        logger.error(e.getMessage(), e);
-                        FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
-                                UtilsMessagesEnum.instance.getError(e.getMessage())));
-                    }
+                    setActiveFelixConnection();
                 }
 
             } catch (BusinessException e) {
@@ -775,6 +697,69 @@ public class ServiciosClientesBean extends BasicBean {
 
         ajaxMessage = UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CARGA_INTEGRACION_SERVICIOS_AJAX_STATUS);
 
+    }
+
+    private void setTimeOut(ParamGSDTO param) {
+        try {
+            timeOut = Integer.parseInt(param.getValor());
+        } catch (Exception ex) {
+            timeOut = 30000;
+        }
+    }
+
+    private void setActiveFelixConnection() {
+        try {
+            aleaBusiness.configure(clienteDTO);
+            txtFelixConnection = aleaBusiness.connectionID();
+        } catch (RuleException | BusinessException e) {
+            logger.error(e.getMessage(), e);
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
+        }
+    }
+
+    private void procesarAtributosCliente(Map<Long, ClienteAtributoCCDTO> mapCliAttr, String sid) {
+        String[] v;
+        try {
+            v = StringUtils.split(sid, "#");
+            if (v.length > 0 && mapCliAttr.containsKey(Long.valueOf(v[0]))) {
+                ClienteAtributoCCDTO a = mapCliAttr.get(Long.valueOf(v[0]));
+                a.setStyleTitle("");
+                a.setStyleValue("");
+                clienteDTO.getAtributos().add(a);
+
+                String[] colores = null;
+                if (v.length > 1) {
+                    colores = StringUtils.split(v[1], ";");
+                } else {
+                    colores = new String[0];
+                }
+
+                if (colores != null) {
+                    switch (colores.length) {
+                        case 1:
+                            a.setStyleValue(COLOR_HEXADECIMAL + colores[0]);
+                            break;
+                        case 2:
+                            a.setStyleTitle(COLOR_HEXADECIMAL + colores[0]);
+                            a.setStyleValue(COLOR_HEXADECIMAL + colores[1]);
+                            break;
+                        default:
+                            break;
+                    }
+                }
+            }
+        } catch (Exception ex) {
+            // No hacemos nada
+        }
+    }
+
+    private void setCodPaqueteEndpoint(ParamGSDTO param) {
+        try {
+            codPaqueteEndPoint = Long.parseLong(param.getValor());
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+        }
     }
 
     private List<AbonadosSClientesDTO> loadExtraDataSubscriber(List<AbonadosCCDTO> listAbonados) throws BusinessException, RuleException {
@@ -825,12 +810,12 @@ public class ServiciosClientesBean extends BasicBean {
             // Xema url vincular
             if (!StringUtils.isBlank(urlXemaAlta)) {
                 abonadosSClientes.setXemaVincular(urlXemaAlta + clienteDTO.getId() + "&codSec=" + abonadosSClientes.getCodSec() + "&codAbonado="
-                        + abonadosSClientes.getId() + "&codContrato=new");
+                        + abonadosSClientes.getId() + COD_CONTRATO_EQUAL_NEW);
             }
 
             // Xema url baja
             if (!StringUtils.isBlank(urlXemaBaja)) {
-                abonadosSClientes.setXemaDesvincular(urlXemaBaja + clienteDTO.getId() + "&codContrato=new");
+                abonadosSClientes.setXemaDesvincular(urlXemaBaja + clienteDTO.getId() + COD_CONTRATO_EQUAL_NEW);
             }
 
             // IPTV indicador activo
@@ -879,16 +864,19 @@ public class ServiciosClientesBean extends BasicBean {
                                 if (colores != null) {
                                     switch (colores.length) {
                                         case 1:
-                                            a.setStyleValue("color: #" + colores[0]);
+                                            a.setStyleValue(COLOR_HEXADECIMAL + colores[0]);
                                             break;
                                         case 2:
-                                            a.setStyleTitle("color: #" + colores[0]);
-                                            a.setStyleValue("color: #" + colores[1]);
+                                            a.setStyleTitle(COLOR_HEXADECIMAL + colores[0]);
+                                            a.setStyleValue(COLOR_HEXADECIMAL + colores[1]);
+                                            break;
+                                        default:
                                             break;
                                     }
                                 }
                             }
                         } catch (Exception ex) {
+                            // No hacemos nada
                         }
                     }
                 }
@@ -1018,7 +1006,7 @@ public class ServiciosClientesBean extends BasicBean {
         HttpClient httpclient = null;
         HttpEntity entity = null;
 
-        Map<Long, String> map = new HashMap<Long, String>();
+        Map<Long, String> map = new HashMap<>();
 
         if (StringUtils.startsWithIgnoreCase(url, "https")) {
             httpclient = UtilsEnum.instance.createHTTPSSLClient();
@@ -1039,17 +1027,17 @@ public class ServiciosClientesBean extends BasicBean {
             }
             linea = null;
 
-            logger.info("Contenido Xema (" + String.valueOf(clienteDTO.getId()) + "):" + contenido.toString());
+            logger.info("Contenido Xema (" + clienteDTO.getId() + "):" + contenido.toString());
 
             if (!StringUtils.isBlank(contenido)) {
                 Document doc = null;
                 Node node = null;
                 doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(new ByteArrayInputStream(contenido.toString().getBytes()));
-                NodeList list = doc.getDocumentElement().getElementsByTagName("elemento");
+                NodeList lista = doc.getDocumentElement().getElementsByTagName("elemento");
                 NodeList auxList = null;
-                if (list != null && list.getLength() > 0) {
-                    for (int i = 0, max = list.getLength(); i < max; i++) {
-                        node = list.item(i);
+                if (lista != null && lista.getLength() > 0) {
+                    for (int i = 0, max = lista.getLength(); i < max; i++) {
+                        node = lista.item(i);
                         auxList = node.getChildNodes();
                         if (auxList != null && auxList.getLength() > 0) {
                             String auxCodAbonado = "";
@@ -1076,9 +1064,6 @@ public class ServiciosClientesBean extends BasicBean {
         return map;
     }
 
-    /**
-     * @throws BusinessException
-     */
     private void crearMenuImpresionCliente() throws BusinessException {
 
         DefaultMenuItem menuItem = null;
@@ -1119,11 +1104,11 @@ public class ServiciosClientesBean extends BasicBean {
                             sbuild.append(JSFUtils.instance.getContextPATH()).append(StaticRed.INFORMES_DESCARGA)
                                     .append(StaticRed.HTTP_STATIC_REDIRECT);
                             sbuild.append(param.getValor()).append("&").append(Constantes.ImpresionContratoParam.COD_CLIENTE.toUpperCase())
-                                    .append("=").append(clienteDTO.getId());
+                                    .append(StaticRed.EQUAL).append(clienteDTO.getId());
 
-                            if (!StringUtils.contains(param.getValor(), Constantes.ImpresionContratoParam.NAME + "=")) {
+                            if (!StringUtils.contains(param.getValor(), Constantes.ImpresionContratoParam.NAME + StaticRed.EQUAL)) {
                                 try {
-                                    sbuild.append("&").append(Constantes.ImpresionContratoParam.NAME).append("=")
+                                    sbuild.append("&").append(Constantes.ImpresionContratoParam.NAME).append(StaticRed.EQUAL)
                                             .append(URLEncoder.encode(name, StandardCharsets.UTF_8.name())).append(".")
                                             .append(Constantes.ImpresionContratoParam.PDF);
                                 } catch (UnsupportedEncodingException e) {
@@ -1138,11 +1123,11 @@ public class ServiciosClientesBean extends BasicBean {
                     } else {
                         sbuild = new StringBuilder(pagina);
 
-                        sbuild.append(Constantes.ImpresionContratoParam.COD).append("=").append(String.valueOf(clienteDTO.getId())) //
-                                .append("&").append(Constantes.ImpresionContratoParam.SEC).append("=").append(clienteDTO.getCodSec()) //
-                                .append("&").append(Constantes.ImpresionContratoParam.KEY).append("=")
+                        sbuild.append(Constantes.ImpresionContratoParam.COD).append(StaticRed.EQUAL).append(String.valueOf(clienteDTO.getId())) //
+                                .append("&").append(Constantes.ImpresionContratoParam.SEC).append(StaticRed.EQUAL).append(clienteDTO.getCodSec()) //
+                                .append("&").append(Constantes.ImpresionContratoParam.KEY).append(StaticRed.EQUAL)
                                 .append(FinalParamGSEnum.CLI_OPERACION_VALUE.getKey()).append(x) //
-                                .append("&").append(Constantes.ImpresionContratoParam.NAME).append("=")
+                                .append("&").append(Constantes.ImpresionContratoParam.NAME).append(StaticRed.EQUAL)
                                 .append(StringUtils.replace(StringUtils.replace(StringUtils.trim(param.getValor()),
                                         "%" + Constantes.ImpresionContratoParam.COD_CLIENTE.toUpperCase() + "%", String.valueOf(clienteDTO.getId())),
                                         " ", "_"))
@@ -1165,9 +1150,6 @@ public class ServiciosClientesBean extends BasicBean {
         }
     }
 
-    /**
-     * @throws BusinessException
-     */
     private MenuModel crearMenuImpresionAbonado(AbonadosCCDTO ab) throws BusinessException {
 
         MenuModel menu = null;
@@ -1189,13 +1171,13 @@ public class ServiciosClientesBean extends BasicBean {
                     menuItem = DefaultMenuItem.builder().value(StringUtils.trim(param.getValor())).build();
 
                     menuItem.setUrl(pagina + //
-                            Constantes.ImpresionContratoParam.COD + "=" + clienteDTO.getId() + //
-                            "&" + Constantes.ImpresionContratoParam.SEC + "=" + clienteDTO.getCodSec() + //
-                            "&" + Constantes.ImpresionContratoParam.ABID + "=" + ab.getId() + //
-                            "&" + Constantes.ImpresionContratoParam.ABSEQ + "=" + ab.getCodSec() + //
-                            "&" + Constantes.ImpresionContratoParam.KEY + "=" + FinalParamGSEnum.ABN_OPERACION_VALUE.getKey() + x + //
-                            "&" + Constantes.ImpresionContratoParam.NAME + "=" + StringUtils.replace(StringUtils.trim(param.getValor()), " ", "_")
-                            + "." + Constantes.ImpresionContratoParam.PDF);
+                            Constantes.ImpresionContratoParam.COD + StaticRed.EQUAL + clienteDTO.getId() + //
+                            "&" + Constantes.ImpresionContratoParam.SEC + StaticRed.EQUAL + clienteDTO.getCodSec() + //
+                            "&" + Constantes.ImpresionContratoParam.ABID + StaticRed.EQUAL + ab.getId() + //
+                            "&" + Constantes.ImpresionContratoParam.ABSEQ + StaticRed.EQUAL + ab.getCodSec() + //
+                            "&" + Constantes.ImpresionContratoParam.KEY + StaticRed.EQUAL + FinalParamGSEnum.ABN_OPERACION_VALUE.getKey() + x + //
+                            "&" + Constantes.ImpresionContratoParam.NAME + StaticRed.EQUAL
+                            + StringUtils.replace(StringUtils.trim(param.getValor()), " ", "_") + "." + Constantes.ImpresionContratoParam.PDF);
 
                     menuItem.setTarget(AnchorTarget.BLANK.getValue());
 
@@ -1236,9 +1218,6 @@ public class ServiciosClientesBean extends BasicBean {
 
     private void initAbonados() {
         String sId = JSFUtils.instance.getParameter(AttributeEnum.COD_ABONADO.name().toLowerCase());
-        /*
-         * if (!StringUtils.isBlank(sId)) { filtro = sId; filtrarAbonados(); } else { servicios = list; }
-         */
         servicios = list;
         if (!showAll && !showActives) {
             int x = 0;
@@ -1437,9 +1416,9 @@ public class ServiciosClientesBean extends BasicBean {
                 tvplusAllPackage = true;
             } else {
                 tvplusPackage = new ArrayList<>(5);
-                String[] list = StringUtils.split(tvplusActivo, ",");
-                if (list != null) {
-                    for (String aux : list) {
+                String[] listTpv = StringUtils.split(tvplusActivo, ",");
+                if (listTpv != null) {
+                    for (String aux : listTpv) {
                         try {
                             tvplusPackage.add(Long.parseLong(StringUtils.trim(aux)));
                         } catch (Exception ex) {
@@ -1465,13 +1444,9 @@ public class ServiciosClientesBean extends BasicBean {
                         filtroONT.getAbonado().setCliente(clienteDTO);
                         filtroONT.setArticulosAFiltrar(new ArrayList<>());
                         for (String s : StringUtils.split(p.getValor(), ",")) {
-                            try {
-                                filtroONT.getArticulosAFiltrar().add(Long.parseLong(s));
-                            } catch (Exception ex) {
-                            }
+                            getArticulosAFiltrar(filtroONT, s);
                         }
                     }
-
                 }
 
             } catch (BusinessException e) {
@@ -1505,7 +1480,6 @@ public class ServiciosClientesBean extends BasicBean {
         Map<String, KrillCPEDTO> ontPotsesKrill = null;
         try {
             if (existeKrill()) {
-                param = null;
                 KrillCustomerDTO kdto = null;
                 krillActivo = false;
                 kdto = krillBusiness.readCustomer(String.valueOf(clienteDTO.getId()));
@@ -1617,10 +1591,8 @@ public class ServiciosClientesBean extends BasicBean {
                 }
 
                 // integración con XEMA
-                if (!StringUtils.isBlank(xemaActivo) && abonadoXemaServiceName != null) {
-                    if (abonadoXemaServiceName.containsKey(item.getId())) {
-                        item.setAleaXemaServiceName(abonadoXemaServiceName.get(item.getId()));
-                    }
+                if (!StringUtils.isBlank(xemaActivo) && abonadoXemaServiceName != null && abonadoXemaServiceName.containsKey(item.getId())) {
+                    item.setAleaXemaServiceName(abonadoXemaServiceName.get(item.getId()));
                 }
 
                 if (krillActivo) {
@@ -1638,7 +1610,6 @@ public class ServiciosClientesBean extends BasicBean {
                                         item.setOntKrill(ontKrill.get(refart));
                                         break;
                                     }
-
                                 }
                             }
                         }
@@ -1667,8 +1638,7 @@ public class ServiciosClientesBean extends BasicBean {
                                     }
                                 }
                                 if (ont != null) {
-                                    // solo uno por abonado;
-                                    item.setOntCalix(ont);
+                                    item.setOntCalix(ont); // solo uno por abonado;
                                     break;
                                 }
                             }
@@ -1710,7 +1680,6 @@ public class ServiciosClientesBean extends BasicBean {
 
                                             item.setFelixTemplate(StringUtils.substringBeforeLast(sbuild.toString(), ","));
                                             item.setOntActiva(paquete.getActive());
-                                            sbuild = null;
                                         }
                                     }
                                     if (Boolean.TRUE.equals(item.getFelixActive()))
@@ -1772,9 +1741,7 @@ public class ServiciosClientesBean extends BasicBean {
                                         }
                                     }
                                 }
-                            } catch (BusinessException e) {
-                                logger.error(e.getMessage(), e);
-                            } catch (RuleException e) {
+                            } catch (BusinessException | RuleException e) {
                                 logger.error(e.getMessage(), e);
                             }
                         }
@@ -1802,7 +1769,7 @@ public class ServiciosClientesBean extends BasicBean {
                                         item.setTarifaAire(item.getTarifaAire() + "(" + sbuild.substring(2) + " )");
                                     }
                                 }
-                                if (l.getSolicitud() && StringUtils.containsIgnoreCase(l.getEstado(), "CANCELADA")) {
+                                if (Boolean.TRUE.equals(l.getSolicitud()) && StringUtils.containsIgnoreCase(l.getEstado(), "CANCELADA")) {
                                     item.setEnAire(false);
                                     item.setSolicitud(false);
                                 }
@@ -1840,7 +1807,7 @@ public class ServiciosClientesBean extends BasicBean {
                                     item.setTvPlusStatus(u.getStatus());
                                     if (u.getPlanExpires() != null) {
                                         item.setTvPlus(item.getTvPlus() + " ("
-                                                + (new SimpleDateFormat(UtilsEnum.instance.DATE_FORMAT)).format(u.getPlanExpires()) + ")");
+                                                + (new SimpleDateFormat(UtilsEnum.DATE_FORMAT)).format(u.getPlanExpires()) + ")");
                                     }
                                 } else {
                                     item.setExisteTVPlus(Boolean.FALSE);
@@ -1863,7 +1830,7 @@ public class ServiciosClientesBean extends BasicBean {
                                     item.setTvPlusExtraStatus(u.getStatus());
                                     if (u.getPlanExpires() != null) {
                                         item.setTvPlusExtra(item.getTvPlusExtra() + " ("
-                                                + (new SimpleDateFormat(UtilsEnum.instance.DATE_FORMAT)).format(u.getPlanExpires()) + ")");
+                                                + (new SimpleDateFormat(UtilsEnum.DATE_FORMAT)).format(u.getPlanExpires()) + ")");
                                     }
                                 } else {
                                     item.setExisteTvPlusExtra(Boolean.FALSE);
@@ -1888,11 +1855,6 @@ public class ServiciosClientesBean extends BasicBean {
                 if (sbuild.length() > 0)
                     mmLineasNoAsignadas = sbuild.toString().substring(2);
             }
-            // FacesContext.getCurrentInstance().addMessage(
-            // null,
-            // new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY, UtilsMessagesEnum.instance
-            // .getMessage(FinalKeyPropertiesEnum.MESSAGE_CARGA_INTEGRACION_SERVICIOS)));
-
         }
 
         if (sageActivo) {
@@ -1975,6 +1937,14 @@ public class ServiciosClientesBean extends BasicBean {
 
     }
 
+    private void getArticulosAFiltrar(AbonadoArticuloCCDTO filtroONT, String s) {
+        try {
+            filtroONT.getArticulosAFiltrar().add(Long.parseLong(s));
+        } catch (Exception ex) {
+            // No hacemos nada
+        }
+    }
+
     private boolean existeKrill() throws BusinessException {
         ParamGSDTO param;
         param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GS_KWS_URL);
@@ -2014,63 +1984,66 @@ public class ServiciosClientesBean extends BasicBean {
 
     private String redireccionarAccionCliente(String accion) {
         if (StringUtils.equals("EDITAR", accion)) {
-            return StaticRed.EDITAR_CLIENTE + "?faces-redirect=true&amp;" + AttributeEnum.ID.name().toLowerCase() + "=" + clienteDTO.getId() + "&amp;"
-                    + AttributeEnum.COD_SEC.name().toLowerCase() + "=" + clienteDTO.getCodSec();
+            return StaticRed.EDITAR_CLIENTE + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.ID.name().toLowerCase() + StaticRed.EQUAL
+                    + clienteDTO.getId() + StaticRed.AND + AttributeEnum.COD_SEC.name().toLowerCase() + StaticRed.EQUAL + clienteDTO.getCodSec();
         }
 
         if (StringUtils.equals("EDITAR_ABONADO", accion)) {
-            return StaticRed.EDITAR_ABONADO + "?faces-redirect=true&amp;" + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "=" + clienteDTO.getId()
-                    + "&amp;" + AttributeEnum.ALTA.name().toLowerCase() + "=true";
+            return StaticRed.EDITAR_ABONADO + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + StaticRed.EQUAL
+                    + clienteDTO.getId() + StaticRed.AND + AttributeEnum.ALTA.name().toLowerCase() + StaticRed.EQUAL_TRUE;
         }
 
         if (StringUtils.equals("ALTA_SUBNIVEL", accion)) {
-            return StaticRed.EDITAR_CLIENTE + "?faces-redirect=true&amp;" + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "=" + clienteDTO.getId()
-                    + "&amp;" + AttributeEnum.ALTA.name().toLowerCase() + "=true";
+            return StaticRed.EDITAR_CLIENTE + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + StaticRed.EQUAL
+                    + clienteDTO.getId() + StaticRed.AND + AttributeEnum.ALTA.name().toLowerCase() + StaticRed.EQUAL_TRUE;
         }
 
         if (StringUtils.equals("FACTURAS_CLIENTES", accion)) {
-            return StaticRed.FACTURAS_CLIENTE + "?faces-redirect=true&amp;" + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "="
+            return StaticRed.FACTURAS_CLIENTE + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + StaticRed.EQUAL
                     + clienteDTO.getId();
         }
 
         if (StringUtils.equals("GESTION_COBROS", accion)) {
-            return StaticRed.GESTION_COBROS + "?faces-redirect=true&amp;" + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "=" + clienteDTO.getId();
+            return StaticRed.GESTION_COBROS + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + StaticRed.EQUAL
+                    + clienteDTO.getId();
         }
 
         if (StringUtils.equals("ALTA_INCIDENCIA", accion)) {
-            return new StringBuilder(StaticRed.ALTA_INCIDENCIA).append("?faces-redirect=true&amp;")
-                    .append(AttributeEnum.COD_CLIENTE.name().toLowerCase()).append("=").append(clienteDTO.getId()).toString();
+            return new StringBuilder(StaticRed.ALTA_INCIDENCIA).append(StaticRed.JSF_STATIC_REDIRECT)
+                    .append(AttributeEnum.COD_CLIENTE.name().toLowerCase()).append(StaticRed.EQUAL).append(clienteDTO.getId()).toString();
         }
 
         if (StringUtils.equals("VER_INCIDENCIA", accion)) {
-            if (clienteDTO.getTieneIncidencias()) {
-                return StaticRed.BUSCAR_INCIDENCIA + "?faces-redirect=true&amp;" + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "="
+            if (Boolean.TRUE.equals(clienteDTO.getTieneIncidencias())) {
+                return StaticRed.BUSCAR_INCIDENCIA + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + StaticRed.EQUAL
                         + clienteDTO.getId();
             }
             return null;
         }
 
         if (StringUtils.equals("CARGOS_EXTRAS", accion)) {
-            return StaticRed.CARGOS_EXTRAS + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "="
+            return StaticRed.CARGOS_EXTRAS + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + StaticRed.EQUAL
                     + clienteDTO.getId();
         }
 
         if (StringUtils.equals("GESTION_DOCUMENTAL", accion)) {
-            return StaticRed.GESTION_DOCUMENTAL + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "="
+            return StaticRed.GESTION_DOCUMENTAL + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + StaticRed.EQUAL
                     + clienteDTO.getId();
         }
 
         if (StringUtils.equals("HISTORICO", accion)) {
-            return StaticRed.HISTORICO_CLIENTE + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.ID.name().toLowerCase() + "=" + clienteDTO.getId();
+            return StaticRed.HISTORICO_CLIENTE + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.ID.name().toLowerCase() + StaticRed.EQUAL
+                    + clienteDTO.getId();
         }
 
         if (StringUtils.equalsIgnoreCase("JERARQUIA_SUB", accion)) {
-            return StaticRed.JERARQUIA_CLIENTE + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.ID.name().toLowerCase() + "=" + clienteDTO.getId();
+            return StaticRed.JERARQUIA_CLIENTE + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.ID.name().toLowerCase() + StaticRed.EQUAL
+                    + clienteDTO.getId();
         }
 
         if (StringUtils.equalsIgnoreCase("JERARQUIA_TOTAL", accion)) {
-            return StaticRed.JERARQUIA_CLIENTE + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.ID.name().toLowerCase() + "=" + clienteDTO.getId()
-                    + StaticRed.AND + AttributeEnum.MODO_JERARQUIA.name().toLowerCase() + "=true";
+            return StaticRed.JERARQUIA_CLIENTE + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.ID.name().toLowerCase() + StaticRed.EQUAL
+                    + clienteDTO.getId() + StaticRed.AND + AttributeEnum.MODO_JERARQUIA.name().toLowerCase() + StaticRed.EQUAL_TRUE;
         }
 
         if (StringUtils.equalsIgnoreCase("ELIMINAR_CLIENTE", accion)) {
@@ -2093,12 +2066,13 @@ public class ServiciosClientesBean extends BasicBean {
         }
 
         if (StringUtils.equalsIgnoreCase("BUSCAR_ALARMAS", accion)) {
-            return StaticRed.BUSCAR_ALARMAS + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "="
+            return StaticRed.BUSCAR_ALARMAS + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + StaticRed.EQUAL
                     + clienteDTO.getId();
         }
 
         if (StringUtils.equalsIgnoreCase("ENVIO_SMS", accion)) {
-            return StaticRed.ENVIO_SMS + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "=" + clienteDTO.getId();
+            return StaticRed.ENVIO_SMS + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + StaticRed.EQUAL
+                    + clienteDTO.getId();
         }
 
         if (StringUtils.equalsIgnoreCase("DESBLOQUEAR_CLIENTE", accion)) {
@@ -2120,7 +2094,8 @@ public class ServiciosClientesBean extends BasicBean {
         }
 
         if (StringUtils.equalsIgnoreCase("CONFIGURACION_FACTURAS", accion)) {
-            return StaticRed.CONFIGURACION_FACTURA + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.ID.name().toLowerCase() + "=" + clienteDTO.getId();
+            return StaticRed.CONFIGURACION_FACTURA + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.ID.name().toLowerCase() + StaticRed.EQUAL
+                    + clienteDTO.getId();
         }
 
         if (StringUtils.equalsIgnoreCase("BORRAR_REFERENCIAS_SEPA_CLIENTE", accion)) {
@@ -2154,7 +2129,7 @@ public class ServiciosClientesBean extends BasicBean {
         }
 
         if (StringUtils.equalsIgnoreCase("ALTA_AIRE", accion)) {
-            return StaticRed.ALTA_AIRE + "?faces-redirect=true&amp;cod_cliente=" + clienteDTO.getId();
+            return StaticRed.ALTA_AIRE + StaticRed.JSF_STATIC_REDIRECT + "cod_cliente=" + clienteDTO.getId();
         }
 
         if (StringUtils.equalsIgnoreCase("ACTUALIZAR_AIRE", accion)) {
@@ -2163,18 +2138,19 @@ public class ServiciosClientesBean extends BasicBean {
         }
 
         if (StringUtils.equalsIgnoreCase("ALTA_LINEA_NUEVA_AIRE", accion)) {
-            return StaticRed.LINEA_AIRE + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "=" + clienteDTO.getId();
+            return StaticRed.LINEA_AIRE + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + StaticRed.EQUAL
+                    + clienteDTO.getId();
         }
 
         if (StringUtils.equalsIgnoreCase("ALTA_P_AIRE_FIJO", accion)) {
-            return StaticRed.LINEA_FIJA_PORTABILIDAD_AIRE + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "="
-                    + clienteDTO.getId();
+            return StaticRed.LINEA_FIJA_PORTABILIDAD_AIRE + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase()
+                    + StaticRed.EQUAL + clienteDTO.getId();
 
         }
 
         if (StringUtils.equalsIgnoreCase("CONFIRMAR_VENTA", accion)) {
-            return StaticRed.CONFIRMAR_ACCION + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.ID.name().toLowerCase() + "="
-                    + String.valueOf(clienteDTO.getId()) + StaticRed.AND + AttributeEnum.TIPO.name().toLowerCase() + "="
+            return StaticRed.CONFIRMAR_ACCION + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.ID.name().toLowerCase() + StaticRed.EQUAL
+                    + clienteDTO.getId() + StaticRed.AND + AttributeEnum.TIPO.name().toLowerCase() + StaticRed.EQUAL
                     + ConfirmarAccionBean.CONFIRMAR_VENTA;
         }
 
@@ -2190,24 +2166,24 @@ public class ServiciosClientesBean extends BasicBean {
 
         if (StringUtils.equalsIgnoreCase("MM_MASMOVIL_LINEA_NUEVA", accion)) {
             return new StringBuilder(StaticRed.MASMOVIL_NEW_LINE).append(StaticRed.JSF_STATIC_REDIRECT).append(AttributeEnum.ID.name().toLowerCase())
-                    .append("=").append(mmRefCliente).append(StaticRed.AND).append(AttributeEnum.COD_CLIENTE.name().toLowerCase()).append("=")
-                    .append(clienteDTO.getId()).toString();
+                    .append(StaticRed.EQUAL).append(mmRefCliente).append(StaticRed.AND).append(AttributeEnum.COD_CLIENTE.name().toLowerCase())
+                    .append(StaticRed.EQUAL).append(clienteDTO.getId()).toString();
         }
 
         if (StringUtils.equalsIgnoreCase("MM_MASMOVIL_PORTABILIDAD", accion)) {
             return new StringBuilder(StaticRed.MASMOVIL_PORT_LINE).append(StaticRed.JSF_STATIC_REDIRECT).append(AttributeEnum.ID.name().toLowerCase())
-                    .append("=").append(mmRefCliente).append(StaticRed.AND).append(AttributeEnum.COD_CLIENTE.name().toLowerCase()).append("=")
-                    .append(clienteDTO.getId()).toString();
+                    .append(StaticRed.EQUAL).append(mmRefCliente).append(StaticRed.AND).append(AttributeEnum.COD_CLIENTE.name().toLowerCase())
+                    .append(StaticRed.EQUAL).append(clienteDTO.getId()).toString();
         }
 
         if (StringUtils.equalsIgnoreCase("ALTA_CALIX", accion)) {
-            return StaticRed.PROVISION_CALIX + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "="
-                    + String.valueOf(clienteDTO.getId());
+            return StaticRed.PROVISION_CALIX + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + StaticRed.EQUAL
+                    + clienteDTO.getId();
         }
 
         if (StringUtils.equalsIgnoreCase("INFO_CALIX", accion)) {
-            return StaticRed.PROVISION_CALIX + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "="
-                    + String.valueOf(clienteDTO.getId()) + StaticRed.AND + "tipo=manager";
+            return StaticRed.PROVISION_CALIX + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + StaticRed.EQUAL
+                    + clienteDTO.getId() + StaticRed.AND + "tipo=manager";
 
         }
 
@@ -2218,29 +2194,29 @@ public class ServiciosClientesBean extends BasicBean {
 
         if (StringUtils.equalsIgnoreCase("PROVISION_KRILL", accion)) {
             JSFUtils.instance.addResponseParam(FinalResponseParamEnum.URLOPEN, JSFUtils.instance.getContextPATH() + StaticRed.PROVISION_KRILL
-                    + StaticRed.HTTP_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "=" + String.valueOf(clienteDTO.getId()));
+                    + StaticRed.HTTP_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + StaticRed.EQUAL + clienteDTO.getId());
             return null;
         }
 
         if (StringUtils.equalsIgnoreCase("ALTA_ONT_KRILL", accion)) {
             JSFUtils.instance.addResponseParam(FinalResponseParamEnum.URLOPEN, JSFUtils.instance.getContextPATH() + StaticRed.PROVISION_ONT_KRILL
-                    + StaticRed.HTTP_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "=" + String.valueOf(clienteDTO.getId()));
+                    + StaticRed.HTTP_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + StaticRed.EQUAL + clienteDTO.getId());
             return null;
         }
 
         if (StringUtils.equalsIgnoreCase("DESCUENTOS_TOTALES_CLIENTE", accion)) {
-            return StaticRed.DESCUENTOS_TOTALES_CLIENTES + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "="
-                    + String.valueOf(clienteDTO.getId());
+            return StaticRed.DESCUENTOS_TOTALES_CLIENTES + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase()
+                    + StaticRed.EQUAL + clienteDTO.getId();
         }
 
         if (StringUtils.equalsIgnoreCase("EMAGINA_TV", accion)) {
-            return StaticRed.EMAGINA_TV + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "="
-                    + String.valueOf(clienteDTO.getId());
+            return StaticRed.EMAGINA_TV + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + StaticRed.EQUAL
+                    + clienteDTO.getId();
         }
 
         if (StringUtils.equalsIgnoreCase("EMAGINA_TV_NADAL_21", accion)) {
-            return StaticRed.EMAGINA_TV_NADAL_21 + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "="
-                    + String.valueOf(clienteDTO.getId());
+            return StaticRed.EMAGINA_TV_NADAL_21 + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + StaticRed.EQUAL
+                    + clienteDTO.getId();
         }
 
         return null;
@@ -2268,28 +2244,28 @@ public class ServiciosClientesBean extends BasicBean {
 
     private String redireccionarAccionAbonado(String accion, AbonadosSClientesDTO ab) {
         if (StringUtils.equals("EDITAR", accion)) {
-            return StaticRed.EDITAR_ABONADO + "?faces-redirect=true&amp;id=" + ab.getId();
+            return StaticRed.EDITAR_ABONADO + StaticRed.JSF_STATIC_REDIRECT + "id=" + ab.getId();
         }
 
         if (StringUtils.equals("ALTA_INCIDENCIA", accion)) {
-            return StaticRed.ALTA_INCIDENCIA + "?faces-redirect=true&amp;" + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "=" + clienteDTO.getId()
-                    + "&amp;" + AttributeEnum.COD_ABONADO.name().toLowerCase() + "=" + ab.getId();
+            return StaticRed.ALTA_INCIDENCIA + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + StaticRed.EQUAL
+                    + clienteDTO.getId() + StaticRed.AND + AttributeEnum.COD_ABONADO.name().toLowerCase() + StaticRed.EQUAL + ab.getId();
         }
 
         if (StringUtils.equals("SUSPENSION_ABONADO", accion)) {
-            outcome = StaticRed.SUSPENSION_ABONADO + "?faces-redirect=true&amp;" + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "="
-                    + clienteDTO.getId() + "&amp;" + AttributeEnum.COD_ABONADO.name().toLowerCase() + "=" + ab.getId();
+            outcome = StaticRed.SUSPENSION_ABONADO + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + StaticRed.EQUAL
+                    + clienteDTO.getId() + StaticRed.AND + AttributeEnum.COD_ABONADO.name().toLowerCase() + StaticRed.EQUAL + ab.getId();
 
             if (!StringUtils.isBlank(ab.getPPGID())) {
-                outcome += StaticRed.AND + AttributeEnum.COD_PROVISION.name().toLowerCase() + "=" + ab.getPPGID();
+                outcome += StaticRed.AND + AttributeEnum.COD_PROVISION.name().toLowerCase() + StaticRed.EQUAL + ab.getPPGID();
             }
 
             return outcome;
         }
 
         if (StringUtils.equals("CONSULTA_LLAMADAS", accion)) {
-            return StaticRed.CONSULTA_LLAMADAS + "?faces-redirect=true&amp;" + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "="
-                    + clienteDTO.getId() + "&amp;" + AttributeEnum.COD_ABONADO.name().toLowerCase() + "=" + ab.getId();
+            return StaticRed.CONSULTA_LLAMADAS + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + StaticRed.EQUAL
+                    + clienteDTO.getId() + StaticRed.AND + AttributeEnum.COD_ABONADO.name().toLowerCase() + StaticRed.EQUAL + ab.getId();
         }
 
         if (StringUtils.equalsIgnoreCase("BAJA_ABONADO", accion)) {
@@ -2348,16 +2324,16 @@ public class ServiciosClientesBean extends BasicBean {
         }
 
         if (StringUtils.equals("CARGOS_EXTRAS", accion)) {
-            return StaticRed.CARGOS_EXTRAS + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "=" + clienteDTO.getId()
-                    + "&amp;" + AttributeEnum.COD_ABONADO.name().toLowerCase() + "=" + ab.getId();
+            return StaticRed.CARGOS_EXTRAS + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + StaticRed.EQUAL
+                    + clienteDTO.getId() + StaticRed.AND + AttributeEnum.COD_ABONADO.name().toLowerCase() + StaticRed.EQUAL + ab.getId();
         }
 
         // no funciona
         if (StringUtils.equals("XEMA_ASOCIAR", accion)) {
             JSFUtils.instance.addResponseParam(FinalResponseParamEnum.SUCCESS, true);
             // https://localhost:18443/gos/IncidenciasCC?XemaNivisAbo=583&codSec=1&codAbonado=2124&codContrato=new
-            JSFUtils.instance.addResponseParam(FinalResponseParamEnum.URLOPEN, urlXemaAlta + String.valueOf(clienteDTO.getId()) + "&codSec="
-                    + String.valueOf(ab.getCodSec()) + "&codAbonado=" + String.valueOf(ab.getId()) + "&codContrato=new");
+            JSFUtils.instance.addResponseParam(FinalResponseParamEnum.URLOPEN,
+                    urlXemaAlta + clienteDTO.getId() + "&codSec=" + ab.getCodSec() + "&codAbonado=" + ab.getId() + COD_CONTRATO_EQUAL_NEW);
 
             return null;
         }
@@ -2365,24 +2341,26 @@ public class ServiciosClientesBean extends BasicBean {
         if (StringUtils.equals("XEMA_ELIMINAR", accion)) {
             // https://localhost:18443/gos/IncidenciasCC?XemaNivisBorraAsoc=580&codContrato=new
             JSFUtils.instance.addResponseParam(FinalResponseParamEnum.SUCCESS, true);
-            JSFUtils.instance.addResponseParam(FinalResponseParamEnum.URLOPEN, urlXemaBaja + String.valueOf(clienteDTO.getId()) + "&codContrato=new");
+            JSFUtils.instance.addResponseParam(FinalResponseParamEnum.URLOPEN,
+                    urlXemaBaja + String.valueOf(clienteDTO.getId()) + COD_CONTRATO_EQUAL_NEW);
 
             return null;
         }
 
         if (StringUtils.equals("VER_INCIDENCIA", accion)) {
             outcome = null;
-            if (clienteDTO.getTieneIncidencias()) {
-                outcome = StaticRed.BUSCAR_INCIDENCIA + "?faces-redirect=true&amp;" + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "="
-                        + clienteDTO.getId() + StaticRed.AND + AttributeEnum.COD_ABONADO.name().toLowerCase() + "=" + ab.getId();
+            if (Boolean.TRUE.equals(clienteDTO.getTieneIncidencias())) {
+                outcome = StaticRed.BUSCAR_INCIDENCIA + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase()
+                        + StaticRed.EQUAL + clienteDTO.getId() + StaticRed.AND + AttributeEnum.COD_ABONADO.name().toLowerCase() + StaticRed.EQUAL
+                        + ab.getId();
             }
 
             return outcome;
         }
 
         if (StringUtils.equals("PROVISION_SFV", accion)) {
-            return StaticRed.PROVISION_ABONADO + "?faces-redirect=true&amp;" + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "="
-                    + clienteDTO.getId() + StaticRed.AND + AttributeEnum.COD_ABONADO.name().toLowerCase() + "=" + ab.getId();
+            return StaticRed.PROVISION_ABONADO + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + StaticRed.EQUAL
+                    + clienteDTO.getId() + StaticRed.AND + AttributeEnum.COD_ABONADO.name().toLowerCase() + StaticRed.EQUAL + ab.getId();
         }
 
         if (StringUtils.equals("CONN_SFV", accion)) {
@@ -2394,7 +2372,7 @@ public class ServiciosClientesBean extends BasicBean {
         }
 
         if (StringUtils.equalsIgnoreCase("ESTADO_CPE_ALEA_FELIX", accion)) {
-            return StaticRed.ESTADO_CPE_ALEA_FELIX + "?faces-redirect=true&amp;" + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "="
+            return StaticRed.ESTADO_CPE_ALEA_FELIX + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + StaticRed.EQUAL
                     + clienteDTO.getId() + StaticRed.AND + "back=servicios-cliente" + StaticRed.AND + "serialNumber=" + ab.getNumeroSerieOnt();
         }
 
@@ -2407,17 +2385,17 @@ public class ServiciosClientesBean extends BasicBean {
         }
 
         if (StringUtils.equalsIgnoreCase("MIKROTIK", accion)) {
-            return StaticRed.MIKROKIT + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "=" + clienteDTO.getId()
-                    + "&" + AttributeEnum.COD_ABONADO.name().toLowerCase() + "=" + ab.getId();
+            return StaticRed.MIKROKIT + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + StaticRed.EQUAL
+                    + clienteDTO.getId() + "&" + AttributeEnum.COD_ABONADO.name().toLowerCase() + StaticRed.EQUAL + ab.getId();
         }
 
         if (StringUtils.equalsIgnoreCase("MIKROTIK_WL", accion)) {
-            return StaticRed.MIKROTIK_WL + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "=" + clienteDTO.getId()
-                    + "&" + AttributeEnum.COD_ABONADO.name().toLowerCase() + "=" + ab.getId();
+            return StaticRed.MIKROTIK_WL + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + StaticRed.EQUAL
+                    + clienteDTO.getId() + "&" + AttributeEnum.COD_ABONADO.name().toLowerCase() + StaticRed.EQUAL + ab.getId();
         }
 
         if (StringUtils.equalsIgnoreCase("ALTA_SEAFILE", accion) || StringUtils.equalsIgnoreCase("EDITAR_SEAFILE", accion)) {
-            return StaticRed.EDITAR_SEAFILE + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.ID.name().toLowerCase() + "=" + ab.getId();
+            return StaticRed.EDITAR_SEAFILE + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.ID.name().toLowerCase() + StaticRed.EQUAL + ab.getId();
         }
 
         if (StringUtils.equalsIgnoreCase("ELIMINAR_SEAFILE", accion)) {
@@ -2427,19 +2405,20 @@ public class ServiciosClientesBean extends BasicBean {
         }
 
         if (StringUtils.equalsIgnoreCase("FELIX", accion)) {
-            return StaticRed.EDITAR_PAQUETE_ALEA_FELIX + "?faces-redirect=true&amp;" + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "="
-                    + String.valueOf(clienteDTO.getId()) + StaticRed.AND + AttributeEnum.COD_ABONADO.name().toLowerCase() + "="
-                    + String.valueOf(ab.getId());
+            return StaticRed.EDITAR_PAQUETE_ALEA_FELIX + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase()
+                    + StaticRed.EQUAL + clienteDTO.getId() + StaticRed.AND + AttributeEnum.COD_ABONADO.name().toLowerCase() + StaticRed.EQUAL
+                    + ab.getId();
         }
 
         if (StringUtils.equals("ALTA_AIRE", accion)) {
-            return StaticRed.LINEA_AIRE + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "=" + clienteDTO.getId()
-                    + "&amp;" + AttributeEnum.COD_ABONADO.name().toLowerCase() + "=" + ab.getId();
+            return StaticRed.LINEA_AIRE + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + StaticRed.EQUAL
+                    + clienteDTO.getId() + StaticRed.AND + AttributeEnum.COD_ABONADO.name().toLowerCase() + StaticRed.EQUAL + ab.getId();
         }
 
         if (StringUtils.equals("EDITAR_AIRE", accion)) {
-            return StaticRed.LINEA_AIRE + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "=" + clienteDTO.getId()
-                    + "&amp;" + AttributeEnum.COD_ABONADO.name().toLowerCase() + "=" + ab.getId() + "&amp;upd=true";
+            return StaticRed.LINEA_AIRE + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + StaticRed.EQUAL
+                    + clienteDTO.getId() + StaticRed.AND + AttributeEnum.COD_ABONADO.name().toLowerCase() + StaticRed.EQUAL + ab.getId()
+                    + "&amp;upd=true";
         }
 
         if (StringUtils.equals("CANCELAR_SOLICITUD_AIRE", accion)) {
@@ -2447,8 +2426,8 @@ public class ServiciosClientesBean extends BasicBean {
         }
 
         if (StringUtils.equalsIgnoreCase("ENVIO_SMS", accion)) {
-            return StaticRed.ENVIO_SMS + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "="
-                    + String.valueOf(clienteDTO.getId()) + "&amp;" + AttributeEnum.TELEFONO.name().toLowerCase() + "="
+            return StaticRed.ENVIO_SMS + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + StaticRed.EQUAL
+                    + clienteDTO.getId() + StaticRed.AND + AttributeEnum.TELEFONO.name().toLowerCase() + StaticRed.EQUAL
                     + StringUtils.trim(ab.getTxtTerminal());
         }
 
@@ -2457,26 +2436,27 @@ public class ServiciosClientesBean extends BasicBean {
         }
 
         if (StringUtils.equals("AIRE_FIJO", accion)) {
-            return StaticRed.LINEA_FIJA_PORTABILIDAD_AIRE + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "="
-                    + String.valueOf(clienteDTO.getId()) + "&amp;" + AttributeEnum.COD_ABONADO.name().toLowerCase() + "=" + String.valueOf(ab.getId())
-                    + "&amp;" + AttributeEnum.TELEFONO.name().toLowerCase() + "=" + StringUtils.trim(ab.getTxtTerminal());
+            return StaticRed.LINEA_FIJA_PORTABILIDAD_AIRE + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase()
+                    + StaticRed.EQUAL + clienteDTO.getId() + StaticRed.AND + AttributeEnum.COD_ABONADO.name().toLowerCase() + StaticRed.EQUAL
+                    + ab.getId() + StaticRed.AND + AttributeEnum.TELEFONO.name().toLowerCase() + StaticRed.EQUAL
+                    + StringUtils.trim(ab.getTxtTerminal());
         }
 
         if (StringUtils.equalsIgnoreCase("CALIX", accion)) {
-            return StaticRed.PROVISION_CALIX + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "="
-                    + String.valueOf(clienteDTO.getId()) + StaticRed.AND + AttributeEnum.COD_ABONADO.name().toLowerCase() + "="
-                    + String.valueOf(ab.getId()) + StaticRed.AND + AttributeEnum.SN.name().toLowerCase() + "=" + ab.getOntCalix().getSerial();
+            return StaticRed.PROVISION_CALIX + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + StaticRed.EQUAL
+                    + clienteDTO.getId() + StaticRed.AND + AttributeEnum.COD_ABONADO.name().toLowerCase() + StaticRed.EQUAL + ab.getId()
+                    + StaticRed.AND + AttributeEnum.SN.name().toLowerCase() + StaticRed.EQUAL + ab.getOntCalix().getSerial();
         }
 
         if (StringUtils.equalsIgnoreCase("MIKROTIK_HOTSPOT", accion)) {
-            return StaticRed.MIKROTIK_HOTSPOT + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "="
-                    + clienteDTO.getId() + "&" + AttributeEnum.COD_ABONADO.name().toLowerCase() + "=" + ab.getId();
+            return StaticRed.MIKROTIK_HOTSPOT + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + StaticRed.EQUAL
+                    + clienteDTO.getId() + "&" + AttributeEnum.COD_ABONADO.name().toLowerCase() + StaticRed.EQUAL + ab.getId();
         }
 
         if (StringUtils.equalsIgnoreCase("KRILL", accion)) {
-            return StaticRed.PROVISION_ONT_KRILL + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "="
-                    + String.valueOf(clienteDTO.getId()) + StaticRed.AND + AttributeEnum.ID.name().toLowerCase() + "="
-                    + String.valueOf(ab.getOntKrill().getCpe().getId());
+            return StaticRed.PROVISION_ONT_KRILL + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + StaticRed.EQUAL
+                    + clienteDTO.getId() + StaticRed.AND + AttributeEnum.ID.name().toLowerCase() + StaticRed.EQUAL
+                    + ab.getOntKrill().getCpe().getId();
         }
 
         if (StringUtils.equalsIgnoreCase("OUT_KRILL", accion) && !StringUtils.isBlank(externalKrillURL)) {
@@ -2487,14 +2467,14 @@ public class ServiciosClientesBean extends BasicBean {
         }
 
         if (StringUtils.equalsIgnoreCase("GEST_DOC_AIRE", accion)) {
-            return StaticRed.GESTION_DOCUMENTAL_AIRE + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "="
-                    + String.valueOf(clienteDTO.getId()) + StaticRed.AND + AttributeEnum.TELEFONO.name().toLowerCase() + "="
-                    + String.valueOf(ab.getTxtTerminal());
+            return StaticRed.GESTION_DOCUMENTAL_AIRE + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase()
+                    + StaticRed.EQUAL + clienteDTO.getId() + StaticRed.AND + AttributeEnum.TELEFONO.name().toLowerCase() + StaticRed.EQUAL
+                    + ab.getTxtTerminal();
         }
 
         if (StringUtils.equals("GESTION_DOCUMENTAL", accion)) {
-            return StaticRed.GESTION_DOCUMENTAL + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "="
-                    + clienteDTO.getId() + StaticRed.AND + AttributeEnum.COD_ABONADO.name().toLowerCase() + "=" + String.valueOf(ab.getId());
+            return StaticRed.GESTION_DOCUMENTAL + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + StaticRed.EQUAL
+                    + clienteDTO.getId() + StaticRed.AND + AttributeEnum.COD_ABONADO.name().toLowerCase() + StaticRed.EQUAL + ab.getId();
         }
 
         if (StringUtils.equalsIgnoreCase("PROVISION_TVPLUS", accion) || StringUtils.equalsIgnoreCase("PROVISION_TVPLUSEXTRA", accion)) {
@@ -2502,14 +2482,15 @@ public class ServiciosClientesBean extends BasicBean {
             String provision = StringUtils.equalsIgnoreCase("PROVISION_TVPLUS", accion) ? StaticRed.PROVISION_TVPLUS
                     : StaticRed.PROVISION_TVPLUSEXTRA;
 
-            outcome = provision + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "=" + clienteDTO.getId()
-                    + StaticRed.AND + AttributeEnum.COD_ABONADO.name().toLowerCase() + "=" + ab.getId();
+            outcome = provision + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + StaticRed.EQUAL
+                    + clienteDTO.getId() + StaticRed.AND + AttributeEnum.COD_ABONADO.name().toLowerCase() + StaticRed.EQUAL + ab.getId();
 
             try {
                 if (!StringUtils.isBlank(ab.getIdTvPlus())) {
-                    outcome += StaticRed.AND + AttributeEnum.ID.name().toLowerCase() + "=" + URLEncoder.encode(ab.getIdTvPlus(), "UTF-8");
+                    outcome += StaticRed.AND + AttributeEnum.ID.name().toLowerCase() + StaticRed.EQUAL + URLEncoder.encode(ab.getIdTvPlus(), UTF_8);
                 } else if (!StringUtils.isBlank(ab.getIdTvPlusExtra())) {
-                    outcome += StaticRed.AND + AttributeEnum.ID.name().toLowerCase() + "=" + URLEncoder.encode(ab.getIdTvPlusExtra(), "UTF-8");
+                    outcome += StaticRed.AND + AttributeEnum.ID.name().toLowerCase() + StaticRed.EQUAL
+                            + URLEncoder.encode(ab.getIdTvPlusExtra(), UTF_8);
                 }
             } catch (Exception e) {
                 logger.error(e.getMessage(), e);
@@ -2527,28 +2508,29 @@ public class ServiciosClientesBean extends BasicBean {
         }
 
         if (StringUtils.equalsIgnoreCase("MM_DETALLE_PORTABILIDAD", accion)) {
-            return StaticRed.MASMOVIL_PORT_DETAIL + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.ID.name().toLowerCase() + "="
-                    + String.valueOf(ab.getContratoPortabilidad()) + StaticRed.AND + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "="
-                    + String.valueOf(clienteDTO.getId());
+            return StaticRed.MASMOVIL_PORT_DETAIL + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.ID.name().toLowerCase() + StaticRed.EQUAL
+                    + ab.getContratoPortabilidad() + StaticRed.AND + AttributeEnum.COD_CLIENTE.name().toLowerCase() + StaticRed.EQUAL
+                    + clienteDTO.getId();
         }
 
         if (StringUtils.equalsIgnoreCase("MM_MODIFICAR_PLAN", accion)) {
             return new StringBuilder(StaticRed.MASMOVIL_UPD_LINE).append(StaticRed.JSF_STATIC_REDIRECT).append(AttributeEnum.ID.name().toLowerCase())
-                    .append("=").append(mmRefCliente).append(StaticRed.AND).append(AttributeEnum.TELEFONO.name().toLowerCase()).append("=")
-                    .append(ab.getTxtTerminal()).append(StaticRed.AND).append(AttributeEnum.COD_CLIENTE.name()).append("=").append(clienteDTO.getId())
-                    .append(StaticRed.AND).append(AttributeEnum.COD_ABONADO.name()).append("=").append(ab.getId()).toString();
+                    .append(StaticRed.EQUAL).append(mmRefCliente).append(StaticRed.AND).append(AttributeEnum.TELEFONO.name().toLowerCase())
+                    .append(StaticRed.EQUAL).append(ab.getTxtTerminal()).append(StaticRed.AND).append(AttributeEnum.COD_CLIENTE.name())
+                    .append(StaticRed.EQUAL).append(clienteDTO.getId()).append(StaticRed.AND).append(AttributeEnum.COD_ABONADO.name())
+                    .append(StaticRed.EQUAL).append(ab.getId()).toString();
 
         }
 
         if (StringUtils.equalsIgnoreCase("ALTA_RADIUS", accion)) {
             return new StringBuilder(StaticRed.PROVISION_RADIUS).append(StaticRed.JSF_STATIC_REDIRECT)
-                    .append(AttributeEnum.COD_ABONADO.name().toLowerCase()).append("=").append(ab.getId()).toString();
+                    .append(AttributeEnum.COD_ABONADO.name().toLowerCase()).append(StaticRed.EQUAL).append(ab.getId()).toString();
         }
 
         if (StringUtils.equalsIgnoreCase("DESCUENTOS_TOTALES_ABONADO", accion)) {
             return new StringBuilder(StaticRed.DESCUENTOS_TOTALES_CLIENTES).append(StaticRed.JSF_STATIC_REDIRECT)
-                    .append(AttributeEnum.COD_CLIENTE.name().toLowerCase()).append("=").append(clienteDTO.getId()).append(StaticRed.AND)
-                    .append(AttributeEnum.COD_ABONADO.name().toLowerCase()).append("=").append(ab.getId()).toString();
+                    .append(AttributeEnum.COD_CLIENTE.name().toLowerCase()).append(StaticRed.EQUAL).append(clienteDTO.getId()).append(StaticRed.AND)
+                    .append(AttributeEnum.COD_ABONADO.name().toLowerCase()).append(StaticRed.EQUAL).append(ab.getId()).toString();
         }
 
         return null;
@@ -2563,21 +2545,17 @@ public class ServiciosClientesBean extends BasicBean {
                     if (StringUtils.isBlank(idFelix))
                         idFelix = aleaBusiness.existeCliente(clienteDTO);
                     if (StringUtils.isBlank(idFelix)) {
-                        redirectTo = StaticRed.BUSCAR_USUARIO_ALEA_FELIX + "?faces-redirect=true&amp;id=" + String.valueOf(clienteDTO.getId());
+                        redirectTo = StaticRed.BUSCAR_USUARIO_ALEA_FELIX + StaticRed.JSF_STATIC_REDIRECT + "id=" + clienteDTO.getId();
                     } else {
-                        redirectTo = StaticRed.PERFIL_USUARIO_ALEA_FELIX + "?faces-redirect=true&amp;"
-                                + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "=" + String.valueOf(clienteDTO.getId());
+                        redirectTo = StaticRed.PERFIL_USUARIO_ALEA_FELIX + StaticRed.JSF_STATIC_REDIRECT
+                                + AttributeEnum.COD_CLIENTE.name().toLowerCase() + StaticRed.EQUAL + clienteDTO.getId();
                     }
                     break;
                 } catch (BusinessException e) {
                     logger.error(e.getMessage(), e);
                     FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
                             UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ALEA_FELIX_INTEGRATION_ACCESO)));
-                    try {
-                        Thread.sleep(1000l);
-                    } catch (InterruptedException ex) {
-                        logger.error(ex.getMessage(), ex);
-                    }
+                    UtilsEnum.instance.sleep(1000l);
                 }
             }
         }
@@ -2614,7 +2592,7 @@ public class ServiciosClientesBean extends BasicBean {
                         UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_SUCCESS)));
                 abonado.setOntActiva(Boolean.TRUE);
             } catch (BusinessException e) {
-                abonado.setObservaciones(new ArrayList<AbonadoObsCCDTO>());
+                abonado.setObservaciones(new ArrayList<>());
                 logger.error(e.getMessage(), e);
                 FacesContext.getCurrentInstance().addMessage(null,
                         new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
@@ -2669,9 +2647,9 @@ public class ServiciosClientesBean extends BasicBean {
 
                 if (Boolean.TRUE.equals(clienteDTO.getActiveFelix())) {
                     // 0 baja cliente, 1 eliminar cliente, 2 activar cliente
-                    redirectTo = StaticRed.CONFIRMAR_ACCION_ALEA_FELIX + "?faces-redirect=true&amp;" + AttributeEnum.ID.name().toLowerCase() + "="
-                            + String.valueOf(clienteDTO.getId()) + StaticRed.AND + AttributeEnum.NAME.name().toLowerCase() + "="
-                            + String.valueOf(clienteDTO.getName()) + StaticRed.AND + AttributeEnum.TIPO.name().toLowerCase() + "=0";
+                    redirectTo = StaticRed.CONFIRMAR_ACCION_ALEA_FELIX + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.ID.name().toLowerCase()
+                            + StaticRed.EQUAL + clienteDTO.getId() + StaticRed.AND + AttributeEnum.NAME.name().toLowerCase() + StaticRed.EQUAL
+                            + clienteDTO.getName() + StaticRed.AND + AttributeEnum.TIPO.name().toLowerCase() + "=0";
                 }
             }
         } catch (BusinessException e) {
@@ -2697,9 +2675,9 @@ public class ServiciosClientesBean extends BasicBean {
 
             if (Boolean.TRUE.equals(clienteDTO.getActiveFelix())) {
                 // 0 baja cliente, 1 eliminar cliente, 2 activar cliente
-                redirectTo = StaticRed.CONFIRMAR_ACCION_ALEA_FELIX + "?faces-redirect=true&amp;" + AttributeEnum.ID.name().toLowerCase() + "="
-                        + String.valueOf(clienteDTO.getId()) + StaticRed.AND + AttributeEnum.NAME.name().toLowerCase() + "="
-                        + String.valueOf(clienteDTO.getName()) + StaticRed.AND + AttributeEnum.TIPO.name().toLowerCase() + "=2";
+                redirectTo = StaticRed.CONFIRMAR_ACCION_ALEA_FELIX + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.ID.name().toLowerCase()
+                        + StaticRed.EQUAL + clienteDTO.getId() + StaticRed.AND + AttributeEnum.NAME.name().toLowerCase() + StaticRed.EQUAL
+                        + clienteDTO.getName() + StaticRed.AND + AttributeEnum.TIPO.name().toLowerCase() + "=2";
             }
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);
@@ -2719,7 +2697,7 @@ public class ServiciosClientesBean extends BasicBean {
             try {
 
                 if (mostrarAvisoPenalizacion || !tienePermanencia(new Date())) {
-                    if (ateneaEliminarAbonado) {
+                    if (Boolean.TRUE.equals(ateneaEliminarAbonado)) {
                         deleteAteneaSubscriberBusiness.delete(abonado);
                     } else {
                         abonadosCCBusiness.delete(abonado);
@@ -2749,7 +2727,6 @@ public class ServiciosClientesBean extends BasicBean {
                 JSFUtils.instance.addResponseParam(FinalResponseParamEnum.SUCCESS, true);
             }
         } else {
-            // La contraseña indicada es incorrecta
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                     UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_INCORRECT_PASSWORD)));
         }
@@ -2777,9 +2754,9 @@ public class ServiciosClientesBean extends BasicBean {
 
                 if (Boolean.TRUE.equals(clienteDTO.getActiveFelix())) {
                     // 0 baja cliente, 1 eliminar cliente, 2 activar cliente
-                    outcome = StaticRed.CONFIRMAR_ACCION_ALEA_FELIX + "?faces-redirect=true&amp;" + AttributeEnum.ID.name().toLowerCase() + "="
-                            + String.valueOf(clienteDTO.getId()) + StaticRed.AND + AttributeEnum.NAME.name().toLowerCase() + "="
-                            + String.valueOf(clienteDTO.getName()) + StaticRed.AND + AttributeEnum.TIPO.name().toLowerCase() + "=1";
+                    outcome = StaticRed.CONFIRMAR_ACCION_ALEA_FELIX + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.ID.name().toLowerCase()
+                            + StaticRed.EQUAL + clienteDTO.getId() + StaticRed.AND + AttributeEnum.NAME.name().toLowerCase() + StaticRed.EQUAL
+                            + clienteDTO.getName() + StaticRed.AND + AttributeEnum.TIPO.name().toLowerCase() + "=1";
                 }
             } catch (BusinessException e) {
                 logger.error(e.getMessage(), e);
@@ -2793,7 +2770,6 @@ public class ServiciosClientesBean extends BasicBean {
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
             }
         } else {
-            // La contraseña indicada es incorrecta
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                     UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_INCORRECT_PASSWORD)));
         }
@@ -2823,7 +2799,7 @@ public class ServiciosClientesBean extends BasicBean {
                 && UtilsEnum.instance.esTelefonoMovil(subscriber.getTxtTerminal());
     }
 
-    private Date calcularFechaBajaAbonado() throws BusinessException, RuleException {
+    private Date calcularFechaBajaAbonado() throws BusinessException {
         Date fecha = new Date();
         ParamGSDTO paramActivarLogica = paramGSBusiness.obtenerParametro(FinalParamGSEnum.ACTIVAR_LOGICA_AB_FACTURADOS);
         ParamGSDTO paramFechaLogica = paramGSBusiness.obtenerParametro(FinalParamGSEnum.LOGICA_AB_FACTURADOS_FECHA);
@@ -2844,14 +2820,12 @@ public class ServiciosClientesBean extends BasicBean {
             cal.set(Calendar.DAY_OF_MONTH, day);
             fecha = cal.getTime();
 
-            if (clienteDTO != null && clienteDTO.getCodCliente() != null) {
-
-                // si el ciclo ya se ha facturado se devuelve el mes siguiente como fecha de baja
-                if (clientesBIBusiness.estaFacturadoElPeriodoActual(clienteDTO)) {
-                    cal.add(Calendar.MONTH, 1);
-                    fecha = cal.getTime();
-                }
+            // si el ciclo ya se ha facturado se devuelve el mes siguiente como fecha de baja
+            if (clienteDTO != null && clienteDTO.getCodCliente() != null && clientesBIBusiness.estaFacturadoElPeriodoActual(clienteDTO)) {
+                cal.add(Calendar.MONTH, 1);
+                fecha = cal.getTime();
             }
+
         }
 
         return fecha;
@@ -2964,7 +2938,7 @@ public class ServiciosClientesBean extends BasicBean {
                     FacesContext.getCurrentInstance().addMessage(null,
                             new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                                     UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_VALIDAR_FEC_BAJA_VIGENCIA,
-                                            new SimpleDateFormat("dd/MM/yyyy").format(fecBaja))));
+                                            new SimpleDateFormat(UtilsEnum.DATE_FORMAT).format(fecBaja))));
                     JSFUtils.instance.addResponseParam(FinalResponseParamEnum.SUCCESS, false);
                 } else {
                     // está vigente.
@@ -3012,7 +2986,7 @@ public class ServiciosClientesBean extends BasicBean {
                         // tiene vigencia a futuro, si se confirma ver método bajaDirecta
                         mostrarAvisoBajaAbonado = true;
                         message = UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_VALIDAR_BAJA,
-                                (new SimpleDateFormat("dd/MM/yyyy")).format(abn.getFecBaja()));
+                                (new SimpleDateFormat(UtilsEnum.DATE_FORMAT)).format(abn.getFecBaja()));
                         JSFUtils.instance.addResponseParam(FinalResponseParamEnum.SUCCESS, false); // cerramos popup y abrimos el nuevo
                         // Va a realizar la baja con fecha '' todas las versiones del abonado superiores a dicha fecha serán eliminados.
                     }
@@ -3109,9 +3083,9 @@ public class ServiciosClientesBean extends BasicBean {
         boolean permanencia = false;
         try {
             PenalizacionAbonadoCCDTO penalizacion = new PenalizacionAbonadoCCDTO(abonado.getId());
-            List<PenalizacionAbonadoCCDTO> list = penalizacionAbonadoCCBusiness.find(penalizacion);
-            if (list != null && !list.isEmpty()) {
-                penalizacion = list.get(0);
+            List<PenalizacionAbonadoCCDTO> lista = penalizacionAbonadoCCBusiness.find(penalizacion);
+            if (lista != null && !lista.isEmpty()) {
+                penalizacion = lista.get(0);
 
                 if (!fecBaja.before(penalizacion.getFecDesde())) {
 
@@ -3124,7 +3098,7 @@ public class ServiciosClientesBean extends BasicBean {
                         mostrarAvisoPenalizacion = true;
                         Date fechaFin = penalizacionAbonadoCCBusiness.calcularFechaFinPenalizacion(penalizacion);
                         avisoPenalizacion = UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_PENALIZACION_AVISO_PERMANENCIA,
-                                abonado.getTxtTerminal(), new SimpleDateFormat(UtilsEnum.instance.DATE_FORMAT).format(fechaFin),
+                                abonado.getTxtTerminal(), new SimpleDateFormat(UtilsEnum.DATE_FORMAT).format(fechaFin),
                                 decformat.getAsString(null, null,
                                         penalizacionAbonadoCCBusiness.calcularImportePenalizacionSinImpuestos(penalizacion, fecBaja)) + " + IVA ("
                                         + decformat.getAsString(null, null,
@@ -3149,7 +3123,6 @@ public class ServiciosClientesBean extends BasicBean {
         boolean valido = true;
 
         if (fecBaja == null) {
-            // El campo fecha de baja es obligatorio
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                     UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_VALIDAR_FEC_BAJA)));
             valido = false;
@@ -3165,7 +3138,7 @@ public class ServiciosClientesBean extends BasicBean {
                     FacesContext.getCurrentInstance().addMessage(null,
                             new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                                     UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_VALIDAR_FEC_BAJA_LIMITADOR_DIAS,
-                                            new SimpleDateFormat("dd/MM/yyyy").format(fecBaja))));
+                                            new SimpleDateFormat(UtilsEnum.DATE_FORMAT).format(fecBaja))));
 
                     valido = false;
                 }
@@ -3173,7 +3146,6 @@ public class ServiciosClientesBean extends BasicBean {
             }
 
             if (codMotivo == null || codMotivo < 0) {
-                // el campo motivo es obligatorio
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                         UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_VALIDAR_MOTIVO)));
                 valido = false;
@@ -3181,7 +3153,7 @@ public class ServiciosClientesBean extends BasicBean {
 
                 ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.BAJA_ABONADO_CON_HIJOS);
 
-                if (param == null || (param != null && !StringUtils.isBlank(param.getValor()) && !param.getValor().equals("1"))) {
+                if (param == null || (!StringUtils.isBlank(param.getValor()) && !param.getValor().equals("1"))) {
 
                     StringBuilder abonadosAsociados = new StringBuilder();
 
@@ -3217,7 +3189,7 @@ public class ServiciosClientesBean extends BasicBean {
                                         new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                                                 UtilsMessagesEnum.instance.getMessage(
                                                         FinalKeyPropertiesEnum.BUSINESS_ABONADO_VALIDAR_FEC_BAJA_INF_INSTA,
-                                                        new SimpleDateFormat("dd/MM/yyyy").format(abonado.getFecInstalacion()))));
+                                                        new SimpleDateFormat(UtilsEnum.DATE_FORMAT).format(abonado.getFecInstalacion()))));
                                 JSFUtils.instance.addResponseParam(FinalResponseParamEnum.SUCCESS, false);
                                 valido = false;
                             }
@@ -3227,7 +3199,7 @@ public class ServiciosClientesBean extends BasicBean {
                                         new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                                                 UtilsMessagesEnum.instance.getMessage(
                                                         FinalKeyPropertiesEnum.BUSINESS_ABONADO_VALIDAR_FEC_BAJA_INF_DESDE,
-                                                        new SimpleDateFormat("dd/MM/yyyy").format(fecDesdeInicial))));
+                                                        new SimpleDateFormat(UtilsEnum.DATE_FORMAT).format(fecDesdeInicial))));
                                 JSFUtils.instance.addResponseParam(FinalResponseParamEnum.SUCCESS, false);
                                 valido = false;
                             }
@@ -3237,7 +3209,7 @@ public class ServiciosClientesBean extends BasicBean {
                             FacesContext.getCurrentInstance().addMessage(null,
                                     new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                                             UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_VALIDAR_FEC_BAJA_INF_DESDE,
-                                                    new SimpleDateFormat("dd/MM/yyyy").format(abonado.getFecDesde()))));
+                                                    new SimpleDateFormat(UtilsEnum.DATE_FORMAT).format(abonado.getFecDesde()))));
                             JSFUtils.instance.addResponseParam(FinalResponseParamEnum.SUCCESS, false);
                             valido = false;
                         }
@@ -3367,9 +3339,9 @@ public class ServiciosClientesBean extends BasicBean {
         outcome = null;
         try {
             this.abonado = abonado;
-            MotivosOperGEDTO filtro = new MotivosOperGEDTO();
-            filtro.setCodOperacion(MotivosOperEnum.REHABILITAR_ABONADO.getValue()); // BAJA
-            motivos = UtilsEnum.instance.parser2SelectItem(motivosOperGEBusiness.find(filtro));
+            MotivosOperGEDTO filter = new MotivosOperGEDTO();
+            filter.setCodOperacion(MotivosOperEnum.REHABILITAR_ABONADO.getValue()); // BAJA
+            motivos = UtilsEnum.instance.parser2SelectItem(motivosOperGEBusiness.find(filter));
             facturarAlta = Boolean.FALSE;
             observaciones = null;
             fecBaja = new Date();
@@ -3408,7 +3380,7 @@ public class ServiciosClientesBean extends BasicBean {
                         FacesContext.getCurrentInstance().addMessage(null,
                                 new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                                         UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_VALIDAR_FEC_BAJA_LIMITADOR_DIAS,
-                                                new SimpleDateFormat("dd/MM/yyyy").format(fecBaja))));
+                                                new SimpleDateFormat(UtilsEnum.DATE_FORMAT).format(fecBaja))));
                         valido = false;
                     }
 
@@ -3489,11 +3461,6 @@ public class ServiciosClientesBean extends BasicBean {
         return outcome;
     }
 
-    /**
-     * @param abonado
-     * @throws BusinessException
-     * @throws RuleException
-     */
     private void validarOnlyBonificacion(AbonadosCCDTO abonado) throws BusinessException, RuleException {
         if (StringUtils.equalsIgnoreCase(GosSystemEnum.instance.value(GosSystemEnum.CLIENTE_ID), Constantes.ClienteId.ONLY_CABLE)) {
             AbonadoServicioCCDTO ele = new AbonadoServicioCCDTO();
@@ -3514,12 +3481,12 @@ public class ServiciosClientesBean extends BasicBean {
                         UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SERVICE_ABONADO_DESINSTALAR)));
                 abonado.setFecInstalacion(null);
             } catch (BusinessException e) {
-                abonado.setObservaciones(new ArrayList<AbonadoObsCCDTO>());
+                abonado.setObservaciones(new ArrayList<>());
                 logger.error(e.getMessage(), e);
                 FacesContext.getCurrentInstance().addMessage(null,
                         new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
             } catch (RuleException e) {
-                abonado.setObservaciones(new ArrayList<AbonadoObsCCDTO>());
+                abonado.setObservaciones(new ArrayList<>());
                 logger.debug(e.getMessage(), e);
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
             }
@@ -3529,19 +3496,19 @@ public class ServiciosClientesBean extends BasicBean {
 
     public String preparaObservacionesAbonados(AbonadosSClientesDTO dto) {
         outcome = null;
-        AbonadoObsCCDTO filtro = new AbonadoObsCCDTO();
-        filtro.setAbonado(dto);
+        AbonadoObsCCDTO filter = new AbonadoObsCCDTO();
+        filter.setAbonado(dto);
         this.abonado = dto;
         try {
-            abonado.setObservaciones(abonadoObsCCBusiness.find(filtro));
+            abonado.setObservaciones(abonadoObsCCBusiness.find(filter));
             mostrarObservacionesAboandos = true;
         } catch (BusinessException e) {
-            abonado.setObservaciones(new ArrayList<AbonadoObsCCDTO>());
+            abonado.setObservaciones(new ArrayList<>());
             logger.error(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null,
                     new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
         } catch (RuleException e) {
-            abonado.setObservaciones(new ArrayList<AbonadoObsCCDTO>());
+            abonado.setObservaciones(new ArrayList<>());
             logger.debug(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
         }
@@ -3556,12 +3523,12 @@ public class ServiciosClientesBean extends BasicBean {
             mostrarBloqueo = false;
             JSFUtils.instance.addResponseParam(FinalResponseParamEnum.SUCCESS, true);
         } catch (BusinessException e) {
-            abonado.setObservaciones(new ArrayList<AbonadoObsCCDTO>());
+            abonado.setObservaciones(new ArrayList<>());
             logger.error(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null,
                     new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
         } catch (RuleException e) {
-            abonado.setObservaciones(new ArrayList<AbonadoObsCCDTO>());
+            abonado.setObservaciones(new ArrayList<>());
             logger.debug(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
         }
@@ -3584,22 +3551,22 @@ public class ServiciosClientesBean extends BasicBean {
     }
 
     public String anteriorCliente() {
-        String outcome = null;
+        String outCome = null;
         if (prevCliente != null) {
-            outcome = StaticRed.SERVICIOS_CLIENTE + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "="
+            outCome = StaticRed.SERVICIOS_CLIENTE + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + StaticRed.EQUAL
                     + prevCliente;
         }
-        return outcome;
+        return outCome;
 
     }
 
     public String siguienteCliente() {
-        String outcome = null;
+        String outCome = null;
         if (nextCliente != null) {
-            outcome = StaticRed.SERVICIOS_CLIENTE + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "="
+            outCome = StaticRed.SERVICIOS_CLIENTE + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + StaticRed.EQUAL
                     + nextCliente;
         }
-        return outcome;
+        return outCome;
     }
 
     public void enableRadius(ActionEvent evt) {
@@ -3698,7 +3665,6 @@ public class ServiciosClientesBean extends BasicBean {
 
     public void formularioCentinela() {
         if (!StringUtils.isBlank(urlCentinela)) {
-            // inicializamos
             clienteMacs = null;
             centinelaMAC = null;
 
@@ -3710,10 +3676,8 @@ public class ServiciosClientesBean extends BasicBean {
                 filtro.getAbonado().setCliente(clienteDTO);
                 listArticulos = abonadoArticuloCCBusiness.obtenerMacClientes(filtro);
 
-                filtro = null;
-
                 if (listArticulos != null && !listArticulos.isEmpty()) {
-                    clienteMacs = new ArrayList<SelectItem>();
+                    clienteMacs = new ArrayList<>();
                     if (StringUtils.equalsIgnoreCase(GosSystemEnum.instance.value(GosSystemEnum.CLIENTE_ID), Constantes.ClienteId.CARAVACA)) {
                         for (AbonadoArticuloCCDTO item : listArticulos) {
                             if (UtilsEnum.instance.validarMAC(item.getNumSerie())) {
@@ -3730,7 +3694,6 @@ public class ServiciosClientesBean extends BasicBean {
                         }
                     }
                 }
-                listArticulos = null;
 
                 if (clienteMacs != null && !clienteMacs.isEmpty()) {
                     mostrarFormularioCentinela = true;
@@ -3758,7 +3721,7 @@ public class ServiciosClientesBean extends BasicBean {
             JSFUtils.instance.addResponseParam(FinalResponseParamEnum.SUCCESS, true);
             try {
                 JSFUtils.instance.addResponseParam(FinalResponseParamEnum.URLOPEN,
-                        urlCentinela + URLEncoder.encode(StringUtils.trim(centinelaMAC), "UTF-8"));
+                        urlCentinela + URLEncoder.encode(StringUtils.trim(centinelaMAC), UTF_8));
             } catch (UnsupportedEncodingException e) {
                 JSFUtils.instance.addResponseParam(FinalResponseParamEnum.URLOPEN, urlCentinela + StringUtils.trim(centinelaMAC));
             }
@@ -3824,11 +3787,11 @@ public class ServiciosClientesBean extends BasicBean {
 
                 if (list != null && !list.isEmpty()) {
 
-                    AbonadoArticuloCCDTO filtro = null;
+                    AbonadoArticuloCCDTO filter = null;
                     for (AbonadosCCDTO ele : list) {
-                        filtro = new AbonadoArticuloCCDTO(ele.getId(), null, null);
-                        filtro.setArticuloIdentificaAbonado(Boolean.FALSE);
-                        ele.setArticulos(abonadoArticuloCCBusiness.find(filtro));
+                        filter = new AbonadoArticuloCCDTO(ele.getId(), null, null);
+                        filter.setArticuloIdentificaAbonado(Boolean.FALSE);
+                        ele.setArticulos(abonadoArticuloCCBusiness.find(filter));
                         if (ele.getArticulos() != null) {
                             for (AbonadoArticuloCCDTO abdto : ele.getArticulos()) {
                                 abdto.setAbonado(ele);
@@ -3853,7 +3816,7 @@ public class ServiciosClientesBean extends BasicBean {
     }
 
     public String crearFacturaArticulos() {
-        String outcome = null;
+        String outCome = null;
         if (listArticulos != null && !listArticulos.isEmpty()) {
 
             boolean checked = false;
@@ -3880,15 +3843,15 @@ public class ServiciosClientesBean extends BasicBean {
                 }
             }
             if (checked) {
-                outcome = new StringBuilder(StaticRed.FACTURAS_INMEDIATA).append(StaticRed.JSF_STATIC_REDIRECT)
-                        .append(AttributeEnum.ART.name().toLowerCase()).append("=").append(sbuild.substring(1)).append(StaticRed.AND)
-                        .append(AttributeEnum.COD_CLIENTE.name().toLowerCase()).append("=").append(clienteDTO.getId()).toString();
+                outCome = new StringBuilder(StaticRed.FACTURAS_INMEDIATA).append(StaticRed.JSF_STATIC_REDIRECT)
+                        .append(AttributeEnum.ART.name().toLowerCase()).append(StaticRed.EQUAL).append(sbuild.substring(1)).append(StaticRed.AND)
+                        .append(AttributeEnum.COD_CLIENTE.name().toLowerCase()).append(StaticRed.EQUAL).append(clienteDTO.getId()).toString();
             } else {
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                         UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SERVICE_ABONADO_FACT_ARTICULOS)));
             }
         }
-        return outcome;
+        return outCome;
     }
 
     private String mostrarDatosConexion(Long codAbonado) {
@@ -3903,7 +3866,7 @@ public class ServiciosClientesBean extends BasicBean {
                     httpclient = new DefaultHttpClient();
                 }
                 // Prepare a request object
-                HttpGet httpget = new HttpGet(urlConnSafeView.toString() + String.valueOf(codAbonado));
+                HttpGet httpget = new HttpGet(urlConnSafeView + String.valueOf(codAbonado));
 
                 // Execute the request
                 HttpResponse response = httpclient.execute(httpget);
@@ -3964,15 +3927,10 @@ public class ServiciosClientesBean extends BasicBean {
     public void desinstalarArticulos(ActionEvent e) {
         if (articuloADesinstalar != null) {
             if (fecDesInstalarArticulo != null) {
-
-                // es.gossan.gosbilling.cc.abonado.validacion.fecha.desinstalacion = No se puede informar una fecha de desinstalaci\u00F3n sin
-                // informar la fecha de instalaci\u00F3n
-                // es.gossan.gosbilling.cc.abonado.validacion.fecha.install.desinstall
                 AbonadosCCDTO ab = articuloADesinstalar.getAbonado();
                 articuloADesinstalar.setAbonado(null);
                 AbonadoArticuloCCDTO clon = UtilsEnum.instance.clone(articuloADesinstalar);
                 articuloADesinstalar.setAbonado(ab);
-                ab = null;
                 clon.setFecDesinst(fecDesInstalarArticulo);
                 List<AbonadoArticuloCCDTO> listadoArticulos = Arrays.asList(clon);
 
@@ -4023,7 +3981,6 @@ public class ServiciosClientesBean extends BasicBean {
                     lastName += clienteDTO.getTxtLastApellido();
                 }
                 user.setLastName(StringUtils.trim(lastName));
-                lastName = null;
 
                 iptvIntegrationBusiness.createUser(user);
                 ab.setTxtTerminal(user.getTxtTerminal());
@@ -4182,20 +4139,7 @@ public class ServiciosClientesBean extends BasicBean {
         try {
 
             sageClient = serviciosClienteSage.gossan2sageClient(clienteDTO, idSAGE, nContratoSAGE);
-            try {
-                sageContext.actualizarCliente(sageClient);
-                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
-                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SERVICE_SAGE_ACTUALIZADO)));
-            } catch (GSException e) {
-                if (e.getErrores() != null && !e.getErrores().isEmpty()) {
-                    for (String msg : e.getErrores())
-                        FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, msg));
-                } else {
-                    logger.error(e.getMessage(), e);
-                    FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
-                            UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_SAGE.getCode())));
-                }
-            }
+            actualizarClienteSage();
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null,
@@ -4203,6 +4147,23 @@ public class ServiciosClientesBean extends BasicBean {
         } catch (RuleException e) {
             logger.debug(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+        }
+    }
+
+    private void actualizarClienteSage() {
+        try {
+            sageContext.actualizarCliente(sageClient);
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SERVICE_SAGE_ACTUALIZADO)));
+        } catch (GSException e) {
+            if (e.getErrores() != null && !e.getErrores().isEmpty()) {
+                for (String msg : e.getErrores())
+                    FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, msg));
+            } else {
+                logger.error(e.getMessage(), e);
+                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
+                        UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_SAGE.getCode())));
+            }
         }
     }
 

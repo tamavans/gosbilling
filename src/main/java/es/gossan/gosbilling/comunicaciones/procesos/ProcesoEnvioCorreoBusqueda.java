@@ -133,12 +133,7 @@ public class ProcesoEnvioCorreoBusqueda extends Thread {
 
                     try {
                         if (delay != null) {
-                            try {
-                                Thread.sleep(delay);
-                            } catch (InterruptedException e) {
-                                logger.error(e.getMessage(), e);
-                                Thread.currentThread().interrupt();
-                            }
+                            UtilsEnum.instance.sleep(delay);
                         }
 
                         mail = new MailDTO();
@@ -209,12 +204,7 @@ public class ProcesoEnvioCorreoBusqueda extends Thread {
 
                     try {
                         if (delay != null) {
-                            try {
-                                Thread.sleep(delay);
-                            } catch (InterruptedException e) {
-                                logger.error(e.getMessage(), e);
-                                Thread.currentThread().interrupt();
-                            }
+                            UtilsEnum.instance.sleep(delay);
                         }
 
                         mail = new MailDTO();

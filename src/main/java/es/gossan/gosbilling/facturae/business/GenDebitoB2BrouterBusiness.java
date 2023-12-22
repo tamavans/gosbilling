@@ -21,6 +21,7 @@ import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
+import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.clientes.cc.business.IClienteAtributoCCBusiness;
 import es.gossan.gosbilling.clientes.cc.business.IClienteCCBusiness;
@@ -271,7 +272,7 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
                             break;
                         }
 
-                        Thread.sleep(delay);
+                        UtilsEnum.instance.sleep(delay);
 
                         InvoiceDTO invoice = send(listCartera.get(keyLoop), listGetDebitoLog);
 
@@ -281,9 +282,8 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
 
                         setPercentageSent((keyLoop + 1) * 100f / listCartera.size());
                     }
-                } catch (InterruptedException e) {
+                } catch (Exception e) {
                     logger.error(e.getMessage(), e);
-                    Thread.currentThread().interrupt();
                 } finally {
                     setSending(false);
                     setStopShipping(false);

@@ -10,6 +10,7 @@ import org.apache.log4j.Logger;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
+import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.co.business.IFormaPagoCOBusiness;
 import es.gossan.gosbilling.co.dto.FormaPagoCODTO;
@@ -111,23 +112,7 @@ public class FacturaInmediataDevolucionDecorator extends DevolucionAbstractDecor
                     if (numf != null) {
                         fd.setId(numf);
                         fd.setConceptos(c);
-                        try {
-                            Thread.sleep(1000);// damos tiempo al binario para el commit;
-
-                            List<DatosGeneralesCODTO> listDatosGenerales = datosGeneralesCOBusiness.findAll(null);
-                            if (listDatosGenerales.get(0).getIndRemesarDevN19() == 0) {
-                                facturaBIBusiness.pasoACobros(new FacturaBIDTO(numf), null);
-                            } else {
-                                facturaBIBusiness.pasoACobros(new FacturaBIDTO(numf));
-                            }
-                        } catch (Exception ex) {// nos comemos la excepción para no llegue arriba y tire la tx por esto.
-                            logger.error(ex.getMessage(), ex);
-                            error = new ErroresRecepcionCSBDTO();
-                            error.setNombre(dto.getNombre());
-                            error.setCodigo(dto.getRefInterna());
-                            error.setDetalleError(UtilsMessagesEnum.instance
-                                    .getMessage(FinalKeyPropertiesEnum.MESSAGE_DATA_RECEPCION_CSB_SEPA_FACTURA_PASO_COBRO_ERR));
-                        }
+                        error = pasarFacturaACobros(dto, error, numf);
                     } else {
                         error = new ErroresRecepcionCSBDTO();
                         error.setNombre(dto.getNombre());
@@ -146,6 +131,26 @@ public class FacturaInmediataDevolucionDecorator extends DevolucionAbstractDecor
             }
         }
 
+        return error;
+    }
+
+    private ErroresRecepcionCSBDTO pasarFacturaACobros(DevolucionDTO dto, ErroresRecepcionCSBDTO error, Long numf) {
+        try {
+            UtilsEnum.instance.sleep(1000);
+            List<DatosGeneralesCODTO> listDatosGenerales = datosGeneralesCOBusiness.findAll(null);
+            if (listDatosGenerales.get(0).getIndRemesarDevN19() == 0) {
+                facturaBIBusiness.pasoACobros(new FacturaBIDTO(numf), null);
+            } else {
+                facturaBIBusiness.pasoACobros(new FacturaBIDTO(numf));
+            }
+        } catch (Exception ex) {
+            logger.error(ex.getMessage(), ex);
+            error = new ErroresRecepcionCSBDTO();
+            error.setNombre(dto.getNombre());
+            error.setCodigo(dto.getRefInterna());
+            error.setDetalleError(
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_DATA_RECEPCION_CSB_SEPA_FACTURA_PASO_COBRO_ERR));
+        }
         return error;
     }
 

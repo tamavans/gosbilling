@@ -5,6 +5,8 @@ public class StaticRed {
     public static final String JSF_STATIC_REDIRECT = "?faces-redirect=true&amp;";
     public static final String HTTP_STATIC_REDIRECT = ".xhtml?";
     public static final String AND = "&amp;";
+    public static final String EQUAL = "=";
+    public static final String EQUAL_TRUE = "=true";
 
     public static final String INDEX = "/index";
 

@@ -13,7 +13,6 @@ import org.codehaus.jackson.type.TypeReference;
 
 import es.gossan.core.jsf.validator.EmailValidator;
 import es.gossan.core.mail.business.IClienteMailBusiness;
-import es.gossan.core.mail.dto.AttachementDTO;
 import es.gossan.core.mail.dto.MailDTO;
 import es.gossan.core.mapper.SessionProfileEnum;
 import es.gossan.core.utils.UtilsEnum;
@@ -38,9 +37,6 @@ import es.gossan.gosbilling.sms.cc.dto.SMSDTO;
  */
 public class EnvioAlarmasRADE extends ExternalContextBean {
 
-    /**
-     * serila uid
-     */
     private static final long serialVersionUID = 4780427767475158071L;
     public static final String PREFIJO_SMSTO = "smsto:";
     public static final String PREFIJO_MAILTO = "mailto:";
@@ -53,10 +49,12 @@ public class EnvioAlarmasRADE extends ExternalContextBean {
     private ISMSFacade smsFacade;
 
     public EnvioAlarmasRADE() {
+        // No hacemos nada
     }
 
     @Override
     public void init() {
+        // No hacemos nada
     }
 
     public void run() {
@@ -84,7 +82,6 @@ public class EnvioAlarmasRADE extends ExternalContextBean {
             filtro.setCodTipAlarma(TiposAlarmasEnum.NOTIFICACION.getValue());
             filtro.setBoolEjecutadoEnum(AlarmaBoolEjecutadoEnum.SIN_PROCESAR);
             alarmas = alarmasRABusiness.find(filtro);
-            filtro = null;
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
         }
@@ -104,19 +101,11 @@ public class EnvioAlarmasRADE extends ExternalContextBean {
                 }
                 p = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DELAY_MAIL);
                 if (p != null && !StringUtils.isBlank(p.getValor())) {
-                    try {
-                        delayMail = Long.parseLong(p.getValor());
-                    } catch (Exception ex) {
-                        delayMail = null;
-                    }
+                    delayMail = setDelay(p.getValor());
                 }
                 p = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DELAY_SMS);
                 if (p != null && !StringUtils.isBlank(p.getValor())) {
-                    try {
-                        delaySMS = Long.parseLong(p.getValor());
-                    } catch (Exception ex) {
-                        delaySMS = null;
-                    }
+                    delaySMS = setDelay(p.getValor());
                 }
             } catch (Exception ex) {
                 logger.error(ex.getMessage(), ex);
@@ -135,11 +124,7 @@ public class EnvioAlarmasRADE extends ExternalContextBean {
                         logger.error(ex.getMessage(), ex);
                     }
                     if (delaySMS != null) {
-                        try {
-                            Thread.sleep(delaySMS);
-                        } catch (Exception e) {
-                            logger.error(e.getMessage(), e);
-                        }
+                        UtilsEnum.instance.sleep(delaySMS);
                     }
                 } else {
                     if (StringUtils.startsWithIgnoreCase(a.getTxtDirmail(), PREFIJO_MAILTO)) {
@@ -150,20 +135,7 @@ public class EnvioAlarmasRADE extends ExternalContextBean {
                             mdto.setSubject(a.getTxtSubject());
                             map.put(Constantes.Mail.Body.Alarmas.SUBJECT_MAIL, a.getTxtSubject());
 
-                            try {
-                                Map<String, String> jsonMap = new ObjectMapper().readValue(a.getTxtTexto().getBytes(),
-                                        new TypeReference<Map<String, String>>() {
-                                        });
-                                if (jsonMap != null && !jsonMap.isEmpty()) {
-                                    for (Entry<String, String> e : jsonMap.entrySet()) {
-                                        map.put(e.getKey(), e.getValue());
-                                    }
-                                    if (jsonMap.containsKey(Constantes.Mail.Config.TEMPLATE))
-                                        mdto.setTemplate(jsonMap.get(Constantes.Mail.Config.TEMPLATE));
-                                }
-                            } catch (Exception ex) {
-                                map.put(Constantes.Mail.Body.Alarmas.BODY_MAIL, a.getTxtTexto());
-                            }
+                            setMailBody(a, mdto, map);
 
                             map.put(Constantes.Mail.Body.Alarmas.EMPRESA, empresa);
 
@@ -176,7 +148,7 @@ public class EnvioAlarmasRADE extends ExternalContextBean {
                             }
 
                             if (!mdto.getMails().isEmpty()) {
-                                clienteMailBusiness.sendMail(mdto, map, new AttachementDTO[] {});
+                                clienteMailBusiness.sendMail(mdto, map);
                                 aProcesada = true;
                             }
 
@@ -185,11 +157,7 @@ public class EnvioAlarmasRADE extends ExternalContextBean {
                         }
 
                         if (delayMail != null) {
-                            try {
-                                Thread.sleep(delayMail);
-                            } catch (Exception e) {
-                                logger.error(e.getMessage(), e);
-                            }
+                            UtilsEnum.instance.sleep(delayMail);
                         }
                     }
                 }
@@ -206,4 +174,27 @@ public class EnvioAlarmasRADE extends ExternalContextBean {
 
     }
 
+    private void setMailBody(AlarmasRADTO a, MailDTO mdto, Map<String, String> map) {
+        try {
+            Map<String, String> jsonMap = new ObjectMapper().readValue(a.getTxtTexto().getBytes(), new TypeReference<Map<String, String>>() {
+            });
+            if (jsonMap != null && !jsonMap.isEmpty()) {
+                for (Entry<String, String> e : jsonMap.entrySet()) {
+                    map.put(e.getKey(), e.getValue());
+                }
+                if (jsonMap.containsKey(Constantes.Mail.Config.TEMPLATE))
+                    mdto.setTemplate(jsonMap.get(Constantes.Mail.Config.TEMPLATE));
+            }
+        } catch (Exception ex) {
+            map.put(Constantes.Mail.Body.Alarmas.BODY_MAIL, a.getTxtTexto());
+        }
+    }
+
+    private Long setDelay(String value) {
+        try {
+            return Long.parseLong(value);
+        } catch (Exception ex) {
+            return null;
+        }
+    }
 }

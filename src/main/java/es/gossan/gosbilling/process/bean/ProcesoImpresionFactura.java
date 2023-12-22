@@ -64,6 +64,7 @@ public class ProcesoImpresionFactura extends Thread {
     private static final Logger logger = Logger.getLogger(ProcesoImpresionFactura.class);
 
     public static final String FLAG_PROCESO_ARRANCADO = "impresionMailProceso";
+    private static final String SEPARADOR = "--------------------------------------------------------------------------------------------------------------------------------------------------------------";
 
     private Map<String, Object> context;
     private IMailBusiness mailBusiness;
@@ -86,7 +87,6 @@ public class ProcesoImpresionFactura extends Thread {
     private boolean ponerFecha = false;
 
     private List<FacturaBIDTO> list = null;
-    private List<FacturaBIDTO> facturasErrores = null;
 
     // fichero de log
     private String fileLog;
@@ -174,52 +174,19 @@ public class ProcesoImpresionFactura extends Thread {
                 }
 
                 if (configMail.containsKey(FinalParamGSEnum.DELAY_MAIL.getKey())) {
-                    try {
-                        delay = Long.parseLong(configMail.get(FinalParamGSEnum.DELAY_MAIL.getKey()));
-                    } catch (Exception ex) {
-                        delay = null;
-                    }
+                    delay = setDelay(configMail.get(FinalParamGSEnum.DELAY_MAIL.getKey()));
                 }
                 if (delay == null) {
                     param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DELAY_MAIL);
                     if (param != null && !StringUtils.isBlank(param.getValor())) {
-                        try {
-                            delay = Long.parseLong(param.getValor());
-                        } catch (Exception ex) {
-                            logger.error("Delay mal configurado, no se usará", ex);
-                            delay = null;
-                        }
+                        delay = setDelay(param.getValor());
                     }
                 }
 
                 fileLog = null;
                 param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.LOG_ENVIO_MAIL);
                 if (param != null && !StringUtils.isBlank(param.getValor())) {
-                    try {
-                        File f = new File(param.getValor());
-                        if (f.exists() && f.canWrite()) {
-                            if (envioMasivo) {
-
-                                fileLog = param.getValor();
-                                fileLog += new SimpleDateFormat("yyyyMMdd_hhmm").format(new Date());
-                                username = JSFUtils.instance.getUser();
-                                if (username != null) {
-                                    fileLog += "_" + username.getSessionProfile().name();
-                                }
-                            } else {
-                                fileLog = param.getValor() + "envio_manual";
-                                username = JSFUtils.instance.getUser();
-                                if (username != null) {
-                                    fileLog += "_" + username.getSessionProfile().name();
-                                }
-                                tokenInfo = " - Usuario: [" + username.getUsername() + "] Esquema: [" + username.getSessionProfile().name()
-                                        + "] Hora: [" + new SimpleDateFormat("dd/MM/yyyy hh:mm").format(new Date()) + "]";
-                            }
-                        }
-                    } catch (Exception ex) {
-                        fileLog = null;
-                        logger.error(ex.getMessage(), ex);
-                    }
+                    setEnvioMail(envioMasivo, param);
                 }
 
             } catch (BusinessException e) {
@@ -260,53 +227,45 @@ public class ProcesoImpresionFactura extends Thread {
         }
     }
 
-    private String TemplateForLocale(String pTemplate, Locale pLocale) {
-        String[] vTemplateNameExtension = null;
-
-        if (Constantes.DEFAULT_LOCALE_LANG.equalsIgnoreCase(pLocale.getLanguage())
-                && Constantes.DEFAULT_LOCALE_COUNTRY.equalsIgnoreCase(pLocale.getCountry())) {
-            return pTemplate;
-        } else {
-            vTemplateNameExtension = pTemplate.split("\\.");
-
-            return vTemplateNameExtension[0] + "_" + pLocale.getLanguage().toLowerCase() + "_" + pLocale.getCountry().toUpperCase() + "."
-                    + vTemplateNameExtension[1];
+    private Long setDelay(String value) {
+        try {
+            return Long.parseLong(value);
+        } catch (Exception ex) {
+            return null;
         }
     }
 
-    private Locale FindLocale(Long pCodCliente) throws BusinessException, RuleException {
-        ParamGSDTO vParam = null;
-        String[] vLanguageCountry = null;
-        ClienteAtributoCCDTO vClienteAtributo = null;
-        List<ClienteAtributoCCDTO> vClienteAtributos = null;
-
-        if (pCodCliente != null) {
-            vClienteAtributo = new ClienteAtributoCCDTO();
-            vClienteAtributo.setCliente(new ClienteCCDTO(pCodCliente));
-            vClienteAtributo.setAtributo(new AtributosDTO(Constantes.ATRIBUTO_LOCALE_CLIENTE));
-            vClienteAtributos = clienteAtributoCCBusiness.find(vClienteAtributo);
-
-            if (vClienteAtributos != null && !vClienteAtributos.isEmpty()) {
-                vLanguageCountry = StringUtils.split(vClienteAtributos.get(0).getName(), "_");
-            } else {
-                vParam = paramGSBusiness.obtenerParametro(FinalParamGSEnum.LOCALE_FECHA_EFMAIL);
-
-                if (vParam != null && !StringUtils.isBlank(vParam.getValor())) {
-                    vLanguageCountry = StringUtils.split(vParam.getValor(), "_");
+    private void setEnvioMail(boolean envioMasivo, ParamGSDTO param) {
+        try {
+            File f = new File(param.getValor());
+            if (f.exists() && f.canWrite()) {
+                if (envioMasivo) {
+                    fileLog = param.getValor();
+                    fileLog += new SimpleDateFormat("yyyyMMdd_hhmm").format(new Date());
+                    username = JSFUtils.instance.getUser();
+                    if (username != null) {
+                        fileLog += "_" + username.getSessionProfile().name();
+                    }
+                } else {
+                    fileLog = param.getValor() + "envio_manual";
+                    username = JSFUtils.instance.getUser();
+                    if (username != null) {
+                        fileLog += "_" + username.getSessionProfile().name();
+                        tokenInfo = " - Usuario: [" + username.getUsername() + "] Esquema: [" + username.getSessionProfile().name() + "] Hora: ["
+                                + new SimpleDateFormat("dd/MM/yyyy hh:mm").format(new Date()) + "]";
+                    }
                 }
             }
+        } catch (Exception ex) {
+            fileLog = null;
+            logger.error(ex.getMessage(), ex);
         }
-
-        if (vLanguageCountry != null && vLanguageCountry.length == 2)
-            return new Locale(vLanguageCountry[0], vLanguageCountry[1]);
-        else
-            return new Locale(Constantes.DEFAULT_LOCALE_LANG, Constantes.DEFAULT_LOCALE_COUNTRY);
     }
 
     @Override
     public void run() {
         context.put(FLAG_PROCESO_ARRANCADO, Boolean.TRUE);
-        Map<String, String> map = new HashMap<String, String>();
+        Map<String, String> map = new HashMap<>();
         AttachementDTO adjunto = null;
         HttpClient httpclient = null;
         FileWriter file = null;
@@ -318,15 +277,13 @@ public class ProcesoImpresionFactura extends Thread {
                 pw = new PrintWriter(file);
                 if (StringUtils.isBlank(tokenInfo)) {
                     pw.println("#### Impresion de Facturas ####");
-                    pw.println(
-                            "--------------------------------------------------------------------------------------------------------------------------------------------------------------");
+                    pw.println(SEPARADOR);
                     pw.println(" ");
                     pw.println("Usuario: " + username.getUsername());
                     pw.println("Esquema: " + username.getSessionProfile().name());
                     pw.println("Hora de Inicio: " + (new SimpleDateFormat("dd/MM/yyyy HH:mm:SS").format(new Date())));
-                    pw.println("LT: " + String.valueOf(System.currentTimeMillis()));
-                    pw.println(
-                            "--------------------------------------------------------------------------------------------------------------------------------------------------------------");
+                    pw.println("LT: " + System.currentTimeMillis());
+                    pw.println(SEPARADOR);
                     pw.println(" ");
                 }
             } catch (IOException e) {
@@ -351,7 +308,7 @@ public class ProcesoImpresionFactura extends Thread {
             }
 
             if (httpclient != null) {
-                facturasErrores = new ArrayList<>();
+                List<FacturaBIDTO> facturasErrores = new ArrayList<>();
                 String fechaEmi = null;
                 String mesaniotxt = null;
                 String asunto = null;
@@ -371,7 +328,7 @@ public class ProcesoImpresionFactura extends Thread {
 
                     for (FacturaBIDTO f : list) {
                         try {
-                            locale = FindLocale(f.getCodCliente());
+                            locale = findLocale(f.getCodCliente());
 
                             formatMonthName = new SimpleDateFormat("MMMMM", locale);
                             formatYear4 = new SimpleDateFormat("yyyy", locale);
@@ -384,9 +341,9 @@ public class ProcesoImpresionFactura extends Thread {
                             }
 
                             if (pw != null) {
-                                pw.print(" Factura [" + (f.getCodCliente() != null ? " CLI " + String.valueOf(f.getCodCliente()) : "")
-                                        + (StringUtils.isBlank(f.getNumFactura()) ? " # NF " + f.getNumFactura() : "") + " # FID "
-                                        + String.valueOf(f.getId()) + " # ML " + String.valueOf(f.getMail()) + "]: ");
+                                pw.print(" Factura [" + (f.getCodCliente() != null ? " CLI " + f.getCodCliente() : "")
+                                        + (StringUtils.isBlank(f.getNumFactura()) ? " # NF " + f.getNumFactura() : "") + " # FID " + f.getId()
+                                        + " # ML " + f.getMail() + "]: ");
                             }
 
                             if (!StringUtils.isBlank(f.getMail())) {
@@ -437,81 +394,78 @@ public class ProcesoImpresionFactura extends Thread {
                                         procesoImpresionParametros.update(locale, f, map);
 
                                         f.setMail(StringUtils.replace(f.getMail(), EmailValidator.MAIL_TOKEN_COMA, EmailValidator.MAIL_TOKEN_PTCOMA));
-                                        List<String> correos = new ArrayList<String>();
+                                        List<String> correos = new ArrayList<>();
                                         for (String it : StringUtils.split(f.getMail(), EmailValidator.MAIL_TOKEN_PTCOMA)) {
                                             if (!StringUtils.isBlank(it)) {
                                                 correos.add(it.trim());
                                             }
                                         }
                                         if (StringUtils.isBlank(asunto)) {
-                                            envioFacturasMailBusiness.enviarFacturas(mailSender, configMail, TemplateForLocale(template, locale),
+                                            envioFacturasMailBusiness.enviarFacturas(mailSender, configMail, templateForLocale(template, locale),
                                                     empresa + ": "
                                                             + UtilsMessagesEnum.instance.getMessageLocale(locale.getLanguage(),
                                                                     FinalKeyPropertiesEnum.MESSAGE_PROCESO_IMPRESION_MAIL_SUBJECT)
                                                             + " " + fechaEmi,
                                                     correos, map, adjunto);
                                         } else {
-                                            envioFacturasMailBusiness.enviarFacturas(mailSender, configMail, TemplateForLocale(template, locale),
+                                            envioFacturasMailBusiness.enviarFacturas(mailSender, configMail, templateForLocale(template, locale),
                                                     asunto, correos, map, adjunto);
                                         }
                                         if (pw != null)
                                             pw.println("OK" + tokenInfo);
-                                        logger.info("Factura Enviada: " + String.valueOf(f.getId()));
+                                        logger.info("Factura Enviada: " + f.getId());
 
                                         if (facturaBIBusiness != null) {
                                             facturaBIBusiness.actualizarFechaEnvio(f);
                                         } else {
-                                            logger.error(
-                                                    "Es null facturaBIBusiness, no update de fecha envio para factura:" + String.valueOf(f.getId()));
+                                            logger.error("Es null facturaBIBusiness, no update de fecha envio para factura:" + f.getId());
                                         }
 
                                         if (delay != null) {
-                                            Thread.sleep(delay);
+                                            UtilsEnum.instance.sleep(delay);
                                         }
                                     } else {
                                         if (pw != null)
                                             pw.println("Error al obtener PDF (No data) " + tokenInfo);
-                                        this.facturasErrores.add(f);
-                                        logger.error("Factura no generada: " + String.valueOf(f.getId()));
+                                        facturasErrores.add(f);
+                                        logger.error("Factura no generada: " + f.getId());
                                     }
 
                                 } else {
                                     if (pw != null)
                                         pw.println("Error al obtener PDF (Bad Response) " + tokenInfo);
-                                    this.facturasErrores.add(f);
-                                    logger.error("Factura no generada: " + String.valueOf(f.getId()));
+                                    facturasErrores.add(f);
+                                    logger.error("Factura no generada: " + f.getId());
                                 }
                             } else {
                                 if (pw != null)
                                     pw.println("Mail Vacío" + tokenInfo);
-                                this.facturasErrores.add(f);
-                                logger.error("Factura con Mail vacío: " + String.valueOf(f.getId()));
+                                facturasErrores.add(f);
+                                logger.error("Factura con Mail vacío: " + f.getId());
                             }
                         } catch (Exception e) {
                             if (pw != null) {
                                 pw.println("Error " + tokenInfo + " - Detalle Error: [ " + e.getMessage() + " ]");
                             }
-                            this.facturasErrores.add(f);
+                            facturasErrores.add(f);
                             logger.error(e.getMessage(), e);
                         }
                     }
                 }
 
                 if (pw != null && StringUtils.isBlank(tokenInfo)) {
-                    pw.println(
-                            "--------------------------------------------------------------------------------------------------------------------------------------------------------------");
+                    pw.println(SEPARADOR);
                     pw.println("");
                     pw.println("Hora de Fin: " + (new SimpleDateFormat("dd/MM/yyyy HH:mm").format(new Date())));
-                    pw.println("LT: " + String.valueOf(System.currentTimeMillis()));
-                    pw.println(
-                            "--------------------------------------------------------------------------------------------------------------------------------------------------------------");
+                    pw.println("LT: " + System.currentTimeMillis());
+                    pw.println(SEPARADOR);
                     pw.println(" ");
                 }
 
                 logger.info("########### Proceso de envío de factura Factura FINALIZADO ########### ");
                 // notificacion por correo: pdte crear plnatilla y definir parametros, utilizar el messages para los textos.
                 if (!StringUtils.isBlank(this.mailNotificacion) && mailBusiness != null) {
-                    Map<String, String> mapMail = new HashMap<String, String>();
+                    Map<String, String> mapMail = new HashMap<>();
                     try {
                         if (facturasErrores == null || facturasErrores.isEmpty()) {
                             mapMail.put("resumen",
@@ -528,7 +482,7 @@ public class ProcesoImpresionFactura extends Thread {
                                 }
                             }
                             mapMail.put("resumen", UtilsMessagesEnum.instance.getMessage("es.gossan.gosbilling.proceso.impresion.email.resumen.fail")
-                                    + ": " + sbuild.toString());
+                                    + ": " + (sbuild != null ? sbuild.toString() : ""));
                         }
                         mapMail.put("proceso", "GOSBILLING IMPRESION FACTURAS");
                         mailBusiness.sendMail("es/gossan/gosbilling/mail/notificacion_cliente.vm", "Proceso Envio Impresion Finalizado",
@@ -558,6 +512,49 @@ public class ProcesoImpresionFactura extends Thread {
             } catch (Exception ex) {
                 logger.error(ex.getMessage(), ex);
             }
+        }
+    }
+
+    private Locale findLocale(Long pCodCliente) throws BusinessException, RuleException {
+        ParamGSDTO vParam = null;
+        String[] vLanguageCountry = null;
+        ClienteAtributoCCDTO vClienteAtributo = null;
+        List<ClienteAtributoCCDTO> vClienteAtributos = null;
+
+        if (pCodCliente != null) {
+            vClienteAtributo = new ClienteAtributoCCDTO();
+            vClienteAtributo.setCliente(new ClienteCCDTO(pCodCliente));
+            vClienteAtributo.setAtributo(new AtributosDTO(Constantes.ATRIBUTO_LOCALE_CLIENTE));
+            vClienteAtributos = clienteAtributoCCBusiness.find(vClienteAtributo);
+
+            if (vClienteAtributos != null && !vClienteAtributos.isEmpty()) {
+                vLanguageCountry = StringUtils.split(vClienteAtributos.get(0).getName(), "_");
+            } else {
+                vParam = paramGSBusiness.obtenerParametro(FinalParamGSEnum.LOCALE_FECHA_EFMAIL);
+
+                if (vParam != null && !StringUtils.isBlank(vParam.getValor())) {
+                    vLanguageCountry = StringUtils.split(vParam.getValor(), "_");
+                }
+            }
+        }
+
+        if (vLanguageCountry != null && vLanguageCountry.length == 2)
+            return new Locale(vLanguageCountry[0], vLanguageCountry[1]);
+        else
+            return new Locale(Constantes.DEFAULT_LOCALE_LANG, Constantes.DEFAULT_LOCALE_COUNTRY);
+    }
+
+    private String templateForLocale(String pTemplate, Locale pLocale) {
+        String[] vTemplateNameExtension = null;
+
+        if (Constantes.DEFAULT_LOCALE_LANG.equalsIgnoreCase(pLocale.getLanguage())
+                && Constantes.DEFAULT_LOCALE_COUNTRY.equalsIgnoreCase(pLocale.getCountry())) {
+            return pTemplate;
+        } else {
+            vTemplateNameExtension = pTemplate.split("\\.");
+
+            return vTemplateNameExtension[0] + "_" + pLocale.getLanguage().toLowerCase() + "_" + pLocale.getCountry().toUpperCase() + "."
+                    + vTemplateNameExtension[1];
         }
     }
 }

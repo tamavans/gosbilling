@@ -58,12 +58,7 @@ public class ProcesoEnvioSMSConsulta extends Thread {
         try {
             ParamGSDTO paramgs = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DELAY_SMS);
             if (paramgs != null && !StringUtils.isBlank(paramgs.getValor())) {
-                try {
-                    delay = Long.parseLong(paramgs.getValor());
-                } catch (Exception ex) {
-                    logger.warn(ex.getMessage(), ex);
-                    delay = null;
-                }
+                delay = setDelay(paramgs.getValor());
             }
 
         } catch (BusinessException e) {
@@ -79,19 +74,14 @@ public class ProcesoEnvioSMSConsulta extends Thread {
                     // usar un mapa con los codigos de clientes procesados. para los abonados
                     try {
                         if (delay != null) {
-                            try {
-                                Thread.sleep(delay);
-                            } catch (InterruptedException e) {
-                                logger.error(e.getMessage(), e);
-                            }
+                            UtilsEnum.instance.sleep(delay);
                         }
 
-                        telefono = new ArrayList<String>();
+                        telefono = new ArrayList<>();
 
                         telefRegistro = StringUtils.replace(StringUtils.replace(telefRegistro, " ", ""), "-", "");
                         if (!StringUtils.isBlank(telefRegistro)) {
                             String[] st = StringUtils.split(StringUtils.replace(telefRegistro, ",", ";"), ";");
-                            // telefono = "";
                             for (String ele : st) {
                                 ele = StringUtils.trim(ele);
                                 if (UtilsEnum.instance.esTelefonoMovil(ele)) {
@@ -105,8 +95,10 @@ public class ProcesoEnvioSMSConsulta extends Thread {
 
                             SMSDTO sms = new SMSDTO();
                             String bodyParsed = cuerpo;
-                            for (String key : item.keySet()) {
-                                bodyParsed = StringUtils.replace(bodyParsed, "{" + key.trim() + "}", item.get(key));
+                            for (Map.Entry<String, String> entry : item.entrySet()) {
+                                String key = entry.getKey();
+                                String value = entry.getValue();
+                                bodyParsed = StringUtils.replace(bodyParsed, "{" + key.trim() + "}", value);
                             }
                             sms.setMensaje(bodyParsed);
 
@@ -128,7 +120,7 @@ public class ProcesoEnvioSMSConsulta extends Thread {
 
         if (!StringUtils.isBlank(mailNotificacion)) {
             // notificar la finalización
-            Map<String, String> valores = new HashMap<String, String>();
+            Map<String, String> valores = new HashMap<>();
             valores.put("nombre_proceso", "Envío de Mail desde Buscador");
             valores.put("detalle_proceso", smsNotificacion + " " + (sbuild.length() > 0 ? sbuild.substring(0, sbuild.length() - 2) : "-"));
             try {
@@ -136,6 +128,14 @@ public class ProcesoEnvioSMSConsulta extends Thread {
             } catch (MailBusinessException e) {
                 logger.error(e.getMessage(), e);
             }
+        }
+    }
+
+    private Long setDelay(String value) {
+        try {
+            return Long.parseLong(value);
+        } catch (Exception ex) {
+            return null;
         }
     }
 }

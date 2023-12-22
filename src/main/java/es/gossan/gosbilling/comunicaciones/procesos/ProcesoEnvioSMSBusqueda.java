@@ -55,8 +55,6 @@ public class ProcesoEnvioSMSBusqueda extends Thread {
         this.mailNotificacion = mailNotificacion;
         this.smsNotificacion = smsNotificacion;
 
-        delay = null;
-
         if (!StringUtils.isBlank(mailNotificacion)) {
             mailBusiness = (IMailBusiness) ContextLoader.getCurrentWebApplicationContext().getBean(Constantes.ContextObjectName.MAIL_BUSINESS);
         }
@@ -80,12 +78,7 @@ public class ProcesoEnvioSMSBusqueda extends Thread {
         try {
             ParamGSDTO paramgs = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DELAY_SMS);
             if (paramgs != null && !StringUtils.isBlank(paramgs.getValor())) {
-                try {
-                    delay = Long.parseLong(paramgs.getValor());
-                } catch (Exception ex) {
-                    logger.warn(ex.getMessage(), ex);
-                    delay = null;
-                }
+                delay = setDelay(paramgs.getValor());
             }
 
         } catch (BusinessException e) {
@@ -110,7 +103,6 @@ public class ProcesoEnvioSMSBusqueda extends Thread {
                 pdto = null;
             }
             boolean anadirAbonados = pdto != null && !StringUtils.isBlank(pdto.getValor());
-            pdto = null;
 
             List<String> telefono = null;
             String aux = null;
@@ -118,14 +110,10 @@ public class ProcesoEnvioSMSBusqueda extends Thread {
                 // usar un mapa con los codigos de clientes procesados. para los abonados
                 try {
                     if (delay != null) {
-                        try {
-                            Thread.sleep(delay);
-                        } catch (InterruptedException e) {
-                            logger.error(e.getMessage(), e);
-                        }
+                        UtilsEnum.instance.sleep(delay);
                     }
 
-                    telefono = new ArrayList<String>();
+                    telefono = new ArrayList<>();
                     aux = "";
                     if (!StringUtils.isEmpty(item.getTxtNumtelf1())) {
                         aux = StringUtils.trim(item.getTxtNumtelf1());
@@ -137,7 +125,6 @@ public class ProcesoEnvioSMSBusqueda extends Thread {
                     aux = StringUtils.replace(StringUtils.replace(aux, " ", ""), "-", "");
                     if (!StringUtils.isBlank(aux)) {
                         String[] st = StringUtils.split(StringUtils.replace(aux, ",", ";"), ";");
-                        // telefono = "";
                         for (String ele : st) {
                             ele = StringUtils.trim(ele);
                             if (UtilsEnum.instance.esTelefonoMovil(ele)) {
@@ -182,7 +169,7 @@ public class ProcesoEnvioSMSBusqueda extends Thread {
                 logger.error(ex.getMessage(), ex);
             }
         }
-        Map<Long, Boolean> notificados = new HashMap<Long, Boolean>();
+        Map<Long, Boolean> notificados = new HashMap<>();
         if (abonados != null && !abonados.isEmpty()) {
             String aux = "";
             List<String> telefono = null;
@@ -193,11 +180,7 @@ public class ProcesoEnvioSMSBusqueda extends Thread {
                     notificados.put(item.getCliente().getId(), Boolean.TRUE);
                     try {
                         if (delay != null) {
-                            try {
-                                Thread.sleep(delay);
-                            } catch (InterruptedException e) {
-                                logger.error(e.getMessage(), e);
-                            }
+                            UtilsEnum.instance.sleep(delay);
                         }
 
                         telefono = new ArrayList<>();
@@ -247,7 +230,7 @@ public class ProcesoEnvioSMSBusqueda extends Thread {
 
         if (!StringUtils.isBlank(mailNotificacion)) {
             // notificar la finalización
-            Map<String, String> valores = new HashMap<String, String>();
+            Map<String, String> valores = new HashMap<>();
             valores.put("nombre_proceso", "Envío de Mail desde Buscador");
             valores.put("detalle_proceso", smsNotificacion + " " + (sbuild.length() > 0 ? sbuild.substring(0, sbuild.length() - 2) : "-"));
             try {
@@ -255,6 +238,14 @@ public class ProcesoEnvioSMSBusqueda extends Thread {
             } catch (MailBusinessException e) {
                 logger.error(e.getMessage(), e);
             }
+        }
+    }
+
+    private Long setDelay(String value) {
+        try {
+            return Long.parseLong(value);
+        } catch (Exception ex) {
+            return null;
         }
     }
 }
