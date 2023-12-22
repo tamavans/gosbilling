@@ -412,6 +412,10 @@ public class GestionCobrosBean extends BasicBean {
         totalDeuda = carteraCOBusiness.deudaTotalCliente(filtroCartera);
     }
 
+    public String redireccionFacturasCliente() {
+        return StaticRed.FACTURAS_CLIENTE + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "=" + cliente.getId();
+    }
+
     public void redireccionCliente(ActionEvent evt) {
         if (cliente != null && cliente.getId() != null && cliente.getCodSec() != null) {
             outcome = StaticRed.EDITAR_CLIENTE + "?faces-redirect=true&amp;id=" + cliente.getId() + "&amp;codSec=" + cliente.getCodSec();

@@ -415,6 +415,10 @@
 						                 action="#{gestionCobrosBean.volver}"
 						                 icon="ui-icon-arrow-1-w"
 						                 styleClass="separartor-10"/>
+		                <p:commandButton value="${msg['es.gossan.gosbilling.bi.factura.cliente.title']}" 
+                            action="#{gestionCobrosBean.redireccionFacturasCliente}" 
+                            rendered="#{sec:areAnyGranted('CONSULTA_FACTURA')}"
+                            icon="ui-icon-suitcase" styleClass="separartor-10" style="margin-left: 5px"/>
 					</h:form>
 				</div>
 				<h:panelGroup id="ajusteinternoPanel">
