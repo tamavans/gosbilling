@@ -1,6 +1,8 @@
 package es.gossan.gosbilling.integracion;
 
 import java.net.URLEncoder;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.http.HttpResponse;
@@ -15,6 +17,8 @@ import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.utils.GosSystemEnum;
 import es.gossan.core.utils.UtilsEnum;
+import es.gossan.gosbilling.facturas.bi.bean.TipoDocumentoEnum;
+import es.gossan.gosbilling.facturas.bi.dto.FacturaBIDTO;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
@@ -109,6 +113,44 @@ public class GosResourcesConn {
             return !(response.getStatusLine() == null || response.getStatusLine().getStatusCode() != 200);
         } catch (Exception e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        }
+    }
+
+    /**
+     * Hace una llamada a gosresources para realizar el paso contable de la factura.
+     * 
+     * @param factura
+     *            Factura a pasar a contabilidad.<br>
+     *            Si es nula no se realiza el paso contable.<br>
+     *            Propiedades utilizadas:
+     *            <ul>
+     *            <li>tipDocum</li>
+     *            <li>numFactura</li>
+     *            <li>id</li>
+     *            </ul>
+     * @return Verdadero si se ejecuta con éxito, Falso en caso contrario.
+     */
+    public boolean pasoAContabilidad(FacturaBIDTO factura) {
+        try {
+            if (factura != null //
+                    && (factura.getTipDocum() == TipoDocumentoEnum.ABONO.getId() //
+                            || factura.getTipDocum() == TipoDocumentoEnum.INSTANTANEA.getId() //
+                            || factura.getTipDocum() == TipoDocumentoEnum.CICLICA.getId())) {
+
+                ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.BI_DIR_CONTABLE_ACCOUNTING);
+                if (param != null && !StringUtils.isBlank(param.getValor()) && !StringUtils.isBlank(factura.getNumFactura())) {
+                    SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd_HH-mm-ss");
+                    Date date = new Date(System.currentTimeMillis());
+
+                    return pasoAContabilidad(null, null, null, null, null, factura.getNumFactura() + "_" + formatter.format(date), factura.getId(),
+                            true, false);
+                }
+            }
+
+            return true;
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+            return false;
         }
     }
 

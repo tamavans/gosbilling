@@ -30,11 +30,6 @@ public enum GosSystemEnum {
     public static final String FIELD_CLIENT_CLASIFICACION = "goss.app.context.field.customer.clasificacion";
     public static final String FIELD_CLIENT_NDVENC = "goss.app.context.field.customer.diasvenc";
 
-    public static final String PROCESS_USER = "goss.app.context.process.system.user";
-    public static final String PROCESS_PASSWD = "goss.app.context.process.system.passwd";
-    public static final String PROCESS_PORT = "goss.app.context.process.system.port";
-    public static final String PROCESS_SERVER = "goss.app.context.process.system.server";
-
     public static final String LUCENE_URL_INDEX = "goss.app.lucene.index.url";
 
     public static final String NUM_PERFILES_CONEXION = "goss.app.perfiles.conexion.habilitados";
@@ -47,8 +42,6 @@ public enum GosSystemEnum {
     public static final String LOGO_DEFAULT = "goss.app.context.cliente.img";
 
     public static final String MODO_HISTORICO_ABONADO = "goss.app.editar.abonado.hitorico";
-
-    public static final String HTTPS_PORT = "goss.app.context.client.https.port";
 
     public static final String MAIL_CLIENT_REPLY = "goss.app.cliente.email.reply";
     public static final String MAIL_CLIENT_FROM = "goss.app.cliente.email.from";

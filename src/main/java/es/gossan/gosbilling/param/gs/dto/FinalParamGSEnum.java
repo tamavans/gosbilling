@@ -388,9 +388,6 @@ public enum FinalParamGSEnum {
     // si está a 1 el sms se envía como certificado
     COM_SMS_CERTIFICADO("COM_SMS_CERTIFICADO"),
 
-    PROCESS_SOCKET_FACT_USER("PROCESS_SOCKET_FACT_USER"),
-
-    PROCESS_SOCKET_FACT_PASSW("PROCESS_SOCKET_FACT_PASSW"),
     /**
      * puerto del proceso facturacion
      */
@@ -510,6 +507,9 @@ public enum FinalParamGSEnum {
 
     TEMPLATE_MAIL_ENVIO_GESTOR_DOCUMENTAL("TEMPLATE_MAIL_ENVIO_GESTOR_DOCUMENTAL"),
 
+    /**
+     * Al generar un abonado le establece como fecha de emisión el día actual
+     */
     FECHA_ABONO("FECHA_ABONO"),
 
     CLI_OPERACION_KEY("CLI_OPERACION_KEY_"),
@@ -1304,6 +1304,13 @@ public enum FinalParamGSEnum {
     // Ejemplo de posible valor: 2|Cuenta 2:3|Cuenta 3:...:N|Cuenta N
     LANZADOR_FACTURA_CLIENTE_CUENTAS_FACTURABLES("LANZADOR_FACTURA_CLIENTE_CUENTAS_FACTURABLES"),
 
+    /**
+     * Prefijo a añadir al identificador (etiqueta MsgId del fichero XML) de las remesas.<br>
+     * Prefijos conocidos:
+     * <ul>
+     * <li>FSDD - Remesa financiada con la normativa SEPA.</li>
+     * </ul>
+     */
     PREFIJO_REMESA_SEPA("PREFIJO_REMESA_SEPA"),
 
     DISABLE_SYNC_REPORTS("DISABLE_SYNC_REPORTS"),

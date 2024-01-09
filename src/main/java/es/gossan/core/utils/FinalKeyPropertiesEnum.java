@@ -68,6 +68,7 @@ public final class FinalKeyPropertiesEnum {
     public static final String MESSAGE_GENERIC_SUCCESS = "es.gossan.core.generic.messages.operacion.success";
     public static final String MESSAGE_GENERIC_FAIL = "es.gossan.core.generic.messages.operacion.fail";
     public static final String MESSAGE_GENERIC_VALID_OBLIGATORIO = "es.gossan.core.generic.messages.obligatorio";
+    public static final String MESSAGE_GENERIC_VALOR_NO_EXISTE = "es.gossan.core.generic.messages.valor.no.existe";
     public static final String MESSAGE_GENERIC_VALID_NUM_OBLIGATORIO = "es.gossan.core.generic.messages.numero.obligatorio";
     public static final String MESSAGE_GENERIC_VALID_NUM_OBLIGATORIO_ENTERO = "es.gossan.core.generic.messages.numero.obligatorio.entero";
     public static final String MESSAGE_GENERIC_VALID_NUM_OBLIGATORIO_DECIMAL = "es.gossan.core.generic.messages.numero.obligatorio.decimal";
@@ -586,11 +587,11 @@ public final class FinalKeyPropertiesEnum {
     public static final String MESSAGE_CLIENTE_FACTURA_ABONO_CANTIDAD_ABONADA_SUP_FACTURADA = "es.gossan.gosbilling.bi.factura.abono.validar.cantidad";
     public static final String MESSAGE_CLIENTE_FACTURA_ABONO_ERROR_TIP_DOCUM = "es.gossan.gosbilling.bi.factura.abono.validar.tipdocum";
     public static final String MESSAGE_CLIENTE_FACTURA_ABONO_IMPORTE_ABONADO_SUP_CONCEPTO = "es.gossan.gosbilling.bi.factura.abono.validar.importe.concepto";
+    public static final String MESSAGE_CLIENTE_FACTURA_ABONO_ERROR_DATOS_SIN_CONCEPTOS = "es.gossan.gosbilling.bi.factura.abono.error.sin.conceptos";
 
     /**
      * GESTION DE COBROS
      */
-    // public static final String MESSAGE_GESTION_COBROS_MOTIVOS_DEVOLUCION = "es.gossan.gosbilling.bi.gestion.cobros.motivos.devolucion";
     public static final String MESSAGE_GESTION_COBROS_VALIDAR_FACTURAS = "es.gossan.gosbilling.bi.gestion.cobros.popup.refinanciar.validar.select.factura";
     public static final String MESSAGE_GESTION_COBROS_VALIDAR_FECH_VENCIMIENTO = "es.gossan.gosbilling.bi.gestion.cobros.popup.refinanciar.validar.fechaVencimiento";
     public static final String MESSAGE_GESTION_COBROS_VALIDAR_FECH_VENCIMIENTO_SUPERIOR = "es.gossan.gosbilling.bi.gestion.cobros.popup.refinanciar.validar.fechaVencimiento.superior";
@@ -681,6 +682,7 @@ public final class FinalKeyPropertiesEnum {
     public static final String PROC_DES_FACTURACION_PASO_COBROS = "es.gossan.gosbilling.procesos.sistema.operaciones.deshacer.acciones.operacion.validacion.deshacer_facturacion";
     public static final String PROC_DES_PASO_COBROS_REMESA = "es.gossan.gosbilling.procesos.sistema.operaciones.deshacer.acciones.operacion.validacion.paso_cobro.remesa";
     public static final String PROC_DES_PASO_COBROS_CANCELADA = "es.gossan.gosbilling.procesos.sistema.operaciones.deshacer.acciones.operacion.validacion.paso_cobro.cancelada";
+    public static final String PROCESOS_SISTEMA_FACTURACION_ERROR_EJECUCION = "es.gossan.gosbilling.procesos.sistema.facturacion.error.ejecucion";
 
     /**
      * Paso a contabilidad

@@ -7,29 +7,14 @@ import es.gossan.core.mapper.BaseMapperInterface;
 import es.gossan.core.mapper.exception.GossanMapperException;
 import es.gossan.gosbilling.facturas.bi.dto.FacturaBIDTO;
 
-/**
- * * Contiene las operaciones básicas de la capa de persistencia para el dominio FacturaBI. * *
- * 
- * @author jmsanchezmartagon *
- */
 public interface FacturaBIMapper extends BaseMapperInterface<FacturaBIDTO> {
 
-    /**
-     * Devuelve el numero de ejecución.
-     * 
-     * @return
-     * @throws SQLException
-     * @throws GossanMapperException
-     */
     Long numEjecucion() throws SQLException, GossanMapperException;
 
     Long facturasProcesadas(FacturaBIDTO dto) throws SQLException, GossanMapperException;
 
     void actualizarPorDatosActuales(FacturaBIDTO dto) throws SQLException, GossanMapperException;
 
-    void actualizarObservaciones(FacturaBIDTO dto) throws SQLException, GossanMapperException;
-
-    // los abonos usan esta opción, no se permitirá otro cambio q no sea estos
     void actualizarDatosFactura(FacturaBIDTO dto) throws SQLException, GossanMapperException;
 
     Long obtenerTipoDocumento(FacturaBIDTO dto) throws SQLException, GossanMapperException;
@@ -68,7 +53,11 @@ public interface FacturaBIMapper extends BaseMapperInterface<FacturaBIDTO> {
 
     FacturaBIDTO totalesFacturas(FacturaBIDTO dto) throws SQLException, GossanMapperException;
 
+    void actualizarObservaciones(FacturaBIDTO dto) throws SQLException, GossanMapperException;
+
     void actualizarFechaEnvio(FacturaBIDTO dto) throws SQLException, GossanMapperException;
+
+    Long existe(FacturaBIDTO dto) throws SQLException, GossanMapperException;
 
     void actualizarB2BrouterInvoiceId(FacturaBIDTO dto) throws SQLException, GossanMapperException;
 }

@@ -389,7 +389,7 @@ public enum UtilsEnum {
     }
 
     public HttpClient createHTTPSSLClient() throws Exception {
-        return createHTTPSSLClient(Integer.parseInt(GosSystemEnum.instance.value(GosSystemEnum.HTTPS_PORT)));
+        return createHTTPSSLClient(443);
     }
 
     public HttpClient createHTTPSSLClient(int sport) throws Exception {
@@ -744,5 +744,22 @@ public enum UtilsEnum {
      */
     public LocalDateTime dateToLocalDateTime(Date date) {
         return Instant.ofEpochMilli(date.getTime()).atZone(ZoneId.systemDefault()).toLocalDateTime();
+    }
+
+    /**
+     * Convierte una cadena en un entero, en caso de error devuelve el valor por defecto.
+     * 
+     * @param s
+     *            Cadena de texto a convertir a entero.
+     * @param byDefault
+     *            Valor que se devolvera en caso de error.
+     * @return El entero representado en la cadena o el valor por defecto en caso de error.
+     */
+    public Integer parseIntDefault(String s, Integer byDefault) {
+        try {
+            return Integer.parseInt(s);
+        } catch (Exception e) {
+            return byDefault;
+        }
     }
 }

@@ -71,7 +71,7 @@ public class SHDParamGSBusiness extends AdapterBasicBusiness<ParamGSDTO, ParamGS
             try {
                 dto = getDao().getById(dto);
             } catch (GossanMapperException | SQLException e) {
-                throw new BusinessException(e.getMessage(), e, false);
+                throw new BusinessException(e.getMessage(), e);
             }
 
             return dto;

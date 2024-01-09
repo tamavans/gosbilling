@@ -175,5 +175,10 @@ public enum AttributeEnum {
 
     ART,
 
+    /**
+     * Identificador de factura a copiar
+     */
+    CP,
+
     ;
 }

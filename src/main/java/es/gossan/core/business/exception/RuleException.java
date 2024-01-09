@@ -1,32 +1,28 @@
-/**
- * 
- */
 package es.gossan.core.business.exception;
 
-/**
- * @author jmsanchezmartagon
- * 
- */
+import java.util.List;
+
 public class RuleException extends BusinessInternalException {
 
-    /**
-     * serial uid.
-     */
-    private static final long serialVersionUID = -2988776607299455364L;
+    private static final long serialVersionUID = 8693805011577139041L;
 
-    /**
-     * @param message
-     * @param throwable
-     */
-    public RuleException(String message, Throwable throwable) {
-        super(message, throwable);
+    public RuleException(String message, Throwable cause) {
+        super(message, cause);
     }
 
-    /**
-     * 
-     * @param message
-     */
     public RuleException(String message) {
         super(message);
+    }
+
+    public RuleException(List<String> messages) {
+        super(messages);
+    }
+
+    public RuleException(List<String> messages, String cause) {
+        super(messages, new Exception(cause));
+    }
+
+    public RuleException(List<String> messages, Throwable cause) {
+        super(messages, cause);
     }
 }

@@ -36,8 +36,6 @@ import es.gossan.gosbilling.almacen.cc.business.IIVArticulosCCBusiness;
 import es.gossan.gosbilling.almacen.cc.dto.IVArticulosCCDTO;
 import es.gossan.gosbilling.clientes.cc.business.IClienteBloqueoCCBusiness;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteBloqueoCCDTO;
-import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
-import es.gossan.gosbilling.clientes.cc.dto.DireccionClienteCCDTO;
 import es.gossan.gosbilling.co.business.IFormaPagoCOBusiness;
 import es.gossan.gosbilling.co.dto.FormaPagoCODTO;
 import es.gossan.gosbilling.direccion.cc.dto.DireccionCCDTO;
@@ -54,20 +52,14 @@ import es.gossan.gosbilling.facturas.bi.dto.FacturaBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.FacturaConceptoBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.NumSerieBIDTO;
 import es.gossan.gosbilling.integracion.GosResourcesConn;
-import es.gossan.gosbilling.log.cc.business.ILogCCBusiness;
 import es.gossan.gosbilling.log.cc.business.LogCCBusiness;
 import es.gossan.gosbilling.param.cc.business.Constantes;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 import es.gossan.gosbilling.permisos.GosPermisosEnum;
-import es.gossan.gosbilling.process.business.IProcessBusiness;
 import es.gossan.gosbilling.ssh.business.ISSHBusiness;
 
-/**
- * @author jmsanchezmartagon
- * 
- */
 public class FacturaInmediata extends BasicBean {
 
     private static final String FACTURA_ARTICULO_SEPARATION_CHARS_DES_CONCEPTO = " - ";
@@ -85,14 +77,12 @@ public class FacturaInmediata extends BasicBean {
     private IClientesBIBusiness clientesBIBusiness;
     private IFacturaBIBusiness facturaBIBusiness;
     private IFormaPagoCOBusiness formaPagoCOBusiness;
-    private IProcessBusiness processBusiness;
     private IClienteBloqueoCCBusiness clienteBloqueoCCBusiness;
     private IParamGSBusiness paramGSBusiness;
     private IFacturaConceptoBIBusiness facturaConceptoBIBusiness;
-    private ILogCCBusiness logCCBusiness;
-    private ISSHBusiness sshBusiness;
+    private transient ISSHBusiness sshBusiness;
     private IIVArticulosCCBusiness ivArticulosCCBusiness;
-    private GosResourcesConn gosResourcesConn;
+    private transient GosResourcesConn gosResourcesConn;
     private List<NumSerieBIDTO> series = null;
 
     private BuscarConceptos buscarConceptos;
@@ -117,34 +107,27 @@ public class FacturaInmediata extends BasicBean {
 
     private String messageConfirmDialogAviso = null;
 
-    /*
-     * (non-Javadoc)
-     * 
-     * @see es.gossan.core.bean.BasicBean#init()
-     */
     @Override
     public void init() {
-        FacturaBIDTO request = processRequest();
-        DireccionClienteCCDTO dirCli = new DireccionClienteCCDTO();
-        alta = true;
-        pagoBancario = false;
-
         try {
+            FacturaBIDTO request = processRequest();
+            pagoBancario = false;
 
             if (esUnaModificacion(request)) {
-                // Modificación
-                factura = facturaBIBusiness.findById(request);
-                dto = new ClientesBIDTO();
-                dto.setCodCliente(factura.getCodCliente());
 
-                if (!GosPermisosEnum.tienePermiso(GosPermisosEnum.EDITAR_EN_BLOQUEO)) {
+                factura = facturaBIBusiness.findById(request);
+
+                dto = new ClientesBIDTO(factura.getCodCliente());
+
+                if (!GosPermisosEnum.tienePermiso(GosPermisosEnum.EDITAR_EN_BLOQUEO)
+                        && !GosPermisosEnum.tienePermiso(GosPermisosEnum.COBRO_EN_BLOQUEO)) {
                     dto.setBloqueado(clienteBloqueoCCBusiness.bloqueado(new ClienteBloqueoCCDTO(dto.getId())) >= 1);
                 }
 
                 if (!Boolean.TRUE.equals(dto.getBloqueado()) && validarFactura(factura)) {
                     dto = clientesBIBusiness.findById(dto);
 
-                    // prevalecen los datos de la factura
+                    // Prevalecen los datos de la factura
                     dto.setTxtNombre(factura.getTxtNombre());
                     dto.setTxtApellido(factura.getTxtApellido());
                     dto.setTxtLastApellido(factura.getTxtLastApellido());
@@ -187,7 +170,7 @@ public class FacturaInmediata extends BasicBean {
 
                     factura.setConceptos(facturaConceptoBIBusiness.find(new FacturaConceptoBIDTO(factura.getId())));
 
-                    conceptos = new ArrayList<FacturaConceptoBIDTO>();
+                    conceptos = new ArrayList<>();
                     // el concepto de tráfico no se modifica opttrafico = 1
                     if (factura.getConceptos() != null && !factura.getConceptos().isEmpty()) {
                         for (FacturaConceptoBIDTO item : factura.getConceptos()) {
@@ -203,95 +186,44 @@ public class FacturaInmediata extends BasicBean {
                 } else {
                     dto = null;
                 }
-                procesoActivo = true;
-            } else {
-                // alta
+            } else if (esUnAlta(request)) {
 
-                cargarSeries();
-                procesoActivo = sshBusiness.comprobarEstadoProceso();
+                dto = new ClientesBIDTO(request.getCodCliente());
 
-                if (request != null && request.getCodCliente() != null) {
+                if (!GosPermisosEnum.tienePermiso(GosPermisosEnum.EDITAR_EN_BLOQUEO)
+                        && !GosPermisosEnum.tienePermiso(GosPermisosEnum.COBRO_EN_BLOQUEO)) {
+                    dto.setBloqueado(clienteBloqueoCCBusiness.bloqueado(new ClienteBloqueoCCDTO(dto.getId())) >= 1);
+                }
 
-                    ClientesBIDTO filtro = new ClientesBIDTO();
-                    filtro.setCodCliente(request.getCodCliente());
-                    dto = clientesBIBusiness.findById(filtro);
-                    dirCli.setCliente(new ClienteCCDTO(dto.getCodCliente()));
+                if (!Boolean.TRUE.equals(dto.getBloqueado())) {
+                    dto = clientesBIBusiness.findById(dto);
 
-                    if (!GosPermisosEnum.tienePermiso(GosPermisosEnum.EDITAR_EN_BLOQUEO)
-                            && !GosPermisosEnum.tienePermiso(GosPermisosEnum.COBRO_EN_BLOQUEO)) {
-                        dto.setBloqueado(clienteBloqueoCCBusiness.bloqueado(new ClienteBloqueoCCDTO(dto.getId())) >= 1);
-                    }
+                    direccion = new DireccionCCDTO();
+                    direccion.setCodPostal(dto.getCodPostal());
+                    direccion.setTxtCalle(dto.getTxtCalle());
+                    direccion.setLocalidad(dto.getLocalidad());
 
-                    if (!Boolean.TRUE.equals(dto.getBloqueado())) {
-                        direccion = new DireccionCCDTO();
-                        direccion.setCodPostal(dto.getCodPostal());
-                        direccion.setTxtCalle(dto.getTxtCalle());
-                        direccion.setLocalidad(dto.getLocalidad());
+                    modoFactura = ModoFacturaEnum.INMEDIATA.getValue();
+                    factura = new FacturaBIDTO();
+                    factura.setFecEmision(new Date());
+                    conceptos = new ArrayList<>();
 
-                        conceptos = new ArrayList<FacturaConceptoBIDTO>();
-                        try {
-                            String cp = JSFUtils.instance.getParameter("cp");
-                            if (!StringUtils.isBlank(cp)) {
-                                FacturaBIDTO fact = facturaBIBusiness.findHeader(new FacturaBIDTO(Long.parseLong(cp)));
-                                if (fact.getTipDocum() != null && fact.getTipDocum().longValue() != TipoDocumentoEnum.ABONO.getId()) {
-                                    List<FacturaConceptoBIDTO> fcp = facturaConceptoBIBusiness.find(new FacturaConceptoBIDTO(fact.getId()));
-                                    if (fcp != null && !fcp.isEmpty()) {
-                                        FacturaConceptoBIDTO concepto = null;
+                    facturaCopia();
+                    facturaArticulo();
 
-                                        DecimalFormat formatoImporte = new DecimalFormat(DecimalNumberConverter.DEF_FORMATO);
-                                        StringBuilder mensajesDescuentos = new StringBuilder();
-                                        for (FacturaConceptoBIDTO item : fcp) {
-                                            if (item.getTipConcepto() != null && item.getTipConcepto().longValue() == TipoConcepto.CARGOS.getValue()
-                                                    && (item.getOptTrafico() == null || item.getOptTrafico().intValue() == 0)) {
-                                                concepto = new FacturaConceptoBIDTO();
-                                                concepto.setCodConcepto(item.getCodConcepto());
-                                                concepto.setNumUnidades(item.getNumUnidades());
-                                                concepto.setImpConcepto(item.getImpConcepto());
-                                                concepto.setDesConcepto(item.getDesConcepto());
-                                                concepto.setTipConcepto(item.getTipConcepto());
-                                                concepto.setIndDebe(item.getIndDebe());
-                                                conceptos.add(concepto);
-                                            } else {
-                                                if (item.getTipConcepto() != null
-                                                        && item.getTipConcepto().longValue() == TipoConcepto.DESCUENTO.getValue()
-                                                        && (item.getOptTrafico() == null || item.getOptTrafico().intValue() == 0)) {
-                                                    mensajesDescuentos.append(StringUtils.trim(item.getDesConcepto())).append(": ")
-                                                            .append(formatoImporte.format(item.getImpFacturable())).append("\n");
-                                                }
-                                            }
-                                        }
-
-                                        if (mensajesDescuentos.length() > 0) {
-                                            FacesContext.getCurrentInstance().addMessage("avisosDuplicarFactura",
-                                                    new FacesMessage(FacesMessage.SEVERITY_WARN,
-                                                            UtilsMessagesEnum.instance.getMessage(
-                                                                    FinalKeyPropertiesEnum.MESSAGE_FACTURA_INMEDIATA_COPIA_CONCEPTO_DESCUENTO),
-                                                            mensajesDescuentos.toString()));
-                                            mensajesDescuentos = null;
-                                        }
-                                    }
-                                }
-                            } else {
-                                facturaArticulo();
-                            }
-                        } catch (Exception ex) {
-                            logger.error(ex.getMessage(), ex);
-                        }
-                        filtro = null;
-                        factura = new FacturaBIDTO();
-                        modoFactura = ModoFacturaEnum.INMEDIATA.getValue();
-                        factura.setFecEmision(new Date());
-                    } else {
-                        dto = null;
-                    }
+                    alta = true;
                 } else {
                     dto = null;
                 }
-
-                procesoActivo = sshBusiness.comprobarEstadoProceso();
+            } else {
+                dto = null;
             }
 
             if (dto != null) {
+
+                cargarSeries();
+
+                procesoActivo = sshBusiness.comprobarEstadoProceso();
 
                 if (dto.getNumDiasvenc() == null) {
                     dto.setNumDiasvenc(0l);
@@ -314,35 +246,75 @@ public class FacturaInmediata extends BasicBean {
                 if (eListFormas != null && !eListFormas.isEmpty()) {
                     formasPago = UtilsEnum.instance.parser2SelectItem(eListFormas);
 
-                    if (dto.getFormapago().getId() != null) {
-                    } else {
+                    if (dto.getFormapago().getId() == null) {
                         dto.getFormapago().setId(eListFormas.get(0).getId());
                     }
                     handlePago();
                 }
-            }
 
-            if (factura != null && factura.getNumSerieBIDTO() == null) {
-                factura.setNumSerieBIDTO(new NumSerieBIDTO());
-            }
+                if (factura != null && factura.getNumSerieBIDTO() == null) {
+                    factura.setNumSerieBIDTO(new NumSerieBIDTO());
+                }
 
-            // inicializamos el buscador de conceptos
-            this.buscarConceptos.getFiltro().setTipConcepto(TipoConcepto.CARGOS.getValue());
-            this.buscarConceptos.setBloquearConceptoCobro(true);
-            this.buscarConceptos.getFiltro().setCargoAbono(true);
-        } catch (BusinessException e) {
+                // Inicializamos el buscador de conceptos
+                buscarConceptos.getFiltro().setTipConcepto(TipoConcepto.CARGOS.getValue());
+                buscarConceptos.setBloquearConceptoCobro(true);
+                buscarConceptos.getFiltro().setCargoAbono(true);
+            }
+        } catch (Exception e) {
             dto = null;
-            logger.error(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
-        } catch (RuleException e) {
-            dto = null;
-            logger.debug(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+            setInitFacesMessageManagerException(e, logger);
         }
-
     }
 
+    /**
+     * Verifica si la factura es copia de otra y en caso afirmativo cargar los conceptos.
+     */
+    private void facturaCopia() throws BusinessException, RuleException {
+        String cp = JSFUtils.instance.getParameter(AttributeEnum.CP.name().toLowerCase());
+        if (!StringUtils.isBlank(cp)) {
+
+            FacturaBIDTO fact = facturaBIBusiness.findHeader(new FacturaBIDTO(Long.parseLong(cp)));
+            if (fact.getTipDocum() != null && fact.getTipDocum().longValue() != TipoDocumentoEnum.ABONO.getId()) {
+
+                List<FacturaConceptoBIDTO> fcp = facturaConceptoBIBusiness.find(new FacturaConceptoBIDTO(fact.getId()));
+                if (fcp != null && !fcp.isEmpty()) {
+                    FacturaConceptoBIDTO concepto = null;
+
+                    DecimalFormat formatoImporte = new DecimalFormat(DecimalNumberConverter.DEF_FORMATO);
+                    StringBuilder mensajesDescuentos = new StringBuilder();
+                    for (FacturaConceptoBIDTO item : fcp) {
+                        if (item.getTipConcepto() != null && item.getTipConcepto().longValue() == TipoConcepto.CARGOS.getValue()
+                                && (item.getOptTrafico() == null || item.getOptTrafico().intValue() == 0)) {
+                            concepto = new FacturaConceptoBIDTO();
+                            concepto.setCodConcepto(item.getCodConcepto());
+                            concepto.setNumUnidades(item.getNumUnidades());
+                            concepto.setImpConcepto(item.getImpConcepto());
+                            concepto.setDesConcepto(item.getDesConcepto());
+                            concepto.setTipConcepto(item.getTipConcepto());
+                            concepto.setIndDebe(item.getIndDebe());
+                            conceptos.add(concepto);
+                        } else {
+                            if (item.getTipConcepto() != null && item.getTipConcepto().longValue() == TipoConcepto.DESCUENTO.getValue()
+                                    && (item.getOptTrafico() == null || item.getOptTrafico().intValue() == 0)) {
+                                mensajesDescuentos.append(StringUtils.trim(item.getDesConcepto())).append(": ")
+                                        .append(formatoImporte.format(item.getImpFacturable())).append("\n");
+                            }
+                        }
+                    }
+
+                    if (mensajesDescuentos.length() > 0) {
+                        setIniFacesMessageInfo(FinalKeyPropertiesEnum.MESSAGE_FACTURA_INMEDIATA_COPIA_CONCEPTO_DESCUENTO, "avisosDuplicarFactura",
+                                mensajesDescuentos.toString());
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Verifica si la factura corresponde a artículos y en caso afirmativo cargar los conceptos.
+     */
     private void facturaArticulo() {
         String paramArt = JSFUtils.instance.getParameter(AttributeEnum.ART.name().toLowerCase());
         if (!StringUtils.isBlank(paramArt)) {
@@ -372,11 +344,11 @@ public class FacturaInmediata extends BasicBean {
 
                                 if (idReferenciaSplit.length > 1)
                                     concepto.setDesConcepto(concepto.getDesConcepto() + FACTURA_ARTICULO_SEPARATION_CHARS_DES_CONCEPTO + "REF: "
-                                            + new String(idReferenciaSplit[1]));
+                                            + idReferenciaSplit[1]);
 
                                 if (idReferenciaSplit.length > 2)
                                     concepto.setDesConcepto(concepto.getDesConcepto() + FACTURA_ARTICULO_SEPARATION_CHARS_DES_CONCEPTO + "NS: "
-                                            + new String(idReferenciaSplit[2]));
+                                            + idReferenciaSplit[2]);
 
                                 conceptos.add(concepto);
                             }
@@ -441,18 +413,21 @@ public class FacturaInmediata extends BasicBean {
         return request != null && request.getId() != null && request.getId().longValue() > 0;
     }
 
-    public void arrancarProceso(ActionEvent evt) {
+    private boolean esUnAlta(FacturaBIDTO request) {
+        return request != null && request.getCodCliente() != null && request.getCodCliente() > 0;
+    }
+
+    /**
+     * @param event
+     *            El evento del sistema que ha ocurrido y que está siendo manejado.<br>
+     *            Proporciona información relacionada con el evento y el componente asociado.
+     */
+    public void arrancarProceso(ActionEvent event) {
         try {
             sshBusiness.arrancarProcesoFactuacion();
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
-                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_FACTURA_INMEDIATA_PROCESO_ARRANCADO)));
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
-        } catch (RuleException e) {
-            logger.debug(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+            setFacesMessageInfo(FinalKeyPropertiesEnum.MESSAGE_FACTURA_INMEDIATA_PROCESO_ARRANCADO);
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger);
         }
     }
 
@@ -546,14 +521,24 @@ public class FacturaInmediata extends BasicBean {
         return view;
     }
 
-    public void anadirConcepto(ActionEvent evt) {
+    /**
+     * @param event
+     *            El evento del sistema que ha ocurrido y que está siendo manejado.<br>
+     *            Proporciona información relacionada con el evento y el componente asociado.
+     */
+    public void anadirConcepto(ActionEvent event) {
         if (conceptos == null) {
-            conceptos = new ArrayList<FacturaConceptoBIDTO>();
+            conceptos = new ArrayList<>();
         }
         conceptos.add(new FacturaConceptoBIDTO());
     }
 
-    public void eliminarConcepto(ActionEvent evt) {
+    /**
+     * @param event
+     *            El evento del sistema que ha ocurrido y que está siendo manejado.<br>
+     *            Proporciona información relacionada con el evento y el componente asociado.
+     */
+    public void eliminarConcepto(ActionEvent event) {
         if (selected != null && conceptos != null && !conceptos.isEmpty()) {
             conceptos.remove(selected);
         }
@@ -613,7 +598,7 @@ public class FacturaInmediata extends BasicBean {
                     if (factura.getFecEmision() != null) {
                         GregorianCalendar gc = new GregorianCalendar();
                         gc.setTime(factura.getFecEmision());
-                        gc.add(GregorianCalendar.DAY_OF_YEAR, dto.getNumDiasvenc().intValue());
+                        gc.add(Calendar.DAY_OF_YEAR, dto.getNumDiasvenc().intValue());
                         factura.setFecVencimiento(gc.getTime());
                     } else {
                         factura.setFecVencimiento(null);
@@ -653,21 +638,14 @@ public class FacturaInmediata extends BasicBean {
                     outcome = StaticRed.BUSCAR_FACTURAS + StaticRed.JSF_STATIC_REDIRECT;
                 } else {
                     if (dto != null && dto.getCodCliente() != null) {
-                        outcome = StaticRed.FACTURAS_CLIENTE + "?faces-redirect=true&amp;" + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "="
+                        outcome = StaticRed.FACTURAS_CLIENTE + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "="
                                 + dto.getId();
                     }
                 }
             }
 
-        } catch (BusinessException e) {
-            outcome = null;
-            logger.error(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
-        } catch (RuleException e) {
-            outcome = null;
-            logger.debug(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger);
         }
 
         return outcome;
@@ -691,22 +669,15 @@ public class FacturaInmediata extends BasicBean {
                     outcome = StaticRed.BUSCAR_FACTURAS + StaticRed.JSF_STATIC_REDIRECT;
                 } else {
                     if (dto != null && dto.getCodCliente() != null) {
-                        outcome = StaticRed.FACTURAS_CLIENTE + "?faces-redirect=true&amp;" + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "="
+                        outcome = StaticRed.FACTURAS_CLIENTE + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "="
                                 + dto.getId();
                     }
                 }
 
             }
 
-        } catch (BusinessException e) {
-            outcome = null;
-            logger.error(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
-        } catch (RuleException e) {
-            outcome = null;
-            logger.debug(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger);
         }
 
         return outcome;
@@ -871,7 +842,6 @@ public class FacturaInmediata extends BasicBean {
     }
 
     public void handlePago() {
-        // facturaInmediata.dto.formapago.id
         pagoBancario = false;
         if (dto.getFormapago().getId() != null) {
             for (FormaPagoCODTO item : eListFormas) {
@@ -891,84 +861,30 @@ public class FacturaInmediata extends BasicBean {
         return StaticRed.FACTURAS_CLIENTE + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "=" + dto.getId();
     }
 
-    /**
-     * @return the clientesBIBusiness
-     */
-    public IClientesBIBusiness getClientesBIBusiness() {
-        return clientesBIBusiness;
-    }
-
-    /**
-     * @param clientesBIBusiness
-     *            the clientesBIBusiness to set
-     */
     public void setClientesBIBusiness(IClientesBIBusiness clientesBIBusiness) {
         this.clientesBIBusiness = clientesBIBusiness;
     }
 
-    /**
-     * @return the facturaBIBusiness
-     */
-    public IFacturaBIBusiness getFacturaBIBusiness() {
-        return facturaBIBusiness;
-    }
-
-    /**
-     * @param facturaBIBusiness
-     *            the facturaBIBusiness to set
-     */
     public void setFacturaBIBusiness(IFacturaBIBusiness facturaBIBusiness) {
         this.facturaBIBusiness = facturaBIBusiness;
     }
 
-    /**
-     * @return the processBusiness
-     */
-    public IProcessBusiness getProcessBusiness() {
-        return processBusiness;
-    }
-
-    /**
-     * @param processBusiness
-     *            the processBusiness to set
-     */
-    public void setProcessBusiness(IProcessBusiness processBusiness) {
-        this.processBusiness = processBusiness;
-    }
-
-    /**
-     * @return the dto
-     */
     public ClientesBIDTO getDto() {
         return dto;
     }
 
-    /**
-     * @param dto
-     *            the dto to set
-     */
     public void setDto(ClientesBIDTO dto) {
         this.dto = dto;
     }
 
-    /**
-     * @return the buscarConceptos
-     */
     public BuscarConceptos getBuscarConceptos() {
         return buscarConceptos;
     }
 
-    /**
-     * @param buscarConceptos
-     *            the buscarConceptos to set
-     */
     public void setBuscarConceptos(BuscarConceptos buscarConceptos) {
         this.buscarConceptos = buscarConceptos;
     }
 
-    /**
-     * @return the direccion
-     */
     public DireccionCCDTO getDireccion() {
         return direccion;
     }
@@ -981,137 +897,62 @@ public class FacturaInmediata extends BasicBean {
         this.direccion = direccion;
     }
 
-    /**
-     * @return the selected
-     */
     public FacturaConceptoBIDTO getSelected() {
         return selected;
     }
 
-    /**
-     * @param selected
-     *            the selected to set
-     */
     public void setSelected(FacturaConceptoBIDTO selected) {
         this.selected = selected;
     }
 
-    /**
-     * @return the formaPagoCOBusiness
-     */
-    public IFormaPagoCOBusiness getFormaPagoCOBusiness() {
-        return formaPagoCOBusiness;
-    }
-
-    /**
-     * @param formaPagoCOBusiness
-     *            the formaPagoCOBusiness to set
-     */
     public void setFormaPagoCOBusiness(IFormaPagoCOBusiness formaPagoCOBusiness) {
         this.formaPagoCOBusiness = formaPagoCOBusiness;
     }
 
-    /**
-     * @return the factura
-     */
     public FacturaBIDTO getFactura() {
         return factura;
     }
 
-    /**
-     * @param factura
-     *            the factura to set
-     */
     public void setFactura(FacturaBIDTO factura) {
         this.factura = factura;
     }
 
-    /**
-     * @return the formasPago
-     */
     public List<SelectItem> getFormasPago() {
         return formasPago;
     }
 
-    /**
-     * @param formasPago
-     *            the formasPago to set
-     */
     public void setFormasPago(List<SelectItem> formasPago) {
         this.formasPago = formasPago;
     }
 
-    /**
-     * @return the conceptos
-     */
     public List<FacturaConceptoBIDTO> getConceptos() {
         return conceptos;
     }
 
-    /**
-     * @param conceptos
-     *            the conceptos to set
-     */
     public void setConceptos(List<FacturaConceptoBIDTO> conceptos) {
         this.conceptos = conceptos;
     }
 
-    /**
-     * @return the pagoBancario
-     */
     public boolean isPagoBancario() {
         return pagoBancario;
     }
 
-    /**
-     * @param pagoBancario
-     *            the pagoBancario to set
-     */
     public void setPagoBancario(boolean pagoBancario) {
         this.pagoBancario = pagoBancario;
     }
 
-    /**
-     * @return the clienteBloqueoCCBusiness
-     */
-    public IClienteBloqueoCCBusiness getClienteBloqueoCCBusiness() {
-        return clienteBloqueoCCBusiness;
-    }
-
-    /**
-     * @param clienteBloqueoCCBusiness
-     *            the clienteBloqueoCCBusiness to set
-     */
     public void setClienteBloqueoCCBusiness(IClienteBloqueoCCBusiness clienteBloqueoCCBusiness) {
         this.clienteBloqueoCCBusiness = clienteBloqueoCCBusiness;
     }
 
-    /**
-     * @return the paramGSBusiness
-     */
-    public IParamGSBusiness getParamGSBusiness() {
-        return paramGSBusiness;
-    }
-
-    /**
-     * @param paramGSBusiness
-     *            the paramGSBusiness to set
-     */
     public void setParamGSBusiness(IParamGSBusiness paramGSBusiness) {
         this.paramGSBusiness = paramGSBusiness;
     }
 
-    /**
-     * @return the alta
-     */
     public boolean isAlta() {
         return alta;
     }
 
-    /**
-     * @param alta
-     *            the alta to set
-     */
     public void setAlta(boolean alta) {
         this.alta = alta;
     }
@@ -1124,47 +965,14 @@ public class FacturaInmediata extends BasicBean {
         this.tieneSerieInmediata = tieneSerieInmediata;
     }
 
-    /**
-     * @return the facturaConceptoBIBusiness
-     */
-    public IFacturaConceptoBIBusiness getFacturaConceptoBIBusiness() {
-        return facturaConceptoBIBusiness;
-    }
-
-    /**
-     * @param facturaConceptoBIBusiness
-     *            the facturaConceptoBIBusiness to set
-     */
     public void setFacturaConceptoBIBusiness(IFacturaConceptoBIBusiness facturaConceptoBIBusiness) {
         this.facturaConceptoBIBusiness = facturaConceptoBIBusiness;
     }
 
-    /**
-     * @return the logCCBusiness
-     */
-    public ILogCCBusiness getLogCCBusiness() {
-        return logCCBusiness;
-    }
-
-    /**
-     * @param logCCBusiness
-     *            the logCCBusiness to set
-     */
-    public void setLogCCBusiness(ILogCCBusiness logCCBusiness) {
-        this.logCCBusiness = logCCBusiness;
-    }
-
-    /**
-     * @return the procesoActivo
-     */
     public boolean isProcesoActivo() {
         return procesoActivo;
     }
 
-    /**
-     * @param procesoActivo
-     *            the procesoActivo to set
-     */
     public void setProcesoActivo(boolean procesoActivo) {
         this.procesoActivo = procesoActivo;
     }
@@ -1177,24 +985,12 @@ public class FacturaInmediata extends BasicBean {
         this.modoFactura = modoFactura;
     }
 
-    public ISSHBusiness getSshBusiness() {
-        return sshBusiness;
-    }
-
     public void setSshBusiness(ISSHBusiness sshBusiness) {
         this.sshBusiness = sshBusiness;
     }
 
-    public IIVArticulosCCBusiness getIvArticulosCCBusiness() {
-        return ivArticulosCCBusiness;
-    }
-
     public void setIvArticulosCCBusiness(IIVArticulosCCBusiness ivArticulosCCBusiness) {
         this.ivArticulosCCBusiness = ivArticulosCCBusiness;
-    }
-
-    public INumSerieBIBusiness getNumSerieBIBusiness() {
-        return numSerieBIBusiness;
     }
 
     public void setNumSerieBIBusiness(INumSerieBIBusiness numSerieBIBusiness) {

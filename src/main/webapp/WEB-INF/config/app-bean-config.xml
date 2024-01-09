@@ -455,9 +455,7 @@
         <property name="facturaConceptoBIBusiness"                 ref="facturaConceptoBIBusiness" />
         <property name="clientesBIBusiness"                     ref="clientesBIBusiness" />
         <property name="facturaBIBusiness"                         ref="facturaBIBusiness" />
-        <property name="processBusiness"                         ref="processBusiness" />
         <property name="paramGSBusiness"                         ref="paramGSBusiness"/>
-        <property name="logCCBusiness"                             ref="logCCBusiness"/>
         <property name="sshBusiness"                             ref="sshBusiness"/>
       	<property name="gosResourcesConn"                        ref="gosResourcesConn"/>
     </bean>
@@ -466,12 +464,10 @@
         <property name="clientesBIBusiness"                     ref="clientesBIBusiness" />
         <property name="facturaBIBusiness"                      ref="facturaBIBusiness" />
         <property name="buscarConceptos"                        ref="buscarConceptos"/>
-        <property name="processBusiness"                        ref="processBusiness" />
         <property name="formaPagoCOBusiness"                    ref="formaPagoCOBusiness" />
         <property name="clienteBloqueoCCBusiness"               ref="clienteBloqueoCCBusiness"/>
         <property name="paramGSBusiness"                        ref="paramGSBusiness"/>
         <property name="facturaConceptoBIBusiness"              ref="facturaConceptoBIBusiness"/>
-        <property name="logCCBusiness"                          ref="logCCBusiness"/>
         <property name="sshBusiness"                            ref="sshBusiness"/>
         <property name="ivArticulosCCBusiness"                  ref="ivArticulosCCBusiness"/>
         <property name="numSerieBIBusiness"                     ref="numSerieBIBusiness"/>

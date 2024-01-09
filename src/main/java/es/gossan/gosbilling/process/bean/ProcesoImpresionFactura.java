@@ -223,7 +223,7 @@ public class ProcesoImpresionFactura extends Thread {
             mailSender = temp;
             this.configMail = configMail;
         } catch (Exception ex) {
-            logger.error(ex.getMessage(), new BusinessException(ex.getMessage(), ex, false));
+            logger.error(ex.getMessage(), new BusinessException(ex.getMessage(), ex));
         }
     }
 

@@ -9,6 +9,9 @@
                 xmlns:gos="http://java.sun.com/jsf/composite/components/facturacion">
 	<!-- Contenido principal -->
 	<ui:define name="centro">
+		<f:metadata>
+			<f:viewAction action="#{facturaInmediata.showInitFacesMessages()}"/>
+		</f:metadata>
 		<p:growl id="growl"
 		         showDetail="true"
 		         life="20000"

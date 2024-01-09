@@ -83,7 +83,7 @@ public class EnvioFacturasMailBusiness implements Serializable, IEnvioFacturasMa
                             message.setFrom(mailConfig.get(Constantes.Mail.Config.FROM));
                         }
                     } else {
-                        throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "- no FROM -", false);
+                        throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "- no FROM -");
                     }
 
                     if (mailConfig.containsKey(Constantes.Mail.Config.REPLY)) {
@@ -144,7 +144,7 @@ public class EnvioFacturasMailBusiness implements Serializable, IEnvioFacturasMa
                     throw me;
                 }
             }
-        } catch (Throwable ex) {
+        } catch (Exception ex) {
             throw new MailBusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
         }
     }

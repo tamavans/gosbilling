@@ -8,6 +8,9 @@
                 xmlns:gos="http://java.sun.com/jsf/composite/components/clientes">
 	<!-- Contenido principal -->
 	<ui:define name="centro">
+		<f:metadata>
+			<f:viewAction action="#{facturaAbonoBean.showInitFacesMessages()}"/>
+		</f:metadata>
 		<p:growl id="growl"
 		         showDetail="true"
 		         life="20000"

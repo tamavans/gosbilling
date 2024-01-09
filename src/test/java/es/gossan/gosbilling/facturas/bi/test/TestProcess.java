@@ -17,7 +17,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 
-import es.gossan.core.utils.GosSystemEnum;
 import es.gossan.gosbilling.process.business.IProcessBusiness;
 import es.gossan.gosbilling.process.business.ProcessBusiness;
 import es.gossan.gosbilling.process.dto.ProcessDTO;
@@ -38,8 +37,8 @@ public class TestProcess {
             public void run() {
                 try {
 
-                    ServerSocket skServidor = new ServerSocket(Integer.parseInt(GosSystemEnum.instance.value(GosSystemEnum.PROCESS_PORT)));
-                    logger.info("Escucho el puerto " + Integer.parseInt(GosSystemEnum.instance.value(GosSystemEnum.PROCESS_PORT)));
+                    ServerSocket skServidor = new ServerSocket(9999);
+                    logger.info("Escucho el puerto " + 9999);
 
                     for (;;) {
                         Socket skCliente = skServidor.accept();
@@ -91,10 +90,6 @@ public class TestProcess {
         try {
             ProcessDTO pdto = new ProcessDTO();
 
-            pdto.setUser(GosSystemEnum.instance.value(GosSystemEnum.PROCESS_USER));
-            pdto.setPasswd(GosSystemEnum.instance.value(GosSystemEnum.PROCESS_PASSWD));
-            pdto.setPort(Integer.parseInt(GosSystemEnum.instance.value(GosSystemEnum.PROCESS_PORT)));
-            pdto.setServer(GosSystemEnum.instance.value(GosSystemEnum.PROCESS_SERVER));
             pdto.setDatos(Arrays.asList("sCodCliente", "sCodCliente_P", "sCodPeriodo", "sCodCiclo", "sFechaDesde", "sFechaHasta", "sIndAlta",
                     "sIndActuacion", "sIndFormaPago", "sNumFormaPago", "sIndFiscal", "sNombre", "sApellido", "sLastApellido", "sCalle", "sCP",
                     "sCodProvincia", "sCodLocalidad", "sCodPais", "sCatImp", "sIndImpresion", "sIndFacturable", "sDiasVenc", "sCDescuento",

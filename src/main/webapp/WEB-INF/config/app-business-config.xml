@@ -748,12 +748,14 @@
              scope="prototype" init-method="init"> 
         <property name="dao" ref="conceptosCODAO" />
     </bean>
-        
-    <bean id="processBusiness" 
-        class="es.gossan.gosbilling.process.business.ProcessBusiness"
-        scope="prototype"> 
-    </bean>
-    
+	
+	<bean id="processBusiness" 
+	      class="es.gossan.gosbilling.process.business.ProcessBusiness"
+	      scope="prototype"
+	      init-method="init">
+		<property name="paramGSBusiness" ref="paramGSBusiness" /> 
+	</bean>
+	
     <bean id="gosLuceneBusiness" class="es.gossan.gosbilling.lucene.business.GosLuceneBusiness"
         scope="singleton"> 
     </bean>

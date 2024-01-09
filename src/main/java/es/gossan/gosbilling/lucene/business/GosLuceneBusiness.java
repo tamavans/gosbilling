@@ -458,7 +458,7 @@ public class GosLuceneBusiness implements IGosLuceneBusiness, Serializable {
                     throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
                 } catch (ParseException e) {
                     logger.error(e.getMessage(), e);
-                    throw new BusinessException(BusinessErrorCode.ILLEGAL_EXPRESSION.getCode(), e, false);
+                    throw new BusinessException(BusinessErrorCode.ILLEGAL_EXPRESSION.getCode(), e);
                 }
             } else {
                 throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.SEARCH_EMPTY_QUERY_STRING));

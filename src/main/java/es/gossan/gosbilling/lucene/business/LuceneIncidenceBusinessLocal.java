@@ -295,7 +295,7 @@ public class LuceneIncidenceBusinessLocal implements ILuceneIncidenceBusiness {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
         } catch (ParseException e) {
             logger.error(e.getMessage(), e);
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_EXPRESSION.getCode(), e, false);
+            throw new BusinessException(BusinessErrorCode.ILLEGAL_EXPRESSION.getCode(), e);
         }
 
         return listIncidenciasPasos;

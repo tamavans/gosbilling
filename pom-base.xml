@@ -798,17 +798,9 @@
 		
 		<!--
 		===========================================================================================
-		PROCESO DE FACTURACION
+		SERVICIOS EXTERNOS
 		===========================================================================================
 		-->
-		
-		<!-- no lo usamos, pero no puede ser nulos -->
-		<goss.app.context.process.system.user>usuario</goss.app.context.process.system.user>
-		<goss.app.context.process.system.passwd>passwd</goss.app.context.process.system.passwd>
-		<goss.app.context.process.system.port>9095</goss.app.context.process.system.port>
-		<goss.app.context.process.system.server>127.0.0.1</goss.app.context.process.system.server>
-		
-		<!-- Configuración Servlet -->
 		<goss.app.servicios.externos>https://localhost:8083/serviciosExternos</goss.app.servicios.externos>
 		
 		<!--
@@ -896,8 +888,6 @@
 		<!-- Configuración callejero -->
 		<goss.app.context.direcciones.callejero.modo>basico</goss.app.context.direcciones.callejero.modo>
 		<goss.app.editar.abonado.hitorico>false</goss.app.editar.abonado.hitorico>
-		
-		<goss.app.context.client.https.port>443</goss.app.context.client.https.port>
 		
 		<!-- Imagen del cliente -->
 		<goss.app.context.cliente.img.ico>img/gossan.png</goss.app.context.cliente.img.ico>
