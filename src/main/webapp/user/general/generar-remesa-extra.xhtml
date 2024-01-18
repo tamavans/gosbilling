@@ -186,8 +186,7 @@
 							                 update=":generarCSBExtraDialog"
 							                 widgetVar="lanzarCSBExtra"
 							                 id="btnRemesarExtra"
-							                 onclick="PF('lanzarCSBExtra').disable()"
-							                 oncomplete="PF('lanzarCSBExtra').enable()"/>
+							                 onclick="PF('lanzarCSBExtra').disable()"/>
 							<p:commandButton value="${msg['es.gossan.menu.general.process']}"
 							                 action="/user/general/procesos-sistema?faces-redirect=true"
 							                 rendered="#{sec:areAnyGranted('PROCESOS_SISTEMA')}"/>
