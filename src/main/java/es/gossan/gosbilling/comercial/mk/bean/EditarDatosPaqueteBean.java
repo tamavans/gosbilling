@@ -5,7 +5,6 @@ import java.util.List;
 
 import javax.faces.application.FacesMessage;
 import javax.faces.context.FacesContext;
-import javax.faces.event.ComponentSystemEvent;
 import javax.faces.model.SelectItem;
 
 import org.apache.commons.lang3.StringUtils;
@@ -18,7 +17,6 @@ import es.gossan.core.jsf.utils.StaticRed;
 import es.gossan.core.security.db.bean.GossanUserDetailsManager;
 import es.gossan.core.user.bean.DomainDTO;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
-import es.gossan.core.utils.GosSystemEnum;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.comercial.mk.business.IPaqueteGRPImpresionMKBusiness;
@@ -57,7 +55,6 @@ public class EditarDatosPaqueteBean extends BasicBean {
     private PaquetesMKDTO paquete;
     private List<SelectItem> productos;
     private List<SelectItem> impresiones;
-    private String fieldNameGRPImpresion = null;
     private List<SelectItem> dominios = null;
     private boolean tasaAutodeclaracionVisible;
 
@@ -86,7 +83,6 @@ public class EditarDatosPaqueteBean extends BasicBean {
             if (param != null && !StringUtils.isBlank(param.getValor())) {
                 impresiones = UtilsEnum.instance.parser2SelectItem(grpImpresionBusiness.findAll(null));
                 obtenerDatosGRPImpresion();
-                fieldNameGRPImpresion = UtilsMessagesEnum.instance.getMessage(GosSystemEnum.instance.value(GosSystemEnum.FIELD_CLIENT_CLASIFICACION));
             }
 
             tasaAutodeclaracionVisible = paramGSBusiness
@@ -109,7 +105,7 @@ public class EditarDatosPaqueteBean extends BasicBean {
         if (paquete != null && paquete.getId() != null) {
             List<PaqueteGRPImpresionMKDTO> list = paqueteGRPImpresionMKBusiness.find(new PaqueteGRPImpresionMKDTO().setCodPaquete(paquete.getId()));
             if (list != null) {
-                List<Long> idgrpimp = new ArrayList<Long>();
+                List<Long> idgrpimp = new ArrayList<>();
                 for (PaqueteGRPImpresionMKDTO i : list) {
                     idgrpimp.add(i.getCodGRPImpresion());
                 }
@@ -121,9 +117,6 @@ public class EditarDatosPaqueteBean extends BasicBean {
                 }
             }
         }
-    }
-
-    public void onload(ComponentSystemEvent event) {
     }
 
     private int accionFinalizar() {
@@ -163,152 +156,74 @@ public class EditarDatosPaqueteBean extends BasicBean {
         return valido;
     }
 
-    /**
-     * @return the ofertaComercialWorkFlow
-     */
     public OfertaComercialWorkFlow getOfertaComercialWorkFlow() {
         return ofertaComercialWorkFlow;
     }
 
-    /**
-     * @param ofertaComercialWorkFlow
-     *            the ofertaComercialWorkFlow to set
-     */
     public void setOfertaComercialWorkFlow(OfertaComercialWorkFlow ofertaComercialWorkFlow) {
         this.ofertaComercialWorkFlow = ofertaComercialWorkFlow;
     }
 
-    /**
-     * @return the paquete
-     */
     public PaquetesMKDTO getPaquete() {
         return paquete;
     }
 
-    /**
-     * @param paquete
-     *            the paquete to set
-     */
     public void setPaquete(PaquetesMKDTO paquete) {
         this.paquete = paquete;
     }
 
-    /**
-     * @return the paquetesMKBusiness
-     */
     public IPaquetesMKBusiness getPaquetesMKBusiness() {
         return paquetesMKBusiness;
     }
 
-    /**
-     * @param paquetesMKBusiness
-     *            the paquetesMKBusiness to set
-     */
     public void setPaquetesMKBusiness(IPaquetesMKBusiness paquetesMKBusiness) {
         this.paquetesMKBusiness = paquetesMKBusiness;
     }
 
-    /**
-     * @return the productoGEBusiness
-     */
     public final IProductoGEBusiness getProductoGEBusiness() {
         return productoGEBusiness;
     }
 
-    /**
-     * @param productoGEBusiness
-     *            the productoGEBusiness to set
-     */
     public final void setProductoGEBusiness(IProductoGEBusiness productoGEBusiness) {
         this.productoGEBusiness = productoGEBusiness;
     }
 
-    /**
-     * @param productos
-     *            the productos to set
-     */
     public final void setProductos(List<SelectItem> productos) {
         this.productos = productos;
     }
 
-    /**
-     * @return the productos
-     */
     public final List<SelectItem> getProductos() {
         return productos;
     }
 
-    /**
-     * @return the grpImpresionBusiness
-     */
     public final IGRPImpresionBusiness getGrpImpresionBusiness() {
         return grpImpresionBusiness;
     }
 
-    /**
-     * @param grpImpresionBusiness
-     *            the grpImpresionBusiness to set
-     */
     public final void setGrpImpresionBusiness(IGRPImpresionBusiness grpImpresionBusiness) {
         this.grpImpresionBusiness = grpImpresionBusiness;
     }
 
-    /**
-     * @return the paramGSBusiness
-     */
     public final IParamGSBusiness getParamGSBusiness() {
         return paramGSBusiness;
     }
 
-    /**
-     * @param paramGSBusiness
-     *            the paramGSBusiness to set
-     */
     public final void setParamGSBusiness(IParamGSBusiness paramGSBusiness) {
         this.paramGSBusiness = paramGSBusiness;
     }
 
-    /**
-     * @return the impresiones
-     */
     public final List<SelectItem> getImpresiones() {
         return impresiones;
     }
 
-    /**
-     * @param impresiones
-     *            the impresiones to set
-     */
     public final void setImpresiones(List<SelectItem> impresiones) {
         this.impresiones = impresiones;
     }
 
-    /**
-     * @return the fieldNameGRPImpresion
-     */
-    public final String getFieldNameGRPImpresion() {
-        return fieldNameGRPImpresion;
-    }
-
-    /**
-     * @param fieldNameGRPImpresion
-     *            the fieldNameGRPImpresion to set
-     */
-    public final void setFieldNameGRPImpresion(String fieldNameGRPImpresion) {
-        this.fieldNameGRPImpresion = fieldNameGRPImpresion;
-    }
-
-    /**
-     * @return the paqueteGRPImpresionMKBusiness
-     */
     public final IPaqueteGRPImpresionMKBusiness getPaqueteGRPImpresionMKBusiness() {
         return paqueteGRPImpresionMKBusiness;
     }
 
-    /**
-     * @param paqueteGRPImpresionMKBusiness
-     *            the paqueteGRPImpresionMKBusiness to set
-     */
     public final void setPaqueteGRPImpresionMKBusiness(IPaqueteGRPImpresionMKBusiness paqueteGRPImpresionMKBusiness) {
         this.paqueteGRPImpresionMKBusiness = paqueteGRPImpresionMKBusiness;
     }

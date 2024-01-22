@@ -27,8 +27,8 @@ public enum GosSystemEnum {
     public static final String CLIENTE_ID = "goss.app.context.cliente.id";
     public static final String VERSION_ID = "gos.svn.revision";
     public static final String LANGUAGE_DEF = "goss.app.context.language";
-    public static final String FIELD_CLIENT_CLASIFICACION = "goss.app.context.field.customer.clasificacion";
-    public static final String FIELD_CLIENT_NDVENC = "goss.app.context.field.customer.diasvenc";
+    public static final String FIELD_CUSTOMER_GRP_IMPRESION = "goss.app.context.field.customer.grp.impresion";
+    public static final String FIELD_CUSTOMER_NUM_DIAS_VENC = "goss.app.context.field.customer.num.dias.venc";
 
     public static final String LUCENE_URL_INDEX = "goss.app.lucene.index.url";
 

@@ -52,7 +52,7 @@
 			<composite:attribute name="styleObservacionesCliente"
 			                     required="false"
 			                     default="justificar-texto"/>
-			<composite:attribute name="fieldNameCalsificacion"
+			<composite:attribute name="mostrarCampoGrpImpresion"
 			                     required="false"/>
 			<composite:attribute name="imgCliente"
 			                     required="false"
@@ -353,9 +353,9 @@
 								</f:subview>
 							</p:column>
 						</p:row>
-						<p:row rendered="#{not empty cc.attrs.fieldNameCalsificacion and not empty cc.attrs.bean.grpImpresion.name}">
+						<p:row rendered="#{cc.attrs.mostrarCampoGrpImpresion and not empty cc.attrs.bean.grpImpresion.name}">
 							<p:column colspan="2">
-								<h:outputText value="#{cc.attrs.fieldNameCalsificacion}: "/>
+								<h:outputText value="${msg[GRP_IMPRESION_TAG]}: "/>
 								<h:outputText value="#{cc.attrs.bean.grpImpresion.name}"
 								              styleClass="rojo-true"/>
 								<!-- lo pide francisco only lo de rojo -->

@@ -23,7 +23,6 @@ import org.apache.log4j.Logger;
 
 import es.gossan.core.jsf.utils.AttributeEnum;
 import es.gossan.core.utils.GosSystemEnum;
-import es.gossan.core.utils.UtilsMessagesEnum;
 
 public class WebApplicationListener implements ServletContextListener {
 
@@ -78,8 +77,11 @@ public class WebApplicationListener implements ServletContextListener {
         ConvertUtils.register(new StringConverter(null), java.lang.String.class);
         ConvertUtils.register(new BooleanConverter(null), java.lang.Boolean.class);
 
-        servletContext.getServletContext().setAttribute(AttributeEnum.GRUPO_IMPRESION_TAG.name(),
-                UtilsMessagesEnum.instance.getMessage(GosSystemEnum.instance.value(GosSystemEnum.FIELD_CLIENT_CLASIFICACION)));
+        // Almacenamos en el contexto de la aplicación la etiqueta del lenguage para los campos personalizados.
+        servletContext.getServletContext().setAttribute(AttributeEnum.GRP_IMPRESION_TAG.name(),
+                GosSystemEnum.instance.value(GosSystemEnum.FIELD_CUSTOMER_GRP_IMPRESION));
+        servletContext.getServletContext().setAttribute(AttributeEnum.NUM_DIAS_VENC_TAG.name(),
+                GosSystemEnum.instance.value(GosSystemEnum.FIELD_CUSTOMER_NUM_DIAS_VENC));
     }
 
 }

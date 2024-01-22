@@ -568,7 +568,7 @@
 							<p:row>
 								<p:column>
 									<p:outputLabel for="vencimiento"
-									               value="#{editarClienteBean.fieldNameNDVencimiento}"/>
+									               value="${msg[NUM_DIAS_VENC_TAG]}"/>
 								</p:column>
 								<p:column colspan="2">
 									<p:inputText id="vencimiento"
@@ -616,7 +616,7 @@
 							<p:row rendered="#{editarClienteBean.imprGrpTipoVisible}">
 								<p:column>
 									<p:outputLabel for="imprGrpTipo"
-									               value="#{editarClienteBean.fieldNameCalsificacion}"
+									               value="${msg[GRP_IMPRESION_TAG]}"
 									               styleClass="campo-obligatorio"/>
 								</p:column>
 								<p:column colspan="2">

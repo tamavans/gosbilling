@@ -38,12 +38,12 @@
 			                 tabindex="3">
 				<f:selectItems value="#{editarDatosPaqueteBean.productos}"/>
 			</p:selectOneMenu>
-			<h:outputLabel value="#{editarDatosPaqueteBean.fieldNameGRPImpresion}"
-			               rendered="#{not empty editarDatosPaqueteBean.fieldNameGRPImpresion}"/>
+			<h:outputLabel value="${msg[GRP_IMPRESION_TAG]}"
+			               rendered="#{not empty editarDatosPaqueteBean.impresiones}"/>
 			<p:selectManyMenu value="#{editarDatosPaqueteBean.paquete.impresiones}"
 			                  styleClass="width-combo-force"
 			                  scrollHeight="100"
-			                  rendered="#{not empty editarDatosPaqueteBean.fieldNameGRPImpresion}"
+			                  rendered="#{not empty editarDatosPaqueteBean.impresiones}"
 			                  tabindex="4">
 				<f:selectItems value="#{editarDatosPaqueteBean.impresiones}"/>
 			</p:selectManyMenu>

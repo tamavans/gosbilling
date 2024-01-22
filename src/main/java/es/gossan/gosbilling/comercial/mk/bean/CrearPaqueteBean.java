@@ -19,7 +19,6 @@ import es.gossan.core.jsf.utils.StaticRed;
 import es.gossan.core.security.db.bean.GossanUserDetailsManager;
 import es.gossan.core.user.bean.DomainDTO;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
-import es.gossan.core.utils.GosSystemEnum;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.comercial.mk.dto.PaquetesMKDTO;
@@ -56,7 +55,6 @@ public class CrearPaqueteBean extends BasicBean {
     private List<SelectItem> productos;
     private List<SelectItem> impresiones;
     private List<SelectItem> dominios;
-    private String fieldNameGRPImpresion = null;
     private boolean tasaAutodeclaracionVisible;
 
     @Override
@@ -76,13 +74,12 @@ public class CrearPaqueteBean extends BasicBean {
             ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PAQUETE_GRP_IMPRESION_ACTIVO);
             if (param != null && !StringUtils.isBlank(param.getValor())) {
                 impresiones = UtilsEnum.instance.parser2SelectItem(grpImpresionBusiness.findAll(null));
-                fieldNameGRPImpresion = UtilsMessagesEnum.instance.getMessage(GosSystemEnum.instance.value(GosSystemEnum.FIELD_CLIENT_CLASIFICACION));
             }
 
             tasaAutodeclaracionVisible = paramGSBusiness
                     .obtenerParametro(FinalParamGSEnum.CREAR_MODIFICAR_PAQUETE_TASA_AUTODECLARACION_VISIBLE) != null;
 
-            dominios = new ArrayList<SelectItem>();
+            dominios = new ArrayList<>();
             List<DomainDTO> daux = userDetails.obtenerDominios();
             if (daux != null && !daux.isEmpty()) {
                 for (DomainDTO d : daux) {
@@ -100,6 +97,11 @@ public class CrearPaqueteBean extends BasicBean {
 
     }
 
+    /**
+     * @param event
+     *            El evento del sistema que ha ocurrido y que está siendo manejado.<br>
+     *            Proporciona información relacionada con el evento y el componente asociado.
+     */
     public void onload(ComponentSystemEvent event) {
         if (!init) {
             ofertaComercialWorkFlow.setPaquete(new PaquetesMKDTO());
@@ -119,116 +121,47 @@ public class CrearPaqueteBean extends BasicBean {
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                         UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_CREAR_CUOTA_P02A_VAL_FDESDE)));
             } else {
-                outcome = 0; // StaticRed.CREAR_CUOTA_PASO_3 + StaticRed.JSF_STATIC_REDIRECT;
+                outcome = 0;
             }
         }
-        // validar
+
         return outcome;
     }
 
-    /**
-     * @return the ofertaComercialWorkFlow
-     */
     public OfertaComercialWorkFlow getOfertaComercialWorkFlow() {
         return ofertaComercialWorkFlow;
     }
 
-    /**
-     * @param ofertaComercialWorkFlow
-     *            the ofertaComercialWorkFlow to set
-     */
     public void setOfertaComercialWorkFlow(OfertaComercialWorkFlow ofertaComercialWorkFlow) {
         this.ofertaComercialWorkFlow = ofertaComercialWorkFlow;
     }
 
-    /**
-     * @return the productoGEBusiness
-     */
-    public IProductoGEBusiness getProductoGEBusiness() {
-        return productoGEBusiness;
-    }
-
-    /**
-     * @param productoGEBusiness
-     *            the productoGEBusiness to set
-     */
     public void setProductoGEBusiness(IProductoGEBusiness productoGEBusiness) {
         this.productoGEBusiness = productoGEBusiness;
     }
 
-    /**
-     * @return the productos
-     */
     public List<SelectItem> getProductos() {
         return productos;
     }
 
-    /**
-     * @param productos
-     *            the productos to set
-     */
     public void setProductos(List<SelectItem> productos) {
         this.productos = productos;
     }
 
-    /**
-     * @return the grpImpresionBusiness
-     */
-    public final IGRPImpresionBusiness getGrpImpresionBusiness() {
-        return grpImpresionBusiness;
-    }
-
-    /**
-     * @param grpImpresionBusiness
-     *            the grpImpresionBusiness to set
-     */
     public final void setGrpImpresionBusiness(IGRPImpresionBusiness grpImpresionBusiness) {
         this.grpImpresionBusiness = grpImpresionBusiness;
     }
 
-    /**
-     * @return the paramGSBusiness
-     */
-    public final IParamGSBusiness getParamGSBusiness() {
-        return paramGSBusiness;
-    }
-
-    /**
-     * @param paramGSBusiness
-     *            the paramGSBusiness to set
-     */
     public final void setParamGSBusiness(IParamGSBusiness paramGSBusiness) {
         this.paramGSBusiness = paramGSBusiness;
     }
 
-    /**
-     * @return the impresiones
-     */
     public final List<SelectItem> getImpresiones() {
         return impresiones;
     }
 
-    /**
-     * @param impresiones
-     *            the impresiones to set
-     */
     public final void setImpresiones(List<SelectItem> impresiones) {
         this.impresiones = impresiones;
-    }
-
-    /**
-     * @return the fieldNameGRPImpresion
-     */
-    public final String getFieldNameGRPImpresion() {
-        return fieldNameGRPImpresion;
-    }
-
-    /**
-     * @param fieldNameGRPImpresion
-     *            the fieldNameGRPImpresion to set
-     */
-    public final void setFieldNameGRPImpresion(String fieldNameGRPImpresion) {
-        this.fieldNameGRPImpresion = fieldNameGRPImpresion;
     }
 
     public GossanUserDetailsManager getUserDetails() {

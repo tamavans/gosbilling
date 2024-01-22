@@ -171,7 +171,7 @@
                             
                             <p:row>
                                 <p:column>
-                                    <h:outputText value="#{jerarquiaClienteBean.fieldNameNDVencimiento}" />
+                                    <h:outputText value="${msg[NUM_DIAS_VENC_TAG]}" />
                                 </p:column>
                                 <p:column colspan="2">
                                     <h:outputText value="#{jerarquiaClienteBean.dto.numDiasvenc}" />
@@ -189,7 +189,7 @@
                             
                             <p:row>
                                 <p:column>
-                                    <h:outputText value="#{jerarquiaClienteBean.fieldNameCalsificacion}" />
+                                    <h:outputText value="${msg[GRP_IMPRESION_TAG]}" />
                                 </p:column>
                                 <p:column colspan="2">
                                     <h:outputText value="#{jerarquiaClienteBean.dto.grpImpresion.name}" />

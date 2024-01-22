@@ -175,7 +175,7 @@
 								               itemValue="#{item.id}"/>
 							</p:selectOneMenu>
 							<p:outputLabel for="grpimp"
-							               value="#{searchClienteBean.grpFieldImpresion}"/>
+							               value="${msg[GRP_IMPRESION_TAG]}"/>
 							<p:selectOneMenu id="grpimp"
 							                 value="#{searchClienteBean.filter.grpImpresion.id}"
 							                 effect="fade"
@@ -288,10 +288,10 @@
 								            navigator="true"/>
 							</h:panelGrid>
 							<p:outputLabel for="vencimiento_plot"
-							               value="#{searchClienteBean.fieldNameNDVencimiento}"/>
+							               value="${msg[NUM_DIAS_VENC_TAG]}"/>
 							<p:inputText id="vencimiento_plot"
 							             value="#{searchClienteBean.filter.numDiasvenc}"
-							             label="#{searchClienteBean.fieldNameNDVencimiento}"
+							             label="${msg[NUM_DIAS_VENC_TAG]}"
 							             maxlength="10"/>
 							<p:outputLabel for="campo_esfacturable"
 							               value="${msg['es.gossan.gosbilling.search.clientes.facturable']}"/>

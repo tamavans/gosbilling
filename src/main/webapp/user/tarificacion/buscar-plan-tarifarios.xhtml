@@ -49,7 +49,7 @@
                             <h:outputText value="${msg['es.gossan.gosbilling.buscar.plan.tarifarios.field.fec.desde']}" />
                             <h:panelGrid columns="4" columnClasses="ancho-50, ancho-200, ancho-50, " styleClass="no-border">
                                 <h:outputText value="${msg['es.gossan.gosbilling.buscar.plan.tarifarios.field.fecha.entre']}" />
-                                <p:calendar locale="#{localeManager.language}" value="#{searchClienteBean.filter.fecDesde}" showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100" navigator="true"/>
+                                <p:calendar locale="#{localeManager.language}" value="#{buscarPlanTarifario.filtro.fecDesde}" showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100" navigator="true"/>
                                 
                                 <h:outputText value="${msg['es.gossan.gosbilling.buscar.plan.tarifarios.field.fecha.y']}" />
                                 <p:calendar locale="#{localeManager.language}" value="#{buscarPlanTarifario.filtro.fecDesdeHasta}"   showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100" navigator="true"/>
@@ -58,7 +58,7 @@
                             <h:outputText value="${msg['es.gossan.gosbilling.buscar.plan.tarifarios.field.fec.hasta']}" />
                             <h:panelGrid columns="4" columnClasses="ancho-50, ancho-200, ancho-50, " styleClass="no-border">
                                 <h:outputText value="${msg['es.gossan.gosbilling.buscar.plan.tarifarios.field.fecha.entre']}" />
-                                <p:calendar locale="#{localeManager.language}" value="#{searchClienteBean.filter.fecHasta}" showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100" navigator="true"/>
+                                <p:calendar locale="#{localeManager.language}" value="#{buscarPlanTarifario.filtro.fecHasta}" showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100" navigator="true"/>
                                 
                                 <h:outputText value="${msg['es.gossan.gosbilling.buscar.plan.tarifarios.field.fecha.y']}" />
                                 <p:calendar locale="#{localeManager.language}" value="#{buscarPlanTarifario.filtro.fecHastaHasta}"   showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100" navigator="true"/>

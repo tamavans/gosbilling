@@ -882,8 +882,8 @@
 		-->
 		
 		<!-- Campos dinámicos -->
-		<goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-		<goss.app.context.field.customer.diasvenc>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.dias.vencimiento</goss.app.context.field.customer.diasvenc>
+		<goss.app.context.field.customer.grp.impresion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.grp.impresion</goss.app.context.field.customer.grp.impresion>
+		<goss.app.context.field.customer.num.dias.venc>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.num.dias.venc</goss.app.context.field.customer.num.dias.venc>
 		
 		<!-- Configuración callejero -->
 		<goss.app.context.direcciones.callejero.modo>basico</goss.app.context.direcciones.callejero.modo>

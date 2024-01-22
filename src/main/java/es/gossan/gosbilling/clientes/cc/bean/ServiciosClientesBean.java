@@ -278,7 +278,7 @@ public class ServiciosClientesBean extends BasicBean {
     private ClearPassBean clearPassBean;
     private String urlXemaAlta = "";
     private String urlXemaBaja = "";
-    private String fieldNameCalsificacion = null;
+    private boolean mostrarCampoGrpImpresion = false;
     private boolean showObs = false;
 
     private MenuModel menucliente;
@@ -486,11 +486,10 @@ public class ServiciosClientesBean extends BasicBean {
                     setTimeOut(param);
                 }
 
-                param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.MOSTAR_CAMPO_CLASIFICACION_CLIENTES);
-                if (param != null && !StringUtils.isBlank(param.getValor()) && "1".equalsIgnoreCase(StringUtils.trim(param.getValor()))) {
-                    fieldNameCalsificacion = UtilsMessagesEnum.instance
-                            .getMessage(GosSystemEnum.instance.value(GosSystemEnum.FIELD_CLIENT_CLASIFICACION));
-                }
+                param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.MOSTAR_CAMPO_GRP_IMPRESION_EN_SERVICIOS_DEL_CLIENTE);
+                mostrarCampoGrpImpresion = param != null && !StringUtils.isBlank(param.getValor())
+                        && "1".equalsIgnoreCase(StringUtils.trim(param.getValor()));
+
                 param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.SERVICIOS_CLIENTES_ABRIR_SECCIONES);
                 showAll = param != null && "1".equals(StringUtils.trim(param.getValor()));
                 showActives = param != null && "2".equals(StringUtils.trim(param.getValor()));
@@ -4657,12 +4656,12 @@ public class ServiciosClientesBean extends BasicBean {
         this.clientesHijos = clientesHijos;
     }
 
-    public final String getFieldNameCalsificacion() {
-        return fieldNameCalsificacion;
+    public final boolean getMostrarCampoGrpImpresion() {
+        return mostrarCampoGrpImpresion;
     }
 
-    public final void setFieldNameCalsificacion(String fieldNameCalsificacion) {
-        this.fieldNameCalsificacion = fieldNameCalsificacion;
+    public final void setMostrarCampoGrpImpresion(boolean mostrarCampoGrpImpresion) {
+        this.mostrarCampoGrpImpresion = mostrarCampoGrpImpresion;
     }
 
     public final List<AbonadosSClientesDTO> getServicios() {

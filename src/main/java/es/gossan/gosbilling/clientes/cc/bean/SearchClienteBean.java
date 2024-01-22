@@ -3,7 +3,6 @@ package es.gossan.gosbilling.clientes.cc.bean;
 import java.lang.reflect.Field;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 
@@ -68,6 +67,30 @@ import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 
 public class SearchClienteBean extends BasicBean {
 
+    private static final String FIELD_SERIAL_VERSION_UID = "serialVersionUID";
+    private static final String FIELD_LOCALIDAD = "localidad";
+    private static final String FIELD_MAIL = "mail";
+    private static final String FIELD_PASSWD = "passwd";
+    private static final String FIELD_USUARIO = "usuario";
+    private static final String FIELD_OBS_FACTURA = "obsFactura";
+    private static final String FIELD_OBSERVACIONES = "observaciones";
+    private static final String FIELD_FAX = "fax";
+    private static final String FIELD_GRUPO = "grupo";
+    private static final String FIELD_TELEFONO2 = "telefono2";
+    private static final String FIELD_TELEFONO1 = "telefono1";
+    private static final String FIELD_CAT_CLIENTE = "catCliente";
+    private static final String FIELD_DNI = "dni";
+    private static final String FIELD_FORMA_PAGO = "formaPago";
+    private static final String FIELD_DIAS_VENCIMIENTO = "diasVencimiento";
+    private static final String FIELD_TIPO_IMPRESION = "tipoImpresion";
+    private static final String FIELD_FACTURABLE = "facturable";
+    private static final String FIELD_FEC_BAJA = "fecBaja";
+    private static final String FIELD_FEC_ALTA = "fecAlta";
+    private static final String FIELD_DIRECCION = "direccion";
+    private static final String FIELD_SEGUNDO_APELLIDO = "segundoApellido";
+    private static final String FIELD_PRIMER_APELLIDO = "primerApellido";
+    private static final String FIELD_NAME = "name";
+
     private static final String COMODINLIKE = "%";
 
     private static final long MAX_RESULT = 300l;
@@ -95,7 +118,7 @@ public class SearchClienteBean extends BasicBean {
     private ITipoImpresionGEBusiness tipoImpresionGEBusiness;
 
     // Exportación a excel
-    private IExcelFacade excelFacade;
+    private transient IExcelFacade excelFacade;
 
     // entidades
     private IClienteCCBusiness clienteCCBusiness;
@@ -122,13 +145,11 @@ public class SearchClienteBean extends BasicBean {
 
     private int ffechas = 0; // 1 fecha alta, 2 fecha baja, 0 = No filtrar, 3 solo en alta, 4 solo en baja
 
-    private String fieldNameNDVencimiento = "";
     // Localidad seleccionada en el filtro.
     private BasicDTO localidad;
 
-    private StreamedContent file;
+    private transient StreamedContent file;
 
-    private String grpFieldImpresion;
     private boolean mostrarEnvioMail;
     private String subjectMail;
     private String bodyMail;
@@ -146,7 +167,7 @@ public class SearchClienteBean extends BasicBean {
 
     private String comodin = COMODINLIKE;
 
-    private List<AdjuntoDTO> adjuntos;
+    private transient List<AdjuntoDTO> adjuntos;
 
     private boolean mostrarFormulario;
 
@@ -175,7 +196,6 @@ public class SearchClienteBean extends BasicBean {
             if (param != null && !StringUtils.isBlank(param.getValor())) {
                 comodin = "";
             }
-            param = null;
 
             filter = new ClienteCCDTO();
             String defdir = GosSystemEnum.instance.value(GosSystemEnum.DEF_SEARCH_DIR);
@@ -188,19 +208,11 @@ public class SearchClienteBean extends BasicBean {
             ciclos = UtilsEnum.instance.parser2SelectItem(ciclosBIBusiness.findAll(null));
             formasPago = UtilsEnum.instance.parser2SelectItem(formaPagoCOBusiness.find(new FormaPagoCODTO().setIndVisibleObject(1)));
             grpImpresion = UtilsEnum.instance.parser2SelectItem(grpImpresionBusiness.findAll(null));
-            grpFieldImpresion = UtilsMessagesEnum.instance.getMessage(GosSystemEnum.instance.value(GosSystemEnum.FIELD_CLIENT_CLASIFICACION));
             tipoImpresion = UtilsEnum.instance.parser2SelectItem(tipoImpresionGEBusiness.findAll(null));
 
             AtributosDTO filtro = new AtributosDTO();
             filtro.setTipo(2);
             atributos = UtilsEnum.instance.parser2SelectItem(atributosCCBusiness.find(filtro));
-            filtro = null;
-
-            try {
-                fieldNameNDVencimiento = UtilsMessagesEnum.instance.getMessage(GosSystemEnum.instance.value(GosSystemEnum.FIELD_CLIENT_NDVENC));
-            } catch (Exception e) {
-                logger.error(e.getMessage(), new BusinessException(e.getMessage(), e));
-            }
 
             ProvinciaGEDTO fprov = new ProvinciaGEDTO();
             param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DEF_PROVINCIA);
@@ -236,57 +248,127 @@ public class SearchClienteBean extends BasicBean {
     }
 
     private void initColumns() {
-        columns = new ArrayList<ColumnModel>();
+        columns = new ArrayList<>();
         String cookie = JSFUtils.instance.getCookie(CLIENTE_COOKIE);
 
         CallBackAction cbAction = new CallBackAction() {
             @Override
             public void action() {
-                List<String> fields = checkBoxPopup.obtenerElmentosSeleccionados();
-                if (fields != null && !fields.isEmpty()) {
-                    columns = new ArrayList<ColumnModel>();
-                    for (String ele : fields) {
-                        addColumns(ele);
+                List<CheckBoxPopup.Item> items = checkBoxPopup.obtenerElmentosSeleccionados();
+                if (items != null && !items.isEmpty()) {
+                    columns = new ArrayList<>();
+                    for (CheckBoxPopup.Item item : items) {
+                        addColumns(item.getName(), item.getLabel());
                     }
                 }
-
             }
         };
 
-        // Eliminamos "ccc", por seguridad, si el cliente necesita poder ver este campo dsd el buscador habría que aplicar si tiene permisos para
-        // verlo.
-        checkBoxPopup.init(
-                Arrays.asList("name", "primerApellido", "segundoApellido", "direccion", "fecAlta", "fecBaja", "facturable", "tipoImpresion",
-                        "diasVencimiento", "formaPago", "dni", "catCliente", "telefono1", "telefono2", "grupo", "fax", "mail", "observaciones",
-                        "obsFactura", "usuario", "passwd", "localidad"),
-                cbAction, ClienteBuscadorCCDTO.class, CLIENTE_COOKIE, FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SEARCH_LIST_FIELD);
+        List<CheckBoxPopup.Item> listCheckBoxItem = new ArrayList<>();
+
+        listCheckBoxItem.add(new CheckBoxPopup.Item(FIELD_NAME,
+                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SEARCH_LIST_FIELD + FIELD_NAME)));
+        listCheckBoxItem.add(new CheckBoxPopup.Item(FIELD_PRIMER_APELLIDO,
+                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SEARCH_LIST_FIELD + FIELD_PRIMER_APELLIDO)));
+        listCheckBoxItem.add(new CheckBoxPopup.Item(FIELD_SEGUNDO_APELLIDO,
+                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SEARCH_LIST_FIELD + FIELD_SEGUNDO_APELLIDO)));
+        listCheckBoxItem.add(new CheckBoxPopup.Item(FIELD_DIRECCION,
+                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SEARCH_LIST_FIELD + FIELD_DIRECCION)));
+        listCheckBoxItem.add(new CheckBoxPopup.Item(FIELD_FEC_ALTA,
+                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SEARCH_LIST_FIELD + FIELD_FEC_ALTA)));
+        listCheckBoxItem.add(new CheckBoxPopup.Item(FIELD_FEC_BAJA,
+                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SEARCH_LIST_FIELD + FIELD_FEC_BAJA)));
+        listCheckBoxItem.add(new CheckBoxPopup.Item(FIELD_FACTURABLE,
+                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SEARCH_LIST_FIELD + FIELD_FACTURABLE)));
+        listCheckBoxItem.add(new CheckBoxPopup.Item(FIELD_TIPO_IMPRESION,
+                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SEARCH_LIST_FIELD + FIELD_TIPO_IMPRESION)));
+        listCheckBoxItem.add(new CheckBoxPopup.Item(FIELD_DIAS_VENCIMIENTO,
+                UtilsMessagesEnum.instance.getMessage(GosSystemEnum.instance.value(GosSystemEnum.FIELD_CUSTOMER_NUM_DIAS_VENC)))); // num_dias_venc
+                                                                                                                                   // para cada
+                                                                                                                                   // cliente se puede
+                                                                                                                                   // establecer un
+                                                                                                                                   // label distinto
+        listCheckBoxItem.add(new CheckBoxPopup.Item(FIELD_FORMA_PAGO,
+                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SEARCH_LIST_FIELD + FIELD_FORMA_PAGO)));
+        listCheckBoxItem.add(new CheckBoxPopup.Item(FIELD_DNI,
+                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SEARCH_LIST_FIELD + FIELD_DNI)));
+        listCheckBoxItem.add(new CheckBoxPopup.Item(FIELD_CAT_CLIENTE,
+                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SEARCH_LIST_FIELD + FIELD_CAT_CLIENTE)));
+        listCheckBoxItem.add(new CheckBoxPopup.Item(FIELD_TELEFONO1,
+                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SEARCH_LIST_FIELD + FIELD_TELEFONO1)));
+        listCheckBoxItem.add(new CheckBoxPopup.Item(FIELD_TELEFONO2,
+                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SEARCH_LIST_FIELD + FIELD_TELEFONO2)));
+        listCheckBoxItem.add(new CheckBoxPopup.Item(FIELD_GRUPO,
+                UtilsMessagesEnum.instance.getMessage(GosSystemEnum.instance.value(GosSystemEnum.FIELD_CUSTOMER_GRP_IMPRESION)))); // grp_impresion
+                                                                                                                                   // para cada
+                                                                                                                                   // cliente se puede
+                                                                                                                                   // establecer un
+                                                                                                                                   // label distinto
+        listCheckBoxItem.add(new CheckBoxPopup.Item(FIELD_FAX,
+                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SEARCH_LIST_FIELD + FIELD_FAX)));
+        listCheckBoxItem.add(new CheckBoxPopup.Item(FIELD_MAIL,
+                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SEARCH_LIST_FIELD + FIELD_MAIL)));
+        listCheckBoxItem.add(new CheckBoxPopup.Item(FIELD_OBSERVACIONES,
+                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SEARCH_LIST_FIELD + FIELD_OBSERVACIONES)));
+        listCheckBoxItem.add(new CheckBoxPopup.Item(FIELD_OBS_FACTURA,
+                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SEARCH_LIST_FIELD + FIELD_OBS_FACTURA)));
+        listCheckBoxItem.add(new CheckBoxPopup.Item(FIELD_USUARIO,
+                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SEARCH_LIST_FIELD + FIELD_USUARIO)));
+        listCheckBoxItem.add(new CheckBoxPopup.Item(FIELD_PASSWD,
+                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SEARCH_LIST_FIELD + FIELD_PASSWD)));
+        listCheckBoxItem.add(new CheckBoxPopup.Item(FIELD_LOCALIDAD,
+                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SEARCH_LIST_FIELD + FIELD_LOCALIDAD)));
+
+        checkBoxPopup.init(listCheckBoxItem, cbAction, ClienteBuscadorCCDTO.class, CLIENTE_COOKIE);
 
         if (!StringUtils.isBlank(cookie)) {
-            for (String attr : cookie.split(" ")) {
+            for (String fieldName : cookie.split(" ")) {
                 try {
-                    if (StringUtils.equals(attr, "name") || ClienteBuscadorCCDTO.class.getDeclaredField(attr) != null) {
-                        addColumns(attr);
-                        checkBoxPopup.markItem(attr);
-                    }
-                } catch (SecurityException e) {
-                } catch (NoSuchFieldException e) {
+                    if (StringUtils.equals(fieldName, FIELD_NAME) || ClienteBuscadorCCDTO.class.getDeclaredField(fieldName) != null) {
+                        if (StringUtils.equals(fieldName, FIELD_DIAS_VENCIMIENTO)) {
+                            addColumns(fieldName,
+                                    UtilsMessagesEnum.instance.getMessage(GosSystemEnum.instance.value(GosSystemEnum.FIELD_CUSTOMER_NUM_DIAS_VENC)));
+                        } else if (StringUtils.equals(fieldName, FIELD_GRUPO)) {
+                            addColumns(fieldName,
+                                    UtilsMessagesEnum.instance.getMessage(GosSystemEnum.instance.value(GosSystemEnum.FIELD_CUSTOMER_GRP_IMPRESION)));
+                        } else {
+                            addColumns(fieldName,
+                                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SEARCH_LIST_FIELD + fieldName));
+                        }
 
+                        checkBoxPopup.markItem(fieldName);
+                    }
+                } catch (SecurityException | NoSuchFieldException e) {
+                    // No hacemos nada
                 }
             }
         } else {
             int numMaxFieldShow = 0;
-            // sera fijo xhtml --> columns.add(new
-            // ColumnModel(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SEARCH_LIST_FIELD + "id"), "id"));
-            columns.add(new ColumnModel(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SEARCH_LIST_FIELD + "name"),
-                    "name"));
-            checkBoxPopup.markItem("name");
+
+            columns.add(new ColumnModel(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SEARCH_LIST_FIELD + FIELD_NAME),
+                    FIELD_NAME));
+
+            checkBoxPopup.markItem(FIELD_NAME);
+
             for (Field field : ClienteBuscadorCCDTO.class.getDeclaredFields()) {
-                if (!field.getName().equalsIgnoreCase("serialVersionUID")) {
-                    addColumns(field.getName());
+                if (!field.getName().equalsIgnoreCase(FIELD_SERIAL_VERSION_UID)) {
+                    if (StringUtils.equals(field.getName(), FIELD_DIAS_VENCIMIENTO)) {
+                        addColumns(field.getName(),
+                                UtilsMessagesEnum.instance.getMessage(GosSystemEnum.instance.value(GosSystemEnum.FIELD_CUSTOMER_NUM_DIAS_VENC)));
+                    } else if (StringUtils.equals(field.getName(), FIELD_GRUPO)) {
+                        addColumns(field.getName(),
+                                UtilsMessagesEnum.instance.getMessage(GosSystemEnum.instance.value(GosSystemEnum.FIELD_CUSTOMER_GRP_IMPRESION)));
+                    } else {
+                        addColumns(field.getName(),
+                                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SEARCH_LIST_FIELD + field.getName()));
+                    }
+
                     checkBoxPopup.markItem(field.getName());
+
                     if (numMaxFieldShow > 3) {
                         break;
                     }
+
                     numMaxFieldShow++;
                 }
             }
@@ -294,45 +376,37 @@ public class SearchClienteBean extends BasicBean {
 
     }
 
-    /**
-     * @param ele
-     */
-    private void addColumns(String ele) {
+    private void addColumns(String name, String label) {
 
-        if (StringUtils.equalsIgnoreCase("direccion", ele)) {
-            columns.add(new ColumnModel(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SEARCH_LIST_FIELD + ele), ele,
-                    "300"));
-        } else if (StringUtils.equalsIgnoreCase("fecAlta", ele)) {
-            columns.add(new ColumnModel(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SEARCH_LIST_FIELD + ele), ele,
-                    "90"));
-        } else if (StringUtils.equalsIgnoreCase("fecBaja", ele)) {
-            columns.add(new ColumnModel(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SEARCH_LIST_FIELD + ele), ele,
-                    "90"));
-        } else if (StringUtils.equalsIgnoreCase("telefono1", ele)) {
-            columns.add(new ColumnModel(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SEARCH_LIST_FIELD + ele), ele,
-                    "100"));
-        } else if (StringUtils.equalsIgnoreCase("telefono2", ele)) {
-            columns.add(new ColumnModel(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SEARCH_LIST_FIELD + ele), ele,
-                    "100"));
-        } else if (StringUtils.equalsIgnoreCase("fax", ele)) {
-            columns.add(new ColumnModel(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SEARCH_LIST_FIELD + ele), ele,
-                    "100"));
-        } else if (StringUtils.equalsIgnoreCase("name", ele)) {
-            columns.add(new ColumnModel(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SEARCH_LIST_FIELD + ele), ele,
-                    "120"));
-        } else if (StringUtils.equalsIgnoreCase("primerApellido", ele)) {
-            columns.add(new ColumnModel(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SEARCH_LIST_FIELD + ele), ele,
-                    "100"));
-        } else if (StringUtils.equalsIgnoreCase("segundoApellido", ele)) {
-            columns.add(new ColumnModel(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SEARCH_LIST_FIELD + ele), ele,
-                    "100"));
+        if (StringUtils.equalsIgnoreCase(FIELD_DIRECCION, name)) {
+            columns.add(new ColumnModel(label, name, "300"));
+        } else if (StringUtils.equalsIgnoreCase(FIELD_FEC_ALTA, name)) {
+            columns.add(new ColumnModel(label, name, "90"));
+        } else if (StringUtils.equalsIgnoreCase(FIELD_FEC_BAJA, name)) {
+            columns.add(new ColumnModel(label, name, "90"));
+        } else if (StringUtils.equalsIgnoreCase(FIELD_TELEFONO1, name)) {
+            columns.add(new ColumnModel(label, name, "100"));
+        } else if (StringUtils.equalsIgnoreCase(FIELD_TELEFONO2, name)) {
+            columns.add(new ColumnModel(label, name, "100"));
+        } else if (StringUtils.equalsIgnoreCase(FIELD_FAX, name)) {
+            columns.add(new ColumnModel(label, name, "100"));
+        } else if (StringUtils.equalsIgnoreCase(FIELD_NAME, name)) {
+            columns.add(new ColumnModel(label, name, "120"));
+        } else if (StringUtils.equalsIgnoreCase(FIELD_PRIMER_APELLIDO, name)) {
+            columns.add(new ColumnModel(label, name, "100"));
+        } else if (StringUtils.equalsIgnoreCase(FIELD_SEGUNDO_APELLIDO, name)) {
+            columns.add(new ColumnModel(label, name, "100"));
         } else {
-            columns.add(
-                    new ColumnModel(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SEARCH_LIST_FIELD + ele), ele, ""));
+            columns.add(new ColumnModel(label, name, ""));
         }
     }
 
-    public void search(ActionEvent evt) {
+    /**
+     * @param event
+     *            El evento del sistema que ha ocurrido y que está siendo manejado.<br>
+     *            Proporciona información relacionada con el evento y el componente asociado.
+     */
+    public void search(ActionEvent event) {
         List<ClienteCCDTO> elist = null;
         list = null;
         size = 0;
@@ -367,13 +441,8 @@ public class SearchClienteBean extends BasicBean {
                         .setTxtObsFactura(!StringUtils.isBlank(filter.getTxtObsFactura()) ? comodin + filter.getTxtObsFactura() + comodin : null);
                 filterInterno.setTxtAtributo(!StringUtils.isBlank(filter.getTxtAtributo()) ? comodin + filter.getTxtAtributo() + comodin : null);
                 filterInterno.setNumDiasvenc(!StringUtils.isBlank(filter.getNumDiasvenc()) ? comodin + filter.getNumDiasvenc() + comodin : null);
-                // filterInterno.setLocalidad(!StringUtils.isBlank(filter.getLocalidad()) ? "%" + filter.getLocalidad().trim().replace(" ", "%") + "%"
-                // :
-                // null);
-
-                // filterInterno.setTipoDireccion(tipoDireccion)
-
                 filterInterno.setIndFacturable(filter.getIndFacturable());
+
                 if (!StringUtils.isBlank(filterInterno.getTxtNumformatopago())) {
                     filterInterno.setTxtNumformatopago(comodin + StringUtils.replace(
                             StringUtils.trim(StringUtils.replace(StringUtils.replace(filterInterno.getTxtNumformatopago(), "-", ""), " ", "")),
@@ -381,6 +450,7 @@ public class SearchClienteBean extends BasicBean {
                 } else {
                     filterInterno.setTxtNumformatopago(null);
                 }
+
                 if (localidad != null && localidad.getId() != null) {
                     filterInterno.setCodLocalidad(localidad.getId());
                 } else {
@@ -416,7 +486,7 @@ public class SearchClienteBean extends BasicBean {
                 elist = clienteCCBusiness.find(filterInterno);
 
                 if (elist != null && !elist.isEmpty()) {
-                    list = new ArrayList<ClienteBuscadorCCDTO>();
+                    list = new ArrayList<>();
 
                     for (ClienteCCDTO ele : elist) {
                         list.add(ClienteBuscadorCCDTO.clienteCC2ClienteBuscador(ele));
@@ -440,9 +510,7 @@ public class SearchClienteBean extends BasicBean {
     }
 
     /**
-     * valida los datos antes de enviarlos
-     * 
-     * @return
+     * Valida los datos antes de enviarlos
      */
     private boolean validar() {
         boolean valid = true;
@@ -450,14 +518,12 @@ public class SearchClienteBean extends BasicBean {
         if (ffechas == 1) {
             if (filter.getFecAlta() == null && filter.getFecHasta() != null || filter.getFecAlta() != null && filter.getFecHasta() == null) {
                 valid = false;
-                // MESSAGE_SEARCH_CLIENTE_FALTA =Debe iformas los dos campos para buscar por fecha alta
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                         UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_SEARCH_CLIENTE_FALTA)));
             }
 
             if (filter.getFecAlta() != null && filter.getFecHasta() != null && filter.getFecAlta().after(filter.getFecHasta())) {
                 valid = false;
-                // MESSAGE_SEARCH_CLIENTE_FINIFIN = La fecha de inicio debe ser inferior al fecha fin.
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                         UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_SEARCH_CLIENTE_FINIFIN)));
             }
@@ -465,14 +531,12 @@ public class SearchClienteBean extends BasicBean {
 
             if (filter.getFecBaja() == null && filter.getFecHasta() != null || filter.getFecBaja() != null && filter.getFecHasta() == null) {
                 valid = false;
-                // MESSAGE_SEARCH_CLIENTE_BAJA=Debe iformas los dos campos para buscar por fecha baja
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                         UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_SEARCH_CLIENTE_FBAJA)));
             }
 
             if (filter.getFecBaja() != null && filter.getFecHasta() != null && filter.getFecBaja().after(filter.getFecHasta())) {
                 valid = false;
-                // MESSAGE_SEARCH_CLIENTE_FINIFIN = La fecha de inicio debe ser inferior al fecha fin.
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                         UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_SEARCH_CLIENTE_FINIFIN)));
             }
@@ -480,7 +544,12 @@ public class SearchClienteBean extends BasicBean {
         return valid;
     }
 
-    public void generarExcel(ActionEvent evt) {
+    /**
+     * @param event
+     *            El evento del sistema que ha ocurrido y que está siendo manejado.<br>
+     *            Proporciona información relacionada con el evento y el componente asociado.
+     */
+    public void generarExcel(ActionEvent event) {
         List<ClienteCCDTO> elist = null;
         try {
             file = null;
@@ -528,11 +597,7 @@ public class SearchClienteBean extends BasicBean {
         } catch (RuleException e) {
             logger.debug(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
-        } catch (ExcelException e) {
+        } catch (BusinessException | ExcelException e) {
             logger.error(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null,
                     new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
@@ -568,6 +633,11 @@ public class SearchClienteBean extends BasicBean {
         return outcome;
     }
 
+    /**
+     * @param event
+     *            El evento del sistema que ha ocurrido y que está siendo manejado.<br>
+     *            Proporciona información relacionada con el evento y el componente asociado.
+     */
     public void abrirSeleccionColumnas(ActionEvent event) {
         this.checkBoxPopup.setVisible(true);
     }
@@ -576,7 +646,12 @@ public class SearchClienteBean extends BasicBean {
         selected = (ClienteBuscadorCCDTO) evt.getComponent().getAttributes().get("ele");
     }
 
-    public void lanzarEnvioMasivo(ActionEvent evt) {
+    /**
+     * @param event
+     *            El evento del sistema que ha ocurrido y que está siendo manejado.<br>
+     *            Proporciona información relacionada con el evento y el componente asociado.
+     */
+    public void lanzarEnvioMasivo(ActionEvent event) {
         boolean ok = true;
 
         try {
@@ -625,6 +700,11 @@ public class SearchClienteBean extends BasicBean {
         }
     }
 
+    /**
+     * @param event
+     *            El evento del sistema que ha ocurrido y que está siendo manejado.<br>
+     *            Proporciona información relacionada con el evento y el componente asociado.
+     */
     public void lanzarEnvioMasivoSMS(ActionEvent event) {
         boolean ok = true;
 
@@ -689,7 +769,7 @@ public class SearchClienteBean extends BasicBean {
                 }
 
                 actionCallCenter = StaticRed.CALL_CENTER_SELEC_ASISTENTE + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.ID.name().toLowerCase() + "="
-                        + String.valueOf(cli.getId());
+                        + cli.getId();
             } catch (BusinessException e) {
                 logger.error(e.getMessage(), e);
                 FacesContext.getCurrentInstance().addMessage(null,
@@ -933,14 +1013,6 @@ public class SearchClienteBean extends BasicBean {
         this.grpImpresion = grpImpresion;
     }
 
-    public String getGrpFieldImpresion() {
-        return grpFieldImpresion;
-    }
-
-    public void setGrpFieldImpresion(String grpFieldImpresion) {
-        this.grpFieldImpresion = grpFieldImpresion;
-    }
-
     public List<SelectItem> getAtributos() {
         return atributos;
     }
@@ -951,14 +1023,6 @@ public class SearchClienteBean extends BasicBean {
 
     public void setAtributosCCBusiness(IAtributosBusiness atributosCCBusiness) {
         this.atributosCCBusiness = atributosCCBusiness;
-    }
-
-    public String getFieldNameNDVencimiento() {
-        return fieldNameNDVencimiento;
-    }
-
-    public void setFieldNameNDVencimiento(String fieldNameNDVencimiento) {
-        this.fieldNameNDVencimiento = fieldNameNDVencimiento;
     }
 
     public final void setParamGSBusiness(IParamGSBusiness paramGSBusiness) {

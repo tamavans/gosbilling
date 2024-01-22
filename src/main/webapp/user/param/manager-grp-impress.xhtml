@@ -7,8 +7,8 @@
 	<!-- Contenido principal -->
 	<ui:define name="centro">
 		<div class="contenido_principal">
-			<h2>${msg['es.gossan.gosbilling.grp.impresion.title']} ${GRUPO_IMPRESION_TAG}</h2>
-			<p>${msg['es.gossan.gosbilling.grp.impresion.description']} ${GRUPO_IMPRESION_TAG}. ${msg['es.gossan.gosbilling.grp.impresion.description.create']} ${msg['es.gossan.gosbilling.grp.impresion.description.modify']}</p>
+			<h2>${msg['es.gossan.gosbilling.grp.impresion.title']} ${msg[GRP_IMPRESION_TAG]}</h2>
+			<p>${msg['es.gossan.gosbilling.grp.impresion.description']} ${msg[GRP_IMPRESION_TAG]}. ${msg['es.gossan.gosbilling.grp.impresion.description.create']} ${msg['es.gossan.gosbilling.grp.impresion.description.modify']}</p>
 			<p:growl id="growl"
 			         showDetail="true"
 			         life="3000"
@@ -28,7 +28,7 @@
 							</f:subview>
 						</f:facet>
 						<h:outputLabel for="impresionName"
-						               value="${GRUPO_IMPRESION_TAG}"
+						               value="${msg[GRP_IMPRESION_TAG]}"
 						               styleClass="campo-obligatorio"/>
 						<p:inputText id="impresionName"
 						             value="#{managerGRPImpresion.dto.name}"
@@ -97,7 +97,7 @@
 						<p:ajax event="filter" ignoreAutoUpdate="true" /> <!-- Evita que se oculte el growl al aplicar el filtro a la tabla -->
 						<p:column id="nameItem"
 						          filterBy="#{item.name}"
-						          headerText="${GRUPO_IMPRESION_TAG}"
+						          headerText="${msg[GRP_IMPRESION_TAG]}"
 						          filterMatchMode="contains">
 							<h:outputText value="#{item.name}"/>
 						</p:column>
