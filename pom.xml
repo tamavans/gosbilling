@@ -604,7 +604,7 @@
 
                 <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
                     por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente.almansa</goss.app.context.field.customer.clasificacion>
+                <goss.app.context.field.customer.grp.impresion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.grp.impresion.almansa</goss.app.context.field.customer.grp.impresion>
                 <!-- primero busca en gsparam, sino pues tira de properties -->
                 <goss.app.context.direcciones.pais.defecto>340</goss.app.context.direcciones.pais.defecto>
                 <goss.app.context.direcciones.prov.defecto>2</goss.app.context.direcciones.prov.defecto>
@@ -675,7 +675,7 @@
                 <goss.app.cliente.email.from.name>OnlyCable</goss.app.cliente.email.from.name>
                 <goss.app.cliente.email.reply>atencionalcliente@onlycable.es</goss.app.cliente.email.reply>
 
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente.only</goss.app.context.field.customer.clasificacion>
+                <goss.app.context.field.customer.grp.impresion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.grp.impresion.only</goss.app.context.field.customer.grp.impresion>
 
                 <goss.app.scheduled.tasks>
                             <![CDATA[
@@ -851,7 +851,7 @@
 
                 <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
                     por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente.tecnocolor</goss.app.context.field.customer.clasificacion>
+                <goss.app.context.field.customer.grp.impresion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.grp.impresion.tecnocolor</goss.app.context.field.customer.grp.impresion>
 
                 <!-- primero busca en gsparam, sino pues tira de properties -->
                 <goss.app.context.direcciones.pais.defecto>340</goss.app.context.direcciones.pais.defecto>
@@ -1205,7 +1205,7 @@
 
                 <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
                     por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente.giganetwork</goss.app.context.field.customer.clasificacion>
+                <goss.app.context.field.customer.grp.impresion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.grp.impresion.giganetwork</goss.app.context.field.customer.grp.impresion>
                 <!-- primero busca en gsparam, sino pues tira de properties -->
                 <goss.app.context.direcciones.pais.defecto>340</goss.app.context.direcciones.pais.defecto>
                 <goss.app.context.direcciones.prov.defecto>46</goss.app.context.direcciones.prov.defecto>
@@ -4867,9 +4867,6 @@
                 <goss.app.context.cliente.id>Mazarron</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
                 <!-- primero busca en gsparam, sino pues tira de properties -->
                 <goss.app.context.direcciones.pais.defecto>340</goss.app.context.direcciones.pais.defecto>
                 <goss.app.context.direcciones.prov.defecto>29</goss.app.context.direcciones.prov.defecto>
@@ -4959,10 +4956,6 @@
                 <goss.app.context.cliente.id>ribaroja</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
 
@@ -4984,10 +4977,6 @@
                 <!-- Cliente -->
                 <goss.app.context.cliente.id>llanoDeBrujas</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/telellano.png</goss.app.context.cliente.img>
-
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/telellano.png</goss.app.logo.default>
@@ -5012,10 +5001,6 @@
                 <goss.app.context.cliente.id>paidacable</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
 
@@ -5037,10 +5022,6 @@
                 <!-- Cliente -->
                 <goss.app.context.cliente.id>villaviciosacordoba</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
-
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
@@ -5073,10 +5054,6 @@
                 <!-- Cliente -->
                 <goss.app.context.cliente.id>lametlla</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
-
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/lametlla.jpg</goss.app.logo.default>
@@ -5115,10 +5092,6 @@
                 <goss.app.context.cliente.id>lucena</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
 
@@ -5146,10 +5119,6 @@
                 <!-- Cliente -->
                 <goss.app.context.cliente.id>Aroche</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
-
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
@@ -5237,10 +5206,6 @@
                 <goss.app.context.cliente.id>Rociana</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
 
@@ -5274,10 +5239,6 @@
                 <!-- Cliente -->
                 <goss.app.context.cliente.id>Ferreries</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
-
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
@@ -5342,10 +5303,6 @@
                 <goss.app.context.cliente.id>puertoreal</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
 
@@ -5395,10 +5352,6 @@
                 <goss.app.context.cliente.id>sagunto</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
 
@@ -5422,10 +5375,6 @@
                 <goss.app.context.cliente.id>pinos</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
 
@@ -5447,11 +5396,6 @@
                 <!-- Cliente -->
                 <goss.app.context.cliente.id>buho</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
-
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
 
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
@@ -5475,11 +5419,6 @@
                 <goss.app.context.cliente.id>Pilas</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
-
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
 
@@ -5502,10 +5441,6 @@
                 <!-- Cliente -->
                 <goss.app.context.cliente.id>Monterubio</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
-
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
@@ -5659,11 +5594,6 @@
                 <goss.app.context.cliente.id>Loja</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
-
                 <!-- Logo -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
                 <goss.app.logo.perfil_uno>img/clientes/cliente.gif</goss.app.logo.perfil_uno>
@@ -5715,10 +5645,6 @@
                 <goss.app.context.cliente.id>Bollullos</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
                 <goss.app.default.value.search.fdir>4</goss.app.default.value.search.fdir>
@@ -5743,10 +5669,6 @@
                 <goss.app.context.cliente.id>huelva</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
 
@@ -5770,10 +5692,6 @@
                 <goss.app.context.cliente.id>saucejo</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
 
@@ -5795,10 +5713,6 @@
                 <!-- huelva video canal -->
                 <goss.app.context.cliente.id>olvera</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
-
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
@@ -5833,10 +5747,6 @@
                 <!-- huelva video canal -->
                 <goss.app.context.cliente.id>Archidona</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
-
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
@@ -5873,10 +5783,6 @@
                 <!-- huelva video canal -->
                 <goss.app.context.cliente.id>zafra-telepalma</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
-
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/zafra.jpg</goss.app.logo.default>
@@ -6035,10 +5941,6 @@
                 <goss.app.context.cliente.id>Granollers</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
 
@@ -6078,10 +5980,6 @@
                 <goss.app.context.cliente.id>Granollers</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
 
@@ -6120,10 +6018,6 @@
                 <goss.app.context.cliente.id>Eurona</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
 
@@ -6145,10 +6039,6 @@
                 <!-- huelva video canal -->
                 <goss.app.context.cliente.id>Puente_Genil</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
-
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
@@ -6172,10 +6062,6 @@
                 <!-- huelva video canal -->
                 <goss.app.context.cliente.id>villamartin</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
-
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
@@ -6223,10 +6109,6 @@
                 <!-- huelva video canal -->
                 <goss.app.context.cliente.id>Abaran</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
-
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
@@ -6363,10 +6245,6 @@
                 <!-- huelva video canal -->
                 <goss.app.context.cliente.id>Massmedia</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
-
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/logo_wikiker.png</goss.app.logo.default>
@@ -6855,10 +6733,6 @@
                 <goss.app.context.cliente.id>Massmedia</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/logo_wikiker.png</goss.app.logo.default>
                 <goss.app.logo.perfil_uno>img/clientes/logo_wikiker.png</goss.app.logo.perfil_uno>
@@ -7346,10 +7220,6 @@
                 <!-- huelva video canal -->
                 <goss.app.context.cliente.id>Massmedia</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
-
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/logo_wikiker.png</goss.app.logo.default>
@@ -8939,10 +8809,6 @@
                 <goss.app.context.cliente.id>Massmedia</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/logo_wikiker.png</goss.app.logo.default>
                 <goss.app.logo.perfil_uno>img/clientes/logo_wikiker.png</goss.app.logo.perfil_uno>
@@ -9075,10 +8941,6 @@
                 <goss.app.context.cliente.id>cadi_telecom</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
 
@@ -9100,10 +8962,6 @@
                 <!-- huelva video canal -->
                 <goss.app.context.cliente.id>navegatelecom</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
-
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
@@ -9127,10 +8985,6 @@
                 <goss.app.context.cliente.id>mequinenza</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
 
@@ -9152,10 +9006,6 @@
                 <!-- huelva video canal -->
                 <goss.app.context.cliente.id>opegal</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
-
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
@@ -9192,10 +9042,6 @@
                 <!-- huelva video canal -->
                 <goss.app.context.cliente.id>fiberplus</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
-
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <goss.app.scheduled.tasks>
                             <![CDATA[
@@ -9253,10 +9099,6 @@
                 <goss.app.context.cliente.id>telecableaznalcazar</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
                
@@ -9289,10 +9131,6 @@
                 <goss.app.context.cliente.id>guixes</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
             </properties>
@@ -9313,10 +9151,6 @@
                 <!-- inpecuarias -->
                 <goss.app.context.cliente.id>inpecuarias</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
-
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
@@ -9351,10 +9185,6 @@
                 <goss.app.context.cliente.id>parlem</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
                 <goss.app.context.language>2</goss.app.context.language><!-- cat -->
-
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
@@ -9400,10 +9230,6 @@
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
                 <goss.app.context.language>2</goss.app.context.language><!-- cat -->
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
 
@@ -9435,10 +9261,6 @@
                 <goss.app.context.cliente.id>innovasur</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
             </properties>
@@ -9461,10 +9283,6 @@
                 <goss.app.context.cliente.id>ibersontel</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
             </properties>
@@ -9485,10 +9303,6 @@
                 <!-- inpecuarias -->
                 <goss.app.context.cliente.id>figueres</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
-
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
@@ -9511,10 +9325,6 @@
                 <!-- inpecuarias -->
                 <goss.app.context.cliente.id>albudeite</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
-
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
@@ -9560,10 +9370,6 @@
                 <goss.app.context.cliente.id>aureatelecom</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
             </properties>
@@ -9584,10 +9390,6 @@
                 <!-- inpecuarias -->
                 <goss.app.context.cliente.id>informatic-s</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
-
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
@@ -9610,10 +9412,6 @@
                 <goss.app.context.cliente.id>viva</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
             </properties>
@@ -9634,10 +9432,6 @@
                 <!-- inpecuarias -->
                 <goss.app.context.cliente.id>jiayu</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
-
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
@@ -9666,10 +9460,6 @@
                 <goss.app.context.cliente.id>montoro</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
             </properties>
@@ -9690,10 +9480,6 @@
                 <!-- inpecuarias -->
                 <goss.app.context.cliente.id>vicmasol</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
-
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
@@ -9716,10 +9502,6 @@
                 <goss.app.context.cliente.id>tecnoso</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
             </properties>
@@ -9740,10 +9522,6 @@
                 <!-- inpecuarias -->
                 <goss.app.context.cliente.id>surwitel</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
-
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
@@ -9779,10 +9557,6 @@
                 <goss.app.context.cliente.id>alea</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
             </properties>
@@ -9804,10 +9578,6 @@
                 <goss.app.context.cliente.id>bt</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
             </properties>
@@ -9828,10 +9598,6 @@
                 <!-- inpecuarias -->
                 <goss.app.context.cliente.id>donbenito</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
-
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
@@ -9855,10 +9621,6 @@
                 <goss.app.context.cliente.id>australtel</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
             </properties>
@@ -9879,10 +9641,6 @@
                 <!-- inpecuarias -->
                 <goss.app.context.cliente.id>ozu</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
-
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
@@ -9905,10 +9663,6 @@
                 <goss.app.context.cliente.id>riotelecom</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
             </properties>
@@ -9929,10 +9683,6 @@
                 <!-- inpecuarias -->
                 <goss.app.context.cliente.id>proximatelecom</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
-
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
@@ -9967,10 +9717,6 @@
                 <goss.app.context.cliente.id>gilena</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
             </properties>
@@ -9990,10 +9736,6 @@
 
                 <goss.app.context.cliente.id>novatio</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
-
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
@@ -10204,10 +9946,6 @@
                 <goss.app.context.cliente.id>byfi</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
             </properties>
@@ -10231,10 +9969,6 @@
                 
                 <goss.app.context.cliente.img>img/clientes/adamo.jpg</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!--logos -->
                 <goss.app.context.cliente.img.ico>img/clientes/adamo.jpg</goss.app.context.cliente.img.ico>
                 <goss.app.logo.default>img/clientes/adamo.jpg</goss.app.logo.default>
@@ -10257,10 +9991,6 @@
                 <goss.app.context.cliente.id>telitec</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
             </properties>
@@ -10280,10 +10010,6 @@
 
                 <goss.app.context.cliente.id>inciasoluciones</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/logo_inicia_soluciones.png</goss.app.context.cliente.img>
-
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/logo_inicia_soluciones.png</goss.app.logo.default>
@@ -10305,10 +10031,6 @@
 
                 <goss.app.context.cliente.id>campinadigital</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
-
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
@@ -10341,10 +10063,6 @@
                 <goss.app.context.cliente.id>iristelecom</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
             </properties>
@@ -10364,10 +10082,6 @@
 
                 <goss.app.context.cliente.id>connectingfiber</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
-
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
@@ -10401,10 +10115,6 @@
                 <goss.app.context.cliente.id>archena</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
             </properties>
@@ -10425,10 +10135,6 @@
                 <goss.app.context.cliente.id>xartic</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
             </properties>
@@ -10448,10 +10154,6 @@
 
                 <goss.app.context.cliente.id>aion</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
-
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/aion.png</goss.app.logo.default>
@@ -10485,10 +10187,6 @@
                 <goss.app.context.cliente.id>nextfibra</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
             </properties>
@@ -10509,10 +10207,6 @@
                 <goss.app.context.cliente.id>movilfly</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
             </properties>
@@ -10531,10 +10225,6 @@
 
                 <goss.app.context.cliente.id>sikarranetworks</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
-
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
@@ -10555,10 +10245,6 @@
                 <goss.app.context.cliente.id>commu</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
             </properties>
@@ -10577,10 +10263,6 @@
 
                 <goss.app.context.cliente.id>interwifi</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
-
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
@@ -10613,10 +10295,6 @@
                 <goss.app.context.cliente.id>islatel</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
             </properties>
@@ -10637,10 +10315,6 @@
 
                 <goss.app.context.cliente.id>avanza</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
-
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
@@ -10705,10 +10379,6 @@
                 <goss.app.context.cliente.id>avanza</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
                 
@@ -10758,10 +10428,6 @@
                 <goss.app.context.cliente.id>auxacom</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
             </properties>
@@ -10781,10 +10447,6 @@
                 <goss.app.context.cliente.id>trabuco</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
             </properties>
@@ -10803,10 +10465,6 @@
 
                 <goss.app.context.cliente.id>asturphone</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
-
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/asturphone.jpg</goss.app.logo.default>
@@ -10846,10 +10504,6 @@
 
                 <goss.app.context.cliente.id>cablemula-abaran</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
-
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
@@ -11250,10 +10904,6 @@
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/logo_extremel.png</goss.app.logo.default>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
             </properties>
@@ -11277,10 +10927,6 @@
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
             </properties>
@@ -11301,10 +10947,6 @@
                 <goss.app.context.cliente.id>fibermovil</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
             </properties>
@@ -11322,8 +10964,6 @@
 
                 <goss.app.context.cliente.id>aluparia</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
-
-                 <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
@@ -11356,8 +10996,6 @@
                 <goss.app.context.cliente.id>avatel-pruebas</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                 <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!--logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
             </properties>
@@ -11378,10 +11016,6 @@
                 <!-- Cliente -->
                 <goss.app.context.cliente.id>aireon</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
-
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
@@ -11419,10 +11053,6 @@
                 <!-- Cliente -->
                 <goss.app.context.cliente.id>Wikiker</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
-
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
@@ -11510,10 +11140,6 @@
                 <goss.app.context.cliente.id>catalunyatelecom</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
             </properties>
@@ -11534,10 +11160,6 @@
                 <!-- Cliente -->
                 <goss.app.context.cliente.id>globalcarrier</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
-
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
@@ -11563,10 +11185,6 @@
                 <!-- Cliente -->
                 <goss.app.context.cliente.id>globalcarrier</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
-
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
@@ -11644,10 +11262,6 @@
                 <goss.app.context.cliente.id>globalcarrier</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
             </properties>
@@ -11668,10 +11282,6 @@
                 <!-- Cliente -->
                 <goss.app.context.cliente.id>globetelecom</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
-
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
@@ -11737,10 +11347,6 @@
                 <goss.app.context.cliente.id>viso</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
 
@@ -11773,10 +11379,6 @@
                 <goss.app.context.cliente.id>cehegin_new</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
             </properties>
@@ -11799,10 +11401,6 @@
                 <!-- Cliente -->
                 <goss.app.context.cliente.id>odfenergia</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
-
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
@@ -11877,10 +11475,6 @@
                 <goss.app.context.cliente.id>cadaques</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
             </properties>
@@ -11902,10 +11496,6 @@
                 <goss.app.context.cliente.id>pointtelecom</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
             </properties>
@@ -11926,10 +11516,6 @@
                 <!-- Cliente -->
                 <goss.app.context.cliente.id>alifornia</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
-
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
@@ -11975,10 +11561,6 @@
                 <goss.app.context.cliente.id>Wikiker</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
 
@@ -12023,10 +11605,6 @@
                 <goss.app.context.cliente.id>fibraline</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
             </properties>
@@ -12047,10 +11625,6 @@
                 <!-- Cliente -->
                 <goss.app.context.cliente.id>mairena</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
-
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
@@ -12088,10 +11662,6 @@
                 <!-- Cliente -->
                 <goss.app.context.cliente.id>aloracadiz</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
-
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
@@ -12169,10 +11739,6 @@
                 <goss.app.context.cliente.id>redeaberta</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
             </properties>
@@ -12206,10 +11772,6 @@
                 <!-- Cliente -->
                 <goss.app.context.cliente.id>redeaberta</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
-
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
@@ -12246,10 +11808,6 @@
                 <goss.app.context.cliente.id>redeaberta</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
             </properties>
@@ -12283,10 +11841,6 @@
                 <!-- Cliente -->
                 <goss.app.context.cliente.id>wikiker</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
-
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
@@ -12322,10 +11876,6 @@
                 <goss.app.context.cliente.id>wikiker</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
             </properties>
@@ -12360,10 +11910,6 @@
                 <goss.app.context.cliente.id>wikiker</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
             </properties>
@@ -12396,10 +11942,6 @@
                 <!-- Cliente -->
                 <goss.app.context.cliente.id>lctelecom</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
-
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
@@ -12434,10 +11976,6 @@
                 <goss.app.context.cliente.id>xenera</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
             </properties>
@@ -12471,10 +12009,6 @@
                 <goss.app.context.cliente.id>ilicom</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
             </properties>
@@ -12507,10 +12041,6 @@
                 <!-- Cliente -->
                 <goss.app.context.cliente.id>cotegreen</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
-
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
@@ -12546,10 +12076,6 @@
                 <!-- Cliente -->
                 <goss.app.context.cliente.id>promecom</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
-
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
@@ -12614,10 +12140,6 @@
                 <goss.app.context.cliente.id>iway</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
             </properties>
@@ -12650,10 +12172,6 @@
                 <!-- Cliente -->
                 <goss.app.context.cliente.id>berguedafibra</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
-
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
@@ -12688,10 +12206,6 @@
                 <goss.app.context.cliente.id>estabanell</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
-
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
             </properties>
@@ -12724,10 +12238,6 @@
                 <!-- Cliente -->
                 <goss.app.context.cliente.id>cleverea</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
-
-                <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
-                    por tanto se informa con la clave del messages.properties -->
-                <goss.app.context.field.customer.clasificacion>es.gossan.gosbilling.cc.clientes.edit.field.facturacion.clasificacion.cliente</goss.app.context.field.customer.clasificacion>
 
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>

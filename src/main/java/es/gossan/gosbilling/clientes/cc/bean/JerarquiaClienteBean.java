@@ -20,7 +20,6 @@ import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.jsf.utils.AttributeEnum;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.jsf.utils.StaticRed;
-import es.gossan.core.utils.GosSystemEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.clientes.cc.business.IClienteAtributoCCBusiness;
 import es.gossan.gosbilling.clientes.cc.business.IClienteCCBusiness;
@@ -47,8 +46,6 @@ public class JerarquiaClienteBean extends BasicBean {
     private ClienteCCDTO dto;
     // cache para almacenar los objetos que nos traemos de bbdd al pulsar en un nodo.
     private Map<Long, ClienteCCDTO> cache;
-    private String fieldNameCalsificacion = "";
-    private String fieldNameNDVencimiento = "";
     private Long codCliente = null;
     private List<ClienteAtributoCCDTO> atributosHistoricos;
 
@@ -85,10 +82,6 @@ public class JerarquiaClienteBean extends BasicBean {
                         dto = clienteCCBusiness.findById(list.get(0));
                     }
                 }
-
-                fieldNameCalsificacion = UtilsMessagesEnum.instance
-                        .getMessage(GosSystemEnum.instance.value(GosSystemEnum.FIELD_CLIENT_CLASIFICACION));
-                fieldNameNDVencimiento = UtilsMessagesEnum.instance.getMessage(GosSystemEnum.instance.value(GosSystemEnum.FIELD_CLIENT_NDVENC));
             } catch (BusinessException e) {
                 dto = null;
                 logger.error(e.getMessage(), e);
@@ -209,14 +202,6 @@ public class JerarquiaClienteBean extends BasicBean {
         this.dto = dto;
     }
 
-    public String getFieldNameCalsificacion() {
-        return fieldNameCalsificacion;
-    }
-
-    public void setFieldNameCalsificacion(String fieldNameCalsificacion) {
-        this.fieldNameCalsificacion = fieldNameCalsificacion;
-    }
-
     public List<ClienteAtributoCCDTO> getAtributosHistoricos() {
         return atributosHistoricos;
     }
@@ -227,14 +212,6 @@ public class JerarquiaClienteBean extends BasicBean {
 
     public void setClienteAtributoCCBusiness(IClienteAtributoCCBusiness clienteAtributoCCBusiness) {
         this.clienteAtributoCCBusiness = clienteAtributoCCBusiness;
-    }
-
-    public String getFieldNameNDVencimiento() {
-        return fieldNameNDVencimiento;
-    }
-
-    public void setFieldNameNDVencimiento(String fieldNameNDVencimiento) {
-        this.fieldNameNDVencimiento = fieldNameNDVencimiento;
     }
 
 }

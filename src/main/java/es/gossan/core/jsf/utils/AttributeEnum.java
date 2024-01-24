@@ -117,7 +117,7 @@ public enum AttributeEnum {
     /**
      * nombre de la variable que almacena en el contexto de la aplicación el String para el grupo de impresion.
      */
-    GRUPO_IMPRESION_TAG,
+    GRP_IMPRESION_TAG,
 
     /**
      * nombre de la variable que almacena en el contexto de la aplicación el String para el grupo de impresion.

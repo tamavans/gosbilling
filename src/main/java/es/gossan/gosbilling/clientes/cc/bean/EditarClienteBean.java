@@ -132,9 +132,6 @@ public class EditarClienteBean extends BasicBean {
     private ClienteCCDTO padre = null;
     private String activeTab = "0,2,4";
 
-    private String fieldNameCalsificacion = "";
-    private String fieldNameNDVencimiento = "";
-
     // Combos
     private List<SelectItem> tipoIdentificador;
     private List<SelectItem> catCliente;
@@ -199,13 +196,6 @@ public class EditarClienteBean extends BasicBean {
         aviso = null;
 
         SimpleDateFormat sdf_DDMMYYYY = new SimpleDateFormat("dd/MM/yyyy");
-
-        try {
-            fieldNameCalsificacion = UtilsMessagesEnum.instance.getMessage(GosSystemEnum.instance.value(GosSystemEnum.FIELD_CLIENT_CLASIFICACION));
-            fieldNameNDVencimiento = UtilsMessagesEnum.instance.getMessage(GosSystemEnum.instance.value(GosSystemEnum.FIELD_CLIENT_NDVENC));
-        } catch (Exception e) {
-            logger.error(e.getMessage(), new BusinessException(e.getMessage(), e));
-        }
 
         try {
 
@@ -1409,8 +1399,10 @@ public class EditarClienteBean extends BasicBean {
         if (imprGrpTipoVisible
                 && (dto.getGrpImpresion() == null || dto.getGrpImpresion().getId() == null || dto.getGrpImpresion().getId().longValue() < 0)) {
             valido = false;
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
-                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_VALID_GRUPOIMPRESION, fieldNameCalsificacion)));
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_VALID_GRUPOIMPRESION,
+                                    UtilsMessagesEnum.instance.getMessage(GosSystemEnum.instance.value(GosSystemEnum.FIELD_CUSTOMER_GRP_IMPRESION)))));
         }
         // no aplica --
         // if (dto.getFacturable() == null) {
@@ -1931,14 +1923,6 @@ public class EditarClienteBean extends BasicBean {
         this.agrupacionesMKBusiness = agrupacionesMKBusiness;
     }
 
-    public String getFieldNameCalsificacion() {
-        return fieldNameCalsificacion;
-    }
-
-    public void setFieldNameCalsificacion(String fieldNameCalsificacion) {
-        this.fieldNameCalsificacion = fieldNameCalsificacion;
-    }
-
     public List<SelectItem> getTipoImpresion() {
         return tipoImpresion;
     }
@@ -2057,14 +2041,6 @@ public class EditarClienteBean extends BasicBean {
 
     public void setDireccionClienteCCBusiness(IDireccionClienteCCBusiness direccionClienteCCBusiness) {
         this.direccionClienteCCBusiness = direccionClienteCCBusiness;
-    }
-
-    public String getFieldNameNDVencimiento() {
-        return fieldNameNDVencimiento;
-    }
-
-    public void setFieldNameNDVencimiento(String fieldNameNDVencimiento) {
-        this.fieldNameNDVencimiento = fieldNameNDVencimiento;
     }
 
     public void setParamGSBusiness(IParamGSBusiness paramGSBusiness) {

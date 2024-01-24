@@ -85,9 +85,23 @@ import es.gossan.gosbilling.tarificacion.ra.dto.PlanTarifRADTO;
 
 public class SearchAbonadoBean extends BasicBean {
 
-    /**
-     * serial uid
-     */
+    private static final String FIELD_IDENTIFICADOR = "identificador";
+    private static final String FIELD_SERIAL_VERSION_UID = "serialVersionUID";
+    private static final String FIELD_MAIL = "mail";
+    private static final String FIELD_LOCALIDAD = "localidad";
+    private static final String FIELD_OBSERVACIONES = "observaciones";
+    private static final String FIELD_CICLO = "ciclo";
+    private static final String FIELD_DESCUENTO_TARIFARIO = "descuentoTarifario";
+    private static final String FIELD_PLAN_TARIFARIO = "planTarifario";
+    private static final String FIELD_AGRUPACION_DESCUENTO = "agrupacionDescuento";
+    private static final String FIELD_PAQUETE = "paquete";
+    private static final String FIELD_FEC_INSTALACION = "fecInstalacion";
+    private static final String FIELD_FEC_BAJA = "fecBaja";
+    private static final String FIELD_FEC_ALTA = "fecAlta";
+    private static final String FIELD_DIRECCION = "direccion";
+    private static final String FIELD_NOMBRE_CLIENTE = "nombreCliente";
+    private static final String FIELD_ALIAS = "alias";
+
     private static final long serialVersionUID = -972194159339147917L;
 
     private static final Logger logger = Logger.getLogger(SearchAbonadoBean.class);
@@ -115,7 +129,7 @@ public class SearchAbonadoBean extends BasicBean {
     private IComercialMKBusiness comercialMKBusiness;
 
     // Exportación a excel
-    private IExcelFacade excelFacade;
+    private transient IExcelFacade excelFacade;
 
     private ILogCCBusiness logCCBusiness;
 
@@ -146,13 +160,11 @@ public class SearchAbonadoBean extends BasicBean {
     private List<SelectItem> tecnologias;
     private List<SelectItem> comerciales;
 
-    private String grpImpresionClienteLabel;
-
     private int size;
     private int ffechas = 0; // 1 fecha alta, 2 fecha baja, 3 fecha instalacion; 0 = No filtrar
 
     // Excel
-    private StreamedContent file;
+    private transient StreamedContent file;
 
     // Localidad seleccionada en el filtro.
     private BasicDTO localidad;
@@ -171,7 +183,7 @@ public class SearchAbonadoBean extends BasicBean {
     private Map<String, PatDescuLlamMKRADTO> cacheDescuentos = null;
     private String bodySms;
 
-    private List<AdjuntoDTO> adjuntos;
+    private transient List<AdjuntoDTO> adjuntos;
 
     private Integer optionPaquetesVisible = 0; // 0 Todos, 1 Visibles, 2 No visibles
     private Integer optionServiciosVisible = 0; // 0 Todos, 1 Visibles, 2 No visibles
@@ -208,30 +220,27 @@ public class SearchAbonadoBean extends BasicBean {
 
             param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.EXCEL_ABONADO_MOSTRAR_ATRIBUTOS);
             exportarAtributosExcel = (param != null && !StringUtils.isBlank(param.getValor()));
-            param = null;
 
             // carga de combos
             cargarServicios();
             cargarPaquetes();
             List<IVArticulosCCDTO> elist = ivArticulosCCBusiness.findAll(null);
-            articulos = new ArrayList<SelectItem>();
+            articulos = new ArrayList<>();
             if (elist != null && !elist.isEmpty()) {
                 for (IVArticulosCCDTO item : elist) {
                     articulos.add(new SelectItem(item.getId(),
                             (StringUtils.isBlank(item.getTxtModelo())) ? item.getName() : item.getName() + " # " + item.getTxtModelo()));
                 }
             }
+
             agrupaciones = UtilsEnum.instance.parser2SelectItem(agrupacionesMKBusiness.findAll(null));
-            // codPlantarif id, cambiar
-            // descTarif = UtilsEnum.instance.parser2SelectItem(patDescuLlamMKRABusiness.findAll(null));
             ciclos = UtilsEnum.instance.parser2SelectItem(ciclosBIBusiness.findAll(null));
             catclientes = UtilsEnum.instance.parser2SelectItem(catClienteBusiness.findAll(null));
             grpImpresionClientes = UtilsEnum.instance.parser2SelectItem(grpImpresionBusiness.findAll(null));
-            grpImpresionClienteLabel = UtilsMessagesEnum.instance.getMessage(GosSystemEnum.instance.value(GosSystemEnum.FIELD_CLIENT_CLASIFICACION));
             tecnologias = UtilsEnum.instance.parser2SelectItem(tecnologiaGEBusiness.findAll(null));
             comerciales = UtilsEnum.instance.parser2SelectItem(comercialMKBusiness.findAll(null));
 
-            planestarifario = new ArrayList<SelectItem>();
+            planestarifario = new ArrayList<>();
             List<PlanTarifRADTO> listPlanTarif = planTarifRABusiness.findAll(null);
             if (listPlanTarif != null && !listPlanTarif.isEmpty()) {
                 for (PlanTarifRADTO dto : listPlanTarif) {
@@ -242,7 +251,6 @@ public class SearchAbonadoBean extends BasicBean {
             AtributosDTO filtroatr = new AtributosDTO();
             filtroatr.setTipo(1);
             atributos = UtilsEnum.instance.parser2SelectItem(atributosCCBusiness.find(filtroatr));
-            filtroatr = null;
 
             initColumns();
             file = null;
@@ -283,7 +291,7 @@ public class SearchAbonadoBean extends BasicBean {
             if (selectedPaquetes == null || selectedPaquetes.length == 0) {
                 servicios = UtilsEnum.instance.parser2SelectItem(serviciosMKBusiness.findAll(null));
             } else {
-                servicios = new ArrayList<SelectItem>();
+                servicios = new ArrayList<>();
 
                 for (Long paqueteId : selectedPaquetes) {
                     paqueteServicio = new PaqueteServicioMKDTO();
@@ -349,7 +357,7 @@ public class SearchAbonadoBean extends BasicBean {
                 }
             }
 
-            filter.setFservicios(new ArrayList<Long>());
+            filter.setFservicios(new ArrayList<>());
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null,
@@ -361,11 +369,11 @@ public class SearchAbonadoBean extends BasicBean {
     }
 
     public void seleccionarNingunServicios() {
-        filter.setFservicios(new ArrayList<Long>());
+        filter.setFservicios(new ArrayList<>());
     }
 
     public void seleccionarTodosServicios() {
-        filter.setFservicios(new ArrayList<Long>());
+        filter.setFservicios(new ArrayList<>());
 
         for (SelectItem servicio : servicios) {
             filter.getFservicios().add(Long.parseLong(servicio.getValue().toString()));
@@ -381,7 +389,7 @@ public class SearchAbonadoBean extends BasicBean {
     }
 
     public void seleccionarTodosPaquetes() {
-        if (paquetes.size() > 0) {
+        if (!paquetes.isEmpty()) {
             selectedPaquetes = new Long[paquetes.size()];
 
             for (int loop = 0; loop < paquetes.size(); loop++) {
@@ -449,85 +457,107 @@ public class SearchAbonadoBean extends BasicBean {
     }
 
     private void initColumns() {
-        columns = new ArrayList<ColumnModel>();
+        columns = new ArrayList<>();
         String cookie = JSFUtils.instance.getCookie(ABONADO_COOKIE);
 
         CallBackAction cbAction = new CallBackAction() {
             @Override
             public void action() {
-                List<String> fields = checkBoxPopup.obtenerElmentosSeleccionados();
-                if (fields != null && !fields.isEmpty()) {
-                    columns = new ArrayList<ColumnModel>();
-                    for (String ele : fields) {
-                        addColumns(ele);
+                List<CheckBoxPopup.Item> items = checkBoxPopup.obtenerElmentosSeleccionados();
+                if (items != null && !items.isEmpty()) {
+                    columns = new ArrayList<>();
+                    for (CheckBoxPopup.Item item : items) {
+                        addColumns(item.getName(), item.getLabel());
                     }
                 }
-
             }
         };
 
-        checkBoxPopup.init(
-                Arrays.asList("alias", "nombreCliente", "direccion", "fecAlta", "fecBaja", "fecInstalacion", "paquete", "agrupacionDescuento",
-                        "planTarifario", "descuentoTarifario", "ciclo", "observaciones", "localidad", "mail"),
-                cbAction, AbonadoBuscadorCCDTO.class, ABONADO_COOKIE, FinalKeyPropertiesEnum.MESSAGE_ABONADO_SEARCH_LIST_FIELD);
+        List<CheckBoxPopup.Item> listCheckBoxItem = new ArrayList<>();
+
+        listCheckBoxItem.add(new CheckBoxPopup.Item(FIELD_ALIAS,
+                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_SEARCH_LIST_FIELD + FIELD_ALIAS)));
+        listCheckBoxItem.add(new CheckBoxPopup.Item(FIELD_NOMBRE_CLIENTE,
+                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_SEARCH_LIST_FIELD + FIELD_NOMBRE_CLIENTE)));
+        listCheckBoxItem.add(new CheckBoxPopup.Item(FIELD_DIRECCION,
+                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_SEARCH_LIST_FIELD + FIELD_DIRECCION)));
+        listCheckBoxItem.add(new CheckBoxPopup.Item(FIELD_FEC_ALTA,
+                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_SEARCH_LIST_FIELD + FIELD_FEC_ALTA)));
+        listCheckBoxItem.add(new CheckBoxPopup.Item(FIELD_FEC_BAJA,
+                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_SEARCH_LIST_FIELD + FIELD_FEC_BAJA)));
+        listCheckBoxItem.add(new CheckBoxPopup.Item(FIELD_FEC_INSTALACION,
+                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_SEARCH_LIST_FIELD + FIELD_FEC_INSTALACION)));
+        listCheckBoxItem.add(new CheckBoxPopup.Item(FIELD_PAQUETE,
+                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_SEARCH_LIST_FIELD + FIELD_PAQUETE)));
+        listCheckBoxItem.add(new CheckBoxPopup.Item(FIELD_AGRUPACION_DESCUENTO,
+                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_SEARCH_LIST_FIELD + FIELD_AGRUPACION_DESCUENTO)));
+        listCheckBoxItem.add(new CheckBoxPopup.Item(FIELD_PLAN_TARIFARIO,
+                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_SEARCH_LIST_FIELD + FIELD_PLAN_TARIFARIO)));
+        listCheckBoxItem.add(new CheckBoxPopup.Item(FIELD_DESCUENTO_TARIFARIO,
+                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_SEARCH_LIST_FIELD + FIELD_DESCUENTO_TARIFARIO)));
+        listCheckBoxItem.add(new CheckBoxPopup.Item(FIELD_CICLO,
+                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_SEARCH_LIST_FIELD + FIELD_CICLO)));
+        listCheckBoxItem.add(new CheckBoxPopup.Item(FIELD_OBSERVACIONES,
+                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_SEARCH_LIST_FIELD + FIELD_OBSERVACIONES)));
+        listCheckBoxItem.add(new CheckBoxPopup.Item(FIELD_LOCALIDAD,
+                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_SEARCH_LIST_FIELD + FIELD_LOCALIDAD)));
+        listCheckBoxItem.add(new CheckBoxPopup.Item(FIELD_MAIL,
+                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_SEARCH_LIST_FIELD + FIELD_MAIL)));
+
+        checkBoxPopup.init(listCheckBoxItem, cbAction, AbonadoBuscadorCCDTO.class, ABONADO_COOKIE);
 
         if (!StringUtils.isBlank(cookie)) {
-            for (String attr : cookie.split(" ")) {
+            for (String fieldName : cookie.split(" ")) {
                 try {
-                    if (AbonadoBuscadorCCDTO.class.getDeclaredField(attr) != null) {
-                        addColumns(attr);
-                        checkBoxPopup.markItem(attr);
+                    if (AbonadoBuscadorCCDTO.class.getDeclaredField(fieldName) != null) {
+                        addColumns(fieldName,
+                                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_SEARCH_LIST_FIELD + fieldName));
+                        checkBoxPopup.markItem(fieldName);
                     }
-                } catch (SecurityException e) {
-                } catch (NoSuchFieldException e) {
-
+                } catch (SecurityException | NoSuchFieldException e) {
+                    // No hacemos nada
                 }
             }
         } else {
             int numMaxFieldShow = 0;
 
             for (Field field : AbonadoBuscadorCCDTO.class.getDeclaredFields()) {
-                if (!field.getName().equalsIgnoreCase("serialVersionUID") && !field.getName().equalsIgnoreCase("identificador")) {
-                    addColumns(field.getName());
+                if (!field.getName().equalsIgnoreCase(FIELD_SERIAL_VERSION_UID) && !field.getName().equalsIgnoreCase(FIELD_IDENTIFICADOR)) {
+                    addColumns(field.getName(),
+                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_SEARCH_LIST_FIELD + field.getName()));
+
                     checkBoxPopup.markItem(field.getName());
+
                     if (numMaxFieldShow > 3) {
                         break;
                     }
+
                     numMaxFieldShow++;
                 }
             }
         }
-
     }
 
     private boolean showDescTarif() {
         String cookie = JSFUtils.instance.getCookie(ABONADO_COOKIE);
 
         if (!StringUtils.isBlank(cookie)) {
-            return StringUtils.contains(cookie, "descuentoTarifario");
+            return StringUtils.contains(cookie, FIELD_DESCUENTO_TARIFARIO);
         }
         return false;
     }
 
-    /**
-     * @param ele
-     */
-    private void addColumns(String ele) {
-        if (StringUtils.equalsIgnoreCase("direccion", ele)) {
-            columns.add(new ColumnModel(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_SEARCH_LIST_FIELD + ele), ele,
-                    "300"));
-        } else if (StringUtils.equalsIgnoreCase("fecAlta", ele)) {
-            columns.add(new ColumnModel(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_SEARCH_LIST_FIELD + ele), ele,
-                    "80"));
-        } else if (StringUtils.equalsIgnoreCase("fecBaja", ele)) {
-            columns.add(new ColumnModel(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_SEARCH_LIST_FIELD + ele), ele,
-                    "80"));
-        } else if (StringUtils.equalsIgnoreCase("fecInstalacion", ele)) {
-            columns.add(new ColumnModel(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_SEARCH_LIST_FIELD + ele), ele,
-                    "80"));
+    private void addColumns(String name, String label) {
+        if (StringUtils.equalsIgnoreCase(FIELD_DIRECCION, name)) {
+            columns.add(new ColumnModel(label, name, "300"));
+        } else if (StringUtils.equalsIgnoreCase(FIELD_FEC_ALTA, name)) {
+            columns.add(new ColumnModel(label, name, "80"));
+        } else if (StringUtils.equalsIgnoreCase(FIELD_FEC_BAJA, name)) {
+            columns.add(new ColumnModel(label, name, "80"));
+        } else if (StringUtils.equalsIgnoreCase(FIELD_FEC_INSTALACION, name)) {
+            columns.add(new ColumnModel(label, name, "80"));
         } else {
-            columns.add(
-                    new ColumnModel(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_SEARCH_LIST_FIELD + ele), ele, ""));
+            columns.add(new ColumnModel(label, name, ""));
         }
     }
 
@@ -535,7 +565,6 @@ public class SearchAbonadoBean extends BasicBean {
         try {
             descTarif = null;
             if (filter.getPlanTarifario() != null && !StringUtils.isBlank(filter.getPlanTarifario().getCodPlantarif())) {
-                // planTarifario.codPlantarif
                 filter.setDescuentoTarifario(new PatDescuLlamMKRADTO(null, ""));
                 PatDescuLlamMKRADTO fil = new PatDescuLlamMKRADTO();
                 fil.setPlanTarifario(filter.getPlanTarifario());
@@ -563,7 +592,12 @@ public class SearchAbonadoBean extends BasicBean {
         }
     }
 
-    public void search(ActionEvent evt) {
+    /**
+     * @param event
+     *            El evento del sistema que ha ocurrido y que está siendo manejado.<br>
+     *            Proporciona información relacionada con el evento y el componente asociado.
+     */
+    public void search(ActionEvent event) {
         List<AbonadosCCDTO> elist = null;
 
         size = 0;
@@ -579,20 +613,13 @@ public class SearchAbonadoBean extends BasicBean {
                 elist = abonadosCCBusiness.findFineGranular(filterInterno, showDescTarif());
 
                 if (elist != null && !elist.isEmpty()) {
-                    list = new ArrayList<AbonadoBuscadorCCDTO>();
+                    list = new ArrayList<>();
 
                     for (AbonadosCCDTO ele : elist) {
                         list.add(AbonadoBuscadorCCDTO.toObject(ele));
                     }
 
                     size = list.size();
-
-                    // RequestBuscadorAbonado req = new RequestBuscadorAbonado();
-                    // req.setTipo(TipoParser.BUSCADOR_ABONADOS);
-                    // req.setList(list);
-                    // req.setNameFile(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.EXCEL_FILENAME_ABONADO)
-                    // + new SimpleDateFormat("yyyyMMdd").format(new Date()));
-                    // file = excelFacade.exportarExcel(req);
                 } else {
                     FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                             UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_SEARCH_EMPTY)));
@@ -608,7 +635,12 @@ public class SearchAbonadoBean extends BasicBean {
         }
     }
 
-    public void generarExcel(ActionEvent evt) {
+    /**
+     * @param event
+     *            El evento del sistema que ha ocurrido y que está siendo manejado.<br>
+     *            Proporciona información relacionada con el evento y el componente asociado.
+     */
+    public void generarExcel(ActionEvent event) {
         List<AbonadosCCDTO> elist = null;
 
         try {
@@ -627,14 +659,12 @@ public class SearchAbonadoBean extends BasicBean {
 
                 if (elist != null && !elist.isEmpty()) {
 
-                    if (modoDescTarif) {
-                        if (cacheDescuentos == null || cacheDescuentos.isEmpty()) {
-                            cacheDescuentos = new HashMap<String, PatDescuLlamMKRADTO>();
-                            List<PatDescuLlamMKRADTO> clist = patDescuLlamMKRABusiness.findAll(null);
-                            if (clist != null && !clist.isEmpty()) {
-                                for (PatDescuLlamMKRADTO item : clist) {
-                                    cacheDescuentos.put(item.getPlanTarifario().getCodPlantarif() + String.valueOf(item.getId()), item);
-                                }
+                    if (modoDescTarif && (cacheDescuentos == null || cacheDescuentos.isEmpty())) {
+                        cacheDescuentos = new HashMap<>();
+                        List<PatDescuLlamMKRADTO> clist = patDescuLlamMKRABusiness.findAll(null);
+                        if (clist != null && !clist.isEmpty()) {
+                            for (PatDescuLlamMKRADTO item : clist) {
+                                cacheDescuentos.put(item.getPlanTarifario().getCodPlantarif() + String.valueOf(item.getId()), item);
                             }
                         }
                     }
@@ -676,11 +706,7 @@ public class SearchAbonadoBean extends BasicBean {
         } catch (RuleException e) {
             logger.debug(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
-        } catch (ExcelException e) {
+        } catch (BusinessException | ExcelException e) {
             logger.error(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null,
                     new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
@@ -705,9 +731,6 @@ public class SearchAbonadoBean extends BasicBean {
         return results;
     }
 
-    /**
-     * 
-     */
     private void inicializarFiltros() {
         filter.setFpaquetes(Arrays.asList(selectedPaquetes));
 
@@ -775,7 +798,7 @@ public class SearchAbonadoBean extends BasicBean {
 
         filterInterno.setTxtAtributo(
                 UtilsEnum.instance.comodinUnico(!StringUtils.isBlank(filter.getTxtAtributo()) ? "%" + filter.getTxtAtributo() + "%" : null));
-        // filter.setLocalidad(!StringUtils.isBlank(filter.getLocalidad()) ? "%" + filter.getLocalidad().trim().replace(" ", "%") + "%" : null);
+
         if (localidad != null && localidad.getId() != null) {
             filterInterno.setCodLocalidad(localidad.getId());
         } else {
@@ -787,9 +810,7 @@ public class SearchAbonadoBean extends BasicBean {
     }
 
     /**
-     * valida los datos antes de enviarlos
-     * 
-     * @return
+     * Valida los datos antes de enviarlos
      */
     private boolean validar() {
         boolean valid = true;
@@ -800,10 +821,6 @@ public class SearchAbonadoBean extends BasicBean {
         return valid;
     }
 
-    /**
-     * @param valid
-     * @return
-     */
     private boolean validarFechasArticulos(boolean valid) {
         // validar por fecha instalación artículo
         if (filter.getFiltroFechaArticulo() != null && (filter.getFiltroFechaArticulo() == 1 || filter.getFiltroFechaArticulo() == 2)) {
@@ -826,10 +843,6 @@ public class SearchAbonadoBean extends BasicBean {
         return valid;
     }
 
-    /**
-     * @param valid
-     * @return
-     */
     private boolean validarFechasAbonados(boolean valid) {
         if (filter.getFiltroFechaAltaBaja() == 1) {
             if (filter.getFecAlta() == null && filter.getFecHasta() != null || filter.getFecAlta() != null && filter.getFecHasta() == null) {
@@ -878,10 +891,6 @@ public class SearchAbonadoBean extends BasicBean {
         return valid;
     }
 
-    /**
-     * @param valid
-     * @return
-     */
     private boolean validarFechasServicios(boolean valid) {
         if (filter.getFiltroFechaServicio() != null) {
             if (filter.getFiltroFechaServicio().intValue() == 1) {
@@ -929,6 +938,11 @@ public class SearchAbonadoBean extends BasicBean {
         return outcome;
     }
 
+    /**
+     * @param event
+     *            El evento del sistema que ha ocurrido y que está siendo manejado.<br>
+     *            Proporciona información relacionada con el evento y el componente asociado.
+     */
     public void abrirSeleccionColumnas(ActionEvent event) {
         this.checkBoxPopup.setVisible(true);
     }
@@ -937,7 +951,12 @@ public class SearchAbonadoBean extends BasicBean {
         selected = (AbonadoBuscadorCCDTO) evt.getComponent().getAttributes().get("ele");
     }
 
-    public void lanzarEnvioMasivo(ActionEvent evt) {
+    /**
+     * @param event
+     *            El evento del sistema que ha ocurrido y que está siendo manejado.<br>
+     *            Proporciona información relacionada con el evento y el componente asociado.
+     */
+    public void lanzarEnvioMasivo(ActionEvent event) {
         boolean ok = true;
 
         try {
@@ -986,6 +1005,11 @@ public class SearchAbonadoBean extends BasicBean {
         }
     }
 
+    /**
+     * @param event
+     *            El evento del sistema que ha ocurrido y que está siendo manejado.<br>
+     *            Proporciona información relacionada con el evento y el componente asociado.
+     */
     public void lanzarEnvioMasivoSMS(ActionEvent event) {
         boolean ok = true;
 
@@ -1621,20 +1645,12 @@ public class SearchAbonadoBean extends BasicBean {
         return grpImpresionClientes;
     }
 
-    public final String getGrpImpresionClienteLabel() {
-        return grpImpresionClienteLabel;
-    }
-
     public final void setGrpImpresionBusiness(IGRPImpresionBusiness grpImpresionBusiness) {
         this.grpImpresionBusiness = grpImpresionBusiness;
     }
 
     public final void setGrpImpresionClientes(List<SelectItem> grpImpresionClientes) {
         this.grpImpresionClientes = grpImpresionClientes;
-    }
-
-    public final void setGrpImpresionClienteLabel(String grpImpresionClienteLabel) {
-        this.grpImpresionClienteLabel = grpImpresionClienteLabel;
     }
 
     public List<AdjuntoDTO> getAdjuntos() {

@@ -18,7 +18,6 @@ import es.gossan.core.jsf.utils.AttributeEnum;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.jsf.utils.StaticRed;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
-import es.gossan.core.utils.GosSystemEnum;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.clientes.cc.business.IClienteAtributoCCBusiness;
@@ -41,8 +40,6 @@ public class HistoricoClienteBean extends BasicBean {
     private List<SelectItem> historico;
     private Long selectedSec;
     private ClienteCCDTO dto;
-    private String fieldNameCalsificacion = "";
-    private String fieldNameNDVencimiento = "";
     private List<ClienteAtributoCCDTO> atributosHistoricos;
 
     @Override
@@ -62,9 +59,6 @@ public class HistoricoClienteBean extends BasicBean {
 
                     dto = clienteCCBusiness.findById(dto);
                 }
-                fieldNameCalsificacion = UtilsMessagesEnum.instance
-                        .getMessage(GosSystemEnum.instance.value(GosSystemEnum.FIELD_CLIENT_CLASIFICACION));
-                fieldNameNDVencimiento = UtilsMessagesEnum.instance.getMessage(GosSystemEnum.instance.value(GosSystemEnum.FIELD_CLIENT_NDVENC));
             } catch (BusinessException e) {
                 dto = null;
                 logger.error(e.getMessage(), e);
@@ -174,14 +168,6 @@ public class HistoricoClienteBean extends BasicBean {
         this.dto = dto;
     }
 
-    public String getFieldNameCalsificacion() {
-        return fieldNameCalsificacion;
-    }
-
-    public void setFieldNameCalsificacion(String fieldNameCalsificacion) {
-        this.fieldNameCalsificacion = fieldNameCalsificacion;
-    }
-
     public void setClienteAtributoCCBusiness(IClienteAtributoCCBusiness clienteAtributoCCBusiness) {
         this.clienteAtributoCCBusiness = clienteAtributoCCBusiness;
     }
@@ -192,14 +178,6 @@ public class HistoricoClienteBean extends BasicBean {
 
     public void setAtributosHistoricos(List<ClienteAtributoCCDTO> atributosHistoricos) {
         this.atributosHistoricos = atributosHistoricos;
-    }
-
-    public String getFieldNameNDVencimiento() {
-        return fieldNameNDVencimiento;
-    }
-
-    public void setFieldNameNDVencimiento(String fieldNameNDVencimiento) {
-        this.fieldNameNDVencimiento = fieldNameNDVencimiento;
     }
 
 }
