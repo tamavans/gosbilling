@@ -45,6 +45,7 @@ public class FormaPagoCODTO extends BasicDTO {
     private Integer indVisible;
 
     private String propositoPago;
+    private Integer indFinanciacion;
 
     private Integer indTipo;
 
@@ -61,19 +62,6 @@ public class FormaPagoCODTO extends BasicDTO {
     public FormaPagoCODTO(Long id) {
         this();
         super.setId(id);
-    }
-
-    public FormaPagoCODTO setIndVisibleObject(Integer indVisible) {
-        this.indVisible = indVisible;
-        return this;
-    }
-
-    public Boolean getBindVisible() {
-        return indVisible != null && indVisible.intValue() == 1;
-    }
-
-    public void setBindVisible(Boolean bindVisible) {
-        this.indVisible = Boolean.TRUE.equals(bindVisible) ? 1 : 0;
     }
 
     /**
@@ -306,12 +294,41 @@ public class FormaPagoCODTO extends BasicDTO {
         this.indVisible = indVisible;
     }
 
+    public Boolean getBindVisible() {
+        return indVisible != null && indVisible.intValue() == 1;
+    }
+
+    public void setBindVisible(Boolean bindVisible) {
+        this.indVisible = Boolean.TRUE.equals(bindVisible) ? 1 : 0;
+    }
+
+    public FormaPagoCODTO setIndVisibleObject(Integer indVisible) {
+        this.indVisible = indVisible;
+        return this;
+    }
+
     public String getPropositoPago() {
         return propositoPago;
     }
 
     public void setPropositoPago(String propositoPago) {
         this.propositoPago = propositoPago;
+    }
+
+    public Integer getFinanciacion() {
+        return indFinanciacion;
+    }
+
+    public void setFinanciacion(Integer indFinanciacion) {
+        this.indFinanciacion = indFinanciacion;
+    }
+
+    public Boolean getBindFinanciacion() {
+        return indFinanciacion != null && indFinanciacion.intValue() == 1;
+    }
+
+    public void setBindFinanciacion(Boolean bindFinanciacion) {
+        this.indFinanciacion = Boolean.TRUE.equals(bindFinanciacion) ? 1 : 0;
     }
 
     public Integer getIndTipo() {

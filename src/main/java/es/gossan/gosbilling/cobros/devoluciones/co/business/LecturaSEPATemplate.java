@@ -18,11 +18,9 @@ public class LecturaSEPATemplate implements ILecturaDevolucionesTemplate {
     private static final Logger logger = Logger.getLogger(LecturaSEPATemplate.class);
 
     private List<WrapperDTO<String, String>> tokensNFactura = null;
-    private String prefixCodRemesa = null;
 
-    public LecturaSEPATemplate(List<WrapperDTO<String, String>> tokensNFactura, String prefixCodRemesa) {
+    public LecturaSEPATemplate(List<WrapperDTO<String, String>> tokensNFactura) {
         this.tokensNFactura = tokensNFactura;
-        this.prefixCodRemesa = prefixCodRemesa;
     }
 
     @Override
@@ -34,8 +32,6 @@ public class LecturaSEPATemplate implements ILecturaDevolucionesTemplate {
         try {
             devoluciones = new LectorSEPAXMLBuilder().fechaDevolucion(dto.getFechaDevolucion()).fileName(dto.getFileName()).xmlStream(dto.getIs())
                     .tokensNFactura(tokensNFactura)
-
-                    .prefixCodRemesa(prefixCodRemesa)
 
                     .validateCodRemesa(Boolean.TRUE.equals(dto.getValidarCodigoRemesa()))
 

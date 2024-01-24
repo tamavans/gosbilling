@@ -1304,15 +1304,6 @@ public enum FinalParamGSEnum {
     // Ejemplo de posible valor: 2|Cuenta 2:3|Cuenta 3:...:N|Cuenta N
     LANZADOR_FACTURA_CLIENTE_CUENTAS_FACTURABLES("LANZADOR_FACTURA_CLIENTE_CUENTAS_FACTURABLES"),
 
-    /**
-     * Prefijo a añadir al identificador (etiqueta MsgId del fichero XML) de las remesas.<br>
-     * Prefijos conocidos:
-     * <ul>
-     * <li>FSDD - Remesa financiada con la normativa SEPA.</li>
-     * </ul>
-     */
-    PREFIJO_REMESA_SEPA("PREFIJO_REMESA_SEPA"),
-
     DISABLE_SYNC_REPORTS("DISABLE_SYNC_REPORTS"),
 
     MAX_SUBSCRIBER_4_CUSTOMER("MAX_SUBSCRIBER_4_CUSTOMER"),

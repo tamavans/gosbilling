@@ -44,17 +44,19 @@
 					                       offIcon="ui-icon-close"/>
 					<h:outputText value="${msg['es.gossan.gosbilling.edicion.forma.pago.field.indpagoCobro']}"
 					              styleClass="campo-obligatorio"/>
-					<p:selectBooleanButton value="#{formaPagoCRUDBean.dto.bindPagoCobrado}"
+					<p:selectBooleanButton value="#{(formaPagoCRUDBean.dto.indTipo eq 1) ? false : formaPagoCRUDBean.dto.bindPagoCobrado}"
+										   disabled="#{formaPagoCRUDBean.dto.indTipo eq 1}"
 					                       onLabel="${msg['es.gossan.core.generic.si']}"
 					                       offLabel="${msg['es.gossan.core.generic.no']}"
 					                       onIcon="ui-icon-check"
-					                       offIcon="ui-icon-close"/>
+					                       offIcon="ui-icon-close"
+					                       id="indpagoCobro"/>
 					<h:outputText value="${msg['es.gossan.gosbilling.edicion.forma.pago.field.indTipo']}"
 					              styleClass="campo-obligatorio"/>
 					<p:selectOneMenu value="#{formaPagoCRUDBean.dto.indTipo}"
 					                 styleClass="width-260-combo-force">
 						<f:selectItems value="#{formaPagoCRUDBean.comboIndTipo}"/>
-						<p:ajax update=":formFP:config :formFP:configPresentador :formFP:tituloConfigPresentador :formFP:tituloConfig"/>
+						<p:ajax update=":formFP:config :formFP:configPresentador :formFP:tituloConfigPresentador :formFP:tituloConfig :formFP:indpagoCobro"/>
 					</p:selectOneMenu>
 					<h:outputText value="${msg['es.gossan.gosbilling.edicion.forma.pago.field.orden']}"/>
 					<p:inputText value="#{formaPagoCRUDBean.dto.indOrden}"
@@ -143,6 +145,14 @@
 					             maxlength="10"
 					             styleClass="ancho-250"
 					             rendered="#{(formaPagoCRUDBean.dto.indTipo eq 0 or formaPagoCRUDBean.dto.indTipo eq 1)}"/>
+		            <h:outputText value="${msg['es.gossan.gosbilling.edicion.forma.pago.field.financiacion']}"
+                    			  rendered="#{(formaPagoCRUDBean.dto.indTipo eq 0 or formaPagoCRUDBean.dto.indTipo eq 1)}"
+					              styleClass="campo-obligatorio"/>
+					<p:selectBooleanButton value="#{formaPagoCRUDBean.dto.bindFinanciacion}"
+					                       onLabel="${msg['es.gossan.core.generic.si']}"
+					                       offLabel="${msg['es.gossan.core.generic.no']}"
+					                       onIcon="ui-icon-check"
+					                       offIcon="ui-icon-close"/>
 				</p:panelGrid>
 				<p:outputPanel deferred="true"
 				               id="tituloConfigPresentador">

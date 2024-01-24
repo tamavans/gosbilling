@@ -13,8 +13,6 @@ import es.gossan.core.jsf.utils.WrapperDTO;
 import es.gossan.gosbilling.co.business.IFormaPagoCOBusiness;
 import es.gossan.gosbilling.co.dto.FormaPagoCODTO;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
-import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
-import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 
 public class LecturaDevolucionesFactoryMethodImpl implements ILecturaDevolucionesFactoryMethod {
 
@@ -64,23 +62,12 @@ public class LecturaDevolucionesFactoryMethodImpl implements ILecturaDevolucione
 
     private ILecturaDevolucionesTemplate crearLecturaSEPAXML() throws BusinessException {
         List<WrapperDTO<String, String>> tokensNFactura = recuperarNFacturaTemplates();
-        return new LecturaSEPATemplate(tokensNFactura, getPrefixRemesa());
+        return new LecturaSEPATemplate(tokensNFactura);
     }
 
     private ILecturaDevolucionesTemplate crearLecturaSEPAX9D() throws BusinessException {
         List<WrapperDTO<String, String>> tokensNFactura = recuperarNFacturaTemplates();
-        return new LecturaSEPAX9DTemplate(tokensNFactura, getPrefixRemesa());
-    }
-
-    private String getPrefixRemesa() {
-        try {
-            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PREFIJO_REMESA_SEPA);
-            if (param != null && StringUtils.isNotBlank(param.getValor()))
-                return param.getValor();
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-        }
-        return null;
+        return new LecturaSEPAX9DTemplate(tokensNFactura);
     }
 
     private List<WrapperDTO<String, String>> recuperarNFacturaTemplates() throws BusinessException {
