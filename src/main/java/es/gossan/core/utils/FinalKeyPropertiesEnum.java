@@ -1905,4 +1905,6 @@ public final class FinalKeyPropertiesEnum {
     public static final String MESSAGE_LUCENE_INCIDENCE_BUSINESS_FUNCTIONALITY_NOT_ACTIVE = "es.gossan.gosbilling.lucene.incidence.business.msg.functionality.not.active";
     public static final String MESSAGE_LUCENE_INCIDENCE_BUSINESS_INDEX_ALL_IS_RUNNING = "es.gossan.gosbilling.lucene.incidence.business.msg.index.all.is.running";
     public static final String MESSAGE_LUCENE_INCIDENCE_BUSINESS_INDEX_NOT_EXIST = "es.gossan.gosbilling.lucene.incidence.business.msg.index.not.exist";
+
+    public static final String MESSAGE_NUEVA_VERSION = "es.gossan.avisos.nueva.version";
 }

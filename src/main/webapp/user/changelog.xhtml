@@ -1,0 +1,16 @@
+<ui:composition template="../layout/template-view.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:sec="http://www.springframework.org/security/tags">
+	<ui:define name="centro">
+		<div class="contenido_principal">
+			<h:panelGroup layout="block"
+			              style="min-height: 150px; margin-top: 10px">
+				<ui:include src="changelog_#{facesContext.viewRoot.locale}.xhtml" />
+			</h:panelGroup>
+		</div>
+	</ui:define>
+</ui:composition>

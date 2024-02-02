@@ -22,6 +22,23 @@
 				              style="min-height: 150px; margin-top: 10px">
 					<h2>${msg['es.gossan.core.login.success']}</h2>
 					<h:panelGroup layout="block"
+					              rendered="#{homeBean.mostrarNuevaVersion() eq true and sec:areAnyGranted('MOSTRAR_VERSIONES')}">
+						<div id="version" class="ui-message ui-staticmessage ui-message-info ui-widget ui-corner-all" style="margin: 0">
+							<span class="ui-message-info-icon"  style="margin: 10px"></span>
+							<ul style="list-style:none; margin: 10px 0 10px 10px; padding: 0">
+								<li>
+									<p:outputLabel class="ui-message-info-summary" style="text-transform: uppercase">
+										${msg['es.gossan.core.generic.messages.aviso']}:
+									</p:outputLabel>
+									<span class="ui-message-info-detail">
+										<h:outputText value="#{homeBean.getTextoNuevaVersion()}" />
+										<h:outputLink value="#{request.contextPath}/user/changelog.xhtml">${msg['es.gossan.core.generic.aqui']}</h:outputLink>
+									</span>
+								</li>
+							</ul>
+						</div>
+					</h:panelGroup>
+					<h:panelGroup layout="block"
 					              rendered="#{homeBean.mostrarIncidencias eq true}">
 						<p>
 							${msg['es.gossan.gosbilling.home.texto']} ${msg['es.gossan.gosbilling.home.texto.incidencias.ver']}   <a href="#h2Inicidecias"

@@ -1782,6 +1782,11 @@
         <property name="dsManager"                      ref="txManager"/>
     </bean>
     
+    <bean id="versionesBusiness" class="es.gossan.gosbilling.versiones.business.VersionesBusiness" 
+             scope="prototype" init-method="init"> 
+        <property name="dao" ref="versionesDAO" />
+    </bean>
+    
     <!-- mail -->
     <import resource="app-mail-config.xml"/>
     

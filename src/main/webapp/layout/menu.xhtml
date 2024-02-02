@@ -490,6 +490,10 @@
 				            target="_blank"
 				            url="#{request.contextPath}/user/general/visor-remesas-sepa.xhtml"
 				            rendered="#{sec:areAnyGranted('PROCESOS_SISTEMA')}"/>
+				<p:menuitem value="${msg['es.gossan.menu.general.changelog']}"
+				            target="_blank"
+				            url="#{request.contextPath}/user/changelog.xhtml"
+				            rendered="#{sec:areAnyGranted('MOSTRAR_VERSIONES')}"/>
 			</p:submenu>
 		</p:menubar>
 		<p:sticky target="app_gen_menu"/>
@@ -981,6 +985,10 @@
 								target="_blank"
 								url="#{request.contextPath}/user/general/visor-remesas-sepa.xhtml"
 								rendered="#{sec:areAnyGranted('PROCESOS_SISTEMA')}"/>
+					<p:menuitem value="${msg['es.gossan.menu.general.changelog']}"
+					            target="_blank"
+					            url="#{request.contextPath}/user/changelog.xhtml"
+					            rendered="#{sec:areAnyGranted('MOSTRAR_VERSIONES')}"/>
 				</p:submenu>
 			</p:submenu>
 		</p:panelMenu>

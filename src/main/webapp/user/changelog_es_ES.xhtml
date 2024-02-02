@@ -1,0 +1,93 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:sec="http://www.springframework.org/security/tags">
+                
+	<h2>Changelog</h2>
+	
+	<h:panelGroup layout="block">
+	
+		<h3>Versión 2.1</h3>
+		<ul>
+			<li>Corrección de errores menores.</li>
+			<li>En la home se muestra un aviso que aparece cada vez que se sube de versión la aplicación. Este aviso se muestra durante cinco días. Esta función puede configurarse habilitando el permiso MOSTRAR_VERSIONES, establecido actualmente por defecto en todos los grupos.</li>
+			<li>Se crea una nueva sección Changelog, con el listado de cambios incorporados en cada versión de la aplicación. Esta función puede configurarse habilitando el permiso MOSTRAR_VERSIONES, establecido actualmente por defecto en todos los grupos.</li>
+			<li>En la pantalla formas de pago se añade el campo "Financiación", con valor SI o NO, para permitir la financiación de las remesas bancarias.</li>
+			<li>En la pantalla formas de pago, cuando el tipo de forma de pago seleccionado es domiciliación, se establece que el valor del campo "Establecer como cobrado al realizar el paso a cobro" sea por defecto NO y esté deshabilitado.</li>
+			<li>El prefijo que indica si una remesa o devoluación SEPA está financiada ya no se establece por configuración, para evitar que pueda indicarse un valor diferente al establecido por la normativa bancaria, que es FSBB.</li>
+			<li>En la sección gestión de cobros cliente se añade un botón para ir a la sección de facturas del cliente.</li>
+		</ul>
+	
+		<h3>Versión 2.0</h3>
+		<ul>
+			<li>Corrección de errores menores.</li>
+			<li>Se mejoran las validaciones en el alta y gestión de usuarios.</li>
+			<li>Se modifica la pantalla de facturas de clientes para que la tabla ocupe el ancho de toda la pantalla, y se configura el ancho automático para las columnas, evitando que recorten su contenido.</li>
+			<li>Se aumenta a 50MB el tamaño de los archivos que se pueden subir a través de la gestión documental.</li>
+			<li>Se permite ocultar el formulario de autenticación clásico. Esta función será útil cuando se habilite otro método de autenticación.</li>
+			<li>Se mejora la pantalla de incidencias: 
+				<ol style="padding-bottom: 5px;">
+					<li>Se muestra popup con la información del cliente.</li>
+					<li>Se muestra alerta cuando el cliente está con deuda.</li>
+					<li>Se muestra alerta cuando el abonado no está instalado o cuando está en baja.</li>
+				</ol>
+			</li>
+			<li>Al crear los cargos extra por devolución se permite personalizar la descripción del concepto y establecer el número de la factura devuelta.</li>
+			<li>Se permite la autenticación a través de Azure Active Directory.</li>
+			<li>Se mejora la pantalla de Comunicaciones Pendientes, permitiendo mostrar el estado del proceso e informando de las incidencias producidas.</li>
+			<li>Nueva pantalla para cargar las devoluciones bancarias, que permite cargar varios ficheros al mismo tiempo, muestra el estado del proceso e informa de las incidencias producidas.</li>
+			<li>Se incorpora un botón para descargar en excel los resultados del buscador de facturas, y se incluye columna de cliente en los resultados de búsqueda.</li>
+			<li>Se mejoran las pantallas del visor SEPA de remesas y devoluciones.</li>
+			<li>Se permite establecer filtros en los parámetros de configuración de los diferentes procesos de devolución. Los filtros permitidos son:
+				<ol style="padding-bottom: 5px;">
+			    	<li>Serie de facturación</li>
+			    	<li>Categoría de cliente</li>
+			    	<li>Fecha de emisión</li>
+			    	<li>Tipo de documento</li>
+			    </ol>
+			</li>
+			<li>Se mejora el proceso de devoluciones, aplicando diferentes funcionalidades atendiendo al número de serie.</li>
+			<li>Integración con VIDsigner.</li>
+			<li>En la Pantalla de generación de remesas extraordinarias se añade filtro por serie de facturación.</li>
+			<li>Nueva pantalla para la generación de remesas extraordinarias.</li>
+			<li>En los buscadores de abonados, clientes e informes para consultas se incorpora una funcionalidad para establecer formato al texto enviado por correo electrónico.</li>
+			<li>Se implementa una funcionalidad que permite crear y administrar los formatos de números de serie de las empresas.</li>
+			<li>Se implementa una funcionalidad para generar los recibos desde un componente externo (jar).</li>
+			<li>En la pantalla Procesos de Verificación se añade el filtro de Ciclos.</li>
+			<li>En la pantalla para Emitir o Simular Facturas se añade el filtro de Ciclos.</li>
+			<li>En los resultados del buscador de abonados se añade la columna con el email del cliente.</li>
+			<li>Se crea la pantalla empresa y toda la lógica de negocio asociada.</li>
+			<li>Se implementa una funcionalidad para filtrar por abonados cuando se solicita el contrato a nivel de cliente. Se muestra la información del abonado cuando el contrato es a nivel de abonado.</li>
+			<li>En la pantalla contrato se oculta la barra de firma y el botón de subir documento si no está activa ninguna funcionalidad de firma.</li>
+			<li>Se implementa una funcionalidad para seleccionar los abonados que se imprimirán en el contrato.</li>
+			<li>Se implementa una funcionalidad para descargar los documentos de la gestión documental o mostrarlos en otra pantalla.</li>
+			<li>En los resultados del buscador de incidencias se añade la columna Prioridad.</li>
+			<li>Integración con B2Brouter.</li>
+			<li>Se implementa una mejora en el proceso de indexación de incidencias.</li>
+			<li>Se implementa una mejora en el cálculo del coste de los abonados.</li>
+			<li>Se modifica el funcionamiento del combo de categorías de cliente:
+				<ol style="padding-bottom: 5px;">
+					<li>Si sólo hay una categoría, mostrar esa categoría.</li>
+					<li>Si existe más de una categoría y NO se ha indicado una categoría por defecto, se muestra “Seleccione una”. </li>
+					<li>Al guardar, dado que es obligatoria, lanzaría un error si no indica nada.</li>
+					<li>Si existe más de una categoría y se ha indicado una categoría por defecto, se muestra la categoría marcada por defecto.</li>
+				</ol>
+			</li>
+			<li>Se elimina el límite de archivos para adjuntar en las incidencias.</li>
+			<li>Integración con Krill 2.0.</li>
+			<li>En la pantalla para generar facturas inmediatas se incorpora un campo para la visualización de series.</li>
+			<li>Se implementa una funcionalidad para aplicar el bono social a los clientes.</li>
+			<li>Se implementa una funcionalidad para que, según configuración de la aplicación, al realizar o modificar una factura se realice el paso contable de la misma.</li>
+			<li>Mejoras en los menús:
+				<ol style="padding-bottom: 5px;">
+					<li>Se aumenta el ancho de los menús.</li>
+					<li>Reorganización de los menús de cliente, gestión comercial, parametrización, operaciones del abonado y operaciones del cliente.</li>
+					<li>Se modifica el menú de operaciones del cliente para permitir mostrar submenús, y se crean submenús para las operaciones con clientes.</li>
+				</ol>
+			</li>
+			<li>Se adapta la pantalla de servicios de cliente para mostrar el estado del cliente y líneas.</li>
+		</ul>
+	</h:panelGroup>
+</ui:composition>

@@ -1,0 +1,93 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:sec="http://www.springframework.org/security/tags">
+                
+	<h2>Changelog</h2>
+	
+	<h:panelGroup layout="block">
+	
+		<h3>Versión 2.1</h3>
+		<ul>
+			<li>Correcció d'errors menors.</li>
+			<li>A l'home es mostra un avís que apareix cada vegada que es puja de versió l'aplicació. Aquest avís es mostra durant cinc dies. Aquesta funció es pot configurar habilitant el permís MOSTRAR_VERSIONES, establert actualment per defecte en tots els grups.</li>
+			<li>Es crea una nova secció Changelog, amb el llistat de canvis incorporats a cada versió de l'aplicació. Aquesta funció es pot configurar habilitant el permís MOSTRAR_VERSIONES, establert actualment per defecte en tots els grups.</li>
+			<li>A la pantalla formes de pagament s'afegeix el camp "Finançament", amb valor SI o NO, per permetre el finançament de les remeses bancàries.</li>
+			<li>A la pantalla formes de pagament, quan el tipus de forma de pagament seleccionat és domiciliació, s'estableix que el valor del camp "Establir com a cobrat en fer el pas a cobrament" sigui per defecte NO i estigui deshabilitat.</li >
+			<li>El prefix que indica si una remesa o devolució SEPA està finançada ja no s'estableix per configuració, per evitar que es pugui indicar un valor diferent del que estableix la normativa bancària, que és FSBB.</li>
+			<li>A la secció gestió de cobraments client s'afegeix un botó per anar a la secció de factures del client.</li>
+		</ul>
+			
+		<h3>Versión 2.0</h3>
+		<ul>
+			<li>Correcció d'errors menors.</li>
+			<li>Es milloren les validacions en l'alta i la gestió d'usuaris.</li>
+			<li>Es modifica la pantalla de factures de clients perquè la taula ocupi l'amplada de tota la pantalla, i es configura l'amplada automàtica per a les columnes, evitant que en retallin el contingut.</li>
+			<li>S'augmenta a 50MB la mida dels fitxers que es poden pujar a través de la gestió documental.</li>
+			<li>Es permet amagar el formulari d'autenticació clàssic. Aquesta funció serà útil quan s'habiliti un altre mètode d'autenticació.</li>
+			<li>Es millora la pantalla d'incidències:
+				<ol style="padding-bottom: 5px;">
+					<li>Es mostra popup amb la informació del client.</li>
+					<li>Es mostra alerta quan el client està amb deute.</li>
+					<li>Es mostra alerta quan l'abonat no està instal·lat o quan està en baixa.</li>
+				</ol>
+			</li>
+			<li>En crear els càrrecs extra per devolució es permet personalitzar la descripció del concepte i establir el número de la factura tornada.</li>
+			<li>Es permet l'autenticació mitjançant Azure Active Directory.</li>
+			<li>Es millora la pantalla de Comunicacions Pendents, permetent mostrar l'estat del procés i informant de les incidències produïdes.</li>
+			<li>Nova pantalla per carregar les devolucions bancàries, que permet carregar diversos fitxers alhora, mostra l'estat del procés i informa de les incidències produïdes.</li>
+			<li>S'incorpora un botó per descarregar en excel els resultats del cercador de factures, i s'inclou columna de client als resultats de cerca.</li>
+			<li>Es milloren les pantalles del visor SEPA de remeses i devolucions.</li>
+			<li>Es permet establir filtres als paràmetres de configuració dels diferents processos de devolució. Els filtres permesos són:
+				<ol style="padding-bottom: 5px;">
+					<li>Sèrie de facturació</li>
+					<li>Categoria de client</li>
+					<li>Data d'emissió</li>
+					<li>Tipus de document</li>
+				</ol>
+			</li>
+			<li>Es millora el procés de devolucions, aplicant diferents funcionalitats atenent el número de sèrie.</li>
+			<li>Integració amb VIDsigner.</li>
+			<li>A la Pantalla de generació de remeses extraordinàries s'afegeix filtre per sèrie de facturació.</li>
+			<li>Nova pantalla per a la generació de remeses extraordinàries.</li>
+			<li>Als cercadors d'abonats, clients i informes per a consultes s'incorpora una funcionalitat per establir format al text enviat per correu electrònic.</li>
+			<li>S'implementa una funcionalitat que permet crear i administrar els formats de números de sèrie de les empreses.</li>
+			<li>S'implementa una funcionalitat per generar els rebuts des d'un component extern (jar).</li>
+			<li>A la pantalla Processos de Verificació s'afegeix el filtre de Cicles.</li>
+			<li>A la pantalla per Emetre o Simular Factures s'afegeix el filtre de Cicles.</li>
+			<li>Als resultats del cercador d'abonats s'afegeix la columna amb l'email del client.</li>
+			<li>Es crea la pantalla empresa i tota la lògica de negoci associada.</li>
+			<li>S'implementa una funcionalitat per filtrar per abonats quan se sol·licita el contracte a nivell de client. Es mostra la informació de l'abonat quan el contracte és a nivell d'abonat.</li>
+			<li>A la pantalla contracte s'amaga la barra de signatura i el botó de pujar document si no està activa cap funcionalitat de signatura.</li>
+			<li>S'implementa una funcionalitat per seleccionar els abonats que s'imprimiran al contracte.</li>
+			<li>S'implementa una funcionalitat per descarregar els documents de la gestió documental o mostrar-los en una altra pantalla.</li>
+			<li>Als resultats del cercador d'incidències s'afegeix la columna Prioritat.</li>
+			<li>Integració amb B2Brouter.</li>
+			<li>S'implementa una millora en el procés d'indexació d'incidències.</li>
+			<li>S'implementa una millora en el càlcul del cost dels abonats.</li>
+			<li>Es modifica el funcionament del combo de categories de client:
+				<ol style="padding-bottom: 5px;">
+					<li>Si només hi ha una categoria, mostrar aquesta categoria.</li>
+					<li>Si hi ha més d'una categoria i NO s'ha indicat una categoria per defecte, es mostra “Seleccioneu-ne una”. </li>
+					<li>En desar, atès que és obligatòria, llançaria un error si no indica res.</li>
+					<li>Si hi ha més d'una categoria i s'ha indicat una categoria per defecte, es mostra la categoria marcada per defecte.</li>
+				</ol>
+			</li>
+			<li>S'elimina el límit de fitxers per adjuntar a les incidències.</li>
+			<li>Integració amb Krill 2.0.</li>
+			<li>A la pantalla per generar factures immediates s'incorpora un camp per a la visualització de sèries.</li>
+			<li>S'implementa una funcionalitat per aplicar el bo social als clients.</li>
+			<li>S'implementa una funcionalitat perquè, segons la configuració de l'aplicació, en realitzar o modificar una factura es faci el pas comptable de la mateixa.</li>
+			<li>Millores als menús:
+				<ol style="padding-bottom: 5px;">
+					<li>S'augmenta l'amplada dels menús.</li>
+					<li>Reorganització dels menús de client, gestió comercial, parametrització, operacions de l'abonat i operacions del client.</li>
+					<li>Es modifica el menú d'operacions del client per permetre mostrar submenús, i es creen submenús per a les operacions amb clients.</li>
+				</ol>
+			</li>
+			<li>S'adapta la pantalla de serveis de client per mostrar l'estat del client i les línies.</li>
+		</ul>
+	</h:panelGroup>
+</ui:composition>

@@ -815,4 +815,8 @@
     <bean id="queueMQDAO" parent="baseMapper" >
         <property name="mapperInterface" value="es.gossan.gosbilling.integration.mq.mapper.QueueMQMapper" />
     </bean>
+    
+    <bean id="versionesDAO" parent="baseMapper" >
+        <property name="mapperInterface" value="es.gossan.gosbilling.versiones.mapper.VersionesMapper" />
+    </bean>
 </beans>

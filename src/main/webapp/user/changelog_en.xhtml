@@ -1,0 +1,93 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:sec="http://www.springframework.org/security/tags">
+                
+	<h2>Changelog</h2>
+	
+	<h:panelGroup layout="block">
+		
+		<h3>Versión 2.1</h3>
+		<ul>
+			<li>Minor bug fixes.</li>
+			<li>The home page shows a notice that appears every time the application version is uploaded. This notice is displayed for five days. This feature can be configured by enabling the MOSTRAR_VERSIONES permission, currently set by default on all groups.</li>
+			<li>A new Changelog section is created, with the list of changes incorporated in each version of the application. This feature can be configured by enabling the SHOW_VERSIONS permission, currently set by default on all groups.</li>
+			<li>On the payment methods screen, the "Financing" field is added, with the value YES or NO, to allow the financing of bank remittances.</li>
+			<li>On the payment methods screen, when the type of payment method selected is direct debit, the value of the field "Set as charged when transferring to collection" is established by default as NO and disabled.</li >
+			<li>The prefix that indicates whether a SEPA remittance or refund is financed is no longer established by configuration, to avoid indicating a value different from that established by banking regulations, which is FSBB.</li>
+			<li>In the customer collection management section, a button is added to go to the customer invoices section.</li>
+		</ul>
+		
+		<h3>Versión 2.0</h3>
+		<ul>
+			<li>Minor bug fixes.</li>
+			<li>Validations in user registration and management are improved.</li>
+			<li>The customer invoices screen is modified so that the table occupies the width of the entire screen, and the automatic width is configured for the columns, preventing their content from being cropped.</li>
+			<li>The size of the files that can be uploaded through document management is increased to 50MB.</li>
+			<li>It is allowed to hide the classic authentication form. This feature will be useful when another authentication method is enabled.</li>
+			<li>The incident screen is improved:
+				<ol style="padding-bottom: 5px;">
+					<li>Popup is shown with the customer information.</li>
+					<li>It is alert when the client is in debt.</li>
+					<li>Alert is displayed when the subscriber is not installed or when it is down.</li>
+				</ol>
+			</li>
+			<li>By creating the extra charges for returns, you can customize the description of the concept and establish the number of the returned invoice.</li>
+			<li>Authentication via Azure Active Directory is allowed.</li>
+			<li>The Pending Communications screen is improved, allowing the status of the process to be shown and reporting the incidents that have occurred.</li>
+			<li>New screen to upload bank returns, which allows several files to be uploaded at the same time, shows the status of the process and reports any incidents that have occurred.</li>
+			<li>A button is incorporated to download the results of the invoice search engine in Excel, and a client column is included in the search results.</li>
+			<li>The SEPA viewer screens for remittances and returns are improved.</li>
+			<li>It is allowed to establish filters in the configuration parameters of the different return processes. The allowed filters are:
+				<ol style="padding-bottom: 5px;">
+					<li>Billing series</li>
+					<li>Customer category</li>
+					<li>Issue date</li>
+					<li>Document type</li>
+				</ol>
+			</li>
+			<li>The returns process is improved, applying different functionalities based on the serial number.</li>
+			<li>Integration with VIDsigner.</li>
+			<li>In the Screen for generating extraordinary remittances, a filter is added by billing series.</li>
+			<li>New screen for the generation of extraordinary remittances.</li>
+			<li>In the subscriber, client and query report search engines, functionality is incorporated to format the text sent by email.</li>
+			<li>A functionality is implemented that allows you to create and manage company serial number formats.</li>
+			<li>A functionality is implemented to generate receipts from an external component (jar).</li>
+			<li>On the Verification Processes screen, the Cycles filter is added.</li>
+			<li>On the screen to Issue or Simulate Invoices, the Cycles filter is added.</li>
+			<li>In the results of the subscriber search engine, the column with the client's email is added.</li>
+			<li>The company screen and all the associated business logic are created.</li>
+			<li>A functionality is implemented to filter by subscribers when the contract is requested at the customer level. Subscriber information is displayed when the contract is at the subscriber level.</li>
+			<li>On the contract screen, the signature bar and the upload document button are hidden if no signature functionality is active.</li>
+			<li>A functionality is implemented to select the subscribers that will be printed on the contract.</li>
+			<li>A functionality is implemented to download document management documents or display them on another screen.</li>
+			<li>The Priority column is added to the results of the incident finder.</li>
+			<li>Integration with B2Brouter.</li>
+			<li>An improvement is implemented in the incident indexing process.</li>
+			<li>An improvement is implemented in the calculation of the cost of subscribers.</li>
+			<li>The operation of the customer category combo is modified:
+				<ol style="padding-bottom: 5px;">
+					<li>If there is only one category, show that category.</li>
+					<li>If there is more than one category and a default category has NOT been indicated, “Select one” is displayed. </li>
+					<li>When saving, since it is mandatory, it would throw an error if it does not indicate anything.</li>
+					<li>If there is more than one category and a default category has been indicated, the category marked by default is displayed.</li>
+				</ol>
+			</li>
+			<li>The limit of files to attach to incidents has been removed.</li>
+			<li>Integration with Krill 2.0.</li>
+			<li>On the screen to generate immediate invoices, a field is incorporated to display series.</li>
+			<li>A functionality is implemented to apply the social bonus to customers.</li>
+			<li>A functionality is implemented so that, depending on the application configuration, when creating or modifying an invoice, the accounting step is carried out.</li>
+			<li>Menu improvements:
+				<ol style="padding-bottom: 5px;">
+					<li>The width of the menus is increased.</li>
+					<li>Reorganization of client menus, commercial management, parameterization, subscriber operations and client operations.</li>
+					<li>The client operations menu is modified to allow displaying submenus, and submenus are created for client operations.</li>
+				</ol>
+			</li>
+			<li>The customer services screen is adapted to show the status of the customer and lines.</li>
+		</ul>
+	</h:panelGroup>
+</ui:composition>
