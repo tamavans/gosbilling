@@ -296,14 +296,14 @@
 								  filterBy="#{item.totFactura}"
 							      sortBy="#{item.totFactura}"
 							      filterMatchMode="contains">
-							<h:outputText value="#{item.totFactura}"
+							<h:outputText value="#{item.sinpleTag.equals('A') and item.totFactura > 0 ? -item.totFactura : item.totFactura}"
 							              converter="es.gossan.converter.dos.decimales"/>
 						</p:column>
 						<p:column headerText="${msg['es.gossan.gosbilling.buscar.facturas.list.total.pagar']}"
 								  filterBy="#{item.totPagar}"
 							      sortBy="#{item.totPagar}"
 							      filterMatchMode="contains">
-							<h:outputText value="#{item.totPagar}"
+							<h:outputText value="#{item.sinpleTag.equals('A') and item.totPagar > 0 ? -item.totPagar : item.totPagar}"
 							              converter="es.gossan.converter.dos.decimales"/>
 						</p:column>
 						<p:column headerText="${msg['es.gossan.gosbilling.buscar.facturas.list.fec.emision']}"
