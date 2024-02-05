@@ -125,7 +125,7 @@
 								                         and (not cargosManagerBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO'))}"
 								             class="table-style-no-border table-no-padding">
 									<p:row>
-										<p:column style="width: max-content">
+										<p:column style="width: 34px">
 											<p:commandButton icon="ui-icon-search"
 											                 actionListener="#{cargosManagerBean.abrirBuscadorConceptos}"
 											                 update=":growl,:viewCargosExtras:popupConceptos, :viewCargosExtras:fdeshacer"
@@ -136,7 +136,7 @@
 												             value="#{item}"/>
 											</p:commandButton>
 										</p:column>
-										<p:column style="width: max-content">
+										<p:column style="#{cargosManagerBean.activoBuscadorArticulo ? 'width: 34px' : 'width: 0'}">
 											<p:commandButton icon="ui-icon-circle-zoomout"
 											                 actionListener="#{cargosManagerBean.abrirBuscadorAticulos}"
 											                 id="btnSearchArtilCE"
@@ -153,7 +153,7 @@
 											<p:tooltip for="btnSearchArtilCE"
 											           value="${msg['es.gossan.gosbilling.cc.vi.listado.ordenes.search.field.art']}"/>
 										</p:column>
-										<p:column>
+										<p:column style="#{cargosManagerBean.activoBuscadorArticulo ? 'width: calc(100% - 68px)' : 'width: calc(100% - 34px)'}">
 											<p:inputText value="#{item.txtConcepto}"
 											             maxlength="100"
 											             class="input-adjust-table-cell-with"/>
@@ -219,7 +219,7 @@
 							</p:column>
 							<p:column headerText="${msg['es.gossan.gosbilling.cargos.extra.action.elim']}"
 							          rendered="#{sec:areAnyGranted('GESTIONAR_CARGOS_EXTRA')}"
-							          style="width: max-content">
+							          style="width: 36px">
 								<center>
 									<p:commandButton icon="ui-icon-trash"
 									                 actionListener="#{cargosManagerBean.preparaEliminar}"
