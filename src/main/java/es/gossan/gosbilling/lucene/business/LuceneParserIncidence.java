@@ -395,6 +395,7 @@ public enum LuceneParserIncidence {
                     .append(dateFormat.format(incidence.getFecCreacionHasta())).append("]");
             fields.add(IncidenciaFieldsLuceneDocument.DATE_CREATE.name());
         }
+
         if (incidence.getFecCreacionDesde() != null && incidence.getFecCreacionHasta() == null) {
             queryString.append(TOKEN_AND).append(IncidenciaFieldsLuceneDocument.DATE_CREATE.name()).append(":[")
                     .append(dateFormat.format(incidence.getFecCreacionDesde())).append(" TO ").append("*]");
@@ -407,11 +408,13 @@ public enum LuceneParserIncidence {
                     .append("]");
             fields.add(IncidenciaFieldsLuceneDocument.APPOINTMENT_DATE.name());
         }
+
         if (incidence.getFecCitaDesde() == null && incidence.getFecCitaHasta() != null) {
             queryString.append(TOKEN_AND).append(IncidenciaFieldsLuceneDocument.APPOINTMENT_DATE.name()).append(":[*").append(" TO ")
                     .append(dateFormat.format(incidence.getFecCitaHasta())).append("]");
             fields.add(IncidenciaFieldsLuceneDocument.APPOINTMENT_DATE.name());
         }
+
         if (incidence.getFecCitaDesde() != null && incidence.getFecCitaHasta() == null) {
             queryString.append(TOKEN_AND).append(IncidenciaFieldsLuceneDocument.APPOINTMENT_DATE.name()).append(":[")
                     .append(dateFormat.format(incidence.getFecCitaDesde())).append(" TO ").append("*]");
@@ -424,11 +427,13 @@ public enum LuceneParserIncidence {
                     .append("]");
             fields.add(IncidenciaFieldsLuceneDocument.DATE_UPDATE.name());
         }
+
         if (incidence.getFecIntroduccion() == null && incidence.getFecHasta() != null) {
             queryString.append(TOKEN_AND).append(IncidenciaFieldsLuceneDocument.DATE_UPDATE.name()).append(":[*").append(" TO ")
                     .append(dateFormat.format(incidence.getFecHasta())).append("]");
             fields.add(IncidenciaFieldsLuceneDocument.DATE_UPDATE.name());
         }
+
         if (incidence.getFecIntroduccion() != null && incidence.getFecHasta() == null) {
             queryString.append(TOKEN_AND).append(IncidenciaFieldsLuceneDocument.DATE_UPDATE.name()).append(":[")
                     .append(dateFormat.format(incidence.getFecIntroduccion())).append(" TO ").append("*]");
@@ -475,6 +480,7 @@ public enum LuceneParserIncidence {
                 fields.add(IncidenciaFieldsLuceneDocument.STATUS_ID.name());
             }
         }
+
         if (incidence.getAsignaciones() != null && !incidence.getAsignaciones().isEmpty()) {
             if (incidence.getAsignaciones().size() == 1) {
                 queryString.append(TOKEN_AND).append(IncidenciaFieldsLuceneDocument.ASSIGNMENT_ID.name()).append(":")
@@ -511,6 +517,13 @@ public enum LuceneParserIncidence {
             queryString.append(TOKEN_AND).append(ATTR.name()).append("_").append(incidence.getFiltroAtributos().getAtributo().getId()).append(":")
                     .append(incidence.getFiltroAtributos().getTxtValor());
             fields.add(ATTR.name() + "_" + incidence.getFiltroAtributos().getAtributo().getId().toString());
+        }
+
+        if (incidence.getIncidencia() != null && incidence.getIncidencia().getAbonado() != null
+                && incidence.getIncidencia().getAbonado().getId() != null) {
+            queryString.append(TOKEN_AND).append(IncidenciaFieldsLuceneDocument.SUBSCRIBER_ID.name()).append(":")
+                    .append(incidence.getIncidencia().getAbonado().getId());
+            fields.add(IncidenciaFieldsLuceneDocument.SUBSCRIBER_ID.name());
         }
 
         return new LuceneQuery(fields, queryString.substring(TOKEN_AND.length()));
