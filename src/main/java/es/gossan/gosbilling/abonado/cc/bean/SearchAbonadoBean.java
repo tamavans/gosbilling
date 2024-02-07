@@ -24,8 +24,6 @@ import org.primefaces.event.FileUploadEvent;
 import org.primefaces.model.StreamedContent;
 
 import es.gossan.core.bean.BasicBean;
-import es.gossan.core.business.exception.BusinessException;
-import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.dto.BasicDTO;
 import es.gossan.core.jsf.table.ColumnModel;
 import es.gossan.core.jsf.utils.AttributeEnum;
@@ -39,7 +37,6 @@ import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.core.utils.bean.CallBackAction;
 import es.gossan.excel.IExcelFacade;
 import es.gossan.excel.billing.request.RequestBuscadorAbonado;
-import es.gossan.excel.exception.ExcelException;
 import es.gossan.excel.parser.TipoParser;
 import es.gossan.gosbilling.abonado.cc.business.IAbonadoArticuloCCBusiness;
 import es.gossan.gosbilling.abonado.cc.business.IAbonadoAtributoCCBusiness;
@@ -58,6 +55,7 @@ import es.gossan.gosbilling.comercial.mk.business.IComercialMKBusiness;
 import es.gossan.gosbilling.comercial.mk.business.IPaqueteServicioMKBusiness;
 import es.gossan.gosbilling.comercial.mk.business.IPaquetesMKBusiness;
 import es.gossan.gosbilling.comercial.mk.business.IServiciosMKBusiness;
+import es.gossan.gosbilling.comercial.mk.dto.AgrupacionesMKDTO;
 import es.gossan.gosbilling.comercial.mk.dto.PaqueteServicioMKDTO;
 import es.gossan.gosbilling.comercial.mk.dto.PaquetesMKDTO;
 import es.gossan.gosbilling.comunicaciones.procesos.ProcesoEnvioCorreoBusqueda;
@@ -65,6 +63,7 @@ import es.gossan.gosbilling.comunicaciones.procesos.ProcesoEnvioSMSBusqueda;
 import es.gossan.gosbilling.direccion.ge.business.ILocalidadGEBusiness;
 import es.gossan.gosbilling.direccion.ge.dto.LocalidadGEDTO;
 import es.gossan.gosbilling.facturas.bi.business.ICiclosBIBusiness;
+import es.gossan.gosbilling.facturas.bi.dto.CiclosBIDTO;
 import es.gossan.gosbilling.ge.business.ITecnologiaGEBusiness;
 import es.gossan.gosbilling.ge.dto.TecnologiaGEDTO;
 import es.gossan.gosbilling.log.cc.business.ILogCCBusiness;
@@ -75,6 +74,7 @@ import es.gossan.gosbilling.param.cc.business.ICATClienteBusiness;
 import es.gossan.gosbilling.param.cc.business.IGRPImpresionBusiness;
 import es.gossan.gosbilling.param.cc.dto.AtributosDTO;
 import es.gossan.gosbilling.param.cc.dto.CATClienteDTO;
+import es.gossan.gosbilling.param.cc.dto.GRPImpresionDTO;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
@@ -199,7 +199,12 @@ public class SearchAbonadoBean extends BasicBean {
             filter.setTipoServicio(0);
             filter.setCliente(new ClienteCCDTO());
             filter.getCliente().setCatCliente(new CATClienteDTO());
+            filter.getCliente().setGrpImpresion(new GRPImpresionDTO());
+            filter.setCiclo(new CiclosBIDTO());
             filter.setTecnologia(new TecnologiaGEDTO());
+            filter.setAgrupaciones(new AgrupacionesMKDTO());
+            filter.setPlanTarifario(new PlanTarifRADTO());
+            filter.setDescuentoTarifario(new PatDescuLlamMKRADTO());
 
             limiteResultados = MAX_RESULT;
 
@@ -261,13 +266,8 @@ public class SearchAbonadoBean extends BasicBean {
                 ffechas = 0;
                 logger.error(ex.getMessage(), ex);
             }
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
-        } catch (RuleException e) {
-            logger.debug(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+        } catch (Exception e) {
+            setInitFacesMessageManagerException(e, logger);
         }
     }
 
@@ -358,13 +358,8 @@ public class SearchAbonadoBean extends BasicBean {
             }
 
             filter.setFservicios(new ArrayList<>());
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
-        } catch (RuleException e) {
-            logger.debug(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger);
         }
     }
 
@@ -446,13 +441,8 @@ public class SearchAbonadoBean extends BasicBean {
             }
 
             selectedPaquetes = null;
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
-        } catch (RuleException e) {
-            logger.debug(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger);
         }
     }
 
@@ -570,13 +560,8 @@ public class SearchAbonadoBean extends BasicBean {
                 fil.setPlanTarifario(filter.getPlanTarifario());
                 descTarif = UtilsEnum.instance.parser2SelectItem(patDescuLlamMKRABusiness.find(fil));
             }
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
-        } catch (RuleException e) {
-            logger.debug(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger);
         }
     }
 
@@ -625,13 +610,8 @@ public class SearchAbonadoBean extends BasicBean {
                             UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_SEARCH_EMPTY)));
                 }
             }
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
-        } catch (RuleException e) {
-            logger.debug(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger);
         }
     }
 
@@ -703,13 +683,8 @@ public class SearchAbonadoBean extends BasicBean {
                             UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_SEARCH_EMPTY)));
                 }
             }
-        } catch (RuleException e) {
-            logger.debug(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
-        } catch (BusinessException | ExcelException e) {
-            logger.error(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger);
         }
     }
 
@@ -722,10 +697,8 @@ public class SearchAbonadoBean extends BasicBean {
                 filtro.setName("%" + query + "%");
             }
             results = localidadGEBusiness.obtenerCombo(filtro);
-        } catch (BusinessException be) {
-            logger.error(be.getMessage(), be);
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(be.getMessage())));
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger);
         }
 
         return results;
@@ -995,13 +968,8 @@ public class SearchAbonadoBean extends BasicBean {
 
                 mostrarFormulario = false;
             }
-        } catch (RuleException e) {
-            logger.debug(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger);
         }
     }
 
@@ -1043,13 +1011,8 @@ public class SearchAbonadoBean extends BasicBean {
 
                 mostrarFormulario = false;
             }
-        } catch (RuleException e) {
-            logger.debug(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger);
         }
     }
 

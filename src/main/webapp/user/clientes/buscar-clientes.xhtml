@@ -12,6 +12,9 @@
 		<h:panelGroup layout="block"
 		              id="mainContent"
 		              styleClass="contenido_principal">
+			<f:metadata>
+				<f:viewAction action="#{searchClienteBean.showInitFacesMessages()}"/>
+			</f:metadata>
 			<p:growl id="growl"
 			         showDetail="true"
 			         life="20000"

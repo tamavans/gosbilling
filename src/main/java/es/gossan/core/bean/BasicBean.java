@@ -1,9 +1,9 @@
 package es.gossan.core.bean;
 
 import java.io.Serializable;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Map.Entry;
-import java.util.TreeMap;
 
 import javax.faces.application.FacesMessage;
 import javax.faces.context.FacesContext;
@@ -19,9 +19,32 @@ import es.gossan.core.utils.UtilsMessagesEnum;
 
 public abstract class BasicBean implements Serializable {
 
+    public static class ManagerExceptionListener {
+        /**
+         * Permite realizar otras operaciones al finalizar el tratamiento de una business excepción
+         */
+        public void business() {
+            // Por defecto no hacemos nada
+        }
+
+        /**
+         * Permite realizar otras operaciones al finalizar el tratamiento de una rule excepción
+         */
+        public void rule() {
+            // Por defecto no hacemos nada
+        }
+
+        /**
+         * Permite realizar otras operaciones al finalizar el tratamiento de una excepción diferente a business y rule
+         */
+        public void other() {
+            // Por defecto no hacemos nada
+        }
+    }
+
     private static final long serialVersionUID = 6079176046673663365L;
 
-    private Map<String, FacesMessage> initFacesMessages = new TreeMap<>();
+    private Map<String, FacesMessage> initFacesMessages = new LinkedHashMap<>();
 
     /**
      * Inicializa las propiedades del bean.
@@ -77,6 +100,13 @@ public abstract class BasicBean implements Serializable {
      * Dependiendo del tipo de excepción (Business, Rule u otra) mostrará un mensaje de error, warning o fatal.
      */
     public void setInitFacesMessageManagerException(Throwable th, Logger logger) {
+        setInitFacesMessageManagerException(th, logger, new ManagerExceptionListener());
+    }
+
+    /**
+     * Dependiendo del tipo de excepción (Business, Rule u otra) mostrará un mensaje de error, warning o fatal.
+     */
+    public void setInitFacesMessageManagerException(Throwable th, Logger logger, ManagerExceptionListener managerExceptionListener) {
         if (th instanceof BusinessException) {
             logger.error(th.getMessage(), th);
 
@@ -85,6 +115,7 @@ public abstract class BasicBean implements Serializable {
             for (String message : be.getMessages()) {
                 setInitFacesMessage(new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(message)));
             }
+            managerExceptionListener.business();
         } else if (th instanceof RuleException) {
             logger.warn(th.getMessage(), th);
 
@@ -93,10 +124,12 @@ public abstract class BasicBean implements Serializable {
             for (String message : re.getMessages()) {
                 setInitFacesMessage(new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, message));
             }
+            managerExceptionListener.rule();
         } else {
             logger.fatal(th.getMessage(), th);
             setInitFacesMessage(new FacesMessage(FacesMessage.SEVERITY_FATAL, StringUtils.EMPTY,
                     UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_FATAL.getCode())));
+            managerExceptionListener.other();
         }
     }
 
@@ -104,6 +137,13 @@ public abstract class BasicBean implements Serializable {
      * Dependiendo del tipo de excepción (Business, Rule u otra) mostrará un mensaje de error, warning o fatal.
      */
     public void setFacesMessageManagerException(Throwable th, Logger logger) {
+        setFacesMessageManagerException(th, logger, new ManagerExceptionListener());
+    }
+
+    /**
+     * Dependiendo del tipo de excepción (Business, Rule u otra) mostrará un mensaje de error, warning o fatal.
+     */
+    public void setFacesMessageManagerException(Throwable th, Logger logger, ManagerExceptionListener managerExceptionListener) {
         if (th instanceof BusinessException) {
             logger.error(th.getMessage(), th);
 
@@ -113,6 +153,8 @@ public abstract class BasicBean implements Serializable {
                 FacesContext.getCurrentInstance().addMessage(null,
                         new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(message)));
             }
+
+            managerExceptionListener.business();
         } else if (th instanceof RuleException) {
             logger.warn(th.getMessage(), th);
 
@@ -121,10 +163,13 @@ public abstract class BasicBean implements Serializable {
             for (String message : re.getMessages()) {
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, message));
             }
+
+            managerExceptionListener.rule();
         } else {
             logger.fatal(th.getMessage(), th);
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_FATAL, StringUtils.EMPTY,
                     UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_FATAL.getCode())));
+            managerExceptionListener.other();
         }
     }
 }

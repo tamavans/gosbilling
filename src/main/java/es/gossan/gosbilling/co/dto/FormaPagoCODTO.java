@@ -294,11 +294,11 @@ public class FormaPagoCODTO extends BasicDTO {
         this.indVisible = indVisible;
     }
 
-    public Boolean getBindVisible() {
+    public boolean isBindVisible() {
         return indVisible != null && indVisible.intValue() == 1;
     }
 
-    public void setBindVisible(Boolean bindVisible) {
+    public void setBindVisible(boolean bindVisible) {
         this.indVisible = Boolean.TRUE.equals(bindVisible) ? 1 : 0;
     }
 

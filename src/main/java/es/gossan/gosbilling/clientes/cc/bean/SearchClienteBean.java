@@ -19,8 +19,6 @@ import org.primefaces.event.FileUploadEvent;
 import org.primefaces.model.StreamedContent;
 
 import es.gossan.core.bean.BasicBean;
-import es.gossan.core.business.exception.BusinessException;
-import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.dto.BasicDTO;
 import es.gossan.core.jsf.table.ColumnModel;
 import es.gossan.core.jsf.utils.AttributeEnum;
@@ -34,7 +32,6 @@ import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.core.utils.bean.CallBackAction;
 import es.gossan.excel.IExcelFacade;
 import es.gossan.excel.billing.request.RequestBuscadorCliente;
-import es.gossan.excel.exception.ExcelException;
 import es.gossan.excel.parser.TipoParser;
 import es.gossan.gosbilling.callcenter.cl.business.IBlackListCLBusiness;
 import es.gossan.gosbilling.callcenter.cl.dto.BlackListCLDTO;
@@ -53,7 +50,9 @@ import es.gossan.gosbilling.direccion.ge.dto.LocalidadGEDTO;
 import es.gossan.gosbilling.direccion.ge.dto.PaisGEDTO;
 import es.gossan.gosbilling.direccion.ge.dto.ProvinciaGEDTO;
 import es.gossan.gosbilling.facturas.bi.business.ICiclosBIBusiness;
+import es.gossan.gosbilling.facturas.bi.dto.CiclosBIDTO;
 import es.gossan.gosbilling.ge.business.ITipoImpresionGEBusiness;
+import es.gossan.gosbilling.ge.dto.TipoImpresionGEDTO;
 import es.gossan.gosbilling.log.cc.business.ILogCCBusiness;
 import es.gossan.gosbilling.log.cc.business.LogCCBusiness;
 import es.gossan.gosbilling.log.cc.dto.LogCCDTO;
@@ -61,6 +60,8 @@ import es.gossan.gosbilling.param.cc.business.IAtributosBusiness;
 import es.gossan.gosbilling.param.cc.business.ICATClienteBusiness;
 import es.gossan.gosbilling.param.cc.business.IGRPImpresionBusiness;
 import es.gossan.gosbilling.param.cc.dto.AtributosDTO;
+import es.gossan.gosbilling.param.cc.dto.CATClienteDTO;
+import es.gossan.gosbilling.param.cc.dto.GRPImpresionDTO;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
@@ -204,6 +205,14 @@ public class SearchClienteBean extends BasicBean {
             } else {
                 filter.setTipoDireccion(2);// Facturacion
             }
+
+            // Establecemos valores por defecto a las propiedades
+            filter.setCatCliente(new CATClienteDTO());
+            filter.setFormapago(new FormaPagoCODTO());
+            filter.setCiclo(new CiclosBIDTO());
+            filter.setGrpImpresion(new GRPImpresionDTO());
+            filter.setTipoImpresion(new TipoImpresionGEDTO());
+
             categorias = UtilsEnum.instance.parser2SelectItem(catClienteBusiness.findAll(null));
             ciclos = UtilsEnum.instance.parser2SelectItem(ciclosBIBusiness.findAll(null));
             formasPago = UtilsEnum.instance.parser2SelectItem(formaPagoCOBusiness.find(new FormaPagoCODTO().setIndVisibleObject(1)));
@@ -237,13 +246,8 @@ public class SearchClienteBean extends BasicBean {
             }
 
             callCenter = (!StringUtils.isBlank(JSFUtils.instance.getParameter("cc")));
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
-        } catch (RuleException e) {
-            logger.debug(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+        } catch (Exception e) {
+            setInitFacesMessageManagerException(e, logger);
         }
     }
 
@@ -499,13 +503,8 @@ public class SearchClienteBean extends BasicBean {
                             UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_SEARCH_EMPTY)));
                 }
             }
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
-        } catch (RuleException e) {
-            logger.debug(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger);
         }
     }
 
@@ -594,13 +593,8 @@ public class SearchClienteBean extends BasicBean {
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                         UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_SEARCH_EMPTY)));
             }
-        } catch (RuleException e) {
-            logger.debug(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
-        } catch (BusinessException | ExcelException e) {
-            logger.error(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger);
         }
     }
 
@@ -613,10 +607,8 @@ public class SearchClienteBean extends BasicBean {
                 filtro.setName(COMODINLIKE + query + COMODINLIKE);
             }
             results = localidadGEBusiness.obtenerCombo(filtro);
-        } catch (BusinessException be) {
-            logger.error(be.getMessage(), be);
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(be.getMessage())));
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger);
         }
 
         return results;
@@ -690,13 +682,8 @@ public class SearchClienteBean extends BasicBean {
 
                 mostrarFormulario = false;
             }
-        } catch (RuleException e) {
-            logger.debug(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger);
         }
     }
 
@@ -738,13 +725,8 @@ public class SearchClienteBean extends BasicBean {
 
                 mostrarFormulario = false;
             }
-        } catch (RuleException e) {
-            logger.debug(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger);
         }
     }
 
@@ -770,13 +752,8 @@ public class SearchClienteBean extends BasicBean {
 
                 actionCallCenter = StaticRed.CALL_CENTER_SELEC_ASISTENTE + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.ID.name().toLowerCase() + "="
                         + cli.getId();
-            } catch (BusinessException e) {
-                logger.error(e.getMessage(), e);
-                FacesContext.getCurrentInstance().addMessage(null,
-                        new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
-            } catch (RuleException e) {
-                logger.debug(e.getMessage(), e);
-                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+            } catch (Exception e) {
+                setFacesMessageManagerException(e, logger);
             }
         }
     }

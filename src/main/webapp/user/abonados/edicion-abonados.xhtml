@@ -12,6 +12,9 @@
 	<!-- Contenido principal -->
 	<ui:define name="centro">
 		<div class="contenido_principal">
+			<f:metadata>
+				<f:viewAction action="#{editarAbonado.showInitFacesMessages()}"/>
+			</f:metadata>
 			<p:growl id="growl"
 			         showDetail="true"
 			         life="20000"

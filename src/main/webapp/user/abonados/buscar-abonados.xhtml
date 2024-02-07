@@ -10,6 +10,9 @@
 	<!-- Contenido principal -->
 	<ui:define name="listado">
 		<div class="contenido_principal">
+			<f:metadata>
+				<f:viewAction action="#{searchAbonadoBean.showInitFacesMessages()}"/>
+			</f:metadata>
 			<p:growl id="growl"
 			         showDetail="true"
 			         life="20000"
@@ -42,9 +45,6 @@
 							             styleClass="ancho-250"/>
 							<p:outputLabel for="localidad"
 							               value="${msg['es.gossan.gosbilling.search.clientes.localidad']}"/>
-							<!-- 
-                            <p:inputText id="localidad"  value="#{searchAbonadoBean.filter.localidad}" label="${msg['es.gossan.gosbilling.search.clientes.localidad']}"  maxlength="100" />
-                             -->
 							<p:autoComplete id="localidad"
 							                forceSelection="true"
 							                value="#{searchAbonadoBean.localidad}"
@@ -254,9 +254,6 @@
 							</p:selectOneMenu>
 						</h:panelGrid>
 					</p:tab>
-					<!-- Filtros de servicios 
-                    <p:tab title="${msg['es.gossan.gosbilling.cc.abonado.search.filtro_servicios']}">  
-                    -->
 					<p:tab title="${msg['es.gossan.gosbilling.search.filtro_avanzado']}">
 						<h:panelGrid columns="4"
 						             cellpadding="10"
@@ -355,12 +352,6 @@
 									</p:selectOneRadio>
 								</p:row>
 							</h:panelGrid>
-							<!-- 
-                            <p:selectOneMenu id="spaquete" value="#{searchAbonadoBean.filter.paquete.id}" effect="fade"  styleClass="width-combo-force">
-                                <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
-                                <f:selectItems value="#{searchAbonadoBean.paquetes}" var="item" itemLabel="#{item.name}" itemValue="#{item.id}" />
-                            </p:selectOneMenu>
-                             -->
 							<p:outputLabel for="agrpDesc"
 							               value="${msg['es.gossan.gosbilling.cc.abonado.search.filtro.avanzado.agrpDesc']}"/>
 							<p:selectOneMenu id="agrpDesc"
@@ -417,12 +408,6 @@
 									</p:selectOneRadio>
 								</p:row>
 							</h:panelGrid>
-							<!-- 
-                            <p:selectOneMenu id="servicios" value="#{searchAbonadoBean.filter.codServicio}" effect="fade"  styleClass="width-combo-force">
-                                <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
-                                <f:selectItems value="#{searchAbonadoBean.servicios}" var="item" itemLabel="#{item.name}" itemValue="#{item.id}" />
-                            </p:selectOneMenu>
-                             -->
 							<p:outputLabel for="tpservicios"
 							               value="${msg['es.gossan.gosbilling.cc.abonado.search.filtro.servicios.tipo_servicio']}"/>
 							<p:selectOneRadio id="tpservicios"
@@ -815,14 +800,6 @@
 									              rendered="#{not sec:areAnyGranted('CONSULTA_SERVICIOS')}">
 										<h:outputText value="#{item.identificador} "/>
 									</h:panelGroup>
-									<!-- 
-                            <p:commandLink action="#{searchAbonadoBean.accion}" 
-                                actionListener="#{searchAbonadoBean.preparaAccion}" 
-                                disabled="#{not sec:areAnyGranted('CONSULTA_SERVICIOS')}">
-                                <f:attribute value="#{item}" name="ele"/>  
-                                <h:outputText value="#{item.identificador} " />  
-                            </p:commandLink> 
-                             -->
 								</p:column>
 								<p:columns value="#{searchAbonadoBean.columns}"
 								           var="column"

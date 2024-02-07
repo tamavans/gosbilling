@@ -70,6 +70,7 @@ import es.gossan.gosbilling.facturas.bi.dto.CiclosBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.EmpresaBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.NumSerieBIDTO;
 import es.gossan.gosbilling.ge.business.ITipoImpresionGEBusiness;
+import es.gossan.gosbilling.ge.dto.TipoImpresionGEDTO;
 import es.gossan.gosbilling.param.cc.business.Constantes;
 import es.gossan.gosbilling.param.cc.business.IAtributosBusiness;
 import es.gossan.gosbilling.param.cc.business.ICATClienteBusiness;
@@ -86,26 +87,16 @@ import es.gossan.gosbilling.provision.pr.bean.ProvisionEnum;
 import es.gossan.gosbilling.provision.pr.business.ISistemasProvisionPRBusiness;
 import es.gossan.gosbilling.provision.pr.dto.SistemasProvisionPRDTO;
 
-/**
- * Backing bean gestiona la pantalla de edicíon de clientes.
- * 
- * @author jmsanchezmartagon
- * 
- */
 public class EditarClienteBean extends BasicBean {
 
-    /**
-     * serial uid
-     */
     private static final long serialVersionUID = -7266373763456819546L;
 
     public static final Logger logger = Logger.getLogger(EditarClienteBean.class);
 
     public static final String CADENA_OFUSCAR_PASS_CLIENTE = "********";
+    private static final String BR_BR = " <br /> <br />";
+    private static final String PUNTOS_SUSPENSIVOS = ".....";
 
-    /**
-     * acceso a negocio
-     */
     private IClienteCCBusiness clienteCCBusiness;
     private ITipoIdentificadorCCBusiness tipoIdentificadorCCBusiness;
     private ICATClienteBusiness catClienteBusiness;
@@ -144,7 +135,7 @@ public class EditarClienteBean extends BasicBean {
     private List<SelectItem> tipoClienteList = null;
     private List<PaisGEDTO> nacionalidades;
     private List<DomainDTO> dominios = null;
-    private List<SelectItem> series; // series de facturacion;
+    private List<SelectItem> series; // series de facturacion
     private Map<Long, TipoDireccionCCDTO> cacheDir = null;
 
     private ManagerDireccionCCBean managerDireccionCC;
@@ -195,7 +186,7 @@ public class EditarClienteBean extends BasicBean {
         codCuenta = false;
         aviso = null;
 
-        SimpleDateFormat sdf_DDMMYYYY = new SimpleDateFormat("dd/MM/yyyy");
+        SimpleDateFormat sdfDDMMYYYY = new SimpleDateFormat("dd/MM/yyyy");
 
         try {
 
@@ -214,7 +205,6 @@ public class EditarClienteBean extends BasicBean {
                     activeTab = "0,2,4";
                 }
             }
-            param = null;
 
             dominios = userDetailsManager.obtenerDominios();
 
@@ -306,6 +296,22 @@ public class EditarClienteBean extends BasicBean {
                 dto.setCodTipcliente(TipoCliente.SIN_HIJOS.getValue());
             }
 
+            // Establecemos valores por defecto a las propiedades
+            if (dto.getAgrupacion() == null)
+                dto.setAgrupacion(new AgrupacionesMKDTO());
+
+            if (dto.getCatImpositiva() == null)
+                dto.setCatImpositiva(new CatImpositivaBIDTO());
+
+            if (dto.getTipoImpresion() == null)
+                dto.setTipoImpresion(new TipoImpresionGEDTO());
+
+            if (dto.getGrpImpresion() == null)
+                dto.setGrpImpresion(new GRPImpresionDTO());
+
+            if (dto.getCiclo() == null)
+                dto.setCiclo(new CiclosBIDTO());
+
             cargarCatCliente();
 
             if (dto.getNacionalidad() == null) {
@@ -336,11 +342,13 @@ public class EditarClienteBean extends BasicBean {
                                         break;
                                     case 2:
                                         if (StringUtils.equalsIgnoreCase(a.getDefecto(), "SYSDATE")) {
-                                            clienteAtributo.setValue(sdf_DDMMYYYY.format(new Date()));
+                                            clienteAtributo.setValue(sdfDDMMYYYY.format(new Date()));
                                         } else {
                                             clienteAtributo.setValue(a.getDefecto());
                                         }
                                         break;
+                                    default:
+                                        // No hacemos nada
                                 }
                             }
 
@@ -348,7 +356,6 @@ public class EditarClienteBean extends BasicBean {
                         }
                     }
                 }
-                visibles = null;
             }
 
             visibleAtributos = false;
@@ -409,18 +416,10 @@ public class EditarClienteBean extends BasicBean {
             configFormaPagoPorEmpresa();
             cargarFormaPago();
             handleFormaPago(true);
-
-        } catch (BusinessException e) {
+        } catch (Exception e) {
+            setInitFacesMessageManagerException(e, logger);
             dto = null;
-            logger.error(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
-        } catch (RuleException e) {
-            dto = null;
-            logger.debug(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
         }
-
     }
 
     private List<FormaPagoCODTO> obtenerFormasPagoPermisos() throws BusinessException, RuleException {
@@ -527,7 +526,7 @@ public class EditarClienteBean extends BasicBean {
                 // Establecemos por defecto la primera forma de pago visible, pero sólo si no trabajamos por empresas
                 if (!formaPagoPorEmpresa) {
                     for (FormaPagoCODTO itemPago : localListFormaPago) {
-                        if (Boolean.TRUE.equals(itemPago.getBindVisible())) {
+                        if (Boolean.TRUE.equals(itemPago.isBindVisible())) {
                             dto.setFormapago(UtilsEnum.instance.clone(itemPago));
                             break;
                         }
@@ -536,7 +535,7 @@ public class EditarClienteBean extends BasicBean {
             }
 
             for (FormaPagoCODTO ele : localListFormaPago) {
-                if (ele.getBindVisible() || (dto.getFormapago() != null && ele.getId().equals(dto.getFormapago().getId()))) {
+                if (ele.isBindVisible() || (dto.getFormapago() != null && ele.getId().equals(dto.getFormapago().getId()))) {
                     formaPago.add(new SelectItem(ele.getId(), ele.getName()));
                 }
             }
@@ -602,12 +601,12 @@ public class EditarClienteBean extends BasicBean {
     }
 
     public void categoriaClienteChange(ValueChangeEvent event) {
-        /**
-         * Personalización de la pantalla para Granollers
-         */
-        if (StringUtils.equalsIgnoreCase(GosSystemEnum.instance.value(GosSystemEnum.CLIENTE_ID), Constantes.ClienteId.GRANOLLERS)
-                || StringUtils.equalsIgnoreCase(GosSystemEnum.instance.value(GosSystemEnum.CLIENTE_ID), Constantes.ClienteId.ESTABANELL)) {
-            try {
+        try {
+            /**
+             * Personalización de la pantalla para Granollers
+             */
+            if (StringUtils.equalsIgnoreCase(GosSystemEnum.instance.value(GosSystemEnum.CLIENTE_ID), Constantes.ClienteId.GRANOLLERS)
+                    || StringUtils.equalsIgnoreCase(GosSystemEnum.instance.value(GosSystemEnum.CLIENTE_ID), Constantes.ClienteId.ESTABANELL)) {
                 if (StringUtils.equalsIgnoreCase(event.getNewValue().toString(),
                         paramGSBusiness.obtenerParametro(FinalParamGSEnum.GRANOLLERS_COD_CATCLIENTE_RESIDENCIAL).getValor())) {
                     vencimientoDisable = true;
@@ -615,11 +614,9 @@ public class EditarClienteBean extends BasicBean {
                 } else {
                     vencimientoDisable = false;
                 }
-            } catch (BusinessException e) {
-                logger.error(e.getMessage(), e);
-                FacesContext.getCurrentInstance().addMessage(null,
-                        new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
             }
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger);
         }
     }
 
@@ -721,55 +718,40 @@ public class EditarClienteBean extends BasicBean {
     }
 
     public void cargarHistoricoAtributo(ActionEvent evt) {
-        ClienteAtributoCCDTO atributo = (ClienteAtributoCCDTO) evt.getComponent().getAttributes().get("ele");
-        atributosHistoricos = new ArrayList<>();
-        if (dto.getId() != null && atributo != null) {
-            try {
+        try {
+            ClienteAtributoCCDTO atributo = (ClienteAtributoCCDTO) evt.getComponent().getAttributes().get("ele");
+            atributosHistoricos = new ArrayList<>();
+            if (dto.getId() != null && atributo != null) {
                 atributo.setCliente(dto);
                 atributosHistoricos = clienteAtributoCCBusiness.obtenerHistoricoAtributosCliente(atributo);
-            } catch (BusinessException be) {
-                logger.error(be.getMessage(), be);
-                FacesContext.getCurrentInstance().addMessage(null,
-                        new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(be.getMessage())));
             }
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger);
         }
     }
 
     public void eliminarAtributo(ActionEvent evt) {
-        ClienteAtributoCCDTO atributo = (ClienteAtributoCCDTO) evt.getComponent().getAttributes().get("ele");
-        if (atributo != null) {
-            if (!alta) {
-                if (dto.getAtributosEliminar() == null) {
-                    dto.setAtributosEliminar(new ArrayList<>());
+        try {
+            ClienteAtributoCCDTO atributo = (ClienteAtributoCCDTO) evt.getComponent().getAttributes().get("ele");
+            if (atributo != null) {
+                if (!alta) {
+                    if (dto.getAtributosEliminar() == null) {
+                        dto.setAtributosEliminar(new ArrayList<>());
+                    }
+                    dto.getAtributosEliminar().add(atributo);
                 }
-                dto.getAtributosEliminar().add(atributo);
+                removeAtribute(atributo);
             }
-            removeAtribute(atributo);
-            // dto.getAtributos().remove(atributo);
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger);
         }
     }
-
-    // public void calcularIBAN(ActionEvent event) {
-    // String iban = ValidateCCCIBAN.instance.getIBAN(StringUtils.replace(StringUtils.replace(dto.getTxtNumformatopago(), " ", ""), "-", ""));
-    // if (!StringUtils.isBlank(iban)) {
-    // dto.setTxtNumformatopago(iban);
-    // FacesContext.getCurrentInstance().addMessage(
-    // null,
-    // new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-    // .getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_CCC_TO_IBAN)));
-    // } else {
-    // FacesContext.getCurrentInstance().addMessage(
-    // null,
-    // new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-    // .getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_CCC_NVALID)));
-    // }
-    // }
 
     public String guardarSinValidarRepetidos() {
         String outcome = null;
         try {
             Long token = clienteCCBusiness.obtenerCodPassToken(dto);
-            if (token == dto.getCodPassToken() || (token != null && token.equals(dto.getCodPassToken()))) {
+            if (token == null || (token != null && token.equals(dto.getCodPassToken()))) {
                 dto.setAtributos(new ArrayList<>());
                 if (zona0 != null && !zona0.isEmpty()) {
                     dto.getAtributos().addAll(zona0);
@@ -851,30 +833,18 @@ public class EditarClienteBean extends BasicBean {
             } else {
                 JSFUtils.instance.addResponseParam(FinalResponseParamEnum.ERROR_RECURSO_DESACTUALIZADO, true);
             }
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger);
+
             if (alta) {
                 dto.setId(null);
                 dto.setCodSec(null);
             }
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
-        } catch (RuleException e) {
-            if (alta) {
-                dto.setId(null);
-                dto.setCodSec(null);
-            }
-            logger.debug(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
         }
+
         return outcome;
     }
 
-    /**
-     * Acción principal de la pantalla.
-     * 
-     * @return redirección.
-     */
     public String guardar() {
         String outcome = null;
 
@@ -888,7 +858,7 @@ public class EditarClienteBean extends BasicBean {
 
                 int maxResults = 5; // cuenta de 0 a 5 más uno q mete por contar despues del if
                 int contador = 0;
-                // if (true) {
+
                 List<Long> listClientes = null;
 
                 if (!StringUtils.isBlank(dto.getTxtNombre())) {
@@ -896,7 +866,7 @@ public class EditarClienteBean extends BasicBean {
                     dtoFind.setId(dto.getId());
                     dtoFind.setTxtNombre(StringUtils.trim(StringUtils.replace(StringUtils.trim(dto.getName()), "  ", " ")));
                     listClientes = clienteCCBusiness.buscarNombreUnico(dtoFind);
-                    dtoFind = null;
+
                     if (listClientes != null && !listClientes.isEmpty()) {
                         contador = 0;
                         StringBuilder sbuild = new StringBuilder();
@@ -904,19 +874,19 @@ public class EditarClienteBean extends BasicBean {
                             sbuild.append(ele).append(", ");
 
                             if (contador > maxResults) {
-                                sbuild.append(".....");
+                                sbuild.append(PUNTOS_SUSPENSIVOS);
                                 break;
                             }
                             contador++;
                         }
+
                         if (!StringUtils.isBlank(aviso)) {
-                            aviso += " <br /> <br />";
+                            aviso += BR_BR;
                         }
+
                         aviso += UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_VALID_REPE_NOMBRE, dto.getName(),
                                 sbuild.substring(0, sbuild.length() - 2));
-                        sbuild = null;
                     }
-                    listClientes = null;
                 }
 
                 if (!StringUtils.isBlank(dto.getTxtNumtelf1())) {
@@ -928,19 +898,19 @@ public class EditarClienteBean extends BasicBean {
                             sbuild.append(ele).append(", ");
 
                             if (contador > maxResults) {
-                                sbuild.append(".....");
+                                sbuild.append(PUNTOS_SUSPENSIVOS);
                                 break;
                             }
                             contador++;
                         }
+
                         if (!StringUtils.isBlank(aviso)) {
-                            aviso += " <br /> <br />";
+                            aviso += BR_BR;
                         }
+
                         aviso += UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_VALID_REPE_TELEF1,
                                 dto.getTxtNumtelf1(), sbuild.substring(0, sbuild.length() - 2));
-                        sbuild = null;
                     }
-                    listClientes = null;
                 }
 
                 if (!StringUtils.isBlank(dto.getTxtNumtelf2())) {
@@ -952,20 +922,21 @@ public class EditarClienteBean extends BasicBean {
                             sbuild.append(ele).append(", ");
 
                             if (contador > maxResults) {
-                                sbuild.append(".....");
+                                sbuild.append(PUNTOS_SUSPENSIVOS);
                                 break;
                             }
                             contador++;
                         }
+
                         if (!StringUtils.isBlank(aviso)) {
-                            aviso += " <br /> <br />";
+                            aviso += BR_BR;
                         }
+
                         aviso += UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_VALID_REPE_TELEF2,
                                 dto.getTxtNumtelf2(), sbuild.substring(0, sbuild.length() - 2));
-                        sbuild = null;
                     }
-                    listClientes = null;
                 }
+
                 if (!StringUtils.isBlank(dto.getTxtIndfiscal())) {
                     listClientes = clienteCCBusiness.buscarDNIUnico(dto);
                     if (listClientes != null && !listClientes.isEmpty()) {
@@ -977,55 +948,30 @@ public class EditarClienteBean extends BasicBean {
                             sbuild.append(ele).append(", ");
 
                             if (contador > maxResults) {
-                                sbuild.append(".....");
+                                sbuild.append(PUNTOS_SUSPENSIVOS);
                                 break;
                             }
                             contador++;
                         }
+
                         if (!StringUtils.isBlank(aviso)) {
-                            aviso += " <br /> <br />";
+                            aviso += BR_BR;
                         }
+
                         aviso += UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_VALID_REPE_IDFISCAL,
                                 dto.getTxtIndfiscal(), sbuild.substring(0, sbuild.length() - 2));
-                        sbuild = null;
-                    }
-                    listClientes = null;
-                }
-
-                if (this.getDto().getFormapago() != null && this.getDto().getFormapago().getCodN19() != null
-                        && this.getDto().getFormapago().getCodN19() > 0) {
-                    if (!StringUtils.isBlank(this.getDto().getTxtNumformatopago())) {
-                        listClientes = clienteCCBusiness.buscarCCCUnico(dto);
-                        if (listClientes != null && !listClientes.isEmpty()) {
-                            // Existe otro cliente con el mismo número de cuenta (xxxxxxxxxxx);
-
-                            contador = 0;
-                            StringBuilder sbuild = new StringBuilder();
-                            for (Long ele : listClientes) {
-                                sbuild.append(ele).append(", ");
-
-                                if (contador > maxResults) {
-                                    sbuild.append(".....");
-                                    break;
-                                }
-                                contador++;
-                            }
-
-                            if (!StringUtils.isBlank(aviso)) {
-                                aviso += " <br /> <br />";
-                            }
-                            aviso += UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_VALID_REPE_CCC,
-                                    dto.getTxtNumformatopago(), sbuild.substring(0, sbuild.length() - 2));
-                            sbuild = null;
-                        }
-                        listClientes = null;
                     }
                 }
 
-                if (!StringUtils.isBlank(dto.getTxtEmail())) {
-                    listClientes = clienteCCBusiness.buscarMAILUnico(dto);
+                if (this.getDto().getFormapago() != null //
+                        && this.getDto().getFormapago().getCodN19() != null //
+                        && this.getDto().getFormapago().getCodN19() > 0 //
+                        && !StringUtils.isBlank(this.getDto().getTxtNumformatopago())) {
+
+                    listClientes = clienteCCBusiness.buscarCCCUnico(dto);
+
                     if (listClientes != null && !listClientes.isEmpty()) {
-                        // Existe otro cliente con el mismo email (xxxxxxxxxxx);
+                        // Existe otro cliente con el mismo número de cuenta (xxxxxxxxxxx)
 
                         contador = 0;
                         StringBuilder sbuild = new StringBuilder();
@@ -1033,25 +979,50 @@ public class EditarClienteBean extends BasicBean {
                             sbuild.append(ele).append(", ");
 
                             if (contador > maxResults) {
-                                sbuild.append(".....");
+                                sbuild.append(PUNTOS_SUSPENSIVOS);
                                 break;
                             }
                             contador++;
                         }
 
                         if (!StringUtils.isBlank(aviso)) {
-                            aviso += " <br /> <br />";
+                            aviso += BR_BR;
                         }
+
+                        aviso += UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_VALID_REPE_CCC,
+                                dto.getTxtNumformatopago(), sbuild.substring(0, sbuild.length() - 2));
+                    }
+                }
+
+                if (!StringUtils.isBlank(dto.getTxtEmail())) {
+                    listClientes = clienteCCBusiness.buscarMAILUnico(dto);
+                    if (listClientes != null && !listClientes.isEmpty()) {
+                        // Existe otro cliente con el mismo email (xxxxxxxxxxx)
+
+                        contador = 0;
+                        StringBuilder sbuild = new StringBuilder();
+                        for (Long ele : listClientes) {
+                            sbuild.append(ele).append(", ");
+
+                            if (contador > maxResults) {
+                                sbuild.append(PUNTOS_SUSPENSIVOS);
+                                break;
+                            }
+                            contador++;
+                        }
+
+                        if (!StringUtils.isBlank(aviso)) {
+                            aviso += BR_BR;
+                        }
+
                         aviso += UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_VALID_REPE_MAIL, dto.getTxtEmail(),
                                 sbuild.substring(0, sbuild.length() - 2));
-                        sbuild = null;
                     }
-                    listClientes = null;
                 }
 
                 if (dto.getDirecciones() != null && !dto.getDirecciones().isEmpty()) {
                     DireccionCCConverter dc = new DireccionCCConverter();
-                    List<String> direstring = new ArrayList<String>();
+                    List<String> direstring = new ArrayList<>();
                     boolean existe = false;
                     String aux = "";
                     for (DireccionClienteCCDTO item : dto.getDirecciones()) {
@@ -1068,28 +1039,27 @@ public class EditarClienteBean extends BasicBean {
                             direstring.add(aux);
                             listClientes = direccionClienteCCBusiness.existeDireccion(item);
                             if (listClientes != null && !listClientes.isEmpty()) {
-                                // Existe otro cliente con el mismo email (xxxxxxxxxxx);
+                                // Existe otro cliente con el mismo email (xxxxxxxxxxx)
                                 contador = 0;
                                 StringBuilder sbuild = new StringBuilder();
                                 for (Long ele : listClientes) {
                                     sbuild.append(ele).append(", ");
 
                                     if (contador > maxResults) {
-                                        sbuild.append(".....");
+                                        sbuild.append(PUNTOS_SUSPENSIVOS);
                                         break;
                                     }
                                     contador++;
                                 }
 
                                 if (!StringUtils.isBlank(aviso)) {
-                                    aviso += " <br /> <br />";
+                                    aviso += BR_BR;
                                 }
+
                                 aviso += UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_VALID_REPE_DIR,
                                         dc.getAsString(FacesContext.getCurrentInstance(), null, item.getDireccion()),
                                         sbuild.substring(0, sbuild.length() - 2));
-                                sbuild = null;
                             }
-                            listClientes = null;
                         }
                     }
                 }
@@ -1100,27 +1070,24 @@ public class EditarClienteBean extends BasicBean {
                     JSFUtils.instance.addResponseParam(FinalResponseParamEnum.ERROR_VALIDACION, true);
                 }
             }
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-        } catch (RuleException e) {
-            logger.error(e.getMessage(), e);
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger);
         }
 
         return outcome;
     }
 
     public void validarCodCliente() {
-
         messageValidarCodCliente = "";
         try {
             clienteCCBusiness.validarCodigo(dto);
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
-        } catch (RuleException e) {
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
-            messageValidarCodCliente = e.getMessage();
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger, new ManagerExceptionListener() {
+                @Override
+                public void rule() {
+                    messageValidarCodCliente = e.getMessage();
+                }
+            });
         }
     }
 
@@ -1149,8 +1116,13 @@ public class EditarClienteBean extends BasicBean {
         }
     }
 
+    /**
+     * @param event
+     *            El evento del sistema que ha ocurrido y que está siendo manejado.<br>
+     *            Proporciona información relacionada con el evento y el componente asociado.
+     */
     public void anadirDireccion(ActionEvent event) {
-        Map<Long, DireccionCCDTO> direcciones = new HashMap<Long, DireccionCCDTO>();
+        Map<Long, DireccionCCDTO> direcciones = new HashMap<>();
         if (dto != null) {
             for (DireccionClienteCCDTO item : dto.getDirecciones()) {
                 if (!item.isBorrar()) {
@@ -1160,7 +1132,7 @@ public class EditarClienteBean extends BasicBean {
 
             Long preSelectedTDir = null;
             // iteramos para marcar la direccion por defecto que se va dar de alta
-            if (direcciones != null && !direcciones.isEmpty()) {
+            if (!direcciones.isEmpty()) {
                 for (Long idTipoDir : cacheDir.keySet()) {
                     if (idTipoDir.longValue() != TipoDireccionEnum.PROVEEDOR.getValor() && !direcciones.containsKey(idTipoDir)) {
                         preSelectedTDir = idTipoDir;
@@ -1177,7 +1149,7 @@ public class EditarClienteBean extends BasicBean {
                 managerDireccionCC.inicializarDireccion(dtoDir, new ListenerDireccionCC() {
                     @Override
                     public void guardarDireccion(DireccionCCDTO dir) {
-                        EditarClienteBean.this.guardarDireccionNueva(dir);
+                        guardarDireccionNueva(dir);
                     }
 
                     @Override
@@ -1276,7 +1248,6 @@ public class EditarClienteBean extends BasicBean {
                 break;
             default:
                 // Nada que hacer
-                //
 
         }
 
@@ -1292,7 +1263,6 @@ public class EditarClienteBean extends BasicBean {
             }
         }
 
-        // TODO: Validar q tiene asociada una dirección de facturación.
         if (dto.getDirecciones() == null || dto.getDirecciones().isEmpty()) {
             // La dirección de facturación es obligatoria.
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
@@ -1348,9 +1318,7 @@ public class EditarClienteBean extends BasicBean {
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                     UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_VALID_FORMAPAGO)));
         }
-        // sólo alta se elimina
-        // if (alta) { // Solo validamos el núm de cuenta en modo alta.
-        // CCC --> mask="9999-9999-99-9999999999"/>
+
         if (this.getDto().getFormapago() != null && this.getDto().getFormapago().getCodN19() != null
                 && this.getDto().getFormapago().getCodN19() > 0) {
             if (!StringUtils.isBlank(this.getDto().getTxtNumformatopago())) {
@@ -1360,7 +1328,6 @@ public class EditarClienteBean extends BasicBean {
                     ccc = ValidateCCCIBAN.instance.getIBAN(ccc);
                 }
 
-                // ValidateCCCIBAN.instance.getIBAN(StringUtils.replace(StringUtils.replace(dto.getTxtNumformatopago(), " ", ""), "-", ""))
                 if (!ValidateCCCIBAN.instance.validarIBAN(ccc)) {
                     valido = false;
                     FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
@@ -1375,7 +1342,6 @@ public class EditarClienteBean extends BasicBean {
                         UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_CCC_OBLIGATORIO)));
             }
         }
-        // }
 
         if (catImpositivaVisible
                 && (dto.getCatImpositiva() == null || dto.getCatImpositiva().getId() == null || dto.getCatImpositiva().getId().longValue() < 0)) {
@@ -1400,18 +1366,10 @@ public class EditarClienteBean extends BasicBean {
                 && (dto.getGrpImpresion() == null || dto.getGrpImpresion().getId() == null || dto.getGrpImpresion().getId().longValue() < 0)) {
             valido = false;
             FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
-                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_VALID_GRUPOIMPRESION,
-                                    UtilsMessagesEnum.instance.getMessage(GosSystemEnum.instance.value(GosSystemEnum.FIELD_CUSTOMER_GRP_IMPRESION)))));
+                    new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance.getMessage(
+                            FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_VALID_GRUPOIMPRESION,
+                            UtilsMessagesEnum.instance.getMessage(GosSystemEnum.instance.value(GosSystemEnum.FIELD_CUSTOMER_GRP_IMPRESION)))));
         }
-        // no aplica --
-        // if (dto.getFacturable() == null) {
-        // valido = false;
-        // FacesContext.getCurrentInstance().addMessage(
-        // null,
-        // new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-        // .getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_VALID_FACTURABLE)));
-        // }
 
         if (selectcicloVisible && (dto.getCiclo() == null || dto.getCiclo().getId() == null || dto.getCiclo().getId().longValue() < 0)) {
             valido = false;
@@ -1481,23 +1439,6 @@ public class EditarClienteBean extends BasicBean {
                     UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_VALID_NUMSERIE_OBLIGATORIO)));
         }
 
-        // if (codCuenta) {
-        // Long val = null;
-        // try {
-        // val = Long.parseLong(dto.getNumDiasvenc());
-        // } catch (Exception ex) {
-        // val = null;
-        // }
-        //
-        // if (StringUtils.isBlank(dto.getNumDiasvenc()) || (val != null && val.longValue() < 0)) {
-        // valido = false;
-        // FacesContext.getCurrentInstance().addMessage(
-        // null,
-        // new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-        // .getMessage(FinalKeyPropertiesEnum.MESSAGE_EDITAR_CLIENTE_NUM_DIAS_VENC)));
-        // }
-        // }
-
         return validarPassUsuarioIntranet(dto, valido);
     }
 
@@ -1531,31 +1472,35 @@ public class EditarClienteBean extends BasicBean {
         return valido;
     }
 
-    public void guardarDireccionNueva(DireccionCCDTO dir) {
-
-        List<DireccionClienteCCDTO> listDir = new ArrayList<DireccionClienteCCDTO>();
-        boolean exist = false;
-        if (dir.getIdTiposDireccion() != null && !dir.getIdTiposDireccion().isEmpty()) {
-            for (Long item : dir.getIdTiposDireccion()) {
-                exist = false;
-                for (DireccionClienteCCDTO ele : dto.getDirecciones()) {
-                    if (!ele.isBorrar() && ele.getDireccion().getTipoDireccion().getId().equals(item)) {
-                        exist = true;
-                        FacesContext.getCurrentInstance().addMessage(null,
-                                new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance.getMessage(
-                                        FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_DIR_REPETIDA, ele.getDireccion().getTipoDireccion().getName())));
-                        break;
+    private void guardarDireccionNueva(DireccionCCDTO dir) {
+        try {
+            List<DireccionClienteCCDTO> listDir = new ArrayList<>();
+            boolean exist = false;
+            if (dir.getIdTiposDireccion() != null && !dir.getIdTiposDireccion().isEmpty()) {
+                for (Long item : dir.getIdTiposDireccion()) {
+                    exist = false;
+                    for (DireccionClienteCCDTO ele : dto.getDirecciones()) {
+                        if (!ele.isBorrar() && ele.getDireccion().getTipoDireccion().getId().equals(item)) {
+                            exist = true;
+                            FacesContext.getCurrentInstance().addMessage(null,
+                                    new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTES_CC_DIR_REPETIDA,
+                                                    ele.getDireccion().getTipoDireccion().getName())));
+                            break;
+                        }
+                    }
+                    if (!exist) {
+                        listDir.add(copiarDireccion(dir, item));
                     }
                 }
-                if (!exist) {
-                    listDir.add(copiarDireccion(dir, item));
-                }
             }
+            dto.getDirecciones().addAll(listDir);
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger);
         }
-        dto.getDirecciones().addAll(listDir);
     }
 
-    private DireccionClienteCCDTO copiarDireccion(DireccionCCDTO dir, Long idTipo) {
+    private DireccionClienteCCDTO copiarDireccion(DireccionCCDTO dir, Long idTipo) throws BusinessException, RuleException {
         DireccionClienteCCDTO dirCliente = new DireccionClienteCCDTO();
 
         if (dir != null) {
@@ -1575,35 +1520,36 @@ public class EditarClienteBean extends BasicBean {
                 cacheDir.put(item.getId(), item);
             }
         }
-
     }
 
-    private TipoDireccionCCDTO obtenerTipoDireccion(Long id) {
+    private TipoDireccionCCDTO obtenerTipoDireccion(Long id) throws BusinessException, RuleException {
         TipoDireccionCCDTO tdir = null;
 
         if (cacheDir == null) {
-            cacheDir = new HashMap<Long, TipoDireccionCCDTO>();
+            cacheDir = new HashMap<>();
         }
 
         if (cacheDir.containsKey(id)) {
             tdir = cacheDir.get(id);
         } else {
-            try {
-                tdir = tipoDireccionCCBusiness.findById(new TipoDireccionCCDTO(id, null));
-            } catch (Exception e) {
-                logger.error(e.getMessage(), new BusinessException(e.getMessage(), e));
-            }
+            tdir = tipoDireccionCCBusiness.findById(new TipoDireccionCCDTO(id, null));
+
             cacheDir.put(tdir.getId(), tdir);
         }
 
         return tdir;
     }
 
-    public void abrirAtributos(ActionEvent evt) {
+    /**
+     * @param event
+     *            El evento del sistema que ha ocurrido y que está siendo manejado.<br>
+     *            Proporciona información relacionada con el evento y el componente asociado.
+     */
+    public void abrirAtributos(ActionEvent event) {
         try {
             AtributosDTO filtro = new AtributosDTO();
             filtro.setTipo(TiposAtributoCCEnum.CLIENTES.getValue());
-            filtro.setExcluir(new ArrayList<Long>());
+            filtro.setExcluir(new ArrayList<>());
 
             if (this.zona0 != null) {
                 for (ClienteAtributoCCDTO at : this.zona0) {
@@ -1634,48 +1580,46 @@ public class EditarClienteBean extends BasicBean {
             listAtrib = atributosCCBusiness.find(filtro);
             visibleAtributos = true;
             selectedAtrib = null;
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
-        } catch (RuleException e) {
-            logger.debug(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger);
         }
     }
 
-    public void asignarAtributos(ActionEvent evt) {
+    /**
+     * @param event
+     *            El evento del sistema que ha ocurrido y que está siendo manejado.<br>
+     *            Proporciona información relacionada con el evento y el componente asociado.
+     */
+    public void asignarAtributos(ActionEvent event) {
         ClienteAtributoCCDTO clienteAtributos = null;
-        SimpleDateFormat sdf_DDMMYYYY = new SimpleDateFormat("dd/MM/yyyy");
+        SimpleDateFormat sdfDDMMYYYY = new SimpleDateFormat("dd/MM/yyyy");
 
         if (selectedAtrib != null) {
             for (AtributosDTO item : selectedAtrib) {
-                if (alta || !alta && !buscaYModificaAtributoEliminado(item)) {
-                    if (!exists(item)) {
-                        clienteAtributos = new ClienteAtributoCCDTO();
-                        clienteAtributos.setCliente(dto);
-                        clienteAtributos.setAtributo(item);
+                if ((alta || !alta && !buscaYModificaAtributoEliminado(item)) && !exists(item)) {
+                    clienteAtributos = new ClienteAtributoCCDTO();
+                    clienteAtributos.setCliente(dto);
+                    clienteAtributos.setAtributo(item);
 
-                        if (!StringUtils.isBlank(item.getDefecto())) {
-                            switch (item.getIndTipoCampo()) {
-                                case 0:
-                                case 1:
+                    if (!StringUtils.isBlank(item.getDefecto())) {
+                        switch (item.getIndTipoCampo()) {
+                            case 0:
+                            case 1:
+                                clienteAtributos.setValue(item.getDefecto());
+                                break;
+                            case 2:
+                                if (StringUtils.equalsIgnoreCase(item.getDefecto(), "SYSDATE")) {
+                                    clienteAtributos.setValue(sdfDDMMYYYY.format(new Date()));
+                                } else {
                                     clienteAtributos.setValue(item.getDefecto());
-                                    break;
-                                case 2:
-                                    if (StringUtils.equalsIgnoreCase(item.getDefecto(), "SYSDATE")) {
-                                        clienteAtributos.setValue(sdf_DDMMYYYY.format(new Date()));
-                                    } else {
-                                        clienteAtributos.setValue(item.getDefecto());
-                                    }
-                                    break;
-                                default:
-                                    // No hacemos nada
-                            }
+                                }
+                                break;
+                            default:
+                                // No hacemos nada
                         }
-
-                        addAtribute(clienteAtributos);
                     }
+
+                    addAtribute(clienteAtributos);
                 }
             }
 
@@ -1709,7 +1653,6 @@ public class EditarClienteBean extends BasicBean {
         if (encontrado != null) {
             dto.getAtributosEliminar().remove(encontrado);
             addAtribute(encontrado);
-            // dto.getAtributos().add(encontrado);
         }
 
         return encontrado != null;
