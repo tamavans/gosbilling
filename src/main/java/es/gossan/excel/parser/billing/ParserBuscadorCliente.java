@@ -7,6 +7,7 @@ import org.apache.commons.lang3.StringUtils;
 
 import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
+import es.gossan.core.utils.GosSystemEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.excel.RequestExcel;
 import es.gossan.excel.billing.request.RequestBuscadorCliente;
@@ -35,13 +36,13 @@ public class ParserBuscadorCliente implements IParser {
 
     private RequestBuscadorCliente request = null;
 
-    private static enum CLIENTE_FIELD {
+    private enum CLIENTE_FIELD {
         id, name, primerApellido, segundoApellido, direccion, codigopostal, localidad, provincia, fecAlta, fecBaja, facturable, tipoImpresion, diasVencimiento, formaPago, ccc, dni, catCliente, telefono1, telefono2, grupo, fax, mail, observaciones, obsFactura, usuario, passwd;
     }
 
     @Override
     public void init(RequestExcel request) throws ParserExcelException {
-        if (request != null && request instanceof RequestBuscadorCliente) {
+        if (request instanceof RequestBuscadorCliente) {
             this.request = (RequestBuscadorCliente) request;
         } else {
             throw new ParserExcelException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode());
@@ -67,9 +68,19 @@ public class ParserBuscadorCliente implements IParser {
         FilaExcelDTO fila = new FilaExcelDTO();
 
         for (CLIENTE_FIELD item : CLIENTE_FIELD.values()) {
-            fila.addCelda(
-                    new CeldaExcelDTO(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SEARCH_LIST_FIELD + item.name()),
-                            TipoEstilo.CABECERA));
+            if (item.equals(CLIENTE_FIELD.diasVencimiento)) { // num_dias_venc para cada cliente se puede establecer un label distinto
+                fila.addCelda(new CeldaExcelDTO(
+                        UtilsMessagesEnum.instance.getMessage(GosSystemEnum.instance.value(GosSystemEnum.FIELD_CUSTOMER_NUM_DIAS_VENC)),
+                        TipoEstilo.CABECERA));
+            } else if (item.equals(CLIENTE_FIELD.grupo)) { // grp_impresion para cada cliente se puede establecer un label distinto
+                fila.addCelda(new CeldaExcelDTO(
+                        UtilsMessagesEnum.instance.getMessage(GosSystemEnum.instance.value(GosSystemEnum.FIELD_CUSTOMER_GRP_IMPRESION)),
+                        TipoEstilo.CABECERA));
+            } else {
+                fila.addCelda(new CeldaExcelDTO(
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SEARCH_LIST_FIELD + item.name()),
+                        TipoEstilo.CABECERA));
+            }
         }
 
         if (this.request.isImprimirAtributos()) {
@@ -191,7 +202,7 @@ public class ParserBuscadorCliente implements IParser {
                 if (item.getAtributos() != null && !item.getAtributos().isEmpty()) {
                     StringBuilder sbuild = new StringBuilder();
                     for (ClienteAtributoCCDTO ele : item.getAtributos()) {
-                        sbuild.append(ele.getAtributo().getName()).append(": ").append(ele.getName()).append(", ");
+                        sbuild.append(ele.getAtributo().getName()).append(": ").append(ele.getValue()).append(", ");
                     }
                     ParserUtils.instance.insertarCelda(fila, StringUtils.removeEnd(sbuild.toString(), ", "));
                 } else {
