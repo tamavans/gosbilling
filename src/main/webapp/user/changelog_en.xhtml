@@ -12,12 +12,18 @@
 		<h3>Versión 2.1</h3>
 		<ul>
 			<li>Minor bug fixes.</li>
-			<li>The home page shows a notice that appears every time the application version is uploaded. This notice is displayed for five days. This feature can be configured by enabling the MOSTRAR_VERSIONES permission, currently set by default on all groups.</li>
+			<li>The home page shows a notice that appears every time the application version is uploaded. This notice is displayed for five days. This feature can be configured by enabling the SHOW_VERSIONS permission, currently set by default on all groups.</li>
 			<li>A new Changelog section is created, with the list of changes incorporated in each version of the application. This feature can be configured by enabling the SHOW_VERSIONS permission, currently set by default on all groups.</li>
-			<li>On the payment methods screen, the "Financing" field is added, with the value YES or NO, to allow the financing of bank remittances.</li>
-			<li>On the payment methods screen, when the type of payment method selected is direct debit, the value of the field "Set as charged when transferring to collection" is established by default as NO and disabled.</li >
-			<li>The prefix that indicates whether a SEPA remittance or refund is financed is no longer established by configuration, to avoid indicating a value different from that established by banking regulations, which is FSBB.</li>
+			<li>On the payment methods screen, the "Financing" field is added, with the value YES or NO, to allow the financing of bank remittances. This improvement replaces the SEPA_REMEASE_PREFIX parameter used to set the FSBB prefix in the remittance identifier and allow financing.</li>
+			<li>On the payment methods screen, when the type of payment method selected is direct debit, the value of the field "Set as charged when transferring to collection" is set to default to NO and is disabled.</li >
 			<li>In the customer collection management section, a button is added to go to the customer invoices section.</li>
+			<li>The accounting export of the Computer Monitor program is available.</li>
+			<li>When sending emails from the customer and subscriber search engines, the associated sending configuration of the customer's company and category is taken into account.</li>
+			<li>Reports designed for Datavision can only be generated in PDF format.</li>
+			<li>Datavision is set to be deprecated and will be deprecated in future versions.</li>
+			<li>It is established that the customization of the label of the client's "Due Day" and "Call Group" fields is used in the different functionalities of the application.</li>
+			<li>In the invoice search engine it is established that the credits have a negative amount.</li>
+			<li>The error that prevented the export of customer search data to Excel is corrected.</li>
 		</ul>
 		
 		<h3>Versión 2.0</h3>
