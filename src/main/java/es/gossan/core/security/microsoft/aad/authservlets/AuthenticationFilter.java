@@ -4,26 +4,23 @@
 package es.gossan.core.security.microsoft.aad.authservlets;
 
 import java.io.IOException;
-import java.util.Arrays;
-import java.util.logging.Level;
-import java.util.logging.Logger;
-
-import javax.servlet.Filter;
-import javax.servlet.FilterChain;
-import javax.servlet.FilterConfig;
-import javax.servlet.ServletException;
-import javax.servlet.ServletRequest;
-import javax.servlet.ServletResponse;
-import javax.servlet.annotation.WebFilter;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.log4j.Logger;
 
 import es.gossan.core.jsf.utils.StaticRed;
 import es.gossan.core.security.microsoft.aad.helpers.IdentityContextAdapterServlet;
 import es.gossan.core.security.microsoft.aad.helpers.IdentityContextData;
 import es.gossan.gosbilling.param.cc.business.Constantes;
+import jakarta.servlet.Filter;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.FilterConfig;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.ServletRequest;
+import jakarta.servlet.ServletResponse;
+import jakarta.servlet.annotation.WebFilter;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 /**
  * This class implements filter All incoming requests go through this. This sample uses this filter to redirect unauthorized clients away from
@@ -64,8 +61,7 @@ public class AuthenticationFilter implements Filter {
                 chain.doFilter(request, response);
             }
         } catch (Exception ex) {
-            logger.log(Level.WARNING, ex.getMessage());
-            logger.log(Level.FINEST, Arrays.toString(ex.getStackTrace()));
+            logger.error(ex.getMessage(), ex);
         }
     }
 

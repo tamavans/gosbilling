@@ -8,8 +8,6 @@ import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLSession;
 import javax.net.ssl.TrustManager;
 import javax.net.ssl.X509TrustManager;
-import javax.servlet.ServletContextEvent;
-import javax.servlet.ServletContextListener;
 
 import org.apache.commons.beanutils.ConvertUtils;
 import org.apache.commons.beanutils.converters.BooleanConverter;
@@ -23,6 +21,8 @@ import org.apache.log4j.Logger;
 
 import es.gossan.core.jsf.utils.AttributeEnum;
 import es.gossan.core.utils.GosSystemEnum;
+import jakarta.servlet.ServletContextEvent;
+import jakarta.servlet.ServletContextListener;
 
 public class WebApplicationListener implements ServletContextListener {
 

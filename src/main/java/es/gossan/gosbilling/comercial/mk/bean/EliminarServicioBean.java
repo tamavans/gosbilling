@@ -2,10 +2,6 @@ package es.gossan.gosbilling.comercial.mk.bean;
 
 import java.util.List;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-import javax.faces.event.ActionEvent;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
@@ -17,6 +13,9 @@ import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.comercial.mk.business.IServiciosMKBusiness;
 import es.gossan.gosbilling.comercial.mk.dto.ServiciosMKDTO;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ActionEvent;
 
 /**
  * Proceso Crear Cuota
@@ -37,7 +36,7 @@ public class EliminarServicioBean extends BasicBean {
 
     private IServiciosMKBusiness serviciosMKBusiness;
     private List<ServiciosMKDTO> list = null;
-    private ServiciosMKDTO[] selected = null;
+    private List<ServiciosMKDTO> selected = null;
     private List<ServiciosMKDTO> filteredValue = null;
 
     @Override
@@ -54,16 +53,14 @@ public class EliminarServicioBean extends BasicBean {
 
     public void eliminar(ActionEvent evt) {
         try {
-            if (selected != null && selected.length > 0) {
+            if (selected != null && !selected.isEmpty()) {
                 for (ServiciosMKDTO s : selected) {
                     serviciosMKBusiness.delete(s);
                 }
                 selected = null;
                 list = serviciosMKBusiness.obtenerServiciosSinAsignar();
-                FacesContext.getCurrentInstance().addMessage(
-                        null,
-                        new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                                .getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_ELIMINAR_SERVICIO_SUCCESS)));
+                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_ELIMINAR_SERVICIO_SUCCESS)));
             }
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);
@@ -112,7 +109,7 @@ public class EliminarServicioBean extends BasicBean {
     /**
      * @return the selected
      */
-    public final ServiciosMKDTO[] getSelected() {
+    public final List<ServiciosMKDTO> getSelected() {
         return selected;
     }
 
@@ -120,7 +117,7 @@ public class EliminarServicioBean extends BasicBean {
      * @param selected
      *            the selected to set
      */
-    public final void setSelected(ServiciosMKDTO[] selected) {
+    public final void setSelected(List<ServiciosMKDTO> selected) {
         this.selected = selected;
     }
 

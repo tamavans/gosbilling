@@ -2,7 +2,7 @@ package es.gossan.gosbilling.tarificacion.ra.dto;
 
 import java.util.List;
 
-import javax.xml.bind.annotation.XmlTransient;
+import jakarta.xml.bind.annotation.XmlTransient;
 
 import es.gossan.core.dto.BasicDTO;
 

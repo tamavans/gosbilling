@@ -3,14 +3,13 @@ package es.gossan.gosbilling.almacen.cc.bean;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.faces.event.ActionEvent;
-
 import org.apache.log4j.Logger;
 
 import es.gossan.core.bean.CRUDBean;
 import es.gossan.core.jsf.utils.FormReset;
 import es.gossan.gosbilling.almacen.cc.business.IIVCATArticulosCCBusiness;
 import es.gossan.gosbilling.almacen.cc.dto.IVCATArticulosCCDTO;
+import jakarta.faces.event.ActionEvent;
 
 public class ManagerCATArticuloBean extends CRUDBean<IVCATArticulosCCDTO, IIVCATArticulosCCBusiness> {
 

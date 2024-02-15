@@ -2,14 +2,10 @@ package es.gossan.gosbilling.clientes.cc.bean;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-import javax.faces.model.SelectItem;
-
-import org.apache.axis.encoding.Base64;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.primefaces.event.FileUploadEvent;
@@ -39,6 +35,9 @@ import es.gossan.gosbilling.integration.lleidaNet.dto.ConfigDTO;
 import es.gossan.gosbilling.param.cc.business.Constantes;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.model.SelectItem;
 
 public class ContratoBean extends BasicBean {
 
@@ -61,7 +60,7 @@ public class ContratoBean extends BasicBean {
     private StreamDTO streamContrato;
     private ContratoREDTO contrato;
     private List<AbonadosCCDTO> listAbonados;
-    private AbonadosCCDTO[] listAbonadosSelected;
+    private List<AbonadosCCDTO> listAbonadosSelected;
 
     // Wacom
     private boolean wacomIsActive = false;
@@ -165,9 +164,8 @@ public class ContratoBean extends BasicBean {
                 abonadoFind.setCliente(cliente);
                 listAbonados = abonadosCCBusiness.find(abonadoFind);
 
-                // Por defecto todos los abonados están seleccionados
-                listAbonadosSelected = new AbonadosCCDTO[listAbonados.size()];
-                listAbonadosSelected = listAbonados.toArray(listAbonadosSelected);
+                // Por defecto todos los abonados están seleccionados;
+                listAbonadosSelected = listAbonados;
             }
 
             enviarPorMailAlCliente = (paramGSBusiness.obtenerParametro(FinalParamGSEnum.FIRMAR_CONTRATO_ENVIAR_POR_MAIL_POR_DEFECTO) != null);
@@ -271,7 +269,7 @@ public class ContratoBean extends BasicBean {
             fileDownload = DefaultStreamedContent.builder().name(streamContrato.getName()).contentType(streamContrato.getContentType())
                     .stream(new InputStreamSerializableSupplier(streamContrato.getStream())).build();
 
-            frameSrc = "data:" + fileUpload.getContentType() + ";base64," + Base64.encode(fileUpload.getContent());
+            frameSrc = "data:" + fileUpload.getContentType() + ";base64," + Base64.getEncoder().encode(fileUpload.getContent());
         } else {
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
                     UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_FAIL)));
@@ -291,7 +289,7 @@ public class ContratoBean extends BasicBean {
     }
 
     private String streamContratoToDataURLs() {
-        return "data:" + streamContrato.getContentType() + ";base64," + Base64.encode(streamContrato.getStream());
+        return "data:" + streamContrato.getContentType() + ";base64," + Base64.getEncoder().encode(streamContrato.getStream());
     }
 
     public void imprimeContrato() {
@@ -501,11 +499,11 @@ public class ContratoBean extends BasicBean {
         this.listAbonados = listAbonados;
     }
 
-    public AbonadosCCDTO[] getListAbonadosSelected() {
+    public List<AbonadosCCDTO> getListAbonadosSelected() {
         return listAbonadosSelected;
     }
 
-    public void setListAbonadosSelected(AbonadosCCDTO[] listAbonadosSelected) {
+    public void setListAbonadosSelected(List<AbonadosCCDTO> listAbonadosSelected) {
         this.listAbonadosSelected = listAbonadosSelected;
     }
 

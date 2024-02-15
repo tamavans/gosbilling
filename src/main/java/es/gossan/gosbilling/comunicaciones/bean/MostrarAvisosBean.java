@@ -1,11 +1,6 @@
 package es.gossan.gosbilling.comunicaciones.bean;
 
-import java.util.Arrays;
 import java.util.List;
-
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-import javax.faces.event.ActionEvent;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
@@ -20,6 +15,9 @@ import es.gossan.gosbilling.alarmas.ra.dto.AlarmasRADTO;
 import es.gossan.gosbilling.comunicaciones.business.EnvioComunicacionesBusiness;
 import es.gossan.gosbilling.comunicaciones.business.EnvioComunicacionesLogDTO;
 import es.gossan.gosbilling.comunicaciones.business.IEnvioComunicacionesBusiness;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ActionEvent;
 
 public class MostrarAvisosBean extends BasicBean {
 
@@ -33,7 +31,7 @@ public class MostrarAvisosBean extends BasicBean {
     private boolean stopShipping;
 
     private List<AlarmasRADTO> list = null;
-    private AlarmasRADTO[] selected = null;
+    private List<AlarmasRADTO> selected = null;
     private boolean visible;
     private String mailNotificaciones;
 
@@ -52,7 +50,7 @@ public class MostrarAvisosBean extends BasicBean {
 
     public void eliminarSeleccionados(ActionEvent evt) {
         boolean error = false;
-        if (selected != null && selected.length > 0) {
+        if (selected != null && !selected.isEmpty()) {
             for (AlarmasRADTO item : selected) {
                 try {
                     alarmasRABusiness.delete(item);
@@ -96,13 +94,13 @@ public class MostrarAvisosBean extends BasicBean {
     }
 
     public void send() {
-        if (selected == null || selected.length == 0) {
+        if (selected == null || selected.isEmpty()) {
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                     UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_COMUNICACIONES_MOSTRAR_AVISOS_SELECCIONAR_ELEMENTO)));
             return;
         }
         try {
-            envioComunicacionesBusiness.setAlarmasSeleccionadas(Arrays.asList(selected));
+            envioComunicacionesBusiness.setAlarmasSeleccionadas(selected);
             envioComunicacionesBusiness.setMailNotificacion(mailNotificaciones);
             envioComunicacionesBusiness.send();
             for (AlarmasRADTO item : selected)
@@ -137,11 +135,11 @@ public class MostrarAvisosBean extends BasicBean {
         this.list = list;
     }
 
-    public AlarmasRADTO[] getSelected() {
+    public List<AlarmasRADTO> getSelected() {
         return selected;
     }
 
-    public void setSelected(AlarmasRADTO[] selected) {
+    public void setSelected(List<AlarmasRADTO> selected) {
         this.selected = selected;
     }
 

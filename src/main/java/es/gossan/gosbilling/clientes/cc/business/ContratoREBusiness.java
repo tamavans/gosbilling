@@ -14,18 +14,20 @@ import java.security.UnrecoverableKeyException;
 import java.security.cert.Certificate;
 import java.security.cert.CertificateException;
 import java.text.SimpleDateFormat;
+import java.util.Base64;
 import java.util.Date;
 
 import javax.imageio.ImageIO;
 
-import org.apache.axis.encoding.Base64;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.http.HttpResponse;
-import org.apache.http.entity.ContentType;
+import org.apache.hc.core5.http.ClassicHttpResponse;
+import org.apache.hc.core5.http.ContentType;
+import org.apache.hc.core5.http.Method;
 import org.apache.log4j.Logger;
 import org.primefaces.model.file.UploadedFile;
 
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.lowagie.text.BadElementException;
@@ -42,8 +44,9 @@ import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.dto.StreamDTO;
+import es.gossan.core.utils.GosConnectionException;
+import es.gossan.core.utils.GosRuleConnectionException;
 import es.gossan.core.utils.HTTPUtils;
-import es.gossan.core.utils.HTTPUtils.METHOD;
 import es.gossan.gosbilling.clientes.cc.bean.ContratoREDTO;
 import es.gossan.gosbilling.clientes.cc.bean.SignatureDTO;
 import es.gossan.gosbilling.clientes.cc.dto.GestionDocumentalCCDTO;
@@ -75,7 +78,7 @@ public class ContratoREBusiness implements IContratoREBusiness {
         byte[] vImageByte;
         ByteArrayInputStream vImputStream;
 
-        vImageByte = Base64.decode(pBase64);
+        vImageByte = Base64.getDecoder().decode(pBase64);
 
         vImputStream = new ByteArrayInputStream(vImageByte);
 
@@ -113,24 +116,26 @@ public class ContratoREBusiness implements IContratoREBusiness {
     }
 
     public StreamDTO imprimeContrato(ContratoREDTO contrato) throws BusinessException, RuleException {
-        HttpResponse response = null;
-
         try {
             StringBuilder urlServicice = new StringBuilder(gossanBEConnector.urlService()).append("/app/re/contratos/");
 
-            response = HTTPUtils.client.send(METHOD.POST, gossanBEConnector.headerWithToken(), urlServicice.toString(),
+            ClassicHttpResponse response = HTTPUtils.client.send(Method.POST, gossanBEConnector.headerWithToken(), urlServicice.toString(),
                     mapper.writeValueAsString(contrato), ContentType.APPLICATION_JSON);
-        } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
-        }
 
-        return HTTPUtils.client.readJsonResponse(response, mapper, new TypeReference<StreamDTO>() {
-        });
+            HTTPUtils.client.validateResponse(response);
+
+            return HTTPUtils.client.readResponseOtherEntity(response, mapper, new TypeReference<StreamDTO>() {
+            });
+        } catch (GosConnectionException | JsonProcessingException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
+        } catch (GosRuleConnectionException e) {
+            throw new RuleException(e.getMessage(), e);
+        }
     }
 
     public StreamDTO firmarContratoDisco(UploadedFile fileUpload, ContratoREDTO contrato) throws BusinessException, RuleException {
         try {
-            HttpResponse response = null;
+            ClassicHttpResponse response = null;
             GestionDocumentalCCDTO gestionDocumentalCCDTO = new GestionDocumentalCCDTO();
             GestionDocumentalMailDTO gestionDocumentalMailDTO = new GestionDocumentalMailDTO();
             String[] splitName;
@@ -162,16 +167,14 @@ public class ContratoREBusiness implements IContratoREBusiness {
                             .setTipo(paramGSBusiness.obtenerParametro(FinalParamGSEnum.FIRMAR_CONTRATO_ALMACENAR_TIPO_DOCUMENTO).getValor());
                 }
 
-                try {
-                    StringBuilder urlServicice = new StringBuilder(gossanBEConnector.urlService()).append("/app/cc/gestion-documental/");
+                StringBuilder urlServicice = new StringBuilder(gossanBEConnector.urlService()).append("/app/cc/gestion-documental/");
 
-                    response = HTTPUtils.client.send(METHOD.POST, gossanBEConnector.headerWithToken(), urlServicice.toString(),
-                            mapper.writeValueAsString(gestionDocumentalCCDTO), ContentType.APPLICATION_JSON);
-                } catch (Exception e) {
-                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
-                }
+                response = HTTPUtils.client.send(Method.POST, gossanBEConnector.headerWithToken(), urlServicice.toString(),
+                        mapper.writeValueAsString(gestionDocumentalCCDTO), ContentType.APPLICATION_JSON);
 
-                gestionDocumentalCCDTO = HTTPUtils.client.readJsonResponse(response, mapper, new TypeReference<GestionDocumentalCCDTO>() {
+                HTTPUtils.client.validateResponse(response);
+
+                gestionDocumentalCCDTO = HTTPUtils.client.readResponseOtherEntity(response, mapper, new TypeReference<GestionDocumentalCCDTO>() {
                 });
 
                 // Envío por mail el PDF
@@ -182,23 +185,21 @@ public class ContratoREBusiness implements IContratoREBusiness {
                     gestionDocumentalMailDTO.setBody(stream.getName());
                     gestionDocumentalMailDTO.setDoc(gestionDocumentalCCDTO);
 
-                    try {
-                        StringBuilder urlServicice = new StringBuilder(gossanBEConnector.urlService()).append("/app/cc/gestion-documental/sendfile");
+                    urlServicice = new StringBuilder(gossanBEConnector.urlService()).append("/app/cc/gestion-documental/sendfile");
 
-                        response = HTTPUtils.client.send(METHOD.POST, gossanBEConnector.headerWithToken(), urlServicice.toString(),
-                                mapper.writeValueAsString(gestionDocumentalMailDTO), ContentType.APPLICATION_JSON);
-                    } catch (Exception e) {
-                        throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
-                    }
+                    response = HTTPUtils.client.send(Method.POST, gossanBEConnector.headerWithToken(), urlServicice.toString(),
+                            mapper.writeValueAsString(gestionDocumentalMailDTO), ContentType.APPLICATION_JSON);
 
-                    HTTPUtils.client.readResponseEmpty(response);
+                    HTTPUtils.client.validateResponse(response);
                 }
             }
 
             return stream;
-        } catch (IOException | DocumentException | UnrecoverableKeyException | KeyStoreException | NoSuchAlgorithmException
-                | CertificateException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        } catch (IOException | DocumentException | UnrecoverableKeyException | KeyStoreException | NoSuchAlgorithmException | CertificateException
+                | GosConnectionException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
+        } catch (GosRuleConnectionException e) {
+            throw new RuleException(e.getMessage(), e);
         }
     }
 
@@ -239,7 +240,7 @@ public class ContratoREBusiness implements IContratoREBusiness {
             ParamGSDTO certificadoPass = paramGSBusiness.obtenerParametro(FinalParamGSEnum.FIRMAR_CONTRATO_CERTIFICADO_PASS);
 
             if (certificadoPass == null || StringUtils.isBlank(certificadoPass.getValor()))
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.name(),
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO,
                         "Falta parámetro " + FinalParamGSEnum.FIRMAR_CONTRATO_CERTIFICADO_PASS.name());
 
             pdfStamper = PdfStamper.createSignature(pdfReader, buffer, '?');
@@ -277,7 +278,7 @@ public class ContratoREBusiness implements IContratoREBusiness {
         vSignatureAppearence.setLocation("Imaginanet");
 
         // Añade la firma visible. Podemos comentarla para que no sea visible.
-        // vSignatureAppearence.setVisibleSignature(new Rectangle(0, 0, 500, 50), 1, null);
+        // vSignatureAppearence.setVisibleSignature(new Rectangle(0, 0, 500, 50), 1, null)
     }
 
     public static Logger getLogger() {

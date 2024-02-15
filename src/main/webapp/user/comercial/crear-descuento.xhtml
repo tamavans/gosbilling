@@ -94,10 +94,10 @@
                         <!-- 
                         <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.vigencia']}:" 
                                       title="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.vigencia.detalle']}" />
-                        <p:calendar locale="#{localeManager.language}" value="#{item.fecDesde}" showOn="button"
+                        <p:datePicker locale="#{localeManager.language}" value="#{item.fecDesde}" showIcon="true"
                                     pattern="dd/MM/yyyy"
                                     label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.agrp.vigencia']}"
-                                    title="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.vigencia.detalle']}"  navigator="true"/>
+                                    title="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.vigencia.detalle']}"  monthNavigator="true" yearNavigator="true"/>
 
                         <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.periodo']}:"
                                         title="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.periodo.detalle']}" />
@@ -108,17 +108,17 @@
                                 <h:panelGrid columns="2">
                                     <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.desde']}" 
                                             title="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.desde.detalle']}"/>
-                                    <p:calendar locale="#{localeManager.language}" value="#{item.cuadrante.fecDesde}" showOn="button"
+                                    <p:datePicker locale="#{localeManager.language}" value="#{item.cuadrante.fecDesde}" showIcon="true"
                                             pattern="dd/MM/yyyy"
                                             label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.desde']}" 
-                                            title="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.desde.detalle']}" navigator="true"/>
+                                            title="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.desde.detalle']}" monthNavigator="true" yearNavigator="true"/>
                                             
                                     <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.hasta']}" 
                                             title="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.hasta.detalle']}" />
-                                    <p:calendar locale="#{localeManager.language}" value="#{item.cuadrante.fecHasta}" showOn="button"
+                                    <p:datePicker locale="#{localeManager.language}" value="#{item.cuadrante.fecHasta}" showIcon="true"
                                             pattern="dd/MM/yyyy"
                                             label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.hasta']}"
-                                            title="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.hasta.detalle']}"  navigator="true"/>
+                                            title="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.crear.cuadrantes.hasta.detalle']}"  monthNavigator="true" yearNavigator="true"/>
                                 </h:panelGrid>
                             </p:overlayPanel>  
                         </h:panelGroup>

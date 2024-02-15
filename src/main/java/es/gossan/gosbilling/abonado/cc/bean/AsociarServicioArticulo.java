@@ -26,7 +26,7 @@ public class AsociarServicioArticulo extends BasicBean {
     /**
      * seleccion
      */
-    private AbonadoArticuloCCDTO[] selecteds;
+    private List<AbonadoArticuloCCDTO> selecteds;
     private boolean mostrar;
     private List<AbonadoArticuloCCDTO> list;
     private CallBackAction cbaction;
@@ -41,21 +41,19 @@ public class AsociarServicioArticulo extends BasicBean {
      */
     public void abrir(List<AbonadoArticuloCCDTO> listadoArticulos, List<String> listSelecteds) {
         mostrar = true;
-        AbonadoArticuloCCDTO[] listado = null;
-        int contador = 0;
+        List<AbonadoArticuloCCDTO> listado = null;
 
         inicializar(listadoArticulos);
 
         if (listadoArticulos != null && !listadoArticulos.isEmpty() && listSelecteds != null && !listSelecteds.isEmpty()) {
 
-            listado = new AbonadoArticuloCCDTO[listadoArticulos.size()];
+            listado = new ArrayList<>();
 
             // recorremos por referencia todos los elemento hasta encontrar el seleccionados
             for (String referencia : listSelecteds) {
                 for (AbonadoArticuloCCDTO item : listadoArticulos) {
                     if (StringUtils.equals(item.getRefArticulo(), referencia)) {
-                        listado[contador] = item;
-                        contador++;
+                        listado.add(item);
                         break;
                     }
                 }
@@ -101,7 +99,7 @@ public class AsociarServicioArticulo extends BasicBean {
     /**
      * @return the selecteds
      */
-    public AbonadoArticuloCCDTO[] getSelecteds() {
+    public List<AbonadoArticuloCCDTO> getSelecteds() {
         return selecteds;
     }
 
@@ -109,7 +107,7 @@ public class AsociarServicioArticulo extends BasicBean {
      * @param selecteds
      *            the selecteds to set
      */
-    public void setSelecteds(AbonadoArticuloCCDTO[] selecteds) {
+    public void setSelecteds(List<AbonadoArticuloCCDTO> selecteds) {
         this.selecteds = selecteds;
     }
 

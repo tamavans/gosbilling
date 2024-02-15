@@ -4,11 +4,6 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-import javax.faces.event.AjaxBehaviorEvent;
-import javax.faces.event.ValueChangeEvent;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.springframework.context.annotation.Scope;
@@ -35,6 +30,10 @@ import es.gossan.gosbilling.lucene.dto.GosLuceneQueryDTO;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.AjaxBehaviorEvent;
+import jakarta.faces.event.ValueChangeEvent;
 
 @Scope("view")
 public class AsignadorArticulosClientesBean extends BasicBean {

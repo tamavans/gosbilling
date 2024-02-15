@@ -13,7 +13,7 @@ public class StaticRed {
     public static final String LOGIN_ADD = "/login-aad";
     public static final String REDIRECT_ENDPOINT_ADD = "/microsoft/aad/auth/redirect";
 
-    public static final String J_SPRING_SECURITY_LOGOUT = "/j_spring_security_logout";
+    public static final String J_SPRING_SECURITY_LOGOUT = "/logout";
 
     public static final String HOME = "/user/home";
 

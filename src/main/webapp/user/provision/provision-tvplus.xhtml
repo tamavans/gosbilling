@@ -93,8 +93,8 @@
                             </p:selectOneMenu>
                             
                             <h:outputText value="${msg['es.gossan.provision.tvplus.fbaja']}"/>
-                            <p:calendar  value="#{provisionTVPlusBean.fecBaja}"  
-                            				locale="#{localeManager.language}"  showOn="button" pattern="dd/MM/yyyy" styleClass="ancho-fecha-100" navigator="true"/>
+                            <p:datePicker  value="#{provisionTVPlusBean.fecBaja}"  
+                            				locale="#{localeManager.language}"  showIcon="true" pattern="dd/MM/yyyy" styleClass="ancho-fecha-100" monthNavigator="true" yearNavigator="true"/>
 
                             
                        </p:panelGrid>

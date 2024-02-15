@@ -5,23 +5,26 @@ import java.util.List;
 import java.util.Map;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.http.HttpResponse;
-import org.apache.http.entity.ContentType;
+import org.apache.hc.core5.http.ClassicHttpResponse;
+import org.apache.hc.core5.http.ContentType;
+import org.apache.hc.core5.http.HttpHeaders;
+import org.apache.hc.core5.http.Method;
 import org.apache.log4j.Logger;
 
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
+import es.gossan.core.utils.GosConnectionException;
+import es.gossan.core.utils.GosRuleConnectionException;
 import es.gossan.core.utils.HTTPUtils;
-import es.gossan.core.utils.HTTPUtils.METHOD;
 import es.gossan.gosbilling.clientes.cc.bean.TipoIdentificacionEnum;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
 import es.gossan.gosbilling.direccion.cc.converter.DireccionCCConverter;
-import es.gossan.gosbilling.param.cc.business.Constantes;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
@@ -36,6 +39,8 @@ public class MasMovilBusiness implements IMasMovilBusiness {
     private static final long serialVersionUID = 1907354252855956905L;
 
     private static final Logger logger = Logger.getLogger(MasMovilBusiness.class);
+
+    private static final String HEADER_TOKEN_ID = "tokenId";
 
     private IParamGSBusiness paramGSBusiness;
     private String urlService = "";
@@ -64,9 +69,9 @@ public class MasMovilBusiness implements IMasMovilBusiness {
 
     public Map<String, String> headers() {
         Map<String, String> header = new HashMap<>();
-        header.put("Accept", ContentType.APPLICATION_JSON.toString());
-        header.put("Content-Type", ContentType.APPLICATION_JSON.toString());
-        header.put(Constantes.Header.TOKEN_ID, apiToken);
+        header.put(HttpHeaders.ACCEPT, ContentType.APPLICATION_JSON.toString());
+        header.put(HttpHeaders.CONTENT_TYPE, ContentType.APPLICATION_JSON.toString());
+        header.put(HEADER_TOKEN_ID, apiToken);
         return header;
     }
 
@@ -80,8 +85,7 @@ public class MasMovilBusiness implements IMasMovilBusiness {
                     case CIF:
                         entity.setDocumentType(MasMovilConstantes.TipoDocumentoFiscal.CIF.getValue());
                         break;
-                    case DNI:
-                    case DNI_SIN_VALIDAR:
+                    case DNI, DNI_SIN_VALIDAR:
                         entity.setDocumentType(MasMovilConstantes.TipoDocumentoFiscal.DNI.getValue());
                         break;
                     case NIE:
@@ -117,18 +121,15 @@ public class MasMovilBusiness implements IMasMovilBusiness {
                 entity.setAddressStreet(DireccionCCConverter.generarCalle(cliente.getDireccion()));
             }
 
-            HttpResponse response = null;
-            try {
-                response = HTTPUtils.client.send(METHOD.POST, headers(), urlService + "/telefonia/mm/customer/", omapper.writeValueAsString(entity),
-                        ContentType.APPLICATION_JSON);
-            } catch (Exception ex) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
-            }
-            HTTPUtils.client.readResponseEmpty(response);
-        } catch (IllegalStateException ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
-        }
+            ClassicHttpResponse response = HTTPUtils.client.send(Method.POST, headers(), urlService + "/telefonia/mm/customer/",
+                    omapper.writeValueAsString(entity), ContentType.APPLICATION_JSON);
 
+            HTTPUtils.client.validateResponse(response);
+        } catch (IllegalStateException | GosConnectionException | JsonProcessingException ex) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
+        } catch (GosRuleConnectionException e) {
+            throw new RuleException(e.getMessage(), e);
+        }
     }
 
     @Override
@@ -143,8 +144,7 @@ public class MasMovilBusiness implements IMasMovilBusiness {
                     case CIF:
                         entity.setDocumentType(MasMovilConstantes.TipoDocumentoFiscal.CIF.getValue());
                         break;
-                    case DNI:
-                    case DNI_SIN_VALIDAR:
+                    case DNI, DNI_SIN_VALIDAR:
                         entity.setDocumentType(MasMovilConstantes.TipoDocumentoFiscal.DNI.getValue());
                         break;
                     case NIE:
@@ -180,37 +180,34 @@ public class MasMovilBusiness implements IMasMovilBusiness {
                 entity.setAddressStreet(DireccionCCConverter.generarCalle(cliente.getDireccion()));
             }
 
-            HttpResponse response = null;
-            try {
-                response = HTTPUtils.client.send(METHOD.PUT, headers(), urlService + "/telefonia/mm/customer/", omapper.writeValueAsString(entity),
-                        ContentType.APPLICATION_JSON);
-            } catch (Exception ex) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
-            }
-            HTTPUtils.client.readResponseEmpty(response);
-        } catch (IllegalStateException ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
-        }
+            ClassicHttpResponse response = HTTPUtils.client.send(Method.PUT, headers(), urlService + "/telefonia/mm/customer/",
+                    omapper.writeValueAsString(entity), ContentType.APPLICATION_JSON);
 
+            HTTPUtils.client.validateResponse(response);
+        } catch (IllegalStateException | GosConnectionException | JsonProcessingException ex) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
+        } catch (GosRuleConnectionException e) {
+            throw new RuleException(e.getMessage(), e);
+        }
     }
 
     @Override
     public List<ClienteTelfoniaDTO> findCustomer(ClienteCCDTO cliente) throws BusinessException, RuleException {
 
         try {
-            HttpResponse response = null;
-            try {
-                ClienteTelfoniaDTO dto = new ClienteTelfoniaDTO();
-                dto.setFiscalId(cliente.getTxtIndfiscal());
-                response = HTTPUtils.client.send(METHOD.POST, headers(), urlService + "/telefonia/mm/customer/search",
-                        omapper.writeValueAsString(dto), ContentType.APPLICATION_JSON);
-            } catch (Exception ex) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
-            }
-            return HTTPUtils.client.readJsonResponse(response, omapper, new TypeReference<List<ClienteTelfoniaDTO>>() {
+            ClienteTelfoniaDTO dto = new ClienteTelfoniaDTO();
+            dto.setFiscalId(cliente.getTxtIndfiscal());
+            ClassicHttpResponse response = HTTPUtils.client.send(Method.POST, headers(), urlService + "/telefonia/mm/customer/search",
+                    omapper.writeValueAsString(dto), ContentType.APPLICATION_JSON);
+
+            HTTPUtils.client.validateResponse(response);
+
+            return HTTPUtils.client.readResponseOtherEntity(response, omapper, new TypeReference<List<ClienteTelfoniaDTO>>() {
             });
-        } catch (IllegalStateException ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+        } catch (IllegalStateException | GosConnectionException | JsonProcessingException ex) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
+        } catch (GosRuleConnectionException e) {
+            throw new RuleException(e.getMessage(), e);
         }
     }
 
@@ -218,35 +215,31 @@ public class MasMovilBusiness implements IMasMovilBusiness {
     public List<LineaTelefonicaDTO> findLine(LineaTelefonicaDTO dto) throws BusinessException, RuleException {
 
         try {
-            HttpResponse response = null;
-            try {
-                response = HTTPUtils.client.send(METHOD.POST, headers(), urlService + "/telefonia/mm/lineas/movil/search",
-                        omapper.writeValueAsString(dto), ContentType.APPLICATION_JSON);
-            } catch (Exception ex) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
-            }
+            ClassicHttpResponse response = HTTPUtils.client.send(Method.POST, headers(), urlService + "/telefonia/mm/lineas/movil/search",
+                    omapper.writeValueAsString(dto), ContentType.APPLICATION_JSON);
 
-            return HTTPUtils.client.readJsonResponse(response, omapper, new TypeReference<List<LineaTelefonicaDTO>>() {
+            HTTPUtils.client.validateResponse(response);
+
+            return HTTPUtils.client.readResponseOtherEntity(response, omapper, new TypeReference<List<LineaTelefonicaDTO>>() {
             });
-        } catch (IllegalStateException ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+        } catch (IllegalStateException | GosConnectionException | JsonProcessingException ex) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
+        } catch (GosRuleConnectionException e) {
+            throw new RuleException(e.getMessage(), e);
         }
-        // return Arrays.asList(new LineaTelefonicaDTO("", "654252177"));
     }
 
     @Override
     public void deleteCustomer(String refCliente) throws BusinessException, RuleException {
         try {
-            HttpResponse response = null;
-            try {
-                response = HTTPUtils.client.send(METHOD.DELETE, headers(), urlService + "/telefonia/mm/customer/" + refCliente, StringUtils.EMPTY,
-                        ContentType.APPLICATION_JSON);
-            } catch (Exception ex) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
-            }
-            HTTPUtils.client.readResponseEmpty(response);
-        } catch (IllegalStateException ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+            ClassicHttpResponse response = HTTPUtils.client.send(Method.DELETE, headers(), urlService + "/telefonia/mm/customer/" + refCliente,
+                    StringUtils.EMPTY, ContentType.APPLICATION_JSON);
+
+            HTTPUtils.client.validateResponse(response);
+        } catch (IllegalStateException | GosConnectionException ex) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
+        } catch (GosRuleConnectionException e) {
+            throw new RuleException(e.getMessage(), e);
         }
     }
 
@@ -254,18 +247,18 @@ public class MasMovilBusiness implements IMasMovilBusiness {
     public List<TarifaTelefoniaDTO> productos(String refCliente, boolean portabilidad) throws RuleException, BusinessException {
 
         try {
-            HttpResponse response = null;
-            try {
-                response = HTTPUtils.client.send(METHOD.GET, headers(),
-                        urlService + "/telefonia/mm/lineas/movil/productos/" + refCliente + (portabilidad ? "/protabilidad" : ""), StringUtils.EMPTY,
-                        ContentType.APPLICATION_JSON);
-            } catch (Exception ex) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
-            }
-            return HTTPUtils.client.readJsonResponse(response, omapper, new TypeReference<List<TarifaTelefoniaDTO>>() {
+            ClassicHttpResponse response = HTTPUtils.client.send(Method.GET, headers(),
+                    urlService + "/telefonia/mm/lineas/movil/productos/" + refCliente + (portabilidad ? "/protabilidad" : ""), StringUtils.EMPTY,
+                    ContentType.APPLICATION_JSON);
+
+            HTTPUtils.client.validateResponse(response);
+
+            return HTTPUtils.client.readResponseOtherEntity(response, omapper, new TypeReference<List<TarifaTelefoniaDTO>>() {
             });
-        } catch (IllegalStateException ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+        } catch (IllegalStateException | GosConnectionException ex) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
+        } catch (GosRuleConnectionException e) {
+            throw new RuleException(e.getMessage(), e);
         }
     }
 
@@ -273,17 +266,17 @@ public class MasMovilBusiness implements IMasMovilBusiness {
     public List<LineaTelefonicaDTO> lineas(String refCliente) throws RuleException, BusinessException {
 
         try {
-            HttpResponse response = null;
-            try {
-                response = HTTPUtils.client.send(METHOD.GET, headers(), urlService + "/telefonia/mm/lineas/movil/" + refCliente, StringUtils.EMPTY,
-                        ContentType.APPLICATION_JSON);
-            } catch (Exception ex) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
-            }
-            return HTTPUtils.client.readJsonResponse(response, omapper, new TypeReference<List<LineaTelefonicaDTO>>() {
+            ClassicHttpResponse response = HTTPUtils.client.send(Method.GET, headers(), urlService + "/telefonia/mm/lineas/movil/" + refCliente,
+                    StringUtils.EMPTY, ContentType.APPLICATION_JSON);
+
+            HTTPUtils.client.validateResponse(response);
+
+            return HTTPUtils.client.readResponseOtherEntity(response, omapper, new TypeReference<List<LineaTelefonicaDTO>>() {
             });
-        } catch (IllegalStateException ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+        } catch (IllegalStateException | GosConnectionException ex) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
+        } catch (GosRuleConnectionException e) {
+            throw new RuleException(e.getMessage(), e);
         }
     }
 
@@ -291,16 +284,14 @@ public class MasMovilBusiness implements IMasMovilBusiness {
     public void createNewLine(LineaTelefonicaDTO linea) throws RuleException, BusinessException {
 
         try {
-            HttpResponse response = null;
-            try {
-                response = HTTPUtils.client.send(METHOD.POST, headers(), urlService + "/telefonia/mm/lineas/movil/new-line",
-                        omapper.writeValueAsString(linea), ContentType.APPLICATION_JSON);
-            } catch (Exception ex) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
-            }
-            HTTPUtils.client.readResponseEmpty(response);
-        } catch (IllegalStateException ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+            ClassicHttpResponse response = HTTPUtils.client.send(Method.POST, headers(), urlService + "/telefonia/mm/lineas/movil/new-line",
+                    omapper.writeValueAsString(linea), ContentType.APPLICATION_JSON);
+
+            HTTPUtils.client.validateResponse(response);
+        } catch (IllegalStateException | GosConnectionException | JsonProcessingException ex) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
+        } catch (GosRuleConnectionException e) {
+            throw new RuleException(e.getMessage(), e);
         }
     }
 
@@ -308,16 +299,14 @@ public class MasMovilBusiness implements IMasMovilBusiness {
     public void updateLine(LineaTelefonicaDTO linea) throws RuleException, BusinessException {
 
         try {
-            HttpResponse response = null;
-            try {
-                response = HTTPUtils.client.send(METHOD.PUT, headers(), urlService + "/telefonia/mm/lineas/movil/line",
-                        omapper.writeValueAsString(linea), ContentType.APPLICATION_JSON);
-            } catch (Exception ex) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
-            }
-            HTTPUtils.client.readResponseEmpty(response);
-        } catch (IllegalStateException ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+            ClassicHttpResponse response = HTTPUtils.client.send(Method.PUT, headers(), urlService + "/telefonia/mm/lineas/movil/line",
+                    omapper.writeValueAsString(linea), ContentType.APPLICATION_JSON);
+
+            HTTPUtils.client.validateResponse(response);
+        } catch (IllegalStateException | GosConnectionException | JsonProcessingException ex) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
+        } catch (GosRuleConnectionException e) {
+            throw new RuleException(e.getMessage(), e);
         }
     }
 
@@ -325,54 +314,52 @@ public class MasMovilBusiness implements IMasMovilBusiness {
     public String createPortLine(LineaTelefonicaDTO linea) throws RuleException, BusinessException {
 
         try {
-            HttpResponse response = null;
-            try {
-                response = HTTPUtils.client.send(METHOD.POST, headers(), urlService + "/telefonia/mm/lineas/movil/port-line",
-                        omapper.writeValueAsString(linea), ContentType.APPLICATION_JSON);
-            } catch (Exception ex) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
-            }
-            return HTTPUtils.client.readJsonResponse(response, omapper, new TypeReference<String>() {
+            ClassicHttpResponse response = HTTPUtils.client.send(Method.POST, headers(), urlService + "/telefonia/mm/lineas/movil/port-line",
+                    omapper.writeValueAsString(linea), ContentType.APPLICATION_JSON);
+
+            HTTPUtils.client.validateResponse(response);
+
+            return HTTPUtils.client.readResponseOtherEntity(response, omapper, new TypeReference<String>() {
             });
-        } catch (IllegalStateException ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+        } catch (IllegalStateException | GosConnectionException | JsonProcessingException ex) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
+        } catch (GosRuleConnectionException e) {
+            throw new RuleException(e.getMessage(), e);
         }
     }
 
     @Override
     public List<CodDescDTO> listadoOperadores(String refClientes) throws RuleException, BusinessException {
         try {
-            HttpResponse response = null;
-            try {
-                response = HTTPUtils.client.send(METHOD.GET, headers(), urlService + "/telefonia/mm/lineas/movil/port-operadores/" + refClientes,
-                        StringUtils.EMPTY, ContentType.APPLICATION_JSON);
-            } catch (Exception ex) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
-            }
-            return HTTPUtils.client.readJsonResponse(response, omapper, new TypeReference<List<CodDescDTO>>() {
-            });
-        } catch (IllegalStateException ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
-        }
+            ClassicHttpResponse response = HTTPUtils.client.send(Method.GET, headers(),
+                    urlService + "/telefonia/mm/lineas/movil/port-operadores/" + refClientes, StringUtils.EMPTY, ContentType.APPLICATION_JSON);
 
-        // return Arrays.asList(new CodDescDTO("1", "ORANGE"), new CodDescDTO("2", "MOVISTAR"), new CodDescDTO("3", "VODAFONE"));
+            HTTPUtils.client.validateResponse(response);
+
+            return HTTPUtils.client.readResponseOtherEntity(response, omapper, new TypeReference<List<CodDescDTO>>() {
+            });
+        } catch (IllegalStateException | GosConnectionException ex) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
+        } catch (GosRuleConnectionException e) {
+            throw new RuleException(e.getMessage(), e);
+        }
     }
 
     @Override
     public List<LineaTelefonicaDTO> consultaPortabilidades(LineaTelefonicaDTO dto) throws RuleException, BusinessException {
 
         try {
-            HttpResponse response = null;
-            try {
-                response = HTTPUtils.client.send(METHOD.POST, headers(), urlService + "/telefonia/mm/lineas/movil/consulta-portabilidades",
-                        omapper.writeValueAsString(dto), ContentType.APPLICATION_JSON);
-            } catch (Exception ex) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
-            }
-            return HTTPUtils.client.readJsonResponse(response, omapper, new TypeReference<List<LineaTelefonicaDTO>>() {
+            ClassicHttpResponse response = HTTPUtils.client.send(Method.POST, headers(),
+                    urlService + "/telefonia/mm/lineas/movil/consulta-portabilidades", omapper.writeValueAsString(dto), ContentType.APPLICATION_JSON);
+
+            HTTPUtils.client.validateResponse(response);
+
+            return HTTPUtils.client.readResponseOtherEntity(response, omapper, new TypeReference<List<LineaTelefonicaDTO>>() {
             });
-        } catch (IllegalStateException ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+        } catch (IllegalStateException | GosConnectionException | JsonProcessingException ex) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
+        } catch (GosRuleConnectionException e) {
+            throw new RuleException(e.getMessage(), e);
         }
     }
 
@@ -381,17 +368,17 @@ public class MasMovilBusiness implements IMasMovilBusiness {
 
         if (!StringUtils.isBlank(contrato)) {
             try {
-                HttpResponse response = null;
-                try {
-                    response = HTTPUtils.client.send(METHOD.GET, headers(), urlService + "/telefonia/mm/lineas/movil/port/detail/" + contrato,
-                            StringUtils.EMPTY, ContentType.APPLICATION_JSON);
-                } catch (Exception ex) {
-                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
-                }
-                return HTTPUtils.client.readJsonResponse(response, omapper, new TypeReference<LineaTelefonicaDTO>() {
+                ClassicHttpResponse response = HTTPUtils.client.send(Method.GET, headers(),
+                        urlService + "/telefonia/mm/lineas/movil/port/detail/" + contrato, StringUtils.EMPTY, ContentType.APPLICATION_JSON);
+
+                HTTPUtils.client.validateResponse(response);
+
+                return HTTPUtils.client.readResponseOtherEntity(response, omapper, new TypeReference<LineaTelefonicaDTO>() {
                 });
-            } catch (IllegalStateException ex) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+            } catch (IllegalStateException | GosConnectionException ex) {
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
+            } catch (GosRuleConnectionException e) {
+                throw new RuleException(e.getMessage(), e);
             }
         }
         return null;

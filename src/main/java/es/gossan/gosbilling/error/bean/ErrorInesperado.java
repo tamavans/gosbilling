@@ -1,14 +1,7 @@
 package es.gossan.gosbilling.error.bean;
 
-import javax.faces.context.FacesContext;
-import javax.faces.event.ComponentSystemEvent;
-import javax.servlet.ServletException;
-import javax.servlet.http.HttpServletRequest;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
-
-import com.sun.faces.context.FacesFileNotFoundException;
 
 import es.gossan.core.bean.BasicBean;
 import es.gossan.core.business.RedirectBusiness;
@@ -17,6 +10,10 @@ import es.gossan.core.dto.GosUser;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.mail.business.IMailBusiness;
 import es.gossan.core.utils.GosSystemEnum;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ComponentSystemEvent;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
 
 public class ErrorInesperado extends BasicBean {
 
@@ -34,7 +31,7 @@ public class ErrorInesperado extends BasicBean {
     }
 
     public void onload(ComponentSystemEvent event) {
-        Exception ex = (Exception) JSFUtils.instance.getRequestAttribute("javax.servlet.error.exception");
+        Exception ex = (Exception) JSFUtils.instance.getRequestAttribute("jakarta.servlet.error.exception");
         if (ex != null) {
             logger.error("############### ERROR NO CONTROLADO ###############");
             FacesContext fc = FacesContext.getCurrentInstance();
@@ -71,8 +68,8 @@ public class ErrorInesperado extends BasicBean {
             }
             logger.error(ex.getMessage(), ex);
             if (!StringUtils.isBlank(GosSystemEnum.instance.value(GosSystemEnum.MAIL_FROM))) {
-                if (!(ex instanceof FacesFileNotFoundException)
-                        && !(ex instanceof ServletException && ex.getCause() instanceof NullPointerException)) {
+                if (// !(ex instanceof FacesFileNotFoundException) &&
+                !(ex instanceof ServletException && ex.getCause() instanceof NullPointerException)) {
                     try {
                         mailBusiness.sendMailError(ex);
                     } catch (MailBusinessException e) {

@@ -36,24 +36,24 @@
             
             <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso4.buscar.field.fecDesde']}" />
             <h:panelGrid columns="3" styleClass="no-border">
-                <p:calendar locale="#{localeManager.language}" value="#{buscadorServicioBean.filtro.fecDesdeIni}" 
-                            showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100"
-                            label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso4.buscar.field.fecDesde']}" navigator="true"/>
+                <p:datePicker locale="#{localeManager.language}" value="#{buscadorServicioBean.filtro.fecDesdeIni}" 
+                            showIcon="true" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100"
+                            label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso4.buscar.field.fecDesde']}" monthNavigator="true" yearNavigator="true"/>
                 <h:outputText value="${msg['es.gossan.gosbilling.search.clientes.y']}" />
-                <p:calendar locale="#{localeManager.language}" value="#{buscadorServicioBean.filtro.fecDesdeFin}" 
-                            showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100"
-                            label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso4.buscar.field.fecDesde']}" navigator="true"/>
+                <p:datePicker locale="#{localeManager.language}" value="#{buscadorServicioBean.filtro.fecDesdeFin}" 
+                            showIcon="true" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100"
+                            label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso4.buscar.field.fecDesde']}" monthNavigator="true" yearNavigator="true"/>
             </h:panelGrid>
              
             <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso4.buscar.field.fecHasta']}" />
             <h:panelGrid columns="3" styleClass="no-border">
-                <p:calendar locale="#{localeManager.language}" value="#{buscadorServicioBean.filtro.fecHastaIni}" 
-                            showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100"
-                            label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso4.buscar.field.fecHasta']}" navigator="true"/>
+                <p:datePicker locale="#{localeManager.language}" value="#{buscadorServicioBean.filtro.fecHastaIni}" 
+                            showIcon="true" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100"
+                            label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso4.buscar.field.fecHasta']}" monthNavigator="true" yearNavigator="true"/>
                 <h:outputText value="${msg['es.gossan.gosbilling.search.clientes.y']}" />
-                <p:calendar locale="#{localeManager.language}" value="#{buscadorServicioBean.filtro.fecHastaFin}" 
-                            showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100"
-                            label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso4.buscar.field.fecHasta']}" navigator="true"/>
+                <p:datePicker locale="#{localeManager.language}" value="#{buscadorServicioBean.filtro.fecHastaFin}" 
+                            showIcon="true" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100"
+                            label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso4.buscar.field.fecHasta']}" monthNavigator="true" yearNavigator="true"/>
             </h:panelGrid>
             
         </p:panelGrid>

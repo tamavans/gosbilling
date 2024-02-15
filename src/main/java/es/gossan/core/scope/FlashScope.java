@@ -2,12 +2,12 @@ package es.gossan.core.scope;
 
 import java.util.Map;
 
-import javax.faces.context.FacesContext;
-
 import org.apache.log4j.Logger;
 import org.springframework.beans.factory.ObjectFactory;
 import org.springframework.beans.factory.config.Scope;
 import org.springframework.web.context.request.FacesRequestAttributes;
+
+import jakarta.faces.context.FacesContext;
 
 /**
  * Scope View, permanece activo mientras la vista exista.

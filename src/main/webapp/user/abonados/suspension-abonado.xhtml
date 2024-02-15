@@ -140,17 +140,17 @@
 								             style="width: 100%">
 									<h:outputText value="${msg['es.gossan.gosbilling.abonado.suspensiones.field.fecdesde']}"
 									              styleClass="campo-obligatorio"/>
-									<p:calendar locale="#{localeManager.language}"
+									<p:datePicker locale="#{localeManager.language}"
 									            value="#{suspensionAbonadoBean.suspension.fecDesde}"
-									            navigator="true"
-									            showOn="button"
+									            monthNavigator="true" yearNavigator="true"
+									            showIcon="true"
 									            pattern="dd/MM/yyyy"
 									            styleClass="ancho-fecha-100"/>
 									<h:outputText value="${msg['es.gossan.gosbilling.abonado.suspensiones.field.fechasta']}"/>
-									<p:calendar locale="#{localeManager.language}"
+									<p:datePicker locale="#{localeManager.language}"
 									            value="#{suspensionAbonadoBean.suspension.fecHasta}"
-									            navigator="true"
-									            showOn="button"
+									            monthNavigator="true" yearNavigator="true"
+									            showIcon="true"
 									            pattern="dd/MM/yyyy"
 									            styleClass="ancho-fecha-100"/>
 									<h:outputText value="${msg['es.gossan.gosbilling.abonado.suspensiones.field.motivoOper']}" />

@@ -2,10 +2,6 @@ package es.gossan.gosbilling.comercial.mk.bean;
 
 import java.util.Date;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-import javax.faces.event.ComponentSystemEvent;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
@@ -20,6 +16,9 @@ import es.gossan.gosbilling.comercial.mk.business.IPaqueteServicioMKBusiness;
 import es.gossan.gosbilling.comercial.mk.dto.PaqueteServicioMKDTO;
 import es.gossan.gosbilling.wizard.GrafosEstadosMKEnum;
 import es.gossan.gosbilling.wizard.IAccionBotonMK;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ComponentSystemEvent;
 
 /**
  * Proceso Mostrar Cuota
@@ -85,10 +84,8 @@ public class EliminarCuotaBean extends BasicBean {
 
         if (valor == null) {
             // Es obligatorio seleccionar una opción
-            FacesContext.getCurrentInstance().addMessage(
-                    null,
-                    new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                            .getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_ELIMINAR_CUOTA_VAL_OBL)));
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_ELIMINAR_CUOTA_VAL_OBL)));
         } else {
             if (valor.intValue() == 0) {
                 fecBaja = new Date();
@@ -96,18 +93,14 @@ public class EliminarCuotaBean extends BasicBean {
 
             if (fecBaja == null) {
                 // Es obligatorio informa la fecha de baja.
-                FacesContext.getCurrentInstance().addMessage(
-                        null,
-                        new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                                .getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_ELIMINAR_CUOTA_VAL_FEC_BAJA)));
+                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_ELIMINAR_CUOTA_VAL_FEC_BAJA)));
             } else {
 
                 if (UtilsEnum.instance.compararFechas(fecBaja, new Date()) < 0) {
                     // La fecha de baja no puede ser inferior a la actual
-                    FacesContext.getCurrentInstance().addMessage(
-                            null,
-                            new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                                    .getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_ELIMINAR_CUOTA_VAL_INF)));
+                    FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_ELIMINAR_CUOTA_VAL_INF)));
                 } else {
 
                     try {
@@ -123,11 +116,8 @@ public class EliminarCuotaBean extends BasicBean {
                         outcome = 0;
                     } catch (BusinessException e) {
                         logger.error(e.getMessage(), e);
-                        FacesContext.getCurrentInstance()
-                                .addMessage(
-                                        null,
-                                        new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e
-                                                .getMessage())));
+                        FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
+                                UtilsMessagesEnum.instance.getError(e.getMessage())));
                     } catch (RuleException e) {
                         logger.debug(e.getMessage(), e);
                         FacesContext.getCurrentInstance().addMessage(null,

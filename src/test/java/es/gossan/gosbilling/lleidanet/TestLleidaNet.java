@@ -10,6 +10,8 @@ import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlMatching;
 import static com.github.tomakehurst.wiremock.client.WireMock.verify;
 
+import org.apache.hc.core5.http.ContentType;
+import org.apache.hc.core5.http.HttpHeaders;
 import org.junit.Rule;
 import org.junit.Test;
 
@@ -22,10 +24,11 @@ public class TestLleidaNet {
 
     @Test
     public void exampleTest() {
-        stubFor(post(urlEqualTo("/service/insert"))
-                .willReturn(aResponse().withStatus(200).withHeader("Content-Type", "application/json").withBody("{}")));
+        stubFor(post(urlEqualTo("/service/insert")).willReturn(
+                aResponse().withStatus(200).withHeader(HttpHeaders.CONTENT_TYPE, ContentType.APPLICATION_JSON.toString()).withBody("{}")));
 
         verify(postRequestedFor(urlMatching("/service/insert")).withRequestBody(matchingJsonPath("$.pk"))
-                .withRequestBody(matchingJsonPath("$.telefono")).withHeader("Content-Type", matching("application/json")));
+                .withRequestBody(matchingJsonPath("$.telefono"))
+                .withHeader(HttpHeaders.CONTENT_TYPE, matching(ContentType.APPLICATION_JSON.toString())));
     }
 }

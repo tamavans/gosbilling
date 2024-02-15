@@ -15,8 +15,6 @@
     <composite:interface displayName="Interfaz para la búsqueda de articulos">
         <composite:attribute name="bean" required="true" />
         <composite:attribute name="dto" required="true" />
-      <!--   <composite:attribute name="actionListener" method-signature="void action(javax.faces.event.ActionEvent)" required="true"/>  
-        <composite:attribute name="action" method-signature="java.lang.String action()" required="true"/>  -->
     </composite:interface>
 
     <composite:implementation>
@@ -34,14 +32,14 @@
                 </p:selectOneMenu>  
                             
                 <h:outputLabel value="${msg['es.gossan.gosbilling.servicios.alta.field.fdesde']}"  styleClass="campo-obligatorio"  />
-                <p:calendar locale="#{localeManager.language}" value="#{cc.attrs.dto.fecDesde}" 
-                            showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100"
-                            label="${msg['es.gossan.gosbilling.servicios.alta.field.fdesde']}" navigator="true"/>
+                <p:datePicker locale="#{localeManager.language}" value="#{cc.attrs.dto.fecDesde}" 
+                            showIcon="true" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100"
+                            label="${msg['es.gossan.gosbilling.servicios.alta.field.fdesde']}" monthNavigator="true" yearNavigator="true"/>
                 
                 <h:outputLabel value="${msg['es.gossan.gosbilling.servicios.alta.field.fhasta']}" />
-                <p:calendar locale="#{localeManager.language}" value="#{cc.attrs.dto.fecHasta}" 
-                            showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100"
-                            label="${msg['es.gossan.gosbilling.servicios.alta.field.fhasta']}" navigator="true"/>
+                <p:datePicker locale="#{localeManager.language}" value="#{cc.attrs.dto.fecHasta}" 
+                            showIcon="true" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100"
+                            label="${msg['es.gossan.gosbilling.servicios.alta.field.fhasta']}" monthNavigator="true" yearNavigator="true"/>
                         
                 <h:outputLabel value="${msg['es.gossan.gosbilling.servicios.alta.field.modo.facturacion']}"  styleClass="campo-obligatorio"  />
                 <h:panelGroup layout="block" id="anadirEtiqueta" >

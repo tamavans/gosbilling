@@ -2,9 +2,6 @@ package es.gossan.gosbilling.abonado.cc.bean.atenea;
 
 import java.util.Date;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-
 import org.apache.commons.lang3.StringUtils;
 
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
@@ -14,6 +11,8 @@ import es.gossan.core.utils.validate.ValidateCIFNIF;
 import es.gossan.gosbilling.abonado.cc.dto.atenea.Line;
 import es.gossan.gosbilling.abonado.cc.dto.atenea.Titular;
 import es.gossan.gosbilling.clientes.cc.bean.TipoIdentificacionEnum;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
 
 final class LineComponenteValidation {
 

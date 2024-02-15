@@ -2,9 +2,6 @@ package es.gossan.gosbilling.comercial.mk.bean;
 
 import java.util.List;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
@@ -20,6 +17,8 @@ import es.gossan.gosbilling.comercial.mk.dto.PaqueteCategoriaClienteMKDTO;
 import es.gossan.gosbilling.comercial.mk.dto.PaquetesMKDTO;
 import es.gossan.gosbilling.param.cc.business.ICATClienteBusiness;
 import es.gossan.gosbilling.param.cc.dto.CATClienteDTO;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
 
 public class PaqueteCategoriaClienteBean extends BasicBean {
 

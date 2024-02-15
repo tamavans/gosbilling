@@ -46,8 +46,8 @@
                         <p:inputTextarea value="#{gestionCodigoBarra.codigoBarras.observaciones}" style="width: 100%;" rows="2" maxlength="270"/>
 
                         <h:outputText value="${msg['es.gossan.gosbilling.codigo.barras.field.fec']}" />
-                        <p:calendar locale="#{localeManager.language}" value="#{gestionCodigoBarra.codigoBarras.fecha}" showOn="button"
-                            pattern="dd/MM/yyyy" label="${msg['es.gossan.gosbilling.codigo.barras.field.fec']}" navigator="true"/>
+                        <p:datePicker locale="#{localeManager.language}" value="#{gestionCodigoBarra.codigoBarras.fecha}" showIcon="true"
+                            pattern="dd/MM/yyyy" label="${msg['es.gossan.gosbilling.codigo.barras.field.fec']}" monthNavigator="true" yearNavigator="true"/>
                        
                     </p:panelGrid>
                     <p:focus context="panel" />

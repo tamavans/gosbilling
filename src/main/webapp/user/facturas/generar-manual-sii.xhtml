@@ -131,12 +131,12 @@
              <p:panelGrid columns="5" layout="grid">
             
                 <h:outputText value="${msg['es.gossan.gosbilling.sii.manual.data.fechaDesde']}:" />
-                <p:calendar locale="#{localeManager.language}" value="#{aeatManualSIIBean.minFecha}" 
-                            showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100" navigator="true"/>
+                <p:datePicker locale="#{localeManager.language}" value="#{aeatManualSIIBean.minFecha}" 
+                            showIcon="true" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100" monthNavigator="true" yearNavigator="true"/>
                 
                 <h:outputText value="${msg['es.gossan.gosbilling.sii.manual.data.fechaHasta']}:" />
-                <p:calendar locale="#{localeManager.language}" value="#{aeatManualSIIBean.maxFecha}" 
-                            showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100" navigator="true"/>
+                <p:datePicker locale="#{localeManager.language}" value="#{aeatManualSIIBean.maxFecha}" 
+                            showIcon="true" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100" monthNavigator="true" yearNavigator="true"/>
                 
                 <p:commandButton value="${msg['es.gossan.core.generic.search.command']}" 
                                 actionListener="#{aeatManualSIIBean.buscarRegistros()}"

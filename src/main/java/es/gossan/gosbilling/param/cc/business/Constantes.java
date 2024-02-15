@@ -287,17 +287,6 @@ public final class Constantes {
         public static final int FATURACION = 2;
     }
 
-    public static final class Header {
-
-        private Header() {
-
-        }
-
-        public static final String AUTH = "Authorization";
-        public static final String TOKEN_ID = "tokenId";
-        public static final String TOKEN_ID_INTRANET = "token_id";
-    }
-
     public static final class Values {
 
         private Values() {
@@ -580,8 +569,26 @@ public final class Constantes {
         public static final String COD = "Cod";
         public static final String KEY = "key";
         public static final String PDF = "pdf";
-        public static final String GETPDF = "GetPDF";
+        public static final String GETPDF = "GetPDF"; // Si existe habilita la funcionalidad.
         public static final String FILEPDF = "FilePDF";
+    }
+
+    // Existe una copia en gosbilling y common-gossan
+    public static class DemonioImpresionParam {
+
+        private DemonioImpresionParam() {
+
+        }
+
+        public static final String INIC_GEN_IMPRESION = "InicGenImpresion"; // Si existe habilita la funcionalidad. Almacena la URL del fichero XML
+                                                                            // que almacena la configuración del proceso.
+        public static final String TIPO_IMPRESION = "tipoimpresion"; // Tipo de impresión seleccionado en el formulario.
+        public static final String COD_PERIODO = "CodPeriodo"; // Código de periodo seleccionado en el formulario.
+        public static final String T_FICHERO = "tFichero"; // Nombre del fichero indicado en el formulario.
+        public static final String T_EMAIL = "tEmail"; // Dirección de correo electrónico indicado en el formulario.
+        public static final String COD_FORMA_PAGO = "codFormaPago"; // Código de forma de pago seleccionada en el formulario.
+        public static final String EXTRA_PARAM_PREFIX = "idGOSSAN"; // Prefijo de los parámetros extra de la consulta.
+        public static final String EXTRA_PARAM_TYPE_PREFIX = "Tipo"; // Prefijo del tipo de datos de los parámetros extra de la consulta.
     }
 
     public static class BusinessExceptionCause {

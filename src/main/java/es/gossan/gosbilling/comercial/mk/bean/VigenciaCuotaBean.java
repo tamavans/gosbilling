@@ -2,10 +2,6 @@ package es.gossan.gosbilling.comercial.mk.bean;
 
 import java.util.Date;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-import javax.faces.event.ComponentSystemEvent;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
@@ -18,6 +14,9 @@ import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.comercial.mk.business.IPaqueteServicioMKBusiness;
 import es.gossan.gosbilling.comercial.mk.dto.PaqueteServicioMKDTO;
 import es.gossan.gosbilling.wizard.IAccionBotonMK;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ComponentSystemEvent;
 
 /**
  * Proceso Crear Cuota
@@ -58,8 +57,8 @@ public class VigenciaCuotaBean extends BasicBean {
 
     @Override
     public void init() {
-        ofertaComercialWorkFlow.setPaso(UtilsMessagesEnum.instance
-                .getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_MODIFICAR_CUOTA_P05_TITLE));
+        ofertaComercialWorkFlow
+                .setPaso(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_MODIFICAR_CUOTA_P05_TITLE));
 
         ofertaComercialWorkFlow.addPaginaActual(StaticRed.VIGENCIA_CUOTA);
         ofertaComercialWorkFlow.setVisibleFinalizar(true);
@@ -81,16 +80,12 @@ public class VigenciaCuotaBean extends BasicBean {
         int outcome = -1;
 
         if (valor == null) {
-            FacesContext.getCurrentInstance().addMessage(
-                    null,
-                    new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                            .getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_MODIFICAR_CUOTA_P05_VAL_OPC)));
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_MODIFICAR_CUOTA_P05_VAL_OPC)));
         } else {
             if (valor.intValue() == 1 && fechaVigencia == null) {
-                FacesContext.getCurrentInstance().addMessage(
-                        null,
-                        new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                                .getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_MODIFICAR_CUOTA_P05_VALFECHA)));
+                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_MODIFICAR_CUOTA_P05_VALFECHA)));
             } else {
 
                 for (PaqueteServicioMKDTO item : ofertaComercialWorkFlow.getServicio()) {

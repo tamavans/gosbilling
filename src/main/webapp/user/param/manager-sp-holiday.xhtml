@@ -14,8 +14,8 @@
                     <p:panelGrid columns="3" id="panelFormCU">
 
                         <h:outputLabel for="ffestive" value="#{msg['es.gossan.gosbilling.holidays.day']}" />
-                        <p:calendar id="ffestive" value="#{managerHolidaysBean.day}"
-                                    locale="#{localeManager.language}" navigator="true"/>
+                        <p:datePicker id="ffestive" value="#{managerHolidaysBean.day}"
+                                    locale="#{localeManager.language}" monthNavigator="true" yearNavigator="true"/>
 
                         <p:commandButton value="#{msg['es.gossan.core.generic.button.anidir']}" 
                                 actionListener="#{managerHolidaysBean.anadir}"

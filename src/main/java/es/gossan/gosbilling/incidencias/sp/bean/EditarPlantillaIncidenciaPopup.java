@@ -3,11 +3,6 @@ package es.gossan.gosbilling.incidencias.sp.bean;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-import javax.faces.event.ActionEvent;
-import javax.faces.model.SelectItem;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
@@ -32,6 +27,10 @@ import es.gossan.gosbilling.param.sp.dto.EstadosSPDTO;
 import es.gossan.gosbilling.param.sp.dto.PrioridadesSPDTO;
 import es.gossan.gosbilling.param.sp.dto.TiposSPDTO;
 import es.gossan.gosbilling.param.sp.dto.TrabajosSPDTO;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ActionEvent;
+import jakarta.faces.model.SelectItem;
 
 public class EditarPlantillaIncidenciaPopup extends BasicBean {
 
@@ -57,7 +56,7 @@ public class EditarPlantillaIncidenciaPopup extends BasicBean {
     private List<SelectItem> tipos;
     private List<SelectItem> resultados;
     private List<AsignacionesSPDTO> asignaciones;
-    private AsignacionesSPDTO[] asigSelected;
+    private List<AsignacionesSPDTO> asigSelected;
 
     private PlantillaIncidenciaSPDTO dto = null;
 
@@ -120,7 +119,7 @@ public class EditarPlantillaIncidenciaPopup extends BasicBean {
         dto.setPrioridadNombre(buscarLabel(dto.getPrioridad().getId(), prioridades));
         dto.setTipoNombre(buscarLabel(dto.getTipo().getId(), tipos));
 
-        if (this.asigSelected != null && this.asigSelected.length > 0) {
+        if (this.asigSelected != null && !this.asigSelected.isEmpty()) {
             for (AsignacionesSPDTO item : asigSelected) {
                 planIncAsignaciones.add((new PlanIncAsignacionesSPDTO()).setAsignacionObject(item));
             }
@@ -205,7 +204,7 @@ public class EditarPlantillaIncidenciaPopup extends BasicBean {
     /**
      * @return the asigSelected
      */
-    public final AsignacionesSPDTO[] getAsigSelected() {
+    public final List<AsignacionesSPDTO> getAsigSelected() {
         return asigSelected;
     }
 
@@ -213,7 +212,7 @@ public class EditarPlantillaIncidenciaPopup extends BasicBean {
      * @param asigSelected
      *            the asigSelected to set
      */
-    public final void setAsigSelected(AsignacionesSPDTO[] asigSelected) {
+    public final void setAsigSelected(List<AsignacionesSPDTO> asigSelected) {
         this.asigSelected = asigSelected;
     }
 
@@ -236,9 +235,9 @@ public class EditarPlantillaIncidenciaPopup extends BasicBean {
             for (PlanIncAsignacionesSPDTO item : dto.getAsignaciones()) {
                 elist.add(item.getAsignacion());
             }
-            asigSelected = elist.toArray(new AsignacionesSPDTO[] {});
+            asigSelected = elist;
         } else {
-            asigSelected = new AsignacionesSPDTO[] {};
+            asigSelected = new ArrayList<>();
         }
 
         if (dto.getResultado() == null) {

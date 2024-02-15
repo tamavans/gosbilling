@@ -7,9 +7,11 @@ import java.util.List;
 import java.util.Map;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.http.HttpResponse;
-import org.apache.http.HttpStatus;
-import org.apache.http.entity.ContentType;
+import org.apache.hc.core5.http.ClassicHttpResponse;
+import org.apache.hc.core5.http.ContentType;
+import org.apache.hc.core5.http.HttpHeaders;
+import org.apache.hc.core5.http.HttpStatus;
+import org.apache.hc.core5.http.Method;
 import org.apache.log4j.Logger;
 
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
@@ -22,9 +24,8 @@ import es.gossan.core.dto.ErrorDTO;
 import es.gossan.core.mail.business.IMailBusiness;
 import es.gossan.core.mail.dto.AttachementDTO;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
+import es.gossan.core.utils.GosConnectionException;
 import es.gossan.core.utils.HTTPUtils;
-import es.gossan.core.utils.HTTPUtils.AUTH_HEADER;
-import es.gossan.core.utils.HTTPUtils.METHOD;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.integration.mq.business.IMessageMQBusiness;
@@ -36,14 +37,14 @@ import es.gossan.gosbilling.query.ge.dto.QueryActionsDataGEDTO;
 
 public class ProcessQueryActionBean implements Serializable {
 
-    /**
-     * 
-     */
     private static final long serialVersionUID = 2968225213893992803L;
-    private static Logger LOGGER = Logger.getLogger(ProcessQueryActionBean.class);
+
+    private static final Logger LOGGER = Logger.getLogger(ProcessQueryActionBean.class);
+
+    private static final String HEADER_TOKEN_ID = "tokenId";
 
     private IParamGSBusiness paramGSBusiness;
-    private IMailBusiness mailBusiness;
+    private transient IMailBusiness mailBusiness;
     private IMessageMQBusiness messageMQBusiness;
 
     public void run(ActionGEDTO action, List<Map<String, String>> datos, String mail) throws BusinessException {
@@ -61,7 +62,7 @@ public class ProcessQueryActionBean implements Serializable {
                     if (param != null && !StringUtils.isBlank(param.getValor())) {
                         urlServicio = param.getValor();
                     } else {
-                        throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(),
+                        throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
                                 UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_FALTAN_PARAMETROS) + ": BE_URL");
                     }
 
@@ -74,7 +75,7 @@ public class ProcessQueryActionBean implements Serializable {
                     if (param != null && !StringUtils.isBlank(param.getValor())) {
                         urlServicio = param.getValor();
                     } else {
-                        throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(),
+                        throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
                                 UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_FALTAN_PARAMETROS)
                                         + ": GOSSERVICES_API");
                     }
@@ -144,20 +145,24 @@ public class ProcessQueryActionBean implements Serializable {
         @Override
         public void run() {
             List<String> messages = new ArrayList<>();
-            HttpResponse response;
+            ClassicHttpResponse response;
 
             try {
                 ErrorDTO error = null;
 
                 if (this.action.getTimeout() != null) {
-                    response = HTTPUtils.client.send(this.action.getTimeout(), METHOD.PUT, this.header, this.urlServicio + this.action.getUrl(),
+                    response = HTTPUtils.client.send(this.action.getTimeout(), Method.PUT, this.header, this.urlServicio + this.action.getUrl(),
                             this.mapper.writeValueAsString(requestBody), ContentType.APPLICATION_JSON);
                 } else {
-                    response = HTTPUtils.client.send(METHOD.PUT, this.header, this.urlServicio + this.action.getUrl(),
+                    response = HTTPUtils.client.send(Method.PUT, this.header, this.urlServicio + this.action.getUrl(),
                             this.mapper.writeValueAsString(requestBody), ContentType.APPLICATION_JSON);
                 }
 
-                if (response.getStatusLine().getStatusCode() == HttpStatus.SC_OK) {
+                if (response == null) {
+                    throw new GosConnectionException("Response null");
+                }
+
+                if (response.getCode() == HttpStatus.SC_OK) {
                     error = mapper.readValue(response.getEntity().getContent(), ErrorDTO.class);
                     messages = error.getMessages();
                 } else {
@@ -218,13 +223,13 @@ public class ProcessQueryActionBean implements Serializable {
         if (param != null && !StringUtils.isBlank(param.getValor())) {
             apiToken = param.getValor();
         } else {
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(),
+            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
                     UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_FALTAN_PARAMETROS) + ": GOSSERVICES_TOKEN");
         }
 
-        header.put("Accept", ContentType.APPLICATION_JSON.toString());
-        header.put("Content-Type", ContentType.APPLICATION_JSON.toString());
-        header.put(AUTH_HEADER.tokenId.name(), apiToken);
+        header.put(HttpHeaders.ACCEPT, ContentType.APPLICATION_JSON.toString());
+        header.put(HttpHeaders.CONTENT_TYPE, ContentType.APPLICATION_JSON.toString());
+        header.put(HEADER_TOKEN_ID, apiToken);
 
         return header;
     }
@@ -239,7 +244,7 @@ public class ProcessQueryActionBean implements Serializable {
         if (param != null && !StringUtils.isBlank(param.getValor())) {
             url = param.getValor();
         } else {
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(),
+            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
                     UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_FALTAN_PARAMETROS) + ": BE_URL");
         }
 
@@ -247,7 +252,7 @@ public class ProcessQueryActionBean implements Serializable {
         if (param != null) {
             user = param.getValor();
         } else {
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(),
+            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
                     UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_FALTAN_PARAMETROS) + ": BE_USR");
         }
 
@@ -255,13 +260,13 @@ public class ProcessQueryActionBean implements Serializable {
         if (param != null) {
             password = param.getValor();
         } else {
-            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(),
+            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
                     UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_FALTAN_PARAMETROS) + ": BE_PWD");
         }
 
         Map<String, String> header = new HashMap<>();
-        header.put(HTTPUtils.CONTENT_TYPE, ContentType.APPLICATION_JSON.toString());
-        header.put(HTTPUtils.AUTH_HEADER.Authorization.name(), ManageToken.instance.getToken(url, user, password));
+        header.put(HttpHeaders.CONTENT_TYPE, ContentType.APPLICATION_JSON.toString());
+        header.put(HttpHeaders.AUTHORIZATION, ManageToken.instance.getToken(url, user, password));
 
         return header;
     }

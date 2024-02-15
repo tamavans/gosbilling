@@ -8,11 +8,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-import javax.faces.event.ActionEvent;
-import javax.faces.model.SelectItem;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
@@ -34,6 +29,10 @@ import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 import es.gossan.gosbilling.param.re.reporting.dto.FieldItemDTO;
 import es.gossan.gosbilling.process.bean.ProcesoImpresionConfig;
 import es.gossan.gosbilling.process.dto.PIConfigDTO;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ActionEvent;
+import jakarta.faces.model.SelectItem;
 
 public class FrontEndMailBean extends BasicBean {
 

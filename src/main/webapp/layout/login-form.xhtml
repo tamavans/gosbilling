@@ -69,6 +69,7 @@
 		</div>
 		<div class="ui-g-4"/>
 	</div>
+	<![CDATA[
 	<script type="text/javascript">  
                  function handlePARTRequest(xhr, status, args) {
                      if (xhr.status == 500){
@@ -76,7 +77,7 @@
                          return;
                      }
                      
-                     if(args.redirect) {
+                     if(args != undefined && args.redirect) {
                         $('.panelLogin')[0].style="display:none;"
                         $('.loadingRedirect')[0].style="display:block;"
                         PF('loginB').disable();  
@@ -92,4 +93,5 @@
                      PF('loginB').disable();  
                  }  
         </script>
+	]]>
 </f:subview>

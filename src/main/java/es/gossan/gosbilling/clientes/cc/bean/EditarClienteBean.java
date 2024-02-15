@@ -8,13 +8,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-import javax.faces.event.ActionEvent;
-import javax.faces.event.ValueChangeEvent;
-import javax.faces.model.SelectItem;
-import javax.faces.validator.ValidatorException;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
@@ -86,6 +79,12 @@ import es.gossan.gosbilling.permisos.GosPermisosEnum;
 import es.gossan.gosbilling.provision.pr.bean.ProvisionEnum;
 import es.gossan.gosbilling.provision.pr.business.ISistemasProvisionPRBusiness;
 import es.gossan.gosbilling.provision.pr.dto.SistemasProvisionPRDTO;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ActionEvent;
+import jakarta.faces.event.ValueChangeEvent;
+import jakarta.faces.model.SelectItem;
+import jakarta.faces.validator.ValidatorException;
 
 public class EditarClienteBean extends BasicBean {
 
@@ -142,7 +141,7 @@ public class EditarClienteBean extends BasicBean {
 
     private boolean visibleAtributos;
     private List<AtributosDTO> listAtrib;
-    private AtributosDTO[] selectedAtrib;
+    private List<AtributosDTO> selectedAtrib;
     private boolean alta = false;
     private List<AtributosDTO> filteredAtribValue; // lista de atributos filtrados
     private boolean codCuenta; // indica si mostramos el código de cuenta (true)
@@ -1906,11 +1905,11 @@ public class EditarClienteBean extends BasicBean {
         this.listAtrib = listAtrib;
     }
 
-    public AtributosDTO[] getSelectedAtrib() {
+    public List<AtributosDTO> getSelectedAtrib() {
         return selectedAtrib;
     }
 
-    public void setSelectedAtrib(AtributosDTO[] selectedAtrib) {
+    public void setSelectedAtrib(List<AtributosDTO> selectedAtrib) {
         this.selectedAtrib = selectedAtrib;
     }
 

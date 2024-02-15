@@ -1,7 +1,5 @@
 package es.gossan.gosbilling.comercial.mk.bean;
 
-import javax.faces.event.ComponentSystemEvent;
-
 import es.gossan.core.bean.BasicBean;
 import es.gossan.core.jsf.utils.StaticRed;
 import es.gossan.core.scope.GosFlashConextEnum;
@@ -9,6 +7,7 @@ import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.comercial.mk.dto.PaqueteServicioMKDTO;
 import es.gossan.gosbilling.wizard.IAccionBotonMK;
+import jakarta.faces.event.ComponentSystemEvent;
 
 public class FinCrearPaqueteBean extends BasicBean {
 

@@ -2,10 +2,6 @@ package es.gossan.gosbilling.comercial.mk.bean;
 
 import java.util.List;
 
-import javax.faces.application.ConfigurableNavigationHandler;
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.primefaces.event.SelectEvent;
@@ -19,6 +15,9 @@ import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.abonado.cc.business.IPenalizacionCCBusiness;
 import es.gossan.gosbilling.abonado.cc.dto.PenalizacionCCDTO;
+import jakarta.faces.application.ConfigurableNavigationHandler;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
 
 /**
  * @author jmsanchezmartagon

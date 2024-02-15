@@ -2,12 +2,12 @@ package es.gossan.core.jsf.utils;
 
 import java.util.Iterator;
 
-import javax.faces.component.EditableValueHolder;
-import javax.faces.component.UIComponent;
-import javax.faces.component.UIForm;
-import javax.faces.event.ActionEvent;
-
 import org.apache.commons.lang3.StringUtils;
+
+import jakarta.faces.component.EditableValueHolder;
+import jakarta.faces.component.UIComponent;
+import jakarta.faces.component.UIForm;
+import jakarta.faces.event.ActionEvent;
 
 public enum FormReset {
     instance;

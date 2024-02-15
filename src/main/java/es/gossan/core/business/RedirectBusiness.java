@@ -1,14 +1,13 @@
 package es.gossan.core.business;
 
-import javax.faces.application.ResourceHandler;
-import javax.servlet.http.HttpServletRequest;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.jsf.utils.StaticRed;
 import es.gossan.gosbilling.param.cc.business.Constantes;
+import jakarta.faces.application.ResourceHandler;
+import jakarta.servlet.http.HttpServletRequest;
 
 public class RedirectBusiness {
 

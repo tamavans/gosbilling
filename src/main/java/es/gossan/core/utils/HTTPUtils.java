@@ -1,228 +1,252 @@
 package es.gossan.core.utils;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.URL;
 import java.nio.charset.Charset;
-import java.security.SecureRandom;
-import java.security.cert.CertificateException;
-import java.security.cert.X509Certificate;
+import java.nio.charset.StandardCharsets;
+import java.security.KeyManagementException;
+import java.security.KeyStoreException;
+import java.security.NoSuchAlgorithmException;
 import java.util.Map;
 import java.util.Map.Entry;
 
 import javax.net.ssl.SSLContext;
-import javax.net.ssl.TrustManager;
-import javax.net.ssl.X509TrustManager;
 
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.http.HttpEntity;
-import org.apache.http.HttpResponse;
-import org.apache.http.HttpStatus;
-import org.apache.http.HttpVersion;
-import org.apache.http.client.HttpClient;
-import org.apache.http.client.methods.HttpDelete;
-import org.apache.http.client.methods.HttpGet;
-import org.apache.http.client.methods.HttpPost;
-import org.apache.http.client.methods.HttpPut;
-import org.apache.http.client.methods.HttpRequestBase;
-import org.apache.http.conn.scheme.Scheme;
-import org.apache.http.conn.scheme.SchemeRegistry;
-import org.apache.http.conn.ssl.SSLSocketFactory;
-import org.apache.http.entity.ContentType;
-import org.apache.http.entity.StringEntity;
-import org.apache.http.impl.client.DefaultHttpClient;
-import org.apache.http.impl.conn.PoolingClientConnectionManager;
-import org.apache.http.params.BasicHttpParams;
-import org.apache.http.params.HttpConnectionParams;
-import org.apache.http.params.HttpParams;
+import org.apache.hc.client5.http.classic.HttpClient;
+import org.apache.hc.client5.http.classic.methods.HttpDelete;
+import org.apache.hc.client5.http.classic.methods.HttpGet;
+import org.apache.hc.client5.http.classic.methods.HttpPost;
+import org.apache.hc.client5.http.classic.methods.HttpPut;
+import org.apache.hc.client5.http.config.ConnectionConfig;
+import org.apache.hc.client5.http.config.RequestConfig;
+import org.apache.hc.client5.http.impl.classic.HttpClients;
+import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManager;
+import org.apache.hc.client5.http.routing.RoutingSupport;
+import org.apache.hc.client5.http.socket.ConnectionSocketFactory;
+import org.apache.hc.client5.http.socket.PlainConnectionSocketFactory;
+import org.apache.hc.client5.http.ssl.NoopHostnameVerifier;
+import org.apache.hc.client5.http.ssl.SSLConnectionSocketFactory;
+import org.apache.hc.core5.http.ClassicHttpRequest;
+import org.apache.hc.core5.http.ClassicHttpResponse;
+import org.apache.hc.core5.http.ContentType;
+import org.apache.hc.core5.http.HttpEntity;
+import org.apache.hc.core5.http.HttpException;
+import org.apache.hc.core5.http.HttpStatus;
+import org.apache.hc.core5.http.Method;
+import org.apache.hc.core5.http.config.Registry;
+import org.apache.hc.core5.http.config.RegistryBuilder;
+import org.apache.hc.core5.http.io.entity.StringEntity;
+import org.apache.hc.core5.ssl.SSLContexts;
+import org.apache.hc.core5.ssl.TrustStrategy;
+import org.apache.hc.core5.util.Timeout;
+import org.apache.log4j.Logger;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import es.gossan.core.business.error.BusinessErrorCode;
-import es.gossan.core.business.exception.BusinessException;
-import es.gossan.core.business.exception.RuleException;
-
 public enum HTTPUtils {
     client;
 
-    int TIMEOUT = 1000 * 60 * 1;
+    private static final Logger logger = Logger.getLogger(HTTPUtils.class);
 
-    public enum METHOD {
-        GET, PUT, DELETE, POST
-    }
+    private static final String HTTP_PROTOCOL = "http";
+    private static final String HTTPS_PROTOCOL = "https";
+    /**
+     * En milisegundos.
+     */
+    private static final int TIMEOUT = 1000 * 60 * 1;
 
-    public static final String CONTENT_TYPE = "Content-Type";
-
-    public enum AUTH_HEADER {
-        tokenId, Authorization, token_id
-    }
-
-    public HttpResponse send(METHOD method, Map<String, String> header, String url, String data, ContentType dataType) throws Exception {
+    public ClassicHttpResponse send(Method method, Map<String, String> header, String url, String data, ContentType dataType)
+            throws GosConnectionException {
         return send(TIMEOUT, method, header, url, data, dataType);
     }
 
-    public HttpResponse send(int timeout, METHOD method, Map<String, String> header, String url, String data, ContentType dataType) throws Exception {
-
-        HttpClient httpclient = null;
-        if (StringUtils.startsWithIgnoreCase(url, "https")) {
-            int p = new URL(url).getPort();
-            httpclient = createHTTPSSLClient(p > 0 ? p : 443);
-        } else {
-            HttpParams httpClientParams = new BasicHttpParams();
-            httpClientParams.setParameter("http.protocol.version", HttpVersion.HTTP_1_1);
-            HttpConnectionParams.setConnectionTimeout(httpClientParams, timeout);
-            HttpConnectionParams.setSoTimeout(httpClientParams, timeout);
-            httpclient = new DefaultHttpClient(httpClientParams);
-        }
-
-        HttpRequestBase httpMethod = null;
-        switch (method) {
-            case POST:
-                HttpPost post = new HttpPost(url);
-                if (!StringUtils.isBlank(data)) {
-                    if (dataType != null)
-                        post.setEntity(new StringEntity(data, dataType));
-                    else
-                        post.setEntity(new StringEntity(data));
-                }
-                httpMethod = post;
-                break;
-            case PUT:
-                HttpPut p = new HttpPut(url);
-                if (!StringUtils.isBlank(data)) {
-                    if (dataType != null)
-                        p.setEntity(new StringEntity(data, dataType));
-                    else
-                        p.setEntity(new StringEntity(data));
-                }
-                httpMethod = p;
-                break;
-            case DELETE:
-                httpMethod = new HttpDelete(url);
-                break;
-
-            default:
-                httpMethod = new HttpGet(url);
-                break;
-        }
-        // headers
-        if (header != null) {
-            for (Entry<String, String> h : header.entrySet()) {
-                httpMethod.addHeader(h.getKey(), h.getValue());
-            }
-        }
-
-        // Execute the request
-        return httpclient.execute(httpMethod);
-    }
-
-    public String readResponse(HttpResponse response) throws IOException {
-        return readResponse(response, "UTF-8");
-    }
-
-    public String readResponse(HttpResponse response, String charset) throws IOException {
-
-        // Get hold of the response entity
-        HttpEntity entity = response.getEntity();
-
-        StringBuilder sbuild = new StringBuilder();
-        try (InputStream is = entity.getContent()) {
-            byte[] buffer = new byte[2048];
-            int length;
-            while ((length = is.read(buffer)) != -1) {
-                sbuild.append(new String(buffer, 0, length, Charset.forName(charset)));
-            }
-        } catch (IOException e) {
-            throw e;
-        }
-        return sbuild.toString();
-    }
-
-    public HttpClient createHTTPSSLClient(int port) throws Exception {
-        return createHTTPSSLClient(TIMEOUT, port);
-    }
-
-    public HttpClient createHTTPSSLClient(int timeOut, int port) throws Exception {
-        SSLContext sslContext;
-        sslContext = SSLContext.getInstance("SSL");
-
-        // set up a TrustManager that trusts everything
-        sslContext.init(null, new TrustManager[] { new X509TrustManager() {
-
-            @Override
-            public void checkClientTrusted(java.security.cert.X509Certificate[] chain, String authType) throws CertificateException {
-            }
-
-            @Override
-            public void checkServerTrusted(java.security.cert.X509Certificate[] chain, String authType) throws CertificateException {
-            }
-
-            @Override
-            public java.security.cert.X509Certificate[] getAcceptedIssuers() {
-                return new X509Certificate[] {};
-            }
-
-        } }, new SecureRandom());
-
-        SSLSocketFactory sf = new SSLSocketFactory(sslContext, SSLSocketFactory.ALLOW_ALL_HOSTNAME_VERIFIER);
-
-        Scheme httpsScheme = new Scheme("https", port, sf);
-        SchemeRegistry schemeRegistry = new SchemeRegistry();
-        schemeRegistry.register(httpsScheme);
-        final HttpParams httpClientParams = new BasicHttpParams();
-        httpClientParams.setParameter("http.protocol.version", HttpVersion.HTTP_1_1);
-        HttpConnectionParams.setConnectionTimeout(httpClientParams, timeOut);
-        HttpConnectionParams.setSoTimeout(httpClientParams, timeOut);
-        PoolingClientConnectionManager cm = new PoolingClientConnectionManager(schemeRegistry);
-        return new DefaultHttpClient(cm, httpClientParams);
-
-    }
-
-    public <B> B readJsonResponse(HttpResponse response, ObjectMapper omapper, TypeReference<B> typeReference)
-            throws BusinessException, RuleException {
+    /**
+     * 
+     * @param timeout
+     *            En milisegundos.
+     */
+    public ClassicHttpResponse send(int timeout, Method method, Map<String, String> header, String url, String data, ContentType dataType)
+            throws GosConnectionException {
         try {
-            if (response != null) {
+            StringBuilder sbLog = new StringBuilder()//
+                    .append("Request")//
+                    .append(" >> Method >> ").append(method)//
+                    .append(" >> URL >> ").append(url)//
+                    .append(" >> Data >> ").append(data)//
+                    .append(" >> Headers >> ").append(header)//
+                    .append(" >> DataType >> ").append(dataType)//
+                    .append(" >> Timeout >> ").append(timeout);
 
-                if (response.getStatusLine().getStatusCode() == HttpStatus.SC_OK) {
-                    byte[] data = IOUtils.toByteArray(response.getEntity().getContent());
-                    if (data != null && data.length > 0) {
-                        return omapper.readValue(data, typeReference);
+            logger.info(sbLog.toString());
+
+            HttpClient httpclient = createClient(timeout);
+
+            ClassicHttpRequest httpMethod = null;
+            switch (method) {
+                case POST:
+                    httpMethod = new HttpPost(url);
+                    if (!StringUtils.isBlank(data)) {
+                        if (dataType != null)
+                            httpMethod.setEntity(new StringEntity(data, dataType));
+                        else
+                            httpMethod.setEntity(new StringEntity(data));
                     }
-                } else {
-                    if (response.getStatusLine().getStatusCode() == HttpStatus.SC_UNPROCESSABLE_ENTITY) {
-                        throw new RuleException(HTTPUtils.client.readResponse(response));
+                    break;
+                case PUT:
+                    httpMethod = new HttpPut(url);
+                    if (!StringUtils.isBlank(data)) {
+                        if (dataType != null)
+                            httpMethod.setEntity(new StringEntity(data, dataType));
+                        else
+                            httpMethod.setEntity(new StringEntity(data));
                     }
-                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), String.valueOf(response.getStatusLine().getStatusCode()));
+                    break;
+                case DELETE:
+                    httpMethod = new HttpDelete(url);
+                    if (!StringUtils.isBlank(data)) {
+                        if (dataType != null)
+                            httpMethod.setEntity(new StringEntity(data, dataType));
+                        else
+                            httpMethod.setEntity(new StringEntity(data));
+                    }
+                    break;
+
+                default:
+                    httpMethod = new HttpGet(url);
+                    break;
+            }
+
+            if (header != null) {
+                for (Entry<String, String> h : header.entrySet()) {
+                    httpMethod.addHeader(h.getKey(), h.getValue());
                 }
+            }
+
+            return httpclient.executeOpen(RoutingSupport.determineHost(httpMethod), httpMethod, null);
+        } catch (IOException | HttpException ex) {
+            throw new GosConnectionException(ex.getMessage(), ex);
+        }
+    }
+
+    public byte[] readResponseByte(ClassicHttpResponse response) throws GosConnectionException {
+        try {
+            HttpEntity entity = response.getEntity();
+            ByteArrayOutputStream baos = new ByteArrayOutputStream();
+
+            try (InputStream is = entity.getContent()) {
+                byte[] buffer = new byte[2048];
+                int length;
+                while ((length = is.read(buffer)) != -1) {
+                    baos.write(buffer, 0, length);
+                }
+            }
+            return baos.toByteArray();
+        } catch (IOException ex) {
+            throw new GosConnectionException(ex.getMessage(), ex);
+        }
+    }
+
+    /**
+     * Lee la respuesta y considerando que el juego de caracteres es UTF-8
+     */
+    public String readResponse(ClassicHttpResponse response) throws GosConnectionException {
+        return readResponse(response, StandardCharsets.UTF_8);
+    }
+
+    public String readResponse(ClassicHttpResponse response, Charset charset) throws GosConnectionException {
+        try {
+            HttpEntity entity = response.getEntity();
+            StringBuilder sbuild = new StringBuilder();
+
+            try (InputStream is = entity.getContent()) {
+                byte[] buffer = new byte[2048];
+                int length;
+                while ((length = is.read(buffer)) != -1) {
+                    sbuild.append(new String(buffer, 0, length, charset));
+                }
+            }
+            return sbuild.toString();
+        } catch (IOException ex) {
+            throw new GosConnectionException(ex.getMessage(), ex);
+        }
+    }
+
+    public <B> B readResponseOtherEntity(ClassicHttpResponse response, ObjectMapper objectMapper, TypeReference<B> typeReference)
+            throws GosConnectionException {
+        try {
+            byte[] data = IOUtils.toByteArray(response.getEntity().getContent());
+
+            if (data != null && data.length > 0) {
+                return objectMapper.readValue(data, typeReference);
             } else {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Error de comunicacion. Response null");
+                return null;
             }
         } catch (IllegalStateException | IOException ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+            throw new GosConnectionException(ex.getMessage(), ex);
         }
-        return null;
     }
 
-    public void readResponseEmpty(HttpResponse response) throws BusinessException, RuleException {
+    /**
+     * Valida la respuesta generado un error en el caso de que proceda.
+     * 
+     * @throws GosConnectionException
+     *             Si la respuesta nula o HttpStatus es diferente de {@link HttpStatus.SC_OK}, {@link HttpStatus.SC_CREATED},
+     *             {@link HttpStatus.SC_ACCEPTED} y {@link HttpStatus.SC_UNPROCESSABLE_ENTITY}
+     * @throws GosRuleConnectionException
+     *             Si HttpStatus es {@link HttpStatus.SC_UNPROCESSABLE_ENTITY}
+     */
+    public void validateResponse(ClassicHttpResponse response) throws GosConnectionException, GosRuleConnectionException {
+        if (response == null) {
+            throw new GosConnectionException("Response null");
+        }
+
+        if (response.getCode() == HttpStatus.SC_OK //
+                || response.getCode() == HttpStatus.SC_CREATED //
+                || response.getCode() == HttpStatus.SC_ACCEPTED) {
+            return;
+        }
+
+        if (response.getCode() == HttpStatus.SC_UNPROCESSABLE_ENTITY) {
+            throw new GosRuleConnectionException(HTTPUtils.client.readResponse(response));
+        } else {
+            throw new GosConnectionException(String.format("Code %d: %s", response.getCode(), response.getReasonPhrase()));
+        }
+    }
+
+    public HttpClient createClient() throws GosConnectionException {
+        return createClient(TIMEOUT);
+    }
+
+    /**
+     * 
+     * @param timeout
+     *            En milisegundos.
+     */
+    public HttpClient createClient(int timeout) throws GosConnectionException {
         try {
-            if (response != null) {
-                if (response.getStatusLine().getStatusCode() != HttpStatus.SC_OK) {
-                    if (response.getStatusLine().getStatusCode() == HttpStatus.SC_UNPROCESSABLE_ENTITY) {
-                        throw new RuleException(HTTPUtils.client.readResponse(response));
-                    } else {
-                        throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
-                                String.valueOf(response.getStatusLine().getStatusCode()));
-                    }
-                }
-            } else {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Error de comunicacion. Response null");
-            }
+            // accept all....
+            TrustStrategy trustStrategy = (cert, authType) -> true;
 
-        } catch (IOException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Error de comunicacion. Response null");
+            SSLContext sslContext = SSLContexts.custom().loadTrustMaterial(trustStrategy).build();
+
+            SSLConnectionSocketFactory sslSocketFactory = new SSLConnectionSocketFactory(sslContext, new NoopHostnameVerifier());
+
+            Registry<ConnectionSocketFactory> socketFactoryRegistry = RegistryBuilder.<ConnectionSocketFactory> create()
+                    .register(HTTPS_PROTOCOL, sslSocketFactory).register(HTTP_PROTOCOL, new PlainConnectionSocketFactory()).build();
+
+            PoolingHttpClientConnectionManager connectionManager = new PoolingHttpClientConnectionManager(socketFactoryRegistry);
+
+            connectionManager.setDefaultConnectionConfig(ConnectionConfig.custom().setConnectTimeout(Timeout.ofMilliseconds(timeout)).build());
+
+            RequestConfig requestConfig = RequestConfig.custom().setConnectionRequestTimeout(Timeout.ofMilliseconds(timeout)).build();
+
+            return HttpClients.custom().setConnectionManager(connectionManager).setDefaultRequestConfig(requestConfig).build();
+        } catch (KeyManagementException | NoSuchAlgorithmException | KeyStoreException ex) {
+            throw new GosConnectionException(ex.getMessage(), ex);
         }
     }
-
 }

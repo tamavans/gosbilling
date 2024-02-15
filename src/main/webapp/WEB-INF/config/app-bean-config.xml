@@ -1169,11 +1169,6 @@
 	</bean>
 
     <bean class="es.gossan.gosbilling.incidencias.sp.bean.ParteTrabajoBean" id="parteTrabajoBean" init-method="init" scope="view">
-        <property name="clienteCCBusiness"                  ref="clienteCCBusiness" />
-        <property name="incidenciasFirmasSPBusiness"        ref="incidenciasFirmasSPBusiness" />
-        <property name="pdaRertornoSPBusiness"              ref="pdaRertornoSPBusiness" />
-        <property name="incidenciasAtributosSPBusiness"     ref="incidenciasAtributosSPBusiness" />
-        <property name="asignacionesSPBusiness"             ref="asignacionesSPBusiness" />
         <property name="paramGSBusiness"                    ref="paramGSBusiness" />
     </bean>
     
@@ -1235,7 +1230,6 @@
     <bean class="es.gossan.gosbilling.sms.cc.bean.EnvioSMSBean" id="envioSMSBean" init-method="init" scope="view">
        <property name="clienteCCBusiness" ref="clienteCCBusiness"/>
        <property name="alarmasRABusiness" ref="alarmasRABusiness"/>
-       <property name="paramGSBusiness" ref="paramGSBusiness"/>
        <property name="mensajesSPBusiness" ref="mensajesSPBusiness"/>
        <property name="smsFacade" ref="smsFacade"/>
     </bean>
@@ -1299,10 +1293,8 @@
         <property name="serviciosClienteSage"           ref="serviciosClienteSage" />
         <property name="clienteCCBusiness"              ref="clienteCCBusiness" />
         <property name="clienteCheckDomainBusiness"     ref="clienteCheckDomainBusiness" />
-        <property name="abonadosCCBusiness"             ref="abonadosCCBusiness" />
         <property name="paramGSBusiness"                ref="paramGSBusiness" />
         <property name="gestionDocumentalCCBusiness"    ref="gestionDocumentalCCBusiness" />
-        <property name="abonadoServicioCCBusiness"      ref="abonadoServicioCCBusiness" />
     </bean>
     
     <bean class="es.gossan.gosbilling.integration.alea.felix.bean.EditarPPGFelixBean" id="editarPPGFelixBean" init-method="init" scope="view">

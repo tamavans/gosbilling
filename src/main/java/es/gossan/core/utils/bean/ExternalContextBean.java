@@ -2,9 +2,6 @@ package es.gossan.core.utils.bean;
 
 import java.util.Collection;
 
-import javax.faces.context.FacesContext;
-import javax.servlet.http.HttpServletRequest;
-
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -13,6 +10,8 @@ import org.springframework.web.context.ContextLoader;
 import es.gossan.core.bean.BasicBean;
 import es.gossan.core.dto.GosUser;
 import es.gossan.core.mapper.SessionProfileEnum;
+import jakarta.faces.context.FacesContext;
+import jakarta.servlet.http.HttpServletRequest;
 
 public abstract class ExternalContextBean extends BasicBean {
 

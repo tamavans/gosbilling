@@ -24,7 +24,7 @@
     <composite:implementation>
     <p:dialog id="gosPopupCheckColumns" header="#{cc.attrs.title}" widgetVar="popupCheckColumnsDlg" modal="#{cc.attrs.modal}" height="#{cc.attrs.height}"
              width="#{cc.attrs.width}" draggable="false" resizable="false" visible="#{checkBoxPopup.visible}">
-              <p:messages id="popMessages" showDetail="true" severity="info,warn, error" />  
+              <p:messages id="popMessages" showDetail="true" severity="info, warn, error, fatal" />
         <h:form id="fcheckBoxPopup">
                
                 <p:panelGrid style="width: 100%;">

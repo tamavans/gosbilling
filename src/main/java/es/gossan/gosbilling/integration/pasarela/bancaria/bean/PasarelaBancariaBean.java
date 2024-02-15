@@ -2,8 +2,8 @@ package es.gossan.gosbilling.integration.pasarela.bancaria.bean;
 
 import java.util.Date;
 
-import javax.faces.context.FacesContext;
-import javax.faces.event.ComponentSystemEvent;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ComponentSystemEvent;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;

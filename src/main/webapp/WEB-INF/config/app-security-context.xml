@@ -1,17 +1,53 @@
-<beans xmlns="http://www.springframework.org/schema/beans" xmlns:sec="http://www.springframework.org/schema/security"
-    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    xsi:schemaLocation="http://www.springframework.org/schema/beans
-          http://www.springframework.org/schema/beans/spring-beans-3.0.xsd
-          http://www.springframework.org/schema/security
-          http://www.springframework.org/schema/security/spring-security-3.1.xsd">
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:sec="http://www.springframework.org/schema/security"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans
+                           http://www.springframework.org/schema/beans/spring-beans-3.0.xsd
+                           http://www.springframework.org/schema/security
+                           http://www.springframework.org/schema/security/spring-security-6.2.xsd">
 
 
     
 
     <!-- filtros pantallas -->
-    <sec:http use-expressions="true">
+    <!--
+         https://docs.spring.io/spring-security/reference/5.8/migration/servlet/session-management.html#_require_explicit_saving_of_securitycontextrepository
+         En Spring Security 5, el comportamiento predeterminado es que SecurityContextse guarde automáticamente en SecurityContextRepositoryel archivo SecurityContextPersistenceFilter. El guardado debe realizarse justo antes de HttpServletResponsecometerse y justo antes SecurityContextPersistenceFilter. Desafortunadamente, la persistencia automática de la solicitud SecurityContextpuede sorprender a los usuarios cuando se realiza antes de que se complete la solicitud (es decir, justo antes de enviar la solicitud HttpServletResponse). También es complejo realizar un seguimiento del estado para determinar si es necesario guardar, lo que en ocasiones provoca escrituras innecesarias en SecurityContextRepository(es decir, ).HttpSession
+         En Spring Security 6, el comportamiento predeterminado es que SecurityContextHolderFiltersolo leerá el SecurityContextarchivo from SecurityContextRepositoryy lo completará en el archivo SecurityContextHolder. Los usuarios ahora deben guardar explícitamente SecurityContextcon si SecurityContextRepositorydesean que SecurityContextpersista entre solicitudes. Esto elimina la ambigüedad y mejora el rendimiento al requerir escribir solo en SecurityContextRepository(es decir, HttpSession) cuando es necesario.
+    -->
+    <sec:http use-expressions="true" security-context-explicit-save="true">
 
 
+
+        <!--
+             https://docs.spring.io/spring-security/site/migrate/current/3-to-4/html5/migrate-3-to-4-xml.html#m3to4-xmlnamespace-csrf
+             Como Spring Security 4.0+, la protección CSRF ahora está habilitada de forma predeterminada. Esto significa que si una aplicación no proporcionó el elemento csrf , será necesario actualizar la configuración.
+             CSRF (Cross-Site Request Forgery) es un tipo de ataque de seguridad en el que un atacante puede realizar acciones en nombre de un usuario sin su conocimiento o consentimiento.
+        -->
+        <sec:csrf disabled="true"/>
+        
+        <!--
+             https://docs.spring.io/spring-security/site/migrate/current/3-to-4/html5/migrate-3-to-4-xml.html#m3to4-xmlnamespace-headers
+             Como Spring Security 4.0+, los encabezados de respuesta HTTP de seguridad ahora están habilitados de forma predeterminada. Esto significa que si una aplicación no proporcionó el elemento de encabezados , será necesario actualizar la configuración.
+        -->
+        <sec:headers disabled="true"/>
+
+        <!--
+             https://docs.spring.io/spring-security/reference/5.8/migration/servlet/session-management.html#requestcache-query-optimization
+             En Spring Security 5, el comportamiento predeterminado es consultar la solicitud guardada en cada solicitud. Esto significa que en una configuración típica, para utilizar, se RequestCacheconsulta HttpSessionen cada solicitud.
+             En Spring Security 6, el valor predeterminado es que RequestCachesolo se consultará una solicitud almacenada en caché si el parámetro HTTP continueestá definido. Esto permite a Spring Security evitar leer innecesariamente el HttpSessionarchivo RequestCache.
+             En Spring Security 5, el valor predeterminado es utilizar HttpSessionRequestCacheel cual se consultará para una solicitud almacenada en caché en cada solicitud. Si no está anulando los valores predeterminados (es decir, usando NullRequestCache), entonces se puede usar la siguiente configuración para optar explícitamente por el comportamiento de Spring Security 6 en Spring Security 5.8:
+        -->
+        <sec:request-cache ref="requestCache"/>
+
+        <!--
+             https://docs.spring.io/spring-security/reference/5.8/migration/servlet/session-management.html#_require_explicit_invocation_of_sessionauthenticationstrategy
+             En Spring Security 5, la configuración predeterminada se basa en SessionManagementFilterdetectar si un usuario acaba de autenticarse e invocar el archivo SessionAuthenticationStrategy. El problema con esto es que significa que en una configuración típica, se HttpSessiondebe leer para cada solicitud.
+             En Spring Security 6, el valor predeterminado es que los propios mecanismos de autenticación deben invocar el archivo SessionAuthenticationStrategy. Esto significa que no es necesario detectar cuándo Authenticationfinaliza y, por lo tanto, HttpSessionno es necesario leerlo para cada solicitud.
+             Para optar por el nuevo valor predeterminado de Spring Security 6, se puede utilizar la siguiente configuración.
+        -->
+        <sec:session-management authentication-strategy-explicit-invocation="false"/>
 
         <!-- filtros -->
         <sec:intercept-url pattern="/index.xhtml" access="permitAll" />
@@ -21,7 +57,7 @@
         <sec:intercept-url pattern="/js/**" access="permitAll" />
         <sec:intercept-url pattern="/img/**" access="permitAll" />
 
-        <sec:intercept-url pattern="/javax.faces.resource/**" access="permitAll" />
+        <sec:intercept-url pattern="/jakarta.faces.resource/**" access="permitAll" />
         <sec:intercept-url pattern="/resources/**" access="permitAll" />
         <!-- public -->
         <!-- sec:intercept-url pattern="/home.xhtml" access="hasRole('ACCESO')" / -->
@@ -29,7 +65,7 @@
         <!-- login -->
         <sec:intercept-url pattern="/login.xhtml" access="permitAll" />
         <sec:form-login login-page="/login.xhtml" default-target-url="/user/home.xhtml" />
-        <sec:logout invalidate-session="true" logout-url="/j_spring_security_logout"  logout-success-url="/index.xhtml" delete-cookies="JSESSIONID,tracking_id"  />
+        <sec:logout invalidate-session="true" logout-url="/logout"  logout-success-url="/index.xhtml" delete-cookies="JSESSIONID,tracking_id"  />
         
         
         <!-- control de concurrencia -->
@@ -270,9 +306,36 @@
         <!-- sec:intercept-url pattern="/**" access="denyAll" /-->
     </sec:http>
 
+    <bean id="requestCache" class="org.springframework.security.web.savedrequest.HttpSessionRequestCache">
+        <property name="matchingRequestParameterName" value="continue" />
+    </bean>
+
+    <!--
+         Para resolver el problema "No visible WebSecurityExpressionHandler instance could be found in the application context" en Spring 6, puede agregar explícitamente una instancia de WebSecurityExpressionHandler a su contexto de aplicación.
+         Una vez que haya agregado una instancia de WebSecurityExpressionHandler a su contexto de aplicación, las expresiones de Spring Security se podrán utilizar en las etiquetas authorize de JSP. Por ejemplo, isAuthenticated().
+    -->
+    <bean id="adefaultWebSecurityExpressionHandler" class="org.springframework.security.web.access.expression.DefaultWebSecurityExpressionHandler">
+        <!--
+            https://docs.spring.io/spring-security/site/migrate/current/3-to-4/html5/migrate-3-to-4-xml.html#m3to4-role-prefixing
+            Spring Security 4 prefija automáticamente cualquier rol con ROLE_.
+            Eliminamos el prefijo para no hacer cambios en el nombre de los permisos y permanezca el funcionamiento que ya teníamos.
+        -->
+        <property name="defaultRolePrefix" value="" />
+    </bean>
+    
+    <!--
+        https://docs.spring.io/spring-security/site/migrate/current/3-to-4/html5/migrate-3-to-4-xml.html#m3to4-role-prefixing
+        Spring Security 4 prefija automáticamente cualquier rol con ROLE_.
+        Eliminamos el prefijo para no hacer cambios en el nombre de los permisos y permanezca el funcionamiento que ya teníamos.
+        https://itecnote.com/tecnote/java-how-to-remove-the-role_-prefix-from-spring-security-with-javaconfig/
+     -->
+    <bean id="grantedAuthorityDefaults" class="org.springframework.security.config.core.GrantedAuthorityDefaults">
+        <constructor-arg value="" />
+    </bean>
+
     <!-- manejo de session -->
     <bean id="sessionManagementFilter" class="org.springframework.security.web.session.SessionManagementFilter">
-        <constructor-arg name="securityContextRepository" ref="httpSessionSecurityContextRepository" />
+        <constructor-arg name="securityContextRepository" ref="securityContextRepository" />
         <property name="invalidSessionStrategy" ref="jsfRedirectStrategy" />
     </bean>
  
@@ -280,13 +343,33 @@
         <property name="invalidSessionUrl" value="/index.xhtml" />
     </bean>
  
-    <bean id="httpSessionSecurityContextRepository" class="org.springframework.security.web.context.HttpSessionSecurityContextRepository"/>
- 
+    <!--
+         https://docs.spring.io/spring-security/reference/5.8/migration/servlet/session-management.html#_change_httpsessionsecuritycontextrepository_to_delegatingsecuritycontextrepository
+         En Spring Security 5, el valor predeterminado SecurityContextRepositoryes HttpSessionSecurityContextRepository.
+         En Spring Security 6, el valor predeterminado SecurityContextRepositoryes DelegatingSecurityContextRepository. Para optar por el nuevo valor predeterminado de Spring Security 6, se puede utilizar la siguiente configuración.
+    -->
+    <bean name="securityContextRepository"
+        class="org.springframework.security.web.context.DelegatingSecurityContextRepository">
+        <constructor-arg>
+            <list>
+                <ref bean="requestAttributeSecurityContextRepository" />
+                <ref bean="httpSessionSecurityContextRepository" />
+            </list>
+        </constructor-arg>
+    </bean>
+    
+    <bean id="requestAttributeSecurityContextRepository" class="org.springframework.security.web.context.RequestAttributeSecurityContextRepository" />
+    <bean id="httpSessionSecurityContextRepository" class="org.springframework.security.web.context.HttpSessionSecurityContextRepository" />
+
+    <!--
+         Spring Security necesita un codificador de contraseñas. No lo establecemos inicialmente. Un posible valor sería org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder
+    -->
+    <bean id="passwordEncoder" class="org.springframework.security.crypto.password.NoOpPasswordEncoder" factory-method="getInstance" />
 
     <!-- Autenticación -->
     <sec:authentication-manager alias="authenticationManager">
         <sec:authentication-provider user-service-ref='gossanUserDetailsManager'>
-            <!-- sec:password-encoder hash="sha"> <sec:salt-source user-property="username" /> </sec:password-encoder -->
+            <sec:password-encoder ref="passwordEncoder" />
         </sec:authentication-provider>
     </sec:authentication-manager>
 
@@ -320,4 +403,4 @@
     <!-- isAuthenticated() Returns true if the user is not anonymous -->
 
     <!-- isFullyAuthenticated() Returns true if the user is not an anonymous or a remember-me user -->
-</beans>   
+</beans>

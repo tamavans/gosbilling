@@ -10,12 +10,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import javax.faces.application.ConfigurableNavigationHandler;
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-import javax.faces.event.ActionEvent;
-import javax.faces.model.SelectItem;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.primefaces.event.SelectEvent;
@@ -56,6 +50,11 @@ import es.gossan.gosbilling.param.re.reporting.parser.ReportingParserFacade;
 import es.gossan.gosbilling.param.re.reporting.parser.TipoReportingEnum;
 import es.gossan.gosbilling.param.sp.business.IEstadosSPBusiness;
 import es.gossan.gosbilling.param.sp.dto.EstadosSPDTO;
+import jakarta.faces.application.ConfigurableNavigationHandler;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ActionEvent;
+import jakarta.faces.model.SelectItem;
 
 /**
  * @author jmsanchezmartagon

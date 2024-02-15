@@ -3,8 +3,11 @@ package es.gossan.excel.estilos.basic;
 import org.apache.poi.hssf.usermodel.HSSFCell;
 import org.apache.poi.hssf.usermodel.HSSFFont;
 import org.apache.poi.hssf.util.HSSFColor;
+import org.apache.poi.ss.usermodel.BorderStyle;
 import org.apache.poi.ss.usermodel.CellStyle;
 import org.apache.poi.ss.usermodel.Font;
+import org.apache.poi.ss.usermodel.HorizontalAlignment;
+import org.apache.poi.ss.usermodel.VerticalAlignment;
 
 import es.gossan.excel.estilos.EstiloCeldaDecorador;
 import es.gossan.excel.estilos.EstilosConstantes;
@@ -21,19 +24,19 @@ public class EstiloDatoIzq extends EstiloCeldaDecorador {
     public HSSFCell aplicarEstilos(HSSFCell celda) {
         celda = this.getComponent().aplicarEstilos(celda);
         CellStyle estilo = celda.getCellStyle();
-        estilo.setAlignment(CellStyle.ALIGN_LEFT);
-        estilo.setVerticalAlignment(CellStyle.VERTICAL_CENTER);
+        estilo.setAlignment(HorizontalAlignment.LEFT);
+        estilo.setVerticalAlignment(VerticalAlignment.CENTER);
 
-        estilo.setBorderBottom(CellStyle.BORDER_THIN);
-        estilo.setBorderLeft(CellStyle.BORDER_THIN);
-        estilo.setBorderRight(CellStyle.BORDER_THIN);
-        estilo.setBorderTop(CellStyle.BORDER_THIN);
+        estilo.setBorderBottom(BorderStyle.THIN);
+        estilo.setBorderLeft(BorderStyle.THIN);
+        estilo.setBorderRight(BorderStyle.THIN);
+        estilo.setBorderTop(BorderStyle.THIN);
         estilo.setWrapText(true);
 
-        estilo.setBottomBorderColor(HSSFColor.CORAL.index);
-        estilo.setLeftBorderColor(HSSFColor.CORAL.index);
-        estilo.setRightBorderColor(HSSFColor.CORAL.index);
-        estilo.setTopBorderColor(HSSFColor.CORAL.index);
+        estilo.setBottomBorderColor(HSSFColor.HSSFColorPredefined.CORAL.getIndex());
+        estilo.setLeftBorderColor(HSSFColor.HSSFColorPredefined.CORAL.getIndex());
+        estilo.setRightBorderColor(HSSFColor.HSSFColorPredefined.CORAL.getIndex());
+        estilo.setTopBorderColor(HSSFColor.HSSFColorPredefined.CORAL.getIndex());
 
         HSSFFont fuenteBase = obtenerFuentes(celda);
 
@@ -51,9 +54,9 @@ public class EstiloDatoIzq extends EstiloCeldaDecorador {
      * @return
      */
     private HSSFFont obtenerFuentes(HSSFCell celda) {
-        return celda.getSheet().getWorkbook().findFont(EstilosConstantes.BOLDWEIGHT_BOLD, EstilosConstantes.COLOR_FUENTE_RGB,
-                EstilosConstantes.TAMANIO_FUENTE_10, EstilosConstantes.TIPO_FUENTE_VERDANA, EstilosConstantes.NON_ITALIC,
-                EstilosConstantes.NON_STRIKEOUT, EstilosConstantes.TYPE_OFFSET_0, EstilosConstantes.NON_UNDERLINE);
+        return celda.getSheet().getWorkbook().findFont(true, EstilosConstantes.COLOR_FUENTE_RGB, EstilosConstantes.TAMANIO_FUENTE_10,
+                EstilosConstantes.TIPO_FUENTE_VERDANA, EstilosConstantes.NON_ITALIC, EstilosConstantes.NON_STRIKEOUT, EstilosConstantes.TYPE_OFFSET_0,
+                EstilosConstantes.NON_UNDERLINE);
     }
 
     /**
@@ -65,7 +68,7 @@ public class EstiloDatoIzq extends EstiloCeldaDecorador {
         Font fuenteDato = celda.getSheet().getWorkbook().createFont();
         fuenteDato.setFontName(EstilosConstantes.TIPO_FUENTE_VERDANA);
         fuenteDato.setFontHeightInPoints((short) 10);
-        fuenteDato.setColor(HSSFColor.LEMON_CHIFFON.index);
+        fuenteDato.setColor(HSSFColor.HSSFColorPredefined.LEMON_CHIFFON.getIndex());
         celda.getCellStyle().setFont(fuenteDato);
     }
 

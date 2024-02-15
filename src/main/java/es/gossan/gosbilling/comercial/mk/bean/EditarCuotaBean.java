@@ -2,10 +2,6 @@ package es.gossan.gosbilling.comercial.mk.bean;
 
 import java.util.List;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-import javax.faces.event.ComponentSystemEvent;
-
 import org.apache.commons.lang3.StringUtils;
 
 import es.gossan.core.bean.BasicBean;
@@ -15,6 +11,9 @@ import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.comercial.mk.dto.PaqueteServicioMKDTO;
 import es.gossan.gosbilling.comercial.mk.dto.PaquetesMKDTO;
 import es.gossan.gosbilling.wizard.IAccionBotonMK;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ComponentSystemEvent;
 
 /**
  * Proceso Modificar paquete
@@ -90,32 +89,27 @@ public class EditarCuotaBean extends BasicBean {
 
     private boolean validarPaqueteServicio(PaqueteServicioMKDTO dto) {
         if (dto.getImpPrecio() == null) {
-            FacesContext.getCurrentInstance().addMessage(
-                    null,
-                    new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance.getMessage(
-                            FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_CREAR_CUOTA_P05_VPRECIO, dto.getServicio().getName())));
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
+                            .getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_CREAR_CUOTA_P05_VPRECIO, dto.getServicio().getName())));
         } else {
             if (dto.getImpPrecio().doubleValue() < 0) {
-                FacesContext.getCurrentInstance().addMessage(
-                        null,
-                        new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance.getMessage(
-                                FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_CREAR_CUOTA_P05_VPMAYOR, dto.getServicio().getName())));
+                FacesContext.getCurrentInstance().addMessage(null,
+                        new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
+                                .getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_CREAR_CUOTA_P05_VPMAYOR, dto.getServicio().getName())));
             } else {
                 if (dto.getFecDesde() == null) {
-                    FacesContext.getCurrentInstance().addMessage(
-                            null,
+                    FacesContext.getCurrentInstance().addMessage(null,
                             new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance.getMessage(
                                     FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_CREAR_CUOTA_P05_VFDESDE, dto.getServicio().getName())));
                 } else {
                     if (dto.getNumCiclosFact() == null) {
-                        FacesContext.getCurrentInstance().addMessage(
-                                null,
+                        FacesContext.getCurrentInstance().addMessage(null,
                                 new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance.getMessage(
                                         FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_CREAR_CUOTA_P05_VCICLO, dto.getServicio().getName())));
                     } else {
                         if (dto.getNumCiclosFact().longValue() <= 0) {
-                            FacesContext.getCurrentInstance().addMessage(
-                                    null,
+                            FacesContext.getCurrentInstance().addMessage(null,
                                     new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance.getMessage(
                                             FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_CREAR_CUOTA_P05_VCMAYOR, dto.getServicio().getName())));
                         } else {

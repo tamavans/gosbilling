@@ -62,6 +62,10 @@ table.no-border tr {
 	margin-bottom: 10px;
 }
 
+.table-hide-header thead {
+	display: none;
+}
+
 /* ######################## ESPECIFICOS ######################## */
 .mostrar-articulos {
 	margin-top: 15px;
@@ -422,4 +426,9 @@ div.ui-accordion-header.titulo-rojo {
 	59% { opacity: 1.0; }
 	60% { opacity: 0.0; }
 	100% { opacity: 0.0; }
+}
+
+/* ######################### Dataview ######################### */
+.ui-dataview-header-hide.ui-dataview .ui-dataview-header {
+	display: none;
 }

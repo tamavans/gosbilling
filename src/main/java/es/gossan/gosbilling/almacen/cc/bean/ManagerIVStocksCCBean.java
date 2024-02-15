@@ -6,11 +6,6 @@ package es.gossan.gosbilling.almacen.cc.bean;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.faces.application.ConfigurableNavigationHandler;
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-import javax.faces.model.SelectItem;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.primefaces.event.SelectEvent;
@@ -31,6 +26,10 @@ import es.gossan.gosbilling.almacen.cc.converter.ArticuloNameConverter;
 import es.gossan.gosbilling.almacen.cc.dto.IVAlmacenCCDTO;
 import es.gossan.gosbilling.almacen.cc.dto.IVArticulosCCDTO;
 import es.gossan.gosbilling.almacen.cc.dto.IVStocksCCDTO;
+import jakarta.faces.application.ConfigurableNavigationHandler;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.model.SelectItem;
 
 /**
  * @author jmsanchezmartagon

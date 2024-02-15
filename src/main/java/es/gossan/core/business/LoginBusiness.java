@@ -2,10 +2,6 @@ package es.gossan.core.business;
 
 import java.util.UUID;
 
-import javax.faces.context.FacesContext;
-import javax.servlet.http.Cookie;
-import javax.servlet.http.HttpServletResponse;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -13,8 +9,12 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.web.context.ContextLoader;
+import org.springframework.web.context.WebApplicationContext;
 
+import es.gossan.core.business.error.BusinessErrorCode;
+import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.dto.GosUser;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.utils.GosSystemEnum;
@@ -22,6 +22,10 @@ import es.gossan.gosbilling.param.cc.business.Constantes;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
+import jakarta.faces.context.FacesContext;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 public class LoginBusiness {
 
@@ -31,7 +35,7 @@ public class LoginBusiness {
 
     }
 
-    public static void login(String username, String pass) throws AuthenticationException {
+    public static void login(String username, String pass) throws AuthenticationException, BusinessException {
 
         authenticate(username, pass);
 
@@ -40,18 +44,25 @@ public class LoginBusiness {
         fixSession();
     }
 
-    private static void authenticate(String username, String pass) throws AuthenticationException {
+    private static void authenticate(String username, String pass) throws AuthenticationException, BusinessException {
 
         Authentication request = null;
         Authentication response = null;
-        AuthenticationManager authenticationManager = (AuthenticationManager) ContextLoader.getCurrentWebApplicationContext()
-                .getBean("authenticationManager");
+        WebApplicationContext webApplicationContext = getCurrentWebApplicationContext();
+        AuthenticationManager authenticationManager = (AuthenticationManager) webApplicationContext.getBean("authenticationManager");
+        SecurityContextRepository securityContextRepository = (SecurityContextRepository) webApplicationContext.getBean("securityContextRepository");
 
         if (!StringUtils.isBlank(username) && !StringUtils.isBlank(pass)) {
             try {
                 request = new UsernamePasswordAuthenticationToken(username, pass);
                 response = authenticationManager.authenticate(request);
                 SecurityContextHolder.getContext().setAuthentication(response);
+
+                // A partir de la versión 6 de Spring hay que guardar el contexto de forma explícita cuando sufra un cambio
+                securityContextRepository.saveContext(SecurityContextHolder.getContext(),
+                        (HttpServletRequest) FacesContext.getCurrentInstance().getExternalContext().getRequest(),
+                        (HttpServletResponse) FacesContext.getCurrentInstance().getExternalContext().getResponse());
+
                 JSFUtils.instance.setSessionAttribute(Constantes.SessionAttribute.USER_LOGGED, Constantes.ACTIVE);
                 logger.info("Inicio de session: " + username + " - IP [" + JSFUtils.instance.getRequestIP() + "]");
             } catch (AuthenticationException e) {
@@ -86,7 +97,7 @@ public class LoginBusiness {
         String nombreEmpresa = null;
 
         try {
-            IParamGSBusiness paramGSBusiness = (IParamGSBusiness) ContextLoader.getCurrentWebApplicationContext()
+            IParamGSBusiness paramGSBusiness = (IParamGSBusiness) getCurrentWebApplicationContext()
                     .getBean(Constantes.ContextObjectName.GS_PARAM_BUSINESS);
 
             ParamGSDTO p = paramGSBusiness.obtenerParametro(FinalParamGSEnum.NOMBRE_PERFIL);
@@ -105,7 +116,7 @@ public class LoginBusiness {
         String headerExternalScript = null;
 
         try {
-            IParamGSBusiness paramGSBusiness = (IParamGSBusiness) ContextLoader.getCurrentWebApplicationContext()
+            IParamGSBusiness paramGSBusiness = (IParamGSBusiness) getCurrentWebApplicationContext()
                     .getBean(Constantes.ContextObjectName.GS_PARAM_BUSINESS);
 
             ParamGSDTO p = paramGSBusiness.obtenerParametro(FinalParamGSEnum.HEADER_EXTERNAL_SCRIPT);
@@ -132,5 +143,14 @@ public class LoginBusiness {
 
     public static boolean isUserLogged() {
         return JSFUtils.instance.getSessionAttribute(Constantes.SessionAttribute.USER_LOGGED) != null;
+    }
+
+    private static WebApplicationContext getCurrentWebApplicationContext() throws BusinessException {
+        WebApplicationContext webApplicationContext = ContextLoader.getCurrentWebApplicationContext();
+
+        if (webApplicationContext == null)
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "No se ha podido obtener currentWebApplicationContext.");
+
+        return webApplicationContext;
     }
 }

@@ -3,11 +3,6 @@ package es.gossan.gosbilling.comercial.mk.bean;
 import java.util.ArrayList;
 import java.util.Arrays;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-import javax.faces.event.ActionEvent;
-import javax.faces.event.ComponentSystemEvent;
-
 import org.apache.commons.lang3.StringUtils;
 
 import es.gossan.core.bean.BasicBean;
@@ -19,6 +14,10 @@ import es.gossan.gosbilling.comercial.mk.dto.AgrupacionesMKDTO;
 import es.gossan.gosbilling.comercial.mk.dto.CuadrantesDescuentoMKDTO;
 import es.gossan.gosbilling.comercial.mk.dto.RegCuadranteDescuentoMKDTO;
 import es.gossan.gosbilling.wizard.IAccionBotonMK;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ActionEvent;
+import jakarta.faces.event.ComponentSystemEvent;
 
 /**
  * View que ayuda al usuario a configurar una oferta a partir de los servicios del paquete.
@@ -39,8 +38,8 @@ public class CrearDescuentoBean extends BasicBean {
     @Override
     public void init() {
 
-        ofertaComercialWorkFlow.setTitulo(UtilsMessagesEnum.instance
-                .getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_CREAR_OFERTA_P01_TITLE));
+        ofertaComercialWorkFlow
+                .setTitulo(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_CREAR_OFERTA_P01_TITLE));
         ofertaComercialWorkFlow.setPaso(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_CREAR_DESC_TITLE));
 
         ofertaComercialWorkFlow.addPaginaActual(StaticRed.CREAR_CUADRANTE);
@@ -69,20 +68,18 @@ public class CrearDescuentoBean extends BasicBean {
             for (AgrupacionesDescuentosMKDTO item : oferta.getDescuentos()) {
                 if (StringUtils.isBlank(item.getCuadrante().getName())) {
                     valido = false;
-                    FacesContext.getCurrentInstance().addMessage(
-                            null,
-                            new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance.getMessage(
-                                    FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_CREAR_DESCUENTO_NOMBRE, item.getCuadrante().getServicio()
-                                            .getName())));
+                    FacesContext.getCurrentInstance().addMessage(null,
+                            new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_CREAR_DESCUENTO_NOMBRE,
+                                            item.getCuadrante().getServicio().getName())));
                 }
 
                 if (item.getCuadrante().getImporte() == null || item.getCuadrante().getImporte().doubleValue() <= 0) {
                     valido = false;
-                    FacesContext.getCurrentInstance().addMessage(
-                            null,
-                            new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance.getMessage(
-                                    FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_CREAR_DESCUENTO_IMPORTE, item.getCuadrante().getServicio()
-                                            .getName())));
+                    FacesContext.getCurrentInstance().addMessage(null,
+                            new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_CREAR_DESCUENTO_IMPORTE,
+                                            item.getCuadrante().getServicio().getName())));
                 }
             }
 
@@ -128,31 +125,23 @@ public class CrearDescuentoBean extends BasicBean {
 
             if (ele.getImpDescuento() == null || ele.getImpDescuento().doubleValue() <= 0) {
                 // El importe es obligatorio y debe ser mayor que 0
-                FacesContext.getCurrentInstance().addMessage(
-                        null,
-                        new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                                .getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_CUAD_VAL_IMP)));
+                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_CUAD_VAL_IMP)));
             } else {
                 if (ele.getNumDesde() == null || ele.getNumDesde().doubleValue() <= 0) {
                     // El rango no es válido, el campo desde es obligatorio y debe ser mayor que 0
-                    FacesContext.getCurrentInstance().addMessage(
-                            null,
-                            new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                                    .getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_CUAD_VAL_DESDE)));
+                    FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_CUAD_VAL_DESDE)));
                 } else {
                     if (ele.getNumHasta() != null && ele.getNumHasta().doubleValue() <= 0) {
                         // El rango no es válido, el campo hasta es obligatorio y debe ser mayor que 0
-                        FacesContext.getCurrentInstance().addMessage(
-                                null,
-                                new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                                        .getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_CUAD_VAL_HASTA)));
+                        FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_CUAD_VAL_HASTA)));
                     } else {
                         if (ele.getNumHasta() != null && ele.getNumDesde().doubleValue() >= ele.getNumHasta().doubleValue()) {
                             // El rango no es válido, el campo hasta es obligatorio y debe ser mayor que el campo desde
-                            FacesContext.getCurrentInstance().addMessage(
-                                    null,
-                                    new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                                            .getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_CUAD_VAL_DESDEHASTA)));
+                            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_CUAD_VAL_DESDEHASTA)));
                         } else {
                             Long codLinea = 1l;
                             if (cuad.getRegCuadrantes() != null && !cuad.getRegCuadrantes().isEmpty()) {
@@ -162,10 +151,8 @@ public class CrearDescuentoBean extends BasicBean {
                                 if (ultimo.getNumHasta() == null || ultimo.getNumHasta().doubleValue() >= ele.getNumDesde().doubleValue()) {
                                     // solapamiento
                                     // EL rango no es valido la cota de inicio debe ser superior a la fin del tramo enterior.
-                                    FacesContext.getCurrentInstance().addMessage(
-                                            null,
-                                            new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                                                    .getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_CUAD_VAL_SOL)));
+                                    FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_CUAD_VAL_SOL)));
                                 } else {
                                     cuad.getRegCuadrantes().add(ele);
                                     if (ele.getNumHasta() != null) {

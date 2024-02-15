@@ -9,11 +9,6 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-import javax.faces.event.ActionEvent;
-import javax.faces.model.SelectItem;
-
 import org.apache.commons.lang3.StringUtils;
 import org.primefaces.model.DefaultTreeNode;
 import org.primefaces.model.TreeNode;
@@ -27,6 +22,10 @@ import es.gossan.core.security.db.bean.GossanUserDetailsManager;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.permisos.GosPermisosEnum;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ActionEvent;
+import jakarta.faces.model.SelectItem;
 
 /**
  * @author jmsanchezmartagon
@@ -88,10 +87,8 @@ public class GroupManagerBean extends BasicBean {
         if (validateGrp()) {
             // Comprobar que el grupo no exista previamente
             this.gossanUserDetailsManager.createGroup(StringUtils.upperCase(StringUtils.trim(nameGroup)), AuthorityUtils.NO_AUTHORITIES);
-            FacesContext.getCurrentInstance().addMessage(
-                    null,
-                    new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                            .getMessage(FinalKeyPropertiesEnum.MESSAGE_SUCCESS_CREATE)));
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_SUCCESS_CREATE)));
             nameGroup = null;
             refresh(this.gossanUserDetailsManager.findAllGroupsWithAuthorization());
         }
@@ -111,10 +108,8 @@ public class GroupManagerBean extends BasicBean {
 
                     this.gossanUserDetailsManager.addGroupAuthority(group.getGroup(),
                             AuthorityUtils.createAuthorityList(StringUtils.upperCase(StringUtils.trim(item))).get(0));
-                    FacesContext.getCurrentInstance().addMessage(
-                            null,
-                            new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                                    .getMessage(FinalKeyPropertiesEnum.MESSAGE_SUCCESS_CREATE)));
+                    FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
+                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_SUCCESS_CREATE)));
                     selectedAutorization = null;
                     refresh(this.gossanUserDetailsManager.findAllGroupsWithAuthorization());
                 }
@@ -127,10 +122,8 @@ public class GroupManagerBean extends BasicBean {
 
                 this.gossanUserDetailsManager.addGroupAuthority(group.getGroup(),
                         AuthorityUtils.createAuthorityList(StringUtils.upperCase(StringUtils.trim(this.nameAuthority))).get(0));
-                FacesContext.getCurrentInstance().addMessage(
-                        null,
-                        new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                                .getMessage(FinalKeyPropertiesEnum.MESSAGE_SUCCESS_CREATE)));
+                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_SUCCESS_CREATE)));
                 nameAuthority = null;
                 refresh(this.gossanUserDetailsManager.findAllGroupsWithAuthorization());
             }
@@ -145,19 +138,15 @@ public class GroupManagerBean extends BasicBean {
         if (StringUtils.equals(TYPE_GROUP, element.getType())) {
             this.gossanUserDetailsManager.deleteGroup(group.getGroup());
             deleteNode();
-            FacesContext.getCurrentInstance().addMessage(
-                    null,
-                    new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                            .getMessage(FinalKeyPropertiesEnum.MESSAGE_SUCCESS_DELETE)));
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_SUCCESS_DELETE)));
             refresh(this.gossanUserDetailsManager.findAllGroupsWithAuthorization());
         } else {
             if (StringUtils.equals(TYPE_PERM, element.getType())) {
                 this.gossanUserDetailsManager.removeGroupAuthority(group.getGroup(), AuthorityUtils.createAuthorityList(group.getAuthority()).get(0));
                 deleteNode();
-                FacesContext.getCurrentInstance().addMessage(
-                        null,
-                        new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                                .getMessage(FinalKeyPropertiesEnum.MESSAGE_SUCCESS_DELETE)));
+                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_SUCCESS_DELETE)));
                 refresh(this.gossanUserDetailsManager.findAllGroupsWithAuthorization());
             }
         }
@@ -256,18 +245,14 @@ public class GroupManagerBean extends BasicBean {
 
         if (StringUtils.isBlank(aname)) {
             valid = false;
-            FacesContext.getCurrentInstance().addMessage(
-                    null,
-                    new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                            .getMessage(FinalKeyPropertiesEnum.MESSAGE_GROUP_VAL_CREATE_AUTH)));
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GROUP_VAL_CREATE_AUTH)));
         }
 
         if (StringUtils.contains(aname.trim(), " ")) {
             valid = false;
-            FacesContext.getCurrentInstance().addMessage(
-                    null,
-                    new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                            .getMessage(FinalKeyPropertiesEnum.MESSAGE_GROUP_VAL_CREATE_NAME)));
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GROUP_VAL_CREATE_NAME)));
         }
 
         list = this.gossanUserDetailsManager.findGroupAuthorities(grpName);
@@ -276,10 +261,8 @@ public class GroupManagerBean extends BasicBean {
             for (GrantedAuthority item : list) {
                 if (StringUtils.equals(item.getAuthority(), aname)) {
                     valid = false;
-                    FacesContext.getCurrentInstance().addMessage(
-                            null,
-                            new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance.getMessage(
-                                    FinalKeyPropertiesEnum.MESSAGE_GROUP_VAL_REPEAT_AUTH, grpName, aname)));
+                    FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GROUP_VAL_REPEAT_AUTH, grpName, aname)));
                     break;
                 }
             }
@@ -326,10 +309,8 @@ public class GroupManagerBean extends BasicBean {
 
         if (StringUtils.isBlank(nameGroup)) {
             valid = false;
-            FacesContext.getCurrentInstance().addMessage(
-                    null,
-                    new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                            .getMessage(FinalKeyPropertiesEnum.MESSAGE_GROUP_VAL_CREATE_GRP)));
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GROUP_VAL_CREATE_GRP)));
         }
 
         if (valid) {
@@ -338,10 +319,8 @@ public class GroupManagerBean extends BasicBean {
                 for (String key : list) {
                     if (StringUtils.equalsIgnoreCase(key, nameGroup)) {
                         valid = false;
-                        FacesContext.getCurrentInstance().addMessage(
-                                null,
-                                new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                                        .getMessage(FinalKeyPropertiesEnum.MESSAGE_GROUP_VAL_REPEAT_GRP)));
+                        FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GROUP_VAL_REPEAT_GRP)));
                         break;
                     }
                 }

@@ -18,12 +18,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.ExternalContext;
-import javax.faces.context.FacesContext;
-import javax.faces.event.ActionEvent;
-import javax.faces.model.SelectItem;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
@@ -108,6 +102,11 @@ import es.gossan.gosbilling.tarificacion.ra.business.IPlanTarifRABusiness;
 import es.gossan.gosbilling.tarificacion.ra.dto.PTarifDTarifServiciosRADTO;
 import es.gossan.gosbilling.tarificacion.ra.dto.PatDescuLlamMKRADTO;
 import es.gossan.gosbilling.tarificacion.ra.dto.PlanTarifRADTO;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.ExternalContext;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ActionEvent;
+import jakarta.faces.model.SelectItem;
 
 public class EditarAbonadoBean extends BasicBean {
 
@@ -169,7 +168,7 @@ public class EditarAbonadoBean extends BasicBean {
     // gestiona atributos, visibleAtributos es un flag para la ventana de atributos.
     private boolean visibleAtributos;
     private List<AtributosDTO> listAtrib;
-    private AtributosDTO[] selectedAtrib;
+    private List<AtributosDTO> selectedAtrib;
 
     // serivicios contratados para el paquete actual.
     private List<AbonadoServicioCCDTO> serviciosPaquetes;
@@ -599,8 +598,8 @@ public class EditarAbonadoBean extends BasicBean {
             @Override
             public void action() {
                 StringBuilder articulos = new StringBuilder();
-                AbonadoArticuloCCDTO[] itemSelec = EditarAbonadoBean.this.asociarServicioArticulo.getSelecteds();
-                if (selected != null && itemSelec != null && itemSelec.length > 0) {
+                List<AbonadoArticuloCCDTO> itemSelec = EditarAbonadoBean.this.asociarServicioArticulo.getSelecteds();
+                if (selected != null && itemSelec != null && !itemSelec.isEmpty()) {
                     for (AbonadoArticuloCCDTO item : itemSelec) {
                         if (item != null) {
                             articulos.append(item.getRefArticulo() + AbonadoServicioCCDTO.TOKEN);
@@ -2127,11 +2126,11 @@ public class EditarAbonadoBean extends BasicBean {
         this.listAtrib = listAtrib;
     }
 
-    public AtributosDTO[] getSelectedAtrib() {
+    public List<AtributosDTO> getSelectedAtrib() {
         return selectedAtrib;
     }
 
-    public void setSelectedAtrib(AtributosDTO[] selectedAtrib) {
+    public void setSelectedAtrib(List<AtributosDTO> selectedAtrib) {
         this.selectedAtrib = selectedAtrib;
     }
 

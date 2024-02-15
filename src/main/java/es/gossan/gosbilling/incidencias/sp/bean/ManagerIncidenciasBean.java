@@ -11,12 +11,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-import javax.faces.event.ActionEvent;
-import javax.faces.event.ValueChangeEvent;
-import javax.faces.model.SelectItem;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.primefaces.event.FileUploadEvent;
@@ -100,6 +94,11 @@ import es.gossan.gosbilling.param.sp.dto.PrioridadesSPDTO;
 import es.gossan.gosbilling.param.sp.dto.TiposSPDTO;
 import es.gossan.gosbilling.param.sp.dto.TrabajosSPDTO;
 import es.gossan.gosbilling.permisos.GosPermisosEnum;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ActionEvent;
+import jakarta.faces.event.ValueChangeEvent;
+import jakarta.faces.model.SelectItem;
 
 public class ManagerIncidenciasBean extends BasicBean {
 
@@ -158,7 +157,7 @@ public class ManagerIncidenciasBean extends BasicBean {
     private IncidenciasPasosSPDTO dto;
     private DireccionCCDTO direccion;
     private List<AsignacionesSPDTO> asignaciones;
-    private AsignacionesSPDTO[] asigSelected;
+    private List<AsignacionesSPDTO> asigSelected;
     private Long[] tecnicosSelected = null;
     private boolean asigModeSelect = true;
     private List<IncidenciasPasosSPDTO> historico;
@@ -645,7 +644,7 @@ public class ManagerIncidenciasBean extends BasicBean {
                     tecnicosSelected[count++] = asignacionLoop.getId();
                 }
             } else {
-                asigSelected = dto.getAsignaciones().toArray(new AsignacionesSPDTO[0]);
+                asigSelected = dto.getAsignaciones();
             }
         }
     }
@@ -875,12 +874,12 @@ public class ManagerIncidenciasBean extends BasicBean {
 
         try {
             if (tecnicosSelected != null && tecnicosSelected.length > 0) {
-                asigSelected = new AsignacionesSPDTO[tecnicosSelected.length];
-                int contador = 0;
+                asigSelected = new ArrayList<>();
+
                 for (long idtec : tecnicosSelected) {
                     for (AsignacionesSPDTO a : asignaciones) {
                         if (a.getId().longValue() == idtec) {
-                            asigSelected[contador++] = a;
+                            asigSelected.add(a);
                             break;
                         }
                     }
@@ -888,8 +887,8 @@ public class ManagerIncidenciasBean extends BasicBean {
             }
 
             if (validarAsignaciones) {
-                if (this.asigSelected != null && this.asigSelected.length > 0) {
-                    dto.setAsignaciones(Arrays.asList(asigSelected));
+                if (this.asigSelected != null && !this.asigSelected.isEmpty()) {
+                    dto.setAsignaciones(asigSelected);
                 } else {
                     dto.setAsignaciones(null);
                     throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_INCIDENCIAS_ASIGNACIONES));
@@ -898,7 +897,7 @@ public class ManagerIncidenciasBean extends BasicBean {
                 if (asigSelected == null) {
                     dto.setAsignaciones(new ArrayList<>());
                 } else {
-                    dto.setAsignaciones(Arrays.asList(asigSelected));
+                    dto.setAsignaciones(asigSelected);
                 }
             }
 
@@ -1327,11 +1326,11 @@ public class ManagerIncidenciasBean extends BasicBean {
 
     public void abrirCalendarioCitas() {
 
-        AsignacionesSPDTO[] selected = null;
+        List<AsignacionesSPDTO> selected = null;
         if (asigSelected == null && tecnicosSelected != null && tecnicosSelected.length > 0) {
-            selected = new AsignacionesSPDTO[tecnicosSelected.length];
+            selected = new ArrayList<>();
             for (int i = 0; i < tecnicosSelected.length; i++) {
-                selected[i] = new AsignacionesSPDTO(tecnicosSelected[i]);
+                selected.add(new AsignacionesSPDTO(tecnicosSelected[i]));
             }
         } else {
             selected = asigSelected;
@@ -1821,11 +1820,11 @@ public class ManagerIncidenciasBean extends BasicBean {
         this.asignaciones = asignaciones;
     }
 
-    public AsignacionesSPDTO[] getAsigSelected() {
+    public List<AsignacionesSPDTO> getAsigSelected() {
         return asigSelected;
     }
 
-    public void setAsigSelected(AsignacionesSPDTO[] asigSelected) {
+    public void setAsigSelected(List<AsignacionesSPDTO> asigSelected) {
         this.asigSelected = asigSelected;
     }
 

@@ -3,11 +3,6 @@ package es.gossan.gosbilling.comercial.mk.bean;
 import java.util.Date;
 import java.util.List;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-import javax.faces.event.AjaxBehaviorEvent;
-import javax.faces.event.ComponentSystemEvent;
-
 import org.apache.commons.lang3.StringUtils;
 
 import es.gossan.core.bean.BasicBean;
@@ -17,6 +12,10 @@ import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.comercial.mk.dto.PaqueteServicioMKDTO;
 import es.gossan.gosbilling.comercial.mk.dto.PaquetesMKDTO;
 import es.gossan.gosbilling.wizard.IAccionBotonMK;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.AjaxBehaviorEvent;
+import jakarta.faces.event.ComponentSystemEvent;
 
 /**
  * Proceso Crear Paquete
@@ -189,5 +188,5 @@ public class CrearCuotaBean extends BasicBean {
     public void setList(List<PaqueteServicioMKDTO> list) {
         this.list = list;
     }
-	
+
 }

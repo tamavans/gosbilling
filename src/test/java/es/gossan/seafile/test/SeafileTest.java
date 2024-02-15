@@ -2,16 +2,15 @@ package es.gossan.seafile.test;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
-import org.apache.commons.lang3.StringUtils;
-import org.apache.http.HttpEntity;
-import org.apache.http.HttpResponse;
-import org.apache.http.client.HttpClient;
-import org.apache.http.client.methods.HttpGet;
-import org.apache.http.client.methods.HttpPut;
-import org.apache.http.entity.StringEntity;
-import org.apache.http.impl.client.DefaultHttpClient;
+import org.apache.hc.core5.http.ClassicHttpResponse;
+import org.apache.hc.core5.http.ContentType;
+import org.apache.hc.core5.http.HttpEntity;
+import org.apache.hc.core5.http.HttpHeaders;
+import org.apache.hc.core5.http.Method;
 import org.codehaus.jackson.map.DeserializationConfig;
 import org.codehaus.jackson.map.ObjectMapper;
 import org.codehaus.jackson.type.TypeReference;
@@ -20,7 +19,8 @@ import org.junit.Test;
 
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
-import es.gossan.core.utils.UtilsEnum;
+import es.gossan.core.utils.GosConnectionException;
+import es.gossan.core.utils.HTTPUtils;
 import es.gossan.gosbilling.seafile.business.SeafileBusiness;
 import es.gossan.gosbilling.seafile.dto.RequestSeafileDTO;
 import es.gossan.gosbilling.seafile.dto.SeafileDTO;
@@ -33,19 +33,10 @@ public class SeafileTest {
     // @Test
     public void t001() {
         try {
-            HttpClient httpclient = null;
-            if (StringUtils.startsWithIgnoreCase(URL, "https")) {
-                httpclient = UtilsEnum.instance.createHTTPSSLClient();
-            } else {
-                httpclient = new DefaultHttpClient();
-            }
+            Map<String, String> header = new HashMap<>();
+            header.put(HttpHeaders.AUTHORIZATION, TOKEN_ID);
 
-            // Prepare a request object
-            HttpGet httpget = new HttpGet(URL);
-            httpget.addHeader("Authorization", TOKEN_ID);
-
-            // Execute the request
-            HttpResponse response = httpclient.execute(httpget);
+            ClassicHttpResponse response = HTTPUtils.client.send(Method.GET, header, URL, null, null);
 
             // Get hold of the response entity
             HttpEntity entity = response.getEntity();
@@ -75,37 +66,19 @@ public class SeafileTest {
     // @Test
     public void t002() {
         try {
-            HttpClient httpclient = null;
-            if (StringUtils.startsWithIgnoreCase(URL, "https")) {
-                httpclient = UtilsEnum.instance.createHTTPSSLClient();
-            } else {
-                httpclient = new DefaultHttpClient();
+            Map<String, String> header = new HashMap<>();
+            header.put(HttpHeaders.AUTHORIZATION, TOKEN_ID);
+            header.put(HttpHeaders.ACCEPT, ContentType.APPLICATION_JSON.toString());
+            header.put(HttpHeaders.CONTENT_TYPE, ContentType.APPLICATION_JSON.toString());
+
+            ClassicHttpResponse response = HTTPUtils.client.send(Method.GET, header, URL + "/jmsanchez@gossan.es/", "{\"password\": \"44448888\"}",
+                    ContentType.APPLICATION_JSON);
+
+            if (response == null) {
+                throw new GosConnectionException("Response null");
             }
 
-            // Prepare a request object
-            HttpPut put = new HttpPut(URL + "/jmsanchez@gossan.es/");
-            put.addHeader("Authorization", TOKEN_ID);
-            put.addHeader("Accept", "application/json; charset=utf-8");
-            put.addHeader("Content-Type", "application/json");
-
-            put.setEntity(new StringEntity("{\"password\": \"44448888\"}"));
-            // Execute the request
-            HttpResponse response = httpclient.execute(put);
-
-            // Get hold of the response entity
-            HttpEntity entity = response.getEntity();
-
-            StringBuilder sbuild = new StringBuilder();
-            try (InputStream is = entity.getContent()) {
-                byte[] buffer = new byte[2048];
-                int length;
-                while ((length = is.read(buffer)) != -1) {
-                    sbuild.append(new String(buffer, 0, length));
-                }
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
-            System.out.println(sbuild.toString());
+            System.out.println(HTTPUtils.client.readResponse(response));
         } catch (Exception ex) {
             ex.printStackTrace();
         }

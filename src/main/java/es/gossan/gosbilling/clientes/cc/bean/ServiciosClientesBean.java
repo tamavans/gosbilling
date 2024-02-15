@@ -1,10 +1,7 @@
 package es.gossan.gosbilling.clientes.cc.bean;
 
-import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
@@ -22,23 +19,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-import javax.faces.event.ActionEvent;
-import javax.faces.event.AjaxBehaviorEvent;
-import javax.faces.model.SelectItem;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 
-import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.http.HttpEntity;
-import org.apache.http.HttpResponse;
-import org.apache.http.client.ClientProtocolException;
-import org.apache.http.client.HttpClient;
-import org.apache.http.client.methods.HttpGet;
-import org.apache.http.impl.client.DefaultHttpClient;
-import org.apache.http.params.HttpConnectionParams;
+import org.apache.hc.core5.http.ClassicHttpResponse;
+import org.apache.hc.core5.http.Method;
 import org.apache.log4j.Logger;
 import org.primefaces.model.menu.DefaultMenuItem;
 import org.primefaces.model.menu.DefaultMenuModel;
@@ -69,7 +55,10 @@ import es.gossan.core.utils.DigestUtilsEnum;
 import es.gossan.core.utils.DigestUtilsEnum.AlgorithmDigest;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.FinalResponseParamEnum;
+import es.gossan.core.utils.GosConnectionException;
+import es.gossan.core.utils.GosRuleConnectionException;
 import es.gossan.core.utils.GosSystemEnum;
+import es.gossan.core.utils.HTTPUtils;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.core.utils.bean.CallBackAction;
@@ -167,6 +156,11 @@ import es.gossan.services.dto.telefonia.movil.BonoDTO;
 import es.gossan.services.dto.telefonia.movil.ClienteTelfoniaDTO;
 import es.gossan.services.dto.telefonia.movil.ErrorDTO;
 import es.gossan.services.dto.telefonia.movil.LineaTelefonicaDTO;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ActionEvent;
+import jakarta.faces.event.AjaxBehaviorEvent;
+import jakarta.faces.model.SelectItem;
 
 public class ServiciosClientesBean extends BasicBean {
 
@@ -196,28 +190,28 @@ public class ServiciosClientesBean extends BasicBean {
     private IParamGSBusiness paramGSBusiness;
     private IAleaBusiness aleaBusiness;
     private IRadiusBusiness radiusBusiness;
-    private IGolixBusiness golixBusiness;
-    private PTVMovilBusiness pTVMovilBusiness;
+    private transient IGolixBusiness golixBusiness;
+    private transient PTVMovilBusiness pTVMovilBusiness;
     private IAbonadoAtributoCCBusiness abonadoAtributoCCBusiness;
     private IAbonadoArticuloCCBusiness abonadoArticuloCCBusiness;
     private IGestionDocumentalCCBusiness gestionDocumentalCCBusiness;
     private ICargosBIBusiness cargosBIBusiness;
     private IIPTVIntegrationBusiness iptvIntegrationBusiness;
     private IIPTVPRBusiness iptvPRBusiness;
-    private ISeafileBusiness seafileBusiness;
+    private transient ISeafileBusiness seafileBusiness;
     private ServiciosClienteSageBean serviciosClienteSage;
-    private IAireBusiness aireBusiness;
+    private transient IAireBusiness aireBusiness;
     private IIncidenciasPasosSPBusiness incidenciasPasosSPBusiness;
-    private IRESTCalixBusiness restCalixBusiness;
+    private transient IRESTCalixBusiness restCalixBusiness;
     private IKrillBusiness krillBusiness;
     private ICalixPRBusiness calixPRBusiness;
     private IPenalizacionAbonadoCCBusiness penalizacionAbonadoCCBusiness;
-    private ITVPlusBusiness tvPlusBusiness;
-    private ITVPlusBusiness tvPlusExtraBusiness;
+    private transient ITVPlusBusiness tvPlusBusiness;
+    private transient ITVPlusBusiness tvPlusExtraBusiness;
     private IMasMovilBusiness masMovilBusiness;
     private IMasMovilCommunityBusiness masMovilCommunityBusiness;
     private DeleteAteneaSubscriberBusiness deleteAteneaSubscriberBusiness;
-    private IProvisionStatus provisionStatus;
+    private transient IProvisionStatus provisionStatus;
     private IClientesBIBusiness clientesBIBusiness;
     private RecPassInternoBean recPassInternoBean;
 
@@ -241,7 +235,7 @@ public class ServiciosClientesBean extends BasicBean {
 
     private AbonadosSClientesDTO abonado;
 
-    private DireccionCCConverter dirConverter = null;
+    private transient DireccionCCConverter dirConverter = null;
 
     private String activeIndex = "";
 
@@ -260,7 +254,7 @@ public class ServiciosClientesBean extends BasicBean {
     private boolean mostrarRehabilitar;
 
     private boolean mostrarArticulos;
-    private List<WrapperDTO<AbonadoArticuloCCDTO, Boolean>> listArticulos;
+    private transient List<WrapperDTO<AbonadoArticuloCCDTO, Boolean>> listArticulos;
 
     private List<AbonadoObsCCDTO> observacionesAbonado = null;
     private boolean mostrarObservacionesAboandos;
@@ -281,7 +275,7 @@ public class ServiciosClientesBean extends BasicBean {
     private boolean mostrarCampoGrpImpresion = false;
     private boolean showObs = false;
 
-    private MenuModel menucliente;
+    private transient MenuModel menucliente;
 
     private boolean showAll = false;
     private boolean showActives = false;
@@ -296,9 +290,6 @@ public class ServiciosClientesBean extends BasicBean {
     private String dataConnSafeView = null;
     private boolean mostrarSFW = false;
     private boolean llamarServiciosSegundoPlano = false;
-
-    // conectar con gosresources
-    private String urlServiciosExternos;
 
     private String imgCliente;
 
@@ -315,7 +306,7 @@ public class ServiciosClientesBean extends BasicBean {
     // iptv integracion
     private boolean iptvActivo;
 
-    private GSContext sageContext = null;
+    private transient GSContext sageContext = null;
     private boolean sageActivo = false;
     private SClienteDTO sageClient = null;
     private boolean confirmarBajaSage = false;
@@ -354,7 +345,7 @@ public class ServiciosClientesBean extends BasicBean {
 
     private String txtFelixConnection = null;
 
-    private IntegrationCustomerInfo integrationInfo;
+    private transient IntegrationCustomerInfo integrationInfo;
 
     private List<Long> listCodServiciosIptv = null;
 
@@ -447,11 +438,6 @@ public class ServiciosClientesBean extends BasicBean {
                     externalKrillURL = param.getValor();
                 }
 
-                param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.SERVICIOS_EXTERNOS);
-                if (param != null) {
-                    urlServiciosExternos = !StringUtils.isBlank(param.getValor()) ? param.getValor() : "/gossresources/FacadeServlet?GetConn=jdbc.1";
-                }
-
                 param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.TVPLUS_PKGS);
                 if (param != null && !StringUtils.isBlank(param.getValor())) {
                     tvplusActivo = param.getValor();
@@ -469,7 +455,6 @@ public class ServiciosClientesBean extends BasicBean {
 
                         clienteDTO.setAtributos(new ArrayList<>());
 
-                        String[] v = null;
                         for (String sid : values) {
                             procesarAtributosCliente(mapCliAttr, sid);
                         }
@@ -686,12 +671,6 @@ public class ServiciosClientesBean extends BasicBean {
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
             }
 
-        } else {
-            // TODO: Pendiente descomentar al resolver el problema con navegación de elementos dentros del paneltab de abonados
-            // FacesContext.getCurrentInstance().addMessage(
-            // null,
-            // new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance
-            // .getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SERVICE_FAIL_LOAD)));
         }
 
         ajaxMessage = UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CARGA_INTEGRACION_SERVICIOS_AJAX_STATUS);
@@ -990,76 +969,53 @@ public class ServiciosClientesBean extends BasicBean {
         return imgCliente;
     }
 
-    /**
-     * @param xemaActivo
-     * @param abonadoXemaServiceName
-     * @throws Exception
-     * @throws IOException
-     * @throws ClientProtocolException
-     * @throws SAXException
-     * @throws ParserConfigurationException
-     */
-    private Map<Long, String> obtenerDatosRefAleaXema() throws Exception {
-        // abonadoXemaServiceName
+    private Map<Long, String> obtenerDatosRefAleaXema()
+            throws GosConnectionException, SAXException, IOException, ParserConfigurationException, GosRuleConnectionException {
+
         String url = xemaActivo + String.valueOf(clienteDTO.getId());
-        HttpClient httpclient = null;
-        HttpEntity entity = null;
 
         Map<Long, String> map = new HashMap<>();
 
-        if (StringUtils.startsWithIgnoreCase(url, "https")) {
-            httpclient = UtilsEnum.instance.createHTTPSSLClient();
-        } else {
-            httpclient = new DefaultHttpClient();
-        }
-        HttpConnectionParams.setSoTimeout(httpclient.getParams(), timeOut);
-        HttpConnectionParams.setConnectionTimeout(httpclient.getParams(), timeOut);
-        // Get hold of the response entity
-        entity = httpclient.execute(new HttpGet(url)).getEntity();
+        ClassicHttpResponse response = HTTPUtils.client.send(timeOut, Method.GET, null, url, null, null);
 
-        if (entity != null) {
-            BufferedReader rd = new BufferedReader(new InputStreamReader(entity.getContent()));
-            StringBuilder contenido = new StringBuilder();
-            String linea = null;
-            while ((linea = rd.readLine()) != null) {
-                contenido.append(linea);
-            }
-            linea = null;
+        HTTPUtils.client.validateResponse(response);
 
-            logger.info("Contenido Xema (" + clienteDTO.getId() + "):" + contenido.toString());
+        String contenido = HTTPUtils.client.readResponse(response);
 
-            if (!StringUtils.isBlank(contenido)) {
-                Document doc = null;
-                Node node = null;
-                doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(new ByteArrayInputStream(contenido.toString().getBytes()));
-                NodeList lista = doc.getDocumentElement().getElementsByTagName("elemento");
-                NodeList auxList = null;
-                if (lista != null && lista.getLength() > 0) {
-                    for (int i = 0, max = lista.getLength(); i < max; i++) {
-                        node = lista.item(i);
-                        auxList = node.getChildNodes();
-                        if (auxList != null && auxList.getLength() > 0) {
-                            String auxCodAbonado = "";
-                            String auxServName = "";
-                            for (int j = 0, maxj = auxList.getLength(); j < maxj; j++) {
-                                node = auxList.item(j);
-                                if (StringUtils.equalsIgnoreCase(StringUtils.trim(node.getNodeName()), "nombre")) {
-                                    auxServName = node.getTextContent();
-                                } else {
-                                    auxCodAbonado = node.getTextContent();
-                                }
+        logger.info("Contenido Xema (" + clienteDTO.getId() + "):" + contenido);
+
+        if (!StringUtils.isBlank(contenido)) {
+            Document doc = null;
+            Node node = null;
+            doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(new ByteArrayInputStream(contenido.getBytes()));
+            NodeList lista = doc.getDocumentElement().getElementsByTagName("elemento");
+            NodeList auxList = null;
+            if (lista != null && lista.getLength() > 0) {
+                for (int i = 0, max = lista.getLength(); i < max; i++) {
+                    node = lista.item(i);
+                    auxList = node.getChildNodes();
+                    if (auxList != null && auxList.getLength() > 0) {
+                        String auxCodAbonado = "";
+                        String auxServName = "";
+                        for (int j = 0, maxj = auxList.getLength(); j < maxj; j++) {
+                            node = auxList.item(j);
+                            if (StringUtils.equalsIgnoreCase(StringUtils.trim(node.getNodeName()), "nombre")) {
+                                auxServName = node.getTextContent();
+                            } else {
+                                auxCodAbonado = node.getTextContent();
                             }
-                            try {
-                                map.put(Long.parseLong(auxCodAbonado), auxServName);
-                            } catch (Exception ex) {
-                                logger.error("Faltan codigo de abonado en la respuesta de gosresources");
-                                logger.error(ex.getMessage(), ex);
-                            }
+                        }
+                        try {
+                            map.put(Long.parseLong(auxCodAbonado), auxServName);
+                        } catch (Exception ex) {
+                            logger.error("Faltan codigo de abonado en la respuesta de gosresources");
+                            logger.error(ex.getMessage(), ex);
                         }
                     }
                 }
             }
         }
+
         return map;
     }
 
@@ -1547,9 +1503,9 @@ public class ServiciosClientesBean extends BasicBean {
                         AbonadoAtributoCCDTO abonadoAtributo = abonadoAtributoCCBusiness
                                 .findById(new AbonadoAtributoCCDTO(item, new AtributosDTO(Constantes.ATRIBUTO_INTEGRACION_RADIUS_USER)));
 
-                        if (abonadoAtributo != null && StringUtils.isNoneBlank(abonadoAtributo.getName())) {
+                        if (abonadoAtributo != null && StringUtils.isNoneBlank(abonadoAtributo.getValue())) {
                             rdto = new RadiusDTO();
-                            rdto.setUsername(abonadoAtributo.getName());
+                            rdto.setUsername(abonadoAtributo.getValue());
 
                             item.setRadius(radiusBusiness.existe(rdto));
 
@@ -1637,7 +1593,7 @@ public class ServiciosClientesBean extends BasicBean {
                                     }
                                 }
                                 if (ont != null) {
-                                    item.setOntCalix(ont); // solo uno por abonado;
+                                    item.setOntCalix(ont); // solo uno por abonado
                                     break;
                                 }
                             }
@@ -1695,54 +1651,52 @@ public class ServiciosClientesBean extends BasicBean {
                     }
                 }
 
-                if (mmExists && mmLineasMap != null) {
-                    if (UtilsEnum.instance.esTelefono(item.getTxtTerminal())) {
-                        item.setActiveMasMovil(true);
-                        if (mmLineasMap.containsKey(item.getTxtTerminal())) {
-                            WrapperDTO<LineaTelefonicaDTO, Boolean> lin = mmLineasMap.get(item.getTxtTerminal());
-                            item.setEnMasMovil(true);
-                            item.setTarifaAire(lin.getDto().getSiglaTarifa());
-                            item.setEstadoLinea(lin.getDto().getEstado());
-                            lin.setValue(Boolean.TRUE);
-                        } else {
-                            try {
-                                atributos = abonadoAtributoCCBusiness.find(new AbonadoAtributoCCDTO(new AbonadosCCDTO(item.getId())));
+                if (mmExists && mmLineasMap != null && UtilsEnum.instance.esTelefono(item.getTxtTerminal())) {
+                    item.setActiveMasMovil(true);
+                    if (mmLineasMap.containsKey(item.getTxtTerminal())) {
+                        WrapperDTO<LineaTelefonicaDTO, Boolean> lin = mmLineasMap.get(item.getTxtTerminal());
+                        item.setEnMasMovil(true);
+                        item.setTarifaAire(lin.getDto().getSiglaTarifa());
+                        item.setEstadoLinea(lin.getDto().getEstado());
+                        lin.setValue(Boolean.TRUE);
+                    } else {
+                        try {
+                            atributos = abonadoAtributoCCBusiness.find(new AbonadoAtributoCCDTO(new AbonadosCCDTO(item.getId())));
 
-                                if (atributos != null && !atributos.isEmpty()) {
-                                    for (AbonadoAtributoCCDTO ele : atributos) {
-                                        if (ele.getAtributo().getId().equals(Constantes.ATRIBUTO_MASMOVIL_PORTABILIDAD_EN_CURSO)) {
-                                            portabilidadEnCurso = ele;
-                                        } else {
-                                            if (ele.getAtributo().getId().equals(Constantes.ATRIBUTO_MASMOVIL_CONTRATO_PORTABILIDAD)) {
-                                                contrato = ele;
-                                            }
-                                        }
-                                    }
-                                    if (portabilidadEnCurso != null && "1".equals(portabilidadEnCurso.getName())) {
-                                        linea = new LineaTelefonicaDTO();
-                                        linea.setCod(contrato.getName());
-                                        listTelef = masMovilBusiness.consultaPortabilidades(linea);
-                                        if (listTelef != null && !listTelef.isEmpty()) {
-                                            linea = listTelef.get(0);
-                                            StringBuilder sbuild = new StringBuilder();
-                                            if (!StringUtils.isBlank(linea.getIdEstado()))
-                                                sbuild.append(linea.getIdEstado()).append(" - ");
-                                            if (!StringUtils.isBlank(linea.getEstado()))
-                                                sbuild.append(linea.getEstado()).append(" - ");
-                                            if (!StringUtils.isBlank(linea.getIdSubEstado()))
-                                                sbuild.append(linea.getIdSubEstado()).append(" - ");
-                                            if (!StringUtils.isBlank(linea.getSubEstado()))
-                                                sbuild.append(linea.getSubEstado()).append(" - ");
-                                            item.setEstadoLinea(sbuild.substring(0, sbuild.length() - 3));
-                                            item.setEnMasMovil(true);
-                                            item.setTarifaAire(linea.getSiglaTarifa());
-                                            item.setContratoPortabilidad(contrato.getName());
+                            if (atributos != null && !atributos.isEmpty()) {
+                                for (AbonadoAtributoCCDTO ele : atributos) {
+                                    if (ele.getAtributo().getId().equals(Constantes.ATRIBUTO_MASMOVIL_PORTABILIDAD_EN_CURSO)) {
+                                        portabilidadEnCurso = ele;
+                                    } else {
+                                        if (ele.getAtributo().getId().equals(Constantes.ATRIBUTO_MASMOVIL_CONTRATO_PORTABILIDAD)) {
+                                            contrato = ele;
                                         }
                                     }
                                 }
-                            } catch (BusinessException | RuleException e) {
-                                logger.error(e.getMessage(), e);
+                                if (portabilidadEnCurso != null && "1".equals(portabilidadEnCurso.getValue())) {
+                                    linea = new LineaTelefonicaDTO();
+                                    linea.setCod(contrato.getValue());
+                                    listTelef = masMovilBusiness.consultaPortabilidades(linea);
+                                    if (listTelef != null && !listTelef.isEmpty()) {
+                                        linea = listTelef.get(0);
+                                        StringBuilder sbuild = new StringBuilder();
+                                        if (!StringUtils.isBlank(linea.getIdEstado()))
+                                            sbuild.append(linea.getIdEstado()).append(" - ");
+                                        if (!StringUtils.isBlank(linea.getEstado()))
+                                            sbuild.append(linea.getEstado()).append(" - ");
+                                        if (!StringUtils.isBlank(linea.getIdSubEstado()))
+                                            sbuild.append(linea.getIdSubEstado()).append(" - ");
+                                        if (!StringUtils.isBlank(linea.getSubEstado()))
+                                            sbuild.append(linea.getSubEstado()).append(" - ");
+                                        item.setEstadoLinea(sbuild.substring(0, sbuild.length() - 3));
+                                        item.setEnMasMovil(true);
+                                        item.setTarifaAire(linea.getSiglaTarifa());
+                                        item.setContratoPortabilidad(contrato.getValue());
+                                    }
+                                }
                             }
+                        } catch (BusinessException | RuleException e) {
+                            logger.error(e.getMessage(), e);
                         }
                     }
                 }
@@ -1782,66 +1736,66 @@ public class ServiciosClientesBean extends BasicBean {
 
                 }
 
-                if (!StringUtils.isBlank(tvplusActivo) && (tvplusAllPackage || tvplusPackage != null) && item.getPaquete() != null
-                        && item.getPaquete().getId() != null) {
+                if (!StringUtils.isBlank(tvplusActivo) //
+                        && (tvplusAllPackage || tvplusPackage != null) //
+                        && item.getPaquete() != null //
+                        && item.getPaquete().getId() != null //
+                        && (tvplusAllPackage || tvplusPackage.contains(item.getPaquete().getId()))) {
 
-                    if (tvplusAllPackage || tvplusPackage.contains(item.getPaquete().getId())) {
-                        item.setActivoTVPlus(Boolean.TRUE);
-                        AbonadoAtributoCCDTO catributo = null;
+                    item.setActivoTVPlus(Boolean.TRUE);
+                    AbonadoAtributoCCDTO catributo = null;
+                    try {
                         try {
-                            try {
-                                catributo = new AbonadoAtributoCCDTO(item, new AtributosDTO(Constantes.ATRIBUTO_TV_PLUS_ID));
-                                catributo = abonadoAtributoCCBusiness.findById(catributo);
-                            } catch (Exception ex) {
-                                catributo = null;
-                            }
-                            if (catributo != null && !StringUtils.isBlank(catributo.getName())) {
-                                UserTVPlusReadDTO u = new UserTVPlusReadDTO();
-                                u.setId(catributo.getName());
-                                u = tvPlusBusiness.getUser(u);
-                                if (u != null) {
-                                    item.setIdTvPlus(u.getId());
-                                    item.setExisteTVPlus(Boolean.TRUE);
-                                    item.setTvPlus(u.getPlan().getName());
-                                    item.setTvPlusStatus(u.getStatus());
-                                    if (u.getPlanExpires() != null) {
-                                        item.setTvPlus(item.getTvPlus() + " ("
-                                                + (new SimpleDateFormat(UtilsEnum.DATE_FORMAT)).format(u.getPlanExpires()) + ")");
-                                    }
-                                } else {
-                                    item.setExisteTVPlus(Boolean.FALSE);
-                                }
-
-                            }
+                            catributo = new AbonadoAtributoCCDTO(item, new AtributosDTO(Constantes.ATRIBUTO_TV_PLUS_ID));
+                            catributo = abonadoAtributoCCBusiness.findById(catributo);
                         } catch (Exception ex) {
-                            logger.error(ex.getMessage(), ex);
+                            catributo = null;
                         }
-
-                        try {
-                            if (catributo != null && !StringUtils.isBlank(catributo.getName())) {
-                                UserTVPlusReadDTO u = new UserTVPlusReadDTO();
-                                u.setId(catributo.getName());
-                                u = tvPlusExtraBusiness.getUser(u);
-                                if (u != null) {
-                                    item.setIdTvPlusExtra(u.getId());
-                                    item.setExisteTvPlusExtra(Boolean.TRUE);
-                                    item.setTvPlusExtra(u.getPlan().getName());
-                                    item.setTvPlusExtraStatus(u.getStatus());
-                                    if (u.getPlanExpires() != null) {
-                                        item.setTvPlusExtra(item.getTvPlusExtra() + " ("
-                                                + (new SimpleDateFormat(UtilsEnum.DATE_FORMAT)).format(u.getPlanExpires()) + ")");
-                                    }
-                                } else {
-                                    item.setExisteTvPlusExtra(Boolean.FALSE);
+                        if (catributo != null && !StringUtils.isBlank(catributo.getValue())) {
+                            UserTVPlusReadDTO u = new UserTVPlusReadDTO();
+                            u.setId(catributo.getValue());
+                            u = tvPlusBusiness.getUser(u);
+                            if (u != null) {
+                                item.setIdTvPlus(u.getId());
+                                item.setExisteTVPlus(Boolean.TRUE);
+                                item.setTvPlus(u.getPlan().getName());
+                                item.setTvPlusStatus(u.getStatus());
+                                if (u.getPlanExpires() != null) {
+                                    item.setTvPlus(
+                                            item.getTvPlus() + " (" + (new SimpleDateFormat(UtilsEnum.DATE_FORMAT)).format(u.getPlanExpires()) + ")");
                                 }
-
+                            } else {
+                                item.setExisteTVPlus(Boolean.FALSE);
                             }
-                        } catch (Exception ex) {
-                            logger.error(ex.getMessage(), ex);
+
                         }
+                    } catch (Exception ex) {
+                        logger.error(ex.getMessage(), ex);
+                    }
+
+                    try {
+                        if (catributo != null && !StringUtils.isBlank(catributo.getValue())) {
+                            UserTVPlusReadDTO u = new UserTVPlusReadDTO();
+                            u.setId(catributo.getValue());
+                            u = tvPlusExtraBusiness.getUser(u);
+                            if (u != null) {
+                                item.setIdTvPlusExtra(u.getId());
+                                item.setExisteTvPlusExtra(Boolean.TRUE);
+                                item.setTvPlusExtra(u.getPlan().getName());
+                                item.setTvPlusExtraStatus(u.getStatus());
+                                if (u.getPlanExpires() != null) {
+                                    item.setTvPlusExtra(item.getTvPlusExtra() + " ("
+                                            + (new SimpleDateFormat(UtilsEnum.DATE_FORMAT)).format(u.getPlanExpires()) + ")");
+                                }
+                            } else {
+                                item.setExisteTvPlusExtra(Boolean.FALSE);
+                            }
+
+                        }
+                    } catch (Exception ex) {
+                        logger.error(ex.getMessage(), ex);
                     }
                 }
-
             }
 
             if (mmExists && mmLineasMap != null) {
@@ -2689,6 +2643,11 @@ public class ServiciosClientesBean extends BasicBean {
         return redirectTo;
     }
 
+    /**
+     * @param event
+     *            El evento del sistema que ha ocurrido y que está siendo manejado.<br>
+     *            Proporciona información relacionada con el evento y el componente asociado.
+     */
     public void eliminarAbonado(ActionEvent event) {
         GosUser gosUser = JSFUtils.instance.getUser();
         if (!StringUtils.isBlank(passwdConfirmacion) && StringUtils.equals(gosUser.getDigestPasswd(),
@@ -2731,11 +2690,21 @@ public class ServiciosClientesBean extends BasicBean {
         }
     }
 
+    /**
+     * @param event
+     *            El evento del sistema que ha ocurrido y que está siendo manejado.<br>
+     *            Proporciona información relacionada con el evento y el componente asociado.
+     */
     public void cancelarEliminarAbonado(ActionEvent event) {
         mostrarConfirmacionEliminarAbonado = false;
         abonado = null;
     }
 
+    /**
+     * @param event
+     *            El evento del sistema que ha ocurrido y que está siendo manejado.<br>
+     *            Proporciona información relacionada con el evento y el componente asociado.
+     */
     public void eliminarCliente(ActionEvent event) {
         GosUser gosUser = JSFUtils.instance.getUser();
         if (!StringUtils.isBlank(passwdConfirmacion) && StringUtils.equals(gosUser.getDigestPasswd(),
@@ -2775,7 +2744,12 @@ public class ServiciosClientesBean extends BasicBean {
 
     }
 
-    public void eliminarReferenciasSEPACliente(ActionEvent evt) {
+    /**
+     * @param event
+     *            El evento del sistema que ha ocurrido y que está siendo manejado.<br>
+     *            Proporciona información relacionada con el evento y el componente asociado.
+     */
+    public void eliminarReferenciasSEPACliente(ActionEvent event) {
         mostrarAvisoEliminarRefSepa = false;
         try {
             clienteCCBusiness.eliminarReferenciasSEPA(clienteDTO);
@@ -2789,6 +2763,11 @@ public class ServiciosClientesBean extends BasicBean {
         }
     }
 
+    /**
+     * @param event
+     *            El evento del sistema que ha ocurrido y que está siendo manejado.<br>
+     *            Proporciona información relacionada con el evento y el componente asociado.
+     */
     public void cancelarElimianrCliente(ActionEvent event) {
         mostrarConfirmacionEliminar = false;
     }
@@ -2892,6 +2871,11 @@ public class ServiciosClientesBean extends BasicBean {
         }
     }
 
+    /**
+     * @param event
+     *            El evento del sistema que ha ocurrido y que está siendo manejado.<br>
+     *            Proporciona información relacionada con el evento y el componente asociado.
+     */
     public void bajaAbonado(ActionEvent event) {
 
         try {
@@ -3266,11 +3250,21 @@ public class ServiciosClientesBean extends BasicBean {
         return hijosActivos;
     }
 
-    public void cancelarBajaAbonado(ActionEvent evt) {
+    /**
+     * @param event
+     *            El evento del sistema que ha ocurrido y que está siendo manejado.<br>
+     *            Proporciona información relacionada con el evento y el componente asociado.
+     */
+    public void cancelarBajaAbonado(ActionEvent event) {
         mostrarBajaAbonado = false;
         mostrarAvisoBajaAbonado = false;
     }
 
+    /**
+     * @param event
+     *            El evento del sistema que ha ocurrido y que está siendo manejado.<br>
+     *            Proporciona información relacionada con el evento y el componente asociado.
+     */
     public void bajaDirecta(ActionEvent event) {
         try {
             mostrarAvisoBajaAbonado = false;
@@ -3331,6 +3325,11 @@ public class ServiciosClientesBean extends BasicBean {
         }
     }
 
+    /**
+     * @param event
+     *            El evento del sistema que ha ocurrido y que está siendo manejado.<br>
+     *            Proporciona información relacionada con el evento y el componente asociado.
+     */
     public void cancelarBajaDirecta(ActionEvent event) {
         mostrarAvisoBajaAbonado = false;
     }
@@ -3357,6 +3356,11 @@ public class ServiciosClientesBean extends BasicBean {
         return outcome;
     }
 
+    /**
+     * @param event
+     *            El evento del sistema que ha ocurrido y que está siendo manejado.<br>
+     *            Proporciona información relacionada con el evento y el componente asociado.
+     */
     public void rehabilitarAbonado(ActionEvent event) {
         try {
 
@@ -3432,6 +3436,11 @@ public class ServiciosClientesBean extends BasicBean {
         }
     }
 
+    /**
+     * @param event
+     *            El evento del sistema que ha ocurrido y que está siendo manejado.<br>
+     *            Proporciona información relacionada con el evento y el componente asociado.
+     */
     public void cancelarRehabilitarAbonado(ActionEvent event) {
         mostrarRehabilitar = false;
     }
@@ -3515,7 +3524,12 @@ public class ServiciosClientesBean extends BasicBean {
         return outcome;
     }
 
-    public void activarBloqueo(ActionEvent evt) {
+    /**
+     * @param event
+     *            El evento del sistema que ha ocurrido y que está siendo manejado.<br>
+     *            Proporciona información relacionada con el evento y el componente asociado.
+     */
+    public void activarBloqueo(ActionEvent event) {
         try {
             clienteBloqueado.setCodCliente(clienteDTO.getCodCliente());
             clienteBloqueoCCBusiness.create(clienteBloqueado);
@@ -3569,7 +3583,12 @@ public class ServiciosClientesBean extends BasicBean {
         return outCome;
     }
 
-    public void enableRadius(ActionEvent evt) {
+    /**
+     * @param event
+     *            El evento del sistema que ha ocurrido y que está siendo manejado.<br>
+     *            Proporciona información relacionada con el evento y el componente asociado.
+     */
+    public void enableRadius(ActionEvent event) {
         try {
             RadiusDTO rdto = new RadiusDTO();
             /*
@@ -3579,8 +3598,8 @@ public class ServiciosClientesBean extends BasicBean {
             AbonadoAtributoCCDTO abonadoAtributo = abonadoAtributoCCBusiness
                     .findById(new AbonadoAtributoCCDTO(abonado, new AtributosDTO(Constantes.ATRIBUTO_INTEGRACION_RADIUS_USER)));
 
-            if (abonadoAtributo != null && StringUtils.isNoneBlank(abonadoAtributo.getName())) {
-                rdto.setUsername(abonadoAtributo.getName());
+            if (abonadoAtributo != null && StringUtils.isNoneBlank(abonadoAtributo.getValue())) {
+                rdto.setUsername(abonadoAtributo.getValue());
 
                 radiusBusiness.enable(rdto);
                 abonado.setRadiusActive(Boolean.TRUE);
@@ -3595,7 +3614,12 @@ public class ServiciosClientesBean extends BasicBean {
         }
     }
 
-    public void disableRadius(ActionEvent evt) {
+    /**
+     * @param event
+     *            El evento del sistema que ha ocurrido y que está siendo manejado.<br>
+     *            Proporciona información relacionada con el evento y el componente asociado.
+     */
+    public void disableRadius(ActionEvent event) {
         try {
             RadiusDTO rdto = new RadiusDTO();
             /*
@@ -3605,8 +3629,8 @@ public class ServiciosClientesBean extends BasicBean {
             AbonadoAtributoCCDTO abonadoAtributo = abonadoAtributoCCBusiness
                     .findById(new AbonadoAtributoCCDTO(abonado, new AtributosDTO(Constantes.ATRIBUTO_INTEGRACION_RADIUS_USER)));
 
-            if (abonadoAtributo != null && StringUtils.isNoneBlank(abonadoAtributo.getName())) {
-                rdto.setUsername(abonadoAtributo.getName());
+            if (abonadoAtributo != null && StringUtils.isNoneBlank(abonadoAtributo.getValue())) {
+                rdto.setUsername(abonadoAtributo.getValue());
 
                 radiusBusiness.disable(rdto);
                 abonado.setRadiusActive(Boolean.FALSE);
@@ -3621,7 +3645,12 @@ public class ServiciosClientesBean extends BasicBean {
         }
     }
 
-    public void radiusBaja(ActionEvent evt) {
+    /**
+     * @param event
+     *            El evento del sistema que ha ocurrido y que está siendo manejado.<br>
+     *            Proporciona información relacionada con el evento y el componente asociado.
+     */
+    public void radiusBaja(ActionEvent event) {
         try {
             RadiusDTO rdto = new RadiusDTO();
             /*
@@ -3631,8 +3660,8 @@ public class ServiciosClientesBean extends BasicBean {
             AbonadoAtributoCCDTO abonadoAtributo = abonadoAtributoCCBusiness
                     .findById(new AbonadoAtributoCCDTO(abonado, new AtributosDTO(Constantes.ATRIBUTO_INTEGRACION_RADIUS_USER)));
 
-            if (abonadoAtributo != null && StringUtils.isNoneBlank(abonadoAtributo.getName())) {
-                rdto.setUsername(abonadoAtributo.getName());
+            if (abonadoAtributo != null && StringUtils.isNoneBlank(abonadoAtributo.getValue())) {
+                rdto.setUsername(abonadoAtributo.getValue());
 
                 radiusBusiness.delete(rdto);
 
@@ -3659,7 +3688,12 @@ public class ServiciosClientesBean extends BasicBean {
         }
     }
 
-    public void cerrarObservacionesAbonado(ActionEvent evt) {
+    /**
+     * @param event
+     *            El evento del sistema que ha ocurrido y que está siendo manejado.<br>
+     *            Proporciona información relacionada con el evento y el componente asociado.
+     */
+    public void cerrarObservacionesAbonado(ActionEvent event) {
         mostrarObservacionesAboandos = false;
     }
 
@@ -3669,24 +3703,24 @@ public class ServiciosClientesBean extends BasicBean {
             centinelaMAC = null;
 
             try {
-                AbonadoArticuloCCDTO filtro = new AbonadoArticuloCCDTO();
-                List<AbonadoArticuloCCDTO> listArticulos = null;
+                AbonadoArticuloCCDTO filtroMacClientes = new AbonadoArticuloCCDTO();
+                List<AbonadoArticuloCCDTO> listArticulosMacClientes = null;
 
-                filtro.setAbonado(new AbonadosCCDTO());
-                filtro.getAbonado().setCliente(clienteDTO);
-                listArticulos = abonadoArticuloCCBusiness.obtenerMacClientes(filtro);
+                filtroMacClientes.setAbonado(new AbonadosCCDTO());
+                filtroMacClientes.getAbonado().setCliente(clienteDTO);
+                listArticulosMacClientes = abonadoArticuloCCBusiness.obtenerMacClientes(filtroMacClientes);
 
-                if (listArticulos != null && !listArticulos.isEmpty()) {
+                if (listArticulosMacClientes != null && !listArticulosMacClientes.isEmpty()) {
                     clienteMacs = new ArrayList<>();
                     if (StringUtils.equalsIgnoreCase(GosSystemEnum.instance.value(GosSystemEnum.CLIENTE_ID), Constantes.ClienteId.CARAVACA)) {
-                        for (AbonadoArticuloCCDTO item : listArticulos) {
+                        for (AbonadoArticuloCCDTO item : listArticulosMacClientes) {
                             if (UtilsEnum.instance.validarMAC(item.getNumSerie())) {
                                 clienteMacs
                                         .add(new SelectItem(item.getNumSerie(), StringUtils.trim(item.getName() + " - MAC: " + item.getNumSerie())));
                             }
                         }
                     } else {
-                        for (AbonadoArticuloCCDTO item : listArticulos) {
+                        for (AbonadoArticuloCCDTO item : listArticulosMacClientes) {
                             if (UtilsEnum.instance.validarMAC(item.getRefArticulo())) {
                                 clienteMacs.add(
                                         new SelectItem(item.getRefArticulo(), StringUtils.trim(item.getName() + " - MAC: " + item.getRefArticulo())));
@@ -3728,7 +3762,12 @@ public class ServiciosClientesBean extends BasicBean {
         }
     }
 
-    public void clearpassLazzyLoad(ActionEvent evt) {
+    /**
+     * @param event
+     *            El evento del sistema que ha ocurrido y que está siendo manejado.<br>
+     *            Proporciona información relacionada con el evento y el componente asociado.
+     */
+    public void clearpassLazzyLoad(ActionEvent event) {
         AbonadosSClientesDTO ab = FacesContext.getCurrentInstance().getApplication().evaluateExpressionGet(FacesContext.getCurrentInstance(),
                 "#{cc.attrs.bean}", AbonadosSClientesDTO.class);
         if (clearpass) {
@@ -3759,19 +3798,34 @@ public class ServiciosClientesBean extends BasicBean {
         this.clearPassBean.abrirPopup(abonado, false);
     }
 
-    public void habilitarClearPass(ActionEvent evt) {
+    /**
+     * @param event
+     *            El evento del sistema que ha ocurrido y que está siendo manejado.<br>
+     *            Proporciona información relacionada con el evento y el componente asociado.
+     */
+    public void habilitarClearPass(ActionEvent event) {
         if (abonado != null) {
             this.clearPassBean.habilitar(abonado);
         }
     }
 
-    public void deshabilitarClearPass(ActionEvent evt) {
+    /**
+     * @param event
+     *            El evento del sistema que ha ocurrido y que está siendo manejado.<br>
+     *            Proporciona información relacionada con el evento y el componente asociado.
+     */
+    public void deshabilitarClearPass(ActionEvent event) {
         if (abonado != null) {
             this.clearPassBean.deshabilitar(abonado);
         }
     }
 
-    public void eliminarEndPoint(ActionEvent evt) {
+    /**
+     * @param event
+     *            El evento del sistema que ha ocurrido y que está siendo manejado.<br>
+     *            Proporciona información relacionada con el evento y el componente asociado.
+     */
+    public void eliminarEndPoint(ActionEvent event) {
         if (abonado != null) {
             this.clearPassBean.eliminarEndPoint(abonado);
         }
@@ -3811,7 +3865,12 @@ public class ServiciosClientesBean extends BasicBean {
         }
     }
 
-    public void cerarPopupArticulos(ActionEvent evt) {
+    /**
+     * @param event
+     *            El evento del sistema que ha ocurrido y que está siendo manejado.<br>
+     *            Proporciona información relacionada con el evento y el componente asociado.
+     */
+    public void cerarPopupArticulos(ActionEvent event) {
         mostrarArticulos = false;
     }
 
@@ -3859,32 +3918,15 @@ public class ServiciosClientesBean extends BasicBean {
         mostrarSFW = false;
         if (!StringUtils.isBlank(urlConnSafeView)) {
             try {
-                HttpClient httpclient = null;
-                if (StringUtils.startsWithIgnoreCase(urlConnSafeView.toLowerCase().trim(), "https")) {
-                    httpclient = UtilsEnum.instance.createHTTPSSLClient();
-                } else {
-                    httpclient = new DefaultHttpClient();
-                }
-                // Prepare a request object
-                HttpGet httpget = new HttpGet(urlConnSafeView + String.valueOf(codAbonado));
+                ClassicHttpResponse response = HTTPUtils.client.send(Method.GET, null, urlConnSafeView + codAbonado, null, null);
 
-                // Execute the request
-                HttpResponse response = httpclient.execute(httpget);
+                HTTPUtils.client.validateResponse(response);
 
-                // Get hold of the response entity
-                HttpEntity entity = response.getEntity();
+                dataConnSafeView = HTTPUtils.client.readResponse(response);
 
-                // If the response does not enclose an entity, there is no need
-                // to worry about connection release
-                if (entity != null) {
-                    InputStream instream = entity.getContent();
-                    if (instream != null) {
-                        dataConnSafeView = new String(IOUtils.toByteArray(instream));
-                    }
-                }
                 mostrarSFW = true;
             } catch (Exception ex) {
-                logger.error(new BusinessException(ex.getMessage(), ex));
+                logger.error(ex.getMessage(), ex);
             }
         }
         return outcome;
@@ -3924,7 +3966,12 @@ public class ServiciosClientesBean extends BasicBean {
         }
     }
 
-    public void desinstalarArticulos(ActionEvent e) {
+    /**
+     * @param event
+     *            El evento del sistema que ha ocurrido y que está siendo manejado.<br>
+     *            Proporciona información relacionada con el evento y el componente asociado.
+     */
+    public void desinstalarArticulos(ActionEvent event) {
         if (articuloADesinstalar != null) {
             if (fecDesInstalarArticulo != null) {
                 AbonadosCCDTO ab = articuloADesinstalar.getAbonado();
@@ -3963,7 +4010,12 @@ public class ServiciosClientesBean extends BasicBean {
         }
     }
 
-    public void cerarConnSafeView(ActionEvent evt) {
+    /**
+     * @param event
+     *            El evento del sistema que ha ocurrido y que está siendo manejado.<br>
+     *            Proporciona información relacionada con el evento y el componente asociado.
+     */
+    public void cerarConnSafeView(ActionEvent event) {
         mostrarSFW = false;
     }
 
@@ -4172,11 +4224,21 @@ public class ServiciosClientesBean extends BasicBean {
         confirmarBajaSage = true;
     }
 
-    public void cancelarEliminarSage(ActionEvent evt) {
+    /**
+     * @param event
+     *            El evento del sistema que ha ocurrido y que está siendo manejado.<br>
+     *            Proporciona información relacionada con el evento y el componente asociado.
+     */
+    public void cancelarEliminarSage(ActionEvent event) {
         confirmarBajaSage = false;
     }
 
-    public void eliminarSeafile(ActionEvent ev) {
+    /**
+     * @param event
+     *            El evento del sistema que ha ocurrido y que está siendo manejado.<br>
+     *            Proporciona información relacionada con el evento y el componente asociado.
+     */
+    public void eliminarSeafile(ActionEvent event) {
         try {
             ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.SEAFILE_URL);
             if (param != null && !StringUtils.isBlank(param.getValor())) {
@@ -4278,6 +4340,11 @@ public class ServiciosClientesBean extends BasicBean {
         }
     }
 
+    /**
+     * @param event
+     *            El evento del sistema que ha ocurrido y que está siendo manejado.<br>
+     *            Proporciona información relacionada con el evento y el componente asociado.
+     */
     public void costeTotalPaqueteContratadoConsultaChange(AjaxBehaviorEvent event) {
         try {
             costeTotalCliente = 0d;

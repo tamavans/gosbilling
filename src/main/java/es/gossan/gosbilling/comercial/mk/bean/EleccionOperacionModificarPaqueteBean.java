@@ -1,12 +1,6 @@
 package es.gossan.gosbilling.comercial.mk.bean;
 
-import java.util.Arrays;
 import java.util.List;
-
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-import javax.faces.event.ActionEvent;
-import javax.faces.event.ComponentSystemEvent;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
@@ -22,6 +16,10 @@ import es.gossan.gosbilling.comercial.mk.business.IPaquetesMKBusiness;
 import es.gossan.gosbilling.comercial.mk.dto.PaqueteServicioMKDTO;
 import es.gossan.gosbilling.comercial.mk.dto.PaquetesMKDTO;
 import es.gossan.gosbilling.wizard.IAccionBotonMK;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ActionEvent;
+import jakarta.faces.event.ComponentSystemEvent;
 
 /**
  * Proceso Crear Paquete
@@ -43,7 +41,7 @@ public class EleccionOperacionModificarPaqueteBean extends BasicBean {
 
     private OfertaComercialWorkFlow ofertaComercialWorkFlow;
     private PaquetesMKDTO paquete;
-    private PaqueteServicioMKDTO[] selected;
+    private List<PaqueteServicioMKDTO> selected;
     private Integer valor;
     private boolean init = false;
     private String filtroIndVisible = "1";
@@ -114,9 +112,9 @@ public class EleccionOperacionModificarPaqueteBean extends BasicBean {
             } else {
                 if (valor.intValue() == 1) {
                     ofertaComercialWorkFlow.setNumPasos(6);
-                    if (selected != null && selected.length > 0) {
+                    if (selected != null && !selected.isEmpty()) {
                         ofertaComercialWorkFlow.setPaquete(paquete);
-                        ofertaComercialWorkFlow.setServicio(Arrays.asList(selected));
+                        ofertaComercialWorkFlow.setServicio(selected);
                         outcome = 1; // modificar servicios seleccionados servicio
                     } else {
                         outcome = -1;
@@ -127,9 +125,9 @@ public class EleccionOperacionModificarPaqueteBean extends BasicBean {
                 } else {
                     if (valor.intValue() == 2) {
                         ofertaComercialWorkFlow.setNumPasos(5);
-                        if (selected != null && selected.length > 0) {
+                        if (selected != null && !selected.isEmpty()) {
                             ofertaComercialWorkFlow.setPaquete(paquete);
-                            ofertaComercialWorkFlow.setServicio(Arrays.asList(selected));
+                            ofertaComercialWorkFlow.setServicio(selected);
                             outcome = 2; // eliminar servicios
                         } else {
                             outcome = -1;
@@ -230,7 +228,7 @@ public class EleccionOperacionModificarPaqueteBean extends BasicBean {
     /**
      * @return the selected
      */
-    public PaqueteServicioMKDTO[] getSelected() {
+    public List<PaqueteServicioMKDTO> getSelected() {
         return selected;
     }
 
@@ -238,7 +236,7 @@ public class EleccionOperacionModificarPaqueteBean extends BasicBean {
      * @param selected
      *            the selected to set
      */
-    public void setSelected(PaqueteServicioMKDTO[] selected) {
+    public void setSelected(List<PaqueteServicioMKDTO> selected) {
         this.selected = selected;
     }
 

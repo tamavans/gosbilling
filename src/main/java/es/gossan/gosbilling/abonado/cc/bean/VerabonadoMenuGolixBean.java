@@ -6,9 +6,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
@@ -32,6 +29,8 @@ import es.gossan.it.golix.client.model.Cliente;
 import es.gossan.it.golix.client.model.DeviceConfiguration;
 import es.gossan.it.golix.client.model.LineDTO;
 import es.gossan.it.golix.client.model.ProductPackageTemplateDTO;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
 
 public final class VerabonadoMenuGolixBean extends BasicBean {
 

@@ -4,11 +4,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-
 import org.apache.commons.beanutils.BeanUtils;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
 import es.gossan.core.bean.BasicBean;
@@ -30,6 +27,8 @@ import es.gossan.gosbilling.tarificacion.ra.business.IRedondeoRABusiness;
 import es.gossan.gosbilling.tarificacion.ra.dto.AsigImportesRADTO;
 import es.gossan.gosbilling.tarificacion.ra.dto.PlanTarifRADTO;
 import es.gossan.gosbilling.tarificacion.ra.dto.RedondeoRADTO;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
 
 public class EditarPlanTarifBean extends BasicBean {
 
@@ -95,15 +94,12 @@ public class EditarPlanTarifBean extends BasicBean {
 
                             } else {
                                 if (StringUtils.equalsIgnoreCase("LOC", i.getTarifa().getCodTarifa())) {
-                                    i.getTarifa()
-                                            .setName(
-                                                    UtilsMessagesEnum.instance
-                                                            .getMessage(FinalKeyPropertiesEnum.MESSAGE_EDITAR_PLAN_TARIFARIO_CO_TARIFA_LOC));
+                                    i.getTarifa().setName(UtilsMessagesEnum.instance
+                                            .getMessage(FinalKeyPropertiesEnum.MESSAGE_EDITAR_PLAN_TARIFARIO_CO_TARIFA_LOC));
                                 } else {
                                     if (StringUtils.equalsIgnoreCase("LCI", i.getTarifa().getCodTarifa())) {
-                                        i.getTarifa().setName(
-                                                UtilsMessagesEnum.instance
-                                                        .getMessage(FinalKeyPropertiesEnum.MESSAGE_EDITAR_PLAN_TARIFARIO_CO_TARIFA_LCI));
+                                        i.getTarifa().setName(UtilsMessagesEnum.instance
+                                                .getMessage(FinalKeyPropertiesEnum.MESSAGE_EDITAR_PLAN_TARIFARIO_CO_TARIFA_LCI));
                                     } else {
                                         i.getTarifa().setName(i.getTarifa().getCodTarifa());
                                     }
@@ -121,8 +117,8 @@ public class EditarPlanTarifBean extends BasicBean {
                         i.setId(++idcount);
                         key = getHashKey(i, true);
                         if (!map.containsKey(key)) {
-                            lred = redondeoRABusiness.find(new RedondeoRADTO(i.getProducto(), i.getPlantarif(), i.getTipollamada(), i.getTarifa(), i
-                                    .getCodVigencia()));
+                            lred = redondeoRABusiness.find(
+                                    new RedondeoRADTO(i.getProducto(), i.getPlantarif(), i.getTipollamada(), i.getTarifa(), i.getCodVigencia()));
                             if (lred != null && !lred.isEmpty()) {
                                 i.setRedondeo(new WrapperDTO<RedondeoRADTO, Boolean>(lred.get(0), false));
                                 map.put(key, i.getRedondeo());
@@ -130,8 +126,8 @@ public class EditarPlanTarifBean extends BasicBean {
                                 key = getHashKey(i, false);
                                 try {
                                     if (!map.containsKey(key)) {
-                                        lred = redondeoRABusiness.find(new RedondeoRADTO(i.getProducto(), i.getPlantarif(), i.getTipollamada(), null,
-                                                i.getCodVigencia()));
+                                        lred = redondeoRABusiness.find(
+                                                new RedondeoRADTO(i.getProducto(), i.getPlantarif(), i.getTipollamada(), null, i.getCodVigencia()));
                                         i.setRedondeo(new WrapperDTO<RedondeoRADTO, Boolean>(new RedondeoRADTO(), false));
 
                                         if (lred != null && !lred.isEmpty()) {
@@ -149,8 +145,8 @@ public class EditarPlanTarifBean extends BasicBean {
                                         i.getRedondeo().getDto().setImpGenerico(i.getRedondeo().getDto().getImpEstablecimiento());
                                     }
                                 } catch (Exception ex) {
-                                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), new Exception(ex.getMessage()
-                                            + UtilsEnum.instance.toStringObject(i), ex));
+                                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+                                            new Exception(ex.getMessage() + UtilsEnum.instance.toStringObject(i), ex));
                                 }
                             }
                         } else {
@@ -188,12 +184,10 @@ public class EditarPlanTarifBean extends BasicBean {
 
             for (AsigImportesRADTO importe : list) {
                 if (importe.getRedondeo() != null) {
-                    if (importe.getRedondeo().getDto().getImpGenerico() == null
-                            && (importe.getRedondeo().getDto().getImpEstablecimiento() == null || importe.getRedondeo().getDto()
-                                    .getImpEstablecimiento().doubleValue() < 0)) {
+                    if (importe.getRedondeo().getDto().getImpGenerico() == null && (importe.getRedondeo().getDto().getImpEstablecimiento() == null
+                            || importe.getRedondeo().getDto().getImpEstablecimiento().doubleValue() < 0)) {
                         valido = false;
-                        FacesContext.getCurrentInstance().addMessage(
-                                null,
+                        FacesContext.getCurrentInstance().addMessage(null,
                                 new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance.getMessage(
                                         FinalKeyPropertiesEnum.MESSAGE_EDITAR_PLAN_TARIFARIO_VAL_ESTABLE, String.valueOf(importe.getId()))));
                         // Tipo de llamada: {0} con Tarifa: {1} con Franja Horaria {2} y Consumo {3} no es válido
@@ -202,10 +196,9 @@ public class EditarPlanTarifBean extends BasicBean {
                 }
                 if (importe.getImpFraccion() == null || importe.getImpFraccion().doubleValue() < 0) {
                     valido = false;
-                    FacesContext.getCurrentInstance().addMessage(
-                            null,
-                            new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance.getMessage(
-                                    FinalKeyPropertiesEnum.MESSAGE_EDITAR_PLAN_TARIFARIO_VAL_IMPORTE, String.valueOf(importe.getId()))));
+                    FacesContext.getCurrentInstance().addMessage(null,
+                            new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
+                                    .getMessage(FinalKeyPropertiesEnum.MESSAGE_EDITAR_PLAN_TARIFARIO_VAL_IMPORTE, String.valueOf(importe.getId()))));
                 }
             }
 

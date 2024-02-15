@@ -3,10 +3,6 @@ package es.gossan.gosbilling.co.bean;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-import javax.faces.model.SelectItem;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
@@ -22,6 +18,9 @@ import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.co.business.IFormaPagoCOBusiness;
 import es.gossan.gosbilling.co.dto.FormaPagoCODTO;
 import es.gossan.gosbilling.facturas.bi.business.IEmpresaBIBusiness;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.model.SelectItem;
 
 public class FormaPagoCRUDBean extends CRUDBean<FormaPagoCODTO, IFormaPagoCOBusiness> {
 

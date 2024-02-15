@@ -4,13 +4,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.application.FacesMessage.Severity;
-import javax.faces.context.FacesContext;
-import javax.servlet.http.Cookie;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-
 import org.apache.commons.lang3.StringUtils;
 import org.primefaces.PrimeFaces;
 import org.springframework.security.core.Authentication;
@@ -19,6 +12,12 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import es.gossan.core.dto.GosUser;
 import es.gossan.core.user.bean.DomainDTO;
 import es.gossan.core.utils.UtilsMessagesEnum;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.application.FacesMessage.Severity;
+import jakarta.faces.context.FacesContext;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 /**
  * Clase que facilita el acceso al los atributos y prametros de los ambios request y session

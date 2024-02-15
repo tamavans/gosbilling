@@ -1,6 +1,6 @@
 package es.gossan.gosbilling.tarificacion.ra.dto;
 
-import javax.xml.bind.annotation.XmlRootElement;
+import jakarta.xml.bind.annotation.XmlRootElement;
 
 import es.gossan.core.dto.BasicDTO;
 

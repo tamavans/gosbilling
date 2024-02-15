@@ -1,12 +1,11 @@
 package es.gossan.gosbilling.comercial.mk.bean;
 
-import javax.faces.event.ComponentSystemEvent;
-
 import es.gossan.core.bean.BasicBean;
 import es.gossan.core.jsf.utils.StaticRed;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.wizard.IAccionBotonMK;
+import jakarta.faces.event.ComponentSystemEvent;
 
 /**
  * Modifica un descuento comercial
@@ -25,8 +24,8 @@ public class IniModificarDescuentoBean extends BasicBean {
 
     @Override
     public void init() {
-        ofertaComercialWorkFlow.setTitulo(UtilsMessagesEnum.instance
-                .getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_INI_MODIFICAR_DESCUENTO_TITLE));
+        ofertaComercialWorkFlow
+                .setTitulo(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_INI_MODIFICAR_DESCUENTO_TITLE));
 
         ofertaComercialWorkFlow.setPaso(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_INFORMACION));
         ofertaComercialWorkFlow.setVisibleAtras(false);

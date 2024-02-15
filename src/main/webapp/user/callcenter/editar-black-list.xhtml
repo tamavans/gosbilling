@@ -55,19 +55,19 @@
                         maxlength="150" 
                         styleClass="width-input-350" />
                     <h:outputText value="${msg['es.gossan.gosbilling.manager.blackList.dtable.fechaEntrada']}" />
-                    <p:calendar locale="#{localeManager.language}"
+                    <p:datePicker locale="#{localeManager.language}"
                         value="#{editarBlackList.dto.fecEntrada}"
-                        showOn="button"
+                        showIcon="true"
                         pattern="dd/MM/yyyy"
                         styleClass="ancho-fecha-100"
-                        navigator="true"/>
+                        monthNavigator="true" yearNavigator="true"/>
                     <h:outputText value="${msg['es.gossan.gosbilling.manager.blackList.dtable.fechaSalida']}" />
-                    <p:calendar locale="#{localeManager.language}"
+                    <p:datePicker locale="#{localeManager.language}"
                         value="#{editarBlackList.dto.fecSalida}"
-                        showOn="button"
+                        showIcon="true"
                         pattern="dd/MM/yyyy"
                         styleClass="ancho-fecha-100"
-                        navigator="true"/>
+                        monthNavigator="true" yearNavigator="true"/>
                     <h:outputText value="${msg['es.gossan.gosbilling.manager.blackList.dtable.codigoGossan']}" />
                     <p:inputText
                         value="#{editarBlackList.dto.codClienteGossan}"

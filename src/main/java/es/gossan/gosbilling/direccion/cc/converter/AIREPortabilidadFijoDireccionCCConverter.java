@@ -1,12 +1,11 @@
 package es.gossan.gosbilling.direccion.cc.converter;
 
-import javax.faces.component.UIComponent;
-import javax.faces.context.FacesContext;
-import javax.faces.convert.Converter;
-import javax.faces.convert.FacesConverter;
-
 import es.gossan.services.dto.telefonia.fijo.AltaLineaFijaAireDTO;
 import es.gossan.services.dto.telefonia.fijo.ConsultaPortabilidadDTO;
+import jakarta.faces.component.UIComponent;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.convert.Converter;
+import jakarta.faces.convert.FacesConverter;
 
 @FacesConverter("es.gossan.converter.aire.portabilidad.fijo.DireccionConv")
 public class AIREPortabilidadFijoDireccionCCConverter implements Converter {

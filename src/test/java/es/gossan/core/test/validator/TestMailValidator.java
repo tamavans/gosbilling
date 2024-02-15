@@ -3,7 +3,7 @@
  */
 package es.gossan.core.test.validator;
 
-import javax.faces.validator.ValidatorException;
+import jakarta.faces.validator.ValidatorException;
 
 import org.junit.Assert;
 import org.junit.Before;

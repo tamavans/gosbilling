@@ -1,10 +1,6 @@
 package es.gossan.gosbilling.process.bean;
 
-import java.util.Arrays;
 import java.util.List;
-
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
@@ -20,6 +16,8 @@ import es.gossan.gosbilling.cobros.co.dto.CarteraCODTO;
 import es.gossan.gosbilling.facturae.business.GenDebitoB2BrouterBusiness;
 import es.gossan.gosbilling.facturae.business.GetDebitoLogDTO;
 import es.gossan.gosbilling.facturae.business.IGenDebitoBusiness;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
 
 public class EnviarFacturasElectronicasBean extends BasicBean {
 
@@ -35,7 +33,7 @@ public class EnviarFacturasElectronicasBean extends BasicBean {
     private List<FormaPagoCODTO> listFormaPago;
     private List<CarteraCODTO> listCartera;
     private Long codFormaPago;
-    private CarteraCODTO[] listCarteraSelected;
+    private List<CarteraCODTO> listCarteraSelected;
     private boolean activeShippingProcess = false;
     private boolean stopShipping;
     // Control
@@ -88,7 +86,7 @@ public class EnviarFacturasElectronicasBean extends BasicBean {
 
     public void send() {
         try {
-            genDebitoB2BrouterBusiness.send(Arrays.asList(listCarteraSelected));
+            genDebitoB2BrouterBusiness.send(listCarteraSelected);
             activeShippingProcess = true;
             stopShipping = false;
             listCartera = null;
@@ -133,11 +131,11 @@ public class EnviarFacturasElectronicasBean extends BasicBean {
         this.codFormaPago = codFormaPago;
     }
 
-    public CarteraCODTO[] getListCarteraSelected() {
+    public List<CarteraCODTO> getListCarteraSelected() {
         return listCarteraSelected;
     }
 
-    public void setListCarteraSelected(CarteraCODTO[] listCarteraSelected) {
+    public void setListCarteraSelected(List<CarteraCODTO> listCarteraSelected) {
         this.listCarteraSelected = listCarteraSelected;
     }
 

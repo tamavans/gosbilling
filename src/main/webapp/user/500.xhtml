@@ -1,29 +1,30 @@
-<ui:composition template="../user/home.xhtml" 
-    xmlns="http://www.w3.org/1999/xhtml" 
-    xmlns:ui="http://java.sun.com/jsf/facelets"
-    xmlns:f="http://java.sun.com/jsf/core" 
-    xmlns:h="http://java.sun.com/jsf/html" 
-    xmlns:p="http://primefaces.org/ui">
-
-    <!-- BODY -->
-    <ui:define name="menu-principal">
-    </ui:define>
-    
-    <ui:define name="eventoLoad">
-        <f:event listener="#{errorInesperado.onload}" type="preRenderView" />
-    </ui:define>
-    
-    <ui:define name="contenido_principal">
-        <h:panelGroup layout="block" style="width: 100%">
-            <p style="text-align: center">
-                <b> ${msg['es.gossan.core.generic.messages.error.500']} </b>
-            </p>
-            <h:form>
-                <center>
-                    <p:commandButton value="${msg['es.gossan.core.generic.button.ini']}" action="/user/home?faces-redirect=true" ajax="false" />
-                </center>
-            </h:form>
-        </h:panelGroup>
-    </ui:define>
-
+<ui:composition template="../user/home.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui">
+	<!-- BODY -->
+	<ui:define name="menu-principal">
+	</ui:define>
+	<ui:define name="eventoLoad">
+		<f:event listener="#{errorInesperado.onload}"
+		         type="preRenderView"/>
+	</ui:define>
+	<ui:define name="contenido_principal">
+		<h:panelGroup layout="block"
+		              style="width: 100%">
+			<br/>
+			<p:staticMessage severity="error"
+			                 summary="ERROR"
+			                 detail="${msg['es.gossan.core.generic.messages.error.500']}"
+			                 style="width: 100%"/>
+			<br/>
+			<center>
+				<p:button id="comrpobarCorreo"
+				          href="#{request.contextPath}/user/home.xhtml"
+				          value="${msg['es.gossan.core.generic.button.ini']}"/>
+			</center>
+		</h:panelGroup>
+	</ui:define>
 </ui:composition>

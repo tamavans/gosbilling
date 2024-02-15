@@ -3,9 +3,6 @@
  */
 package es.gossan.core.user.bean;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.security.core.userdetails.UserDetails;
 
@@ -15,6 +12,8 @@ import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.security.db.bean.GossanUserDetailsManager;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
 
 /**
  * Gestiona los datos del perfil de cada usuario.
@@ -59,22 +58,16 @@ public class ProfileUserBean extends BasicBean {
 
                 if (StringUtils.equals(userDetails.getPassword(), user.getOldPasswd())) {
                     this.gossanUserDetailsManager.changePassword(user.getOldPasswd(), user.getPasswd());
-                    FacesContext.getCurrentInstance().addMessage(
-                            null,
-                            new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                                    .getMessage(FinalKeyPropertiesEnum.MESSAGE_SUCCESS_UPDATE)));
+                    FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
+                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_SUCCESS_UPDATE)));
                 } else {
-                    FacesContext.getCurrentInstance().addMessage(
-                            null,
-                            new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                                    .getMessage(FinalKeyPropertiesEnum.MESSAGE_PROFILE_VAL_CHANGE_PASS)));
+                    FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_PROFILE_VAL_CHANGE_PASS)));
                 }
             }
         } else {
-            FacesContext.getCurrentInstance().addMessage(
-                    null,
-                    new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                            .getMessage(FinalKeyPropertiesEnum.CREATE_USER_VAL_REPASS)));
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.CREATE_USER_VAL_REPASS)));
         }
     }
 
@@ -86,10 +79,8 @@ public class ProfileUserBean extends BasicBean {
 
         this.gossanUserDetailsManager.updatePersonalNameFormUser(gosUser.getUsername(), user.getPersonalName());
         gosUser.setPersonalName(user.getPersonalName());
-        FacesContext.getCurrentInstance().addMessage(
-                "messages",
-                new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                        .getMessage(FinalKeyPropertiesEnum.MESSAGE_SUCCESS_UPDATE)));
+        FacesContext.getCurrentInstance().addMessage("messages", new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
+                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_SUCCESS_UPDATE)));
     }
 
     /**

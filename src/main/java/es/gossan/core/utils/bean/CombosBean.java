@@ -6,14 +6,13 @@ package es.gossan.core.utils.bean;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.faces.model.SelectItem;
-
 import es.gossan.core.bean.BasicBean;
 import es.gossan.core.mapper.SessionProfileEnum;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.facturas.bi.bean.ModoFacturaEnum;
 import es.gossan.gosbilling.facturas.bi.bean.TipoConcepto;
+import jakarta.faces.model.SelectItem;
 
 /**
  * 
@@ -57,8 +56,8 @@ public class CombosBean extends BasicBean {
 
         tiposAtributos = new ArrayList<SelectItem>();
         for (int i = 1; i < 3; i++) { // Excluir 0 --> Todos
-            tiposAtributos.add(new SelectItem(i, UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.COMBOS_TIPOS_ATRIBUTOS
-                    + String.valueOf(i))));
+            tiposAtributos
+                    .add(new SelectItem(i, UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.COMBOS_TIPOS_ATRIBUTOS + String.valueOf(i))));
         }
 
         tiposFiltros = new ArrayList<SelectItem>();
@@ -79,20 +78,20 @@ public class CombosBean extends BasicBean {
 
         tipoConcepto = new ArrayList<SelectItem>();
         for (TipoConcepto tp : TipoConcepto.values()) {
-            tipoConcepto.add(new SelectItem(tp.getValue(), UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.COMBOS_TIPO_CONCEPTO
-                    + String.valueOf(tp.getValue()))));
+            tipoConcepto.add(new SelectItem(tp.getValue(),
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.COMBOS_TIPO_CONCEPTO + String.valueOf(tp.getValue()))));
         }
 
         modoFactura = new ArrayList<SelectItem>();
         for (ModoFacturaEnum item : ModoFacturaEnum.values()) {
-            modoFactura.add(new SelectItem(item.getValue(), UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.COMBOS_MODO_FACTURA
-                    + String.valueOf(item.getValue()))));
+            modoFactura.add(new SelectItem(item.getValue(),
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.COMBOS_MODO_FACTURA + String.valueOf(item.getValue()))));
         }
 
         periodoFactura = new ArrayList<SelectItem>();
         for (int i = 0; i < 2; i++) {
-            periodoFactura.add(new SelectItem(new Integer(i), UtilsMessagesEnum.instance
-                    .getMessage(FinalKeyPropertiesEnum.COMBOS_TIPO_PERIODO_FACTURA + String.valueOf(i))));
+            periodoFactura.add(new SelectItem(new Integer(i),
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.COMBOS_TIPO_PERIODO_FACTURA + String.valueOf(i))));
         }
 
         tipoServicio = new ArrayList<SelectItem>();

@@ -102,17 +102,17 @@
                     
                     <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.field.fecDesde']}" />
                     <h:panelGrid columns="1" styleClass="no-border">
-                        <p:calendar locale="#{localeManager.language}" value="#{item.fecDesde}" 
-                                    showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100"
-                                    label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.field.fecDesde']}" navigator="true"/>
+                        <p:datePicker locale="#{localeManager.language}" value="#{item.fecDesde}" 
+                                    showIcon="true" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100"
+                                    label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.field.fecDesde']}" monthNavigator="true" yearNavigator="true"/>
                     </h:panelGrid>
                     
                     <!-- 
                     Sera transparente para el usuario
                     <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.field.fecHasta']}" />
-                    <p:calendar locale="#{localeManager.language}" value="#{item.fecHasta}" 
-                                    showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100"
-                                    label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.field.fecHasta']}" navigator="true"/>
+                    <p:datePicker locale="#{localeManager.language}" value="#{item.fecHasta}" 
+                                    showIcon="true" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100"
+                                    label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.field.fecHasta']}" monthNavigator="true" yearNavigator="true"/>
                     -->
                     <!-- 
                     <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.field.ciclo']}" />

@@ -3,8 +3,6 @@ package es.gossan.gosbilling.almacen.cc.bean;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.faces.model.SelectItem;
-
 import org.apache.log4j.Logger;
 
 import es.gossan.core.bean.CRUDBean;
@@ -15,6 +13,7 @@ import es.gossan.gosbilling.almacen.cc.dto.IVArticulosCCDTO;
 import es.gossan.gosbilling.almacen.cc.dto.IVOrdenListaCCDTO;
 import es.gossan.gosbilling.param.sp.business.IEstadosSPBusiness;
 import es.gossan.gosbilling.param.sp.dto.EstadosSPDTO;
+import jakarta.faces.model.SelectItem;
 
 /**
  * @author jmsanchezmartagon
@@ -67,15 +66,15 @@ public class ManagerIVOrdenListaCCBean extends CRUDBean<IVOrdenListaCCDTO, IIVOr
     @Override
     public void success(OPERATIONS ope) {
         switch (ope) {
-        case SAVE:
-        case UPDATE:
-        case DELETE:
-            setDto(new IVOrdenListaCCDTO());
-            find();
-            break;
+            case SAVE:
+            case UPDATE:
+            case DELETE:
+                setDto(new IVOrdenListaCCDTO());
+                find();
+                break;
 
-        default:
-            break;
+            default:
+                break;
         }
     }
 

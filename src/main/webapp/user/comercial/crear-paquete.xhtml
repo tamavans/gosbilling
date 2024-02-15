@@ -23,14 +23,14 @@
 			             tabindex="1"/>
 			<h:outputLabel value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso2.field.fdesde']}"
 			               styleClass="campo-obligatorio"/>
-			<p:calendar locale="#{localeManager.language}"
+			<p:datePicker locale="#{localeManager.language}"
 			            value="#{ofertaComercialWorkFlow.paquete.fecDesde}"
-			            showOn="button"
+			            showIcon="true"
 			            pattern="dd/MM/yyyy"
 			            styleClass="ancho-fecha-100"
 			            label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso2.field.fdesde']}"
 			            tabindex="2"
-			            navigator="true"/>
+			            monthNavigator="true" yearNavigator="true"/>
 			<h:outputLabel value="${msg['es.gossan.gosbilling.servicios.alta.field.producto']}"
 			               styleClass="campo-obligatorio"/>
 			<p:selectOneMenu value="#{ofertaComercialWorkFlow.paquete.producto.id}"

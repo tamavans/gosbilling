@@ -5,9 +5,6 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Map.Entry;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
@@ -16,6 +13,8 @@ import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
 
 public abstract class BasicBean implements Serializable {
 
@@ -79,7 +78,15 @@ public abstract class BasicBean implements Serializable {
      *            Será un valor de {@link FinalKeyPropertiesEnum}
      */
     public void setFacesMessageInfo(String key) {
-        FacesContext.getCurrentInstance().addMessage(null,
+        setFacesMessageInfo(key, null);
+    }
+
+    /**
+     * @param key
+     *            Será un valor de {@link FinalKeyPropertiesEnum}
+     */
+    public void setFacesMessageInfo(String key, String clientId) {
+        FacesContext.getCurrentInstance().addMessage(clientId,
                 new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY, UtilsMessagesEnum.instance.getMessage(key)));
     }
 

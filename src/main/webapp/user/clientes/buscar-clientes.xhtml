@@ -243,25 +243,25 @@
 							             width="100%"
 							             columnClasses="ancho-50,ancho-180, ancho-50, ancho-180">
 								<h:outputText value="${msg['es.gossan.gosbilling.search.clientes.entre']}"/>
-								<p:calendar locale="#{localeManager.language}"
+								<p:datePicker locale="#{localeManager.language}"
 								            id="fechaAlta"
 								            value="#{searchClienteBean.filter.fecAlta}"
 								            label="${msg['es.gossan.gosbilling.search.clientes.fechaAlta']}"
 								            disabled="#{searchClienteBean.ffechas != 1}"
-								            showOn="button"
+								            showIcon="true"
 								            pattern="dd/MM/yyyy"
 								            styleClass="ancho-fecha-100"
-								            navigator="true"/>
+								            monthNavigator="true" yearNavigator="true"/>
 								<h:outputText value="${msg['es.gossan.gosbilling.search.clientes.y']}"/>
-								<p:calendar locale="#{localeManager.language}"
+								<p:datePicker locale="#{localeManager.language}"
 								            id="fechaAlta_hasta"
 								            value="#{searchClienteBean.filter.fecHasta}"
 								            label="${msg['es.gossan.gosbilling.search.clientes.fechaAlta']}"
 								            disabled="#{searchClienteBean.ffechas != 1}"
-								            showOn="button"
+								            showIcon="true"
 								            pattern="dd/MM/yyyy"
 								            styleClass="ancho-fecha-100"
-								            navigator="true"/>
+								            monthNavigator="true" yearNavigator="true"/>
 							</h:panelGrid>
 							<p:outputLabel id="dfechaBajaLabel"
 							               for="fechaBaja"
@@ -270,25 +270,25 @@
 							             columns="4"
 							             columnClasses="ancho-50,ancho-180, ancho-50, ancho-180">
 								<h:outputText value="${msg['es.gossan.gosbilling.search.clientes.entre']}"/>
-								<p:calendar locale="#{localeManager.language}"
+								<p:datePicker locale="#{localeManager.language}"
 								            id="fechaBaja"
 								            value="#{searchClienteBean.filter.fecBaja}"
 								            label="${msg['es.gossan.gosbilling.search.clientes.fechaBaja']}"
 								            disabled="#{searchClienteBean.ffechas != 2}"
-								            showOn="button"
+								            showIcon="true"
 								            pattern="dd/MM/yyyy"
 								            styleClass="ancho-fecha-100"
-								            navigator="true"/>
+								            monthNavigator="true" yearNavigator="true"/>
 								<h:outputText value="${msg['es.gossan.gosbilling.search.clientes.y']}"/>
-								<p:calendar locale="#{localeManager.language}"
+								<p:datePicker locale="#{localeManager.language}"
 								            id="fechaBaja_hasta"
 								            value="#{searchClienteBean.filter.fecHasta}"
 								            label="${msg['es.gossan.gosbilling.search.clientes.fechaBaja']}"
 								            disabled="#{searchClienteBean.ffechas != 2}"
-								            showOn="button"
+								            showIcon="true"
 								            pattern="dd/MM/yyyy"
 								            styleClass="ancho-fecha-100"
-								            navigator="true"/>
+								            monthNavigator="true" yearNavigator="true"/>
 							</h:panelGrid>
 							<p:outputLabel for="vencimiento_plot"
 							               value="${msg[NUM_DIAS_VENC_TAG]}"/>
@@ -397,20 +397,19 @@
 								              label="${msg['es.gossan.core.generic.button.seleccionar']}"
 								              uploadLabel="${msg['es.gossan.gosbilling.proceso.envio.correo.buscador.field.add.ficheros']}"
 								              cancelLabel="${msg['es.gossan.core.generic.button.cancel']}"/>
-								<h:outputText value="${msg['es.gossan.gosbilling.proceso.envio.correo.buscador.field.files.adjuntos']}"
-								              styleClass="resaltar"/>
 								<h:panelGroup id="listAdjuntos"
 								              layout="block">
-									<p:dataList value="#{searchClienteBean.adjuntos}"
-									            var="item"
-									            type="unordered"
-									            paginator="false"
-									            emptyMessage=""
-									            paginatorAlwaysVisible="false"
-									            rows="10"
+									<h:outputText value="${msg['es.gossan.gosbilling.proceso.envio.correo.buscador.field.files.adjuntos']}"
+												  styleClass="resaltar"
+												  rendered="#{not empty searchClienteBean.adjuntos}"/>
+									<p:dataView var="item" 
+									            value="#{searchClienteBean.adjuntos}"
+									            styleClass="ui-dataview-header-hide"
 									            rendered="#{not empty searchClienteBean.adjuntos}">
-										<h:outputText value="#{item.name}"/>
-									</p:dataList>
+										<p:dataViewListItem>
+											<i class="fa fa-file" aria-hidden="true"></i><h:outputText value="#{item.name}" style="margin: 5px 5px;"/>
+										</p:dataViewListItem>
+									</p:dataView>
 								</h:panelGroup>
 							</h:panelGrid>
 							<h:panelGroup layout="block"

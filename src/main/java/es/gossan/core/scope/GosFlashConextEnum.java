@@ -4,11 +4,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import javax.faces.context.FacesContext;
-
 import org.apache.commons.lang3.StringUtils;
 
 import es.gossan.core.jsf.utils.JSFUtils;
+import jakarta.faces.context.FacesContext;
 
 public enum GosFlashConextEnum {
     instance;
@@ -34,8 +33,8 @@ public enum GosFlashConextEnum {
             }
             if (fs == null) {
                 fs = new FlashSession();
-                FacesContext.getCurrentInstance().getExternalContext().getRequestMap()
-                        .put(FlashScope.JSF_REQUEST_PARAM, String.valueOf(fs.getTime()));
+                FacesContext.getCurrentInstance().getExternalContext().getRequestMap().put(FlashScope.JSF_REQUEST_PARAM,
+                        String.valueOf(fs.getTime()));
                 FacesContext.getCurrentInstance().getViewRoot().getViewMap().put(FlashScope.JSF_REQUEST_PARAM, String.valueOf(fs.getTime()));
                 list.add(fs);
             }

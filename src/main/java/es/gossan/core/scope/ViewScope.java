@@ -2,10 +2,10 @@ package es.gossan.core.scope;
 
 import java.util.Map;
 
-import javax.faces.context.FacesContext;
-
 import org.springframework.beans.factory.ObjectFactory;
 import org.springframework.beans.factory.config.Scope;
+
+import jakarta.faces.context.FacesContext;
 
 public class ViewScope implements Scope {
 

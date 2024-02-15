@@ -88,42 +88,42 @@
 								<h:panelGrid columns="4"
 								             columnClasses="ancho-50, ancho-200, ancho-50 centrar-texto, ancho-200">
 									<h:outputText value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.entre']}"/>
-									<p:calendar id="fecEmision"
+									<p:datePicker id="fecEmision"
 									            locale="#{localeManager.language}"
 									            value="#{buscarFacturasBean.filtro.fecEmisionDesde}"
-									            showOn="button"
+									            showIcon="true"
 									            pattern="dd/MM/yyyy"
 									            styleClass="ancho-fecha-100"
-									            navigator="true"/>
+									            monthNavigator="true" yearNavigator="true"/>
 									<h:outputText value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.y']}"
 									              style="text-align: center"/>
-									<p:calendar locale="#{localeManager.language}"
+									<p:datePicker locale="#{localeManager.language}"
 									            value="#{buscarFacturasBean.filtro.fecEmisionHasta}"
-									            showOn="button"
+									            showIcon="true"
 									            pattern="dd/MM/yyyy"
 									            styleClass="ancho-fecha-100"
-									            navigator="true"/>
+									            monthNavigator="true" yearNavigator="true"/>
 								</h:panelGrid>
 								<p:outputLabel for="fecVencimiento"
 								               value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.fec.vencimiento']}"/>
 								<h:panelGrid columns="4"
 								             columnClasses="ancho-50, ancho-200, ancho-50 centrar-texto, ancho-150">
 									<h:outputText value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.entre']}"/>
-									<p:calendar id="fecVencimiento"
+									<p:datePicker id="fecVencimiento"
 									            locale="#{localeManager.language}"
 									            value="#{buscarFacturasBean.filtro.fecVencimientoDesde}"
-									            showOn="button"
+									            showIcon="true"
 									            pattern="dd/MM/yyyy"
 									            styleClass="ancho-fecha-100"
-									            navigator="true"/>
+									            monthNavigator="true" yearNavigator="true"/>
 									<h:outputText value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.y']}"
 									              style="text-align: center"/>
-									<p:calendar locale="#{localeManager.language}"
+									<p:datePicker locale="#{localeManager.language}"
 									            value="#{buscarFacturasBean.filtro.fecVencimientoHasta}"
-									            showOn="button"
+									            showIcon="true"
 									            pattern="dd/MM/yyyy"
 									            styleClass="ancho-fecha-100"
-									            navigator="true"/>
+									            monthNavigator="true" yearNavigator="true"/>
 								</h:panelGrid>
 							</h:panelGrid>
 						</p:tab>
@@ -356,7 +356,7 @@
 						            onclick="PF('dialogEnvioCorreo').show()"
 						            update=":growl"
 						            rendered="#{not buscarFacturasBean.simulado}"/>
-						<p:separator/>
+						<p:divider/>
 						<p:menuitem value="${msg['es.gossan.gosbilling.bi.factura.cliente.acciones.gestion.cobro']}"
 						            icon="ui-icon-suitcase"
 						            action="#{buscarFacturasBean.redireccionCobros}"/>
@@ -370,7 +370,7 @@
 						            onclick="PF('desConfirmDialog').show()"
 						            update=":growl"
 						            rendered="#{not buscarFacturasBean.simulado  and sec:areAnyGranted('DESAPLICAR_FACTURA')}"/>
-						<p:separator/>
+						<p:divider/>
 						<p:menuitem value="${msg['es.gossan.gosbilling.bi.factura.cliente.acciones.gen.factura']}"
 						            icon="ui-icon-grip-dotted-horizontal"
 						            actionListener="#{buscarFacturasBean.generarFacturaAbono}"

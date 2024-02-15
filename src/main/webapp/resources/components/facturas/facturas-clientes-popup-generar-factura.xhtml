@@ -19,7 +19,7 @@
 	        <composite:attribute name="selectCodPeriodo" required="true" />
 	        <composite:attribute name="msg" required="true" />
 	        <composite:attribute name="update" required="true" />
-	        <composite:attribute name="execute" required="true" method-signature="void action(javax.faces.event.ActionEvent)" />
+	        <composite:attribute name="execute" required="true" method-signature="void action(jakarta.faces.event.ActionEvent)" />
 	        <composite:attribute name="simulation" required="true" />
 	        <composite:attribute name="passwdConfirmacion" required="false" />
 	        <composite:attribute name="pasoCobro" required="false" />
@@ -52,14 +52,14 @@
 						<h:outputText
 							rendered="#{cc.attrs.simulation == false}"
 							value="${msg['es.gossan.gosbilling.bi.factura.cliente.seleccionar.fecEmision']}" />
-						<p:calendar
+						<p:datePicker
 							rendered="#{cc.attrs.simulation == false}"
 							locale="#{localeManager.language}" 
                             value="#{cc.attrs.fecEmision}" 
-                            showOn="button"
+                            showIcon="true"
                             pattern="dd/MM/yyyy"
                             styleClass="ancho-fecha-100"
-                            label="${msg['es.gossan.gosbilling.bi.factura.cliente.seleccionar.fecEmision']}" navigator="true"/>
+                            label="${msg['es.gossan.gosbilling.bi.factura.cliente.seleccionar.fecEmision']}" monthNavigator="true" yearNavigator="true"/>
                             
 						<h:outputText
 							rendered="#{cc.attrs.simulation == false}"

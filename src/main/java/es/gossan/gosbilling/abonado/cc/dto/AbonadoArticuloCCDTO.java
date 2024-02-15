@@ -3,8 +3,6 @@ package es.gossan.gosbilling.abonado.cc.dto;
 import java.util.Date;
 import java.util.List;
 
-import javax.faces.model.SelectItem;
-
 import org.apache.commons.lang3.StringUtils;
 
 import es.gossan.core.dto.BasicDTO;
@@ -12,6 +10,7 @@ import es.gossan.core.utils.UtilsEnum;
 import es.gossan.gosbilling.almacen.cc.dto.IVArticulosCCDTO;
 import es.gossan.gosbilling.almacen.cc.dto.IVStocksAtributosCCDTO;
 import es.gossan.gosbilling.facturas.bi.dto.CargosBIDTO;
+import jakarta.faces.model.SelectItem;
 
 public class AbonadoArticuloCCDTO extends BasicDTO {
 

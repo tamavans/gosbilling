@@ -1,25 +1,25 @@
 package es.gossan.gosbilling.integracion;
 
-import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
 
-import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.http.HttpResponse;
-import org.apache.http.HttpStatus;
-import org.apache.http.entity.ContentType;
+import org.apache.hc.core5.http.ClassicHttpResponse;
+import org.apache.hc.core5.http.ContentType;
+import org.apache.hc.core5.http.HttpHeaders;
+import org.apache.hc.core5.http.Method;
 import org.apache.log4j.Logger;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
+import es.gossan.core.utils.GosConnectionException;
+import es.gossan.core.utils.GosRuleConnectionException;
 import es.gossan.core.utils.HTTPUtils;
-import es.gossan.core.utils.HTTPUtils.METHOD;
-import es.gossan.gosbilling.param.cc.business.Constantes;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
@@ -27,9 +27,12 @@ import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 public class GosServicesConn {
 
     public GosServicesConn() {
+        // No hacemos nada
     }
 
     private static Logger logger = Logger.getLogger(GosServicesConn.class);
+
+    private static final String HEADER_TOKEN_ID = "tokenId";
 
     private IParamGSBusiness paramGSBusiness;
 
@@ -53,64 +56,41 @@ public class GosServicesConn {
         }
     }
 
-    public void readResponseEmpty(HttpResponse response) throws BusinessException, RuleException {
+    public void readResponseEmpty(ClassicHttpResponse response) throws BusinessException, RuleException {
         try {
-            if (response != null) {
-                if (response.getStatusLine().getStatusCode() != HttpStatus.SC_OK) {
-                    if (response.getStatusLine().getStatusCode() == HttpStatus.SC_UNPROCESSABLE_ENTITY) {
-                        throw new RuleException(HTTPUtils.client.readResponse(response));
-                    } else {
-                        throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
-                                String.valueOf(response.getStatusLine().getStatusCode()));
-                    }
-                }
-            } else {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Error de comunicacion. Response null");
-            }
-
-        } catch (IOException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Error de comunicacion. Response null");
+            HTTPUtils.client.validateResponse(response);
+        } catch (GosConnectionException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
+        } catch (GosRuleConnectionException e) {
+            throw new RuleException(e.getMessage(), e);
         }
     }
 
-    public <B> B readResponseOtherEntity(HttpResponse response, TypeReference<B> typeReference) throws BusinessException, RuleException {
+    public <B> B readResponseOtherEntity(ClassicHttpResponse response, TypeReference<B> typeReference) throws BusinessException, RuleException {
         try {
-            if (response != null) {
-
-                if (response.getStatusLine().getStatusCode() == HttpStatus.SC_OK) {
-                    byte[] data = IOUtils.toByteArray(response.getEntity().getContent());
-                    if (data != null && data.length > 0) {
-                        return omapper.readValue(data, typeReference);
-                    }
-                } else {
-                    if (response.getStatusLine().getStatusCode() == HttpStatus.SC_UNPROCESSABLE_ENTITY) {
-                        throw new RuleException(HTTPUtils.client.readResponse(response));
-                    }
-                    throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), String.valueOf(response.getStatusLine().getStatusCode()));
-                }
-            } else {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Error de comunicacion. Response null");
-            }
-        } catch (IOException ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+            HTTPUtils.client.validateResponse(response);
+            return HTTPUtils.client.readResponseOtherEntity(response, omapper, typeReference);
+        } catch (GosConnectionException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
+        } catch (GosRuleConnectionException e) {
+            throw new RuleException(e.getMessage(), e);
         }
-        return null;
     }
 
-    public HttpResponse sendRequest(METHOD method, String url, Object dto) throws BusinessException {
+    public ClassicHttpResponse sendRequest(Method method, String url, Object dto) throws BusinessException {
         try {
             return HTTPUtils.client.send(method, headers(), urlService() + url, dto != null ? omapper.writeValueAsString(dto) : null,
                     ContentType.APPLICATION_JSON);
-        } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Error de comunicacion. Response null");
+        } catch (GosConnectionException | JsonProcessingException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
     public Map<String, String> headers() {
         Map<String, String> header = new HashMap<>();
-        header.put("Accept", ContentType.APPLICATION_JSON.toString());
-        header.put("Content-Type", ContentType.APPLICATION_JSON.toString());
-        header.put(Constantes.Header.TOKEN_ID, apiToken);
+        header.put(HttpHeaders.ACCEPT, ContentType.APPLICATION_JSON.toString());
+        header.put(HttpHeaders.CONTENT_TYPE, ContentType.APPLICATION_JSON.toString());
+        header.put(HEADER_TOKEN_ID, apiToken);
         return header;
     }
 

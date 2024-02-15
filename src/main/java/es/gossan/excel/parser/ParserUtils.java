@@ -3,7 +3,7 @@
  */
 package es.gossan.excel.parser;
 
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 
 import es.gossan.core.dto.BasicDTO;
 import es.gossan.excel.dto.CeldaExcelDTO;

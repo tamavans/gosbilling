@@ -3,6 +3,7 @@ package es.gossan.gosbilling.integracion.calix.business;
 import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.hc.core5.http.Method;
 import org.apache.log4j.Logger;
 import org.codehaus.jackson.map.ObjectMapper;
 import org.codehaus.jackson.map.annotate.JsonSerialize.Inclusion;
@@ -12,7 +13,6 @@ import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.dto.ErrorDTO;
 import es.gossan.core.utils.RestUtils;
-import es.gossan.core.utils.RestUtils.AUTH_HEADER;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
@@ -25,6 +25,8 @@ public class RESTCalixBusiness implements IRESTCalixBusiness {
     private IParamGSBusiness paramGSBusiness;
     private String urlService = "";
     private String apiToken = "";
+
+    private static final String HEADER_TOKEN_ID = "tokenId";
 
     public void init() {
         try {
@@ -48,12 +50,12 @@ public class RESTCalixBusiness implements IRESTCalixBusiness {
         ObjectMapper mapper = new ObjectMapper();
         mapper.setSerializationInclusion(Inclusion.NON_NULL);
         try {
-            String response = RestUtils.instance.doRequest(RestUtils.HTTP_METHOD.POST, AUTH_HEADER.tokenId, urlService + "/calix/" + idCalix + "/",
-                    apiToken, mapper.writeValueAsString(gdto));
+            String response = RestUtils.instance.doRequest(Method.POST, HEADER_TOKEN_ID, urlService + "/calix/" + idCalix + "/", apiToken,
+                    mapper.writeValueAsString(gdto));
 
             logger.info(response);
             if (!StringUtils.isBlank(response)) {
-                error = mapper.readValue(response.toString().getBytes(), ErrorDTO.class);
+                error = mapper.readValue(response.getBytes(), ErrorDTO.class);
             }
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
@@ -68,12 +70,12 @@ public class RESTCalixBusiness implements IRESTCalixBusiness {
         ObjectMapper mapper = new ObjectMapper();
         mapper.setSerializationInclusion(Inclusion.NON_NULL);
         try {
-            String response = RestUtils.instance.doRequest(RestUtils.HTTP_METHOD.PUT, AUTH_HEADER.tokenId, urlService + "/calix/" + idCalix + "/",
-                    apiToken, mapper.writeValueAsString(gdto));
+            String response = RestUtils.instance.doRequest(Method.PUT, HEADER_TOKEN_ID, urlService + "/calix/" + idCalix + "/", apiToken,
+                    mapper.writeValueAsString(gdto));
 
             logger.info(response);
             if (!StringUtils.isBlank(response)) {
-                error = mapper.readValue(response.toString().getBytes(), ErrorDTO.class);
+                error = mapper.readValue(response.getBytes(), ErrorDTO.class);
             }
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
@@ -88,12 +90,12 @@ public class RESTCalixBusiness implements IRESTCalixBusiness {
         ObjectMapper mapper = new ObjectMapper();
         mapper.setSerializationInclusion(Inclusion.NON_NULL);
         try {
-            String response = RestUtils.instance.doRequest(RestUtils.HTTP_METHOD.DELETE, AUTH_HEADER.tokenId,
-                    urlService + "/calix/" + idCalix + "/" + idONT, apiToken, "");
+            String response = RestUtils.instance.doRequest(Method.DELETE, HEADER_TOKEN_ID, urlService + "/calix/" + idCalix + "/" + idONT, apiToken,
+                    "");
 
             logger.info(response);
             if (!StringUtils.isBlank(response)) {
-                error = mapper.readValue(response.toString().getBytes(), ErrorDTO.class);
+                error = mapper.readValue(response.getBytes(), ErrorDTO.class);
             }
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
@@ -108,17 +110,17 @@ public class RESTCalixBusiness implements IRESTCalixBusiness {
         try {
             ObjectMapper mapper = new ObjectMapper();
             mapper.setSerializationInclusion(Inclusion.NON_NULL);
-            String response = RestUtils.instance.doRequest(RestUtils.HTTP_METHOD.GET, AUTH_HEADER.tokenId,
-                    urlService + "/calix/" + idCalix + "/ont/cliente/" + cliente, apiToken, null);
+            String response = RestUtils.instance.doRequest(Method.GET, HEADER_TOKEN_ID, urlService + "/calix/" + idCalix + "/ont/cliente/" + cliente,
+                    apiToken, null);
 
             logger.info(response);
             if (!StringUtils.isBlank(response)) {
-                result = mapper.readValue(response.toString().getBytes(), new TypeReference<List<GPONONTDTO>>() {
+                result = mapper.readValue(response.getBytes(), new TypeReference<List<GPONONTDTO>>() {
                 });
             }
 
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
         return result;
     }
@@ -134,16 +136,16 @@ public class RESTCalixBusiness implements IRESTCalixBusiness {
         try {
             ObjectMapper mapper = new ObjectMapper();
             mapper.setSerializationInclusion(Inclusion.NON_NULL);
-            String response = RestUtils.instance.doRequest(RestUtils.HTTP_METHOD.GET, AUTH_HEADER.tokenId,
-                    urlService + "/calix/" + idCalix + "/ont/serial/" + serial, apiToken, null);
+            String response = RestUtils.instance.doRequest(Method.GET, HEADER_TOKEN_ID, urlService + "/calix/" + idCalix + "/ont/serial/" + serial,
+                    apiToken, null);
 
             logger.info(response);
             if (!StringUtils.isBlank(response)) {
-                gdto = mapper.readValue(response.toString().getBytes(), GPONONTDTO.class);
+                gdto = mapper.readValue(response.getBytes(), GPONONTDTO.class);
             }
 
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
         return gdto;
     }
@@ -153,16 +155,15 @@ public class RESTCalixBusiness implements IRESTCalixBusiness {
         try {
             ObjectMapper mapper = new ObjectMapper();
             mapper.setSerializationInclusion(Inclusion.NON_NULL);
-            String response = RestUtils.instance.doRequest(RestUtils.HTTP_METHOD.PUT, AUTH_HEADER.tokenId, urlService + "/calix/reboot/" + serial,
-                    apiToken, null);
+            String response = RestUtils.instance.doRequest(Method.PUT, HEADER_TOKEN_ID, urlService + "/calix/reboot/" + serial, apiToken, null);
 
             logger.info(response);
             if (!StringUtils.isBlank(response)) {
-                error = mapper.readValue(response.toString().getBytes(), ErrorDTO.class);
+                error = mapper.readValue(response.getBytes(), ErrorDTO.class);
             }
 
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
         return error;
     }
@@ -172,16 +173,15 @@ public class RESTCalixBusiness implements IRESTCalixBusiness {
         try {
             ObjectMapper mapper = new ObjectMapper();
             mapper.setSerializationInclusion(Inclusion.NON_NULL);
-            String response = RestUtils.instance.doRequest(RestUtils.HTTP_METHOD.GET, AUTH_HEADER.tokenId, urlService + "/calix/tr069/" + serial,
-                    apiToken, null);
+            String response = RestUtils.instance.doRequest(Method.GET, HEADER_TOKEN_ID, urlService + "/calix/tr069/" + serial, apiToken, null);
 
             logger.info(response);
             if (!StringUtils.isBlank(response)) {
-                error = mapper.readValue(response.toString().getBytes(), ErrorDTO.class);
+                error = mapper.readValue(response.getBytes(), ErrorDTO.class);
             }
 
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
         return error;
     }
@@ -191,17 +191,17 @@ public class RESTCalixBusiness implements IRESTCalixBusiness {
         try {
             ObjectMapper mapper = new ObjectMapper();
             mapper.setSerializationInclusion(Inclusion.NON_NULL);
-            String response = RestUtils.instance.doRequest(RestUtils.HTTP_METHOD.GET, AUTH_HEADER.tokenId,
-                    urlService + "/calix/" + idCalix + "/dialplan", apiToken, null);
+            String response = RestUtils.instance.doRequest(Method.GET, HEADER_TOKEN_ID, urlService + "/calix/" + idCalix + "/dialplan", apiToken,
+                    null);
 
             logger.info(response);
             if (!StringUtils.isBlank(response)) {
-                return mapper.readValue(response.toString().getBytes(), new TypeReference<List<CodDescDTO>>() {
+                return mapper.readValue(response.getBytes(), new TypeReference<List<CodDescDTO>>() {
                 });
             }
 
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
         return null;
     }
@@ -211,17 +211,17 @@ public class RESTCalixBusiness implements IRESTCalixBusiness {
         try {
             ObjectMapper mapper = new ObjectMapper();
             mapper.setSerializationInclusion(Inclusion.NON_NULL);
-            String response = RestUtils.instance.doRequest(RestUtils.HTTP_METHOD.GET, AUTH_HEADER.tokenId,
-                    urlService + "/calix/" + idCalix + "/sipprof", apiToken, null);
+            String response = RestUtils.instance.doRequest(Method.GET, HEADER_TOKEN_ID, urlService + "/calix/" + idCalix + "/sipprof", apiToken,
+                    null);
 
             logger.info(response);
             if (!StringUtils.isBlank(response)) {
-                return mapper.readValue(response.toString().getBytes(), new TypeReference<List<CodDescDTO>>() {
+                return mapper.readValue(response.getBytes(), new TypeReference<List<CodDescDTO>>() {
                 });
             }
 
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
         return null;
     }
@@ -231,17 +231,16 @@ public class RESTCalixBusiness implements IRESTCalixBusiness {
         try {
             ObjectMapper mapper = new ObjectMapper();
             mapper.setSerializationInclusion(Inclusion.NON_NULL);
-            String response = RestUtils.instance.doRequest(RestUtils.HTTP_METHOD.GET, AUTH_HEADER.tokenId,
-                    urlService + "/calix/" + idCalix + "/bwprof", apiToken, null);
+            String response = RestUtils.instance.doRequest(Method.GET, HEADER_TOKEN_ID, urlService + "/calix/" + idCalix + "/bwprof", apiToken, null);
 
             logger.info(response);
             if (!StringUtils.isBlank(response)) {
-                return mapper.readValue(response.toString().getBytes(), new TypeReference<List<CodDescDTO>>() {
+                return mapper.readValue(response.getBytes(), new TypeReference<List<CodDescDTO>>() {
                 });
             }
 
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
         return null;
     }
@@ -251,17 +250,17 @@ public class RESTCalixBusiness implements IRESTCalixBusiness {
         try {
             ObjectMapper mapper = new ObjectMapper();
             mapper.setSerializationInclusion(Inclusion.NON_NULL);
-            String response = RestUtils.instance.doRequest(RestUtils.HTTP_METHOD.GET, AUTH_HEADER.tokenId,
-                    urlService + "/calix/" + idCalix + "/ontprof", apiToken, null);
+            String response = RestUtils.instance.doRequest(Method.GET, HEADER_TOKEN_ID, urlService + "/calix/" + idCalix + "/ontprof", apiToken,
+                    null);
 
             logger.info(response);
             if (!StringUtils.isBlank(response)) {
-                return mapper.readValue(response.toString().getBytes(), new TypeReference<List<CodDescDTO>>() {
+                return mapper.readValue(response.getBytes(), new TypeReference<List<CodDescDTO>>() {
                 });
             }
 
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
         return null;
     }
@@ -271,17 +270,17 @@ public class RESTCalixBusiness implements IRESTCalixBusiness {
         try {
             ObjectMapper mapper = new ObjectMapper();
             mapper.setSerializationInclusion(Inclusion.NON_NULL);
-            String response = RestUtils.instance.doRequest(RestUtils.HTTP_METHOD.GET, AUTH_HEADER.tokenId,
-                    urlService + "/calix/" + idCalix + "/svctagaction", apiToken, null);
+            String response = RestUtils.instance.doRequest(Method.GET, HEADER_TOKEN_ID, urlService + "/calix/" + idCalix + "/svctagaction", apiToken,
+                    null);
 
             logger.info(response);
             if (!StringUtils.isBlank(response)) {
-                return mapper.readValue(response.toString().getBytes(), new TypeReference<List<CodDescDTO>>() {
+                return mapper.readValue(response.getBytes(), new TypeReference<List<CodDescDTO>>() {
                 });
             }
 
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
         return null;
     }
@@ -291,17 +290,17 @@ public class RESTCalixBusiness implements IRESTCalixBusiness {
         try {
             ObjectMapper mapper = new ObjectMapper();
             mapper.setSerializationInclusion(Inclusion.NON_NULL);
-            String response = RestUtils.instance.doRequest(RestUtils.HTTP_METHOD.GET, AUTH_HEADER.tokenId,
-                    urlService + "/calix/" + idCalix + "/ontrgmgmtprof", apiToken, null);
+            String response = RestUtils.instance.doRequest(Method.GET, HEADER_TOKEN_ID, urlService + "/calix/" + idCalix + "/ontrgmgmtprof", apiToken,
+                    null);
 
             logger.info(response);
             if (!StringUtils.isBlank(response)) {
-                return mapper.readValue(response.toString().getBytes(), new TypeReference<List<CodDescDTO>>() {
+                return mapper.readValue(response.getBytes(), new TypeReference<List<CodDescDTO>>() {
                 });
             }
 
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
         return null;
     }
@@ -311,17 +310,17 @@ public class RESTCalixBusiness implements IRESTCalixBusiness {
         try {
             ObjectMapper mapper = new ObjectMapper();
             mapper.setSerializationInclusion(Inclusion.NON_NULL);
-            String response = RestUtils.instance.doRequest(RestUtils.HTTP_METHOD.GET, AUTH_HEADER.tokenId,
-                    urlService + "/calix/" + idCalix + "/dscpmap", apiToken, null);
+            String response = RestUtils.instance.doRequest(Method.GET, HEADER_TOKEN_ID, urlService + "/calix/" + idCalix + "/dscpmap", apiToken,
+                    null);
 
             logger.info(response);
             if (!StringUtils.isBlank(response)) {
-                return mapper.readValue(response.toString().getBytes(), new TypeReference<List<CodDescDTO>>() {
+                return mapper.readValue(response.getBytes(), new TypeReference<List<CodDescDTO>>() {
                 });
             }
 
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
         return null;
     }
@@ -331,17 +330,17 @@ public class RESTCalixBusiness implements IRESTCalixBusiness {
         try {
             ObjectMapper mapper = new ObjectMapper();
             mapper.setSerializationInclusion(Inclusion.NON_NULL);
-            String response = RestUtils.instance.doRequest(RestUtils.HTTP_METHOD.GET, AUTH_HEADER.tokenId,
-                    urlService + "/calix/" + idCalix + "/ethsecprof", apiToken, null);
+            String response = RestUtils.instance.doRequest(Method.GET, HEADER_TOKEN_ID, urlService + "/calix/" + idCalix + "/ethsecprof", apiToken,
+                    null);
 
             logger.info(response);
             if (!StringUtils.isBlank(response)) {
-                return mapper.readValue(response.toString().getBytes(), new TypeReference<List<CodDescDTO>>() {
+                return mapper.readValue(response.getBytes(), new TypeReference<List<CodDescDTO>>() {
                 });
             }
 
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
         return null;
     }
@@ -350,17 +349,17 @@ public class RESTCalixBusiness implements IRESTCalixBusiness {
         try {
             ObjectMapper mapper = new ObjectMapper();
             mapper.setSerializationInclusion(Inclusion.NON_NULL);
-            String response = RestUtils.instance.doRequest(RestUtils.HTTP_METHOD.GET, AUTH_HEADER.tokenId,
-                    urlService + "/calix/" + idCalix + "/sipgwprof", apiToken, null);
+            String response = RestUtils.instance.doRequest(Method.GET, HEADER_TOKEN_ID, urlService + "/calix/" + idCalix + "/sipgwprof", apiToken,
+                    null);
 
             logger.info(response);
             if (!StringUtils.isBlank(response)) {
-                return mapper.readValue(response.toString().getBytes(), new TypeReference<List<CodDescDTO>>() {
+                return mapper.readValue(response.getBytes(), new TypeReference<List<CodDescDTO>>() {
                 });
             }
 
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
         return null;
     }
@@ -369,17 +368,17 @@ public class RESTCalixBusiness implements IRESTCalixBusiness {
         try {
             ObjectMapper mapper = new ObjectMapper();
             mapper.setSerializationInclusion(Inclusion.NON_NULL);
-            String response = RestUtils.instance.doRequest(RestUtils.HTTP_METHOD.GET, AUTH_HEADER.tokenId,
-                    urlService + "/calix/" + idCalix + "/mcastprof", apiToken, null);
+            String response = RestUtils.instance.doRequest(Method.GET, HEADER_TOKEN_ID, urlService + "/calix/" + idCalix + "/mcastprof", apiToken,
+                    null);
 
             logger.info(response);
             if (!StringUtils.isBlank(response)) {
-                return mapper.readValue(response.toString().getBytes(), new TypeReference<List<CodDescDTO>>() {
+                return mapper.readValue(response.getBytes(), new TypeReference<List<CodDescDTO>>() {
                 });
             }
 
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
         return null;
     }

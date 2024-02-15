@@ -4,11 +4,6 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-import javax.faces.event.ActionEvent;
-import javax.faces.model.SelectItem;
-
 import org.apache.commons.codec.binary.Base64;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
@@ -35,6 +30,10 @@ import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 import es.gossan.services.dto.telefonia.movil.CodDescDTO;
 import es.gossan.services.dto.telefonia.movil.ErrorDTO;
 import es.gossan.services.dto.telefonia.movil.TipoClienteAire;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ActionEvent;
+import jakarta.faces.model.SelectItem;
 
 public class AltaClienteAire extends BasicBean {
 

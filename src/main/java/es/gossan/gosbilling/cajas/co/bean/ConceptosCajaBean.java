@@ -1,7 +1,5 @@
 package es.gossan.gosbilling.cajas.co.bean;
 
-import javax.faces.event.ActionEvent;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
@@ -9,6 +7,7 @@ import es.gossan.core.bean.CRUDBean;
 import es.gossan.core.jsf.utils.JSFOutCome;
 import es.gossan.gosbilling.cajas.co.business.IConceptosCajaCOBusiness;
 import es.gossan.gosbilling.cajas.co.dto.ConceptosCajaCODTO;
+import jakarta.faces.event.ActionEvent;
 
 /**
  * @author jmsanchezmartagon

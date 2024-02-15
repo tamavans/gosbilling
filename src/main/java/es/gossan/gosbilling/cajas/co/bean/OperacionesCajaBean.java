@@ -6,11 +6,6 @@ package es.gossan.gosbilling.cajas.co.bean;
 import java.util.Collections;
 import java.util.List;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-import javax.faces.event.ActionEvent;
-import javax.faces.model.SelectItem;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
@@ -40,6 +35,10 @@ import es.gossan.gosbilling.cobros.co.dto.CodigoProcesoPagoEnum;
 import es.gossan.gosbilling.cobros.co.dto.CollectionsCODTO;
 import es.gossan.gosbilling.cobros.co.dto.IntroCarteraCODTO;
 import es.gossan.gosbilling.facturas.bi.bean.TipoDocumentoEnum;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ActionEvent;
+import jakarta.faces.model.SelectItem;
 
 /**
  * @author jmsanchezmartagon

@@ -1,9 +1,5 @@
 package es.gossan.gosbilling.comercial.mk.bean;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-import javax.faces.event.ComponentSystemEvent;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
@@ -18,6 +14,9 @@ import es.gossan.gosbilling.comercial.mk.dto.AgrupacionesMKDTO;
 import es.gossan.gosbilling.comercial.mk.dto.PaqueteAgrupacionesMKDTO;
 import es.gossan.gosbilling.wizard.GrafosEstadosMKEnum;
 import es.gossan.gosbilling.wizard.IAccionBotonMK;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ComponentSystemEvent;
 
 public class MostrarAgrupacionesBean extends BasicBean {
 
@@ -37,8 +36,8 @@ public class MostrarAgrupacionesBean extends BasicBean {
     public void init() {
 
         if (ofertaComercialWorkFlow.getOperacion() != null) {
-            ofertaComercialWorkFlow.setTitulo(UtilsMessagesEnum.instance
-                    .getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_CREAR_OFERTA_P01_TITLE));
+            ofertaComercialWorkFlow
+                    .setTitulo(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_CREAR_OFERTA_P01_TITLE));
             ofertaComercialWorkFlow.setPaso(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_INFORMACION));
             ofertaComercialWorkFlow.addPaginaActual(StaticRed.MOSTRAR_AGRUPACION);
 

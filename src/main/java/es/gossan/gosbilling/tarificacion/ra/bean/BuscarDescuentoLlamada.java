@@ -3,10 +3,6 @@ package es.gossan.gosbilling.tarificacion.ra.bean;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-import javax.faces.event.ComponentSystemEvent;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
@@ -19,6 +15,9 @@ import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.tarificacion.ra.business.IDescuLlamadaMKRABusiness;
 import es.gossan.gosbilling.tarificacion.ra.dto.DescuLlamadaMKRADTO;
 import es.gossan.gosbilling.wizard.IAccionBotonMK;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ComponentSystemEvent;
 
 public class BuscarDescuentoLlamada extends BasicBean {
 
@@ -32,7 +31,7 @@ public class BuscarDescuentoLlamada extends BasicBean {
     private TarificacionWorkFlow tarificacionWorkFlow;
     private IDescuLlamadaMKRABusiness descuLlamadaMKRABusiness;
     private List<DescuLlamadaMKRADTO> list;
-    private DescuLlamadaMKRADTO[] selected;
+    private List<DescuLlamadaMKRADTO> selected;
 
     @Override
     public void init() {
@@ -62,7 +61,7 @@ public class BuscarDescuentoLlamada extends BasicBean {
     }
 
     private int siguiente() {
-        if (selected != null && selected.length > 0) {
+        if (selected != null && !selected.isEmpty()) {
             List<DescuLlamadaMKRADTO> listItem = new ArrayList<DescuLlamadaMKRADTO>();
             for (DescuLlamadaMKRADTO item : selected) {
                 item.setPatronDescuento(tarificacionWorkFlow.getPatDescuento());
@@ -91,7 +90,7 @@ public class BuscarDescuentoLlamada extends BasicBean {
     /**
      * @return the selected
      */
-    public DescuLlamadaMKRADTO[] getSelected() {
+    public List<DescuLlamadaMKRADTO> getSelected() {
         return selected;
     }
 
@@ -99,7 +98,7 @@ public class BuscarDescuentoLlamada extends BasicBean {
      * @param selected
      *            the selected to set
      */
-    public void setSelected(DescuLlamadaMKRADTO[] selected) {
+    public void setSelected(List<DescuLlamadaMKRADTO> selected) {
         this.selected = selected;
     }
 

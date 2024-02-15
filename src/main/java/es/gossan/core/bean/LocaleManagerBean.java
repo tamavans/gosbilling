@@ -8,9 +8,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.TimeZone;
 
-import javax.faces.context.FacesContext;
-import javax.faces.model.SelectItem;
-
 import org.apache.commons.lang3.StringUtils;
 
 import es.gossan.core.jsf.utils.AttributeEnum;
@@ -18,6 +15,8 @@ import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.GosSystemEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.model.SelectItem;
 
 /**
  * Modifica el locale de la aplicación.

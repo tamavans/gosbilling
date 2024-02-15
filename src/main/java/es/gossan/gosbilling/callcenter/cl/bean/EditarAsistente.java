@@ -3,10 +3,6 @@ package es.gossan.gosbilling.callcenter.cl.bean;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-import javax.faces.model.SelectItem;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
@@ -27,6 +23,9 @@ import es.gossan.gosbilling.param.sp.business.IPrioridadesSPBusiness;
 import es.gossan.gosbilling.param.sp.business.ITiposSPBusiness;
 import es.gossan.gosbilling.param.sp.business.ITrabajosSPBusiness;
 import es.gossan.gosbilling.param.sp.dto.AsignacionesSPDTO;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.model.SelectItem;
 
 public class EditarAsistente extends BasicBean {
 
@@ -47,7 +46,7 @@ public class EditarAsistente extends BasicBean {
     private List<SelectItem> trabajos;
     private List<SelectItem> prioridades;
     private List<AsignacionesSPDTO> asignaciones;
-    private AsignacionesSPDTO[] asigSelected;
+    private List<AsignacionesSPDTO> asigSelected;
     private List<SelectItem> tipos;
 
     private AsistenteCLDTO dto = null;
@@ -66,8 +65,8 @@ public class EditarAsistente extends BasicBean {
 
             alta = false;
             try {
-                dto = asistenteCLBusiness.findById(new AsistenteCLDTO(Long.parseLong(JSFUtils.instance.getParameter(AttributeEnum.ID.name()
-                        .toLowerCase()))));
+                dto = asistenteCLBusiness
+                        .findById(new AsistenteCLDTO(Long.parseLong(JSFUtils.instance.getParameter(AttributeEnum.ID.name().toLowerCase()))));
             } catch (Exception ex) {
                 logger.error(ex.getMessage());
                 dto = null;
@@ -81,7 +80,7 @@ public class EditarAsistente extends BasicBean {
                     for (AsistenteAsignacionesCLDTO item : dto.getAsignaciones()) {
                         elist.add(new AsignacionesSPDTO(item.getCodAsignacion()));
                     }
-                    asigSelected = elist.toArray(new AsignacionesSPDTO[] {});
+                    asigSelected = elist;
                 }
             }
 
@@ -106,7 +105,7 @@ public class EditarAsistente extends BasicBean {
 
         try {
 
-            if (this.asigSelected != null && this.asigSelected.length > 0) {
+            if (this.asigSelected != null && !this.asigSelected.isEmpty()) {
                 for (AsignacionesSPDTO item : asigSelected) {
                     asistenteAsignaciones.add(new AsistenteAsignacionesCLDTO(null, item.getId()));
                 }
@@ -278,7 +277,7 @@ public class EditarAsistente extends BasicBean {
     /**
      * @return the asigSelected
      */
-    public final AsignacionesSPDTO[] getAsigSelected() {
+    public final List<AsignacionesSPDTO> getAsigSelected() {
         return asigSelected;
     }
 
@@ -286,7 +285,7 @@ public class EditarAsistente extends BasicBean {
      * @param asigSelected
      *            the asigSelected to set
      */
-    public final void setAsigSelected(AsignacionesSPDTO[] asigSelected) {
+    public final void setAsigSelected(List<AsignacionesSPDTO> asigSelected) {
         this.asigSelected = asigSelected;
     }
 

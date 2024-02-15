@@ -3,10 +3,6 @@ package es.gossan.gosbilling.almacen.cc.bean;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-import javax.faces.model.SelectItem;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
@@ -26,6 +22,9 @@ import es.gossan.gosbilling.direccion.cc.dto.CallCallesCCDTO;
 import es.gossan.gosbilling.direccion.cc.dto.DireccionCCDTO;
 import es.gossan.gosbilling.direccion.ge.business.ILocalidadGEBusiness;
 import es.gossan.gosbilling.direccion.ge.dto.LocalidadGEDTO;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.model.SelectItem;
 
 public class ManagerIVCTOBean extends BasicBean {
 

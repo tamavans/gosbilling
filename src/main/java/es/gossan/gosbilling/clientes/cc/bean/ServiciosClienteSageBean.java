@@ -3,9 +3,6 @@ package es.gossan.gosbilling.clientes.cc.bean;
 import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
@@ -40,6 +37,8 @@ import es.gossan.sage.GSContextImpl;
 import es.gossan.sage.GSException;
 import es.gossan.sage.dto.SClienteDTO;
 import es.gossan.sage.dto.SMandatoDTO;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
 
 public class ServiciosClienteSageBean extends BasicBean {
 

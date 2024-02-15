@@ -6,8 +6,10 @@ import java.util.List;
 import java.util.Map;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.http.HttpResponse;
-import org.apache.http.entity.ContentType;
+import org.apache.hc.core5.http.ClassicHttpResponse;
+import org.apache.hc.core5.http.ContentType;
+import org.apache.hc.core5.http.HttpHeaders;
+import org.apache.hc.core5.http.Method;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -20,26 +22,25 @@ import es.gossan.core.business.exception.BusinessInternalException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.dto.ErrorDTO;
 import es.gossan.core.utils.HTTPUtils;
-import es.gossan.core.utils.HTTPUtils.METHOD;
 import es.gossan.gosbilling.integration.mq.connector.GossanMQConnector;
 import es.gossan.gosbilling.integration.mq.dto.ListenerMQDTO;
 import es.gossan.gosbilling.integration.mq.dto.MessageMQDTO;
 import es.gossan.gosbilling.integration.mq.dto.QueueMQDTO;
 import es.gossan.gosbilling.integration.mq.mapper.MessageMQMapper;
-import es.gossan.gosbilling.param.cc.business.Constantes;
 import es.gossan.gosbilling.query.ge.dto.QueryActionsDataGEDTO;
 
 public class MessageMQBusiness extends AdapterBasicBusiness<MessageMQDTO, MessageMQMapper> implements IMessageMQBusiness {
 
     private static final long serialVersionUID = -864217273572582699L;
 
-    private GossanMQConnector gossanMQConnector;
+    private transient GossanMQConnector gossanMQConnector;
     private ObjectMapper objectMapper;
     private IListenerMQBusiness listenerMQBusiness;
     private IQueueMQBusiness queueMQBusiness;
 
     @Override
     public void init() {
+        // No hacemos nada
     }
 
     @Override
@@ -47,18 +48,18 @@ public class MessageMQBusiness extends AdapterBasicBusiness<MessageMQDTO, Messag
         super.beforeCreate(dto);
 
         if (dto == null)
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "El mensaje es obligatorio");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "El mensaje es obligatorio");
 
         if (StringUtils.isBlank(dto.getMessage())) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "El mensaje del mensaje es obligatorio");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "El mensaje del mensaje es obligatorio");
         }
 
         if (dto.getDateEx() != null && dto.getDateEx().before(new Date())) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "La fecha de ejecución debe ser superior a la fecha actual");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "La fecha de ejecución debe ser superior a la fecha actual");
         }
 
         if (dto.getQueue() == null || dto.getQueue().getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "No se indica la cola del mensaje");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "No se indica la cola del mensaje");
         }
     }
 
@@ -93,15 +94,15 @@ public class MessageMQBusiness extends AdapterBasicBusiness<MessageMQDTO, Messag
 
                 String url = new StringBuilder(gossanMQConnector.urlService()).append(endPoint).toString();
 
-                HttpResponse response = null;
-
-                response = HTTPUtils.client.send(timeout, METHOD.PUT, headers(), url, objectMapper.writeValueAsString(body),
+                ClassicHttpResponse response = HTTPUtils.client.send(timeout, Method.PUT, headers(), url, objectMapper.writeValueAsString(body),
                         ContentType.APPLICATION_JSON);
 
-                return HTTPUtils.client.readJsonResponse(response, objectMapper, new TypeReference<ErrorDTO>() {
+                HTTPUtils.client.validateResponse(response);
+
+                return HTTPUtils.client.readResponseOtherEntity(response, objectMapper, new TypeReference<ErrorDTO>() {
                 });
             } catch (Exception ex) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
             }
         }
 
@@ -118,14 +119,15 @@ public class MessageMQBusiness extends AdapterBasicBusiness<MessageMQDTO, Messag
 
                 String url = new StringBuilder(gossanMQConnector.urlService()).append(endPoint).toString();
 
-                HttpResponse response = null;
+                ClassicHttpResponse response = HTTPUtils.client.send(Method.PUT, headers(), url, objectMapper.writeValueAsString(body),
+                        ContentType.APPLICATION_JSON);
 
-                response = HTTPUtils.client.send(METHOD.PUT, headers(), url, objectMapper.writeValueAsString(body), ContentType.APPLICATION_JSON);
+                HTTPUtils.client.validateResponse(response);
 
-                return HTTPUtils.client.readJsonResponse(response, objectMapper, new TypeReference<ErrorDTO>() {
+                return HTTPUtils.client.readResponseOtherEntity(response, objectMapper, new TypeReference<ErrorDTO>() {
                 });
             } catch (Exception ex) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
             }
         }
 
@@ -138,9 +140,9 @@ public class MessageMQBusiness extends AdapterBasicBusiness<MessageMQDTO, Messag
 
     private Map<String, String> headers() {
         Map<String, String> header = new HashMap<>();
-        header.put("Accept", ContentType.APPLICATION_JSON.toString());
-        header.put("Content-Type", ContentType.APPLICATION_JSON.toString());
-        header.put(Constantes.Header.AUTH, gossanMQConnector.getToken());
+        header.put(HttpHeaders.ACCEPT, ContentType.APPLICATION_JSON.toString());
+        header.put(HttpHeaders.CONTENT_TYPE, ContentType.APPLICATION_JSON.toString());
+        header.put(HttpHeaders.AUTHORIZATION, gossanMQConnector.getToken());
         return header;
     }
 

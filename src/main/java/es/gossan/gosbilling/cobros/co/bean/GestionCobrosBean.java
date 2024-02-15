@@ -5,20 +5,15 @@ package es.gossan.gosbilling.cobros.co.bean;
 
 import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-import javax.faces.event.ActionEvent;
-import javax.faces.model.SelectItem;
-
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.hc.core5.http.Method;
 import org.apache.log4j.Logger;
 import org.codehaus.jackson.map.ObjectMapper;
 import org.primefaces.model.StreamedContent;
@@ -78,6 +73,10 @@ import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 import es.gossan.gosbilling.param.re.reporting.business.IReportingBusiness;
 import es.gossan.gosbilling.param.re.reporting.parser.ReportingException;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ActionEvent;
+import jakarta.faces.model.SelectItem;
 
 /**
  * @author jmsanchezmartagon
@@ -114,7 +113,7 @@ public class GestionCobrosBean extends BasicBean {
     private List<CarteraCODTO> cartera;
     private List<CarteraCODTO> carteraRefinanciacion;
     // elementos seleccionados en el popup de ajuste interno
-    private CarteraCODTO[] selectedRefinanciacion;
+    private List<CarteraCODTO> selectedRefinanciacion;
     // elemento seleccionado
     private CarteraCODTO selectedCartera;
     // referencia a los datos de cobros
@@ -468,21 +467,21 @@ public class GestionCobrosBean extends BasicBean {
                     UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GESTION_COBROS_VALIDAR_VAL_MESES)));
         }
 
-        if (selectedRefinanciacion == null || selectedRefinanciacion.length == 0) {
+        if (selectedRefinanciacion == null || selectedRefinanciacion.isEmpty()) {
             valid = false;
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                     UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GESTION_COBROS_VALIDAR_FACTURAS)));
         }
 
         if (valid) {
-            dtoCO.setDeuda(Arrays.asList(selectedRefinanciacion));
+            dtoCO.setDeuda(selectedRefinanciacion);
             try {
                 dtoCO.setCodCliente(cliente.getId());
                 dtoCO.setTitular(cliente.getTxtNombre() + (StringUtils.isBlank(cliente.getTxtApellido()) ? "" : cliente.getTxtApellido())
                         + (StringUtils.isBlank(cliente.getTxtLastApellido()) ? "" : cliente.getTxtLastApellido()));
                 if (dtoCO.getCodFormaPago() == null) {
-                    dtoCO.setCodFormaPago(selectedRefinanciacion[0].getIndFormapago());
-                    dtoCO.setTxtFormaPago(selectedRefinanciacion[0].getTxtNumformatopago());
+                    dtoCO.setCodFormaPago(selectedRefinanciacion.get(0).getIndFormapago());
+                    dtoCO.setTxtFormaPago(selectedRefinanciacion.get(0).getTxtNumformatopago());
                 }
                 this.collectionCOBusiness.refinanciarDeuda(dtoCO);
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
@@ -1155,9 +1154,9 @@ public class GestionCobrosBean extends BasicBean {
      * refrescarAjusteInterno
      */
     private void refrescarAjusteInterno() {
-        Double impTotal = new Double(0.0);
+        Double impTotal = 0d;
 
-        if (selectedRefinanciacion != null && selectedRefinanciacion.length > 0) {
+        if (selectedRefinanciacion != null && !selectedRefinanciacion.isEmpty()) {
             for (CarteraCODTO item : selectedRefinanciacion) {
                 impTotal += item.getImpDebe();
             }
@@ -1311,7 +1310,7 @@ public class GestionCobrosBean extends BasicBean {
                             + String.valueOf(selectedCartera.getCodCliente());
                 }
                 if (!StringUtils.isBlank(url)) {
-                    String json = RestUtils.instance.doRequest(RestUtils.HTTP_METHOD.POST, url, "", null);
+                    String json = RestUtils.instance.doRequest(Method.POST, url, "", null);
                     payDTO = new ObjectMapper().readValue(json, PayDTO.class);
                 }
             } catch (Exception ex) {
@@ -1492,11 +1491,11 @@ public class GestionCobrosBean extends BasicBean {
         this.formaPagoCOBusiness = formaPagoCOBusiness;
     }
 
-    public CarteraCODTO[] getSelectedRefinanciacion() {
+    public List<CarteraCODTO> getSelectedRefinanciacion() {
         return selectedRefinanciacion;
     }
 
-    public void setSelectedRefinanciacion(CarteraCODTO[] selectedRefinanciacion) {
+    public void setSelectedRefinanciacion(List<CarteraCODTO> selectedRefinanciacion) {
         this.selectedRefinanciacion = selectedRefinanciacion;
         refrescarAjusteInterno();
     }

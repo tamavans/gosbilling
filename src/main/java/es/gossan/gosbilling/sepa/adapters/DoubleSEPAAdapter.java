@@ -3,7 +3,7 @@ package es.gossan.gosbilling.sepa.adapters;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 
-import javax.xml.bind.annotation.adapters.XmlAdapter;
+import jakarta.xml.bind.annotation.adapters.XmlAdapter;
 
 import es.gossan.core.exception.NotYetImplemented;
 

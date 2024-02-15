@@ -3,7 +3,7 @@ package es.gossan.gosbilling.param.cc.bean;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.faces.event.ActionEvent;
+import jakarta.faces.event.ActionEvent;
 
 import org.apache.log4j.Logger;
 

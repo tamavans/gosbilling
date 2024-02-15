@@ -3,9 +3,6 @@ package es.gossan.gosbilling.abonado.cc.bean.atenea;
 import java.io.Serializable;
 import java.util.List;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
@@ -21,6 +18,8 @@ import es.gossan.gosbilling.facturas.bi.business.IConceptosBIBusiness;
 import es.gossan.gosbilling.facturas.bi.dto.ConceptosBIDTO;
 import es.gossan.gosbilling.ge.dto.ProductoGEDTO;
 import es.gossan.gosbilling.param.cc.business.Constantes;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
 
 public class AdditionalBonusBean implements Serializable {
 

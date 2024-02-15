@@ -114,9 +114,9 @@
                             <p:panelGrid columns="2" styleClass="separartor-10 separartor-bajo-10 tabla-100" columnClasses="ancho-300,">
                                 <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.nueva.field.fec.vigencia']}" styleClass="campo-obligatorio"/>
                                 <h:panelGrid columns="1" styleClass="no-border">
-                                    <p:calendar locale="#{localeManager.language}" value="#{item.fecDesde}" showOn="button"
+                                    <p:datePicker locale="#{localeManager.language}" value="#{item.fecDesde}" showIcon="true"
                                         pattern="dd/MM/yyyy"
-                                        label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.nueva.field.fec.vigencia']}" navigator="true"/>
+                                        label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.nueva.field.fec.vigencia']}" monthNavigator="true" yearNavigator="true"/>
                                 </h:panelGrid>
         
                                 <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.oferta.crear.nueva.field.numciclos']}" />

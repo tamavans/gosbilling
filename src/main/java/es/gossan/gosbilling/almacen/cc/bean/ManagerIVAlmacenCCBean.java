@@ -3,8 +3,6 @@ package es.gossan.gosbilling.almacen.cc.bean;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.faces.event.ActionEvent;
-
 import org.apache.log4j.Logger;
 
 import es.gossan.core.bean.CRUDBean;
@@ -13,6 +11,7 @@ import es.gossan.core.jsf.utils.FormReset;
 import es.gossan.core.jsf.utils.StaticRed;
 import es.gossan.gosbilling.almacen.cc.business.IIVAlmacenCCBusiness;
 import es.gossan.gosbilling.almacen.cc.dto.IVAlmacenCCDTO;
+import jakarta.faces.event.ActionEvent;
 
 /**
  * @author jmsanchezmartagon
@@ -65,10 +64,7 @@ public class ManagerIVAlmacenCCBean extends CRUDBean<IVAlmacenCCDTO, IIVAlmacenC
 
     public String prepareCeateOrden() {
         if (getSelected() != null) {
-            return StaticRed.CREAR_ORDEN
-                    + StaticRed.JSF_STATIC_REDIRECT
-                    + AttributeEnum.ALM_ELEMENT.name().toLowerCase()
-                    + "="
+            return StaticRed.CREAR_ORDEN + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.ALM_ELEMENT.name().toLowerCase() + "="
                     + String.valueOf(getSelected().getId() + StaticRed.AND + AttributeEnum.TIPO_ORDEN_ALMACEN.name().toLowerCase() + "="
                             + String.valueOf(TipoOrdenesEnum.ALMACEN_ALMACEN.getValue()));
         }

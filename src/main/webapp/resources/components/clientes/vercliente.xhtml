@@ -105,7 +105,7 @@
 			<composite:attribute name="integration"
 			                     required="false"/>
 			<composite:attribute name="actionListener"
-			                     method-signature="void action(javax.faces.event.ActionEvent)"
+			                     method-signature="void action(jakarta.faces.event.ActionEvent)"
 			                     required="false"/>
 			<composite:attribute name="action"
 			                     method-signature="java.lang.String action()"
@@ -117,7 +117,7 @@
 			                     required="false"
 			                     default=""/>
 			<composite:attribute name="costeTotalPaqueteContratadoConsultaChange"
-			                     method-signature="void action(javax.faces.event.AjaxBehaviorEvent)"
+			                     method-signature="void action(jakarta.faces.event.AjaxBehaviorEvent)"
 			                     required="false"/>
 			<composite:attribute name="costeTotalPaqueteContratadoConsulta"
 			                     required="false"
@@ -605,7 +605,7 @@
 							<!-- 
 								SECCIÓN ABONADO
 							 -->
-							<p:separator rendered="#{sec:areAnyGranted('CONSULTA_ABONADO, ALTA_ABONADO, EMAGINA_TV, EMAGINA_TV_NADAL_21') }"/>
+							<p:divider rendered="#{sec:areAnyGranted('CONSULTA_ABONADO, ALTA_ABONADO, EMAGINA_TV, EMAGINA_TV_NADAL_21') }"/>
 							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.abonado']}"
 							            action="#{cc.attrs.action}"
 							            actionListener="#{cc.attrs.actionListener}"
@@ -640,7 +640,7 @@
 							<!--
 								SECCIÓN DE FACTURACIÓN 
 							 -->
-							<p:separator rendered="#{sec:areAnyGranted('CONSULTA_FACTURA, CONSULTA_GESTION_COBROS, CONSULTA_CARGOS_EXTRA, DESCUENTOS_TOTALES, BORRAR_REFERENCIAS_SEPA, CONFIGURACION_FACTURAS')}"/>
+							<p:divider rendered="#{sec:areAnyGranted('CONSULTA_FACTURA, CONSULTA_GESTION_COBROS, CONSULTA_CARGOS_EXTRA, DESCUENTOS_TOTALES, BORRAR_REFERENCIAS_SEPA, CONFIGURACION_FACTURAS')}"/>
 							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.facturas.clientes']}"
 							            action="#{cc.attrs.action}"
 							            actionListener="#{cc.attrs.actionListener}"
@@ -687,7 +687,7 @@
 							<!--
 								SECCIÓN OTROS 
 							 -->
-							<p:separator rendered="#{sec:areAnyGranted('GESTION_ALARMAS, CONSULTA_CLIENTE, CONSULTA_INCIDENCIAS, ALTA_INCIDENCIAS, CONSULTA_GESTOR_DOCUMENTAL, ENVIO_SMS, CONFIRMAR_VENTA') }"/>
+							<p:divider rendered="#{sec:areAnyGranted('GESTION_ALARMAS, CONSULTA_CLIENTE, CONSULTA_INCIDENCIAS, ALTA_INCIDENCIAS, CONSULTA_GESTOR_DOCUMENTAL, ENVIO_SMS, CONFIRMAR_VENTA') }"/>
 							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.alarma']}"
 							            action="#{cc.attrs.action}"
 							            actionListener="#{cc.attrs.actionListener}"
@@ -735,7 +735,7 @@
 							<!--
 								SECCIÓN INTEGRACIONES 
 							 -->
-							<p:separator rendered="#{   (    sec:areAllGranted('ALEA_FELIX') 
+							<p:divider rendered="#{   (    sec:areAllGranted('ALEA_FELIX') 
 							                             and ( not cc.attrs.bean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') )
 							                             and cc.attrs.bean.activeFelix)
 							                         or (    (   (    sec:areAllGranted('AIRENETWORK')
@@ -789,7 +789,7 @@
 									<f:attribute name="doAction"
 									             value="ACTUALIZAR_AIRE"/>
 								</p:menuitem>
-								<p:separator rendered="#{    cc.attrs.aireActive
+								<p:divider rendered="#{    cc.attrs.aireActive
 								                         and cc.attrs.existAire }" />
 								<!-- ALTA LÍNEA NUEVA -->
 								<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.aire.alta.nueva']}"
@@ -800,7 +800,7 @@
 									<f:attribute name="doAction"
 									             value="ALTA_LINEA_NUEVA_AIRE"/>
 								</p:menuitem>
-								<p:separator rendered="#{    sec:areAllGranted('AIRENETWORK')
+								<p:divider rendered="#{    sec:areAllGranted('AIRENETWORK')
 							                             and sec:areAllGranted('AIRE_FIJO') }" />
 								<!-- ACTUALIZAR CLIENTE FIJO -->
 								<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.aire_alta_fijo']}"
@@ -845,7 +845,7 @@
 											rendered="#{    cc.attrs.mmActive
 								                        and cc.attrs.mmExist }">
 								</p:menuitem>
-								<p:separator rendered="#{    cc.attrs.mmActive
+								<p:divider rendered="#{    cc.attrs.mmActive
 								                         and cc.attrs.mmExist }" />
 								<!-- ALTA LÍNEA NUEVA -->
 								<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.mm.alta_linea_nueva']}"

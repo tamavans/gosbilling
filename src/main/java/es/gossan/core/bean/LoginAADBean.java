@@ -5,10 +5,12 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
+import org.apache.log4j.Logger;
 import org.springframework.security.core.AuthenticationException;
 
 import es.gossan.core.business.LoginBusiness;
 import es.gossan.core.business.RedirectBusiness;
+import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.jsf.utils.StaticRed;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
@@ -18,6 +20,8 @@ import es.gossan.gosbilling.param.cc.business.Constantes;
 public class LoginAADBean extends BasicBean {
 
     private static final long serialVersionUID = 6836231477992474794L;
+
+    private static final Logger logger = Logger.getLogger(LoginAADBean.class);
 
     @Override
     public void init() {
@@ -43,7 +47,8 @@ public class LoginAADBean extends BasicBean {
                     Constantes.AzureActiveDirectory.PASS_FAKE);
 
             return RedirectBusiness.getUrl();
-        } catch (AuthenticationException ex) {
+        } catch (AuthenticationException | BusinessException ex) {
+            logger.error(ex);
             return redirectError(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.LOGIN_FAIL_AZURE_ACTIVE_DIRECTORY_USER));
         }
     }

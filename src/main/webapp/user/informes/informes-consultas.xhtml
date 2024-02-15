@@ -152,13 +152,13 @@
 								</h:panelGroup>
 								<h:panelGroup layout="block"
 								              rendered="#{ele.mode == 3}">
-									<p:calendar locale="#{localeManager.language}"
+									<p:datePicker locale="#{localeManager.language}"
 									            value="#{ele.dvalue}"
-									            showOn="button"
+									            showIcon="true"
 									            pattern="dd/MM/yyyy"
 									            label="#{ele.label}"
 									            styleClass="ancho-fecha-100"
-									            navigator="true"/>
+									            monthNavigator="true" yearNavigator="true"/>
 								</h:panelGroup>
 								<h:panelGroup layout="block"
 								              rendered="#{ele.mode == 4}">
@@ -290,26 +290,22 @@
 									              uploadLabel="${msg['es.gossan.gosbilling.proceso.envio.correo.buscador.field.add.ficheros']}"
 									              cancelLabel="${msg['es.gossan.core.generic.button.cancel']}"/>
 								</h:panelGroup>
-								<h:panelGroup class="ui-g-12"
+								<h:panelGroup id="listAdjuntos"
+								              class="ui-g-12"
 								              rendered="#{informesConsultasBean.tipoNotificacion eq 2}">
 									<h:outputText value="${msg['es.gossan.gosbilling.proceso.envio.correo.buscador.field.files.adjuntos']}"
-									              styleClass="resaltar"/>
-								</h:panelGroup>
-								<h:panelGroup class="ui-g-12"
-								              rendered="#{informesConsultasBean.tipoNotificacion eq 2}">
-									<h:panelGroup id="listAdjuntos"
-									              layout="block">
-										<p:dataList value="#{informesConsultasBean.adjuntos}"
-										            var="item"
-										            type="unordered"
-										            paginator="true"
-										            emptyMessage=""
-										            paginatorAlwaysVisible="true"
-										            rows="2"
-										            paginatorPosition="bottom">
-											<h:outputText value="#{item.name}"/>
-										</p:dataList>
-									</h:panelGroup>
+												  styleClass="resaltar"/>
+									<p:dataView var="item" 
+									            value="#{informesConsultasBean.adjuntos}"
+									            styleClass="ui-dataview-header-hide"
+									            paginator="true"
+									            paginatorAlwaysVisible="true"
+									            rows="2"
+									            paginatorPosition="bottom">
+										<p:dataViewListItem>
+											<i class="fa fa-file" aria-hidden="true"></i><h:outputText value="#{item.name}" style="margin: 5px 5px;"/>
+										</p:dataViewListItem>
+									</p:dataView>
 								</h:panelGroup>
 							</h:panelGroup>
 						</h:panelGroup>

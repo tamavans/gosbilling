@@ -33,12 +33,16 @@
                     </center>
                 </h:panelGroup>
                                 
-                <p:dataList rendered="#{avisosTelefoniaBean.lazyAvisosLoaded}" value="#{avisosTelefoniaBean.lazyAvisos}" var="item"  type="unordered" itemType="none">
-                    <f:facet name="header">
-                        #{msg['es.gossan.gosbilling.aviso.telefonia.lista.title']}
-                    </f:facet>
-                    <i class="fa fa-times-circle" style="color:#b94a48;"></i><h:outputText value=" #{item}"  style="maring: 5px 5px"/>
-                </p:dataList>
+				<p:dataView var="item" 
+							value="#{avisosTelefoniaBean.lazyAvisos}"
+							rendered="#{avisosTelefoniaBean.lazyAvisosLoaded}">
+					<f:facet name="header">
+						#{msg['es.gossan.gosbilling.aviso.telefonia.lista.title']}
+					</f:facet>
+					<p:dataViewListItem>
+						<i class="fa fa-times-circle" style="color:#b94a48;"></i><h:outputText value=" #{item}"  style="margin: 5px 5px;"/>
+					</p:dataViewListItem>
+				</p:dataView>
             </h:panelGroup>
             
             <h:form>
@@ -55,9 +59,9 @@
                     <p> #{msg['es.gossan.gosbilling.aviso.telefonia.ayuda']}</p>
                     <p:panelGrid columns="3" layout="grid" columnClasses="ui-grid-col-3,ui-grid-col-4,">
                         <h:outputText value="#{msg['es.gossan.gosbilling.aviso.fecha_correcion']}: " /> 
-                        <p:calendar id="fechaCorreccion"
+                        <p:datePicker id="fechaCorreccion"
                                     locale="#{localeManager.language}" value="#{avisosTelefoniaBean.fechaCorrecion}"
-                                        showOn="button" pattern="dd/MM/yyyy" navigator="true"/>
+                                        showIcon="true" pattern="dd/MM/yyyy" monthNavigator="true" yearNavigator="true"/>
                         <h:panelGroup layout="block">
                             <div style="float: left;">
                                 <p:commandButton  value="#{msg['es.gossan.core.generic.button.confirmar']}" widgetVar="btn_confirmar"

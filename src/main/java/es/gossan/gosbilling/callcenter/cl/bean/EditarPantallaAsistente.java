@@ -2,11 +2,6 @@ package es.gossan.gosbilling.callcenter.cl.bean;
 
 import java.util.ArrayList;
 
-import javax.faces.application.ConfigurableNavigationHandler;
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-import javax.faces.event.ActionEvent;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.primefaces.event.SelectEvent;
@@ -30,6 +25,10 @@ import es.gossan.gosbilling.callcenter.cl.dto.PantallaCLDTO;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
+import jakarta.faces.application.ConfigurableNavigationHandler;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ActionEvent;
 
 public class EditarPantallaAsistente extends BasicBean {
 
@@ -58,8 +57,8 @@ public class EditarPantallaAsistente extends BasicBean {
     @Override
     public void init() {
         try {
-            asistente = asistenteCLBusiness.findById(new AsistenteCLDTO(Long.parseLong(JSFUtils.instance.getParameter(AttributeEnum.COD_ASISTENTE
-                    .name().toLowerCase()))));
+            asistente = asistenteCLBusiness
+                    .findById(new AsistenteCLDTO(Long.parseLong(JSFUtils.instance.getParameter(AttributeEnum.COD_ASISTENTE.name().toLowerCase()))));
             String sid = JSFUtils.instance.getParameter(AttributeEnum.ID.name().toLowerCase());
             if (!StringUtils.isBlank(sid)) {
                 dto = pantallaCLBusiness.findById(new PantallaCLDTO(Long.parseLong(sid)));
@@ -165,9 +164,9 @@ public class EditarPantallaAsistente extends BasicBean {
                 FacesContext context = FacesContext.getCurrentInstance();
                 ConfigurableNavigationHandler handler = (ConfigurableNavigationHandler) context.getApplication().getNavigationHandler();
 
-                handler.performNavigation(StaticRed.CALL_CENTER_EDITAR_PANTLLA + StaticRed.JSF_STATIC_REDIRECT
-                        + AttributeEnum.ID.name().toLowerCase() + "=" + String.valueOf(idnode) + StaticRed.AND
-                        + AttributeEnum.COD_ASISTENTE.name().toLowerCase() + "=" + String.valueOf(asistente.getId()));
+                handler.performNavigation(StaticRed.CALL_CENTER_EDITAR_PANTLLA + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.ID.name().toLowerCase()
+                        + "=" + String.valueOf(idnode) + StaticRed.AND + AttributeEnum.COD_ASISTENTE.name().toLowerCase() + "="
+                        + String.valueOf(asistente.getId()));
             }
         }
     }
@@ -180,8 +179,8 @@ public class EditarPantallaAsistente extends BasicBean {
                 FacesContext context = FacesContext.getCurrentInstance();
                 ConfigurableNavigationHandler handler = (ConfigurableNavigationHandler) context.getApplication().getNavigationHandler();
 
-                handler.performNavigation(StaticRed.CALL_CENTER_EDITAR_PANTLLA + StaticRed.JSF_STATIC_REDIRECT
-                        + AttributeEnum.ID.name().toLowerCase() + "=" + String.valueOf(accion.getSiguientePantalla().getId()) + StaticRed.AND
+                handler.performNavigation(StaticRed.CALL_CENTER_EDITAR_PANTLLA + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.ID.name().toLowerCase()
+                        + "=" + String.valueOf(accion.getSiguientePantalla().getId()) + StaticRed.AND
                         + AttributeEnum.COD_ASISTENTE.name().toLowerCase() + "=" + String.valueOf(asistente.getId()));
             }
         }
@@ -194,8 +193,8 @@ public class EditarPantallaAsistente extends BasicBean {
                 FacesContext context = FacesContext.getCurrentInstance();
                 ConfigurableNavigationHandler handler = (ConfigurableNavigationHandler) context.getApplication().getNavigationHandler();
 
-                handler.performNavigation(StaticRed.CALL_CENTER_EDITAR_PANTLLA + StaticRed.JSF_STATIC_REDIRECT
-                        + AttributeEnum.ID.name().toLowerCase() + "=" + String.valueOf(dto.getSiguientePantallaCLDTO().getId()) + StaticRed.AND
+                handler.performNavigation(StaticRed.CALL_CENTER_EDITAR_PANTLLA + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.ID.name().toLowerCase()
+                        + "=" + String.valueOf(dto.getSiguientePantallaCLDTO().getId()) + StaticRed.AND
                         + AttributeEnum.COD_ASISTENTE.name().toLowerCase() + "=" + String.valueOf(asistente.getId()));
             }
         }
@@ -212,10 +211,8 @@ public class EditarPantallaAsistente extends BasicBean {
                         dto.setUrl(param.getValor() + "/html/customer/" + TOKEN_CLIENTE + "?product_package_group_id=");
                     } else {
                         // Felix no está configurado, póngase en contacto con soporte.
-                        FacesContext.getCurrentInstance().addMessage(
-                                null,
-                                new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                                        .getMessage(FinalKeyPropertiesEnum.BUSINESS_PANTALLA_ASISTENTE_FELIX_NOCONF)));
+                        FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSINESS_PANTALLA_ASISTENTE_FELIX_NOCONF)));
                     }
                     dto.setIndURLAlea(1);
                 } else {

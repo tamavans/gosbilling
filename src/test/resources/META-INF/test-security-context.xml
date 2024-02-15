@@ -19,7 +19,7 @@
         <sec:intercept-url pattern="/css/**" access="permitAll" />
         <sec:intercept-url pattern="/img/**" access="permitAll" />
 
-        <sec:intercept-url pattern="/javax.faces.resource/**" access="permitAll" />
+        <sec:intercept-url pattern="/jakarta.faces.resource/**" access="permitAll" />
 
         <sec:intercept-url pattern="/home.xhtml" access="hasRole('TEST')" />
         <sec:intercept-url pattern="/user/**" access="isAuthenticated()" />

@@ -6,11 +6,6 @@ import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.List;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-import javax.faces.event.ActionEvent;
-import javax.faces.event.ComponentSystemEvent;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
@@ -33,6 +28,10 @@ import es.gossan.gosbilling.comercial.mk.dto.PaquetesMKDTO;
 import es.gossan.gosbilling.comercial.mk.dto.RegCuadranteDescuentoMKDTO;
 import es.gossan.gosbilling.comercial.mk.dto.ServiciosMKDTO;
 import es.gossan.gosbilling.wizard.IAccionBotonMK;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ActionEvent;
+import jakarta.faces.event.ComponentSystemEvent;
 
 public class ModificarDescuentoComercialBean extends BasicBean {
 
@@ -55,8 +54,8 @@ public class ModificarDescuentoComercialBean extends BasicBean {
     // Para añadir
     private List<ServiciosMKDTO> servicios;
     private List<CuadrantesDescuentoMKDTO> cuadrantes;
-    private CuadrantesDescuentoMKDTO[] cuadSelected = null;
-    private ServiciosMKDTO[] serviciosSelected = null;
+    private List<CuadrantesDescuentoMKDTO> cuadSelected = null;
+    private List<ServiciosMKDTO> serviciosSelected = null;
     private CuadrantesDescuentoMKDTO descuento;
     private CuadrantesDescuentoMKDTO filtro;
 
@@ -72,11 +71,11 @@ public class ModificarDescuentoComercialBean extends BasicBean {
 
         if (ofertaComercialWorkFlow.getOferta() != null) {
             if (ofertaComercialWorkFlow.getOperacion() != null) {
-                ofertaComercialWorkFlow.setTitulo(UtilsMessagesEnum.instance
-                        .getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_INI_MODIFICAR_DESCUENTO_TITLE));
+                ofertaComercialWorkFlow.setTitulo(
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_INI_MODIFICAR_DESCUENTO_TITLE));
 
-                ofertaComercialWorkFlow.setPaso(UtilsMessagesEnum.instance
-                        .getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_MODIFICAR_DESCUENTO_TITLE));
+                ofertaComercialWorkFlow
+                        .setPaso(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_MODIFICAR_DESCUENTO_TITLE));
                 ofertaComercialWorkFlow.addPaginaActual(StaticRed.MODIFICAR_DESCUENTO_COMERCIAL);
 
                 ofertaComercialWorkFlow.setVisibleFinalizar(false);
@@ -103,8 +102,8 @@ public class ModificarDescuentoComercialBean extends BasicBean {
                         aviso += item.getName() + ", ";
                     }
                     aviso = aviso.substring(0, aviso.lastIndexOf(", "));
-                    aviso = UtilsMessagesEnum.instance
-                            .getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_MODIFICAR_DESCUENTO_PACK_REL, aviso);
+                    aviso = UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_MODIFICAR_DESCUENTO_PACK_REL,
+                            aviso);
                 }
             } catch (BusinessException e) {
                 logger.error(e.getMessage(), e);
@@ -137,31 +136,29 @@ public class ModificarDescuentoComercialBean extends BasicBean {
             if (item.getCuadrante() != null && item.getCuadrante().getRegCuadrantes() != null && !item.getCuadrante().getRegCuadrantes().isEmpty()) {
                 for (RegCuadranteDescuentoMKDTO ele : item.getCuadrante().getRegCuadrantes()) {
                     if (ele.getImpDescuento() == null || ele.getImpDescuento().longValue() < 0) {
-                        FacesContext.getCurrentInstance().addMessage(
-                                null,
-                                new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance.getMessage(
-                                        FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_MODIFICAR_DESCUENTO_IMPORTE_OBL, item.getCuadrante()
-                                                .getServicio().getName())));
+                        FacesContext.getCurrentInstance().addMessage(null,
+                                new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                                        UtilsMessagesEnum.instance.getMessage(
+                                                FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_MODIFICAR_DESCUENTO_IMPORTE_OBL,
+                                                item.getCuadrante().getServicio().getName())));
                         error = true;
                         break;
                     }
                 }
             }
             if (item.getFecDesde() == null) {
-                FacesContext.getCurrentInstance().addMessage(
-                        null,
-                        new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance.getMessage(
-                                FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_MODIFICAR_DESCUENTO_FEC_OBL, item.getCuadrante().getServicio()
-                                        .getName())));
+                FacesContext.getCurrentInstance().addMessage(null,
+                        new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_MODIFICAR_DESCUENTO_FEC_OBL,
+                                        item.getCuadrante().getServicio().getName())));
                 error = true;
                 break;
             }
             if (StringUtils.isBlank(item.getCuadrante().getName())) {
-                FacesContext.getCurrentInstance().addMessage(
-                        null,
-                        new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance.getMessage(
-                                FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_MODIFICAR_DESCUENTO_NOMBRE_OBL, item.getCuadrante().getServicio()
-                                        .getName())));
+                FacesContext.getCurrentInstance().addMessage(null,
+                        new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_MODIFICAR_DESCUENTO_NOMBRE_OBL,
+                                        item.getCuadrante().getServicio().getName())));
                 error = true;
                 break;
             }
@@ -279,7 +276,7 @@ public class ModificarDescuentoComercialBean extends BasicBean {
     }
 
     public void anadirServicios(ActionEvent evt) {
-        if (serviciosSelected != null && serviciosSelected.length > 0) {
+        if (serviciosSelected != null && !serviciosSelected.isEmpty()) {
             if (this.getOferta().getDescuentos() == null) {
                 this.getOferta().setDescuentos(new ArrayList<AgrupacionesDescuentosMKDTO>());
             }
@@ -313,16 +310,14 @@ public class ModificarDescuentoComercialBean extends BasicBean {
                 serviciosSelected = null;
             }
         } else {
-            FacesContext.getCurrentInstance().addMessage(
-                    null,
-                    new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                            .getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VAL_SELECT)));
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VAL_SELECT)));
         }
 
     }
 
     public void anadirCuadrantes(ActionEvent evt) {
-        if (cuadSelected != null && cuadSelected.length > 0) {
+        if (cuadSelected != null && !cuadSelected.isEmpty()) {
             if (this.getOferta().getDescuentos() == null) {
                 this.getOferta().setDescuentos(new ArrayList<AgrupacionesDescuentosMKDTO>());
             }
@@ -343,10 +338,8 @@ public class ModificarDescuentoComercialBean extends BasicBean {
             mostrarExistente = false;
             cuadSelected = null;
         } else {
-            FacesContext.getCurrentInstance().addMessage(
-                    null,
-                    new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                            .getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VAL_SELECT)));
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VAL_SELECT)));
         }
     }
 
@@ -380,14 +373,11 @@ public class ModificarDescuentoComercialBean extends BasicBean {
 
                     if (!StringUtils.isBlank(sagr)) {
                         if (StringUtils.isBlank(spaq)) {
-                            item.getCuadrante()
-                                    .setDescription(
-                                            UtilsMessagesEnum.instance.getMessage(
-                                                    FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_MODIFICAR_AVISO_DESC, sagr));
+                            item.getCuadrante().setDescription(UtilsMessagesEnum.instance
+                                    .getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_MODIFICAR_AVISO_DESC, sagr));
                         } else {
-                            item.getCuadrante().setDescription(
-                                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_MODIFICAR_AVISO_AGR_DESC,
-                                            sagr, spaq));
+                            item.getCuadrante().setDescription(UtilsMessagesEnum.instance
+                                    .getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_MODIFICAR_AVISO_AGR_DESC, sagr, spaq));
                         }
                     }
                 } catch (BusinessException e) {
@@ -520,7 +510,7 @@ public class ModificarDescuentoComercialBean extends BasicBean {
     /**
      * @return the cuadSelected
      */
-    public CuadrantesDescuentoMKDTO[] getCuadSelected() {
+    public List<CuadrantesDescuentoMKDTO> getCuadSelected() {
         return cuadSelected;
     }
 
@@ -528,7 +518,7 @@ public class ModificarDescuentoComercialBean extends BasicBean {
      * @param cuadSelected
      *            the cuadSelected to set
      */
-    public void setCuadSelected(CuadrantesDescuentoMKDTO[] cuadSelected) {
+    public void setCuadSelected(List<CuadrantesDescuentoMKDTO> cuadSelected) {
         this.cuadSelected = cuadSelected;
     }
 
@@ -580,7 +570,7 @@ public class ModificarDescuentoComercialBean extends BasicBean {
     /**
      * @return the serviciosSelected
      */
-    public ServiciosMKDTO[] getServiciosSelected() {
+    public List<ServiciosMKDTO> getServiciosSelected() {
         return serviciosSelected;
     }
 
@@ -588,7 +578,7 @@ public class ModificarDescuentoComercialBean extends BasicBean {
      * @param serviciosSelected
      *            the serviciosSelected to set
      */
-    public void setServiciosSelected(ServiciosMKDTO[] serviciosSelected) {
+    public void setServiciosSelected(List<ServiciosMKDTO> serviciosSelected) {
         this.serviciosSelected = serviciosSelected;
     }
 

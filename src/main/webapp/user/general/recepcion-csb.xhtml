@@ -29,13 +29,13 @@
 							<p:outputLabel id="fecha_dev_txt"
 							               value="${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.field.fecha']}:"/>
 							<h:panelGroup layout="block">
-								<p:calendar id="fecha_dev"
+								<p:datePicker id="fecha_dev"
 								            locale="#{localeManager.language}"
 								            value="#{recepcionCSBBean.fecha}"
-								            showOn="button"
+								            showIcon="true"
 								            pattern="dd/MM/yyyy"
 								            label="${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.field.fecha.explain']}"
-								            navigator="true"/>
+								            monthNavigator="true" yearNavigator="true"/>
 								<p:tooltip for="fecha_dev"
 								           value="${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.field.fecha.explain']}"
 								           showEffect="fade"
@@ -98,11 +98,11 @@
 							             lazy="true">
 								<p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.field.nombre']}"
 								          sortBy="#{item.fileName}"
-								          priority="1">
+								          responsivePriority="1">
 									<h:outputText value="#{item.fileName}"/>
 								</p:column>
 								<p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.action.eliminar']}"
-								          priority="1"
+								          responsivePriority="1"
 								          width="60"
 								          style="text-align:center;">
 									<p:commandButton icon="ui-icon-trash"

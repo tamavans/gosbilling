@@ -3,11 +3,6 @@ package es.gossan.gosbilling.comercial.mk.bean;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-import javax.faces.event.ActionEvent;
-import javax.faces.event.ComponentSystemEvent;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
@@ -25,6 +20,10 @@ import es.gossan.gosbilling.comercial.mk.dto.AgrupacionesMKDTO;
 import es.gossan.gosbilling.comercial.mk.dto.PaqueteAgrupacionesMKDTO;
 import es.gossan.gosbilling.comercial.mk.dto.PaquetesMKDTO;
 import es.gossan.gosbilling.wizard.IAccionBotonMK;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ActionEvent;
+import jakarta.faces.event.ComponentSystemEvent;
 
 public class ModificarDescuentoPaquetesBean extends BasicBean {
 
@@ -42,7 +41,7 @@ public class ModificarDescuentoPaquetesBean extends BasicBean {
     private List<AgrupacionesMKDTO> list = null;
     private AgrupacionesMKDTO selected;
     private List<AgrupacionesMKDTO> agrupaciones = null;
-    private AgrupacionesMKDTO[] agrSelected = null;
+    private List<AgrupacionesMKDTO> agrSelected = null;
     private PaquetesMKDTO paquete;
 
     private boolean mostrar = false;
@@ -170,7 +169,7 @@ public class ModificarDescuentoPaquetesBean extends BasicBean {
     }
 
     public void anadirBuscadorPaquetes(ActionEvent evt) {
-        if (agrSelected != null && agrSelected.length > 0) {
+        if (agrSelected != null && !agrSelected.isEmpty()) {
             for (AgrupacionesMKDTO item : agrSelected) {
                 list.add(item);
             }
@@ -280,7 +279,7 @@ public class ModificarDescuentoPaquetesBean extends BasicBean {
     /**
      * @return the agrSelected
      */
-    public AgrupacionesMKDTO[] getAgrSelected() {
+    public List<AgrupacionesMKDTO> getAgrSelected() {
         return agrSelected;
     }
 
@@ -288,7 +287,7 @@ public class ModificarDescuentoPaquetesBean extends BasicBean {
      * @param agrSelected
      *            the agrSelected to set
      */
-    public void setAgrSelected(AgrupacionesMKDTO[] agrSelected) {
+    public void setAgrSelected(List<AgrupacionesMKDTO> agrSelected) {
         this.agrSelected = agrSelected;
     }
 

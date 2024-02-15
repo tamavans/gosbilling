@@ -7,6 +7,10 @@
     <ui:define name="centro">
         <div class="contenido_principal">
 
+            <f:metadata>
+                <f:viewAction action="#{envioSMSBean.showInitFacesMessages()}"/>
+            </f:metadata>
+
             <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
 
             <f:subview id="envioSMS" rendered="#{not empty envioSMSBean.smsDTO}">
@@ -37,7 +41,7 @@
                     <!-- BulkSMSM -->
                     <p:dataTable id="creditosDataTable" 
                         var="item" styleClass="tabla-100 separartor-20" 
-                        value="#{envioSMSBean.creditosBulk}">
+                        value="#{envioSMSBean.creditos}">
                         <p:column headerText="${msg['es.gossan.gosbilling.envio.sms.credito']}">
                             <h:outputText value="#{item}" />
                         </p:column>

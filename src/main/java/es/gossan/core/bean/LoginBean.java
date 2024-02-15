@@ -2,11 +2,8 @@ package es.gossan.core.bean;
 
 import java.util.Map.Entry;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.security.core.AuthenticationException;
+import org.apache.log4j.Logger;
 
 import es.gossan.core.business.LoginBusiness;
 import es.gossan.core.business.RedirectBusiness;
@@ -15,10 +12,14 @@ import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.GosSystemEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.param.cc.business.Constantes;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
 
 public class LoginBean extends BasicBean {
 
     private static final long serialVersionUID = -6448231868985593953L;
+
+    private static final Logger logger = Logger.getLogger(LoginBean.class);
 
     private boolean authenticationClassicActive;
     private boolean authenticationAADActive;
@@ -56,10 +57,8 @@ public class LoginBean extends BasicBean {
             JSFUtils.instance.addResponseParam(Constantes.ResponseParam.REDIRECT, true);
 
             return RedirectBusiness.getUrl();
-        } catch (AuthenticationException ex) {
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_WARN, UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.LOGIN_FAIL_TITLE),
-                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.LOGIN_FAIL_MESSAGE)));
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger);
         }
 
         return null;

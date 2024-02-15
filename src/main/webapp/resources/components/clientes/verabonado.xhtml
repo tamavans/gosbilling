@@ -55,10 +55,10 @@
 			                     required="false"
 			                     default="false"/>
 			<composite:attribute name="clearpassActionListener"
-			                     method-signature="void actionlistener(javax.faces.event.ActionEvent)"
+			                     method-signature="void actionlistener(jakarta.faces.event.ActionEvent)"
 			                     required="false"/>
 			<composite:attribute name="actionListener"
-			                     method-signature="void actionlistener(javax.faces.event.ActionEvent)"
+			                     method-signature="void actionlistener(jakarta.faces.event.ActionEvent)"
 			                     required="true"/>
 			<composite:attribute name="action"
 			                     method-signature="java.lang.String action()"
@@ -904,7 +904,7 @@
 						<!--
 							SECCIÓN FACTURACIÓN
 						 -->
-						<p:separator rendered="#{   (    sec:areAllGranted('CONSULTA_SUSPENSION')
+						<p:divider rendered="#{   (    sec:areAllGranted('CONSULTA_SUSPENSION')
 						                             and (     not empty cc.attrs.bean.fecInstalacion
 						                                  and (    not empty cc.attrs.bean.paquete
 						                                       and not empty cc.attrs.bean.paquete.id 
@@ -949,7 +949,7 @@
 						<!--
 							SECCIÓN OTROS 
 						 -->
-						<p:separator rendered="#{   sec:areAllGranted('CONSULTA_LLAMADAS')
+						<p:divider rendered="#{   sec:areAllGranted('CONSULTA_LLAMADAS')
 						                         or (    sec:areAllGranted('CONSULTA_INCIDENCIAS, ALTA_INCIDENCIAS')
 						                             and ( not cc.attrs.bean.cliente.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) )
 						                         or (    sec:areAllGranted('CONSULTA_INCIDENCIAS')
@@ -1004,7 +1004,7 @@
 						<!--
 							SECCIÓN INTEGRACIONES 
 						 -->
-						<p:separator rendered="#{   (    not empty cc.attrs.bean.radius
+						<p:divider rendered="#{   (    not empty cc.attrs.bean.radius
 							                         and cc.attrs.bean.radius)
 							                     or not empty cc.attrs.bean.xemaVincular
 							                     or cc.attrs.felixActive
@@ -1281,7 +1281,7 @@
 								<f:attribute name="doAction"
 								             value="GEST_DOC_AIRE"/>
 							</p:menuitem>
-							<p:separator rendered="#{    sec:areAllGranted('AIRENETWORK')
+							<p:divider rendered="#{    sec:areAllGranted('AIRENETWORK')
 							                         and cc.attrs.bean.activeAire
 							                         and sec:areAllGranted('AIRE_FIJO') }" />
 							<p:menuitem value="${msg['es.gossan.gosbilling.cc.clientes.servicios.op.aire_alta_fijo']}"

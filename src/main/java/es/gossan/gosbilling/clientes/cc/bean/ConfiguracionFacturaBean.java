@@ -3,10 +3,6 @@ package es.gossan.gosbilling.clientes.cc.bean;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-import javax.faces.event.ActionEvent;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
@@ -30,6 +26,9 @@ import es.gossan.gosbilling.co.dto.FormaPagoCODTO;
 import es.gossan.gosbilling.facturas.bi.business.INumSerieBIBusiness;
 import es.gossan.gosbilling.facturas.bi.dto.NumSerieBIDTO;
 import es.gossan.gosbilling.param.cc.business.Constantes;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ActionEvent;
 
 public class ConfiguracionFacturaBean extends BasicBean {
 

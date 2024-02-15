@@ -4,9 +4,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
@@ -19,6 +16,8 @@ import es.gossan.gosbilling.abonado.cc.business.IPenalizacionCCBusiness;
 import es.gossan.gosbilling.abonado.cc.dto.PenalizacionCCDTO;
 import es.gossan.gosbilling.comercial.mk.business.IPaquetesMKBusiness;
 import es.gossan.gosbilling.comercial.mk.dto.PaquetesMKDTO;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
 
 public class PaquetePenalizacionBean extends BasicBean {
 

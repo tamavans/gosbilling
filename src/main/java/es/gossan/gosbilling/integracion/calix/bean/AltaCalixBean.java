@@ -4,11 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-import javax.faces.event.ActionEvent;
-
 import org.apache.commons.lang3.StringUtils;
+import org.apache.hc.core5.http.Method;
 import org.apache.log4j.Logger;
 import org.codehaus.jackson.map.ObjectMapper;
 import org.codehaus.jackson.type.TypeReference;
@@ -23,7 +20,6 @@ import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.jsf.utils.StaticRed;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.RestUtils;
-import es.gossan.core.utils.RestUtils.HTTP_METHOD;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.abonado.cc.business.IAbonadosCCBusiness;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
@@ -42,6 +38,9 @@ import es.gossan.services.dto.calix.cms.DataServiceDTO;
 import es.gossan.services.dto.calix.cms.GPONONTDTO;
 import es.gossan.services.dto.calix.cms.VoIpDTO;
 import es.gossan.services.dto.telefonia.movil.CodDescDTO;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ActionEvent;
 
 public class AltaCalixBean extends BasicBean {
 
@@ -51,37 +50,37 @@ public class AltaCalixBean extends BasicBean {
     private static final long serialVersionUID = 5948972818852228363L;
     private static final Logger logger = Logger.getLogger(AltaCalixBean.class);
 
-    private List<CodDescDTO> ontprofiles;
-    private List<CodDescDTO> tagAction;
-    private List<CodDescDTO> bwprofile;
-    private List<CodDescDTO> sipServices;
-    private List<CodDescDTO> sipProfiles;
-    private List<CodDescDTO> sipGWProfiles;
-    private List<CodDescDTO> dialPlan;
-    private List<CodDescDTO> tr069Profiles;
-    private List<CodDescDTO> mcastprofile;
+    private transient List<CodDescDTO> ontprofiles;
+    private transient List<CodDescDTO> tagAction;
+    private transient List<CodDescDTO> bwprofile;
+    private transient List<CodDescDTO> sipServices;
+    private transient List<CodDescDTO> sipProfiles;
+    private transient List<CodDescDTO> sipGWProfiles;
+    private transient List<CodDescDTO> dialPlan;
+    private transient List<CodDescDTO> tr069Profiles;
+    private transient List<CodDescDTO> mcastprofile;
 
-    private List<CodDescDTO> modo; // Router Bridge
+    private transient List<CodDescDTO> modo; // Router Bridge
 
     private IParamGSBusiness paramGSBusiness;
     private IClienteCCBusiness clienteCCBusiness;
-    private IRESTCalixBusiness restCalixBusiness;
+    private transient IRESTCalixBusiness restCalixBusiness;
     private ICalixPRBusiness calixPRBusiness;
     private IAbonadosCCBusiness abonadosCCBusiness;
 
-    private GPONONTDTO dto;
-    private DataServiceDTO data;
+    private transient GPONONTDTO dto;
+    private transient DataServiceDTO data;
     private ClienteCCDTO cliente;
     private Boolean tr069;
     private String idCalix = null;
-    private List<DataServiceDTO> data2Del = null;
+    private transient List<DataServiceDTO> data2Del = null;
     private String callService = "";
     private String codAbonado;
     private String serialNum;
 
     // modo vista ont
     private Integer selectedOnt;
-    private List<GPONONTDTO> onts;
+    private transient List<GPONONTDTO> onts;
 
     private boolean modoEdicion;
 
@@ -174,16 +173,10 @@ public class AltaCalixBean extends BasicBean {
                     dialPlan = restCalixBusiness.recuperarDialPlan(idCalix);
                 }
             }
-        } catch (BusinessException e) {
+        } catch (Exception e) {
             dto = null;
-            logger.error(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, e.getMessage()));
-        } catch (RuleException e) {
-            dto = null;
-            logger.debug(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+            setInitFacesMessageManagerException(e, logger);
         }
-
     }
 
     private void recuperarONT() throws BusinessException {
@@ -226,26 +219,23 @@ public class AltaCalixBean extends BasicBean {
                     dto.getLineaUno().setUser("AB" + dto.getLineaUno().getPhone());
 
                     if (!StringUtils.isBlank(callService)) {
-                        try {
-                            StringBuilder sbuild = new StringBuilder("[{\"telefono\":\"");
-                            sbuild.append(dto.getLineaUno().getPhone()).append("\",\"webpassword\":\"").append(cliente.getTxtPasswordWeb())
-                                    .append("\",\"cod_abonado\":\"").append(codAbonado).append("\"}]");
-                            String response = RestUtils.instance.doRequest(HTTP_METHOD.POST, this.callService + "/" + String.valueOf(cliente.getId()),
-                                    null, sbuild.toString());
-                            if (!StringUtils.containsIgnoreCase(response, "ok")) {
-                                FacesContext.getCurrentInstance().addMessage(null,
-                                        new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, response));
-                                throw new BusinessException(UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_INTERNO.getCode()), response);
-                            }
-                            response = RestUtils.instance.doRequest(HTTP_METHOD.GET, this.callService + "/" + String.valueOf(cliente.getId()), null,
-                                    null);
-                            Map<String, String> map = new ObjectMapper().readValue(response, new TypeReference<Map<String, String>>() {
-                            });
-                            dto.getLineaUno().setPasswd(map.get("password"));
-                            dto.getLineaUno().setUri("AB" + dto.getLineaUno().getPhone());
-                        } catch (Exception ex) {
-                            throw new BusinessException(UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_INTERNO.getCode()), ex);
+
+                        StringBuilder sbuild = new StringBuilder("[{\"telefono\":\"");
+                        sbuild.append(dto.getLineaUno().getPhone()).append("\",\"webpassword\":\"").append(cliente.getTxtPasswordWeb())
+                                .append("\",\"cod_abonado\":\"").append(codAbonado).append("\"}]");
+                        String response = RestUtils.instance.doRequest(Method.POST, this.callService + "/" + String.valueOf(cliente.getId()), null,
+                                sbuild.toString());
+                        if (!StringUtils.containsIgnoreCase(response, "ok")) {
+                            FacesContext.getCurrentInstance().addMessage(null,
+                                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, response));
+                            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, response);
                         }
+                        response = RestUtils.instance.doRequest(Method.GET, this.callService + "/" + String.valueOf(cliente.getId()), null, null);
+                        Map<String, String> map = new ObjectMapper().readValue(response, new TypeReference<Map<String, String>>() {
+                        });
+                        dto.getLineaUno().setPasswd(map.get("password"));
+                        dto.getLineaUno().setUri("AB" + dto.getLineaUno().getPhone());
+
                     } else {
                         dto.getLineaUno().setPasswd(String.valueOf(cliente.getId()));
                         dto.getLineaUno().setUri("AB" + dto.getLineaUno().getPhone());
@@ -256,26 +246,23 @@ public class AltaCalixBean extends BasicBean {
                     dto.getLineaUno().setUser("AB" + dto.getLineaUno().getPhone());
 
                     if (!StringUtils.isBlank(callService)) {
-                        try {
-                            StringBuilder sbuild = new StringBuilder("[{\"telefono\":\"");
-                            sbuild.append(dto.getLineaDos().getPhone()).append("\",\"webpassword\":\"").append(cliente.getTxtPasswordWeb())
-                                    .append("\",\"cod_abonado\":\"").append(codAbonado).append("\"}]");
-                            String response = RestUtils.instance.doRequest(HTTP_METHOD.POST, this.callService + "/" + String.valueOf(cliente.getId()),
-                                    null, sbuild.toString());
-                            if (!StringUtils.containsIgnoreCase(response, "ok")) {
-                                FacesContext.getCurrentInstance().addMessage(null,
-                                        new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, response));
-                                throw new BusinessException(UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_INTERNO.getCode()), response);
-                            }
-                            response = RestUtils.instance.doRequest(HTTP_METHOD.GET, this.callService + "/" + String.valueOf(cliente.getId()), null,
-                                    null);
-                            Map<String, String> map = new ObjectMapper().readValue(response, new TypeReference<Map<String, String>>() {
-                            });
-                            dto.getLineaDos().setPasswd(map.get("password"));
-                            dto.getLineaDos().setUri("AB" + dto.getLineaDos().getPhone());
-                        } catch (Exception ex) {
-                            throw new BusinessException(UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_INTERNO.getCode()), ex);
+
+                        StringBuilder sbuild = new StringBuilder("[{\"telefono\":\"");
+                        sbuild.append(dto.getLineaDos().getPhone()).append("\",\"webpassword\":\"").append(cliente.getTxtPasswordWeb())
+                                .append("\",\"cod_abonado\":\"").append(codAbonado).append("\"}]");
+                        String response = RestUtils.instance.doRequest(Method.POST, this.callService + "/" + String.valueOf(cliente.getId()), null,
+                                sbuild.toString());
+                        if (!StringUtils.containsIgnoreCase(response, "ok")) {
+                            FacesContext.getCurrentInstance().addMessage(null,
+                                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, response));
+                            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, response);
                         }
+                        response = RestUtils.instance.doRequest(Method.GET, this.callService + "/" + String.valueOf(cliente.getId()), null, null);
+                        Map<String, String> map = new ObjectMapper().readValue(response, new TypeReference<Map<String, String>>() {
+                        });
+                        dto.getLineaDos().setPasswd(map.get("password"));
+                        dto.getLineaDos().setUri("AB" + dto.getLineaDos().getPhone());
+
                     } else {
                         dto.getLineaDos().setPasswd(String.valueOf(cliente.getId()));
                         dto.getLineaDos().setUri("AB" + dto.getLineaDos().getPhone());
@@ -297,10 +284,8 @@ public class AltaCalixBean extends BasicBean {
                             + cliente.getId();
                 }
             }
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
-                    UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_INTERNO.getCode())));
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger);
         }
 
         return outcome;
@@ -315,22 +300,18 @@ public class AltaCalixBean extends BasicBean {
             // El campo numero de serie es obligatorio.
         }
 
-        if (Boolean.TRUE.equals(dto.getLineaUnoActive())) {
-            if (StringUtils.isBlank(dto.getLineaUno().getPhone())) {
-                valido = false;
-                // Linea 1: El numero de telefono es obligatorio
-                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
-                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_BUSINESS_CALIX_VALID_L1_TELEF)));
-            }
+        if (Boolean.TRUE.equals(dto.getLineaUnoActive()) && StringUtils.isBlank(dto.getLineaUno().getPhone())) {
+            valido = false;
+            // Linea 1: El numero de telefono es obligatorio
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_BUSINESS_CALIX_VALID_L1_TELEF)));
         }
 
-        if (Boolean.TRUE.equals(dto.getLineaDosActive())) {
-            if (StringUtils.isBlank(dto.getLineaDos().getPhone())) {
-                // Linea 1: El numero de telefono es obligatorio
-                valido = false;
-                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
-                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_BUSINESS_CALIX_VALID_L2_TELEF)));
-            }
+        if (Boolean.TRUE.equals(dto.getLineaDosActive()) && StringUtils.isBlank(dto.getLineaDos().getPhone())) {
+            // Linea 1: El numero de telefono es obligatorio
+            valido = false;
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_BUSINESS_CALIX_VALID_L2_TELEF)));
         }
 
         return valido;
@@ -354,47 +335,37 @@ public class AltaCalixBean extends BasicBean {
                             new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, err.sumary()));
                 } else {
                     if (dto.getLineaUnoActive() || dto.getLineaDosActive()) {
-                        try {
-                            /*
-                             * curl http:// 192.168.10.21/gossan/13339 -X DELETE --header "Content-Type: application/json;charset=UTF-8" BODY REQUEST:
-                             * [{"telefono":"967666666","portabilidad_inversa":"0"},{"telefono":"967222222","portabilidad_inversa":"0"}]
-                             */
-                            StringBuilder sbuild = new StringBuilder("[");
-                            int contador = 0;
-                            if (dto.getLineaUnoActive()) {
-                                contador++;
-                                sbuild.append("{").append("\"telefono\":\"").append(dto.getLineaUno().getPhone())
-                                        .append("\",\"portabilidad_inversa\":\"").append(portabilidad ? "1" : "0").append("\"}");
-                            }
-                            if (dto.getLineaDosActive()) {
-                                if (contador > 0)
-                                    sbuild.append(",");
-                                sbuild.append("{").append("\"telefono\":\"").append(dto.getLineaDos().getPhone())
-                                        .append("\",\"portabilidad_inversa\":\"").append(portabilidad ? "1" : "0").append("\"}");
-                                contador++;
-                            }
-                            if (contador > 0) {
-                                sbuild.append("]");
 
-                                String response = RestUtils.instance.doRequest(HTTP_METHOD.DELETE,
-                                        this.callService + "/" + String.valueOf(cliente.getId()), null, sbuild.toString());
-                                if (!StringUtils.containsIgnoreCase(response, "ok")) {
-                                    logger.error("Error al dar la baja en el servicio rest",
-                                            new BusinessException("Error al dar la baja en el servicio rest", sbuild.toString()));
-                                }
+                        StringBuilder sbuild = new StringBuilder("[");
+                        int contador = 0;
+                        if (dto.getLineaUnoActive().equals(Boolean.TRUE)) {
+                            contador++;
+                            sbuild.append("{").append("\"telefono\":\"").append(dto.getLineaUno().getPhone()).append("\",\"portabilidad_inversa\":\"")
+                                    .append(portabilidad ? "1" : "0").append("\"}");
+                        }
+                        if (dto.getLineaDosActive().equals(Boolean.TRUE)) {
+                            if (contador > 0)
+                                sbuild.append(",");
+                            sbuild.append("{").append("\"telefono\":\"").append(dto.getLineaDos().getPhone()).append("\",\"portabilidad_inversa\":\"")
+                                    .append(portabilidad ? "1" : "0").append("\"}");
+                            contador++;
+                        }
+                        if (contador > 0) {
+                            sbuild.append("]");
+
+                            String response = RestUtils.instance.doRequest(Method.DELETE, this.callService + "/" + cliente.getId(), null,
+                                    sbuild.toString());
+                            if (!StringUtils.containsIgnoreCase(response, "ok")) {
+                                logger.error("Error al dar la baja en el servicio rest",
+                                        new BusinessException(BusinessErrorCode.ERROR_INTERNO, sbuild.toString()));
                             }
-                        } catch (Exception ex) {
-                            logger.error(ex.getMessage(), ex);
                         }
                     }
                     outcome = StaticRed.SERVICIOS_CLIENTE + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "="
                             + cliente.getId();
                 }
-
-            } catch (BusinessException e) {
-                logger.error(e.getMessage(), e);
-                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
-                        UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_INTERNO.getCode())));
+            } catch (Exception e) {
+                setFacesMessageManagerException(e, logger);
             }
         }
         return outcome;
@@ -408,7 +379,6 @@ public class AltaCalixBean extends BasicBean {
         try {
             restCalixBusiness.infoTR069(serialNum);
         } catch (BusinessException e) {
-            // TODO Auto-generated catch block
             e.printStackTrace();
         }
         return "";
@@ -438,10 +408,8 @@ public class AltaCalixBean extends BasicBean {
                     }
                 }
             }
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
-                    UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_INTERNO.getCode())));
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger);
         }
     }
 
@@ -458,22 +426,20 @@ public class AltaCalixBean extends BasicBean {
                     FacesContext.getCurrentInstance().addMessage(null,
                             new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, errorDTO.sumary()));
             }
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
-                    UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_INTERNO.getCode())));
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger);
         }
     }
 
     public void deleteItem(ActionEvent e) {
-        DataServiceDTO data = (DataServiceDTO) e.getComponent().getAttributes().get("ele");
-        if (data != null) {
-            dto.getDataServiceDTO().getConfiguracionesEspecificas().remove(data);
-            if (data.getEthService() != 1) {
-                data.setStatus(0);
+        DataServiceDTO dataService = (DataServiceDTO) e.getComponent().getAttributes().get("ele");
+        if (dataService != null) {
+            dto.getDataServiceDTO().getConfiguracionesEspecificas().remove(dataService);
+            if (dataService.getEthService() != 1) {
+                dataService.setStatus(0);
                 if (data2Del == null)
                     data2Del = new ArrayList<>();
-                data2Del.add(data);
+                data2Del.add(dataService);
             }
         }
     }
@@ -589,24 +555,12 @@ public class AltaCalixBean extends BasicBean {
         this.modo = modo;
     }
 
-    public IClienteCCBusiness getClienteCCBusiness() {
-        return clienteCCBusiness;
-    }
-
     public void setClienteCCBusiness(IClienteCCBusiness clienteCCBusiness) {
         this.clienteCCBusiness = clienteCCBusiness;
     }
 
-    public IRESTCalixBusiness getRestCalixBusiness() {
-        return restCalixBusiness;
-    }
-
     public void setRestCalixBusiness(IRESTCalixBusiness restCalixBusiness) {
         this.restCalixBusiness = restCalixBusiness;
-    }
-
-    public ICalixPRBusiness getCalixPRBusiness() {
-        return calixPRBusiness;
     }
 
     public void setCalixPRBusiness(ICalixPRBusiness calixPRBusiness) {
@@ -635,10 +589,6 @@ public class AltaCalixBean extends BasicBean {
 
     public void setCodAbonado(String codAbonado) {
         this.codAbonado = codAbonado;
-    }
-
-    public IParamGSBusiness getParamGSBusiness() {
-        return paramGSBusiness;
     }
 
     public void setParamGSBusiness(IParamGSBusiness paramGSBusiness) {
@@ -699,10 +649,6 @@ public class AltaCalixBean extends BasicBean {
 
     public void setOnts(List<GPONONTDTO> onts) {
         this.onts = onts;
-    }
-
-    public IAbonadosCCBusiness getAbonadosCCBusiness() {
-        return abonadosCCBusiness;
     }
 
     public void setAbonadosCCBusiness(IAbonadosCCBusiness abonadosCCBusiness) {

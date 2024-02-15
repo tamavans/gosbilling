@@ -48,14 +48,14 @@
                     </p:selectOneMenu> 
                     
                     <h:outputText value="${msg['es.gossan.gosbilling.crear.descuento.llamada.field.fec.desde']}"  styleClass="campo-obligatorio" />
-                    <p:calendar locale="#{localeManager.language}" value="#{crearDescuentoLlamadasBean.elemento.fecDesde}" 
-                                    showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100"
-                                    label="${msg['es.gossan.gosbilling.crear.descuento.llamada.field.fec.desde']}" navigator="true"/>
+                    <p:datePicker locale="#{localeManager.language}" value="#{crearDescuentoLlamadasBean.elemento.fecDesde}" 
+                                    showIcon="true" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100"
+                                    label="${msg['es.gossan.gosbilling.crear.descuento.llamada.field.fec.desde']}" monthNavigator="true" yearNavigator="true"/>
                     
                     <h:outputText value="${msg['es.gossan.gosbilling.crear.descuento.llamada.field.fec.hasta']}" />
-                    <p:calendar locale="#{localeManager.language}" value="#{crearDescuentoLlamadasBean.elemento.fecHasta}" 
-                                    showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100"
-                                    label="${msg['es.gossan.gosbilling.crear.descuento.llamada.field.fec.hasta']}" navigator="true"/>
+                    <p:datePicker locale="#{localeManager.language}" value="#{crearDescuentoLlamadasBean.elemento.fecHasta}" 
+                                    showIcon="true" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100"
+                                    label="${msg['es.gossan.gosbilling.crear.descuento.llamada.field.fec.hasta']}" monthNavigator="true" yearNavigator="true"/>
                                     
                     <h:outputText value="${msg['es.gossan.gosbilling.crear.descuento.llamada.field.importe']}"  styleClass="campo-obligatorio" />
                     <h:panelGroup layout="block">

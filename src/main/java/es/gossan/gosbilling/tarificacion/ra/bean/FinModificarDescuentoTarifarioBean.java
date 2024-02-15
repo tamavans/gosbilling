@@ -1,6 +1,6 @@
 package es.gossan.gosbilling.tarificacion.ra.bean;
 
-import javax.faces.event.ComponentSystemEvent;
+import jakarta.faces.event.ComponentSystemEvent;
 
 import es.gossan.core.bean.BasicBean;
 import es.gossan.core.jsf.utils.StaticRed;

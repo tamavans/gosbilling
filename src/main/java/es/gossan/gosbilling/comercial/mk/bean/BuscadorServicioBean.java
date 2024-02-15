@@ -3,12 +3,6 @@ package es.gossan.gosbilling.comercial.mk.bean;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-import javax.faces.event.ActionEvent;
-import javax.faces.event.ComponentSystemEvent;
-import javax.faces.model.SelectItem;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
@@ -26,6 +20,11 @@ import es.gossan.gosbilling.comercial.mk.dto.ServiciosMKDTO;
 import es.gossan.gosbilling.ge.business.IProductoGEBusiness;
 import es.gossan.gosbilling.ge.dto.ProductoGEDTO;
 import es.gossan.gosbilling.wizard.IAccionBotonMK;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ActionEvent;
+import jakarta.faces.event.ComponentSystemEvent;
+import jakarta.faces.model.SelectItem;
 
 /**
  * Proceso Crear Cuota
@@ -50,7 +49,7 @@ public class BuscadorServicioBean extends BasicBean {
     private IServiciosMKBusiness serviciosMKBusiness;
 
     private List<ServiciosMKDTO> list = null;
-    private ServiciosMKDTO[] selected = null;
+    private List<ServiciosMKDTO> selected = null;
     private ServiciosMKDTO filtro = null;
 
     private List<SelectItem> productos;
@@ -133,7 +132,7 @@ public class BuscadorServicioBean extends BasicBean {
     private int accionSiguiente() {
         int outcome = -1;
         try {
-            if (selected == null || selected.length == 0) {
+            if (selected == null || selected.isEmpty()) {
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                         UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_CREAR_CUOTA_P04B_VAL)));
             } else {
@@ -302,7 +301,7 @@ public class BuscadorServicioBean extends BasicBean {
     /**
      * @return the selected
      */
-    public ServiciosMKDTO[] getSelected() {
+    public List<ServiciosMKDTO> getSelected() {
         return selected;
     }
 
@@ -310,7 +309,7 @@ public class BuscadorServicioBean extends BasicBean {
      * @param selected
      *            the selected to set
      */
-    public void setSelected(ServiciosMKDTO[] selected) {
+    public void setSelected(List<ServiciosMKDTO> selected) {
         this.selected = selected;
     }
 

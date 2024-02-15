@@ -2,11 +2,6 @@ package es.gossan.gosbilling.comercial.mk.bean;
 
 import java.util.List;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-import javax.faces.event.ActionEvent;
-import javax.faces.event.ComponentSystemEvent;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
@@ -20,6 +15,10 @@ import es.gossan.gosbilling.comercial.mk.business.IAgrupacionesMKBusiness;
 import es.gossan.gosbilling.comercial.mk.dto.AgrupacionesMKDTO;
 import es.gossan.gosbilling.wizard.GrafosEstadosMKEnum;
 import es.gossan.gosbilling.wizard.IAccionBotonMK;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ActionEvent;
+import jakarta.faces.event.ComponentSystemEvent;
 
 public class BuscarAgrupacionesBean extends BasicBean {
 
@@ -45,18 +44,18 @@ public class BuscarAgrupacionesBean extends BasicBean {
 
             if (ofertaComercialWorkFlow.getOperacion().getValue() == GrafosEstadosMKEnum.CREAR_OFERTA.getValue()) {
                 // titulo
-                ofertaComercialWorkFlow.setTitulo(UtilsMessagesEnum.instance
-                        .getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_CREAR_OFERTA_P01_TITLE));
+                ofertaComercialWorkFlow
+                        .setTitulo(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_CREAR_OFERTA_P01_TITLE));
             }
 
             if (ofertaComercialWorkFlow.getOperacion().getValue() == GrafosEstadosMKEnum.MODIFICAR_DESCUENTO_COMERCIAL.getValue()) {
                 // Setear el titulo
-                ofertaComercialWorkFlow.setTitulo(UtilsMessagesEnum.instance
-                        .getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_INI_MODIFICAR_DESCUENTO_TITLE));
+                ofertaComercialWorkFlow.setTitulo(
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_INI_MODIFICAR_DESCUENTO_TITLE));
             }
 
-            ofertaComercialWorkFlow.setPaso(UtilsMessagesEnum.instance
-                    .getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_CREAR_OFERTA_PASO_BUCAR));
+            ofertaComercialWorkFlow
+                    .setPaso(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_CREAR_OFERTA_PASO_BUCAR));
             ofertaComercialWorkFlow.addPaginaActual(StaticRed.BUSCAR_AGRUPACION);
 
             if (ofertaComercialWorkFlow.getOperacion().getValue() == GrafosEstadosMKEnum.CREAR_OFERTA.getValue()) {
@@ -106,10 +105,8 @@ public class BuscarAgrupacionesBean extends BasicBean {
             ofertaComercialWorkFlow.setOferta(selected);
             valor = 0;
         } else {
-            FacesContext.getCurrentInstance().addMessage(
-                    null,
-                    new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                            .getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_CREAR_OFERTA_PASO_ELECCION_EXISTENTE_VAL)));
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_CREAR_OFERTA_PASO_ELECCION_EXISTENTE_VAL)));
         }
         return valor;
     }

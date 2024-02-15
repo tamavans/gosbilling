@@ -12,6 +12,7 @@ public class EstiloImagen extends EstiloCeldaDecorador {
      * @param celda
      * @return HSSFCell
      */
+    @Override
     public HSSFCell aplicarEstilos(HSSFCell celda) {
         celda = this.getComponent().aplicarEstilos(celda);
         return celda;

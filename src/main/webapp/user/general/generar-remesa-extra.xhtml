@@ -34,13 +34,13 @@
 									<h:outputLabel for="codFecha"
 									               value="${msg['es.gossan.gosbilling.proc.sistema.generar.csb.n19.extra.field.fecha.cargo']}"
 									               styleClass="campo-obligatorio"/>
-									<p:calendar id="codFecha"
+									<p:datePicker id="codFecha"
 									            locale="#{localeManager.language}"
 									            value="#{generarRemesaExtraBean.fecha}"
-									            showOn="button"
+									            showIcon="true"
 									            pattern="dd/MM/yyyy"
 									            styleClass="ancho-fecha-100"
-									            navigator="true"/>
+									            monthNavigator="true" yearNavigator="true"/>
 									<h:outputLabel for="codFichero"
 									               value="${msg['es.gossan.gosbilling.proc.sistema.generar.csb.n19.extra.field.fichero']}"
 									               styleClass="campo-obligatorio"/>

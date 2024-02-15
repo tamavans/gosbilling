@@ -32,7 +32,7 @@ public class MapperBeans<T> extends MapperFactoryBean<T> implements Serializable
     /**
      * Establece la sesion correspondiente en funcion del usuario.
      */
-    public void init() {
+    private void init() {
 
         GosUser user = JSFUtils.instance.getUser();
 
@@ -177,6 +177,7 @@ public class MapperBeans<T> extends MapperFactoryBean<T> implements Serializable
      */
     public void setSqlSessionDefault(SqlSessionFactory sqlSessionDefault) {
         this.sqlSessionDefault = sqlSessionDefault;
+        init();
     }
 
     /**

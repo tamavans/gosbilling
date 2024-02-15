@@ -2,11 +2,10 @@ package es.gossan.gosbilling.clientes.cc.dto;
 
 import java.text.SimpleDateFormat;
 
-import javax.faces.context.FacesContext;
-
 import es.gossan.core.dto.BasicDTO;
 import es.gossan.gosbilling.direccion.cc.constantes.TipoDireccionEnum;
 import es.gossan.gosbilling.direccion.cc.converter.DireccionCCConverter;
+import jakarta.faces.context.FacesContext;
 
 public class ClienteBuscadorCCDTO extends BasicDTO {
 
@@ -47,7 +46,7 @@ public class ClienteBuscadorCCDTO extends BasicDTO {
         ClienteBuscadorCCDTO dto = new ClienteBuscadorCCDTO();
         DireccionCCConverter dconv = new DireccionCCConverter(true);
 
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy/MM/dd"); //new SimpleDateFormat("dd/MM/yyyy");
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy/MM/dd"); // new SimpleDateFormat("dd/MM/yyyy");
 
         if (cliente != null) {
             dto.setId(cliente.getId());
@@ -58,8 +57,8 @@ public class ClienteBuscadorCCDTO extends BasicDTO {
             if (cliente.getDirecciones() != null && !cliente.getDirecciones().isEmpty()) {
                 for (DireccionClienteCCDTO item : cliente.getDirecciones()) {
                     if (item.getDireccion() != null
-                            && (item.getDireccion().getTipoDireccion().getId().longValue() == TipoDireccionEnum.FACTURACION.getValor() || item
-                                    .getDireccion().getTipoDireccion().getId().longValue() == TipoDireccionEnum.INSTALACION.getValor())) {
+                            && (item.getDireccion().getTipoDireccion().getId().longValue() == TipoDireccionEnum.FACTURACION.getValor()
+                                    || item.getDireccion().getTipoDireccion().getId().longValue() == TipoDireccionEnum.INSTALACION.getValor())) {
                         dto.direccion = dconv.getAsString(FacesContext.getCurrentInstance(), null, item.getDireccion());
                     }
                 }

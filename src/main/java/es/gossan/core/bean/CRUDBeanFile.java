@@ -1,8 +1,5 @@
 package es.gossan.core.bean;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-
 import org.apache.commons.lang3.StringUtils;
 import org.primefaces.model.file.UploadedFile;
 
@@ -11,6 +8,8 @@ import es.gossan.core.dto.BasicDTO;
 import es.gossan.core.mapper.BaseMapperInterface;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
 
 /**
  * 

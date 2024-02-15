@@ -5,9 +5,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
@@ -33,6 +30,8 @@ import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 import es.gossan.it.atenea.AteneaDataException;
 import es.gossan.it.atenea.AteneaServiceFactory;
 import es.gossan.it.atenea.service.line.SIMServices;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
 
 public class SubscriberChangeSim implements Serializable {
 

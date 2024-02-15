@@ -3,13 +3,12 @@ package es.gossan.gosbilling.personalizacion;
 import java.util.HashMap;
 import java.util.Map;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-
 import org.apache.commons.lang3.StringUtils;
-import org.apache.http.HttpResponse;
-import org.apache.http.HttpStatus;
-import org.apache.http.entity.ContentType;
+import org.apache.hc.core5.http.ClassicHttpResponse;
+import org.apache.hc.core5.http.ContentType;
+import org.apache.hc.core5.http.HttpHeaders;
+import org.apache.hc.core5.http.HttpStatus;
+import org.apache.hc.core5.http.Method;
 import org.apache.log4j.Logger;
 
 import es.gossan.core.bean.BasicBean;
@@ -18,23 +17,22 @@ import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.jsf.utils.AttributeEnum;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.jsf.utils.StaticRed;
+import es.gossan.core.utils.GosConnectionException;
 import es.gossan.core.utils.HTTPUtils;
-import es.gossan.core.utils.HTTPUtils.METHOD;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.clientes.cc.business.IClienteCCBusiness;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
 
 public class EmaginaAltaTVUPBean extends BasicBean {
 
-    /**
-     * serial UID
-     */
     private static final long serialVersionUID = -4546852700195319449L;
 
-    private final Logger logger = Logger.getLogger(EmaginaAltaTVUPBean.class);
+    private static final Logger logger = Logger.getLogger(EmaginaAltaTVUPBean.class);
 
     private IClienteCCBusiness clienteCCBusiness;
     private IParamGSBusiness paramGSBusiness;
@@ -80,13 +78,17 @@ public class EmaginaAltaTVUPBean extends BasicBean {
         String outcome = null;
         try {
             Map<String, String> header = new HashMap<>();
-            header.put(HTTPUtils.CONTENT_TYPE, ContentType.APPLICATION_JSON.toString());
-            header.put(HTTPUtils.AUTH_HEADER.Authorization.name(), ManageToken.instance.getToken(urlBE, usrBE, pwdBE));
-            HttpResponse response = HTTPUtils.client.send(METHOD.POST, header,
-                    urlBE + "app/clients/emagina/tv-up/instalacion/" + String.valueOf(cliente.getId()), StringUtils.EMPTY,
-                    ContentType.APPLICATION_JSON);
+            header.put(HttpHeaders.CONTENT_TYPE, ContentType.APPLICATION_JSON.toString());
+            header.put(HttpHeaders.AUTHORIZATION, ManageToken.instance.getToken(urlBE, usrBE, pwdBE));
 
-            if (response.getStatusLine().getStatusCode() != HttpStatus.SC_OK) {
+            ClassicHttpResponse response = HTTPUtils.client.send(Method.POST, header,
+                    urlBE + "app/clients/emagina/tv-up/instalacion/" + cliente.getId(), null, null);
+
+            if (response == null) {
+                throw new GosConnectionException("Response null");
+            }
+
+            if (response.getCode() != HttpStatus.SC_OK) {
                 FacesContext.getCurrentInstance().addMessage(null,
                         new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, HTTPUtils.client.readResponse(response)));
             } else {
@@ -101,16 +103,8 @@ public class EmaginaAltaTVUPBean extends BasicBean {
         return outcome;
     }
 
-    public IParamGSBusiness getParamGSBusiness() {
-        return paramGSBusiness;
-    }
-
     public void setParamGSBusiness(IParamGSBusiness paramGSBusiness) {
         this.paramGSBusiness = paramGSBusiness;
-    }
-
-    public IClienteCCBusiness getClienteCCBusiness() {
-        return clienteCCBusiness;
     }
 
     public void setClienteCCBusiness(IClienteCCBusiness clienteCCBusiness) {

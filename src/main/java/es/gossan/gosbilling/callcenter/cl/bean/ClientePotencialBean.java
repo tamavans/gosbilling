@@ -6,11 +6,6 @@ import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.List;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-import javax.faces.event.ActionEvent;
-import javax.faces.model.SelectItem;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.primefaces.event.NodeSelectEvent;
@@ -71,6 +66,10 @@ import es.gossan.gosbilling.param.sp.dto.EstadosSPDTO;
 import es.gossan.gosbilling.param.sp.dto.PrioridadesSPDTO;
 import es.gossan.gosbilling.param.sp.dto.TiposSPDTO;
 import es.gossan.gosbilling.param.sp.dto.TrabajosSPDTO;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ActionEvent;
+import jakarta.faces.model.SelectItem;
 
 public class ClientePotencialBean extends BasicBean {
 

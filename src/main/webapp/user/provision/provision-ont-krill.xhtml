@@ -146,9 +146,9 @@
                                     onIcon="ui-icon-check" offIcon="ui-icon-close" />
                             
                             <h:outputText value="${msg['es.gossan.provision.krill.ont.expired.date']}"/>
-                            <p:calendar locale="#{localeManager.language}" value="#{provisionOntKrill.dto.cpe.expiration_date}" 
-                                showOn="button" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100"
-                                label="${msg['es.gossan.provision.krill.ont.expired.date']}" navigator="true"/>
+                            <p:datePicker locale="#{localeManager.language}" value="#{provisionOntKrill.dto.cpe.expiration_date}" 
+                                showIcon="true" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100"
+                                label="${msg['es.gossan.provision.krill.ont.expired.date']}" monthNavigator="true" yearNavigator="true"/>
                     
                          </p:panelGrid>
                      </h:panelGroup>

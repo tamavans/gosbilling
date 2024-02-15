@@ -4,8 +4,8 @@ import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.Map;
 
+import org.primefaces.model.ScheduleDisplayMode;
 import org.primefaces.model.ScheduleEvent;
-import org.primefaces.model.ScheduleRenderingMode;
 
 public class ScheduleEventImpl implements ScheduleEvent<Object> {
 
@@ -159,11 +159,6 @@ public class ScheduleEventImpl implements ScheduleEvent<Object> {
     }
 
     @Override
-    public ScheduleRenderingMode getRenderingMode() {
-        return null;
-    }
-
-    @Override
     public Map<String, Object> getDynamicProperties() {
         return Collections.emptyMap();
     }
@@ -176,6 +171,42 @@ public class ScheduleEventImpl implements ScheduleEvent<Object> {
     @Override
     public boolean isOverlapAllowed() {
         return false;
+    }
+
+    @Override
+    public ScheduleDisplayMode getDisplay() {
+        // TODO Auto-generated method stub
+        return null;
+    }
+
+    @Override
+    public String getBackgroundColor() {
+        // TODO Auto-generated method stub
+        return null;
+    }
+
+    @Override
+    public String getBorderColor() {
+        // TODO Auto-generated method stub
+        return null;
+    }
+
+    @Override
+    public String getTextColor() {
+        // TODO Auto-generated method stub
+        return null;
+    }
+
+    @Override
+    public Boolean isDraggable() {
+        // TODO Auto-generated method stub
+        return null;
+    }
+
+    @Override
+    public Boolean isResizable() {
+        // TODO Auto-generated method stub
+        return null;
     }
 
 }

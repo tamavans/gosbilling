@@ -6,24 +6,24 @@ import java.util.HashMap;
 import java.util.Map;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.http.HttpResponse;
-import org.apache.http.entity.ContentType;
+import org.apache.hc.core5.http.ClassicHttpResponse;
+import org.apache.hc.core5.http.ContentType;
+import org.apache.hc.core5.http.HttpHeaders;
+import org.apache.hc.core5.http.Method;
 import org.apache.log4j.Logger;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import es.gossan.core.business.error.BusinessErrorCode;
-import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.utils.HTTPUtils;
-import es.gossan.core.utils.HTTPUtils.METHOD;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.security.Keys;
 
 public class GossanMQConnector {
 
     public static final long LIMIT_EXPIRATION = 10800l;
-    public static final String SECURITY_KEY = "973ab2b2-81ab-44a7-9b28-3c38e9c2a364";
+    public static final String SECURITY_KEY = "973ab2b2081ab044a709b2803c38e9c2a364973ab2b2081ab044a709b2803c38e9c2a364973ab2b2081ab044a709b2803c38e9c2a364";
 
     private Logger logger = Logger.getLogger(GossanMQConnector.class);
 
@@ -57,14 +57,15 @@ public class GossanMQConnector {
 
     private boolean isExpired() {
         try {
-            Date exp = Jwts.parser().setSigningKey(SECURITY_KEY).parseClaimsJws(token).getBody().getExpiration();
+            Date exp = Jwts.parser().verifyWith(Keys.hmacShaKeyFor(SECURITY_KEY.getBytes())).build().parseSignedClaims(token).getPayload()
+                    .getExpiration();
             Date now = new Date();
 
             GregorianCalendar gc = new GregorianCalendar();
             gc.setTime(exp);
             gc.add(GregorianCalendar.MINUTE, -2);
             if (now.before(gc.getTime())) {
-                return true;
+                return false;
             }
         } catch (JwtException jwt) {
             logger.warn(jwt.getCause(), jwt);
@@ -75,29 +76,26 @@ public class GossanMQConnector {
     private void login() {
         try {
             token = null;
-            HttpResponse response = null;
-            try {
-                response = HTTPUtils.client.send(METHOD.POST, headers(), urlLogin,
-                        objectMapper.writeValueAsString(new AuthenticationRequest(this.user, this.passwd)), ContentType.APPLICATION_JSON);
-            } catch (Exception ex) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
-            }
-            AuthenticationResponse authResponse = HTTPUtils.client.readJsonResponse(response, objectMapper,
+            ClassicHttpResponse response = HTTPUtils.client.send(Method.POST, headers(), urlLogin,
+                    objectMapper.writeValueAsString(new AuthenticationRequest(this.user, this.passwd)), ContentType.APPLICATION_JSON);
+
+            HTTPUtils.client.validateResponse(response);
+
+            AuthenticationResponse authResponse = HTTPUtils.client.readResponseOtherEntity(response, objectMapper,
                     new TypeReference<AuthenticationResponse>() {
                     });
+
             if (authResponse != null && !StringUtils.isBlank(authResponse.getToken()))
                 token = authResponse.getToken();
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
         }
-
     }
 
     private Map<String, String> headers() {
         Map<String, String> header = new HashMap<>();
-        header.put("Accept", ContentType.APPLICATION_JSON.toString());
-        header.put("Content-Type", ContentType.APPLICATION_JSON.toString());
-        // header.put(Constantes.Header.AUTH, token);
+        header.put(HttpHeaders.ACCEPT, ContentType.APPLICATION_JSON.toString());
+        header.put(HttpHeaders.CONTENT_TYPE, ContentType.APPLICATION_JSON.toString());
         return header;
     }
 

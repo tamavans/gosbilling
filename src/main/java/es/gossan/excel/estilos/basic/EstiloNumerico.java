@@ -18,6 +18,7 @@ public class EstiloNumerico extends EstiloCeldaDecorador {
      * @param celda
      * @return HSSFCell
      */
+    @Override
     public HSSFCell aplicarEstilos(HSSFCell celda) {
         celda = this.getComponent().aplicarEstilos(celda);
         CellStyle estilo = celda.getCellStyle();

@@ -6,13 +6,8 @@ import java.io.Closeable;
 import java.io.IOException;
 import java.net.URL;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.ExternalContext;
-import javax.faces.context.FacesContext;
-import javax.faces.event.ComponentSystemEvent;
-import javax.servlet.http.HttpServletResponse;
-
 import org.apache.commons.lang3.StringUtils;
+import org.apache.hc.core5.http.HttpHeaders;
 import org.apache.log4j.Logger;
 
 import es.gossan.core.bean.BasicBean;
@@ -28,6 +23,11 @@ import es.gossan.gosbilling.facturas.impresion.OrigenPeticionEnum;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.ExternalContext;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ComponentSystemEvent;
+import jakarta.servlet.http.HttpServletResponse;
 
 public class DescargaFacturaBean extends BasicBean {
 
@@ -101,8 +101,7 @@ public class DescargaFacturaBean extends BasicBean {
 
                 // Init servlet response.
                 response.reset();
-                response.setHeader("Content-Type", "application/pdf");
-                // response.setHeader("Content-Length", String.valueOf(file.length()));
+                response.setHeader(HttpHeaders.CONTENT_TYPE, "application/pdf");
                 response.setHeader("Content-Disposition", "inline; filename=\"" + fileName + "\"");
                 output = new BufferedOutputStream(response.getOutputStream(), DEFAULT_BUFFER_SIZE);
 

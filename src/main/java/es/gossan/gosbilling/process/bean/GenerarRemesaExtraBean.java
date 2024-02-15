@@ -12,11 +12,6 @@ import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-import javax.faces.event.ActionEvent;
-import javax.faces.model.SelectItem;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
@@ -43,6 +38,10 @@ import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 import es.gossan.gosbilling.permisos.GosPermisosEnum;
 import es.gossan.gosbilling.sepa.business.IGenDebitoBusiness;
 import es.gossan.gosbilling.ssh.business.ISSHBusiness;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ActionEvent;
+import jakarta.faces.model.SelectItem;
 
 public class GenerarRemesaExtraBean extends BasicBean {
 
@@ -64,7 +63,7 @@ public class GenerarRemesaExtraBean extends BasicBean {
     private String fichero = null;
     private Boolean simulacion = true;
     private List<CarteraCODTO> listCartera = new ArrayList<>();
-    private CarteraCODTO[] seleccion = null;
+    private List<CarteraCODTO> seleccion = null;
 
     private boolean todosPagosPedientes = false;
     private boolean mostrarFicheros = false;
@@ -189,7 +188,7 @@ public class GenerarRemesaExtraBean extends BasicBean {
     }
 
     public void refrescar(ActionEvent evt) {
-        seleccion = new CarteraCODTO[] {};
+        seleccion = new ArrayList<>();
 
         if (!StringUtils.isEmpty(codigoBanco)) {
 
@@ -214,7 +213,7 @@ public class GenerarRemesaExtraBean extends BasicBean {
                         }
                     }
                 }
-                seleccion = tmpList.toArray(new CarteraCODTO[] {});
+                seleccion = tmpList;
             }
         }
     }
@@ -262,9 +261,9 @@ public class GenerarRemesaExtraBean extends BasicBean {
                                 for (CarteraCODTO cartera : listCartera) {
                                     existe = false;
                                     if (seleccion != null) {
-                                        for (int i = 0, max = seleccion.length; i < max; i++) {
+                                        for (int i = 0, max = seleccion.size(); i < max; i++) {
                                             // ¡Ojo! comparamos por referencia por que se han copiado al seleccionarlos de la tabla.
-                                            if (existe = seleccion[i] == cartera) {
+                                            if (existe = seleccion.get(i) == cartera) {
                                                 break;
                                             }
                                         }
@@ -552,11 +551,11 @@ public class GenerarRemesaExtraBean extends BasicBean {
         this.listCartera = listCartera;
     }
 
-    public CarteraCODTO[] getSeleccion() {
+    public List<CarteraCODTO> getSeleccion() {
         return seleccion;
     }
 
-    public void setSeleccion(CarteraCODTO[] seleccion) {
+    public void setSeleccion(List<CarteraCODTO> seleccion) {
         this.seleccion = seleccion;
     }
 

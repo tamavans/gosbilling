@@ -5,10 +5,6 @@ import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.List;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-import javax.faces.event.ComponentSystemEvent;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
@@ -25,6 +21,9 @@ import es.gossan.gosbilling.comercial.mk.dto.CuadrantesDescuentoMKDTO;
 import es.gossan.gosbilling.comercial.mk.dto.PaquetesMKDTO;
 import es.gossan.gosbilling.comercial.mk.dto.ServiciosMKDTO;
 import es.gossan.gosbilling.wizard.IAccionBotonMK;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ComponentSystemEvent;
 
 /**
  * View que ayuda al usuario a configurar una oferta a partir de los servicios del paquete.
@@ -45,7 +44,7 @@ public class CrearOfertaBean extends BasicBean {
 
     private AgrupacionesMKDTO oferta;
     private List<ServiciosMKDTO> list;
-    private ServiciosMKDTO[] selected;
+    private List<ServiciosMKDTO> selected;
 
     private Date fechaVigencia;
 
@@ -62,8 +61,8 @@ public class CrearOfertaBean extends BasicBean {
 
         inicializar = false;
 
-        ofertaComercialWorkFlow.setTitulo(UtilsMessagesEnum.instance
-                .getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_CREAR_OFERTA_P01_TITLE));
+        ofertaComercialWorkFlow
+                .setTitulo(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_CREAR_OFERTA_P01_TITLE));
         ofertaComercialWorkFlow.setPaso(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_CREAR_OFERTA_NUEVA));
 
         ofertaComercialWorkFlow.addPaginaActual(StaticRed.CREAR_AGRUPACION_DESCUENTO);
@@ -116,28 +115,21 @@ public class CrearOfertaBean extends BasicBean {
 
         // TODO: la fecha vigente debe ser igual o superior al fecha actual??
         if (StringUtils.isBlank(oferta.getName())) {
-            FacesContext.getCurrentInstance().addMessage(
-                    null,
-                    new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                            .getMessage(FinalKeyPropertiesEnum.BUSINESS_AGRUPACION_NAME_OBL)));
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSINESS_AGRUPACION_NAME_OBL)));
         } else {
-            if (selected == null || selected.length == 0) {
-                FacesContext.getCurrentInstance().addMessage(
-                        null,
-                        new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                                .getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_CREAR_OFERTA_VAL_SERV)));
+            if (selected == null || selected.isEmpty()) {
+                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_CREAR_OFERTA_VAL_SERV)));
             } else {
                 if (!cuandoAplica && (numCiclos == null || numCiclos.intValue() < 1)) {
                     // Error
-                    FacesContext.getCurrentInstance().addMessage(
-                            null,
-                            new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                                    .getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_CREAR_OFERTA_VAL_NUM_CICLOS)));
+                    FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_CREAR_OFERTA_VAL_NUM_CICLOS)));
                 } else {
                     if (!tiempoAplicacion && (numCiclosAplicar == null || numCiclosAplicar.intValue() < 1)) {
                         // Error
-                        FacesContext.getCurrentInstance().addMessage(
-                                null,
+                        FacesContext.getCurrentInstance().addMessage(null,
                                 new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
                                         .getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_CREAR_OFERTA_VAL_NUM_CICLOS_APLICAR)));
                     } else {
@@ -238,7 +230,7 @@ public class CrearOfertaBean extends BasicBean {
     /**
      * @return the selected
      */
-    public ServiciosMKDTO[] getSelected() {
+    public List<ServiciosMKDTO> getSelected() {
         return selected;
     }
 
@@ -246,7 +238,7 @@ public class CrearOfertaBean extends BasicBean {
      * @param selected
      *            the selected to set
      */
-    public void setSelected(ServiciosMKDTO[] selected) {
+    public void setSelected(List<ServiciosMKDTO> selected) {
         this.selected = selected;
     }
 

@@ -4,11 +4,6 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-import javax.faces.event.ComponentSystemEvent;
-import javax.faces.model.SelectItem;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
@@ -30,6 +25,10 @@ import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 import es.gossan.gosbilling.wizard.IAccionBotonMK;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ComponentSystemEvent;
+import jakarta.faces.model.SelectItem;
 
 /**
  * Proceso Crear Cuota
@@ -91,11 +90,10 @@ public class CrearServicioBean extends BasicBean {
             modoCobro.add(new SelectItem(ModoCobroEnum.VENCIDO.getValor(), ModoCobroEnum.VENCIDO.getMessage()));
 
             tipoConcepto = new ArrayList<SelectItem>();
-            tipoConcepto.add(new SelectItem(TipoConcepto.CARGOS.getValue(), UtilsMessagesEnum.instance
-                    .getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_ALTA_SERVICIO_TIPO_SERVICIO
-                            + String.valueOf(TipoConcepto.CARGOS.getValue()))));
-            tipoConcepto.add(new SelectItem(TipoConcepto.DESCUENTO.getValue(), UtilsMessagesEnum.instance
-                    .getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_ALTA_SERVICIO_TIPO_SERVICIO
+            tipoConcepto.add(new SelectItem(TipoConcepto.CARGOS.getValue(), UtilsMessagesEnum.instance.getMessage(
+                    FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_ALTA_SERVICIO_TIPO_SERVICIO + String.valueOf(TipoConcepto.CARGOS.getValue()))));
+            tipoConcepto.add(new SelectItem(TipoConcepto.DESCUENTO.getValue(),
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_ALTA_SERVICIO_TIPO_SERVICIO
                             + String.valueOf(TipoConcepto.DESCUENTO.getValue()))));
 
             ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.CTA_CONTABLE_DEFECTO);
@@ -139,33 +137,26 @@ public class CrearServicioBean extends BasicBean {
         int outcome = -1;
 
         if (dto == null || StringUtils.isBlank(dto.getName())) {
-            FacesContext.getCurrentInstance().addMessage(
-                    null,
-                    new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                            .getMessage(FinalKeyPropertiesEnum.MESSAGE_BUSINESS_SERVICIOS_FIELD_NOMBRE)));
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_BUSINESS_SERVICIOS_FIELD_NOMBRE)));
         } else {
             if (dto.getProducto() == null || dto.getProducto().getId() == null || dto.getProducto().getId() <= 0) {
-                FacesContext.getCurrentInstance().addMessage(
-                        null,
-                        new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                                .getMessage(FinalKeyPropertiesEnum.MESSAGE_BUSINESS_SERVICIOS_FIELD_PRODUCTO)));
+                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_BUSINESS_SERVICIOS_FIELD_PRODUCTO)));
             } else {
                 if (dto.getFecDesde() == null) {
-                    FacesContext.getCurrentInstance().addMessage(
-                            null,
-                            new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                                    .getMessage(FinalKeyPropertiesEnum.MESSAGE_BUSINESS_SERVICIOS_FIELD_FEC_DESDE)));
+                    FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_BUSINESS_SERVICIOS_FIELD_FEC_DESDE)));
                 } else {
 
                     if (minCtaContable != null
                             && (dto.getCodCtacontable() == null || String.valueOf(dto.getCodCtacontable()).trim().length() < minCtaContable)) {
-                        FacesContext.getCurrentInstance().addMessage(
-                                null,
-                                new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, dto.getName()
-                                        + ": "
-                                        + UtilsMessagesEnum.instance.getMessage(
-                                                FinalKeyPropertiesEnum.BUSINESS_CONCEPTOS_FACTURACION_VAL_CTA_CONTABLE,
-                                                String.valueOf(minCtaContable))));
+                        FacesContext.getCurrentInstance().addMessage(null,
+                                new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                                        dto.getName() + ": "
+                                                + UtilsMessagesEnum.instance.getMessage(
+                                                        FinalKeyPropertiesEnum.BUSINESS_CONCEPTOS_FACTURACION_VAL_CTA_CONTABLE,
+                                                        String.valueOf(minCtaContable))));
                     } else {
                         ofertaComercialWorkFlow.setServicio(new ArrayList<PaqueteServicioMKDTO>());
                         PaqueteServicioMKDTO pserv = new PaqueteServicioMKDTO();

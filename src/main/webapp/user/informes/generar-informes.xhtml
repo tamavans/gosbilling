@@ -115,13 +115,13 @@
 										</h:panelGroup>
 										<h:panelGroup layout="block"
 										              rendered="#{ele.mode == 3}">
-											<p:calendar locale="#{localeManager.language}"
+											<p:datePicker locale="#{localeManager.language}"
 											            value="#{ele.dvalue}"
-											            showOn="button"
+											            showIcon="true"
 											            pattern="dd/MM/yyyy"
 											            label="#{ele.label}"
 											            styleClass="ancho-fecha-100"
-											            navigator="true"/>
+											            monthNavigator="true" yearNavigator="true"/>
 										</h:panelGroup>
 										<h:panelGroup layout="block"
 										              rendered="#{ele.mode == 4}">

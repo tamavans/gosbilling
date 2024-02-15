@@ -3,13 +3,12 @@ package es.gossan.gosbilling.integration.intranet.connector;
 import java.util.HashMap;
 import java.util.Map;
 
-import org.apache.http.entity.ContentType;
-
-import es.gossan.core.utils.HTTPUtils;
+import org.apache.hc.core5.http.ContentType;
+import org.apache.hc.core5.http.HttpHeaders;
 
 public class GossanIntranetConnector {
 
-    // private Logger logger = Logger.getLogger(GossanIntranetConnector.class);
+    private static final String HEADER_TOKEN_ID = "token_id";
 
     private final String url;
     private final String token;
@@ -23,9 +22,9 @@ public class GossanIntranetConnector {
 
     public Map<String, String> header() {
         Map<String, String> header = new HashMap<>();
-        header.put("Accept", ContentType.APPLICATION_JSON.toString());
-        header.put("Content-Type", ContentType.APPLICATION_JSON.toString());
-        header.put(HTTPUtils.AUTH_HEADER.token_id.name(), this.token);
+        header.put(HttpHeaders.ACCEPT, ContentType.APPLICATION_JSON.toString());
+        header.put(HttpHeaders.CONTENT_TYPE, ContentType.APPLICATION_JSON.toString());
+        header.put(HEADER_TOKEN_ID, this.token);
         return header;
     }
 

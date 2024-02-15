@@ -1,23 +1,12 @@
 package es.gossan.gosbilling.process.bean;
 
-import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-import javax.faces.model.SelectItem;
-import javax.servlet.http.HttpServletResponse;
-
 import org.apache.commons.lang3.StringUtils;
-import org.apache.http.HttpResponse;
-import org.apache.http.client.ClientProtocolException;
-import org.apache.http.client.HttpClient;
-import org.apache.http.client.methods.HttpPost;
-import org.apache.http.impl.client.DefaultHttpClient;
-import org.apache.http.protocol.BasicHttpContext;
-import org.apache.http.protocol.HttpContext;
+import org.apache.hc.core5.http.ClassicHttpResponse;
+import org.apache.hc.core5.http.Method;
 import org.apache.log4j.Logger;
 
 import es.gossan.core.bean.BasicBean;
@@ -28,6 +17,7 @@ import es.gossan.core.jsf.converter.PeriodosConverter;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.GosSystemEnum;
+import es.gossan.core.utils.HTTPUtils;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.co.business.IFormaPagoCOBusiness;
@@ -42,6 +32,10 @@ import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 import es.gossan.gosbilling.process.bean.AccionesSistemaProcesos.COBROS;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.model.SelectItem;
+import jakarta.servlet.http.HttpServletResponse;
 
 public class DeshacerAcciones extends BasicBean {
 
@@ -212,9 +206,8 @@ public class DeshacerAcciones extends BasicBean {
     }
 
     public void solicitarAccionGosResources(String accion) {
-
         String urlstring = GosSystemEnum.instance.value(GosSystemEnum.SERVICIOS_EXTERNOS);
-        HttpResponse response = null;
+
         try {
             ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.SERVICIOS_EXTERNOS);
             if (param != null && !StringUtils.isBlank(param.getValor())) {
@@ -226,29 +219,18 @@ public class DeshacerAcciones extends BasicBean {
         }
 
         // indicamos la operacion a realizar
-        urlstring += "&" + accion + "=" + String.valueOf(valorCombo) + "&tEmail=" + email + "&user=" + JSFUtils.instance.getUser().getUsername();
+        urlstring += "&" + accion + "=" + valorCombo + "&tEmail=" + email + "&user=" + JSFUtils.instance.getUser().getUsername();
         if (formaPago != null) {
-            urlstring += "&fpago=" + String.valueOf(formaPago);
+            urlstring += "&fpago=" + formaPago;
         }
         if (numfactinterno != null) {
-            urlstring += "&nfact=" + String.valueOf(numfactinterno);
+            urlstring += "&nfact=" + numfactinterno;
         }
 
-        // Create a method instance.
-
         try {
-            HttpPost method = new HttpPost(urlstring);
-            HttpContext context = new BasicHttpContext();
-            HttpClient client = null;
+            ClassicHttpResponse response = HTTPUtils.client.send(Method.POST, null, urlstring, null, null);
 
-            if (StringUtils.startsWithIgnoreCase(urlstring.trim(), "https")) {
-                client = UtilsEnum.instance.createHTTPSSLClient();
-            } else {
-                client = new DefaultHttpClient();
-            }
-
-            response = client.execute(method, context);
-            switch (response.getStatusLine().getStatusCode()) {
+            switch (response.getCode()) {
                 case HttpServletResponse.SC_OK:
                     FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
                             UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.PROC_DESHACER_OPERACION_LANZADA)));
@@ -261,16 +243,6 @@ public class DeshacerAcciones extends BasicBean {
                     FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
                             UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_INTERNO.getCode())));
             }
-
-        } catch (ClientProtocolException e) {
-            logger.error(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
-                    UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_INTERNO.getCode())));
-
-        } catch (IOException e) {
-            logger.error(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
-                    UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_INTERNO.getCode())));
 
         } catch (Exception e) {
             logger.error(e.getMessage(), e);

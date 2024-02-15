@@ -3,21 +3,20 @@ package es.gossan.gosbilling.clientes.cc.bean;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-import javax.faces.event.ActionEvent;
-
 import org.apache.commons.lang3.StringUtils;
+import org.apache.log4j.Logger;
 
 import es.gossan.core.bean.BasicBean;
 import es.gossan.core.dto.BasicDTO;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
-import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.core.utils.bean.CallBackAction;
 import es.gossan.core.utils.bean.CheckItem;
+import jakarta.faces.event.ActionEvent;
 
 public class CheckBoxPopup extends BasicBean {
+
+    private static final String FACES_CONTEXT_MESSAGE_CLIENT_ID = "popMessages";
 
     public static class Item {
         private String name;
@@ -46,6 +45,8 @@ public class CheckBoxPopup extends BasicBean {
     }
 
     private static final long serialVersionUID = 1082241948700120672L;
+
+    private static final Logger logger = Logger.getLogger(CheckBoxPopup.class);
 
     private List<CheckItem> list;
     private transient CallBackAction cbAction;
@@ -102,7 +103,7 @@ public class CheckBoxPopup extends BasicBean {
         String cookieValue = JSFUtils.instance.getCookie(cookie);
 
         if (!StringUtils.isBlank(cookieValue)) {
-            for (String attr : cookieValue.split(" ")) {
+            for (String attr : cookieValue.split("#")) {
                 try {
                     if (base.getDeclaredField(attr) != null) {
                         fields.add(attr);
@@ -122,22 +123,25 @@ public class CheckBoxPopup extends BasicBean {
      *            Proporciona información relacionada con el evento y el componente asociado.
      */
     public void doAction(ActionEvent event) {
-        List<Item> elementos = obtenerElmentosSeleccionados();
-        if (elementos != null && !elementos.isEmpty()) {
-            if (cbAction != null) {
-                StringBuilder sbuild = new StringBuilder();
+        try {
+            List<Item> elementos = obtenerElmentosSeleccionados();
+            if (elementos != null && !elementos.isEmpty()) {
+                if (cbAction != null) {
+                    StringBuilder sbuild = new StringBuilder();
 
-                for (Item item : elementos) {
-                    sbuild.append(item.getName()).append(" ");
+                    for (Item item : elementos) {
+                        sbuild.append(item.getName()).append("#");
+                    }
+
+                    JSFUtils.instance.setCookie(cookie, sbuild.toString());
+                    cbAction.action();
                 }
-
-                JSFUtils.instance.setCookie(cookie, sbuild.toString());
-                cbAction.action();
+                visible = false;
+            } else {
+                setFacesMessageInfo(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VAL_SELECT, FACES_CONTEXT_MESSAGE_CLIENT_ID);
             }
-            visible = false;
-        } else {
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
-                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VAL_SELECT)));
+        } catch (Exception e) {
+            setFacesMessageManagerException(FACES_CONTEXT_MESSAGE_CLIENT_ID, e, logger);
         }
     }
 

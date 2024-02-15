@@ -3,10 +3,6 @@ package es.gossan.gosbilling.abonado.cc.bean;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-import javax.faces.model.SelectItem;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
@@ -37,6 +33,9 @@ import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 import es.gossan.gosbilling.tarificacion.ra.business.IPatDescuLlamMKRABusiness;
 import es.gossan.gosbilling.tarificacion.ra.dto.PatDescuLlamMKRADTO;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.model.SelectItem;
 
 public class HistoricoAbonadoBean extends BasicBean {
 
@@ -141,10 +140,8 @@ public class HistoricoAbonadoBean extends BasicBean {
             }
         } else {
             // Crear mensaje de erro indicando que los parametros no son validos.
-            FacesContext.getCurrentInstance().addMessage(
-                    null,
-                    new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                            .getError(BusinessErrorCode.ERROR_INTERNO.getCode())));
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_INTERNO.getCode())));
         }
     }
 
@@ -247,10 +244,10 @@ public class HistoricoAbonadoBean extends BasicBean {
                     } else {
                         // El intervalo de abonado y el servicio están cerrados, hay que comprobar si se cruzan en algún momento. Bien por que termine
                         // dentro, este contenido en su plenitud o empiece dentro.
-                        if ((UtilsEnum.instance.compararFechas(item.getFecHasta(), dto.getFecHasta()) <= 0 && UtilsEnum.instance.compararFechas(
-                                item.getFecHasta(), dto.getFecDesde()) >= 0)
-                                || (UtilsEnum.instance.compararFechas(item.getFecDesde(), dto.getFecDesde()) >= 0 && UtilsEnum.instance
-                                        .compararFechas(item.getFecDesde(), dto.getFecHasta()) <= 0)) {
+                        if ((UtilsEnum.instance.compararFechas(item.getFecHasta(), dto.getFecHasta()) <= 0
+                                && UtilsEnum.instance.compararFechas(item.getFecHasta(), dto.getFecDesde()) >= 0)
+                                || (UtilsEnum.instance.compararFechas(item.getFecDesde(), dto.getFecDesde()) >= 0
+                                        && UtilsEnum.instance.compararFechas(item.getFecDesde(), dto.getFecHasta()) <= 0)) {
                             serviciosOpcionales.add(item);
                         }
                     }
@@ -288,10 +285,10 @@ public class HistoricoAbonadoBean extends BasicBean {
                     } else {
                         // El intervalo de abonado y el servicio están cerrados, hay que comprobar si se cruzan en algún momento. Bien por que termine
                         // dentro, este contenido en su plenitud o empiece dentro.
-                        if ((UtilsEnum.instance.compararFechas(item.getFecHasta(), dto.getFecHasta()) <= 0 && UtilsEnum.instance.compararFechas(
-                                item.getFecHasta(), dto.getFecDesde()) >= 0)
-                                || (UtilsEnum.instance.compararFechas(item.getFecDesde(), dto.getFecDesde()) >= 0 && UtilsEnum.instance
-                                        .compararFechas(item.getFecDesde(), dto.getFecHasta()) <= 0)) {
+                        if ((UtilsEnum.instance.compararFechas(item.getFecHasta(), dto.getFecHasta()) <= 0
+                                && UtilsEnum.instance.compararFechas(item.getFecHasta(), dto.getFecDesde()) >= 0)
+                                || (UtilsEnum.instance.compararFechas(item.getFecDesde(), dto.getFecDesde()) >= 0
+                                        && UtilsEnum.instance.compararFechas(item.getFecDesde(), dto.getFecHasta()) <= 0)) {
                             consumoMinimo = item;
                             break;
                         }

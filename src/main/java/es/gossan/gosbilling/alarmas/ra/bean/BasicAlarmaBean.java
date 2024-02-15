@@ -2,10 +2,9 @@ package es.gossan.gosbilling.alarmas.ra.bean;
 
 import java.util.List;
 
-import javax.faces.model.SelectItem;
-
 import es.gossan.core.bean.BasicBean;
 import es.gossan.gosbilling.alarmas.ra.dto.AlarmasRADTO;
+import jakarta.faces.model.SelectItem;
 
 public class BasicAlarmaBean extends BasicBean {
 

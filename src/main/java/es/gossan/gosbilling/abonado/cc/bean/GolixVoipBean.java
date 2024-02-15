@@ -2,9 +2,6 @@ package es.gossan.gosbilling.abonado.cc.bean;
 
 import java.util.List;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
@@ -14,6 +11,8 @@ import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.integration.alea.golix.business.IGolixBusiness;
 import es.gossan.it.golix.client.model.ConfigurationVoIpDTO;
 import es.gossan.it.golix.client.model.DialContextDTO;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
 
 public final class GolixVoipBean extends BasicBean {
 

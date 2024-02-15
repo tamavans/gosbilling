@@ -2,7 +2,7 @@ package es.gossan.gosbilling.direccion.cc.bean;
 
 import java.util.List;
 
-import javax.faces.event.ActionEvent;
+import jakarta.faces.event.ActionEvent;
 
 import org.apache.log4j.Logger;
 

@@ -6,9 +6,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.List;
 
-import javax.faces.application.ConfigurableNavigationHandler;
-import javax.faces.context.FacesContext;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.primefaces.event.SelectEvent;
@@ -27,6 +24,9 @@ import es.gossan.core.jsf.utils.StaticRed;
 import es.gossan.core.security.db.bean.GossanUserDetailsManager;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
+import jakarta.faces.application.ConfigurableNavigationHandler;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
 
 public class UserManagerBean extends BasicBean {
 
@@ -202,11 +202,11 @@ public class UserManagerBean extends BasicBean {
 
     public String modifyDomains() {
         try {
-            if (element != null) {
-                WrapperUserNode node = (WrapperUserNode) element.getData();
-                if (node != null) {
-                    itemSelect = node.getData().getName();
-                    if (!StringUtils.isBlank(itemSelect)) {
+        if (element != null) {
+            WrapperUserNode node = (WrapperUserNode) element.getData();
+            if (node != null) {
+                itemSelect = node.getData().getName();
+                if (!StringUtils.isBlank(itemSelect)) {
                         return StaticRed.DOMINIOS_USUARIO + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.ELEMENT.name().toLowerCase() + "="
                                 + URLEncoder.encode(itemSelect, "UTF-8");
                     }

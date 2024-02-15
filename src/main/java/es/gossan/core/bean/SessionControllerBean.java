@@ -1,10 +1,9 @@
 package es.gossan.core.bean;
 
-import javax.faces.context.FacesContext;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpSession;
-
 import es.gossan.gosbilling.param.cc.business.Constantes;
+import jakarta.faces.context.FacesContext;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 
 public class SessionControllerBean {
 

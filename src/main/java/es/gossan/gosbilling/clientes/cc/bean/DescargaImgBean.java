@@ -4,12 +4,8 @@ import java.io.BufferedOutputStream;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 
-import javax.faces.context.ExternalContext;
-import javax.faces.context.FacesContext;
-import javax.faces.event.ComponentSystemEvent;
-import javax.servlet.http.HttpServletResponse;
-
 import org.apache.commons.lang3.StringUtils;
+import org.apache.hc.core5.http.HttpHeaders;
 import org.apache.log4j.Logger;
 
 import es.gossan.core.bean.BasicBean;
@@ -17,6 +13,10 @@ import es.gossan.core.dto.StreamDTO;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.gosbilling.clientes.cc.business.IGestionDocumentalCCBusiness;
 import es.gossan.gosbilling.clientes.cc.dto.GestionDocumentalCCDTO;
+import jakarta.faces.context.ExternalContext;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ComponentSystemEvent;
+import jakarta.servlet.http.HttpServletResponse;
 
 public class DescargaImgBean extends BasicBean {
 
@@ -59,7 +59,7 @@ public class DescargaImgBean extends BasicBean {
                 StreamDTO stream = gestionDocumentalCCBusiness.getFile(documento);
 
                 response.reset();
-                response.setHeader("Content-Type", stream.getContentType());
+                response.setHeader(HttpHeaders.CONTENT_TYPE, stream.getContentType());
                 response.setHeader("Content-Disposition", "inline; filename=\"" + fileName + "\"");
 
                 try (InputStream input = new ByteArrayInputStream(stream.getStream());

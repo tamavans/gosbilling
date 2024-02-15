@@ -12,9 +12,6 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Consumer;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
@@ -63,6 +60,8 @@ import es.gossan.it.atenea.model.line.query.MSISDNCandidates;
 import es.gossan.it.atenea.model.line.query.TypesMSISDN;
 import es.gossan.it.atenea.service.line.MSISDNServices;
 import es.gossan.it.atenea.service.line.SIMServices;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
 
 public class LineComponent implements Serializable {
 
@@ -396,12 +395,12 @@ public class LineComponent implements Serializable {
 
     private Integer getOperationTypeNumber(Map<String, String> params) {
 
-        String source = StringUtils.substringBeforeLast(params.get("javax.faces.source"), ":");
+        String source = StringUtils.substringBeforeLast(params.get("jakarta.faces.source"), ":");
         return Integer.parseInt(params.get(source + ":typeNumber"));
     }
 
     private String getQueryMsisdnInput(Map<String, String> params) {
-        String source = StringUtils.substringBeforeLast(params.get("javax.faces.source"), ":");
+        String source = StringUtils.substringBeforeLast(params.get("jakarta.faces.source"), ":");
         return params.get(source + ":msisdn_input");
     }
 

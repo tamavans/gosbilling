@@ -3,15 +3,14 @@ package es.gossan.gosbilling.abonado.cc.bean;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-
 import org.apache.commons.lang3.StringUtils;
 
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoArticuloCCDTO;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
 
 public class ValidarArticuloAbonado {
 
@@ -40,20 +39,16 @@ public class ValidarArticuloAbonado {
                 if (item.getArticulo() == null || item.getArticulo().getId() == null) {
 
                     valido = false;
-                    fc.addMessage(
-                            null,
-                            new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                                    .getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_VALIDAR_ARTICULO)));
+                    fc.addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
+                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_VALIDAR_ARTICULO)));
                     break;
                 } else {
                     if (item.getArticulo().getNumAtributos() != null && item.getArticulo().getNumAtributos().longValue() > 0) {
                         if (StringUtils.isBlank(item.getRefArticulo())
                                 || (StringUtils.startsWith(item.getRefArticulo(), PREFIJO) && StringUtils.endsWith(item.getRefArticulo(), SUFIJO))) {
                             valido = false;
-                            fc.addMessage(
-                                    null,
-                                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                                            .getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_VALIDAR_ARTICULO)));
+                            fc.addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
+                                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_VALIDAR_ARTICULO)));
                             break;
                         }
                     }
@@ -63,10 +58,8 @@ public class ValidarArticuloAbonado {
                     if (item.getArticulo().getNumAtributos() != null && item.getArticulo().getNumAtributos().intValue() > 0) {
                         if (referencias.contains(item.getRefArticulo())) {
                             valido = false;
-                            fc.addMessage(
-                                    null,
-                                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                                            .getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_VALIDAR_REFERENCIAS)));
+                            fc.addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
+                                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_VALIDAR_REFERENCIAS)));
                             break;
                         } else {
                             referencias.add(item.getRefArticulo());
@@ -75,22 +68,16 @@ public class ValidarArticuloAbonado {
                 }
 
                 if (item.getFecInst() == null && item.getFecDesinst() != null) {
-                    fc.addMessage(
-                            null,
-                            new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                                    .getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_VALIDAR_FECHA_DESINSTALACION)));
+                    fc.addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
+                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_VALIDAR_FECHA_DESINSTALACION)));
                     valido = false;
                     break;
                 }
 
-                if (item.getFecInst() != null
-                        && item.getFecDesinst() != null
-                        && !(item.getFecInst().before(item.getFecDesinst()) || UtilsEnum.instance.equalsObject(item.getFecInst(),
-                                item.getFecDesinst()))) {
-                    FacesContext.getCurrentInstance().addMessage(
-                            null,
-                            new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                                    .getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_VALIDAR_FECHAS_INSTAL_DESINSTAL)));
+                if (item.getFecInst() != null && item.getFecDesinst() != null && !(item.getFecInst().before(item.getFecDesinst())
+                        || UtilsEnum.instance.equalsObject(item.getFecInst(), item.getFecDesinst()))) {
+                    FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
+                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_VALIDAR_FECHAS_INSTAL_DESINSTAL)));
                     valido = false;
                     break;
                 }
@@ -99,10 +86,8 @@ public class ValidarArticuloAbonado {
                         && item.getArticulo().getImpVenta() != null && (item.getCargosExtra() == null || item.getCargosExtra().getId() == null)) {
 
                     if ((item.getNumUnidades() == null || item.getNumUnidades().intValue() < 1)) {
-                        fc.addMessage(
-                                null,
-                                new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                                        .getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_VALIDAR_NUM_UNIDADES)));
+                        fc.addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
+                                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_VALIDAR_NUM_UNIDADES)));
                         valido = false;
                         break;
                     }

@@ -2,8 +2,6 @@ package es.gossan.gosbilling.cajas.co.bean;
 
 import java.util.List;
 
-import javax.faces.event.ActionEvent;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
@@ -17,6 +15,7 @@ import es.gossan.gosbilling.cajas.co.business.ICajasCOBusiness;
 import es.gossan.gosbilling.cajas.co.business.ICajasUsuariosCOBusiness;
 import es.gossan.gosbilling.cajas.co.dto.CajasCODTO;
 import es.gossan.gosbilling.cajas.co.dto.CajasUsuariosCODTO;
+import jakarta.faces.event.ActionEvent;
 
 /**
  * @author jmsanchezmartagon
@@ -86,8 +85,8 @@ public class ManagerCajaBean extends CRUDBean<CajasCODTO, ICajasCOBusiness> {
                         message += usr.getTxtUsuario() + ", ";
                     }
                     message = message.substring(0, message.length() - 2);
-                    message = UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_BUSCAR_CAJA_AVISO_USUARIO_ELIMINAR, getSelected()
-                            .getName(), message);
+                    message = UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_BUSCAR_CAJA_AVISO_USUARIO_ELIMINAR,
+                            getSelected().getName(), message);
                 }
             }
         } catch (BusinessException e) {

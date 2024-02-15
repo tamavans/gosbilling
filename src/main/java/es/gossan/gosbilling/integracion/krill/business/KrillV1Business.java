@@ -3,6 +3,8 @@ package es.gossan.gosbilling.integracion.krill.business;
 import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.hc.core5.http.ContentType;
+import org.apache.hc.core5.http.Method;
 import org.apache.log4j.Logger;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -12,7 +14,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.dto.ErrorDTO;
 import es.gossan.core.utils.RestUtils;
-import es.gossan.core.utils.RestUtils.AUTH_HEADER;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
@@ -30,7 +31,11 @@ import es.gossan.services.dto.krillws.TVProfileDTO;
 public class KrillV1Business implements IKrillBusiness {
 
     private static final long serialVersionUID = 7128164979269081409L;
+
     private static final Logger logger = Logger.getLogger(KrillV1Business.class);
+
+    private static final String HEADER_TOKEN_ID = "tokenId";
+
     private IParamGSBusiness paramGSBusiness;
     private String urlService = "";
     private String apiToken = "";
@@ -63,13 +68,12 @@ public class KrillV1Business implements IKrillBusiness {
         mapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
 
         try {
-            String response = RestUtils.instance.doRequest(RestUtils.HTTP_METHOD.POST, AUTH_HEADER.tokenId, urlService + "/krillws/customer",
-                    apiToken, mapper.writeValueAsString(dto), "application/json; charset=utf-8", "application/json; charset=utf-8",
-                    org.apache.http.entity.ContentType.APPLICATION_JSON);
+            String response = RestUtils.instance.doRequest(Method.POST, HEADER_TOKEN_ID, urlService + "/krillws/customer", apiToken,
+                    mapper.writeValueAsString(dto), ContentType.APPLICATION_JSON, ContentType.APPLICATION_JSON, ContentType.APPLICATION_JSON);
 
             logger.info(response);
             if (!StringUtils.isBlank(response)) {
-                error = mapper.readValue(response.toString().getBytes(), ErrorDTO.class);
+                error = mapper.readValue(response.getBytes(), ErrorDTO.class);
             }
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
@@ -85,12 +89,12 @@ public class KrillV1Business implements IKrillBusiness {
         ObjectMapper mapper = new ObjectMapper();
         mapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
         try {
-            String response = RestUtils.instance.doRequest(RestUtils.HTTP_METHOD.GET, AUTH_HEADER.tokenId,
-                    urlService + "/krillws/customer/" + String.valueOf(idExterno), apiToken, null);
+            String response = RestUtils.instance.doRequest(Method.GET, HEADER_TOKEN_ID, urlService + "/krillws/customer/" + idExterno, apiToken,
+                    null);
 
             logger.info(response);
             if (!StringUtils.isBlank(response)) {
-                kcdto = mapper.readValue(response.toString().getBytes(), KrillCustomerDTO.class);
+                kcdto = mapper.readValue(response.getBytes(), KrillCustomerDTO.class);
             }
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
@@ -105,12 +109,12 @@ public class KrillV1Business implements IKrillBusiness {
         ObjectMapper mapper = new ObjectMapper();
         mapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
         try {
-            String response = RestUtils.instance.doRequest(RestUtils.HTTP_METHOD.GET, AUTH_HEADER.tokenId,
-                    urlService + "/krillws/customer/" + String.valueOf(idExterno) + "/full", apiToken, null);
+            String response = RestUtils.instance.doRequest(Method.GET, HEADER_TOKEN_ID, urlService + "/krillws/customer/" + idExterno + "/full",
+                    apiToken, null);
 
             logger.info(response);
             if (!StringUtils.isBlank(response)) {
-                kcdto = mapper.readValue(response.toString().getBytes(), KrillCustomerDTO.class);
+                kcdto = mapper.readValue(response.getBytes(), KrillCustomerDTO.class);
             }
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
@@ -126,13 +130,12 @@ public class KrillV1Business implements IKrillBusiness {
         ObjectMapper mapper = new ObjectMapper();
         mapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
         try {
-            String response = RestUtils.instance.doRequest(RestUtils.HTTP_METHOD.PUT, AUTH_HEADER.tokenId, urlService + "/krillws/customer", apiToken,
-                    mapper.writeValueAsString(dto), "application/json; charset=utf-8", "application/json; charset=utf-8",
-                    org.apache.http.entity.ContentType.APPLICATION_JSON);
+            String response = RestUtils.instance.doRequest(Method.PUT, HEADER_TOKEN_ID, urlService + "/krillws/customer", apiToken,
+                    mapper.writeValueAsString(dto), ContentType.APPLICATION_JSON, ContentType.APPLICATION_JSON, ContentType.APPLICATION_JSON);
 
             logger.info(response);
             if (!StringUtils.isBlank(response)) {
-                error = mapper.readValue(response.toString().getBytes(), ErrorDTO.class);
+                error = mapper.readValue(response.getBytes(), ErrorDTO.class);
             }
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
@@ -148,12 +151,12 @@ public class KrillV1Business implements IKrillBusiness {
         ObjectMapper mapper = new ObjectMapper();
         mapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
         try {
-            String response = RestUtils.instance.doRequest(RestUtils.HTTP_METHOD.DELETE, AUTH_HEADER.tokenId,
-                    urlService + "/krillws/customer/" + idCustomer, apiToken, "");
+            String response = RestUtils.instance.doRequest(Method.DELETE, HEADER_TOKEN_ID, urlService + "/krillws/customer/" + idCustomer, apiToken,
+                    "");
 
             logger.info(response);
             if (!StringUtils.isBlank(response)) {
-                error = mapper.readValue(response.toString().getBytes(), ErrorDTO.class);
+                error = mapper.readValue(response.getBytes(), ErrorDTO.class);
             }
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
@@ -169,13 +172,12 @@ public class KrillV1Business implements IKrillBusiness {
         ObjectMapper mapper = new ObjectMapper();
         mapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
         try {
-            String response = RestUtils.instance.doRequest(RestUtils.HTTP_METHOD.POST, AUTH_HEADER.tokenId, urlService + "/krillws/cpe/", apiToken,
-                    mapper.writeValueAsString(dto), "application/json; charset=utf-8", "application/json; charset=utf-8",
-                    org.apache.http.entity.ContentType.APPLICATION_JSON);
+            String response = RestUtils.instance.doRequest(Method.POST, HEADER_TOKEN_ID, urlService + "/krillws/cpe/", apiToken,
+                    mapper.writeValueAsString(dto), ContentType.APPLICATION_JSON, ContentType.APPLICATION_JSON, ContentType.APPLICATION_JSON);
 
             logger.info(response);
             if (!StringUtils.isBlank(response)) {
-                error = mapper.readValue(response.toString().getBytes(), ErrorDTO.class);
+                error = mapper.readValue(response.getBytes(), ErrorDTO.class);
             }
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
@@ -190,12 +192,11 @@ public class KrillV1Business implements IKrillBusiness {
         ObjectMapper mapper = new ObjectMapper();
         mapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
         try {
-            String response = RestUtils.instance.doRequest(RestUtils.HTTP_METHOD.GET, AUTH_HEADER.tokenId, urlService + "/krillws/cpe/" + idCPE,
-                    apiToken, null);
+            String response = RestUtils.instance.doRequest(Method.GET, HEADER_TOKEN_ID, urlService + "/krillws/cpe/" + idCPE, apiToken, null);
 
             logger.info(response);
             if (!StringUtils.isBlank(response)) {
-                kcdto = mapper.readValue(response.toString().getBytes(), KrillCPEDTO.class);
+                kcdto = mapper.readValue(response.getBytes(), KrillCPEDTO.class);
             }
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
@@ -210,12 +211,12 @@ public class KrillV1Business implements IKrillBusiness {
         ObjectMapper mapper = new ObjectMapper();
         mapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
         try {
-            String response = RestUtils.instance.doRequest(RestUtils.HTTP_METHOD.GET, AUTH_HEADER.tokenId,
-                    urlService + "/krillws/cpe/mac/" + referencia, apiToken, null);
+            String response = RestUtils.instance.doRequest(Method.GET, HEADER_TOKEN_ID, urlService + "/krillws/cpe/mac/" + referencia, apiToken,
+                    null);
 
             logger.info(response);
             if (!StringUtils.isBlank(response)) {
-                kcdto = mapper.readValue(response.toString().getBytes(), KrillCPEDTO.class);
+                kcdto = mapper.readValue(response.getBytes(), KrillCPEDTO.class);
             }
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
@@ -231,13 +232,12 @@ public class KrillV1Business implements IKrillBusiness {
         ObjectMapper mapper = new ObjectMapper();
         mapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
         try {
-            String response = RestUtils.instance.doRequest(RestUtils.HTTP_METHOD.PUT, AUTH_HEADER.tokenId, urlService + "/krillws/cpe/", apiToken,
-                    mapper.writeValueAsString(dto), "application/json; charset=utf-8", "application/json; charset=utf-8",
-                    org.apache.http.entity.ContentType.APPLICATION_JSON);
+            String response = RestUtils.instance.doRequest(Method.PUT, HEADER_TOKEN_ID, urlService + "/krillws/cpe/", apiToken,
+                    mapper.writeValueAsString(dto), ContentType.APPLICATION_JSON, ContentType.APPLICATION_JSON, ContentType.APPLICATION_JSON);
 
             logger.info(response);
             if (!StringUtils.isBlank(response)) {
-                error = mapper.readValue(response.toString().getBytes(), ErrorDTO.class);
+                error = mapper.readValue(response.getBytes(), ErrorDTO.class);
             }
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
@@ -253,12 +253,11 @@ public class KrillV1Business implements IKrillBusiness {
         ObjectMapper mapper = new ObjectMapper();
         mapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
         try {
-            String response = RestUtils.instance.doRequest(RestUtils.HTTP_METHOD.DELETE, AUTH_HEADER.tokenId, urlService + "/krillws/cpe/" + idCPE,
-                    apiToken, "");
+            String response = RestUtils.instance.doRequest(Method.DELETE, HEADER_TOKEN_ID, urlService + "/krillws/cpe/" + idCPE, apiToken, "");
 
             logger.info(response);
             if (!StringUtils.isBlank(response)) {
-                error = mapper.readValue(response.toString().getBytes(), ErrorDTO.class);
+                error = mapper.readValue(response.getBytes(), ErrorDTO.class);
             }
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
@@ -273,12 +272,11 @@ public class KrillV1Business implements IKrillBusiness {
         ObjectMapper mapper = new ObjectMapper();
         mapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
         try {
-            String response = RestUtils.instance.doRequest(RestUtils.HTTP_METHOD.GET, AUTH_HEADER.tokenId, urlService + "/krillws/cpe_models",
-                    apiToken, null);
+            String response = RestUtils.instance.doRequest(Method.GET, HEADER_TOKEN_ID, urlService + "/krillws/cpe_models", apiToken, null);
 
             logger.info(response);
             if (!StringUtils.isBlank(response)) {
-                list = mapper.readValue(response.toString().getBytes(), new TypeReference<List<CPEModelDTO>>() {
+                list = mapper.readValue(response.getBytes(), new TypeReference<List<CPEModelDTO>>() {
                 });
             }
         } catch (Exception ex) {
@@ -295,16 +293,14 @@ public class KrillV1Business implements IKrillBusiness {
         try {
             String response = null;
             if (StringUtils.isBlank(tech)) {
-                response = RestUtils.instance.doRequest(RestUtils.HTTP_METHOD.GET, AUTH_HEADER.tokenId, urlService + "/krillws/cpe_profile", apiToken,
-                        null);
+                response = RestUtils.instance.doRequest(Method.GET, HEADER_TOKEN_ID, urlService + "/krillws/cpe_profile", apiToken, null);
             } else {
-                response = RestUtils.instance.doRequest(RestUtils.HTTP_METHOD.GET, AUTH_HEADER.tokenId, urlService + "/krillws/cpe_profile/" + tech,
-                        apiToken, null);
+                response = RestUtils.instance.doRequest(Method.GET, HEADER_TOKEN_ID, urlService + "/krillws/cpe_profile/" + tech, apiToken, null);
             }
 
             logger.info(response);
             if (!StringUtils.isBlank(response)) {
-                list = mapper.readValue(response.toString().getBytes(), new TypeReference<List<CPEProfileDTO>>() {
+                list = mapper.readValue(response.getBytes(), new TypeReference<List<CPEProfileDTO>>() {
                 });
             }
         } catch (Exception ex) {
@@ -319,12 +315,11 @@ public class KrillV1Business implements IKrillBusiness {
         ObjectMapper mapper = new ObjectMapper();
         mapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
         try {
-            String response = RestUtils.instance.doRequest(RestUtils.HTTP_METHOD.GET, AUTH_HEADER.tokenId, urlService + "/krillws/contexts", apiToken,
-                    null);
+            String response = RestUtils.instance.doRequest(Method.GET, HEADER_TOKEN_ID, urlService + "/krillws/contexts", apiToken, null);
 
             logger.info(response);
             if (!StringUtils.isBlank(response)) {
-                list = mapper.readValue(response.toString().getBytes(), new TypeReference<List<ContextDTO>>() {
+                list = mapper.readValue(response.getBytes(), new TypeReference<List<ContextDTO>>() {
                 });
             }
         } catch (Exception ex) {
@@ -339,12 +334,11 @@ public class KrillV1Business implements IKrillBusiness {
         ObjectMapper mapper = new ObjectMapper();
         mapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
         try {
-            String response = RestUtils.instance.doRequest(RestUtils.HTTP_METHOD.GET, AUTH_HEADER.tokenId, urlService + "/krillws/bpxs", apiToken,
-                    null);
+            String response = RestUtils.instance.doRequest(Method.GET, HEADER_TOKEN_ID, urlService + "/krillws/bpxs", apiToken, null);
 
             logger.info(response);
             if (!StringUtils.isBlank(response)) {
-                list = mapper.readValue(response.toString().getBytes(), new TypeReference<List<PBXDTO>>() {
+                list = mapper.readValue(response.getBytes(), new TypeReference<List<PBXDTO>>() {
                 });
             }
         } catch (Exception ex) {
@@ -359,12 +353,11 @@ public class KrillV1Business implements IKrillBusiness {
         ObjectMapper mapper = new ObjectMapper();
         mapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
         try {
-            String response = RestUtils.instance.doRequest(RestUtils.HTTP_METHOD.GET, AUTH_HEADER.tokenId, urlService + "/krillws/tv_profile",
-                    apiToken, null);
+            String response = RestUtils.instance.doRequest(Method.GET, HEADER_TOKEN_ID, urlService + "/krillws/tv_profile", apiToken, null);
 
             logger.info(response);
             if (!StringUtils.isBlank(response)) {
-                list = mapper.readValue(response.toString().getBytes(), new TypeReference<List<TVProfileDTO>>() {
+                list = mapper.readValue(response.getBytes(), new TypeReference<List<TVProfileDTO>>() {
                 });
             }
         } catch (Exception ex) {
@@ -379,12 +372,11 @@ public class KrillV1Business implements IKrillBusiness {
         ObjectMapper mapper = new ObjectMapper();
         mapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
         try {
-            String response = RestUtils.instance.doRequest(RestUtils.HTTP_METHOD.GET, AUTH_HEADER.tokenId, urlService + "/krillws/line_profile",
-                    apiToken, null);
+            String response = RestUtils.instance.doRequest(Method.GET, HEADER_TOKEN_ID, urlService + "/krillws/line_profile", apiToken, null);
 
             logger.info(response);
             if (!StringUtils.isBlank(response)) {
-                list = mapper.readValue(response.toString().getBytes(), new TypeReference<List<LineaProfileDTO>>() {
+                list = mapper.readValue(response.getBytes(), new TypeReference<List<LineaProfileDTO>>() {
                 });
             }
         } catch (Exception ex) {
@@ -399,12 +391,11 @@ public class KrillV1Business implements IKrillBusiness {
         ObjectMapper mapper = new ObjectMapper();
         mapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
         try {
-            String response = RestUtils.instance.doRequest(RestUtils.HTTP_METHOD.GET, AUTH_HEADER.tokenId, urlService + "/krillws/address_profile",
-                    apiToken, null);
+            String response = RestUtils.instance.doRequest(Method.GET, HEADER_TOKEN_ID, urlService + "/krillws/address_profile", apiToken, null);
 
             logger.info(response);
             if (!StringUtils.isBlank(response)) {
-                list = mapper.readValue(response.toString().getBytes(), new TypeReference<List<AddressProfileDTO>>() {
+                list = mapper.readValue(response.getBytes(), new TypeReference<List<AddressProfileDTO>>() {
                 });
             }
         } catch (Exception ex) {

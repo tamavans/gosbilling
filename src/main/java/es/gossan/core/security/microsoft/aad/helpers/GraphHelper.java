@@ -11,19 +11,16 @@ import java.util.concurrent.CompletableFuture;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-import javax.annotation.Nonnull;
-
 import com.microsoft.graph.authentication.BaseAuthenticationProvider;
 import com.microsoft.graph.core.ClientException;
+import com.microsoft.graph.models.Group;
 import com.microsoft.graph.requests.GraphServiceClient;
 import com.microsoft.graph.requests.GroupCollectionPage;
 import com.microsoft.graph.requests.GroupCollectionRequest;
 import com.microsoft.graph.requests.GroupCollectionRequestBuilder;
-import com.microsoft.graph.models.Group;
 
 /**
- * GraphHelper class handles creating a Graph SDK client (IGraphServiceClient)
- * and has functions for common Microsoft Graph calls
+ * GraphHelper class handles creating a Graph SDK client (IGraphServiceClient) and has functions for common Microsoft Graph calls
  */
 public class GraphHelper {
     private static Logger logger = Logger.getLogger(GraphHelper.class.getName());
@@ -33,54 +30,54 @@ public class GraphHelper {
     }
 
     /**
-     * getGraphClient prepares and returns a graphServiceClient to make API calls to
-     * Graph. See docs for GraphServiceClient (GraphSDK for Java)
+     * getGraphClient prepares and returns a graphServiceClient to make API calls to Graph. See docs for GraphServiceClient (GraphSDK for Java)
      * 
-     * * uses contextAdapter to get the latest access token from context
-     * -> make sure you're updating AT in context with AuthHelper.acquireTokenSilently() before each API call.
+     * * uses contextAdapter to get the latest access token from context -> make sure you're updating AT in context with
+     * AuthHelper.acquireTokenSilently() before each API call.
      * 
-     * @param contextAdapter IdentityContextAdapter instance of IdentityContextAdapter
+     * @param contextAdapter
+     *            IdentityContextAdapter instance of IdentityContextAdapter
      * @return GraphServiceClient IGraphServiceClient
      */
-    public static GraphServiceClient getGraphClient(@Nonnull IdentityContextAdapter contextAdapter) {
-        return GraphServiceClient.builder().authenticationProvider(new MsalGraphAuthenticationProvider(contextAdapter))
-                .buildClient();
+    public static GraphServiceClient getGraphClient(IdentityContextAdapter contextAdapter) {
+        return GraphServiceClient.builder().authenticationProvider(new MsalGraphAuthenticationProvider(contextAdapter)).buildClient();
     }
 
     /**
-     * Our Msal Graph Authentication Provider class. Required for setting up a
-     * GraphServiceClient. It extends BaseAuthenticationProvider which in turn implements IAuthenticationProvider.
+     * Our Msal Graph Authentication Provider class. Required for setting up a GraphServiceClient. It extends BaseAuthenticationProvider which in turn
+     * implements IAuthenticationProvider.
      */
-    private static class MsalGraphAuthenticationProvider
-            extends BaseAuthenticationProvider {
+    private static class MsalGraphAuthenticationProvider extends BaseAuthenticationProvider {
 
         private IdentityContextAdapter contextAdapter;
 
         /**
-         * Set up the MsalGraphAuthenticationProvider. Allows accessToken to be
-         * used by GraphServiceClient through the interface IAuthenticationProvider
+         * Set up the MsalGraphAuthenticationProvider. Allows accessToken to be used by GraphServiceClient through the interface
+         * IAuthenticationProvider
          * 
-         * uses contextAdapter to get the latest access token from context
-         * -> make sure you're updating AT in context with AuthHelper.acquireTokenSilently() before each API call.
+         * uses contextAdapter to get the latest access token from context -> make sure you're updating AT in context with
+         * AuthHelper.acquireTokenSilently() before each API call.
          * 
-         * @param contextAdapter IdentityContextAdapter for getting your access token for Graph
+         * @param contextAdapter
+         *            IdentityContextAdapter for getting your access token for Graph
          */
-        public MsalGraphAuthenticationProvider(@Nonnull IdentityContextAdapter contextAdapter) {
-           this.contextAdapter = contextAdapter;
+        public MsalGraphAuthenticationProvider(IdentityContextAdapter contextAdapter) {
+            this.contextAdapter = contextAdapter;
         }
 
         /**
-         * This implementation of the IAuthenticationProvider helps injects the Graph access
-         * token from Azure AD into the headers of the IHttp request used by GraphSDK.
+         * This implementation of the IAuthenticationProvider helps injects the Graph access token from Azure AD into the headers of the IHttp request
+         * used by GraphSDK.
          * 
-         * uses contextAdapter to get the latest access token from context
-         * -> make sure you're updating AT in context with AuthHelper.acquireTokenSilently() before each API call.
+         * uses contextAdapter to get the latest access token from context -> make sure you're updating AT in context with
+         * AuthHelper.acquireTokenSilently() before each API call.
          *
-         * @param requestUrl the outgoing request URL
+         * @param requestUrl
+         *            the outgoing request URL
          * @return a future with the token
          */
         @Override
-        public CompletableFuture<String> getAuthorizationTokenAsync(@Nonnull final URL requestUrl){
+        public CompletableFuture<String> getAuthorizationTokenAsync(final URL requestUrl) {
             return CompletableFuture.completedFuture(contextAdapter.getContext().getAccessToken());
         }
     }

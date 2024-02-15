@@ -130,9 +130,9 @@
                         
                         <p:outputLabel value="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.date_port']}" styleClass="ui-g-2"/>
                         <div class="ui-g-4">
-                            <p:calendar  value="#{cc.attrs.lineController.line.portability.cahngeTime}"  locale="#{localeManager.language}"  
+                            <p:datePicker  value="#{cc.attrs.lineController.line.portability.cahngeTime}"  locale="#{localeManager.language}"  
                                 disabled="#{cc.attrs.mode eq 'install'}"
-                                        showOn="button" pattern="dd/MM/yyyy" styleClass="ancho-fecha-100" navigator="true"/>
+                                        showIcon="true" pattern="dd/MM/yyyy" styleClass="ancho-fecha-100" monthNavigator="true" yearNavigator="true"/>
                         </div>
                         
                         <p:outputLabel value="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.other.titular']}" styleClass="ui-g-2"/>

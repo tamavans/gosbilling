@@ -1,12 +1,14 @@
 package es.gossan.gosbilling.lucene.business;
 
-import java.net.SocketTimeoutException;
+import java.util.Collections;
 import java.util.List;
 
-import org.apache.http.HttpResponse;
-import org.apache.http.entity.ContentType;
+import org.apache.hc.core5.http.ClassicHttpResponse;
+import org.apache.hc.core5.http.ContentType;
+import org.apache.hc.core5.http.Method;
 import org.apache.log4j.Logger;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -15,8 +17,9 @@ import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.utils.CachePool;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
+import es.gossan.core.utils.GosConnectionException;
+import es.gossan.core.utils.GosRuleConnectionException;
 import es.gossan.core.utils.HTTPUtils;
-import es.gossan.core.utils.HTTPUtils.METHOD;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.incidencias.sp.dto.IncidenciasPasosSPDTO;
@@ -45,7 +48,7 @@ public class LuceneIncidenceBusinessBeGossan implements ILuceneIncidenceBusiness
     @Override
     public void indexAll() throws BusinessException, RuleException {
         if (gossanBEConnector == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), PROBLEMA_DE_CONEXION_CON_BE_GOSSAN);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, PROBLEMA_DE_CONEXION_CON_BE_GOSSAN);
         }
 
         new Thread(new Runnable() {
@@ -55,12 +58,10 @@ public class LuceneIncidenceBusinessBeGossan implements ILuceneIncidenceBusiness
                 try {
                     StringBuilder url = new StringBuilder().append(gossanBEConnector.urlService()).append(URI_INDEX).append("/all");
 
-                    HttpResponse response = HTTPUtils.client.send(METHOD.POST, gossanBEConnector.headerWithToken(), url.toString(), null,
-                            ContentType.APPLICATION_JSON);
+                    ClassicHttpResponse response = HTTPUtils.client.send(Method.POST, gossanBEConnector.headerWithToken(), url.toString(), null,
+                            null);
 
-                    HTTPUtils.client.readResponseEmpty(response);
-                } catch (SocketTimeoutException e) {
-                    // Esperamos un timeout, ya que el proceso suele durar bastante tiempo
+                    HTTPUtils.client.validateResponse(response);
                 } catch (Exception e) {
                     logger.error(e.getMessage(), e);
                 }
@@ -71,27 +72,31 @@ public class LuceneIncidenceBusinessBeGossan implements ILuceneIncidenceBusiness
     @Override
     public List<IncidenciasPasosSPDTO> search(IncidenciasPasosSPDTO incidenciasPasos) throws RuleException, BusinessException {
         if (incidenciasPasos == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO,
                     UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "DTO"));
         }
 
         if (gossanBEConnector == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), PROBLEMA_DE_CONEXION_CON_BE_GOSSAN);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, PROBLEMA_DE_CONEXION_CON_BE_GOSSAN);
         }
-
-        HttpResponse response = null;
 
         try {
             StringBuilder url = new StringBuilder().append(gossanBEConnector.urlService()).append(URI_SEARCH).append("/");
 
-            response = HTTPUtils.client.send(METHOD.POST, gossanBEConnector.headerWithToken(), url.toString(),
+            ClassicHttpResponse response = HTTPUtils.client.send(Method.POST, gossanBEConnector.headerWithToken(), url.toString(),
                     objectMapper.writeValueAsString(incidenciasPasos), ContentType.APPLICATION_JSON);
-        } catch (Exception e) {
+
+            HTTPUtils.client.validateResponse(response);
+
+            return HTTPUtils.client.readResponseOtherEntity(response, objectMapper, new TypeReference<List<IncidenciasPasosSPDTO>>() {
+            });
+        } catch (GosConnectionException | JsonProcessingException e) {
             logger.error(e.getMessage(), e);
+        } catch (GosRuleConnectionException e) {
+            throw new RuleException(e.getMessage(), e);
         }
 
-        return HTTPUtils.client.readJsonResponse(response, objectMapper, new TypeReference<List<IncidenciasPasosSPDTO>>() {
-        });
+        return Collections.emptyList();
     }
 
     /*
@@ -113,10 +118,10 @@ public class LuceneIncidenceBusinessBeGossan implements ILuceneIncidenceBusiness
                     StringBuilder url = new StringBuilder().append(gossanBEConnector.urlService()).append(URI_INDEX).append("/")
                             .append(incidenciasPasos.getIncidencia().getId());
 
-                    HttpResponse response = HTTPUtils.client.send(METHOD.POST, gossanBEConnector.headerWithToken(), url.toString(), null,
+                    ClassicHttpResponse response = HTTPUtils.client.send(Method.POST, gossanBEConnector.headerWithToken(), url.toString(), null,
                             ContentType.APPLICATION_JSON);
 
-                    HTTPUtils.client.readResponseEmpty(response);
+                    HTTPUtils.client.validateResponse(response);
                 } catch (Exception e) {
                     logger.error(e.getMessage(), e);
                 }
@@ -143,10 +148,10 @@ public class LuceneIncidenceBusinessBeGossan implements ILuceneIncidenceBusiness
                     StringBuilder url = new StringBuilder().append(gossanBEConnector.urlService()).append(URI_INDEX).append("/")
                             .append(incidenciasPasos.getIncidencia().getId());
 
-                    HttpResponse response = HTTPUtils.client.send(METHOD.PUT, gossanBEConnector.headerWithToken(), url.toString(), null,
+                    ClassicHttpResponse response = HTTPUtils.client.send(Method.PUT, gossanBEConnector.headerWithToken(), url.toString(), null,
                             ContentType.APPLICATION_JSON);
 
-                    HTTPUtils.client.readResponseEmpty(response);
+                    HTTPUtils.client.validateResponse(response);
                 } catch (Exception e) {
                     logger.error(e.getMessage(), e);
                 }
@@ -163,10 +168,10 @@ public class LuceneIncidenceBusinessBeGossan implements ILuceneIncidenceBusiness
         try {
             StringBuilder url = new StringBuilder().append(gossanBEConnector.urlService()).append(URI_INDEX).append("/").append(codIncidence);
 
-            HttpResponse response = HTTPUtils.client.send(METHOD.DELETE, gossanBEConnector.headerWithToken(), url.toString(), null,
+            ClassicHttpResponse response = HTTPUtils.client.send(Method.DELETE, gossanBEConnector.headerWithToken(), url.toString(), null,
                     ContentType.APPLICATION_JSON);
 
-            HTTPUtils.client.readResponseEmpty(response);
+            HTTPUtils.client.validateResponse(response);
         } catch (Exception e) {
             logger.error(e.getMessage(), e);
         }
@@ -181,10 +186,10 @@ public class LuceneIncidenceBusinessBeGossan implements ILuceneIncidenceBusiness
         try {
             StringBuilder url = new StringBuilder().append(gossanBEConnector.urlService()).append(URI_INDEX).append("/all/stop");
 
-            HttpResponse response = HTTPUtils.client.send(METHOD.POST, gossanBEConnector.headerWithToken(), url.toString(), null,
+            ClassicHttpResponse response = HTTPUtils.client.send(Method.POST, gossanBEConnector.headerWithToken(), url.toString(), null,
                     ContentType.APPLICATION_JSON);
 
-            HTTPUtils.client.readResponseEmpty(response);
+            HTTPUtils.client.validateResponse(response);
         } catch (Exception e) {
             logger.error(e.getMessage(), e);
         }
@@ -208,9 +213,11 @@ public class LuceneIncidenceBusinessBeGossan implements ILuceneIncidenceBusiness
             try {
                 StringBuilder url = new StringBuilder().append(gossanBEConnector.urlService()).append(URI_SEARCH).append("/isActiveSearch");
 
-                HttpResponse response = HTTPUtils.client.send(METHOD.GET, gossanBEConnector.headerWithToken(), url.toString(), null, null);
+                ClassicHttpResponse response = HTTPUtils.client.send(Method.GET, gossanBEConnector.headerWithToken(), url.toString(), null, null);
 
-                isActiveSearch = HTTPUtils.client.readJsonResponse(response, objectMapper, new TypeReference<Boolean>() {
+                HTTPUtils.client.validateResponse(response);
+
+                isActiveSearch = HTTPUtils.client.readResponseOtherEntity(response, objectMapper, new TypeReference<Boolean>() {
                 });
             } catch (Exception e) {
                 logger.error(e.getMessage(), e);
@@ -238,9 +245,11 @@ public class LuceneIncidenceBusinessBeGossan implements ILuceneIncidenceBusiness
             try {
                 StringBuilder url = new StringBuilder().append(gossanBEConnector.urlService()).append(URI_INDEX).append("/all/status");
 
-                HttpResponse response = HTTPUtils.client.send(METHOD.GET, gossanBEConnector.headerWithToken(), url.toString(), null, null);
+                ClassicHttpResponse response = HTTPUtils.client.send(Method.GET, gossanBEConnector.headerWithToken(), url.toString(), null, null);
 
-                indexAllStatusDTO = HTTPUtils.client.readJsonResponse(response, objectMapper, new TypeReference<IndexAllStatusDTO>() {
+                HTTPUtils.client.validateResponse(response);
+
+                indexAllStatusDTO = HTTPUtils.client.readResponseOtherEntity(response, objectMapper, new TypeReference<IndexAllStatusDTO>() {
                 });
             } catch (Exception e) {
                 logger.error(e.getMessage(), e);
@@ -271,9 +280,11 @@ public class LuceneIncidenceBusinessBeGossan implements ILuceneIncidenceBusiness
             try {
                 StringBuilder url = new StringBuilder().append(gossanBEConnector.urlService()).append(URI_INDEX).append("/isActiveLucene");
 
-                HttpResponse response = HTTPUtils.client.send(METHOD.GET, gossanBEConnector.headerWithToken(), url.toString(), null, null);
+                ClassicHttpResponse response = HTTPUtils.client.send(Method.GET, gossanBEConnector.headerWithToken(), url.toString(), null, null);
 
-                isActiveLucene = HTTPUtils.client.readJsonResponse(response, objectMapper, new TypeReference<Boolean>() {
+                HTTPUtils.client.validateResponse(response);
+
+                isActiveLucene = HTTPUtils.client.readResponseOtherEntity(response, objectMapper, new TypeReference<Boolean>() {
                 });
             } catch (Exception e) {
                 logger.error(e.getMessage(), e);

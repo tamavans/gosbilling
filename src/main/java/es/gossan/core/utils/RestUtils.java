@@ -1,120 +1,49 @@
 package es.gossan.core.utils;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.net.URL;
+import java.util.HashMap;
+import java.util.Map;
 
-import org.apache.commons.lang3.StringUtils;
-import org.apache.http.HttpEntity;
-import org.apache.http.HttpResponse;
-import org.apache.http.client.HttpClient;
-import org.apache.http.client.methods.HttpDelete;
-import org.apache.http.client.methods.HttpGet;
-import org.apache.http.client.methods.HttpPost;
-import org.apache.http.client.methods.HttpPut;
-import org.apache.http.client.methods.HttpRequestBase;
-import org.apache.http.entity.ContentType;
-import org.apache.http.entity.StringEntity;
-import org.apache.http.impl.client.DefaultHttpClient;
+import org.apache.hc.core5.http.ClassicHttpResponse;
+import org.apache.hc.core5.http.ContentType;
+import org.apache.hc.core5.http.HttpHeaders;
+import org.apache.hc.core5.http.Method;
 
+/**
+ * @deprecated Los métodos de esta clase tendrán que ser migrados a {@link HTTPUtils}
+ */
 @Deprecated
 public enum RestUtils {
     instance;
 
-    public enum HTTP_METHOD {
-        GET, PUT, DELETE, POST
+    public String doRequest(Method method, String url, String token, String data) throws GosConnectionException, GosRuleConnectionException {
+        return doRequest(method, HttpHeaders.AUTHORIZATION, url, token, data);
     }
 
-    public enum AUTH_HEADER {
-        tokenId, Authorization
+    public String doRequest(Method method, String authorizationheader, String url, String token, String data)
+            throws GosConnectionException, GosRuleConnectionException {
+        return doRequest(method, authorizationheader, url, token, data, ContentType.APPLICATION_JSON, ContentType.APPLICATION_JSON, null);
     }
 
-    public String doRequest(HTTP_METHOD method, String url, String token, String data) throws Exception {
-        return doRequest(method, AUTH_HEADER.Authorization, url, token, data);
+    public String doRequest(Method method, String authorizationheader, String url, String token, String data, ContentType contentType,
+            ContentType accept) throws GosConnectionException, GosRuleConnectionException {
+        return doRequest(method, authorizationheader, url, token, data, contentType, accept, null);
     }
 
-    public String doRequest(HTTP_METHOD method, AUTH_HEADER aheader, String url, String token, String data) throws Exception {
-        return doRequest(method, aheader, url, token, data, "application/json; charset=utf-8", "application/json; charset=utf-8", null);
-    }
+    public String doRequest(Method method, String authorizationheader, String url, String token, String data, ContentType contentType,
+            ContentType accept, ContentType dataType) throws GosConnectionException, GosRuleConnectionException {
 
-    public String doRequest(HTTP_METHOD method, AUTH_HEADER aheader, String url, String token, String data, String contentType, String accept)
-            throws Exception {
-        return doRequest(method, aheader, url, token, data, contentType, accept, null);
-    }
+        Map<String, String> header = new HashMap<>();
 
-    public String doRequest(HTTP_METHOD method, AUTH_HEADER aheader, String url, String token, String data, String contentType, String accept,
-            ContentType dataType) throws Exception {
-
-        String response = null;
-
-        HttpClient httpclient = null;
-        if (StringUtils.startsWithIgnoreCase(url, "https")) {
-            int p = new URL(url).getPort();
-            httpclient = UtilsEnum.instance.createHTTPSSLClient(p > 0 ? p : 443);
-        } else {
-            httpclient = new DefaultHttpClient();
-        }
-
-        HttpRequestBase httpMethod = null;
-        switch (method) {
-            case POST:
-                HttpPost post = new HttpPost(url);
-                if (!StringUtils.isBlank(data)) {
-                    if (dataType == null) {
-                        post.setEntity(new StringEntity(data));
-                    } else {
-                        post.setEntity(new StringEntity(data, dataType));
-                    }
-                }
-                httpMethod = post;
-                break;
-            case PUT:
-                HttpPut p = new HttpPut(url);
-                if (!StringUtils.isBlank(data)) {
-                    if (dataType == null) {
-                        p.setEntity(new StringEntity(data));
-                    } else {
-                        p.setEntity(new StringEntity(data, dataType));
-                    }
-                }
-                httpMethod = p;
-                break;
-            case DELETE:
-                httpMethod = new HttpDelete(url);
-                break;
-
-            default:
-                httpMethod = new HttpGet(url);
-                break;
-        }
-        // headers
         if (token != null)
-            httpMethod.addHeader(aheader.name(), token);
-        httpMethod.addHeader("Accept", accept);
-        httpMethod.addHeader("Content-Type", contentType);
+            header.put(authorizationheader, token);
 
-        // Execute the request
-        HttpResponse responseHTTP = httpclient.execute(httpMethod);
+        header.put(HttpHeaders.ACCEPT, accept.toString());
+        header.put(HttpHeaders.CONTENT_TYPE, contentType.toString());
 
-        if (responseHTTP.getStatusLine().getStatusCode() >= 300) {
-            throw new Exception(responseHTTP.getStatusLine().getReasonPhrase());
-        }
+        ClassicHttpResponse responseHTTP = HTTPUtils.client.send(method, header, url, data, dataType);
 
-        // Get hold of the response entity
-        HttpEntity entity = responseHTTP.getEntity();
+        HTTPUtils.client.validateResponse(responseHTTP);
 
-        StringBuilder sbuild = new StringBuilder();
-        try (InputStream is = entity.getContent()) {
-            byte[] buffer = new byte[2048];
-            int length;
-            while ((length = is.read(buffer)) != -1) {
-                sbuild.append(new String(buffer, 0, length));
-            }
-        } catch (IOException e) {
-            throw e;
-        }
-        response = sbuild.toString();
-
-        return response;
+        return HTTPUtils.client.readResponse(responseHTTP);
     }
 }

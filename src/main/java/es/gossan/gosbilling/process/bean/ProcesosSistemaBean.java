@@ -3,11 +3,12 @@ package es.gossan.gosbilling.process.bean;
 import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
-import java.io.IOException;
 import java.io.InputStreamReader;
 import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Types;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -16,34 +17,20 @@ import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-import javax.faces.event.ActionEvent;
-import javax.faces.event.ComponentSystemEvent;
-import javax.faces.model.SelectItem;
-
 import org.apache.commons.lang3.StringUtils;
-import org.apache.http.HttpResponse;
-import org.apache.http.client.ClientProtocolException;
-import org.apache.http.client.HttpClient;
-import org.apache.http.client.methods.HttpPost;
-import org.apache.http.impl.client.DefaultHttpClient;
-import org.apache.http.protocol.BasicHttpContext;
-import org.apache.http.protocol.HttpContext;
+import org.apache.hc.core5.http.Method;
 import org.apache.log4j.Logger;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 
 import es.gossan.core.bean.BasicBean;
-import es.gossan.core.business.error.BusinessErrorCode;
-import es.gossan.core.business.exception.BusinessException;
-import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.dto.GosUser;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.jsf.utils.StaticRed;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.GosSystemEnum;
+import es.gossan.core.utils.HTTPUtils;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.core.utils.bean.CallBackAction;
@@ -54,6 +41,7 @@ import es.gossan.gosbilling.param.cc.business.Constantes;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
+import es.gossan.gosbilling.param.gs.dto.TipoGSEnum;
 import es.gossan.gosbilling.param.re.reporting.dto.FieldItemDTO;
 import es.gossan.gosbilling.permisos.GosPermisosEnum;
 import es.gossan.gosbilling.process.bean.AccionesSistemaProcesos.COBROS;
@@ -62,21 +50,23 @@ import es.gossan.gosbilling.process.dto.ProcesoFacturaDTO;
 import es.gossan.gosbilling.sepa.business.IGenDebitoBusiness;
 import es.gossan.gosbilling.simulacion.facturas.bi.business.IFacturaSimulacionBIBusiness;
 import es.gossan.gosbilling.ssh.business.ISSHBusiness;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ActionEvent;
+import jakarta.faces.event.ComponentSystemEvent;
+import jakarta.faces.model.SelectItem;
 
 public class ProcesosSistemaBean extends BasicBean {
 
     private static final String ATRIBUTO_ELE = "ele";
     public static final String PROCESO_TASACCION = "/raServ";
     public static final String PROCESO_BILLING = "/cachem";
-    /**
-     * serial uid
-     */
     private static final long serialVersionUID = -1961744707769138353L;
     private static final Logger logger = Logger.getLogger(ProcesosSistemaBean.class);
 
     // NEGOCIO
     private IParamGSBusiness paramGSBusiness;
-    private ISSHBusiness sshBusiness;
+    private transient ISSHBusiness sshBusiness;
 
     // Lanzador de procesos
     private LanzadorFacturaClienteBean lanzador;
@@ -93,9 +83,9 @@ public class ProcesosSistemaBean extends BasicBean {
     private MostrarProcesoImpresionFacturasBean mostrarProcesoImpresionFacturasBean;
     private DataSourceTransactionManager dsManager;
     private DeshacerAcciones deshacerAcciones;
-    private IGenDebitoBusiness genDebitoBusiness;
-    private IGenDebitoBusiness genDebitoStripeBusiness;
-    private GosResourcesConn gosResourcesConn;
+    private transient IGenDebitoBusiness genDebitoBusiness;
+    private transient IGenDebitoBusiness genDebitoStripeBusiness;
+    private transient GosResourcesConn gosResourcesConn;
 
     private Integer formaPagoSTRIPE = null;
 
@@ -112,47 +102,41 @@ public class ProcesosSistemaBean extends BasicBean {
 
     @Override
     public void init() {
-        initPage = false;
-        sshBusiness.setCba(new CallBackAction() {
-            @Override
-            public void action() {
-                ProcesosSistemaBean.this.actualizarAcciones();
-            }
-        });
-
-        ParamGSDTO param;
         try {
+            initPage = false;
+            sshBusiness.setCba(new CallBackAction() {
+                @Override
+                public void action() {
+                    ProcesosSistemaBean.this.actualizarAcciones();
+                }
+            });
+
+            ParamGSDTO param;
             param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.BI_DIR_CONTABLE);
             if (param != null && !StringUtils.isBlank(param.getValor())) {
                 directorioPasoContableFacturacion = param.getValor();
             }
+
             param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.CO_DIR_CONTABLE);
             if (param != null && !StringUtils.isBlank(param.getValor())) {
                 directorioPasoContableCobros = param.getValor();
             }
-            param = null;
 
             param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.CO_STRIPE_FORMA_PAGO);
             if (param != null && !StringUtils.isBlank(param.getValor())) {
-                try {
-                    formaPagoSTRIPE = Integer.parseInt(param.getValor());
-                } catch (Exception ex) {
-                    formaPagoSTRIPE = null;
-                    logger.error(ex.getMessage(), ex);
-                }
+                formaPagoSTRIPE = UtilsEnum.instance.parseIntDefault(param.getValor(), null);
             }
-
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
+        } catch (Exception e) {
+            setInitFacesMessageManagerException(e, logger);
         }
-
     }
 
     /**
      * Inicializa las acciones en funcion de los procesos en ejecución, comprueba el estado de cada proceso.
      * 
-     * @throws BusinessException
-     *             Error de negocio en la consulta de parametros.
+     * @param event
+     *            El evento del sistema que ha ocurrido y que está siendo manejado.<br>
+     *            Proporciona información relacionada con el evento y el componente asociado.
      */
     public void iniAccionesEstado(ComponentSystemEvent event) {
         if (!initPage) {
@@ -165,10 +149,10 @@ public class ProcesosSistemaBean extends BasicBean {
         ParamGSDTO param = null; // uso generico para extraer los valores.
         String comando = null; // comando inicial para obtener los datos de la maquina.
         ByteArrayOutputStream baos = null; // almacena el resultado de la ejecución del comando.
-        int error = 0; // todo lo que sea distinto de 0 es un error.
+        int error = 0; // lo que sea distinto de 0 es un error.
         SelectItem selectItem = null; // variable auxiliar para procesar los parametros de gestion impresion
-        List<SelectItem> gestionImpresion = new ArrayList<SelectItem>(); // gestion impresion
-        List<SelectItem> procesosExtra = new ArrayList<SelectItem>(); // procesos extra
+        List<SelectItem> gestionImpresion = new ArrayList<>(); // gestion impresion
+        List<SelectItem> procesosExtra = new ArrayList<>(); // procesos extra
         List<SelectItem> comboFacturas;
         List<SelectItem> comboTarificacion;
         List<SelectItem> comboCobros;
@@ -183,8 +167,8 @@ public class ProcesosSistemaBean extends BasicBean {
 
             // CARGAR LOS COMBOS POR DEFECTO
             // Facturación
-            comboFacturas = new ArrayList<SelectItem>();
-            permisos = false;
+            comboFacturas = new ArrayList<>();
+
             for (AccionesSistemaProcesos.FACTURACION item : AccionesSistemaProcesos.FACTURACION.values()) {
 
                 switch (item) {
@@ -194,8 +178,7 @@ public class ProcesosSistemaBean extends BasicBean {
                     case PARAR_PROCESO:
                         permisos = GosPermisosEnum.tienePermiso(GosPermisosEnum.PPROC_FACTURACION);
                         break;
-                    case PASO_A_CONTABILIDAD:
-                    case MOSTRAR_FICHEROS_CONTABLES:
+                    case PASO_A_CONTABILIDAD, MOSTRAR_FICHEROS_CONTABLES:
                         permisos = GosPermisosEnum.tienePermiso(GosPermisosEnum.PROC_CONTABILIDAD_FACT)
                                 || GosPermisosEnum.tienePermiso(GosPermisosEnum.PROC_CONTABILIDAD_FACT_SIM);
                         break;
@@ -238,7 +221,6 @@ public class ProcesosSistemaBean extends BasicBean {
                     }
                 }
             }
-            selectItem = null; // liberamos la referencia
 
             // ejecución de procesos/ script extras
             if (GosPermisosEnum.tienePermiso(GosPermisosEnum.EJECUCION_COMANDOS)) {
@@ -254,17 +236,16 @@ public class ProcesosSistemaBean extends BasicBean {
                     }
                 }
             }
-            selectItem = null;
 
             // tarificacion
-            comboTarificacion = new ArrayList<SelectItem>();
+            comboTarificacion = new ArrayList<>();
             for (AccionesSistemaProcesos.TARIFICACION item : AccionesSistemaProcesos.TARIFICACION.values()) {
                 comboTarificacion.add(new SelectItem(item.getValue(), UtilsMessagesEnum.instance.getMessage(item.getKeyMessage())));
             }
 
             // cobros
-            comboCobros = new ArrayList<SelectItem>();
-            permisos = false;
+            comboCobros = new ArrayList<>();
+
             for (AccionesSistemaProcesos.COBROS item : AccionesSistemaProcesos.COBROS.values()) {
                 switch (item) {
                     case GENERAR_CSB:
@@ -288,8 +269,7 @@ public class ProcesosSistemaBean extends BasicBean {
                     case DESHACER_PASO_A_COBROS:
                         permisos = GosPermisosEnum.tienePermiso(GosPermisosEnum.PROC_DESHACER_PASO_A_COBROS);
                         break;
-                    case PASO_A_CONTABILIDAD:
-                    case MOSTRAR_FICHEROS_CONTABLES:
+                    case PASO_A_CONTABILIDAD, MOSTRAR_FICHEROS_CONTABLES:
                         permisos = GosPermisosEnum.tienePermiso(GosPermisosEnum.PASO_CONTABILIDAD)
                                 || GosPermisosEnum.tienePermiso(GosPermisosEnum.PASO_CONTABILIDAD_SIM);
                         break;
@@ -304,7 +284,6 @@ public class ProcesosSistemaBean extends BasicBean {
                         break;
                     default:
                         permisos = false;
-
                 }
 
                 if (permisos) {
@@ -314,146 +293,131 @@ public class ProcesosSistemaBean extends BasicBean {
 
             // OBTENER INFORMACION DE PROCESOS Y GENERAR COMBOS DE PANTALLA
             // obtener información de los procesos
-            try {
-                int servBilling = 0;
-                int servRating = 0;
-                String maquina = "";
-                String[] szPid = new String[100];
 
-                if (!StringUtils.isBlank(comando)) {
-                    baos = new ByteArrayOutputStream();
-                    error = sshBusiness.createConexionSSH(comando, baos);
-                    if (error == 0) {
-                        String salida = null;
-                        BufferedReader breader = new BufferedReader(new InputStreamReader(new ByteArrayInputStream(baos.toByteArray())));
+            int servBilling = 0;
+            int servRating = 0;
+            String maquina = "";
+            String[] szPid = new String[100];
 
-                        while ((salida = breader.readLine()) != null) {
-                            if (salida.indexOf(PROCESO_BILLING) != -1) {
-                                szPid[servBilling] = StringUtils.split(salida, " ")[1]; // salida.substring(8, 14);
-                                servBilling++;
-                            }
-                            if (salida.indexOf(PROCESO_TASACCION) != -1) {
-                                // gossan 8419 1 ppid != 1
-                                if (!StringUtils.equalsIgnoreCase(StringUtils.trim(StringUtils.substring(salida, 15, 20)), "1")) {
-                                    servRating++;
-                                }
-                            }
-                            maquina = salida;
+            if (!StringUtils.isBlank(comando)) {
+                baos = new ByteArrayOutputStream();
+                error = sshBusiness.createConexionSSH(comando, baos);
+                if (error == 0) {
+                    String salida = null;
+                    BufferedReader breader = new BufferedReader(new InputStreamReader(new ByteArrayInputStream(baos.toByteArray())));
+
+                    while ((salida = breader.readLine()) != null) {
+                        if (salida.indexOf(PROCESO_BILLING) != -1) {
+                            szPid[servBilling] = StringUtils.split(salida, " ")[1];
+                            servBilling++;
                         }
 
-                        baos.close();
-                        breader.close();
-
-                    }
-
-                    ProcesoFacturaDTO procesoFactura = null;
-                    facturas = new ArrayList<ProcesoFacturaDTO>();
-
-                    for (int i = 0; i < servBilling; i++) {
-                        procesoFactura = new ProcesoFacturaDTO();
-                        procesoFactura.setOperaciones(comboFacturas);
-                        procesoFactura.setMaquina(maquina);
-                        procesoFactura.setPid(szPid[i]);
-                        procesoFactura.setEnabled(true);
-                        facturas.add(procesoFactura);
-                    }
-
-                    // Caso no hay servicio arrancado.
-                    if (servBilling == 0) {
-                        procesoFactura = new ProcesoFacturaDTO();
-                        procesoFactura.setOperaciones(new ArrayList<SelectItem>());
-                        permisos = false;
-                        // no asignamos por que sólo se asignan estaso
-                        for (AccionesSistemaProcesos.FACTURACION item : Arrays.asList(AccionesSistemaProcesos.FACTURACION.ARRANCAR_PROCESO,
-                                AccionesSistemaProcesos.FACTURACION.PROCESO_CLIENTE, AccionesSistemaProcesos.FACTURACION.PASO_A_CONTABILIDAD,
-                                AccionesSistemaProcesos.FACTURACION.MOSTRAR_FICHEROS_CONTABLES,
-                                AccionesSistemaProcesos.FACTURACION.ELIMINAR_SIMULACIONES, AccionesSistemaProcesos.FACTURACION.MOSTRAR_IMPRESIONES,
-                                AccionesSistemaProcesos.FACTURACION.MOSTRAR_LOG_MAIL, AccionesSistemaProcesos.FACTURACION.DESHACER_FACTURACION)) {
-                            switch (item) {
-                                case ARRANCAR_PROCESO:
-                                    permisos = GosPermisosEnum.tienePermiso(GosPermisosEnum.APROC_FACTURACION);
-                                    break;
-                                case PROCESO_CLIENTE:
-                                    permisos = GosPermisosEnum.tienePermiso(GosPermisosEnum.APROC_FACTURACION_CLIENTE)
-                                            || GosPermisosEnum.tienePermiso(GosPermisosEnum.APROC_FACTURACION_CLIENTE_SIM);
-                                    break;
-                                case PASO_A_CONTABILIDAD:
-                                case MOSTRAR_FICHEROS_CONTABLES:
-                                    permisos = GosPermisosEnum.tienePermiso(GosPermisosEnum.PROC_CONTABILIDAD_FACT)
-                                            || GosPermisosEnum.tienePermiso(GosPermisosEnum.PROC_CONTABILIDAD_FACT_SIM);
-                                    break;
-                                case ELIMINAR_SIMULACIONES:
-                                    permisos = true;
-                                    break;
-                                case MOSTRAR_IMPRESIONES:
-                                    param = paramGSBusiness
-                                            .obtenerParametro(FinalParamGSEnum.PROCESO_GENERADOR_IMPRESION.getKey() + String.valueOf(0));
-                                    permisos = param != null && !StringUtils.isBlank(param.getValor())
-                                            && GosPermisosEnum.tienePermiso(GosPermisosEnum.PROC_GEN_IMPRESION);
-                                    break;
-
-                                case MOSTRAR_LOG_MAIL:
-                                    permisos = GosPermisosEnum.tienePermiso(GosPermisosEnum.PROC_GEN_IMPRESION);
-                                    break;
-
-                                case DESHACER_FACTURACION:
-                                    permisos = GosPermisosEnum.tienePermiso(GosPermisosEnum.PROC_DESHACER_FACTURACION);
-                                    break;
-                                default:
-                                    permisos = false;
-                            }
-                            if (permisos) {
-                                procesoFactura.getOperaciones()
-                                        .add(new SelectItem(item.getValue(), UtilsMessagesEnum.instance.getMessage(item.getKeyMessage())));
-                            }
+                        if (salida.indexOf(PROCESO_TASACCION) != -1
+                                && !StringUtils.equalsIgnoreCase(StringUtils.trim(StringUtils.substring(salida, 15, 20)), "1")) {
+                            servRating++;
                         }
 
-                        if (GosPermisosEnum.tienePermiso(GosPermisosEnum.PROC_GEN_IMPRESION) && gestionImpresion != null
-                                && !gestionImpresion.isEmpty()) {
-                            procesoFactura.getOperaciones().addAll(gestionImpresion);
-                        }
-                        if (GosPermisosEnum.tienePermiso(GosPermisosEnum.EJECUCION_COMANDOS) && procesosExtra != null && !procesosExtra.isEmpty()) {
-                            procesoFactura.getOperaciones().addAll(procesosExtra);
-                        }
-                        procesoFactura.setEnabled(false);
-                        facturas.add(procesoFactura);
-
-                    } // fini proceso Factura por defecto.
-                    gestionImpresion = null; // liberamos la referencia.
-                    procesosExtra = null;
-
-                    tarificacion = new ArrayList<ProcesoFacturaDTO>();
-                    for (int i = 0; i < servRating; i++) {
-                        procesoFactura = new ProcesoFacturaDTO();
-                        procesoFactura.setEnabled(true);
-                        procesoFactura.setMaquina(maquina);
-                        procesoFactura.setOperaciones(comboTarificacion);
-                        tarificacion.add(procesoFactura);
+                        maquina = salida;
                     }
 
-                    if (servRating == 0) {
-                        procesoFactura = new ProcesoFacturaDTO();
-                        procesoFactura.setEnabled(false);
-                        procesoFactura.setOperaciones(Arrays.asList(new SelectItem(AccionesSistemaProcesos.TARIFICACION.ARRANCAR_PROCESO.getValue(),
-                                UtilsMessagesEnum.instance.getMessage(AccionesSistemaProcesos.TARIFICACION.ARRANCAR_PROCESO.getKeyMessage()))));
-                        tarificacion.add(procesoFactura);
-                    }
-
-                    procesoFactura = new ProcesoFacturaDTO();
-                    procesoFactura.setOperaciones(comboCobros);
-                    cobros = Arrays.asList(procesoFactura);
+                    baos.close();
+                    breader.close();
                 }
 
-            } catch (IOException e) {
-                logger.error(e.getMessage(), e);
-                FacesContext.getCurrentInstance().addMessage(null,
-                        new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
+                ProcesoFacturaDTO procesoFactura = null;
+                facturas = new ArrayList<>();
+
+                for (int i = 0; i < servBilling; i++) {
+                    procesoFactura = new ProcesoFacturaDTO();
+                    procesoFactura.setOperaciones(comboFacturas);
+                    procesoFactura.setMaquina(maquina);
+                    procesoFactura.setPid(szPid[i]);
+                    procesoFactura.setEnabled(true);
+                    facturas.add(procesoFactura);
+                }
+
+                // Caso no hay servicio arrancado.
+                if (servBilling == 0) {
+                    procesoFactura = new ProcesoFacturaDTO();
+                    procesoFactura.setOperaciones(new ArrayList<>());
+
+                    // no asignamos por que sólo se asignan estaso
+                    for (AccionesSistemaProcesos.FACTURACION item : Arrays.asList(AccionesSistemaProcesos.FACTURACION.ARRANCAR_PROCESO,
+                            AccionesSistemaProcesos.FACTURACION.PROCESO_CLIENTE, AccionesSistemaProcesos.FACTURACION.PASO_A_CONTABILIDAD,
+                            AccionesSistemaProcesos.FACTURACION.MOSTRAR_FICHEROS_CONTABLES, AccionesSistemaProcesos.FACTURACION.ELIMINAR_SIMULACIONES,
+                            AccionesSistemaProcesos.FACTURACION.MOSTRAR_IMPRESIONES, AccionesSistemaProcesos.FACTURACION.MOSTRAR_LOG_MAIL,
+                            AccionesSistemaProcesos.FACTURACION.DESHACER_FACTURACION)) {
+                        switch (item) {
+                            case ARRANCAR_PROCESO:
+                                permisos = GosPermisosEnum.tienePermiso(GosPermisosEnum.APROC_FACTURACION);
+                                break;
+                            case PROCESO_CLIENTE:
+                                permisos = GosPermisosEnum.tienePermiso(GosPermisosEnum.APROC_FACTURACION_CLIENTE)
+                                        || GosPermisosEnum.tienePermiso(GosPermisosEnum.APROC_FACTURACION_CLIENTE_SIM);
+                                break;
+                            case PASO_A_CONTABILIDAD, MOSTRAR_FICHEROS_CONTABLES:
+                                permisos = GosPermisosEnum.tienePermiso(GosPermisosEnum.PROC_CONTABILIDAD_FACT)
+                                        || GosPermisosEnum.tienePermiso(GosPermisosEnum.PROC_CONTABILIDAD_FACT_SIM);
+                                break;
+                            case ELIMINAR_SIMULACIONES:
+                                permisos = true;
+                                break;
+                            case MOSTRAR_IMPRESIONES:
+                                param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PROCESO_GENERADOR_IMPRESION.getKey() + String.valueOf(0));
+                                permisos = param != null && !StringUtils.isBlank(param.getValor())
+                                        && GosPermisosEnum.tienePermiso(GosPermisosEnum.PROC_GEN_IMPRESION);
+                                break;
+
+                            case MOSTRAR_LOG_MAIL:
+                                permisos = GosPermisosEnum.tienePermiso(GosPermisosEnum.PROC_GEN_IMPRESION);
+                                break;
+
+                            case DESHACER_FACTURACION:
+                                permisos = GosPermisosEnum.tienePermiso(GosPermisosEnum.PROC_DESHACER_FACTURACION);
+                                break;
+                            default:
+                                permisos = false;
+                        }
+                        if (permisos) {
+                            procesoFactura.getOperaciones()
+                                    .add(new SelectItem(item.getValue(), UtilsMessagesEnum.instance.getMessage(item.getKeyMessage())));
+                        }
+                    }
+
+                    if (GosPermisosEnum.tienePermiso(GosPermisosEnum.PROC_GEN_IMPRESION) && gestionImpresion != null && !gestionImpresion.isEmpty()) {
+                        procesoFactura.getOperaciones().addAll(gestionImpresion);
+                    }
+                    if (GosPermisosEnum.tienePermiso(GosPermisosEnum.EJECUCION_COMANDOS) && procesosExtra != null && !procesosExtra.isEmpty()) {
+                        procesoFactura.getOperaciones().addAll(procesosExtra);
+                    }
+                    procesoFactura.setEnabled(false);
+                    facturas.add(procesoFactura);
+
+                } // fini proceso Factura por defecto.
+
+                tarificacion = new ArrayList<>();
+                for (int i = 0; i < servRating; i++) {
+                    procesoFactura = new ProcesoFacturaDTO();
+                    procesoFactura.setEnabled(true);
+                    procesoFactura.setMaquina(maquina);
+                    procesoFactura.setOperaciones(comboTarificacion);
+                    tarificacion.add(procesoFactura);
+                }
+
+                if (servRating == 0) {
+                    procesoFactura = new ProcesoFacturaDTO();
+                    procesoFactura.setEnabled(false);
+                    procesoFactura.setOperaciones(Arrays.asList(new SelectItem(AccionesSistemaProcesos.TARIFICACION.ARRANCAR_PROCESO.getValue(),
+                            UtilsMessagesEnum.instance.getMessage(AccionesSistemaProcesos.TARIFICACION.ARRANCAR_PROCESO.getKeyMessage()))));
+                    tarificacion.add(procesoFactura);
+                }
+
+                procesoFactura = new ProcesoFacturaDTO();
+                procesoFactura.setOperaciones(comboCobros);
+                cobros = Arrays.asList(procesoFactura);
             }
-        } catch (BusinessException e) {
-            // Error de sistema
-            logger.error(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger);
         }
     }
 
@@ -508,55 +472,37 @@ public class ProcesosSistemaBean extends BasicBean {
                             deshacerAcciones.abrirPopup(FACTURACION.DESHACER_FACTURACION, null);
                             break;
                     }
-
                 } else {
-                    // Añadir logica operaciones genericas.
-                    // TODO: cargar todos los parametros ProcesoGeneradordeImpresion N y añadirlos al array con key ProcesoGeneradordeImpresionXMLN
-                    try {
-                        if (StringUtils.contains(dto.getValor(), FinalParamGSEnum.BI_START_PROCESS.name())) {
-                            sshBusiness.ejecutarComando(dto.getValor());
-                            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
-                                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_SUCCESS)));
-                        } else {
-                            // Por defecto generar impresion
-                            ParamGSDTO param = paramGSBusiness.obtenerParametro(dto.getValor());
-                            if (param != null && !StringUtils.isBlank(param.getValor())) {
-                                switch (param.getTipo()) {
-                                    case MARCA_ESPECIAL:
-                                        genImpresionBean.abrir(new CallBackAction() {
+                    if (StringUtils.contains(dto.getValor(), FinalParamGSEnum.BI_START_PROCESS.name())) {
+                        sshBusiness.ejecutarComando(dto.getValor());
+                        FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
+                                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_SUCCESS)));
+                    } else {
+                        // Por defecto generar impresion
+                        ParamGSDTO param = paramGSBusiness.obtenerParametro(dto.getValor());
+                        if (param != null && !StringUtils.isBlank(param.getValor())) {
+                            if (param.getTipo().equals(TipoGSEnum.MARCA_ESPECIAL)) {
+                                genImpresionBean.abrir(new CallBackAction() {
 
-                                            @Override
-                                            public void action() {
-                                                lanzarGenImpresionMail();
-                                            }
-                                        }, param.getValor());
-                                        break;
-                                    default:
-                                        genImpresionBean.abrir(new CallBackAction() {
-                                            @Override
-                                            public void action() {
-                                                lanzarGenImpresion();
-                                            }
-                                        }, param.getValor());
-                                }
+                                    @Override
+                                    public void action() {
+                                        lanzarGenImpresionMail();
+                                    }
+                                }, param.getValor());
+                            } else {
+                                genImpresionBean.abrir(new CallBackAction() {
+                                    @Override
+                                    public void action() {
+                                        lanzarGenImpresion();
+                                    }
+                                }, param.getValor());
                             }
                         }
-                    } catch (BusinessException e) {
-                        FacesContext.getCurrentInstance().addMessage(null,
-                                new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
                     }
-                    // TODO: Mensaje- No se ha especificado la acción a ejecutar en el campo Facturación
                 }
-            } catch (BusinessException e) {
-                logger.error(e.getMessage(), e);
-                FacesContext.getCurrentInstance().addMessage(null,
-                        new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
-            } catch (RuleException e) {
-                logger.debug(e.getMessage(), e);
-                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+            } catch (Exception e) {
+                setFacesMessageManagerException(e, logger);
             }
-        } else {
-            // TODO: Mensaje- No se ha especificado la acción a ejecutar en el campo Facturación
         }
     }
 
@@ -566,10 +512,8 @@ public class ProcesosSistemaBean extends BasicBean {
             FacesContext.getCurrentInstance().addMessage(null,
                     new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY, UtilsMessagesEnum.instance
                             .getMessage(FinalKeyPropertiesEnum.MESSAGE_PROCESO_SISTEMA_ELIMINAR_SIMULACION_INFO, String.valueOf(total))));
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger);
         }
     }
 
@@ -589,14 +533,14 @@ public class ProcesosSistemaBean extends BasicBean {
                     }
                 }
 
-                list = new ArrayList<FacturaBIDTO>();
-
                 JdbcTemplate jdbcTemplate = new JdbcTemplate(dsManager.getDataSource());
 
-                if (this.genImpresionBean.isEnvioPorFormaPago()) {
-                    list = jdbcTemplate.query(
-                            this.genImpresionBean.getPic().getQuery(), new String[] { String.valueOf(this.genImpresionBean.getCodPeriodo()),
-                                    String.valueOf(genImpresionBean.getCodImpresion()), String.valueOf(this.genImpresionBean.getCodFormaPago()) },
+                if (genImpresionBean.isEnvioPorFormaPago()) {
+                    list = jdbcTemplate.query(//
+                            genImpresionBean.getPic().getQuery(), //
+                            new String[] { String.valueOf(genImpresionBean.getCodPeriodo()), String.valueOf(genImpresionBean.getCodImpresion()),
+                                    String.valueOf(genImpresionBean.getCodFormaPago()) }, //
+                            new int[] { Types.VARCHAR, Types.VARCHAR, Types.VARCHAR }, //
                             new RowMapper<FacturaBIDTO>() {
                                 @Override
                                 public FacturaBIDTO mapRow(ResultSet rs, int rowNum) throws SQLException {
@@ -613,12 +557,15 @@ public class ProcesosSistemaBean extends BasicBean {
                                     } catch (Exception e) {
                                         f.setCodCliente(null);
                                     }
+
                                     return f;
                                 }
                             });
                 } else {
-                    list = jdbcTemplate.query(this.genImpresionBean.getPic().getQuery(), new String[] {
-                            String.valueOf(this.genImpresionBean.getCodPeriodo()), String.valueOf(genImpresionBean.getCodImpresion()) },
+                    list = jdbcTemplate.query(//
+                            genImpresionBean.getPic().getQuery(),
+                            new String[] { String.valueOf(genImpresionBean.getCodPeriodo()), String.valueOf(genImpresionBean.getCodImpresion()) }, //
+                            new int[] { Types.VARCHAR, Types.VARCHAR }, //
                             new RowMapper<FacturaBIDTO>() {
                                 @Override
                                 public FacturaBIDTO mapRow(ResultSet rs, int rowNum) throws SQLException {
@@ -648,7 +595,7 @@ public class ProcesosSistemaBean extends BasicBean {
                 }
 
                 Properties javaMailProperties = null;
-                Map<String, String> mapConfig = new HashMap<String, String>();
+                Map<String, String> mapConfig = new HashMap<>();
                 if (this.genImpresionBean.getPic().getControl() != null && !this.genImpresionBean.getPic().getControl().isEmpty()) {
                     for (FieldItemDTO i : this.genImpresionBean.getPic().getControl()) {
                         if (StringUtils.startsWith(i.getName(), ProcesoImpresionConfig.TOKEN_JAVA_MAIL_PROPERTIES)) {
@@ -674,16 +621,14 @@ public class ProcesosSistemaBean extends BasicBean {
                         genImpresionBean.getFichero(), urlServiciosExternos, map, list, true);
 
                 proceso.start();
+
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                         UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_IMPRESION_PROCESO_LANZADO)));
+
                 this.genImpresionBean.cerrar();
 
-            } catch (BusinessException be) {
-                logger.error(be.getMessage(), be);
-                FacesContext.getCurrentInstance().addMessage(null,
-                        new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(be.getMessage())));
-            } catch (Exception ex) {
-                logger.error(ex.getMessage(), new BusinessException(ex.getMessage(), ex));
+            } catch (Exception e) {
+                setFacesMessageManagerException(e, logger);
             }
         } else {
             // Hay un proceso de envio de impresion de factura por mail en ejecución, no puede lanzar otro hasta que finalice.
@@ -693,96 +638,64 @@ public class ProcesosSistemaBean extends BasicBean {
     }
 
     private void lanzarGenImpresion() {
-        String urlstring = GosSystemEnum.instance.value(GosSystemEnum.SERVICIOS_EXTERNOS);
-        HttpResponse response = null;
-        ParamGSDTO param = null;
+        try {
+            StringBuilder url = new StringBuilder(GosSystemEnum.instance.value(GosSystemEnum.SERVICIOS_EXTERNOS));
+            ParamGSDTO param = null;
 
-        if (!StringUtils.isBlank(genImpresionBean.getFichero())) {
+            if (!StringUtils.isBlank(genImpresionBean.getFichero())) {
 
-            try {
                 param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.SERVICIOS_EXTERNOS);
                 if (param != null && !StringUtils.isBlank(param.getValor())) {
-                    urlstring = param.getValor();
+                    url = new StringBuilder(param.getValor());
                 }
-            } catch (BusinessException e1) {
-                logger.error("Parametro error Servicios Externos", e1);
-                urlstring = GosSystemEnum.instance.value(GosSystemEnum.SERVICIOS_EXTERNOS);
-            }
 
-            try {
                 // indicamos la operacion a realizar
-                urlstring += "&InicGenImpresion=" + genImpresionBean.getUrlFile();
-
-                // ? method.getParams().setParameter("tipo", "ACCION_PENDIENTE_DEFINIR");
+                url.append("&" + Constantes.DemonioImpresionParam.INIC_GEN_IMPRESION + "=" + genImpresionBean.getUrlFile());
 
                 if (genImpresionBean.getCodImpresion() != null) {
-                    urlstring += "&tipoimpresion=" + String.valueOf(genImpresionBean.getCodImpresion());
+                    url.append("&" + Constantes.DemonioImpresionParam.TIPO_IMPRESION + "=" + genImpresionBean.getCodImpresion());
                 }
 
                 if (genImpresionBean.getCodPeriodo() != null) {
-                    urlstring += "&CodPeriodo=" + String.valueOf(genImpresionBean.getCodPeriodo());
+                    url.append("&" + Constantes.DemonioImpresionParam.COD_PERIODO + "=" + genImpresionBean.getCodPeriodo());
                 }
 
                 if (!StringUtils.isBlank(genImpresionBean.getFichero())) {
-                    urlstring += "&tFichero=" + URLEncoder.encode(genImpresionBean.getFichero(), "UTF-8");
+                    url.append("&" + Constantes.DemonioImpresionParam.T_FICHERO + "="
+                            + URLEncoder.encode(genImpresionBean.getFichero(), StandardCharsets.UTF_8));
                 }
 
                 if (!StringUtils.isBlank(genImpresionBean.getEmail())) {
-                    urlstring += "&tEmail=" + URLEncoder.encode(genImpresionBean.getEmail(), "UTF-8");
+                    url.append("&" + Constantes.DemonioImpresionParam.T_EMAIL + "="
+                            + URLEncoder.encode(genImpresionBean.getEmail(), StandardCharsets.UTF_8));
                 }
 
                 if (genImpresionBean.getCodFormaPago() != null) {
-                    urlstring += "&codFormaPago=" + String.valueOf(genImpresionBean.getCodFormaPago());
+                    url.append("&" + Constantes.DemonioImpresionParam.COD_FORMA_PAGO + "=" + genImpresionBean.getCodFormaPago());
                 }
 
-                String paramPrefix = "idGOSSAN";
-                String paramPrefixTipo = "Tipo";
                 if (genImpresionBean.getList() != null && !genImpresionBean.getList().isEmpty()) {
                     for (FieldItemDTO item : genImpresionBean.getList()) {
-                        if (StringUtils.isBlank(item.getValue())) {
-                            urlstring += "&" + paramPrefix + item.getId() + "=" + URLEncoder.encode(item.getValue(), "UTF-8");
-                            urlstring += "&" + paramPrefixTipo + item.getId() + "=String";
+                        if (StringUtils.isNotBlank(item.getValue())) {
+                            url.append("&" + Constantes.DemonioImpresionParam.EXTRA_PARAM_PREFIX + item.getId() + "="
+                                    + URLEncoder.encode(item.getValue(), StandardCharsets.UTF_8));
+                            url.append("&" + Constantes.DemonioImpresionParam.EXTRA_PARAM_TYPE_PREFIX + item.getId() + "=String");
                         }
                     }
                 }
 
-                // Create a method instance.
-
-                HttpPost method = new HttpPost(urlstring);
-                HttpContext context = new BasicHttpContext();
-                HttpClient client = null;
-
-                if (StringUtils.startsWithIgnoreCase(urlstring.trim(), "https")) {
-                    client = UtilsEnum.instance.createHTTPSSLClient();
-                } else {
-                    client = new DefaultHttpClient();
-                }
-
-                response = client.execute(method, context);
-                response.getEntity().getContent();
+                HTTPUtils.client.send(Method.POST, null, url.toString(), null, null);
 
                 this.genImpresionBean.cerrar();
-            } catch (ClientProtocolException e) {
-                logger.error(e.getMessage(), e);
-                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
-                        UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_INTERNO.getCode())));
 
-            } catch (IOException e) {
-                logger.error(e.getMessage(), e);
-                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
-                        UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_INTERNO.getCode())));
-
-            } catch (Exception e) {
-                logger.error(e.getMessage(), e);
-                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
-                        UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_INTERNO.getCode())));
+                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GEN_IMPRESION_LLAMA_DEM)));
+            } else {
+                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GEN_IMPRESION_IMPRESION_FILE_NAME)));
             }
-
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
-                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GEN_IMPRESION_LLAMA_DEM)));
-        } else {
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
-                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GEN_IMPRESION_IMPRESION_FILE_NAME)));
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger);
         }
     }
 
@@ -817,14 +730,8 @@ public class ProcesosSistemaBean extends BasicBean {
                                                 new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
                                                         UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_SUCCESS)));
                                         clienteRatingTarifBean.cerrar();
-                                    } catch (BusinessException e) {
-                                        logger.error(e.getMessage(), e);
-                                        FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR,
-                                                StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
-                                    } catch (RuleException e) {
-                                        logger.debug(e.getMessage(), e);
-                                        FacesContext.getCurrentInstance().addMessage(null,
-                                                new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+                                    } catch (Exception e) {
+                                        setFacesMessageManagerException(e, logger);
                                     }
                                 }
                             });
@@ -833,22 +740,11 @@ public class ProcesosSistemaBean extends BasicBean {
                         case ARRANCAR_CLIENTE_RA_ANOMALIA:
                             recuperadorAnomaliasBean.abrir();
                             break;
-                        // case ARRANCAR_GEN_ALARMA_PREPAGO:
-                        // break;
                     }
-                } else {
-                    // TODO: Mensaje- No se ha especificado la acción a ejecutar en el campo Tarificación
                 }
-            } catch (BusinessException e) {
-                logger.error(e.getMessage(), e);
-                FacesContext.getCurrentInstance().addMessage(null,
-                        new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
-            } catch (RuleException e) {
-                logger.debug(e.getMessage(), e);
-                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+            } catch (Exception e) {
+                setFacesMessageManagerException(e, logger);
             }
-        } else {
-            // TODO: Mensaje- No se ha especificado la acción a ejecutar en el campo Tarificación
         }
     }
 
@@ -876,9 +772,7 @@ public class ProcesosSistemaBean extends BasicBean {
                         actionCobros = new StringBuilder(StaticRed.GENERAR_REMESA_EXTRA).append(StaticRed.JSF_STATIC_REDIRECT).toString();
                         break;
                     case RECEPCION_CSB:
-
                         actionCobros = new StringBuilder(StaticRed.RECEPCION_CSB).append(StaticRed.JSF_STATIC_REDIRECT).toString();
-                        // recepcionCSBBean.abrir();
                         break;
                     case MOSTRAR_CSB:
                         mostrarCSBN19Bean.abrir();
@@ -902,24 +796,18 @@ public class ProcesosSistemaBean extends BasicBean {
                         break;
                     case CARGOS_EN_TARJETA:
                         actionCobros = new StringBuilder(StaticRed.CARGOS_EN_TARJETAS).append(StaticRed.JSF_STATIC_REDIRECT).toString();
+                        break;
                     case ENVIAR_FACTURAS_ELECTRONICAS:
                         actionCobros = new StringBuilder(StaticRed.ENVIAR_FACTURAS_ELECTRONICAS).append(StaticRed.JSF_STATIC_REDIRECT).toString();
                         break;
                 }
-            } else {
-                // TODO: Mensaje- No se ha especificado la acción a ejecutar en el campo Cobros
             }
-        } else {
-            // TODO: Mensaje- No se ha especificado la acción a ejecutar en el campo Cobros
         }
     }
 
-    /**
-     * 
-     */
     private void accionCSB() {
         SimpleDateFormat sdf = new SimpleDateFormat("ddMMyy");
-        List<String> listado = new ArrayList<String>();
+        List<String> listado = new ArrayList<>();
 
         if (GosPermisosEnum.tienePermiso(GosPermisosEnum.GENERAR_CSB_N19_SIM) && !GosPermisosEnum.tienePermiso(GosPermisosEnum.GENERAR_CSB_N19)) {
             generarCSBBean.setSimulacion(true);
@@ -933,24 +821,20 @@ public class ProcesosSistemaBean extends BasicBean {
             genDebitoStripeBusiness.setIdFormaPago(generarCSBBean.getFormaPago());
             genDebitoStripeBusiness.setRemesaExpress(Boolean.FALSE);
             genDebitoStripeBusiness.setCorreoNotificacion(generarCSBBean.getCorreoNotificacion());
+
             GosUser go = JSFUtils.instance.getUser();
             if (go != null)
                 genDebitoStripeBusiness.setUsername(go.getSessionProfile().name() + go.getUsername());
+
             new Thread(new Runnable() {
 
                 @Override
                 public void run() {
                     try {
                         genDebitoStripeBusiness.doRemesa();
-                    } catch (RuleException re) {
-                        FacesContext.getCurrentInstance().addMessage(null,
-                                new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, re.getMessage()));
                     } catch (Exception ex) {
                         logger.error(ex.getMessage(), ex);
-                        // FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
-                        // UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_INTERNO.getCode())));
                     }
-
                 }
             }).start();
 
@@ -968,23 +852,16 @@ public class ProcesosSistemaBean extends BasicBean {
                 genDebitoBusiness.setFormaCobro(generarCSBBean.getFormaPagoDestino());
                 genDebitoBusiness.setRemesaExpress(Boolean.FALSE);
                 genDebitoBusiness.setCorreoNotificacion(generarCSBBean.getCorreoNotificacion());
+
                 GosUser go = JSFUtils.instance.getUser();
                 if (go != null)
                     genDebitoBusiness.setUsername(go.getSessionProfile().name() + go.getUsername());
+
                 try {
                     genDebitoBusiness.doRemesa();
-
-                } catch (RuleException re) {
-                    logger.error(re.getMessage(), re);
-                    FacesContext.getCurrentInstance().addMessage(null,
-                            new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, re.getMessage()));
-                } catch (Exception ex) {
-                    logger.error(ex.getMessage(), ex);
-                    FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
-                            UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_INTERNO.getCode())));
+                } catch (Exception e) {
+                    setFacesMessageManagerException(e, logger);
                 }
-                // new Thread(genDebitoBean).start();
-                // FacesContext.getCurrentInstance().addMessage(null, new FacesMessage());
             } else {
 
                 if (!StringUtils.isBlank(generarCSBBean.getFichero())) {
@@ -996,11 +873,11 @@ public class ProcesosSistemaBean extends BasicBean {
                 }
 
                 if (generarCSBBean.getFormaPago() != null) {
-                    listado.add(" -r " + String.valueOf(generarCSBBean.getFormaPago().longValue()));
+                    listado.add(" -r " + generarCSBBean.getFormaPago().longValue());
                 }
 
                 if (generarCSBBean.getFormaPagoDestino() != null) {
-                    listado.add(" -e " + String.valueOf(generarCSBBean.getFormaPagoDestino().longValue()));
+                    listado.add(" -e " + generarCSBBean.getFormaPagoDestino().longValue());
                 }
 
                 if (Boolean.TRUE.equals(generarCSBBean.getSimulacion())) {
@@ -1011,31 +888,15 @@ public class ProcesosSistemaBean extends BasicBean {
                     sshBusiness.ejecutarComando(FinalParamGSEnum.CO_GENDEBITOLANZADOR, listado.toArray(new String[] {}));
                     FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
                             UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_SUCCESS)));
-                } catch (BusinessException e) {
-                    logger.error(e.getMessage(), e);
-                    FacesContext.getCurrentInstance().addMessage(null,
-                            new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
-                } catch (RuleException e) {
-                    logger.debug(e.getMessage(), e);
-                    FacesContext.getCurrentInstance().addMessage(null,
-                            new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+                } catch (Exception e) {
+                    setFacesMessageManagerException(e, logger);
                 }
-                // cada vez que se lanza devuelve dos ficheros uno de resumen y otro con los datos
-                // generarCSBBean.cerrar();
             }
         }
+
         generarCSBBean.leerFicheros();
-        // CO_DIR_GENDEBITO a gs_param leer los ficheros.
-        // CO_DIR_GENDEBITO=/home/web/GosBilling/CO/gendebito
-        // TODO: mostrar el listado de ficheros
     }
 
-    /**
-     * lo usamos tanto para el paso a contabilidad de facturación como el de cobros el parametro identificador introduce un parametro que servirá a
-     * gosresources para ver cual de los dos tiene que ejecutar si facturación es true añade &GetAccounting=true en otro caso &GetCOAccounting=true
-     * 
-     * @param identificador
-     */
     private void pasoAContabilidad(boolean facturacion) {
         try {
             if (gosResourcesConn.pasoAContabilidad( //
@@ -1056,18 +917,11 @@ public class ProcesosSistemaBean extends BasicBean {
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
                         UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GEN_PROC_CONTABLE_ERROR)));
             }
-        } catch (BusinessException be) {
-            logger.error(be.getMessage(), be);
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(be.getMessage())));
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger);
         }
     }
 
-    /**
-     * acciones
-     * 
-     * @return
-     */
     public String doAction() {
         return null;
     }
@@ -1076,271 +930,136 @@ public class ProcesosSistemaBean extends BasicBean {
         return actionCobros;
     }
 
-    /**
-     * @return the paramGSBusiness
-     */
-    public IParamGSBusiness getParamGSBusiness() {
-        return paramGSBusiness;
-    }
-
-    /**
-     * @param paramGSBusiness
-     *            the paramGSBusiness to set
-     */
     public void setParamGSBusiness(IParamGSBusiness paramGSBusiness) {
         this.paramGSBusiness = paramGSBusiness;
     }
 
-    /**
-     * @return the facturas
-     */
     public List<ProcesoFacturaDTO> getFacturas() {
         return facturas;
     }
 
-    /**
-     * @param facturas
-     *            the facturas to set
-     */
     public void setFacturas(List<ProcesoFacturaDTO> facturas) {
         this.facturas = facturas;
     }
 
-    /**
-     * @return the tarificacion
-     */
     public List<ProcesoFacturaDTO> getTarificacion() {
         return tarificacion;
     }
 
-    /**
-     * @param tarificacion
-     *            the tarificacion to set
-     */
     public void setTarificacion(List<ProcesoFacturaDTO> tarificacion) {
         this.tarificacion = tarificacion;
     }
 
-    /**
-     * @return the cobros
-     */
     public List<ProcesoFacturaDTO> getCobros() {
         return cobros;
     }
 
-    /**
-     * @param cobros
-     *            the cobros to set
-     */
     public void setCobros(List<ProcesoFacturaDTO> cobros) {
         this.cobros = cobros;
     }
 
-    /**
-     * @return the lanzador
-     */
     public LanzadorFacturaClienteBean getLanzador() {
         return lanzador;
     }
 
-    /**
-     * @param lanzador
-     *            the lanzador to set
-     */
     public void setLanzador(LanzadorFacturaClienteBean lanzador) {
         this.lanzador = lanzador;
-    }
-
-    public ISSHBusiness getSshBusiness() {
-        return sshBusiness;
     }
 
     public void setSshBusiness(ISSHBusiness sshBusiness) {
         this.sshBusiness = sshBusiness;
     }
 
-    /**
-     * @return the pasoContabilidadClienteBean
-     */
     public PasoContabilidadClienteBean getPasoContabilidadClienteBean() {
         return pasoContabilidadClienteBean;
     }
 
-    /**
-     * @param pasoContabilidadClienteBean
-     *            the pasoContabilidadClienteBean to set
-     */
     public void setPasoContabilidadClienteBean(PasoContabilidadClienteBean pasoContabilidadClienteBean) {
         this.pasoContabilidadClienteBean = pasoContabilidadClienteBean;
     }
 
-    /**
-     * @return the genImpresionBean
-     */
     public GenImpresionBean getGenImpresionBean() {
         return genImpresionBean;
     }
 
-    /**
-     * @param genImpresionBean
-     *            the genImpresionBean to set
-     */
     public void setGenImpresionBean(GenImpresionBean genImpresionBean) {
         this.genImpresionBean = genImpresionBean;
     }
 
-    /**
-     * @return the clienteRatingTarifBean
-     */
     public ClienteRatingTarifBean getClienteRatingTarifBean() {
         return clienteRatingTarifBean;
     }
 
-    /**
-     * @param clienteRatingTarifBean
-     *            the clienteRatingTarifBean to set
-     */
     public void setClienteRatingTarifBean(ClienteRatingTarifBean clienteRatingTarifBean) {
         this.clienteRatingTarifBean = clienteRatingTarifBean;
     }
 
-    /**
-     * @return the recuperadorAnomaliasBean
-     */
     public RecuperadorAnomaliasBean getRecuperadorAnomaliasBean() {
         return recuperadorAnomaliasBean;
     }
 
-    /**
-     * @param recuperadorAnomaliasBean
-     *            the recuperadorAnomaliasBean to set
-     */
     public void setRecuperadorAnomaliasBean(RecuperadorAnomaliasBean recuperadorAnomaliasBean) {
         this.recuperadorAnomaliasBean = recuperadorAnomaliasBean;
     }
 
-    /**
-     * @return the pasoCobrosBean
-     */
     public PasoCobrosBean getPasoCobrosBean() {
         return pasoCobrosBean;
     }
 
-    /**
-     * @param pasoCobrosBean
-     *            the pasoCobrosBean to set
-     */
     public void setPasoCobrosBean(PasoCobrosBean pasoCobrosBean) {
         this.pasoCobrosBean = pasoCobrosBean;
     }
 
-    /**
-     * @return the generarCSBBean
-     */
     public GenerarCSBBean getGenerarCSBBean() {
         return generarCSBBean;
     }
 
-    /**
-     * @param generarCSBBean
-     *            the generarCSBBean to set
-     */
     public void setGenerarCSBBean(GenerarCSBBean generarCSBBean) {
         this.generarCSBBean = generarCSBBean;
     }
 
-    /**
-     * @return the facturaSimulacionBIBusiness
-     */
-    public IFacturaSimulacionBIBusiness getFacturaSimulacionBIBusiness() {
-        return facturaSimulacionBIBusiness;
-    }
-
-    /**
-     * @param facturaSimulacionBIBusiness
-     *            the facturaSimulacionBIBusiness to set
-     */
     public void setFacturaSimulacionBIBusiness(IFacturaSimulacionBIBusiness facturaSimulacionBIBusiness) {
         this.facturaSimulacionBIBusiness = facturaSimulacionBIBusiness;
     }
 
-    /**
-     * @return the mostrarCSBN19Bean
-     */
     public MostrarCSBN19Bean getMostrarCSBN19Bean() {
         return mostrarCSBN19Bean;
     }
 
-    /**
-     * @param mostrarCSBN19Bean
-     *            the mostrarCSBN19Bean to set
-     */
     public void setMostrarCSBN19Bean(MostrarCSBN19Bean mostrarCSBN19Bean) {
         this.mostrarCSBN19Bean = mostrarCSBN19Bean;
     }
 
-    /**
-     * @return the mostrarProcesoImpresionFacturasBean
-     */
     public MostrarProcesoImpresionFacturasBean getMostrarProcesoImpresionFacturasBean() {
         return mostrarProcesoImpresionFacturasBean;
     }
 
-    /**
-     * @param mostrarProcesoImpresionFacturasBean
-     *            the mostrarProcesoImpresionFacturasBean to set
-     */
     public void setMostrarProcesoImpresionFacturasBean(MostrarProcesoImpresionFacturasBean mostrarProcesoImpresionFacturasBean) {
         this.mostrarProcesoImpresionFacturasBean = mostrarProcesoImpresionFacturasBean;
     }
 
-    /**
-     * @return the dsManager
-     */
     public DataSourceTransactionManager getDsManager() {
         return dsManager;
     }
 
-    /**
-     * @param dsManager
-     *            the dsManager to set
-     */
     public void setDsManager(DataSourceTransactionManager dsManager) {
         this.dsManager = dsManager;
     }
 
-    /**
-     * @return the mostrarFicherosContableBean
-     */
     public MostrarFicherosContableBean getMostrarFicherosContableBean() {
         return mostrarFicherosContableBean;
     }
 
-    /**
-     * @param mostrarFicherosContableBean
-     *            the mostrarFicherosContableBean to set
-     */
     public void setMostrarFicherosContableBean(MostrarFicherosContableBean mostrarFicherosContableBean) {
         this.mostrarFicherosContableBean = mostrarFicherosContableBean;
     }
 
-    /**
-     * @return the deshacerAcciones
-     */
     public final DeshacerAcciones getDeshacerAcciones() {
         return deshacerAcciones;
     }
 
-    /**
-     * @param deshacerAcciones
-     *            the deshacerAcciones to set
-     */
     public final void setDeshacerAcciones(DeshacerAcciones deshacerAcciones) {
         this.deshacerAcciones = deshacerAcciones;
-    }
-
-    public IGenDebitoBusiness getGenDebitoBusiness() {
-        return genDebitoBusiness;
     }
 
     public void setGenDebitoBusiness(IGenDebitoBusiness genDebitoBusiness) {
@@ -1353,10 +1072,6 @@ public class ProcesosSistemaBean extends BasicBean {
 
     public void setMostrarLogMailBean(MostrarLogMailBean mostrarLogMailBean) {
         this.mostrarLogMailBean = mostrarLogMailBean;
-    }
-
-    public IGenDebitoBusiness getGenDebitoStripeBusiness() {
-        return genDebitoStripeBusiness;
     }
 
     public void setGenDebitoStripeBusiness(IGenDebitoBusiness genDebitoStripeBusiness) {

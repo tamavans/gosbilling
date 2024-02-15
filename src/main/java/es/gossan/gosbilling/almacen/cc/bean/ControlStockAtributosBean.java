@@ -1,9 +1,6 @@
 package es.gossan.gosbilling.almacen.cc.bean;
 
-import java.util.Arrays;
 import java.util.List;
-
-import javax.faces.event.ActionEvent;
 
 import org.apache.log4j.Logger;
 
@@ -16,6 +13,7 @@ import es.gossan.gosbilling.almacen.cc.dto.IVArticulosCCDTO;
 import es.gossan.gosbilling.almacen.cc.dto.IVOrdenListaCCDTO;
 import es.gossan.gosbilling.almacen.cc.dto.IVStocksAtributosCCDTO;
 import es.gossan.gosbilling.almacen.cc.dto.IVStocksCCDTO;
+import jakarta.faces.event.ActionEvent;
 
 public class ControlStockAtributosBean extends BasicBean {
 
@@ -28,7 +26,7 @@ public class ControlStockAtributosBean extends BasicBean {
 
     private IIVStocksAtributosCCBusiness ivStocksAtributosCCBusiness;
     private List<IVStocksAtributosCCDTO> list;
-    private IVStocksAtributosCCDTO[] selected;
+    private List<IVStocksAtributosCCDTO> selected;
     private IVOrdenListaCCDTO dto;
     private Boolean mostrar;
     private List<IVStocksAtributosCCDTO> filterValue;
@@ -58,15 +56,15 @@ public class ControlStockAtributosBean extends BasicBean {
         }
 
         if (dto.getAtributosSeleccionados() != null && !dto.getAtributosSeleccionados().isEmpty()) {
-            selected = dto.getAtributosSeleccionados().toArray(new IVStocksAtributosCCDTO[] {});
+            selected = dto.getAtributosSeleccionados();
         }
     }
 
     public void guardarSeleccion(ActionEvent evt) {
         mostrar = false;
         if (selected != null) {
-            dto.setNumUnidades((double) selected.length);
-            dto.setAtributosSeleccionados(Arrays.asList(selected));
+            dto.setNumUnidades((double) selected.size());
+            dto.setAtributosSeleccionados(selected);
         } else {
             dto.setNumUnidades(0d);
             dto.setAtributosSeleccionados(null);
@@ -82,7 +80,7 @@ public class ControlStockAtributosBean extends BasicBean {
     /**
      * @return the selected
      */
-    public IVStocksAtributosCCDTO[] getSelected() {
+    public List<IVStocksAtributosCCDTO> getSelected() {
         return selected;
     }
 
@@ -90,7 +88,7 @@ public class ControlStockAtributosBean extends BasicBean {
      * @param selected
      *            the selected to set
      */
-    public void setSelected(IVStocksAtributosCCDTO[] selected) {
+    public void setSelected(List<IVStocksAtributosCCDTO> selected) {
         this.selected = selected;
     }
 

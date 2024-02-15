@@ -1,13 +1,12 @@
 package es.gossan.gosbilling.almacen.cc.converter;
 
-import javax.faces.component.UIComponent;
-import javax.faces.context.FacesContext;
-import javax.faces.convert.Converter;
-import javax.faces.convert.FacesConverter;
-
 import org.apache.commons.lang3.StringUtils;
 
 import es.gossan.gosbilling.almacen.cc.dto.IVStocksAtributosCCDTO;
+import jakarta.faces.component.UIComponent;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.convert.Converter;
+import jakarta.faces.convert.FacesConverter;
 
 @FacesConverter("es.gossan.converter.IVStocksAtributosCCDTO")
 public class IVStocksAtributosConverter implements Converter {
@@ -24,12 +23,12 @@ public class IVStocksAtributosConverter implements Converter {
                 vIVStocksAtributosCCDTO = new IVStocksAtributosCCDTO();
 
                 switch (vElementos.length) {
-                case 1:
-                    vIVStocksAtributosCCDTO.setTxtAtributo(vElementos[0].trim());
-                    break;
-                default:
-                    vIVStocksAtributosCCDTO = null;
-                    break;
+                    case 1:
+                        vIVStocksAtributosCCDTO.setTxtAtributo(vElementos[0].trim());
+                        break;
+                    default:
+                        vIVStocksAtributosCCDTO = null;
+                        break;
                 }
 
             }

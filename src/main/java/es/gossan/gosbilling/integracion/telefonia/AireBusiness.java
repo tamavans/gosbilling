@@ -1,6 +1,7 @@
 package es.gossan.gosbilling.integracion.telefonia;
 
 import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashMap;
@@ -8,24 +9,24 @@ import java.util.List;
 import java.util.Map;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.http.HttpResponse;
-import org.apache.http.HttpStatus;
-import org.apache.http.entity.ContentType;
+import org.apache.hc.core5.http.ClassicHttpResponse;
+import org.apache.hc.core5.http.ContentType;
+import org.apache.hc.core5.http.HttpHeaders;
+import org.apache.hc.core5.http.Method;
 import org.apache.log4j.Logger;
-import org.codehaus.jackson.map.ObjectMapper;
-import org.codehaus.jackson.map.annotate.JsonSerialize.Inclusion;
-import org.codehaus.jackson.type.TypeReference;
+
+import com.fasterxml.jackson.annotation.JsonInclude.Include;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
-import es.gossan.core.business.exception.RuleException;
-import es.gossan.core.utils.FinalKeyPropertiesEnum;
+import es.gossan.core.utils.GosConnectionException;
+import es.gossan.core.utils.GosRuleConnectionException;
 import es.gossan.core.utils.HTTPUtils;
-import es.gossan.core.utils.HTTPUtils.METHOD;
 import es.gossan.core.utils.RestUtils;
-import es.gossan.core.utils.RestUtils.AUTH_HEADER;
 import es.gossan.core.utils.UtilsEnum;
-import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.core.utils.validate.ValidateCCCIBAN;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
 import es.gossan.gosbilling.clientes.cc.bean.TipoIdentificacionEnum;
@@ -52,6 +53,8 @@ public class AireBusiness implements IAireBusiness {
 
     private static Logger logger = Logger.getLogger(AireBusiness.class);
 
+    private static final String HEADER_TOKEN_ID = "tokenId";
+
     private IParamGSBusiness paramGSBusiness;
     private String urlService = "";
     private String apiToken = "";
@@ -71,12 +74,12 @@ public class AireBusiness implements IAireBusiness {
         }
     }
 
-    private Map<String, String> generaCabeceras() throws BusinessException {
+    private Map<String, String> generaCabeceras() {
         Map<String, String> header = new HashMap<>();
 
-        header.put("Accept", ContentType.APPLICATION_JSON.toString());
-        header.put("Content-Type", ContentType.APPLICATION_JSON.toString());
-        header.put(HTTPUtils.AUTH_HEADER.tokenId.name(), this.apiToken);
+        header.put(HttpHeaders.ACCEPT, ContentType.APPLICATION_JSON.toString());
+        header.put(HttpHeaders.CONTENT_TYPE, ContentType.APPLICATION_JSON.toString());
+        header.put(HEADER_TOKEN_ID, this.apiToken);
 
         return header;
     }
@@ -95,7 +98,7 @@ public class AireBusiness implements IAireBusiness {
                 clienteTelef = cliente2Telefonia(dto, TipoClienteAire.RESIDENCIAL.getValue());
             }
 
-            SimpleDateFormat sdf = new SimpleDateFormat(UtilsEnum.instance.DATE_FORMAT);
+            SimpleDateFormat sdf = new SimpleDateFormat(UtilsEnum.DATE_FORMAT);
             clienteTelef.setBirthday(sdf.format(birthdate));
             clienteTelef.setDocumento(documento);
             clienteTelef.setNombreDocumento(nameDoc);
@@ -105,29 +108,18 @@ public class AireBusiness implements IAireBusiness {
 
             }
 
-            // String urlService = "";
-            // param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GOSSERVICES_API);
-            // if (param != null && !StringUtils.isBlank(param.getValor())) {
-            // urlService = param.getValor();
-            // }
-            // String apiToken = "";
-            // param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GOSSERVICES_TOKEN);
-            // if (param != null && !StringUtils.isBlank(param.getValor())) {
-            // apiToken = param.getValor();
-            // }
-
             ObjectMapper mapper = new ObjectMapper();
-            // mapper.setSerializationInclusion(Inclusion.NON_NULL);
-            String response = RestUtils.instance.doRequest(RestUtils.HTTP_METHOD.POST, AUTH_HEADER.tokenId, urlService + "/telefonia/aire/cliente/",
-                    apiToken, mapper.writeValueAsString(clienteTelef), "application/json; charset=utf-8", "application/json; charset=utf-8",
+
+            String response = RestUtils.instance.doRequest(Method.POST, HEADER_TOKEN_ID, urlService + "/telefonia/aire/cliente/", apiToken,
+                    mapper.writeValueAsString(clienteTelef), ContentType.APPLICATION_JSON, ContentType.APPLICATION_JSON,
                     ContentType.APPLICATION_JSON);
             logger.debug(response);
             if (!StringUtils.isBlank(response)) {
-                err = mapper.readValue(response.toString().getBytes(), new TypeReference<ErrorDTO>() {
+                err = mapper.readValue(response.getBytes(), new TypeReference<ErrorDTO>() {
                 });
             }
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
 
         return err;
@@ -139,8 +131,7 @@ public class AireBusiness implements IAireBusiness {
         try {
             dto.setTxtIndfiscal(StringUtils.replace(StringUtils.replace(dto.getTxtIndfiscal(), "-", ""), " ", ""));
             ClienteTelfoniaDTO clienteTelef = null;
-            ParamGSDTO param = paramGSBusiness
-                    .obtenerParametro(FinalParamGSEnum.AIRE_CAT_CLIENTE + "_" + String.valueOf(dto.getCatCliente().getId()));
+            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.AIRE_CAT_CLIENTE + "_" + dto.getCatCliente().getId());
             if (param != null && !StringUtils.isBlank(param.getValor())) {
                 try {
                     clienteTelef = cliente2Telefonia(dto, Integer.parseInt(param.getValor()));
@@ -152,21 +143,18 @@ public class AireBusiness implements IAireBusiness {
             }
 
             ObjectMapper mapper = new ObjectMapper();
-            mapper.setSerializationInclusion(Inclusion.NON_NULL);
+            mapper.setSerializationInclusion(Include.NON_NULL);
 
-            HttpResponse response = HTTPUtils.client.send(METHOD.PUT, this.generaCabeceras(),
-                    urlService + "/telefonia/aire/cliente/" + URLEncoder.encode(dto.getTxtIndfiscal(), "UTF-8"),
+            ClassicHttpResponse response = HTTPUtils.client.send(Method.PUT, this.generaCabeceras(),
+                    urlService + "/telefonia/aire/cliente/" + URLEncoder.encode(dto.getTxtIndfiscal(), StandardCharsets.UTF_8),
                     mapper.writeValueAsString(clienteTelef), ContentType.APPLICATION_JSON);
 
-            if (response.getStatusLine().getStatusCode() == HttpStatus.SC_OK) {
-                err = mapper.readValue(response.getEntity().getContent(), ErrorDTO.class);
-                logger.debug(err.getMessage());
-            } else {
-                logger.error(HTTPUtils.client.readResponse(response));
-                throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CSB_ERROR_GENERICO));
-            }
-        } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            HTTPUtils.client.validateResponse(response);
+
+            err = HTTPUtils.client.readResponseOtherEntity(response, mapper, new TypeReference<ErrorDTO>() {
+            });
+        } catch (GosConnectionException | GosRuleConnectionException | JsonProcessingException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
 
         return err;
@@ -177,34 +165,23 @@ public class AireBusiness implements IAireBusiness {
         ClienteCCDTO cliente = null;
         try {
 
-            // String urlService = "";
-            // ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GOSSERVICES_API);
-            // if (param != null && !StringUtils.isBlank(param.getValor())) {
-            // urlService = param.getValor();
-            // }
-            // String apiToken = "";
-            // param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GOSSERVICES_TOKEN);
-            // if (param != null && !StringUtils.isBlank(param.getValor())) {
-            // apiToken = param.getValor();
-            // }
-
             dto.setTxtIndfiscal(StringUtils.replace(StringUtils.replace(dto.getTxtIndfiscal(), "-", ""), " ", ""));
 
             ClienteTelfoniaDTO telefonia = null;
             ObjectMapper mapper = new ObjectMapper();
-            mapper.setSerializationInclusion(Inclusion.NON_NULL);
-            String response = RestUtils.instance.doRequest(RestUtils.HTTP_METHOD.GET, AUTH_HEADER.tokenId,
-                    urlService + "/telefonia/aire/cliente/" + URLEncoder.encode(dto.getTxtIndfiscal(), "UTF-8"), apiToken, null);
+            mapper.setSerializationInclusion(Include.NON_NULL);
+            String response = RestUtils.instance.doRequest(Method.GET, HEADER_TOKEN_ID,
+                    urlService + "/telefonia/aire/cliente/" + URLEncoder.encode(dto.getTxtIndfiscal(), StandardCharsets.UTF_8), apiToken, null);
 
             logger.info(response);
             if (!StringUtils.isBlank(response)) {
-                telefonia = mapper.readValue(response.toString().getBytes(), new TypeReference<ClienteTelfoniaDTO>() {
+                telefonia = mapper.readValue(response.getBytes(), new TypeReference<ClienteTelfoniaDTO>() {
                 });
                 cliente = telefonia2Cliente(telefonia);
             }
 
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
         return cliente;
     }
@@ -213,15 +190,16 @@ public class AireBusiness implements IAireBusiness {
         try {
 
             ObjectMapper mapper = new ObjectMapper();
-            mapper.setSerializationInclusion(Inclusion.NON_NULL);
-            String response = RestUtils.instance.doRequest(RestUtils.HTTP_METHOD.DELETE, AUTH_HEADER.tokenId, urlService + "/telefonia/aire/linea/"
-                    + StringUtils.trim(ab.getTxtTerminal()) + "/cliente/" + URLEncoder.encode(ab.getCliente().getTxtIndfiscal(), "UTF-8"), apiToken,
-                    null);
+            mapper.setSerializationInclusion(Include.NON_NULL);
+            String response = RestUtils.instance.doRequest(Method.DELETE, HEADER_TOKEN_ID,
+                    urlService + "/telefonia/aire/linea/" + StringUtils.trim(ab.getTxtTerminal()) + "/cliente/"
+                            + URLEncoder.encode(ab.getCliente().getTxtIndfiscal(), StandardCharsets.UTF_8),
+                    apiToken, null);
 
             logger.debug(response);
 
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
@@ -292,30 +270,18 @@ public class AireBusiness implements IAireBusiness {
         List<CodDescDTO> list = null;
         try {
 
-            // String urlService = "";
-            // ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GOSSERVICES_API);
-            // if (param != null && !StringUtils.isBlank(param.getValor())) {
-            // urlService = param.getValor();
-            // }
-            // String apiToken = "";
-            // param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GOSSERVICES_TOKEN);
-            // if (param != null && !StringUtils.isBlank(param.getValor())) {
-            // apiToken = param.getValor();
-            // }
-
             ObjectMapper mapper = new ObjectMapper();
-            mapper.setSerializationInclusion(Inclusion.NON_NULL);
-            String response = RestUtils.instance.doRequest(RestUtils.HTTP_METHOD.GET, AUTH_HEADER.tokenId,
-                    urlService + "/telefonia/aire/tipo-cliente/", apiToken, null);
+            mapper.setSerializationInclusion(Include.NON_NULL);
+            String response = RestUtils.instance.doRequest(Method.GET, HEADER_TOKEN_ID, urlService + "/telefonia/aire/tipo-cliente/", apiToken, null);
 
             logger.info(response);
             if (!StringUtils.isBlank(response)) {
-                list = mapper.readValue(response.toString().getBytes(), new TypeReference<List<CodDescDTO>>() {
+                list = mapper.readValue(response.getBytes(), new TypeReference<List<CodDescDTO>>() {
                 });
             }
 
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
         return list;
     }
@@ -325,18 +291,18 @@ public class AireBusiness implements IAireBusiness {
         List<CodDescDTO> list = null;
         try {
             ObjectMapper mapper = new ObjectMapper();
-            mapper.setSerializationInclusion(Inclusion.NON_NULL);
-            String response = RestUtils.instance.doRequest(RestUtils.HTTP_METHOD.GET, AUTH_HEADER.tokenId,
-                    urlService + "/telefonia/aire/consentimiento-cliente/", apiToken, null);
+            mapper.setSerializationInclusion(Include.NON_NULL);
+            String response = RestUtils.instance.doRequest(Method.GET, HEADER_TOKEN_ID, urlService + "/telefonia/aire/consentimiento-cliente/",
+                    apiToken, null);
 
             logger.info(response);
             if (!StringUtils.isBlank(response)) {
-                list = mapper.readValue(response.toString().getBytes(), new TypeReference<List<CodDescDTO>>() {
+                list = mapper.readValue(response.getBytes(), new TypeReference<List<CodDescDTO>>() {
                 });
             }
 
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
         return list;
     }
@@ -347,18 +313,18 @@ public class AireBusiness implements IAireBusiness {
         try {
 
             ObjectMapper mapper = new ObjectMapper();
-            mapper.setSerializationInclusion(Inclusion.NON_NULL);
-            String response = RestUtils.instance.doRequest(RestUtils.HTTP_METHOD.GET, AUTH_HEADER.tokenId,
-                    urlService + "/telefonia/aire/linea/modalidad/", apiToken, null);
+            mapper.setSerializationInclusion(Include.NON_NULL);
+            String response = RestUtils.instance.doRequest(Method.GET, HEADER_TOKEN_ID, urlService + "/telefonia/aire/linea/modalidad/", apiToken,
+                    null);
 
             logger.info(response);
             if (!StringUtils.isBlank(response)) {
-                list = mapper.readValue(response.toString().getBytes(), new TypeReference<List<CodDescDTO>>() {
+                list = mapper.readValue(response.getBytes(), new TypeReference<List<CodDescDTO>>() {
                 });
             }
 
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
         return list;
     }
@@ -369,18 +335,17 @@ public class AireBusiness implements IAireBusiness {
         try {
 
             ObjectMapper mapper = new ObjectMapper();
-            mapper.setSerializationInclusion(Inclusion.NON_NULL);
-            String response = RestUtils.instance.doRequest(RestUtils.HTTP_METHOD.GET, AUTH_HEADER.tokenId, urlService + "/telefonia/aire/tarifas/",
-                    apiToken, null);
+            mapper.setSerializationInclusion(Include.NON_NULL);
+            String response = RestUtils.instance.doRequest(Method.GET, HEADER_TOKEN_ID, urlService + "/telefonia/aire/tarifas/", apiToken, null);
 
             logger.info(response);
             if (!StringUtils.isBlank(response)) {
-                list = mapper.readValue(response.toString().getBytes(), new TypeReference<List<TarifaTelefoniaDTO>>() {
+                list = mapper.readValue(response.getBytes(), new TypeReference<List<TarifaTelefoniaDTO>>() {
                 });
             }
 
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
         return list;
     }
@@ -391,17 +356,17 @@ public class AireBusiness implements IAireBusiness {
         try {
             linea.setNif(StringUtils.replace(StringUtils.replace(linea.getNif(), "-", ""), " ", ""));
             ObjectMapper mapper = new ObjectMapper();
-            mapper.setSerializationInclusion(Inclusion.NON_NULL);
-            String response = RestUtils.instance.doRequest(RestUtils.HTTP_METHOD.POST, AUTH_HEADER.tokenId, urlService + "/telefonia/aire/linea/",
-                    apiToken, mapper.writeValueAsString(linea));
+            mapper.setSerializationInclusion(Include.NON_NULL);
+            String response = RestUtils.instance.doRequest(Method.POST, HEADER_TOKEN_ID, urlService + "/telefonia/aire/linea/", apiToken,
+                    mapper.writeValueAsString(linea));
             logger.debug(response);
 
             if (!StringUtils.isBlank(response)) {
-                er = mapper.readValue(response.toString().getBytes(), new TypeReference<ErrorDTO>() {
+                er = mapper.readValue(response.getBytes(), new TypeReference<ErrorDTO>() {
                 });
             }
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
         return er;
     }
@@ -411,17 +376,18 @@ public class AireBusiness implements IAireBusiness {
         try {
             dto.getCliente().setTxtIndfiscal(StringUtils.replace(StringUtils.replace(dto.getCliente().getTxtIndfiscal(), "-", ""), " ", ""));
             ObjectMapper mapper = new ObjectMapper();
-            mapper.setSerializationInclusion(Inclusion.NON_NULL);
-            String response = RestUtils.instance.doRequest(RestUtils.HTTP_METHOD.GET, AUTH_HEADER.tokenId, urlService + "/telefonia/aire/linea/"
-                    + StringUtils.trim(dto.getTxtTerminal()) + "/cliente/" + URLEncoder.encode(dto.getCliente().getTxtIndfiscal(), "UTF-8"), apiToken,
-                    null);
+            mapper.setSerializationInclusion(Include.NON_NULL);
+            String response = RestUtils.instance.doRequest(Method.GET, HEADER_TOKEN_ID,
+                    urlService + "/telefonia/aire/linea/" + StringUtils.trim(dto.getTxtTerminal()) + "/cliente/"
+                            + URLEncoder.encode(dto.getCliente().getTxtIndfiscal(), StandardCharsets.UTF_8),
+                    apiToken, null);
             logger.debug(response);
             if (!StringUtils.isBlank(response)) {
-                linea = mapper.readValue(response.toString().getBytes(), new TypeReference<LineaTelefonicaDTO>() {
+                linea = mapper.readValue(response.getBytes(), new TypeReference<LineaTelefonicaDTO>() {
                 });
             }
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
         return linea;
     }
@@ -432,20 +398,20 @@ public class AireBusiness implements IAireBusiness {
         try {
 
             ObjectMapper mapper = new ObjectMapper();
-            mapper.setSerializationInclusion(Inclusion.NON_NULL);
-            String response = RestUtils.instance.doRequest(RestUtils.HTTP_METHOD.GET, AUTH_HEADER.tokenId,
-                    urlService + "/telefonia/aire/bonos/" + URLEncoder.encode(StringUtils.trim(filtro.getTarifa()), "UTF-8") + "/"
-                            + URLEncoder.encode(StringUtils.trim(filtro.getTipoBono()), "UTF-8"),
+            mapper.setSerializationInclusion(Include.NON_NULL);
+            String response = RestUtils.instance.doRequest(Method.GET, HEADER_TOKEN_ID,
+                    urlService + "/telefonia/aire/bonos/" + URLEncoder.encode(StringUtils.trim(filtro.getTarifa()), StandardCharsets.UTF_8) + "/"
+                            + URLEncoder.encode(StringUtils.trim(filtro.getTipoBono()), StandardCharsets.UTF_8),
                     apiToken, null);
 
             logger.info(response);
             if (!StringUtils.isBlank(response)) {
-                list = mapper.readValue(response.toString().getBytes(), new TypeReference<List<BonoDTO>>() {
+                list = mapper.readValue(response.getBytes(), new TypeReference<List<BonoDTO>>() {
                 });
             }
 
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
         return list;
     }
@@ -455,13 +421,13 @@ public class AireBusiness implements IAireBusiness {
         try {
             linea.setNif(StringUtils.replace(StringUtils.replace(linea.getNif(), "-", ""), " ", ""));
             ObjectMapper mapper = new ObjectMapper();
-            mapper.setSerializationInclusion(Inclusion.NON_NULL);
-            String response = RestUtils.instance.doRequest(RestUtils.HTTP_METHOD.PUT, AUTH_HEADER.tokenId,
-                    urlService + "/telefonia/aire/linea/" + URLEncoder.encode(linea.getTelefono(), "UTF-8"), apiToken,
+            mapper.setSerializationInclusion(Include.NON_NULL);
+            String response = RestUtils.instance.doRequest(Method.PUT, HEADER_TOKEN_ID,
+                    urlService + "/telefonia/aire/linea/" + URLEncoder.encode(linea.getTelefono(), StandardCharsets.UTF_8), apiToken,
                     mapper.writeValueAsString(linea));
             logger.debug(response);
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
@@ -470,18 +436,17 @@ public class AireBusiness implements IAireBusiness {
         List<CodDescDTO> list = null;
         try {
             ObjectMapper mapper = new ObjectMapper();
-            mapper.setSerializationInclusion(Inclusion.NON_NULL);
-            String response = RestUtils.instance.doRequest(RestUtils.HTTP_METHOD.GET, AUTH_HEADER.tokenId, urlService + "/telefonia/aire/linea/pool",
-                    apiToken, null);
+            mapper.setSerializationInclusion(Include.NON_NULL);
+            String response = RestUtils.instance.doRequest(Method.GET, HEADER_TOKEN_ID, urlService + "/telefonia/aire/linea/pool", apiToken, null);
 
             logger.info(response);
             if (!StringUtils.isBlank(response)) {
-                list = mapper.readValue(response.toString().getBytes(), new TypeReference<List<CodDescDTO>>() {
+                list = mapper.readValue(response.getBytes(), new TypeReference<List<CodDescDTO>>() {
                 });
             }
 
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
         return list;
     }
@@ -491,19 +456,19 @@ public class AireBusiness implements IAireBusiness {
         ErrorDTO err = null;
         try {
             ObjectMapper mapper = new ObjectMapper();
-            mapper.setSerializationInclusion(Inclusion.NON_NULL);
+            mapper.setSerializationInclusion(Include.NON_NULL);
             // @RequestMapping(value = "/documento/subir", method = RequestMethod.POST)
-            String response = RestUtils.instance.doRequest(RestUtils.HTTP_METHOD.POST, AUTH_HEADER.tokenId,
-                    urlService + "/telefonia/aire/linea/documento/subir", apiToken, mapper.writeValueAsString(dto));
+            String response = RestUtils.instance.doRequest(Method.POST, HEADER_TOKEN_ID, urlService + "/telefonia/aire/linea/documento/subir",
+                    apiToken, mapper.writeValueAsString(dto));
 
             logger.info(response);
             if (!StringUtils.isBlank(response)) {
-                err = mapper.readValue(response.toString().getBytes(), new TypeReference<ErrorDTO>() {
+                err = mapper.readValue(response.getBytes(), new TypeReference<ErrorDTO>() {
                 });
             }
 
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
         return err;
     }
@@ -513,20 +478,19 @@ public class AireBusiness implements IAireBusiness {
         DocumentoTelefoniaDTO file = null;
         try {
             ObjectMapper mapper = new ObjectMapper();
-            mapper.setSerializationInclusion(Inclusion.NON_NULL);
+            mapper.setSerializationInclusion(Include.NON_NULL);
             // @RequestMapping(value = "/documento/{codigo}/descarga/tipo_documento/{tipo}", method = RequestMethod.POST)
-            String response = RestUtils.instance.doRequest(RestUtils.HTTP_METHOD.GET, AUTH_HEADER.tokenId, urlService
-                    + "/telefonia/aire/linea/documento/" + dto.getCodigoSolicitud() + "/descarga/tipo_documento/" + dto.getTipoDocumento().name(),
-                    apiToken, null);
+            String response = RestUtils.instance.doRequest(Method.GET, HEADER_TOKEN_ID, urlService + "/telefonia/aire/linea/documento/"
+                    + dto.getCodigoSolicitud() + "/descarga/tipo_documento/" + dto.getTipoDocumento().name(), apiToken, null);
 
             logger.info(response);
             if (!StringUtils.isBlank(response)) {
-                file = mapper.readValue(response.toString().getBytes(), new TypeReference<DocumentoTelefoniaDTO>() {
+                file = mapper.readValue(response.getBytes(), new TypeReference<DocumentoTelefoniaDTO>() {
                 });
             }
 
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
         return file;
     }
@@ -538,18 +502,18 @@ public class AireBusiness implements IAireBusiness {
         try {
 
             ObjectMapper mapper = new ObjectMapper();
-            mapper.setSerializationInclusion(Inclusion.NON_NULL);
-            String response = RestUtils.instance.doRequest(RestUtils.HTTP_METHOD.POST, AUTH_HEADER.tokenId, urlService + "/telefonia/aire/tarifas/",
-                    apiToken, mapper.writeValueAsString(dto));
+            mapper.setSerializationInclusion(Include.NON_NULL);
+            String response = RestUtils.instance.doRequest(Method.POST, HEADER_TOKEN_ID, urlService + "/telefonia/aire/tarifas/", apiToken,
+                    mapper.writeValueAsString(dto));
 
             logger.info(response);
             if (!StringUtils.isBlank(response)) {
-                err = mapper.readValue(response.toString().getBytes(), new TypeReference<ErrorDTO>() {
+                err = mapper.readValue(response.getBytes(), new TypeReference<ErrorDTO>() {
                 });
             }
 
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
 
         return err;

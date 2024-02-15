@@ -11,10 +11,10 @@ import java.util.GregorianCalendar;
 import java.util.List;
 import java.util.UUID;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-import javax.faces.event.ActionEvent;
-import javax.faces.model.SelectItem;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ActionEvent;
+import jakarta.faces.model.SelectItem;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
@@ -195,7 +195,7 @@ public class SearchIncidenciaBean extends BasicBean {
 
             String cookie = JSFUtils.instance.getCookie(INCIDENCIA_COOKIE);
             if (!StringUtils.isBlank(cookie)) { // 1,1,0,2,0,3,0
-                String[] values = StringUtils.split(cookie, ",");
+                String[] values = StringUtils.split(cookie, "#");
                 if (values != null) {
                     if (values.length >= 13) {
                         colCli = StringUtils.equals(values[0], "1");
@@ -661,21 +661,21 @@ public class SearchIncidenciaBean extends BasicBean {
         visibleCheckBoxs = false;
         StringBuilder sbuild = new StringBuilder();
 
-        sbuild.append(colCli ? "1" : "0").append(",");
-        sbuild.append(colDir ? "1" : "0").append(",");
-        sbuild.append(colAb ? "1" : "0").append(",");
-        sbuild.append(colInc ? "1" : "0").append(",");
-        sbuild.append(colEst ? "1" : "0").append(",");
-        sbuild.append(colCita ? "1" : "0").append(",");
-        sbuild.append(colFec ? "1" : "0").append(",");
-        sbuild.append(colAsig ? "1" : "0").append(",");
-        sbuild.append(colTrabajo ? "1" : "0").append(",");
-        sbuild.append(colLocalidad ? "1" : "0").append(",");
-        sbuild.append(colUsuarioCreacion ? "1" : "0").append(",");
-        sbuild.append(colUsuarioUltimaModificacion ? "1" : "0").append(",");
-        sbuild.append(colHoraCita ? "1" : "0").append(",");
-        sbuild.append(colDescripcion ? "1" : "0").append(",");
-        sbuild.append(colAccionCorrectiva ? "1" : "0").append(",");
+        sbuild.append(colCli ? "1" : "0").append("#");
+        sbuild.append(colDir ? "1" : "0").append("#");
+        sbuild.append(colAb ? "1" : "0").append("#");
+        sbuild.append(colInc ? "1" : "0").append("#");
+        sbuild.append(colEst ? "1" : "0").append("#");
+        sbuild.append(colCita ? "1" : "0").append("#");
+        sbuild.append(colFec ? "1" : "0").append("#");
+        sbuild.append(colAsig ? "1" : "0").append("#");
+        sbuild.append(colTrabajo ? "1" : "0").append("#");
+        sbuild.append(colLocalidad ? "1" : "0").append("#");
+        sbuild.append(colUsuarioCreacion ? "1" : "0").append("#");
+        sbuild.append(colUsuarioUltimaModificacion ? "1" : "0").append("#");
+        sbuild.append(colHoraCita ? "1" : "0").append("#");
+        sbuild.append(colDescripcion ? "1" : "0").append("#");
+        sbuild.append(colAccionCorrectiva ? "1" : "0").append("#");
         sbuild.append(colPrioridad ? "1" : "0");
 
         JSFUtils.instance.setCookie(INCIDENCIA_COOKIE, sbuild.toString());

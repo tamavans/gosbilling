@@ -48,13 +48,13 @@
 							<p:inputText value="#{facturaAbonoBean.cliente.numDiasvenc}"/>
 							<h:outputText value="${msg['es.gossan.gosbilling.bi.factura.abono.field.fechav']}"
 							              rendered="#{facturaAbonoBean.fechaAbono}"/>
-							<p:calendar locale="#{localeManager.language}"
+							<p:datePicker locale="#{localeManager.language}"
 							            value="#{facturaAbonoBean.dto.fecEmision}"
-							            showOn="button"
+							            showIcon="true"
 							            pattern="dd/MM/yyyy"
 							            styleClass="ancho-fecha-100"
 							            rendered="#{facturaAbonoBean.fechaAbono}"
-							            navigator="true"/>
+							            monthNavigator="true" yearNavigator="true"/>
 							<h:outputText value="${msg['es.gossan.gosbilling.bi.factura.abono.field.imprimir']}"/>
 							<h:outputText value="${msg['es.gossan.core.generic.si']}"
 							              rendered="#{not empty facturaAbonoBean.dto.indImpresion and facturaAbonoBean.dto.indImpresion ge 1}"/>

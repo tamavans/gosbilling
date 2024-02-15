@@ -1,9 +1,5 @@
 package es.gossan.gosbilling.comercial.mk.bean;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-import javax.faces.event.ComponentSystemEvent;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
@@ -16,6 +12,9 @@ import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.comercial.mk.business.IAgrupacionesMKBusiness;
 import es.gossan.gosbilling.comercial.mk.dto.AgrupacionesMKDTO;
 import es.gossan.gosbilling.wizard.IAccionBotonMK;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ComponentSystemEvent;
 
 public class ConfirmarModificarDescuentoComercialBean extends BasicBean {
 
@@ -35,11 +34,11 @@ public class ConfirmarModificarDescuentoComercialBean extends BasicBean {
 
         if (ofertaComercialWorkFlow.getOferta() != null) {
             if (ofertaComercialWorkFlow.getOperacion() != null) {
-                ofertaComercialWorkFlow.setTitulo(UtilsMessagesEnum.instance
-                        .getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_INI_MODIFICAR_DESCUENTO_TITLE));
+                ofertaComercialWorkFlow.setTitulo(
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_INI_MODIFICAR_DESCUENTO_TITLE));
 
-                ofertaComercialWorkFlow.setPaso(UtilsMessagesEnum.instance
-                        .getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_MODIFICAR_DESCUENTO_CONFIRMAR_TITLE));
+                ofertaComercialWorkFlow.setPaso(
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_MODIFICAR_DESCUENTO_CONFIRMAR_TITLE));
                 ofertaComercialWorkFlow.addPaginaActual(StaticRed.CONFIRMAR_MODIF_DESCUENTO_COMERCIAL);
 
                 ofertaComercialWorkFlow.setVisibleFinalizar(true);

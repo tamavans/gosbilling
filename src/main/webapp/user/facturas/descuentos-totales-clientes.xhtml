@@ -168,28 +168,28 @@
 						</p:inputText>
                         
                         <h:outputText value="${msg['es.gossan.gosbilling.descuentos.totales.clientes.field.fecDesde']}" />
-                        <p:calendar
+                        <p:datePicker
 							locale="#{localeManager.language}"
 							value="#{clienteDescuentoTotalBean.dto.fecDesde}"
-							showOn="button"
+							showIcon="true"
 							pattern="dd/MM/yyyy"
 							styleClass="ancho-fecha-100"
-							navigator="true">
+							monthNavigator="true" yearNavigator="true">
 							
 							<p:ajax event="dateSelect" />
-						</p:calendar>
+						</p:datePicker>
                                     
                         <h:outputText value="${msg['es.gossan.gosbilling.descuentos.totales.clientes.field.fecHasta']}" />
-                        <p:calendar
+                        <p:datePicker
 							locale="#{localeManager.language}"
 							value="#{clienteDescuentoTotalBean.dto.fecHasta}"
-							showOn="button"
+							showIcon="true"
 							pattern="dd/MM/yyyy"
 							styleClass="ancho-fecha-100"
-							navigator="true">
+							monthNavigator="true" yearNavigator="true">
 							
 							<p:ajax event="dateSelect" />
-						</p:calendar>
+						</p:datePicker>
                         
                         <h:outputText
 							value="${msg['es.gossan.gosbilling.descuentos.totales.clientes.field.incluir.trafico']}"

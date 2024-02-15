@@ -12,8 +12,8 @@ public interface IUserIntranetBusiness {
 
     void delete(String username) throws BusinessException, RuleException;
 
-    Boolean isActive();
+    boolean isActive();
 
-    void modidfy(String oldUserName, String userName) throws BusinessException, RuleException;
+    void modidfy(String oldUserName, String newUserName) throws BusinessException, RuleException;
 
 }

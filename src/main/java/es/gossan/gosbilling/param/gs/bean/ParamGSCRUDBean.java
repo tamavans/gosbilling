@@ -3,11 +3,8 @@ package es.gossan.gosbilling.param.gs.bean;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-import javax.faces.event.ActionEvent;
-
 import org.apache.commons.lang3.StringUtils;
+import org.apache.hc.core5.http.Method;
 import org.apache.log4j.Logger;
 
 import es.gossan.core.bean.CRUDBean;
@@ -18,7 +15,6 @@ import es.gossan.core.jsf.utils.FormReset;
 import es.gossan.core.spring.factory.CacheGSParamFactory;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.RestUtils;
-import es.gossan.core.utils.RestUtils.HTTP_METHOD;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.direccion.cc.business.IDireccionCCBusiness;
 import es.gossan.gosbilling.direccion.cc.dto.DireccionCCDTO;
@@ -29,6 +25,9 @@ import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 import es.gossan.gosbilling.param.gs.dto.TipoGSEnum;
 import es.gossan.gosbilling.systen.bean.CheckPointBean;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ActionEvent;
 
 public class ParamGSCRUDBean extends CRUDBean<ParamGSDTO, IParamGSBusiness> {
 
@@ -119,7 +118,7 @@ public class ParamGSCRUDBean extends CRUDBean<ParamGSDTO, IParamGSBusiness> {
             if (param != null && !StringUtils.isBlank(param.getValor())) {
                 urlRefresh = param.getValor().trim() + "&updatec=true";
             }
-            String result = RestUtils.instance.doRequest(HTTP_METHOD.GET, urlRefresh, "", "");
+            String result = RestUtils.instance.doRequest(Method.GET, urlRefresh, "", "");
             if (StringUtils.contains(result, "Actualizado")) {
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
                         UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_SUCCESS)));

@@ -346,14 +346,14 @@
 							<h:panelGrid columns="3"
 							             id="gridInputCalendar"
 							             rendered="#{not asignarCita.mostrar}">
-								<p:calendar locale="#{localeManager.language}"
+								<p:datePicker locale="#{localeManager.language}"
 								            value="#{managerIncidenciasBean.dto.fecCita}"
 								            label="${msg['es.gossan.gosbilling.sp.incidencias.field.cita']}"
-								            showOn="button"
+								            showIcon="true"
 								            pattern="dd/MM/yyyy"
 								            styleClass="ancho-fecha-100"
 								            rendered="#{ managerIncidenciasBean.renderedEditComponents() }"
-								            navigator="true"/>
+								            monthNavigator="true" yearNavigator="true"/>
 								<h:outputText value="#{managerIncidenciasBean.dto.fecCita}"
 								              rendered="#{ not managerIncidenciasBean.renderedEditComponents() }">
 									<f:convertDateTime pattern="dd/MM/yyyy"/>
@@ -443,54 +443,50 @@
 						<!-- Atributos -->
 						<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.atributos']}"/>
 						<h:panelGroup layout="block">
-							<p:panelGrid styleClass="ancho-100p"
-							             id="idListAtrib">
-								<c:forEach var="atrb"
-								           items="#{managerIncidenciasBean.dto.atributos}"
-								           varStatus="status">
-									<p:row>
-										<p:column styleClass="width-max-150">
-											<h:outputText value="#{atrb.atributo.name}"/>
-										</p:column>
-										<p:column>
-											<p:inputText value="#{atrb.txtValor}"
-											             maxlength="100"
-											             styleClass="width-input-350"
-											             rendered="#{ (empty atrb.atributo.indTipo or atrb.atributo.indTipo eq 1) and managerIncidenciasBean.renderedEditComponents() }"/>
-											<p:selectBooleanButton id="value2"
-											                       value="#{atrb.bTxtValor}"
-											                       onLabel="${msg['es.gossan.core.generic.si']}"
-											                       offLabel="${msg['es.gossan.core.generic.no']}"
-											                       onIcon="ui-icon-check"
-											                       offIcon="ui-icon-close"
-											                       style="width:60px"
-											                       rendered="#{ atrb.atributo.indTipo eq 2 and managerIncidenciasBean.renderedEditComponents() }"/>
-											<p:selectOneMenu value="#{atrb.txtValor}"
-											                 effect="fade"
-											                 styleClass="width-300-combo-force"
-											                 rendered="#{ atrb.atributo.indTipo eq 3 and managerIncidenciasBean.renderedEditComponents() }">
-												<f:selectItems value="#{atrb.atributo.valores}"
-												               var="item"
-												               itemLabel="#{item.label}"
-												               itemValue="#{item.value}"/>
-											</p:selectOneMenu>
-											<p:calendar locale="#{localeManager.language}"
-											            value="#{atrb.txtValorDate}"
-											            showOn="button"
-											            pattern="dd/MM/yyyy"
-											            styleClass="ancho-180"
-											            rendered="#{ atrb.atributo.indTipo eq 4 and managerIncidenciasBean.renderedEditComponents() }"
-											            navigator="true"/>
-											<h:outputText value="#{atrb.txtValor}"
-											              rendered="#{ not managerIncidenciasBean.renderedEditComponents() }"/>
-										</p:column>
-									</p:row>
-								</c:forEach>
-							</p:panelGrid>
+							<p:dataTable styleClass="ancho-100p table-hide-header separartor-bajo-10"
+							             id="idListAtrib"
+							             var="atrb"
+							             value="#{managerIncidenciasBean.dto.atributos}"
+							             rendered="#{not empty managerIncidenciasBean.dto.atributos}">
+								<p:column styleClass="width-max-150">
+									<h:outputText value="#{atrb.atributo.name}"/>
+								</p:column>
+								<p:column>
+									<p:inputText value="#{atrb.txtValor}"
+									             maxlength="100"
+									             styleClass="width-input-350"
+									             rendered="#{ (empty atrb.atributo.indTipo or atrb.atributo.indTipo eq 1) and managerIncidenciasBean.renderedEditComponents() }"/>
+									<p:selectBooleanButton id="value2"
+									                       value="#{atrb.bTxtValor}"
+									                       onLabel="${msg['es.gossan.core.generic.si']}"
+									                       offLabel="${msg['es.gossan.core.generic.no']}"
+									                       onIcon="ui-icon-check"
+									                       offIcon="ui-icon-close"
+									                       style="width:60px"
+									                       rendered="#{ atrb.atributo.indTipo eq 2 and managerIncidenciasBean.renderedEditComponents() }"/>
+									<p:selectOneMenu value="#{atrb.txtValor}"
+									                 effect="fade"
+									                 styleClass="width-300-combo-force"
+									                 rendered="#{ atrb.atributo.indTipo eq 3 and managerIncidenciasBean.renderedEditComponents() }">
+										<f:selectItems value="#{atrb.atributo.valores}"
+										               var="item"
+										               itemLabel="#{item.label}"
+										               itemValue="#{item.value}"/>
+									</p:selectOneMenu>
+									<p:datePicker locale="#{localeManager.language}"
+									            value="#{atrb.txtValorDate}"
+									            showIcon="true"
+									            pattern="dd/MM/yyyy"
+									            styleClass="ancho-180"
+									            rendered="#{ atrb.atributo.indTipo eq 4 and managerIncidenciasBean.renderedEditComponents() }"
+									            monthNavigator="true" yearNavigator="true"/>
+									<h:outputText value="#{atrb.txtValor}"
+									              rendered="#{ not managerIncidenciasBean.renderedEditComponents() }"/>
+								</p:column>
+							</p:dataTable>
 							<p:commandButton value="${msg['es.gossan.gosbilling.manager.command.anadir']}"
 							                 actionListener="#{managerIncidenciasBean.abrirAtributos}"
 							                 icon="ui-icon-plus"
-							                 styleClass="separartor-10"
 							                 update=":growl, :viewAMIncidenciasRaiz:popupIncidencias"
 							                 rendered="#{ (empty atrb.atributo.indTipo or atrb.atributo.indTipo eq 1) and managerIncidenciasBean.renderedEditComponents() }"/>
 						</h:panelGroup>
@@ -593,12 +589,12 @@
 								             lazy="true">
 									<p:column headerText="${msg['es.gossan.gosbilling.gestion.documental.field.nombre']}"
 									          sortBy="#{item.name}"
-									          priority="1">
+									          responsivePriority="1">
 										<h:outputText value="#{item.name}"/>
 									</p:column>
 									<p:column headerText="${msg['es.gossan.gosbilling.gestion.documental.field.fecha']}"
 									          sortBy="#{item.fecFichero}"
-									          priority="3"
+									          responsivePriority="3"
 									          width="80">
 										<center>
 											<h:outputText value="#{item.fecFichero}">
@@ -607,7 +603,7 @@
 										</center>
 									</p:column>
 									<p:column headerText="${msg['es.gossan.core.generic.message.descargar.min']}"
-									          priority="1"
+									          responsivePriority="1"
 									          width="40">
 										<center>
 											<p:commandButton icon="ui-icon-arrowthickstop-1-s"
@@ -620,7 +616,7 @@
 										</center>
 									</p:column>
 									<p:column headerText="${msg['es.gossan.gosbilling.cargos.extra.action.elim']}"
-									          priority="1"
+									          responsivePriority="1"
 									          width="30"
 									          rendered="#{ (empty atrb.atributo.indTipo or atrb.atributo.indTipo eq 1) and managerIncidenciasBean.renderedEditComponents() }">
 										<p:commandButton icon="ui-icon-trash"

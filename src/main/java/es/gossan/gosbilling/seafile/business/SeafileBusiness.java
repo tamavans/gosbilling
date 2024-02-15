@@ -1,32 +1,28 @@
 package es.gossan.gosbilling.seafile.business;
 
-import java.io.IOException;
-import java.io.InputStream;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.http.HttpEntity;
-import org.apache.http.HttpResponse;
-import org.apache.http.client.HttpClient;
-import org.apache.http.client.methods.HttpDelete;
-import org.apache.http.client.methods.HttpGet;
-import org.apache.http.client.methods.HttpPut;
-import org.apache.http.client.methods.HttpRequestBase;
-import org.apache.http.entity.StringEntity;
-import org.apache.http.impl.client.DefaultHttpClient;
+import org.apache.hc.core5.http.ClassicHttpResponse;
+import org.apache.hc.core5.http.ContentType;
+import org.apache.hc.core5.http.HttpHeaders;
+import org.apache.hc.core5.http.HttpStatus;
+import org.apache.hc.core5.http.Method;
 import org.apache.log4j.Logger;
 import org.codehaus.jackson.map.DeserializationConfig;
 import org.codehaus.jackson.map.ObjectMapper;
 import org.codehaus.jackson.map.annotate.JsonSerialize.Inclusion;
 import org.codehaus.jackson.type.TypeReference;
 
-import es.gossan.alea.felix.rest.exception.RESTAleaException;
 import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.jsf.validator.EmailValidator;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
-import es.gossan.core.utils.UtilsEnum;
+import es.gossan.core.utils.GosConnectionException;
+import es.gossan.core.utils.HTTPUtils;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.permisos.GosPermisosEnum;
 import es.gossan.gosbilling.seafile.dto.RequestSeafileDTO;
@@ -36,90 +32,52 @@ public class SeafileBusiness implements ISeafileBusiness {
 
     private static final Logger logger = Logger.getLogger(SeafileBusiness.class);
 
-    private enum HTTP_METHOD {
-        GET, PUT, DELETE
-    }
-
     public void init() {
-
+        // No hacemos nada
     }
 
     /**
      * Validar que llegan los parametros minimos
-     * 
-     * @param req
-     * @throws RESTAleaException
      */
     private void validar(RequestSeafileDTO req) throws BusinessException {
         if (req == null || req.getTokenId() == null || req.getUrlBase() == null || req.getTokenId().trim().length() <= 0
                 || req.getUrlBase().trim().length() <= 0) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parametros");
         }
     }
 
-    private String doRequest(HTTP_METHOD method, String url, String token, String data) throws Exception {
+    private String doRequest(Method method, String url, String token, String data) throws GosConnectionException {
         String response = null;
 
-        HttpClient httpclient = null;
-        if (StringUtils.startsWithIgnoreCase(url, "https")) {
-            httpclient = UtilsEnum.instance.createHTTPSSLClient();
-        } else {
-            httpclient = new DefaultHttpClient();
-        }
-
-        HttpRequestBase httpMethod = null;
-        switch (method) {
-            case PUT:
-                HttpPut p = new HttpPut(url);
-                if (!StringUtils.isBlank(data)) {
-                    p.setEntity(new StringEntity(data));
-                }
-                httpMethod = p;
-                break;
-            case DELETE:
-                httpMethod = new HttpDelete(url);
-                break;
-
-            default:
-                httpMethod = new HttpGet(url);
-                break;
-        }
-        // headers
-        httpMethod.addHeader("Authorization", token);
-        httpMethod.addHeader("Accept", "application/json; charset=utf-8");
-        httpMethod.addHeader("Content-Type", "application/json");
-
-        // Execute the request
         /*
          * https://manual.seafile.com/develop/web_api_v2.1.html#status-codes
          * 
          * 200: OK 201: CREATED 202: ACCEPTED
          */
-        HttpResponse responseHTTP = httpclient.execute(httpMethod);
-        int status = responseHTTP.getStatusLine().getStatusCode();
-        if (status != 200 && status != 201 && status != 202 && status != 404) {
-            throw new Exception(responseHTTP.getStatusLine().getReasonPhrase());
+
+        Map<String, String> header = new HashMap<>();
+        header.put(HttpHeaders.AUTHORIZATION, token);
+        header.put(HttpHeaders.ACCEPT, ContentType.APPLICATION_JSON.toString());
+        header.put(HttpHeaders.CONTENT_TYPE, ContentType.APPLICATION_JSON.toString());
+
+        ClassicHttpResponse responseHTTP = HTTPUtils.client.send(method, header, url, data, ContentType.APPLICATION_JSON);
+
+        if (responseHTTP == null) {
+            throw new GosConnectionException("Response null");
         }
 
-        if (status == 404) {
+        int status = responseHTTP.getCode();
+
+        if (status != HttpStatus.SC_OK && status != HttpStatus.SC_CREATED && status != HttpStatus.SC_ACCEPTED && status != HttpStatus.SC_NOT_FOUND) {
+            throw new GosConnectionException(responseHTTP.getReasonPhrase());
+        }
+
+        if (status == HttpStatus.SC_NOT_FOUND) {
             response = "";
         } else {
-            // Get hold of the response entity
-            HttpEntity entity = responseHTTP.getEntity();
-
-            StringBuilder sbuild = new StringBuilder();
-            try (InputStream is = entity.getContent()) {
-                byte[] buffer = new byte[2048];
-                int length;
-                while ((length = is.read(buffer)) != -1) {
-                    sbuild.append(new String(buffer, 0, length));
-                }
-            } catch (IOException e) {
-                throw e;
-            }
-            response = sbuild.toString();
-            logger.error(response);
+            response = HTTPUtils.client.readResponse(responseHTTP);
         }
+
         return response;
     }
 
@@ -128,13 +86,13 @@ public class SeafileBusiness implements ISeafileBusiness {
         List<SeafileDTO> list = null;
         String response = null;
         try {
-            response = doRequest(HTTP_METHOD.GET, dto.getUrlBase(), dto.getTokenId(), null);
+            response = doRequest(Method.GET, dto.getUrlBase(), dto.getTokenId(), null);
             ObjectMapper mapper = new ObjectMapper();
             mapper.configure(DeserializationConfig.Feature.FAIL_ON_UNKNOWN_PROPERTIES, false);
-            list = mapper.readValue(response.toString().getBytes(), new TypeReference<List<SeafileDTO>>() {
+            list = mapper.readValue(response.getBytes(), new TypeReference<List<SeafileDTO>>() {
             });
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
         return list;
     }
@@ -144,18 +102,18 @@ public class SeafileBusiness implements ISeafileBusiness {
         SeafileDTO info = null;
         String response = null;
         try {
-            response = doRequest(HTTP_METHOD.GET, dto.getUrlBase() + "/" + dto.getDto().getEmail() + "/", dto.getTokenId(), null);
+            response = doRequest(Method.GET, dto.getUrlBase() + "/" + dto.getDto().getEmail() + "/", dto.getTokenId(), null);
             if (!StringUtils.isBlank(response)) {
                 ObjectMapper mapper = new ObjectMapper();
                 mapper.configure(DeserializationConfig.Feature.FAIL_ON_UNKNOWN_PROPERTIES, false);
-                info = mapper.readValue(response.toString().getBytes(), new TypeReference<SeafileDTO>() {
+                info = mapper.readValue(response.getBytes(), new TypeReference<SeafileDTO>() {
                 });
             } else {
                 info = new SeafileDTO();
             }
         } catch (Exception e) {
-            logger.error(response.toString());
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            logger.error(response);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
         return info;
     }
@@ -165,7 +123,7 @@ public class SeafileBusiness implements ISeafileBusiness {
         String response = null;
 
         if (!GosPermisosEnum.tienePermiso(GosPermisosEnum.SEAFILE)) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan permisos");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan permisos");
         }
 
         if (!EmailValidator.getInstance().validarMail(dto.getDto().getEmail())) {
@@ -181,16 +139,12 @@ public class SeafileBusiness implements ISeafileBusiness {
 
             ObjectMapper mapper = new ObjectMapper();
             mapper.setSerializationInclusion(Inclusion.NON_NULL);
-            response = doRequest(HTTP_METHOD.PUT, dto.getUrlBase() + "/" + dto.getDto().getEmail() + "/", dto.getTokenId(),
+            response = doRequest(Method.PUT, dto.getUrlBase() + "/" + dto.getDto().getEmail() + "/", dto.getTokenId(),
                     mapper.writeValueAsString(dto.getDto()));
-            // response = doRequest(HTTP_METHOD.PUT, dto.getUrlBase() + "/" + dto.getDto().getEmail() + "/", dto.getTokenId(),
-            // "{\"password\":\"" + dto.getDto().getPassword() + "\"}");
-            // if (response.toString().indexOf("success") < 0) {
-            // throw new RuleException(response);
-            // }
+
             logger.info(response);
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
@@ -199,7 +153,7 @@ public class SeafileBusiness implements ISeafileBusiness {
         String response = null;
 
         if (!GosPermisosEnum.tienePermiso(GosPermisosEnum.SEAFILE)) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan permisos");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan permisos");
         }
 
         if (!EmailValidator.getInstance().validarMail(dto.getDto().getEmail())) {
@@ -213,37 +167,35 @@ public class SeafileBusiness implements ISeafileBusiness {
             ObjectMapper mapper = new ObjectMapper();
             mapper.setSerializationInclusion(Inclusion.NON_NULL);
             SeafileDTO seafile = new SeafileDTO();
+
             if (!StringUtils.isBlank(dto.getDto().getPassword())) {
                 seafile.setPassword(dto.getDto().getPassword());
             }
-            // seafile.setIs_active(dto.getDto().getIs_active());
+
             seafile.setStorage(dto.getDto().getStorage());
 
-            response = doRequest(HTTP_METHOD.PUT, dto.getUrlBase() + "/" + dto.getDto().getEmail() + "/", dto.getTokenId(),
+            response = doRequest(Method.PUT, dto.getUrlBase() + "/" + dto.getDto().getEmail() + "/", dto.getTokenId(),
                     mapper.writeValueAsString(seafile));
-            // if (response.toString().indexOf("success") < 0) {
-            // throw new RuleException(response);
-            // }
+
             logger.info(response);
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
     public void deleteUser(RequestSeafileDTO dto) throws BusinessException {
         validar(dto);
         String response = null;
+
         if (!GosPermisosEnum.tienePermiso(GosPermisosEnum.SEAFILE)) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan permisos");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan permisos");
         }
+
         try {
-            response = doRequest(HTTP_METHOD.DELETE, dto.getUrlBase() + "/" + dto.getDto().getEmail() + "/", dto.getTokenId(), null);
-            // if (response.toString().indexOf("success") < 0) {
-            // throw new RuleException(response);
-            // }
+            response = doRequest(Method.DELETE, dto.getUrlBase() + "/" + dto.getDto().getEmail() + "/", dto.getTokenId(), null);
             logger.info(response);
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 

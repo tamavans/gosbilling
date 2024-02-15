@@ -6,13 +6,8 @@ import java.io.Closeable;
 import java.io.IOException;
 import java.io.InputStream;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.ExternalContext;
-import javax.faces.context.FacesContext;
-import javax.faces.event.ComponentSystemEvent;
-import javax.servlet.http.HttpServletResponse;
-
 import org.apache.commons.lang3.StringUtils;
+import org.apache.hc.core5.http.HttpHeaders;
 import org.apache.log4j.Logger;
 import org.primefaces.model.StreamedContent;
 
@@ -24,6 +19,11 @@ import es.gossan.core.jsf.utils.AttributeEnum;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.param.re.reporting.business.IReportingBusiness;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.ExternalContext;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ComponentSystemEvent;
+import jakarta.servlet.http.HttpServletResponse;
 
 public class DescargaReciboBean extends BasicBean {
 
@@ -81,8 +81,7 @@ public class DescargaReciboBean extends BasicBean {
 
                 // Init servlet response.
                 response.reset();
-                response.setHeader("Content-Type", recibo.getContentType());
-                // response.setHeader("Content-Length", String.valueOf(file.length()));
+                response.setHeader(HttpHeaders.CONTENT_TYPE, recibo.getContentType());
                 response.setHeader("Content-Disposition", "inline; filename=\"" + recibo.getName() + "\"");
                 output = new BufferedOutputStream(response.getOutputStream(), DEFAULT_BUFFER_SIZE);
 

@@ -1,22 +1,21 @@
 package es.gossan.gosbilling.integracion;
 
+import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.http.HttpResponse;
-import org.apache.http.client.HttpClient;
-import org.apache.http.client.methods.HttpPost;
-import org.apache.http.impl.client.DefaultHttpClient;
-import org.apache.http.protocol.BasicHttpContext;
-import org.apache.http.protocol.HttpContext;
+import org.apache.hc.core5.http.Method;
 import org.apache.log4j.Logger;
 
 import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
+import es.gossan.core.business.exception.RuleException;
+import es.gossan.core.utils.GosConnectionException;
+import es.gossan.core.utils.GosRuleConnectionException;
 import es.gossan.core.utils.GosSystemEnum;
-import es.gossan.core.utils.UtilsEnum;
+import es.gossan.core.utils.HTTPUtils;
 import es.gossan.gosbilling.facturas.bi.bean.TipoDocumentoEnum;
 import es.gossan.gosbilling.facturas.bi.dto.FacturaBIDTO;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
@@ -48,7 +47,7 @@ public class GosResourcesConn {
     }
 
     public boolean pasoAContabilidad(String mail, Long codCliente, Long codClienteDesde, Long codClienteHasta, Long periodo, String nameFichero,
-            Long numFactInterno, boolean esFacturacion, boolean esSimulacion) throws BusinessException {
+            Long numFactInterno, boolean esFacturacion, boolean esSimulacion) throws BusinessException, RuleException {
         try {
             if (url == null) {
                 logger.error("Falta parametro " + FinalParamGSEnum.SERVICIOS_EXTERNOS.getKey());
@@ -96,23 +95,14 @@ public class GosResourcesConn {
                 params += "&SIMULACION=1";
             }
 
-            HttpPost method = new HttpPost(url + params);
-            HttpContext context = new BasicHttpContext();
-            HttpClient client = null;
+            HTTPUtils.client.validateResponse(HTTPUtils.client.send(Method.POST, null, url + params, null, null));
 
-            if (StringUtils.startsWithIgnoreCase(url.trim(), "https")) {
-                client = UtilsEnum.instance.createHTTPSSLClient();
-            } else {
-                client = new DefaultHttpClient();
-            }
-
-            HttpResponse response = client.execute(method, context);
-
-            logger.info(response.getEntity().getContent());
-
-            return !(response.getStatusLine() == null || response.getStatusLine().getStatusCode() != 200);
-        } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            return true;
+        } catch (GosConnectionException | GosRuleConnectionException e) {
+            logger.error(e.getMessage(), e);
+            return false;
+        } catch (UnsupportedEncodingException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 

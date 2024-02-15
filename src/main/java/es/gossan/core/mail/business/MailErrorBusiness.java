@@ -7,18 +7,15 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import javax.faces.context.FacesContext;
-import javax.mail.internet.MimeMessage;
-
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.apache.velocity.app.VelocityEngine;
+import org.apache.velocity.spring.VelocityEngineUtils;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.mail.javamail.MimeMessagePreparator;
-import org.springframework.ui.velocity.VelocityEngineUtils;
 
 import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.MailBusinessException;
@@ -26,6 +23,8 @@ import es.gossan.core.dto.GosUser;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.mail.dto.AttachementDTO;
 import es.gossan.core.utils.GosSystemEnum;
+import jakarta.faces.context.FacesContext;
+import jakarta.mail.internet.MimeMessage;
 
 public class MailErrorBusiness implements IMailBusiness, Serializable {
 

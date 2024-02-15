@@ -3,11 +3,6 @@ package es.gossan.gosbilling.cajas.co.bean;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-import javax.faces.event.ActionEvent;
-import javax.faces.model.SelectItem;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.primefaces.model.DefaultTreeNode;
@@ -24,6 +19,10 @@ import es.gossan.gosbilling.cajas.co.business.ICajasCOBusiness;
 import es.gossan.gosbilling.cajas.co.business.ICajasUsuariosCOBusiness;
 import es.gossan.gosbilling.cajas.co.dto.CajasCODTO;
 import es.gossan.gosbilling.cajas.co.dto.CajasUsuariosCODTO;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ActionEvent;
+import jakarta.faces.model.SelectItem;
 
 /**
  * @author jmsanchezmartagon
@@ -129,32 +128,24 @@ public class AsociarUsuariosCajasBean extends BasicBean {
                         cajasUsuariosCOBusiness.create(caja);
                         new DefaultTreeNode(TIPO_USR, caja, selectedNode);
 
-                        FacesContext.getCurrentInstance().addMessage(
-                                null,
-                                new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY, UtilsMessagesEnum.instance.getMessage(
-                                        FinalKeyPropertiesEnum.MESSAGE_ASOCIAR_USUARIO_INFO, usrSel, ele.getName())));
+                        FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
+                                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ASOCIAR_USUARIO_INFO, usrSel, ele.getName())));
                         usrSel = null;
                     } else {
                         // debe seleccionar un usuario.
-                        FacesContext.getCurrentInstance().addMessage(
-                                null,
-                                new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                                        .getMessage(FinalKeyPropertiesEnum.MESSAGE_ASOCIAR_USUARIOS_VALIDAR_USUARIOS)));
+                        FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ASOCIAR_USUARIOS_VALIDAR_USUARIOS)));
                     }
                 } else {
                     // Debe seleccionar un usuario de una caja del arbol.
-                    FacesContext.getCurrentInstance().addMessage(
-                            null,
-                            new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                                    .getMessage(FinalKeyPropertiesEnum.MESSAGE_ASOCIAR_USUARIOS_VALIDAR_ARBOL_CAJA)));
+                    FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ASOCIAR_USUARIOS_VALIDAR_ARBOL_CAJA)));
 
                 }
             } else {
                 // Debe seleccionar un usuario de una caja del arbol.
-                FacesContext.getCurrentInstance().addMessage(
-                        null,
-                        new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                                .getMessage(FinalKeyPropertiesEnum.MESSAGE_ASOCIAR_USUARIOS_VALIDAR_ARBOL_CAJA)));
+                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ASOCIAR_USUARIOS_VALIDAR_ARBOL_CAJA)));
             }
         } catch (BusinessException e) {
             // Error de sistema
@@ -181,17 +172,15 @@ public class AsociarUsuariosCajasBean extends BasicBean {
                 CajasUsuariosCODTO ele = (CajasUsuariosCODTO) selectedNode.getData();
                 cajasUsuariosCOBusiness.delete(ele);
 
-                FacesContext.getCurrentInstance().addMessage(
-                        null,
-                        new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY, UtilsMessagesEnum.instance.getMessage(
-                                FinalKeyPropertiesEnum.MESSAGE_ASOCIAR_DESVINCULAR_USUARIO_INFO, ele.getTxtUsuario(), ((CajasCODTO) selectedNode
-                                        .getParent().getData()).getName())));
+                FacesContext.getCurrentInstance().addMessage(null,
+                        new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
+                                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ASOCIAR_DESVINCULAR_USUARIO_INFO,
+                                        ele.getTxtUsuario(), ((CajasCODTO) selectedNode.getParent().getData()).getName())));
 
                 if (selectedNode.getParent().getChildren().size() == 0) {
                     if (cajasCOBusiness.operacionesEnCurso(new CajasCODTO(ele.getCodCaja()))) {
                         CajasCODTO item = (CajasCODTO) selectedNode.getParent().getData();
-                        FacesContext.getCurrentInstance().addMessage(
-                                null,
+                        FacesContext.getCurrentInstance().addMessage(null,
                                 new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance.getMessage(
                                         FinalKeyPropertiesEnum.MESSAGE_ASOCIAR_USUARIOS_VALIDAR_CAJA_SIN_USR, item != null ? item.getName() : "")));
                     }
@@ -206,10 +195,8 @@ public class AsociarUsuariosCajasBean extends BasicBean {
 
             } else {
                 // Debe seleccionar una usr del arbol.
-                FacesContext.getCurrentInstance().addMessage(
-                        null,
-                        new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                                .getMessage(FinalKeyPropertiesEnum.MESSAGE_ASOCIAR_USUARIOS_VALIDAR_ARBOL_USUARIOS)));
+                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ASOCIAR_USUARIOS_VALIDAR_ARBOL_USUARIOS)));
             }
         } catch (BusinessException e) {
             // Error de sistema

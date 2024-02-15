@@ -3,7 +3,6 @@ package es.gossan.gosbilling.incidencias.sp.bean;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.GregorianCalendar;
@@ -41,7 +40,7 @@ public class AsignarCita implements Serializable {
 
     private boolean mostrar = false;
     private IncidenciasPasosSPDTO dto;
-    private AsignacionesSPDTO[] asignaciones = null;
+    private List<AsignacionesSPDTO> asignaciones = null;
     private ScheduleModel lazyEventModel;
     private CallBackAction cba = null;
     private List<DefaultScheduleEvent<Object>> festivos = null;
@@ -62,11 +61,11 @@ public class AsignarCita implements Serializable {
                 clear();
 
                 try {
-                    if (AsignarCita.this.asignaciones != null && AsignarCita.this.asignaciones.length > 0) {
+                    if (AsignarCita.this.asignaciones != null && !AsignarCita.this.asignaciones.isEmpty()) {
                         IncidenciasPasosSPDTO filtro = new IncidenciasPasosSPDTO();
                         filtro.setIniCal(UtilsEnum.instance.localDateTimeToDate(start));
                         filtro.setFinCal(UtilsEnum.instance.localDateTimeToDate(end));
-                        filtro.setAsignaciones(Arrays.asList(AsignarCita.this.asignaciones));
+                        filtro.setAsignaciones(AsignarCita.this.asignaciones);
                         filtro.setIncidencia(dto.getIncidencia());
                         List<IncidenciasPasosSPDTO> list = incidenciasPasosSPBusiness.calendarioIncidencias(filtro);
 
@@ -138,11 +137,11 @@ public class AsignarCita implements Serializable {
         }
     }
 
-    public void init(IncidenciasPasosSPDTO datos, AsignacionesSPDTO[] asignaciones) {
+    public void init(IncidenciasPasosSPDTO datos, List<AsignacionesSPDTO> asignaciones) {
         init(datos, asignaciones, null);
     }
 
-    public void init(IncidenciasPasosSPDTO datos, AsignacionesSPDTO[] asignaciones, CallBackAction cba) {
+    public void init(IncidenciasPasosSPDTO datos, List<AsignacionesSPDTO> asignaciones, CallBackAction cba) {
         this.mostrar = true;
         this.asignaciones = asignaciones;
         this.dto = datos;
@@ -259,7 +258,7 @@ public class AsignarCita implements Serializable {
     /**
      * @return the asignaciones
      */
-    public AsignacionesSPDTO[] getAsignaciones() {
+    public List<AsignacionesSPDTO> getAsignaciones() {
         return asignaciones;
     }
 
@@ -267,7 +266,7 @@ public class AsignarCita implements Serializable {
      * @param asignaciones
      *            the asignaciones to set
      */
-    public void setAsignaciones(AsignacionesSPDTO[] asignaciones) {
+    public void setAsignaciones(List<AsignacionesSPDTO> asignaciones) {
         this.asignaciones = asignaciones;
     }
 

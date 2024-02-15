@@ -3,8 +3,8 @@ package es.gossan.gosbilling.tarificacion.ra.bean;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.faces.event.ActionEvent;
-import javax.faces.model.SelectItem;
+import jakarta.faces.event.ActionEvent;
+import jakarta.faces.model.SelectItem;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;

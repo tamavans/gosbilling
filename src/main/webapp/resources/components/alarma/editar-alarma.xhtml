@@ -15,7 +15,7 @@
         <composite:interface displayName="Interfaz para la búsqueda de articulos">
             <composite:attribute name="bean" required="true" />
             <composite:attribute name="update" required="false" default=":messages" />
-            <composite:attribute name="actionListener" method-signature="void action(javax.faces.event.ActionEvent)" required="true"/>  
+            <composite:attribute name="actionListener" method-signature="void action(jakarta.faces.event.ActionEvent)" required="true"/>  
             <composite:attribute name="action" method-signature="java.lang.String action()" required="true"/>
         </composite:interface>
     
@@ -74,15 +74,15 @@
                     <h:outputLabel value="${msg['es.gossan.gosbilling.edtiar.alarmas.field.fecha.alarma']}"
 					               styleClass="campo-obligatorio"
 								   rendered="#{empty cc.attrs.bean.dto.boolEjecutado or cc.attrs.bean.dto.boolEjecutado eq 5 or cc.attrs.bean.dto.boolEjecutado eq 1}" />
-                    <p:calendar locale="#{localeManager.language}"
+                    <p:datePicker locale="#{localeManager.language}"
 					            value="#{cc.attrs.bean.dto.fecAviso}"
-								showOn="button"
+								showIcon="true"
 								pattern="dd/MM/yyyy"
 								styleClass="ancho-fecha-100"
                                 label="${msg['es.gossan.gosbilling.edtiar.alarmas.field.fecha.alarma']}"
                                 rendered="#{    (empty cc.attrs.bean.dto.boolEjecutado or cc.attrs.bean.dto.boolEjecutado eq 5 or cc.attrs.bean.dto.boolEjecutado eq 1)
 								            and (empty cc.attrs.bean.dto.fecEjecucion)}"
-								navigator="true"/>
+								monthNavigator="true" yearNavigator="true"/>
                     <h:outputText value="#{cc.attrs.bean.dto.fecAviso}"
 					              rendered="#{    (empty cc.attrs.bean.dto.boolEjecutado or cc.attrs.bean.dto.boolEjecutado eq 5 or cc.attrs.bean.dto.boolEjecutado eq 1)
 								              and (not empty cc.attrs.bean.dto.fecEjecucion)}" >

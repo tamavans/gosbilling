@@ -6,10 +6,6 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-import javax.faces.event.ActionEvent;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
@@ -22,6 +18,9 @@ import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.abonado.cc.business.IAbonadoConsumoMinimoCCBusiness;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoConsumoMinimoCCDTO;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ActionEvent;
 
 public class CMAbonadoBean extends BasicBean {
 
@@ -44,8 +43,9 @@ public class CMAbonadoBean extends BasicBean {
 
     @Override
     public void init() {
-        listEliminar = new ArrayList<AbonadoConsumoMinimoCCDTO>();
-        list = new ArrayList<AbonadoConsumoMinimoCCDTO>();
+        listEliminar = new ArrayList<>();
+        list = new ArrayList<>();
+        dto = new AbonadoConsumoMinimoCCDTO();
     }
 
     public void init4Abonado(AbonadosCCDTO abonado) {
@@ -80,10 +80,8 @@ public class CMAbonadoBean extends BasicBean {
             dto = new AbonadoConsumoMinimoCCDTO();
             actualizarVigente();
             visibleAlta = false;
-            FacesContext.getCurrentInstance().addMessage(
-                    null,
-                    new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                            .getMessage(FinalKeyPropertiesEnum.MESSAGE_CMA_INFO_CREADO)));
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CMA_INFO_CREADO)));
         }
     }
 
@@ -105,7 +103,6 @@ public class CMAbonadoBean extends BasicBean {
 
     public void abrirCrear(ActionEvent event) {
         visibleAlta = true;
-        dto = new AbonadoConsumoMinimoCCDTO();
     }
 
     public void abrirHistorico(ActionEvent event) {
@@ -128,10 +125,8 @@ public class CMAbonadoBean extends BasicBean {
                 listEliminar.add(dto);
             }
             actualizarVigente();
-            FacesContext.getCurrentInstance().addMessage(
-                    null,
-                    new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                            .getMessage(FinalKeyPropertiesEnum.MESSAGE_CMA_INFO_ELIMINADO)));
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CMA_INFO_ELIMINADO)));
         }
     }
 
@@ -147,27 +142,21 @@ public class CMAbonadoBean extends BasicBean {
         boolean valido = true;
         if (dto.getFecDesde() == null) {
             // La fecha desde es obligatoria
-            FacesContext.getCurrentInstance().addMessage(
-                    null,
-                    new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                            .getMessage(FinalKeyPropertiesEnum.MESSAGE_CMA_VALIDAR_FECHA_DESDE_OBL)));
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CMA_VALIDAR_FECHA_DESDE_OBL)));
             valido = false;
         }
 
         if (dto.getFecHasta() != null && UtilsEnum.instance.compararFechas(dto.getFecDesde(), dto.getFecHasta()) > 0) {
             // La fecha desde debe ser superior a la fecha Hasta
-            FacesContext.getCurrentInstance().addMessage(
-                    null,
-                    new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                            .getMessage(FinalKeyPropertiesEnum.MESSAGE_CMA_VALIDAR_FECHA_DESDE)));
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CMA_VALIDAR_FECHA_DESDE)));
             valido = false;
         }
 
         if (dto.getImpMinimo() == null || dto.getImpMinimo() <= 0) {
-            FacesContext.getCurrentInstance().addMessage(
-                    null,
-                    new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                            .getMessage(FinalKeyPropertiesEnum.MESSAGE_CMA_VALIDAR_IMPORTE_OBL)));
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CMA_VALIDAR_IMPORTE_OBL)));
             valido = false;
         }
         return valido;
@@ -179,14 +168,13 @@ public class CMAbonadoBean extends BasicBean {
         for (AbonadoConsumoMinimoCCDTO item : list) {
             // dto está contenido en item o bien el item esta contenido en dto
             if ((UtilsEnum.instance.entre(item.getFecDesde(), item.getFecHasta(), dto.getFecDesde()))
-                    || (UtilsEnum.instance.compararFechas(item.getFecDesde(), dto.getFecDesde()) > 0 && (dto.getFecHasta() == null || UtilsEnum.instance
-                            .compararFechas(item.getFecDesde(), dto.getFecHasta()) <= 0))) {
+                    || (UtilsEnum.instance.compararFechas(item.getFecDesde(), dto.getFecDesde()) > 0
+                            && (dto.getFecHasta() == null || UtilsEnum.instance.compararFechas(item.getFecDesde(), dto.getFecHasta()) <= 0))) {
                 // No se puede crear el consumo mínimo indicado: Exsite un soale con el consumino con fecha desde '' y hasta ''.
-                FacesContext.getCurrentInstance().addMessage(
-                        null,
-                        new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance.getMessage(
-                                FinalKeyPropertiesEnum.MESSAGE_CMA_VALIDAR_SOLAPE, sdf.format(item.getFecDesde()),
-                                item.getFecHasta() != null ? sdf.format(item.getFecHasta()) : "...")));
+                FacesContext.getCurrentInstance().addMessage(null,
+                        new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CMA_VALIDAR_SOLAPE,
+                                        sdf.format(item.getFecDesde()), item.getFecHasta() != null ? sdf.format(item.getFecHasta()) : "...")));
                 valido = false;
                 break;
             }

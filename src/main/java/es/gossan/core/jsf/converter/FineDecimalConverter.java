@@ -1,6 +1,6 @@
 package es.gossan.core.jsf.converter;
 
-import javax.faces.convert.FacesConverter;
+import jakarta.faces.convert.FacesConverter;
 
 @FacesConverter("es.gossan.converter.cinco.decimales")
 public class FineDecimalConverter extends DecimalNumberConverter {

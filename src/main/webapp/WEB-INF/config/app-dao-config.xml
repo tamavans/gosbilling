@@ -3,7 +3,7 @@
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
 
-	<bean id="baseMapper" class="es.gossan.core.mapper.MapperBeans" init-method="init" scope="session" lazy-init="true">
+	<bean id="baseMapper" class="es.gossan.core.mapper.MapperBeans" scope="session" lazy-init="true">
         <property name="mapperInterface" value="es.gossan.core.mapper.BaseMapperInterface" />
         <!-- sesiones -->
         <property name="sqlSessionDefault" ref="sqlSessionFactory" />

@@ -36,30 +36,28 @@
         </center>
 
         <h:form id="searchResult" styleClass="separartor-10">
-            <p:dataList value="#{gosSearchBean.list}" var="item" type="definition" rendered="#{not empty gosSearchBean.list}">
-                <!-- 
-                <h:commandLink action="#{gosSearchBean.redireccionar}" actionListener="#{gosSearchBean.preparaNavegacion}"
-                    rendered="#{not empty item.cliente}" style="margin: 10px" value="#{item.cliente.id} - #{item.cliente.txtNombre} #{item.cliente.txtApellido} #{item.cliente.txtLastApellido} ">
-                    <f:attribute value="#{item}" name="ele"  />
-                </h:commandLink>
-                -->
-                <h:panelGroup layout="block" rendered="#{not empty item.cliente}" style="margin: 10px" >
-                    <h:panelGroup layout="block" rendered="#{sec:areAnyGranted('CONSULTA_SERVICIOS')}">
-                        <a href="#{request.contextPath}/user/clientes/servicios-clientes.xhtml?cod_cliente=#{item.cliente.codCliente}" >
-                            <h:outputText value="#{item.cliente.id} - #{item.cliente.txtNombre} #{item.cliente.txtApellido} #{item.cliente.txtLastApellido} " />
-                        </a>
-                    </h:panelGroup>
-                    <h:panelGroup layout="block" rendered="#{not sec:areAnyGranted('CONSULTA_SERVICIOS')}">
-                        <h:outputText value="#{item.cliente.id} - #{item.cliente.txtNombre} #{item.cliente.txtApellido} #{item.cliente.txtLastApellido} " />
-                    </h:panelGroup>
-                </h:panelGroup>
-                <f:facet name="description">
-                    <pre style="max-width: 900px; white-space: normal">
-                    </pre>
-                        <h:outputText value="#{item.cliente}" converter="es.gossan.converter.DetalleClienteCC"
-                            rendered="#{not empty item.cliente}" />
-                </f:facet>
-            </p:dataList>
+			<p:dataView var="item" 
+						value="#{gosSearchBean.list}"
+						styleClass="ui-dataview-header-hide"
+						rendered="#{not empty gosSearchBean.list}">
+				<p:dataViewListItem>
+					<h:panelGroup layout="block" rendered="#{not empty item.cliente}" style="margin: 10px" >
+						<h:panelGrid columns="1">
+							<h:panelGroup layout="block" rendered="#{sec:areAnyGranted('CONSULTA_SERVICIOS')}">
+								<a href="#{request.contextPath}/user/clientes/servicios-clientes.xhtml?cod_cliente=#{item.cliente.codCliente}" >
+									<h:outputText value="#{item.cliente.id} - #{item.cliente.txtNombre} #{item.cliente.txtApellido} #{item.cliente.txtLastApellido} " />
+								</a>
+							</h:panelGroup>
+							<h:panelGroup layout="block" rendered="#{not sec:areAnyGranted('CONSULTA_SERVICIOS')}">
+								<h:outputText value="#{item.cliente.id} - #{item.cliente.txtNombre} #{item.cliente.txtApellido} #{item.cliente.txtLastApellido} " />
+							</h:panelGroup>
+							<h:outputText value="#{item.cliente}"
+										  converter="es.gossan.converter.DetalleClienteCC"
+										  rendered="#{not empty item.cliente}" />
+						</h:panelGrid>
+					</h:panelGroup>
+				</p:dataViewListItem>
+			</p:dataView>
             <center>
                 <h:outputText value="${msg['es.gossan.core.generic.search.noResult']}"  rendered="#{gosSearchBean.searched and empty gosSearchBean.list}" style="font-weight: bold"/>
             </center>

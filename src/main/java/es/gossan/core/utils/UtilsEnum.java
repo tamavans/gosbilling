@@ -1,14 +1,10 @@
 package es.gossan.core.utils;
 
-import java.io.IOException;
 import java.io.Serializable;
 import java.io.StringReader;
 import java.io.StringWriter;
 import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
-import java.security.SecureRandom;
-import java.security.cert.CertificateException;
-import java.security.cert.X509Certificate;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.Instant;
@@ -30,28 +26,13 @@ import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import javax.faces.model.SelectItem;
-import javax.net.ssl.SSLContext;
-import javax.net.ssl.SSLException;
-import javax.net.ssl.SSLSession;
-import javax.net.ssl.SSLSocket;
-import javax.net.ssl.TrustManager;
-import javax.net.ssl.X509TrustManager;
-import javax.xml.bind.JAXB;
-
 import org.apache.commons.lang3.StringUtils;
-import org.apache.http.client.HttpClient;
-import org.apache.http.conn.ClientConnectionManager;
-import org.apache.http.conn.scheme.Scheme;
-import org.apache.http.conn.scheme.SchemeRegistry;
-import org.apache.http.conn.ssl.SSLSocketFactory;
-import org.apache.http.conn.ssl.X509HostnameVerifier;
-import org.apache.http.impl.client.DefaultHttpClient;
-import org.apache.http.impl.conn.PoolingClientConnectionManager;
 
 import es.gossan.core.dto.BasicDTO;
 import es.gossan.gosbilling.param.cc.business.Constantes;
 import es.gossan.gosbilling.tarificacion.ra.dto.PlanTarifRADTO;
+import jakarta.faces.model.SelectItem;
+import jakarta.xml.bind.JAXB;
 
 public enum UtilsEnum {
     instance;
@@ -386,62 +367,6 @@ public enum UtilsEnum {
         if (valOrig != null && valDest == null || valOrig == null && valDest != null)
             return false;
         return valOrig.equals(valDest);
-    }
-
-    public HttpClient createHTTPSSLClient() throws Exception {
-        return createHTTPSSLClient(443);
-    }
-
-    public HttpClient createHTTPSSLClient(int sport) throws Exception {
-        SSLContext sslContext = SSLContext.getInstance("SSL");
-
-        sslContext.init(null, new TrustManager[] { new X509TrustManager() {
-
-            @Override
-            public void checkClientTrusted(java.security.cert.X509Certificate[] chain, String authType) throws CertificateException {
-            }
-
-            @Override
-            public void checkServerTrusted(java.security.cert.X509Certificate[] chain, String authType) throws CertificateException {
-            }
-
-            @Override
-            public java.security.cert.X509Certificate[] getAcceptedIssuers() {
-                return new java.security.cert.X509Certificate[] { null };
-            }
-
-        } }, new SecureRandom());
-
-        // SSLSocketFactory sf = new SSLSocketFactory(sslContext, SSLSocketFactory.ALLOW_ALL_HOSTNAME_VERIFIER);
-        // saltar err peer not auth (valid hostname fails)...
-        SSLSocketFactory sf = new SSLSocketFactory(sslContext, new X509HostnameVerifier() {
-
-            @Override
-            public boolean verify(String arg0, SSLSession arg1) {
-                return true;
-            }
-
-            @Override
-            public void verify(String host, String[] cns, String[] subjectAlts) throws SSLException {
-
-            }
-
-            @Override
-            public void verify(String host, X509Certificate cert) throws SSLException {
-            }
-
-            @Override
-            public void verify(String host, SSLSocket ssl) throws IOException {
-            }
-        });
-
-        Scheme httpsScheme = new Scheme("https", sport, sf);
-        SchemeRegistry schemeRegistry = new SchemeRegistry();
-        schemeRegistry.register(httpsScheme);
-
-        ClientConnectionManager cm = new PoolingClientConnectionManager(schemeRegistry);
-        return new DefaultHttpClient(cm);
-
     }
 
     public <E extends BasicDTO> String toStringObject(E o) {

@@ -14,10 +14,11 @@ public class EstiloFecha extends EstiloCeldaDecorador {
      * @param celda
      * @return HSSFCell
      */
+    @Override
     public HSSFCell aplicarEstilos(HSSFCell celda) {
         celda = this.getComponent().aplicarEstilos(celda);
         CellStyle estilo = celda.getCellStyle();
-        estilo.setDataFormat(celda.getSheet().getWorkbook().createDataFormat().getFormat(UtilsEnum.instance.DATE_FORMAT));
+        estilo.setDataFormat(celda.getSheet().getWorkbook().createDataFormat().getFormat(UtilsEnum.DATE_FORMAT));
         celda.setCellStyle(estilo);
         return celda;
     }

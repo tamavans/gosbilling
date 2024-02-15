@@ -11,11 +11,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-import javax.faces.event.ActionEvent;
-import javax.faces.model.SelectItem;
-
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.validator.routines.EmailValidator;
@@ -82,6 +77,10 @@ import es.gossan.gosbilling.tarificacion.ra.business.IPatDescuLlamMKRABusiness;
 import es.gossan.gosbilling.tarificacion.ra.business.IPlanTarifRABusiness;
 import es.gossan.gosbilling.tarificacion.ra.dto.PatDescuLlamMKRADTO;
 import es.gossan.gosbilling.tarificacion.ra.dto.PlanTarifRADTO;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ActionEvent;
+import jakarta.faces.model.SelectItem;
 
 public class SearchAbonadoBean extends BasicBean {
 
@@ -497,7 +496,7 @@ public class SearchAbonadoBean extends BasicBean {
         checkBoxPopup.init(listCheckBoxItem, cbAction, AbonadoBuscadorCCDTO.class, ABONADO_COOKIE);
 
         if (!StringUtils.isBlank(cookie)) {
-            for (String fieldName : cookie.split(" ")) {
+            for (String fieldName : cookie.split("#")) {
                 try {
                     if (AbonadoBuscadorCCDTO.class.getDeclaredField(fieldName) != null) {
                         addColumns(fieldName,

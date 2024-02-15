@@ -11,14 +11,11 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.http.HttpResponse;
-import org.apache.http.HttpStatus;
-import org.apache.http.entity.ContentType;
+import org.apache.hc.core5.http.ClassicHttpResponse;
+import org.apache.hc.core5.http.ContentType;
+import org.apache.hc.core5.http.Method;
 import org.apache.log4j.Logger;
 import org.codehaus.jackson.map.ObjectMapper;
 import org.codehaus.jackson.map.annotate.JsonSerialize.Inclusion;
@@ -35,12 +32,9 @@ import es.gossan.core.jsf.validator.EmailValidator;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.FinalResponseParamEnum;
 import es.gossan.core.utils.HTTPUtils;
-import es.gossan.core.utils.HTTPUtils.METHOD;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.abonado.cc.bean.EditarAbonadoBean;
-import es.gossan.gosbilling.abonado.cc.business.IAbonadoServicioCCBusiness;
-import es.gossan.gosbilling.abonado.cc.business.IAbonadosCCBusiness;
 import es.gossan.gosbilling.clientes.cc.business.IClienteCCBusiness;
 import es.gossan.gosbilling.clientes.cc.business.IClienteCheckDomainBusiness;
 import es.gossan.gosbilling.clientes.cc.business.IGestionDocumentalCCBusiness;
@@ -51,25 +45,24 @@ import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 import es.gossan.sage.GSException;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
 
 public class ConfirmarAccionBean extends BasicBean {
-    /**
-     * 
-     */
+
     private static final long serialVersionUID = 5208613861653115892L;
 
     public static final Logger logger = Logger.getLogger(ConfirmarAccionBean.class);
 
-    public static final String ALTA_ABONADO = "0", ALTA_SAGE = "1", CONFIRMAR_VENTA = "3";
-    // , CONFIRMAR_VENTA_ABONADO = "4"; , CONFIRMAR_ALTA_SAGE = "2";
+    public static final String ALTA_ABONADO = "0";
+    public static final String ALTA_SAGE = "1";
+    public static final String CONFIRMAR_VENTA = "3";
 
     private ServiciosClienteSageBean serviciosClienteSage;
     private IClienteCCBusiness clienteCCBusiness;
     private IClienteCheckDomainBusiness clienteCheckDomainBusiness;
-    private IAbonadosCCBusiness abonadosCCBusiness;
     private IParamGSBusiness paramGSBusiness;
     private IGestionDocumentalCCBusiness gestionDocumentalCCBusiness;
-    private IAbonadoServicioCCBusiness abonadoServicioCCBusiness;
 
     private String id;
     private String title;
@@ -175,25 +168,11 @@ public class ConfirmarAccionBean extends BasicBean {
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
                         UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_SAGE.getCode())));
             }
-        } catch (BusinessException e) {
-            JSFUtils.instance.addResponseParam(FinalResponseParamEnum.SUCCESS, Boolean.FALSE);
-            vOutcome = null;
-
-            logger.error(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
-        } catch (RuleException e) {
-            JSFUtils.instance.addResponseParam(FinalResponseParamEnum.SUCCESS, Boolean.FALSE);
-            vOutcome = null;
-
-            logger.debug(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
         } catch (Exception e) {
             JSFUtils.instance.addResponseParam(FinalResponseParamEnum.SUCCESS, Boolean.FALSE);
             vOutcome = null;
 
-            logger.debug(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+            setFacesMessageManagerException(e, logger);
         }
 
         return vOutcome;
@@ -208,9 +187,8 @@ public class ConfirmarAccionBean extends BasicBean {
                  * Redireccionamos al cliente
                  */
                 JSFUtils.instance.addResponseParam(FinalResponseParamEnum.SUCCESS, Boolean.TRUE);
-                // select
-                // vOutcome = StaticRed.SERVICIOS_CLIENTE + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "=" + id;
-                if (clienteCCBusiness.clienteConPaqueteSeleccionado(new ClienteCCDTO(Long.parseLong(StringUtils.trim(id))))) {
+
+                if (clienteCCBusiness.clienteConPaqueteSeleccionado(new ClienteCCDTO(Long.parseLong(StringUtils.trim(id)))).equals(Boolean.TRUE)) {
                     vOutcome = StaticRed.CONFIRMAR_ACCION + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.ID.name().toLowerCase() + "=" + id
                             + StaticRed.AND + AttributeEnum.TIPO.name().toLowerCase() + "=" + CONFIRMAR_VENTA;
                 } else {
@@ -243,15 +221,13 @@ public class ConfirmarAccionBean extends BasicBean {
             JSFUtils.instance.addResponseParam(FinalResponseParamEnum.SUCCESS, Boolean.FALSE);
             vOutcome = null;
 
-            logger.debug(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+            setFacesMessageManagerException(e, logger);
         }
 
         return vOutcome;
     }
 
     private void generarMensajeConfirmacion() {
-
         try {
             clienteDTO = clienteCCBusiness.findById(new ClienteCCDTO(Long.parseLong(StringUtils.trim(id))));
 
@@ -278,11 +254,9 @@ public class ConfirmarAccionBean extends BasicBean {
                     telefono = aux[0];
                 }
             }
-
         } catch (Exception re) {
             logger.error(re.getMessage(), re);
         }
-
     }
 
     private boolean lanzarProcesoConfirmacion() {
@@ -330,37 +304,30 @@ public class ConfirmarAccionBean extends BasicBean {
 
             String requestString = mapper.writeValueAsString(request);
             logger.info("CONFIRMAR_VENTA REQUEST: " + requestString);
-            // (HTTP_METHOD, AUTH_HEADER aheader, String url, String token, String data, boolean foceDefault)
 
-            // "application/json; charset=UTF-8"
-            HttpResponse httpResponse = HTTPUtils.client.send(METHOD.POST, null, param.getValor(), requestString, ContentType.APPLICATION_JSON);
-            if (httpResponse != null && httpResponse.getStatusLine() != null && httpResponse.getStatusLine().getStatusCode() == HttpStatus.SC_OK) {
-                String response = HTTPUtils.client.readResponse(httpResponse);
+            ClassicHttpResponse httpResponse = HTTPUtils.client.send(Method.POST, null, param.getValor(), requestString,
+                    ContentType.APPLICATION_JSON);
 
-                logger.info("CONFIRMAR_VENTA RESPONSE: " + response);
+            HTTPUtils.client.validateResponse(httpResponse);
 
-                // Es posible que no sea necesario el response si ya lo tratamos.
-                if (!StringUtils.isBlank(response)) {
-                    try {
-                        Map<String, Object> map = new ObjectMapper().readValue(response, HashMap.class);
-                        if (map != null) {
-                            Integer code = (Integer) map.get("code");
-                            if (code != null && code.intValue() == 200)
-                                scss = true;
-                            else
-                                FacesContext.getCurrentInstance().addMessage(null,
-                                        new FacesMessage(FacesMessage.SEVERITY_ERROR, "LLEIDANET ", (String) map.get("status")));
-                        }
-                    } catch (IOException e1) {
-                        logger.error(e1.getMessage(), e1);
-                    }
+            String response = HTTPUtils.client.readResponse(httpResponse);
+
+            logger.info("CONFIRMAR_VENTA RESPONSE: " + response);
+
+            // Es posible que no sea necesario el response si ya lo tratamos.
+            if (!StringUtils.isBlank(response)) {
+                Map<String, Object> map = new ObjectMapper().readValue(response, HashMap.class);
+                if (map != null) {
+                    Integer code = (Integer) map.get("code");
+                    if (code != null && code.intValue() == 200)
+                        scss = true;
+                    else
+                        FacesContext.getCurrentInstance().addMessage(null,
+                                new FacesMessage(FacesMessage.SEVERITY_ERROR, "LLEIDANET ", (String) map.get("status")));
                 }
             }
-
-        } catch (Exception re) {
-            logger.error(re.getMessage(), re);
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
-                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_FAIL)));
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger);
         }
         return scss;
     }
@@ -371,7 +338,7 @@ public class ConfirmarAccionBean extends BasicBean {
 
         clienteCheckDomainBusiness.comprobarDominio(new ClienteCCDTO(Long.parseLong(id)));
 
-        urlFile += "&Cod=" + String.valueOf(clienteDTO.getId()) + "&Sec=" + String.valueOf(clienteDTO.getCodSec());
+        urlFile += "&Cod=" + clienteDTO.getId() + "&Sec=" + clienteDTO.getCodSec();
 
         GosUser user = JSFUtils.instance.getUser();
         if (!StringUtils.isBlank(user.getPersonalName())) {
@@ -465,44 +432,16 @@ public class ConfirmarAccionBean extends BasicBean {
         this.botonNoVisible = botonNoVisible;
     }
 
-    public IClienteCCBusiness getClienteCCBusiness() {
-        return clienteCCBusiness;
-    }
-
     public void setClienteCCBusiness(IClienteCCBusiness clienteCCBusiness) {
         this.clienteCCBusiness = clienteCCBusiness;
-    }
-
-    public IAbonadosCCBusiness getAbonadosCCBusiness() {
-        return abonadosCCBusiness;
-    }
-
-    public void setAbonadosCCBusiness(IAbonadosCCBusiness abonadosCCBusiness) {
-        this.abonadosCCBusiness = abonadosCCBusiness;
-    }
-
-    public IParamGSBusiness getParamGSBusiness() {
-        return paramGSBusiness;
     }
 
     public void setParamGSBusiness(IParamGSBusiness paramGSBusiness) {
         this.paramGSBusiness = paramGSBusiness;
     }
 
-    public IGestionDocumentalCCBusiness getGestionDocumentalCCBusiness() {
-        return gestionDocumentalCCBusiness;
-    }
-
     public void setGestionDocumentalCCBusiness(IGestionDocumentalCCBusiness gestionDocumentalCCBusiness) {
         this.gestionDocumentalCCBusiness = gestionDocumentalCCBusiness;
-    }
-
-    public IAbonadoServicioCCBusiness getAbonadoServicioCCBusiness() {
-        return abonadoServicioCCBusiness;
-    }
-
-    public void setAbonadoServicioCCBusiness(IAbonadoServicioCCBusiness abonadoServicioCCBusiness) {
-        this.abonadoServicioCCBusiness = abonadoServicioCCBusiness;
     }
 
     public String getEmail() {

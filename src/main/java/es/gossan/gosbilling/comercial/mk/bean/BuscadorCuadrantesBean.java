@@ -4,11 +4,6 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-import javax.faces.event.ActionEvent;
-import javax.faces.event.ComponentSystemEvent;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
@@ -23,6 +18,10 @@ import es.gossan.gosbilling.comercial.mk.dto.AgrupacionesDescuentosMKDTO;
 import es.gossan.gosbilling.comercial.mk.dto.AgrupacionesMKDTO;
 import es.gossan.gosbilling.comercial.mk.dto.CuadrantesDescuentoMKDTO;
 import es.gossan.gosbilling.wizard.IAccionBotonMK;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ActionEvent;
+import jakarta.faces.event.ComponentSystemEvent;
 
 /**
  * 
@@ -46,7 +45,7 @@ public class BuscadorCuadrantesBean extends BasicBean {
     private ICuadrantesDescuentoMKBusiness cuadrantesDescuentoMKBusiness;
 
     private List<CuadrantesDescuentoMKDTO> list = null;
-    private CuadrantesDescuentoMKDTO[] selected = null;
+    private List<CuadrantesDescuentoMKDTO> selected = null;
     private CuadrantesDescuentoMKDTO filtro = null;
     private CuadrantesDescuentoMKDTO descuento = null;
     private boolean visibleVer = false;
@@ -63,10 +62,10 @@ public class BuscadorCuadrantesBean extends BasicBean {
 
             message = null;
             // Setear el titulo
-            ofertaComercialWorkFlow.setTitulo(UtilsMessagesEnum.instance
-                    .getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_CREAR_OFERTA_P01_TITLE));
-            ofertaComercialWorkFlow.setPaso(UtilsMessagesEnum.instance
-                    .getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_CREAR_OFERTA_PASO_BUCAR_CUAD));
+            ofertaComercialWorkFlow
+                    .setTitulo(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_CREAR_OFERTA_P01_TITLE));
+            ofertaComercialWorkFlow
+                    .setPaso(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_CREAR_OFERTA_PASO_BUCAR_CUAD));
             ofertaComercialWorkFlow.addPaginaActual(StaticRed.BUSCAR_CUADRANTE);
 
             ofertaComercialWorkFlow.setVisibleFinalizar(false);
@@ -123,12 +122,10 @@ public class BuscadorCuadrantesBean extends BasicBean {
     private int accionSiguiente() {
         int outcome = -1;
 
-        if (selected == null || selected.length < 1) {
+        if (selected == null || selected.isEmpty()) {
             // es obligatorio seleccionar al menos un servicio
-            FacesContext.getCurrentInstance().addMessage(
-                    null,
-                    new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                            .getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_SELECCIONAR_ELEMENTO)));
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_SELECCIONAR_ELEMENTO)));
         } else {
 
             // Comprobamos: si...
@@ -265,7 +262,7 @@ public class BuscadorCuadrantesBean extends BasicBean {
     /**
      * @return the selected
      */
-    public CuadrantesDescuentoMKDTO[] getSelected() {
+    public List<CuadrantesDescuentoMKDTO> getSelected() {
         return selected;
     }
 
@@ -273,7 +270,7 @@ public class BuscadorCuadrantesBean extends BasicBean {
      * @param selected
      *            the selected to set
      */
-    public void setSelected(CuadrantesDescuentoMKDTO[] selected) {
+    public void setSelected(List<CuadrantesDescuentoMKDTO> selected) {
         this.selected = selected;
     }
 

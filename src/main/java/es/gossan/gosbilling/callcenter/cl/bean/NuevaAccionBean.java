@@ -3,10 +3,6 @@ package es.gossan.gosbilling.callcenter.cl.bean;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-import javax.faces.event.ActionEvent;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
@@ -25,6 +21,9 @@ import es.gossan.gosbilling.callcenter.cl.dto.AsistenteCLDTO;
 import es.gossan.gosbilling.callcenter.cl.dto.PantallaCLDTO;
 import es.gossan.gosbilling.param.sp.business.IAsignacionesSPBusiness;
 import es.gossan.gosbilling.param.sp.dto.AsignacionesSPDTO;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ActionEvent;
 
 public class NuevaAccionBean extends BasicBean {
 
@@ -43,7 +42,7 @@ public class NuevaAccionBean extends BasicBean {
     private CallBackAction cba;
     private String update;
     private List<AsignacionesSPDTO> asignaciones;
-    private AsignacionesSPDTO[] asigSelected;
+    private List<AsignacionesSPDTO> asigSelected;
 
     @Override
     public void init() {
@@ -81,7 +80,7 @@ public class NuevaAccionBean extends BasicBean {
             }
         }
 
-        asigSelected = elist.toArray(new AsignacionesSPDTO[] {});
+        asigSelected = elist;
 
         this.update = update;
         this.editAction = true;
@@ -104,13 +103,11 @@ public class NuevaAccionBean extends BasicBean {
         List<AccionAsignacionesCLDTO> accionAsignaciones = new ArrayList<AccionAsignacionesCLDTO>();
 
         if (StringUtils.isBlank(accion.getTxtNombre())) {
-            FacesContext.getCurrentInstance().addMessage(
-                    null,
-                    new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                            .getMessage(FinalKeyPropertiesEnum.BUSINESS_PANTALLA_ASISTENTE_VAL_ACTION_NAME)));
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSINESS_PANTALLA_ASISTENTE_VAL_ACTION_NAME)));
         } else {
 
-            if (this.asigSelected != null && this.asigSelected.length > 0) {
+            if (this.asigSelected != null && !this.asigSelected.isEmpty()) {
                 for (AsignacionesSPDTO item : asigSelected) {
                     accionAsignaciones.add(new AccionAsignacionesCLDTO(null, item.getId()));
                 }
@@ -192,7 +189,7 @@ public class NuevaAccionBean extends BasicBean {
         return asignaciones;
     }
 
-    public final AsignacionesSPDTO[] getAsigSelected() {
+    public final List<AsignacionesSPDTO> getAsigSelected() {
         return asigSelected;
     }
 
@@ -200,7 +197,7 @@ public class NuevaAccionBean extends BasicBean {
         this.asignaciones = asignaciones;
     }
 
-    public final void setAsigSelected(AsignacionesSPDTO[] asigSelected) {
+    public final void setAsigSelected(List<AsignacionesSPDTO> asigSelected) {
         this.asigSelected = asigSelected;
     }
 

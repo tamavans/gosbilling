@@ -2,11 +2,6 @@ package es.gossan.gosbilling.almacen.cc.bean;
 
 import java.util.ArrayList;
 
-import javax.faces.application.ConfigurableNavigationHandler;
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-import javax.faces.event.ActionEvent;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.primefaces.event.SelectEvent;
@@ -29,6 +24,10 @@ import es.gossan.gosbilling.direccion.cc.bean.ManagerDireccionCCBean;
 import es.gossan.gosbilling.direccion.cc.business.IDireccionCCBusiness;
 import es.gossan.gosbilling.direccion.cc.constantes.TipoDireccionEnum;
 import es.gossan.gosbilling.direccion.cc.dto.DireccionCCDTO;
+import jakarta.faces.application.ConfigurableNavigationHandler;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ActionEvent;
 
 /**
  * @author jmsanchezmartagon
@@ -173,10 +172,7 @@ public class ManagerIVProveedorCCBean extends CRUDBean<IVProveedorCCDTO, IIVProv
 
     public String prepareCeateOrden() {
         if (getSelected() != null) {
-            return StaticRed.CREAR_ORDEN
-                    + StaticRed.JSF_STATIC_REDIRECT
-                    + AttributeEnum.PROV_ELEMENT.name().toLowerCase()
-                    + "="
+            return StaticRed.CREAR_ORDEN + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.PROV_ELEMENT.name().toLowerCase() + "="
                     + String.valueOf(getSelected().getId() + StaticRed.AND + AttributeEnum.TIPO_ORDEN_ALMACEN.name().toLowerCase() + "="
                             + String.valueOf(TipoOrdenesEnum.PROVEEDOR_ALMACEN.getValue()));
 

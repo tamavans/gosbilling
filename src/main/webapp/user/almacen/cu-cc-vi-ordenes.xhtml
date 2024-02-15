@@ -250,12 +250,13 @@
 							</h:panelGroup>
 							<h:panelGroup layout="block"
 							              rendered="#{not item.cerrado}">
-								<p:calendar locale="#{localeManager.language}"
-								            value="#{item.fecFin}"
-								            id="popupButtonCalFFin"
-								            showOn="button"
-								            pattern="dd/MM/yyyy"
-								            navigator="true"/>
+								<p:datePicker locale="#{localeManager.language}"
+								              value="#{item.fecFin}"
+								              id="popupButtonCalFFin"
+								              showIcon="true"
+								              pattern="dd/MM/yyyy"
+								              monthNavigator="true"
+								              yearNavigator="true"/>
 							</h:panelGroup>
 						</p:column>
 						<p:column headerText="${msg['es.gossan.gosbilling.cc.vi.listado.ordenes.field.facturado']}"

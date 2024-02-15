@@ -2,9 +2,6 @@ package es.gossan.gosbilling.callcenter.cl.bean;
 
 import java.util.List;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
@@ -16,6 +13,8 @@ import es.gossan.core.jsf.utils.StaticRed;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.callcenter.cl.business.IBlackListCLBusiness;
 import es.gossan.gosbilling.callcenter.cl.dto.BlackListCLDTO;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
 
 public class ManagerBlackList extends BasicBean {
 

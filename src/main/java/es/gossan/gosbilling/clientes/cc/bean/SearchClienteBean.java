@@ -6,11 +6,6 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-import javax.faces.event.ActionEvent;
-import javax.faces.model.SelectItem;
-
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.validator.routines.EmailValidator;
@@ -65,6 +60,10 @@ import es.gossan.gosbilling.param.cc.dto.GRPImpresionDTO;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ActionEvent;
+import jakarta.faces.model.SelectItem;
 
 public class SearchClienteBean extends BasicBean {
 
@@ -326,7 +325,7 @@ public class SearchClienteBean extends BasicBean {
         checkBoxPopup.init(listCheckBoxItem, cbAction, ClienteBuscadorCCDTO.class, CLIENTE_COOKIE);
 
         if (!StringUtils.isBlank(cookie)) {
-            for (String fieldName : cookie.split(" ")) {
+            for (String fieldName : cookie.split("#")) {
                 try {
                     if (StringUtils.equals(fieldName, FIELD_NAME) || ClienteBuscadorCCDTO.class.getDeclaredField(fieldName) != null) {
                         if (StringUtils.equals(fieldName, FIELD_DIAS_VENCIMIENTO)) {

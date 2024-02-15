@@ -57,20 +57,20 @@
 								<h:panelGrid columns="3"
 								             styleClass="no-border"
 								             columnClasses=",ancho-25, ">
-									<p:calendar locale="#{localeManager.language}"
-									            navigator="true"
+									<p:datePicker locale="#{localeManager.language}"
+									            monthNavigator="true" yearNavigator="true"
 									            value="#{searchIncidenciaBean.filtro.fecCreacionDesde}"
-									            showOn="button"
+									            showIcon="true"
 									            pattern="dd/MM/yyyy"
 									            styleClass="ancho-fecha-100"/>
 									<h:panelGroup layout="block"
 									              styleClass="centrar-texto">
 										<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.fecha_y']}"/>
 									</h:panelGroup>
-									<p:calendar locale="#{localeManager.language}"
-									            navigator="true"
+									<p:datePicker locale="#{localeManager.language}"
+									            monthNavigator="true" yearNavigator="true"
 									            value="#{searchIncidenciaBean.filtro.fecCreacionHasta}"
-									            showOn="button"
+									            showIcon="true"
 									            pattern="dd/MM/yyyy"
 									            styleClass="ancho-fecha-100"/>
 								</h:panelGrid>
@@ -82,20 +82,20 @@
 								<h:panelGrid columns="3"
 								             styleClass="no-border"
 								             columnClasses=",ancho-25, ">
-									<p:calendar locale="#{localeManager.language}"
-									            navigator="true"
+									<p:datePicker locale="#{localeManager.language}"
+									            monthNavigator="true" yearNavigator="true"
 									            value="#{searchIncidenciaBean.filtro.fecIntroduccion}"
-									            showOn="button"
+									            showIcon="true"
 									            pattern="dd/MM/yyyy"
 									            styleClass="ancho-fecha-100"/>
 									<h:panelGroup layout="block"
 									              styleClass="centrar-texto">
 										<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.fecha_y']}"/>
 									</h:panelGroup>
-									<p:calendar locale="#{localeManager.language}"
-									            navigator="true"
+									<p:datePicker locale="#{localeManager.language}"
+									            monthNavigator="true" yearNavigator="true"
 									            value="#{searchIncidenciaBean.filtro.fecHasta}"
-									            showOn="button"
+									            showIcon="true"
 									            pattern="dd/MM/yyyy"
 									            styleClass="ancho-fecha-100"/>
 								</h:panelGrid>
@@ -109,20 +109,20 @@
 								<h:panelGrid columns="3"
 								             styleClass="no-border"
 								             columnClasses=",ancho-25, ">
-									<p:calendar locale="#{localeManager.language}"
-									            navigator="true"
+									<p:datePicker locale="#{localeManager.language}"
+									            monthNavigator="true" yearNavigator="true"
 									            value="#{searchIncidenciaBean.filtro.fecCitaDesde}"
-									            showOn="button"
+									            showIcon="true"
 									            pattern="dd/MM/yyyy"
 									            styleClass="ancho-fecha-100"/>
 									<h:panelGroup layout="block"
 									              styleClass="centrar-texto">
 										<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.fecha_y']}"/>
 									</h:panelGroup>
-									<p:calendar locale="#{localeManager.language}"
-									            navigator="true"
+									<p:datePicker locale="#{localeManager.language}"
+									            monthNavigator="true" yearNavigator="true"
 									            value="#{searchIncidenciaBean.filtro.fecCitaHasta}"
-									            showOn="button"
+									            showIcon="true"
 									            pattern="dd/MM/yyyy"
 									            styleClass="ancho-fecha-100"/>
 								</h:panelGrid>
@@ -239,13 +239,13 @@
 									               itemLabel="#{item.label}"
 									               itemValue="#{item.value}"/>
 								</p:selectOneMenu>
-								<p:calendar locale="#{localeManager.language}"
+								<p:datePicker locale="#{localeManager.language}"
 								            value="#{searchIncidenciaBean.filtro.filtroAtributos.txtValorDate}"
-								            showOn="button"
+								            showIcon="true"
 								            pattern="dd/MM/yyyy"
 								            styleClass="ancho-180"
 								            rendered="#{ not empty searchIncidenciaBean.filtro.filtroAtributos.atributo.id and searchIncidenciaBean.filtro.filtroAtributos.atributo.indTipo eq 4 }"
-								            navigator="true"/>
+								            monthNavigator="true" yearNavigator="true"/>
 							</h:panelGroup>
 						</h:panelGrid>
 					</p:tab>

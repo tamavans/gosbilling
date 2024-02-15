@@ -40,11 +40,11 @@
                                     disabled="#{cc.attrs.readonly}"
                                      rendered="#{ ( empty cc.attrs.dto.atributo.indTipoCampo  or cc.attrs.dto.atributo.indTipoCampo eq 0 )
                                                         and (empty cc.attrs.dto.atributo.indLectura or cc.attrs.dto.atributo.indLectura ne 1) }" />
-                <p:calendar  locale="#{localeManager.language}"  
+                <p:datePicker  locale="#{localeManager.language}"  
                                      disabled="#{cc.attrs.readonly}"
-                                     value="#{cc.attrs.dto.nameDate}" showOn="button" pattern="dd/MM/yyyy" styleClass="ancho-180"
+                                     value="#{cc.attrs.dto.nameDate}" showIcon="true" pattern="dd/MM/yyyy" styleClass="ancho-180"
                                      rendered="#{ ( not empty cc.attrs.dto.atributo.indTipoCampo  and cc.attrs.dto.atributo.indTipoCampo eq 2 )  
-                                                            and (empty cc.attrs.dto.atributo.indLectura or cc.attrs.dto.atributo.indLectura ne 1) }" navigator="true"/>
+                                                            and (empty cc.attrs.dto.atributo.indLectura or cc.attrs.dto.atributo.indLectura ne 1) }" monthNavigator="true" yearNavigator="true"/>
                 <h:outputText value="#{cc.attrs.dto.value}"  
                               rendered="#{not empty cc.attrs.dto.atributo.indLectura and cc.attrs.dto.atributo.indLectura eq 1}" />
                    

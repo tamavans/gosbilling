@@ -4,11 +4,6 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-import javax.faces.event.ActionEvent;
-import javax.faces.model.SelectItem;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.primefaces.model.DefaultTreeNode;
@@ -30,6 +25,10 @@ import es.gossan.gosbilling.facturas.bi.bean.ModoCobroEnum;
 import es.gossan.gosbilling.facturas.bi.bean.TipoConcepto;
 import es.gossan.gosbilling.ge.business.IProductoGEBusiness;
 import es.gossan.gosbilling.ge.dto.ProductoGEDTO;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ActionEvent;
+import jakarta.faces.model.SelectItem;
 
 public class AltaServiciosMKBean extends BasicBean {
 
@@ -87,11 +86,10 @@ public class AltaServiciosMKBean extends BasicBean {
             modoCobro.add(new SelectItem(ModoCobroEnum.VENCIDO.getValor(), ModoCobroEnum.VENCIDO.getMessage()));
 
             tipoConcepto = new ArrayList<SelectItem>();
-            tipoConcepto.add(new SelectItem(TipoConcepto.CARGOS.getValue(), UtilsMessagesEnum.instance
-                    .getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_ALTA_SERVICIO_TIPO_SERVICIO
-                            + String.valueOf(TipoConcepto.CARGOS.getValue()))));
-            tipoConcepto.add(new SelectItem(TipoConcepto.DESCUENTO.getValue(), UtilsMessagesEnum.instance
-                    .getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_ALTA_SERVICIO_TIPO_SERVICIO
+            tipoConcepto.add(new SelectItem(TipoConcepto.CARGOS.getValue(), UtilsMessagesEnum.instance.getMessage(
+                    FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_ALTA_SERVICIO_TIPO_SERVICIO + String.valueOf(TipoConcepto.CARGOS.getValue()))));
+            tipoConcepto.add(new SelectItem(TipoConcepto.DESCUENTO.getValue(),
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_OFERTA_COMERCIAL_ALTA_SERVICIO_TIPO_SERVICIO
                             + String.valueOf(TipoConcepto.DESCUENTO.getValue()))));
 
         } catch (BusinessException e) {
@@ -123,18 +121,14 @@ public class AltaServiciosMKBean extends BasicBean {
         try {
             if (dto.getId() != null) {
                 serviciosMKBusiness.modify(dto);
-                FacesContext.getCurrentInstance().addMessage(
-                        null,
-                        new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                                .getMessage(FinalKeyPropertiesEnum.MESSAGE_SUCCESS_UPDATE)));
+                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_SUCCESS_UPDATE)));
 
                 outcome = StaticRed.MK_BUSCAR_SERVICIOS + StaticRed.JSF_STATIC_REDIRECT;
             } else {
                 serviciosMKBusiness.create(dto);
-                FacesContext.getCurrentInstance().addMessage(
-                        null,
-                        new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                                .getMessage(FinalKeyPropertiesEnum.MESSAGE_SUCCESS_CREATE)));
+                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_SUCCESS_CREATE)));
                 outcome = StaticRed.MK_BUSCAR_SERVICIOS + StaticRed.JSF_STATIC_REDIRECT;
             }
         } catch (BusinessException e) {

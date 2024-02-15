@@ -149,14 +149,15 @@
 						<p:outputLabel for="fechaInstalacion"
 						               value="${msg['es.gossan.gosbilling.cc.vi.asignador_aticulos_clientes.form.fecha_instalacion']}"
 						               styleClass="campo-obligatorio"/>
-						<p:calendar id="fechaInstalacion"
-						            locale="#{localeManager.language}"
-						            navigator="true"
-						            value="#{AsignadorArticulosClientesBean.fechaInstalacion}"
-						            showOn="button"
-						            pattern="dd/MM/yyyy"
-						            styleClass="ancho-fecha-100"
-						            tabindex="8"/>
+						<p:datePicker id="fechaInstalacion"
+						              locale="#{localeManager.language}"
+						              monthNavigator="true"
+						              yearNavigator="true"
+						              value="#{AsignadorArticulosClientesBean.fechaInstalacion}"
+						              showIcon="true"
+						              pattern="dd/MM/yyyy"
+						              styleClass="ancho-fecha-100"
+						              tabindex="8"/>
 					</p:panelGrid>
 					<h:panelGroup layout="block"
 					              styleClass="separartor-10 separartor-bajo-10">

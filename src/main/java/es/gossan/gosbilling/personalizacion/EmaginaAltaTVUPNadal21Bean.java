@@ -1,12 +1,9 @@
 package es.gossan.gosbilling.personalizacion;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-
 import org.apache.commons.lang3.StringUtils;
-import org.apache.http.HttpResponse;
-import org.apache.http.HttpStatus;
-import org.apache.http.entity.ContentType;
+import org.apache.hc.core5.http.ClassicHttpResponse;
+import org.apache.hc.core5.http.HttpStatus;
+import org.apache.hc.core5.http.Method;
 import org.apache.log4j.Logger;
 
 import es.gossan.core.bean.BasicBean;
@@ -14,26 +11,25 @@ import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.jsf.utils.AttributeEnum;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.jsf.utils.StaticRed;
+import es.gossan.core.utils.GosConnectionException;
 import es.gossan.core.utils.HTTPUtils;
-import es.gossan.core.utils.HTTPUtils.METHOD;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.clientes.cc.business.IClienteCCBusiness;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
 import es.gossan.gosbilling.integration.be.connector.GossanBEConnector;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
 
 public class EmaginaAltaTVUPNadal21Bean extends BasicBean {
 
-    /**
-     * 
-     */
     private static final long serialVersionUID = 2848485864886709801L;
 
-    private final Logger logger = Logger.getLogger(EmaginaAltaTVUPNadal21Bean.class);
+    private static final Logger logger = Logger.getLogger(EmaginaAltaTVUPNadal21Bean.class);
 
     private IClienteCCBusiness clienteCCBusiness;
     private IParamGSBusiness paramGSBusiness;
-    private GossanBEConnector gossanBEConnector;
+    private transient GossanBEConnector gossanBEConnector;
 
     private ClienteCCDTO cliente;
 
@@ -54,11 +50,14 @@ public class EmaginaAltaTVUPNadal21Bean extends BasicBean {
     public String aceptarContratar() {
         String outcome = null;
         try {
-            HttpResponse response = HTTPUtils.client.send(METHOD.POST, gossanBEConnector.headerWithToken(),
-                    gossanBEConnector.urlService() + "/app/clients/emagina/tv-up/contratar-emagina-tv-nadal-21/" + cliente.getId(), StringUtils.EMPTY,
-                    ContentType.APPLICATION_JSON);
+            ClassicHttpResponse response = HTTPUtils.client.send(Method.POST, gossanBEConnector.headerWithToken(),
+                    gossanBEConnector.urlService() + "/app/clients/emagina/tv-up/contratar-emagina-tv-nadal-21/" + cliente.getId(), null, null);
 
-            if (response.getStatusLine().getStatusCode() != HttpStatus.SC_OK) {
+            if (response == null) {
+                throw new GosConnectionException("Response null");
+            }
+
+            if (response.getCode() != HttpStatus.SC_OK) {
                 FacesContext.getCurrentInstance().addMessage(null,
                         new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, HTTPUtils.client.readResponse(response)));
             } else {

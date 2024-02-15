@@ -2,10 +2,6 @@ package es.gossan.gosbilling.almacen.cc.bean;
 
 import java.util.List;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-import javax.faces.model.SelectItem;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
@@ -27,6 +23,9 @@ import es.gossan.gosbilling.direccion.cc.bean.ListenerDireccionCC;
 import es.gossan.gosbilling.direccion.cc.bean.ManagerDireccionCCBean;
 import es.gossan.gosbilling.direccion.cc.constantes.TipoDireccionEnum;
 import es.gossan.gosbilling.direccion.cc.dto.DireccionCCDTO;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.model.SelectItem;
 
 public class IVCTOCCBean extends BasicBean {
 

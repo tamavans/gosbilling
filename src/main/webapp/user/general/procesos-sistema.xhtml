@@ -11,6 +11,10 @@
 
         <f:event listener="#{procesosSistemaBean.iniAccionesEstado}" type="preRenderView" />
         
+        <f:metadata>
+            <f:viewAction action="#{procesosSistemaBean.showInitFacesMessages()}"/>
+        </f:metadata>
+
         <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
 
         <f:subview id="viewProcesosSistema">

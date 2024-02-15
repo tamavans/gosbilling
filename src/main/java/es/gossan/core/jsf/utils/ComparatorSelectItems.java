@@ -2,9 +2,9 @@ package es.gossan.core.jsf.utils;
 
 import java.util.Comparator;
 
-import javax.faces.model.SelectItem;
+import org.apache.commons.lang3.StringUtils;
 
-import org.apache.commons.lang.StringUtils;
+import jakarta.faces.model.SelectItem;
 
 public enum ComparatorSelectItems implements Comparator<SelectItem> {
     instance;

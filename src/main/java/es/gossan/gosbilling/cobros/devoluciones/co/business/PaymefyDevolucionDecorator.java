@@ -9,9 +9,11 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.apache.commons.lang3.StringUtils;
-import org.apache.http.HttpResponse;
-import org.apache.http.HttpStatus;
-import org.apache.http.entity.ContentType;
+import org.apache.hc.core5.http.ClassicHttpResponse;
+import org.apache.hc.core5.http.ContentType;
+import org.apache.hc.core5.http.HttpHeaders;
+import org.apache.hc.core5.http.HttpStatus;
+import org.apache.hc.core5.http.Method;
 import org.apache.log4j.Logger;
 
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
@@ -22,9 +24,8 @@ import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.dto.ErrorDTO;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
+import es.gossan.core.utils.GosConnectionException;
 import es.gossan.core.utils.HTTPUtils;
-import es.gossan.core.utils.HTTPUtils.AUTH_HEADER;
-import es.gossan.core.utils.HTTPUtils.METHOD;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
 import es.gossan.gosbilling.cobros.co.business.IIntroCarteraCOBusiness;
@@ -53,6 +54,8 @@ public class PaymefyDevolucionDecorator extends DevolucionAbstractDecorator {
     private static final Logger logger = Logger.getLogger(PaymefyDevolucionDecorator.class);
 
     private IIntroCarteraCOBusiness introCarteraCOBusiness;
+
+    private static final String HEADER_TOKEN_ID = "tokenId";
 
     private String urlServicio = null;
     private String apiToken = null;
@@ -84,9 +87,9 @@ public class PaymefyDevolucionDecorator extends DevolucionAbstractDecorator {
     private Map<String, String> generaCabecerasGosService() {
         Map<String, String> header = new HashMap<>();
 
-        header.put("Accept", ContentType.APPLICATION_JSON.toString());
-        header.put("Content-Type", ContentType.APPLICATION_JSON.toString());
-        header.put(AUTH_HEADER.tokenId.name(), this.apiToken);
+        header.put(HttpHeaders.ACCEPT, ContentType.APPLICATION_JSON.toString());
+        header.put(HttpHeaders.CONTENT_TYPE, ContentType.APPLICATION_JSON.toString());
+        header.put(HEADER_TOKEN_ID, this.apiToken);
 
         return header;
     }
@@ -202,7 +205,7 @@ public class PaymefyDevolucionDecorator extends DevolucionAbstractDecorator {
         InvoiceRequestDTO invoiceRequest = new InvoiceRequestDTO();
         InvoiceDTO invoice = new InvoiceDTO();
         PayerDTO payer = new PayerDTO();
-        HttpResponse response = null;
+        ClassicHttpResponse response = null;
         ObjectMapper mapper = new ObjectMapper();
         FacturaBIDTO factura = null;
         ErrorDTO err = null;
@@ -310,14 +313,18 @@ public class PaymefyDevolucionDecorator extends DevolucionAbstractDecorator {
             mapper.setSerializationInclusion(Include.NON_NULL);
 
             try {
-                response = HTTPUtils.client.send(METHOD.POST, this.generaCabecerasGosService(), this.urlServicio + "/paymefy/invoice",
+                response = HTTPUtils.client.send(Method.POST, this.generaCabecerasGosService(), this.urlServicio + "/paymefy/invoice",
                         mapper.writeValueAsString(invoiceRequest), ContentType.APPLICATION_JSON);
             } catch (Exception e) {
                 logger.error(e);
                 throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CSB_ERROR_GENERICO));
             }
 
-            if (response.getStatusLine().getStatusCode() == HttpStatus.SC_OK) {
+            if (response == null) {
+                throw new GosConnectionException("Response null");
+            }
+
+            if (response.getCode() == HttpStatus.SC_OK) {
                 err = mapper.readValue(response.getEntity().getContent(), ErrorDTO.class);
 
                 if (err.getError()) {
@@ -337,6 +344,9 @@ public class PaymefyDevolucionDecorator extends DevolucionAbstractDecorator {
         } catch (IllegalStateException | IOException e) {
             logger.error(e);
             throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CSB_ERROR_GENERICO));
+        } catch (GosConnectionException e) {
+            logger.error(e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
 
         return error;

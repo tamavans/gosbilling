@@ -2,10 +2,6 @@ package es.gossan.gosbilling.callcenter.cl.bean;
 
 import java.util.List;
 
-import javax.faces.application.FacesMessage;
-import javax.faces.context.FacesContext;
-import javax.faces.event.ActionEvent;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
@@ -20,6 +16,9 @@ import es.gossan.core.utils.bean.CallBackAction;
 import es.gossan.gosbilling.callcenter.cl.business.IPantallaCLBusiness;
 import es.gossan.gosbilling.callcenter.cl.dto.AsistenteCLDTO;
 import es.gossan.gosbilling.callcenter.cl.dto.PantallaCLDTO;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ActionEvent;
 
 public class NuevaPantallaBean extends BasicBean {
 
@@ -62,10 +61,8 @@ public class NuevaPantallaBean extends BasicBean {
 
     public void nueva(ActionEvent evt) {
         if (StringUtils.isBlank(siguientePantalla.getTxtNombre())) {
-            FacesContext.getCurrentInstance().addMessage(
-                    null,
-                    new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                            .getMessage(FinalKeyPropertiesEnum.BUSINESS_PANTALLA_ASISTENTE_VAL_NAME)));
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSINESS_PANTALLA_ASISTENTE_VAL_NAME)));
         } else {
             this.nextScreen = false;
             JSFUtils.instance.addResponseParam(FinalResponseParamEnum.SUCCESS, true);
