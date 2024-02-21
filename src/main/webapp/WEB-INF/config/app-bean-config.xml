@@ -1981,6 +1981,10 @@
         <property name="tipoCalleCCBusiness"		ref="tipoCalleCCBusiness" />
     </bean>
     
+    <bean class="es.gossan.gosbilling.direccion.cc.bean.TipoCalleCCBean" id="tipoCalleCCBean" init-method="init" scope="view">
+        <property name="tipoCalleCCBusiness"		ref="tipoCalleCCBusiness" />
+    </bean>
+    
     <bean class="es.gossan.gosbilling.abonado.cc.bean.VerabonadoMenuGolixBean" id="verabonadoMenuGolixBean" init-method="init" scope="view">
 		<property name="golixBusiness"					ref="golixBusiness" />
 		<property name="abonadosCCBusiness"				ref="abonadosCCBusiness" />

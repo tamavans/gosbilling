@@ -52,6 +52,11 @@
 			<redirect/>
 		</navigation-case>
 		<navigation-case>
+			<from-outcome>MENU_TYPE_ST_MANAGER</from-outcome>
+			<to-view-id>/user/param/manager-tipos-calle.xhtml</to-view-id>
+			<redirect/>
+		</navigation-case>
+		<navigation-case>
 			<from-outcome>MENU_TOWN_MANAGER</from-outcome>
 			<to-view-id>/user/param/manager-town.xhtml</to-view-id>
 			<redirect/>
