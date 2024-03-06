@@ -1,90 +1,85 @@
-<ui:composition template="../../layout/template-view.xhtml" 
-    xmlns="http://www.w3.org/1999/xhtml" 
-    xmlns:ui="http://java.sun.com/jsf/facelets"
-    xmlns:f="http://java.sun.com/jsf/core" 
-    xmlns:h="http://java.sun.com/jsf/html" 
-    xmlns:sec="http://www.springframework.org/security/tags"
-    xmlns:p="http://primefaces.org/ui">
-
-    <!-- Contenido principal -->
-    <ui:define name="centro">
-        <div class="contenido_principal">
-            <h2>${msg['es.gossan.gossbilling.cto.listado.puertos.tittle']}</h2>
-            <p:growl id="growl" showDetail="true" life="9000" showSummary="false" />
-
+<ui:composition template="../../layout/template-view.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:sec="http://www.springframework.org/security/tags"
+                xmlns:p="http://primefaces.org/ui">
+	<!-- Contenido principal -->
+	<ui:define name="centro">
+		<div class="contenido_principal">
+			<h2>${msg['es.gossan.gossbilling.cto.listado.puertos.tittle']}</h2>
+			<p:growl id="growl"
+			         showDetail="true"
+			         life="9000"
+			         showSummary="false"/>
 			<h:panelGroup layout="block">
-			
-				<h2>CTO</h2>
-				<p:panelGrid columns="2" columnClasses="ancho-150, " styleClass="tabla-100">
-					<h:outputText value="${msg['es.gossan.gossbilling.cto.buscar.referencia']}"/>
-					<h:outputText value="#{managerPortCTOBean.dto.txtReferencia}"/>
-					
-					<h:outputText value="${msg['es.gossan.gossbilling.cto.buscar.modelo']}"/>
-					<h:outputText value="#{managerPortCTOBean.dto.modelo.name}"/>
-				</p:panelGrid>
-				
-				<h2>${msg['es.gossan.gossbilling.cto.listado.puertos.list']}</h2>
-			 	<h:form id="formList">
-                    
-                    <p:dataTable id="dataTable" var="item" value="#{managerPortCTOBean.list}" widgetVar="listItem"
-                        emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}" 
-                        paginator="false">
-
-                        <p:column headerText="#{msg['es.gossan.gossbilling.cto.listado.puertos.list.npuerto']}">
-                            <h:outputText value="#{item.puerto}" />
-                        </p:column>
-                        
-                        <p:column  headerText="#{msg['es.gossan.gossbilling.cto.listado.puertos.list.estado']}">
-                        	<p:selectOneMenu value="#{item.estado}">
-                        		<f:selectItems value="#{managerPortCTOBean.estados}"/>
-                        	</p:selectOneMenu>
-                        </p:column>
-                        
-                        <p:column headerText="#{msg['es.gossan.gossbilling.cto.listado.puertos.list.abonado']}">
-                            <h:outputText value="#{item.abonado.txtTerminal}" />
-                            <br />
-                            <pre>
-                                 <h:outputText value="#{item.abonado.direccion}" converter="es.gossan.converter.DireccionCC" />
-                            </pre>
-                        </p:column>
-                        
-                        
-                        <p:column headerText="#{msg['es.gossan.gossbilling.cto.listado.puertos.list.obs']}">
-                            <p:inputTextarea value="#{item.description}" />
-                        </p:column>
-                        
-                    </p:dataTable>
-                    
-                    
-					<h:panelGroup layout="block" styleClass="botonera" style="display: inline-block">
-					
-					   	<p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" 
-                        			action="#{managerPortCTOBean.save()}"
-                        			style="margin-left: 5px"
-                        			update=":messages, :growl"
-                                    icon="ui-icon-disk" />
-
-						<p:commandButton value="#{msg['es.gossan.core.generic.button.cancel']}" 
-                        			action="#{managerPortCTOBean.volver()}"
-                                    icon="ui-icon-close" />
-					
-                        <p:ajaxStatus style="width:16px;height:16px; margin-top: 3px; margin-left: 5px" id="ajaxStatusPanel">
-                            <f:facet name="start">
-                                <h:graphicImage value="/img/ajax-loader.gif" />
-                            </f:facet>
-                                    
-                            <f:facet name="complete">
-                                <h:outputText value="" />
-                            </f:facet>
-                        </p:ajaxStatus>
-					</h:panelGroup>
-                </h:form>
+				<div style="float: left; width: 300px;">
+					<h2>CTO</h2>
+					<p:panelGrid columns="2"
+					             styleClass="tabla-100">
+						<h:outputText value="${msg['es.gossan.gossbilling.cto.buscar.referencia']}"/>
+						<h:outputText value="#{managerPortCTOBean.dto.txtReferencia}"/>
+						<h:outputText value="${msg['es.gossan.gossbilling.cto.buscar.modelo']}"/>
+						<h:outputText value="#{managerPortCTOBean.dto.modelo.name}"/>
+					</p:panelGrid>
+				</div>
+				<div style="float: right; width: 600px;">
+					<h2>${msg['es.gossan.gossbilling.cto.listado.puertos.list']}</h2>
+					<h:form id="formList">
+						<p:dataTable id="dataTable"
+						             var="item"
+						             value="#{managerPortCTOBean.list}"
+						             widgetVar="listItem"
+						             emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"
+						             paginator="false">
+							<p:column headerText="#{msg['es.gossan.gossbilling.cto.listado.puertos.list.npuerto']}"
+							          style="width:50px">
+								<h:outputText value="#{item.puerto}"/>
+							</p:column>
+							<p:column headerText="#{msg['es.gossan.gossbilling.cto.listado.puertos.list.estado']}"
+							          style="width:120px">
+								<p:selectOneMenu value="#{item.estado}">
+									<f:selectItems value="#{managerPortCTOBean.estados}"/>
+								</p:selectOneMenu>
+							</p:column>
+							<p:column headerText="#{msg['es.gossan.gossbilling.cto.listado.puertos.list.abonado']}">
+								<h:outputText value="#{item.abonado.txtTerminal}"/>
+								<br/>
+								<pre>
+									<h:outputText value="#{item.abonado.direccion}"
+									              converter="es.gossan.converter.DireccionCC"/>
+								</pre>
+							</p:column>
+							<p:column headerText="#{msg['es.gossan.gossbilling.cto.listado.puertos.list.obs']}"
+							          style="width:160px">
+								<p:inputTextarea value="#{item.description}"/>
+							</p:column>
+						</p:dataTable>
+						<h:panelGroup layout="block"
+						              styleClass="botonera"
+						              style="display: inline-block">
+							<p:commandButton value="#{msg['es.gossan.core.generic.button.save']}"
+							                 action="#{managerPortCTOBean.save()}"
+							                 style="margin-left: 5px"
+							                 update=":messages, :growl"
+							                 icon="fa fa-save"/>
+							<p:commandButton value="#{msg['es.gossan.core.generic.button.cancel']}"
+							                 action="#{managerPortCTOBean.volver()}"
+							                 icon="fa fa-close"/>
+							<p:ajaxStatus style="width:16px;height:16px; margin-top: 3px; margin-left: 5px"
+							              id="ajaxStatusPanel">
+								<f:facet name="start">
+									<h:graphicImage value="/img/ajax-loader.gif"/>
+								</f:facet>
+								<f:facet name="complete">
+									<h:outputText value=""/>
+								</f:facet>
+							</p:ajaxStatus>
+						</h:panelGroup>
+					</h:form>
+				</div>
 			</h:panelGroup>
-			
-            
-    	</div>   
-    </ui:define>
-
+		</div>
+	</ui:define>
 </ui:composition>
-
-

@@ -1,89 +1,93 @@
-<ui:composition template="../../layout/template-view.xhtml" 
-    xmlns="http://www.w3.org/1999/xhtml" 
-    xmlns:ui="http://java.sun.com/jsf/facelets"
-    xmlns:f="http://java.sun.com/jsf/core" 
-    xmlns:h="http://java.sun.com/jsf/html" 
-    xmlns:sec="http://www.springframework.org/security/tags"
-    xmlns:p="http://primefaces.org/ui"
-    xmlns:gos="http://java.sun.com/jsf/composite/components/direcciones">
-
-    <!-- Contenido principal -->
-    <ui:define name="centro">
-        <div class="contenido_principal">
-        
-	        <f:subview id="titulo_alta" rendered="#{ivCTOCCBean.mode}">
-	            <h2>${msg['es.gossan.gossbilling.cto.alta.title']}</h2>
-	        </f:subview>
-	        <f:subview id="titulo_modif" rendered="#{not ivCTOCCBean.mode}">
-	            <h2>${msg['es.gossan.gossbilling.cto.modif.title']}</h2>
-	        </f:subview>
-            <p:growl id="growl" showDetail="true" life="9000" showSummary="false" />
-
+<ui:composition template="../../layout/template-view.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:sec="http://www.springframework.org/security/tags"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:gos="http://java.sun.com/jsf/composite/components/direcciones">
+	<!-- Contenido principal -->
+	<ui:define name="centro">
+		<div class="contenido_principal">
+			<f:subview id="titulo_alta"
+			           rendered="#{ivCTOCCBean.mode}">
+				<h2>${msg['es.gossan.gossbilling.cto.alta.title']}</h2>
+			</f:subview>
+			<f:subview id="titulo_modif"
+			           rendered="#{not ivCTOCCBean.mode}">
+				<h2>${msg['es.gossan.gossbilling.cto.modif.title']}</h2>
+			</f:subview>
+			<p:growl id="growl"
+			         showDetail="true"
+			         life="9000"
+			         showSummary="false"/>
 			<h:panelGroup layout="block">
 				<h:form id="formCU">
 					<p:panel>
-						<p:panelGrid columns="4" layout="grid" columnClasses="ui-grid-col-2,ui-grid-col-4, ui-grid-col-2,ui-grid-col-4" 
-							styleClass="ui-panelgrid-blank">
+						<p:panelGrid columns="4"
+						             layout="grid"
+						             columnClasses="ui-grid-col-2,ui-grid-col-4, ui-grid-col-2,ui-grid-col-4"
+						             styleClass="ui-panelgrid-blank">
 							<h:outputText value="${msg['es.gossan.gossbilling.cto.buscar.referencia']}"/>
 							<p:inputText value="#{ivCTOCCBean.dto.txtReferencia}"/>
-							
 							<h:outputText value="${msg['es.gossan.gossbilling.cto.buscar.modelo']}"/>
-							<p:selectOneMenu value="#{ivCTOCCBean.dto.modelo.id}" style="width:125px" disabled="#{not ivCTOCCBean.mode}">
+							<p:selectOneMenu value="#{ivCTOCCBean.dto.modelo.id}"
+							                 style="width:125px"
+							                 disabled="#{not ivCTOCCBean.mode}">
 								<f:selectItems value="#{ivCTOCCBean.modelos}"/>
 							</p:selectOneMenu>
-							
 							<h:outputText value="${msg['es.gossan.gossbilling.cto.buscar.direccion']}"/>
-	                        <h:panelGroup>
-	                            <pre><h:outputText id="toolDirId" value="#{ivCTOCCBean.dto.direccion}" converter="es.gossan.converter.DireccionCC" /></pre>
-	                            <p:commandButton id="viewDir" icon="ui-icon-plus" value="#{msg['es.gossan.gosbilling.cc.vi.proveedor.button.dir']}"  ajax="true"
-	                                        actionListener="#{ivCTOCCBean.abrirGestorDirecciones}" update=":pdireccion">
+							<h:panelGroup>
+								<pre>
+									<h:outputText id="toolDirId"
+									              value="#{ivCTOCCBean.dto.direccion}"
+									              converter="es.gossan.converter.DireccionCC"/>
+								</pre>
+								<p:commandButton id="viewDir"
+								                 icon="fa fa-plus"
+								                 value="#{msg['es.gossan.gosbilling.cc.vi.proveedor.button.dir']}"
+								                 ajax="true"
+								                 actionListener="#{ivCTOCCBean.abrirGestorDirecciones}"
+								                 update=":pdireccion">
 	                            </p:commandButton>
-	                        </h:panelGroup>
-	                        
+							</h:panelGroup>
 							<h:outputText value="${msg['es.gossan.gossbilling.cto.buscar.tipoInstalacion']}"/>
-							<p:selectOneMenu value="#{ivCTOCCBean.dto.tipoInstalacion.id}" style="width:125px">
+							<p:selectOneMenu value="#{ivCTOCCBean.dto.tipoInstalacion.id}"
+							                 style="width:125px">
 								<f:selectItems value="#{ivCTOCCBean.tiposInstalacion}"/>
 							</p:selectOneMenu>
-							
-							<h:outputText value="${msg['es.gossan.gossbilling.cto.buscar.fibra']}" />
-							<p:inputTextarea value="#{ivCTOCCBean.dto.txtFibra}" />
-							
-							<h:outputText value="${msg['es.gossan.gossbilling.cto.buscar.observaciones']}" />
-							<p:inputTextarea value="#{ivCTOCCBean.dto.txtObservaciones}" />
-	                          
-				        </p:panelGrid>
+							<h:outputText value="${msg['es.gossan.gossbilling.cto.buscar.fibra']}"/>
+							<p:inputTextarea value="#{ivCTOCCBean.dto.txtFibra}"/>
+							<h:outputText value="${msg['es.gossan.gossbilling.cto.buscar.observaciones']}"/>
+							<p:inputTextarea value="#{ivCTOCCBean.dto.txtObservaciones}"/>
+						</p:panelGrid>
 					</p:panel>
-					
-					<h:panelGroup layout="block" styleClass="botonera" style="display: inline-block">
-					   <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" 
-                        			action="#{ivCTOCCBean.save}"
-                                    icon="ui-icon-disk" />
-					
-                        <p:commandButton value="#{msg['es.gossan.core.generic.button.back']}" 
-                        			action="#{ivCTOCCBean.volver}"
-                        			 icon="ui-icon-arrow-1-w" />
-                        
-                        <p:ajaxStatus style="width:16px;height:16px; margin-top: 3px; margin-left: 5px" id="ajaxStatusPanel">
-                            <f:facet name="start">
-                                <h:graphicImage value="/img/ajax-loader.gif" />
-                            </f:facet>
-                                    
-                            <f:facet name="complete">
-                                <h:outputText value="" />
-                            </f:facet>
-                        </p:ajaxStatus>
+					<h:panelGroup layout="block"
+					              styleClass="botonera"
+					              style="display: inline-block">
+						<p:commandButton value="#{msg['es.gossan.core.generic.button.save']}"
+						                 action="#{ivCTOCCBean.save}"
+						                 icon="fa fa-save"/>
+						<p:commandButton value="#{msg['es.gossan.core.generic.button.back']}"
+						                 action="#{ivCTOCCBean.volver}"
+						                 icon="fa fa-arrow-left"/>
+						<p:ajaxStatus style="width:16px;height:16px; margin-top: 3px; margin-left: 5px"
+						              id="ajaxStatusPanel">
+							<f:facet name="start">
+								<h:graphicImage value="/img/ajax-loader.gif"/>
+							</f:facet>
+							<f:facet name="complete">
+								<h:outputText value=""/>
+							</f:facet>
+						</p:ajaxStatus>
 					</h:panelGroup>
-					
 				</h:form>
-               <h:panelGroup id="pdireccion">
-                    <gos:popupdirecciones bean="#{managerDireccionCC}" update=":formCU:toolDirId" height="370"/>
-               </h:panelGroup>
+				<h:panelGroup id="pdireccion">
+					<gos:popupdirecciones bean="#{managerDireccionCC}"
+					                      update=":formCU:toolDirId"
+					                      height="370"/>
+				</h:panelGroup>
 			</h:panelGroup>
-			
-    	</div>   
-    </ui:define>
-
+		</div>
+	</ui:define>
 </ui:composition>
-
-
-

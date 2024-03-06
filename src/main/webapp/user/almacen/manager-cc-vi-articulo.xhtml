@@ -1,302 +1,313 @@
-<ui:composition template="../../layout/template-view.xhtml" 
-    xmlns="http://www.w3.org/1999/xhtml" 
-    xmlns:ui="http://java.sun.com/jsf/facelets"
-    xmlns:f="http://java.sun.com/jsf/core" 
-    xmlns:h="http://java.sun.com/jsf/html" 
-    xmlns:sec="http://www.springframework.org/security/tags"
-    xmlns:p="http://primefaces.org/ui">
-
-    <!-- Contenido principal -->
-    <ui:define name="listado">
-        <div class="contenido_principal">
-            <h2>${msg['es.gossan.gosbilling.cc.vi.articulo.title']}</h2>
-            
-
-            <div style="">
-                <p>${msg['es.gossan.gosbilling.cc.vi.articulo.description']} ${msg['es.gossan.gosbilling.cc.vi.articulo.description.create']}
+<ui:composition template="../../layout/template-view.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:sec="http://www.springframework.org/security/tags"
+                xmlns:p="http://primefaces.org/ui">
+	<!-- Contenido principal -->
+	<ui:define name="listado">
+		<div class="contenido_principal">
+			<h2>${msg['es.gossan.gosbilling.cc.vi.articulo.title']}</h2>
+			<div style="">
+				<p>${msg['es.gossan.gosbilling.cc.vi.articulo.description']} ${msg['es.gossan.gosbilling.cc.vi.articulo.description.create']}
                     ${msg['es.gossan.gosbilling.cc.vi.articulo.description.modify']}</p>
-                <p:growl id="growl" showDetail="true" life="3000" showSummary="false" />
-            </div>
-            <div style="clear: both;">
-                <h:form id="formCU">
-                    <!-- formulraio de alta -->
-                    <p:panelGrid columns="2" id="panelFormCU" layout="grid" columnClasses="ui-g-3, ui-g-9">
-                        <f:facet name="header">
-                            <f:subview rendered="#{managerIVArticulosCC.mode}">
+				<p:growl id="growl"
+				         showDetail="true"
+				         life="3000"
+				         showSummary="false"/>
+			</div>
+			<div style="clear: both;">
+				<h:form id="formCU">
+					<!-- formulraio de alta -->
+					<p:panelGrid columns="2"
+					             id="panelFormCU"
+					             layout="grid"
+					             columnClasses="ui-g-3, ui-g-9">
+						<f:facet name="header">
+							<f:subview rendered="#{managerIVArticulosCC.mode}">
                                 #{msg['es.gossan.core.generic.form.create']} 
                             </f:subview>
-                            <f:subview rendered="#{not managerIVArticulosCC.mode}">
+							<f:subview rendered="#{not managerIVArticulosCC.mode}">
                                 #{msg['es.gossan.core.generic.form.update']} 
                             </f:subview>
-                        </f:facet>
+						</f:facet>
+						<h:outputLabel for="ccIVArtiName"
+						               value="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.name']}"
+						               styleClass="campo-obligatorio"/>
+						<p:inputText id="ccIVArtiName"
+						             value="#{managerIVArticulosCC.dto.name}"
+						             immediate="true"
+						             label="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.name']}"
+						             maxlength="255">
+							<p:ajax event="blur"
+							        update="formCU:ffnombreConcepto"/>
+						</p:inputText>
+						<h:outputLabel for="ccIVArtiMarca"
+						               value="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.marca']}"
+						               styleClass="campo-obligatorio"/>
+						<p:inputText id="ccIVArtiMarca"
+						             value="#{managerIVArticulosCC.dto.txtMarca}"
+						             immediate="true"
+						             label="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.marca']}"
+						             maxlength="255">
+							<p:ajax event="blur"
+							        update="formCU:ffnombreConcepto"/>
+						</p:inputText>
+						<h:outputLabel for="ccIVArtiModelo"
+						               value="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.modelo']}"
+						               styleClass="campo-obligatorio"/>
+						<p:inputText id="ccIVArtiModelo"
+						             value="#{managerIVArticulosCC.dto.txtModelo}"
+						             immediate="true"
+						             label="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.descr']}"
+						             maxlength="255">
+							<p:ajax event="blur"
+							        update="formCU:ffnombreConcepto"/>
+						</p:inputText>
+						<h:outputText value="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.nombre_concepto']}"/>
+						<h:panelGroup layout="block"
+						              id="ffnombreConcepto">
+							<h:panelGroup layout="block"
+							              style="float:left; clear:both"
+							              rendered="#{empty managerIVArticulosCC.dto.concepto.name}">
+								<h:outputText value="#{managerIVArticulosCC.dto.name} #{managerIVArticulosCC.dto.txtMarca} #{managerIVArticulosCC.dto.txtModelo} "/>
+							</h:panelGroup>
+							<h:panelGroup layout="block"
+							              style="float:left; clear:both">
+								<p:inputText value="#{managerIVArticulosCC.dto.concepto.name}"
+								             placeholder="${msg['es.gossan.gosbilling.cc.vi.articulo.field.indicate']}"
+								             label="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.nombre_concepto']}"
+								             maxlength="255">
+									<p:ajax event="blur"
+									        update="formCU:ffnombreConcepto"/>
+								</p:inputText>
+							</h:panelGroup>
+						</h:panelGroup>
+						<h:outputLabel for="ccIVArtiCategoria"
+						               value="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.categoria']}"/>
+						<p:selectOneMenu id="ccIVArtiCategoria"
+						                 value="#{managerIVArticulosCC.dto.categoria.id}"
+						                 label="${msg['es.gossan.gosbilling.cc.vi.articulo.field.categoria']}"
+						                 styleClass="width-300-combo-force">
+							<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"/>
+							<f:selectItems value="#{managerIVArticulosCC.categorias}"/>
+						</p:selectOneMenu>
+						<h:outputLabel for="ccIVArtiVenta"
+						               value="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.impVenta']}"/>
+						<p:inputText id="ccIVArtiVenta"
+						             value="#{managerIVArticulosCC.dto.impVenta}"
+						             label="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.impVenta']}"
+						             maxlength="16">
+							<f:validateDoubleRange minimum="0"
+							                       maximum="9999999999.99999"
+							                       for="ccIVArtiVenta"/>
+						</p:inputText>
+						<h:outputLabel for="ccIVArticulonummin"
+						               value="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.unidadesMinimas']}"/>
+						<p:inputText id="ccIVArticulonummin"
+						             value="#{managerIVArticulosCC.dto.unidadesMinimas}"
+						             label="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.unidadesMinimas']}"
+						             maxlength="10"/>
+						<h:outputLabel for="ccIVArtiumAtrib"
+						               value="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.numAtrib']}"/>
+						<p:inputText id="ccIVArtiumAtrib"
+						             value="#{managerIVArticulosCC.dto.numAtributos}"
+						             label="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.numAtrib']}"
+						             maxlength="1"
+						             rendered="#{managerIVArticulosCC.mode}"
+						             disabled="#{managerIVArticulosCC.dto.bidentificadorAbonado}"/>
+						<h:outputText value="#{managerIVArticulosCC.dto.numAtributos}"
+						              rendered="#{not managerIVArticulosCC.mode}"/>
+						<h:outputLabel for="ccIVArtiIdentifAB"
+						               value="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.identifAbonado']}"/>
+						<p:selectBooleanCheckbox id="ccIVArtiIdentifAB"
+						                         value="#{managerIVArticulosCC.dto.bidentificadorAbonado}"
+						                         disabled="#{not managerIVArticulosCC.mode}">
+							<p:ajax update="ccIVArtiumAtrib"
+							        listener="#{managerIVArticulosCC.handleIdentifAbonado}"/>
+						</p:selectBooleanCheckbox>
+						<h:outputLabel for="ccIVArtiumAtrib"
+						               value="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.genCargoExtra']}"/>
+						<p:selectBooleanButton value="#{managerIVArticulosCC.dto.bindGenCargoExtra}"
+						                       onLabel="${msg['es.gossan.core.generic.si']}"
+						                       offLabel="${msg['es.gossan.core.generic.no']}"
+						                       style="width:60px"/>
+						<h:outputLabel for="ccIVArtiConcep"
+						               value="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.concepto']}"/>
+						<p:selectOneMenu id="ccIVArtiConcep"
+						                 value="#{managerIVArticulosCC.dto.concepto.id}"
+						                 label="${msg['es.gossan.gosbilling.cc.vi.articulo.field.concepto']}"
+						                 styleClass="width-300-combo-force">
+							<p:ajax listener="#{managerIVArticulosCC.handleConcepto}"
+							        update=":formCU:ccgrpServicio, :formCU:ccgrpProducto, :formCU:codCtacontable"/>
+							<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"/>
+							<f:selectItems value="#{managerIVArticulosCC.biConceptos}"/>
+						</p:selectOneMenu>
+						<h:outputLabel for="ccgrpServicio"
+						               value="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.grp.servicio']}"
+						               styleClass="campo-obligatorio"
+						               rendered="#{empty managerIVArticulosCC.dto.id}"/>
+						<p:selectOneMenu id="ccgrpServicio"
+						                 value="#{managerIVArticulosCC.dto.codGrupoServicio}"
+						                 label="${msg['es.gossan.gosbilling.cc.vi.articulo.field.grp.servicio']}"
+						                 rendered="#{empty managerIVArticulosCC.dto.id}"
+						                 disabled="#{not empty managerIVArticulosCC.dto.concepto.id}">
+							<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"/>
+							<f:selectItems value="#{managerIVArticulosCC.grupoServicio}"/>
+						</p:selectOneMenu>
+						<h:outputLabel for="ccgrpProducto"
+						               value="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.productos']}"
+						               styleClass="campo-obligatorio"
+						               rendered="#{empty managerIVArticulosCC.dto.id}"/>
+						<p:selectOneMenu id="ccgrpProducto"
+						                 value="#{managerIVArticulosCC.dto.codProducto}"
+						                 label="${msg['es.gossan.gosbilling.cc.vi.articulo.field.productos']}"
+						                 styleClass="width-300-combo-force"
+						                 rendered="#{empty managerIVArticulosCC.dto.id}"
+						                 disabled="#{not empty managerIVArticulosCC.dto.concepto.id}">
+							<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"/>
+							<f:selectItems value="#{managerIVArticulosCC.productos}"/>
+						</p:selectOneMenu>
+						<h:outputLabel for="codCtacontable"
+						               value="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.cuentaContable']}"
+						               rendered="#{empty managerIVArticulosCC.dto.id}"/>
+						<p:inputNumber decimalPlaces="0"
+						               id="codCtacontable"
+						               decimalSeparator=""
+						               thousandSeparator=""
+						               value="#{managerIVArticulosCC.dto.codCtacontable}"
+						               label="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.cuentaContable']}"
+						               rendered="#{empty managerIVArticulosCC.dto.id}"
+						               disabled="#{not empty managerIVArticulosCC.dto.concepto.id}"/>
+					</p:panelGrid>
+					<h:panelGroup id="botonera"
+				              styleClass="separartor-10"
+				              layout="block">
+						<div style="float:left;">
+							<p:commandButton value="#{msg['es.gossan.core.generic.search.clean']}"
+							                 actionListener="#{managerIVArticulosCC.clean}"
+							                 icon="ui-icon-check"
+							                 process="@this"
+							                 update=":formCU:panelFormCU"
+							                 immediate="true"/>
+							<p:commandButton value="#{msg['es.gossan.core.generic.button.save']}"
+							                 actionListener="#{managerIVArticulosCC.saveOrUpdate}"
+							                 rendered="#{ sec:areAnyGranted('ALTA_ARTICULO') or ( sec:areAnyGranted('EDITAR_ARTICULO') and managerIVArticulosCC.dto.id != null ) }"
+							                 icon="ui-icon-disk"
+							                 update=":growl, :panelResultadosArticulo:listadoArticulos, :formCU"
+							                 type="submit"
+							                 process="@form"/>
+						</div>
+						<div style="float:left;">
+							<p:ajaxStatus style="width:16px;height:16px;"
+										  id="ajaxStatusPanel"
+										  styleClass="float-right">
+								<f:facet name="start">
+									<h:graphicImage value="/img/ajax-loader.gif"/>
+								</f:facet>
+								<f:facet name="complete">
+									<h:outputText value=""/>
+								</f:facet>
+							</p:ajaxStatus>
 
-                        <h:outputLabel for="ccIVArtiName" value="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.name']}"  styleClass="campo-obligatorio" />
-                        <p:inputText id="ccIVArtiName" value="#{managerIVArticulosCC.dto.name}"
-                            immediate="true" 
-                            label="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.name']}" maxlength="255">
-                            <p:ajax event="blur"
-                                    update="formCU:ffnombreConcepto"/>
-                        </p:inputText>
-
-                        <h:outputLabel for="ccIVArtiMarca" value="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.marca']}" styleClass="campo-obligatorio" />
-                        <p:inputText id="ccIVArtiMarca" value="#{managerIVArticulosCC.dto.txtMarca}"
-                            immediate="true" 
-                            label="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.marca']}" maxlength="255">
-                            <p:ajax event="blur"
-                                    update="formCU:ffnombreConcepto"/>
-                        </p:inputText>
-                            
-                        <h:outputLabel for="ccIVArtiModelo" value="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.modelo']}" styleClass="campo-obligatorio" />
-                        <p:inputText id="ccIVArtiModelo" value="#{managerIVArticulosCC.dto.txtModelo}"
-                            immediate="true"
-                            label="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.descr']}" maxlength="255">
-                            <p:ajax event="blur"
-                                    update="formCU:ffnombreConcepto"/>
-                        </p:inputText>
-                        
-                        <h:outputText  value="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.nombre_concepto']}" />
-                        <h:panelGroup layout="block" id="ffnombreConcepto">
-                            <h:panelGroup layout="block" style="float:left; clear:both" rendered="#{empty managerIVArticulosCC.dto.concepto.name}">
-                                <h:outputText value="#{managerIVArticulosCC.dto.name} #{managerIVArticulosCC.dto.txtMarca} #{managerIVArticulosCC.dto.txtModelo} "/>
-                            </h:panelGroup>
-                            <h:panelGroup layout="block" style="float:left; clear:both">
-                                <p:inputText value="#{managerIVArticulosCC.dto.concepto.name}" 
-                                    placeholder="${msg['es.gossan.gosbilling.cc.vi.articulo.field.indicate']}"
-                                    label="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.nombre_concepto']}" maxlength="255">
-                                        <p:ajax event="blur" update="formCU:ffnombreConcepto"/>
-                                </p:inputText>
-                            </h:panelGroup>
-                        </h:panelGroup>
-                          
-                        <h:outputLabel for="ccIVArtiCategoria" value="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.categoria']}" />
-                        <p:selectOneMenu id="ccIVArtiCategoria" value="#{managerIVArticulosCC.dto.categoria.id}"
-                            label="${msg['es.gossan.gosbilling.cc.vi.articulo.field.categoria']}" styleClass="width-300-combo-force">
-                            <f:selectItem
-                                itemLabel="${msg['es.gossan.core.generic.select.one']}" />
-                            <f:selectItems value="#{managerIVArticulosCC.categorias}" />
-                        </p:selectOneMenu>
-                        
-                        <!-- h:outputLabel for="ccIVArtiList" value="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.impLista']}" />
-                        <p:inputText id="ccIVArtiList" value="#{managerIVArticulosCC.dto.impLista}" 
-                            label="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.impLista']}" maxlength="16">
-                             <f:validateDoubleRange minimum="0" maximum="9999999999.99999" for="ccIVArtiList"/>
-                        </p:inputText -->
-
-                        <h:outputLabel for="ccIVArtiVenta" value="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.impVenta']}" />
-                        <p:inputText id="ccIVArtiVenta" value="#{managerIVArticulosCC.dto.impVenta}" 
-                            label="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.impVenta']}" maxlength="16" > 
-                            <f:validateDoubleRange minimum="0" maximum="9999999999.99999" for="ccIVArtiVenta"/>
-                        </p:inputText>
-                        
-                        <!-- 
-                        <h:outputLabel for="ccIVArtiCoste" value="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.impCoste']}" />
-                        <p:inputText id="ccIVArtiCoste" value="#{managerIVArticulosCC.dto.impCoste}" 
-                            label="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.impCoste']}" maxlength="16" >
-                             <f:validateDoubleRange minimum="0" maximum="9999999999.99999" for="ccIVArtiCoste"/>
-                        </p:inputText>
-                            
-                        <h:outputLabel for="ccIVArtiMarg" value="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.numMargen']}" />
-                        <p:inputText id="ccIVArtiMarg" value="#{managerIVArticulosCC.dto.numMargen}" 
-                            label="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.numMargen']}" maxlength="16">
-                            <f:validateDoubleRange minimum="0" maximum="9999999999.99999" for="ccIVArtiMarg"/>
-                        </p:inputText>
-                         -->
-                        
-                            <!-- 
-                        <h:outputLabel for="ccIVArtiumMin" value="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.umbMin']}" />
-                        <p:inputText id="ccIVArtiumMin" value="#{managerIVArticulosCC.dto.numUmbralMin}" 
-                            label="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.umbMin']}" maxlength="10" />
-                            
-                        <h:outputLabel for="ccIVArtiumMax" value="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.umbMax']}" />
-                        <p:inputText id="ccIVArtiumMax" value="#{managerIVArticulosCC.dto.numUmbralMax}" 
-                            label="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.umbMax']}" maxlength="10" />
-                            -->
-                            
-                        <h:outputLabel for="ccIVArticulonummin" value="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.unidadesMinimas']}" />
-                        <p:inputText id="ccIVArticulonummin" value="#{managerIVArticulosCC.dto.unidadesMinimas}" 
-                            label="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.unidadesMinimas']}" maxlength="10" 
-                            />
-                            
-                        <h:outputLabel for="ccIVArtiumAtrib" value="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.numAtrib']}" />
-                        <p:inputText id="ccIVArtiumAtrib" value="#{managerIVArticulosCC.dto.numAtributos}" 
-                            label="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.numAtrib']}" maxlength="1" 
-                            rendered="#{managerIVArticulosCC.mode}"
-                            disabled="#{managerIVArticulosCC.dto.bidentificadorAbonado}" />
-                        <h:outputText value="#{managerIVArticulosCC.dto.numAtributos}"  
-                            rendered="#{not managerIVArticulosCC.mode}" />
-
-                        <h:outputLabel for="ccIVArtiIdentifAB" value="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.identifAbonado']}" />
-                        <p:selectBooleanCheckbox id="ccIVArtiIdentifAB" value="#{managerIVArticulosCC.dto.bidentificadorAbonado}"
-                            disabled="#{not managerIVArticulosCC.mode}">
-                            <p:ajax update="ccIVArtiumAtrib" listener="#{managerIVArticulosCC.handleIdentifAbonado}" />
-                        </p:selectBooleanCheckbox>
-                            
-                        <h:outputLabel for="ccIVArtiumAtrib" value="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.genCargoExtra']}" />
-                        <p:selectBooleanButton value="#{managerIVArticulosCC.dto.bindGenCargoExtra}" 
-                                    onLabel="${msg['es.gossan.core.generic.si']}" offLabel="${msg['es.gossan.core.generic.no']}"
-                                    style="width:60px" />
-                            
-                        <h:outputLabel for="ccIVArtiConcep" value="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.concepto']}" />
-                        <p:selectOneMenu id="ccIVArtiConcep" value="#{managerIVArticulosCC.dto.concepto.id}"
-                            label="${msg['es.gossan.gosbilling.cc.vi.articulo.field.concepto']}" 
-                             styleClass="width-300-combo-force">
-                            <p:ajax  listener="#{managerIVArticulosCC.handleConcepto}" update=":formCU:ccgrpServicio, :formCU:ccgrpProducto, :formCU:codCtacontable" />
-                            <f:selectItem
-                                itemLabel="${msg['es.gossan.core.generic.select.one']}" />
-                            <f:selectItems value="#{managerIVArticulosCC.biConceptos}" />
-                        </p:selectOneMenu>
-    
-                        <h:outputLabel for="ccgrpServicio" value="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.grp.servicio']}"
-                                        styleClass="campo-obligatorio"  
-                                        rendered="#{empty managerIVArticulosCC.dto.id}"/>
-                        <p:selectOneMenu id="ccgrpServicio" value="#{managerIVArticulosCC.dto.codGrupoServicio}"
-                            label="${msg['es.gossan.gosbilling.cc.vi.articulo.field.grp.servicio']}" 
-                            rendered="#{empty managerIVArticulosCC.dto.id}"
-                            disabled="#{not empty managerIVArticulosCC.dto.concepto.id}" >
-                            <f:selectItem
-                                itemLabel="${msg['es.gossan.core.generic.select.one']}" />
-                            <f:selectItems value="#{managerIVArticulosCC.grupoServicio}" />
-                        </p:selectOneMenu>
-                        
-                        
-                        <h:outputLabel for="ccgrpProducto" value="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.productos']}"
-                                        styleClass="campo-obligatorio"  
-                                        rendered="#{empty managerIVArticulosCC.dto.id}"/>
-                        <p:selectOneMenu id="ccgrpProducto" 
-                            value="#{managerIVArticulosCC.dto.codProducto}"
-                            label="${msg['es.gossan.gosbilling.cc.vi.articulo.field.productos']}" 
-                            styleClass="width-300-combo-force"
-                            rendered="#{empty managerIVArticulosCC.dto.id}"
-                            disabled="#{not empty managerIVArticulosCC.dto.concepto.id}" >
-                            <f:selectItem
-                                itemLabel="${msg['es.gossan.core.generic.select.one']}" />
-                            <f:selectItems value="#{managerIVArticulosCC.productos}" />
-                        </p:selectOneMenu>
-                        
-                        <h:outputLabel 
-                        	for="codCtacontable" 
-                        	value="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.cuentaContable']}"
-							rendered="#{empty managerIVArticulosCC.dto.id}" />
-                        <p:inputNumber 
-							decimalPlaces="0"
-                        	id="codCtacontable"
-							decimalSeparator=""
-							thousandSeparator=""
-                        	value="#{managerIVArticulosCC.dto.codCtacontable}" 
-                            label="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.cuentaContable']}"
-                            rendered="#{empty managerIVArticulosCC.dto.id}"
-                            disabled="#{not empty managerIVArticulosCC.dto.concepto.id}" />
-                        
-                        <f:facet name="footer">
-                            <p:commandButton value="#{msg['es.gossan.core.generic.search.clean']}" actionListener="#{managerIVArticulosCC.clean}"
-                                icon="ui-icon-check" process="@this" update="panelFormCU"  immediate="true"/>
-                            <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" actionListener="#{managerIVArticulosCC.saveOrUpdate}"
-                                rendered="#{ sec:areAnyGranted('ALTA_ARTICULO') or ( sec:areAnyGranted('EDITAR_ARTICULO') and managerIVArticulosCC.dto.id != null ) }"
-                                icon="ui-icon-check" update=":growl, :formList:dataTable, :formCU" type="submit" process="@form" />
-                        </f:facet>
-                    </p:panelGrid>
-
-                </h:form>
-            </div>
-            
-            <div style="clear: both; " class="separartor-20">
-                <h:form id="formList">
-                    
-
-                    <p:confirmDialog id="confirmDialog" message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
-                        rendered="#{sec:areAnyGranted('ELIMINAR_ARTICULO')}"
-                        header="${msg['es.gossan.core.generic.panel.confirmation.title']}" severity="alert" widgetVar="confirmation">
-                        <p:commandButton id="confirm" value="${msg['es.gossan.core.generic.si']}" update="dataTable, :formCU, :growl" oncomplete="PF('listItem').filter(); PF('confirmation').hide()"
-                            actionListener="#{managerIVArticulosCC.delete}"  process="@form" />
-                        <p:commandButton id="decline" value="${msg['es.gossan.core.generic.no']}" onclick="PF('confirmation').hide()" type="button" />
-                    </p:confirmDialog>
-
-                    <p:dataTable id="dataTable" var="item" value="#{managerIVArticulosCC.list}" widgetVar="listItem"
-                        emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}" paginator="true" rows="10" paginatorPosition="bottom"
-                        paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
-                        currentPageReportTemplate="{currentPage}/{totalPages}" rowsPerPageTemplate="5,10,15" selection="#{managerIVArticulosCC.selected}" 
-                        selectionMode="single" rowKey="#{item.id}"
-                        filteredValue="#{managerIVArticulosCC.filteredValue}">
-
-                        <p:column id="nameItem" filterBy="#{item.name}" headerText="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.name']}"
-                            filterMatchMode="contains"  filterStyleClass="width-txt-filter">
-                            <h:outputText value="#{item.name}" />
-                        </p:column>
-                        
-                        <!-- 
-                        <p:column id="impListaItem" filterBy="#{item.impLista}" headerText="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.impLista']}"
-                            filterMatchMode="contains" filterStyleClass="width-num-filter">
-                            <h:outputText value="#{item.impLista}" />
-                        </p:column>
-                         -->
-                        
-                        <!-- 
-                        <p:column id="impCosteItem" filterBy="#{item.impCoste}" headerText="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.impCoste']}"
-                            filterMatchMode="contains" filterStyleClass="width-num-filter">
-                            <h:outputText value="#{item.impCoste}" />
-                        </p:column>
-                        
-                        <p:column id="numMargenItem" filterBy="#{item.numMargen}" headerText="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.numMargen']}"
-                            filterMatchMode="contains" filterStyleClass="width-num-filter">
-                            <h:outputText value="#{item.numMargen}" />
-                        </p:column>
-                         -->
-                        
-                        <p:column id="txtMarcaItem" filterBy="#{item.txtMarca}" headerText="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.marca']}"
-                            filterMatchMode="contains" filterStyleClass="width-txt-filter">
-                            <h:outputText value="#{item.txtMarca}" />
-                        </p:column>
-                        
-                        <p:column id="txtModeloItem" filterBy="#{item.txtModelo}" headerText="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.modelo']}"
-                            filterMatchMode="contains"  filterStyleClass="width-txt-filter">
-                            <h:outputText value="#{item.txtModelo}" />
-                        </p:column>
-                        
-                        
-                        <p:column id="categoriaItem" filterBy="#{item.categoria.name}" headerText="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.categoria']}"
-                            filterMatchMode="contains"  filterStyleClass="width-txt-filter">
-                            <h:outputText value="#{item.categoria.name}" />
-                        </p:column>
-                        
-                        <p:column id="impVentaItem" filterBy="#{item.impVenta}" headerText="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.impVenta']}"
-                            filterMatchMode="contains" filterStyleClass="width-num-filter">
-                            <h:outputText value="#{item.impVenta}" />
-                        </p:column>
-                        
-                        <!-- 
-                        <p:column id="numUmbralMinItem" filterBy="#{item.numUmbralMin}" headerText="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.umbMin']}"
-                            filterMatchMode="contains" filterStyleClass="width-num-filter" style="white-space: normal">
-                            <h:outputText value="#{item.numUmbralMin}" />
-                        </p:column>
-                        
-                        <p:column id="numUmbralMaxItem" filterBy="#{item.numUmbralMax}" headerText="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.umbMax']}"
-                            filterMatchMode="contains" filterStyleClass="width-num-filter" style="white-space: normal">
-                            <h:outputText value="#{item.numUmbralMax}" />
-                        </p:column>
-                         -->
-                        
-                        <p:column id="numAtributosItem" filterBy="#{item.numAtributos}" headerText="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.numAtrib']}"
-                            filterMatchMode="contains" filterStyleClass="width-num-filter">
-                            <h:outputText value="#{item.numAtributos}" />
-                        </p:column>
-                        
-                        <p:column id="conceptoItem" filterBy="#{item.concepto.name}" headerText="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.concepto']}"
-                            filterMatchMode="contains"  filterStyleClass="width-txt-filter">
-                            <h:outputText value="#{item.concepto.name}" />
-                        </p:column>
-                    </p:dataTable>
-                    <p:contextMenu for="dataTable" rendered="#{sec:areAnyGranted('EDITAR_ARTICULO, ELIMINAR_ARTICULO')}" >
-                        <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.modify']}" icon="ui-icon-pencil"
-                            actionListener="#{managerIVArticulosCC.prepareModify}" update=":formCU:panelFormCU" 
-                            rendered="#{sec:areAnyGranted('EDITAR_ARTICULO')}" />
-                        <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.delete']}" icon="ui-icon-trash" onclick="PF('confirmation').show()" 
-                            rendered="#{sec:areAnyGranted('ELIMINAR_ARTICULO')}" />
-                    </p:contextMenu>
-                </h:form>
-            </div>
-        </div>
-        
-        
-    </ui:define>
-
+						</div>
+					</h:panelGroup>
+				</h:form>
+			</div>
+			<div style="clear: both; padding-top: 10px;">
+				<!-- Listado -->
+				<h:form id="panelResultadosArticulo"
+				        styleClass="separartor-10">
+					<p:confirmDialog id="confirmDialog"
+					                 message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
+					                 rendered="#{sec:areAnyGranted('ELIMINAR_ARTICULO')}"
+					                 header="${msg['es.gossan.core.generic.panel.confirmation.title']}"
+					                 severity="alert"
+					                 widgetVar="confirmation">
+						<p:commandButton id="confirm"
+						                 value="${msg['es.gossan.core.generic.si']}"
+						                 update="listadoArticulos, :formCU, :growl"
+						                 oncomplete="PF('listItem').filter(); PF('confirmation').hide()"
+						                 actionListener="#{managerIVArticulosCC.delete}"
+						                 process="@form"/>
+						<p:commandButton id="decline"
+						                 value="${msg['es.gossan.core.generic.no']}"
+						                 onclick="PF('confirmation').hide()"
+						                 type="button"/>
+					</p:confirmDialog>
+					<p:dataTable id="listadoArticulos"
+					             var="item"
+					             value="#{managerIVArticulosCC.list}"
+					             widgetVar="listItem"
+					             emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"
+					             paginator="true"
+					             rows="10"
+					             paginatorPosition="bottom"
+					             paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+					             currentPageReportTemplate="{currentPage}/{totalPages}"
+					             rowsPerPageTemplate="5,10,15"
+					             selection="#{managerIVArticulosCC.selected}"
+					             selectionMode="single"
+					             rowKey="#{item.id}"
+					             filteredValue="#{managerIVArticulosCC.filteredValue}">
+						<p:column id="nameItem"
+						          filterBy="#{item.name}"
+						          headerText="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.name']}"
+						          filterMatchMode="contains">
+							<h:outputText value="#{item.name}"/>
+						</p:column>
+						<p:column id="txtMarcaItem"
+						          filterBy="#{item.txtMarca}"
+						          headerText="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.marca']}"
+						          filterMatchMode="contains">
+							<h:outputText value="#{item.txtMarca}"/>
+						</p:column>
+						<p:column id="txtModeloItem"
+						          filterBy="#{item.txtModelo}"
+						          headerText="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.modelo']}"
+						          filterMatchMode="contains">
+							<h:outputText value="#{item.txtModelo}"/>
+						</p:column>
+						<p:column id="categoriaItem"
+						          filterBy="#{item.categoria.name}"
+						          headerText="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.categoria']}"
+						          filterMatchMode="contains">
+							<h:outputText value="#{item.categoria.name}"/>
+						</p:column>
+						<p:column id="impVentaItem"
+						          filterBy="#{item.impVenta}"
+						          headerText="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.impVenta']}"
+						          filterMatchMode="contains">
+							<h:outputText value="#{item.impVenta}"/>
+						</p:column>
+						<p:column id="numAtributosItem"
+						          filterBy="#{item.numAtributos}"
+						          headerText="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.numAtrib']}"
+						          filterMatchMode="contains">
+							<h:outputText value="#{item.numAtributos}"/>
+						</p:column>
+						<p:column id="conceptoItem"
+						          filterBy="#{item.concepto.name}"
+						          headerText="#{msg['es.gossan.gosbilling.cc.vi.articulo.field.concepto']}"
+						          filterMatchMode="contains">
+							<h:outputText value="#{item.concepto.name}"/>
+						</p:column>
+					</p:dataTable>
+					<p:contextMenu for="listadoArticulos"
+					               rendered="#{sec:areAnyGranted('EDITAR_ARTICULO, ELIMINAR_ARTICULO')}">
+						<p:menuitem value="${msg['es.gossan.gosbilling.manager.command.modify']}"
+						            icon="ui-icon-pencil"
+						            actionListener="#{managerIVArticulosCC.prepareModify}"
+						            update=":formCU:panelFormCU"
+						            rendered="#{sec:areAnyGranted('EDITAR_ARTICULO')}"/>
+						<p:menuitem value="${msg['es.gossan.gosbilling.manager.command.delete']}"
+						            icon="ui-icon-trash"
+						            onclick="PF('confirmation').show()"
+						            rendered="#{sec:areAnyGranted('ELIMINAR_ARTICULO')}"/>
+					</p:contextMenu>
+				</h:form>
+			</div>
+		</div>
+	</ui:define>
 </ui:composition>

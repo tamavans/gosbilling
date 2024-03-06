@@ -1,127 +1,147 @@
-<ui:composition template="../../layout/template-view.xhtml" 
-    xmlns="http://www.w3.org/1999/xhtml" 
-    xmlns:ui="http://java.sun.com/jsf/facelets"
-    xmlns:f="http://java.sun.com/jsf/core" 
-    xmlns:h="http://java.sun.com/jsf/html" 
-    xmlns:sec="http://www.springframework.org/security/tags"
-    xmlns:p="http://primefaces.org/ui">
-
-    <!-- Contenido principal -->
-    <ui:define name="listado">
-        <div class="contenido_principal">
-            <h2>${msg['es.gossan.gossbilling.cto.buscar.title']}</h2>
-            <p:growl id="growl" showDetail="true" life="9000" showSummary="false" />
-
-			<h:panelGroup layout="block" styleClass="ui-fluid">
-				<h:form>
+<ui:composition template="../../layout/template-view.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:sec="http://www.springframework.org/security/tags"
+                xmlns:p="http://primefaces.org/ui">
+	<!-- Contenido principal -->
+	<ui:define name="listado">
+		<div class="contenido_principal">
+			<h2>${msg['es.gossan.gossbilling.cto.buscar.title']}</h2>
+			<p:growl id="growl"
+			         showDetail="true"
+			         life="9000"
+			         showSummary="false"/>
+			<h:form>
+				<h:panelGroup layout="block"
+				              styleClass="ui-fluid">
 					<p:panel>
-						<p:panelGrid columns="4" layout="grid" columnClasses="ui-grid-col-2,ui-grid-col-4, ui-grid-col-2,ui-grid-col-4" 
-							styleClass="ui-panelgrid-blank">
+						<p:panelGrid columns="4"
+						             layout="grid"
+						             columnClasses="ui-grid-col-2,ui-grid-col-4, ui-grid-col-2,ui-grid-col-4"
+						             styleClass="ui-panelgrid-blank">
 							<h:outputText value="${msg['es.gossan.gossbilling.cto.buscar.referencia']}"/>
 							<p:inputText value="#{managerIVCTOBean.filter.txtReferencia}"/>
-							
 							<h:outputText value="${msg['es.gossan.gossbilling.cto.buscar.modelo']}"/>
-							<p:selectOneMenu id="console" value="#{managerIVCTOBean.filter.modelo.id}" style="width:125px">
-								<f:selectItem itemLabel="" itemValue="" />
+							<p:selectOneMenu id="console"
+							                 value="#{managerIVCTOBean.filter.modelo.id}"
+							                 style="width:125px">
+								<f:selectItem itemLabel=""
+								              itemValue=""/>
 								<f:selectItems value="#{managerIVCTOBean.modelos}"/>
 							</p:selectOneMenu>
-							
 							<h:outputText value="${msg['es.gossan.gossbilling.cto.buscar.localidad']}"/>
-							<p:autoComplete   forceSelection="true"   
-		                                                    value="#{managerIVCTOBean.filter.direccion.localidad.id}"   
-		                                                    completeMethod="#{managerIVCTOBean.completeTown}"
-		                                                    var="item" itemLabel="#{item.name}" itemValue="#{item.id}" 
-		                                                    maxResults="10" />  
+							<p:autoComplete forceSelection="true"
+							                value="#{managerIVCTOBean.filter.direccion.localidad.id}"
+							                completeMethod="#{managerIVCTOBean.completeTown}"
+							                var="item"
+							                itemLabel="#{item.name}"
+							                itemValue="#{item.id}"
+							                maxResults="10"/>
 							<h:outputText value="${msg['es.gossan.gossbilling.cto.buscar.calle']}"/>
-							<p:autoComplete   
-		                                                    value="#{managerIVCTOBean.filter.direccion.txtCalle}"   
-		                                                    completeMethod="#{managerIVCTOBean.completeStreet}"
-		                                                    var="item" itemLabel="#{item}" itemValue="#{item}" 
-		                                                    maxResults="10" />  
-				        </p:panelGrid>
+							<p:autoComplete value="#{managerIVCTOBean.filter.direccion.txtCalle}"
+							                completeMethod="#{managerIVCTOBean.completeStreet}"
+							                var="item"
+							                itemLabel="#{item}"
+							                itemValue="#{item}"
+							                maxResults="10"/>
+						</p:panelGrid>
 					</p:panel>
-					
-					<h:panelGroup layout="block" styleClass="botonera" style="display: inline-block">
-                        <p:commandButton value="#{msg['es.gossan.core.generic.search.command']}" 
-                        			actionListener="#{managerIVCTOBean.search}"
-                                    widgetVar="searchBut"
-                                    icon="ui-icon-search"
-                                    style="width: 90px"
-                                    update=":formListadoCTO" />
-                        
-                        <p:ajaxStatus style="width:16px;height:16px; margin-top: 3px; margin-left: 5px" id="ajaxStatusPanel">
-                            <f:facet name="start">
-                                <h:graphicImage value="/img/ajax-loader.gif" />
-                            </f:facet>
-                                    
-                            <f:facet name="complete">
-                                <h:outputText value="" />
-                            </f:facet>
-                        </p:ajaxStatus>
-					</h:panelGroup>
-					
-				</h:form>
-			</h:panelGroup>
-			
-			<h:panelGroup id="listadoCTO">
-				<h:form id="formListadoCTO">
-					<p:dataTable value="#{managerIVCTOBean.list}" var="item"
-						id="dataTable" 
-						selectionMode="single" selection="#{managerIVCTOBean.selected}" rowKey="#{item.id}"
-						emptyMessage="${msg['es.gossan.core.generic.search.noResult']}"
-	                    paginator="true" rows="100" paginatorPosition="bottom" 
-	                    currentPageReportTemplate="{currentPage}/{totalPages}" 
-	                    paginatorTemplate="{PreviousPageLink} {PageLinks} {NextPageLink}"
-	                    paginatorAlwaysVisible="false">
-	                    
-						<p:column headerText="${msg['es.gossan.gossbilling.cto.buscar.referencia']}">
-							<h:outputText value="#{item.txtReferencia}"/>
-						</p:column>
-						<p:column headerText="${msg['es.gossan.gossbilling.cto.buscar.modelo']}">
-							<h:outputText value="#{item.modelo.name}" />
-						</p:column>
-						<p:column headerText="${msg['es.gossan.gossbilling.cto.buscar.localidad']}">
-							<h:outputText value="#{item.direccion.localidad.name}" />
-						</p:column>
-						<p:column headerText="${msg['es.gossan.gossbilling.cto.buscar.calle']}">
-							<h:outputText value="#{item.direccion.txtCalle}" />
-						</p:column>
-						<p:column headerText="${msg['es.gossan.gossbilling.cto.buscar.tipoInstalacion']}">
-							<h:outputText value="#{item.tipoInstalacion.name}" />
-						</p:column>
-						<p:column headerText="${msg['es.gossan.gossbilling.cto.buscar.fibra']}">
-							<h:outputText value="#{item.txtFibra}" />
-						</p:column>
-					</p:dataTable>
-					
-					<p:confirmDialog id="confirmDialog" message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
-                        header="${msg['es.gossan.core.generic.panel.confirmation.title']}" severity="alert" widgetVar="confirmation">
-                        <p:commandButton id="confirm" value="${msg['es.gossan.core.generic.si']}" update=":formListadoCTO, :growl" 
-                        	oncomplete="PF('confirmation').hide()"
-                            actionListener="#{managerIVCTOBean.delete()}"  process="@form" />
-                        <p:commandButton id="decline" value="${msg['es.gossan.core.generic.no']}" onclick="PF('confirmation').hide()" type="button" />
-                    </p:confirmDialog>
-                    
-                    <p:contextMenu for="dataTable">
-                        <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.modify']}" icon="ui-icon-pencil"
-                            action="#{managerIVCTOBean.modifyCTO()}" />
-                        <p:menuitem value="${msg['es.gossan.gossbilling.cto.listado.puertos.tittle']}" icon="ui-icon-note"
-                            action="#{managerIVCTOBean.getionarPuertosCTO()}" />
-                        <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.delete']}" icon="ui-icon-trash" 
-                        	onclick="PF('confirmation').show()"  />
-                    </p:contextMenu>
-					
-					<h:panelGroup layout="block" styleClass="botonera" style="display: inline-block">
-                        <p:commandButton value="#{msg['es.gossan.core.generic.button.anidir']}" 
-                        			action="#{managerIVCTOBean.altaCTO()}"
-                                    icon="ui-icon-plus" />
-                        
-					</h:panelGroup>
-				</h:form>
-			</h:panelGroup>
-    	</div>   
-    </ui:define>
-
+				</h:panelGroup>
+				<h:panelGroup id="botonera"
+				              styleClass="separartor-10"
+				              layout="block">
+					<div style="float:left;">
+						<p:commandButton value="#{msg['es.gossan.core.generic.search.command']}"
+						                 actionListener="#{managerIVCTOBean.search}"
+						                 widgetVar="searchBut"
+						                 icon="fa fa-search"
+						                 update=":formListadoCTO"/>
+						<p:commandButton value="#{msg['es.gossan.core.generic.button.anidir']}"
+						                 action="#{managerIVCTOBean.altaCTO()}"
+						                 icon="fa fa-plus"/>
+					</div>
+					<div style="float:left;">
+						<p:ajaxStatus style="width:16px;height:16px;"
+						              id="ajaxStatusPanel"
+						              styleClass="float-right">
+							<f:facet name="start">
+								<h:graphicImage value="/img/ajax-loader.gif"/>
+							</f:facet>
+							<f:facet name="complete">
+								<h:outputText value=""/>
+							</f:facet>
+						</p:ajaxStatus>
+					</div>
+				</h:panelGroup>
+			</h:form>
+			<div style="clear: both; padding-top: 10px;">
+				<h:panelGroup id="listadoCTO">
+					<h:form id="formListadoCTO">
+						<p:dataTable value="#{managerIVCTOBean.list}"
+						             var="item"
+						             id="dataTable"
+						             selectionMode="single"
+						             selection="#{managerIVCTOBean.selected}"
+						             rowKey="#{item.id}"
+						             emptyMessage="${msg['es.gossan.core.generic.search.noResult']}"
+						             paginator="true"
+						             rows="100"
+						             paginatorPosition="bottom"
+						             currentPageReportTemplate="{currentPage}/{totalPages}"
+						             paginatorTemplate="{PreviousPageLink} {PageLinks} {NextPageLink}"
+						             paginatorAlwaysVisible="false">
+							<p:column headerText="${msg['es.gossan.gossbilling.cto.buscar.referencia']}">
+								<h:outputText value="#{item.txtReferencia}"/>
+							</p:column>
+							<p:column headerText="${msg['es.gossan.gossbilling.cto.buscar.modelo']}">
+								<h:outputText value="#{item.modelo.name}"/>
+							</p:column>
+							<p:column headerText="${msg['es.gossan.gossbilling.cto.buscar.localidad']}">
+								<h:outputText value="#{item.direccion.localidad.name}"/>
+							</p:column>
+							<p:column headerText="${msg['es.gossan.gossbilling.cto.buscar.calle']}">
+								<h:outputText value="#{item.direccion.txtCalle}"/>
+							</p:column>
+							<p:column headerText="${msg['es.gossan.gossbilling.cto.buscar.tipoInstalacion']}">
+								<h:outputText value="#{item.tipoInstalacion.name}"/>
+							</p:column>
+							<p:column headerText="${msg['es.gossan.gossbilling.cto.buscar.fibra']}">
+								<h:outputText value="#{item.txtFibra}"/>
+							</p:column>
+						</p:dataTable>
+						<p:confirmDialog id="confirmDialog"
+						                 message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
+						                 header="${msg['es.gossan.core.generic.panel.confirmation.title']}"
+						                 severity="alert"
+						                 widgetVar="confirmation">
+							<p:commandButton id="confirm"
+							                 value="${msg['es.gossan.core.generic.si']}"
+							                 update=":formListadoCTO, :growl"
+							                 oncomplete="PF('confirmation').hide()"
+							                 actionListener="#{managerIVCTOBean.delete()}"
+							                 process="@form"/>
+							<p:commandButton id="decline"
+							                 value="${msg['es.gossan.core.generic.no']}"
+							                 onclick="PF('confirmation').hide()"
+							                 type="button"/>
+						</p:confirmDialog>
+						<p:contextMenu for="dataTable"
+						               style="width:180px">
+							<p:menuitem value="${msg['es.gossan.gosbilling.manager.command.modify']}"
+							            icon="fa fa-pencil"
+							            action="#{managerIVCTOBean.modifyCTO()}"/>
+							<p:menuitem value="${msg['es.gossan.gossbilling.cto.listado.puertos.tittle']}"
+							            icon="fa fa-list"
+							            action="#{managerIVCTOBean.getionarPuertosCTO()}"/>
+							<p:menuitem value="${msg['es.gossan.gosbilling.manager.command.delete']}"
+							            icon="fa fa-trash"
+							            onclick="PF('confirmation').show()"/>
+						</p:contextMenu>
+					</h:form>
+				</h:panelGroup>
+			</div>
+		</div>
+	</ui:define>
 </ui:composition>
-
-

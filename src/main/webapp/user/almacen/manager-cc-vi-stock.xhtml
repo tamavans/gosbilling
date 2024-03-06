@@ -1,118 +1,145 @@
-<ui:composition template="../../layout/template-view.xhtml" 
-    xmlns="http://www.w3.org/1999/xhtml" 
-    xmlns:ui="http://java.sun.com/jsf/facelets"
-    xmlns:f="http://java.sun.com/jsf/core" 
-    xmlns:h="http://java.sun.com/jsf/html" 
-    xmlns:p="http://primefaces.org/ui"
-    xmlns:sec="http://www.springframework.org/security/tags">
-
-    <!-- Contenido principal -->
-    <ui:define name="listado">
-        <div class="contenido_principal">
-            <h2>${msg['es.gossan.gosbilling.cc.vi.stock.title']}</h2>
-            <p>${msg['es.gossan.gosbilling.cc.vi.stock.description']}</p>
-            <p:growl id="growl" showDetail="true" life="3000" showSummary="false" />
-
-            <h:form id="formPage">
-                <p:accordionPanel activeIndex="0" id="accordion">
-                    <p:tab title="#{msg['es.gossan.core.generic.search.filter.title']}">
-
-                        <h:panelGrid columns="4" cellpadding="10" id="panelSearch" columnClasses="ancho-100, ancho-250, ancho-100, ">
-                        
-                            <h:outputLabel value="#{msg['es.gossan.gosbilling.cc.vi.stock.field.search.almacen']}" />
-                            <p:selectOneMenu value="#{managerIVStocksCC.criteria.almacen.id}" styleClass="width-combo-force">
-                                 <f:selectItem
-                                itemLabel="${msg['es.gossan.core.generic.select.one']}"
-                                itemValue="" />
-                                <f:selectItems value="#{managerIVStocksCC.almacenes}" var="item" itemLabel="#{item.label}" itemValue="#{item.value}" />
-                            </p:selectOneMenu>
-                            
-                            <h:outputLabel value="#{msg['es.gossan.gosbilling.cc.vi.stock.field.search.art']}" />
-                            <p:selectOneMenu value="#{managerIVStocksCC.criteria.articulo.id}" styleClass="width-combo-force">
-                                 <f:selectItem
-                                itemLabel="${msg['es.gossan.core.generic.select.one']}"
-                                itemValue="" />
-                                <f:selectItems value="#{managerIVStocksCC.articulos}" var="item" itemLabel="#{item.label}" itemValue="#{item.value}" />
-                            </p:selectOneMenu>
-
-
-                            <h:outputLabel value="#{msg['es.gossan.gosbilling.cc.vi.stock.field.search.ref']}" />
-                            <p:inputText value="#{managerIVStocksCC.criteria.referencia}" maxlength="20"/>
-
-
-                            <f:facet name="footer">
-                                <p:commandButton value="#{msg['es.gossan.core.generic.search.command']}" actionListener="#{managerIVStocksCC.find}" ajax="true"
-                                    icon="ui-icon-check" update=":growl, accordion, panelList" process="@form" oncomplete="jQuery('h3[aria-expanded=false]').click();"/>
-                                <p:ajaxStatus style="width:16px;height:16px;" id="ajaxStatusPanel" styleClass="float-right">
-                                    <f:facet name="start">
-                                        <h:graphicImage value="/img/ajax-loader.gif" />
-                                    </f:facet>
-                                    
-                                    <f:facet name="complete">
-                                        <h:outputText value="" />
-                                    </f:facet>
-                                </p:ajaxStatus>
-                            </f:facet>
-
-                        </h:panelGrid>
-
-                    </p:tab>
-                    <p:tab title="#{msg['es.gossan.core.generic.search.result.title']}">
-                        <p:panel id="panelList">
-                            
-                            <f:subview rendered="#{not empty managerIVStocksCC.list}">
-                                 
-                                
-                                <p:dataTable id="dataTable" var="item" value="#{managerIVStocksCC.list}" widgetVar="listItem"
-                                    emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"  paginator="true" rows="10" paginatorPosition="bottom"
-                                    paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
-                                    currentPageReportTemplate="{currentPage}/{totalPages}"  rowsPerPageTemplate="5,10,15"  selection="#{managerIVStocksCC.selected}" selectionMode="single"
-                                    rowKey="#{item.id}">
-            
-                                    <p:ajax event="rowDblselect" listener="#{managerIVStocksCC.onRowDblselect}" /> 
-                                    
-                                    <p:column id="almacenItem"  headerText="#{msg['es.gossan.gosbilling.cc.vi.stock.field.search.almacen']}">
-                                        <h:outputText value="#{item.almacen.name}" />
-                                    </p:column>
-                                    
-                                    <p:column id="nameItem"  headerText="#{msg['es.gossan.gosbilling.cc.vi.stock.field.search.art']}">
-                                        <h:outputText value="#{item.articulo.name}" />
-                                    </p:column>
-                                    
-                                    <p:column id="marcaItem"  headerText="#{msg['es.gossan.gosbilling.cc.vi.stock.field.search.marca']}">
-                                        <h:outputText value="#{item.articulo.txtMarca}" />
-                                    </p:column>
-                                    
-                                    <p:column id="modeloItem"  headerText="#{msg['es.gossan.gosbilling.cc.vi.stock.field.search.modelo']}">
-                                        <h:outputText value="#{item.articulo.txtModelo}" />
-                                    </p:column>
-                                </p:dataTable>
-                                <p:contextMenu for="dataTable" rendered="#{sec:areAnyGranted('GESTION_STOCK')}" >
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.manager.command.modify']}" icon="ui-icon-pencil" action="#{managerIVStocksCC.prepareUpdate()}" 
-                                        rendered="#{sec:areAnyGranted('GESTION_STOCK')}" />
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.vi.stock.op.team.free']}" icon="ui-icon-document-b" action="#{managerIVStocksCC.prepareFree()}" 
-                                        rendered="#{sec:areAnyGranted('GESTION_STOCK')}" />
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.vi.stock.op.team.unlock']}" icon="ui-icon-unlocked" action="#{managerIVStocksCC.prepareUnLocked()}" 
-                                        rendered="#{sec:areAnyGranted('GESTION_STOCK')}" />
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.vi.stock.op.team.lock']}" icon="ui-icon-locked" action="#{managerIVStocksCC.prepareLocked()}" 
-                                        rendered="#{sec:areAnyGranted('GESTION_STOCK')}" />
-                                    <p:menuitem value="${msg['es.gossan.gosbilling.cc.vi.stock.op.team.all']}" icon="ui-icon-note" action="#{managerIVStocksCC.prepareAll()}" 
-                                        rendered="#{sec:areAnyGranted('GESTION_STOCK')}" />
-                                 </p:contextMenu>
-                            </f:subview>
-                            
-                            <f:subview rendered="#{empty managerIVStocksCC.list}">
-                                <h:outputText value="#{msg['es.gossan.core.generic.search.noResult']}" />
-                            </f:subview>
-                            
-                        </p:panel>
-                    </p:tab>
-                </p:accordionPanel>
-            </h:form>
-            
-            
-        </div>
-    </ui:define>
-
+<ui:composition template="../../layout/template-view.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:sec="http://www.springframework.org/security/tags">
+	<!-- Contenido principal -->
+	<ui:define name="listado">
+		<div class="contenido_principal">
+			<h2>${msg['es.gossan.gosbilling.cc.vi.stock.title']}</h2>
+			<p>${msg['es.gossan.gosbilling.cc.vi.stock.description']}</p>
+			<p:growl id="growl"
+			         showDetail="true"
+			         life="3000"
+			         showSummary="false"/>
+			<h:form id="formPage">
+				<p:accordionPanel activeIndex="0"
+				                  id="accordion">
+					<p:tab title="#{msg['es.gossan.core.generic.search.filter.title']}">
+						<h:panelGrid columns="4"
+						             cellpadding="10"
+						             id="panelSearch"
+						             columnClasses="ancho-100, ancho-250, ancho-100, ">
+							<h:outputLabel value="#{msg['es.gossan.gosbilling.cc.vi.stock.field.search.almacen']}"/>
+							<p:selectOneMenu value="#{managerIVStocksCC.criteria.almacen.id}"
+							                 styleClass="width-combo-force">
+								<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"
+								              itemValue=""/>
+								<f:selectItems value="#{managerIVStocksCC.almacenes}"
+								               var="item"
+								               itemLabel="#{item.label}"
+								               itemValue="#{item.value}"/>
+							</p:selectOneMenu>
+							<h:outputLabel value="#{msg['es.gossan.gosbilling.cc.vi.stock.field.search.art']}"/>
+							<p:selectOneMenu value="#{managerIVStocksCC.criteria.articulo.id}"
+							                 styleClass="width-combo-force">
+								<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"
+								              itemValue=""/>
+								<f:selectItems value="#{managerIVStocksCC.articulos}"
+								               var="item"
+								               itemLabel="#{item.label}"
+								               itemValue="#{item.value}"/>
+							</p:selectOneMenu>
+							<h:outputLabel value="#{msg['es.gossan.gosbilling.cc.vi.stock.field.search.ref']}"/>
+							<p:inputText id="referencia"
+							             value="#{managerIVStocksCC.criteria.referencia}"
+							             maxlength="20"/>
+						</h:panelGrid>
+					</p:tab>
+				</p:accordionPanel>
+				<h:panelGroup id="botonera"
+				              styleClass="separartor-10"
+				              layout="block">
+					<div style="float:left;">
+						<p:commandButton value="#{msg['es.gossan.core.generic.search.command']}"
+						                 actionListener="#{managerIVStocksCC.find}"
+						                 ajax="true"
+						                 icon="fa fa-search"
+						                 update=":growl, :formPage:accordion, :panelResultadosStock"
+						                 process="@form"
+						                 oncomplete="jQuery('h3[aria-expanded=false]').click();"/>
+					</div>
+					<div style="float:left;">
+						<p:ajaxStatus style="width:16px;height:16px;"
+						              id="ajaxStatusPanel"
+						              styleClass="float-right">
+							<f:facet name="start">
+								<h:graphicImage value="/img/ajax-loader.gif"/>
+							</f:facet>
+							<f:facet name="complete">
+								<h:outputText value=""/>
+							</f:facet>
+						</p:ajaxStatus>
+					</div>
+				</h:panelGroup>
+			</h:form>
+			<div style="clear: both; padding-top: 10px;">
+				<!-- Listado -->
+				<h:form id="panelResultadosStock"
+				        styleClass="separartor-10">
+					<p:dataTable id="listadoStock"
+					             var="item"
+					             value="#{managerIVStocksCC.list}"
+					             widgetVar="listItem"
+					             emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"
+					             paginator="true"
+					             rows="10"
+					             paginatorPosition="bottom"
+					             paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+					             currentPageReportTemplate="{currentPage}/{totalPages}"
+					             rowsPerPageTemplate="5,10,15"
+					             selection="#{managerIVStocksCC.selected}"
+					             selectionMode="single"
+					             rowKey="#{item.id}"
+					             rendered="#{not empty managerIVStocksCC.list}">
+						<p:ajax event="rowDblselect"
+						        listener="#{managerIVStocksCC.onRowDblselect}"/>
+						<p:column id="almacenItem"
+						          headerText="#{msg['es.gossan.gosbilling.cc.vi.stock.field.search.almacen']}">
+							<h:outputText value="#{item.almacen.name}"/>
+						</p:column>
+						<p:column id="nameItem"
+						          headerText="#{msg['es.gossan.gosbilling.cc.vi.stock.field.search.art']}">
+							<h:outputText value="#{item.articulo.name}"/>
+						</p:column>
+						<p:column id="marcaItem"
+						          headerText="#{msg['es.gossan.gosbilling.cc.vi.stock.field.search.marca']}">
+							<h:outputText value="#{item.articulo.txtMarca}"/>
+						</p:column>
+						<p:column id="modeloItem"
+						          headerText="#{msg['es.gossan.gosbilling.cc.vi.stock.field.search.modelo']}">
+							<h:outputText value="#{item.articulo.txtModelo}"/>
+						</p:column>
+					</p:dataTable>
+					<p:contextMenu for="listadoStock"
+					               rendered="#{sec:areAnyGranted('GESTION_STOCK')}">
+						<p:menuitem value="${msg['es.gossan.gosbilling.manager.command.modify']}"
+						            icon="fa fa-pencil"
+						            action="#{managerIVStocksCC.prepareUpdate()}"
+						            rendered="#{sec:areAnyGranted('GESTION_STOCK')}"/>
+						<p:menuitem value="${msg['es.gossan.gosbilling.cc.vi.stock.op.team.free']}"
+						            icon="fa fa-sticky-note-o"
+						            action="#{managerIVStocksCC.prepareFree()}"
+						            rendered="#{sec:areAnyGranted('GESTION_STOCK')}"/>
+						<p:menuitem value="${msg['es.gossan.gosbilling.cc.vi.stock.op.team.unlock']}"
+						            icon="fa fa-unlock"
+						            action="#{managerIVStocksCC.prepareUnLocked()}"
+						            rendered="#{sec:areAnyGranted('GESTION_STOCK')}"/>
+						<p:menuitem value="${msg['es.gossan.gosbilling.cc.vi.stock.op.team.lock']}"
+						            icon="fa fa-lock"
+						            action="#{managerIVStocksCC.prepareLocked()}"
+						            rendered="#{sec:areAnyGranted('GESTION_STOCK')}"/>
+						<p:menuitem value="${msg['es.gossan.gosbilling.cc.vi.stock.op.team.all']}"
+						            icon="fa fa-list-alt"
+						            action="#{managerIVStocksCC.prepareAll()}"
+						            rendered="#{sec:areAnyGranted('GESTION_STOCK')}"/>
+					</p:contextMenu>
+					<h:outputText value="#{msg['es.gossan.core.generic.search.noResult']}"
+					              rendered="#{empty managerIVStocksCC.list}"/>
+				</h:form>
+			</div>
+		</div>
+	</ui:define>
 </ui:composition>
-

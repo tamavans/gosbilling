@@ -1,286 +1,366 @@
-<ui:composition template="../../layout/template-view.xhtml" xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets"
-    xmlns:f="http://java.sun.com/jsf/core" xmlns:h="http://java.sun.com/jsf/html" 
-    xmlns:p="http://primefaces.org/ui"
-    xmlns:gos="http://java.sun.com/jsf/composite/components/almacen">
-
-    <!-- Contenido principal -->
-    <ui:define name="listado">
-        <div class="contenido_principal">
-        <p:growl id="growl" showDetail="true" life="3000" showSummary="false" />
-        <h:form id="formCU">
-            <f:subview rendered="#{managerIVOrdenesCC.mode}">
-                <h2>${msg['es.gossan.gosbilling.cc.vi.listado.ordenes.up.title']}</h2>
-                
-                <div>
-                    <p>${msg['es.gossan.gosbilling.cc.vi.listado.ordenes.up.description']}</p>
-                </div>
-            </f:subview>
-
-            <f:subview rendered="#{not managerIVOrdenesCC.mode}">
-                <h2>${msg['es.gossan.gosbilling.cc.vi.listado.ordenes.mod.title']}</h2>
-                
-                <div>
-                    <p>${msg['es.gossan.gosbilling.cc.vi.listado.ordenes.mod.description']}</p>
-                </div>
-            </f:subview>
-            
-            <div style="">
-                <!--  h:form id="formCU" -->
-                    <!-- formulraio de alta -->
-                    <p:panelGrid columns="2" style="width: 100%;" id="panelFormCU">
-                        <f:facet name="header">
-                            <f:subview rendered="#{managerIVOrdenesCC.mode}">
+<ui:composition template="../../layout/template-view.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:gos="http://java.sun.com/jsf/composite/components/almacen">
+	<!-- Contenido principal -->
+	<ui:define name="listado">
+		<div class="contenido_principal">
+			<p:growl id="growl"
+			         showDetail="true"
+			         life="3000"
+			         showSummary="false"/>
+			<h:form id="formCU">
+				<f:subview rendered="#{managerIVOrdenesCC.mode}">
+					<h2>${msg['es.gossan.gosbilling.cc.vi.listado.ordenes.up.title']}</h2>
+					<div>
+						<p>${msg['es.gossan.gosbilling.cc.vi.listado.ordenes.up.description']}</p>
+					</div>
+				</f:subview>
+				<f:subview rendered="#{not managerIVOrdenesCC.mode}">
+					<h2>${msg['es.gossan.gosbilling.cc.vi.listado.ordenes.mod.title']}</h2>
+					<div>
+						<p>${msg['es.gossan.gosbilling.cc.vi.listado.ordenes.mod.description']}</p>
+					</div>
+				</f:subview>
+				<div style="">
+					<!--  h:form id="formCU" -->
+					<!-- formulraio de alta -->
+					<p:panelGrid columns="2"
+					             style="width: 100%;"
+					             id="panelFormCU">
+						<f:facet name="header">
+							<f:subview rendered="#{managerIVOrdenesCC.mode}">
                                 #{msg['es.gossan.core.generic.form.create']} 
                             </f:subview>
-                            <f:subview rendered="#{not managerIVOrdenesCC.mode}">
+							<f:subview rendered="#{not managerIVOrdenesCC.mode}">
                                 #{msg['es.gossan.core.generic.form.update']} 
                             </f:subview>
-                        </f:facet>
-                        
-                        <h:outputLabel for="ccOrdName" value="#{msg['es.gossan.gosbilling.cc.vi.ordenes.field.desc']}" styleClass="campo-obligatorio"  />
-                        <p:inputText id="ccOrdName" value="#{managerIVOrdenesCC.dto.name}" 
-                            label="#{msg['es.gossan.gosbilling.cc.vi.ordenes.field.desc']}" maxlength="200" rendered="#{empty managerIVOrdenesCC.dto.fecFin}" />
-                        <h:outputText id="ccOrdNameTxt" value="#{managerIVOrdenesCC.dto.name}" 
-                            label="#{msg['es.gossan.gosbilling.cc.vi.ordenes.field.desc']}" rendered="#{not empty managerIVOrdenesCC.dto.fecFin}" />
-
-
-                        <h:outputLabel for="ccOrdProv" value="#{msg['es.gossan.gosbilling.cc.vi.ordenes.field.prov']}" rendered="#{managerIVOrdenesCC.tipoOrden == 1}"/>
-                        <h:outputText id="ccOrdProv" value="#{managerIVOrdenesCC.dto.proveedorOrig.name}" rendered="#{managerIVOrdenesCC.tipoOrden == 1}" />
-
-                        <h:outputLabel for="ccOrdAlm" value="#{msg['es.gossan.gosbilling.cc.vi.ordenes.field.alm']}" rendered="#{managerIVOrdenesCC.tipoOrden == 3 or managerIVOrdenesCC.tipoOrden == 2}" />
-                        <h:outputText id="ccOrdAlm" value="#{managerIVOrdenesCC.dto.almacenOrig.name}" rendered="#{managerIVOrdenesCC.tipoOrden == 3 or managerIVOrdenesCC.tipoOrden == 2}" />
-                        
-                        <h:outputLabel for="ccOrdCliOrig" value="#{msg['es.gossan.gosbilling.cc.vi.ordenes.field.cl']}" rendered="#{managerIVOrdenesCC.tipoOrden == 5}" />
-                        <p:commandLink action="#{managerIVOrdenesCC.redireccionEditarCliente}" rendered="#{managerIVOrdenesCC.tipoOrden == 5}" >
-                            <h:outputText value="#{managerIVOrdenesCC.dto.clienteOrigen.id} - #{managerIVOrdenesCC.dto.clienteOrigen.txtNombre} #{managerIVOrdenesCC.dto.clienteOrigen.txtApellido} #{managerIVOrdenesCC.dto.clienteOrigen.txtLastApellido} " />
-                        </p:commandLink>
-                        
-                        
-                        
-                        <h:outputLabel for="ccOrdDest" value="#{msg['es.gossan.gosbilling.cc.vi.ordenes.field.destino']}" rendered="#{managerIVOrdenesCC.tipoOrden != 2}"  styleClass="campo-obligatorio"  />
-                        <p:selectOneMenu id="ccOrdDest" value="#{managerIVOrdenesCC.dto.codDestino}" rendered="#{managerIVOrdenesCC.tipoOrden != 2}"  styleClass="width-combo-force" disabled="#{not empty managerIVOrdenesCC.dto.fecFin}">
-                            <f:selectItems value="#{managerIVOrdenesCC.ccIVAlmacen}" />
-                        </p:selectOneMenu>
-                        
-                        <h:outputLabel for="ccOrdCliOrig" value="#{msg['es.gossan.gosbilling.cc.vi.ordenes.field.cl']}" rendered="#{managerIVOrdenesCC.tipoOrden == 2}"  styleClass="campo-obligatorio" />
-                        <p:commandLink action="#{managerIVOrdenesCC.redireccionEditarCliente}" rendered="#{managerIVOrdenesCC.tipoOrden == 2}" >
-                            <h:outputText value="#{managerIVOrdenesCC.dto.clienteDestino.id} - #{managerIVOrdenesCC.dto.clienteDestino.txtNombre} #{managerIVOrdenesCC.dto.clienteDestino.txtApellido} #{managerIVOrdenesCC.dto.clienteDestino.txtLastApellido} " />
-                        </p:commandLink>
-                        
-                        <!-- h:outputLabel for="ccOrdAlm" value="#{msg['es.gossan.gosbilling.cc.vi.ordenes.field.alm']}" rendered="#{managerIVOrdenesCC.tipoOrden == 5}" />
-                        <h:outputText id="ccOrdAlm" value="#{managerIVOrdenesCC.dto.almacenDest.name}" rendered="#{managerIVOrdenesCC.tipoOrden == 5}" / -->
-                        
-                        <h:outputLabel for="ccOrdEst" value="#{msg['es.gossan.gosbilling.cc.vi.ordenes.field.estado']}"  styleClass="campo-obligatorio" />
-                        <p:selectOneMenu id="ccOrdEst" value="#{managerIVOrdenesCC.dto.estado.id}" styleClass="width-combo-force" disabled="#{not empty managerIVOrdenesCC.dto.fecFin}">
-                            <f:selectItems value="#{managerIVOrdenesCC.spEstados}" />
-                        </p:selectOneMenu>
-                        
-                        <h:outputLabel for="ccOrdFecInicio" value="#{msg['es.gossan.gosbilling.cc.vi.ordenes.field.fini']}"  />
-                        <h:outputLabel id="ccOrdFecInicio" value="#{managerIVOrdenesCC.dto.fecOrden}">
-                            <f:convertDateTime pattern="dd/MM/yyyy"/>  
-                        </h:outputLabel>
-                        
-                        <h:outputLabel for="ccOrdFecFin" value="#{msg['es.gossan.gosbilling.cc.vi.ordenes.field.ffin']}" />
-                        <h:outputLabel id="ccOrdFecFin" value="#{managerIVOrdenesCC.dto.fecFin}">
-                            <f:convertDateTime pattern="dd/MM/yyyy"/>  
-                        </h:outputLabel>
-
-                        <!-- f:facet name="footer">
-                            <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" actionListener="#{managerIVOrdenesCC.saveOrUpdate}" action="#{managerIVOrdenesCC.navigateTo}"
-                                icon="ui-icon-check" update=":growl, :formCU" type="submit" process="@form" />
-                        </f:facet -->
-                    </p:panelGrid>
-                    
-                <!--  /h:form -->
-            </div>
-            
-            
-                    <div style="clear: both; width: 100%;">
-                        
-                        <p:confirmDialog id="confirmDialog" message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
-                            header="${msg['es.gossan.core.generic.panel.confirmation.title']}" severity="alert" widgetVar="confirmation">
-                            <p:commandButton id="confirm" value="${msg['es.gossan.core.generic.si']}" update="ordenList" oncomplete="PF('confirmation').hide()"
-                                actionListener="#{managerIVOrdenesCC.delRow}"  process="@form" />
-                            <p:commandButton id="decline" value="${msg['es.gossan.core.generic.no']}" onclick="PF('confirmation').hide()" type="button" />
-                        </p:confirmDialog>
-                        
-                        <p:dataTable var="item" value="#{managerIVOrdenesCC.dto.articulos}" id="ordenList" editable="true" rowKey="#{item.codSeq}"
-                                    styleClass="separartor-20" emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}">
-                        
-                            <p:column headerText="" width="30">
-                                   <h:panelGroup layout="block" rendered="#{item.cerrado}">
-                                        <p:commandButton icon="ui-icon-search" disabled="true"/>
-                                   </h:panelGroup>
-                                   <p:commandButton icon="ui-icon-search"
-                                                rendered="#{not item.cerrado}"
-                                                actionListener="#{managerIVOrdenesCC.mostrar}" update=":growl, :particulo" ajax="true" >
-                                        <f:attribute name="itemEditOrdList" value="#{item}"/>
-                                   </p:commandButton>
-                            </p:column>
-                            
-                            <p:column headerText="${msg['es.gossan.gosbilling.cc.vi.listado.ordenes.field.art']}">
-                                <h:outputText value="#{item.articulo}" converter="es.gossan.gosbilling.converter.articulo.nombre" />
-                            </p:column>
-                            
-                            <p:column headerText="${msg['es.gossan.gosbilling.cc.vi.listado.ordenes.field.numU']}" width="60">
-                                <center>
-                                <h:panelGroup layout="block" rendered="#{item.cerrado}">
-                                        <h:outputText value="#{item.numUnidades}" rendered="#{not empty item.numUnidades}"/>
-                                        <h:outputText value="${msg['es.gossan.core.generic.messages.noinfo']}" rendered="#{empty item.numUnidades}" /> 
-                                </h:panelGroup>
-                                <h:panelGroup layout="block" rendered="#{not item.cerrado}">
-                                    <f:subview rendered="#{managerIVOrdenesCC.tipoOrden ne 3}">
-                                        <h:inputText value="#{item.numUnidades}"
-                                            label="${msg['es.gossan.gosbilling.cc.vi.listado.ordenes.field.numU']}" 
-                                            maxlength="10" styleClass="ancho-50">
-                                            <f:validateLongRange minimum="1" />
-                                        </h:inputText>
-                                    </f:subview>
-                                    <f:subview rendered="#{managerIVOrdenesCC.tipoOrden == 3}">
-                                        <h:inputText value="#{item.numUnidades}"
-                                            disabled="#{not empty item.articulo and not empty item.articulo.numAtributos and item.articulo.numAtributos ge 1}"
-                                            label="${msg['es.gossan.gosbilling.cc.vi.listado.ordenes.field.numU']}" 
-                                            maxlength="10" styleClass="ancho-50">
-                                            <f:validateLongRange minimum="1" />
-                                        </h:inputText>
-                                        <p:commandButton icon="ui-icon-plus"
-                                                style="margin-left: 10px;"
-                                                rendered="#{not empty item.articulo and not empty item.articulo.numAtributos and item.articulo.numAtributos ge 1}"
-                                                actionListener="#{managerIVOrdenesCC.mostrarSeleccion}" update=":growl, :patributos" ajax="true" >
-                                            <f:attribute name="ele" value="#{item}"/>
-                                       </p:commandButton>
-                                    </f:subview>
-                                </h:panelGroup>
-                                </center>
-                            </p:column>
-                            
-                            <p:column headerText="${msg['es.gossan.gosbilling.cc.vi.listado.ordenes.field.importe']}" 
-                                width="60">
-                                <center>
-                                <h:panelGroup layout="block" rendered="#{item.cerrado}">
-                                        <h:outputText value="#{item.impCoste}" rendered="#{not empty item.impCoste}">
-                                            <f:converter converterId="es.gossan.converter.dos.decimales" />
-                                        </h:outputText>
-                                        <h:outputText value="${msg['es.gossan.core.generic.messages.noinfo']}" rendered="#{empty item.impCoste}" /> 
-                                </h:panelGroup>
-                                <h:panelGroup layout="block" rendered="#{not item.cerrado}">
-                                        <h:inputText value="#{item.impCoste}"
-                                            label="${msg['es.gossan.gosbilling.cc.vi.listado.ordenes.field.importe']}" 
-                                            maxlength="10" styleClass="ancho-50">
-                                            <f:converter converterId="es.gossan.converter.dos.decimales" />
-                                        </h:inputText>
-                                </h:panelGroup>
-                                </center>
-                            </p:column>
-                            
-                            <p:column headerText="${msg['es.gossan.gosbilling.cc.vi.listado.ordenes.field.est']}"
-                                width="70">
-                                <h:panelGroup layout="block" rendered="#{item.cerrado}">
-                                    <ui:repeat var="ele" value="#{managerIVOrdenesCC.spEstados}">
-                                        <h:outputText value="#{ele.label}" rendered="#{ele.value == item.estado.id}"/>
-                                    </ui:repeat>
-                                 </h:panelGroup>
-                                 <h:panelGroup layout="block" rendered="#{not item.cerrado}">
-                                    <h:selectOneMenu value="#{item.estado.id}"
-                                                rendered="#{not empty item.estado}"
-                                                label="${msg['es.gossan.gosbilling.cc.vi.listado.ordenes.field.est']}">
-                                                <f:selectItems value="#{managerIVOrdenesCC.spEstados}" />
-                                    </h:selectOneMenu>
-                                 </h:panelGroup>
-                            </p:column>
-                            
-                            <p:column headerText="${msg['es.gossan.gosbilling.cc.vi.listado.ordenes.field.ffin']}"
-                                width="190">
-                                <h:panelGroup layout="block" rendered="#{item.cerrado}">
-                                        <h:outputText value="#{item.fecFin}" >
-                                                <f:convertDateTime pattern="dd/MM/yyyy"/>  
-                                        </h:outputText>
-                                </h:panelGroup> 
-                                <h:panelGroup layout="block" rendered="#{not item.cerrado}">
-                                            <p:calendar  locale="#{localeManager.language}"  value="#{item.fecFin}" id="popupButtonCalFFin" showOn="button"  pattern="dd/MM/yyyy" navigator="true"/>  
-                                </h:panelGroup>
-                            </p:column>
-                    
-                            <p:column headerText="${msg['es.gossan.gosbilling.cc.vi.listado.ordenes.field.facturado']}"
-                                width="65">
-                                <center>
-                                         <p:selectBooleanCheckbox value="#{item.facturado}"  disabled="#{item.cerrado}"/>
-                                </center>
-                            </p:column>
-                     
-                            <p:column headerText="${msg['es.gossan.gosbilling.cc.vi.stock.field.eliminar']}" width="50">
-                                <center>
-                                    <p:commandLink
-                                                rendered="#{not item.cerrado}" 
-                                                actionListener="#{managerIVOrdenesCC.prepareDelRow}" onclick="PF('confirmation').show()">
-                                                <span class="ui-icon ui-icon-trash"></span>
-                                                <f:attribute name="itemEditOrdList" value="#{item}"/>
-                                    </p:commandLink>
-                                </center>
-                            </p:column>
-                            
-                            <f:facet name="footer">  
-                                <p:commandButton value="${msg['es.gossan.gosbilling.manager.command.anadir']}" icon="ui-icon-plus" 
-                                        update="@form" actionListener="#{managerIVOrdenesCC.addRow}" rendered="#{empty managerIVOrdenesCC.dto.fecFin}"/>
-                            </f:facet>
-                        </p:dataTable>
-                        
-                        <h:panelGroup layout="block" styleClass="botonera">
-                            <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}" actionListener="#{managerIVOrdenesCC.saveOrUpdate}" action="#{managerIVOrdenesCC.navigateTo}" styleClass="separartor-10"
-                                    icon="ui-icon-check" update=":growl, :formCU" type="submit" process="@form"  rendered="#{empty managerIVOrdenesCC.dto.fecFin}" />
-                            <p:commandButton value="#{msg['es.gossan.core.generic.button.back']}" action="#{managerIVOrdenesCC.volver}" icon="ui-icon-arrow-1-w" immediate="true" styleClass="separartor-10"/>
-                        </h:panelGroup>
-                    </div>
-            
-             </h:form>
-             
-             <h:panelGroup id="particulo">
-                    <gos:popuparticulos update=":formCU:ordenList, :patributos"/>
-             </h:panelGroup>
-              
-             <h:panelGroup id="patributos">
-                <p:dialog id="articulosAtributosPopup" 
-                               header="${msg['es.gossan.gosbilling.cc.vi.seleccion.atributos']}" widgetVar="wvarticulosAtributosPopup" 
-                               modal="true" height="420px" width="400px" draggable="false" resizable="false" 
-                               visible="#{controlStockAtributosBean.mostrar}" dynamic="true" closable="false">
-                
-                    <h:form id="flistaAtrbutos">
-                        <p:dataTable id="listaAtrbutos" var="item" 
-                                     value="#{controlStockAtributosBean.list}" 
-                                     rowKey="#{item.codSeq}"
-                                     selection="#{controlStockAtributosBean.selected}" 
-                                     paginator="true" rows="10" paginatorPosition="bottom" 
-                                     currentPageReportTemplate="{currentPage}/{totalPages}" 
-                                     paginatorTemplate="{PreviousPageLink} {PageLinks} {NextPageLink}"
-                                     styleClass="separartor-10" 
-                                     paginatorAlwaysVisible="false"
-                                     emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"
-                                     filteredValue="#{controlStockAtributosBean.filterValue}">
-                            
-                            <p:column selectionMode="multiple" width="18" />  
-                            
-                            <p:column headerText="${msg['es.gossan.gosbilling.cc.vi.stock.field.ref']}"
-                                        filterBy="#{item.txtAtributo}" filterMatchMode="contains">
-                                <h:outputText value="#{item.txtAtributo}"
-                                              rendered="#{not empty item.txtAtributo}" />
-                                <h:outputText value="${msg['es.gossan.gosbilling.cc.vi.stock.field.sin.ref']}" 
-                                              rendered="#{empty item.txtAtributo}"/>  
-                            </p:column>  
-                        </p:dataTable>
-                        
-                        <h:panelGroup layout="block" styleClass="separartor-10">
-                             <p:commandButton value="#{msg['es.gossan.core.generic.button.cerrar']}" actionListener="#{controlStockAtributosBean.cerrar}" 
-                                            icon="ui-icon-close" update=":growl,:formCU:ordenList" oncomplete="PF('wvarticulosAtributosPopup').hide()" />
-                             <p:commandButton value="${msg['es.gossan.gosbilling.manager.command.anadir']}" icon="ui-icon-check" 
-                                        update=":growl, :formCU:ordenList" 
-                                        actionListener="#{controlStockAtributosBean.guardarSeleccion}" 
-                                        oncomplete="PF('wvarticulosAtributosPopup').hide()" />
-                        </h:panelGroup>
-                    </h:form>  
-                </p:dialog>  
-            </h:panelGroup>
-        </div>
-        
-    </ui:define>
-
+						</f:facet>
+						<h:outputLabel for="ccOrdName"
+						               value="#{msg['es.gossan.gosbilling.cc.vi.ordenes.field.desc']}"
+						               styleClass="campo-obligatorio"/>
+						<p:inputText id="ccOrdName"
+						             value="#{managerIVOrdenesCC.dto.name}"
+						             label="#{msg['es.gossan.gosbilling.cc.vi.ordenes.field.desc']}"
+						             maxlength="200"
+						             rendered="#{empty managerIVOrdenesCC.dto.fecFin}"/>
+						<h:outputText id="ccOrdNameTxt"
+						              value="#{managerIVOrdenesCC.dto.name}"
+						              label="#{msg['es.gossan.gosbilling.cc.vi.ordenes.field.desc']}"
+						              rendered="#{not empty managerIVOrdenesCC.dto.fecFin}"/>
+						<h:outputLabel for="ccOrdProv"
+						               value="#{msg['es.gossan.gosbilling.cc.vi.ordenes.field.prov']}"
+						               rendered="#{managerIVOrdenesCC.tipoOrden == 1}"/>
+						<h:outputText id="ccOrdProv"
+						              value="#{managerIVOrdenesCC.dto.proveedorOrig.name}"
+						              rendered="#{managerIVOrdenesCC.tipoOrden == 1}"/>
+						<h:outputLabel for="ccOrdAlm"
+						               value="#{msg['es.gossan.gosbilling.cc.vi.ordenes.field.alm']}"
+						               rendered="#{managerIVOrdenesCC.tipoOrden == 3 or managerIVOrdenesCC.tipoOrden == 2}"/>
+						<h:outputText id="ccOrdAlm"
+						              value="#{managerIVOrdenesCC.dto.almacenOrig.name}"
+						              rendered="#{managerIVOrdenesCC.tipoOrden == 3 or managerIVOrdenesCC.tipoOrden == 2}"/>
+						<h:outputLabel for="ccOrdCliOrig"
+						               value="#{msg['es.gossan.gosbilling.cc.vi.ordenes.field.cl']}"
+						               rendered="#{managerIVOrdenesCC.tipoOrden == 5}"/>
+						<p:commandLink action="#{managerIVOrdenesCC.redireccionEditarCliente}"
+						               rendered="#{managerIVOrdenesCC.tipoOrden == 5}">
+							<h:outputText value="#{managerIVOrdenesCC.dto.clienteOrigen.id} - #{managerIVOrdenesCC.dto.clienteOrigen.txtNombre} #{managerIVOrdenesCC.dto.clienteOrigen.txtApellido} #{managerIVOrdenesCC.dto.clienteOrigen.txtLastApellido} "/>
+						</p:commandLink>
+						<h:outputLabel for="ccOrdDest"
+						               value="#{msg['es.gossan.gosbilling.cc.vi.ordenes.field.destino']}"
+						               rendered="#{managerIVOrdenesCC.tipoOrden != 2}"
+						               styleClass="campo-obligatorio"/>
+						<p:selectOneMenu id="ccOrdDest"
+						                 value="#{managerIVOrdenesCC.dto.codDestino}"
+						                 rendered="#{managerIVOrdenesCC.tipoOrden != 2}"
+						                 styleClass="width-combo-force"
+						                 disabled="#{not empty managerIVOrdenesCC.dto.fecFin}">
+							<f:selectItems value="#{managerIVOrdenesCC.ccIVAlmacen}"/>
+						</p:selectOneMenu>
+						<h:outputLabel for="ccOrdCliOrig"
+						               value="#{msg['es.gossan.gosbilling.cc.vi.ordenes.field.cl']}"
+						               rendered="#{managerIVOrdenesCC.tipoOrden == 2}"
+						               styleClass="campo-obligatorio"/>
+						<p:commandLink action="#{managerIVOrdenesCC.redireccionEditarCliente}"
+						               rendered="#{managerIVOrdenesCC.tipoOrden == 2}">
+							<h:outputText value="#{managerIVOrdenesCC.dto.clienteDestino.id} - #{managerIVOrdenesCC.dto.clienteDestino.txtNombre} #{managerIVOrdenesCC.dto.clienteDestino.txtApellido} #{managerIVOrdenesCC.dto.clienteDestino.txtLastApellido} "/>
+						</p:commandLink>
+						<h:outputLabel for="ccOrdEst"
+						               value="#{msg['es.gossan.gosbilling.cc.vi.ordenes.field.estado']}"
+						               styleClass="campo-obligatorio"/>
+						<p:selectOneMenu id="ccOrdEst"
+						                 value="#{managerIVOrdenesCC.dto.estado.id}"
+						                 styleClass="width-combo-force"
+						                 disabled="#{not empty managerIVOrdenesCC.dto.fecFin}">
+							<f:selectItems value="#{managerIVOrdenesCC.spEstados}"/>
+						</p:selectOneMenu>
+						<h:outputLabel for="ccOrdFecInicio"
+						               value="#{msg['es.gossan.gosbilling.cc.vi.ordenes.field.fini']}"/>
+						<h:outputLabel id="ccOrdFecInicio"
+						               value="#{managerIVOrdenesCC.dto.fecOrden}">
+							<f:convertDateTime pattern="dd/MM/yyyy"/>
+						</h:outputLabel>
+						<h:outputLabel for="ccOrdFecFin"
+						               value="#{msg['es.gossan.gosbilling.cc.vi.ordenes.field.ffin']}"/>
+						<h:outputLabel id="ccOrdFecFin"
+						               value="#{managerIVOrdenesCC.dto.fecFin}">
+							<f:convertDateTime pattern="dd/MM/yyyy"/>
+						</h:outputLabel>
+					</p:panelGrid>
+					<!--  /h:form -->
+				</div>
+				<div style="clear: both; width: 100%;">
+					<p:confirmDialog id="confirmDialog"
+					                 message="${msg['es.gossan.core.generic.panel.confirmation.delete']}"
+					                 header="${msg['es.gossan.core.generic.panel.confirmation.title']}"
+					                 severity="alert"
+					                 widgetVar="confirmation">
+						<p:commandButton id="confirm"
+						                 value="${msg['es.gossan.core.generic.si']}"
+						                 update="ordenList"
+						                 oncomplete="PF('confirmation').hide()"
+						                 actionListener="#{managerIVOrdenesCC.delRow}"
+						                 process="@form"/>
+						<p:commandButton id="decline"
+						                 value="${msg['es.gossan.core.generic.no']}"
+						                 onclick="PF('confirmation').hide()"
+						                 type="button"/>
+					</p:confirmDialog>
+					<p:dataTable var="item"
+					             value="#{managerIVOrdenesCC.dto.articulos}"
+					             id="ordenList"
+					             editable="true"
+					             rowKey="#{item.codSeq}"
+					             styleClass="separartor-20"
+					             emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}">
+						<p:column headerText=""
+						          width="30">
+							<h:panelGroup layout="block"
+							              rendered="#{item.cerrado}">
+								<p:commandButton icon="fa fa-search"
+								                 disabled="true"/>
+							</h:panelGroup>
+							<p:commandButton icon="fa fa-search"
+							                 rendered="#{not item.cerrado}"
+							                 actionListener="#{managerIVOrdenesCC.mostrar}"
+							                 update=":growl, :particulo"
+							                 ajax="true">
+								<f:attribute name="itemEditOrdList"
+								             value="#{item}"/>
+							</p:commandButton>
+						</p:column>
+						<p:column headerText="${msg['es.gossan.gosbilling.cc.vi.listado.ordenes.field.art']}">
+							<h:outputText value="#{item.articulo}"
+							              converter="es.gossan.gosbilling.converter.articulo.nombre"/>
+						</p:column>
+						<p:column headerText="${msg['es.gossan.gosbilling.cc.vi.listado.ordenes.field.numU']}"
+						          width="60">
+							<center>
+								<h:panelGroup layout="block"
+								              rendered="#{item.cerrado}">
+									<h:outputText value="#{item.numUnidades}"
+									              rendered="#{not empty item.numUnidades}"/>
+									<h:outputText value="${msg['es.gossan.core.generic.messages.noinfo']}"
+									              rendered="#{empty item.numUnidades}"/>
+								</h:panelGroup>
+								<h:panelGroup layout="block"
+								              rendered="#{not item.cerrado}">
+									<f:subview rendered="#{managerIVOrdenesCC.tipoOrden ne 3}">
+										<h:inputText value="#{item.numUnidades}"
+										             label="${msg['es.gossan.gosbilling.cc.vi.listado.ordenes.field.numU']}"
+										             maxlength="10"
+										             styleClass="ancho-50">
+											<f:validateLongRange minimum="1"/>
+										</h:inputText>
+									</f:subview>
+									<f:subview rendered="#{managerIVOrdenesCC.tipoOrden == 3}">
+										<h:inputText value="#{item.numUnidades}"
+										             disabled="#{not empty item.articulo and not empty item.articulo.numAtributos and item.articulo.numAtributos ge 1}"
+										             label="${msg['es.gossan.gosbilling.cc.vi.listado.ordenes.field.numU']}"
+										             maxlength="10"
+										             styleClass="ancho-50">
+											<f:validateLongRange minimum="1"/>
+										</h:inputText>
+										<p:commandButton icon="fa fa-plus"
+										                 style="margin-left: 10px;"
+										                 rendered="#{not empty item.articulo and not empty item.articulo.numAtributos and item.articulo.numAtributos ge 1}"
+										                 actionListener="#{managerIVOrdenesCC.mostrarSeleccion}"
+										                 update=":growl, :patributos"
+										                 ajax="true">
+											<f:attribute name="ele"
+											             value="#{item}"/>
+										</p:commandButton>
+									</f:subview>
+								</h:panelGroup>
+							</center>
+						</p:column>
+						<p:column headerText="${msg['es.gossan.gosbilling.cc.vi.listado.ordenes.field.importe']}"
+						          width="60">
+							<center>
+								<h:panelGroup layout="block"
+								              rendered="#{item.cerrado}">
+									<h:outputText value="#{item.impCoste}"
+									              rendered="#{not empty item.impCoste}">
+										<f:converter converterId="es.gossan.converter.dos.decimales"/>
+									</h:outputText>
+									<h:outputText value="${msg['es.gossan.core.generic.messages.noinfo']}"
+									              rendered="#{empty item.impCoste}"/>
+								</h:panelGroup>
+								<h:panelGroup layout="block"
+								              rendered="#{not item.cerrado}">
+									<h:inputText value="#{item.impCoste}"
+									             label="${msg['es.gossan.gosbilling.cc.vi.listado.ordenes.field.importe']}"
+									             maxlength="10"
+									             styleClass="ancho-50">
+										<f:converter converterId="es.gossan.converter.dos.decimales"/>
+									</h:inputText>
+								</h:panelGroup>
+							</center>
+						</p:column>
+						<p:column headerText="${msg['es.gossan.gosbilling.cc.vi.listado.ordenes.field.est']}"
+						          width="70">
+							<h:panelGroup layout="block"
+							              rendered="#{item.cerrado}">
+								<ui:repeat var="ele"
+								           value="#{managerIVOrdenesCC.spEstados}">
+									<h:outputText value="#{ele.label}"
+									              rendered="#{ele.value == item.estado.id}"/>
+								</ui:repeat>
+							</h:panelGroup>
+							<h:panelGroup layout="block"
+							              rendered="#{not item.cerrado}">
+								<h:selectOneMenu value="#{item.estado.id}"
+								                 rendered="#{not empty item.estado}"
+								                 label="${msg['es.gossan.gosbilling.cc.vi.listado.ordenes.field.est']}">
+									<f:selectItems value="#{managerIVOrdenesCC.spEstados}"/>
+								</h:selectOneMenu>
+							</h:panelGroup>
+						</p:column>
+						<p:column headerText="${msg['es.gossan.gosbilling.cc.vi.listado.ordenes.field.ffin']}"
+						          width="190">
+							<h:panelGroup layout="block"
+							              rendered="#{item.cerrado}">
+								<h:outputText value="#{item.fecFin}">
+									<f:convertDateTime pattern="dd/MM/yyyy"/>
+								</h:outputText>
+							</h:panelGroup>
+							<h:panelGroup layout="block"
+							              rendered="#{not item.cerrado}">
+								<p:calendar locale="#{localeManager.language}"
+								            value="#{item.fecFin}"
+								            id="popupButtonCalFFin"
+								            showOn="button"
+								            pattern="dd/MM/yyyy"
+								            navigator="true"/>
+							</h:panelGroup>
+						</p:column>
+						<p:column headerText="${msg['es.gossan.gosbilling.cc.vi.listado.ordenes.field.facturado']}"
+						          width="65">
+							<center>
+								<p:selectBooleanCheckbox value="#{item.facturado}"
+								                         disabled="#{item.cerrado}"/>
+							</center>
+						</p:column>
+						<p:column headerText="${msg['es.gossan.gosbilling.cc.vi.stock.field.eliminar']}"
+						          width="50">
+							<center>
+								<p:commandLink rendered="#{not item.cerrado}"
+								               actionListener="#{managerIVOrdenesCC.prepareDelRow}"
+								               onclick="PF('confirmation').show()">
+									<span class="fa fa-trash"/>
+									<f:attribute name="itemEditOrdList"
+									             value="#{item}"/>
+								</p:commandLink>
+							</center>
+						</p:column>
+						<f:facet name="footer">
+							<p:commandButton value="${msg['es.gossan.gosbilling.manager.command.anadir']}"
+							                 icon="fa fa-plus"
+							                 update="@form"
+							                 actionListener="#{managerIVOrdenesCC.addRow}"
+							                 rendered="#{empty managerIVOrdenesCC.dto.fecFin}"/>
+						</f:facet>
+					</p:dataTable>
+					<h:panelGroup layout="block"
+					              styleClass="botonera">
+						<p:commandButton value="#{msg['es.gossan.core.generic.button.save']}"
+						                 actionListener="#{managerIVOrdenesCC.saveOrUpdate}"
+						                 action="#{managerIVOrdenesCC.navigateTo}"
+						                 styleClass="separartor-10"
+						                 icon="fa fa-save"
+						                 update=":growl, :formCU"
+						                 type="submit"
+						                 process="@form"
+						                 rendered="#{empty managerIVOrdenesCC.dto.fecFin}"/>
+						<p:commandButton value="#{msg['es.gossan.core.generic.button.back']}"
+						                 action="#{managerIVOrdenesCC.volver}"
+						                 icon="fa fa-arrow-left"
+						                 immediate="true"
+						                 styleClass="separartor-10"/>
+					</h:panelGroup>
+				</div>
+			</h:form>
+			<h:panelGroup id="particulo">
+				<gos:popuparticulos update=":formCU:ordenList, :patributos"/>
+			</h:panelGroup>
+			<h:panelGroup id="patributos">
+				<p:dialog id="articulosAtributosPopup"
+				          header="${msg['es.gossan.gosbilling.cc.vi.seleccion.atributos']}"
+				          widgetVar="wvarticulosAtributosPopup"
+				          modal="true"
+				          height="420px"
+				          width="400px"
+				          draggable="false"
+				          resizable="false"
+				          visible="#{controlStockAtributosBean.mostrar}"
+				          dynamic="true"
+				          closable="false">
+					<h:form id="flistaAtrbutos">
+						<p:dataTable id="listaAtrbutos"
+						             var="item"
+						             value="#{controlStockAtributosBean.list}"
+						             rowKey="#{item.codSeq}"
+						             selection="#{controlStockAtributosBean.selected}"
+						             paginator="true"
+						             rows="10"
+						             paginatorPosition="bottom"
+						             currentPageReportTemplate="{currentPage}/{totalPages}"
+						             paginatorTemplate="{PreviousPageLink} {PageLinks} {NextPageLink}"
+						             styleClass="separartor-10"
+						             paginatorAlwaysVisible="false"
+						             emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"
+						             filteredValue="#{controlStockAtributosBean.filterValue}">
+							<p:column selectionMode="multiple"
+							          width="18"/>
+							<p:column headerText="${msg['es.gossan.gosbilling.cc.vi.stock.field.ref']}"
+							          filterBy="#{item.txtAtributo}"
+							          filterMatchMode="contains">
+								<h:outputText value="#{item.txtAtributo}"
+								              rendered="#{not empty item.txtAtributo}"/>
+								<h:outputText value="${msg['es.gossan.gosbilling.cc.vi.stock.field.sin.ref']}"
+								              rendered="#{empty item.txtAtributo}"/>
+							</p:column>
+						</p:dataTable>
+						<h:panelGroup layout="block"
+						              styleClass="separartor-10">
+							<p:commandButton value="#{msg['es.gossan.core.generic.button.cerrar']}"
+							                 actionListener="#{controlStockAtributosBean.cerrar}"
+							                 icon="fa fa-close"
+							                 update=":growl,:formCU:ordenList"
+							                 oncomplete="PF('wvarticulosAtributosPopup').hide()"/>
+							<p:commandButton value="${msg['es.gossan.gosbilling.manager.command.anadir']}"
+							                 icon="fa fa-check"
+							                 update=":growl, :formCU:ordenList"
+							                 actionListener="#{controlStockAtributosBean.guardarSeleccion}"
+							                 oncomplete="PF('wvarticulosAtributosPopup').hide()"/>
+						</h:panelGroup>
+					</h:form>
+				</p:dialog>
+			</h:panelGroup>
+		</div>
+	</ui:define>
 </ui:composition>

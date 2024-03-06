@@ -47,13 +47,13 @@
 							               value="#{managerCATArticuloBean.dto.id}"/>
 							<p:commandButton value="#{msg['es.gossan.core.generic.search.clean']}"
 							                 actionListener="#{managerCATArticuloBean.clean}"
-							                 icon="ui-icon-check"
+							                 icon="fa fa-eraser"
 							                 process="@this"
 							                 update="formCUCatArticulo"
 							                 immediate="true"/>
 							<p:commandButton value="#{msg['es.gossan.core.generic.button.save']}"
 							                 actionListener="#{managerCATArticuloBean.saveOrUpdate}"
-							                 icon="ui-icon-check"
+							                 icon="fa fa-save"
 							                 update=":growl, :formList:dataTable, :formCU"
 							                 type="submit"
 							                 oncomplete="PF('listItem').filter();"/>
@@ -93,7 +93,9 @@
 					             selectionMode="single"
 					             rowKey="#{item.id}"
 					             filteredValue="#{managerCATArticuloBean.filteredValue}">
-						<p:ajax event="filter" ignoreAutoUpdate="true" /> <!-- Evita que se oculte el growl al aplicar el filtro a la tabla -->
+						<p:ajax event="filter"
+						        ignoreAutoUpdate="true"/>
+						<!-- Evita que se oculte el growl al aplicar el filtro a la tabla -->
 						<p:column id="nameItem"
 						          filterBy="#{item.name}"
 						          headerText="#{msg['es.gossan.gosbilling.cat.articulo.field.name']}"
@@ -108,11 +110,11 @@
 					</p:dataTable>
 					<p:contextMenu for="dataTable">
 						<p:menuitem value="${msg['es.gossan.gosbilling.manager.command.modify']}"
-						            icon="ui-icon-pencil"
+						            icon="fa fa-pencil"
 						            actionListener="#{managerCATArticuloBean.prepareModify}"
 						            update=":formCU:formCUCatArticulo"/>
 						<p:menuitem value="${msg['es.gossan.gosbilling.manager.command.delete']}"
-						            icon="ui-icon-trash"
+						            icon="fa fa-trash"
 						            onclick="PF('confirmation').show()"/>
 					</p:contextMenu>
 				</h:form>
