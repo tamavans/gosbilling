@@ -2837,6 +2837,7 @@ public class ServiciosClientesBean extends BasicBean {
         try {
             MotivosOperGEDTO motivoOperFiltro = new MotivosOperGEDTO();
             motivoOperFiltro.setCodOperacion(MotivosOperEnum.BAJA_ABONADO.getValue());
+            motivoOperFiltro.setVisible(true);
             motivos = UtilsEnum.instance.parser2SelectItem(motivosOperGEBusiness.find(motivoOperFiltro));
             observaciones = null;
             this.abonado = abonado;
