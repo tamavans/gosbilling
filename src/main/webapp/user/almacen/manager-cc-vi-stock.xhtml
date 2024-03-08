@@ -24,7 +24,9 @@
 						             columnClasses="ancho-100, ancho-250, ancho-100, ">
 							<h:outputLabel value="#{msg['es.gossan.gosbilling.cc.vi.stock.field.search.almacen']}"/>
 							<p:selectOneMenu value="#{managerIVStocksCC.criteria.almacen.id}"
-							                 styleClass="width-combo-force">
+							                 styleClass="width-combo-force"
+											 filter="true" 
+											 filterMatchMode="contains">
 								<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"
 								              itemValue=""/>
 								<f:selectItems value="#{managerIVStocksCC.almacenes}"
@@ -34,7 +36,9 @@
 							</p:selectOneMenu>
 							<h:outputLabel value="#{msg['es.gossan.gosbilling.cc.vi.stock.field.search.art']}"/>
 							<p:selectOneMenu value="#{managerIVStocksCC.criteria.articulo.id}"
-							                 styleClass="width-combo-force">
+							                 styleClass="width-combo-force"
+											 filter="true" 
+											 filterMatchMode="contains">
 								<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"
 								              itemValue=""/>
 								<f:selectItems value="#{managerIVStocksCC.articulos}"
@@ -141,5 +145,10 @@
 				</h:form>
 			</div>
 		</div>
+		<style>
+			.ui-selectonemenu-panel .ui-selectonemenu-filter-container {
+				position: initial !important;
+			}
+		</style>
 	</ui:define>
 </ui:composition>
