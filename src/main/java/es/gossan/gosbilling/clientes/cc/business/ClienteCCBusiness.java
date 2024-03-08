@@ -16,6 +16,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import es.gossan.core.business.AdapterBasicBusiness;
 import es.gossan.core.business.error.BusinessErrorCode;
+import es.gossan.core.business.error.ClassIdEnum;
+import es.gossan.core.business.error.GenericErrorEnum;
+import es.gossan.core.business.error.IClassErrorEnum;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.BusinessInternalException;
 import es.gossan.core.business.exception.RuleException;
@@ -85,6 +88,41 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
 
     private static final long serialVersionUID = 7362407214554325098L;
     private static final Logger logger = Logger.getLogger(ClienteCCBusiness.class);
+
+    private enum ClassErrorEnum implements IClassErrorEnum {
+
+        /**
+         * Description: El cliente no está en baja
+         */
+        ERROR_1001("1001", "El cliente no está en baja"), //
+
+        ;
+
+        private final String code;
+        private final String description;
+
+        private ClassErrorEnum(String code, String description) {
+            this.code = code;
+            this.description = description;
+        }
+
+        @Override
+        public String getDescription() {
+            return description;
+        }
+
+        @Override
+        public String getCode() {
+            return code;
+        }
+
+        @Override
+        public String toString() {
+            return code + ": " + description;
+        }
+    }
+
+    private static final String ID = "id";
 
     private IDireccionClienteCCBusiness direccionClienteCCBusiness;
     private IClienteAtributoCCBusiness clienteAtributoCCBusiness;
@@ -974,9 +1012,20 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
             throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.FALTAN_PERMISOS));
         }
 
-        if (dto == null || dto.getCodCliente() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parametros");
-        }
+        if (dto == null)
+            throw new BusinessException(ClassIdEnum.CLASS_0005, GenericErrorEnum.ERROR_0001);
+
+        if (dto.getId() == null)
+            throw new BusinessException(ClassIdEnum.CLASS_0005, GenericErrorEnum.ERROR_0002, ID);
+
+        // En gosbilling no sobrescribimos el parámetro para mantener el funcionamiento de la pantalla
+        ClienteCCDTO dtoBD = findById(new ClienteCCDTO(dto.getId()));
+
+        if (dtoBD == null)
+            throw new BusinessException(ClassIdEnum.CLASS_0005, GenericErrorEnum.ERROR_0004, ID);
+
+        if (dtoBD.getFecBaja() == null)
+            throw new BusinessException(ClassIdEnum.CLASS_0005, ClassErrorEnum.ERROR_1001);
 
         try {
             if (dto.getCodClienteP() != null) {
