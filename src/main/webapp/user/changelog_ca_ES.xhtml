@@ -17,6 +17,16 @@
 			<li>Es crea una nova secció per veure, crear i editar els tipus de carrer i s'incorpora dins del menú a Parametrització - Adreces</li>
 			<li>En crear o editar client es comprovi que el número de telèfon és únic tant a telèfon 1 com a telèfon 2</li>
 			<li>Es corregeix error que permetia rehabilitar més d'una vegada els clients.</li>
+			<li>S'incorpora una nova característica a l'alta, l'edició, i la gestió d'usuaris, que identifica un usuari com a usuari de sistemes.<br/>
+				Aquesta modificació determinarà les capacitats d'un usuari de cara a la creació de nous usuaris i la seva assignació com a usuaris de sistema, l'edició d'usuaris, i l'assignació de permisos i rols a aquests usuaris, així com la seva activació i desactivació, o eliminar-los .<br/>
+				La lògica de permisos és la següent:<br/>
+				<ul>
+					<li>Només l'usuari gossan pot editar usuaris d'altres perfils</li>
+					<li>Només l'usuari gossan es pot editar a si mateix</li>
+					<li>Només l'usuari gossan pot crear i editar usuaris del sistema</li>
+					<li>Només els usuaris que no siguin de sistemes es poden editar a si mateixos excepte Gossan</li>
+				</ul>
+			</li>
 		</ul>
 	
 		<h3>Versión 2.1</h3>

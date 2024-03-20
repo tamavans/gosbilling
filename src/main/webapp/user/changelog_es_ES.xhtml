@@ -12,6 +12,16 @@
 		<h3>Versión 2.2</h3>
 		<ul>
 			<li>Corrección de errores menores.</li>
+			<li>Se incorpora una nueva característica en el alta, la edición, y la gestión de usuarios, que identifica un usuario como usuario de sistemas.<br/>
+				Esta modificación determinará las capacidades de un usuario de cara a la creación de nuevos usuarios y su asignación como usuarios de sistema, la edición de usuarios, y la asignación de permisos y roles a estos usuarios, así como su activación y desactivación, o su eliminación.<br/>
+				La lógica de permisos es la siguiente:<br/>
+				<ul>
+					<li>Solo el usuario gossan puede editar usuarios de otros perfiles</li>
+					<li>Solo el usuario gossan puede editarse a sí mismo</li>
+					<li>Solo el usuario gossan puede crear y editar usuarios de sistema</li>
+					<li>Solo los usuarios que no sean de sistemas pueden editarse a sí mismos excepto Gossan</li>
+				</ul>
+			</li>
 			<li>Se mejora la experiencia de usuario incorporando un filtro en los desplegables para la selección de Almacén y Artículo del buscador de la sección Gestión de Stock, incluida  en Parametrización - Gestión de Almacén.</li>
 			<li>Se unifican los buscadores de las pantallas correspondientes a Parametrización - Gestión de Almacén para mejorar la experiencia de usuario</li>
 			<li>Se crea una nueva sección para ver, crear y editar los tipos de calle y se incorpora dentro del menú en Parametrización - Direcciones</li>

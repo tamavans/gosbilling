@@ -12,6 +12,16 @@
 		<h3>Versión 2.2</h3>
 		<ul>
 			<li>Minor bug fixes.</li>
+			<li>A new feature is incorporated into user registration, editing, and management, which identifies a user as a systems user.<br/>
+				This modification will determine the capabilities of a user in terms of creating new users and assigning them as system users, editing users, and assigning permissions and roles to these users, as well as activating and deactivating them, or deleting them. .<br/>
+				The permissions logic is as follows:<br/>
+				<ul>
+					<li>Only the gossan user can edit users from other profiles</li>
+					<li>Only the user gossan can edit himself</li>
+					<li>Only the gossan user can create and edit system users</li>
+					<li>Only non-system users can edit themselves except Gossan</li>
+				</ul>
+			</li>
 			<li>The user experience is improved by incorporating a filter in the drop-down menus for selecting Warehouse and Item in the search engine of the Stock Management section, included in Parameterization - Warehouse Management.</li>
 			<li>The search engines of the screens corresponding to Parameterization - Warehouse Management have been unified to improve the user experience</li>
 			<li>A new section is created to view, create and edit street types and is incorporated into the menu in Parameterization - Addresses</li>
