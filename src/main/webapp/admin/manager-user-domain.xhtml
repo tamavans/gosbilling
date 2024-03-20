@@ -1,60 +1,95 @@
-<ui:composition template="../layout/template-view.xhtml" xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets"
-    xmlns:f="http://java.sun.com/jsf/core" xmlns:h="http://java.sun.com/jsf/html" xmlns:p="http://primefaces.org/ui">
-
-    <!-- Contenido principal -->
-    <ui:define name="centro">
-        <div class="contenido_principal">
-            <h2>${msg['es.gossan.gosbilling.domain.user.title']}</h2>
-            <p:growl id="growl" showDetail="true" life="9000" showSummary="false" />
-
-            <h:form>
-            
-            
-                <p:panelGrid columns="2" style="width: 100%">
-                    <h:outputText value="${msg['es.gossan.gosbilling.domain.user.field.default']}" />
-                    <p:selectOneMenu value="#{managerUserDomainBean.def}" style="width: 300px;">
-                            <f:selectItems value="#{managerUserDomainBean.list}" var="item" itemLabel="#{item.name}" itemValue="#{item.id}"/>
-                    </p:selectOneMenu>
-                </p:panelGrid>
-                
-                <h:panelGrid columns="3" style="margin-left:10px; margin-top: 15px;">
-                    <h:panelGrid columns="1">
-                        <h:outputText value="${msg['es.gossan.gosbilling.domain.user.field.userdomain']}" styleClass="campo-obligatorio"/>
-                        <p:selectManyMenu  value="#{managerUserDomainBean.selectedDomain}" style="width: 400px;" scrollHeight="125">
-                            <f:selectItems value="#{managerUserDomainBean.list}" var="item" itemLabel="#{item.name}" itemValue="#{item.id}"/>
-                        </p:selectManyMenu>
-                    </h:panelGrid>
-                    
-                    <h:panelGrid columns="1">
-                        <p:commandButton actionListener="#{managerUserDomainBean.anadirAlUsuario}" 
-                                         icon="ui-icon-carat-1-w"
-                                         update="@form"
-                                         value="${msg['es.gossan.gosbilling.domain.user.btn.anadir']}"/>
-                                         
-                        <p:commandButton actionListener="#{managerUserDomainBean.quitarAlUsuario}"
-                                         icon="ui-icon-carat-1-e"
-                                         update="@form" 
-                                         value="${msg['es.gossan.gosbilling.domain.user.btn.quitar']}"/>
-                    </h:panelGrid>
-                    
-                    <h:panelGrid columns="1">
-                        <h:outputText value="${msg['es.gossan.gosbilling.domain.user.field.otherdomain']}" styleClass="campo-obligatorio"/>
-                        <p:selectManyMenu  value="#{managerUserDomainBean.selectedOther}" style="width: 400px;" scrollHeight="125">
-                            <f:selectItems value="#{managerUserDomainBean.other}" var="item" itemLabel="#{item.name}" itemValue="#{item.id}"/>
-                        </p:selectManyMenu>
-                    </h:panelGrid>
-                </h:panelGrid>
-                
-                
-                <h:panelGroup layout="block"  styleClass="botonera">
-                    <p:commandButton action="#{managerUserDomainBean.saveDomains}" 
-                                             value="${msg['es.gossan.core.generic.button.save']}"/>
-                </h:panelGroup>
-            </h:form>
-            
-        </div>
-    </ui:define>
-
+<ui:composition template="../user/home.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui">
+	<!-- Contenido principal -->
+	<ui:define name="contenido_principal">
+		<f:subview rendered="#{managerUserDomainBean.canEditUser eq true and not empty managerUserDomainBean.gosUser}">
+			<h2>${msg['es.gossan.gosbilling.domain.user.title']}</h2>
+		</f:subview>
+		<f:metadata>
+			<f:viewAction action="#{managerUserDomainBean.showInitFacesMessages()}"/>
+		</f:metadata>
+		<p:growl id="growl"
+		         showDetail="true"
+		         life="20000"
+		         showSummary="false"/>
+		<h:form>
+			<h:panelGroup layout="block"
+			              styleClass="separartor-10"
+			              rendered="#{managerUserDomainBean.canEditUser eq true and not empty managerUserDomainBean.gosUser}">
+				<p:panelGrid columns="2"
+				             style="width: 100%"
+				             columnClasses="ui-grid-col-2, ui-grid-col-10"
+				             layout="grid">
+					<h:outputText value="${msg['es.gossan.gosbilling.domain.user.field.default']}"
+					              style="display:block; padding:5px"/>
+					<p:selectOneMenu value="#{managerUserDomainBean.def}"
+					                 style="width:calc(100% - 20px)">
+						<f:selectItems value="#{managerUserDomainBean.list}"
+						               var="item"
+						               itemLabel="#{item.name}"
+						               itemValue="#{item.id}"/>
+					</p:selectOneMenu>
+				</p:panelGrid>
+				<h:panelGrid columns="3"
+				             style="margin-top: 15px; width:100%"
+				             columnClasses="ui-grid-col-5, ui-grid-col-2, ui-grid-col-5"
+				             layout="grid">
+					<h:panelGrid columns="1"
+					             style="width:100%">
+						<h:outputText value="${msg['es.gossan.gosbilling.domain.user.field.userdomain']}"
+						              styleClass="campo-obligatorio"/>
+						<p:selectManyMenu value="#{managerUserDomainBean.selectedDomain}"
+						                  style="width:100%"
+						                  scrollHeight="125">
+							<f:selectItems value="#{managerUserDomainBean.list}"
+							               var="item"
+							               itemLabel="#{item.name}"
+							               itemValue="#{item.id}"/>
+						</p:selectManyMenu>
+					</h:panelGrid>
+					<h:panelGrid columns="1"
+					             style="width:100%; margin-top:20%; text-align:center">
+						<p:commandButton actionListener="#{managerUserDomainBean.anadirAlUsuario}"
+						                 icon="ui-icon-carat-1-w"
+						                 update="@form"
+						                 value="${msg['es.gossan.gosbilling.domain.user.btn.anadir']}"/>
+						<p:commandButton actionListener="#{managerUserDomainBean.quitarAlUsuario}"
+						                 icon="ui-icon-carat-1-e"
+						                 update="@form"
+						                 value="${msg['es.gossan.gosbilling.domain.user.btn.quitar']}"/>
+					</h:panelGrid>
+					<h:panelGrid columns="1"
+					             style="width:100%">
+						<h:outputText value="${msg['es.gossan.gosbilling.domain.user.field.otherdomain']}"
+						              styleClass="campo-obligatorio"/>
+						<p:selectManyMenu value="#{managerUserDomainBean.selectedOther}"
+						                  style="width:100%"
+						                  scrollHeight="125">
+							<f:selectItems value="#{managerUserDomainBean.other}"
+							               var="item"
+							               itemLabel="#{item.name}"
+							               itemValue="#{item.id}"/>
+						</p:selectManyMenu>
+					</h:panelGrid>
+				</h:panelGrid>
+			</h:panelGroup>
+			<h:panelGroup id="botonera"
+			              styleClass="separartor-10"
+			              layout="block">
+				<div style="float:left;">
+					<p:commandButton value="#{msg['es.gossan.core.generic.button.back']}"
+					                 action="#{managerUserDomainBean.back}"
+					                 icon="ui-icon-arrow-1-w"/>
+					<f:subview rendered="#{managerUserDomainBean.canEditUser eq true and not empty managerUserDomainBean.gosUser}">
+						<p:commandButton action="#{managerUserDomainBean.saveDomains}"
+						                 value="${msg['es.gossan.core.generic.button.save']}"/>
+					</f:subview>
+				</div>
+			</h:panelGroup>
+		</h:form>
+	</ui:define>
 </ui:composition>
-
-

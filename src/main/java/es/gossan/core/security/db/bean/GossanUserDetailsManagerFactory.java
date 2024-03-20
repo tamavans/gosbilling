@@ -9,7 +9,7 @@ public class GossanUserDetailsManagerFactory {
     private static final String GROUP_AUTHORITIES_BY_USERNAME_QUERY = "SELECT g.id, g.group_name, ga.authority FROM groups g, group_members gm, group_authorities ga WHERE gm.username = ? AND g.id = ga.group_id AND g.id = gm.group_id ";
     private static final String AUTHORITIES_BY_USERNAME_QUERY = "SELECT ua.USERNAME, ua.AUTHORITY  FROM AUTHORITIES ua WHERE ua.username = ? ";
     private static final String USERS_BY_USERNAME_QUERY = "SELECT username, password, enabled, datasource, personalname, AUTH_AZURE_ACTIVE_DIRECTORY FROM users WHERE username = ? ";
-    private static final String ORA_USERS_BY_USERNAME_QUERY = "SELECT username, password, enabled, datasource, personalname, AUTH_AZURE_ACTIVE_DIRECTORY FROM users WHERE UPPER(username) = ? ";
+    private static final String ORA_USERS_BY_USERNAME_QUERY = "SELECT username, password, enabled, datasource, personalname, AUTH_AZURE_ACTIVE_DIRECTORY, SYSTEM FROM users WHERE UPPER(username) = ? ";
 
     private DataSource dataSource;
 

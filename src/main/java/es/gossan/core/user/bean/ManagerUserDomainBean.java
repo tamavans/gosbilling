@@ -7,21 +7,25 @@ import java.util.Map;
 
 import javax.faces.event.ActionEvent;
 
+import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.springframework.security.core.authority.AuthorityUtils;
 
 import es.gossan.core.bean.BasicBean;
+import es.gossan.core.business.error.BusinessErrorCode;
+import es.gossan.core.business.exception.BusinessException;
+import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.dto.GosUser;
 import es.gossan.core.jsf.utils.AttributeEnum;
+import es.gossan.core.jsf.utils.JSFOutCome;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.jsf.utils.StaticRed;
 import es.gossan.core.security.db.bean.GossanUserDetailsManager;
+import es.gossan.core.utils.FinalKeyPropertiesEnum;
+import es.gossan.core.utils.UtilsMessagesEnum;
 
 public class ManagerUserDomainBean extends BasicBean {
 
-    /**
-     * serial uid
-     */
     private static final long serialVersionUID = -5328874053740045450L;
     private static final Logger logger = Logger.getLogger(ManagerUserDomainBean.class);
 
@@ -35,12 +39,71 @@ public class ManagerUserDomainBean extends BasicBean {
     private Long[] selectedDomain;
     private Long[] selectedOther;
 
+    private static final String GOSSAN_USERNAME = "GOSSAN";
+    GosUser userlogin = null;
+    private GosUser gosUser = null; // Usuario a modificar
+    private boolean userLoggedIsSystemUser;
+    private boolean userLoggedIsGossanUser;
+    private boolean canEditUser = true;
+
     @Override
     public void init() {
-        list = null;
-        other = null;
-        username = JSFUtils.instance.getParameter(AttributeEnum.ELEMENT.name().toLowerCase());
+        try {
+            userlogin = JSFUtils.instance.getUser();
 
+            if (userlogin == null) {
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "No existe usuario identificado");
+            }
+
+            userLoggedIsSystemUser = userlogin.getSystemUser();
+            userLoggedIsGossanUser = StringUtils.equalsIgnoreCase(userlogin.getUsername(), GOSSAN_USERNAME);
+
+            list = null;
+            other = null;
+            username = JSFUtils.instance.getParameter(AttributeEnum.ELEMENT.name().toLowerCase());
+
+            gosUser = this.dao.findUserByUserName(username);
+
+            if (checkIfUserCanBeEdited()) {
+                setUserDomains();
+            } else {
+                canEditUser = false;
+                logger.debug(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.UPDATE_USER_PERMISSION_DENIED));
+                throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.UPDATE_USER_PERMISSION_DENIED));
+            }
+        } catch (Exception e) {
+            gosUser = null;
+            setInitFacesMessageManagerException(e, logger);
+        }
+    }
+
+    private boolean checkIfUserCanBeEdited() {
+        boolean userEditedIsSystemUser = gosUser.getSystemUser();
+        boolean userEditedIsGossanUser = StringUtils.equalsIgnoreCase(gosUser.getUsername(), GOSSAN_USERNAME);
+        boolean userEditedIsSameAsSessionUser = StringUtils.equalsIgnoreCase(gosUser.getUsername(), userlogin.getUsername());
+        boolean userEditedProfileIsSameAsSessionUserProfile = StringUtils.equalsIgnoreCase(gosUser.getSessionProfile().name(),
+                userlogin.getSessionProfile().name());
+
+        // Solo el usuario gossan puede editar usuarios de otros perfiles
+        if (!userLoggedIsGossanUser && !userEditedProfileIsSameAsSessionUserProfile) {
+            return false;
+        }
+        // Solo el usuario gossan puede editarse a sí mismo
+        if (!userLoggedIsGossanUser && userEditedIsGossanUser) {
+            return false;
+        }
+        // Solo el usuario gossan puede editar usuarios de sistema
+        if (!userLoggedIsGossanUser && userEditedIsSystemUser) {
+            return false;
+        }
+        // Solo los usuarios que no sean de sistemas pueden editarse a sí mismos excepto Gossan
+        if (!userLoggedIsGossanUser && userLoggedIsSystemUser && userEditedIsSameAsSessionUser) {
+            return false;
+        }
+        return true;
+    }
+
+    private void setUserDomains() {
         map = new HashMap<Long, DomainDTO>();
         list = dao.dominiosDeUsuario(new GosUser(username, "", AuthorityUtils.NO_AUTHORITIES));
         if (list != null && !list.isEmpty()) {
@@ -152,94 +215,63 @@ public class ManagerUserDomainBean extends BasicBean {
         return outcome;
     }
 
-    /**
-     * @return the dao
-     */
+    public String back() {
+        return JSFOutCome.MANAGER.name();
+    }
+
     public final GossanUserDetailsManager getDao() {
         return dao;
     }
 
-    /**
-     * @param dao
-     *            the dao to set
-     */
     public final void setDao(GossanUserDetailsManager dao) {
         this.dao = dao;
     }
 
-    /**
-     * @return the list
-     */
     public final List<DomainDTO> getList() {
         return list;
     }
 
-    /**
-     * @param list
-     *            the list to set
-     */
     public final void setList(List<DomainDTO> list) {
         this.list = list;
     }
 
-    /**
-     * @return the other
-     */
     public final List<DomainDTO> getOther() {
         return other;
     }
 
-    /**
-     * @param other
-     *            the other to set
-     */
     public final void setOther(List<DomainDTO> other) {
         this.other = other;
     }
 
-    /**
-     * @return the def
-     */
     public final Long getDef() {
         return def;
     }
 
-    /**
-     * @param def
-     *            the def to set
-     */
     public final void setDef(Long def) {
         this.def = def;
     }
 
-    /**
-     * @return the selectedDomain
-     */
     public final Long[] getSelectedDomain() {
         return selectedDomain;
     }
 
-    /**
-     * @param selectedDomain
-     *            the selectedDomain to set
-     */
     public final void setSelectedDomain(Long[] selectedDomain) {
         this.selectedDomain = selectedDomain;
     }
 
-    /**
-     * @return the selectedOther
-     */
     public final Long[] getSelectedOther() {
         return selectedOther;
     }
 
-    /**
-     * @param selectedOther
-     *            the selectedOther to set
-     */
     public final void setSelectedOther(Long[] selectedOther) {
         this.selectedOther = selectedOther;
     }
 
+    public final boolean getCanEditUser() {
+        return canEditUser;
+    }
+
+    public GosUser getGosUser() {
+        return gosUser;
+    }
 }

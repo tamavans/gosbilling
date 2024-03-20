@@ -14,10 +14,15 @@ import javax.faces.context.FacesContext;
 import javax.faces.model.SelectItem;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.log4j.Logger;
 import org.primefaces.model.DefaultTreeNode;
 import org.primefaces.model.TreeNode;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
 import es.gossan.core.bean.BasicBean;
+import es.gossan.core.business.error.BusinessErrorCode;
+import es.gossan.core.business.exception.BusinessException;
+import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.dto.GosUser;
 import es.gossan.core.jsf.utils.AttributeEnum;
 import es.gossan.core.jsf.utils.JSFOutCome;
@@ -27,83 +32,99 @@ import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.permisos.GosPermisosEnum;
 
-/**
- * 
- * Gestiona la asignación de permisos al usuario seleccioando.
- * 
- * @author jmsanchezmartagon
- * 
- */
 public class AuthorityUserBean extends BasicBean {
+
+    private static final long serialVersionUID = -4699949826800435440L;
+    private static final Logger logger = Logger.getLogger(AuthorityUserBean.class);
 
     private static final String TYPE_PERM = "perm";
     private static final String TYPE_GROUP = "group";
-
-    /**
-     * serial uid
-     */
-    private static final long serialVersionUID = -4699949826800435440L;
-    /**
-     * Arbol de permisos
-     */
+    private static final String GOSSAN_USERNAME = "GOSSAN";
     private TreeNode root;
-
-    /**
-     * Elemento seleccionado
-     */
     private TreeNode element;
-
-    /**
-     * dao gossanUserDetailsManager
-     */
     private GossanUserDetailsManager gossanUserDetailsManager;
 
-    /**
-     * usuario logado
-     */
-    private GosUser gosUser = null;
-
-    /**
-     * Listado de grupos disponibles.
-     */
-    private List<String> groups;
-
-    /**
-     * Listado de autorizaciones
-     */
-    private List<String> authorization;
-
-    /**
-     * Listado de grupos disponibles no asignados al usuario
-     */
-    private List<SelectItem> groupsUser;
-
-    /**
-     * Listado de autorizaciones no asignados al usuario
-     */
+    private GosUser gosUser = null; // Usuario a modificar
+    GosUser userlogin = null;
+    private List<String> groups; // Listado de grupos disponibles.
+    private List<String> authorization; // Listado de autorizaciones
+    private List<SelectItem> groupsUser; // Listado de grupos disponibles no asignados al usuario
     private List<SelectItem> authorizationUser;
-
-    /**
-     * Grupo seleccionado.
-     */
     private String groupSelected;
-
-    /**
-     * Autorización seleccionado.
-     */
     private String authoSelected;
 
     private String descripcion;
 
+    private boolean userLoggedIsSystemUser;
+    private boolean userLoggedIsGossanUser;
+    private boolean canEditUser = true;
+
     @Override
     public void init() {
-        String name = JSFUtils.instance.getParameter(AttributeEnum.NAME.name().toLowerCase());
+        try {
+            userlogin = JSFUtils.instance.getUser();
 
-        if (!StringUtils.isBlank(name)) {
-            gosUser = (GosUser) this.gossanUserDetailsManager.findUserByUserName(name);
-            refresh(this.gossanUserDetailsManager.findUser(new UserNodeData(gosUser.getUsername(), gosUser.isEnabled(), null)));
-            initCombos();
+            if (userlogin == null) {
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "No existe usuario identificado");
+            }
+
+            userLoggedIsSystemUser = userlogin.getSystemUser();
+            userLoggedIsGossanUser = StringUtils.equalsIgnoreCase(userlogin.getUsername(), GOSSAN_USERNAME);
+
+            String name = JSFUtils.instance.getParameter(AttributeEnum.NAME.name().toLowerCase());
+
+            findUserforEdition(name);
+
+            userLoggedIsSystemUser = gosUser.getSystemUser();
+            userLoggedIsGossanUser = StringUtils.equalsIgnoreCase(gosUser.getUsername(), GOSSAN_USERNAME);
+        } catch (Exception e) {
+            setInitFacesMessageManagerException(e, logger);
         }
+    }
+
+    private void findUserforEdition(String name) throws RuleException {
+        try {
+            gosUser = this.gossanUserDetailsManager.findUserByUserName(name);
+
+            if (checkIfUserCanBeEdited()) {
+                refresh(this.gossanUserDetailsManager.findUser(new UserNodeData(gosUser.getUsername(), gosUser.isEnabled(), null)));
+                initCombos();
+            } else {
+                canEditUser = false;
+                logger.debug(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.UPDATE_USER_PERMISSION_DENIED));
+                throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.UPDATE_USER_PERMISSION_DENIED));
+            }
+        } catch (UsernameNotFoundException e) {
+            gosUser = null;
+            logger.debug(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_RECURSO_NO_ENCONTRADO));
+            throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_RECURSO_NO_ENCONTRADO));
+        }
+    }
+
+    private boolean checkIfUserCanBeEdited() {
+        boolean userEditedIsSystemUser = gosUser.getSystemUser();
+        boolean userEditedIsGossanUser = StringUtils.equalsIgnoreCase(gosUser.getUsername(), GOSSAN_USERNAME);
+        boolean userEditedIsSameAsSessionUser = StringUtils.equalsIgnoreCase(gosUser.getUsername(), userlogin.getUsername());
+        boolean userEditedProfileIsSameAsSessionUserProfile = StringUtils.equalsIgnoreCase(gosUser.getSessionProfile().name(),
+                userlogin.getSessionProfile().name());
+
+        // Solo el usuario gossan puede editar usuarios de otros perfiles
+        if (!userLoggedIsGossanUser && !userEditedProfileIsSameAsSessionUserProfile) {
+            return false;
+        }
+        // Solo el usuario gossan puede editarse a sí mismo
+        if (!userLoggedIsGossanUser && userEditedIsGossanUser) {
+            return false;
+        }
+        // Solo el usuario gossan puede editar usuarios de sistema
+        if (!userLoggedIsGossanUser && userEditedIsSystemUser) {
+            return false;
+        }
+        // Solo los usuarios que no sean de sistemas pueden editarse a sí mismos excepto Gossan
+        if (!userLoggedIsGossanUser && userLoggedIsSystemUser && userEditedIsSameAsSessionUser) {
+            return false;
+        }
+        return true;
     }
 
     /**
@@ -185,7 +206,7 @@ public class AuthorityUserBean extends BasicBean {
         TreeNode group = null;
         TreeNode aux = null;
 
-        HashMap<String, TreeNode> grupos = new HashMap<String, TreeNode>();
+        HashMap<String, TreeNode> grupos = new HashMap<>();
 
         root = new DefaultTreeNode("root", null);
         userNode = new DefaultTreeNode("user", gosUser.getUsername() + " (" + gosUser.getPersonalName() + ")", root);
@@ -227,13 +248,10 @@ public class AuthorityUserBean extends BasicBean {
         return JSFOutCome.MANAGER.name();
     }
 
-    /**
-     * Inicializa los combos para la selección de permisos y grupos.
-     */
     private void initCombos() {
         List<String> elist = this.gossanUserDetailsManager.findAllGroups();
-        groups = new ArrayList<String>();
-        authorization = new ArrayList<String>();
+        groups = new ArrayList<>();
+        authorization = new ArrayList<>();
         // inicializar grupos
         if (elist != null && !elist.isEmpty()) {
             for (String item : elist) {
@@ -263,14 +281,6 @@ public class AuthorityUserBean extends BasicBean {
         for (GosPermisosEnum item : list) {
             authorization.add(item.name());
         }
-        //
-        // // inicializar autorizaciones
-        // elist = this.gossanUserDetailsManager.findAllAuthorization();
-        // if (elist != null && !elist.isEmpty()) {
-        // for (String item : elist) {
-        // authorization.add(new SelectItem(item, item));
-        // }
-        // }
         filtrarPermisosGruposUsuario();
     }
 
@@ -306,99 +316,54 @@ public class AuthorityUserBean extends BasicBean {
 
     }
 
-    /**
-     * @return the root
-     */
     public TreeNode getRoot() {
         return root;
     }
 
-    /**
-     * @param root
-     *            the root to set
-     */
     public void setRoot(TreeNode root) {
         this.root = root;
     }
 
-    /**
-     * @return the gossanUserDetailsManager
-     */
     public GossanUserDetailsManager getGossanUserDetailsManager() {
         return gossanUserDetailsManager;
     }
 
-    /**
-     * @param gossanUserDetailsManager
-     *            the gossanUserDetailsManager to set
-     */
     public void setGossanUserDetailsManager(GossanUserDetailsManager gossanUserDetailsManager) {
         this.gossanUserDetailsManager = gossanUserDetailsManager;
     }
 
-    /**
-     * @return the gosUser
-     */
     public GosUser getGosUser() {
         return gosUser;
     }
 
-    /**
-     * @return the element
-     */
     public TreeNode getElement() {
         return element;
     }
 
-    /**
-     * @param element
-     *            the element to set
-     */
     public void setElement(TreeNode element) {
         this.element = element;
     }
 
-    /**
-     * @return the groupSelected
-     */
     public String getGroupSelected() {
         return groupSelected;
     }
 
-    /**
-     * @param groupSelected
-     *            the groupSelected to set
-     */
     public void setGroupSelected(String groupSelected) {
         this.groupSelected = groupSelected;
     }
 
-    /**
-     * @return the authoSelected
-     */
     public String getAuthoSelected() {
         return authoSelected;
     }
 
-    /**
-     * @param authoSelected
-     *            the authoSelected to set
-     */
     public void setAuthoSelected(String authoSelected) {
         this.authoSelected = authoSelected;
     }
 
-    /**
-     * @return the descripcion
-     */
     public String getDescripcion() {
         return descripcion;
     }
 
-    /**
-     * @param descripcion
-     *            the descripcion to set
-     */
     public void setDescripcion(String descripcion) {
         this.descripcion = descripcion;
     }
@@ -419,4 +384,7 @@ public class AuthorityUserBean extends BasicBean {
         this.authorizationUser = authorizationUser;
     }
 
+    public final boolean getCanEditUser() {
+        return canEditUser;
+    }
 }

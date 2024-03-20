@@ -378,6 +378,16 @@
 		</navigation-case>
 	</navigation-rule>
 	
+	<!-- ASIGNACIÓN DE DOMINIOS -->
+	<navigation-rule>
+		<from-view-id>/admin/manager-user-domain.xhtml</from-view-id>
+		<navigation-case>
+			<from-outcome>MANAGER</from-outcome>
+			<to-view-id>/admin/manager-user.xhtml</to-view-id>
+			<redirect/>
+		</navigation-case>
+	</navigation-rule>
+	
 	<!-- EDITAR QUERY -->
 	<navigation-rule>
 		<from-view-id>/user/param/editar-query.xhtml</from-view-id>

@@ -1,6 +1,3 @@
-/**
- * 
- */
 package es.gossan.core.user.bean;
 
 import java.io.UnsupportedEncodingException;
@@ -22,60 +19,34 @@ import org.primefaces.model.TreeNode;
 import es.gossan.core.bean.BasicBean;
 import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
+import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.dto.GosUser;
 import es.gossan.core.jsf.utils.AttributeEnum;
 import es.gossan.core.jsf.utils.JSFOutCome;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.jsf.utils.StaticRed;
 import es.gossan.core.security.db.bean.GossanUserDetailsManager;
+import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 
-/**
- * 
- * Permite realizar la operacion de alta y baja de usuario.
- * 
- * @author jmsanchezmartagon
- * 
- */
 public class UserManagerBean extends BasicBean {
 
-    /**
-     * serial uid.
-     */
     private static final long serialVersionUID = -8493740961698751989L;
 
     private static final Logger logger = Logger.getLogger(UserManagerBean.class);
 
     private static final String GOSSAN_USERNAME = "GOSSAN";
 
-    /**
-     * DAO
-     */
     private GossanUserDetailsManager gossanUserDetailsManager;
 
-    /**
-     * Arbol de contenidos.
-     */
     private TreeNode root;
 
-    /**
-     * filtros de búsqueda.
-     */
     private UserNodeData filter;
 
-    /**
-     * Elemento seleccionado.
-     */
     private TreeNode element;
 
-    /**
-     * indicador de lista de resultados vacía.
-     */
     private boolean emptyList;
 
-    /**
-     * elemento seleccionado
-     */
     private String itemSelect;
 
     private boolean userGossan = false;
@@ -87,7 +58,7 @@ public class UserManagerBean extends BasicBean {
             gosuser = JSFUtils.instance.getUser();
 
             if (gosuser == null) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "No existe usuario identificado");
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "No existe usuario identificado");
             }
 
             root = new DefaultTreeNode("root", null);
@@ -102,16 +73,11 @@ public class UserManagerBean extends BasicBean {
             }
 
             initTableRoot(root, this.gossanUserDetailsManager.findUser(filter));
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
+        } catch (Exception e) {
+            setInitFacesMessageManagerException(e, logger);
         }
     }
 
-    /**
-     * busca los usuarios.
-     */
     public void search() {
         root = new DefaultTreeNode("root", null);
         if (filter.getEnteroEnable() != null && filter.getEnteroEnable().intValue() >= 0) {
@@ -131,81 +97,78 @@ public class UserManagerBean extends BasicBean {
         root = new DefaultTreeNode("root", null);
     }
 
-    /**
-     * Elimina un usuario.
-     */
     public void delete() {
-        WrapperUserNode unode = (WrapperUserNode) element.getData();
-        this.gossanUserDetailsManager.deleteUser(unode.getData().getName());
-        element.getChildren().clear();
-        element.getParent().getChildren().remove(element);
-        element.setParent(null);
-        element = null;
+        try {
+            WrapperUserNode unode = (WrapperUserNode) element.getData();
+            checkIfUserCanBeEdited(unode);
+            this.gossanUserDetailsManager.deleteUser(unode.getData().getName());
+            element.getChildren().clear();
+            element.getParent().getChildren().remove(element);
+            element.setParent(null);
+            element = null;
+        } catch (Exception e) {
+            setInitFacesMessageManagerException(e, logger);
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.UPDATE_USER_PERMISSION_DENIED)));
+        }
     }
 
-    /**
-     * Deshabilita al usuario.
-     */
     public void disable() {
         enableDisable(false);
     }
 
-    /**
-     * Habilita al usuario.
-     */
     public void enable() {
         enableDisable(true);
     }
 
-    /**
-     * habilita deshabilita usuarios.
-     * 
-     * @param enadis
-     *            true habilita/activa false deshabilita.
-     */
     private void enableDisable(boolean enadis) {
-        WrapperUserNode unode = (WrapperUserNode) element.getData();
+        try {
+            WrapperUserNode unode = (WrapperUserNode) element.getData();
+            checkIfUserCanBeEdited(unode);
 
-        GosUser gosUserBd = gossanUserDetailsManager.findUserByUserName(unode.getData().getName());
+            GosUser gosUserBd = gossanUserDetailsManager.findUserByUserName(unode.getData().getName());
 
-        GosUser gosUser = new GosUser(gosUserBd.getUsername(), gosUserBd.getPassword(), enadis, gosUserBd.isAccountNonExpired(),
-                gosUserBd.isCredentialsNonExpired(), gosUserBd.isAccountNonLocked(), gosUserBd.getAuthorities());
+            GosUser gosUser = new GosUser(gosUserBd.getUsername(), gosUserBd.getPassword(), enadis, gosUserBd.isAccountNonExpired(),
+                    gosUserBd.isCredentialsNonExpired(), gosUserBd.isAccountNonLocked(), gosUserBd.getAuthorities());
 
-        gosUser.setSessionProfile(gosUserBd.getSessionProfile());
-        gosUser.setPersonalName(gosUserBd.getPersonalName());
+            gosUser.setSessionProfile(gosUserBd.getSessionProfile());
+            gosUser.setPersonalName(gosUserBd.getPersonalName());
 
-        gossanUserDetailsManager.updateUser(gosUser);
+            gossanUserDetailsManager.updateUser(gosUser);
 
-        unode.getData().setEnable(enadis);
+            unode.getData().setEnable(enadis);
+        } catch (Exception e) {
+            setInitFacesMessageManagerException(e, logger);
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.UPDATE_USER_PERMISSION_DENIED)));
+        }
     }
 
-    /**
-     * Redirección a la operación alta. Marca el elementos seleccionado para su edición
-     * 
-     * @return MODIFY
-     */
+    private void checkIfUserCanBeEdited(WrapperUserNode unode) throws RuleException {
+        boolean userEditedIsSystemUser = unode.getData().getSystemUser();
+        boolean userEditedIsSameAsSessionUser = StringUtils.equalsIgnoreCase(unode.getData().getName(), gosuser.getUsername());
+        if ((!userGossan && userEditedIsSystemUser) || userEditedIsSameAsSessionUser) {
+            logger.debug(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.UPDATE_USER_PERMISSION_DENIED));
+            throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.UPDATE_USER_PERMISSION_DENIED));
+        }
+    }
+
     public String createElement() {
         itemSelect = "";
         return JSFOutCome.CREATE.name();
     }
 
-    /**
-     * Redirección a la ooperación modificación. Marca el elementos seleccionado para su edición
-     * 
-     * @return MODIFY
-     */
     public String editElement() {
-        if (element != null && element.getData() != null) {
-            itemSelect = ((WrapperUserNode) element.getData()).getData().getName();
-            if (!StringUtils.isBlank(itemSelect)) {
-                try {
+        try {
+            if (element != null && element.getData() != null) {
+                itemSelect = ((WrapperUserNode) element.getData()).getData().getName();
+                if (!StringUtils.isBlank(itemSelect)) {
                     return StaticRed.EDITAR_USUARIO + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.NAME.name().toLowerCase() + "="
                             + URLEncoder.encode(itemSelect, StandardCharsets.UTF_8.name());
-                } catch (UnsupportedEncodingException e) {
-                    FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
-                            UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_INTERNO.getCode())));
                 }
             }
+        } catch (Exception e) {
+            setInitFacesMessageManagerException(e, logger);
         }
         return null;
     }
@@ -220,35 +183,24 @@ public class UserManagerBean extends BasicBean {
         }
     }
 
-    /**
-     * Redirección a la gestión de permisos.
-     * 
-     * @return RULE
-     */
     public String modifyProfile() {
-        if (element != null) {
-            WrapperUserNode node = (WrapperUserNode) element.getData();
-            if (node != null) {
-                itemSelect = node.getData().getName();
-                if (!StringUtils.isBlank(itemSelect)) {
-                    try {
+        try {
+            if (element != null) {
+                WrapperUserNode node = (WrapperUserNode) element.getData();
+                if (node != null) {
+                    itemSelect = node.getData().getName();
+                    if (!StringUtils.isBlank(itemSelect)) {
                         return StaticRed.PERMISOS_USUARIO + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.NAME.name().toLowerCase() + "="
                                 + URLEncoder.encode(itemSelect, "UTF-8");
-                    } catch (UnsupportedEncodingException e) {
-                        FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
-                                UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_INTERNO.getCode())));
                     }
                 }
             }
+        } catch (Exception e) {
+            setInitFacesMessageManagerException(e, logger);
         }
         return null;
     }
 
-    /**
-     * Redirección a la gestión de dominios.
-     * 
-     * @return RULE
-     */
     public String modifyDomains() {
         if (element != null) {
             WrapperUserNode node = (WrapperUserNode) element.getData();
@@ -324,107 +276,58 @@ public class UserManagerBean extends BasicBean {
         }
     }
 
-    /**
-     * @return the gossanUserDetailsManager
-     */
     public GossanUserDetailsManager getGossanUserDetailsManager() {
         return gossanUserDetailsManager;
     }
 
-    /**
-     * @param gossanUserDetailsManager
-     *            the gossanUserDetailsManager to set
-     */
     public void setGossanUserDetailsManager(GossanUserDetailsManager gossanUserDetailsManager) {
         this.gossanUserDetailsManager = gossanUserDetailsManager;
     }
 
-    /**
-     * @return the root
-     */
     public TreeNode getRoot() {
         return root;
     }
 
-    /**
-     * @param root
-     *            the root to set
-     */
     public void setRoot(TreeNode root) {
         this.root = root;
     }
 
-    /**
-     * @return the filtro
-     */
     public UserNodeData getFilter() {
         return filter;
     }
 
-    /**
-     * @param filtro
-     *            the filtro to set
-     */
     public void setFilter(UserNodeData filtro) {
         this.filter = filtro;
     }
 
-    /**
-     * @return the element
-     */
     public TreeNode getElement() {
         return element;
     }
 
-    /**
-     * @param element
-     *            the element to set
-     */
     public void setElement(TreeNode element) {
         this.element = element;
     }
 
-    /**
-     * @return the emptyList
-     */
     public boolean isEmptyList() {
         return emptyList;
     }
 
-    /**
-     * @param emptyList
-     *            the emptyList to set
-     */
     public void setEmptyList(boolean emptyList) {
         this.emptyList = emptyList;
     }
 
-    /**
-     * @return the itemSelect
-     */
     public String getItemSelect() {
         return itemSelect;
     }
 
-    /**
-     * @param itemSelect
-     *            the itemSelect to set
-     */
     public void setItemSelect(String itemSelect) {
         this.itemSelect = itemSelect;
     }
 
-    /**
-     * @return the userGossan
-     */
     public boolean isUserGossan() {
         return userGossan;
     }
 
-    /**
-     * @param userGossan
-     *            the userGossan to set
-     */
     public void setUserGossan(boolean userGossan) {
         this.userGossan = userGossan;
     }

@@ -19,13 +19,9 @@ import es.gossan.core.utils.UtilsMessagesEnum;
 
 public class ManagerDomainBean extends BasicBean {
 
-    /**
-     * serial uid
-     */
     private static final long serialVersionUID = -4648598549086523729L;
 
     private GossanUserDetailsManager dao;
-
     private DomainDTO dto; // Edit/Alta
     private DomainDTO selected;
     private List<DomainDTO> list;
@@ -46,20 +42,16 @@ public class ManagerDomainBean extends BasicBean {
         boolean valido = true;
         if (StringUtils.isBlank(dto.getName())) {
             valido = false;
-            FacesContext.getCurrentInstance().addMessage(
-                    null,
-                    new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                            .getMessage(FinalKeyPropertiesEnum.MESSAGE_DOMAIN_VALIDATE_FIELD_NAME)));
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_DOMAIN_VALIDATE_FIELD_NAME)));
         } else {
             if (list != null) {
                 for (DomainDTO d : list) {
                     if ((dto.getId() == null || !dto.getId().equals(d.getId()))
                             && StringUtils.equalsIgnoreCase(StringUtils.trim(d.getName()), StringUtils.trim(dto.getName()))) {
                         valido = false;
-                        FacesContext.getCurrentInstance().addMessage(
-                                null,
-                                new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                                        .getMessage(FinalKeyPropertiesEnum.MESSAGE_DOMAIN_VALIDATE_FIELD_NAME_EXISTS)));
+                        FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_DOMAIN_VALIDATE_FIELD_NAME_EXISTS)));
                         break;
                     }
                 }
@@ -99,79 +91,43 @@ public class ManagerDomainBean extends BasicBean {
         dto = new DomainDTO();
     }
 
-    /**
-     * @return the dto
-     */
     public final DomainDTO getDto() {
         return dto;
     }
 
-    /**
-     * @param dto
-     *            the dto to set
-     */
     public final void setDto(DomainDTO dto) {
         this.dto = dto;
     }
 
-    /**
-     * @return the list
-     */
     public final List<DomainDTO> getList() {
         return list;
     }
 
-    /**
-     * @param list
-     *            the list to set
-     */
     public final void setList(List<DomainDTO> list) {
         this.list = list;
     }
 
-    /**
-     * @return the dao
-     */
     public final GossanUserDetailsManager getDao() {
         return dao;
     }
 
-    /**
-     * @param dao
-     *            the dao to set
-     */
     public final void setDao(GossanUserDetailsManager dao) {
         this.dao = dao;
     }
 
-    /**
-     * @return the selected
-     */
     public final DomainDTO getSelected() {
         return selected;
     }
 
-    /**
-     * @param selected
-     *            the selected to set
-     */
     public final void setSelected(DomainDTO selected) {
         this.selected = selected;
     }
 
-    /**
-     * @return the mode
-     */
     public final boolean isMode() {
         return mode;
     }
 
-    /**
-     * @param mode
-     *            the mode to set
-     */
     public final void setMode(boolean mode) {
         this.mode = mode;
     }
-
 }

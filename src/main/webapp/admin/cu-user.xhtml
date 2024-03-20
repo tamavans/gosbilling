@@ -1,121 +1,187 @@
-<ui:composition template="../user/home.xhtml" xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets"
-    xmlns:f="http://java.sun.com/jsf/core" xmlns:h="http://java.sun.com/jsf/html" xmlns:p="http://primefaces.org/ui">
-
-    <!-- Contenido principal -->
-    <ui:define name="contenido_principal">
-        
-        <f:subview rendered="#{not cuUser.mode and not empty cuUser.dto}">
-            <h2>${msg['es.gossan.gosbilling.create.user.title']}</h2>
-            <p>${msg['es.gossan.gosbilling.create.user.description']}</p>
-        </f:subview>
-        <f:subview rendered="#{cuUser.mode and not empty cuUser.dto}">
-            <h2>${msg['es.gossan.gosbilling.update.user.title']}</h2>
-            <p>${msg['es.gossan.gosbilling.update.user.description']}</p>
-        </f:subview>
-        <p:growl id="growl" showDetail="true" life="6000" showSummary="false" />
-
-        <h:outputText value="${msg['es.gossan.core.generic.messages.error.carga']}" rendered="#{empty cuUser.dto}" />
-        <h:form id="cuUserForm" rendered="#{not empty cuUser.dto}">
-            <p:panelGrid columns="2" style="width: 100%" columnClasses="ancho-200,">
-                <f:facet name="header">
-                    <f:subview rendered="#{not cuUser.mode}">
-                        <h:outputLabel value="${msg['es.gossan.core.generic.form.create']}" />
-                    </f:subview>
-                    <f:subview rendered="#{cuUser.mode}">
-                        <h:outputLabel value="${msg['es.gossan.core.generic.form.update']}" />
-                    </f:subview>
-                </f:facet>
-
-                <h:outputLabel for="up_username" value="${msg['es.gossan.gosbilling.create.form.field.username']}"  styleClass="campo-obligatorio" />
-                <f:subview rendered="#{not cuUser.mode}">
-                    <p:inputText id="up_username" value="#{cuUser.dto.name}"  maxlength="50"
-                        label="${msg['es.gossan.gosbilling.create.form.field.username']}" />
-                </f:subview>
-                <f:subview rendered="#{cuUser.mode}">
-                    <h:outputText id="username" value="#{cuUser.gosUser.username}" />
-                </f:subview>
-
-                <h:outputLabel for="up_passwd" value="${msg['es.gossan.gosbilling.create.form.field.passwd']}"  styleClass="campo-obligatorio" />
-                <h:panelGroup layout="block" id="passwordAndText"> 
-	                <p:password id="up_passwd" value="#{cuUser.dto.passwd}" maxlength="50" style="margin-right: 10px" feedback="true" 
-	                			label="${msg['es.gossan.gosbilling.create.form.field.passwd']}" 
-	                            weakLabel="${msg['es.gossan.gosbilling.passwd.weak']}"
-	                            goodLabel="${msg['es.gossan.gosbilling.passwd.good']}"
-	                            strongLabel="${msg['es.gossan.gosbilling.passwd.strong']}"
-	                            promptLabel="${msg['es.gossan.gosbilling.passwd.pront']}" />
-	                <h:outputLabel value="${msg['es.gossan.gosbilling.create.form.validation.pass.regex']}" />
-                </h:panelGroup>  
-
-                <h:outputLabel for="up_repasswd" value="${msg['es.gossan.gosbilling.create.form.field.repeat.passwd']}"  styleClass="campo-obligatorio" />
-                <p:password id="up_repasswd" value="#{cuUser.dto.repasswd}" maxlength="50"
-                    label="${msg['es.gossan.gosbilling.create.form.field.repeat.passwd']}" />
-                
-
-                <h:outputLabel for="datasource" value="${msg['es.gossan.gosbilling.create.form.field.dataSource']}"  styleClass="campo-obligatorio" />
-                <p:selectOneMenu id="datasource" value="#{cuUser.dto.access}" 
-                    label="${msg['es.gossan.gosbilling.create.form.field.dataSource']}" effect="fade"
-                    styleClass="width-270-combo-force">
-                    <!-- 
-                    <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}" itemValue="" />
-                    <f:selectItems value="#{combosBean.datasources}" var="item" itemLabel="#{item.label}" itemValue="#{item.value}"  />
-                     -->
-                    <f:selectItems value="#{cuUser.datasources}" var="item" itemLabel="#{item.label}" itemValue="#{item.value}"  />
-                </p:selectOneMenu>
-
-                <h:outputLabel for="userEnable" value="${msg['es.gossan.gosbilling.create.form.field.enabled']}" styleClass="campo-obligatorio" />
-                <p:selectBooleanButton id="userEnable" value="#{cuUser.dto.enable}" 
-                    label="${msg['es.gossan.gosbilling.create.form.field.enabled']}" onLabel="${msg['es.gossan.core.generic.si']}"
-                    offLabel="${msg['es.gossan.core.generic.no']}" onIcon="ui-icon-check" offIcon="ui-icon-close" />
-
-                <h:outputLabel for="personalName" value="${msg['es.gossan.gosbilling.create.form.field.personalName']}"  styleClass="campo-obligatorio" />
-                <p:inputText id="personalName" value="#{cuUser.dto.personalName}"  maxlength="80"
-                    label="${msg['es.gossan.gosbilling.create.form.field.personalName']}" />
-                
-                <h:outputLabel for="authAzureActiveDirectory"
-                               value="${msg['es.gossan.gosbilling.create.form.field.authAzureActiveDirectory']}"
-                               styleClass="campo-obligatorio" />
-                <p:selectBooleanButton id="authAzureActiveDirectory"
-                                       value="#{cuUser.dto.authAzureActiveDirectory}"
-                                       label="¿Autentificación Azure Directorio Activo?"
-                                       onLabel="${msg['es.gossan.core.generic.si']}"
-                                       offLabel="${msg['es.gossan.core.generic.no']}"
-                                       onIcon="ui-icon-check"
-                                       offIcon="ui-icon-close" />
-                
-                <h:outputText value="${msg['es.gossan.gosbilling.create.form.field.asociar']}" />
-                <h:panelGrid columns="2"  styleClass="no-border" columnClasses=",ancho-300">
-                    <p:selectOneRadio value="#{cuUser.tipoAsignacion}">  
-                        <f:selectItem itemLabel="${msg['es.gossan.core.generic.no']}" itemValue="0" />  
-                        <f:selectItem itemLabel="${msg['es.gossan.gosbilling.create.form.field.crear.asig']}" itemValue="1"  itemDisabled="#{cuUser.mode}"/>  
-                        <f:selectItem itemLabel="${msg['es.gossan.gosbilling.create.form.field.select.asig']}" itemValue="2" />  
-                        <p:ajax  update="multipleAsignaciones"/>
-                    </p:selectOneRadio> 
-                    
-                    <h:panelGroup layout="block" id="multipleAsignaciones"> 
-                            <p:selectManyMenu value="#{cuUser.selectedAsig}"
-                                    styleClass="ancho-250" 
-                                    scrollHeight="120"
-                                    rendered="#{cuUser.tipoAsignacion == 2}">  
-                                <f:selectItems value="#{cuUser.asignaciones}" />  
-                            </p:selectManyMenu>
-                    </h:panelGroup>  
-                </h:panelGrid>
-
-                <f:facet name="footer">
-                    <p:commandButton immediate="true" value="#{msg['es.gossan.core.generic.button.back']}" action="MANAGER" icon="ui-icon-arrow-1-w" />
-                    <f:subview rendered="#{not cuUser.mode}">
-                        <p:commandButton value="${msg['es.gossan.core.generic.button.save']}" action="#{cuUser.save}" icon="ui-icon-disk" process="@form"
-                            update=":messages, :growl" />
-                    </f:subview>
-                    <f:subview rendered="#{cuUser.mode}">
-                        <p:commandButton value="${msg['es.gossan.core.generic.button.save']}" action="#{cuUser.update}" icon="ui-icon-disk"
-                            update=":messages, :growl" />
-                    </f:subview>
-                </f:facet>
-            </p:panelGrid>
-        </h:form>
-    </ui:define>
-
+<ui:composition template="../user/home.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui">
+	<!-- Contenido principal -->
+	<ui:define name="contenido_principal">
+		<f:subview rendered="#{not cuUser.mode and not empty cuUser.dto}">
+			<h2>${msg['es.gossan.gosbilling.create.user.title']}</h2>
+			<p>${msg['es.gossan.gosbilling.create.user.description']}</p>
+		</f:subview>
+		<f:subview rendered="#{cuUser.canEditUser eq true and cuUser.mode and not empty cuUser.dto}">
+			<h2>${msg['es.gossan.gosbilling.update.user.title']}</h2>
+			<p>${msg['es.gossan.gosbilling.update.user.description']}</p>
+		</f:subview>
+		<f:metadata>
+			<f:viewAction action="#{cuUser.showInitFacesMessages()}"/>
+		</f:metadata>
+		<p:growl id="growl"
+				 showDetail="true"
+				 life="20000"
+				 showSummary="false"/>
+		<h:form id="cuUserForm">
+			<p:panelGrid rendered="#{(cuUser.canEditUser eq true and not empty cuUser.dto) or not cuUser.mode}"
+			             columns="2"
+			             style="width: 100%"
+			             columnClasses="ancho-200,">
+				<f:facet name="header">
+					<f:subview rendered="#{not cuUser.mode}">
+						<h:outputLabel value="${msg['es.gossan.core.generic.form.create']}"/>
+					</f:subview>
+					<f:subview rendered="#{cuUser.mode}">
+						<h:outputLabel value="${msg['es.gossan.core.generic.form.update']}"/>
+					</f:subview>
+				</f:facet>
+				<h:outputLabel for="up_username"
+				               value="${msg['es.gossan.gosbilling.create.form.field.username']}"
+				               styleClass="campo-obligatorio"/>
+				<f:subview rendered="#{not cuUser.mode}">
+					<p:inputText id="up_username"
+					             value="#{cuUser.dto.name}"
+					             maxlength="50"
+					             label="${msg['es.gossan.gosbilling.create.form.field.username']}"/>
+				</f:subview>
+				<f:subview rendered="#{cuUser.mode}">
+					<h:outputText id="username"
+					              value="#{cuUser.gosUser.username}"/>
+				</f:subview>
+				<h:outputLabel for="up_passwd"
+				               value="${msg['es.gossan.gosbilling.create.form.field.passwd']}"
+				               styleClass="campo-obligatorio"/>
+				<h:panelGroup layout="block"
+				              id="passwordAndText">
+					<p:password id="up_passwd"
+					            value="#{cuUser.dto.passwd}"
+					            maxlength="50"
+					            style="margin-right: 10px"
+					            feedback="true"
+					            label="${msg['es.gossan.gosbilling.create.form.field.passwd']}"
+					            weakLabel="${msg['es.gossan.gosbilling.passwd.weak']}"
+					            goodLabel="${msg['es.gossan.gosbilling.passwd.good']}"
+					            strongLabel="${msg['es.gossan.gosbilling.passwd.strong']}"
+					            promptLabel="${msg['es.gossan.gosbilling.passwd.pront']}"/>
+					<h:outputLabel value="${msg['es.gossan.gosbilling.create.form.validation.pass.regex']}"/>
+				</h:panelGroup>
+				<h:outputLabel for="up_repasswd"
+				               value="${msg['es.gossan.gosbilling.create.form.field.repeat.passwd']}"
+				               styleClass="campo-obligatorio"/>
+				<p:password id="up_repasswd"
+				            value="#{cuUser.dto.repasswd}"
+				            maxlength="50"
+				            label="${msg['es.gossan.gosbilling.create.form.field.repeat.passwd']}"/>
+				<h:outputLabel for="datasource"
+				               value="${msg['es.gossan.gosbilling.create.form.field.dataSource']}"
+				               styleClass="campo-obligatorio"/>
+				<p:selectOneMenu id="datasource"
+				                 value="#{cuUser.dto.access}"
+				                 label="${msg['es.gossan.gosbilling.create.form.field.dataSource']}"
+				                 effect="fade"
+				                 styleClass="width-270-combo-force">
+					<f:selectItems value="#{cuUser.datasources}"
+					               var="item"
+					               itemLabel="#{item.label}"
+					               itemValue="#{item.value}"/>
+				</p:selectOneMenu>
+				<h:outputLabel for="userEnable"
+				               value="${msg['es.gossan.gosbilling.create.form.field.enabled']}"
+				               styleClass="campo-obligatorio"/>
+				<p:selectBooleanButton id="userEnable"
+				                       value="#{cuUser.dto.enable}"
+				                       label="${msg['es.gossan.gosbilling.create.form.field.enabled']}"
+				                       onLabel="${msg['es.gossan.core.generic.si']}"
+				                       offLabel="${msg['es.gossan.core.generic.no']}"
+				                       onIcon="ui-icon-check"
+				                       offIcon="ui-icon-close"/>
+				<h:outputLabel for="personalName"
+				               value="${msg['es.gossan.gosbilling.create.form.field.personalName']}"
+				               styleClass="campo-obligatorio"/>
+				<p:inputText id="personalName"
+				             value="#{cuUser.dto.personalName}"
+				             maxlength="80"
+				             label="${msg['es.gossan.gosbilling.create.form.field.personalName']}"/>
+				<h:outputLabel for="authAzureActiveDirectory"
+				               value="${msg['es.gossan.gosbilling.create.form.field.authAzureActiveDirectory']}"
+				               styleClass="campo-obligatorio"/>
+				<p:selectBooleanButton id="authAzureActiveDirectory"
+				                       value="#{cuUser.dto.authAzureActiveDirectory}"
+				                       label="¿Autentificación Azure Directorio Activo?"
+				                       onLabel="${msg['es.gossan.core.generic.si']}"
+				                       offLabel="${msg['es.gossan.core.generic.no']}"
+				                       onIcon="ui-icon-check"
+				                       offIcon="ui-icon-close"/>
+				<h:outputLabel for="systemUser"
+				               value="${msg['es.gossan.gosbilling.create.form.field.systemUser']}"
+				               styleClass="campo-obligatorio"/>
+				<p:selectBooleanButton id="systemUser"
+				                       value="#{cuUser.dto.systemUser}"
+				                       label="¿Usuario de sistemas?"
+				                       onLabel="${msg['es.gossan.core.generic.si']}"
+				                       offLabel="${msg['es.gossan.core.generic.no']}"
+				                       onIcon="ui-icon-check"
+				                       offIcon="ui-icon-close"
+									   disabled="#{cuUser.userLoggedIsGossanUser eq false}"/>
+				<h:outputText value="${msg['es.gossan.gosbilling.create.form.field.asociar']}"/>
+				<h:panelGrid columns="2"
+				             styleClass="no-border"
+				             columnClasses=",ancho-300">
+					<p:selectOneRadio value="#{cuUser.tipoAsignacion}">
+						<f:selectItem itemLabel="${msg['es.gossan.core.generic.no']}"
+						              itemValue="0"/>
+						<f:selectItem itemLabel="${msg['es.gossan.gosbilling.create.form.field.crear.asig']}"
+						              itemValue="1"
+						              itemDisabled="#{cuUser.mode}"/>
+						<f:selectItem itemLabel="${msg['es.gossan.gosbilling.create.form.field.select.asig']}"
+						              itemValue="2"/>
+						<p:ajax update="multipleAsignaciones"/>
+					</p:selectOneRadio>
+					<h:panelGroup layout="block"
+					              id="multipleAsignaciones">
+						<p:selectManyMenu value="#{cuUser.selectedAsig}"
+						                  styleClass="ancho-250"
+						                  scrollHeight="120"
+						                  rendered="#{cuUser.tipoAsignacion == 2}">
+							<f:selectItems value="#{cuUser.asignaciones}"/>
+						</p:selectManyMenu>
+					</h:panelGroup>
+				</h:panelGrid>
+			</p:panelGrid>
+			<h:panelGroup id="botonera"
+			              styleClass="separartor-10"
+			              layout="block">
+				<div style="float:left;">
+					<p:commandButton immediate="true"
+					                 value="#{msg['es.gossan.core.generic.button.back']}"
+					                 action="MANAGER"
+					                 icon="ui-icon-arrow-1-w"/>
+					<f:subview rendered="#{cuUser.canEditUser eq true and not empty cuUser.dto and not cuUser.mode}">
+						<p:commandButton value="${msg['es.gossan.core.generic.button.save']}"
+						                 action="#{cuUser.save}"
+						                 icon="ui-icon-disk"
+						                 process="@form"
+						                 update=":messages, :growl"/>
+					</f:subview>
+					<f:subview rendered="#{not empty cuUser.dto and cuUser.mode}">
+						<p:commandButton value="${msg['es.gossan.core.generic.button.save']}"
+						                 action="#{cuUser.update}"
+						                 icon="ui-icon-disk"
+						                 update=":messages, :growl"/>
+					</f:subview>
+				</div>
+				<div style="float:left;">
+					<p:ajaxStatus style="width:16px;height:16px;"
+					              id="ajaxStatusPanel"
+					              styleClass="float-right">
+						<f:facet name="start">
+							<h:graphicImage value="/img/ajax-loader.gif"/>
+						</f:facet>
+						<f:facet name="complete">
+							<h:outputText value=""/>
+						</f:facet>
+					</p:ajaxStatus>
+				</div>
+			</h:panelGroup>
+		</h:form>
+	</ui:define>
 </ui:composition>
-
-

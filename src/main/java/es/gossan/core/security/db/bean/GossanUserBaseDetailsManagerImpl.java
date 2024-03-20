@@ -40,13 +40,13 @@ abstract class GossanUserBaseDetailsManagerImpl extends JdbcUserDetailsManager i
 
     private static final String COMODIN_SQL = "%";
 
-    private static final String FIND_FILTER_AUTH_GOSUSER_SQL = "SELECT u.USERNAME, null as GROUP_NAME, a.AUTHORITY, u.ENABLED, u.DATASOURCE, u.personalname, u.AUTH_AZURE_ACTIVE_DIRECTORY FROM users u LEFT JOIN  authorities a ON (u.USERNAME = a.USERNAME) ";
-    private static final String FIND_FILTER_GROUP_GOSUSER_SQL = "SELECT u.USERNAME, g.GROUP_NAME, ga.AUTHORITY, u.ENABLED, u.DATASOURCE, u.personalname, u.AUTH_AZURE_ACTIVE_DIRECTORY FROM users u INNER JOIN  GROUP_MEMBERS gm ON (u.USERNAME = gm.USERNAME) INNER JOIN GROUPS g ON (g.ID = gm.GROUP_ID) LEFT JOIN GROUP_AUTHORITIES ga ON (ga.GROUP_ID = gm.GROUP_ID) ";
+    private static final String FIND_FILTER_AUTH_GOSUSER_SQL = "SELECT u.USERNAME, null as GROUP_NAME, a.AUTHORITY, u.ENABLED, u.DATASOURCE, u.personalname, u.AUTH_AZURE_ACTIVE_DIRECTORY, u.SYSTEM FROM users u LEFT JOIN  authorities a ON (u.USERNAME = a.USERNAME) ";
+    private static final String FIND_FILTER_GROUP_GOSUSER_SQL = "SELECT u.USERNAME, g.GROUP_NAME, ga.AUTHORITY, u.ENABLED, u.DATASOURCE, u.personalname, u.AUTH_AZURE_ACTIVE_DIRECTORY, u.SYSTEM FROM users u INNER JOIN  GROUP_MEMBERS gm ON (u.USERNAME = gm.USERNAME) INNER JOIN GROUPS g ON (g.ID = gm.GROUP_ID) LEFT JOIN GROUP_AUTHORITIES ga ON (ga.GROUP_ID = gm.GROUP_ID) ";
     private static final String WHERE_FILTER_AUTH_GRP_GOSUSER_SQL = " WHERE  u.USERNAME like ? and u.DATASOURCE like ? ";
     private static final String ADD_FILTER_ENABLE_GOSUSER_SQL = "and u.ENABLED = ? ";
 
-    private static final String DEF_CREATE_GOSUSER_SQL = "insert into users (username, password, enabled, datasource, personalname, AUTH_AZURE_ACTIVE_DIRECTORY) values (?,?,?,?,?,?)";
-    private static final String UPDATE_EXTENDS_USER_SQL = "update users set password =?, enabled = ?, datasource = ?, personalname = ?, AUTH_AZURE_ACTIVE_DIRECTORY = ? where username = ?";
+    private static final String DEF_CREATE_GOSUSER_SQL = "insert into users (username, password, enabled, datasource, personalname, AUTH_AZURE_ACTIVE_DIRECTORY, SYSTEM) values (?,?,?,?,?,?,?)";
+    private static final String UPDATE_EXTENDS_USER_SQL = "update users set password =?, enabled = ?, datasource = ?, personalname = ?, AUTH_AZURE_ACTIVE_DIRECTORY = ?, SYSTEM = ? where username = ?";
 
     private static final String FIND_ALL_AUTHORITIES = "SELECT DISTINCT AUTHORITY FROM (( SELECT DISTINCT auth.AUTHORITY FROM AUTHORITIES auth ) UNION ( SELECT DISTINCT auth.AUTHORITY FROM GROUP_AUTHORITIES auth )) ORDER BY AUTHORITY";
     private static final String ADD_AUTORIZATION = "INSERT INTO AUTHORITIES (USERNAME,AUTHORITY) VALUES (?,?)";
@@ -62,7 +62,7 @@ abstract class GossanUserBaseDetailsManagerImpl extends JdbcUserDetailsManager i
     private static final String SELECT_USERDOMAINS = "SELECT DU.DOMAIN_ID,DU.USERNAME,DU.DF, D.NAME FROM USERS_DOMAINS DU INNER JOIN DOMAINS D ON (DU.DOMAIN_ID = D.ID) WHERE DU.USERNAME = ? ";
 
     // Obitene a todos los usuarios activos dels sistema
-    private static final String FIND_ALL_USERNAMES = "SELECT u.USERNAME, u.PERSONALNAME, u.DATASOURCE, u.AUTH_AZURE_ACTIVE_DIRECTORY FROM users u WHERE u.ENABLED = 1";
+    private static final String FIND_ALL_USERNAMES = "SELECT u.USERNAME, u.PERSONALNAME, u.DATASOURCE, u.AUTH_AZURE_ACTIVE_DIRECTORY, u.SYSTEM FROM users u WHERE u.ENABLED = 1";
 
     private static final String FIND_GROUPS_WITH_AUTH_SQL = "SELECT grp.ID, grp.GROUP_NAME, auth.AUTHORITY FROM GROUPS grp LEFT JOIN GROUP_AUTHORITIES auth ON (grp.ID = auth.GROUP_ID) ORDER BY grp.GROUP_NAME, auth.AUTHORITY";
     private static final String DEF_DEL_USER_GROUP_MEMBERS = "delete from GROUP_MEMBERS  where USERNAME = ?";
@@ -136,6 +136,7 @@ abstract class GossanUserBaseDetailsManagerImpl extends JdbcUserDetailsManager i
                 gosUser.setSessionProfile(SessionProfileEnum.inverse(rs.getString("DATASOURCE")));
                 gosUser.setPersonalName(rs.getString("PERSONALNAME"));
                 gosUser.setAuthAzureActiveDirectory(rs.getBoolean("AUTH_AZURE_ACTIVE_DIRECTORY"));
+                gosUser.setSystemUser(rs.getBoolean("SYSTEM"));
 
                 return gosUser;
             }
@@ -167,6 +168,7 @@ abstract class GossanUserBaseDetailsManagerImpl extends JdbcUserDetailsManager i
         gosUser.setSessionProfile(user.getSessionProfile());
         gosUser.setPersonalName(user.getPersonalName());
         gosUser.setAuthAzureActiveDirectory(user.getAuthAzureActiveDirectory());
+        gosUser.setSystemUser(user.getSystemUser());
 
         return gosUser;
     }
@@ -207,7 +209,8 @@ abstract class GossanUserBaseDetailsManagerImpl extends JdbcUserDetailsManager i
                         rs.getBoolean(4), //
                         StringUtils.upperCase(rs.getString(5)), //
                         rs.getString(6), //
-                        rs.getBoolean(7));
+                        rs.getBoolean(7), //
+                        rs.getBoolean(8));
             }
         });
     }
@@ -244,6 +247,7 @@ abstract class GossanUserBaseDetailsManagerImpl extends JdbcUserDetailsManager i
                         ps.setString(4, StringUtils.upperCase(gosUser.getSessionProfile().name()));
                         ps.setString(5, gosUser.getPersonalName());
                         ps.setBoolean(6, gosUser.getAuthAzureActiveDirectory());
+                        ps.setBoolean(7, gosUser.getSystemUser());
                     }
                 });
                 insertUserAuthorities(user);
@@ -277,7 +281,8 @@ abstract class GossanUserBaseDetailsManagerImpl extends JdbcUserDetailsManager i
                     ps.setString(3, StringUtils.upperCase(user.getSessionProfile().name()));
                     ps.setString(4, user.getPersonalName());
                     ps.setBoolean(5, user.getAuthAzureActiveDirectory());
-                    ps.setString(6, user.getUsername());
+                    ps.setBoolean(6, user.getSystemUser());
+                    ps.setString(7, user.getUsername());
                 }
             });
         } catch (BusinessException e) {

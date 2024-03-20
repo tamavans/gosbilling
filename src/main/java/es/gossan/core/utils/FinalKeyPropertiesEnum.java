@@ -105,6 +105,9 @@ public final class FinalKeyPropertiesEnum {
     public static final String CREATE_USER_SESSION_PROFILE = "es.gossan.gosbilling.create.form.validation.session.profile";
     public static final String CREATE_USER_SESSION_PROFILE_NOT_DEFINED = "es.gossan.gosbilling.create.form.validation.session.profile.not.defined";
 
+    /** UPDATE USER **/
+    public static final String UPDATE_USER_PERMISSION_DENIED = "es.gossan.gosbilling.update.user.permission.denied";
+
     /** MESSAGES OP **/
     public static final String MESSAGE_SUCCESS_OPERATION = "es.gossan.core.generic.messages.operacion";
     public static final String MESSAGE_SUCCESS_CREATE = "es.gossan.core.generic.messages.create";

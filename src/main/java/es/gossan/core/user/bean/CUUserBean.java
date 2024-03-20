@@ -11,8 +11,8 @@ import javax.faces.model.SelectItem;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.core.authority.AuthorityUtils;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
 import es.gossan.core.bean.BasicBean;
 import es.gossan.core.business.error.BusinessErrorCode;
@@ -38,9 +38,10 @@ import es.gossan.gosbilling.servicios.usuario.dto.UsuarioUSDTO;
 
 public class CUUserBean extends BasicBean {
 
-    private static final String GOSSAN_USERNAME = "GOSSAN";
     private static final long serialVersionUID = 5162190060483592405L;
     private static final Logger logger = Logger.getLogger(CUUserBean.class);
+
+    private static final String GOSSAN_USERNAME = "GOSSAN";
 
     private IAsignacionesSPBusiness asignacionesSPBusiness;
     private IAsignacionesUsuariosSPBusiness asignacionesUsuariosSPBusiness;
@@ -49,18 +50,23 @@ public class CUUserBean extends BasicBean {
 
     private GossanUserDetailsManager gossanUserDetailsManager;
 
-    private UserNodeData dto;
+    private UserNodeData dto = null;
     private GosUser gosUser = null; // Usuario a modificar
-    private boolean mode = false; // Indica el modo de la pantalla, si es false estamos en alta en otro caso modificación
+    GosUser userlogin = null;
+    private boolean mode = true; // Indica el modo de la pantalla, si es false estamos en alta en otro caso modificación
     private String passd = "";
 
-    private List<String> selectedAsig;
-    private List<SelectItem> asignaciones;
-    private Integer tipoAsignacion;
+    private List<String> selectedAsig = null;
+    private List<SelectItem> asignaciones = null;
+    private Integer tipoAsignacion = 0;
 
     private boolean appDataBase = false;
 
     private List<SelectItem> datasources = new ArrayList<>();
+
+    private boolean userLoggedIsSystemUser;
+    private boolean userLoggedIsGossanUser;
+    private boolean canEditUser = true;
 
     public CUUserBean() {
         // No hacemos nada
@@ -69,17 +75,14 @@ public class CUUserBean extends BasicBean {
     @Override
     public void init() {
         try {
-            GosUser userlogin = JSFUtils.instance.getUser();
+            userlogin = JSFUtils.instance.getUser();
 
             if (userlogin == null) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "No existe usuario identificado");
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "No existe usuario identificado");
             }
 
-            tipoAsignacion = 0;
-            selectedAsig = null;
-            asignaciones = null;
-
-            dto = new UserNodeData();
+            userLoggedIsSystemUser = userlogin.getSystemUser();
+            userLoggedIsGossanUser = StringUtils.equalsIgnoreCase(userlogin.getUsername(), GOSSAN_USERNAME);
 
             String name = JSFUtils.instance.getParameter(AttributeEnum.NAME.name().toLowerCase());
 
@@ -90,51 +93,11 @@ public class CUUserBean extends BasicBean {
             }
 
             if (StringUtils.isBlank(name) || !StringUtils.isBlank(JSFUtils.instance.getParameter(AttributeEnum.ALTA.name().toLowerCase()))) {
+                dto = new UserNodeData();
                 dto.setEnable(true);
+                mode = false;
             } else {
-                gosUser = gossanUserDetailsManager.findUserByUserName(name);
-
-                // comprobamos q no se editen otros perfiles salvo que sea el usaurio gossan.
-                if (!StringUtils.equalsIgnoreCase(userlogin.getUsername(), GOSSAN_USERNAME)
-                        && !StringUtils.equalsIgnoreCase(gosUser.getSessionProfile().name(), userlogin.getSessionProfile().name())) {
-                    dto = null;
-                    throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_RECURSO_NO_ENCONTRADO));
-                }
-
-                // comprobamos que no se edite a gossan salvo que userlogin sea gossan.
-                if (StringUtils.equalsIgnoreCase(gosUser.getUsername(), GOSSAN_USERNAME)
-                        && !StringUtils.equalsIgnoreCase(userlogin.getUsername(), GOSSAN_USERNAME)) {
-                    dto = null;
-                    throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_RECURSO_NO_ENCONTRADO));
-                }
-
-                dto.setAccess(gosUser.getSessionProfile().name());
-                dto.setEnable(gosUser.isEnabled());
-                dto.setName(gosUser.getUsername());
-                dto.setPersonalName(gosUser.getPersonalName());
-                dto.setAuthAzureActiveDirectory(gosUser.getAuthAzureActiveDirectory());
-                passd = gosUser.getPassword();
-                mode = true;
-
-                // recuperamos los asignados si fuera necesario
-                List<AsignacionesSPDTO> elist = null;
-                elist = asignacionesSPBusiness.find(new AsignacionesSPDTO());
-                if (elist != null && !elist.isEmpty()) {
-                    asignaciones = new ArrayList<>();
-                    selectedAsig = new ArrayList<>();
-                    tipoAsignacion = 2;
-                    for (AsignacionesSPDTO item : elist) {
-                        asignaciones.add(new SelectItem(item.getId(), item.getName()));
-                    }
-
-                    List<AsignacionesUsuariosSPDTO> asigusu = asignacionesUsuariosSPBusiness.find(new AsignacionesUsuariosSPDTO(null, dto.getName()));
-                    if (asigusu != null && !asigusu.isEmpty()) {
-                        for (AsignacionesUsuariosSPDTO item : asigusu) {
-                            selectedAsig.add(String.valueOf(item.getAsignacion().getId()));
-                        }
-                    }
-                }
-
+                findUserforEdition(name);
             }
 
             if (asignaciones == null) {
@@ -188,19 +151,89 @@ public class CUUserBean extends BasicBean {
             } else {
                 datasources.add(new SelectItem(userlogin.getSessionProfile().name(), userlogin.getSessionProfile().name().toLowerCase()));
             }
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
-        } catch (RuleException e) {
-            logger.debug(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+        } catch (Exception e) {
+            setInitFacesMessageManagerException(e, logger);
         }
 
         if (selectedAsig == null) {
             selectedAsig = new ArrayList<>();
         }
 
+    }
+
+    private void findUserforEdition(String name) throws BusinessException, RuleException {
+        try {
+            gosUser = gossanUserDetailsManager.findUserByUserName(name);
+
+            if (checkIfUserCanBeEdited()) {
+                setUserDataForEdition();
+            } else {
+                dto = null;
+                canEditUser = false;
+                logger.debug(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.UPDATE_USER_PERMISSION_DENIED));
+                throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.UPDATE_USER_PERMISSION_DENIED));
+            }
+        } catch (UsernameNotFoundException e) {
+            logger.debug(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_RECURSO_NO_ENCONTRADO));
+            throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_RECURSO_NO_ENCONTRADO));
+        }
+    }
+
+    private boolean checkIfUserCanBeEdited() {
+        boolean userEditedIsSystemUser = gosUser.getSystemUser();
+        boolean userEditedIsGossanUser = StringUtils.equalsIgnoreCase(gosUser.getUsername(), GOSSAN_USERNAME);
+        boolean userEditedIsSameAsSessionUser = StringUtils.equalsIgnoreCase(gosUser.getUsername(), userlogin.getUsername());
+        boolean userEditedProfileIsSameAsSessionUserProfile = StringUtils.equalsIgnoreCase(gosUser.getSessionProfile().name(),
+                userlogin.getSessionProfile().name());
+
+        // Solo el usuario gossan puede editar usuarios de otros perfiles
+        if (!userLoggedIsGossanUser && !userEditedProfileIsSameAsSessionUserProfile) {
+            return false;
+        }
+        // Solo el usuario gossan puede editarse a sí mismo
+        if (!userLoggedIsGossanUser && userEditedIsGossanUser) {
+            return false;
+        }
+        // Solo el usuario gossan puede editar usuarios de sistema
+        if (!userLoggedIsGossanUser && userEditedIsSystemUser) {
+            return false;
+        }
+        // Solo los usuarios que no sean de sistemas pueden editarse a sí mismos excepto Gossan
+        if (!userLoggedIsGossanUser && userLoggedIsSystemUser && userEditedIsSameAsSessionUser) {
+            return false;
+        }
+        return true;
+    }
+
+    private void setUserDataForEdition() throws BusinessException, RuleException {
+        dto = new UserNodeData();
+        dto.setAccess(gosUser.getSessionProfile().name());
+        dto.setEnable(gosUser.isEnabled());
+        dto.setName(gosUser.getUsername());
+        dto.setPersonalName(gosUser.getPersonalName());
+        dto.setAuthAzureActiveDirectory(gosUser.getAuthAzureActiveDirectory());
+        dto.setSystemUser(gosUser.getSystemUser());
+        passd = gosUser.getPassword();
+        mode = true;
+
+        // recuperamos los asignados si fuera necesario
+        List<AsignacionesSPDTO> elist = null;
+        elist = asignacionesSPBusiness.find(new AsignacionesSPDTO());
+        if (elist != null && !elist.isEmpty()) {
+            asignaciones = new ArrayList<>();
+            selectedAsig = new ArrayList<>();
+            tipoAsignacion = 2;
+            for (AsignacionesSPDTO item : elist) {
+                asignaciones.add(new SelectItem(item.getId(), item.getName()));
+            }
+
+            List<AsignacionesUsuariosSPDTO> asigusu = asignacionesUsuariosSPBusiness.find(new AsignacionesUsuariosSPDTO(null, dto.getName()));
+            if (asigusu != null && !asigusu.isEmpty()) {
+                for (AsignacionesUsuariosSPDTO item : asigusu) {
+                    selectedAsig.add(String.valueOf(item.getAsignacion().getId()));
+                }
+            }
+        }
     }
 
     public String save() {
@@ -218,6 +251,7 @@ public class CUUserBean extends BasicBean {
                     gosUserCreate.setSessionProfile(SessionProfileEnum.inverse(dto.getAccess()));
                     gosUserCreate.setPersonalName(dto.getPersonalName());
                     gosUserCreate.setAuthAzureActiveDirectory(dto.getAuthAzureActiveDirectory());
+                    gosUserCreate.setSystemUser(dto.getSystemUser());
 
                     gossanUserDetailsManager.createUser(gosUserCreate);
 
@@ -234,16 +268,8 @@ public class CUUserBean extends BasicBean {
                 }
             }
 
-        } catch (DataIntegrityViolationException e) {
-            if (e.getCause() instanceof BusinessException) {
-                logger.error(e.getMessage(), e);
-                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
-                        UtilsMessagesEnum.instance.getMessage(e.getCause().getMessage())));
-            } else {
-                logger.debug(e.getMessage(), e);
-                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
-                        UtilsMessagesEnum.instance.getMessage(e.getCause().getMessage())));
-            }
+        } catch (Exception e) {
+            setInitFacesMessageManagerException(e, logger);
         }
         return outcome;
     }
@@ -261,6 +287,7 @@ public class CUUserBean extends BasicBean {
                 gosUserUpdate.setSessionProfile(SessionProfileEnum.inverse(dto.getAccess()));
                 gosUserUpdate.setPersonalName(dto.getPersonalName());
                 gosUserUpdate.setAuthAzureActiveDirectory(dto.getAuthAzureActiveDirectory());
+                gosUserUpdate.setSystemUser(dto.getSystemUser());
 
                 gossanUserDetailsManager.updateExtendsUser(gosUserUpdate);
 
@@ -273,15 +300,8 @@ public class CUUserBean extends BasicBean {
                         UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_SUCCESS_UPDATE)));
                 outcome = JSFOutCome.MANAGER.name();
             }
-        } catch (DataIntegrityViolationException e) {
-            if (e.getCause() instanceof BusinessException) {
-                logger.error(e.getMessage(), e);
-                FacesContext.getCurrentInstance().addMessage(null,
-                        new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
-            } else {
-                logger.debug(e.getMessage(), e);
-                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
-            }
+        } catch (Exception e) {
+            setInitFacesMessageManagerException(e, logger);
         }
         return outcome;
     }
@@ -359,13 +379,8 @@ public class CUUserBean extends BasicBean {
                     default:
                         break;
                 }
-            } catch (BusinessException e) {
-                logger.error(e.getMessage(), e);
-                FacesContext.getCurrentInstance().addMessage(null,
-                        new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
-            } catch (RuleException e) {
-                logger.debug(e.getMessage(), e);
-                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+            } catch (Exception e) {
+                setInitFacesMessageManagerException(e, logger);
             }
         }
     }
@@ -504,4 +519,11 @@ public class CUUserBean extends BasicBean {
         this.paramGSBusiness = paramGSBusiness;
     }
 
+    public final boolean getCanEditUser() {
+        return canEditUser;
+    }
+
+    public boolean getUserLoggedIsGossanUser() {
+        return userLoggedIsGossanUser;
+    }
 }

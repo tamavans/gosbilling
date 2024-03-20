@@ -45,6 +45,8 @@ public class GosUser extends User implements Serializable {
 
     private boolean authAzureActiveDirectory = false; // Indica si la autenticación del usuario se realiza desde AAD
 
+    private boolean systemUser; // Indica si es usuario de sistemas
+
     public GosUser(String username, String password, Collection<? extends GrantedAuthority> authorities) {
         super(username, password, true, true, true, true, authorities);
     }
@@ -153,6 +155,14 @@ public class GosUser extends User implements Serializable {
 
     public void setAuthAzureActiveDirectory(boolean authAzureActiveDirectory) {
         this.authAzureActiveDirectory = authAzureActiveDirectory;
+    }
+
+    public boolean getSystemUser() {
+        return systemUser;
+    }
+
+    public void setSystemUser(boolean systemUser) {
+        this.systemUser = systemUser;
     }
 
     public static GosUser createFakeFullAuthorities(SessionProfileEnum sessionProfile) {

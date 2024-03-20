@@ -69,6 +69,8 @@ public class UserNodeData implements Serializable {
 
     private boolean authAzureActiveDirectory; // Indica si la autenticación del usuario se realiza desde AAD
 
+    private boolean systemUser; // Indica si es usuario de sistemas
+
     /**
      * Constructor vacio
      */
@@ -115,6 +117,14 @@ public class UserNodeData implements Serializable {
         this(name, group, permission, enable, accessPoint);
         this.personalName = personalName;
         this.authAzureActiveDirectory = authAzureActiveDirectory;
+    }
+
+    public UserNodeData(String name, String group, String permission, Boolean enable, String accessPoint, String personalName,
+            boolean authAzureActiveDirectory, boolean systemUser) {
+        this(name, group, permission, enable, accessPoint);
+        this.personalName = personalName;
+        this.authAzureActiveDirectory = authAzureActiveDirectory;
+        this.systemUser = systemUser;
     }
 
     /**
@@ -255,6 +265,7 @@ public class UserNodeData implements Serializable {
     /**
      * {@inheritDoc}
      */
+    @Override
     public boolean equals(Object o) {
         if (o == null) {
             return false;
@@ -279,6 +290,7 @@ public class UserNodeData implements Serializable {
     /**
      * {@inheritDoc}
      */
+    @Override
     public int hashCode() {
         int hash = 7;
         hash = 31 * hash + (this.access == null ? 0 : this.access.hashCode());
@@ -312,6 +324,14 @@ public class UserNodeData implements Serializable {
 
     public void setAuthAzureActiveDirectory(boolean authAzureActiveDirectory) {
         this.authAzureActiveDirectory = authAzureActiveDirectory;
+    }
+
+    public boolean getSystemUser() {
+        return systemUser;
+    }
+
+    public void setSystemUser(boolean systemUser) {
+        this.systemUser = systemUser;
     }
 
 }
