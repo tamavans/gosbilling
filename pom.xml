@@ -9409,7 +9409,7 @@
                 <jdbc.default.url>jdbc:oracle:thin:@GOSSAN?TNS_ADMIN=/home/gossan/resources/config</jdbc.default.url>
                 <jdbc.default.username>PARLEM</jdbc.default.username>
                 <jdbc.default.password>PARLEM</jdbc.default.password>
-                <jdbc.pool.max.conn>6</jdbc.pool.max.conn>
+                <jdbc.pool.max.conn>8</jdbc.pool.max.conn>
 
                 <jdbc.user.db.driverClassName>oracle.jdbc.OracleDriver</jdbc.user.db.driverClassName>
                 <jdbc.user.db.url>jdbc:oracle:thin:@GOSSAN?TNS_ADMIN=/home/gossan/resources/config</jdbc.user.db.url>
