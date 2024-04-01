@@ -29,6 +29,7 @@ import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.support.rowset.SqlRowSet;
 
 import es.gossan.core.bean.BasicBean;
+import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.dto.GosUser;
@@ -139,14 +140,12 @@ public class InformesConsultasBean extends BasicBean {
 
         try {
             QueryGEDTO filtro = new QueryGEDTO();
-            consultas = new ArrayList<SelectItem>();
+            consultas = new ArrayList<>();
 
-            mapa = new HashMap<Long, QueryGEDTO>();
+            mapa = new HashMap<>();
             filtro.setTipo(new TipoQueryGEDTO());
             filtro.getTipo().setId(TipoQueryEnum.INFORME_CONSULTA.getValor());
-            // filtro.setCodTipo(TipoQueryEnum.INFORME_CONSULTA.getValor());
             elist = queryGEBusiness.find(filtro);
-            filtro = null;
 
             if (elist != null && !elist.isEmpty()) {
                 for (QueryGEDTO item : elist) {
@@ -159,7 +158,6 @@ public class InformesConsultasBean extends BasicBean {
 
             param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.ACTIVAR_LOG_INFORMES);
             logInformesDDBB = param != null && !StringUtils.isBlank(param.getValor());
-            param = null;
         } catch (BusinessException e) {
             logger.error(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null,
@@ -174,7 +172,7 @@ public class InformesConsultasBean extends BasicBean {
         ActionGEDTO action;
 
         try {
-            if (selected.size() == 0) {
+            if (selected.isEmpty()) {
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
                         UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_QUERY_DATOS_OBLIGATORIO)));
             } else {
@@ -221,7 +219,7 @@ public class InformesConsultasBean extends BasicBean {
 
     private List<SelectItem> cargarAcciones(QueryGEDTO query) throws BusinessException, RuleException {
         List<QueryActionsGEDTO> queryActions;
-        List<SelectItem> selectActions = new ArrayList<SelectItem>();
+        List<SelectItem> selectActions = new ArrayList<>();
 
         queryActions = queryActionsGEBusiness.find(new QueryActionsGEDTO(query));
 
@@ -276,7 +274,7 @@ public class InformesConsultasBean extends BasicBean {
                 log.setTxtUser(JSFUtils.instance.getUser().getUsername());
                 log.setTipo(TipoLogReportingEnum.QUERY.getValue());
 
-                logger.info("##### Informe>>  " + String.valueOf(log.getTxtNombre()) + " - " + String.valueOf(dto.getId()));
+                logger.info("##### Informe>>  " + log.getTxtNombre() + " - " + dto.getId());
                 rs = stmt.executeQuery(dto.getTxtQuery());
             } catch (SQLException e) {
                 log.setError(1);
@@ -286,26 +284,31 @@ public class InformesConsultasBean extends BasicBean {
                 if (logInformesDDBB) {
                     logReportingBusiness.addTrace(log);
                 } else {
-                    logger.info("##### Informe>>  " + String.valueOf(log.getTxtNombre()) + " # error: " + String.valueOf(log.getError()) + " # ini: "
-                            + String.valueOf(log.getNumIni()) + " # fin: " + String.valueOf(log.getNumFin()));
+                    logger.info("##### Informe>>  " + log.getTxtNombre() + " # error: " + log.getError() + " # ini: " + log.getNumIni() + " # fin: "
+                            + log.getNumFin());
                 }
             }
 
-            datos = new ArrayList<Map<String, String>>();
-            String[] fields = dto.getTxtField().split(",");
-            String[] fieldsSearch = dto.getTxtField().split(",");
+            datos = new ArrayList<>();
+            String[] fields = getFields(dto);
+            String[] fieldsSearch = getFields(dto);
 
             Arrays.sort(fieldsSearch);
 
             if (fields != null) {
-                notificarSMS = (Arrays.binarySearch(fieldsSearch, "TELEFONO") >= 0) || (Arrays.binarySearch(fieldsSearch, "TELÉFONO") >= 0);
+                notificarSMS = (Arrays.binarySearch(fieldsSearch, "TELEFONO") >= 0) || //
+                        (Arrays.binarySearch(fieldsSearch, "TELÉFONO")) >= 0 || //
+                        (Arrays.binarySearch(fieldsSearch, "TELÉFONO MÓVIL") >= 0) || //
+                        (Arrays.binarySearch(fieldsSearch, "TELEFONO MOVIL")) >= 0 || //
+                        (Arrays.binarySearch(fieldsSearch, "TELEFONO MÓVIL") >= 0) || //
+                        (Arrays.binarySearch(fieldsSearch, "TELÉFONO MOVIL")) >= 0;
                 notificarMail = (Arrays.binarySearch(fieldsSearch, "MAIL") >= 0);
             }
 
             contador = 0;
 
             while (rs.next()) {
-                itMap = new HashMap<String, String>();
+                itMap = new HashMap<>();
                 itMap.put("_id_", contador.toString());
                 for (String key : fields) {
                     key = key.trim();
@@ -316,7 +319,7 @@ public class InformesConsultasBean extends BasicBean {
             }
 
             if (datos != null && !datos.isEmpty()) {
-                columns = new ArrayList<ColumnModel>();
+                columns = new ArrayList<>();
                 for (String key : fields) {
                     key = key.trim();
                     columns.add(new ColumnModel(key, key));
@@ -339,9 +342,7 @@ public class InformesConsultasBean extends BasicBean {
             }
         } catch (SQLException sqle) {
             logger.error(sqle.getMessage(), sqle);
-        } catch (BusinessException e1) {
-            logger.error(e1.getMessage(), e1);
-        } catch (RuleException e1) {
+        } catch (BusinessException | RuleException e1) {
             logger.error(e1.getMessage(), e1);
         } finally {
             if (rs != null) {
@@ -425,7 +426,7 @@ public class InformesConsultasBean extends BasicBean {
             log.setNumIni(String.valueOf(System.currentTimeMillis()));
             log.setTxtUser(JSFUtils.instance.getUser().getUsername());
             log.setTipo(TipoLogReportingEnum.QUERY.getValue());
-            logger.info("##### Informe>>  " + String.valueOf(log.getTxtNombre()) + " - " + String.valueOf(dto.getId()));
+            logger.info("##### Informe>>  " + log.getTxtNombre() + " - " + dto.getId());
             // lanzando query ...
             sqlrs = jdbcTemplate.queryForRowSet(dto.getTxtQuery(), paramSource);
         } catch (DataAccessException e) {
@@ -436,26 +437,31 @@ public class InformesConsultasBean extends BasicBean {
             if (logInformesDDBB) {
                 logReportingBusiness.addTrace(log);
             } else {
-                logger.info("##### Informe>>  " + String.valueOf(log.getTxtNombre()) + " # error: " + String.valueOf(log.getError()) + " # ini: "
-                        + String.valueOf(log.getNumIni()) + " # fin: " + String.valueOf(log.getNumFin()));
+                logger.info("##### Informe>>  " + log.getTxtNombre() + " # error: " + log.getError() + " # ini: " + log.getNumIni() + " # fin: "
+                        + log.getNumFin());
             }
         }
 
-        datos = new ArrayList<Map<String, String>>();
-        String[] fields = dto.getTxtField().split(",");
-        String[] fieldsSearch = dto.getTxtField().split(",");
+        datos = new ArrayList<>();
+        String[] fields = getFields(dto);
+        String[] fieldsSearch = getFields(dto);
 
         Arrays.sort(fieldsSearch);
 
         if (fields != null) {
-            notificarSMS = (Arrays.binarySearch(fieldsSearch, "TELEFONO") >= 0) || (Arrays.binarySearch(fieldsSearch, "TELÉFONO") >= 0);
+            notificarSMS = (Arrays.binarySearch(fieldsSearch, "TELEFONO") >= 0) || //
+                    (Arrays.binarySearch(fieldsSearch, "TELÉFONO")) >= 0 || //
+                    (Arrays.binarySearch(fieldsSearch, "TELÉFONO MÓVIL") >= 0) || //
+                    (Arrays.binarySearch(fieldsSearch, "TELEFONO MOVIL")) >= 0 || //
+                    (Arrays.binarySearch(fieldsSearch, "TELEFONO MÓVIL") >= 0) || //
+                    (Arrays.binarySearch(fieldsSearch, "TELÉFONO MOVIL")) >= 0;
             notificarMail = (Arrays.binarySearch(fieldsSearch, "MAIL") >= 0);
         }
 
         contador = 0;
 
         while (sqlrs.next()) {
-            itMap = new HashMap<String, String>();
+            itMap = new HashMap<>();
             itMap.put("_id_", contador.toString());
             for (String key : fields) {
                 key = key.trim();
@@ -467,7 +473,7 @@ public class InformesConsultasBean extends BasicBean {
         // fin recuperación de datos
 
         if (datos != null && !datos.isEmpty()) {
-            columns = new ArrayList<ColumnModel>();
+            columns = new ArrayList<>();
             for (String key : fields) {
                 key = key.trim();
                 columns.add(new ColumnModel(key, key));
@@ -491,6 +497,14 @@ public class InformesConsultasBean extends BasicBean {
         }
     }
 
+    private String[] getFields(QueryGEDTO dto) {
+        String[] fields = dto.getTxtField().split(",");
+        for (int i = 0; i < fields.length; i++) {
+            fields[i] = fields[i].trim();
+        }
+        return fields;
+    }
+
     public void mostrarFormulario(ActionEvent event) {
         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
 
@@ -501,25 +515,25 @@ public class InformesConsultasBean extends BasicBean {
         List<SelectItem> formasPago = null;
 
         List<GRPImpresionDTO> listGRPImpresion = null;
-        List<SelectItem> GRPImpresiones = null;
+        List<SelectItem> grpImpresiones = null;
 
         List<CATClienteDTO> listCATCliente = null;
-        List<SelectItem> CATClientes = null;
+        List<SelectItem> catClientes = null;
 
         List<CajasCODTO> listCajas = null;
-        List<SelectItem> Cajas = null;
+        List<SelectItem> cajas = null;
 
         List<LocalidadGEDTO> listLocalidad = null;
-        List<SelectItem> Localidades = null;
+        List<SelectItem> localidades = null;
 
         List<ProvinciaGEDTO> listProvincia = null;
-        List<SelectItem> Provincias = null;
+        List<SelectItem> provincias = null;
 
         List<TecnologiaGEDTO> listTecnologia = null;
-        List<SelectItem> Tecnologias = null;
+        List<SelectItem> tecnologias = null;
 
         List<PlanTarifRADTO> listPlanTarifario = null;
-        List<SelectItem> PlanesTarifarios = null;
+        List<SelectItem> planesTarifarios = null;
 
         visibleQueryForm = true;
         dto.getTxtField();
@@ -560,7 +574,7 @@ public class InformesConsultasBean extends BasicBean {
                                             }
                                         }
                                     } catch (RuleException e) {
-                                        throw new BusinessException(e.getMessage(), e);
+                                        throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
                                     }
                                 }
 
@@ -568,7 +582,7 @@ public class InformesConsultasBean extends BasicBean {
                             } else if (StringUtils.indexOfIgnoreCase(fitem.getName(), "COD_FORMAPAGO") > -1) {
                                 if (formasPago == null) {
                                     try {
-                                        formasPago = new ArrayList<SelectItem>();
+                                        formasPago = new ArrayList<>();
 
                                         if (!fitem.isRequired()) {
                                             formasPago.add(new SelectItem(0, ""));
@@ -582,165 +596,165 @@ public class InformesConsultasBean extends BasicBean {
                                             }
                                         }
                                     } catch (RuleException e) {
-                                        throw new BusinessException(e.getMessage(), e);
+                                        throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
                                     }
                                 }
 
                                 fitem.setList(formasPago);
                             } else if (StringUtils.equalsIgnoreCase("COD_GRP_IMPRESION", fitem.getName())) {
-                                if (GRPImpresiones == null) {
+                                if (grpImpresiones == null) {
                                     try {
-                                        GRPImpresiones = new ArrayList<SelectItem>();
+                                        grpImpresiones = new ArrayList<>();
 
                                         if (!fitem.isRequired()) {
-                                            GRPImpresiones.add(new SelectItem(0, ""));
+                                            grpImpresiones.add(new SelectItem(0, ""));
                                         }
 
                                         listGRPImpresion = grpImpresionBusiness.find(new GRPImpresionDTO());
 
                                         if (listGRPImpresion != null && !listGRPImpresion.isEmpty()) {
                                             for (GRPImpresionDTO item : listGRPImpresion) {
-                                                GRPImpresiones.add(new SelectItem(item.getId(), item.getName()));
+                                                grpImpresiones.add(new SelectItem(item.getId(), item.getName()));
                                             }
                                         }
                                     } catch (RuleException e) {
-                                        throw new BusinessException(e.getMessage(), e);
+                                        throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
                                     }
                                 }
 
-                                fitem.setList(GRPImpresiones);
+                                fitem.setList(grpImpresiones);
                             } else if (StringUtils.equalsIgnoreCase("COD_CAT_CLIENTE", fitem.getName())) {
-                                if (CATClientes == null) {
+                                if (catClientes == null) {
                                     try {
-                                        CATClientes = new ArrayList<SelectItem>();
+                                        catClientes = new ArrayList<>();
 
                                         if (!fitem.isRequired()) {
-                                            CATClientes.add(new SelectItem(0, ""));
+                                            catClientes.add(new SelectItem(0, ""));
                                         }
 
                                         listCATCliente = catClienteBusiness.find(new CATClienteDTO());
 
                                         if (listCATCliente != null && !listCATCliente.isEmpty()) {
                                             for (CATClienteDTO item : listCATCliente) {
-                                                CATClientes.add(new SelectItem(item.getId(), item.getName()));
+                                                catClientes.add(new SelectItem(item.getId(), item.getName()));
                                             }
                                         }
                                     } catch (RuleException e) {
-                                        throw new BusinessException(e.getMessage(), e);
+                                        throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
                                     }
                                 }
 
-                                fitem.setList(CATClientes);
+                                fitem.setList(catClientes);
                             } else if (StringUtils.equalsIgnoreCase("COD_CAJA", fitem.getName())) {
-                                if (Cajas == null) {
+                                if (cajas == null) {
                                     try {
-                                        Cajas = new ArrayList<SelectItem>();
+                                        cajas = new ArrayList<>();
 
                                         if (!fitem.isRequired()) {
-                                            Cajas.add(new SelectItem(0, ""));
+                                            cajas.add(new SelectItem(0, ""));
                                         }
 
                                         listCajas = cajasCOBusiness.find(new CajasCODTO());
 
                                         if (listCajas != null && !listCajas.isEmpty()) {
                                             for (CajasCODTO item : listCajas) {
-                                                Cajas.add(new SelectItem(item.getId(), item.getName()));
+                                                cajas.add(new SelectItem(item.getId(), item.getName()));
                                             }
                                         }
                                     } catch (RuleException e) {
-                                        throw new BusinessException(e.getMessage(), e);
+                                        throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
                                     }
                                 }
 
-                                fitem.setList(Cajas);
+                                fitem.setList(cajas);
                             } else if (StringUtils.equalsIgnoreCase("COD_LOCALIDAD", fitem.getName())) {
-                                if (Localidades == null) {
+                                if (localidades == null) {
                                     try {
-                                        Localidades = new ArrayList<SelectItem>();
+                                        localidades = new ArrayList<>();
 
                                         if (!fitem.isRequired()) {
-                                            Localidades.add(new SelectItem(0, ""));
+                                            localidades.add(new SelectItem(0, ""));
                                         }
 
                                         listLocalidad = localidadGEBusiness.find(new LocalidadGEDTO());
 
                                         if (listLocalidad != null && !listLocalidad.isEmpty()) {
                                             for (LocalidadGEDTO item : listLocalidad) {
-                                                Localidades.add(new SelectItem(item.getId(), item.getName()));
+                                                localidades.add(new SelectItem(item.getId(), item.getName()));
                                             }
                                         }
                                     } catch (RuleException e) {
-                                        throw new BusinessException(e.getMessage(), e);
+                                        throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
                                     }
                                 }
 
-                                fitem.setList(Localidades);
+                                fitem.setList(localidades);
                             } else if (StringUtils.equalsIgnoreCase("COD_PROVINCIA", fitem.getName())) {
-                                if (Provincias == null) {
+                                if (provincias == null) {
                                     try {
-                                        Provincias = new ArrayList<SelectItem>();
+                                        provincias = new ArrayList<>();
 
                                         if (!fitem.isRequired()) {
-                                            Provincias.add(new SelectItem(0, ""));
+                                            provincias.add(new SelectItem(0, ""));
                                         }
 
                                         listProvincia = provinciaGEBusiness.find(new ProvinciaGEDTO());
 
                                         if (listProvincia != null && !listProvincia.isEmpty()) {
                                             for (ProvinciaGEDTO item : listProvincia) {
-                                                Provincias.add(new SelectItem(item.getId(), item.getName()));
+                                                provincias.add(new SelectItem(item.getId(), item.getName()));
                                             }
                                         }
                                     } catch (RuleException e) {
-                                        throw new BusinessException(e.getMessage(), e);
+                                        throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
                                     }
                                 }
 
-                                fitem.setList(Provincias);
+                                fitem.setList(provincias);
                             } else if (StringUtils.equalsIgnoreCase("COD_TECNOLOGIA", fitem.getName())) {
-                                if (Tecnologias == null) {
+                                if (tecnologias == null) {
                                     try {
-                                        Tecnologias = new ArrayList<SelectItem>();
+                                        tecnologias = new ArrayList<>();
 
                                         if (!fitem.isRequired()) {
-                                            Tecnologias.add(new SelectItem(0, ""));
+                                            tecnologias.add(new SelectItem(0, ""));
                                         }
 
                                         listTecnologia = tecnologiaGEBusiness.find(new TecnologiaGEDTO());
 
                                         if (listTecnologia != null && !listTecnologia.isEmpty()) {
                                             for (TecnologiaGEDTO item : listTecnologia) {
-                                                Tecnologias.add(new SelectItem(item.getId(), item.getName()));
+                                                tecnologias.add(new SelectItem(item.getId(), item.getName()));
                                             }
                                         }
                                     } catch (RuleException e) {
-                                        throw new BusinessException(e.getMessage(), e);
+                                        throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
                                     }
                                 }
 
-                                fitem.setList(Tecnologias);
+                                fitem.setList(tecnologias);
                             } else if (StringUtils.equalsIgnoreCase("COD_PLAN_TARIFARIO", fitem.getName())) {
-                                if (PlanesTarifarios == null) {
+                                if (planesTarifarios == null) {
                                     try {
-                                        PlanesTarifarios = new ArrayList<SelectItem>();
+                                        planesTarifarios = new ArrayList<>();
 
                                         if (!fitem.isRequired()) {
-                                            PlanesTarifarios.add(new SelectItem(0, ""));
+                                            planesTarifarios.add(new SelectItem(0, ""));
                                         }
 
                                         listPlanTarifario = planTarifRABusiness.find(new PlanTarifRADTO());
 
                                         if (listPlanTarifario != null && !listPlanTarifario.isEmpty()) {
                                             for (PlanTarifRADTO item : listPlanTarifario) {
-                                                PlanesTarifarios.add(new SelectItem(item.getCodPlantarif(), item.getName()));
+                                                planesTarifarios.add(new SelectItem(item.getCodPlantarif(), item.getName()));
                                             }
                                         }
                                     } catch (RuleException e) {
-                                        throw new BusinessException(e.getMessage(), e);
+                                        throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
                                     }
                                 }
 
-                                fitem.setList(PlanesTarifarios);
+                                fitem.setList(planesTarifarios);
                             }
                         }
                     }

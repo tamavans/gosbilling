@@ -211,14 +211,15 @@
 				<p:dialog header="${msg['es.gossan.gosbilling.informes.consultas.notif.header']}"
 				          modal="true"
 				          width="80%"
-				          height="450"
+				          height="#{informesConsultasBean.tipoNotificacion eq 1 ? 'auto' : '450'}"
 				          responsive="true"
 				          widgetVar="notificationFormDialog"
 				          draggable="false"
 				          resizable="false"
 				          closable="true"
 				          dynamic="true">
-					<p:ajax event="open" update=":formNotifDialog:editor"/>
+					<p:ajax event="open"
+					        update=":formNotifDialog:editor"/>
 					<!-- 
 						Soluciona el error de funcionamiento de text editor dentro de un cuadro de dialogo,
 						es necesario hacer una escucha del evento open y actualizar el componente:
@@ -245,12 +246,22 @@
 								<h:panelGroup class="ui-g-2">
 									<h:outputText value="${msg['es.gossan.gosbilling.informes.consultas.notif.mensaje']}:"/>
 								</h:panelGroup>
-								<h:panelGroup class="ui-g-10">
+								<h:panelGroup class="ui-g-10"
+								              rendered="#{informesConsultasBean.tipoNotificacion eq 2}">
 									<p:textEditor id="editor"
-												  value="#{informesConsultasBean.mensaje}"
+									              value="#{informesConsultasBean.mensaje}"
 									              style="width: 100% !important; background: #ffffff"
 									              height="150"
 									              secure="false"/>
+								</h:panelGroup>
+								<h:panelGroup class="ui-g-10"
+								              rendered="#{informesConsultasBean.tipoNotificacion eq 1}">
+									<p:inputTextarea value="#{informesConsultasBean.mensaje}"
+									                 maxlength="160"
+									                 autoResize="false"
+									                 style="height: 100px;"
+									                 styleClass="ancho-100p"
+									                 placeholder=""/>
 								</h:panelGroup>
 								<h:panelGroup class="ui-g-12">
 									<hr/>
