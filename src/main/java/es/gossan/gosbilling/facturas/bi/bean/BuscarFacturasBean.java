@@ -13,6 +13,7 @@ import javax.faces.model.SelectItem;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
+import org.primefaces.component.datatable.DataTable;
 import org.primefaces.model.StreamedContent;
 
 import es.gossan.core.bean.BasicBean;
@@ -99,14 +100,13 @@ public class BuscarFacturasBean extends BasicBean {
 
             ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.FACTURAE_TIPO_PERSONA);
             imprFacturae = param != null && !StringUtils.isBlank(param.getValor());
-            param = null;
 
-            PeriodosBIDTO filtro = new PeriodosBIDTO();
-            filtro.setIndMostrar(1);
-            filtro.setFechaLimite(periodosBIBusiness.fechaLimiteMostrarPeriodosCombo());
-            List<PeriodosBIDTO> elist = periodosBIBusiness.find(filtro);
+            PeriodosBIDTO filtr = new PeriodosBIDTO();
+            filtr.setIndMostrar(1);
+            filtr.setFechaLimite(periodosBIBusiness.fechaLimiteMostrarPeriodosCombo());
+            List<PeriodosBIDTO> elist = periodosBIBusiness.find(filtr);
             SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
-            periodos = new ArrayList<SelectItem>();
+            periodos = new ArrayList<>();
             if (elist != null && !elist.isEmpty()) {
                 for (PeriodosBIDTO item : elist) {
                     periodos.add(new SelectItem(item.getId(),
@@ -139,6 +139,9 @@ public class BuscarFacturasBean extends BasicBean {
     }
 
     public void buscar(ActionEvent evt) {
+
+        resetDatatable();
+
         size = 0;
         boolean filtroCorrecto = false;
         if (filtro.getImporteMin() != null && filtro.getImporteMax() != null
@@ -201,6 +204,17 @@ public class BuscarFacturasBean extends BasicBean {
                 FacesContext.getCurrentInstance().addMessage(null,
                         new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(be.getMessage())));
             }
+        }
+    }
+
+    private void resetDatatable() {
+        FacesContext context = FacesContext.getCurrentInstance();
+        DataTable dataTable = (DataTable) context.getViewRoot().findComponent("panelResultados:listadoItem");
+
+        if (dataTable != null) {
+            dataTable.setFirst(0); // Esto reinicia la paginación si la hubiera
+            dataTable.setRowIndex(-1); // Esto reinicia el estado del row
+            dataTable.reset(); // Esto reinicia los filtros y ordenamiento
         }
     }
 
@@ -283,7 +297,7 @@ public class BuscarFacturasBean extends BasicBean {
                         new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(be.getMessage())));
             }
             if (valido) {
-                switch (TipoDocumentoEnum.inverse(selected.getTipDocum().longValue())) {
+                switch (TipoDocumentoEnum.inverse(selected.getTipDocum())) {
                     case INSTANTANEA:
                     case CICLICA:
                         valido = true;
@@ -368,11 +382,7 @@ public class BuscarFacturasBean extends BasicBean {
                     try {
                         // Negocio collections.desaplicar.
                         CollectionsCODTO dto = new CollectionsCODTO();
-                        // if (selected.getIndDeuda() > 0) {
-                        // dto.setCodIntroCartera(selected.getIndDeuda());
-                        // } else {
                         dto.setCodIntroCartera(selected.getIndCancelada());
-                        // }
                         dto.setCodCausa(null);
                         dto.setNomFichero(null);
                         collectionCOBusiness.bfnDesAplicarPago(dto);
@@ -404,7 +414,6 @@ public class BuscarFacturasBean extends BasicBean {
                     // No tiene permisos para modificar esta factura
                     FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                             UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_FACTURA_MODIFICAR_FACTURA_SINPERM)));
-                    // /MESSAGE_CLIENTE_FACTURA_ELIMINAR_FACTURA_ERROR
                 }
             } else {
                 if (selected.getTipDocum().longValue() == TipoDocumentoEnum.OTRA_LINEA_FACTURACION.getId()) {
@@ -414,7 +423,6 @@ public class BuscarFacturasBean extends BasicBean {
                         // No tiene permisos para modificar esta factura
                         FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                                 UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_FACTURA_MODIFICAR_FACTURA_SINPERM)));
-                        // /MESSAGE_CLIENTE_FACTURA_ELIMINAR_FACTURA_ERROR
                     }
                 } else {
                     if (selected.getTipDocum().longValue() == TipoDocumentoEnum.INSTANTANEA.getId()) {
@@ -424,7 +432,6 @@ public class BuscarFacturasBean extends BasicBean {
                             // No tiene permisos para modificar esta factura
                             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                                     UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_FACTURA_MODIFICAR_FACTURA_SINPERM)));
-                            // /MESSAGE_CLIENTE_FACTURA_ELIMINAR_FACTURA_ERROR
                         }
                     } else {
                         if (selected.getTipDocum().longValue() == TipoDocumentoEnum.ABONO.getId()) {
@@ -435,7 +442,6 @@ public class BuscarFacturasBean extends BasicBean {
                                 FacesContext.getCurrentInstance().addMessage(null,
                                         new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
                                                 .getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_FACTURA_MODIFICAR_FACTURA_SINPERM)));
-                                // /MESSAGE_CLIENTE_FACTURA_ELIMINAR_FACTURA_ERROR
                             }
                         } else {
                             // No puede modificar esta factura
@@ -503,7 +509,6 @@ public class BuscarFacturasBean extends BasicBean {
                         f.setTipDocum(selected.getTipDocum());
                         f.setIndPacontable(selected.getIndPacontable());
                         facturaBIBusiness.delete(f);
-                        f = null;
                     }
                 } else {
                     // Se trata de una simulacion
@@ -546,8 +551,6 @@ public class BuscarFacturasBean extends BasicBean {
 
         JSFUtils.instance.addResponseParam(FinalResponseParamEnum.SUCCESS, Boolean.FALSE);
         if (selected != null) {
-            recibo = null;
-
             try {
                 recibo = reportingBusiness.generarRecibo(selected.getId(), selected.getNumFactura());
                 if (recibo != null && recibo.getStream() != null) {
@@ -565,8 +568,6 @@ public class BuscarFacturasBean extends BasicBean {
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
                         UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_INTERNO.getCode())));
             }
-        } else {
-            // todo no hay elemento seleccionado.
         }
     }
 
@@ -582,288 +583,154 @@ public class BuscarFacturasBean extends BasicBean {
         return null;
     }
 
-    // GETTER && SETTER
-    /**
-     * @return the facturaBIBusiness
-     */
     public IFacturaBIBusiness getFacturaBIBusiness() {
         return facturaBIBusiness;
     }
 
-    /**
-     * @param facturaBIBusiness
-     *            the facturaBIBusiness to set
-     */
     public void setFacturaBIBusiness(IFacturaBIBusiness facturaBIBusiness) {
         this.facturaBIBusiness = facturaBIBusiness;
     }
 
-    /**
-     * @return the periodosBIBusiness
-     */
     public IPeriodosBIBusiness getPeriodosBIBusiness() {
         return periodosBIBusiness;
     }
 
-    /**
-     * @param periodosBIBusiness
-     *            the periodosBIBusiness to set
-     */
     public void setPeriodosBIBusiness(IPeriodosBIBusiness periodosBIBusiness) {
         this.periodosBIBusiness = periodosBIBusiness;
     }
 
-    /**
-     * @return the formaPagoCOBusiness
-     */
     public IFormaPagoCOBusiness getFormaPagoCOBusiness() {
         return formaPagoCOBusiness;
     }
 
-    /**
-     * @param formaPagoCOBusiness
-     *            the formaPagoCOBusiness to set
-     */
     public void setFormaPagoCOBusiness(IFormaPagoCOBusiness formaPagoCOBusiness) {
         this.formaPagoCOBusiness = formaPagoCOBusiness;
     }
 
-    /**
-     * @return the list
-     */
     public List<FacturaBIDTO> getList() {
         return list;
     }
 
-    /**
-     * @param list
-     *            the list to set
-     */
     public void setList(List<FacturaBIDTO> list) {
         this.list = list;
     }
 
-    /**
-     * @return the filtro
-     */
     public FacturaBIDTO getFiltro() {
         return filtro;
     }
 
-    /**
-     * @param filtro
-     *            the filtro to set
-     */
     public void setFiltro(FacturaBIDTO filtro) {
         this.filtro = filtro;
     }
 
-    /**
-     * @return the selected
-     */
     public FacturaBIDTO getSelected() {
         return selected;
     }
 
-    /**
-     * @param selected
-     *            the selected to set
-     */
     public void setSelected(FacturaBIDTO selected) {
         this.selected = selected;
     }
 
-    /**
-     * @return the periodos
-     */
     public List<SelectItem> getPeriodos() {
         return periodos;
     }
 
-    /**
-     * @param periodos
-     *            the periodos to set
-     */
     public void setPeriodos(List<SelectItem> periodos) {
         this.periodos = periodos;
     }
 
-    /**
-     * @return the formaPago
-     */
     public List<SelectItem> getFormaPago() {
         return formaPago;
     }
 
-    /**
-     * @param formaPago
-     *            the formaPago to set
-     */
     public void setFormaPago(List<SelectItem> formaPago) {
         this.formaPago = formaPago;
     }
 
-    /**
-     * @return the facturaSimulacionBIBusiness
-     */
     public IFacturaSimulacionBIBusiness getFacturaSimulacionBIBusiness() {
         return facturaSimulacionBIBusiness;
     }
 
-    /**
-     * @param facturaSimulacionBIBusiness
-     *            the facturaSimulacionBIBusiness to set
-     */
     public void setFacturaSimulacionBIBusiness(IFacturaSimulacionBIBusiness facturaSimulacionBIBusiness) {
         this.facturaSimulacionBIBusiness = facturaSimulacionBIBusiness;
     }
 
-    /**
-     * @return the simulado
-     */
     public boolean isSimulado() {
         return simulado;
     }
 
-    /**
-     * @param simulado
-     *            the simulado to set
-     */
     public void setSimulado(boolean simulado) {
         this.simulado = simulado;
     }
 
-    /**
-     * @return the collectionCOBusiness
-     */
     public ICollectionCOBusiness getCollectionCOBusiness() {
         return collectionCOBusiness;
     }
 
-    /**
-     * @param collectionCOBusiness
-     *            the collectionCOBusiness to set
-     */
     public void setCollectionCOBusiness(ICollectionCOBusiness collectionCOBusiness) {
         this.collectionCOBusiness = collectionCOBusiness;
     }
 
-    /**
-     * @return the size
-     */
     public int getSize() {
         return size;
     }
 
-    /**
-     * @param size
-     *            the size to set
-     */
     public void setSize(int size) {
         this.size = size;
     }
 
-    /**
-     * @return the urlFile
-     */
     public String getUrlFile() {
         return urlFile;
     }
 
-    /**
-     * @param urlFile
-     *            the urlFile to set
-     */
     public void setUrlFile(String urlFile) {
         this.urlFile = urlFile;
     }
 
-    /**
-     * @return the paramGSBusiness
-     */
     public IParamGSBusiness getParamGSBusiness() {
         return paramGSBusiness;
     }
 
-    /**
-     * @param paramGSBusiness
-     *            the paramGSBusiness to set
-     */
     public void setParamGSBusiness(IParamGSBusiness paramGSBusiness) {
         this.paramGSBusiness = paramGSBusiness;
     }
 
-    /**
-     * @return the email
-     */
     public String getEmail() {
         return email;
     }
 
-    /**
-     * @param email
-     *            the email to set
-     */
     public void setEmail(String email) {
         this.email = email;
     }
 
-    /**
-     * @return the clienteBloqueoCCBusiness
-     */
     public IClienteBloqueoCCBusiness getClienteBloqueoCCBusiness() {
         return clienteBloqueoCCBusiness;
     }
 
-    /**
-     * @param clienteBloqueoCCBusiness
-     *            the clienteBloqueoCCBusiness to set
-     */
     public void setClienteBloqueoCCBusiness(IClienteBloqueoCCBusiness clienteBloqueoCCBusiness) {
         this.clienteBloqueoCCBusiness = clienteBloqueoCCBusiness;
     }
 
-    /**
-     * @return the recibo
-     */
     public StreamedContent getRecibo() {
         return recibo;
     }
 
-    /**
-     * @param recibo
-     *            the recibo to set
-     */
     public void setRecibo(StreamedContent recibo) {
         this.recibo = recibo;
     }
 
-    /**
-     * @return the reportingBusiness
-     */
     public IReportingBusiness getReportingBusiness() {
         return reportingBusiness;
     }
 
-    /**
-     * @param reportingBusiness
-     *            the reportingBusiness to set
-     */
     public void setReportingBusiness(IReportingBusiness reportingBusiness) {
         this.reportingBusiness = reportingBusiness;
     }
 
-    /**
-     * @return the imprFacturae
-     */
     public final boolean isImprFacturae() {
         return imprFacturae;
     }
 
-    /**
-     * @param imprFacturae
-     *            the imprFacturae to set
-     */
     public final void setImprFacturae(boolean imprFacturae) {
         this.imprFacturae = imprFacturae;
     }
