@@ -292,6 +292,7 @@ public class CerrarCajaBean extends BasicBean {
                 cabecera.setImpFaltante(null);
             }
         }
+        cajasCOBusiness.liberarCaja(this.cabecera.getCaja().getId());
     }
 
     public String redireccion() {
