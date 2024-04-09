@@ -273,7 +273,7 @@ public class OperacionesCajaBean extends BasicBean {
                 SelectItem encontrado = null;
                 if (conceptos != null && !conceptos.isEmpty()) {
                     for (SelectItem item : conceptos) {
-                        if (StringUtils.equalsIgnoreCase(item.getLabel(), conceptoSeleccionado)) {
+                        if (StringUtils.equalsIgnoreCase(String.valueOf(item.getValue()), conceptoSeleccionado)) {
                             encontrado = item;
                             break;
                         }
@@ -282,6 +282,7 @@ public class OperacionesCajaBean extends BasicBean {
                 if (encontrado != null) {
                     dto.getConcepto().setName(encontrado.getLabel());
                     dto.getConcepto().setId((Long) encontrado.getValue());
+                    conceptoSeleccionado = encontrado.getLabel();
                 } else {
                     dto.getConcepto().setName(conceptoSeleccionado);
                     recargarConceptos = true;

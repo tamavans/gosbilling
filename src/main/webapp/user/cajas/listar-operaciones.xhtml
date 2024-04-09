@@ -142,8 +142,7 @@
                             <h:outputText value="${msg['es.gossan.gosbilling.listado.operaciones.list.field.concepto']}"  styleClass="campo-obligatorio" />
                             <h:panelGrid columns="1" styleClass="no-border">
                                 <p:selectOneMenu value="#{operacionesCajaBean.conceptoSeleccionado}" effect="fold" editable="true">
-                                    <f:selectItems value="#{operacionesCajaBean.conceptos}" itemLabel="#{ele.label}" itemValue="#{ele.value}"
-                                        var="ele" />
+                                    <f:selectItems value="#{operacionesCajaBean.conceptos}"/>
                                 </p:selectOneMenu>
                             </h:panelGrid>
 
