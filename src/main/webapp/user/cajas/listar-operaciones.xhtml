@@ -1,186 +1,226 @@
-<ui:composition template="../../layout/template-view.xhtml" xmlns="http://www.w3.org/1999/xhtml" xmlns:ui="http://java.sun.com/jsf/facelets"
-    xmlns:f="http://java.sun.com/jsf/core" xmlns:h="http://java.sun.com/jsf/html" xmlns:p="http://primefaces.org/ui">
-
-    <!-- Contenido principal -->
-    <ui:define name="centro">
-
-        <div class="contenido_principal">
-            <p:growl id="growl" showDetail="true" life="3000" showSummary="false" />
-
-
-                <h:panelGroup layout="block" styleClass="ui-messages ui-widget" rendered="#{operacionesCajaBean.bloqueadoPorCaja}">
-                    <div class="ui-messages-warn ui-corner-all">
-                        <span class="ui-messages-warn-icon"></span>
-                        <ul>
-                            <li><span class="ui-messages-warn-detail"> ${msg['es.gossan.gosbilling.business.operaciones.caja.aviso.bloqueo']} </span></li>
-                        </ul>
-                    </div>
-                </h:panelGroup>
-
-
-            <f:subview id="listarOp" rendered="#{not operacionesCajaBean.error}">
-                <h2>${msg['es.gossan.gosbilling.listado.operaciones.title']}</h2>
-
-                <!-- Listado -->
-                <h:form id="panelResultados" styleClass="separartor-10">
-                    
-
-                    <p:confirmDialog id="confirmDialog" header="${msg['es.gossan.core.generic.panel.confirmation.title']}" severity="alert"
-                        widgetVar="confirmation">
-                        <f:facet name="message">
-                            <h:outputText value="${msg['es.gossan.core.generic.panel.confirmation.delete']}" />
-                        </f:facet>
-
-                        <p:commandButton id="confirm" value="${msg['es.gossan.core.generic.si']}" actionListener="#{operacionesCajaBean.deshacer}"
-                            update="listado" oncomplete="PF('confirmation').hide()" />
-                        <p:commandButton id="decline" value="${msg['es.gossan.core.generic.no']}" onclick="PF('confirmation').hide()" type="button" />
-                    </p:confirmDialog>
-
-
-                    <p:dataTable id="listado" var="item" value="#{operacionesCajaBean.list}" widgetVar="listItem" paginator="false"
-                        selection="#{operacionesCajaBean.selected}" selectionMode="single" rowKey="#{item.id}"
-                        emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}">
-
-                        <p:column>
-                            <f:facet name="header">  
+<ui:composition template="../../layout/template-view.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:ui="http://java.sun.com/jsf/facelets"
+                xmlns:f="http://java.sun.com/jsf/core"
+                xmlns:h="http://java.sun.com/jsf/html"
+                xmlns:p="http://primefaces.org/ui">
+	<!-- Contenido principal -->
+	<ui:define name="centro">
+		<div class="contenido_principal">
+			<f:metadata>
+				<f:viewAction action="#{userManager.showInitFacesMessages()}"/>
+			</f:metadata>
+			<p:growl id="growl"
+			         showDetail="true"
+			         life="20000"
+			         showSummary="false"/>
+			<h:panelGroup layout="block"
+			              styleClass="ui-messages ui-widget"
+			              rendered="#{operacionesCajaBean.bloqueadoPorCaja}">
+				<div class="ui-messages-warn ui-corner-all">
+					<span class="ui-messages-warn-icon"/>
+					<ul>
+						<li>
+							<span class="ui-messages-warn-detail"> ${msg['es.gossan.gosbilling.business.operaciones.caja.aviso.bloqueo']} </span>
+						</li>
+					</ul>
+				</div>
+			</h:panelGroup>
+			<f:subview id="listarOp"
+			           rendered="#{not operacionesCajaBean.error}">
+				<h2>${msg['es.gossan.gosbilling.listado.operaciones.title']}</h2>
+				<!-- Listado -->
+				<h:form id="panelResultados"
+				        styleClass="separartor-10">
+					<p:confirmDialog id="confirmDialog"
+					                 header="${msg['es.gossan.core.generic.panel.confirmation.title']}"
+					                 severity="alert"
+					                 widgetVar="confirmation">
+						<f:facet name="message">
+							<h:outputText value="${msg['es.gossan.core.generic.panel.confirmation.delete']}"/>
+						</f:facet>
+						<p:commandButton id="confirm"
+						                 value="${msg['es.gossan.core.generic.si']}"
+						                 actionListener="#{operacionesCajaBean.deshacer}"
+						                 update="listado"
+						                 oncomplete="PF('confirmation').hide()"/>
+						<p:commandButton id="decline"
+						                 value="${msg['es.gossan.core.generic.no']}"
+						                 onclick="PF('confirmation').hide()"
+						                 type="button"/>
+					</p:confirmDialog>
+					<p:dataTable id="listado"
+					             var="item"
+					             value="#{operacionesCajaBean.list}"
+					             widgetVar="listItem"
+					             paginator="false"
+					             selection="#{operacionesCajaBean.selected}"
+					             selectionMode="single"
+					             rowKey="#{item.id}"
+					             emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}">
+						<p:column>
+							<f:facet name="header">  
                                     ${msg['es.gossan.gosbilling.listado.operaciones.list.field.tipo']}  
                             </f:facet>
-                            <center>
-                                <h:panelGroup styleClass="ui-button-icon-left ui-icon ui-icon-arrowthickstop-1-e" rendered="#{item.indOperacion == 1}"></h:panelGroup>
-                                <h:panelGroup styleClass="ui-button-icon-left ui-icon ui-icon-arrowthickstop-1-w" rendered="#{item.indOperacion != 1}"></h:panelGroup>
-                                <!-- span class="ui-button-icon-left ui-icon ui-icon-arrowthickstop-1-e"></span -->
-                            </center>
-                        </p:column>
-
-                        <p:column>
-                            <f:facet name="header">  
+							<center>
+								<h:panelGroup styleClass="ui-button-icon-left ui-icon ui-icon-arrowthickstop-1-e"
+								              rendered="#{item.indOperacion == 1}"/>
+								<h:panelGroup styleClass="ui-button-icon-left ui-icon ui-icon-arrowthickstop-1-w"
+								              rendered="#{item.indOperacion != 1}"/>
+								<!-- span class="ui-button-icon-left ui-icon ui-icon-arrowthickstop-1-e"></span -->
+							</center>
+						</p:column>
+						<p:column>
+							<f:facet name="header">  
                                     ${msg['es.gossan.gosbilling.listado.operaciones.list.field.concepto']}  
                         </f:facet>
-                            <h:outputText value="#{item.concepto.name}" />
-                        </p:column>
-
-                        <p:column styleClass="texto-derecha">
-                            <f:facet name="header">  
+							<h:outputText value="#{item.concepto.name}"/>
+						</p:column>
+						<p:column styleClass="texto-derecha">
+							<f:facet name="header">  
                                     ${msg['es.gossan.gosbilling.listado.operaciones.list.field.importe']}  
                             </f:facet>
-                            <h:outputText value="#{item.impOperacion}" converter="es.gossan.converter.dos.decimales"
-                                rendered="#{item.indOperacion == 1}" />
-                            <h:outputText value="#{item.impOperacion}" converter="es.gossan.converter.dos.decimales" style="color: red;"
-                                rendered="#{item.indOperacion != 1}" />
-                        </p:column>
-
-                        <p:column>
-                            <f:facet name="header">  
+							<h:outputText value="#{item.impOperacion}"
+							              converter="es.gossan.converter.dos.decimales"
+							              rendered="#{item.indOperacion == 1}"/>
+							<h:outputText value="#{item.impOperacion}"
+							              converter="es.gossan.converter.dos.decimales"
+							              style="color: red;"
+							              rendered="#{item.indOperacion != 1}"/>
+						</p:column>
+						<p:column>
+							<f:facet name="header">  
                                     ${msg['es.gossan.gosbilling.listado.operaciones.list.field.fecha']}  
                         </f:facet>
-                            <h:outputText value="#{item.fecOperacion}">
-                                <f:convertDateTime pattern="dd/MM/yyyy" />
-                            </h:outputText>
-                        </p:column>
-
-                        <p:column>
-                            <f:facet name="header">  
+							<h:outputText value="#{item.fecOperacion}">
+								<f:convertDateTime pattern="dd/MM/yyyy"/>
+							</h:outputText>
+						</p:column>
+						<p:column>
+							<f:facet name="header">  
                                     ${msg['es.gossan.gosbilling.listado.operaciones.list.field.usuario']}  
                         </f:facet>
-                            <h:outputText value="#{item.txtUsuario}" />
-                        </p:column>
-
-                        <p:column>
-                            <f:facet name="header">  
+							<h:outputText value="#{item.txtUsuario}"/>
+						</p:column>
+						<p:column>
+							<f:facet name="header">  
                                     ${msg['es.gossan.gosbilling.listado.operaciones.list.field.descripcion']}  
                         </f:facet>
-                            <center>
-                                <h:panelGroup id="desc" styleClass="ui-button-icon-left ui-icon ui-icon-comment"
-                                    rendered="#{not empty item.description}"></h:panelGroup>
-                                <p:tooltip for="desc" style="width: 200px">
-                                    <h:outputText value="#{item.description}" />
-                                </p:tooltip>
-                            </center>
-                        </p:column>
-                        
-                        <p:column>
-                            <f:facet name="header">  
+							<center>
+								<h:panelGroup id="desc"
+								              styleClass="ui-button-icon-left ui-icon ui-icon-comment"
+								              rendered="#{not empty item.description}"/>
+								<p:tooltip for="desc"
+								           style="width: 200px">
+									<h:outputText value="#{item.description}"/>
+								</p:tooltip>
+							</center>
+						</p:column>
+						<p:column>
+							<f:facet name="header">  
                                     ${msg['es.gossan.gosbilling.listado.operaciones.list.field.numfact']}  
                             </f:facet>
-                            <center>
-                            <h:outputText value="#{item.numFactura}" />
-                            </center>
-                        </p:column>
-
-                    </p:dataTable>
-                    <p:contextMenu for="listado">
-                        <p:menuitem value="${msg['es.gossan.gosbilling.listado.operaciones.buttons.deshacer']}" icon="ui-icon-trash"
-                            oncomplete="PF('confirmation').show()" update="confirmDialog" />
-                    </p:contextMenu>
-
-                    <h:panelGroup layout="block" styleClass="separartor-10">
-                        <p:commandButton value="${msg['es.gossan.core.generic.button.back']}" icon="ui-icon-arrow-1-w"
-                            action="#{operacionesCajaBean.volver}" />
-                        <p:commandButton value="${msg['es.gossan.gosbilling.listado.operaciones.buttons.pago']}" icon="ui-icon-arrowthickstop-1-w"
-                            actionListener="#{operacionesCajaBean.pago}" update=":listarOp:popupEdicion" 
-                            rendered="#{not operacionesCajaBean.bloqueadoPorCaja}" />
-                        <p:commandButton value="${msg['es.gossan.gosbilling.listado.operaciones.buttons.cobro']}" icon="ui-icon-arrowthickstop-1-e"
-                            actionListener="#{operacionesCajaBean.cobro}" update=":listarOp:popupEdicion" 
-                            rendered="#{not operacionesCajaBean.bloqueadoPorCaja}" />
-                    </h:panelGroup>
-                </h:form>
-
-                <p:dialog id="popupEdicion" header="${msg['es.gossan.gosbilling.listado.operaciones.popup.title']}" modal="true" height="340"
-                    width="720" visible="#{operacionesCajaBean.visible}" draggable="false" resizable="false" closable="false">
-
-                    <b> <h:outputText value="${msg['es.gossan.gosbilling.listado.operaciones.alta.cobros']}"
-                            rendered="#{operacionesCajaBean.dto.indOperacion == 1}" /> <h:outputText
-                            value="${msg['es.gossan.gosbilling.listado.operaciones.alta.pago']}"
-                            rendered="#{operacionesCajaBean.dto.indOperacion != 1}" />
-                    </b>
-
-                    <p:messages id="msgPopupEdicion" showDetail="true" globalOnly="true" severity="info, warn, error">
-                    	<p:autoUpdate />
-                    </p:messages>
-                    <h:form>
-                        <p:panelGrid columns="2" style="width: 100%;" styleClass="separartor-10 separartor-bajo-10">
-                            <h:outputText value="${msg['es.gossan.gosbilling.listado.operaciones.list.field.concepto']}"  styleClass="campo-obligatorio" />
-                            <h:panelGrid columns="1" styleClass="no-border">
-                                <p:selectOneMenu value="#{operacionesCajaBean.conceptoSeleccionado}" effect="fold" editable="true">
-                                    <f:selectItems value="#{operacionesCajaBean.conceptos}"/>
-                                </p:selectOneMenu>
-                            </h:panelGrid>
-
-                            <h:outputText value="${msg['es.gossan.gosbilling.listado.operaciones.list.field.importe']}"  styleClass="campo-obligatorio" />
-                            <h:panelGrid columns="2" styleClass="no-border">
-                                <p:inputText id="importeOperacion" value="#{operacionesCajaBean.dto.impOperacion}"
-                                    onkeyup="cambiarPuntosPorComa(this);"
-                                    converter="es.gossan.converter.dos.decimales" maxlength="16" />
-                                <p:message for="importeOperacion" />
-                            </h:panelGrid>
-
-                            <h:outputText value="${msg['es.gossan.gosbilling.listado.operaciones.list.field.descripcion']}" />
-                            <h:panelGrid columns="1" styleClass="no-border">
-                                <p:inputTextarea value="#{operacionesCajaBean.dto.description}" style="width: 500px; height: 90px" maxlength="500" />
-                            </h:panelGrid>
-
-                        </p:panelGrid>
-
-                        <h:panelGroup layout="block">
-                            <p:commandButton value="#{msg['es.gossan.core.generic.button.cancel']}" immediate="true"
-                                actionListener="#{operacionesCajaBean.cerrar}" icon="ui-icon-close" update=":listarOp:popupEdicion" />
-                            <p:commandButton value="#{msg['es.gossan.core.generic.button.save']}"
-                                actionListener="#{operacionesCajaBean.realizarAccion}" icon="ui-icon-check"
-                                update=":listarOp:panelResultados:listado, :growl, :listarOp:popupEdicion" />
-                        </h:panelGroup>
-                    </h:form>
-                </p:dialog>
-
-            </f:subview>
-
-            <f:subview id="messagesError" rendered="#{operacionesCajaBean.error}">
-                <p:messages showDetail="true">
-                	<p:autoUpdate />
-                </p:messages>
-            </f:subview>
-        </div>
-
-    </ui:define>
-
+							<center>
+								<h:outputText value="#{item.numFactura}"/>
+							</center>
+						</p:column>
+					</p:dataTable>
+					<p:contextMenu for="listado">
+						<p:menuitem value="${msg['es.gossan.gosbilling.listado.operaciones.buttons.deshacer']}"
+						            icon="ui-icon-trash"
+						            oncomplete="PF('confirmation').show()"
+						            update="confirmDialog"/>
+					</p:contextMenu>
+					<h:panelGroup layout="block"
+					              styleClass="separartor-10">
+						<p:commandButton value="${msg['es.gossan.core.generic.button.back']}"
+						                 icon="ui-icon-arrow-1-w"
+						                 action="#{operacionesCajaBean.volver}"/>
+						<p:commandButton value="${msg['es.gossan.gosbilling.listado.operaciones.buttons.pago']}"
+						                 icon="ui-icon-arrowthickstop-1-w"
+						                 actionListener="#{operacionesCajaBean.pago}"
+						                 update=":listarOp:popupEdicion"
+						                 rendered="#{not operacionesCajaBean.bloqueadoPorCaja}"/>
+						<p:commandButton value="${msg['es.gossan.gosbilling.listado.operaciones.buttons.cobro']}"
+						                 icon="ui-icon-arrowthickstop-1-e"
+						                 actionListener="#{operacionesCajaBean.cobro}"
+						                 update=":listarOp:popupEdicion"
+						                 rendered="#{not operacionesCajaBean.bloqueadoPorCaja}"/>
+					</h:panelGroup>
+				</h:form>
+				<p:dialog id="popupEdicion"
+				          header="${msg['es.gossan.gosbilling.listado.operaciones.popup.title']}"
+				          modal="true"
+				          height="340"
+				          width="720"
+				          visible="#{operacionesCajaBean.visible}"
+				          draggable="false"
+				          resizable="false"
+				          closable="false">
+					<b>
+						<h:outputText value="${msg['es.gossan.gosbilling.listado.operaciones.alta.cobros']}"
+						              rendered="#{operacionesCajaBean.dto.indOperacion == 1}"/>
+						<h:outputText value="${msg['es.gossan.gosbilling.listado.operaciones.alta.pago']}"
+						              rendered="#{operacionesCajaBean.dto.indOperacion != 1}"/>
+					</b>
+					<p:messages for="msgPopupEdicion"
+					            showDetail="true"
+					            severity="info, warn, error, fatal">
+						<p:autoUpdate/>
+					</p:messages>
+					<h:form>
+						<p:panelGrid columns="2"
+						             style="width: 100%;"
+						             styleClass="separartor-10 separartor-bajo-10">
+							<h:outputText value="${msg['es.gossan.gosbilling.listado.operaciones.list.field.concepto']}"
+							              styleClass="campo-obligatorio"/>
+							<h:panelGrid columns="1"
+							             styleClass="no-border">
+								<p:selectOneMenu value="#{operacionesCajaBean.conceptoSeleccionado}"
+								                 effect="fold"
+								                 editable="true">
+									<f:selectItems value="#{operacionesCajaBean.conceptos}"/>
+								</p:selectOneMenu>
+							</h:panelGrid>
+							<h:outputText value="${msg['es.gossan.gosbilling.listado.operaciones.list.field.importe']}"
+							              styleClass="campo-obligatorio"/>
+							<h:panelGrid columns="2"
+							             styleClass="no-border">
+								<p:inputText id="importeOperacion"
+								             value="#{operacionesCajaBean.dto.impOperacion}"
+								             onkeyup="cambiarPuntosPorComa(this);"
+								             converter="es.gossan.converter.dos.decimales"
+								             maxlength="16"/>
+								<p:message for="importeOperacion"/>
+							</h:panelGrid>
+							<h:outputText value="${msg['es.gossan.gosbilling.listado.operaciones.list.field.descripcion']}"/>
+							<h:panelGrid columns="1"
+							             styleClass="no-border">
+								<p:inputTextarea value="#{operacionesCajaBean.dto.description}"
+								                 style="width: 500px; height: 90px"
+								                 maxlength="500"/>
+							</h:panelGrid>
+						</p:panelGrid>
+						<h:panelGroup layout="block">
+							<p:commandButton value="#{msg['es.gossan.core.generic.button.cancel']}"
+							                 immediate="true"
+							                 actionListener="#{operacionesCajaBean.cerrar}"
+							                 icon="ui-icon-close"
+							                 update=":listarOp:popupEdicion"/>
+							<p:commandButton value="#{msg['es.gossan.core.generic.button.save']}"
+							                 actionListener="#{operacionesCajaBean.realizarAccion}"
+							                 icon="ui-icon-check"
+							                 update=":listarOp:panelResultados:listado, :growl, :listarOp:popupEdicion"/>
+						</h:panelGroup>
+					</h:form>
+				</p:dialog>
+			</f:subview>
+			<f:subview id="messagesError"
+			           rendered="#{operacionesCajaBean.error}">
+				<p:messages showDetail="true">
+					<p:autoUpdate/>
+				</p:messages>
+			</f:subview>
+		</div>
+	</ui:define>
 </ui:composition>
-

@@ -15,7 +15,6 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
 import es.gossan.core.bean.BasicBean;
-import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.dto.GosUser;
 import es.gossan.core.jsf.utils.AttributeEnum;
@@ -115,10 +114,8 @@ public class OperacionesCajaBean extends BasicBean {
                     filtro.setTxtUsuario(user.getUsername());
 
                     cuList = cajasUsuariosCOBusiness.find(filtro);
-                    filtro = null;
 
                     if (cuList != null && !cuList.isEmpty()) {
-                        cuList = null; // liberamos las referencias
                         OperacionesCajaCODTO opfiltro = new OperacionesCajaCODTO();
                         cabecera = new CabecerasCajaCODTO();
                         cabecera.setCaja(new CajasCODTO());
@@ -133,7 +130,6 @@ public class OperacionesCajaBean extends BasicBean {
                             List<CabecerasCajaCODTO> clist = cabecerasCajaCOBusiness.find(cabecera);
                             if (clist != null && !clist.isEmpty()) {
                                 cabecera = clist.get(0);
-                                clist = null;
                             } else {
                                 cabecera = null;
                             }
@@ -209,15 +205,8 @@ public class OperacionesCajaBean extends BasicBean {
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                         UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_LISTADO_OPERACION_VALIDAR_CAJA)));
             }
-        } catch (BusinessException e) {
-            // Error de sistema
-            logger.error(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage("messages",
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
-        } catch (RuleException e) {
-            // Error de sistema
-            logger.debug(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage("messages", new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+        } catch (Exception e) {
+            setInitFacesMessageManagerException(e, logger);
         }
     }
 
@@ -297,15 +286,8 @@ public class OperacionesCajaBean extends BasicBean {
             list.add(dto);
             Collections.sort(list, CompararOperacionesCaja.instance);
 
-        } catch (BusinessException e) {
-            // Error de sistema
-            logger.error(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
-        } catch (RuleException e) {
-            // Error de sistema
-            logger.debug(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+        } catch (Exception e) {
+            setFacesMessageManagerException("msgPopupEdicion", e, logger);
         }
     }
 
@@ -314,28 +296,21 @@ public class OperacionesCajaBean extends BasicBean {
         // codigo de barras.
         try {
             if (selected != null) {
-                switch (selected.getTipo()) {
-                    case 0:
-                        operacionesCajaCOBusiness.delete(selected);
-                        break;
-                    default:
-                        // pago manual.
-                        CollectionsCODTO coDto = new CollectionsCODTO();
-                        coDto.setCodIntroCartera(selected.getCodIntroCartera());
-                        coDto.setCodCausa(null);
-                        coDto.setNomFichero(null);
-                        collectionCOBusiness.bfnDesAplicarPago(coDto);
+                if (selected.getTipo() == 0) {
+                    operacionesCajaCOBusiness.delete(selected);
+                } else {
+                    // pago manual.
+                    CollectionsCODTO coDto = new CollectionsCODTO();
+                    coDto.setCodIntroCartera(selected.getCodIntroCartera());
+                    coDto.setCodCausa(null);
+                    coDto.setNomFichero(null);
+                    collectionCOBusiness.bfnDesAplicarPago(coDto);
                 }
             }
             visible = false;
             list.remove(selected);
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
-        } catch (RuleException e) {
-            logger.debug(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger);
         }
     }
 

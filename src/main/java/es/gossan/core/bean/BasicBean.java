@@ -137,20 +137,34 @@ public abstract class BasicBean implements Serializable {
      * Dependiendo del tipo de excepción (Business, Rule u otra) mostrará un mensaje de error, warning o fatal.
      */
     public void setFacesMessageManagerException(Throwable th, Logger logger) {
-        setFacesMessageManagerException(th, logger, new ManagerExceptionListener());
+        setFacesMessageManagerException(null, th, logger, new ManagerExceptionListener());
+    }
+
+    /**
+     * Dependiendo del tipo de excepción (Business, Rule u otra) mostrará un mensaje de error, warning o fatal.
+     */
+    public void setFacesMessageManagerException(String clientId, Throwable th, Logger logger) {
+        setFacesMessageManagerException(clientId, th, logger, new ManagerExceptionListener());
     }
 
     /**
      * Dependiendo del tipo de excepción (Business, Rule u otra) mostrará un mensaje de error, warning o fatal.
      */
     public void setFacesMessageManagerException(Throwable th, Logger logger, ManagerExceptionListener managerExceptionListener) {
+        setFacesMessageManagerException(null, th, logger, managerExceptionListener);
+    }
+
+    /**
+     * Dependiendo del tipo de excepción (Business, Rule u otra) mostrará un mensaje de error, warning o fatal.
+     */
+    public void setFacesMessageManagerException(String clientId, Throwable th, Logger logger, ManagerExceptionListener managerExceptionListener) {
         if (th instanceof BusinessException) {
             logger.error(th.getMessage(), th);
 
             BusinessException be = (BusinessException) th;
 
             for (String message : be.getMessages()) {
-                FacesContext.getCurrentInstance().addMessage(null,
+                FacesContext.getCurrentInstance().addMessage(clientId,
                         new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(message)));
             }
 
@@ -161,13 +175,13 @@ public abstract class BasicBean implements Serializable {
             RuleException re = (RuleException) th;
 
             for (String message : re.getMessages()) {
-                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, message));
+                FacesContext.getCurrentInstance().addMessage(clientId, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, message));
             }
 
             managerExceptionListener.rule();
         } else {
             logger.fatal(th.getMessage(), th);
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_FATAL, StringUtils.EMPTY,
+            FacesContext.getCurrentInstance().addMessage(clientId, new FacesMessage(FacesMessage.SEVERITY_FATAL, StringUtils.EMPTY,
                     UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_FATAL.getCode())));
             managerExceptionListener.other();
         }
