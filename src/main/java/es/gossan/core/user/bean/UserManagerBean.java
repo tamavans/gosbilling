@@ -7,7 +7,6 @@ import java.util.HashMap;
 import java.util.List;
 
 import javax.faces.application.ConfigurableNavigationHandler;
-import javax.faces.application.FacesMessage;
 import javax.faces.context.FacesContext;
 
 import org.apache.commons.lang3.StringUtils;
@@ -39,11 +38,11 @@ public class UserManagerBean extends BasicBean {
 
     private GossanUserDetailsManager gossanUserDetailsManager;
 
-    private TreeNode root;
+    private transient TreeNode root;
 
     private UserNodeData filter;
 
-    private TreeNode element;
+    private transient TreeNode element;
 
     private boolean emptyList;
 
@@ -107,9 +106,7 @@ public class UserManagerBean extends BasicBean {
             element.setParent(null);
             element = null;
         } catch (Exception e) {
-            setInitFacesMessageManagerException(e, logger);
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
-                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.UPDATE_USER_PERMISSION_DENIED)));
+            setFacesMessageManagerException(e, logger);
         }
     }
 
@@ -138,9 +135,7 @@ public class UserManagerBean extends BasicBean {
 
             unode.getData().setEnable(enadis);
         } catch (Exception e) {
-            setInitFacesMessageManagerException(e, logger);
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
-                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.UPDATE_USER_PERMISSION_DENIED)));
+            setFacesMessageManagerException(e, logger);
         }
     }
 
@@ -148,7 +143,6 @@ public class UserManagerBean extends BasicBean {
         boolean userEditedIsSystemUser = unode.getData().getSystemUser();
         boolean userEditedIsSameAsSessionUser = StringUtils.equalsIgnoreCase(unode.getData().getName(), gosuser.getUsername());
         if ((!userGossan && userEditedIsSystemUser) || userEditedIsSameAsSessionUser) {
-            logger.debug(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.UPDATE_USER_PERMISSION_DENIED));
             throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.UPDATE_USER_PERMISSION_DENIED));
         }
     }
@@ -168,12 +162,17 @@ public class UserManagerBean extends BasicBean {
                 }
             }
         } catch (Exception e) {
-            setInitFacesMessageManagerException(e, logger);
+            setFacesMessageManagerException(e, logger);
         }
         return null;
     }
 
-    public void onRowDblselect(SelectEvent event) {
+    /**
+     * @param event
+     *            El evento del sistema que ha ocurrido y que está siendo manejado.<br>
+     *            Proporciona información relacionada con el evento y el componente asociado.
+     */
+    public void onRowDblselect(SelectEvent<Object> event) {
         itemSelect = ((WrapperUserNode) element.getData()).getData().getName();
         if (itemSelect != null) {
             FacesContext context = FacesContext.getCurrentInstance();
@@ -196,26 +195,25 @@ public class UserManagerBean extends BasicBean {
                 }
             }
         } catch (Exception e) {
-            setInitFacesMessageManagerException(e, logger);
+            setFacesMessageManagerException(e, logger);
         }
         return null;
     }
 
     public String modifyDomains() {
-        if (element != null) {
-            WrapperUserNode node = (WrapperUserNode) element.getData();
-            if (node != null) {
-                itemSelect = node.getData().getName();
-                if (!StringUtils.isBlank(itemSelect)) {
-                    try {
+        try {
+            if (element != null) {
+                WrapperUserNode node = (WrapperUserNode) element.getData();
+                if (node != null) {
+                    itemSelect = node.getData().getName();
+                    if (!StringUtils.isBlank(itemSelect)) {
                         return StaticRed.DOMINIOS_USUARIO + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.ELEMENT.name().toLowerCase() + "="
                                 + URLEncoder.encode(itemSelect, "UTF-8");
-                    } catch (UnsupportedEncodingException e) {
-                        FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
-                                UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_INTERNO.getCode())));
                     }
                 }
             }
+        } catch (UnsupportedEncodingException e) {
+            setFacesMessageManagerException(e, logger);
         }
         return null;
     }
