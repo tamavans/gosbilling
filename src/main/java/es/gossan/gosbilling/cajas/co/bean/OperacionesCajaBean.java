@@ -35,10 +35,9 @@ import es.gossan.gosbilling.cobros.co.dto.CodigoProcesoPagoEnum;
 import es.gossan.gosbilling.cobros.co.dto.CollectionsCODTO;
 import es.gossan.gosbilling.cobros.co.dto.IntroCarteraCODTO;
 import es.gossan.gosbilling.facturas.bi.bean.TipoDocumentoEnum;
-import jakarta.faces.application.FacesMessage;
-import jakarta.faces.context.FacesContext;
-import jakarta.faces.event.ActionEvent;
+
 import jakarta.faces.model.SelectItem;
+import jakarta.faces.event.ActionEvent;
 
 /**
  * @author jmsanchezmartagon
@@ -189,20 +188,16 @@ public class OperacionesCajaBean extends BasicBean {
                         conceptos = UtilsEnum.instance.parser2SelectItem(conceptosCajaCOBusiness.find(new ConceptosCajaCODTO()));
 
                     } else {
-                        // El usuario no tiene permisos para acceder al listado de operaciones de esta caja.
-                        FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
-                                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_LISTADO_OPERACION_VALIDAR_USUARIO)));
+                        throw new RuleException(
+                                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_LISTADO_OPERACION_VALIDAR_USUARIO));
                     }
 
                 } else {
-                    // Usuario no encontrado.
-                    FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
-                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_LISTADO_OPERACION_VALIDAR_USR_NO_ENCONTRADO)));
+                    throw new RuleException(
+                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_LISTADO_OPERACION_VALIDAR_USR_NO_ENCONTRADO));
                 }
             } else {
-                // No se ha indicado una caja correcta
-                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
-                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_LISTADO_OPERACION_VALIDAR_CAJA)));
+                throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_LISTADO_OPERACION_VALIDAR_CAJA));
             }
         } catch (Exception e) {
             setInitFacesMessageManagerException(e, logger);
