@@ -26,14 +26,13 @@ import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 
 public class ClienteAtributoCCBusiness extends AdapterBasicBusiness<ClienteAtributoCCDTO, ClienteAtributoCCMapper>
         implements IClienteAtributoCCBusiness {
-    /**
-     * serial uid
-     */
+
     private static final long serialVersionUID = -5705437809522537611L;
     private IParamGSBusiness paramGSBusiness;
 
     @Override
     public void init() {
+        // No hacemos nada
     }
 
     @Override
@@ -66,7 +65,7 @@ public class ClienteAtributoCCBusiness extends AdapterBasicBusiness<ClienteAtrib
             // comprobar si existe
             // obtener la secuencia máxima. --> exists (codCliente, y codAtributo)
             //
-            int sec;
+            long sec;
             try {
                 sec = getDao().exists(dto);
 
@@ -80,16 +79,17 @@ public class ClienteAtributoCCBusiness extends AdapterBasicBusiness<ClienteAtrib
                         this.create(dto);
                     } else {
                         // modificar
+                        if (dto.getId() == null)
+                            dto.setId(sec);
                         this.modify(dto);
                     }
                 }
 
-            } catch (SQLException e) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
-            } catch (GossanMapperException e) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            } catch (SQLException | GossanMapperException e) {
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
             }
         }
+
         return dto;
     }
 
@@ -101,15 +101,13 @@ public class ClienteAtributoCCBusiness extends AdapterBasicBusiness<ClienteAtrib
         List<ClienteAtributoCCDTO> resultado = null;
         try {
             if (dto.getCliente() == null || dto.getCliente().getId() == null || dto.getCliente().getId() <= 0) {
-                throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(),
+                throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT,
                         new Exception("obtenerAtributosCliente(ClienteAtributoCCDTO dto): no id cliente"));
             }
 
             resultado = getDao().obtenerAtributosCliente(dto);
-        } catch (SQLException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
-        } catch (GossanMapperException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+        } catch (SQLException | GossanMapperException e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
         return resultado;
     }
@@ -123,12 +121,12 @@ public class ClienteAtributoCCBusiness extends AdapterBasicBusiness<ClienteAtrib
 
         if (dto == null || dto.getAtributo() == null || dto.getAtributo().getId() == null || dto.getCliente() == null
                 || dto.getCliente().getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan Paramaetros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan Paramaetros");
         }
         try {
             list = getDao().obtenerHistoricoAtributosCliente(dto);
         } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex.getMessage());
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex.getMessage());
         }
         return list;
     }
@@ -137,7 +135,7 @@ public class ClienteAtributoCCBusiness extends AdapterBasicBusiness<ClienteAtrib
     protected void beforeFindById(ClienteAtributoCCDTO dto) throws RuleException, BusinessException {
         if (dto == null || dto.getCliente() == null || dto.getCliente().getId() == null || dto.getAtributo() == null
                 || dto.getAtributo().getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO,
                     "No se informado el id en la consulta al dao: " + getDao().getClass().getName());
         }
     }
@@ -146,12 +144,12 @@ public class ClienteAtributoCCBusiness extends AdapterBasicBusiness<ClienteAtrib
     @Transactional(rollbackFor = BusinessInternalException.class)
     public String findMaxValue(ClienteAtributoCCDTO dto) throws BusinessException {
         if (dto == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan Paramaetros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan Paramaetros");
         }
         try {
             return getDao().findMaxValue(dto);
         } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex.getMessage());
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex.getMessage());
         }
     }
 
@@ -159,7 +157,7 @@ public class ClienteAtributoCCBusiness extends AdapterBasicBusiness<ClienteAtrib
     @Transactional(rollbackFor = BusinessInternalException.class)
     public String obtenerIdiomaCliente(ClienteCCDTO cliente) throws BusinessException {
         if (cliente == null || cliente.getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Falta identificador cliente");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Falta identificador cliente");
         }
 
         ParamGSDTO vParam = null;
@@ -172,11 +170,11 @@ public class ClienteAtributoCCBusiness extends AdapterBasicBusiness<ClienteAtrib
         try {
             vClienteAtributos = getDao().find(vClienteAtributo);
         } catch (GossanMapperException | SQLException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
 
         if (vClienteAtributos != null && !vClienteAtributos.isEmpty()) {
-            vLanguageCountry = vClienteAtributos.get(0).getName();
+            vLanguageCountry = vClienteAtributos.get(0).getValue();
         } else {
             vParam = paramGSBusiness.obtenerParametro(FinalParamGSEnum.LOCALE_FECHA_EFMAIL);
 
