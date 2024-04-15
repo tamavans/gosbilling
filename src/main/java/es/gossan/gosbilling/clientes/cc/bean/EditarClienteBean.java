@@ -1752,10 +1752,16 @@ public class EditarClienteBean extends BasicBean {
              * Sólo aplico la categoría si no está ya establecida
              */
             if (dto.getCatCliente() == null || dto.getCatCliente().getId() == null) {
-                if (listCatCliente.size() == 1) {
+                if (listCatCliente.isEmpty()) {
+                    dto.setCatCliente(new CATClienteDTO());
+                } else if (listCatCliente.size() == 1) {
                     dto.setCatCliente(listCatCliente.get(0));
-                } else if (catClienteDefecto != null) {
-                    dto.setCatCliente(catClienteDefecto);
+                } else {
+                    if (catClienteDefecto == null) {
+                        dto.setCatCliente(new CATClienteDTO());
+                    } else {
+                        dto.setCatCliente(catClienteDefecto);
+                    }
                 }
             }
         }
