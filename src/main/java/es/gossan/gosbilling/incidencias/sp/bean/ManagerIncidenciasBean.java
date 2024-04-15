@@ -672,18 +672,13 @@ public class ManagerIncidenciasBean extends BasicBean {
      * Inicializa el comercial asociado a la incidencia. El nombre del comercial se toma del atributo 8000004.
      * 
      * @throws BusinessException
+     * @throws RuleException
      */
-    private void initComercial() throws BusinessException {
+    private void initComercial() throws BusinessException, RuleException {
         comercial = null;
 
-        ClienteAtributoCCDTO atributoComercial = null;
-
-        try {
-            atributoComercial = clienteAtributoCCBusiness.findById(
-                    new ClienteAtributoCCDTO(dto.getIncidencia().getCliente(), new AtributosDTO(Constantes.ATRIBUTO_COMERCIAL_CLIENTE, "")));
-        } catch (RuleException e) {
-            // Recurso no encontrado
-        }
+        ClienteAtributoCCDTO atributoComercial = clienteAtributoCCBusiness
+                .findById(new ClienteAtributoCCDTO(dto.getIncidencia().getCliente(), new AtributosDTO(Constantes.ATRIBUTO_COMERCIAL_CLIENTE, "")));
 
         if (atributoComercial != null && !StringUtils.isBlank(atributoComercial.getValue())
                 && new EmailValidator().validarMail(StringUtils.trim(atributoComercial.getValue()))) {

@@ -9,6 +9,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import es.gossan.core.business.AdapterBasicBusiness;
 import es.gossan.core.business.error.BusinessErrorCode;
+import es.gossan.core.business.error.ClassIdEnum;
+import es.gossan.core.business.error.GenericErrorEnum;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.BusinessInternalException;
 import es.gossan.core.business.exception.RuleException;
@@ -56,46 +58,42 @@ public class ClienteAtributoCCBusiness extends AdapterBasicBusiness<ClienteAtrib
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Transactional(rollbackFor = BusinessInternalException.class)
     public ClienteAtributoCCDTO persistir(ClienteAtributoCCDTO dto) throws BusinessException, RuleException {
-        if (dto.getAtributo() != null) {
-            // comprobar si existe
-            // obtener la secuencia máxima. --> exists (codCliente, y codAtributo)
-            //
-            long sec;
-            try {
-                sec = getDao().exists(dto);
+        if (dto == null)
+            throw new BusinessException(ClassIdEnum.CLASS_0018, GenericErrorEnum.ERROR_0001);
 
-                if (sec <= 0) {
-                    dto.setId(1l);
-                    this.create(dto);
+        if (dto.getCliente() == null || dto.getCliente().getId() == null)
+            throw new BusinessException(ClassIdEnum.CLASS_0018, GenericErrorEnum.ERROR_0002, "cliente");
+
+        if (dto.getAtributo() == null || dto.getAtributo().getId() == null)
+            throw new BusinessException(ClassIdEnum.CLASS_0018, GenericErrorEnum.ERROR_0002, "atributo");
+
+        // Buscamos el clienteAtributo en la BD
+        ClienteAtributoCCDTO clienteAtributoBD = new ClienteAtributoCCDTO(dto.getCliente(), dto.getAtributo());
+        clienteAtributoBD = findById(clienteAtributoBD);
+
+        // Si el clienteAtributo es distinto al que existe en la BD realizamos la persistencia
+        if (!dto.equals(clienteAtributoBD)) {
+
+            // Si no existe el clienteAtributo en la BD lo creamos
+            if (clienteAtributoBD == null) {
+                dto.setId(1l);
+                dto = this.create(dto);
+            } else {
+                if (clienteAtributoBD.getAtributo().getHistorico() != null && clienteAtributoBD.getAtributo().getHistorico().intValue() == 1) {
+                    dto.setId(clienteAtributoBD.getId() + 1l);
+                    dto = this.create(dto);
                 } else {
-                    if (dto.getAtributo().getHistorico() != null && dto.getAtributo().getHistorico().intValue() == 1) {
-                        // crear
-                        dto.setId(sec + 1l);
-                        this.create(dto);
-                    } else {
-                        // modificar
-                        if (dto.getId() == null)
-                            dto.setId(sec);
-                        this.modify(dto);
-                    }
+                    dto.setId(clienteAtributoBD.getId());
+                    dto = this.modify(dto);
                 }
-
-            } catch (SQLException | GossanMapperException e) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
             }
         }
 
         return dto;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     @Transactional(rollbackFor = BusinessInternalException.class)
     public List<ClienteAtributoCCDTO> obtenerAtributosCliente(ClienteAtributoCCDTO dto) throws BusinessException, RuleException {
         List<ClienteAtributoCCDTO> resultado = null;
@@ -112,9 +110,11 @@ public class ClienteAtributoCCBusiness extends AdapterBasicBusiness<ClienteAtrib
         return resultado;
     }
 
-    /**
-     * {@inheritDoc}
-     */
+    @Override
+    protected void afterFindById(ClienteAtributoCCDTO dto) throws RuleException, BusinessException {
+        // No queremos lanzar ningún error si el resultado es nulo
+    }
+
     @Transactional(rollbackFor = BusinessInternalException.class)
     public List<ClienteAtributoCCDTO> obtenerHistoricoAtributosCliente(ClienteAtributoCCDTO dto) throws BusinessException {
         List<ClienteAtributoCCDTO> list = null;

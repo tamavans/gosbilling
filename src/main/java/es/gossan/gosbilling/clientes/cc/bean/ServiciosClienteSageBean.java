@@ -112,11 +112,7 @@ public class ServiciosClienteSageBean extends BasicBean {
 
         ClienteAtributoCCDTO clienteAtributo = new ClienteAtributoCCDTO(clienteDTO, new AtributosDTO(Constantes.ATRIBUTO_SAGE_CODCLIENTE));
 
-        try {
-            clienteAtributo = clienteAtributoCCBusiness.findById(clienteAtributo);
-        } catch (RuleException e) {
-            clienteAtributo = null;
-        }
+        clienteAtributo = clienteAtributoCCBusiness.findById(clienteAtributo);
 
         if (clienteAtributo != null && !StringUtils.isBlank(clienteAtributo.getName())) {
             idSAGE = clienteAtributo.getName();

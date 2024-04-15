@@ -2,6 +2,7 @@ package es.gossan.gosbilling.clientes.cc.dto;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.Objects;
 
 import org.apache.commons.lang3.StringUtils;
 
@@ -75,9 +76,9 @@ public class ClienteAtributoCCDTO extends BasicDTO {
     }
 
     /**
-     * @deprecated Reemplazar por getValueDate
+     * @deprecated Reemplazar por {@link ClienteAtributoCCDTO#getValueDate()}
      */
-    @Deprecated
+    @Deprecated(since = "2024-04-15", forRemoval = true)
     public Date getNameDate() {
         return getValueDate();
     }
@@ -88,7 +89,7 @@ public class ClienteAtributoCCDTO extends BasicDTO {
         } else {
             try {
                 if (sdf == null)
-                    sdf = new SimpleDateFormat(UtilsEnum.instance.DATE_FORMAT);
+                    sdf = new SimpleDateFormat(UtilsEnum.DATE_FORMAT);
                 return sdf.parse(getValue());
             } catch (Exception ex) {
                 return null;
@@ -97,9 +98,9 @@ public class ClienteAtributoCCDTO extends BasicDTO {
     }
 
     /**
-     * @deprecated Reemplazar por setValueDate
+     * @deprecated Reemplazar por {@link ClienteAtributoCCDTO#setValueDate(Date)}
      */
-    @Deprecated
+    @Deprecated(since = "2024-04-15", forRemoval = true)
     public void setNameDate(Date nameDate) {
         setValueDate(nameDate);
     }
@@ -109,7 +110,7 @@ public class ClienteAtributoCCDTO extends BasicDTO {
             setValue("");
         } else {
             if (sdf == null)
-                sdf = new SimpleDateFormat(UtilsEnum.instance.DATE_FORMAT);
+                sdf = new SimpleDateFormat(UtilsEnum.DATE_FORMAT);
             this.setValue(sdf.format(valueDate));
         }
     }
@@ -171,17 +172,17 @@ public class ClienteAtributoCCDTO extends BasicDTO {
     }
 
     /**
-     * @deprecated Reemplazar por getValue
+     * @deprecated Reemplazar por {@link ClienteAtributoCCDTO#getValue()}
      */
-    @Deprecated
+    @Deprecated(since = "2024-04-15", forRemoval = true)
     public String getName() {
         return super.getName();
     }
 
     /**
-     * @deprecated Reemplazar por setValue
+     * @deprecated Reemplazar por {@link ClienteAtributoCCDTO#setValue(String)}
      */
-    @Deprecated
+    @Deprecated(since = "2024-04-15", forRemoval = true)
     public void setName(String name) {
         super.setName(name);
     }
@@ -195,25 +196,25 @@ public class ClienteAtributoCCDTO extends BasicDTO {
     }
 
     @Override
-    public boolean equals(Object other) {
-        if (other == null)
-            return false;
-        if (other == this)
-            return true;
-        if (!(other instanceof ClienteAtributoCCDTO))
-            return false;
-        ClienteAtributoCCDTO atr = (ClienteAtributoCCDTO) other;
+    public int hashCode() {
+        return Objects.hash(cliente, atributo, getValue(), fecValor);
+    }
 
-        if (((atr.getCliente() == null || atr.getCliente().getId() == null) && (cliente == null || cliente.getId() == null))
-                || (atr.getCliente() != null && atr.getCliente().getId() != null && this.cliente != null && this.cliente.getId() != null
-                        && atr.getCliente().getId().equals(this.getCliente().getId()))) {
-            if (((atr.getAtributo() == null || atr.getAtributo().getId() == null) && (atributo == null || atributo.getId() == null))
-                    || (atr.getAtributo() != null && atr.getAtributo().getId() != null && this.atributo != null && this.atributo.getId() != null
-                            && atr.getAtributo().getId().equals(this.getAtributo().getId()))) {
-                return true;
-            }
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
         }
 
-        return false;
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+
+        ClienteAtributoCCDTO clienteAtributo = (ClienteAtributoCCDTO) o;
+
+        return Objects.equals(cliente, clienteAtributo.getCliente()) //
+                && Objects.equals(atributo, clienteAtributo.getAtributo()) //
+                && Objects.equals(getValue(), clienteAtributo.getValue()) //
+                && Objects.equals(fecValor, clienteAtributo.getFecValor());
     }
 }

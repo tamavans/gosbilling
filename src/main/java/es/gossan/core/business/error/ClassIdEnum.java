@@ -10,8 +10,12 @@ import es.gossan.gosbilling.almacen.cc.business.IVOrdenListaCCBusiness;
 import es.gossan.gosbilling.almacen.cc.business.IVOrdenesCCBusiness;
 import es.gossan.gosbilling.almacen.cc.business.IVProveedorCCBusiness;
 import es.gossan.gosbilling.almacen.cc.business.IVStocksAtributosCCBusiness;
+import es.gossan.gosbilling.clientes.cc.business.ClienteAtributoCCBusiness;
 import es.gossan.gosbilling.clientes.cc.business.ClienteCCBusiness;
+import es.gossan.gosbilling.cobros.co.business.CanceladoCOBusiness;
+import es.gossan.gosbilling.cobros.co.business.CarteraCOBusiness;
 import es.gossan.gosbilling.cobros.co.business.CollectionCOBusiness;
+import es.gossan.gosbilling.cobros.co.business.IntroCarteraCOBusiness;
 import es.gossan.gosbilling.facturas.bi.business.FacturaBIBusiness;
 
 public enum ClassIdEnum {
@@ -76,6 +80,22 @@ public enum ClassIdEnum {
      * Class: {@link FacturaBIBusiness}
      */
     CLASS_0014("0014", FacturaBIBusiness.class.getName()),
+    /**
+     * Class: {@link IntroCarteraCOBusiness}
+     */
+    CLASS_0015("0015", IntroCarteraCOBusiness.class.getName()),
+    /**
+     * Class: {@link CarteraCOBusiness}
+     */
+    CLASS_0016("0016", CarteraCOBusiness.class.getName()),
+    /**
+     * Class: {@link CanceladoCOBusiness}
+     */
+    CLASS_0017("0017", CanceladoCOBusiness.class.getName()),
+    /**
+     * Class: {@link ClienteAtributoCCBusiness}
+     */
+    CLASS_0018("0018", ClienteAtributoCCBusiness.class.getName()),
 
     ;
 
