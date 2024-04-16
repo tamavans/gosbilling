@@ -59,7 +59,6 @@ public class EnvioComunicacionesBusiness implements IEnvioComunicacionesBusiness
     private IParamGSBusiness paramGSBusiness;
     private ISMSFacade smsFacade;
 
-    private List<List<AlarmasRADTO>> listAlarmasSeleccionadas = new ArrayList<>();
     private List<AlarmasRADTO> alarmasSeleccionadas;
 
     private String mailNotificacion = null;
@@ -153,6 +152,7 @@ public class EnvioComunicacionesBusiness implements IEnvioComunicacionesBusiness
     private List<AlarmasRADTO> obtenerAlarmasParaProcesoEnvio() throws BusinessException {
 
         List<AlarmasRADTO> list = new ArrayList<>();
+        List<List<AlarmasRADTO>> listAlarmasSeleccionadas = new ArrayList<>();
 
         try {
             int partitionSize = 500;
