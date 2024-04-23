@@ -1503,15 +1503,19 @@
     <bean id="pasarelaBancariaBean" class="es.gossan.gosbilling.integration.pasarela.bancaria.bean.PasarelaBancariaBean"
         init-method="init" scope="prototype" />
     
-    <bean id="AsignadorArticulosClientesBean" class="es.gossan.gosbilling.almacen.cc.bean.AsignadorArticulosClientesBean"
-        init-method="init" scope="view">
-        <property name="gosLuceneBusiness"                    ref="gosLuceneBusiness" />
-        <property name="abonadosCCBusiness"                   ref="abonadosCCBusiness" />
-        <property name="ivArticulosCCBusiness"                ref="ivArticulosCCBusiness" />
-        <property name="ivStocksAtributosCCBusiness"          ref="ivStocksAtributosCCBusiness" />
-        <property name="ivAlmacenCCBusiness"                  ref="ivAlmacenCCBusiness" />
-        <property name="paramGSBusiness"                      ref="paramGSBusiness" />
-    </bean>
+	<bean id="AsignadorArticulosClientesBean"
+		  class="es.gossan.gosbilling.almacen.cc.bean.AsignadorArticulosClientesBean"
+		  init-method="init"
+		  scope="view">
+		
+		<property name="gosLuceneBusiness"				ref="gosLuceneBusiness" />
+		<property name="abonadosCCBusiness"				ref="abonadosCCBusiness" />
+		<property name="ivArticulosCCBusiness"			ref="ivArticulosCCBusiness" />
+		<property name="ivStocksAtributosCCBusiness"	ref="ivStocksAtributosCCBusiness" />
+		<property name="ivAlmacenCCBusiness"			ref="ivAlmacenCCBusiness" />
+		<property name="paramGSBusiness"				ref="paramGSBusiness" />
+		<property name="abonadoArticuloCCBusiness"		ref="abonadoArticuloCCBusiness" />
+	</bean>
     
      <bean id="seaFileBean" class="es.gossan.gosbilling.seafile.bean.SeaFileBean"
         init-method="init" scope="view">

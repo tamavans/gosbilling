@@ -143,7 +143,7 @@
                             </p:commandButton>
                             <p:commandButton  id="recuperarBTN"
                                             icon="ui-icon-lightbulb" actionListener="#{managerArticuloAbonado.recuperarArticulo}"
-                                            rendered="#{item.erasable and not empty item.fecDesinst and item.recuperable}" 
+                                            rendered="#{not empty item.fecDesinst and item.recuperable}" 
                                             label="${msg['es.gossan.gosbilling.cc.abonados.articulo.btn.recuperar']}"
                                             update=":growlpopupArti, :formAbonadoArticulo" ajax="true">
                                 <f:attribute name="item" value="#{item}"/>

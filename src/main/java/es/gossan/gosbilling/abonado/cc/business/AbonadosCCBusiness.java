@@ -13,7 +13,6 @@ import java.util.GregorianCalendar;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Map.Entry;
 import java.util.Optional;
 
 import org.apache.commons.lang3.StringUtils;
@@ -52,19 +51,9 @@ import es.gossan.gosbilling.abonado.cc.mapper.AbonadosCCMapper;
 import es.gossan.gosbilling.alarmas.ra.business.IAlarmasRABusiness;
 import es.gossan.gosbilling.alarmas.ra.dto.AlarmaBoolEjecutadoEnum;
 import es.gossan.gosbilling.alarmas.ra.dto.AlarmasRADTO;
-import es.gossan.gosbilling.almacen.cc.bean.TipoOrdenesEnum;
-import es.gossan.gosbilling.almacen.cc.business.IIVArticulosCCBusiness;
 import es.gossan.gosbilling.almacen.cc.business.IIVCTOAbonadoCCBusiness;
-import es.gossan.gosbilling.almacen.cc.business.IIVOrdenesCCBusiness;
-import es.gossan.gosbilling.almacen.cc.business.IIVStocksAtributosCCBusiness;
-import es.gossan.gosbilling.almacen.cc.converter.ArticuloNameConverter;
 import es.gossan.gosbilling.almacen.cc.dto.EstadosPuertosCTOEnum;
-import es.gossan.gosbilling.almacen.cc.dto.IVArticulosCCDTO;
 import es.gossan.gosbilling.almacen.cc.dto.IVCTOAbonadoCCDTO;
-import es.gossan.gosbilling.almacen.cc.dto.IVOrdenListaCCDTO;
-import es.gossan.gosbilling.almacen.cc.dto.IVOrdenesCCDTO;
-import es.gossan.gosbilling.almacen.cc.dto.IVStocksAtributosCCDTO;
-import es.gossan.gosbilling.almacen.cc.dto.IVStocksCCDTO;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
 import es.gossan.gosbilling.comercial.mk.business.IAgrupacionesMKBusiness;
 import es.gossan.gosbilling.comercial.mk.dto.AgrupacionesMKDTO;
@@ -109,8 +98,6 @@ import es.gossan.gosbilling.lucene.business.IGosLuceneBusiness;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
-import es.gossan.gosbilling.param.sp.bean.EstadosSPEnum;
-import es.gossan.gosbilling.param.sp.dto.EstadosSPDTO;
 import es.gossan.gosbilling.permisos.GosPermisosEnum;
 import es.gossan.gosbilling.provision.pr.bean.IProvisionStatus;
 import es.gossan.gosbilling.provision.pr.bean.ProvisionEnum;
@@ -132,10 +119,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     private IAbonadoAtributoCCBusiness abonadoAtributoCCBusiness;
     private IAbonadoServicioCCBusiness abonadoServicioCCBusiness;
     private IAbonadosServicioBIBusiness abonadosServicioBIBusiness;
-    private IAbonadoArticuloCCBusiness abonadoArticuloCCBusiness;
     private IAbonadoConsumoMinimoCCBusiness abonadoConsumoMinimoCCBusiness;
-    private IIVOrdenesCCBusiness ivOrdenesCCBusiness;
-    private IIVStocksAtributosCCBusiness ivStocksAtributosCCBusiness;
     private transient IGosLuceneBusiness gosLuceneBusiness;
     private IAbonadosDescTarifCCBusiness abonadosDescTarifCCBusiness;
     private ILlamadaCableMovilRABusiness llamadaCableMovilRABusiness;
@@ -155,13 +139,13 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     private IAbonadoObsCCBusiness abonadoObsCCBusiness;
     private ILogCCBusiness logCCBusiness;
     private IOperacionesLogGEBusiness operacionesLogGEBusiness;
-    private IIVArticulosCCBusiness ivArticulosCCBusiness;
     private IPenalizacionAbonadoCCBusiness penalizacionAbonadoCCBusiness;
     private IMessageMQBusiness messageMQBusiness;
     private IAbonadoGolixCCBusiness abonadoGolixCCBusiness;
     private IAbonadoGolixVoipCCBusiness abonadoGolixVoipCCBusiness;
     private CreateAteneaFactory createAteneaFactory;
     private transient IProvisionStatus provisionStatus;
+    private IAbonadoArticuloCCBusiness abonadoArticuloCCBusiness;
 
     private boolean activeAleaOnOff = false;
 
@@ -353,11 +337,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         abonadoGolixVoipCCBusiness.abonadosCCBusinessBeforeCreate(dto);
     }
 
-    /**
-     * @param dto
-     * @throws BusinessException
-     * @throws RuleException
-     */
     private void validarRALLamadas(AbonadosCCDTO dto) throws BusinessException, RuleException {
         Date fechaLimiteAn = null;
         Date fechaLimite = null;
@@ -385,101 +364,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         }
     }
 
-    public void asignarArticulosAbonado(AbonadosCCDTO pAbonado) throws RuleException, BusinessException {
-
-        if (pAbonado.getArticulos() != null && !pAbonado.getArticulos().isEmpty()) {
-
-            Map<Long, IVOrdenesCCDTO> vAlmacenCliente = new HashMap<>();
-            IVOrdenesCCDTO vOrdenes = null;
-            IVOrdenListaCCDTO vOrdenLista = null;
-
-            for (AbonadoArticuloCCDTO vAbonadoArticulo : pAbonado.getArticulos()) {
-
-                IVStocksAtributosCCDTO eq = recuperarDelAlmacen(vAbonadoArticulo, false);
-
-                if (eq != null && eq.getCodAbonado() != null) {
-                    throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_VALIDAR_STOCK_REF_ASIGNADA,
-                            new ArticuloNameConverter().getAsString(null, null, vAbonadoArticulo.getArticulo()), vAbonadoArticulo.getRefArticulo()));
-                }
-
-                /*
-                 * Comprobamos si genera cargo extra
-                 */
-                ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GEN_CARGO_EXTRA_AB_ARTICULO);
-                boolean genCargoExtra = param != null && "1".equalsIgnoreCase(StringUtils.trim(param.getValor()));
-
-                if (genCargoExtra && vAbonadoArticulo.getArticulo() != null && vAbonadoArticulo.getArticulo().getIndGenCargoExtra() != null
-                        && vAbonadoArticulo.getArticulo().getIndGenCargoExtra().intValue() == 1
-                        && vAbonadoArticulo.getArticulo().getImpVenta() != null) {
-
-                    PeriodosBIDTO vPeriodo = new PeriodosBIDTO();
-                    vPeriodo.setCodCliente(pAbonado.getCliente().getId());
-                    vPeriodo = periodosBIBusiness.obtenerSiguientePeriodoAFacturarCliente(vPeriodo);
-
-                    CargosBIDTO vCargos = new CargosBIDTO();
-                    vCargos.setPeriodo(vPeriodo);
-                    vCargos.setCodCliente(pAbonado.getCliente().getId());
-                    vCargos.setNumCargo(1l);
-                    vCargos.setCodAbonado(pAbonado.getId());
-                    vCargos.setImpCargo(vAbonadoArticulo.getArticulo().getImpVenta());
-                    vCargos.setIndDebe(1);
-                    vCargos.setCodModulo(1l);
-                    vCargos.setFecCargos(new Date());
-                    vCargos.setConcepto(vAbonadoArticulo.getArticulo().getConcepto());
-                    vCargos.setNumUnidades(vAbonadoArticulo.getNumUnidades());
-                    vCargos.setNumFactinterno(0l); // Si facturado numero interno de la factura, sino pues un 0
-                    vCargos.setIndFacturable(1);
-
-                    cargosBIBusiness.create(vCargos);
-
-                    vAbonadoArticulo.setCargosExtra(vCargos);
-                }
-
-                vAbonadoArticulo.setAbonado(pAbonado);
-
-                abonadoArticuloCCBusiness.create(vAbonadoArticulo);
-
-                if (vAbonadoArticulo.getEquipo() != null) {
-                    // solo si tiene stock, si no tiene no hacemos nada
-                    if (vAlmacenCliente.containsKey(vAbonadoArticulo.getEquipo().getStock().getAlmacen().getId())) {
-                        vOrdenes = vAlmacenCliente.get(vAbonadoArticulo.getEquipo().getStock().getAlmacen().getId());
-                    } else {
-                        vOrdenes = crearOrdenAlmacen2Cliente(vAbonadoArticulo.getEquipo().getStock().getAlmacen().getId(),
-                                pAbonado.getCliente().getId(), TipoOrdenesEnum.ALMACEN_CLIENTE.getValue());
-                        vAlmacenCliente.put(vAbonadoArticulo.getEquipo().getStock().getAlmacen().getId(), vOrdenes);
-                    }
-                    vOrdenLista = crearOrdenLista(vOrdenes, vAbonadoArticulo);
-                    vOrdenLista.setCodSeq(vOrdenes.getArticulos().size() + 1l);
-                    vOrdenes.getArticulos().add(vOrdenLista);
-                } else {
-                    if (vAbonadoArticulo.getArticulo().getNumAtributos() != null && vAbonadoArticulo.getArticulo().getNumAtributos().longValue() == 0
-                            && vAbonadoArticulo.getCodAlmacen() != null) {
-                        if (vAlmacenCliente.containsKey(vAbonadoArticulo.getCodAlmacen())) {
-                            vOrdenes = vAlmacenCliente.get(vAbonadoArticulo.getCodAlmacen());
-                        } else {
-                            vOrdenes = crearOrdenAlmacen2Cliente(vAbonadoArticulo.getCodAlmacen(), pAbonado.getCliente().getId(),
-                                    TipoOrdenesEnum.ALMACEN_CLIENTE.getValue());
-                            vAlmacenCliente.put(vAbonadoArticulo.getCodAlmacen(), vOrdenes);
-                        }
-                        vOrdenLista = crearOrdenLista(vOrdenes, vAbonadoArticulo);
-                        vOrdenLista.setCodSeq(vOrdenes.getArticulos().size() + 1l);
-                        vOrdenLista.setNumUnidades(vAbonadoArticulo.getNumUnidades());
-                        vOrdenes.getArticulos().add(vOrdenLista);
-                    }
-                }
-            }
-
-            /*
-             * Actualizamos ORDENES las lineas de salida almacén -> cliente
-             */
-            if (!vAlmacenCliente.isEmpty()) {
-                for (Entry<Long, IVOrdenesCCDTO> item : vAlmacenCliente.entrySet()) {
-                    ivOrdenesCCBusiness.create(item.getValue());
-                }
-            }
-        }
-    }
-
     @Override
     protected void afterCreate(AbonadosCCDTO dto, AbonadosCCDTO created) throws RuleException, BusinessException {
         super.afterCreate(dto, created);
@@ -498,7 +382,15 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             }
         }
 
-        asignarArticulosAbonado(dto);
+        // Creamos los artículos asociados al abonado
+        if (dto.getArticulos() != null && !dto.getArticulos().isEmpty()) {
+            for (AbonadoArticuloCCDTO abonadoArticuloLoop : dto.getArticulos()) {
+
+                abonadoArticuloLoop.setAbonado(created);
+
+                abonadoArticuloCCBusiness.create(abonadoArticuloLoop);
+            }
+        }
 
         /*
          * en abonadosDescTarifCCBusiness guardaremos el codsec de bi pero al crear tenemos dos posibilidades,
@@ -801,7 +693,20 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         }
         modificarServiciosCCBI(dto, instalado);
 
-        modificarArticulosAbonados(dto);
+        // Creamos, modificamos o eliminamos los artículos del abonado según proceda
+        if (dto.getArticulos() != null && !dto.getArticulos().isEmpty()) {
+            for (AbonadoArticuloCCDTO abonadoArticuloLoop : dto.getArticulos()) {
+
+                abonadoArticuloLoop.setAbonado(dto);
+
+                if (abonadoArticuloLoop.isBaja()) {
+                    abonadoArticuloCCBusiness.delete(abonadoArticuloLoop);
+                } else if (abonadoArticuloLoop.getId() == null)
+                    abonadoArticuloCCBusiness.create(abonadoArticuloLoop);
+                else
+                    abonadoArticuloCCBusiness.modify(abonadoArticuloLoop);
+            }
+        }
 
         actualizarConsumosMinimos(dto);
 
@@ -1356,7 +1261,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         abonadoGolixVoipCCBusiness.abonadosCCBusinessBeforeDelete(dto);
     }
 
-    public void checkBeforeDelete(AbonadosCCDTO abonado) throws RuleException, BusinessException {
+    private void checkBeforeDelete(AbonadosCCDTO abonado) throws RuleException, BusinessException {
 
         StringBuilder txtTerminalChilds = new StringBuilder();
 
@@ -1406,12 +1311,21 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             getDao().deleteAbonadoCargosExtra(dto);
 
             // CC
-            getDao().deleteAbonadoArticulo(dto);
             getDao().deleteAbonadosOBS(dto);
             getDao().deleteAbonadoServicios(dto);
             getDao().deleteAbonadoConumoMinimo(dto);
             getDao().deleteDescuentoTarifario(dto);
             getDao().deleteAbonadoAtributo(dto);
+
+            // Eliminamos los artículos asociados al abonado, no podemos hacerlo con un delele directamente ya que, al eliminar los artículo hay
+            // que restablecer el almacen.
+            List<AbonadoArticuloCCDTO> listAbonadoArticulo = abonadoArticuloCCBusiness.find(new AbonadoArticuloCCDTO(dto.getId()));
+            for (AbonadoArticuloCCDTO abonadoArticuloLoop : listAbonadoArticulo) {
+
+                abonadoArticuloLoop.setAbonado(dto);
+
+                abonadoArticuloCCBusiness.delete(abonadoArticuloLoop);
+            }
 
             // INCIDENCIAS
             getDao().eliminarReferenciasIncidencias(dto);
@@ -1421,7 +1335,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
             // DIRECCIONES NO USADAS
             getDao().deleteDireccionAbonado(dto);
-        } catch (Exception e) {
+        } catch (SQLException | GossanMapperException | RuleException e) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
@@ -1482,363 +1396,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             abonadoGolixCCBusiness.abonadosCCBusinessAfterFindById(dto);
             abonadoGolixVoipCCBusiness.abonadosCCBusinessAfterFindById(dto);
         }
-    }
-
-    public void modificarArticulosAbonados(AbonadosCCDTO dto) throws BusinessException, RuleException {
-        Map<Long, IVOrdenesCCDTO> almacenCliente = new HashMap<>();
-        Map<Long, IVOrdenesCCDTO> clienteAlmacen = new HashMap<>();
-
-        IVOrdenesCCDTO orden = null;
-        IVOrdenListaCCDTO articulo = null;
-
-        Map<Long, IVArticulosCCDTO> articulosIdentificadores = new HashMap<>();
-        List<IVArticulosCCDTO> lid = ivArticulosCCBusiness.find(new IVArticulosCCDTO().setIdentificadorAbonadoObject(1));
-        if (lid != null && !lid.isEmpty()) {
-            for (IVArticulosCCDTO a : lid) {
-                articulosIdentificadores.put(a.getId(), a);
-            }
-        }
-
-        ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GEN_CARGO_EXTRA_AB_ARTICULO);
-        boolean genCargoExtra = param != null && "1".equalsIgnoreCase(StringUtils.trim(param.getValor()));
-
-        if (dto.getArticulos() != null && !dto.getArticulos().isEmpty()) {
-            for (AbonadoArticuloCCDTO item : dto.getArticulos()) {
-                item.setAbonado(dto);
-                // Aqui hacemos una discriminación para tratar el id del abonado como un articulo telefono y el resto artículos normales
-                if (item.getArticulo() != null && articulosIdentificadores.containsKey(item.getArticulo().getId())) {
-                    // tratar TELEFONO
-                    // se declara dentro del bucle xq se entiende que solo hay uno!!
-                    boolean modificado = true;
-
-                    AbonadoArticuloCCDTO abfiltro = new AbonadoArticuloCCDTO();
-                    abfiltro.setArticulo(item.getArticulo());
-                    List<AbonadoArticuloCCDTO> todelAux = abonadoArticuloCCBusiness.find(abfiltro);
-                    if (todelAux != null && !todelAux.isEmpty()) {
-                        AbonadoArticuloCCDTO aacc = todelAux.get(0);
-                        modificado = !(StringUtils.equalsIgnoreCase(aacc.getRefArticulo(), item.getRefArticulo())
-                                && aacc.getArticulo().getId().equals(item.getArticulo().getId()) && !item.isBaja());
-                    }
-
-                    if (modificado) {
-
-                        // 1 Buscamos si tiene otro telefono asociado, podemos hacer esto xq sólo puede tener un artículo del tipo que sea asignado,
-                        // asi
-                        // que el resto se elimina.
-                        List<AbonadoArticuloCCDTO> todel = new ArrayList<>();
-                        abfiltro.setAbonado(dto);
-                        for (Long key : articulosIdentificadores.keySet()) {
-                            abfiltro.setArticulo(new IVArticulosCCDTO(key, null));
-                            todelAux = abonadoArticuloCCBusiness.find(abfiltro); // solo hay uno asignado...
-                            if (todelAux != null && !todelAux.isEmpty()) {
-                                todel.addAll(todelAux);
-                            }
-                        }
-
-                        if (todel != null && !todel.isEmpty()) {
-                            // si tiene otro telefono asociado lo borramos y generamos la orden correspondiente.
-                            for (AbonadoArticuloCCDTO ele : todel) {
-
-                                // borramos la relación con el abonado
-                                abonadoArticuloCCBusiness.delete(ele);
-
-                                // actualizamos el stock para q no esté vinculado al abonado
-                                ele.setEquipo(recuperarDelAlmacen(ele, true));
-                                ele.getEquipo().setCodAbonado(null);
-                                ivStocksAtributosCCBusiness.modify(ele.getEquipo());
-
-                                // creamos la oden, miramos si ya existe una orden de entrada de almancen...
-                                if (clienteAlmacen.containsKey(ele.getEquipo().getStock().getAlmacen().getId())) {
-                                    orden = clienteAlmacen.get(ele.getEquipo().getStock().getAlmacen().getId());
-                                } else {
-                                    // si no existe la orden la creamos.
-                                    orden = crearOrdenAlmacen2Cliente(dto.getCliente().getId(), ele.getEquipo().getStock().getAlmacen().getId(),
-                                            TipoOrdenesEnum.CLIENTE_ALMACEN.getValue());
-                                    clienteAlmacen.put(ele.getEquipo().getStock().getAlmacen().getId(), orden);
-                                }
-
-                                // añadimos el artículo que se devuelve a la orden.
-                                articulo = crearOrdenLista(orden, ele);
-                                articulo.setCodSeq(orden.getArticulos().size() + 1l);
-                                orden.getArticulos().add(articulo);
-                            }
-                        }
-
-                        // si el registor no se marcó para eliminar ...
-                        if (!item.isBaja()) {
-
-                            // buscamos la orden de salida almacen cliente, si no existe la creamos.
-                            if (almacenCliente.containsKey(item.getEquipo().getStock().getAlmacen().getId())) {
-                                orden = almacenCliente.get(item.getEquipo().getStock().getAlmacen().getId());
-                            } else {
-                                orden = crearOrdenAlmacen2Cliente(item.getEquipo().getStock().getAlmacen().getId(), dto.getCliente().getId(),
-                                        TipoOrdenesEnum.ALMACEN_CLIENTE.getValue());
-                                almacenCliente.put(item.getEquipo().getStock().getAlmacen().getId(), orden);
-                            }
-
-                            // añadimos el articulo a la orden
-                            articulo = crearOrdenLista(orden, item);
-                            articulo.setCodSeq(orden.getArticulos().size() + 1l);
-                            orden.getArticulos().add(articulo);
-
-                            // vinculamos el artículos con el abonado.
-                            item.setId(null);
-                            abonadoArticuloCCBusiness.create(item);
-                        }
-                    }
-                } else {
-                    // ARTICULOS GENERICOS (TODOS MENOS TELEF)
-                    // tratamiento normal de los artículos
-                    // si el historico está activado se guarda la información.
-
-                    // CASO BAJA
-                    if (item.isBaja()) {
-
-                        // Erasable nos indica si fue o no desvinculado del almacen.
-                        if (!item.isErasable()) {
-                            // Recuperamos el artículo
-                            item.setEquipo(recuperarDelAlmacen(item, true));
-
-                            // si no está en el almacen pasamos de la orden
-                            if (item.getEquipo() != null) {
-                                // si no lo tiene asociado, entendemos que la referencia no era correcta.
-                                if (item.getEquipo().getCodAbonado() != null && item.getEquipo().getCodAbonado().equals(dto.getId())) {
-                                    // buscamos y si no existe creamos la orden
-                                    if (clienteAlmacen.containsKey(item.getEquipo().getStock().getAlmacen().getId())) {
-                                        orden = clienteAlmacen.get(item.getEquipo().getStock().getAlmacen().getId());
-                                    } else {
-                                        orden = crearOrdenAlmacen2Cliente(dto.getCliente().getId(), item.getEquipo().getStock().getAlmacen().getId(),
-                                                TipoOrdenesEnum.CLIENTE_ALMACEN.getValue());
-                                        clienteAlmacen.put(item.getEquipo().getStock().getAlmacen().getId(), orden);
-                                    }
-
-                                    // añadirmos el artículo a la orden
-                                    articulo = crearOrdenLista(orden, item);
-                                    articulo.setCodSeq(orden.getArticulos().size() + 1l);
-                                    orden.getArticulos().add(articulo);
-
-                                    // si genera cargos extras ...
-                                    if (item.getCargosExtra() != null && item.getCargosExtra().getId() != null
-                                            && item.getCargosExtra().getId().longValue() > 0 && (item.getCargosExtra().getNumFactinterno() == null
-                                                    || item.getCargosExtra().getNumFactinterno().intValue() <= 0)) {
-                                        cargosBIBusiness.delete(item.getCargosExtra());
-                                        item.setCargosExtra(new CargosBIDTO());
-                                    }
-                                }
-                            } else {
-                                if (item.getArticulo().getNumAtributos() != null && item.getArticulo().getNumAtributos().longValue() == 0
-                                        && item.getCodAlmacen() != null) {
-                                    if (clienteAlmacen.containsKey(item.getCodAlmacen())) {
-                                        orden = clienteAlmacen.get(item.getCodAlmacen());
-                                    } else {
-                                        orden = crearOrdenAlmacen2Cliente(dto.getCliente().getId(), item.getCodAlmacen(),
-                                                TipoOrdenesEnum.CLIENTE_ALMACEN.getValue());
-                                        clienteAlmacen.put(item.getCodAlmacen(), orden);
-                                    }
-                                    // añadirmos el artículo a la orden
-                                    articulo = crearOrdenLista(orden, item);
-                                    articulo.setCodSeq(orden.getArticulos().size() + 1l);
-                                    articulo.setNumUnidades(item.getNumUnidades());
-                                    orden.getArticulos().add(articulo);
-                                }
-                            }
-                        }
-
-                        // desvinculamos del abonado.
-                        abonadoArticuloCCBusiness.delete(item);
-                    } else {
-
-                        // CASOS ALTA / MODIFICACION:
-
-                        if (item.getId() == null || item.getId().longValue() == 0l) {// es nuevo
-
-                            IVStocksAtributosCCDTO eq = recuperarDelAlmacen(item, false);
-                            if (eq != null && eq.getCodAbonado() != null) {
-                                throw new RuleException(
-                                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_VALIDAR_STOCK_REF_ASIGNADA,
-                                                new ArticuloNameConverter().getAsString(null, null, item.getArticulo()), item.getRefArticulo()));
-                            }
-
-                            if (item.getEquipo() != null) {
-                                // solo si tiene stock, si no tiene no hacemos nada
-                                if (almacenCliente.containsKey(item.getEquipo().getStock().getAlmacen().getId())) {
-                                    orden = almacenCliente.get(item.getEquipo().getStock().getAlmacen().getId());
-                                } else {
-                                    orden = crearOrdenAlmacen2Cliente(item.getEquipo().getStock().getAlmacen().getId(), dto.getCliente().getId(),
-                                            TipoOrdenesEnum.ALMACEN_CLIENTE.getValue());
-                                    almacenCliente.put(item.getEquipo().getStock().getAlmacen().getId(), orden);
-                                }
-                                articulo = crearOrdenLista(orden, item);
-                                articulo.setCodSeq(orden.getArticulos().size() + 1l);
-                                orden.getArticulos().add(articulo);
-                            } else {
-                                if (item.getArticulo().getNumAtributos() != null && item.getArticulo().getNumAtributos().longValue() == 0
-                                        && item.getCodAlmacen() != null) {
-                                    if (almacenCliente.containsKey(item.getCodAlmacen())) {
-                                        orden = almacenCliente.get(item.getCodAlmacen());
-                                    } else {
-                                        orden = crearOrdenAlmacen2Cliente(item.getCodAlmacen(), dto.getCliente().getId(),
-                                                TipoOrdenesEnum.ALMACEN_CLIENTE.getValue());
-                                        almacenCliente.put(item.getCodAlmacen(), orden);
-                                    }
-                                    articulo = crearOrdenLista(orden, item);
-                                    articulo.setCodSeq(orden.getArticulos().size() + 1l);
-                                    articulo.setNumUnidades(item.getNumUnidades());
-                                    orden.getArticulos().add(articulo);
-                                }
-                            }
-
-                            if (genCargoExtra && item.getArticulo() != null && item.getArticulo().getIndGenCargoExtra() != null
-                                    && item.getArticulo().getIndGenCargoExtra().intValue() == 1 && item.getArticulo().getImpVenta() != null) {
-                                CargosBIDTO cargos = new CargosBIDTO();
-                                PeriodosBIDTO periodo = new PeriodosBIDTO();
-                                periodo.setCodCliente(dto.getCliente().getId());
-                                periodo = periodosBIBusiness.obtenerSiguientePeriodoAFacturarCliente(periodo);
-                                if (periodo == null) {
-                                    throw new RuleException(UtilsMessagesEnum.instance
-                                            .getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_ARTICULO_CARGO_EXTRA_BUSINESS));
-                                }
-                                cargos.setPeriodo(periodo);
-                                cargos.setCodCliente(dto.getCliente().getId());
-                                cargos.setNumCargo(1l);
-                                cargos.setCodAbonado(dto.getId());
-                                cargos.setImpCargo(item.getArticulo().getImpVenta());
-                                cargos.setIndDebe(1);
-                                cargos.setCodModulo(1l);
-                                cargos.setFecCargos(new Date());
-                                cargos.setConcepto(item.getArticulo().getConcepto());
-                                cargos.setNumUnidades(item.getNumUnidades());
-                                cargos.setNumFactinterno(0l); // Si facturado numero interno de la factura, sino pues un 0
-                                cargos.setIndFacturable(1);
-
-                                cargosBIBusiness.create(cargos);
-                                item.setCargosExtra(cargos);
-                            }
-
-                            abonadoArticuloCCBusiness.create(item);
-                        } else {
-
-                            // Erasable: false si sigue vinculado a almacne, true si fue desvinculado.
-                            if (item.getFecDesinst() != null && !item.isErasable()) {
-
-                                // Si se informa la fecha de instalación y no ha sido borrado, entonces lo desvinculamos
-
-                                item.setEquipo(recuperarDelAlmacen(item, true));
-                                if (item.getEquipo() != null) {
-                                    // si no lo tiene asociado, entendemos que la referencia no era correcta.
-                                    if (item.getEquipo().getCodAbonado() != null && item.getEquipo().getCodAbonado().equals(dto.getId())) {
-
-                                        if (clienteAlmacen.containsKey(item.getEquipo().getStock().getAlmacen().getId())) {
-                                            orden = clienteAlmacen.get(item.getEquipo().getStock().getAlmacen().getId());
-                                        } else {
-                                            orden = crearOrdenAlmacen2Cliente(dto.getCliente().getId(),
-                                                    item.getEquipo().getStock().getAlmacen().getId(), TipoOrdenesEnum.CLIENTE_ALMACEN.getValue());
-                                            clienteAlmacen.put(item.getEquipo().getStock().getAlmacen().getId(), orden);
-                                        }
-                                        articulo = crearOrdenLista(orden, item);
-                                        articulo.setCodSeq(orden.getArticulos().size() + 1l);
-                                        orden.getArticulos().add(articulo);
-
-                                        if (item.getCargosExtra() != null && item.getCargosExtra().getId() != null
-                                                && item.getCargosExtra().getId().longValue() > 0 && (item.getCargosExtra().getNumFactinterno() == null
-                                                        || item.getCargosExtra().getNumFactinterno().intValue() <= 0)) {
-                                            cargosBIBusiness.delete(item.getCargosExtra());
-                                            item.setCargosExtra(new CargosBIDTO());
-                                        }
-                                    }
-                                } else {
-                                    if (item.getArticulo().getNumAtributos() != null && item.getArticulo().getNumAtributos().longValue() == 0
-                                            && item.getCodAlmacen() != null) {
-                                        if (clienteAlmacen.containsKey(item.getCodAlmacen())) {
-                                            orden = clienteAlmacen.get(item.getCodAlmacen());
-                                        } else {
-                                            orden = crearOrdenAlmacen2Cliente(dto.getCliente().getId(), item.getCodAlmacen(),
-                                                    TipoOrdenesEnum.CLIENTE_ALMACEN.getValue());
-                                            clienteAlmacen.put(item.getCodAlmacen(), orden);
-                                        }
-                                        // añadirmos el artículo a la orden
-                                        articulo = crearOrdenLista(orden, item);
-                                        articulo.setCodSeq(orden.getArticulos().size() + 1l);
-                                        articulo.setNumUnidades(item.getNumUnidades());
-                                        orden.getArticulos().add(articulo);
-                                    }
-                                }
-                            }
-
-                            abonadoArticuloCCBusiness.modify(item);
-
-                        }
-                    }
-                }
-            }
-        }
-
-        // Actualizamos ORDENES las lineas de salida almacen -> cliente
-        if (!almacenCliente.isEmpty()) {
-            for (Entry<Long, IVOrdenesCCDTO> item : almacenCliente.entrySet()) {
-                ivOrdenesCCBusiness.create(item.getValue());
-            }
-        }
-
-        // Actualizamos ORDENES las lines de entrada cliente -> almacen
-        if (!clienteAlmacen.isEmpty()) {
-            for (Entry<Long, IVOrdenesCCDTO> item : clienteAlmacen.entrySet()) {
-                ivOrdenesCCBusiness.create(item.getValue());
-            }
-        }
-    }
-
-    private IVStocksAtributosCCDTO recuperarDelAlmacen(AbonadoArticuloCCDTO dto, boolean filtrarAbonado) throws RuleException, BusinessException {
-
-        IVStocksAtributosCCDTO item = new IVStocksAtributosCCDTO();
-        item.setCodAtributo(1l);
-        item.setStock(new IVStocksCCDTO(null, dto.getArticulo().getId()));
-        if (filtrarAbonado)
-            item.setCodAbonado(dto.getAbonado().getId());
-        item.setTxtAtributo(dto.getRefArticulo());
-        List<IVStocksAtributosCCDTO> listado = ivStocksAtributosCCBusiness.find(item);
-        if (listado != null && !listado.isEmpty()) {
-            item = listado.get(0);
-        } else {
-            return null; // si no existe el registro, pasamos del almacen ...
-        }
-
-        return item;
-    }
-
-    /**
-     * @param orden
-     * @param item
-     * @return
-     */
-    private IVOrdenListaCCDTO crearOrdenLista(IVOrdenesCCDTO orden, AbonadoArticuloCCDTO item) {
-        IVOrdenListaCCDTO articulo;
-        articulo = new IVOrdenListaCCDTO();
-        articulo.setArticulo(item.getArticulo());
-        articulo.setEstado(new EstadosSPDTO(EstadosSPEnum.FINAL.getValue()));
-        articulo.setFacturado(true);
-        articulo.setFecFin(new Date());
-        articulo.setIndFacturado(1);
-        articulo.setOrden(orden);
-        articulo.setNumUnidades(1d);
-        return articulo;
-    }
-
-    private IVOrdenesCCDTO crearOrdenAlmacen2Cliente(Long origen, Long destino, int tipo) {
-        IVOrdenesCCDTO orden = new IVOrdenesCCDTO();
-        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy hh:mm:ss");
-
-        orden.setArticulos(new ArrayList<>());
-        orden.setCodOrigen(origen);
-        orden.setCodDestino(destino);
-        orden.setEstado(new EstadosSPDTO(EstadosSPEnum.FINAL.getValue()));
-        orden.setFecFin(new Date());
-        orden.setFecOrden(new Date());
-        orden.setIndOrden(tipo);
-        orden.setName(
-                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_APP_GENERADO_AUTOMATICAMENTE) + ": " + sdf.format(new Date()));
-
-        return orden;
     }
 
     @Override
@@ -2165,11 +1722,12 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         return UtilsEnum.instance.compararFechas(dto.getFecBaja(), new Date()) <= 0;
     }
 
-    public boolean esAbonadoAtenea(AbonadosCCDTO subscriber) {
+    private boolean esAbonadoAtenea(AbonadosCCDTO subscriber) {
         return subscriber.getCodProvision() != null && subscriber.getCodProvision() == ProvisionEnum.ATENEA.getValue()
                 && UtilsEnum.instance.esTelefonoMovil(subscriber.getTxtTerminal());
     }
 
+    @Override
     public List<AbonadosCCDTO> getChilds(AbonadosCCDTO dto) throws BusinessException {
         try {
             return getDao().getChilds(dto);
@@ -2271,6 +1829,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         return "{\"id\":\"" + dto.getIdProvision() + "\",\"cliente\":\"" + dto.getCliente().getId() + "\",\"abonado\":\"" + dto.getId() + "\"}";
     }
 
+    @Override
     public Long consultaVersionesAbonadoPostFecBaja(AbonadosCCDTO dto) throws BusinessException {
         if (dto == null || dto.getFecBaja() == null || dto.getId() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan Parámetros");
@@ -3006,8 +2565,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         }
     }
 
-    @Transactional(rollbackFor = BusinessInternalException.class)
-    public void dismissSubscriber(AbonadosCCDTO subscriber) throws BusinessException, RuleException {
+    private void dismissSubscriber(AbonadosCCDTO subscriber) throws BusinessException, RuleException {
         try {
             Optional<DomainDTO> domain = obtenerDominio(subscriber);
             Optional<AteneaServiceFactory> service = createAteneaFactory.getInstance(domain);
@@ -3038,6 +2596,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     }
 
     @Override
+    @Transactional(rollbackFor = BusinessInternalException.class)
     public AbonadosCCDTO modify(AbonadosCCDTO dto) throws BusinessException, RuleException {
         AbonadosCCDTO modify;
         AbonadosCCDTO original;
@@ -3160,18 +2719,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         this.abonadoServicioCCBusiness = abonadoServicioCCBusiness;
     }
 
-    public void setAbonadoArticuloCCBusiness(IAbonadoArticuloCCBusiness abonadoArticuloCCBusiness) {
-        this.abonadoArticuloCCBusiness = abonadoArticuloCCBusiness;
-    }
-
-    public void setIvOrdenesCCBusiness(IIVOrdenesCCBusiness ivOrdenesCCBusiness) {
-        this.ivOrdenesCCBusiness = ivOrdenesCCBusiness;
-    }
-
-    public void setIvStocksAtributosCCBusiness(IIVStocksAtributosCCBusiness ivStocksAtributosCCBusiness) {
-        this.ivStocksAtributosCCBusiness = ivStocksAtributosCCBusiness;
-    }
-
     public void setGosLuceneBusiness(IGosLuceneBusiness gosLuceneBusiness) {
         this.gosLuceneBusiness = gosLuceneBusiness;
     }
@@ -3198,10 +2745,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
     public void setAbonadosBIBusiness(IAbonadosBIBusiness abonadosBIBusiness) {
         this.abonadosBIBusiness = abonadosBIBusiness;
-    }
-
-    public ContextoValidacion getContextoValidacion() {
-        return contextoValidacion;
     }
 
     public void setContextoValidacion(ContextoValidacion contextoValidacion) {
@@ -3232,16 +2775,8 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         this.alarmasRABusiness = alarmasRABusiness;
     }
 
-    public void setIvArticulosCCBusiness(IIVArticulosCCBusiness ivArticulosCCBusiness) {
-        this.ivArticulosCCBusiness = ivArticulosCCBusiness;
-    }
-
     public void setAgrupacionesMKBusiness(IAgrupacionesMKBusiness agrupacionesMKBusiness) {
         this.agrupacionesMKBusiness = agrupacionesMKBusiness;
-    }
-
-    public ContextoAccion getContextoAccion() {
-        return contextoAccion;
     }
 
     public void setContextoAccion(ContextoAccion contextoAccion) {
@@ -3276,10 +2811,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         this.abonadoGolixCCBusiness = abonadoGolixCCBusiness;
     }
 
-    public CreateAteneaFactory getCreateAteneaFactory() {
-        return createAteneaFactory;
-    }
-
     public void setCreateAteneaFactory(CreateAteneaFactory createAteneaFactory) {
         this.createAteneaFactory = createAteneaFactory;
     }
@@ -3294,6 +2825,10 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
     public void setAbonadoGolixVoipCCBusiness(IAbonadoGolixVoipCCBusiness abonadoGolixVoipCCBusiness) {
         this.abonadoGolixVoipCCBusiness = abonadoGolixVoipCCBusiness;
+    }
+
+    public void setAbonadoArticuloCCBusiness(IAbonadoArticuloCCBusiness abonadoArticuloCCBusiness) {
+        this.abonadoArticuloCCBusiness = abonadoArticuloCCBusiness;
     }
 
 }

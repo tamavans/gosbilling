@@ -339,10 +339,7 @@
 		<property name="abonadoAtributoCCBusiness"		ref="abonadoAtributoCCBusiness" />
 		<property name="abonadoServicioCCBusiness"		ref="abonadoServicioCCBusiness" />
 		<property name="abonadosServicioBIBusiness"		ref="abonadosServicioBIBusiness" />
-		<property name="abonadoArticuloCCBusiness"		ref="abonadoArticuloCCBusiness" />
 		<property name="abonadoConsumoMinimoCCBusiness"	ref="abonadoConsumoMinimoCCBusiness" />
-		<property name="ivOrdenesCCBusiness"			ref="ivOrdenesCCBusiness" />
-		<property name="ivStocksAtributosCCBusiness"	ref="ivStocksAtributosCCBusiness" />
 		<property name="gosLuceneBusiness"				ref="gosLuceneBusiness" />
 		<property name="abonadosDescTarifCCBusiness"	ref="abonadosDescTarifCCBusiness" />
 		<property name="llamadaCableMovilRABusiness"	ref="llamadaCableMovilRABusiness" />
@@ -362,13 +359,13 @@
 		<property name="abonadoObsCCBusiness"			ref="abonadoObsCCBusiness" />
 		<property name="logCCBusiness"					ref="logCCBusiness" />
 		<property name="operacionesLogGEBusiness"		ref="operacionesLogGEBusiness" />
-		<property name="ivArticulosCCBusiness"			ref="ivArticulosCCBusiness" />
 		<property name="penalizacionAbonadoCCBusiness"	ref="penalizacionAbonadoCCBusiness" />
 		<property name="messageMQBusiness"				ref="messageMQBusiness" />
 		<property name="abonadoGolixCCBusiness"			ref="abonadoGolixCCBusiness" />
 		<property name="abonadoGolixVoipCCBusiness"		ref="abonadoGolixVoipCCBusiness" />
 		<property name="createAteneaFactory"			ref="createAteneaFactory" />
 		<property name="provisionStatus"				ref="provisionStatus" />
+		<property name="abonadoArticuloCCBusiness"		ref="abonadoArticuloCCBusiness" />
 	</bean>
 
 	<bean id="cambiarAbonadosCCBusiness"
@@ -630,11 +627,20 @@
             <property name="paqueteServicioMKBusiness"          ref="paqueteServicioMKBusiness" />
     </bean>
     
-    <bean id="abonadoArticuloCCBusiness" class="es.gossan.gosbilling.abonado.cc.business.AbonadoArticuloCCBusiness" 
-             scope="prototype" init-method="init">
-            <property name="dao" ref="abonadoArticuloCCDAO" />
-            <property name="ivStocksAtributosCCBusiness" ref="ivStocksAtributosCCBusiness" />
-    </bean>
+	<bean id="abonadoArticuloCCBusiness"
+		  class="es.gossan.gosbilling.abonado.cc.business.AbonadoArticuloCCBusiness" 
+		  scope="prototype"
+		  init-method="init">
+		
+		<property name="dao" ref="abonadoArticuloCCDAO" />
+		<property name="ivStocksAtributosCCBusiness"	ref="ivStocksAtributosCCBusiness" />
+		<property name="ivArticulosCCBusiness"			ref="ivArticulosCCBusiness" />
+		<property name="cargosBIBusiness"				ref="cargosBIBusiness" />
+		<property name="paramGSBusiness"				ref="paramGSBusiness" />
+		<property name="periodosBIBusiness"				ref="periodosBIBusiness" />
+		<property name="ivOrdenesCCBusiness"			ref="ivOrdenesCCBusiness" />
+		<property name="ivOrdenListaCCBusiness"			ref="ivOrdenListaCCBusiness" />
+	</bean>
     
     <bean id="viewFacturaBIBusiness" class="es.gossan.gosbilling.facturas.bi.business.ViewFacturaBIBusiness" 
              scope="prototype" init-method="init">

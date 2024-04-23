@@ -1,5 +1,7 @@
 package es.gossan.core.business.error;
 
+import es.gossan.gosbilling.abonado.cc.business.AbonadoArticuloCCBusiness;
+import es.gossan.gosbilling.abonado.cc.business.AbonadoAtributoCCBusiness;
 import es.gossan.gosbilling.abonado.cc.business.AbonadosCCBusiness;
 import es.gossan.gosbilling.abonado.cc.business.AbonadosDescTarifCCBusiness;
 import es.gossan.gosbilling.almacen.cc.business.IVAlmacenCCBusiness;
@@ -96,6 +98,14 @@ public enum ClassIdEnum {
      * Class: {@link ClienteAtributoCCBusiness}
      */
     CLASS_0018("0018", ClienteAtributoCCBusiness.class.getName()),
+    /**
+     * Class: {@link AbonadoAtributoCCBusiness}
+     */
+    CLASS_0019("0019", AbonadoAtributoCCBusiness.class.getName()),
+    /**
+     * Class: {@link AbonadoArticuloCCBusiness}
+     */
+    CLASS_0020("0020", AbonadoArticuloCCBusiness.class.getName()),
 
     ;
 

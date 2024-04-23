@@ -142,7 +142,6 @@ public class AsociarTelefono extends BasicBean {
             articulo.setAbonado(abonado);
             articulo.setArticulo(selected.getStock().getArticulo());
             articulo.setEquipo(selected);
-            articulo.setErasable(false);
             articulo.setBaja(false);
             articulo.setFecInst(new Date());
             articulo.setRefArticulo(selected.getTxtAtributo());

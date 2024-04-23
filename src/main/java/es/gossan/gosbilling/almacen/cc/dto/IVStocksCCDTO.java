@@ -31,8 +31,7 @@ public class IVStocksCCDTO extends BasicDTO {
     private transient String referencia;
 
     public IVStocksCCDTO() {
-        // TODO: UUID.randomUUID().getMostSignificantBits();
-        super.setId(System.nanoTime());
+
     }
 
     public IVStocksCCDTO(Long idAlmacen, Long idArticulo) {

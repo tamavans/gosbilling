@@ -58,7 +58,6 @@ import es.gossan.gosbilling.almacen.cc.dto.IVArticulosCCDTO;
 import es.gossan.gosbilling.almacen.cc.dto.IVCTOAbonadoCCDTO;
 import es.gossan.gosbilling.almacen.cc.dto.IVCTOCCDTO;
 import es.gossan.gosbilling.almacen.cc.dto.IVStocksAtributosCCDTO;
-import es.gossan.gosbilling.almacen.cc.dto.IVStocksCCDTO;
 import es.gossan.gosbilling.clientes.cc.bean.ConfirmarAccionBean;
 import es.gossan.gosbilling.clientes.cc.business.IClienteBloqueoCCBusiness;
 import es.gossan.gosbilling.clientes.cc.business.IClienteCCBusiness;
@@ -622,7 +621,6 @@ public class EditarAbonadoBean extends BasicBean {
         managerArticuloAbonado.setList(new ArrayList<>());
         if (articulosAb != null && !articulosAb.isEmpty()) {
             for (AbonadoArticuloCCDTO item : articulosAb) {
-                item.setErasable(item.getFecDesinst() != null);
                 item.setDeshabilitado(item.getFecDesinst() != null);
                 item.setAbonado(dto);
                 if (item.getArticulo() == null || (item.getArticulo().getNumAtributos() != null && item.getArticulo().getNumAtributos() == 0)) {
@@ -1084,6 +1082,7 @@ public class EditarAbonadoBean extends BasicBean {
                         public long getIDBean() {
                             return EditarAbonadoBean.serialVersionUID;
                         }
+
                     });
             managerDireccionCC.mostrar(false);
             managerDireccionCC.setBloqueo(true);
@@ -1554,7 +1553,10 @@ public class EditarAbonadoBean extends BasicBean {
                                         dto.setConsumosMinimos(cmAbonadoBean.getList());
                                         dto.setConsumosMinimosBorrar(cmAbonadoBean.getListEliminar());
 
-                                        if (articuloTelefono != null && !StringUtils.isBlank(articuloTelefono.getRefArticulo())) {
+                                        if (articuloTelefono != null //
+                                                && articuloTelefono.getId() == null //
+                                                && !StringUtils.isBlank(articuloTelefono.getRefArticulo())) {
+
                                             if (dto.getArticulos() == null) {
                                                 dto.setArticulos(new ArrayList<>());
                                             }
@@ -1943,8 +1945,8 @@ public class EditarAbonadoBean extends BasicBean {
      *            Proporciona información relacionada con el evento y el componente asociado.
      */
     public void asociarTelefonoTerminal(ActionEvent event) {
-        if (articuloTelefono == null)
-            articuloTelefono = new AbonadoArticuloCCDTO();
+        devincularTelefonoTerminal(event);
+
         this.asociarTelefono.abrir(dto, articuloTelefono, new CallBackAction() {
             @Override
             public void action() {
@@ -1961,18 +1963,22 @@ public class EditarAbonadoBean extends BasicBean {
      */
     public void devincularTelefonoTerminal(ActionEvent event) {
         disableTxtTerminal = false;
-        Long codArticuloTelefono = articuloTelefono.getArticulo().getId();
-        articuloTelefono = new AbonadoArticuloCCDTO();
-        articuloTelefono.setBaja(true);
-        articuloTelefono.setAbonado(dto);
-        articuloTelefono.setArticulo(new IVArticulosCCDTO(codArticuloTelefono, null));
-        articuloTelefono.setEquipo(new IVStocksAtributosCCDTO());
-        articuloTelefono.getEquipo().setCodAbonado(dto.getId());
-        articuloTelefono.getEquipo().setCodAtributo(1l);
-        articuloTelefono.getEquipo().setTxtAtributo(dto.getTxtTerminal());
-        articuloTelefono.getEquipo().setStock(new IVStocksCCDTO(null, codArticuloTelefono));
-        articuloTelefono.setRefArticulo(dto.getTxtTerminal());
+
         dto.setTxtTerminal(StringUtils.EMPTY);
+
+        if (dto.getArticulos() == null) {
+            dto.setArticulos(new ArrayList<>());
+        }
+
+        // Si el identificador del artículo es no nulo el archivo está en BD, por tanto, tenemos que desasociarlo del abonado
+        if (articuloTelefono != null && articuloTelefono.getId() != null) {
+            articuloTelefono.setBaja(true);
+            articuloTelefono.setAbonado(dto);
+
+            dto.getArticulos().add(articuloTelefono);
+        }
+
+        articuloTelefono = new AbonadoArticuloCCDTO();
     }
 
     public String volver() {

@@ -109,7 +109,6 @@ public class ManagerArticuloAbonado extends BasicBean {
             list = new ArrayList<AbonadoArticuloCCDTO>();
         }
         AbonadoArticuloCCDTO item = new AbonadoArticuloCCDTO();
-        item.setErasable(true);
         list.add(item);
         // abrir popupbusqueda.
         event.getComponent().getAttributes().put(ITEM, item);

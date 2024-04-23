@@ -1,6 +1,5 @@
 package es.gossan.gosbilling.almacen.cc.bean;
 
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -13,6 +12,7 @@ import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
+import es.gossan.gosbilling.abonado.cc.business.IAbonadoArticuloCCBusiness;
 import es.gossan.gosbilling.abonado.cc.business.IAbonadosCCBusiness;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoArticuloCCDTO;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
@@ -38,9 +38,6 @@ import jakarta.faces.event.ValueChangeEvent;
 @Scope("view")
 public class AsignadorArticulosClientesBean extends BasicBean {
 
-    /**
-     * serial uid.
-     */
     private static final long serialVersionUID = -5192447092465144671L;
     private static Logger logger = Logger.getLogger(AsignadorArticulosClientesBean.class);
 
@@ -50,6 +47,7 @@ public class AsignadorArticulosClientesBean extends BasicBean {
     private IIVStocksAtributosCCBusiness ivStocksAtributosCCBusiness;
     private IIVAlmacenCCBusiness ivAlmacenCCBusiness;
     private IParamGSBusiness paramGSBusiness;
+    private IAbonadoArticuloCCBusiness abonadoArticuloCCBusiness;
 
     private GosLuceneDataDTO clienteGosLucene;
     private List<AbonadosCCDTO> abonados;
@@ -272,8 +270,6 @@ public class AsignadorArticulosClientesBean extends BasicBean {
                         UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ASIGNADOR_ARTICULOS_CLIENTES_REFERENCIA_OBLIGATORIO));
             }
 
-            List<AbonadoArticuloCCDTO> vAbonadosArticulos;
-
             vAbonadoArticuloCCDTO = new AbonadoArticuloCCDTO();
             vAbonadoArticuloCCDTO.setAbonado(abonado);
             vAbonadoArticuloCCDTO.setCodAlmacen(almacen.getId());
@@ -291,13 +287,12 @@ public class AsignadorArticulosClientesBean extends BasicBean {
                 vAbonadoArticuloCCDTO.setEquipo(stocksAtributos);
             }
 
-            vAbonadosArticulos = new ArrayList<AbonadoArticuloCCDTO>();
-            vAbonadosArticulos.add(vAbonadoArticuloCCDTO);
-
             abonado.setCliente(clienteGosLucene.getCliente());
-            abonado.setArticulos(vAbonadosArticulos);
 
-            abonadosCCBusiness.asignarArticulosAbonado(abonado);
+            vAbonadoArticuloCCDTO.setAbonado(abonado);
+
+            abonadoArticuloCCBusiness.create(vAbonadoArticuloCCDTO);
+
             /*
              * Restablezco los valores para permitir una una entrada de datos sin recargar la página
              */
@@ -317,16 +312,8 @@ public class AsignadorArticulosClientesBean extends BasicBean {
         }
     }
 
-    public final IGosLuceneBusiness getGosLuceneBusiness() {
-        return gosLuceneBusiness;
-    }
-
     public final void setGosLuceneBusiness(IGosLuceneBusiness gosLuceneBusiness) {
         this.gosLuceneBusiness = gosLuceneBusiness;
-    }
-
-    public final IAbonadosCCBusiness getAbonadosCCBusiness() {
-        return abonadosCCBusiness;
     }
 
     public final void setAbonadosCCBusiness(IAbonadosCCBusiness abonadosCCBusiness) {
@@ -355,10 +342,6 @@ public class AsignadorArticulosClientesBean extends BasicBean {
 
     public final void setArticulo(IVArticulosCCDTO articulo) {
         this.articulo = articulo;
-    }
-
-    public final IIVArticulosCCBusiness getIvArticulosCCBusiness() {
-        return ivArticulosCCBusiness;
     }
 
     public final void setIvArticulosCCBusiness(IIVArticulosCCBusiness ivArticulosCCBusiness) {
@@ -397,16 +380,8 @@ public class AsignadorArticulosClientesBean extends BasicBean {
         this.clienteGosLucene = clienteGosLucene;
     }
 
-    public final IIVStocksAtributosCCBusiness getIvStocksAtributosCCBusiness() {
-        return ivStocksAtributosCCBusiness;
-    }
-
     public final void setIvStocksAtributosCCBusiness(IIVStocksAtributosCCBusiness ivStocksAtributosCCBusiness) {
         this.ivStocksAtributosCCBusiness = ivStocksAtributosCCBusiness;
-    }
-
-    public IIVAlmacenCCBusiness getIvAlmacenCCBusiness() {
-        return ivAlmacenCCBusiness;
     }
 
     public void setIvAlmacenCCBusiness(IIVAlmacenCCBusiness ivAlmacenCCBusiness) {
@@ -429,10 +404,6 @@ public class AsignadorArticulosClientesBean extends BasicBean {
         this.almacen = almacen;
     }
 
-    public final IParamGSBusiness getParamGSBusiness() {
-        return paramGSBusiness;
-    }
-
     public final void setParamGSBusiness(IParamGSBusiness paramGSBusiness) {
         this.paramGSBusiness = paramGSBusiness;
     }
@@ -443,5 +414,9 @@ public class AsignadorArticulosClientesBean extends BasicBean {
 
     public final void setCodigoArticulo(Long codigoArticulo) {
         this.codigoArticulo = codigoArticulo;
+    }
+
+    public void setAbonadoArticuloCCBusiness(IAbonadoArticuloCCBusiness abonadoArticuloCCBusiness) {
+        this.abonadoArticuloCCBusiness = abonadoArticuloCCBusiness;
     }
 }

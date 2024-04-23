@@ -1744,13 +1744,15 @@ public class ServiciosClientesBean extends BasicBean {
 
                     item.setActivoTVPlus(Boolean.TRUE);
                     AbonadoAtributoCCDTO catributo = null;
+
                     try {
-                        try {
-                            catributo = new AbonadoAtributoCCDTO(item, new AtributosDTO(Constantes.ATRIBUTO_TV_PLUS_ID));
-                            catributo = abonadoAtributoCCBusiness.findById(catributo);
-                        } catch (Exception ex) {
-                            catributo = null;
-                        }
+                        catributo = new AbonadoAtributoCCDTO(item, new AtributosDTO(Constantes.ATRIBUTO_TV_PLUS_ID));
+                        catributo = abonadoAtributoCCBusiness.findById(catributo);
+                    } catch (BusinessException | RuleException ex) {
+                        catributo = null;
+                    }
+
+                    try {
                         if (catributo != null && !StringUtils.isBlank(catributo.getValue())) {
                             UserTVPlusReadDTO u = new UserTVPlusReadDTO();
                             u.setId(catributo.getValue());
@@ -1767,9 +1769,8 @@ public class ServiciosClientesBean extends BasicBean {
                             } else {
                                 item.setExisteTVPlus(Boolean.FALSE);
                             }
-
                         }
-                    } catch (Exception ex) {
+                    } catch (BusinessException ex) {
                         logger.error(ex.getMessage(), ex);
                     }
 
@@ -3972,41 +3973,33 @@ public class ServiciosClientesBean extends BasicBean {
      *            Proporciona información relacionada con el evento y el componente asociado.
      */
     public void desinstalarArticulos(ActionEvent event) {
-        if (articuloADesinstalar != null) {
-            if (fecDesInstalarArticulo != null) {
-                AbonadosCCDTO ab = articuloADesinstalar.getAbonado();
-                articuloADesinstalar.setAbonado(null);
-                AbonadoArticuloCCDTO clon = UtilsEnum.instance.clone(articuloADesinstalar);
-                articuloADesinstalar.setAbonado(ab);
-                clon.setFecDesinst(fecDesInstalarArticulo);
-                List<AbonadoArticuloCCDTO> listadoArticulos = Arrays.asList(clon);
+        try {
+            if (articuloADesinstalar != null) {
+                if (fecDesInstalarArticulo != null) {
+                    if (ValidarArticuloAbonado.newInstance(genCargoExtra).validar(FacesContext.getCurrentInstance(),
+                            Arrays.asList(articuloADesinstalar))) {
 
-                if (ValidarArticuloAbonado.newInstance(genCargoExtra).validar(FacesContext.getCurrentInstance(), listadoArticulos)) {
+                        articuloADesinstalar.setFecDesinst(fecDesInstalarArticulo);
 
-                    articuloADesinstalar.setFecDesinst(fecDesInstalarArticulo);
-                    articuloADesinstalar.getAbonado().setArticulos(Arrays.asList(articuloADesinstalar));
-                    try {
-                        abonadosCCBusiness.modificarArticulosAbonados(articuloADesinstalar.getAbonado());
+                        abonadoArticuloCCBusiness.modify(articuloADesinstalar);
+
                         fecDesInstalarArticulo = null;
                         articuloADesinstalar = null;
-                    } catch (BusinessException be) {
-                        articuloADesinstalar.setFecDesinst(null);
-                        logger.error(be.getMessage(), be);
-                        FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
-                                UtilsMessagesEnum.instance.getError(be.getMessage())));
-                    } catch (RuleException ex) {
-                        articuloADesinstalar.setFecDesinst(null);
-                        logger.debug(ex.getMessage(), ex);
-                        FacesContext.getCurrentInstance().addMessage(null,
-                                new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, ex.getMessage()));
                     }
+                } else {
+                    FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_VALIDAR_FECHA_DESINSTALACION_OBL)));
                 }
-
-            } else {
-                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
-                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_VALIDAR_FECHA_DESINSTALACION_OBL)));
             }
-
+        } catch (BusinessException be) {
+            articuloADesinstalar.setFecDesinst(null);
+            logger.error(be.getMessage(), be);
+            FacesContext.getCurrentInstance().addMessage(null,
+                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(be.getMessage())));
+        } catch (RuleException ex) {
+            articuloADesinstalar.setFecDesinst(null);
+            logger.debug(ex.getMessage(), ex);
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, ex.getMessage()));
         }
     }
 

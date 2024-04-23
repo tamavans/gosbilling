@@ -96,7 +96,7 @@
 					             rowsPerPageTemplate="5,10,15"
 					             selection="#{managerIVStocksCC.selected}"
 					             selectionMode="single"
-					             rowKey="#{item.id}"
+					             rowKey="#{item.almacen.id}#{item.articulo.id}"
 					             rendered="#{not empty managerIVStocksCC.list}">
 						<p:ajax event="rowDblselect"
 						        listener="#{managerIVStocksCC.onRowDblselect}"/>

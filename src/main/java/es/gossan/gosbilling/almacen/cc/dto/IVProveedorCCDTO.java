@@ -56,6 +56,11 @@ public class IVProveedorCCDTO extends BasicDTO {
         txtNotas = null;
     }
 
+    public IVProveedorCCDTO(Long id) {
+        this();
+        setId(id);
+    }
+
     /**
      * xdefecto
      */
