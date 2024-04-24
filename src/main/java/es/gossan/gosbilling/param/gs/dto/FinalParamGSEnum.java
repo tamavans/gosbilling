@@ -380,6 +380,9 @@ public enum FinalParamGSEnum {
     // indica al sistema si debe poner la fecha del mes en el nombre de la factura.
     PONER_FECHA_NOMBRE_FACTURA("PONER_FECHA_NOMBRE_FACTURA"),
 
+    // indica al sistema si debe poner el número de la factura en el nombre de la factura.
+    PONER_NUM_FACTURA_NOMBRE_FACTURA("PONER_NUM_FACTURA_NOMBRE_FACTURA"),
+
     // si esta informado indica el tiempo de espera en milisegundos entre el envio de un correo y otro
     DELAY_MAIL("DELAY_MAIL"),
 

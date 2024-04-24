@@ -548,6 +548,7 @@ public class ProcesosSistemaBean extends BasicBean {
                                     f.setFecEmision(rs.getDate("fec_emision"));
                                     f.setId(rs.getLong("NUM_FACTINTERNO"));
                                     f.setMail(rs.getString("TXT_EMAIL"));
+                                    f.setNumFactura(rs.getString("NUM_FACTURA"));
                                     /*
                                      * El campo COD_CLIENTE es necesitario para obtener el locale del cliente, controlamos el error en el caso de no
                                      * existir
@@ -573,6 +574,7 @@ public class ProcesosSistemaBean extends BasicBean {
                                     f.setFecEmision(rs.getDate("fec_emision"));
                                     f.setId(rs.getLong("NUM_FACTINTERNO"));
                                     f.setMail(rs.getString("TXT_EMAIL"));
+                                    f.setNumFactura(rs.getString("NUM_FACTURA"));
                                     /*
                                      * El campo COD_CLIENTE es necesitario para obtener el locale del cliente, controlamos el error en el caso de no
                                      * existir

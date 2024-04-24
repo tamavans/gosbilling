@@ -326,6 +326,7 @@ public class ViewFacturasClienteBean extends BasicBean {
                     FacturaBIDTO factura = new FacturaBIDTO(selected.getNumFactinterno());
                     factura.setFecEmision(selected.getFecEmision());
                     factura.setCodCliente(selected.getCodCliente());
+                    factura.setNumFactura(selected.getNumFactura());
                     factura.setMail(email);
 
                     if (!configMail.getConfig().containsKey(Constantes.Mail.Config.TEMPLATE)) {

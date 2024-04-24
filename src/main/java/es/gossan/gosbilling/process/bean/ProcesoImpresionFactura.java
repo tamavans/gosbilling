@@ -82,6 +82,7 @@ public class ProcesoImpresionFactura extends Thread {
     private String nombreFactura;
     private String template;
     private boolean ponerFecha = false;
+    private boolean ponerNumFactura = false;
 
     private List<FacturaBIDTO> list = null;
 
@@ -161,6 +162,13 @@ public class ProcesoImpresionFactura extends Thread {
                     ponerFecha = true;
                 } else {
                     ponerFecha = false;
+                }
+                
+                param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PONER_NUM_FACTURA_NOMBRE_FACTURA);
+                if (param != null && !StringUtils.isBlank(param.getValor())) {
+                    ponerNumFactura = true;
+                } else {
+                    ponerNumFactura = false;
                 }
 
                 param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PLANTILLA_ENVIO_PROCESO_FACTURAS);
@@ -342,6 +350,8 @@ public class ProcesoImpresionFactura extends Thread {
                                 adjunto = new AttachementDTO();
                                 if (ponerFecha) {
                                     adjunto.setName(nombreFactura + fechaEmi + ".pdf");
+                                } else if (ponerNumFactura) {
+                                    adjunto.setName(f.getNumFactura() + ".pdf");
                                 } else {
                                     adjunto.setName(nombreFactura + ".pdf");
                                 }
