@@ -16,8 +16,10 @@ import es.gossan.gosbilling.clientes.cc.business.IClienteAtributoCCBusiness;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteAtributoCCDTO;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
 import es.gossan.gosbilling.cobros.co.dto.CodigoProcesoPagoEnum;
+import es.gossan.gosbilling.facturas.bi.bean.TipoDocumentoEnum;
 import es.gossan.gosbilling.param.cc.dto.AtributosDTO;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
+import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 
 @Transactional(rollbackFor = BonoSocialException.class)
@@ -67,6 +69,29 @@ public class BonoSocialBIBusiness implements IBonoSocialBIBusiness {
         }
     }
 
+    @Override
+    public boolean tipoDocumentoPermitido(TipoDocumentoEnum tipoDocumento) throws BonoSocialException {
+        try {
+            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.BONO_SOCIAL_TIPOS_DOCUMENTOS_PERMITIDOS);
+
+            // Por defecto solo las cíclicas
+            if (param == null || param.getValorMultiple() == null) {
+                return tipoDocumento.equals(TipoDocumentoEnum.CICLICA);
+            }
+
+            for (String value : param.getValorMultiple()) {
+                if (tipoDocumento.equals(TipoDocumentoEnum.inverse(Long.parseLong(value.trim())))) {
+                    return true;
+                }
+            }
+
+            return false;
+        } catch (Exception e) {
+            logger.info("tipoDocumentoSoportado ", e);
+            throw new BonoSocialException("Error obteniendo los tipos de documentos soportados");
+        }
+    }
+
     private Date getFechaConfigurada(long clientId, long codAtributo) throws BonoSocialException {
         try {
             ClienteAtributoCCDTO clienteAtributoCCDTO = buildClientAttributeFilter(clientId, codAtributo);
@@ -82,7 +107,7 @@ public class BonoSocialBIBusiness implements IBonoSocialBIBusiness {
             throw new BonoSocialException("No se ha podido determinar la fecha del bono social para el cliente");
         } catch (Exception e) {
             logger.info("getFechaConfigurada: clientId " + clientId + " - codAtributo " + codAtributo, e);
-            throw new BonoSocialException("Error determinando si el cliente tiene el bono social");
+            throw new BonoSocialException("Error determinando la fecha de aplicación del bono social");
         }
     }
 

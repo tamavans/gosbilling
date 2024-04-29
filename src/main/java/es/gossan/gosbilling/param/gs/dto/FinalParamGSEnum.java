@@ -1377,6 +1377,15 @@ public enum FinalParamGSEnum {
 
     BONO_SOCIAL_IMPORTE("BONO_SOCIAL_IMPORTE"),
 
+    /**
+     * Parámetro TIPO 2 con TOKEN coma (,)
+     * 
+     * Array de valores para TIP_DOCUM a los cuales se les permitirá aplicar el bono social.
+     * 
+     * Por defecto tipo 5, facturas cíclicas.
+     */
+    BONO_SOCIAL_TIPOS_DOCUMENTOS_PERMITIDOS("BONO_SOCIAL_TIPOS_DOCUMENTOS_PERMITIDOS"),
+
     REPEAT_PASSWORD_WEB_VISIBLE("REPEAT_PASSWORD_WEB_VISIBLE"),
 
     /**
