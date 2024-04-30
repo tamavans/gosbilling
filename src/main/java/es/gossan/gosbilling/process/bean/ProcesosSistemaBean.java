@@ -58,11 +58,18 @@ import jakarta.faces.model.SelectItem;
 
 public class ProcesosSistemaBean extends BasicBean {
 
+    private static final long serialVersionUID = -1961744707769138353L;
+    private static final Logger logger = Logger.getLogger(ProcesosSistemaBean.class);
+
+    private static final String MESSAGE_FALTA_COLUMNA_S_EN_CONSULTA_XML = "Falta columna %s en consulta XML.";
+    private static final String COLUMN_NUM_FACTURA = "NUM_FACTURA";
+    private static final String COLUMN_COD_CLIENTE = "COD_CLIENTE";
+    private static final String COLUMN_TXT_EMAIL = "TXT_EMAIL";
+    private static final String COLUMN_NUM_FACTINTERNO = "NUM_FACTINTERNO";
+    private static final String COLUMN_FEC_EMISION = "FEC_EMISION";
     private static final String ATRIBUTO_ELE = "ele";
     public static final String PROCESO_TASACCION = "/raServ";
     public static final String PROCESO_BILLING = "/cachem";
-    private static final long serialVersionUID = -1961744707769138353L;
-    private static final Logger logger = Logger.getLogger(ProcesosSistemaBean.class);
 
     // NEGOCIO
     private IParamGSBusiness paramGSBusiness;
@@ -545,18 +552,39 @@ public class ProcesosSistemaBean extends BasicBean {
                                 @Override
                                 public FacturaBIDTO mapRow(ResultSet rs, int rowNum) throws SQLException {
                                     FacturaBIDTO f = new FacturaBIDTO();
-                                    f.setFecEmision(rs.getDate("fec_emision"));
-                                    f.setId(rs.getLong("NUM_FACTINTERNO"));
-                                    f.setMail(rs.getString("TXT_EMAIL"));
-                                    f.setNumFactura(rs.getString("NUM_FACTURA"));
+
+                                    try {
+                                        f.setFecEmision(rs.getDate(COLUMN_FEC_EMISION));
+                                    } catch (SQLException e) {
+                                        throw new SQLException(String.format(MESSAGE_FALTA_COLUMNA_S_EN_CONSULTA_XML, COLUMN_FEC_EMISION), e);
+                                    }
+
+                                    try {
+                                        f.setId(rs.getLong(COLUMN_NUM_FACTINTERNO));
+                                    } catch (SQLException e) {
+                                        throw new SQLException(String.format(MESSAGE_FALTA_COLUMNA_S_EN_CONSULTA_XML, COLUMN_NUM_FACTINTERNO), e);
+                                    }
+
+                                    try {
+                                        f.setMail(rs.getString(COLUMN_TXT_EMAIL));
+                                    } catch (SQLException e) {
+                                        throw new SQLException(String.format(MESSAGE_FALTA_COLUMNA_S_EN_CONSULTA_XML, COLUMN_TXT_EMAIL), e);
+                                    }
+
                                     /*
                                      * El campo COD_CLIENTE es necesitario para obtener el locale del cliente, controlamos el error en el caso de no
                                      * existir
                                      */
                                     try {
-                                        f.setCodCliente(rs.getLong("COD_CLIENTE"));
+                                        f.setCodCliente(rs.getLong(COLUMN_COD_CLIENTE));
                                     } catch (Exception e) {
                                         f.setCodCliente(null);
+                                    }
+
+                                    try {
+                                        f.setNumFactura(rs.getString(COLUMN_NUM_FACTURA));
+                                    } catch (Exception e) {
+                                        f.setNumFactura(null);
                                     }
 
                                     return f;
@@ -571,22 +599,37 @@ public class ProcesosSistemaBean extends BasicBean {
                                 @Override
                                 public FacturaBIDTO mapRow(ResultSet rs, int rowNum) throws SQLException {
                                     FacturaBIDTO f = new FacturaBIDTO();
-                                    f.setFecEmision(rs.getDate("fec_emision"));
-                                    f.setId(rs.getLong("NUM_FACTINTERNO"));
-                                    f.setMail(rs.getString("TXT_EMAIL"));
-                                    f.setNumFactura(rs.getString("NUM_FACTURA"));
+
+                                    try {
+                                        f.setFecEmision(rs.getDate(COLUMN_FEC_EMISION));
+                                    } catch (SQLException e) {
+                                        throw new SQLException(String.format(MESSAGE_FALTA_COLUMNA_S_EN_CONSULTA_XML, COLUMN_FEC_EMISION), e);
+                                    }
+
+                                    try {
+                                        f.setId(rs.getLong(COLUMN_NUM_FACTINTERNO));
+                                    } catch (SQLException e) {
+                                        throw new SQLException(String.format(MESSAGE_FALTA_COLUMNA_S_EN_CONSULTA_XML, COLUMN_NUM_FACTINTERNO), e);
+                                    }
+
+                                    try {
+                                        f.setMail(rs.getString(COLUMN_TXT_EMAIL));
+                                    } catch (SQLException e) {
+                                        throw new SQLException(String.format(MESSAGE_FALTA_COLUMNA_S_EN_CONSULTA_XML, COLUMN_TXT_EMAIL), e);
+                                    }
+
                                     /*
                                      * El campo COD_CLIENTE es necesitario para obtener el locale del cliente, controlamos el error en el caso de no
                                      * existir
                                      */
                                     try {
-                                        f.setCodCliente(rs.getLong("COD_CLIENTE"));
+                                        f.setCodCliente(rs.getLong(COLUMN_COD_CLIENTE));
                                     } catch (Exception e) {
                                         f.setCodCliente(null);
                                     }
 
                                     try {
-                                        f.setNumFactura(rs.getString("NUM_FACTURA"));
+                                        f.setNumFactura(rs.getString(COLUMN_NUM_FACTURA));
                                     } catch (Exception e) {
                                         f.setNumFactura(null);
                                     }

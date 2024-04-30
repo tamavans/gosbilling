@@ -163,7 +163,7 @@ public class ProcesoImpresionFactura extends Thread {
                 } else {
                     ponerFecha = false;
                 }
-                
+
                 param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PONER_NUM_FACTURA_NOMBRE_FACTURA);
                 if (param != null && !StringUtils.isBlank(param.getValor())) {
                     ponerNumFactura = true;
@@ -348,13 +348,39 @@ public class ProcesoImpresionFactura extends Thread {
                                         formatMonthName.format(f.getFecEmision()).toLowerCase() + " " + formatYear4.format(f.getFecEmision()));
 
                                 adjunto = new AttachementDTO();
+
+                                // INI generar nombre adjunto
+
+                                adjunto.setName(nombreFactura);
+
                                 if (ponerFecha) {
-                                    adjunto.setName(nombreFactura + fechaEmi + ".pdf");
-                                } else if (ponerNumFactura) {
-                                    adjunto.setName(f.getNumFactura() + ".pdf");
-                                } else {
-                                    adjunto.setName(nombreFactura + ".pdf");
+                                    if (StringUtils.isNotBlank(adjunto.getName())) {
+                                        if (!StringUtils.endsWith(adjunto.getName(), "_"))
+                                            adjunto.setName(adjunto.getName() + "_");
+
+                                        adjunto.setName(adjunto.getName() + fechaEmi);
+                                    } else {
+                                        adjunto.setName(fechaEmi);
+                                    }
                                 }
+
+                                if (ponerNumFactura && StringUtils.isNotBlank(f.getNumFactura())) {
+                                    if (StringUtils.isNotBlank(adjunto.getName())) {
+                                        if (!StringUtils.endsWith(adjunto.getName(), "_"))
+                                            adjunto.setName(adjunto.getName() + "_");
+
+                                        adjunto.setName(adjunto.getName() + f.getNumFactura());
+                                    } else {
+                                        adjunto.setName(f.getNumFactura());
+                                    }
+                                }
+
+                                if (StringUtils.isBlank(adjunto.getName()))
+                                    adjunto.setName(f.getId().toString());
+
+                                adjunto.setName(adjunto.getName() + ".pdf");
+
+                                // FIN generar nombre adjunto
 
                                 adjunto.setStream(entity != null ? entity.getContent() : null);
 
