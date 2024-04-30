@@ -901,7 +901,7 @@
                                                 </h:outputText>
                                                 <h:panelGroup layout="block" rendered="#{empty item.dto.fecDesinst}">
                                                     <p:commandButton alt="${msg['es.gossan.gosbilling.manager.command.uninstall']}" 
-                                                            icon="ui-icon-trash" 
+                                                            icon="fa fa-ban" 
                                                             disabled="#{empty item.dto.fecInst}"
                                                             actionListener="#{serviciosClientes.preparaDesinstalarArticulos}"
                                                             update=":txtWelcomeClienteServicio:uninstallForm"
@@ -953,7 +953,7 @@
                                 <p:commandButton  value="${msg['es.gossan.gosbilling.manager.command.uninstall']}"
                                             actionListener="#{serviciosClientes.desinstalarArticulos}"
                                             update="mdesins, :txtWelcomeClienteServicio:frtblAticulos:tblAbArticulos"
-                                            />
+                                            onclick="PF('uninstallItem').hide();" />
                             </h:panelGroup>
                         </h:form>
                 </p:dialog>
