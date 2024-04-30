@@ -2,6 +2,7 @@ package es.gossan.gosbilling.abonado.cc.dto;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.Objects;
 
 import org.apache.commons.lang3.StringUtils;
 
@@ -73,27 +74,27 @@ public class AbonadoAtributoCCDTO extends BasicDTO {
     }
 
     /**
-     * @deprecated Reemplezar por getValue
+     * @deprecated Reemplezar por {@link AbonadoAtributoCCDTO#getValue()}
      */
-    @Deprecated
+    @Deprecated(since = "2024-04-15", forRemoval = true)
     @Override
     public String getName() {
         return super.getName();
     }
 
     /**
-     * @deprecated Reemplazar por setValue
+     * @deprecated Reemplazar por {@link AbonadoAtributoCCDTO#setValue(String)}
      */
-    @Deprecated
+    @Deprecated(since = "2024-04-15", forRemoval = true)
     @Override
     public void setName(String name) {
         super.setName(name);
     }
 
     /**
-     * @deprecated Reemplazar por getValueDate
+     * @deprecated Reemplazar por {@link AbonadoAtributoCCDTO#getValueDate()}
      */
-    @Deprecated
+    @Deprecated(since = "2024-04-15", forRemoval = true)
     public Date getNameDate() {
         return getValueDate();
     }
@@ -111,9 +112,9 @@ public class AbonadoAtributoCCDTO extends BasicDTO {
     }
 
     /**
-     * @deprecated Reemplazar por setValueDate
+     * @deprecated Reemplazar por {@link AbonadoAtributoCCDTO#setValue(String)}
      */
-    @Deprecated
+    @Deprecated(since = "2024-04-15", forRemoval = true)
     public void setNameDate(Date nameDate) {
         setValueDate(nameDate);
     }
@@ -128,7 +129,7 @@ public class AbonadoAtributoCCDTO extends BasicDTO {
 
     private SimpleDateFormat getSDF() {
         if (sdf == null)
-            sdf = new SimpleDateFormat(UtilsEnum.instance.DATE_FORMAT);
+            sdf = new SimpleDateFormat(UtilsEnum.DATE_FORMAT);
         return sdf;
     }
 
@@ -173,26 +174,26 @@ public class AbonadoAtributoCCDTO extends BasicDTO {
     }
 
     @Override
-    public boolean equals(Object other) {
-        if (other == null)
-            return false;
-        if (other == this)
-            return true;
-        if (!(other instanceof AbonadoAtributoCCDTO))
-            return false;
-        AbonadoAtributoCCDTO atr = (AbonadoAtributoCCDTO) other;
+    public int hashCode() {
+        return Objects.hash(abonado, atributo, getValue(), fecValor);
+    }
 
-        if (((atr.getAbonado() == null || atr.getAbonado().getId() == null) && (abonado == null || abonado.getId() == null))
-                || (atr.getAbonado() != null && atr.getAbonado().getId() != null && this.abonado != null && this.abonado.getId() != null
-                        && atr.getAbonado().getId().equals(this.getAbonado().getId()))) {
-            if (((atr.getAtributo() == null || atr.getAtributo().getId() == null) && (atributo == null || atributo.getId() == null))
-                    || (atr.getAtributo() != null && atr.getAtributo().getId() != null && this.atributo != null && this.atributo.getId() != null
-                            && atr.getAtributo().getId().equals(this.getAtributo().getId()))) {
-                return true;
-            }
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
         }
 
-        return false;
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+
+        AbonadoAtributoCCDTO clienteAtributo = (AbonadoAtributoCCDTO) o;
+
+        return Objects.equals(abonado, clienteAtributo.getAbonado()) //
+                && Objects.equals(atributo, clienteAtributo.getAtributo()) //
+                && Objects.equals(getValue(), clienteAtributo.getValue()) //
+                && Objects.equals(fecValor, clienteAtributo.getFecValor());
     }
 
     public String getStyleTitle() {
