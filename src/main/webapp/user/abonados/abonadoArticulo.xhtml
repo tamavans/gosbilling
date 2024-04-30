@@ -76,7 +76,7 @@
                                 scrollHeight="200"
                                 maxlength="100"
                                 completeMethod="#{managerArticuloAbonado.completeRefArticulo}"
-								rendered="#{    (empty item.id or not item.enstock)
+								rendered="#{item.deshabilitado eq false and (empty item.id or not item.enstock)
                                             and (not empty item.articulo.numAtributos and item.articulo.numAtributos ge 1 )}"
                                 forceSelection="true">
                                 
@@ -84,16 +84,16 @@
                             </p:autoComplete>
                              
                             <p:selectOneMenu value="#{item.codAlmacen}" effect="fold"  styleClass="width-max-170-combo"
-                                             rendered="#{ (empty item.id or not item.enstock)
+                                             rendered="#{item.deshabilitado eq false and (empty item.id or not item.enstock)
                                                 and (empty item.articulo.numAtributos or item.articulo.numAtributos eq 0 )}">
                                 <f:selectItem itemValue="" itemLabel="NO STOCK"/>  
                                 <f:selectItems value="#{item.valuesRefs}" />  
                             </p:selectOneMenu>  
                             <p:inputText  value="#{item.refArticulo}" styleClass="ancho-180"  maxlength="100" 
-                                            rendered="#{(empty item.articulo.numAtributos or item.articulo.numAtributos eq 0 )}" />
+                                            rendered="#{item.deshabilitado eq false and (empty item.articulo.numAtributos or item.articulo.numAtributos eq 0 )}" />
                                                 
-                            <h:outputText value="#{item.refArticulo}"  rendered="#{not empty item.id  and item.enstock
-                                                                            and not (empty item.articulo.numAtributos or item.articulo.numAtributos eq 0 )}"/> 
+                            <h:outputText value="#{item.refArticulo}"  rendered="#{item.deshabilitado or (not empty item.id  and item.enstock
+                                                                            and not (empty item.articulo.numAtributos or item.articulo.numAtributos eq 0))}"/> 
                          </p:column>
                                     
                                        
