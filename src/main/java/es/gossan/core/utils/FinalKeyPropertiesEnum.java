@@ -78,6 +78,7 @@ public final class FinalKeyPropertiesEnum {
     public static final String MESSAGE_GENERIC_FALTAN_PARAMETROS = "es.gossan.core.generic.messages.faltanParametros";
     public static final String MESSAGE_GENERIC_LIMIT_SEARCH = "es.gossan.core.generic.messages.num.resultados.elevado";
     public static final String MESSAGE_GENERIC_NOT_ALLOWED = "es.gossan.core.generic.messages.operacion.not.allowed";
+    public static final String MESSAGE_GENERIC_OUTDATED_RECORD = "es.gossan.core.generic.messages.outdated.record";
 
     /** LOGIN PROPERTIES **/
     public static final String LOGIN_SUCCESS = "es.gossan.core.login.success";

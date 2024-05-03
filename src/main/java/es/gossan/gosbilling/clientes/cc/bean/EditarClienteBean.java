@@ -749,88 +749,82 @@ public class EditarClienteBean extends BasicBean {
     public String guardarSinValidarRepetidos() {
         String outcome = null;
         try {
-            Long token = clienteCCBusiness.obtenerCodPassToken(dto);
-            if (token == null || (token != null && token.equals(dto.getCodPassToken()))) {
-                dto.setAtributos(new ArrayList<>());
-                if (zona0 != null && !zona0.isEmpty()) {
-                    dto.getAtributos().addAll(zona0);
-                }
-                if (zona1 != null && !zona1.isEmpty()) {
-                    dto.getAtributos().addAll(zona1);
-                }
-                if (zona2 != null && !zona2.isEmpty()) {
-                    dto.getAtributos().addAll(zona2);
-                }
-                if (zona3 != null && !zona3.isEmpty()) {
-                    dto.getAtributos().addAll(zona3);
-                }
-                if (zonaDefault != null && !zonaDefault.isEmpty()) {
-                    dto.getAtributos().addAll(zonaDefault);
-                }
-                if (valid()) {
-                    if (listFormaPago != null && !listFormaPago.isEmpty() && dto.getFormapago() != null && dto.getFormapago().getId() != null) {
-                        for (FormaPagoCODTO item : listFormaPago) {
-                            if (item.getId().equals(dto.getFormapago().getId())) {
-                                dto.setFormapago(UtilsEnum.instance.clone(item));
-                                break;
-                            }
+            dto.setAtributos(new ArrayList<>());
+            if (zona0 != null && !zona0.isEmpty()) {
+                dto.getAtributos().addAll(zona0);
+            }
+            if (zona1 != null && !zona1.isEmpty()) {
+                dto.getAtributos().addAll(zona1);
+            }
+            if (zona2 != null && !zona2.isEmpty()) {
+                dto.getAtributos().addAll(zona2);
+            }
+            if (zona3 != null && !zona3.isEmpty()) {
+                dto.getAtributos().addAll(zona3);
+            }
+            if (zonaDefault != null && !zonaDefault.isEmpty()) {
+                dto.getAtributos().addAll(zonaDefault);
+            }
+            if (valid()) {
+                if (listFormaPago != null && !listFormaPago.isEmpty() && dto.getFormapago() != null && dto.getFormapago().getId() != null) {
+                    for (FormaPagoCODTO item : listFormaPago) {
+                        if (item.getId().equals(dto.getFormapago().getId())) {
+                            dto.setFormapago(UtilsEnum.instance.clone(item));
+                            break;
                         }
                     }
-                    if (alta) {
-                        clienteCCBusiness.create(dto);
-                    } else {
-                        dto.setCicloModificado(!dto.getCiclo().getId().equals(oldCodCiclo));
-                        clienteCCBusiness.modify(dto);
-                    }
+                }
+                if (alta) {
+                    clienteCCBusiness.create(dto);
+                } else {
+                    dto.setCicloModificado(!dto.getCiclo().getId().equals(oldCodCiclo));
+                    clienteCCBusiness.modify(dto);
+                }
 
-                    if (alta && (StringUtils.equalsIgnoreCase(GosSystemEnum.instance.value(GosSystemEnum.CLIENTE_ID), Constantes.ClienteId.GRANOLLERS)
-                            || StringUtils.equalsIgnoreCase(GosSystemEnum.instance.value(GosSystemEnum.CLIENTE_ID),
-                                    Constantes.ClienteId.ESTABANELL))) {
-                        outcome = StaticRed.CONFIRMAR_ACCION + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.ID.name().toLowerCase() + "="
-                                + dto.getId() + StaticRed.AND + AttributeEnum.TIPO.name().toLowerCase() + "=" + ConfirmarAccionBean.ALTA_SAGE;
-                    } else {
-                        List<SistemasProvisionPRDTO> list = sistemasProvisionPRBusiness.find(new SistemasProvisionPRDTO().setIndVisibleAltaObject(1));
+                if (alta && (StringUtils.equalsIgnoreCase(GosSystemEnum.instance.value(GosSystemEnum.CLIENTE_ID), Constantes.ClienteId.GRANOLLERS)
+                        || StringUtils.equalsIgnoreCase(GosSystemEnum.instance.value(GosSystemEnum.CLIENTE_ID), Constantes.ClienteId.ESTABANELL))) {
+                    outcome = StaticRed.CONFIRMAR_ACCION + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.ID.name().toLowerCase() + "=" + dto.getId()
+                            + StaticRed.AND + AttributeEnum.TIPO.name().toLowerCase() + "=" + ConfirmarAccionBean.ALTA_SAGE;
+                } else {
+                    List<SistemasProvisionPRDTO> list = sistemasProvisionPRBusiness.find(new SistemasProvisionPRDTO().setIndVisibleAltaObject(1));
 
-                        if (list != null && !list.isEmpty()) {
-                            boolean tienePermiso = false;
+                    if (list != null && !list.isEmpty()) {
+                        boolean tienePermiso = false;
 
-                            for (SistemasProvisionPRDTO item : list) {
-                                switch (ProvisionEnum.inverse(item.getId().intValue())) {
-                                    case AIRENETWORK:
-                                        tienePermiso = tienePermiso || GosPermisosEnum.tienePermiso(GosPermisosEnum.AIRENETWORK);
-                                        break;
-                                    case CALIX:
-                                        tienePermiso = tienePermiso || GosPermisosEnum.tienePermiso(GosPermisosEnum.CALIX);
-                                        break;
-                                    case FELIX:
-                                        tienePermiso = tienePermiso || GosPermisosEnum.tienePermiso(GosPermisosEnum.ALEA_FELIX);
-                                        break;
-                                    case KRILL:
-                                        tienePermiso = tienePermiso || GosPermisosEnum.tienePermiso(GosPermisosEnum.KRILL);
-                                        break;
-                                    case MASMOVIL:
-                                        tienePermiso = tienePermiso || GosPermisosEnum.tienePermiso(GosPermisosEnum.MASMOVIL);
-                                        break;
-                                    case SAGE:
-                                        tienePermiso = tienePermiso || GosPermisosEnum.tienePermiso(GosPermisosEnum.SAGE);
-                                        break;
-                                    default:
-                                        // No hacemos nada
-                                }
+                        for (SistemasProvisionPRDTO item : list) {
+                            switch (ProvisionEnum.inverse(item.getId().intValue())) {
+                                case AIRENETWORK:
+                                    tienePermiso = tienePermiso || GosPermisosEnum.tienePermiso(GosPermisosEnum.AIRENETWORK);
+                                    break;
+                                case CALIX:
+                                    tienePermiso = tienePermiso || GosPermisosEnum.tienePermiso(GosPermisosEnum.CALIX);
+                                    break;
+                                case FELIX:
+                                    tienePermiso = tienePermiso || GosPermisosEnum.tienePermiso(GosPermisosEnum.ALEA_FELIX);
+                                    break;
+                                case KRILL:
+                                    tienePermiso = tienePermiso || GosPermisosEnum.tienePermiso(GosPermisosEnum.KRILL);
+                                    break;
+                                case MASMOVIL:
+                                    tienePermiso = tienePermiso || GosPermisosEnum.tienePermiso(GosPermisosEnum.MASMOVIL);
+                                    break;
+                                case SAGE:
+                                    tienePermiso = tienePermiso || GosPermisosEnum.tienePermiso(GosPermisosEnum.SAGE);
+                                    break;
+                                default:
+                                    // No hacemos nada
                             }
-
-                            if (tienePermiso)
-                                outcome = StaticRed.PROVISION_CLIENTE + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase()
-                                        + "=" + dto.getId();
                         }
-                        if (StringUtils.isBlank(outcome)) {
-                            outcome = StaticRed.SERVICIOS_CLIENTE + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase()
+
+                        if (tienePermiso)
+                            outcome = StaticRed.PROVISION_CLIENTE + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase()
                                     + "=" + dto.getId();
-                        }
+                    }
+                    if (StringUtils.isBlank(outcome)) {
+                        outcome = StaticRed.SERVICIOS_CLIENTE + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "="
+                                + dto.getId();
                     }
                 }
-            } else {
-                JSFUtils.instance.addResponseParam(FinalResponseParamEnum.ERROR_RECURSO_DESACTUALIZADO, true);
             }
         } catch (Exception e) {
             setFacesMessageManagerException(e, logger);

@@ -477,6 +477,10 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
 
+        if (clienteOld.getCodPassToken() != null && !clienteOld.getCodPassToken().equals(dto.getCodPassToken())) {
+            throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_OUTDATED_RECORD));
+        }
+
         if (!UtilsEnum.instance.equalsObject(clienteOld.getDomain(), dto.getDomain())
                 && !GosPermisosEnum.tienePermiso(GosPermisosEnum.ASIGNAR_DOMINIOS_CLIENTES)) {
             throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.FALTAN_PERMISOS));
@@ -768,20 +772,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
         if (userIntranetBusiness.isActive() && StringUtils.isNotBlank(dto.getTxtUsuarioWeb())) {
             userIntranetBusiness.delete(dto.getTxtUsuarioWeb());
         }
-    }
-
-    @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
-    public Long obtenerCodPassToken(ClienteCCDTO dto) throws BusinessException {
-        if (dto != null && dto.getId() != null) {
-            try {
-                dto.setListadoDominio(JSFUtils.instance.getUser().getDominios());
-                return getDao().obtenerCodPassToken(dto);
-            } catch (Exception e) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
-            }
-        }
-        return null;
     }
 
     @Override

@@ -98,8 +98,6 @@ public interface IClienteCCBusiness extends IBasicBusiness<ClienteCCDTO, Cliente
 
     void deshacerJerarquia(ClienteCCDTO cliente) throws BusinessException;
 
-    Long obtenerCodPassToken(ClienteCCDTO dto) throws BusinessException;
-
     List<ClienteCCDTO> existeClientePotencial(ClienteCCDTO dto) throws BusinessException;
 
     List<ClienteCCDTO> existeDireccionClientePotencial(ClienteCCDTO dto) throws BusinessException;

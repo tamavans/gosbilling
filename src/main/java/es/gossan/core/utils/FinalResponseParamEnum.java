@@ -27,7 +27,6 @@ public final class FinalResponseParamEnum {
      * Contiene el resultado de la operación de login.
      */
     public static final String ERROR_VALIDACION = "errorValidation";
-    public static final String ERROR_RECURSO_DESACTUALIZADO = "errorRecrusoDesactualizado";
 
     /**
      * indica que la operacion ha finalizado bien

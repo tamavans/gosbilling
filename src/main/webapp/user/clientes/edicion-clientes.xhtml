@@ -985,40 +985,10 @@
 					</h:panelGroup>
 				</p:dialog>
 			</h:panelGroup>
-			<h:panelGroup layout="block"
-			              id="blkAvisoCambio">
-				<p:dialog widgetVar="wvRecursoDesactualizado"
-				          modal="true"
-				          width="470"
-				          resizable="false"
-				          closable="false"
-				          draggable="false"
-				          visible="flase"
-				          header="${msg['es.gossan.core.generic.panel.advertencia.title']}">
-					<h:panelGroup layout="block">
-						<h:form>
-							<h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.edit.panel.reload']}"/>
-							<h:panelGroup id="widgetbotonera"
-							              styleClass="separartor-10"
-							              layout="block">
-								<div style="float:left;">
-									<p:commandButton value="#{msg['es.gossan.core.generic.reload']}"
-									                 styleClass="separartor-10"
-									                 icon="ui-icon-close"
-									                 onclick="document.location.href=document.location.href;"/>
-								</div>
-							</h:panelGroup>
-						</h:form>
-					</h:panelGroup>
-				</p:dialog>
-			</h:panelGroup>
 			<script type="text/javascript">
                function handleRequestGuardar(xhr, status, args) {
                   if (args.errorValidation) {
                       PF('wvarAvisosExistentes').show();
-                  }
-                  if (args.errorRecrusoDesactualizado) {
-                      PF('wvRecursoDesactualizado').show();
                   }
                }
             </script>
