@@ -365,13 +365,14 @@ public class ProcesoImpresionFactura extends Thread {
                                 }
 
                                 if (ponerNumFactura && StringUtils.isNotBlank(f.getNumFactura())) {
+                                    String numFacturaClean = UtilsEnum.cleanFileName(f.getNumFactura());
                                     if (StringUtils.isNotBlank(adjunto.getName())) {
                                         if (!StringUtils.endsWith(adjunto.getName(), "_"))
                                             adjunto.setName(adjunto.getName() + "_");
 
-                                        adjunto.setName(adjunto.getName() + f.getNumFactura());
+                                        adjunto.setName(adjunto.getName() + numFacturaClean);
                                     } else {
-                                        adjunto.setName(f.getNumFactura());
+                                        adjunto.setName(numFacturaClean);
                                     }
                                 }
 

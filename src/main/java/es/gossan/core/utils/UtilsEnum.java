@@ -687,4 +687,17 @@ public enum UtilsEnum {
             return byDefault;
         }
     }
+
+    /**
+     * Elimina los caracteres no válidos de un nombre de archivo.
+     * 
+     * @param fileName
+     *            Nombre del archivo.
+     * @return El nombre del archivo con los caracteres no válidos reemplazados por un guión bajo.
+     */
+    private static final Pattern INVALID_FILENAME_CHARS = Pattern.compile("[\\\\/:*?\"<>|]");
+
+    public static String cleanFileName(String fileName) {
+        return INVALID_FILENAME_CHARS.matcher(fileName).replaceAll("_");
+    }
 }
