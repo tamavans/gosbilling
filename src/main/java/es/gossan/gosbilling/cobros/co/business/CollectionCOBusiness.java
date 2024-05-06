@@ -631,12 +631,16 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                         if (impDeuda == 0) {
                             // 2 Insertamos en co_intro
                             intro = genIntroCarteraAmortizar(dto, abonoDeuda);
-                            introCarteraCOBusiness.create(intro);
+                            IntroCarteraCODTO introCarteraCreada = introCarteraCOBusiness.create(intro);
                             carteraCOBusiness.deleteByIntroCartera(abonoDeuda);
                             carteraCOBusiness.deleteByIntroCartera(deuda);
                             Long nejecucion = canceladoCOBusiness.obtenerNumEjecucion();
                             canceladoCOBusiness.create(genIntroCanceladoAmortizar(intro, nejecucion));
                             canceladoCOBusiness.create(genCanceladoAmortizar(deuda, nejecucion));
+
+                            // Establezco en los datos de pago el importe amortizado y creo el mensaje de pago.
+                            dto.setImporte(introCarteraCreada.getImpHaber());
+                            createMessagePago(dto, deudaOriginal, introCarteraCreada);
                         } else {
                             if (impDeuda < 0) { // sobra importe del abono de la factura
 
@@ -650,12 +654,16 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                                 abonoDeuda.setImpHaber(deuda.getImpDebe());
                                 abonoDeuda.setImpSaldo(deuda.getImpDebe());
                                 intro = genIntroCarteraAmortizar(dto, abonoDeuda);
-                                introCarteraCOBusiness.create(intro);
+                                IntroCarteraCODTO introCarteraCreada = introCarteraCOBusiness.create(intro);
 
                                 // preparamos para cancelado
                                 Long nejecucion = canceladoCOBusiness.obtenerNumEjecucion();
                                 canceladoCOBusiness.create(genIntroCanceladoAmortizar(intro, nejecucion));
                                 canceladoCOBusiness.create(genCanceladoAmortizar(deuda, nejecucion));
+
+                                // Establezco en los datos de pago el importe amortizado y creo el mensaje de pago.
+                                dto.setImporte(introCarteraCreada.getImpHaber());
+                                createMessagePago(dto, deudaOriginal, introCarteraCreada);
                             } else {
                                 // no existe el abono o la deuda es mayor, se buscará en otros abonos para completar la operación
 
@@ -666,13 +674,17 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                                     listAbonos.remove(abonoDeuda);
 
                                     intro = genIntroCarteraAmortizar(dto, abonoDeuda);
-                                    introCarteraCOBusiness.create(intro);
+                                    IntroCarteraCODTO introCarteraCreada = introCarteraCOBusiness.create(intro);
 
                                     Long nejecucion = canceladoCOBusiness.obtenerNumEjecucion();
                                     canceladoCOBusiness.create(genIntroCanceladoAmortizar(intro, nejecucion));
                                     deuda.setImpDebe(abonoDeuda.getImpHaber());
                                     deuda.setImpSaldo(abonoDeuda.getImpHaber());
                                     canceladoCOBusiness.create(genCanceladoAmortizar(deuda, nejecucion));
+
+                                    // Establezco en los datos de pago el importe amortizado y creo el mensaje de pago.
+                                    dto.setImporte(introCarteraCreada.getImpHaber());
+                                    createMessagePago(dto, deudaOriginal, introCarteraCreada);
                                 }
 
                                 if (!Boolean.TRUE.equals(dto.getSoloAbonoFactura())) {
@@ -699,7 +711,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                                                 carteraCOBusiness.deleteByIntroCartera(item);
 
                                                 intro = genIntroCarteraAmortizar(dto, item);
-                                                introCarteraCOBusiness.create(intro);
+                                                IntroCarteraCODTO introCarteraCreada = introCarteraCOBusiness.create(intro);
 
                                                 Long nejecucion = canceladoCOBusiness.obtenerNumEjecucion();
                                                 canceladoCOBusiness.create(genIntroCanceladoAmortizar(intro, nejecucion));
@@ -707,6 +719,10 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                                                 deuda.setImpSaldo(0d);
                                                 canceladoCOBusiness.create(genCanceladoAmortizar(deuda, nejecucion));
                                                 impDeuda = 0d;
+
+                                                // Establezco en los datos de pago el importe amortizado y creo el mensaje de pago.
+                                                dto.setImporte(introCarteraCreada.getImpHaber());
+                                                createMessagePago(dto, deudaOriginal, introCarteraCreada);
                                                 break;
                                             } else {
                                                 if (cantidadPendiente > 0) {
@@ -714,7 +730,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                                                     carteraCOBusiness.deleteByIntroCartera(item);
 
                                                     intro = genIntroCarteraAmortizar(dto, item);
-                                                    introCarteraCOBusiness.create(intro);
+                                                    IntroCarteraCODTO introCarteraCreada = introCarteraCOBusiness.create(intro);
 
                                                     Long nejecucion = canceladoCOBusiness.obtenerNumEjecucion();
                                                     canceladoCOBusiness.create(genIntroCanceladoAmortizar(intro, nejecucion));
@@ -722,6 +738,10 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                                                     deuda.setImpSaldo(item.getImpHaber());
                                                     canceladoCOBusiness.create(genCanceladoAmortizar(deuda, nejecucion));
                                                     impDeuda = cantidadPendiente;
+
+                                                    // Establezco en los datos de pago el importe amortizado y creo el mensaje de pago.
+                                                    dto.setImporte(introCarteraCreada.getImpHaber());
+                                                    createMessagePago(dto, deudaOriginal, introCarteraCreada);
                                                 } else {
                                                     // sobra importe
 
@@ -734,7 +754,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                                                     item.setImpHaber(impDeuda);
                                                     item.setImpDebe(0d);
                                                     intro = genIntroCarteraAmortizar(dto, item);
-                                                    introCarteraCOBusiness.create(intro);
+                                                    IntroCarteraCODTO introCarteraCreada = introCarteraCOBusiness.create(intro);
 
                                                     Long nejecucion = canceladoCOBusiness.obtenerNumEjecucion();
                                                     canceladoCOBusiness.create(genIntroCanceladoAmortizar(intro, nejecucion));
@@ -743,6 +763,10 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                                                     deuda.setImpSaldo(impDeuda);
                                                     canceladoCOBusiness.create(genCanceladoAmortizar(deuda, nejecucion));
                                                     impDeuda = 0d;
+
+                                                    // Establezco en los datos de pago el importe amortizado y creo el mensaje de pago.
+                                                    dto.setImporte(introCarteraCreada.getImpHaber());
+                                                    createMessagePago(dto, deudaOriginal, introCarteraCreada);
                                                     break;
                                                 }
                                             }
@@ -784,7 +808,6 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
 
             if (impAmortizado > 0) {
                 dto.setImporte(impAmortizado);
-                createMessagePago(dto, deudaOriginal);
             }
 
             return impAmortizado;
@@ -1213,7 +1236,8 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
 
                     this.paymefy(dto, cartera);
 
-                    this.createMessagePago(dto, cartera);
+                    CollectionsCODTO dtoOriginal = UtilsEnum.instance.clone(dto);
+                    CarteraCODTO carteraOriginal = UtilsEnum.instance.clone(cartera);
 
                     double sobrante = 0;
 
@@ -1313,6 +1337,8 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
 
                         comunicacionesBusiness.notificarPago(cartera);
                     }
+
+                    this.createMessagePago(dtoOriginal, carteraOriginal, introCartera);
 
                     LogCCDTO log = new LogCCDTO();
                     log.setClase(CollectionCOBusiness.class);
@@ -1512,13 +1538,19 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
 
     /**
      * @param dto
+     *            Datos del pago.<br>
      *            Propiedades utilizadas:
      *            <ul>
+     *            <li>[importe] --> Se indicará el importe del pago realizado.</li>
      *            <li>[codProceso] --> CodigoProcesoPagoEnum</li>
      *            </ul>
-     * @param cartera
+     * @param carteraOriginal
+     *            Cartera original sobre la que se va a realizar el pago.
+     * @param introCarteraCreado
+     *            Nuevo registro creado en introCartera durante el pago.
      */
-    private void createMessagePago(CollectionsCODTO dto, CarteraCODTO cartera) throws BusinessException, RuleException {
+    private void createMessagePago(CollectionsCODTO dto, CarteraCODTO carteraOriginal, IntroCarteraCODTO introCarteraCreado)
+            throws BusinessException, RuleException {
         try {
             boolean create;
             ParamGSDTO param;
@@ -1539,8 +1571,9 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
 
                 MessagePagoManualDTO messagePagoManual = new MessagePagoManualDTO();
                 messagePagoManual.setCodEjecucion(0);
-                messagePagoManual.setCartera(cartera);
+                messagePagoManual.setCartera(carteraOriginal);
                 messagePagoManual.setCollections(dto);
+                messagePagoManual.setIntroCarteraCreado(introCarteraCreado);
 
                 messageMQBusiness.create(new MessageMQDTO(mapper.writeValueAsString(messagePagoManual), new QueueMQDTO(ConstantesMQ.Queues.PAGO)));
 
@@ -1554,7 +1587,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                 if (GosPermisosEnum.tienePermiso(GosPermisosEnum.PAGO_MANUAL_NOTIFICAR_PAYMEFY)) {
                     messagePagoManual = new MessagePagoManualDTO();
                     messagePagoManual.setCodEjecucion(0);
-                    messagePagoManual.setCartera(cartera);
+                    messagePagoManual.setCartera(carteraOriginal);
                     messagePagoManual.setCollections(dto);
 
                     messageMQBusiness.create(
