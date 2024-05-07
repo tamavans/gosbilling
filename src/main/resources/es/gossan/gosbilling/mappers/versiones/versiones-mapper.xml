@@ -10,8 +10,8 @@
             VERSION ,
             FEC_DESDE
         FROM VERSIONES 
-        WHERE ROWNUM = (
-	      SELECT MAX(ROWNUM)
+        WHERE FEC_DESDE = (
+	      SELECT MAX(FEC_DESDE)
 	      FROM VERSIONES
 	    )
     </select>
