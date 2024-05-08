@@ -17,6 +17,8 @@ import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.dto.GosUser;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.mapper.exception.GossanMapperException;
+import es.gossan.core.utils.FinalKeyPropertiesEnum;
+import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoAtributoCCDTO;
 import es.gossan.gosbilling.abonado.cc.mapper.AbonadoAtributoCCMapper;
 
@@ -81,6 +83,8 @@ public class AbonadoAtributoCCBusiness extends AdapterBasicBusiness<AbonadoAtrib
         if (!StringUtils.isBlank(dto.getValue()) && dto.getValue().length() > MAX_LENGTH_VALUE) {
             throw new BusinessException(ClassIdEnum.CLASS_0019, GenericErrorEnum.ERROR_0007, "value", MAX_LENGTH_VALUE);
         }
+        
+        dto.setCodPassTokenSave(System.currentTimeMillis());
     }
 
     @Override
@@ -97,6 +101,29 @@ public class AbonadoAtributoCCBusiness extends AdapterBasicBusiness<AbonadoAtrib
         if (!StringUtils.isBlank(dto.getValue()) && dto.getValue().length() > MAX_LENGTH_VALUE) {
             throw new BusinessException(ClassIdEnum.CLASS_0019, GenericErrorEnum.ERROR_0007, "value", MAX_LENGTH_VALUE);
         }
+        
+        AbonadoAtributoCCDTO dtoDb = null;
+        try {
+        	dtoDb = new AbonadoAtributoCCDTO();
+        	dtoDb.setId(dto.getId());
+        	dtoDb.getAtributo().setId(dto.getAtributo().getId());
+        	dtoDb.getAbonado().setId(dto.getAbonado().getId());
+        	dtoDb = getDao().getById(dtoDb);
+        } catch (Exception ex) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
+        }
+        
+        if (dtoDb.getCodPassToken() != null && !dtoDb.getCodPassToken().equals(dto.getCodPassToken())) {
+            throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_OUTDATED_RECORD));
+        }
+        
+        dto.setUserData(dtoDb);
+        dto.setCodPassTokenSave(System.currentTimeMillis());
+    }
+    
+    @Override
+    protected void afterModify(AbonadoAtributoCCDTO dto) throws RuleException, BusinessException {
+    	dto.setUserData(null);
     }
 
     @Override

@@ -13,7 +13,8 @@
             TXT_VALOR,
             FEC_VALOR,
             NOM_USUARORA,
-            FEC_SISTEMA
+            FEC_SISTEMA,
+            COD_PASS_TOKEN
         ) 
         VALUES (
             #{abonado.id},
@@ -22,7 +23,8 @@
             #{value, javaType=String, jdbcType=VARCHAR},
             #{fecValor, javaType=Date, jdbcType=TIMESTAMP},
             #{username, javaType=String, jdbcType=VARCHAR},
-            #{fecSistema, javaType=Date, jdbcType=TIMESTAMP}
+            #{fecSistema, javaType=Date, jdbcType=TIMESTAMP},
+        	#{codPassTokenSave, javaType=long,jdbcType=NUMERIC}
         )
     </insert>
     
@@ -32,7 +34,8 @@
             TXT_VALOR = #{value, javaType=String, jdbcType=VARCHAR},
             FEC_VALOR = #{fecValor, javaType=Date, jdbcType=TIMESTAMP},
             NOM_USUARORA = #{username, javaType=String, jdbcType=VARCHAR},
-            FEC_SISTEMA = #{fecSistema, javaType=Date, jdbcType=TIMESTAMP}
+            FEC_SISTEMA = #{fecSistema, javaType=Date, jdbcType=TIMESTAMP},
+            COD_PASS_TOKEN = #{codPassTokenSave, javaType=long,jdbcType=NUMERIC}
         </set>
         WHERE COD_ABONADO = #{abonado.id}
             AND COD_ATRIBUTO = #{atributo.id}
@@ -60,6 +63,7 @@
             c.FEC_VALOR,
             c.FEC_SISTEMA,
             c.NOM_USUARORA,
+        	c.COD_PASS_TOKEN,
             a.TXT_ATRIBUTO,
             a.IND_HISTORICO,
             a.IND_TIPO_CAMPO,
@@ -89,6 +93,7 @@
             c.FEC_VALOR,
             c.FEC_SISTEMA,
             c.NOM_USUARORA,
+            c.COD_PASS_TOKEN,
             a.TXT_ATRIBUTO,
             a.IND_HISTORICO,
             a.IND_TIPO_CAMPO,
@@ -112,6 +117,7 @@
             c.FEC_VALOR,
             c.FEC_SISTEMA,
             c.NOM_USUARORA,
+            c.COD_PASS_TOKEN,
             a.TXT_ATRIBUTO,
             a.IND_HISTORICO,
             a.IND_TIPO_CAMPO,
@@ -142,6 +148,7 @@
             c.FEC_VALOR,
             c.FEC_SISTEMA,
             c.NOM_USUARORA,
+            c.COD_PASS_TOKEN,
             a.TXT_ATRIBUTO,
             a.IND_HISTORICO,
             a.IND_TIPO,
@@ -178,6 +185,7 @@
             c.FEC_VALOR,
             c.FEC_SISTEMA,
             c.NOM_USUARORA,
+            c.COD_PASS_TOKEN,
             a.TXT_ATRIBUTO,
             a.IND_HISTORICO,
             a.IND_TIPO,
@@ -199,11 +207,12 @@
         <id column="COD_ABONADO" />
         <id column="COD_ATRIBUTO" />
         
-        <result column="COD_SEC" property="id" javaType="long" />
-        <result column="TXT_VALOR" property="value" javaType="String" />
-        <result column="FEC_VALOR" property="fecValor" javaType="Date" />
-        <result column="FEC_SISTEMA" property="fecSistema" javaType="Date" />
-        <result column="NOM_USUARORA" property="username" javaType="String" />
+        <result column="COD_SEC" 			property="id" 				javaType="long" />
+        <result column="TXT_VALOR" 			property="value" 			javaType="String" />
+        <result column="FEC_VALOR" 			property="fecValor" 		javaType="Date" />
+        <result column="FEC_SISTEMA" 		property="fecSistema" 		javaType="Date" />
+        <result column="NOM_USUARORA" 		property="username" 		javaType="String" />
+        <result column="COD_PASS_TOKEN"		property="codPassToken"		javaType="Long" />
         
         <association property="abonado" javaType="AbonadosCCDTO">
             <result column="COD_ABONADO" property="id" javaType="long" />
