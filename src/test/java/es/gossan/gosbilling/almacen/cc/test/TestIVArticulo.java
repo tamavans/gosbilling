@@ -53,13 +53,8 @@ public class TestIVArticulo {
         }
         IVArticulosCCDTO item = new IVArticulosCCDTO(0L, "TestPrueba" + (new Date()).toString());
         item.setFecActualizacion(new Date());
-        item.setImpCoste(1.2d);
-        item.setImpLista(1.3d);
         item.setImpVenta(1.4d);
         item.setNumAtributos(12l);
-        item.setNumMargen(1.5d);
-        item.setNumUmbralMax(120l);
-        item.setNumUmbralMin(12l);
         item.setTxtMarca("MARCA - ");
         item.setTxtModelo("MODELO -");
         item.setConcepto(new ConceptosBIDTO());

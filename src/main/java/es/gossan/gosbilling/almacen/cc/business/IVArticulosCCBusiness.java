@@ -3,6 +3,7 @@ package es.gossan.gosbilling.almacen.cc.business;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.List;
@@ -11,6 +12,8 @@ import org.apache.commons.lang3.StringUtils;
 
 import es.gossan.core.business.AdapterBasicBusiness;
 import es.gossan.core.business.error.BusinessErrorCode;
+import es.gossan.core.business.error.ClassIdEnum;
+import es.gossan.core.business.error.GenericErrorEnum;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.mapper.exception.GossanMapperException;
@@ -38,9 +41,6 @@ public class IVArticulosCCBusiness extends AdapterBasicBusiness<IVArticulosCCDTO
 
     private static final int MAX_TXT_CONCEPTO = 100;
 
-    /**
-     * 
-     */
     private static final long serialVersionUID = -3278420746598357556L;
     private IDatosGeneralesBIBusiness datosGeneralesBIBusiness;
     private IConceptosBIBusiness conceptosBIBusiness;
@@ -49,6 +49,7 @@ public class IVArticulosCCBusiness extends AdapterBasicBusiness<IVArticulosCCDTO
 
     @Override
     public void init() {
+        // No hacemos nada
     }
 
     @Override
@@ -72,35 +73,29 @@ public class IVArticulosCCBusiness extends AdapterBasicBusiness<IVArticulosCCDTO
     @Override
     protected void beforeCreate(IVArticulosCCDTO dto) throws RuleException, BusinessException {
         super.beforeCreate(dto);
-        dto.setFecActualizacion(new Date());
-        validateCC(dto);
+
+        if (dto == null)
+            throw new BusinessException(ClassIdEnum.CLASS_0007, GenericErrorEnum.ERROR_0001);
+
+        defaultValues(dto);
+
+        validate(dto);
 
         crearConceptos(dto);
-
-        if (dto.getIdentificadorAbonado() == null) {
-            dto.setIdentificadorAbonado(0);
-        }
-
-        if (dto.isBidentificadorAbonado()) {
-            dto.setNumAtributos(1l);
-        }
-
-        if (dto.getNumAtributos() == null) {
-            dto.setNumAtributos(1l);
-        }
     }
 
     @Override
     protected void beforeModify(IVArticulosCCDTO dto) throws RuleException, BusinessException {
         super.beforeModify(dto);
-        dto.setFecActualizacion(new Date());
-        validateCC(dto);
+
+        if (dto == null)
+            throw new BusinessException(ClassIdEnum.CLASS_0007, GenericErrorEnum.ERROR_0001);
+
+        defaultValues(dto);
+
+        validate(dto);
 
         modificarConceptos(dto);
-
-        if (dto.getNumAtributos() == null) {
-            dto.setNumAtributos(1l);
-        }
     }
 
     @Override
@@ -111,13 +106,13 @@ public class IVArticulosCCBusiness extends AdapterBasicBusiness<IVArticulosCCDTO
                 throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_IV_ARTICULO_VAL_DELETE));
             }
         } catch (GossanMapperException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         } catch (SQLException sql) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), sql);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, sql);
         }
     }
 
-    private void validateCC(IVArticulosCCDTO dto) throws RuleException, BusinessException {
+    private void validate(IVArticulosCCDTO dto) throws RuleException, BusinessException {
         if (StringUtils.isBlank(dto.getTxtMarca())) {
             throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_IV_ARTICULO_VAL_MARCA));
         }
@@ -143,9 +138,9 @@ public class IVArticulosCCBusiness extends AdapterBasicBusiness<IVArticulosCCDTO
                 }
             }
         } catch (GossanMapperException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         } catch (SQLException sql) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), sql);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, sql);
         }
     }
 
@@ -154,9 +149,9 @@ public class IVArticulosCCBusiness extends AdapterBasicBusiness<IVArticulosCCDTO
         try {
             result = getDao().getComboAll();
         } catch (GossanMapperException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         } catch (SQLException sql) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), sql);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, sql);
         }
         return result;
     }
@@ -164,36 +159,36 @@ public class IVArticulosCCBusiness extends AdapterBasicBusiness<IVArticulosCCDTO
     @Override
     public IVArticulosCCDTO buscarPorConcepto(IVArticulosCCDTO dto) throws BusinessException {
         if (dto == null || dto.getConcepto() == null || dto.getConcepto().getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltán parámetros");
         }
         try {
             return getDao().buscarPorConcepto(dto);
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
     @Override
     public List<IVArticulosCCDTO> findArticuloMarcaModelo(IVArticulosCCDTO dto) throws BusinessException {
         if (dto == null || dto.getName() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltán parámetros");
         }
         try {
             return getDao().findArticuloMarcaModelo(dto);
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
     @Override
     public IVArticulosCCDTO findByIdMin(IVArticulosCCDTO dto) throws BusinessException {
         if (dto == null || dto.getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltán parámetros");
         }
         try {
             return getDao().getByIdMin(dto);
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
@@ -254,7 +249,7 @@ public class IVArticulosCCBusiness extends AdapterBasicBusiness<IVArticulosCCDTO
             ConceptosBIDTO concepto = null;
             GRPServicioConceptoDTO grp = null;
             GregorianCalendar gc = new GregorianCalendar();
-            gc.add(GregorianCalendar.YEAR, -1);
+            gc.add(Calendar.YEAR, -1);
             List<ConceptosBIDTO> list = new ArrayList<>();
 
             concepto = new ConceptosBIDTO();
@@ -303,7 +298,6 @@ public class IVArticulosCCBusiness extends AdapterBasicBusiness<IVArticulosCCDTO
             concepto.setCodCtacontable(dto.getCodCtacontable());
             concepto.setCodModulo(3l);
             concepto.setIndActivo(1l);
-            // concepto.setIndAdelantado(datosGenerales.getConceptoIndAdelantado());
             concepto.setIndAdelantado(1l); // modo cobro
             concepto.setImporte(dto.getImpVenta());
             concepto.setConceptoCobros(
@@ -333,7 +327,6 @@ public class IVArticulosCCBusiness extends AdapterBasicBusiness<IVArticulosCCDTO
             concepto.setCodModulo(3l);
             concepto.setIndActivo(1l);
             concepto.setImporte(dto.getImpVenta());
-            // concepto.setIndAdelantado(datosGenerales.getConceptoIndAdelantado());
             concepto.setIndAdelantado(1l); // modo cobro
             concepto.setConceptoCobros(
                     new ConceptosCODTO((concepto.getIndDebe() != null && concepto.getIndDebe().longValue() == 1) ? ConceptoCobroEnum.CARGO.getValue()
@@ -364,7 +357,6 @@ public class IVArticulosCCBusiness extends AdapterBasicBusiness<IVArticulosCCDTO
             concepto.setCodModulo(3l);
             concepto.setIndActivo(1l);
             concepto.setImporte(dto.getImpVenta());
-            // concepto.setIndAdelantado(datosGenerales.getConceptoIndAdelantado());
             concepto.setIndAdelantado(1l); // modo cobro
             concepto.setConceptoCobros(
                     new ConceptosCODTO((concepto.getIndDebe() != null && concepto.getIndDebe().longValue() == 1) ? ConceptoCobroEnum.CARGO.getValue()
@@ -438,53 +430,38 @@ public class IVArticulosCCBusiness extends AdapterBasicBusiness<IVArticulosCCDTO
         }
     }
 
-    /**
-     * @return the datosGeneralesBIBusiness
-     */
-    public IDatosGeneralesBIBusiness getDatosGeneralesBIBusiness() {
-        return datosGeneralesBIBusiness;
+    private void defaultValues(IVArticulosCCDTO dto) {
+        dto.setFecActualizacion(new Date());
+
+        if (dto.getIdentificadorAbonado() == null)
+            dto.setIdentificadorAbonado(0);
+
+        if (dto.getNumAtributos() == null)
+            dto.setNumAtributos(1l);
+
+        if (dto.getIndGenCargoExtra() == null)
+            dto.setIndGenCargoExtra(0);
+
+        if (dto.isBidentificadorAbonado())
+            dto.setNumAtributos(1l);
+
+        if (dto.getImpVenta() == null)
+            dto.setImpVenta(0d);
+
+        if (dto.getUnidadesMinimas() == null)
+            dto.setUnidadesMinimas(0d);
     }
 
-    /**
-     * @param datosGeneralesBIBusiness
-     *            the datosGeneralesBIBusiness to set
-     */
     public void setDatosGeneralesBIBusiness(IDatosGeneralesBIBusiness datosGeneralesBIBusiness) {
         this.datosGeneralesBIBusiness = datosGeneralesBIBusiness;
     }
 
-    /**
-     * @return the conceptosBIBusiness
-     */
-    public IConceptosBIBusiness getConceptosBIBusiness() {
-        return conceptosBIBusiness;
-    }
-
-    /**
-     * @param conceptosBIBusiness
-     *            the conceptosBIBusiness to set
-     */
     public void setConceptosBIBusiness(IConceptosBIBusiness conceptosBIBusiness) {
         this.conceptosBIBusiness = conceptosBIBusiness;
     }
 
-    /**
-     * @return the paramGSBusiness
-     */
-    public IParamGSBusiness getParamGSBusiness() {
-        return paramGSBusiness;
-    }
-
-    /**
-     * @param paramGSBusiness
-     *            the paramGSBusiness to set
-     */
     public void setParamGSBusiness(IParamGSBusiness paramGSBusiness) {
         this.paramGSBusiness = paramGSBusiness;
-    }
-
-    public IGRPServicioConceptoBusiness getGrpServicioConceptoBusiness() {
-        return grpServicioConceptoBusiness;
     }
 
     public void setGrpServicioConceptoBusiness(IGRPServicioConceptoBusiness grpServicioConceptoBusiness) {
