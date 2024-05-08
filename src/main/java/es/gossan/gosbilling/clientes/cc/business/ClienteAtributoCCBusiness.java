@@ -17,6 +17,8 @@ import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.dto.GosUser;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.mapper.exception.GossanMapperException;
+import es.gossan.core.utils.FinalKeyPropertiesEnum;
+import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteAtributoCCDTO;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
 import es.gossan.gosbilling.clientes.cc.mapper.ClienteAtributoCCMapper;
@@ -46,6 +48,8 @@ public class ClienteAtributoCCBusiness extends AdapterBasicBusiness<ClienteAtrib
         if (user != null) {
             dto.setUsername(user.getUsername());
         }
+        
+        dto.setCodPassTokenSave(System.currentTimeMillis());
     }
 
     @Override
@@ -56,6 +60,29 @@ public class ClienteAtributoCCBusiness extends AdapterBasicBusiness<ClienteAtrib
         if (user != null) {
             dto.setUsername(user.getUsername());
         }
+        
+        ClienteAtributoCCDTO dtoDb = null;
+        try {
+        	dtoDb = new ClienteAtributoCCDTO();
+        	dtoDb.setId(dto.getId());
+        	dtoDb.getAtributo().setId(dto.getAtributo().getId());
+        	dtoDb.getCliente().setId(dto.getCliente().getId());
+        	dtoDb = getDao().getById(dtoDb);
+        } catch (Exception ex) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
+        }
+        
+        if (dtoDb.getCodPassToken() != null && !dtoDb.getCodPassToken().equals(dto.getCodPassToken())) {
+            throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_OUTDATED_RECORD));
+        }
+        
+        dto.setUserData(dtoDb);
+        dto.setCodPassTokenSave(System.currentTimeMillis());
+    }
+    
+    @Override
+    protected void afterModify(ClienteAtributoCCDTO dto) throws RuleException, BusinessException {
+    	dto.setUserData(null);
     }
 
     @Transactional(rollbackFor = BusinessInternalException.class)

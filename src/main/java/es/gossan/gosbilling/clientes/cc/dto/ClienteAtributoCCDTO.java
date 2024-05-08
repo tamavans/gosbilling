@@ -24,6 +24,9 @@ public class ClienteAtributoCCDTO extends BasicDTO {
     // solo para mostrar en pantalla de servicios de clientes
     private transient String styleTitle;
     private transient String styleValue;
+    
+    private Long codPassToken = null; // Para leer
+    private Long codPassTokenSave = null; // Para actualizar
 
     public ClienteAtributoCCDTO() {
         cliente = new ClienteCCDTO();
@@ -169,6 +172,22 @@ public class ClienteAtributoCCDTO extends BasicDTO {
 
     public void setStyleValue(String styleValue) {
         this.styleValue = styleValue;
+    }
+    
+    public final Long getCodPassToken() {
+        return codPassToken;
+    }
+
+    public final void setCodPassToken(Long codPassToken) {
+        this.codPassToken = codPassToken;
+    }
+
+    public final Long getCodPassTokenSave() {
+        return codPassTokenSave;
+    }
+
+    public final void setCodPassTokenSave(Long codPassTokenSave) {
+        this.codPassTokenSave = codPassTokenSave;
     }
 
     /**
