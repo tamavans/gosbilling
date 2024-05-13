@@ -7,7 +7,7 @@
         fitViewport="true"
         height="500" width="1150" visible="#{managerArticuloAbonado.editarArticulos}" draggable="false" resizable="false">
         
-        <p:messages id="growlpopupArti" showDetail="true" shautoUpdate="true" showSummary="false"/>
+        <p:messages id="growlpopupArti" showDetail="true" shautoUpdate="true" showSummary="false" severity="info, warn, error, fatal"/>
 
         <h:form id="fdeshacer">
             <p:commandLink rendered="#{managerArticuloAbonado.showDeshacer}" update=":fdeshacer, :growlpopupArti, :formAbonadoArticulo"  styleClass="separador-izq-15"

@@ -251,7 +251,7 @@
                             <header>
                                 <h3>${msg['es.gossan.gosbilling.gestion.documental.envio.mail.datos']}</h3>
                             </header>
-                            <p:messages id="messageEnvioCorreo" showDetail="true" globalOnly="true" severity="info, warn, error">
+                            <p:messages id="messageEnvioCorreo" showDetail="true" globalOnly="true" severity="info, warn, error, fatal">
                             	<p:autoUpdate />
                             </p:messages>
                             <h:panelGrid columns="1" width="100%">
@@ -297,7 +297,7 @@
                         width="500" 
                         header="${msg['es.gossan.gosbilling.cambiar.abonado.cliente.popup.title']}">
                         <h:form>
-                            <p:messages id="messagesCambiar" showDetail="true" globalOnly="true" severity="info, warn, error">
+                            <p:messages id="messagesCambiar" showDetail="true" globalOnly="true" severity="info, warn, error, fatal">
                             	<p:autoUpdate />
                             </p:messages>
                             <h:panelGrid columns="2" columnClasses="ancho-150, ">

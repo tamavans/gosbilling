@@ -11,7 +11,7 @@
         modal="true"  visible="#{lanzadorFacturaClienteBean.visible}" draggable="false" resizable="false" closable="false">
         <h:outputText value="${msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.title']}"  rendered="#{lanzadorFacturaClienteBean.estado == 0}" />
         
-        <p:messages id="messagesCltDialog" showDetail="true" globalOnly="true" severity="info, warn, error">
+        <p:messages id="messagesCltDialog" showDetail="true" globalOnly="true" severity="info, warn, error, fatal">
         	<p:autoUpdate />
         </p:messages>
         

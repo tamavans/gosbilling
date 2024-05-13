@@ -152,7 +152,7 @@
                     header="${msg['es.gossan.gosbilling.cc.clientes.servicios.baja.header']}">
                     <h:form>
                         <h:panelGrid columns="1"  styleClass="ui-g">
-                            <p:messages id="messagesBajaAbonado" showDetail="true" severity="info, warn, error" styleClass="ui-g-12" style="max-width: 600px">
+                            <p:messages id="messagesBajaAbonado" showDetail="true" severity="info, warn, error, fatal" styleClass="ui-g-12" style="max-width: 600px">
                             	<p:autoUpdate />
                             </p:messages>
                             
@@ -272,7 +272,7 @@
                             header="${msg['es.gossan.gosbilling.cc.clientes.servicios.rehabilitar.header']}">
                             <h:panelGroup layout="block">
                                 <h:form>
-                                    <p:messages id="messagesRehabiltiarAb" showDetail="true" globalOnly="true" severity="info, warn, error">
+                                    <p:messages id="messagesRehabiltiarAb" showDetail="true" globalOnly="true" severity="info, warn, error, fatal">
                                     	<p:autoUpdate />
                                     </p:messages>
                                     
@@ -325,7 +325,7 @@
                         <h:panelGroup layout="block">
                             <h:form>
                                 <h:panelGrid columns="1">
-                                    <p:messages id="messagesEliminar" showDetail="true" globalOnly="true" severity="info, warn, error">
+                                    <p:messages id="messagesEliminar" showDetail="true" globalOnly="true" severity="info, warn, error, fatal">
                                     	<p:autoUpdate />
                                     </p:messages>
                                     
@@ -434,7 +434,7 @@
                         <h:panelGroup layout="block">
                             <h:form>
                                 <h:panelGrid columns="1">
-                                    <p:messages id="messagesEliminarAbonado" showDetail="true" globalOnly="true" severity="info, warn, error">
+                                    <p:messages id="messagesEliminarAbonado" showDetail="true" globalOnly="true" severity="info, warn, error, fatal">
                                     	<p:autoUpdate />
                                     </p:messages>
                                     
@@ -643,7 +643,7 @@
                         width="500" 
                         header="${msg['es.gossan.gosbilling.cambiar.abonado.cliente.popup.title']}">
                         <h:form>
-                            <p:messages id="messagesCambiar" showDetail="true" globalOnly="true" severity="info, warn, error">
+                            <p:messages id="messagesCambiar" showDetail="true" globalOnly="true" severity="info, warn, error, fatal">
                             	<p:autoUpdate />
                             </p:messages>
                             <h:panelGrid columns="2" columnClasses="ancho-150, ">
@@ -687,7 +687,7 @@
                         width="500" 
                         header="${msg['es.gossan.gosbilling.cc.clientes.servicios.centinela.title']}">
                         <h:form>
-                            <p:messages id="messagesCentinela" showDetail="true" globalOnly="true" severity="info, warn, error">
+                            <p:messages id="messagesCentinela" showDetail="true" globalOnly="true" severity="info, warn, error, fatal">
                             	<p:autoUpdate />
                             </p:messages>
                             
@@ -724,7 +724,7 @@
                         width="650" 
                         header="${msg['es.gossan.gosbilling.cc.clientes.servicios.clearpass.title']}">
                         <h:form onkeypress="return checkEnter(event)" id="manageClearpassForm">
-                            <p:messages id="messagesClearpass" showDetail="true" globalOnly="true" severity="info, warn, error">
+                            <p:messages id="messagesClearpass" showDetail="true" globalOnly="true" severity="info, warn, error, fatal">
                             	<p:autoUpdate />
                             </p:messages>
                             
@@ -847,7 +847,7 @@
                         
                         <h:panelGroup layout="block">
                             <h:form id="frtblAticulos">
-                                <p:messages showDetail="true" globalOnly="true" severity="info, warn, error">
+                                <p:messages showDetail="true" globalOnly="true" severity="info, warn, error, fatal">
                                 	<p:autoUpdate />
                                 </p:messages>
                                 
@@ -938,7 +938,7 @@
                         visible="false" 
                         header="${msg['es.gossan.gosbilling.manager.command.uninstall']}">
                         <h:form id="uninstallForm">
-                            <p:messages id="mdesins" showDetail="true">
+                            <p:messages id="mdesins" showDetail="true" severity="info, warn, error, fatal">
                             	<p:autoUpdate />
                             </p:messages>
                             <h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.articulo.aviso.deinstalar.con.cargo.extra']}" rendered="#{serviciosClientes.articuloADesinstalar.cargosExtra != null 
