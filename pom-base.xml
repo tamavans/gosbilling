@@ -702,6 +702,7 @@
 		<mvn.gossan.app.appName>Gossan</mvn.gossan.app.appName>
 		<gossan.app.finalName>gosbilling</gossan.app.finalName>
 		<java.version>17</java.version>
+		<tomcat.file>apache-tomcat-gossan_10.1.17.0__17+35-2724.tar.gz</tomcat.file>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<primefaces.style>afterwork</primefaces.style>
 		<jsf.project.stage>Production</jsf.project.stage>
