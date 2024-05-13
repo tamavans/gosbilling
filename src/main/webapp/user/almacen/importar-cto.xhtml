@@ -34,13 +34,12 @@
 							<h:panelGroup layout="block">
 								<p:fileUpload id="fileRecepcion"
 								              styleClass="separartor-10"
-								              sizeLimit="10485760"
 								              invalidSizeMessage="${msg['es.gossan.gosbilling.gestion.documental.validar.file.size']}"
 								              update="info"
 								              listener="#{importarCTOBean.handleFileUpload}"
 								              label="${msg['es.gossan.gosbilling.gestion.documental.field.seleccionar.fichero']}"
-								              auto="true">
-			                    </p:fileUpload>
+								              auto="true"
+								              sizeLimit="52428800"/>
 								<h:panelGroup layout="block"
 								              id="info"
 								              styleClass="separartor-10"

@@ -22,14 +22,13 @@
 	                        <h:outputText value="#{serviciosAireTarifasBean.file.fileName}" rendered="#{not empty serviciosAireTarifasBean.file}" />
 	                    </h:panelGroup>
 	                    <p:fileUpload id="fileRecepcion" styleClass="separartor-10" 
-	                        fileLimit="1"
-	                         sizeLimit="10485760" 
-	                         invalidSizeMessage="${msg['es.gossan.gosbilling.pr.servicios.aire.tarifas.validar.file.size']}"
+	                        fileLimit="1" 
+	                        invalidSizeMessage="${msg['es.gossan.gosbilling.pr.servicios.aire.tarifas.validar.file.size']}"
 	                        update="info"
 	                        listener="#{serviciosAireTarifasBean.handleFileUpload}"
 	                        label="${msg['es.gossan.gosbilling.gestion.documental.field.seleccionar.fichero']}" 
-	                        auto="true">
-	                    </p:fileUpload>
+	                        auto="true"
+	                        sizeLimit="52428800"/>
 					</h:panelGroup> 
 					<h:outputText value="${msg['es.gossan.gosbilling.pr.servicios.aire.tarifas.field.salida']}" />
 					<h:panelGroup layout="block">

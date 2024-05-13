@@ -83,13 +83,14 @@
             <div style="clear: both;width: 100%;" class="separartor-20">
              <h:form>  
                     <p:fileUpload 
-                                    mode="advanced" dragDropSupport="false"
+                                    mode="advanced" 
+                                    dragDropSupport="false"
                                     listener="#{managerIVStockAtribCC.importar}"
                                     update="@form, :ffprincipalStock, :growl"
                                     process="@form, :ffprincipalStock"
                                     label="${msg['es.gossan.gosbilling.cc.vi.stock.team.bttn.importar']}" 
-                                    auto="true">
-                    </p:fileUpload>
+                                    auto="true"
+                                    sizeLimit="52428800"/>
              </h:form>
              </div>
 

@@ -175,10 +175,6 @@
                             
                         
                         <p:panelGrid columns="2" styleClass="separartor-20" style="width: 100%">
-                                <!-- 
-                                <h:outputText value="${msg['es.gossan.gosbilling.gestion.documental.field.documento']}" styleClass="campo-obligatorio" />
-                                <p:fileUpload value="#{gestionDocumentalBean.file}" mode="simple" />
-                                -->
                                 <h:outputText value="${msg['es.gossan.gosbilling.gestion.documental.field.documento']}" />
                                 <h:panelGroup layout="block">
                                 
@@ -188,13 +184,12 @@
                                     </h:panelGroup>
                                     <p:fileUpload id="fileRecepcion" styleClass="separartor-10" 
                                         fileLimit="1"
-                                         sizeLimit="52428800" 
                                          invalidSizeMessage="${msg['es.gossan.gosbilling.gestion.documental.validar.file.size']}"
                                         update="info"
                                         listener="#{gestionDocumentalBean.handleFileUpload}"
                                         label="${msg['es.gossan.gosbilling.gestion.documental.field.seleccionar.fichero']}" 
-                                        auto="true">
-                                    </p:fileUpload>
+                                        auto="true"
+                                        sizeLimit="52428800"/>
                                 </h:panelGroup>
                             
                                 <h:outputText value="${msg['es.gossan.gosbilling.gestion.documental.field.descripcion']}" />

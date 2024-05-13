@@ -30,8 +30,12 @@
                         <h:outputText value="#{managerInformeRE.dto.description}" rendered="#{not managerInformeRE.mode}" />
 
                         <h:outputLabel for="reInfoUpload" value="#{msg['es.gossan.gosbilling.re.informes.field.file']}"  styleClass="campo-obligatorio" />
-                        <p:fileUpload id="reInfoUpload" value="#{managerInformeRE.file}" mode="simple"
-                            label="#{msg['es.gossan.gosbilling.re.informes.field.file']}" rendered="#{managerInformeRE.mode}" />
+                        <p:fileUpload id="reInfoUpload" 
+			                        	value="#{managerInformeRE.file}" 
+			                        	mode="simple"
+			                            label="#{msg['es.gossan.gosbilling.re.informes.field.file']}" 
+			                            rendered="#{managerInformeRE.mode}" 
+			                            sizeLimit="52428800"/>
                         <p:commandLink id="downloadLink" value="#{managerInformeRE.dto.fichero}" ajax="false" rendered="#{not managerInformeRE.mode}" >  
                             <p:fileDownload value="#{managerInformeRE.fileDownload}" />
                          </p:commandLink>

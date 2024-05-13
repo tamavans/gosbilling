@@ -68,13 +68,12 @@
                                 </h:panelGroup>
                                 
                                 <p:fileUpload id="fileRecepcion" styleClass="separartor-10" 
-                                                     sizeLimit="10485760" 
                                                      invalidSizeMessage="${msg['es.gossan.gosbilling.gestion.documental.validar.file.size']}"
                                                      update="info"
                                                      listener="#{aireGestionDocumentalBean.handleFileUpload}"
                                                      label="${msg['es.gossan.gosbilling.gestion.documental.field.seleccionar.fichero']}" 
-                                                     auto="true">
-                                </p:fileUpload>
+                                                     auto="true" 
+                                                     sizeLimit="52428800"/>
                             </h:panelGroup>
                             
                         </p:panelGrid>

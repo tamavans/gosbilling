@@ -86,14 +86,14 @@
                         <h:outputText value="${msg['es.gossan.gosbilling.gestion.documental.field.subir.fichero']}: " />
                         <h:outputText value="#{modelo340.importFile.fileName}" rendered="#{not empty modelo340.importFile}" />
                     </h:panelGroup>
-                    <p:fileUpload id="fileRecepcion" styleClass="separartor-10" 
-                                         sizeLimit="10485760" 
-                                         invalidSizeMessage="${msg['es.gossan.gosbilling.gestion.documental.validar.file.size']}"
+                    <p:fileUpload id="fileRecepcion" 
+                    					styleClass="separartor-10"  
+                                        invalidSizeMessage="${msg['es.gossan.gosbilling.gestion.documental.validar.file.size']}"
                                         update="info"
                                         listener="#{modelo340.handleFileUpload}"
                                         label="${msg['es.gossan.gosbilling.gestion.documental.field.seleccionar.fichero']}" 
-                                        auto="true">
-                    </p:fileUpload>
+                                        auto="true"
+                                        sizeLimit="52428800"/>
                 </h:panelGroup>
                             
             </p:panelGrid>

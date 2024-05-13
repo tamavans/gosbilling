@@ -573,12 +573,12 @@
 							<p:fileUpload listener="#{managerIncidenciasBean.handleFileUpload}"
 							              multiple="true"
 							              update=":viewAMIncidenciasRaiz:formIncidencia:listDocum"
-							              sizeLimit="5242880"
 							              invalidSizeMessage="${msg['es.gossan.gosbilling.sp.incidencias.file.size']}"
 							              cancelLabel="${msg['es.gossan.core.generic.fileup.cancel']}"
 							              uploadLabel="${msg['es.gossan.core.generic.fileup.upload']}"
 							              label="${msg['es.gossan.core.generic.fileup.label']}"
-							              rendered="#{ (empty atrb.atributo.indTipo or atrb.atributo.indTipo eq 1)  and managerIncidenciasBean.renderedEditComponents() }"/>
+							              rendered="#{ (empty atrb.atributo.indTipo or atrb.atributo.indTipo eq 1)  and managerIncidenciasBean.renderedEditComponents() }"
+							              sizeLimit="52428800"/>
 							<h:panelGroup layout="block">
 								<p:dataTable id="listDocum"
 								             value="#{managerIncidenciasBean.documentos}"

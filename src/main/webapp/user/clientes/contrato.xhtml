@@ -297,12 +297,12 @@
 				        style="margin-top: 10px; display: none;">
 					<p:fileUpload listener="#{contratoBean.handleFileUpload}"
 					              skinSimple="true"
-					              sizeLimit="10485760"
 					              invalidSizeMessage="${msg['es.gossan.gosbilling.gestion.documental.validar.file.size']}"
 					              label="${msg['es.gossan.gosbilling.gestion.documental.field.seleccionar.fichero']}"
 					              auto="true"
 					              update="frame,formOpciones"
-					              allowTypes="/(\.|\/)(pdf)$/"/>
+					              allowTypes="/(\.|\/)(pdf)$/"
+					              sizeLimit="52428800"/>
 				</h:form>
 			</h:panelGroup>
 			<!-- Frame para mostrar el contrato -->

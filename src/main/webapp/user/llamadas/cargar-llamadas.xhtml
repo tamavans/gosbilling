@@ -39,13 +39,14 @@
                     
                     <h:outputText value="${msg['es.gossan.gosbilling.gestion.documental.field.documento']}" />
                     <h:panelGroup>
-                        <p:fileUpload id="fileRecepcion" styleClass="separartor-10" 
+                        <p:fileUpload id="fileRecepcion" 
+                        			  styleClass="separartor-10" 
                                       invalidSizeMessage="${msg['es.gossan.gosbilling.gestion.documental.validar.file.size']}"
                                       listener="#{cargarCDRBean.handleFileUpload}"
                                       label="${msg['es.gossan.gosbilling.gestion.documental.field.seleccionar.fichero']}"
                                       update="fileInfo" 
-                                      auto="true">
-                        </p:fileUpload>
+                                      auto="true"
+                                      sizeLimit="52428800"/>
                         <h:panelGrid columns="2" id="fileInfo">
                             <h:outputText value="${msg['es.gossan.gosbilling.gestion.documental.field.seleccionar.fichero']}"  rendered="#{not empty cargarCDRBean.file}"/>
                             <h:outputText value="#{cargarCDRBean.file.fileName}" rendered="#{not empty cargarCDRBean.file}"/>

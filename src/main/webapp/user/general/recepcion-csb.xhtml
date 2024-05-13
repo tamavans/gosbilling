@@ -77,12 +77,11 @@
 								              listener="#{recepcionCSBBean.handleFileUpload}"
 								              multiple="true"
 								              fileLimit="50"
-								              sizeLimit="5242880"
 								              invalidSizeMessage="${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.file.size']}"
 								              update="botoneraEnvio, info"
 								              label="${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.field.fichero']}"
-								              auto="true">
-								</p:fileUpload>
+								              auto="true"
+								              sizeLimit="52428800"/>
 							</h:panelGroup>
 						</h:panelGrid>
 						<!-- Listado archivos -->
