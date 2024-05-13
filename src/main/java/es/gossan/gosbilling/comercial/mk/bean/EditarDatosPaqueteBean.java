@@ -119,6 +119,10 @@ public class EditarDatosPaqueteBean extends BasicBean {
         }
     }
 
+    public void onload(ComponentSystemEvent event) {
+        // Método utilizados para realizar operaciones después de la carga de la pantalla.
+    }
+
     private int accionFinalizar() {
         int value = -1;
 
