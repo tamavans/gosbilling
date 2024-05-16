@@ -787,10 +787,13 @@
 							             currentPageReportTemplate="{currentPage}/{totalPages}"
 							             paginatorTemplate="{PreviousPageLink} {PageLinks} {NextPageLink}"
 							             paginatorAlwaysVisible="false">
+								<p:ajax event="filter"
+								        ignoreAutoUpdate="true"/>
+								<!-- Evita que se oculte el growl al aplicar el filtro a la tabla -->
 								<p:column sortBy="#{item.identificador}">
 									<f:facet name="header">  
-                                ${msg['es.gossan.gosbilling.cc.abonado.search.list.field.identificador']}  
-                            </f:facet>
+		                                ${msg['es.gossan.gosbilling.cc.abonado.search.list.field.identificador']}  
+		                            </f:facet>
 									<h:panelGroup layout="block"
 									              rendered="#{sec:areAnyGranted('CONSULTA_SERVICIOS')}">
 										<a href="#{request.contextPath}/user/clientes/servicios-clientes.xhtml?cod_cliente=#{item.cliente.id}&amp;cod_abonado=#{item.identificador}">
@@ -806,18 +809,20 @@
 								           var="column"
 								           columnIndexVar="colIndex"
 								           sortBy="#{item[column.property]}"
+								           filterBy="#{item[column.property]}"
+								           filterMatchMode="contains"
 								           width="#{column.width}">
 									<f:facet name="header">  
-                                #{column.header}  
-                            </f:facet>
+		                                #{column.header}  
+		                            </f:facet>
 									<f:subview rendered="#{not empty item.fecBaja}">
 										<span style="color: red">
-                                    #{item[column.property]}
-                                </span>
+		                                    #{item[column.property]}
+		                                </span>
 									</f:subview>
 									<f:subview rendered="#{empty item.fecBaja}">
-                                #{item[column.property]}
-                            </f:subview>
+		                                #{item[column.property]}
+		                            </f:subview>
 								</p:columns>
 							</p:dataTable>
 							<div class="separartor-10">   </div>

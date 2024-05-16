@@ -15,6 +15,7 @@ import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.validator.routines.EmailValidator;
 import org.apache.log4j.Logger;
+import org.primefaces.component.datatable.DataTable;
 import org.primefaces.event.FileUploadEvent;
 import org.primefaces.model.StreamedContent;
 
@@ -582,6 +583,9 @@ public class SearchAbonadoBean extends BasicBean {
      *            Proporciona información relacionada con el evento y el componente asociado.
      */
     public void search(ActionEvent event) {
+    	
+    	resetDatatable();
+    	
         List<AbonadosCCDTO> elist = null;
 
         size = 0;
@@ -611,6 +615,17 @@ public class SearchAbonadoBean extends BasicBean {
             }
         } catch (Exception e) {
             setFacesMessageManagerException(e, logger);
+        }
+    }
+    
+    private void resetDatatable() {
+        FacesContext context = FacesContext.getCurrentInstance();
+        DataTable dataTable = (DataTable) context.getViewRoot().findComponent("panelResultadosClientes:listadoClientes");
+
+        if (dataTable != null) {
+            dataTable.setFirst(0); // Esto reinicia la paginación si la hubiera
+            dataTable.setRowIndex(-1); // Esto reinicia el estado del row
+            dataTable.reset(); // Esto reinicia los filtros y ordenamiento
         }
     }
 
