@@ -379,8 +379,6 @@ public final class FinalKeyPropertiesEnum {
     public static final String BUSINESS_ABONADO_VALIDAR_TXT_TERMINAL_ANULAR = "es.gossan.gosbilling.business.abonado.terminal.anular";
     public static final String BUSINESS_ABONADO_VALIDAR_TXT_TERMINAL_REHABILITAR = "es.gossan.gosbilling.business.abonado.terminal.rehabilitar";
     public static final String BUSINESS_ABONADO_VALIDAR_INSTALAR = "es.gossan.gosbilling.business.abonado.instalar";
-    public static final String BUSINESS_ABONADO_ARTICULO_CARGO_EXTRA_BUSINESS = "es.gossan.gosbilling.cc.abonado.valdiacion.cargo.extra.articulo";
-    public static final String BUSINESS_ABONADO_VALIDAR_STOCK_REF_ASIGNADA = "es.gossan.gosbilling.cc.abonado.valdiacion.stock.referencia.asignada";
     public static final String BUSINESS_ABONADO_VALIDAR_COMERCIAL = "es.gossan.gosbilling.cc.abonado.validacion.comercial";
 
     public static final String BUSINESS_ABONADO_DESINSTALAR_VALIDAR_VERSIONES = "es.gossan.gosbilling.business.abonado.desinstalar.valdiacion.versiones";
@@ -1911,4 +1909,12 @@ public final class FinalKeyPropertiesEnum {
     public static final String MESSAGE_LUCENE_INCIDENCE_BUSINESS_INDEX_NOT_EXIST = "es.gossan.gosbilling.lucene.incidence.business.msg.index.not.exist";
 
     public static final String MESSAGE_NUEVA_VERSION = "es.gossan.avisos.nueva.version";
+
+    /**
+     * AbonadoArticuloCCBusiness
+     */
+    public static final String BUSINESS_ABONADO_ARTICULO_MESSAGE_NO_SE_PUEDE_CREAR_CARGO_EXTRA = "es.gossan.gosbilling.cc.abonado.articulo.message.no.se.puede.crear.cargo.extra";
+    public static final String BUSINESS_ABONADO_ARTICULO_MESSAGE_REFERENCIA_ASIGNADA_A_OTRO_ABONADO = "es.gossan.gosbilling.cc.abonado.articulo.message.referencia.asignada.a.otro.abonado";
+    public static final String BUSINESS_ABONADO_ARTICULO_MESSAGE_REFERENCIA_NO_EXISTE_EN_EL_ALMACEN = "es.gossan.gosbilling.cc.abonado.articulo.message.referencia.no.existe.en.el.almacen";
+
 }
