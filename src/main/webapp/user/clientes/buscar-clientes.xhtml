@@ -499,6 +499,9 @@
 					             currentPageReportTemplate="{currentPage}/{totalPages}"
 					             paginatorTemplate="{PreviousPageLink} {PageLinks} {NextPageLink}"
 					             paginatorAlwaysVisible="false">
+		             	<p:ajax event="filter"
+						        ignoreAutoUpdate="true"/>
+						<!-- Evita que se oculte el growl al aplicar el filtro a la tabla -->
 						<p:column sortBy="#{item.id}"
 						          width="75">
 							<f:facet name="header">  
@@ -524,19 +527,13 @@
 									             value="#{item}"/>
 								</p:commandLink>
 							</h:panelGroup>
-							<!-- 
-                            <p:commandLink action="#{searchClienteBean.accion}" 
-                                actionListener="#{searchClienteBean.preparaAccion}" 
-                                disabled="#{not sec:areAnyGranted('CONSULTA_SERVICIOS')}">
-                                <f:attribute value="#{item}" name="ele"/>  
-                                <h:outputText value="#{item.id} " />  
-                            </p:commandLink> 
-                             -->
 						</p:column>
 						<p:columns value="#{searchClienteBean.columns}"
 						           var="column"
 						           columnIndexVar="colIndex"
 						           sortBy="#{item[column.property]}"
+						           filterBy="#{item[column.property]}"
+						           filterMatchMode="contains"
 						           width="#{column.width}">
 							<f:facet name="header">  
                                 #{column.header}  
