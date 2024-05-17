@@ -199,6 +199,7 @@
             INNER JOIN CC_ATRIBUTOS a ON (c.COD_ATRIBUTO = a.COD_ATRIBUTO)
         WHERE c.COD_ABONADO = #{abonado.id} 
                 AND c.COD_ATRIBUTO = #{atributo.id}
+        ORDER BY c.FEC_SISTEMA DESC
                         
     </select>
     

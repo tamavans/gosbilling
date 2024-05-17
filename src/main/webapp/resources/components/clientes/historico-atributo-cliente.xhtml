@@ -29,12 +29,23 @@
                                 rendered="#{not empty cc.attrs.bean.atributosHistoricos}"/>
                 </b>
             </p>
-            <p:dataTable value="#{cc.attrs.bean.atributosHistoricos}" var="item"
-                emptyMessage="${msg['es.gossan.core.generic.search.noResult']}">
+            <p:dataTable value="#{cc.attrs.bean.atributosHistoricos}" 
+			             var="item"
+		                 emptyMessage="${msg['es.gossan.core.generic.search.noResult']}"
+		                 paginator="true"
+						 rows="8"
+						 paginatorPosition="bottom"
+			             paginatorTemplate="{CurrentPageReport}  {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+			             currentPageReportTemplate="{currentPage}/{totalPages}">
                 <p:column headerText="${msg['es.gossan.gosbilling.historico.atributo.field.valor']}">
                     <h:outputText value="#{item.name}" />
                 </p:column>
-                <p:column headerText="${msg['es.gossan.gosbilling.historico.atributo.field.fecha']}">
+                <p:column headerText="${msg['es.gossan.gosbilling.historico.atributo.field.fecha.valor']}">
+                    <h:outputText value="#{item.fecValor}">
+                        <f:convertDateTime pattern="dd/MM/yyyy"/>
+                    </h:outputText>
+                </p:column>
+                <p:column headerText="${msg['es.gossan.gosbilling.historico.atributo.field.fecha.generacion']}">
                     <h:outputText value="#{item.fecSistema}">
                         <f:convertDateTime pattern="dd/MM/yyyy"/>
                     </h:outputText>
