@@ -35,9 +35,13 @@
 					<p:selectOneMenu value="#{atrb.name}"
 					                 effect="fade"
 					                 styleClass="input-adjust-table-cell-with"
+					                 filter="true" 
+					                 filterMatchMode="contains"
 					                 rendered="#{    not empty atrb.atributo.indTipoCampo and atrb.atributo.indTipoCampo eq 1 
                                                  and (empty atrb.atributo.indLectura or atrb.atributo.indLectura ne 1)
                                                  and cc.attrs.mostrar }">
+                        <f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"
+								      itemValue=""/>
 						<f:selectItems value="#{atrb.atributo.valores}"
 						               var="item"
 						               itemLabel="#{item.label}"
