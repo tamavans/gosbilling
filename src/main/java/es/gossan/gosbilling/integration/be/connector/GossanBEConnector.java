@@ -16,6 +16,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import es.gossan.core.utils.HTTPUtils;
+import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
@@ -73,6 +74,8 @@ public class GossanBEConnector {
             if (now.before(gc.getTime())) {
                 return false;
             }
+        } catch (ExpiredJwtException e) {
+            // No hacemos nada
         } catch (JwtException jwt) {
             logger.warn(jwt.getCause(), jwt);
         }
