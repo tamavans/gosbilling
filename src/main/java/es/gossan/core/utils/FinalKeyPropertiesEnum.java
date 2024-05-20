@@ -850,7 +850,8 @@ public final class FinalKeyPropertiesEnum {
     public static final String BUSINESS_COLLECTIONS_DESAPLICAR_ABONO_NO_COBROS = "es.gossan.gosbilling.business.collection.desaplicar.abono.no.cobros";
     public static final String BUSINESS_COLLECTIONS_FACTURA_DESAPLICADA = "es.gossan.gosbilling.business.collection.desaplicar.factura";
     public static final String BUSINESS_COLLECTIONS_TEXTO_REFINANCIACION = "es.gossan.gosbilling.business.collection.refinanciacion.texto";
-
+    public static final String BUSINESS_COLLECTIONS_FECHA_CARGO = "es.gossan.gosbilling.business.collection.fecha.cargo";
+    
     /**
      * Cierre caja
      */

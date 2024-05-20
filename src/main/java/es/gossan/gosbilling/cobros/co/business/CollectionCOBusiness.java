@@ -1,5 +1,8 @@
 package es.gossan.gosbilling.cobros.co.business;
 
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
@@ -1182,6 +1185,8 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
     public Long vfnPagos(CollectionsCODTO dto, boolean checkBloqueo) throws BusinessException, RuleException {
+    	
+    	validateFecCargo(dto.getFecCargo());
 
         IntroCarteraCODTO introCarteraReturn = null;
 
@@ -1392,7 +1397,17 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
         return introCarteraReturn != null && introCarteraReturn.getCodIntroCartera() != null ? introCarteraReturn.getCodIntroCartera() : null;
     }
 
-    /**
+    private void validateFecCargo(Date fecCargo) throws RuleException {
+    	Date fechaUtil = fecCargo;
+    	Instant instant = fechaUtil.toInstant();
+    	LocalDate fechaLocalDate = instant.atZone(ZoneId.systemDefault()).toLocalDate();
+
+    	if (fechaLocalDate.isAfter(LocalDate.now())) {
+    		throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSINESS_COLLECTIONS_FECHA_CARGO));
+    	}
+	}
+
+	/**
      * @param cartera
      *            Propiedades utilizadas:
      *            <ul>
