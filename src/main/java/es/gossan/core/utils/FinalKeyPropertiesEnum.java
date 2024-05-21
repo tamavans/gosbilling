@@ -1126,6 +1126,11 @@ public final class FinalKeyPropertiesEnum {
     public static final String MESSAGE_FORMA_PAGO_OBL_DESC = "es.gossan.gosbilling.edicion.forma.pago.field.obl.descripcion";
     public static final String MESSAGE_FORMA_PAGO_COMBO_IND_TIPO = "es.gossan.gosbilling.edicion.forma.pago.field.indTipo.id_";
     public static final String MESSAGE_FORMA_PAGO_OBL_IBAN_TRANSFERENCIA = "es.gossan.gosbilling.edicion.forma.pago.field.obl.transferencia.iban";
+    public static final String MESSAGE_FORMA_PAGO_FIELD_INVALID = "es.gossan.gosbilling.edicion.forma.pago.field.invalid";
+    public static final String FORMA_PAGO_FIELD_CCC = "es.gossan.gosbilling.edicion.forma.pago.field.ccc";
+    public static final String FORMA_PAGO_FIELD_TRANSFERENCIA_IBAN = "es.gossan.gosbilling.edicion.forma.pago.field.transferencia.iban";
+    public static final String MESSAGE_FORMA_PAGO_FIELD_IND_FISCAL = "es.gossan.gosbilling.edicion.forma.pago.field.indFiscal";
+    public static final String MESSAGE_FORMA_PAGO_FIELD_IND_FISCAL_ALTER = "es.gossan.gosbilling.edicion.forma.pago.field.indFiscalAlter";
 
     /**
      * QUERY BUSINESS

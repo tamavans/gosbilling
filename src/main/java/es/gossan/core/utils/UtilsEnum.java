@@ -700,4 +700,16 @@ public enum UtilsEnum {
     public static String cleanFileName(String fileName) {
         return INVALID_FILENAME_CHARS.matcher(fileName).replaceAll("_");
     }
+    
+    /**
+     * Elimina los espacios en blanco y guiones.
+     * 
+     * @param String
+     *            Cadena de texto.
+     * @return La cadena de texto sin espacios ni guiones.
+     */
+
+    public static String cleanSpacesAndDashes(String texto) {
+        return texto.trim().replaceAll("[\\s_-]", "");
+    }
 }
