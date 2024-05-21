@@ -149,6 +149,7 @@
                     			  rendered="#{(formaPagoCRUDBean.dto.indTipo eq 0 or formaPagoCRUDBean.dto.indTipo eq 1)}"
 					              styleClass="campo-obligatorio"/>
 					<p:selectBooleanButton value="#{formaPagoCRUDBean.dto.bindFinanciacion}"
+										   rendered="#{(formaPagoCRUDBean.dto.indTipo eq 0 or formaPagoCRUDBean.dto.indTipo eq 1)}"
 					                       onLabel="${msg['es.gossan.core.generic.si']}"
 					                       offLabel="${msg['es.gossan.core.generic.no']}"
 					                       onIcon="ui-icon-check"
