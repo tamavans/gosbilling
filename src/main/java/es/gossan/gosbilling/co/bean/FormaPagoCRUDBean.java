@@ -56,6 +56,10 @@ public class FormaPagoCRUDBean extends CRUDBean<FormaPagoCODTO, IFormaPagoCOBusi
             cargarComboIndTipo();
 
             comboEmpresas = UtilsEnum.instance.parser2SelectItem(empresaBIBusiness.findAll(null));
+            
+            if (getDto().getIndTipo() == FormaPagoEnum.DOMICILIACION.getId()) {
+            	getDto().setBindPagoCobrado(false);
+            }
 
             setCriteria(new FormaPagoCODTO());
         } catch (BusinessException e) {

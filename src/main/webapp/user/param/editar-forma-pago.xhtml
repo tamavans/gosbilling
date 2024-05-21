@@ -44,7 +44,7 @@
 					                       offIcon="ui-icon-close"/>
 					<h:outputText value="${msg['es.gossan.gosbilling.edicion.forma.pago.field.indpagoCobro']}"
 					              styleClass="campo-obligatorio"/>
-					<p:selectBooleanButton value="#{(formaPagoCRUDBean.dto.indTipo eq 1) ? false : formaPagoCRUDBean.dto.bindPagoCobrado}"
+					<p:selectBooleanButton value="#{formaPagoCRUDBean.dto.bindPagoCobrado}"
 										   disabled="#{formaPagoCRUDBean.dto.indTipo eq 1}"
 					                       onLabel="${msg['es.gossan.core.generic.si']}"
 					                       offLabel="${msg['es.gossan.core.generic.no']}"
