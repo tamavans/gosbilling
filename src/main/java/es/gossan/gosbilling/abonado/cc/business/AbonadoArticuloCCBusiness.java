@@ -380,9 +380,6 @@ public class AbonadoArticuloCCBusiness extends AdapterBasicBusiness<AbonadoArtic
     }
 
     private void validarCreateModify(AbonadoArticuloCCDTO dto, boolean modify) throws BusinessException {
-        if (dto == null)
-            throw new BusinessException(ClassIdEnum.CLASS_0020, GenericErrorEnum.ERROR_0001);
-
         if (modify && dto.getId() == null)
             throw new BusinessException(ClassIdEnum.CLASS_0020, GenericErrorEnum.ERROR_0002, ERROR_ID);
 
