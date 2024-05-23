@@ -14,7 +14,7 @@ import com.google.api.client.googleapis.auth.oauth2.GoogleCredential;
 import com.google.api.client.googleapis.javanet.GoogleNetHttpTransport;
 import com.google.api.client.http.HttpTransport;
 import com.google.api.client.json.JsonFactory;
-import com.google.api.client.json.jackson2.JacksonFactory;
+import com.google.api.client.json.gson.GsonFactory;
 import com.google.api.client.util.DateTime;
 import com.google.api.services.calendar.Calendar;
 import com.google.api.services.calendar.CalendarScopes;
@@ -43,7 +43,7 @@ public class GoogleCalendarFacade implements IGoogleCalendarFacade {
     private IParamGSBusiness paramGSBusiness;
     private LocaleManagerBean localeManager;
 
-    private JsonFactory JSON_FACTORY = JacksonFactory.getDefaultInstance();
+    private JsonFactory JSON_FACTORY = GsonFactory.getDefaultInstance();
     private HttpTransport httpTransport;
 
     private String APPLICATION_NAME = "GOSSAN-Gosbilling/2.0";// gosbillingcalendar";

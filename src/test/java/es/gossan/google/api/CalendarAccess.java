@@ -10,7 +10,7 @@ import com.google.api.client.googleapis.auth.oauth2.GoogleCredential;
 import com.google.api.client.googleapis.javanet.GoogleNetHttpTransport;
 import com.google.api.client.http.HttpTransport;
 import com.google.api.client.json.JsonFactory;
-import com.google.api.client.json.jackson2.JacksonFactory;
+import com.google.api.client.json.gson.GsonFactory;
 import com.google.api.services.calendar.Calendar;
 import com.google.api.services.calendar.CalendarScopes;
 import com.google.api.services.calendar.model.CalendarList;
@@ -34,7 +34,7 @@ public class CalendarAccess {
     @Test
     public void acceso() {
         Calendar calservice;
-        JsonFactory JSON_FACTORY = JacksonFactory.getDefaultInstance();
+        JsonFactory JSON_FACTORY = GsonFactory.getDefaultInstance();
         HttpTransport httpTransport;
 
         try {
