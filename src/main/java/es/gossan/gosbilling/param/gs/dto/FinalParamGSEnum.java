@@ -693,10 +693,54 @@ public enum FinalParamGSEnum {
 
     NOMBRE_OPERACION_ANULAR_BAJA("NOMBRE_OPERACION_ANULAR_BAJA"), // nombre de la operación Anular baja
 
-    // muestra los atributos de los clientes indicados.
+    /**
+     * <p>
+     * Muestra en la pantalla de servicios del cliente los atributos indicados en la lista. Los atributo se separar por el carácter coma (,).
+     * </p>
+     * <p>
+     * Para cada atributo se puede indicar el color en el que se mostrará el título y el valor. Los colores se indicarán en hexadecimal. Para separar
+     * el código de atributo de los colores se utiliza el carácter almohadilla (#) y para separar los colores del título y valor punto y coma (;).
+     * </p>
+     * <p>
+     * Ejemplos del valor del parámetro:
+     * <p>
+     * - Mostrar atributos sin aplicar colores = 100,200,300
+     * </p>
+     * <p>
+     * - Mostrar atributos aplicando color rojo (FF0000) al valor del atributo 200 = 100,200#FF0000,300
+     * </p>
+     * <p>
+     * - Mostrar atributos aplicando color rojo (FF0000) al valor y azul (0000FF) al título del atributo 200 = 100,200#0000FF;FF0000,300. ¡Atención!
+     * En este caso el primer color es para el título y el segundo es para el valor.
+     * </p>
+     * Nota: No es posible establecer un color solo para el título.
+     * </p>
+     */
     MOSTRAR_ATRIBUTOS_CLIENTES("MOSTRAR_ATRIBUTOS_CLIENTES"),
 
-    // muestra los atributos de los abonados indicados.
+    /**
+     * <p>
+     * Muestra en la pantalla de servicios del cliente los atributos indicados en la lista. Los atributo se separar por el carácter coma (,).
+     * </p>
+     * <p>
+     * Para cada atributo se puede indicar el color en el que se mostrará el título y el valor. Los colores se indicarán en hexadecimal. Para separar
+     * el código de atributo de los colores se utiliza el carácter almohadilla (#) y para separar los colores del título y valor punto y coma (;).
+     * </p>
+     * <p>
+     * Ejemplos del valor del parámetro:
+     * <p>
+     * - Mostrar atributos sin aplicar colores = 100,200,300
+     * </p>
+     * <p>
+     * - Mostrar atributos aplicando color rojo (FF0000) al valor del atributo 200 = 100,200#FF0000,300
+     * </p>
+     * <p>
+     * - Mostrar atributos aplicando color rojo (FF0000) al valor y azul (0000FF) al título del atributo 200 = 100,200#0000FF;FF0000,300. ¡Atención!
+     * En este caso el primer color es para el título y el segundo es para el valor.
+     * </p>
+     * Nota: No es posible establecer un color solo para el título.
+     * </p>
+     */
     MOSTRAR_ATRIBUTOS_ABONADOS("MOSTRAR_ATRIBUTOS_ABONADOS"),
 
     // dias del año separados por comas
