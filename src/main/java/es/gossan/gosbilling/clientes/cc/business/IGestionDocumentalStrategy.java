@@ -10,4 +10,6 @@ public interface IGestionDocumentalStrategy {
     void persistFile(GestionDocumentalCCDTO dto) throws BusinessException;
 
     void deleteFile(GestionDocumentalCCDTO dto) throws BusinessException;
+
+    boolean exists(GestionDocumentalCCDTO dto) throws BusinessException;
 }
