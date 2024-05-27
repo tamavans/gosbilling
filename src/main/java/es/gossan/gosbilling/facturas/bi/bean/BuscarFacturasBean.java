@@ -6,11 +6,6 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 
-import jakarta.faces.application.FacesMessage;
-import jakarta.faces.context.FacesContext;
-import jakarta.faces.event.ActionEvent;
-import jakarta.faces.model.SelectItem;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.primefaces.component.datatable.DataTable;
@@ -51,6 +46,10 @@ import es.gossan.gosbilling.permisos.GosPermisosEnum;
 import es.gossan.gosbilling.process.bean.ProcesoImpresionFactura;
 import es.gossan.gosbilling.simulacion.facturas.bi.business.IFacturaSimulacionBIBusiness;
 import es.gossan.gosbilling.simulacion.facturas.bi.dto.FacturaSimulacionBIDTO;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ActionEvent;
+import jakarta.faces.model.SelectItem;
 
 public class BuscarFacturasBean extends BasicBean {
 
@@ -385,7 +384,7 @@ public class BuscarFacturasBean extends BasicBean {
                         dto.setCodIntroCartera(selected.getIndCancelada());
                         dto.setCodCausa(null);
                         dto.setNomFichero(null);
-                        collectionCOBusiness.bfnDesAplicarPago(dto);
+                        collectionCOBusiness.desaplicarPago(dto);
                         FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
                                 UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GESTION_COBROS_DESAPLICAR)));
                         buscar(null);

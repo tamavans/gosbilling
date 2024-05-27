@@ -35,9 +35,8 @@ import es.gossan.gosbilling.cobros.co.dto.CodigoProcesoPagoEnum;
 import es.gossan.gosbilling.cobros.co.dto.CollectionsCODTO;
 import es.gossan.gosbilling.cobros.co.dto.IntroCarteraCODTO;
 import es.gossan.gosbilling.facturas.bi.bean.TipoDocumentoEnum;
-
-import jakarta.faces.model.SelectItem;
 import jakarta.faces.event.ActionEvent;
+import jakarta.faces.model.SelectItem;
 
 /**
  * @author jmsanchezmartagon
@@ -298,7 +297,7 @@ public class OperacionesCajaBean extends BasicBean {
                     coDto.setCodIntroCartera(selected.getCodIntroCartera());
                     coDto.setCodCausa(null);
                     coDto.setNomFichero(null);
-                    collectionCOBusiness.bfnDesAplicarPago(coDto);
+                    collectionCOBusiness.desaplicarPago(coDto);
                 }
             }
             visible = false;

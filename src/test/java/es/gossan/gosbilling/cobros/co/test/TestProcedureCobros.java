@@ -19,12 +19,10 @@ public class TestProcedureCobros {
 
     @Test
     public void t50Procedures() {
-        Integer result = null;
         try {
             CollectionsCODTO dto = new CollectionsCODTO();
 
-            result = collectionCOBusiness.bfnDesAplicarPago(dto);
-            Assert.assertNotNull(result);
+            collectionCOBusiness.desaplicarPago(dto);
         } catch (Exception e) {
             e.printStackTrace();
             Assert.assertTrue(false);

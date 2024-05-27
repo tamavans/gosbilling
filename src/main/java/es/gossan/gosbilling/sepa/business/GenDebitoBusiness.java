@@ -19,9 +19,6 @@ import java.util.Map.Entry;
 import java.util.Set;
 import java.util.TreeSet;
 
-import jakarta.xml.bind.JAXBContext;
-import jakarta.xml.bind.Marshaller;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.springframework.transaction.annotation.Transactional;
@@ -62,6 +59,8 @@ import es.gossan.gosbilling.sepa.dto.ObjectFactory;
 import es.gossan.gosbilling.sepa.dto.PaymentInstructionInformation4;
 import es.gossan.gosbilling.sepa.dto.PaymentMethod2Code;
 import es.gossan.gosbilling.sepa.dto.SequenceType1Code;
+import jakarta.xml.bind.JAXBContext;
+import jakarta.xml.bind.Marshaller;
 
 /**
  * Consideraciones: Se genera un fichero por cada forma de pago. Si se marca tip_docum8 será obligatorio indicar una formade pago.
@@ -577,7 +576,8 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
                                 pago.setFecCargo(fechaCobro);
                                 pago.setFecIntro(new Date());
                                 pago.setRealizaPago(3);
-                                Long codIntro = collectionCOBusiness.vfnPagos(pago, false);
+                                pago.setCheckBloqueaoCliente(false);
+                                Long codIntro = collectionCOBusiness.vfnPagos(pago);
                                 if (codIntro == null) {
                                     logger.error(String.format("Error al remesar  Cliente %s Deuda %s ", String.valueOf(cartera.getCodCliente()),
                                             String.valueOf(cartera.getId())));

@@ -13,6 +13,7 @@ public class CollectionsCODTO extends BasicDTO {
     private static final long serialVersionUID = -6125116155530396215L;
 
     private Long codIntroCartera; // bfnDesAplicarPagoDevolucion - bfnDesAplicarPago
+    private Boolean checkBloqueaoCliente;
     private Integer codCausa; // bfnDesAplicarPagoDevolucion -
     private String nomFichero; // bfnDesAplicarPagoDevolucion -
 
@@ -325,6 +326,14 @@ public class CollectionsCODTO extends BasicDTO {
 
     public void setSoloAbonoFactura(Boolean soloAbonoFactura) {
         this.soloAbonoFactura = soloAbonoFactura;
+    }
+
+    public Boolean getCheckBloqueaoCliente() {
+        return checkBloqueaoCliente;
+    }
+
+    public void setCheckBloqueaoCliente(Boolean checkBloqueaoCliente) {
+        this.checkBloqueaoCliente = checkBloqueaoCliente;
     }
 
     public Integer getCodProcesoSubtipo() {

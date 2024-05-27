@@ -623,7 +623,6 @@ public final class FinalKeyPropertiesEnum {
      * CARTERA
      */
     public static final String MESSAGE_BUSINESS_CARTERA_FIELD_FORMA_PAGO = "es.gossan.gosbilling.bi.gestion.cobros.popup.cambiar.sistema.pago.field.forma.pago";
-    public static final String MESSAGE_BUSINESS_CARTERA_FIELD_FORMA_PAGO_INVALIDA = "es.gossan.gosbilling.bi.gestion.cobros.popup.cambiar.sistema.pago.field.forma.invalida";
 
     /**
      * GESTION CODIGO DE BARRAS
@@ -752,7 +751,6 @@ public final class FinalKeyPropertiesEnum {
     public static final String MESSAGE_DATA_RECEPCION_CSB_NO_BACKUP = "es.gossan.gosbilling.proc.sistema.recepcion.csb.no.backup";
     public static final String MESSAGE_DATA_RECEPCION_CSB_FIN_ERRORES = "es.gossan.gosbilling.proc.sistema.recepcion.csb.fin.errores";
     public static final String MESSAGE_DATA_RECEPCION_CSB_SEPA_TIPO_FICH = "es.gossan.gosbilling.proc.sistema.recepcion.csb.sepa.error.tipo.fichero";
-    public static final String MESSAGE_DATA_RECEPCION_CSB_SEPA_AGRUPACION_PAGOS = "es.gossan.gosbilling.data.get.n19.error.agrupacion.pago";
     public static final String MESSAGE_DATA_RECEPCION_CSB_SEPA_CARGO_DIRECTO_ERR_CONFIG = "es.gossan.gosbilling.data.get.sepa.error.cargo.directo.config";
     public static final String MESSAGE_DATA_RECEPCION_CSB_SEPA_CARGO_EXTRA_ERR_PERIODO = "es.gossan.gosbilling.data.get.sepa.error.cargo.extra.periodo";
     public static final String MESSAGE_DATA_RECEPCION_CSB_SEPA_CARGO_EXTRA_ERR_CONCEPTO = "es.gossan.gosbilling.data.get.sepa.error.cargo.extra.concepto";
@@ -851,7 +849,7 @@ public final class FinalKeyPropertiesEnum {
     public static final String BUSINESS_COLLECTIONS_FACTURA_DESAPLICADA = "es.gossan.gosbilling.business.collection.desaplicar.factura";
     public static final String BUSINESS_COLLECTIONS_TEXTO_REFINANCIACION = "es.gossan.gosbilling.business.collection.refinanciacion.texto";
     public static final String BUSINESS_COLLECTIONS_FECHA_CARGO = "es.gossan.gosbilling.business.collection.fecha.cargo";
-    
+
     /**
      * Cierre caja
      */

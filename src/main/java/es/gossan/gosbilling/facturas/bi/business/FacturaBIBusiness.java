@@ -182,7 +182,7 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
         if (dto.getTipDocum().longValue() == TipoDocumentoEnum.ABONO.getId()) {
             CollectionsCODTO c = new CollectionsCODTO();
             c.setNumfactinterno(dto.getId());
-            collectionCOBusiness.bfnDesAplicarFactura(c);
+            collectionCOBusiness.desaplicarFactura(c);
         }
 
         if (!GosPermisosEnum.tienePermiso(GosPermisosEnum.ELIMINAR_FACTURA_CONTABILIDAD) //

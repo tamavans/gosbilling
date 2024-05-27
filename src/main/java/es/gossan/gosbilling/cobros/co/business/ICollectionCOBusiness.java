@@ -6,9 +6,11 @@ import es.gossan.gosbilling.cobros.co.dto.CollectionsCODTO;
 
 public interface ICollectionCOBusiness {
 
-    Integer bfnDesAplicarPago(final CollectionsCODTO dto) throws BusinessException, RuleException;
-
-    Long desaplicarPago(CollectionsCODTO dto, boolean validarBloqueoCliente) throws BusinessException, RuleException;
+    /**
+     * @param dto
+     * @return Identificador de Cartera generado o actualizado. Si no se crea o modificada ningún registro se devuelve un 0.
+     */
+    long desaplicarPago(CollectionsCODTO dto) throws BusinessException, RuleException;
 
     Double refinanciarDeuda(final CollectionsCODTO dto) throws BusinessException, RuleException;
 
@@ -16,7 +18,9 @@ public interface ICollectionCOBusiness {
      * @param dto
      *            Propiedades utilizadas:
      *            <ul>
-     *            <li>[CheckBloqueaoCliente]</li>
+     *            <li>[CheckBloqueaoCliente] Verifica si el cliente está en bloqueo</li>
+     *            <li>[codCtaPago]</li>
+     *            <li>[codRemesa]</li>
      *            <li>codIntroCartera</li>
      *            <li>codProceso --> CodigoProcesoPagoEnum</li>
      *            <li>fecCargo</li>
@@ -28,29 +32,9 @@ public interface ICollectionCOBusiness {
      *            </ul>
      * @return Identificador de IntroCartera generado
      */
-    Long vfnPagos(final CollectionsCODTO dto) throws BusinessException, RuleException;
+    Long vfnPagos(CollectionsCODTO dto) throws BusinessException, RuleException;
 
-    /**
-     * @param dto
-     *            Propiedades utilizadas:
-     *            <ul>
-     *            <li>[CheckBloqueaoCliente]</li>
-     *            <li>codIntroCartera</li>
-     *            <li>codProceso --> CodigoProcesoPagoEnum</li>
-     *            <li>fecCargo</li>
-     *            <li>importe</li>
-     *            <li>[importeAdicional]</li>
-     *            <li>[txtObservaciones]</li>
-     *            <li>[txtObservacionesImporteAdicional]</li>
-     *            <li>[realizaPago]</li>
-     *            </ul>
-     * @param checkBloqueo
-     *            Verifica si el cliente está en bloqueo
-     * @return Identificador de IntroCartera generado
-     */
-    Long vfnPagos(CollectionsCODTO dto, boolean checkBloqueo) throws BusinessException, RuleException;
-
-    Integer bfnDesAplicarFactura(CollectionsCODTO dto) throws BusinessException, RuleException;
+    void desaplicarFactura(CollectionsCODTO dto) throws BusinessException, RuleException;
 
     /**
      * @param dto

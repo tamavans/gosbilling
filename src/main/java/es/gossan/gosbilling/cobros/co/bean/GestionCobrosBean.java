@@ -1111,7 +1111,7 @@ public class GestionCobrosBean extends BasicBean {
                 dto.setCodCausa(null);
                 dto.setNomFichero(null);
                 dto.setTxtObservaciones(observacionesDevolucion);
-                collectionCOBusiness.bfnDesAplicarPago(dto);
+                collectionCOBusiness.desaplicarPago(dto);
                 inicializarCartera();
 
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,

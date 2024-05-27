@@ -7,8 +7,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
-import jakarta.faces.context.FacesContext;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.springframework.security.core.Authentication;
@@ -65,6 +63,7 @@ import es.gossan.it.b2brouter.client.model.ResponseListClientsDTO;
 import es.gossan.it.b2brouter.client.model.TaxesAttributesDTO;
 import es.gossan.it.b2brouter.client.model.TransportTypeCodeEnum;
 import es.gossan.it.rest.client.ApiException;
+import jakarta.faces.context.FacesContext;
 
 public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
 
@@ -504,7 +503,8 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
             collections.setFecIntro(new Date());
             collections.setRealizaPago(3);
             collections.setTxtObservaciones(B2_BROUTER + " ID " + invoice.getId());
-            collectionCOBusiness.vfnPagos(collections, false);
+            collections.setCheckBloqueaoCliente(false);
+            collectionCOBusiness.vfnPagos(collections);
         } catch (RuleException e) {
             listGetDebitoLog.add(new GetDebitoLogDTO(cartera.getFactura().getNumFactura(), e.getMessage()));
         } catch (Exception e) {

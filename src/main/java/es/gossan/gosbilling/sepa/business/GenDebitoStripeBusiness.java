@@ -228,7 +228,8 @@ public class GenDebitoStripeBusiness implements IGenDebitoBusiness {
                                             pago.setFecIntro(new Date());
                                             pago.setRealizaPago(3);
                                             pago.setTxtObservaciones(STRIPE + " " + charge.getId());
-                                            codIntro = collectionCOBusiness.vfnPagos(pago, false);
+                                            pago.setCheckBloqueaoCliente(false);
+                                            codIntro = collectionCOBusiness.vfnPagos(pago);
                                             pago = null;
                                         }
                                         // else {

@@ -19,6 +19,9 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import es.gossan.core.business.error.BusinessErrorCode;
+import es.gossan.core.business.error.ClassIdEnum;
+import es.gossan.core.business.error.GenericErrorEnum;
+import es.gossan.core.business.error.IClassErrorEnum;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.BusinessInternalException;
 import es.gossan.core.business.exception.RuleException;
@@ -103,19 +106,41 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
     private static final String COD_PROCESO = "codProceso";
     private static final String IMPORTE = "importe";
 
-    /**
-     * return 1 en caso de exito y 0 en otro caso.
-     */
-    @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
-    public Integer bfnDesAplicarPago(CollectionsCODTO dto) throws BusinessException, RuleException {
-        Long res = desaplicarPago(dto, true);
-        return res > 0l ? 1 : res.intValue();
+    public enum ClassErrorEnum implements IClassErrorEnum {
+        /**
+         * Description: Forma de pago no válida
+         */
+        ERROR_1001("1001", "Forma de pago no válida"), //
+
+        ;
+
+        private final String code;
+        private final String description;
+
+        private ClassErrorEnum(String code, String description) {
+            this.code = code;
+            this.description = description;
+        }
+
+        @Override
+        public String getDescription() {
+            return description;
+        }
+
+        @Override
+        public String getCode() {
+            return code;
+        }
+
+        @Override
+        public String toString() {
+            return code + ": " + description;
+        }
     }
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public Integer bfnDesAplicarFactura(CollectionsCODTO dto) throws BusinessException, RuleException {
+    public void desaplicarFactura(CollectionsCODTO dto) throws BusinessException, RuleException {
 
         if (dto != null && dto.getNumfactinterno() != null) {
             IntroCarteraCODTO filtro = new IntroCarteraCODTO(dto.getNumfactinterno());
@@ -124,16 +149,15 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
             if (list != null && list.size() == 1) {
                 CollectionsCODTO desaplicadto = new CollectionsCODTO();
                 desaplicadto.setCodIntroCartera(list.get(0).getId());
-                Long res = desaplicarPago(desaplicadto, true);
-                return res > 0l ? 1 : res.intValue();
+                desaplicadto.setCheckBloqueaoCliente(dto.getCheckBloqueaoCliente());
+                desaplicarPago(desaplicadto);
             } else {
                 throw new RuleException(
                         UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSINESS_COLLECTIONS_DESAPLICAR_ABONO_NO_COBROS));
             }
         } else {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parametros");
         }
-
     }
 
     /**
@@ -178,7 +202,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public Long desaplicarPago(CollectionsCODTO dto, boolean validarBloqueoCliente) throws BusinessException, RuleException {
+    public long desaplicarPago(CollectionsCODTO dto) throws BusinessException, RuleException {
 
         Long resultadoReturn = 0l;
 
@@ -187,6 +211,10 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
         }
 
         if (dto != null && dto.getCodIntroCartera() != null) {
+
+            if (dto.getCheckBloqueaoCliente() == null) {
+                dto.setCheckBloqueaoCliente(Boolean.TRUE);
+            }
 
             synchronized (CollectionCOBusiness.class) {
 
@@ -199,7 +227,8 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                 cliente = clienteCCBusiness.findById(cliente);
 
                 // check: obtenemos los datos del cliente y validamos que tenga permisos
-                if (validarBloqueoCliente && clienteBloqueoCCBusiness.bloqueado(new ClienteBloqueoCCDTO(intro.getCodCliente())) > 0) {
+                if (Boolean.TRUE.equals(dto.getCheckBloqueaoCliente())
+                        && clienteBloqueoCCBusiness.bloqueado(new ClienteBloqueoCCDTO(intro.getCodCliente())) > 0) {
                     throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CODIGO_BARRAS_CLIENTE_BLOQUEADO,
                             String.valueOf((intro.getFactura() == null ? null : intro.getFactura().getId())), String.valueOf(intro.getCodCliente())));
                 }
@@ -412,8 +441,9 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
 
                             resultado = cartera.getId();
                         } else {
-                            // no se puede desaplicar
-                            resultado = -1l;
+                            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, String.format(
+                                    "Error al obtener la deuda en coCandelado para codIntroCartera %s. Las causas del error pueden ser que, no se han encontrado datos o, no se han encontrados los dos registos generados en el pago con el mismo numEjecucion.",
+                                    dto.getCodIntroCartera()));
                         }
 
                         LogCCDTO log = new LogCCDTO();
@@ -463,24 +493,16 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
         if (dto != null) {
 
             if (dto.getCodCliente() == null)
-                throw new BusinessException( //
-                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO), //
-                        COD_CLIENTE);
+                throw new BusinessException(ClassIdEnum.CLASS_0012, GenericErrorEnum.ERROR_0002, COD_CLIENTE);
 
             if (dto.getCodFormaPago() == null)
-                throw new BusinessException( //
-                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO), //
-                        COD_FORMA_PAGO);
+                throw new BusinessException(ClassIdEnum.CLASS_0012, GenericErrorEnum.ERROR_0002, COD_FORMA_PAGO);
 
             if (dto.getCodProceso() == null)
-                throw new BusinessException( //
-                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO), //
-                        COD_PROCESO);
+                throw new BusinessException(ClassIdEnum.CLASS_0012, GenericErrorEnum.ERROR_0002, COD_PROCESO);
 
             if (dto.getImporte() == null)
-                throw new BusinessException( //
-                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO), //
-                        IMPORTE);
+                throw new BusinessException(ClassIdEnum.CLASS_0012, GenericErrorEnum.ERROR_0002, IMPORTE);
 
             IntroCarteraCODTO intro = new IntroCarteraCODTO();
 
@@ -505,9 +527,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                 } else if (dto.getCodProceso() == CodigoProcesoPagoEnum.PAYME.getId()) {
                     intro.setCodOrigenIntroSubtipo((long) CodigoProcesoPagoSubTipoEnum.PAYME.getId());
                 } else {
-                    throw new BusinessException( //
-                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_BUSINESS_CARTERA_FIELD_FORMA_PAGO_INVALIDA), //
-                            "");
+                    throw new BusinessException(ClassIdEnum.CLASS_0012, ClassErrorEnum.ERROR_1001);
                 }
             } else {
                 intro.setCodOrigenIntroSubtipo((long) dto.getCodProcesoSubtipo());
@@ -561,7 +581,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                 carteraCOBusiness.create(cartera);
                 codCartera = cartera.getId();
             } catch (RuleException re) {
-                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), re);
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, re);
             }
 
             LogCCDTO log = new LogCCDTO();
@@ -811,7 +831,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
         } catch (BusinessException e) {
             throw e;
         } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
     }
 
@@ -1031,17 +1051,11 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
         } catch (RuleException | BusinessException e) {
             throw e;
         } catch (Exception e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO,
                     new Exception(dto != null ? UtilsEnum.instance.toStringObject(dto) : " dto <- null", e));
         }
 
         return resultado;
-    }
-
-    @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
-    public Long vfnPagos(CollectionsCODTO dto) throws BusinessException, RuleException {
-        return this.vfnPagos(dto, true);
     }
 
     /**
@@ -1184,15 +1198,19 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
 
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
-    public Long vfnPagos(CollectionsCODTO dto, boolean checkBloqueo) throws BusinessException, RuleException {
-    	
-    	validateFecCargo(dto.getFecCargo());
+    public Long vfnPagos(CollectionsCODTO dto) throws BusinessException, RuleException {
+
+        validateFecCargo(dto.getFecCargo());
 
         IntroCarteraCODTO introCarteraReturn = null;
 
         logger.info("Inicio PAGO ##################################################################################### ");
 
-        if (dto != null && dto.getCodIntroCartera() != null && dto.getImporte() != null) {
+        if (dto.getCodIntroCartera() != null && dto.getImporte() != null) {
+
+            if (dto.getCheckBloqueaoCliente() == null) {
+                dto.setCheckBloqueaoCliente(Boolean.TRUE);
+            }
 
             logger.info("COD PAGO [" + dto.getCodIntroCartera() + "]");
 
@@ -1207,7 +1225,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
 
                     logger.info("### validaciones....");
 
-                    if (checkBloqueo //
+                    if (Boolean.TRUE.equals(dto.getCheckBloqueaoCliente()) //
                             && cartera.getCodCliente() != null //
                             && clienteBloqueoCCBusiness.bloqueado(new ClienteBloqueoCCDTO(cartera.getCodCliente())) > 0) {
 
@@ -1398,16 +1416,16 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
     }
 
     private void validateFecCargo(Date fecCargo) throws RuleException {
-    	Date fechaUtil = fecCargo;
-    	Instant instant = fechaUtil.toInstant();
-    	LocalDate fechaLocalDate = instant.atZone(ZoneId.systemDefault()).toLocalDate();
+        Date fechaUtil = fecCargo;
+        Instant instant = fechaUtil.toInstant();
+        LocalDate fechaLocalDate = instant.atZone(ZoneId.systemDefault()).toLocalDate();
 
-    	if (fechaLocalDate.isAfter(LocalDate.now())) {
-    		throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSINESS_COLLECTIONS_FECHA_CARGO));
-    	}
-	}
+        if (fechaLocalDate.isAfter(LocalDate.now())) {
+            throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSINESS_COLLECTIONS_FECHA_CARGO));
+        }
+    }
 
-	/**
+    /**
      * @param cartera
      *            Propiedades utilizadas:
      *            <ul>
@@ -1595,7 +1613,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                 }
             }
         } catch (JsonProcessingException ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
     }
 

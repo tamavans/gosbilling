@@ -356,7 +356,7 @@ public class GestionCodigoBarra extends BasicBean {
                                 pago = new CollectionsCODTO();
                                 pago.setCodIntroCartera(intro.getCodIntroCartera());
                                 pago.setTxtObservaciones("BARCODE DESAPLICA");
-                                collectionCOBusiness.bfnDesAplicarPago(pago);
+                                collectionCOBusiness.desaplicarPago(pago);
 
                                 FacturaBIDTO factura = facturaBIBusiness.findById(new FacturaBIDTO(Long.parseLong(codigo.getCodigo())));
                                 if (factura != null) {

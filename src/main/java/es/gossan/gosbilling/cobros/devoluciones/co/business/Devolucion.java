@@ -57,7 +57,7 @@ public class Devolucion implements IDevolucionesBancarias {
         error = validarMovimientoADesaplicar(dto, intro);
 
         if (error == null) {
-            error = desaplicarMovimiento(dto, intro);
+            desaplicarMovimiento(dto, intro);
         }
 
         return error;
@@ -134,8 +134,7 @@ public class Devolucion implements IDevolucionesBancarias {
         return error;
     }
 
-    private ErroresRecepcionCSBDTO desaplicarMovimiento(DevolucionDTO dto, IntroCarteraCODTO intro) throws BusinessException, RuleException {
-        ErroresRecepcionCSBDTO error = null;
+    private void desaplicarMovimiento(DevolucionDTO dto, IntroCarteraCODTO intro) throws BusinessException, RuleException {
         if (intro.getIndDesaplicado() == null || intro.getIndDesaplicado() <= 0) {
             intro.setIndDesaplicado(obtenerCodigoMotivo(dto));
 
@@ -144,26 +143,18 @@ public class Devolucion implements IDevolucionesBancarias {
             collec.setFecDesaplicacion(dto.getFecha());
             collec.setCodIntroCartera(intro.getId());
             collec.setTxtObservaciones(dto.getContexto().getFileName());
+            collec.setCheckBloqueaoCliente(false);
 
-            Long idCartera = collectionCOBusiness.desaplicarPago(collec, false);
+            long idCartera = collectionCOBusiness.desaplicarPago(collec);
             if (idCartera > 0) {
                 carteraCOBusiness.updateFechaGeneracionCartera(new CarteraCODTO().setIdObject(idCartera));
                 dto.setCartera(carteraCOBusiness.findById(new CarteraCODTO().setIdObject(idCartera)));
             } else {
-                if (idCartera == -10) {
-                    error = new ErroresRecepcionCSBDTO();
-                    error.setNombre(dto.getNombre());
-                    error.setCodigo(dto.getRefInterna());
-                    error.setDetalleError(
-                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_DATA_RECEPCION_CSB_SEPA_AGRUPACION_PAGOS));
-                } else {
-                    logger.info(new StringBuilder(">>>> PAGO DESPALICADO : [").append(dto.getRefInterna()).append("] ######").toString());
-                }
+                logger.info(new StringBuilder(">>>> PAGO DESPALICADO : [").append(dto.getRefInterna()).append("] ######").toString());
             }
         } else {
             logger.info(new StringBuilder(">>>> PAGO DESPALICADO : [").append(dto.getRefInterna()).append("] ######").toString());
         }
-        return error;
     }
 
     private long obtenerCodigoMotivo(DevolucionDTO dto) {
