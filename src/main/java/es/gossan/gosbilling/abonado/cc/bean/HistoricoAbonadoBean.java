@@ -192,7 +192,8 @@ public class HistoricoAbonadoBean extends BasicBean {
                 descuentosSelect = new ArrayList<String>();
 
                 if (modoCompatible) {
-                    descuentosSelect.add(String.valueOf(dto.getDescuentoTarifario().getId()));
+                    if (dto.getDescuentoTarifario() != null && dto.getDescuentoTarifario().getId() > 0)
+                        descuentosSelect.add(String.valueOf(dto.getDescuentoTarifario().getId()));
                 } else {
                     AbonadosDescTarifCCDTO abdesc = new AbonadosDescTarifCCDTO();
                     abdesc.setAbonado(dto);
