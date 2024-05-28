@@ -125,12 +125,12 @@
                                         
                          <p:column headerText="#{msg['es.gossan.gosbilling.cc.abonados.articulo.field.fecha.instalacion']}"
                                     width="135">
-                            <p:datePicker locale="#{localeManager.language}" value="#{item.fecInst}" showIcon="true" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100" disabled="#{item.deshabilitado}" 
+                            <p:datePicker locale="#{localeManager.language}" value="#{item.fecInst}" showIcon="true" pattern="${msg['es.gossan.core.generic.date.format.short']}"  styleClass="ancho-fecha-100" disabled="#{item.deshabilitado}" 
                                 label="${msg['es.gossan.gosbilling.cc.abonados.articulo.field.fecha.instalacion']}" monthNavigator="true" yearNavigator="true"/> 
                          </p:column>
                                         
                          <p:column headerText="#{msg['es.gossan.gosbilling.cc.abonados.articulo.field.fecha.desinstalacion']}" width="135">
-                            <p:datePicker locale="#{localeManager.language}" value="#{item.fecDesinst}" showIcon="true" pattern="dd/MM/yyyy" styleClass="ancho-fecha-100" disabled="#{item.deshabilitado}"
+                            <p:datePicker locale="#{localeManager.language}" value="#{item.fecDesinst}" showIcon="true" pattern="${msg['es.gossan.core.generic.date.format.short']}" styleClass="ancho-fecha-100" disabled="#{item.deshabilitado}"
                                 label="${msg['es.gossan.gosbilling.cc.abonados.articulo.field.fecha.desinstalacion']}" monthNavigator="true" yearNavigator="true">
                                 <p:ajax event="blur" listener="#{managerArticuloAbonado.reviewFecDesinst(item)}" update=":growlpopupArti" />
                             </p:datePicker> 

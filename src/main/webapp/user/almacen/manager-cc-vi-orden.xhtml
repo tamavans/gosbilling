@@ -171,12 +171,12 @@
 						</p:column>
 						<p:column headerText="#{msg['es.gossan.gosbilling.cc.vi.ordenes.field.fini']}">
 							<h:outputText value="#{item.fecOrden}">
-								<f:convertDateTime pattern="dd/MM/yyyy"/>
+								<f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
 							</h:outputText>
 						</p:column>
 						<p:column headerText="#{msg['es.gossan.gosbilling.cc.vi.ordenes.field.ffin']}">
 							<h:outputText value="#{item.fecFin}">
-								<f:convertDateTime pattern="dd/MM/yyyy"/>
+								<f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
 							</h:outputText>
 						</p:column>
 						<p:column headerText="#{msg['es.gossan.gosbilling.cc.vi.ordenes.field.estado']}">

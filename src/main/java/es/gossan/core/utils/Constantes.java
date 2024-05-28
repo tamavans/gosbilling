@@ -1,4 +1,4 @@
-package es.gossan.gosbilling.param.cc.business;
+package es.gossan.core.utils;
 
 public final class Constantes {
 
@@ -687,5 +687,17 @@ public final class Constantes {
         }
 
         public static final String AUTH_ERROR_DETAILS = "authErrorDetails";
+    }
+
+    public static class DateFormat {
+
+        private DateFormat() {
+
+        }
+
+        public static final String SHORT = "dd/MM/yyyy";
+        public static final String MMYYYY = "MM/yyyy";
+        public static final String TIME = "HH:mm:ss";
+        public static final String SHORT_PLUS_TIME = SHORT + " " + TIME;
     }
 }

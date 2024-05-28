@@ -26,7 +26,7 @@ import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.MailBusinessException;
 import es.gossan.core.mail.dto.AttachementDTO;
 import es.gossan.core.mail.dto.MailDTO;
-import es.gossan.gosbilling.param.cc.business.Constantes;
+import es.gossan.core.utils.Constantes;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;

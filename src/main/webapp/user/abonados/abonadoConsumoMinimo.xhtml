@@ -19,13 +19,13 @@
                 <h:outputText value="${msg['es.gossan.gosbilling.abonado.consumo.minimo.campos.fdesde']}:" />
                 <p:datePicker locale="#{localeManager.language}" 
                                 value="#{cmAbonadoBean.dto.fecDesde}" 
-                                showIcon="true" pattern="dd/MM/yyyy"  
+                                showIcon="true" pattern="${msg['es.gossan.core.generic.date.format.short']}"  
                                 styleClass="ancho-fecha-100" monthNavigator="true" yearNavigator="true"/>
                                 
                 <h:outputText value="${msg['es.gossan.gosbilling.abonado.consumo.minimo.campos.fhasta']}:" />
                 <p:datePicker locale="#{localeManager.language}" 
                                 value="#{cmAbonadoBean.dto.fecHasta}" 
-                                showIcon="true" pattern="dd/MM/yyyy"  
+                                showIcon="true" pattern="${msg['es.gossan.core.generic.date.format.short']}"  
                                 styleClass="ancho-fecha-100" monthNavigator="true" yearNavigator="true"/>
                     
                 <h:outputText value="${msg['es.gossan.gosbilling.abonado.consumo.minimo.campos.importe']}:" />
@@ -57,11 +57,11 @@
                             
                          <p:column headerText="#{msg['es.gossan.gosbilling.abonado.consumo.minimo.campos.vigencia']}">
                             <h:outputText value="#{item.fecDesde}">
-                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
                             </h:outputText>
                             - 
                             <h:outputText value="#{item.fecHasta}" rendered="#{not empty item.fecHasta}">
-                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
                             </h:outputText>
                             <h:outputText value="..." rendered="#{ empty item.fecHasta}"/>
                          </p:column> 
@@ -117,11 +117,11 @@
                             
                          <p:column headerText="#{msg['es.gossan.gosbilling.abonado.consumo.minimo.campos.vigencia']}">
                             <h:outputText value="#{item.fecDesde}">
-                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
                             </h:outputText>
                             - 
                             <h:outputText value="#{item.fecHasta}" rendered="#{not empty item.fecHasta}">
-                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
                             </h:outputText>
                             <h:outputText value="..." rendered="#{ empty item.fecHasta}"/>
                          </p:column> 

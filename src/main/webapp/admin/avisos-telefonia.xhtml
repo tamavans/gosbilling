@@ -61,7 +61,7 @@
                         <h:outputText value="#{msg['es.gossan.gosbilling.aviso.fecha_correcion']}: " /> 
                         <p:datePicker id="fechaCorreccion"
                                     locale="#{localeManager.language}" value="#{avisosTelefoniaBean.fechaCorrecion}"
-                                        showIcon="true" pattern="dd/MM/yyyy" monthNavigator="true" yearNavigator="true"/>
+                                        showIcon="true" pattern="${msg['es.gossan.core.generic.date.format.short']}" monthNavigator="true" yearNavigator="true"/>
                         <h:panelGroup layout="block">
                             <div style="float: left;">
                                 <p:commandButton  value="#{msg['es.gossan.core.generic.button.confirmar']}" widgetVar="btn_confirmar"

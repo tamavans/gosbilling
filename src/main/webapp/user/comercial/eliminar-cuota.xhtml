@@ -23,7 +23,7 @@
             <h:panelGrid  columns="2" rendered="#{not empty eliminarCuotaBean.valor and eliminarCuotaBean.valor == 1}" styleClass="no-border separador-izq-15" >
                 <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.eliminar.cuota.field.baja']}" />
                 <p:datePicker locale="#{localeManager.language}" value="#{eliminarCuotaBean.fecBaja}" 
-                                showIcon="true" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100"
+                                showIcon="true" pattern="${msg['es.gossan.core.generic.date.format.short']}"  styleClass="ancho-fecha-100"
                                 label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.eliminar.cuota.field.baja']}" monthNavigator="true" yearNavigator="true"/>
             </h:panelGrid>
         </h:panelGroup>

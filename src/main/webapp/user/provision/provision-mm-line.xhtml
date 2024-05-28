@@ -21,7 +21,7 @@
                        <p:panelGrid columns="2" layout="grid" columnClasses="ui-g-2, ui-g-10" id="cliOriginal" style="border:0px">
                            
                            <p:outputLabel value="${msg['es.gossan.provision.mm.update.line.fecha']}" />
-                           <p:datePicker  value="#{masMovilUpdateLineBean.fechaCambio}"  locale="#{localeManager.language}"  showIcon="true" pattern="dd/MM/yyyy" styleClass="ancho-fecha-100" monthNavigator="true" yearNavigator="true"/>
+                           <p:datePicker  value="#{masMovilUpdateLineBean.fechaCambio}"  locale="#{localeManager.language}"  showIcon="true" pattern="${msg['es.gossan.core.generic.date.format.short']}" styleClass="ancho-fecha-100" monthNavigator="true" yearNavigator="true"/>
                            
                            <p:outputLabel value="${msg['es.gossan.provision.mm.newline.tarifa']}" styleClass="campo-obligatorio" />
                            <p:selectOneMenu id="console" value="#{masMovilUpdateLineBean.codTarifa}" style="width:125px">

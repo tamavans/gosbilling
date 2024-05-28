@@ -25,6 +25,7 @@ import es.gossan.core.business.exception.MailBusinessException;
 import es.gossan.core.dto.GosUser;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.mail.dto.AttachementDTO;
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.GosSystemEnum;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
@@ -57,7 +58,7 @@ public class MailBusiness implements IMailBusiness, Serializable {
 
     private static final Logger logger = Logger.getLogger(MailBusiness.class);
 
-    private static final SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy hh:mm:ss");
+    private static final SimpleDateFormat sdf = new SimpleDateFormat(Constantes.DateFormat.SHORT_PLUS_TIME);
 
     public static final String TEMPLATE_MAIL_ERROR = "es/gossan/gosbilling/mail/seguimiento_interno.vm";
     public static final String TEMPLATE_PROCESO_FINALIZADO = "es/gossan/gosbilling/mail/notificacion_proceso_finalizado.vm";

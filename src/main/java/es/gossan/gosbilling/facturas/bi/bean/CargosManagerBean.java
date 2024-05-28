@@ -7,11 +7,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import jakarta.faces.application.FacesMessage;
-import jakarta.faces.context.FacesContext;
-import jakarta.faces.event.ActionEvent;
-import jakarta.faces.model.SelectItem;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
@@ -21,6 +16,7 @@ import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.jsf.utils.AttributeEnum;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.jsf.utils.StaticRed;
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
@@ -43,6 +39,10 @@ import es.gossan.gosbilling.facturas.bi.dto.PeriodosBIDTO;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ActionEvent;
+import jakarta.faces.model.SelectItem;
 
 public class CargosManagerBean extends BasicBean {
 
@@ -80,7 +80,7 @@ public class CargosManagerBean extends BasicBean {
     @Override
     public void init() {
         try {
-            SimpleDateFormat sdf = new SimpleDateFormat(UtilsEnum.DATE_FORMAT);
+            SimpleDateFormat sdf = new SimpleDateFormat(Constantes.DateFormat.SHORT);
             List<PeriodosBIDTO> periodos = null;
             cachePeriodos = new HashMap<>();
 

@@ -22,7 +22,7 @@ import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.MailBusinessException;
 import es.gossan.core.mail.dto.AttachementDTO;
-import es.gossan.gosbilling.param.cc.business.Constantes;
+import es.gossan.core.utils.Constantes;
 import jakarta.activation.FileDataSource;
 import jakarta.mail.internet.MimeMessage;
 

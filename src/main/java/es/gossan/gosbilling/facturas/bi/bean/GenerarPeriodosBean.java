@@ -6,9 +6,6 @@ import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.List;
 
-import jakarta.faces.application.FacesMessage;
-import jakarta.faces.context.FacesContext;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
@@ -26,6 +23,8 @@ import es.gossan.gosbilling.facturas.bi.business.IPeriodosBIBusiness;
 import es.gossan.gosbilling.facturas.bi.dto.CiclosBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.GenPeriodoDTO;
 import es.gossan.gosbilling.facturas.bi.dto.PeriodosBIDTO;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
 
 public class GenerarPeriodosBean extends BasicBean {
 
@@ -157,7 +156,9 @@ public class GenerarPeriodosBean extends BasicBean {
                     FacesContext.getCurrentInstance().addMessage(null,
                             new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                                     UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERAR_PERIODO_FECHA_HASTA_MENOR,
-                                            (new SimpleDateFormat("dd/MM/yyyy")).format(dto.getFechaDesde()))));
+                                            (new SimpleDateFormat(
+                                                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.CORE_GENERIC_DATE_FORMAT_SHORT)))
+                                                            .format(dto.getFechaDesde()))));
                     valido = false;
                 }
             }

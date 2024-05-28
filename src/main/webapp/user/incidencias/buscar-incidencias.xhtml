@@ -61,7 +61,7 @@
 									            monthNavigator="true" yearNavigator="true"
 									            value="#{searchIncidenciaBean.filtro.fecCreacionDesde}"
 									            showIcon="true"
-									            pattern="dd/MM/yyyy"
+									            pattern="${msg['es.gossan.core.generic.date.format.short']}"
 									            styleClass="ancho-fecha-100"/>
 									<h:panelGroup layout="block"
 									              styleClass="centrar-texto">
@@ -71,7 +71,7 @@
 									            monthNavigator="true" yearNavigator="true"
 									            value="#{searchIncidenciaBean.filtro.fecCreacionHasta}"
 									            showIcon="true"
-									            pattern="dd/MM/yyyy"
+									            pattern="${msg['es.gossan.core.generic.date.format.short']}"
 									            styleClass="ancho-fecha-100"/>
 								</h:panelGrid>
 							</h:panelGrid>
@@ -86,7 +86,7 @@
 									            monthNavigator="true" yearNavigator="true"
 									            value="#{searchIncidenciaBean.filtro.fecIntroduccion}"
 									            showIcon="true"
-									            pattern="dd/MM/yyyy"
+									            pattern="${msg['es.gossan.core.generic.date.format.short']}"
 									            styleClass="ancho-fecha-100"/>
 									<h:panelGroup layout="block"
 									              styleClass="centrar-texto">
@@ -96,7 +96,7 @@
 									            monthNavigator="true" yearNavigator="true"
 									            value="#{searchIncidenciaBean.filtro.fecHasta}"
 									            showIcon="true"
-									            pattern="dd/MM/yyyy"
+									            pattern="${msg['es.gossan.core.generic.date.format.short']}"
 									            styleClass="ancho-fecha-100"/>
 								</h:panelGrid>
 							</h:panelGrid>
@@ -113,7 +113,7 @@
 									            monthNavigator="true" yearNavigator="true"
 									            value="#{searchIncidenciaBean.filtro.fecCitaDesde}"
 									            showIcon="true"
-									            pattern="dd/MM/yyyy"
+									            pattern="${msg['es.gossan.core.generic.date.format.short']}"
 									            styleClass="ancho-fecha-100"/>
 									<h:panelGroup layout="block"
 									              styleClass="centrar-texto">
@@ -123,7 +123,7 @@
 									            monthNavigator="true" yearNavigator="true"
 									            value="#{searchIncidenciaBean.filtro.fecCitaHasta}"
 									            showIcon="true"
-									            pattern="dd/MM/yyyy"
+									            pattern="${msg['es.gossan.core.generic.date.format.short']}"
 									            styleClass="ancho-fecha-100"/>
 								</h:panelGrid>
 							</h:panelGrid>
@@ -242,7 +242,7 @@
 								<p:datePicker locale="#{localeManager.language}"
 								            value="#{searchIncidenciaBean.filtro.filtroAtributos.txtValorDate}"
 								            showIcon="true"
-								            pattern="dd/MM/yyyy"
+								            pattern="${msg['es.gossan.core.generic.date.format.short']}"
 								            styleClass="ancho-180"
 								            rendered="#{ not empty searchIncidenciaBean.filtro.filtroAtributos.atributo.id and searchIncidenciaBean.filtro.filtroAtributos.atributo.indTipo eq 4 }"
 								            monthNavigator="true" yearNavigator="true"/>
@@ -428,7 +428,7 @@
 						          headerText="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.fecha_cita']}"
 						          sortBy="#{item.fecCita}">
 							<h:outputText value="#{item.fecCita}">
-								<f:convertDateTime pattern="dd/MM/yyyy"/>
+								<f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
 							</h:outputText>
 						</p:column>
 						<p:column rendered="#{searchIncidenciaBean.colHoraCita}"
@@ -441,7 +441,7 @@
 						          headerText="${msg['es.gossan.gosbilling.sp.incidencias.buscador.field.fecha']}"
 						          sortBy="#{item.fecIntroduccion}">
 							<h:outputText value="#{item.fecIntroduccion}">
-								<f:convertDateTime pattern="dd/MM/yyyy"/>
+								<f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
 							</h:outputText>
 						</p:column>
 						<p:column rendered="#{searchIncidenciaBean.colAsig}"

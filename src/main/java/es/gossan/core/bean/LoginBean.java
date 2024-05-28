@@ -8,10 +8,10 @@ import org.apache.log4j.Logger;
 import es.gossan.core.business.LoginBusiness;
 import es.gossan.core.business.RedirectBusiness;
 import es.gossan.core.jsf.utils.JSFUtils;
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.GosSystemEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
-import es.gossan.gosbilling.param.cc.business.Constantes;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
 

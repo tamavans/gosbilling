@@ -49,19 +49,19 @@
                             <h:outputText value="${msg['es.gossan.gosbilling.buscar.plan.tarifarios.field.fec.desde']}" />
                             <h:panelGrid columns="4" columnClasses="ancho-50, ancho-200, ancho-50, " styleClass="no-border">
                                 <h:outputText value="${msg['es.gossan.gosbilling.buscar.plan.tarifarios.field.fecha.entre']}" />
-                                <p:datePicker locale="#{localeManager.language}" value="#{buscarPlanTarifario.filtro.fecDesde}" showIcon="true" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100" monthNavigator="true" yearNavigator="true"/>
+                                <p:datePicker locale="#{localeManager.language}" value="#{buscarPlanTarifario.filtro.fecDesde}" showIcon="true" pattern="${msg['es.gossan.core.generic.date.format.short']}"  styleClass="ancho-fecha-100" monthNavigator="true" yearNavigator="true"/>
                                 
                                 <h:outputText value="${msg['es.gossan.gosbilling.buscar.plan.tarifarios.field.fecha.y']}" />
-                                <p:datePicker locale="#{localeManager.language}" value="#{buscarPlanTarifario.filtro.fecDesdeHasta}"   showIcon="true" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100" monthNavigator="true" yearNavigator="true"/>
+                                <p:datePicker locale="#{localeManager.language}" value="#{buscarPlanTarifario.filtro.fecDesdeHasta}"   showIcon="true" pattern="${msg['es.gossan.core.generic.date.format.short']}"  styleClass="ancho-fecha-100" monthNavigator="true" yearNavigator="true"/>
                             </h:panelGrid>
                             
                             <h:outputText value="${msg['es.gossan.gosbilling.buscar.plan.tarifarios.field.fec.hasta']}" />
                             <h:panelGrid columns="4" columnClasses="ancho-50, ancho-200, ancho-50, " styleClass="no-border">
                                 <h:outputText value="${msg['es.gossan.gosbilling.buscar.plan.tarifarios.field.fecha.entre']}" />
-                                <p:datePicker locale="#{localeManager.language}" value="#{buscarPlanTarifario.filtro.fecHasta}" showIcon="true" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100" monthNavigator="true" yearNavigator="true"/>
+                                <p:datePicker locale="#{localeManager.language}" value="#{buscarPlanTarifario.filtro.fecHasta}" showIcon="true" pattern="${msg['es.gossan.core.generic.date.format.short']}"  styleClass="ancho-fecha-100" monthNavigator="true" yearNavigator="true"/>
                                 
                                 <h:outputText value="${msg['es.gossan.gosbilling.buscar.plan.tarifarios.field.fecha.y']}" />
-                                <p:datePicker locale="#{localeManager.language}" value="#{buscarPlanTarifario.filtro.fecHastaHasta}"   showIcon="true" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100" monthNavigator="true" yearNavigator="true"/>
+                                <p:datePicker locale="#{localeManager.language}" value="#{buscarPlanTarifario.filtro.fecHastaHasta}"   showIcon="true" pattern="${msg['es.gossan.core.generic.date.format.short']}"  styleClass="ancho-fecha-100" monthNavigator="true" yearNavigator="true"/>
                             </h:panelGrid>
                         </h:panelGrid>  
                     </p:tab>  
@@ -125,11 +125,11 @@
 
                             <p:column headerText="${msg['es.gossan.gosbilling.buscar.plan.tarifarios.list.field.vigencia']}">
                                  <h:outputText value="#{item.fecDesde}">
-                                    <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                    <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
                                 </h:outputText>
                                 - 
                                 <h:outputText value="#{item.fecHasta}" rendered="#{ not empty item.fecHasta}">
-                                    <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                    <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
                                 </h:outputText>
                                 <h:outputText value="..." rendered="#{ empty item.fecHasta}"/>
                             </p:column>

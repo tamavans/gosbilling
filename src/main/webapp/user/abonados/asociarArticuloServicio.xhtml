@@ -37,13 +37,13 @@
                                        
                                         <p:column headerText="#{msg['es.gossan.gosbilling.cc.abonados.articulo.field.fecha.instalacion']}">
                                             <h:outputText value="#{item.fecInst}">
-                                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                                <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
                                             </h:outputText>
                                         </p:column>
                                         
                                         <p:column headerText="#{msg['es.gossan.gosbilling.cc.abonados.articulo.field.fecha.desinstalacion']}">
                                             <h:outputText value="#{item.fecDesinst}">
-                                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                                <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
                                             </h:outputText>
                                         </p:column>
                                         

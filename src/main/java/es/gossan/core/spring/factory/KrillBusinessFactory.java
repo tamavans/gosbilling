@@ -4,10 +4,10 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.web.context.ContextLoader;
 
 import es.gossan.core.business.exception.BusinessException;
+import es.gossan.core.utils.Constantes;
 import es.gossan.gosbilling.integracion.krill.business.IKrillBusiness;
 import es.gossan.gosbilling.integracion.krill.business.KrillV1Business;
 import es.gossan.gosbilling.integracion.krill.business.KrillV2Business;
-import es.gossan.gosbilling.param.cc.business.Constantes;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;

@@ -33,6 +33,7 @@ import es.gossan.core.jsf.validator.EmailValidator;
 import es.gossan.core.mail.business.IEnvioFacturasMailBusiness;
 import es.gossan.core.mail.business.IMailBusiness;
 import es.gossan.core.mail.dto.AttachementDTO;
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.HTTPUtils;
 import es.gossan.core.utils.UtilsEnum;
@@ -45,7 +46,6 @@ import es.gossan.gosbilling.facturas.bi.business.IFacturaBIBusiness;
 import es.gossan.gosbilling.facturas.bi.business.IFacturaConceptoBIBusiness;
 import es.gossan.gosbilling.facturas.bi.dto.FacturaBIDTO;
 import es.gossan.gosbilling.facturas.impresion.OrigenPeticionEnum;
-import es.gossan.gosbilling.param.cc.business.Constantes;
 import es.gossan.gosbilling.param.cc.dto.AtributosDTO;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
@@ -257,7 +257,7 @@ public class ProcesoImpresionFactura extends Thread {
                     if (username != null) {
                         fileLog += "_" + username.getSessionProfile().name();
                         tokenInfo = " - Usuario: [" + username.getUsername() + "] Esquema: [" + username.getSessionProfile().name() + "] Hora: ["
-                                + new SimpleDateFormat("dd/MM/yyyy hh:mm").format(new Date()) + "]";
+                                + new SimpleDateFormat(Constantes.DateFormat.SHORT_PLUS_TIME).format(new Date()) + "]";
                     }
                 }
             }
@@ -285,7 +285,7 @@ public class ProcesoImpresionFactura extends Thread {
                     pw.println(" ");
                     pw.println("Usuario: " + username.getUsername());
                     pw.println("Esquema: " + username.getSessionProfile().name());
-                    pw.println("Hora de Inicio: " + (new SimpleDateFormat("dd/MM/yyyy HH:mm:SS").format(new Date())));
+                    pw.println("Hora de Inicio: " + (new SimpleDateFormat(Constantes.DateFormat.SHORT_PLUS_TIME).format(new Date())));
                     pw.println("LT: " + System.currentTimeMillis());
                     pw.println(SEPARADOR);
                     pw.println(" ");
@@ -468,7 +468,7 @@ public class ProcesoImpresionFactura extends Thread {
                 if (pw != null && StringUtils.isBlank(tokenInfo)) {
                     pw.println(SEPARADOR);
                     pw.println("");
-                    pw.println("Hora de Fin: " + (new SimpleDateFormat("dd/MM/yyyy HH:mm").format(new Date())));
+                    pw.println("Hora de Fin: " + (new SimpleDateFormat(Constantes.DateFormat.SHORT_PLUS_TIME).format(new Date())));
                     pw.println("LT: " + System.currentTimeMillis());
                     pw.println(SEPARADOR);
                     pw.println(" ");

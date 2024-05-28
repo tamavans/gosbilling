@@ -16,6 +16,7 @@ import es.gossan.core.dto.GosUser;
 import es.gossan.core.jsf.utils.AttributeEnum;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.jsf.utils.StaticRed;
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.cajas.co.business.ICabecerasCajaCOBusiness;
@@ -134,7 +135,7 @@ public class MisCajasBean extends BasicBean {
     private void updateURLInforme() {
         urlInforme = null;
         if (selected != null && !StringUtils.isBlank(informeId)) {
-            String dia = new SimpleDateFormat("dd/MM/yyyy").format(new Date());
+            String dia = new SimpleDateFormat(Constantes.DateFormat.SHORT).format(new Date());
             StringBuilder sbuild = new StringBuilder();
             sbuild.append(StaticRed.INFORMES_DESCARGA).append(StaticRed.HTTP_STATIC_REDIRECT);
             sbuild.append("name=Informe_Caja_").append(selected.getId()).append("&informe=").append(informeId);

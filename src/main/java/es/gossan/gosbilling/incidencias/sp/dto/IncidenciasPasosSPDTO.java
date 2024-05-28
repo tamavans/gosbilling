@@ -7,6 +7,7 @@ import java.util.List;
 import org.apache.commons.lang3.StringUtils;
 
 import es.gossan.core.dto.BasicDTO;
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.gosbilling.alarmas.ra.dto.AlarmasRADTO;
 import es.gossan.gosbilling.clientes.cc.dto.GestionDocumentalCCDTO;
@@ -831,7 +832,7 @@ public class IncidenciasPasosSPDTO extends BasicDTO {
 
     public String toString() {
         StringBuilder sbuild = new StringBuilder();
-        SimpleDateFormat sdf = new SimpleDateFormat(UtilsEnum.instance.DATE_FORMAT);
+        SimpleDateFormat sdf = new SimpleDateFormat(Constantes.DateFormat.SHORT);
 
         if (incidencia != null && incidencia.getId() != null) {
             sbuild.append("#incidencia:" + incidencia.getId());

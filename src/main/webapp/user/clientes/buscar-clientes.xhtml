@@ -249,7 +249,7 @@
 								            label="${msg['es.gossan.gosbilling.search.clientes.fechaAlta']}"
 								            disabled="#{searchClienteBean.ffechas != 1}"
 								            showIcon="true"
-								            pattern="dd/MM/yyyy"
+								            pattern="${msg['es.gossan.core.generic.date.format.short']}"
 								            styleClass="ancho-fecha-100"
 								            monthNavigator="true" yearNavigator="true"/>
 								<h:outputText value="${msg['es.gossan.gosbilling.search.clientes.y']}"/>
@@ -259,7 +259,7 @@
 								            label="${msg['es.gossan.gosbilling.search.clientes.fechaAlta']}"
 								            disabled="#{searchClienteBean.ffechas != 1}"
 								            showIcon="true"
-								            pattern="dd/MM/yyyy"
+								            pattern="${msg['es.gossan.core.generic.date.format.short']}"
 								            styleClass="ancho-fecha-100"
 								            monthNavigator="true" yearNavigator="true"/>
 							</h:panelGrid>
@@ -276,7 +276,7 @@
 								            label="${msg['es.gossan.gosbilling.search.clientes.fechaBaja']}"
 								            disabled="#{searchClienteBean.ffechas != 2}"
 								            showIcon="true"
-								            pattern="dd/MM/yyyy"
+								            pattern="${msg['es.gossan.core.generic.date.format.short']}"
 								            styleClass="ancho-fecha-100"
 								            monthNavigator="true" yearNavigator="true"/>
 								<h:outputText value="${msg['es.gossan.gosbilling.search.clientes.y']}"/>
@@ -286,7 +286,7 @@
 								            label="${msg['es.gossan.gosbilling.search.clientes.fechaBaja']}"
 								            disabled="#{searchClienteBean.ffechas != 2}"
 								            showIcon="true"
-								            pattern="dd/MM/yyyy"
+								            pattern="${msg['es.gossan.core.generic.date.format.short']}"
 								            styleClass="ancho-fecha-100"
 								            monthNavigator="true" yearNavigator="true"/>
 							</h:panelGrid>
@@ -534,18 +534,35 @@
 						           sortBy="#{item[column.property]}"
 						           filterBy="#{item[column.property]}"
 						           filterMatchMode="contains"
+						           filterFunction="#{searchClienteBean.filterFunction}"
 						           width="#{column.width}">
-							<f:facet name="header">  
-                                #{column.header}  
-                            </f:facet>
-							<f:subview rendered="#{not empty item.fecBaja}">
+							<f:facet name="header">
+								#{column.header}
+							</f:facet>
+							<!-- Columnas tipo de dato fecha -->
+							<f:subview rendered="#{not empty item.fecBaja and column.dataType eq 'date'}">
 								<span style="color: red">
-                                    #{item[column.property]}
-                                </span>
+									<h:outputText value="#{item[column.property]}">
+										<f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"
+										                   locale="#{localeManager.language}" />
+									</h:outputText>
+								</span>
 							</f:subview>
-							<f:subview rendered="#{empty item.fecBaja}">
-                                #{item[column.property]}
-                            </f:subview>
+							<f:subview rendered="#{empty item.fecBaja and column.dataType eq 'date'}">
+								<h:outputText value="#{item[column.property]}">
+									<f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"
+									                   locale="#{localeManager.language}" />
+								</h:outputText>
+							</f:subview>
+							<!-- Columnas otros tipos de datos -->
+							<f:subview rendered="#{not empty item.fecBaja and column.dataType ne 'date'}">
+								<span style="color: red">
+									#{item[column.property]}
+								</span>
+							</f:subview>
+							<f:subview rendered="#{empty item.fecBaja and column.dataType ne 'date'}">
+								#{item[column.property]}
+							</f:subview>
 						</p:columns>
 					</p:dataTable>
 					<div class="separartor-10">   </div>

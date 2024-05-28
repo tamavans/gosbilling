@@ -33,12 +33,12 @@
                             
                 <h:outputLabel value="${msg['es.gossan.gosbilling.servicios.alta.field.fdesde']}"  styleClass="campo-obligatorio"  />
                 <p:datePicker locale="#{localeManager.language}" value="#{cc.attrs.dto.fecDesde}" 
-                            showIcon="true" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100"
+                            showIcon="true" pattern="${msg['es.gossan.core.generic.date.format.short']}"  styleClass="ancho-fecha-100"
                             label="${msg['es.gossan.gosbilling.servicios.alta.field.fdesde']}" monthNavigator="true" yearNavigator="true"/>
                 
                 <h:outputLabel value="${msg['es.gossan.gosbilling.servicios.alta.field.fhasta']}" />
                 <p:datePicker locale="#{localeManager.language}" value="#{cc.attrs.dto.fecHasta}" 
-                            showIcon="true" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100"
+                            showIcon="true" pattern="${msg['es.gossan.core.generic.date.format.short']}"  styleClass="ancho-fecha-100"
                             label="${msg['es.gossan.gosbilling.servicios.alta.field.fhasta']}" monthNavigator="true" yearNavigator="true"/>
                         
                 <h:outputLabel value="${msg['es.gossan.gosbilling.servicios.alta.field.modo.facturacion']}"  styleClass="campo-obligatorio"  />

@@ -24,11 +24,11 @@
                 <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.eleccion.operacion.modificar.field.vigencia']}" />
                 <h:panelGroup layout="block">
                     <h:outputText value="#{modificarDescuentoPaquetes.paquete.fecDesde}">
-                        <f:convertDateTime pattern="dd/MM/yyyy"/>
+                        <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
                     </h:outputText>
                     - 
                     <h:outputText value="#{modificarDescuentoPaquetes.paquete.fecHasta}" rendered="#{ not empty modificarDescuentoPaquetes.paquete.fecHasta}">
-                        <f:convertDateTime pattern="dd/MM/yyyy"/>
+                        <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
                     </h:outputText>
                     <h:outputText value="..." rendered="#{empty modificarDescuentoPaquetes.paquete.fecHasta}"/>
                  </h:panelGroup>

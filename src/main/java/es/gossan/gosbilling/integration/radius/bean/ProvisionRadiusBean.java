@@ -17,6 +17,7 @@ import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.jsf.utils.AttributeEnum;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.jsf.utils.StaticRed;
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.abonado.cc.business.IAbonadoAtributoCCBusiness;
@@ -29,7 +30,6 @@ import es.gossan.gosbilling.integration.radius.business.IRadiusBusiness;
 import es.gossan.gosbilling.integration.radius.dto.RadiusDTO;
 import es.gossan.gosbilling.integration.radius.dto.RadiusServiceDTO;
 import es.gossan.gosbilling.integration.radius.dto.RadiusUserGroupDTO;
-import es.gossan.gosbilling.param.cc.business.Constantes;
 import es.gossan.gosbilling.param.cc.dto.AtributosDTO;
 
 public class ProvisionRadiusBean extends BasicBean {

@@ -12,6 +12,7 @@ import java.util.TreeMap;
 import org.apache.commons.lang3.StringUtils;
 
 import es.gossan.core.dto.BasicDTO;
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.gosbilling.almacen.cc.dto.IVCTOAbonadoCCDTO;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
@@ -279,7 +280,7 @@ public class AbonadosCCDTO extends BasicDTO {
     @Override
     public String toString() {
         StringBuilder sbuild = new StringBuilder();
-        SimpleDateFormat sdf = new SimpleDateFormat(UtilsEnum.DATE_FORMAT);
+        SimpleDateFormat sdf = new SimpleDateFormat(Constantes.DateFormat.SHORT);
 
         sbuild.append("#id:" + getId());
         sbuild.append("#sec:" + getCodSec());

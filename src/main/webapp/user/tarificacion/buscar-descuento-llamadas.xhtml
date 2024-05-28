@@ -72,13 +72,13 @@
                 
                 <p:column>
                     <h:outputText value="#{item.fecDesde}">
-                        <f:convertDateTime pattern="dd/MM/yyyy"/>
+                        <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
                     </h:outputText>
                 </p:column>
                 
                 <p:column>
                     <h:outputText value="#{item.fecHasta}">
-                        <f:convertDateTime pattern="dd/MM/yyyy"/>
+                        <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
                     </h:outputText>
                 </p:column>
                 

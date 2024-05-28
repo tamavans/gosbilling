@@ -106,13 +106,13 @@
                         <p:column
                             headerText="${msg['es.gossan.gosbilling.manager.blackList.dtable.fechaEntrada']}">
                             <h:outputText value="#{item.fecEntrada}">
-                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
                             </h:outputText>
                         </p:column>
                         <p:column
                             headerText="${msg['es.gossan.gosbilling.manager.blackList.dtable.fechaSalida']}">
                             <h:outputText value="#{item.fecSalida}" >
-                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
                             </h:outputText>
                         </p:column>
                         <!--

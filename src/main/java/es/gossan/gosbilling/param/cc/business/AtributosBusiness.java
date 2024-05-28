@@ -4,8 +4,6 @@ import java.sql.SQLException;
 import java.text.SimpleDateFormat;
 import java.util.List;
 
-import jakarta.faces.model.SelectItem;
-
 import org.apache.commons.lang3.StringUtils;
 
 import es.gossan.core.business.AdapterBasicBusiness;
@@ -13,10 +11,13 @@ import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.mapper.exception.GossanMapperException;
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
+import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.param.cc.dto.AtributosDTO;
 import es.gossan.gosbilling.param.cc.mapper.AtributosMapper;
+import jakarta.faces.model.SelectItem;
 
 public class AtributosBusiness extends AdapterBasicBusiness<AtributosDTO, AtributosMapper> implements IAtributosBusiness {
 
@@ -86,7 +87,7 @@ public class AtributosBusiness extends AdapterBasicBusiness<AtributosDTO, Atribu
     private void validateAtributeCC(AtributosDTO dto) throws RuleException, BusinessException {
         List<SelectItem> valoresCombo = null;
         Boolean valorComboEncontrado = false;
-        SimpleDateFormat sdf_DDMMYYYY = new SimpleDateFormat("dd/MM/yyyy");
+        SimpleDateFormat sdf_DDMMYYYY = new SimpleDateFormat(Constantes.DateFormat.SHORT);
 
         if (StringUtils.isBlank(dto.getName())) {
             throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ATRIBUTOS_CC_VAL_NAME));

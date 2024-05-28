@@ -12,6 +12,7 @@ import org.junit.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import es.gossan.core.business.exception.RuleException;
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.gosbilling.abonado.cc.business.IAbonadosCCBusiness;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoObsCCDTO;
@@ -23,7 +24,7 @@ import es.gossan.gosbilling.ge.dto.MotivosOperGEDTO;
 
 public class TestRehabilitarAbonados extends BasicTest {
 
-    private static final String FORMATO_FECHA = "dd/MM/yyyy";
+    private static final String FORMATO_FECHA = Constantes.DateFormat.SHORT;
     private static final String COD_PAQUETE = "1";
     private static final String COD_PLANTARIF = "null";
     private static final long COD_CLIENTE = 2l;

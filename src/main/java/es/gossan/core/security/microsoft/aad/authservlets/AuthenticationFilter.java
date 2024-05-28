@@ -11,7 +11,7 @@ import org.apache.log4j.Logger;
 import es.gossan.core.jsf.utils.StaticRed;
 import es.gossan.core.security.microsoft.aad.helpers.IdentityContextAdapterServlet;
 import es.gossan.core.security.microsoft.aad.helpers.IdentityContextData;
-import es.gossan.gosbilling.param.cc.business.Constantes;
+import es.gossan.core.utils.Constantes;
 import jakarta.servlet.Filter;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.FilterConfig;

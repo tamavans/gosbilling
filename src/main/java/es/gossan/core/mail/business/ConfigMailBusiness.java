@@ -6,10 +6,10 @@ import java.util.Properties;
 import org.apache.commons.lang3.StringUtils;
 
 import es.gossan.core.business.exception.BusinessException;
+import es.gossan.core.utils.Constantes;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
 import es.gossan.gosbilling.facturas.bi.business.IEmpresaBIBusiness;
 import es.gossan.gosbilling.facturas.bi.business.INumSerieBIBusiness;
-import es.gossan.gosbilling.param.cc.business.Constantes;
 import es.gossan.gosbilling.param.cc.business.ICATClienteBusiness;
 import es.gossan.gosbilling.param.cc.dto.CATClienteDTO;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;

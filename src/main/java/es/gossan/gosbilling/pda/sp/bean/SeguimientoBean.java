@@ -6,10 +6,6 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-import jakarta.faces.application.FacesMessage;
-import jakarta.faces.context.FacesContext;
-import jakarta.faces.model.SelectItem;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.primefaces.event.map.OverlaySelectEvent;
@@ -24,8 +20,8 @@ import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.jsf.utils.AttributeEnum;
 import es.gossan.core.jsf.utils.JSFUtils;
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.FinalResponseParamEnum;
-import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
@@ -34,6 +30,9 @@ import es.gossan.gosbilling.param.sp.business.IAsignacionesSPBusiness;
 import es.gossan.gosbilling.param.sp.dto.AsignacionesSPDTO;
 import es.gossan.gosbilling.pda.sp.business.IGeoPositionPDASPBusiness;
 import es.gossan.gosbilling.pda.sp.dto.GeoPositionPDASPDTO;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.model.SelectItem;
 
 public class SeguimientoBean extends BasicBean {
 
@@ -82,7 +81,7 @@ public class SeguimientoBean extends BasicBean {
                     if (tecDate != null && !tecDate.isEmpty()) {
                         indiceFechas = new ArrayList<Date>();
                         fecha = 0;
-                        SimpleDateFormat sdf = new SimpleDateFormat(UtilsEnum.instance.DATE_FORMAT);
+                        SimpleDateFormat sdf = new SimpleDateFormat(Constantes.DateFormat.SHORT);
                         int i = 0;
                         for (Date f : tecDate) {
                             listadoFechas.add(new SelectItem(i, sdf.format(f)));

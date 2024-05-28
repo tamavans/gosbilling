@@ -31,6 +31,7 @@ import es.gossan.core.mail.business.IClienteMailBusiness;
 import es.gossan.core.mail.dto.AttachementDTO;
 import es.gossan.core.mail.dto.MailDTO;
 import es.gossan.core.mapper.exception.GossanMapperException;
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
@@ -54,7 +55,6 @@ import es.gossan.gosbilling.log.cc.business.ILogCCBusiness;
 import es.gossan.gosbilling.log.cc.business.LogCCBusiness;
 import es.gossan.gosbilling.log.cc.dto.LogCCDTO;
 import es.gossan.gosbilling.lucene.business.ILuceneIncidenceBusiness;
-import es.gossan.gosbilling.param.cc.business.Constantes;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
@@ -286,7 +286,7 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
 
         if (notif != null || !StringUtils.isBlank(parteTrabajo)) {
             String sep = ": ";
-            SimpleDateFormat sdf = new SimpleDateFormat(UtilsEnum.instance.DATE_FORMAT);
+            SimpleDateFormat sdf = new SimpleDateFormat(Constantes.DateFormat.SHORT);
             MailDTO mdto = new MailDTO();
             Map<String, String> map = new HashMap<>();
 

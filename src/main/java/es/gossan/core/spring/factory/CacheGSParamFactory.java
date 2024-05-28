@@ -10,7 +10,7 @@ import org.springframework.web.context.ContextLoader;
 import es.gossan.core.dto.GosUser;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.mapper.SessionProfileEnum;
-import es.gossan.gosbilling.param.cc.business.Constantes;
+import es.gossan.core.utils.Constantes;
 import es.gossan.gosbilling.param.gs.business.CacheGSParamService;
 import es.gossan.gosbilling.param.gs.business.CacheGSParamServiceImpl;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;

@@ -28,7 +28,7 @@
                             
                     <p:column headerText="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.refinanciar.list.field.fecha']}" >  
                         <h:outputText value="#{item.fecAntiguedad}">
-                            <f:convertDateTime pattern="dd/MM/yyyy" />
+                            <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}" />
                         </h:outputText> 
                     </p:column>  
                         
@@ -72,11 +72,11 @@
                     
                     <h:outputText rendered="#{gestionCobrosBean.indTipoFormaPago eq 5}" value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.cambiar.sistema.pago.field.fecha.validez.tarjeta']}" />
 	                <h:outputText rendered="#{gestionCobrosBean.indTipoFormaPago eq 5}" value="${gestionCobrosBean.cliente.fecHastaNumFormatoPago}">
-	                	<f:convertDateTime pattern="dd/MM/yyyy"/>
+	                	<f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
 	                </h:outputText>
 	                
 	                <h:outputLabel for="fechaVencimiento" value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.refinanciar.field.fecha.vencimiento']}"  styleClass="campo-obligatorio" />  
-                    <p:datePicker  id="fechaVencimiento" locale="#{localeManager.language}"  value="#{gestionCobrosBean.dtoCO.fecIni}" showIcon="true" pattern="dd/MM/yyyy"  label="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.refinanciar.field.fecha.vencimiento']}" monthNavigator="true" yearNavigator="true"/>
+                    <p:datePicker  id="fechaVencimiento" locale="#{localeManager.language}"  value="#{gestionCobrosBean.dtoCO.fecIni}" showIcon="true" pattern="${msg['es.gossan.core.generic.date.format.short']}"  label="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.refinanciar.field.fecha.vencimiento']}" monthNavigator="true" yearNavigator="true"/>
                     
                     <h:outputLabel for="numMeses" value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.refinanciar.field.num.meses']}"  styleClass="campo-obligatorio" />  
                     <p:inputText id="numMeses" value="#{gestionCobrosBean.dtoCO.numMeses}" label="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.refinanciar.field.num.meses']}" maxlength="9">

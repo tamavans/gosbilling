@@ -5,12 +5,6 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-import jakarta.faces.application.FacesMessage;
-import jakarta.faces.context.FacesContext;
-import jakarta.faces.event.ActionEvent;
-import jakarta.faces.event.ComponentSystemEvent;
-import jakarta.faces.model.SelectItem;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
@@ -19,6 +13,7 @@ import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.jsf.utils.StaticRed;
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.FinalResponseParamEnum;
 import es.gossan.core.utils.UtilsEnum;
@@ -37,6 +32,11 @@ import es.gossan.gosbilling.tarificacion.ra.dto.PatDescuLlamMKRADTO;
 import es.gossan.gosbilling.tarificacion.ra.dto.TipValorMKRADTO;
 import es.gossan.gosbilling.wizard.GrafosEstadosMKEnum;
 import es.gossan.gosbilling.wizard.IAccionBotonMK;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ActionEvent;
+import jakarta.faces.event.ComponentSystemEvent;
+import jakarta.faces.model.SelectItem;
 
 /**
  * Proceso crear descuentos tarifariso
@@ -165,10 +165,8 @@ public class CrearDescuentoLlamadasBean extends BasicBean {
         int outcome = -1;
         // validar
         if (dto.getDescuentos() == null || dto.getDescuentos().isEmpty()) {
-            FacesContext.getCurrentInstance().addMessage(
-                    null,
-                    new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                            .getMessage(FinalKeyPropertiesEnum.MESSAGE_CREAR_DESCUENTO_LLAMADA_V_DESCUENTO_VACIO)));
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CREAR_DESCUENTO_LLAMADA_V_DESCUENTO_VACIO)));
             // Para crear el descuento tarifario almenos debe crear un descuento en llamadas.
         } else {
             if (validarBolsasDescuento()) {
@@ -270,52 +268,41 @@ public class CrearDescuentoLlamadasBean extends BasicBean {
         boolean valido = false;
         if (ele == null || ele.getFranjaHoraria() == null || ele.getFranjaHoraria().getId() == null) {
             // El campo franja Horaria es obligatorio
-            FacesContext.getCurrentInstance().addMessage(
-                    null,
-                    new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                            .getMessage(FinalKeyPropertiesEnum.MESSAGE_CREAR_DESCUENTO_LLAMADA_V_FR_HORARIA_OBL)));
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CREAR_DESCUENTO_LLAMADA_V_FR_HORARIA_OBL)));
 
         } else {
             if (ele.getTipoLlamada() == null || ele.getTipoLlamada().getId() == null) {
                 // El campo tipo de llamada es obligatorio.
-                FacesContext.getCurrentInstance().addMessage(
-                        null,
-                        new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                                .getMessage(FinalKeyPropertiesEnum.MESSAGE_CREAR_DESCUENTO_LLAMADA_V_TIPO_LLAMADA_OBL)));
+                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CREAR_DESCUENTO_LLAMADA_V_TIPO_LLAMADA_OBL)));
             } else {
                 if (StringUtils.isBlank(ele.getName())) {
                     // El campo nombre del descuento no puede estar vacío.
-                    FacesContext.getCurrentInstance().addMessage(
-                            null,
-                            new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                                    .getMessage(FinalKeyPropertiesEnum.MESSAGE_CREAR_DESCUENTO_LLAMADA_V_NOMBRE)));
+                    FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CREAR_DESCUENTO_LLAMADA_V_NOMBRE)));
                 } else {
                     if (StringUtils.isBlank(ele.getNumPrefijo())) {
                         // El campo num prejio es obligatorio
-                        FacesContext.getCurrentInstance().addMessage(
-                                null,
-                                new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                                        .getMessage(FinalKeyPropertiesEnum.MESSAGE_CREAR_DESCUENTO_LLAMADA_V_PREFIJO_OBL)));
+                        FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CREAR_DESCUENTO_LLAMADA_V_PREFIJO_OBL)));
                     } else {
                         if (ele.getFecDesde() == null) {
                             // El campo Fecha Desde es obligatorio
-                            FacesContext.getCurrentInstance().addMessage(
-                                    null,
-                                    new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                                            .getMessage(FinalKeyPropertiesEnum.MESSAGE_CREAR_DESCUENTO_LLAMADA_V_FEC_DESDE_OBL)));
+                            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CREAR_DESCUENTO_LLAMADA_V_FEC_DESDE_OBL)));
                         } else {
                             if (ele.getFecHasta() != null && ele.getFecHasta().before(ele.getFecDesde())) {
                                 // El campo Fecha hasta debe ser superior a la fecha desde (ele.getFecDesde())
-                                FacesContext.getCurrentInstance().addMessage(
-                                        null,
-                                        new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance.getMessage(
-                                                FinalKeyPropertiesEnum.MESSAGE_CREAR_DESCUENTO_LLAMADA_V_FEC_DESDE, (new SimpleDateFormat(
-                                                        "dd/MM/yyyy")).format(ele.getFecDesde()))));
+                                FacesContext.getCurrentInstance().addMessage(null,
+                                        new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                                                UtilsMessagesEnum.instance.getMessage(
+                                                        FinalKeyPropertiesEnum.MESSAGE_CREAR_DESCUENTO_LLAMADA_V_FEC_DESDE,
+                                                        (new SimpleDateFormat(Constantes.DateFormat.SHORT)).format(ele.getFecDesde()))));
                             } else {
                                 if (elemento.getTipValor() == null || elemento.getTipValor().getId() == null) {
                                     // El campo tipo de valor es obligatorio.
-                                    FacesContext.getCurrentInstance().addMessage(
-                                            null,
+                                    FacesContext.getCurrentInstance().addMessage(null,
                                             new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
                                                     .getMessage(FinalKeyPropertiesEnum.MESSAGE_CREAR_DESCUENTO_LLAMADA_V_TIPO_VALOR_OBL)));
                                 } else {
@@ -323,15 +310,13 @@ public class CrearDescuentoLlamadasBean extends BasicBean {
                                             && ele.getTipValor().getIndBolsa().intValue() != 1
                                             && (ele.getImpDescuento() == null || ele.getImpDescuento() <= 0)) {
                                         // El campo Importe es obligatorio y debe ser mayor que 0
-                                        FacesContext.getCurrentInstance().addMessage(
-                                                null,
+                                        FacesContext.getCurrentInstance().addMessage(null,
                                                 new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
                                                         .getMessage(FinalKeyPropertiesEnum.MESSAGE_CREAR_DESCUENTO_LLAMADA_V_IMPORTE_OBL)));
                                     } else {
                                         if (ele.getImpEstablecimiento() != null && ele.getImpEstablecimiento().doubleValue() < 0) {
                                             // importe del establecimiento no puede ser un número negativo
-                                            FacesContext.getCurrentInstance().addMessage(
-                                                    null,
+                                            FacesContext.getCurrentInstance().addMessage(null,
                                                     new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
                                                             .getMessage(FinalKeyPropertiesEnum.MESSAGE_CREAR_DESCUENTO_LLAMADA_V_ESTABLECIMIENTO)));
                                         } else {
@@ -340,8 +325,8 @@ public class CrearDescuentoLlamadasBean extends BasicBean {
                                                 for (DescuLlamadaMKRADTO item : dto.getDescuentos()) {
                                                     if (item.getFranjaHoraria().getId().equals(ele.getFranjaHoraria().getId())
                                                             && item.getTipoLlamada().getId().equals(ele.getTipoLlamada().getId())
-                                                            && UtilsEnum.instance.limpiarFecha(item.getFecDesde()).equals(
-                                                                    UtilsEnum.instance.limpiarFecha(ele.getFecDesde()))
+                                                            && UtilsEnum.instance.limpiarFecha(item.getFecDesde())
+                                                                    .equals(UtilsEnum.instance.limpiarFecha(ele.getFecDesde()))
                                                             && StringUtils.equalsIgnoreCase(item.getNumPrefijo(), ele.getNumPrefijo())
                                                             && item.getDtoID().longValue() != ele.getDtoID().longValue()) {
                                                         valido = false;
@@ -350,15 +335,9 @@ public class CrearDescuentoLlamadasBean extends BasicBean {
                                                 }
                                                 if (!valido) {
                                                     // Ya existe un descuento en llamada con las mismas caracteristicas.
-                                                    FacesContext
-                                                            .getCurrentInstance()
-                                                            .addMessage(
-                                                                    null,
-                                                                    new FacesMessage(
-                                                                            FacesMessage.SEVERITY_WARN,
-                                                                            StringUtils.EMPTY,
-                                                                            UtilsMessagesEnum.instance
-                                                                                    .getMessage(FinalKeyPropertiesEnum.MESSAGE_CREAR_DESCUENTO_LLAMADA_V_TIPO_VALOR_UNICO)));
+                                                    FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN,
+                                                            StringUtils.EMPTY, UtilsMessagesEnum.instance.getMessage(
+                                                                    FinalKeyPropertiesEnum.MESSAGE_CREAR_DESCUENTO_LLAMADA_V_TIPO_VALOR_UNICO)));
 
                                                 }
                                             }
@@ -387,13 +366,14 @@ public class CrearDescuentoLlamadasBean extends BasicBean {
                                 && UtilsEnum.instance.equalsObject(item.getTipoLlamada().getId(), ele.getTipoLlamada().getId())
                                 && UtilsEnum.instance.equalsObject(item.getFecDesde(), ele.getFecDesde())
                                 && StringUtils.equalsIgnoreCase(item.getNumPrefijo(), ele.getNumPrefijo())) {
-                            SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+                            SimpleDateFormat sdf = new SimpleDateFormat(
+                                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.CORE_GENERIC_DATE_FORMAT_SHORT));
 
-                            FacesContext.getCurrentInstance().addMessage(
-                                    null,
-                                    new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance.getMessage(
-                                            FinalKeyPropertiesEnum.MESSAGE_CREAR_DESCUENTO_VALIDACION_BOLSAS, ele.getFranjaHoraria().getName(), ele
-                                                    .getTipoLlamada().getName(), sdf.format(ele.getFecDesde()), ele.getNumPrefijo())));
+                            FacesContext.getCurrentInstance().addMessage(null,
+                                    new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CREAR_DESCUENTO_VALIDACION_BOLSAS,
+                                                    ele.getFranjaHoraria().getName(), ele.getTipoLlamada().getName(), sdf.format(ele.getFecDesde()),
+                                                    ele.getNumPrefijo())));
                             valido = false;
                             break;
                         }
@@ -425,24 +405,18 @@ public class CrearDescuentoLlamadasBean extends BasicBean {
     public void crearBolsa(ActionEvent evt) {
         if (bolsaNueva.getImpConsumoMinimo() == null && bolsaNueva.getNumMinutos() == null) {
             // Es obligatorio informar num
-            FacesContext.getCurrentInstance().addMessage(
-                    null,
-                    new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                            .getMessage(FinalKeyPropertiesEnum.MESSAGE_CREAR_DESCUENTO_LLAMADA_V_CONSUMO_MINUTOS)));
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CREAR_DESCUENTO_LLAMADA_V_CONSUMO_MINUTOS)));
         } else {
             if (bolsaNueva.getNumMinutos() != null && bolsaNueva.getNumMinutos().longValue() <= 0) {
                 // debe informar un numero de minutos superior a 0
-                FacesContext.getCurrentInstance().addMessage(
-                        null,
-                        new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                                .getMessage(FinalKeyPropertiesEnum.MESSAGE_CREAR_DESCUENTO_LLAMADA_V_BOLSA_MINUTOS)));
+                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CREAR_DESCUENTO_LLAMADA_V_BOLSA_MINUTOS)));
             } else {
                 if (bolsaNueva.getImpConsumoMinimo() != null && bolsaNueva.getImpConsumoMinimo().doubleValue() <= 0) {
                     // de informar un consumo minimo mayor que 0
-                    FacesContext.getCurrentInstance().addMessage(
-                            null,
-                            new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                                    .getMessage(FinalKeyPropertiesEnum.MESSAGE_CREAR_DESCUENTO_LLAMADA_V_CONSUMO_MINIMO)));
+                    FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CREAR_DESCUENTO_LLAMADA_V_CONSUMO_MINIMO)));
                 } else {
                     mostrarPopup = false;
                     elemento.setBolsa(bolsaNueva);
@@ -462,10 +436,8 @@ public class CrearDescuentoLlamadasBean extends BasicBean {
             bolsaSelect = null;
             JSFUtils.instance.addResponseParam(FinalResponseParamEnum.SUCCESS, true);
         } else {
-            FacesContext.getCurrentInstance().addMessage(
-                    null,
-                    new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance
-                            .getMessage(FinalKeyPropertiesEnum.MESSAGE_CREAR_DESCUENTO_LLAMADA_V_SELECCION_BOLSA)));
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CREAR_DESCUENTO_LLAMADA_V_SELECCION_BOLSA)));
         }
     }
 
@@ -474,11 +446,9 @@ public class CrearDescuentoLlamadasBean extends BasicBean {
             elemento = UtilsEnum.instance.clone(selected);
             mostrarBolsa = elemento.getTipValor() != null && elemento.getTipValor().getIndBolsa() != null
                     && elemento.getTipValor().getIndBolsa().intValue() == 1;
-            if (elemento.getTipValor() != null
-                    && elemento.getTipValor().getId() != null
-                    && elemento.getTipValor().getId().longValue() == 0
-                    && (elemento.getTipoLlamada() != null && elemento.getTipoLlamada().getId() != null && elemento.getTipoLlamada().getId()
-                            .longValue() == -1)) {
+            if (elemento.getTipValor() != null && elemento.getTipValor().getId() != null && elemento.getTipValor().getId().longValue() == 0
+                    && (elemento.getTipoLlamada() != null && elemento.getTipoLlamada().getId() != null
+                            && elemento.getTipoLlamada().getId().longValue() == -1)) {
                 mostrarBolsa = true;
                 mostrarConsumoMinimo = true;
             }
@@ -495,8 +465,8 @@ public class CrearDescuentoLlamadasBean extends BasicBean {
                     elemento.setTipValor(UtilsEnum.instance.clone(item));
 
                     if (elemento.getTipValor().getId().longValue() == 0) { // tipo 0 Porcentaje
-                        if ((elemento.getTipoLlamada() != null && elemento.getTipoLlamada().getId() != null && elemento.getTipoLlamada().getId()
-                                .longValue() == -1)) {
+                        if ((elemento.getTipoLlamada() != null && elemento.getTipoLlamada().getId() != null
+                                && elemento.getTipoLlamada().getId().longValue() == -1)) {
                             mostrarBolsa = mostrarConsumoMinimo = true;
                         } else {
                             mostrarBolsa = elemento.getTipValor().getIndBolsa() != null && elemento.getTipValor().getIndBolsa().intValue() == 1;
@@ -512,8 +482,8 @@ public class CrearDescuentoLlamadasBean extends BasicBean {
 
     public void handleTipLlamada() {
         if (elemento.getTipValor() != null && elemento.getTipValor().getId() != null && elemento.getTipValor().getId().longValue() == 0) {
-            mostrarBolsa = mostrarConsumoMinimo = (elemento.getTipoLlamada() != null && elemento.getTipoLlamada().getId() != null && elemento
-                    .getTipoLlamada().getId().longValue() == -1);
+            mostrarBolsa = mostrarConsumoMinimo = (elemento.getTipoLlamada() != null && elemento.getTipoLlamada().getId() != null
+                    && elemento.getTipoLlamada().getId().longValue() == -1);
         }
     }
 

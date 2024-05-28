@@ -88,7 +88,7 @@
 						</p:column>   
 						<p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.general.enviar.facturas.electronicas.field.fecha.deuda']}">
 							<h:outputText value="#{item.fecGeneracion}">
-								<f:convertDateTime pattern="dd/MM/yyyy" />
+								<f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}" />
 							</h:outputText>
 						</p:column>
 					</p:dataTable>

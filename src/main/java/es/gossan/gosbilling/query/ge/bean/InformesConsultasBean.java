@@ -13,11 +13,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import jakarta.faces.application.FacesMessage;
-import jakarta.faces.context.FacesContext;
-import jakarta.faces.event.ActionEvent;
-import jakarta.faces.model.SelectItem;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.primefaces.event.FileUploadEvent;
@@ -83,6 +78,10 @@ import es.gossan.gosbilling.query.ge.dto.QueryGEDTO;
 import es.gossan.gosbilling.query.ge.dto.TipoQueryGEDTO;
 import es.gossan.gosbilling.tarificacion.ra.business.IPlanTarifRABusiness;
 import es.gossan.gosbilling.tarificacion.ra.dto.PlanTarifRADTO;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ActionEvent;
+import jakarta.faces.model.SelectItem;
 
 public class InformesConsultasBean extends BasicBean {
 
@@ -506,7 +505,7 @@ public class InformesConsultasBean extends BasicBean {
     }
 
     public void mostrarFormulario(ActionEvent event) {
-        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+        SimpleDateFormat sdf = new SimpleDateFormat(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.CORE_GENERIC_DATE_FORMAT_SHORT));
 
         List<PeriodosBIDTO> listPeriodos = null;
         List<SelectItem> periodos = null;

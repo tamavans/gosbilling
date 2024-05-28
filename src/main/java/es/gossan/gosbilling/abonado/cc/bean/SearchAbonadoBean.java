@@ -1,6 +1,7 @@
 package es.gossan.gosbilling.abonado.cc.bean;
 
 import java.lang.reflect.Field;
+import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -9,6 +10,7 @@ import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import org.apache.commons.beanutils.BeanUtils;
@@ -541,11 +543,11 @@ public class SearchAbonadoBean extends BasicBean {
         if (StringUtils.equalsIgnoreCase(FIELD_DIRECCION, name)) {
             columns.add(new ColumnModel(label, name, "300"));
         } else if (StringUtils.equalsIgnoreCase(FIELD_FEC_ALTA, name)) {
-            columns.add(new ColumnModel(label, name, "80"));
+            columns.add(new ColumnModel(label, name, "80", ColumnModel.DATA_TYPE_DATE));
         } else if (StringUtils.equalsIgnoreCase(FIELD_FEC_BAJA, name)) {
-            columns.add(new ColumnModel(label, name, "80"));
+            columns.add(new ColumnModel(label, name, "80", ColumnModel.DATA_TYPE_DATE));
         } else if (StringUtils.equalsIgnoreCase(FIELD_FEC_INSTALACION, name)) {
-            columns.add(new ColumnModel(label, name, "80"));
+            columns.add(new ColumnModel(label, name, "80", ColumnModel.DATA_TYPE_DATE));
         } else {
             columns.add(new ColumnModel(label, name, ""));
         }
@@ -583,9 +585,9 @@ public class SearchAbonadoBean extends BasicBean {
      *            Proporciona información relacionada con el evento y el componente asociado.
      */
     public void search(ActionEvent event) {
-    	
-    	resetDatatable();
-    	
+
+        resetDatatable();
+
         List<AbonadosCCDTO> elist = null;
 
         size = 0;
@@ -617,7 +619,7 @@ public class SearchAbonadoBean extends BasicBean {
             setFacesMessageManagerException(e, logger);
         }
     }
-    
+
     private void resetDatatable() {
         FacesContext context = FacesContext.getCurrentInstance();
         DataTable dataTable = (DataTable) context.getViewRoot().findComponent("panelResultadosClientes:listadoClientes");
@@ -1030,6 +1032,39 @@ public class SearchAbonadoBean extends BasicBean {
         }
     }
 
+    /**
+     * Verifica si el filtro aplica al valor indicado.<br>
+     * Método utilizado en la tabla de resultado.
+     * 
+     * @return Verdadero si el filtro aplica al valor, falso en caso contrario.
+     */
+    public boolean filterFunction(Object value, Object filter, Locale locale) {
+        try {
+            if (filter == null || filter.toString().isEmpty()) {
+                return true;
+            }
+
+            if (value == null) {
+                return false;
+            }
+
+            if (value instanceof Date columnDate) {
+                SimpleDateFormat sdf = new SimpleDateFormat(
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.CORE_GENERIC_DATE_FORMAT_SHORT), locale);
+                Date filterDate = sdf.parse(filter.toString().trim());
+                return UtilsEnum.instance.limpiarFecha(columnDate).equals(filterDate);
+            } else {
+                // Filtrado genérico para otros tipos de datos
+                return value.toString().toLowerCase().contains(filter.toString().trim().toLowerCase());
+            }
+        } catch (ParseException e) {
+            return false;
+        } catch (Exception e) {
+            logger.error(e);
+            return false;
+        }
+    }
+
     public void handleMostrarFormulario() {
         mostrarFormulario = true;
     }
@@ -1038,17 +1073,10 @@ public class SearchAbonadoBean extends BasicBean {
         mostrarFormulario = false;
     }
 
-    /**
-     * @return the ffechas
-     */
     public int getFfechas() {
         return ffechas;
     }
 
-    /**
-     * @param ffechas
-     *            the ffechas to set
-     */
     public void setFfechas(int ffechas) {
         this.ffechas = ffechas;
 
@@ -1066,542 +1094,234 @@ public class SearchAbonadoBean extends BasicBean {
         }
     }
 
-    /**
-     * @return the excelFacade
-     */
     public IExcelFacade getExcelFacade() {
         return excelFacade;
     }
 
-    /**
-     * @param excelFacade
-     *            the excelFacade to set
-     */
     public void setExcelFacade(IExcelFacade excelFacade) {
         this.excelFacade = excelFacade;
     }
 
-    /**
-     * @return the abonadosCCBusiness
-     */
-    public IAbonadosCCBusiness getAbonadosCCBusiness() {
-        return abonadosCCBusiness;
-    }
-
-    /**
-     * @param abonadosCCBusiness
-     *            the abonadosCCBusiness to set
-     */
     public void setAbonadosCCBusiness(IAbonadosCCBusiness abonadosCCBusiness) {
         this.abonadosCCBusiness = abonadosCCBusiness;
     }
 
-    /**
-     * @return the list
-     */
     public List<AbonadoBuscadorCCDTO> getList() {
         return list;
     }
 
-    /**
-     * @param list
-     *            the list to set
-     */
     public void setList(List<AbonadoBuscadorCCDTO> list) {
         this.list = list;
     }
 
-    /**
-     * @return the columns
-     */
     public List<ColumnModel> getColumns() {
         return columns;
     }
 
-    /**
-     * @param columns
-     *            the columns to set
-     */
     public void setColumns(List<ColumnModel> columns) {
         this.columns = columns;
     }
 
-    /**
-     * @return the selected
-     */
     public AbonadoBuscadorCCDTO getSelected() {
         return selected;
     }
 
-    /**
-     * @param selected
-     *            the selected to set
-     */
     public void setSelected(AbonadoBuscadorCCDTO selected) {
         this.selected = selected;
     }
 
-    /**
-     * @return the checkBoxPopup
-     */
     public CheckBoxPopup getCheckBoxPopup() {
         return checkBoxPopup;
     }
 
-    /**
-     * @param checkBoxPopup
-     *            the checkBoxPopup to set
-     */
     public void setCheckBoxPopup(CheckBoxPopup checkBoxPopup) {
         this.checkBoxPopup = checkBoxPopup;
     }
 
-    /**
-     * @return the filter
-     */
     public AbonadosCCDTO getFilter() {
         return filter;
     }
 
-    /**
-     * @param filter
-     *            the filter to set
-     */
     public void setFilter(AbonadosCCDTO filter) {
         this.filter = filter;
     }
 
-    /**
-     * @return the size
-     */
     public int getSize() {
         return size;
     }
 
-    /**
-     * @param size
-     *            the size to set
-     */
     public void setSize(int size) {
         this.size = size;
     }
 
-    /**
-     * @return the file
-     */
     public StreamedContent getFile() {
         return file;
     }
 
-    /**
-     * @param file
-     *            the file to set
-     */
     public void setFile(StreamedContent file) {
         this.file = file;
     }
 
-    /**
-     * @return the servicios
-     */
     public List<SelectItem> getServicios() {
         return servicios;
     }
 
-    /**
-     * @param servicios
-     *            the servicios to set
-     */
     public void setServicios(List<SelectItem> servicios) {
         this.servicios = servicios;
     }
 
-    /**
-     * @return the paquetes
-     */
     public List<SelectItem> getPaquetes() {
         return paquetes;
     }
 
-    /**
-     * @param paquetes
-     *            the paquetes to set
-     */
     public void setPaquetes(List<SelectItem> paquetes) {
         this.paquetes = paquetes;
     }
 
-    /**
-     * @return the articulos
-     */
     public List<SelectItem> getArticulos() {
         return articulos;
     }
 
-    /**
-     * @param articulos
-     *            the articulos to set
-     */
     public void setArticulos(List<SelectItem> articulos) {
         this.articulos = articulos;
     }
 
-    /**
-     * @return the agrupaciones
-     */
     public List<SelectItem> getAgrupaciones() {
         return agrupaciones;
     }
 
-    /**
-     * @param agrupaciones
-     *            the agrupaciones to set
-     */
     public void setAgrupaciones(List<SelectItem> agrupaciones) {
         this.agrupaciones = agrupaciones;
     }
 
-    /**
-     * @return the planestarifario
-     */
     public List<SelectItem> getPlanestarifario() {
         return planestarifario;
     }
 
-    /**
-     * @param planestarifario
-     *            the planestarifario to set
-     */
     public void setPlanestarifario(List<SelectItem> planestarifario) {
         this.planestarifario = planestarifario;
     }
 
-    /**
-     * @return the descTarif
-     */
     public List<SelectItem> getDescTarif() {
         return descTarif;
     }
 
-    /**
-     * @param descTarif
-     *            the descTarif to set
-     */
     public void setDescTarif(List<SelectItem> descTarif) {
         this.descTarif = descTarif;
     }
 
-    /**
-     * @return the ciclos
-     */
     public List<SelectItem> getCiclos() {
         return ciclos;
     }
 
-    /**
-     * @param ciclos
-     *            the ciclos to set
-     */
     public void setCiclos(List<SelectItem> ciclos) {
         this.ciclos = ciclos;
     }
 
-    /**
-     * @return the serviciosMKBusiness
-     */
-    public IServiciosMKBusiness getServiciosMKBusiness() {
-        return serviciosMKBusiness;
-    }
-
-    /**
-     * @param serviciosMKBusiness
-     *            the serviciosMKBusiness to set
-     */
     public void setServiciosMKBusiness(IServiciosMKBusiness serviciosMKBusiness) {
         this.serviciosMKBusiness = serviciosMKBusiness;
     }
 
-    /**
-     * @return the paquetesMKBusiness
-     */
-    public IPaquetesMKBusiness getPaquetesMKBusiness() {
-        return paquetesMKBusiness;
-    }
-
-    /**
-     * @param paquetesMKBusiness
-     *            the paquetesMKBusiness to set
-     */
     public void setPaquetesMKBusiness(IPaquetesMKBusiness paquetesMKBusiness) {
         this.paquetesMKBusiness = paquetesMKBusiness;
     }
 
-    /**
-     * @return the ivArticulosCCBusiness
-     */
-    public IIVArticulosCCBusiness getIvArticulosCCBusiness() {
-        return ivArticulosCCBusiness;
-    }
-
-    /**
-     * @param ivArticulosCCBusiness
-     *            the ivArticulosCCBusiness to set
-     */
     public void setIvArticulosCCBusiness(IIVArticulosCCBusiness ivArticulosCCBusiness) {
         this.ivArticulosCCBusiness = ivArticulosCCBusiness;
     }
 
-    /**
-     * @return the agrupacionesMKBusiness
-     */
-    public IAgrupacionesMKBusiness getAgrupacionesMKBusiness() {
-        return agrupacionesMKBusiness;
-    }
-
-    /**
-     * @param agrupacionesMKBusiness
-     *            the agrupacionesMKBusiness to set
-     */
     public void setAgrupacionesMKBusiness(IAgrupacionesMKBusiness agrupacionesMKBusiness) {
         this.agrupacionesMKBusiness = agrupacionesMKBusiness;
     }
 
-    /**
-     * @return the planTarifRABusiness
-     */
-    public IPlanTarifRABusiness getPlanTarifRABusiness() {
-        return planTarifRABusiness;
-    }
-
-    /**
-     * @param planTarifRABusiness
-     *            the planTarifRABusiness to set
-     */
     public void setPlanTarifRABusiness(IPlanTarifRABusiness planTarifRABusiness) {
         this.planTarifRABusiness = planTarifRABusiness;
     }
 
-    /**
-     * @return the patDescuLlamMKRABusiness
-     */
-    public IPatDescuLlamMKRABusiness getPatDescuLlamMKRABusiness() {
-        return patDescuLlamMKRABusiness;
-    }
-
-    /**
-     * @param patDescuLlamMKRABusiness
-     *            the patDescuLlamMKRABusiness to set
-     */
     public void setPatDescuLlamMKRABusiness(IPatDescuLlamMKRABusiness patDescuLlamMKRABusiness) {
         this.patDescuLlamMKRABusiness = patDescuLlamMKRABusiness;
     }
 
-    /**
-     * @return the ciclosBIBusiness
-     */
-    public ICiclosBIBusiness getCiclosBIBusiness() {
-        return ciclosBIBusiness;
-    }
-
-    /**
-     * @param ciclosBIBusiness
-     *            the ciclosBIBusiness to set
-     */
     public void setCiclosBIBusiness(ICiclosBIBusiness ciclosBIBusiness) {
         this.ciclosBIBusiness = ciclosBIBusiness;
     }
 
-    /**
-     * @return the localidadGEBusiness
-     */
-    public ILocalidadGEBusiness getLocalidadGEBusiness() {
-        return localidadGEBusiness;
-    }
-
-    /**
-     * @param localidadGEBusiness
-     *            the localidadGEBusiness to set
-     */
     public void setLocalidadGEBusiness(ILocalidadGEBusiness localidadGEBusiness) {
         this.localidadGEBusiness = localidadGEBusiness;
     }
 
-    /**
-     * @return the localidad
-     */
     public BasicDTO getLocalidad() {
         return localidad;
     }
 
-    /**
-     * @param localidad
-     *            the localidad to set
-     */
     public void setLocalidad(BasicDTO localidad) {
         this.localidad = localidad;
     }
 
-    /**
-     * @return the catClienteBusiness
-     */
-    public ICATClienteBusiness getCatClienteBusiness() {
-        return catClienteBusiness;
-    }
-
-    /**
-     * @param catClienteBusiness
-     *            the catClienteBusiness to set
-     */
     public void setCatClienteBusiness(ICATClienteBusiness catClienteBusiness) {
         this.catClienteBusiness = catClienteBusiness;
     }
 
-    /**
-     * @return the catclientes
-     */
     public List<SelectItem> getCatclientes() {
         return catclientes;
     }
 
-    /**
-     * @param catclientes
-     *            the catclientes to set
-     */
     public void setCatclientes(List<SelectItem> catclientes) {
         this.catclientes = catclientes;
     }
 
-    /**
-     * @return the atributosCCBusiness
-     */
-    public IAtributosBusiness getAtributosCCBusiness() {
-        return atributosCCBusiness;
-    }
-
-    /**
-     * @param atributosCCBusiness
-     *            the atributosCCBusiness to set
-     */
     public void setAtributosCCBusiness(IAtributosBusiness atributosCCBusiness) {
         this.atributosCCBusiness = atributosCCBusiness;
     }
 
-    /**
-     * @return the atributos
-     */
     public List<SelectItem> getAtributos() {
         return atributos;
     }
 
-    /**
-     * @param atributos
-     *            the atributos to set
-     */
     public void setAtributos(List<SelectItem> atributos) {
         this.atributos = atributos;
     }
 
-    /**
-     * @return the subjectMail
-     */
     public String getSubjectMail() {
         return subjectMail;
     }
 
-    /**
-     * @param subjectMail
-     *            the subjectMail to set
-     */
     public void setSubjectMail(String subjectMail) {
         this.subjectMail = subjectMail;
     }
 
-    /**
-     * @return the bodyMail
-     */
     public String getBodyMail() {
         return bodyMail;
     }
 
-    /**
-     * @param bodyMail
-     *            the bodyMail to set
-     */
     public void setBodyMail(String bodyMail) {
         this.bodyMail = bodyMail;
     }
 
-    /**
-     * @return the mailNotificacion
-     */
     public String getMailNotificacion() {
         return mailNotificacion;
     }
 
-    /**
-     * @param mailNotificacion
-     *            the mailNotificacion to set
-     */
     public void setMailNotificacion(String mailNotificacion) {
         this.mailNotificacion = mailNotificacion;
     }
 
-    /**
-     * @return the limiteResultados
-     */
     public final long getLimiteResultados() {
         return limiteResultados;
     }
 
-    /**
-     * @param limiteResultados
-     *            the limiteResultados to set
-     */
     public final void setLimiteResultados(long limiteResultados) {
         this.limiteResultados = limiteResultados;
     }
 
-    /**
-     * @return the paramGSBusiness
-     */
-    public final IParamGSBusiness getParamGSBusiness() {
-        return paramGSBusiness;
-    }
-
-    /**
-     * @param paramGSBusiness
-     *            the paramGSBusiness to set
-     */
     public final void setParamGSBusiness(IParamGSBusiness paramGSBusiness) {
         this.paramGSBusiness = paramGSBusiness;
     }
 
-    /**
-     * @return the abonadoArticuloCCBusiness
-     */
-    public final IAbonadoArticuloCCBusiness getAbonadoArticuloCCBusiness() {
-        return abonadoArticuloCCBusiness;
-    }
-
-    /**
-     * @param abonadoArticuloCCBusiness
-     *            the abonadoArticuloCCBusiness to set
-     */
     public final void setAbonadoArticuloCCBusiness(IAbonadoArticuloCCBusiness abonadoArticuloCCBusiness) {
         this.abonadoArticuloCCBusiness = abonadoArticuloCCBusiness;
     }
 
-    /**
-     * @return the abonadoAtributoCCBusiness
-     */
-    public final IAbonadoAtributoCCBusiness getAbonadoAtributoCCBusiness() {
-        return abonadoAtributoCCBusiness;
-    }
-
-    /**
-     * @param abonadoAtributoCCBusiness
-     *            the abonadoAtributoCCBusiness to set
-     */
     public final void setAbonadoAtributoCCBusiness(IAbonadoAtributoCCBusiness abonadoAtributoCCBusiness) {
         this.abonadoAtributoCCBusiness = abonadoAtributoCCBusiness;
     }
@@ -1612,10 +1332,6 @@ public class SearchAbonadoBean extends BasicBean {
 
     public void setBodySms(String bodySms) {
         this.bodySms = bodySms;
-    }
-
-    public final IGRPImpresionBusiness getGrpImpresionBusiness() {
-        return grpImpresionBusiness;
     }
 
     public final List<SelectItem> getGrpImpresionClientes() {
@@ -1638,10 +1354,6 @@ public class SearchAbonadoBean extends BasicBean {
         this.adjuntos = adjuntos;
     }
 
-    public ITecnologiaGEBusiness getTecnologiaGEBusiness() {
-        return tecnologiaGEBusiness;
-    }
-
     public void setTecnologiaGEBusiness(ITecnologiaGEBusiness tecnologiaGEBusiness) {
         this.tecnologiaGEBusiness = tecnologiaGEBusiness;
     }
@@ -1660,10 +1372,6 @@ public class SearchAbonadoBean extends BasicBean {
 
     public void setMailNotificacionSMS(String mailNotificacionSMS) {
         this.mailNotificacionSMS = mailNotificacionSMS;
-    }
-
-    public ILogCCBusiness getLogCCBusiness() {
-        return logCCBusiness;
     }
 
     public void setLogCCBusiness(ILogCCBusiness logCCBusiness) {
@@ -1690,10 +1398,6 @@ public class SearchAbonadoBean extends BasicBean {
         }
     }
 
-    public IPaqueteServicioMKBusiness getPaqueteServicioMKBusiness() {
-        return paqueteServicioMKBusiness;
-    }
-
     public void setPaqueteServicioMKBusiness(IPaqueteServicioMKBusiness paqueteServicioMKBusiness) {
         this.paqueteServicioMKBusiness = paqueteServicioMKBusiness;
     }
@@ -1704,10 +1408,6 @@ public class SearchAbonadoBean extends BasicBean {
 
     public void setSelectedPaquetes(Long[] selectedPaquetes) {
         this.selectedPaquetes = selectedPaquetes;
-    }
-
-    public IComercialMKBusiness getComercialMKBusiness() {
-        return comercialMKBusiness;
     }
 
     public void setComercialMKBusiness(IComercialMKBusiness comercialMKBusiness) {

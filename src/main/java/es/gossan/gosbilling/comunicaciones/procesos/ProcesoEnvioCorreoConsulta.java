@@ -21,9 +21,9 @@ import es.gossan.core.mail.business.IMailBusiness;
 import es.gossan.core.mail.business.MailBusiness;
 import es.gossan.core.mail.dto.AttachementDTO;
 import es.gossan.core.mail.dto.MailDTO;
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.gosbilling.clientes.cc.bean.AdjuntoDTO;
-import es.gossan.gosbilling.param.cc.business.Constantes;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
@@ -121,7 +121,7 @@ public class ProcesoEnvioCorreoConsulta extends Thread {
     public void run() {
         Map<String, String> param = new HashMap<>();
         List<LogItemSend> listLogItemSend = new ArrayList<>();
-        SimpleDateFormat sdf = new SimpleDateFormat(UtilsEnum.EXTEND_DATE_FORMAT);
+        SimpleDateFormat sdf = new SimpleDateFormat(Constantes.DateFormat.SHORT_PLUS_TIME);
         boolean error;
 
         if (datos != null && !datos.isEmpty()) {

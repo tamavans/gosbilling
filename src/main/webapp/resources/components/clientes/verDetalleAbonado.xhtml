@@ -39,7 +39,7 @@
 					<h:outputText id="fecInstalacion"
 					              value="#{cc.attrs.abonado.fecInstalacion}"
 					              rendered="#{not empty cc.attrs.abonado.fecInstalacion}">
-						<f:convertDateTime pattern="dd/MM/yyyy"/>
+						<f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
 					</h:outputText>
 					<h:outputText id="fecInstalacionAlert"
 					              value="${msg['es.gossan.gosbilling.cc.abonados.sin.instalacion']}"
@@ -51,7 +51,7 @@
 				<h:outputText id="fecBaja"
 				              value="#{cc.attrs.abonado.fecBaja}"
 				              styleClass="alert-txt">
-					<f:convertDateTime pattern="dd/MM/yyyy"/>
+					<f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
 				</h:outputText>
 			</p:panelGrid>
 		</composite:implementation>

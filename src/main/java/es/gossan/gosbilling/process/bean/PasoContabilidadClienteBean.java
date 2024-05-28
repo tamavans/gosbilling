@@ -5,11 +5,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import jakarta.faces.application.FacesMessage;
-import jakarta.faces.context.FacesContext;
-import jakarta.faces.event.ActionEvent;
-import jakarta.faces.model.SelectItem;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
@@ -23,6 +18,10 @@ import es.gossan.gosbilling.facturas.bi.business.ICiclosBIBusiness;
 import es.gossan.gosbilling.facturas.bi.business.IPeriodosBIBusiness;
 import es.gossan.gosbilling.facturas.bi.dto.CiclosBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.PeriodosBIDTO;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ActionEvent;
+import jakarta.faces.model.SelectItem;
 
 /**
  * Bean que controla el popup para lanzar procesos de clientes.
@@ -57,37 +56,37 @@ public class PasoContabilidadClienteBean extends BasicBean {
     @Override
     public void init() {
         List<PeriodosBIDTO> elist = null;
-        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+        SimpleDateFormat sdf = new SimpleDateFormat(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.CORE_GENERIC_DATE_FORMAT_SHORT));
         simulacion = true;
         visible = false;
 
         try {
             periodos = new ArrayList<>();
-            
+
             List<CiclosBIDTO> ciclos = new ArrayList<>();
             ciclos = ciclosBIBusiness.findAll(new CiclosBIDTO());
-            
+
             Optional<CiclosBIDTO> ciclo = ciclos.stream().min((c1, c2) -> Long.compare(c1.getId(), c2.getId()));
-            
-            if(ciclo.isPresent()) {
-	            PeriodosBIDTO filtro = new PeriodosBIDTO();
-	            filtro.setIndMostrar(1);
-	            filtro.setFechaLimite(periodosBIBusiness.fechaLimiteMostrarPeriodosCombo());
-	            filtro.setCodCiclo(ciclo.get().getId());
-	            
-	            elist = periodosBIBusiness.find(filtro);
-	
-	            if (elist != null && !elist.isEmpty()) {
-	                for (PeriodosBIDTO item : elist) {
-	                    periodos.add(new SelectItem(item.getId(),
-	                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CARGOS_EXTRA_CICLOS_PERIODOS,
-	                                    sdf.format(item.getFecDesde()), sdf.format(item.getFecHasta()))));
-	                }
-	            } else {
-	            	periodos.add(new SelectItem("", ""));
-	            }
+
+            if (ciclo.isPresent()) {
+                PeriodosBIDTO filtro = new PeriodosBIDTO();
+                filtro.setIndMostrar(1);
+                filtro.setFechaLimite(periodosBIBusiness.fechaLimiteMostrarPeriodosCombo());
+                filtro.setCodCiclo(ciclo.get().getId());
+
+                elist = periodosBIBusiness.find(filtro);
+
+                if (elist != null && !elist.isEmpty()) {
+                    for (PeriodosBIDTO item : elist) {
+                        periodos.add(new SelectItem(item.getId(),
+                                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CARGOS_EXTRA_CICLOS_PERIODOS,
+                                        sdf.format(item.getFecDesde()), sdf.format(item.getFecHasta()))));
+                    }
+                } else {
+                    periodos.add(new SelectItem("", ""));
+                }
             } else {
-            	periodos.add(new SelectItem("", ""));
+                periodos.add(new SelectItem("", ""));
             }
 
         } catch (BusinessException e) {
@@ -151,7 +150,7 @@ public class PasoContabilidadClienteBean extends BasicBean {
     public ICiclosBIBusiness getCiclosBIBusiness() {
         return ciclosBIBusiness;
     }
-    
+
     public void setCiclosBIBusiness(ICiclosBIBusiness ciclosBIBusiness) {
         this.ciclosBIBusiness = ciclosBIBusiness;
     }

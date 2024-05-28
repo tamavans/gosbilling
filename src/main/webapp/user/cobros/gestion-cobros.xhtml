@@ -177,7 +177,7 @@
 									<h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cartera.list.fecha']}"/>
 								</f:facet>
 								<h:outputText value="#{item.fecAntiguedad}">
-									<f:convertDateTime pattern="dd/MM/yyyy"/>
+									<f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
 								</h:outputText>
 							</p:column>
 							<p:column sortBy="#{item.fecGeneracion}">
@@ -185,7 +185,7 @@
 									<h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cartera.list.fecha.generacion']}"/>
 								</f:facet>
 								<h:outputText value="#{item.fecGeneracion}">
-									<f:convertDateTime pattern="dd/MM/yyyy"/>
+									<f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
 								</h:outputText>
 							</p:column>
 							<p:column sortBy="#{item.factura.fecEmision}">
@@ -193,7 +193,7 @@
 									<h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cartera.list.fec_emision']}"/>
 								</f:facet>
 								<h:outputText value="#{item.factura.fecEmision}">
-									<f:convertDateTime pattern="dd/MM/yyyy"/>
+									<f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
 								</h:outputText>
 							</p:column>
 						</p:dataTable>
@@ -321,7 +321,7 @@
 									<h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cobros.list.fecha']}"/>
 								</f:facet>
 								<h:outputText value="#{item.fecIntro}">
-									<f:convertDateTime pattern="dd/MM/yyyy"/>
+									<f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
 								</h:outputText>
 							</p:column>
 							<p:column sortBy="#{item.factura.fecEmision}">
@@ -329,7 +329,7 @@
 									<h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cartera.list.fec_emision']}"/>
 								</f:facet>
 								<h:outputText value="#{item.factura.fecEmision}">
-									<f:convertDateTime pattern="dd/MM/yyyy"/>
+									<f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
 								</h:outputText>
 							</p:column>
 							<p:column>
@@ -346,7 +346,7 @@
 											<h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.seccion.cobros.list.desaplicado']} "/>
 											<br/>
 											<h:outputText value="#{item.fecDesaplicacion}">
-												<f:convertDateTime pattern="dd/MM/yyyy"/>
+												<f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
 											</h:outputText>
 											<br/>
 											<h:panelGroup layout="block"

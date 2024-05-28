@@ -29,10 +29,10 @@ import es.gossan.core.mapper.SessionProfileEnum;
 import es.gossan.core.user.bean.DomainDTO;
 import es.gossan.core.user.bean.GroupDTO;
 import es.gossan.core.user.bean.UserNodeData;
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.DigestUtilsEnum;
 import es.gossan.core.utils.DigestUtilsEnum.AlgorithmDigest;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
-import es.gossan.gosbilling.param.cc.business.Constantes;
 
 abstract class GossanUserBaseDetailsManagerImpl extends JdbcUserDetailsManager implements GossanUserDetailsManager {
 

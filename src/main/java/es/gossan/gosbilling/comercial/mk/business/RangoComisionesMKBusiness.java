@@ -4,11 +4,11 @@ import es.gossan.core.business.AdapterBasicBusiness;
 import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.comercial.mk.dto.RangoComisionesMKDTO;
 import es.gossan.gosbilling.comercial.mk.mapper.RangoComisionesMKMapper;
-import es.gossan.gosbilling.param.cc.business.Constantes;
 
 public class RangoComisionesMKBusiness extends AdapterBasicBusiness<RangoComisionesMKDTO, RangoComisionesMKMapper>
         implements IRangoComisionesMKBusiness {

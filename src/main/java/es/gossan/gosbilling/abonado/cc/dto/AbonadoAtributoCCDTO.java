@@ -7,7 +7,7 @@ import java.util.Objects;
 import org.apache.commons.lang3.StringUtils;
 
 import es.gossan.core.dto.BasicDTO;
-import es.gossan.core.utils.UtilsEnum;
+import es.gossan.core.utils.Constantes;
 import es.gossan.gosbilling.param.cc.dto.AtributosDTO;
 
 public class AbonadoAtributoCCDTO extends BasicDTO {
@@ -25,7 +25,7 @@ public class AbonadoAtributoCCDTO extends BasicDTO {
     // solo para mostrar en pantalla de servicios de clientes
     private transient String styleTitle;
     private transient String styleValue;
-    
+
     private Long codPassToken = null; // Para leer
     private Long codPassTokenSave = null; // Para actualizar
 
@@ -132,7 +132,7 @@ public class AbonadoAtributoCCDTO extends BasicDTO {
 
     private SimpleDateFormat getSDF() {
         if (sdf == null)
-            sdf = new SimpleDateFormat(UtilsEnum.DATE_FORMAT);
+            sdf = new SimpleDateFormat(Constantes.DateFormat.SHORT);
         return sdf;
     }
 
@@ -214,7 +214,7 @@ public class AbonadoAtributoCCDTO extends BasicDTO {
     public void setStyleValue(String styleValue) {
         this.styleValue = styleValue;
     }
-    
+
     public final Long getCodPassToken() {
         return codPassToken;
     }

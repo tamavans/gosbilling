@@ -12,6 +12,7 @@ import org.jetbrains.annotations.NotNull;
 import org.springframework.transaction.annotation.Transactional;
 
 import es.gossan.core.business.exception.BonoSocialException;
+import es.gossan.core.utils.Constantes;
 import es.gossan.gosbilling.clientes.cc.business.IClienteAtributoCCBusiness;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteAtributoCCDTO;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
@@ -140,7 +141,7 @@ public class BonoSocialBIBusiness implements IBonoSocialBIBusiness {
 
     private Date toDate(String dateAsString) throws BonoSocialException {
         try {
-            SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+            SimpleDateFormat sdf = new SimpleDateFormat(Constantes.DateFormat.SHORT);
             return sdf.parse(dateAsString);
         } catch (Exception e) {
             logger.info("toDate " + dateAsString, e);

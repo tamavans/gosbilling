@@ -19,6 +19,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 
+import es.gossan.core.utils.Constantes;
 import es.gossan.gosbilling.abonado.cc.business.IAbonadosCCBusiness;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoObsCCDTO;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoObsOperacionEnum;
@@ -197,7 +198,7 @@ public class TestAbonadoCC {
             // dto.setId(1l);
             // dto.setId(43000164l);
             dto.setId(43000158l);
-            dto.setFecBaja(new SimpleDateFormat("dd/MM/yyyy").parse("05/03/2013"));
+            dto.setFecBaja(new SimpleDateFormat(Constantes.DateFormat.SHORT).parse("05/03/2013"));
             dto.setAbonadoObs(new AbonadoObsCCDTO());
             dto.getAbonadoObs().setAbonado(dto);
             dto.getAbonadoObs().setMotivo(new MotivosOperGEDTO());
@@ -218,7 +219,7 @@ public class TestAbonadoCC {
         try {
             AbonadosCCDTO abonado = new AbonadosCCDTO();
             abonado.setId(1l);
-            abonado.setFecBaja(new SimpleDateFormat("dd/MM/yyyy").parse("01/01/2013"));
+            abonado.setFecBaja(new SimpleDateFormat(Constantes.DateFormat.SHORT).parse("01/01/2013"));
             Long value = abonadoCCBusiness.consultaVersionesAbonadoPostFecBaja(abonado);
             Assert.assertNotNull(value);
         } catch (Exception e) {

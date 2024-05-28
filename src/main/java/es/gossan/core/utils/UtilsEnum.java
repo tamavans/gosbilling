@@ -29,7 +29,6 @@ import java.util.regex.Pattern;
 import org.apache.commons.lang3.StringUtils;
 
 import es.gossan.core.dto.BasicDTO;
-import es.gossan.gosbilling.param.cc.business.Constantes;
 import es.gossan.gosbilling.tarificacion.ra.dto.PlanTarifRADTO;
 import jakarta.faces.model.SelectItem;
 import jakarta.xml.bind.JAXB;
@@ -39,9 +38,7 @@ public enum UtilsEnum {
 
     public static final String TOKEN_COMA = ",";
     public static final String TOKEN_PTOCOMA = ";";
-    public static final String DATE_FORMAT = "dd/MM/yyyy";
-    public static final String MYEAR_FORMAT = "MM/yyyy";
-    public static final String EXTEND_DATE_FORMAT = "dd/MM/yyyy HH:mm:ss";
+
     private static final String COMODIN_LIKE_SQL = "%";
     private static final String espacio = "qwertyuipasdfghjklzxcvbnm123456789QWERTYUIPASDFGHJKLZXCVBNM";
 
@@ -212,7 +209,7 @@ public enum UtilsEnum {
     }
 
     public String formatearFecha(Date fecha) {
-        return formatearFecha(fecha, DATE_FORMAT);
+        return formatearFecha(fecha, Constantes.DateFormat.SHORT);
     }
 
     public String formatearFecha(Date fecha, String formato) {
@@ -256,7 +253,7 @@ public enum UtilsEnum {
             result = gcB.get(GregorianCalendar.DAY_OF_YEAR) - gcA.get(GregorianCalendar.DAY_OF_YEAR) + 1;
         } else {
             // año anterior
-            SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+            SimpleDateFormat sdf = new SimpleDateFormat(Constantes.DateFormat.SHORT);
             GregorianCalendar aux = new GregorianCalendar();
             result = 0;
 
@@ -700,7 +697,7 @@ public enum UtilsEnum {
     public static String cleanFileName(String fileName) {
         return INVALID_FILENAME_CHARS.matcher(fileName).replaceAll("_");
     }
-    
+
     /**
      * Elimina los espacios en blanco y guiones.
      * 

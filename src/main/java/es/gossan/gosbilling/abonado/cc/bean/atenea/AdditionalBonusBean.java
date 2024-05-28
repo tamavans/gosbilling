@@ -11,13 +11,13 @@ import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.jsf.utils.AttributeEnum;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.jsf.utils.StaticRed;
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.FinalResponseParamEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.abonado.cc.business.atenea.ContractAdditionalBonusBusiness;
 import es.gossan.gosbilling.facturas.bi.business.IConceptosBIBusiness;
 import es.gossan.gosbilling.facturas.bi.dto.ConceptosBIDTO;
 import es.gossan.gosbilling.ge.dto.ProductoGEDTO;
-import es.gossan.gosbilling.param.cc.business.Constantes;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
 

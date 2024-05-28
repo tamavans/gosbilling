@@ -6,7 +6,7 @@ import java.util.Date;
 import org.apache.commons.lang3.StringUtils;
 
 import es.gossan.core.dto.BasicDTO;
-import es.gossan.core.utils.UtilsEnum;
+import es.gossan.core.utils.Constantes;
 
 public class IncidenciasAtributosSPDTO extends BasicDTO {
 
@@ -56,7 +56,7 @@ public class IncidenciasAtributosSPDTO extends BasicDTO {
         } else {
             try {
                 if (sdf == null)
-                    sdf = new SimpleDateFormat(UtilsEnum.instance.DATE_FORMAT);
+                    sdf = new SimpleDateFormat(Constantes.DateFormat.SHORT);
                 return sdf.parse(txtValor);
             } catch (Exception ex) {
                 return null;
@@ -69,7 +69,7 @@ public class IncidenciasAtributosSPDTO extends BasicDTO {
             txtValor = null;
         } else {
             if (sdf == null)
-                sdf = new SimpleDateFormat(UtilsEnum.instance.DATE_FORMAT);
+                sdf = new SimpleDateFormat(Constantes.DateFormat.SHORT);
             txtValor = sdf.format(fec);
         }
     }

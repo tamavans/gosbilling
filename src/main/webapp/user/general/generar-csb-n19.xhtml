@@ -18,7 +18,7 @@
             <h:panelGroup layout="block" id="contenedorRemesa">
             <p:panelGrid columns="2" style="width: 100%;" styleClass="separartor-10 separartor-bajo-10">
                 <h:outputLabel for="codFecha" value="${msg['es.gossan.gosbilling.proc.sistema.generar.csb.n19.field.fecha.cargo']}" />
-                <p:datePicker  id="codFecha" locale="#{localeManager.language}" value="#{generarCSBBean.fecha}" showIcon="true" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100" monthNavigator="true" yearNavigator="true"/>
+                <p:datePicker  id="codFecha" locale="#{localeManager.language}" value="#{generarCSBBean.fecha}" showIcon="true" pattern="${msg['es.gossan.core.generic.date.format.short']}"  styleClass="ancho-fecha-100" monthNavigator="true" yearNavigator="true"/>
                 
                 <h:outputLabel for="codFichero" value="${msg['es.gossan.gosbilling.proc.sistema.generar.csb.n19.field.fichero']}" />
                 <p:inputText id="codFichero" value="#{generarCSBBean.fichero}" maxlength="100"/>

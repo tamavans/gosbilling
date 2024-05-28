@@ -27,8 +27,8 @@ import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 
-public class OperacionesCajaCOBusiness extends AdapterBasicBusiness<OperacionesCajaCODTO, OperacionesCajaCOMapper> implements
-        IOperacionesCajaCOBusiness {
+public class OperacionesCajaCOBusiness extends AdapterBasicBusiness<OperacionesCajaCODTO, OperacionesCajaCOMapper>
+        implements IOperacionesCajaCOBusiness {
     /**
      * serial uid
      */
@@ -90,7 +90,8 @@ public class OperacionesCajaCOBusiness extends AdapterBasicBusiness<OperacionesC
             cabecera = cabecerasCajaCOBusiness.findById(dto.getCabecera());
             if (cabecera.getFecCierre() == null
                     && UtilsEnum.instance.limpiarFecha(cabecera.getFecApertura()).before(UtilsEnum.instance.limpiarFecha(new Date()))) {
-                SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+                SimpleDateFormat sdf = new SimpleDateFormat(
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.CORE_GENERIC_DATE_FORMAT_SHORT));
                 throw new RuleException(UtilsMessagesEnum.instance.getMessage(
                         FinalKeyPropertiesEnum.BUSINESS_OPERACIONES_CAJA_VALIDACION_CIERRE_DIARIO, sdf.format(cabecera.getFecApertura())));
             }

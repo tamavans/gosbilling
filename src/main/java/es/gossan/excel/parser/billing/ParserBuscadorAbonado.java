@@ -6,6 +6,7 @@ import java.util.Arrays;
 import org.apache.commons.lang3.StringUtils;
 
 import es.gossan.core.business.error.BusinessErrorCode;
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.excel.RequestExcel;
@@ -93,7 +94,7 @@ public class ParserBuscadorAbonado implements IParser {
         FilaExcelDTO fila = null;
 
         DireccionCCConverter dconv = new DireccionCCConverter();
-        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+        SimpleDateFormat sdf = new SimpleDateFormat(Constantes.DateFormat.SHORT);
 
         hojaDatos.setTipo(TipoHojaEnum.DECORADOR_RESULTADOS);
         crearCabecera(hojaDatos);

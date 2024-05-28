@@ -9,6 +9,7 @@ import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.jsf.converter.ConcatHorasMinutosSegundosConverter;
 import es.gossan.core.jsf.converter.DecimalNumberConverter;
 import es.gossan.core.jsf.converter.FineDecimalConverter;
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.excel.RequestExcel;
@@ -35,7 +36,7 @@ public class ParserConsultaLlamadas implements IParser {
 
     private RequestConsultaLlamadas request = null;
 
-    private String FORMATO_FECHA_HHMMSS = "dd/MM/yyyy HH:mm:ss";
+    private String FORMATO_FECHA_HHMMSS = Constantes.DateFormat.SHORT_PLUS_TIME;
 
     private static enum CABECERA_RESUMEN {
         tipo_llamada, franja_horaria, numero, duracion, importe;

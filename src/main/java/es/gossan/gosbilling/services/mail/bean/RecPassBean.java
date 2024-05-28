@@ -14,13 +14,14 @@ import es.gossan.core.mail.business.IClienteMailBusiness;
 import es.gossan.core.mail.dto.AttachementDTO;
 import es.gossan.core.mail.dto.MailDTO;
 import es.gossan.core.mapper.SessionProfileEnum;
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
+import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.core.utils.bean.ExternalContextBean;
 import es.gossan.gosbilling.clientes.cc.business.IClienteAtributoCCBusiness;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
 import es.gossan.gosbilling.clientes.cc.mapper.ClienteCCMapper;
-import es.gossan.gosbilling.param.cc.business.Constantes;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
@@ -115,7 +116,7 @@ public class RecPassBean extends ExternalContextBean {
                         map.put(Constantes.Mail.Body.RecuperarPass.COD_CLIENTE, StringUtils.trim(String.valueOf(cliente.getCodCliente())));
                         map.put(Constantes.Mail.Body.RecuperarPass.PASSWD, StringUtils.trim(cliente.getTxtPasswordWeb()));
                         map.put(Constantes.Mail.Body.RecuperarPass.USER, StringUtils.trim(cliente.getTxtUsuarioWeb()));
-                        map.put(Constantes.Mail.Body.RecuperarPass.DATE, (new SimpleDateFormat("dd/MM/yyyy")).format(new Date()));
+                        map.put(Constantes.Mail.Body.RecuperarPass.DATE, (new SimpleDateFormat(Constantes.DateFormat.SHORT)).format(new Date()));
                         param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.NOMBRE_EMPRESA);
                         if (param != null && !StringUtils.isBlank(param.getValor())) {
                             map.put(Constantes.Mail.Body.RecuperarPass.COMPANY, StringUtils.trim(param.getValor()));

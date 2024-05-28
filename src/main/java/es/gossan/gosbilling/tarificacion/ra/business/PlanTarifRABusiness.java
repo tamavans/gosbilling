@@ -18,6 +18,7 @@ import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.BusinessInternalException;
 import es.gossan.core.business.exception.RuleException;
+import es.gossan.core.utils.Constantes;
 import es.gossan.excel.IExcelFacade;
 import es.gossan.excel.billing.request.RequestPlanTarifario;
 import es.gossan.excel.exception.ExcelException;
@@ -49,8 +50,8 @@ public class PlanTarifRABusiness extends AdapterBasicBusiness<PlanTarifRADTO, Pl
     @Override
     protected void beforeFindById(PlanTarifRADTO dto) throws RuleException, BusinessException {
         if (dto.getCodPlantarif() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "No se informado el id en la consulta al dao: "
-                    + getDao().getClass().getName());
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+                    "No se informado el id en la consulta al dao: " + getDao().getClass().getName());
         }
     }
 
@@ -61,7 +62,7 @@ public class PlanTarifRABusiness extends AdapterBasicBusiness<PlanTarifRADTO, Pl
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         PrintWriter pwriter = new PrintWriter(baos);
         InputStream is = null;
-        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+        SimpleDateFormat sdf = new SimpleDateFormat(Constantes.DateFormat.SHORT);
         DecimalFormat df = new DecimalFormat("#,###,##0.0000");
         // TODO: Pendiente verificar si sCodTipTarifa realmente es indTarificacion???
 
@@ -152,13 +153,13 @@ public class PlanTarifRABusiness extends AdapterBasicBusiness<PlanTarifRADTO, Pl
     }
 
     private void volcarDatos(PrintWriter pwriter, String codigo, AsigImportesRADTO importe, Date vigencia, SimpleDateFormat sdf, DecimalFormat df) {
-        // salida.println(sCodigos[i]+";"+rs.getString("COD_TIPLLAMADA")+";"+rs.getString("COD_TARIFA")+";"+sTXTDesc[i]+" "+rs.getString("DES_TARIFA")+";"+rs.getString("COD_FRANHORASOC")+";"+rs.getString("DES_FRANHORASOC")+";"+sFecha+";"+cDec.format(rs.getDouble("IMP_FRACCION"))+";"+cDec.format(rs.getDouble("NUM_PORCENT_VENTA"))+";"+";"+";"+";"+rs.getInt("COD_VIGENCIA")+";"+
+        // salida.println(sCodigos[i]+";"+rs.getString("COD_TIPLLAMADA")+";"+rs.getString("COD_TARIFA")+";"+sTXTDesc[i]+"
+        // "+rs.getString("DES_TARIFA")+";"+rs.getString("COD_FRANHORASOC")+";"+rs.getString("DES_FRANHORASOC")+";"+sFecha+";"+cDec.format(rs.getDouble("IMP_FRACCION"))+";"+cDec.format(rs.getDouble("NUM_PORCENT_VENTA"))+";"+";"+";"+";"+rs.getInt("COD_VIGENCIA")+";"+
         // rs.getInt("COD_TIP_IMPORTE")+";");
         pwriter.println(codigo + ";" + String.valueOf(importe.getTipollamada().getId()) + ";" + importe.getPlantarif().getCodPlantarif() + "; ;"
                 + String.valueOf(importe.getFranHorariaAsociada().getId()) + ";" + importe.getFranHorariaAsociada().getName() + ";"
-                + (vigencia != null ? sdf.format(vigencia) : "") + ";"
-                + (importe.getImpFraccion() != null ? df.format(importe.getImpFraccion()) : "") + ";"
-                + (importe.getNumPorcentVenta() != null ? df.format(importe.getNumPorcentVenta()) : "") + ";" + ";" + ";" + ";"
+                + (vigencia != null ? sdf.format(vigencia) : "") + ";" + (importe.getImpFraccion() != null ? df.format(importe.getImpFraccion()) : "")
+                + ";" + (importe.getNumPorcentVenta() != null ? df.format(importe.getNumPorcentVenta()) : "") + ";" + ";" + ";" + ";"
                 + String.valueOf(importe.getCodVigencia()) + ";" + String.valueOf(importe.getCodTipImporte()) + ";");
     }
 

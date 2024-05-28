@@ -18,6 +18,7 @@ import org.apache.log4j.Logger;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.jsf.converter.FineDecimalConverter;
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
@@ -45,7 +46,6 @@ import es.gossan.gosbilling.comercial.mk.dto.ServiciosMKDTO;
 import es.gossan.gosbilling.direccion.ge.business.IPaisGEBusiness;
 import es.gossan.gosbilling.direccion.ge.dto.PaisGEDTO;
 import es.gossan.gosbilling.facturas.bi.dto.CiclosBIDTO;
-import es.gossan.gosbilling.param.cc.business.Constantes;
 import es.gossan.gosbilling.provision.pr.bean.ProvisionEnum;
 import es.gossan.gosbilling.provision.pr.business.IServiciosAteneaPRBusiness;
 import es.gossan.gosbilling.provision.pr.dto.ServiciosAteneaPRDTO;
@@ -638,7 +638,7 @@ public class LineComponent implements Serializable {
 
         if (this.line.getPortability().getCahngeTime() != null) {
             subscriber.addAttribute(Constantes.ATRIBUTO_MOVIL_FEC_PORTABILIDAD,
-                    new SimpleDateFormat(UtilsEnum.instance.DATE_FORMAT).format(this.line.getPortability().getCahngeTime()));
+                    new SimpleDateFormat(Constantes.DateFormat.SHORT).format(this.line.getPortability().getCahngeTime()));
         }
 
         if (this.line.getPortability().isPrepay()) {

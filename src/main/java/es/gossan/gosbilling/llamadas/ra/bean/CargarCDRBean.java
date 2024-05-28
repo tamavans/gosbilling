@@ -12,11 +12,6 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-import jakarta.faces.application.FacesMessage;
-import jakarta.faces.context.FacesContext;
-import jakarta.faces.event.ActionEvent;
-import jakarta.faces.model.SelectItem;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.primefaces.event.FileUploadEvent;
@@ -27,8 +22,8 @@ import es.gossan.core.bean.BasicBean;
 import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
-import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.facturas.bi.business.IPeriodosBIBusiness;
 import es.gossan.gosbilling.facturas.bi.dto.PeriodosBIDTO;
@@ -37,6 +32,10 @@ import es.gossan.gosbilling.llamadas.ra.dto.CDRClaseRADTO;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ActionEvent;
+import jakarta.faces.model.SelectItem;
 
 public class CargarCDRBean extends BasicBean {
 
@@ -105,7 +104,7 @@ public class CargarCDRBean extends BasicBean {
         }
         if (mostrarPeriodo && periodos == null) {
             try {
-                SimpleDateFormat sdf = new SimpleDateFormat(UtilsEnum.instance.DATE_FORMAT);
+                SimpleDateFormat sdf = new SimpleDateFormat(Constantes.DateFormat.SHORT);
                 PeriodosBIDTO filtro = new PeriodosBIDTO();
                 filtro.setIndMostrar(1);
                 filtro.setFechaLimite(periodosBIBusiness.fechaLimiteMostrarPeriodosCombo());

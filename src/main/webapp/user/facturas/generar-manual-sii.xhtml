@@ -132,11 +132,11 @@
             
                 <h:outputText value="${msg['es.gossan.gosbilling.sii.manual.data.fechaDesde']}:" />
                 <p:datePicker locale="#{localeManager.language}" value="#{aeatManualSIIBean.minFecha}" 
-                            showIcon="true" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100" monthNavigator="true" yearNavigator="true"/>
+                            showIcon="true" pattern="${msg['es.gossan.core.generic.date.format.short']}"  styleClass="ancho-fecha-100" monthNavigator="true" yearNavigator="true"/>
                 
                 <h:outputText value="${msg['es.gossan.gosbilling.sii.manual.data.fechaHasta']}:" />
                 <p:datePicker locale="#{localeManager.language}" value="#{aeatManualSIIBean.maxFecha}" 
-                            showIcon="true" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100" monthNavigator="true" yearNavigator="true"/>
+                            showIcon="true" pattern="${msg['es.gossan.core.generic.date.format.short']}"  styleClass="ancho-fecha-100" monthNavigator="true" yearNavigator="true"/>
                 
                 <p:commandButton value="${msg['es.gossan.core.generic.search.command']}" 
                                 actionListener="#{aeatManualSIIBean.buscarRegistros()}"
@@ -177,7 +177,7 @@
                         
                         <p:column headerText="${msg['es.gossan.gosbilling.sii.manual.data.fecha']}" width="100">
                             <h:outputText value="#{item.fecIntro}">
-                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
                             </h:outputText>
                         </p:column>
                         

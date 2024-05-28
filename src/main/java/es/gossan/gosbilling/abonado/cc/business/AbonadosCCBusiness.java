@@ -32,6 +32,7 @@ import es.gossan.core.dto.GosUser;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.mapper.exception.GossanMapperException;
 import es.gossan.core.user.bean.DomainDTO;
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
@@ -366,7 +367,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
         // comparamos que la fecha de instalacion no sea inferior a la fecha indicada.
         if (fechaLimite != null && UtilsEnum.instance.limpiarFecha(dto.getFecInstalacion()).after(UtilsEnum.instance.limpiarFecha(fechaLimite))) {
-            SimpleDateFormat sdf = new SimpleDateFormat(UtilsEnum.DATE_FORMAT);
+            SimpleDateFormat sdf = new SimpleDateFormat(Constantes.DateFormat.SHORT);
             throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_FEC_INS, sdf.format(fechaLimite)));
         }
     }
@@ -563,7 +564,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                 dto.setHistorico(false);
                 dto.setFechaOperacion(null);
             } else if (UtilsEnum.instance.compararFechas(fecDesde, dto.getFechaOperacion()) >= 0) {
-                SimpleDateFormat sdf = new SimpleDateFormat(UtilsEnum.DATE_FORMAT);
+                SimpleDateFormat sdf = new SimpleDateFormat(Constantes.DateFormat.SHORT);
                 throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_FEC_DESDE_OPERACION,
                         sdf.format(dto.getFecDesde())));
             }
@@ -1447,12 +1448,12 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         boolean borradoDirecto = false;// para aquellos abonados con fecha superior al año 4000
         try {
             if (abonado.getFecDesde() == null || UtilsEnum.instance.compararFechas(abonado.getFecDesde(),
-                    new SimpleDateFormat(UtilsEnum.DATE_FORMAT).parse("01/01/4000")) < 0) {
+                    new SimpleDateFormat(Constantes.DateFormat.SHORT).parse("01/01/4000")) < 0) {
                 // recuperamos el máximo codsec vigente
                 Long codSecVigente = getDao().consultaAbonadoVigenteFecBaja(abonado);
                 if (codSecVigente == null) {
                     throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_VALIDAR_FEC_BAJA_VIGENCIA,
-                            new SimpleDateFormat(UtilsEnum.DATE_FORMAT).format(abonado.getFecBaja())));
+                            new SimpleDateFormat(Constantes.DateFormat.SHORT).format(abonado.getFecBaja())));
                 }
                 abonado.setCodSec(codSecVigente);
             } else {
@@ -1955,7 +1956,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         // no se pueden permitir rehabilitación el mismo día genera problemas al facturar
         if (UtilsEnum.instance.compararFechas(origen.getFecBaja(), fecOperacion) >= 0) {
             throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_REHABILITAR_VALIDA_FECHA,
-                    new SimpleDateFormat(UtilsEnum.DATE_FORMAT).format(origen.getFecBaja())));
+                    new SimpleDateFormat(Constantes.DateFormat.SHORT).format(origen.getFecBaja())));
         }
 
         if (existeTxtTerminal(origen)) {

@@ -1,10 +1,12 @@
 package es.gossan.gosbilling.clientes.cc.bean;
 
 import java.lang.reflect.Field;
+import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -385,9 +387,9 @@ public class SearchClienteBean extends BasicBean {
         if (StringUtils.equalsIgnoreCase(FIELD_DIRECCION, name)) {
             columns.add(new ColumnModel(label, name, "300"));
         } else if (StringUtils.equalsIgnoreCase(FIELD_FEC_ALTA, name)) {
-            columns.add(new ColumnModel(label, name, "90"));
+            columns.add(new ColumnModel(label, name, "90", ColumnModel.DATA_TYPE_DATE));
         } else if (StringUtils.equalsIgnoreCase(FIELD_FEC_BAJA, name)) {
-            columns.add(new ColumnModel(label, name, "90"));
+            columns.add(new ColumnModel(label, name, "90", ColumnModel.DATA_TYPE_DATE));
         } else if (StringUtils.equalsIgnoreCase(FIELD_TELEFONO1, name)) {
             columns.add(new ColumnModel(label, name, "100"));
         } else if (StringUtils.equalsIgnoreCase(FIELD_TELEFONO2, name)) {
@@ -411,9 +413,9 @@ public class SearchClienteBean extends BasicBean {
      *            Proporciona información relacionada con el evento y el componente asociado.
      */
     public void search(ActionEvent event) {
-    	
-    	resetDatatable();
-    	
+
+        resetDatatable();
+
         List<ClienteCCDTO> elist = null;
         list = null;
         size = 0;
@@ -510,7 +512,7 @@ public class SearchClienteBean extends BasicBean {
             setFacesMessageManagerException(e, logger);
         }
     }
-    
+
     private void resetDatatable() {
         FacesContext context = FacesContext.getCurrentInstance();
         DataTable dataTable = (DataTable) context.getViewRoot().findComponent("panelResultadosClientes:listadoClientes");
@@ -781,6 +783,39 @@ public class SearchClienteBean extends BasicBean {
                 adjuntos = new ArrayList<>();
             }
             adjuntos.add(new AdjuntoDTO(event.getFile().getFileName(), event.getFile().getContent()));
+        }
+    }
+
+    /**
+     * Verifica si el filtro aplica al valor indicado.<br>
+     * Método utilizado en la tabla de resultado.
+     * 
+     * @return Verdadero si el filtro aplica al valor, falso en caso contrario.
+     */
+    public boolean filterFunction(Object value, Object filter, Locale locale) {
+        try {
+            if (filter == null || filter.toString().isEmpty()) {
+                return true;
+            }
+
+            if (value == null) {
+                return false;
+            }
+
+            if (value instanceof Date columnDate) {
+                SimpleDateFormat sdf = new SimpleDateFormat(
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.CORE_GENERIC_DATE_FORMAT_SHORT), locale);
+                Date filterDate = sdf.parse(filter.toString().trim());
+                return UtilsEnum.instance.limpiarFecha(columnDate).equals(filterDate);
+            } else {
+                // Filtrado genérico para otros tipos de datos
+                return value.toString().toLowerCase().contains(filter.toString().trim().toLowerCase());
+            }
+        } catch (ParseException e) {
+            return false;
+        } catch (Exception e) {
+            logger.error(e);
+            return false;
         }
     }
 

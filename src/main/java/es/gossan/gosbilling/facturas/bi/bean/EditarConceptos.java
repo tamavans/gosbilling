@@ -9,11 +9,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import jakarta.faces.application.FacesMessage;
-import jakarta.faces.context.FacesContext;
-import jakarta.faces.event.ActionEvent;
-import jakarta.faces.model.SelectItem;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
@@ -23,6 +18,7 @@ import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.jsf.utils.AttributeEnum;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.jsf.utils.StaticRed;
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.FinalResponseParamEnum;
 import es.gossan.core.utils.UtilsEnum;
@@ -37,6 +33,10 @@ import es.gossan.gosbilling.facturas.bi.business.IConceptosBIBusiness;
 import es.gossan.gosbilling.facturas.bi.dto.ConceptosBIDTO;
 import es.gossan.gosbilling.ge.business.IProductoGEBusiness;
 import es.gossan.gosbilling.ge.dto.ProductoGEDTO;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ActionEvent;
+import jakarta.faces.model.SelectItem;
 
 public class EditarConceptos extends BasicBean {
 
@@ -251,7 +251,7 @@ public class EditarConceptos extends BasicBean {
         }
 
         if (!error) {
-            SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+            SimpleDateFormat sdf = new SimpleDateFormat(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.CORE_GENERIC_DATE_FORMAT_SHORT));
             GRPServicioConceptoDTO maxServ = null;
             Date min = null;
 
@@ -344,7 +344,7 @@ public class EditarConceptos extends BasicBean {
         } else {
             if (dto.getGrpservicios() != null && !dto.getGrpservicios().isEmpty()) {
                 serviciosABorrar = new ArrayList<GRPServicioConceptoDTO>();
-                SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+                SimpleDateFormat sdf = new SimpleDateFormat(Constantes.DateFormat.SHORT);
                 sbuild = null;
                 for (GRPServicioConceptoDTO item : dto.getGrpservicios()) {
                     if (UtilsEnum.instance.compararFechas(selected.getFecDesde(), item.getFecDesde()) <= 0) {

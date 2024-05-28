@@ -14,7 +14,7 @@ import es.gossan.core.jsf.utils.StaticRed;
 import es.gossan.core.security.microsoft.aad.helpers.AuthException;
 import es.gossan.core.security.microsoft.aad.helpers.AuthHelper;
 import es.gossan.core.security.microsoft.aad.helpers.IdentityContextAdapterServlet;
-import es.gossan.gosbilling.param.cc.business.Constantes;
+import es.gossan.core.utils.Constantes;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;

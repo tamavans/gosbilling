@@ -19,6 +19,7 @@ import es.gossan.core.business.exception.BusinessInternalException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.dto.GosUser;
 import es.gossan.core.jsf.utils.JSFUtils;
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
@@ -153,7 +154,7 @@ public class CargosBIBusiness extends AdapterBasicBusiness<CargosBIDTO, CargosBI
 
         if (dto.getCodArticulo() != null && dto.getCodAlmacen() != null) {
             IVOrdenesCCDTO orden = new IVOrdenesCCDTO(null,
-                    "Generada Automáticamente ~ CE " + new SimpleDateFormat(UtilsEnum.instance.EXTEND_DATE_FORMAT).format(new Date()));
+                    "Generada Automáticamente ~ CE " + new SimpleDateFormat(Constantes.DateFormat.SHORT_PLUS_TIME).format(new Date()));
             orden.setCodOrigen(dto.getCodAlmacen());
             orden.setCodDestino(dto.getCodCliente());
             orden.setIndOrden(TipoOrdenesEnum.ALMACEN_CLIENTE.getValue());
@@ -223,7 +224,7 @@ public class CargosBIBusiness extends AdapterBasicBusiness<CargosBIDTO, CargosBI
 
         if (dto.getCodArticulo() != null && dto.getCodAlmacen() != null) {
             IVOrdenesCCDTO orden = new IVOrdenesCCDTO(null,
-                    "Generada Automáticamente ~ CE " + new SimpleDateFormat(UtilsEnum.instance.EXTEND_DATE_FORMAT).format(new Date()));
+                    "Generada Automáticamente ~ CE " + new SimpleDateFormat(Constantes.DateFormat.SHORT_PLUS_TIME).format(new Date()));
             orden.setCodDestino(dto.getCodAlmacen());
             orden.setCodOrigen(dto.getCodCliente());
             orden.setIndOrden(TipoOrdenesEnum.CLIENTE_ALMACEN.getValue());

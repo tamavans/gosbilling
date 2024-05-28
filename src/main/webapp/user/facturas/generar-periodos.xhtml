@@ -17,13 +17,13 @@
                     <h:outputText value="${msg['es.gossan.gosbilling.generar.periodos.field.fecha.desde']}" />
                     <h:panelGrid columns="2" styleClass="no-border">
                         <h:outputText value="#{generarPeriodosBean.dto.fechaDesde}" rendered="#{not generarPeriodosBean.editarFechasDesde}">
-                            <f:convertDateTime pattern="dd/MM/yyyy"/>
+                            <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
                         </h:outputText>
                         <p:datePicker
                         	locale="#{localeManager.language}"
                         	value="#{generarPeriodosBean.dto.fechaDesde}" 
                             showIcon="true"
-                            pattern="dd/MM/yyyy"
+                            pattern="${msg['es.gossan.core.generic.date.format.short']}"
                             immediate="true"
                             rendered="#{generarPeriodosBean.editarFechasDesde}"
                             monthNavigator="true" yearNavigator="true">
@@ -33,13 +33,13 @@
                     <h:outputText value="${msg['es.gossan.gosbilling.generar.periodos.field.fecha.desde.facturacion']}" />
                     <h:panelGrid columns="2" styleClass="no-border">
                         <h:outputText value="#{generarPeriodosBean.dto.fechaDesdeFacturacion}" rendered="#{not generarPeriodosBean.editarFechasDesde}">
-                            <f:convertDateTime pattern="dd/MM/yyyy"/>
+                            <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
                         </h:outputText>
                         <p:datePicker
                         	locale="#{localeManager.language}"
                         	value="#{generarPeriodosBean.dto.fechaDesdeFacturacion}" 
                             showIcon="true"
-                            pattern="dd/MM/yyyy"
+                            pattern="${msg['es.gossan.core.generic.date.format.short']}"
                             immediate="true"
                             rendered="#{generarPeriodosBean.editarFechasDesde}"
                             monthNavigator="true" yearNavigator="true">
@@ -49,13 +49,13 @@
                     <h:outputText value="${msg['es.gossan.gosbilling.generar.periodos.field.fecha.desde.movil']}" />
                     <h:panelGrid columns="2" styleClass="no-border">
                         <h:outputText value="#{generarPeriodosBean.dto.fechaDesdeMovil}" rendered="#{not generarPeriodosBean.editarFechasDesde}">
-                            <f:convertDateTime pattern="dd/MM/yyyy"/>
+                            <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
                         </h:outputText>
                         <p:datePicker
                         	locale="#{localeManager.language}"
                         	value="#{generarPeriodosBean.dto.fechaDesdeMovil}" 
                             showIcon="true"
-                            pattern="dd/MM/yyyy"
+                            pattern="${msg['es.gossan.core.generic.date.format.short']}"
                             immediate="true"
                             rendered="#{generarPeriodosBean.editarFechasDesde}"
                             monthNavigator="true" yearNavigator="true">
@@ -65,13 +65,13 @@
                     <h:outputText value="${msg['es.gossan.gosbilling.generar.periodos.field.fecha.desde.trafico']}" />
                     <h:panelGrid columns="2" styleClass="no-border">
                         <h:outputText value="#{generarPeriodosBean.dto.fechaDesdeTrafico}" rendered="#{not generarPeriodosBean.editarFechasDesde}">
-                            <f:convertDateTime pattern="dd/MM/yyyy"/>
+                            <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
                         </h:outputText>
                         <p:datePicker
                         	locale="#{localeManager.language}"
                         	value="#{generarPeriodosBean.dto.fechaDesdeTrafico}" 
                             showIcon="true"
-                            pattern="dd/MM/yyyy"
+                            pattern="${msg['es.gossan.core.generic.date.format.short']}"
                             immediate="true"
                             rendered="#{generarPeriodosBean.editarFechasDesde}"
                             monthNavigator="true" yearNavigator="true">
@@ -86,7 +86,7 @@
                             <p:ajax update="genPeriodo" />
                         </p:selectBooleanButton>
                         <p:datePicker locale="#{localeManager.language}" value="#{generarPeriodosBean.dto.fechaHasta}" 
-                                    showIcon="true" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100"
+                                    showIcon="true" pattern="${msg['es.gossan.core.generic.date.format.short']}"  styleClass="ancho-fecha-100"
                                     rendered="#{generarPeriodosBean.dto.limite}" monthNavigator="true" yearNavigator="true"/>
                         <p:inputText value="#{generarPeriodosBean.dto.intervalos}" rendered="#{not generarPeriodosBean.dto.limite}" styleClass="texto-derecha" maxlength="3" />
                     </h:panelGrid>

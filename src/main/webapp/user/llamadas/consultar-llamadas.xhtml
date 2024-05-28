@@ -159,7 +159,7 @@
 								<p:column headerText="${msg['es.gossan.gosbilling.consultar.llamadas.llamadas.inicio']}">
 									<center>
 										<h:outputText value="#{item.fecInillamada}">
-											<f:convertDateTime pattern="dd/MM/yyyy HH:mm:ss"/>
+											<f:convertDateTime pattern="${msg['es.gossan.core.generic.date.time.format.short']}"/>
 										</h:outputText>
 									</center>
 								</p:column>

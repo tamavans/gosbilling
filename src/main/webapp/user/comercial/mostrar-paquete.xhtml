@@ -23,11 +23,11 @@
                 <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.mostrar.paquete.field.vigencia']}" />
                 <h:panelGroup layout="block">
                     <h:outputText value="#{mostrarPaqueteBean.paquete.fecDesde}">
-                        <f:convertDateTime pattern="dd/MM/yyyy" />
+                        <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}" />
                     </h:outputText>
                         - 
                         <h:outputText value="#{mostrarPaqueteBean.paquete.fecHasta}" rendered="#{ not empty mostrarPaqueteBean.paquete.fecHasta}">
-                        <f:convertDateTime pattern="dd/MM/yyyy" />
+                        <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}" />
                     </h:outputText>
                     <h:outputText value="..." rendered="#{empty mostrarPaqueteBean.paquete.fecHasta}" />
                 </h:panelGroup>
@@ -57,21 +57,21 @@
                 <p:column headerText="${msg['es.gossan.gosbilling.oferta.comercial.mostrar.paquete.list.vigencia']}">
                     <h:panelGroup layout="block" rendered="#{empty item.fecHasta}">
                         <h:outputText value="#{item.fecDesde}">
-                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
                         </h:outputText>
                          - 
                         <h:outputText value="#{item.fecHasta}" rendered="#{ not empty item.fecHasta}">
-                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
                         </h:outputText>
                         <h:outputText value="..." rendered="#{empty item.fecHasta}"/>
                     </h:panelGroup>
                     <h:panelGroup layout="block" rendered="#{not empty item.fecHasta}" styleClass="alert-txt">
                         <h:outputText value="#{item.fecDesde}">
-                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
                         </h:outputText>
                          - 
                         <h:outputText value="#{item.fecHasta}" rendered="#{ not empty item.fecHasta}">
-                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
                         </h:outputText>
                         <h:outputText value="..." rendered="#{empty item.fecHasta}"/>
                     </h:panelGroup>

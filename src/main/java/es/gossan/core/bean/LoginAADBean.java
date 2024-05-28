@@ -13,9 +13,9 @@ import es.gossan.core.business.RedirectBusiness;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.jsf.utils.StaticRed;
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
-import es.gossan.gosbilling.param.cc.business.Constantes;
 
 public class LoginAADBean extends BasicBean {
 

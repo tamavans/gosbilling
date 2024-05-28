@@ -51,7 +51,7 @@
                         <h:panelGrid  rendered="#{not empty historicoAbonado.dto.fecBaja}" columns="2" styleClass="no-border">
                             <h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.fecha.baja']}: " styleClass="alert-txt" />
                             <h:outputText value="#{historicoAbonado.dto.fecBaja}" styleClass="alert-txt">
-                                <f:convertDateTime pattern="dd/MM/yyyy" />
+                                <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}" />
                             </h:outputText>
                         </h:panelGrid>
                     </h:panelGroup>
@@ -96,7 +96,7 @@
 
                             <h:outputText for="fchInstalacion" value="${msg['es.gossan.gosbilling.cc.abonado.edit.instal.field.fechaInstalacion']}" />
                             <h:outputText id="fchInstalacion" value="#{historicoAbonado.dto.fecInstalacion}">
-                                <f:convertDateTime pattern="dd/MM/yyyy" />
+                                <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}" />
                             </h:outputText>
 
 
@@ -146,13 +146,13 @@
                               
                                     <p:column headerText="${msg['es.gossan.gosbilling.cc.abonados.pselserv.sop.fecDesde']}" style="width: 90px">
                                         <h:outputText value="#{item.fecDesde}">
-                                            <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                            <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
                                         </h:outputText>  
                                     </p:column>  
                               
                                     <p:column headerText="${msg['es.gossan.gosbilling.cc.abonados.pselserv.sop.fecHasta']}" style="width: 90px">
                                         <h:outputText value="#{item.fecHasta}">
-                                            <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                            <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
                                         </h:outputText>  
                                     </p:column>  
                                     
@@ -227,12 +227,12 @@
                                 <h:outputText value="${msg['es.gossan.gosbilling.abonado.consumo.minimo.campos.vigencia']}: " />
                                 <h:panelGroup layout="block">
                                     <h:outputText value="#{historicoAbonado.consumoMinimo.fecDesde}">
-                                        <f:convertDateTime pattern="dd/MM/yyyy" />
+                                        <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}" />
                                     </h:outputText>
                                                     - 
                                                     <h:outputText value="#{historicoAbonado.consumoMinimo.fecHasta}"
                                         rendered="#{ not empty historicoAbonado.consumoMinimo.fecHasta}">
-                                        <f:convertDateTime pattern="dd/MM/yyyy" />
+                                        <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}" />
                                     </h:outputText>
                                     <h:outputText value="..." rendered="#{ empty historicoAbonado.consumoMinimo.fecHasta}" />
                                 </h:panelGroup>

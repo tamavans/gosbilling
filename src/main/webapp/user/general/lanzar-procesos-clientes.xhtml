@@ -50,7 +50,7 @@
                 <h:outputLabel for="fechaFactura" value="${msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.fechaFactura']}" />
                 <p:datePicker id="fechaFactura"  locale="#{localeManager.language}" 
                             value="#{lanzadorFacturaClienteBean.fecha}" 
-                            showIcon="true" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100"
+                            showIcon="true" pattern="${msg['es.gossan.core.generic.date.format.short']}"  styleClass="ancho-fecha-100"
                             label="${msg['es.gossan.gosbilling.lanzador.facturas.ciclicas.fechaFactura']}" monthNavigator="true" yearNavigator="true"/>
                         
                 

@@ -4,8 +4,8 @@ import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.GregorianCalendar;
 
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
-import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.abonado.cc.dto.PenalizacionAbonadoCCDTO;
 import jakarta.faces.component.UIComponent;
@@ -24,7 +24,7 @@ public class PenalizacionConverter implements Converter {
     @Override
     public String getAsString(FacesContext context, UIComponent component, Object value) {
         StringBuilder svalue = null;
-        SimpleDateFormat sdf = new SimpleDateFormat(UtilsEnum.instance.DATE_FORMAT);
+        SimpleDateFormat sdf = new SimpleDateFormat(Constantes.DateFormat.SHORT);
 
         if (value != null) {
             if (value instanceof PenalizacionAbonadoCCDTO) {

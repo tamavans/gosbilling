@@ -28,12 +28,12 @@
                     <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.paquete.vigencia']}" />
                     <h:panelGroup layout="block">
                         <h:outputText value="#{ofertaComercialWorkFlow.paquete.fecDesde}">
-                            <f:convertDateTime pattern="dd/MM/yyyy" />
+                            <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}" />
                         </h:outputText>
                             -
                             <h:outputText value="#{ofertaComercialWorkFlow.paquete.fecHasta}"
                             rendered="#{not empty ofertaComercialWorkFlow.paquete.fecHasta}">
-                            <f:convertDateTime pattern="dd/MM/yyyy" />
+                            <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}" />
                         </h:outputText>
                         <h:outputText value="..." rendered="#{empty ofertaComercialWorkFlow.paquete.fecHasta}" />
                     </h:panelGroup>
@@ -49,12 +49,12 @@
                     <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.paquete.vigencia']}" />
                     <h:panelGroup layout="block">
                         <h:outputText value="#{mostrarAgrupacionesBean.oferta.descuentos[0].fecDesde}">
-                            <f:convertDateTime pattern="dd/MM/yyyy" />
+                            <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}" />
                         </h:outputText>
                             -
                             <h:outputText value="#{mostrarAgrupacionesBean.oferta.descuentos[0].fecHasta}"
                                             rendered="#{not empty mostrarAgrupacionesBean.oferta.descuentos[0].fecHasta}">
-                            <f:convertDateTime pattern="dd/MM/yyyy" />
+                            <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}" />
                         </h:outputText>
                         <h:outputText value="..." rendered="#{empty mostrarAgrupacionesBean.oferta.descuentos[0].fecHasta}" />
                     </h:panelGroup>

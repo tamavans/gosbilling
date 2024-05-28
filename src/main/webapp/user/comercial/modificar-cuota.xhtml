@@ -28,11 +28,11 @@
                     <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.paquete.vigencia']}" />
                     <h:panelGroup layout="block">
                         <h:outputText value="#{editarCuotaBean.infoPaquete.fecDesde}">
-                            <f:convertDateTime pattern="dd/MM/yyyy" />
+                            <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}" />
                         </h:outputText>
                             -
                             <h:outputText value="#{editarCuotaBean.infoPaquete.fecHasta}" rendered="#{not empty editarCuotaBean.infoPaquete.fecHasta}">
-                            <f:convertDateTime pattern="dd/MM/yyyy" />
+                            <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}" />
                         </h:outputText>
                         <h:outputText value="..." rendered="#{empty editarCuotaBean.infoPaquete.fecHasta}" />
                     </h:panelGroup>
@@ -52,11 +52,11 @@
                                     <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.limite']} " />
                                     
                                     <h:outputText value="#{item.servicio.fecDesde}">
-                                        <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                        <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
                                     </h:outputText>
                                     -
                                     <h:outputText value="#{item.servicio.fecHasta}">
-                                        <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                        <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
                                     </h:outputText>
                                 </span>
                             </li>
@@ -76,11 +76,11 @@
                         <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.servicio.vigencia']}" />
                         <h:panelGroup layout="block">
                             <h:outputText value="#{item.servicio.fecDesde}">
-                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
                             </h:outputText>
                             -
                             <h:outputText value="#{item.servicio.fecHasta}" rendered="#{not empty item.servicio.fecHasta}">
-                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
                             </h:outputText>
                             <h:outputText value="..." rendered="#{empty item.servicio.fecHasta}" />
                         </h:panelGroup>
@@ -103,7 +103,7 @@
                     <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.field.fecDesde']}" />
                     <h:panelGrid columns="1" styleClass="no-border">
                         <p:datePicker locale="#{localeManager.language}" value="#{item.fecDesde}" 
-                                    showIcon="true" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100"
+                                    showIcon="true" pattern="${msg['es.gossan.core.generic.date.format.short']}"  styleClass="ancho-fecha-100"
                                     label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.field.fecDesde']}" monthNavigator="true" yearNavigator="true"/>
                     </h:panelGrid>
                     
@@ -111,7 +111,7 @@
                     Sera transparente para el usuario
                     <h:outputText value="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.field.fecHasta']}" />
                     <p:datePicker locale="#{localeManager.language}" value="#{item.fecHasta}" 
-                                    showIcon="true" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100"
+                                    showIcon="true" pattern="${msg['es.gossan.core.generic.date.format.short']}"  styleClass="ancho-fecha-100"
                                     label="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso5.field.fecHasta']}" monthNavigator="true" yearNavigator="true"/>
                     -->
                     <!-- 

@@ -79,13 +79,13 @@
                         
                         <p:column headerText="${msg['es.gossan.gosbilling.descuentos.totales.clientes.field.fecDesde']}">
                             <h:outputText value="#{item.fecDesde}">
-                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
                             </h:outputText>
                         </p:column>
                         
                         <p:column headerText="${msg['es.gossan.gosbilling.descuentos.totales.clientes.field.fecHasta']}">
                             <h:outputText value="#{item.fecHasta}" >
-                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
                             </h:outputText>
                         </p:column>
                         
@@ -172,7 +172,7 @@
 							locale="#{localeManager.language}"
 							value="#{clienteDescuentoTotalBean.dto.fecDesde}"
 							showIcon="true"
-							pattern="dd/MM/yyyy"
+							pattern="${msg['es.gossan.core.generic.date.format.short']}"
 							styleClass="ancho-fecha-100"
 							monthNavigator="true" yearNavigator="true">
 							
@@ -184,7 +184,7 @@
 							locale="#{localeManager.language}"
 							value="#{clienteDescuentoTotalBean.dto.fecHasta}"
 							showIcon="true"
-							pattern="dd/MM/yyyy"
+							pattern="${msg['es.gossan.core.generic.date.format.short']}"
 							styleClass="ancho-fecha-100"
 							monthNavigator="true" yearNavigator="true">
 							

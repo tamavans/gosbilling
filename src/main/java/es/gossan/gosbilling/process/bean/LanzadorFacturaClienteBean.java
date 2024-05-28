@@ -9,11 +9,6 @@ import java.util.GregorianCalendar;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import jakarta.faces.application.FacesMessage;
-import jakarta.faces.context.FacesContext;
-import jakarta.faces.event.ActionEvent;
-import jakarta.faces.model.SelectItem;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
@@ -21,6 +16,7 @@ import es.gossan.core.bean.BasicBean;
 import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
@@ -41,6 +37,10 @@ import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 import es.gossan.gosbilling.simulacion.facturas.bi.business.IFacturaSimulacionBIBusiness;
 import es.gossan.gosbilling.simulacion.facturas.bi.dto.FacturaSimulacionBIDTO;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ActionEvent;
+import jakarta.faces.model.SelectItem;
 
 /**
  * Bean que controla el popup para lanzar procesos de clientes.
@@ -138,7 +138,7 @@ public class LanzadorFacturaClienteBean extends BasicBean {
     private String periodoAnt = null;
 
     // calculo periodos
-    private SimpleDateFormat sdf = new SimpleDateFormat(UtilsEnum.instance.DATE_FORMAT);
+    private SimpleDateFormat sdf = new SimpleDateFormat(Constantes.DateFormat.SHORT);
     private Date fechaLimite = null;
     private List<PeriodosBIDTO> elist = null;
 
@@ -366,7 +366,7 @@ public class LanzadorFacturaClienteBean extends BasicBean {
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
 
                     UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_LANZADOR_FACTURAS_CICLICAS_FECHA_FACTURA_LIMIT,
-                            new SimpleDateFormat(UtilsEnum.instance.DATE_FORMAT).format(limitDate.getTime()))
+                            new SimpleDateFormat(Constantes.DateFormat.SHORT).format(limitDate.getTime()))
 
             ));
             return false;
@@ -464,7 +464,7 @@ public class LanzadorFacturaClienteBean extends BasicBean {
                         FacturaBIDTO dtoFacturacionAnt = new FacturaBIDTO();
                         PeriodosBIDTO pold = obtenerPeriodoAnterior();
                         if (pold != null) {
-                            SimpleDateFormat sdf = new SimpleDateFormat(UtilsEnum.instance.DATE_FORMAT);
+                            SimpleDateFormat sdf = new SimpleDateFormat(Constantes.DateFormat.SHORT);
                             periodoAnt = UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CARGOS_EXTRA_CICLOS_PERIODOS,
                                     String.valueOf(pold.getCodCiclo()), sdf.format(pold.getFecDesde()), sdf.format(pold.getFecHasta()));
                             dtoFacturacionAnt.setCodPeriodo(pold.getId());
@@ -511,7 +511,7 @@ public class LanzadorFacturaClienteBean extends BasicBean {
                         periodoAnt = null;
                         PeriodosBIDTO pold = obtenerPeriodoAnterior();
                         if (pold != null) {
-                            SimpleDateFormat sdf = new SimpleDateFormat(UtilsEnum.instance.DATE_FORMAT);
+                            SimpleDateFormat sdf = new SimpleDateFormat(Constantes.DateFormat.SHORT);
                             periodoAnt = UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CARGOS_EXTRA_CICLOS_PERIODOS,
                                     String.valueOf(pold.getCodCiclo()), sdf.format(pold.getFecDesde()), sdf.format(pold.getFecHasta()));
                             dtoFacturacion.setCodCliente(cliente);

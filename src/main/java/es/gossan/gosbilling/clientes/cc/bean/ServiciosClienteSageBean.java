@@ -9,8 +9,10 @@ import org.apache.log4j.Logger;
 import es.gossan.core.bean.BasicBean;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.GosSystemEnum;
+import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.core.utils.validate.ValidateCCCIBAN;
 import es.gossan.gosbilling.clientes.cc.business.IClienteAtributoCCBusiness;
@@ -27,7 +29,6 @@ import es.gossan.gosbilling.ge.dto.BancosGEDTO;
 import es.gossan.gosbilling.log.cc.business.ILogCCBusiness;
 import es.gossan.gosbilling.log.cc.business.LogCCBusiness;
 import es.gossan.gosbilling.log.cc.dto.LogCCDTO;
-import es.gossan.gosbilling.param.cc.business.Constantes;
 import es.gossan.gosbilling.param.cc.dto.AtributosDTO;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
@@ -243,7 +244,7 @@ public class ServiciosClienteSageBean extends BasicBean {
                 throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SERVICE_SAGE_FFC));
             }
             try {
-                sageClient.getMandato().setFechaFirmaContrato(new SimpleDateFormat("dd/MM/yyyy").parse(ca.getName()));
+                sageClient.getMandato().setFechaFirmaContrato(new SimpleDateFormat(Constantes.DateFormat.SHORT).parse(ca.getName()));
             } catch (Exception ex) {
                 throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SERVICE_SAGE_FFCNV));
             }

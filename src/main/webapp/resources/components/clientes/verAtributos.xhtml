@@ -56,7 +56,7 @@
 					<p:datePicker locale="#{localeManager.language}"
 					            value="#{atrb.nameDate}"
 					            showIcon="true"
-					            pattern="dd/MM/yyyy"
+					            pattern="${msg['es.gossan.core.generic.date.format.short']}"
 					            styleClass="ancho-fecha-100"
 					            rendered="#{    (not empty atrb.atributo.indTipoCampo and atrb.atributo.indTipoCampo eq 2 )  
                                             and cc.attrs.mostrar
@@ -70,13 +70,13 @@
 					<p:datePicker locale="#{localeManager.language}"
 					            value="#{atrb.fecValor}"
 					            showIcon="true"
-					            pattern="dd/MM/yyyy"
+					            pattern="${msg['es.gossan.core.generic.date.format.short']}"
 					            styleClass="ancho-fecha-100"
 					            rendered="#{ cc.attrs.mostrar }"
 					            monthNavigator="true" yearNavigator="true"/>
 					<h:panelGroup rendered="#{ not cc.attrs.mostrar }">
 						<h:outputText value="#{atrb.fecValor}">
-							<f:convertDateTime pattern="dd/MM/yyyy"/>
+							<f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
 						</h:outputText>
 						<h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.atributo.sin.fecha']}"
 						              rendered="#{empty atrb.fecValor}"/>

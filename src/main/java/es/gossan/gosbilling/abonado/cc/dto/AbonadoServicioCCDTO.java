@@ -6,6 +6,7 @@ import java.util.Date;
 import org.apache.commons.lang3.StringUtils;
 
 import es.gossan.core.dto.BasicDTO;
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.gosbilling.comercial.mk.dto.PaqueteServicioMKDTO;
 import es.gossan.gosbilling.comercial.mk.dto.ServiciosMKDTO;
@@ -90,7 +91,7 @@ public class AbonadoServicioCCDTO extends BasicDTO {
 
     public String toString() {
         StringBuilder sbuild = new StringBuilder();
-        SimpleDateFormat sdf = new SimpleDateFormat(UtilsEnum.instance.DATE_FORMAT);
+        SimpleDateFormat sdf = new SimpleDateFormat(Constantes.DateFormat.SHORT);
 
         if (abonado != null)
             sbuild.append("#ab:").append(String.valueOf(abonado.getId()));

@@ -100,7 +100,7 @@ public class ReportingBusiness implements IReportingBusiness, Serializable {
     public ReportingDTO obtenerParametros(ReportingDTO dto) throws BusinessException {
         InputStream is = null;
         File file = null;
-        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+        SimpleDateFormat sdf = new SimpleDateFormat(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.CORE_GENERIC_DATE_FORMAT_SHORT));
         boolean valido = false;
 
         List<PeriodosBIDTO> listPeriodos = null;

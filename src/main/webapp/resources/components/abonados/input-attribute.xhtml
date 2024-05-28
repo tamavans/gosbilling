@@ -42,7 +42,7 @@
                                                         and (empty cc.attrs.dto.atributo.indLectura or cc.attrs.dto.atributo.indLectura ne 1) }" />
                 <p:datePicker  locale="#{localeManager.language}"  
                                      disabled="#{cc.attrs.readonly}"
-                                     value="#{cc.attrs.dto.nameDate}" showIcon="true" pattern="dd/MM/yyyy" styleClass="ancho-180"
+                                     value="#{cc.attrs.dto.nameDate}" showIcon="true" pattern="${msg['es.gossan.core.generic.date.format.short']}" styleClass="ancho-180"
                                      rendered="#{ ( not empty cc.attrs.dto.atributo.indTipoCampo  and cc.attrs.dto.atributo.indTipoCampo eq 2 )  
                                                             and (empty cc.attrs.dto.atributo.indLectura or cc.attrs.dto.atributo.indLectura ne 1) }" monthNavigator="true" yearNavigator="true"/>
                 <h:outputText value="#{cc.attrs.dto.value}"  

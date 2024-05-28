@@ -32,6 +32,7 @@ import es.gossan.core.mail.business.IClienteMailBusiness;
 import es.gossan.core.mail.dto.AttachementDTO;
 import es.gossan.core.mail.dto.MailDTO;
 import es.gossan.core.primefaces.util.InputStreamSerializableSupplier;
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
@@ -74,7 +75,6 @@ import es.gossan.gosbilling.incidencias.sp.dto.PlanIncAsignacionesSPDTO;
 import es.gossan.gosbilling.incidencias.sp.dto.PlantillaIncidenciaSPDTO;
 import es.gossan.gosbilling.incidencias.sp.dto.PlantillaSPDTO;
 import es.gossan.gosbilling.incidencias.sp.dto.ResultadoFinalSPDTO;
-import es.gossan.gosbilling.param.cc.business.Constantes;
 import es.gossan.gosbilling.param.cc.dto.AtributosDTO;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
@@ -1333,7 +1333,7 @@ public class ManagerIncidenciasBean extends BasicBean {
         asignarCita.init(dto, selected, new CallBackAction() {
             @Override
             public void action() {
-                SimpleDateFormat sdf = new SimpleDateFormat("HH:mm:SS");
+                SimpleDateFormat sdf = new SimpleDateFormat(Constantes.DateFormat.TIME);
                 dto.setFecCita(asignarCita.getDto().getFecCita());
                 dto.setHoraCita(sdf.format(asignarCita.getDto().getFecCita()));
             }
@@ -1542,8 +1542,8 @@ public class ManagerIncidenciasBean extends BasicBean {
                 ParamGSDTO param = null;
                 DecimalNumberConverter fdc = new DecimalNumberConverter();
 
-                SimpleDateFormat ffecha = new SimpleDateFormat(UtilsEnum.DATE_FORMAT);
-                SimpleDateFormat fmesanio = new SimpleDateFormat(UtilsEnum.MYEAR_FORMAT);
+                SimpleDateFormat ffecha = new SimpleDateFormat(Constantes.DateFormat.SHORT);
+                SimpleDateFormat fmesanio = new SimpleDateFormat(Constantes.DateFormat.MMYYYY);
                 GregorianCalendar gc = new GregorianCalendar();
                 gc.setTime(new Date());
                 gc.add(Calendar.DAY_OF_YEAR, 15);

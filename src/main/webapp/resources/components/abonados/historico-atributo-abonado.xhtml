@@ -42,12 +42,12 @@
                 </p:column>
                 <p:column headerText="${msg['es.gossan.gosbilling.historico.atributo.field.fecha.valor']}">
                     <h:outputText value="#{item.fecValor}">
-                        <f:convertDateTime pattern="dd/MM/yyyy"/>
+                        <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
                     </h:outputText>
                 </p:column>
                 <p:column headerText="${msg['es.gossan.gosbilling.historico.atributo.field.fecha.generacion']}">
                     <h:outputText value="#{item.fecSistema}">
-                        <f:convertDateTime pattern="dd/MM/yyyy"/>
+                        <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
                     </h:outputText>
                 </p:column>
                 <p:column headerText="${msg['es.gossan.gosbilling.historico.atributo.field.usuario']}">

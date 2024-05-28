@@ -15,8 +15,6 @@ import java.util.Map;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 
-import jakarta.faces.context.FacesContext;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.apache.lucene.analysis.standard.ClassicAnalyzer;
@@ -42,6 +40,7 @@ import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.jsf.utils.JSFUtils;
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
@@ -49,10 +48,10 @@ import es.gossan.gosbilling.incidencias.sp.business.IIncidenciasPasosSPBusiness;
 import es.gossan.gosbilling.incidencias.sp.dto.IncidenciasPasosSPDTO;
 import es.gossan.gosbilling.lucene.bean.IncidenciaFieldsLuceneDocument;
 import es.gossan.gosbilling.lucene.dto.IndexAllStatusDTO;
-import es.gossan.gosbilling.param.cc.business.Constantes;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
+import jakarta.faces.context.FacesContext;
 
 public class LuceneIncidenceBusinessLocal implements ILuceneIncidenceBusiness {
 
@@ -171,7 +170,8 @@ public class LuceneIncidenceBusinessLocal implements ILuceneIncidenceBusiness {
                             fechaProcesar.setTime(maxFecIntroduccion);
 
                             while (!isIndexAllStop() && fechaProcesar.getTime().compareTo(minFecIntroduccion) >= 0) {
-                                logger.info("Index all incidence: Processing " + new SimpleDateFormat("dd/MM/yyyy").format(fechaProcesar.getTime()));
+                                logger.info("Index all incidence: Processing "
+                                        + new SimpleDateFormat(Constantes.DateFormat.SHORT).format(fechaProcesar.getTime()));
 
                                 IncidenciasPasosSPDTO incidenciasPasosFind = new IncidenciasPasosSPDTO();
 

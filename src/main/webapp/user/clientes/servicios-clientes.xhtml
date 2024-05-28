@@ -159,7 +159,7 @@
                             <p:panelGrid columns="2" styleClass="ui-g-12">
                                 <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.baja.field.fecha_baja']}"  styleClass="campo-obligatorio" />
                                 <p:datePicker locale="#{localeManager.language}" value="#{serviciosClientes.fecBaja}" 
-                                    showIcon="true" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100"
+                                    showIcon="true" pattern="${msg['es.gossan.core.generic.date.format.short']}"  styleClass="ancho-fecha-100"
                                     label="${msg['es.gossan.gosbilling.cc.clientes.servicios.baja.field.fecha_baja']}" monthNavigator="true" yearNavigator="true"/>
                                 
                                 <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.baja.field.motivo']}"  styleClass="campo-obligatorio" />
@@ -279,7 +279,7 @@
                                     <p:panelGrid columns="2">
                                         <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.baja.field.fecha_operacion']}"  styleClass="campo-obligatorio" />
                                         <p:datePicker locale="#{localeManager.language}" value="#{serviciosClientes.fecBaja}" 
-                                            showIcon="true" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100"
+                                            showIcon="true" pattern="${msg['es.gossan.core.generic.date.format.short']}"  styleClass="ancho-fecha-100"
                                             label="${msg['es.gossan.gosbilling.cc.clientes.servicios.baja.field.fecha_baja']}" monthNavigator="true" yearNavigator="true"/>
                                         
                                         <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.baja.field.facturar.alta']}"  styleClass="campo-obligatorio" />
@@ -605,7 +605,7 @@
                                                 
                                     <p:column headerText="${msg['es.gossan.gosbilling.cc.clientes.servicios.abonados.obseravaciones.dialog.f.fecha']}" style="width: 80px; white-space: normal">
                                         <h:outputText value="#{item.fecOperacion}">
-                                            <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                            <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
                                         </h:outputText>
                                     </p:column>
                                     
@@ -891,13 +891,13 @@
                                            
                                             <p:column headerText="#{msg['es.gossan.gosbilling.cc.abonados.articulo.field.fecha.inst.abrev']}">
                                                 <h:outputText value="#{item.dto.fecInst}" styleClass="rojo_#{not empty item.dto.fecDesinst}">
-                                                    <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                                    <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
                                                 </h:outputText>
                                             </p:column>
                                             
                                             <p:column headerText="#{msg['es.gossan.gosbilling.cc.abonados.articulo.field.fecha.des.abrev']}">
                                                 <h:outputText value="#{item.dto.fecDesinst}" styleClass="rojo_#{not empty item.dto.fecDesinst}">
-                                                    <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                                    <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
                                                 </h:outputText>
                                                 <h:panelGroup layout="block" rendered="#{empty item.dto.fecDesinst}">
                                                     <p:commandButton alt="${msg['es.gossan.gosbilling.manager.command.uninstall']}" 
@@ -947,7 +947,7 @@
                             <h:panelGrid columns="2">
                                 <h:outputText value="${msg['es.gossan.gosbilling.cc.abonados.articulo.field.fecha.des.abrev']}" />
                                 <p:datePicker locale="#{localeManager.language}" value="#{serviciosClientes.fecDesInstalarArticulo}" 
-                                    showIcon="true" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100" monthNavigator="true" yearNavigator="true"/>
+                                    showIcon="true" pattern="${msg['es.gossan.core.generic.date.format.short']}"  styleClass="ancho-fecha-100" monthNavigator="true" yearNavigator="true"/>
                             </h:panelGrid>
                             <h:panelGroup layout="block" styleClass="float-right">
                                 <p:commandButton  value="${msg['es.gossan.gosbilling.manager.command.uninstall']}"

@@ -21,6 +21,7 @@ import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.jsf.utils.AttributeEnum;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.jsf.utils.StaticRed;
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.abonado.cc.business.IAbonadoAtributoCCBusiness;
@@ -38,7 +39,6 @@ import es.gossan.gosbilling.integracion.tvplus.dto.ParamValuesTVPlusDTO;
 import es.gossan.gosbilling.integracion.tvplus.dto.PlanTVPlusDTO;
 import es.gossan.gosbilling.integracion.tvplus.dto.UserTVPlusDTO;
 import es.gossan.gosbilling.integracion.tvplus.dto.UserTVPlusReadDTO;
-import es.gossan.gosbilling.param.cc.business.Constantes;
 import es.gossan.gosbilling.param.cc.dto.AtributosDTO;
 
 public class ProvisionTVPlusBean extends BasicBean {

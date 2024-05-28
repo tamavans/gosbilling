@@ -14,6 +14,7 @@ import java.util.Date;
 import org.junit.Assert;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.gosbilling.clientes.cc.business.IClienteCCBusiness;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
@@ -36,7 +37,7 @@ import es.gossan.gosbilling.param.cc.dto.GRPImpresionDTO;
  */
 public class TestCCClientes extends BasicTest {
 
-    private static final String FORMATO_FECHA = "dd/MM/yyyy";
+    private static final String FORMATO_FECHA = Constantes.DateFormat.SHORT;
 
     @Autowired(required = true)
     private IClienteCCBusiness clienteCCBusiness;

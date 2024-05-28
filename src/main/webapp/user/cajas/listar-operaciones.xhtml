@@ -93,7 +93,7 @@
                                     ${msg['es.gossan.gosbilling.listado.operaciones.list.field.fecha']}  
                         </f:facet>
 							<h:outputText value="#{item.fecOperacion}">
-								<f:convertDateTime pattern="dd/MM/yyyy"/>
+								<f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
 							</h:outputText>
 						</p:column>
 						<p:column>

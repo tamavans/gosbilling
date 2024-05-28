@@ -51,6 +51,7 @@ import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.jsf.utils.StaticRed;
 import es.gossan.core.jsf.utils.WrapperDTO;
 import es.gossan.core.jsf.validator.EmailValidator;
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.DigestUtilsEnum;
 import es.gossan.core.utils.DigestUtilsEnum.AlgorithmDigest;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
@@ -125,7 +126,6 @@ import es.gossan.gosbilling.integration.iptv.dto.IPTVIntegrationDTO;
 import es.gossan.gosbilling.integration.ptv.movil.business.PTVMovilBusiness;
 import es.gossan.gosbilling.integration.radius.business.IRadiusBusiness;
 import es.gossan.gosbilling.integration.radius.dto.RadiusDTO;
-import es.gossan.gosbilling.param.cc.business.Constantes;
 import es.gossan.gosbilling.param.cc.dto.AtributosDTO;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
@@ -1764,7 +1764,7 @@ public class ServiciosClientesBean extends BasicBean {
                                 item.setTvPlusStatus(u.getStatus());
                                 if (u.getPlanExpires() != null) {
                                     item.setTvPlus(
-                                            item.getTvPlus() + " (" + (new SimpleDateFormat(UtilsEnum.DATE_FORMAT)).format(u.getPlanExpires()) + ")");
+                                            item.getTvPlus() + " (" + (new SimpleDateFormat(Constantes.DateFormat.SHORT)).format(u.getPlanExpires()) + ")");
                                 }
                             } else {
                                 item.setExisteTVPlus(Boolean.FALSE);
@@ -1786,7 +1786,7 @@ public class ServiciosClientesBean extends BasicBean {
                                 item.setTvPlusExtraStatus(u.getStatus());
                                 if (u.getPlanExpires() != null) {
                                     item.setTvPlusExtra(item.getTvPlusExtra() + " ("
-                                            + (new SimpleDateFormat(UtilsEnum.DATE_FORMAT)).format(u.getPlanExpires()) + ")");
+                                            + (new SimpleDateFormat(Constantes.DateFormat.SHORT)).format(u.getPlanExpires()) + ")");
                                 }
                             } else {
                                 item.setExisteTvPlusExtra(Boolean.FALSE);
@@ -2923,7 +2923,7 @@ public class ServiciosClientesBean extends BasicBean {
                     FacesContext.getCurrentInstance().addMessage(null,
                             new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                                     UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_VALIDAR_FEC_BAJA_VIGENCIA,
-                                            new SimpleDateFormat(UtilsEnum.DATE_FORMAT).format(fecBaja))));
+                                            new SimpleDateFormat(Constantes.DateFormat.SHORT).format(fecBaja))));
                     JSFUtils.instance.addResponseParam(FinalResponseParamEnum.SUCCESS, false);
                 } else {
                     // está vigente.
@@ -2971,7 +2971,7 @@ public class ServiciosClientesBean extends BasicBean {
                         // tiene vigencia a futuro, si se confirma ver método bajaDirecta
                         mostrarAvisoBajaAbonado = true;
                         message = UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_VALIDAR_BAJA,
-                                (new SimpleDateFormat(UtilsEnum.DATE_FORMAT)).format(abn.getFecBaja()));
+                                (new SimpleDateFormat(Constantes.DateFormat.SHORT)).format(abn.getFecBaja()));
                         JSFUtils.instance.addResponseParam(FinalResponseParamEnum.SUCCESS, false); // cerramos popup y abrimos el nuevo
                         // Va a realizar la baja con fecha '' todas las versiones del abonado superiores a dicha fecha serán eliminados.
                     }
@@ -3083,7 +3083,7 @@ public class ServiciosClientesBean extends BasicBean {
                         mostrarAvisoPenalizacion = true;
                         Date fechaFin = penalizacionAbonadoCCBusiness.calcularFechaFinPenalizacion(penalizacion);
                         avisoPenalizacion = UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_PENALIZACION_AVISO_PERMANENCIA,
-                                abonado.getTxtTerminal(), new SimpleDateFormat(UtilsEnum.DATE_FORMAT).format(fechaFin),
+                                abonado.getTxtTerminal(), new SimpleDateFormat(Constantes.DateFormat.SHORT).format(fechaFin),
                                 decformat.getAsString(null, null,
                                         penalizacionAbonadoCCBusiness.calcularImportePenalizacionSinImpuestos(penalizacion, fecBaja)) + " + IVA ("
                                         + decformat.getAsString(null, null,
@@ -3123,7 +3123,7 @@ public class ServiciosClientesBean extends BasicBean {
                     FacesContext.getCurrentInstance().addMessage(null,
                             new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                                     UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_VALIDAR_FEC_BAJA_LIMITADOR_DIAS,
-                                            new SimpleDateFormat(UtilsEnum.DATE_FORMAT).format(fecBaja))));
+                                            new SimpleDateFormat(Constantes.DateFormat.SHORT).format(fecBaja))));
 
                     valido = false;
                 }
@@ -3174,7 +3174,7 @@ public class ServiciosClientesBean extends BasicBean {
                                         new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                                                 UtilsMessagesEnum.instance.getMessage(
                                                         FinalKeyPropertiesEnum.BUSINESS_ABONADO_VALIDAR_FEC_BAJA_INF_INSTA,
-                                                        new SimpleDateFormat(UtilsEnum.DATE_FORMAT).format(abonado.getFecInstalacion()))));
+                                                        new SimpleDateFormat(Constantes.DateFormat.SHORT).format(abonado.getFecInstalacion()))));
                                 JSFUtils.instance.addResponseParam(FinalResponseParamEnum.SUCCESS, false);
                                 valido = false;
                             }
@@ -3184,7 +3184,7 @@ public class ServiciosClientesBean extends BasicBean {
                                         new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                                                 UtilsMessagesEnum.instance.getMessage(
                                                         FinalKeyPropertiesEnum.BUSINESS_ABONADO_VALIDAR_FEC_BAJA_INF_DESDE,
-                                                        new SimpleDateFormat(UtilsEnum.DATE_FORMAT).format(fecDesdeInicial))));
+                                                        new SimpleDateFormat(Constantes.DateFormat.SHORT).format(fecDesdeInicial))));
                                 JSFUtils.instance.addResponseParam(FinalResponseParamEnum.SUCCESS, false);
                                 valido = false;
                             }
@@ -3194,7 +3194,7 @@ public class ServiciosClientesBean extends BasicBean {
                             FacesContext.getCurrentInstance().addMessage(null,
                                     new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                                             UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_VALIDAR_FEC_BAJA_INF_DESDE,
-                                                    new SimpleDateFormat(UtilsEnum.DATE_FORMAT).format(abonado.getFecDesde()))));
+                                                    new SimpleDateFormat(Constantes.DateFormat.SHORT).format(abonado.getFecDesde()))));
                             JSFUtils.instance.addResponseParam(FinalResponseParamEnum.SUCCESS, false);
                             valido = false;
                         }
@@ -3385,7 +3385,7 @@ public class ServiciosClientesBean extends BasicBean {
                         FacesContext.getCurrentInstance().addMessage(null,
                                 new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                                         UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_VALIDAR_FEC_BAJA_LIMITADOR_DIAS,
-                                                new SimpleDateFormat(UtilsEnum.DATE_FORMAT).format(fecBaja))));
+                                                new SimpleDateFormat(Constantes.DateFormat.SHORT).format(fecBaja))));
                         valido = false;
                     }
 

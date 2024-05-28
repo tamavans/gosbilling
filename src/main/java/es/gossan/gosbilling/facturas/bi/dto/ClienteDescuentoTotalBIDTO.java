@@ -7,6 +7,8 @@ import java.util.Date;
 import org.apache.commons.lang3.StringUtils;
 
 import es.gossan.core.dto.BasicDTO;
+import es.gossan.core.utils.Constantes;
+import es.gossan.core.utils.UtilsEnum;
 
 public class ClienteDescuentoTotalBIDTO extends BasicDTO {
 
@@ -125,7 +127,7 @@ public class ClienteDescuentoTotalBIDTO extends BasicDTO {
 
     @Override
     public String toString() {
-        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+        SimpleDateFormat sdf = new SimpleDateFormat(Constantes.DateFormat.SHORT);
         StringBuilder sbuild = new StringBuilder();
         sbuild.append("{");
         sbuild.append("id:").append(getId() != null ? getId() : "null").append(",");

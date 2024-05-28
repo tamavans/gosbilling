@@ -22,11 +22,11 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.GosConnectionException;
 import es.gossan.core.utils.GosRuleConnectionException;
 import es.gossan.core.utils.HTTPUtils;
 import es.gossan.core.utils.RestUtils;
-import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.validate.ValidateCCCIBAN;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
 import es.gossan.gosbilling.clientes.cc.bean.TipoIdentificacionEnum;
@@ -98,7 +98,7 @@ public class AireBusiness implements IAireBusiness {
                 clienteTelef = cliente2Telefonia(dto, TipoClienteAire.RESIDENCIAL.getValue());
             }
 
-            SimpleDateFormat sdf = new SimpleDateFormat(UtilsEnum.DATE_FORMAT);
+            SimpleDateFormat sdf = new SimpleDateFormat(Constantes.DateFormat.SHORT);
             clienteTelef.setBirthday(sdf.format(birthdate));
             clienteTelef.setDocumento(documento);
             clienteTelef.setNombreDocumento(nameDoc);

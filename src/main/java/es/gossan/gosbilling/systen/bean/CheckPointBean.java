@@ -27,9 +27,10 @@ import es.gossan.core.mail.business.IClienteMailBusiness;
 import es.gossan.core.mail.dto.AttachementDTO;
 import es.gossan.core.mail.dto.MailDTO;
 import es.gossan.core.mapper.SessionProfileEnum;
+import es.gossan.core.utils.Constantes;
+import es.gossan.core.utils.UtilsEnum;
 import es.gossan.gosbilling.facturas.bi.business.IPeriodosBIBusiness;
 import es.gossan.gosbilling.facturas.bi.dto.PeriodosBIDTO;
-import es.gossan.gosbilling.param.cc.business.Constantes;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
@@ -177,7 +178,7 @@ public class CheckPointBean extends BasicBean {
                     Map<String, String> map = new HashMap<String, String>();
 
                     map.put("datos", sbuild.toString());
-                    map.put("fecha", new SimpleDateFormat("dd/MM/YYYY").format(new Date()));
+                    map.put("fecha", new SimpleDateFormat(Constantes.DateFormat.SHORT).format(new Date()));
                     mdto.setTemplate("checkpoint.vm");
                     mdto.setSubject("CheckPoint");
                     mdto.setMails(Arrays.asList(StringUtils.split(checkPointMail, ";")));

@@ -28,7 +28,7 @@
                     
                     <h:outputText rendered="#{gestionCobrosBean.indTipoFormaPagoGen eq 5}" value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.cambiar.sistema.pago.field.fecha.validez.tarjeta']}" />
                     <h:outputText rendered="#{gestionCobrosBean.indTipoFormaPagoGen eq 5}" value="${gestionCobrosBean.cliente.fecHastaNumFormatoPago}">
-                        <f:convertDateTime pattern="dd/MM/yyyy"/>
+                        <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
                      </h:outputText>
                     
                 </p:panelGrid>  

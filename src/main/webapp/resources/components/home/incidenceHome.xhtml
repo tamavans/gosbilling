@@ -159,7 +159,7 @@
 	     					sortBy="#{item.fecIntroduccion}">
 	     					
 	     					<h:outputText value="#{item.fecIntroduccion}">
-	         					<f:convertDateTime pattern="dd/MM/yyyy"/>
+	         					<f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
 	     					</h:outputText>
 	 					</p:column>
 	 
@@ -168,7 +168,7 @@
 	     					sortBy="#{item.fecCreacion}">
 	     					
 	     					<h:outputText value="#{item.fecCreacion}">
-	         					<f:convertDateTime pattern="dd/MM/yyyy"/>
+	         					<f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
 	     					</h:outputText>
 	 					</p:column>
 	 

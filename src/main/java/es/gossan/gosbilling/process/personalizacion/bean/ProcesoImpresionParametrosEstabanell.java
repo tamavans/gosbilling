@@ -12,13 +12,13 @@ import org.springframework.web.context.ContextLoader;
 
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
+import es.gossan.core.utils.Constantes;
 import es.gossan.gosbilling.facturas.bi.business.IClientesBIBusiness;
 import es.gossan.gosbilling.facturas.bi.business.IFacturaBIBusiness;
 import es.gossan.gosbilling.facturas.bi.business.IFacturaConceptoBIBusiness;
 import es.gossan.gosbilling.facturas.bi.dto.ClientesBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.FacturaBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.FacturaConceptoBIDTO;
-import es.gossan.gosbilling.param.cc.business.Constantes;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 
 public class ProcesoImpresionParametrosEstabanell implements IProcesoImpresionParametros {

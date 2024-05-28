@@ -27,7 +27,7 @@
                 </p:inputText>
                 
                 <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.pago.manual.field.cargo']}"  styleClass="campo-obligatorio" />
-                <p:datePicker  locale="#{localeManager.language}"  value="#{gestionCobrosBean.dtoCO.fecCargo}" showIcon="true" pattern="dd/MM/yyyy"  label="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.pago.manual.field.cargo']}" 
+                <p:datePicker  locale="#{localeManager.language}"  value="#{gestionCobrosBean.dtoCO.fecCargo}" showIcon="true" pattern="${msg['es.gossan.core.generic.date.format.short']}"  label="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.pago.manual.field.cargo']}" 
                             disabled="#{gestionCobrosBean.bloqueoFechaPagoManual}" monthNavigator="true" yearNavigator="true"/>
                 
                 <h:outputText value="${msg['es.gossan.gosbilling.bi.gestion.cobros.popup.pago.manual.field.tipo']}"  styleClass="campo-obligatorio" />

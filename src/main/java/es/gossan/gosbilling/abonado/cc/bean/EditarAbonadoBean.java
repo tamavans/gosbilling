@@ -27,6 +27,7 @@ import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.jsf.utils.AttributeEnum;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.jsf.utils.StaticRed;
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.FinalResponseParamEnum;
 import es.gossan.core.utils.UtilsEnum;
@@ -84,7 +85,6 @@ import es.gossan.gosbilling.ge.business.ITecnologiaGEBusiness;
 import es.gossan.gosbilling.ge.dto.TecnologiaGEDTO;
 import es.gossan.gosbilling.incidencias.sp.business.IIncidenciasPasosSPBusiness;
 import es.gossan.gosbilling.incidencias.sp.dto.IncidenciasPasosSPDTO;
-import es.gossan.gosbilling.param.cc.business.Constantes;
 import es.gossan.gosbilling.param.cc.business.IAtributosBusiness;
 import es.gossan.gosbilling.param.cc.dto.AtributosDTO;
 import es.gossan.gosbilling.param.cc.dto.TiposAtributoCCEnum;
@@ -1387,7 +1387,7 @@ public class EditarAbonadoBean extends BasicBean {
                                     if (dto.getFecInstalacion() != null && dto.getFecInstalacion().before(fechaLimite)) {
 
                                         valid = false;
-                                        SimpleDateFormat sdf = new SimpleDateFormat(UtilsEnum.DATE_FORMAT);
+                                        SimpleDateFormat sdf = new SimpleDateFormat(Constantes.DateFormat.SHORT);
                                         FacesContext.getCurrentInstance().addMessage(null,
                                                 new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                                                         UtilsMessagesEnum.instance.getMessage(
@@ -1417,7 +1417,8 @@ public class EditarAbonadoBean extends BasicBean {
                                                 : FinalKeyPropertiesEnum.MESSAGE_ABONADO_VALIDAR_FEC_BAJA_LIMITADOR_DIAS_SIN_HIST;
 
                                         valid = false;
-                                        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+                                        SimpleDateFormat sdf = new SimpleDateFormat(
+                                                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.CORE_GENERIC_DATE_FORMAT_SHORT));
                                         FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN,
                                                 StringUtils.EMPTY, UtilsMessagesEnum.instance.getMessage(msg, sdf.format(fechaVerificar))));
                                     }
@@ -1442,7 +1443,8 @@ public class EditarAbonadoBean extends BasicBean {
                                 Date dateOperacion = UtilsEnum.instance.limpiarFecha(dto.getFechaOperacion());
                                 if (dateDesde.after(dateOperacion)) {
                                     valid = false;
-                                    SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+                                    SimpleDateFormat sdf = new SimpleDateFormat(
+                                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.CORE_GENERIC_DATE_FORMAT_SHORT));
                                     // La fecha Operacion debe ser superios a
                                     FacesContext.getCurrentInstance().addMessage(null,
                                             new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance

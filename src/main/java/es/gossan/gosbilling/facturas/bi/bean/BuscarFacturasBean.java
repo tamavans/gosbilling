@@ -20,6 +20,7 @@ import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.jsf.utils.StaticRed;
 import es.gossan.core.mail.business.ConfigMailDTO;
 import es.gossan.core.mail.business.IConfigMailBusiness;
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.FinalResponseParamEnum;
 import es.gossan.core.utils.UtilsEnum;
@@ -36,7 +37,6 @@ import es.gossan.gosbilling.facturas.bi.business.IFacturaBIBusiness;
 import es.gossan.gosbilling.facturas.bi.business.IPeriodosBIBusiness;
 import es.gossan.gosbilling.facturas.bi.dto.FacturaBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.PeriodosBIDTO;
-import es.gossan.gosbilling.param.cc.business.Constantes;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
@@ -104,7 +104,7 @@ public class BuscarFacturasBean extends BasicBean {
             filtr.setIndMostrar(1);
             filtr.setFechaLimite(periodosBIBusiness.fechaLimiteMostrarPeriodosCombo());
             List<PeriodosBIDTO> elist = periodosBIBusiness.find(filtr);
-            SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+            SimpleDateFormat sdf = new SimpleDateFormat(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.CORE_GENERIC_DATE_FORMAT_SHORT));
             periodos = new ArrayList<>();
             if (elist != null && !elist.isEmpty()) {
                 for (PeriodosBIDTO item : elist) {

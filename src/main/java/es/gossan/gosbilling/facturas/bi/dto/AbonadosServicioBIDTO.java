@@ -4,6 +4,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 
 import es.gossan.core.dto.BasicDTO;
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.UtilsEnum;
 
 public class AbonadosServicioBIDTO extends BasicDTO {
@@ -86,7 +87,7 @@ public class AbonadosServicioBIDTO extends BasicDTO {
 
     public String toString() {
         StringBuilder sbuild = new StringBuilder();
-        SimpleDateFormat sdf = new SimpleDateFormat(UtilsEnum.DATE_FORMAT);
+        SimpleDateFormat sdf = new SimpleDateFormat(Constantes.DateFormat.SHORT);
 
         if (codAbonado != null)
             sbuild.append("#codAbonado:").append(codAbonado);

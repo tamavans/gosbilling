@@ -46,6 +46,7 @@ import es.gossan.core.dto.GosUser;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.mapper.SessionProfileEnum;
 import es.gossan.core.mapper.exception.GossanMapperException;
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.GosSystemEnum;
 import es.gossan.core.utils.UtilsEnum;
@@ -61,7 +62,6 @@ import es.gossan.gosbilling.direccion.cc.dto.DireccionCCDTO;
 import es.gossan.gosbilling.lucene.bean.GosLuCliente;
 import es.gossan.gosbilling.lucene.dto.GosLuceneDataDTO;
 import es.gossan.gosbilling.lucene.dto.GosLuceneQueryDTO;
-import es.gossan.gosbilling.param.cc.business.Constantes;
 
 public class GosLuceneBusiness implements IGosLuceneBusiness, Serializable {
 
@@ -303,7 +303,7 @@ public class GosLuceneBusiness implements IGosLuceneBusiness, Serializable {
      */
     private Document crearDocumentoCliente(ClienteCCDTO item) {
         Document document;
-        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+        SimpleDateFormat sdf = new SimpleDateFormat(Constantes.DateFormat.SHORT);
         document = new Document();
 
         document.add(new StringField(GosLuCliente.COD_CLIENTE.getValue(), String.valueOf(item.getCodCliente()), Field.Store.YES));
@@ -471,7 +471,7 @@ public class GosLuceneBusiness implements IGosLuceneBusiness, Serializable {
 
     private ClienteCCDTO parserDocument2Cliente(Document documento) {
         ClienteCCDTO cliente = new ClienteCCDTO();
-        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+        SimpleDateFormat sdf = new SimpleDateFormat(Constantes.DateFormat.SHORT);
         String value = "";
 
         try {

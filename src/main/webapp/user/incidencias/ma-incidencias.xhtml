@@ -52,7 +52,7 @@
 						             styleClass="no-border"
 						             rendered="#{not empty managerIncidenciasBean.fechaCreacion}">
 							<h:outputText value="#{managerIncidenciasBean.fechaCreacion}">
-								<f:convertDateTime pattern="dd/MM/yyyy HH:mm:ss"/>
+								<f:convertDateTime pattern="${msg['es.gossan.core.generic.date.time.format.short']}"/>
 							</h:outputText>
 						</h:panelGrid>
 						<!-- Usuario Modificación -->
@@ -70,7 +70,7 @@
 						             styleClass="no-border"
 						             rendered="#{not empty managerIncidenciasBean.fechaModificacion}">
 							<h:outputText value="#{managerIncidenciasBean.fechaModificacion}">
-								<f:convertDateTime pattern="dd/MM/yyyy"/>
+								<f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
 							</h:outputText>
 							<p:commandButton icon="ui-icon-plusthick"
 							                 onclick="PF('historicoDialog').show()"
@@ -350,13 +350,13 @@
 								            value="#{managerIncidenciasBean.dto.fecCita}"
 								            label="${msg['es.gossan.gosbilling.sp.incidencias.field.cita']}"
 								            showIcon="true"
-								            pattern="dd/MM/yyyy"
+								            pattern="${msg['es.gossan.core.generic.date.format.short']}"
 								            styleClass="ancho-fecha-100"
 								            rendered="#{ managerIncidenciasBean.renderedEditComponents() }"
 								            monthNavigator="true" yearNavigator="true"/>
 								<h:outputText value="#{managerIncidenciasBean.dto.fecCita}"
 								              rendered="#{ not managerIncidenciasBean.renderedEditComponents() }">
-									<f:convertDateTime pattern="dd/MM/yyyy"/>
+									<f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
 								</h:outputText>
 								<p:inputMask value="#{managerIncidenciasBean.dto.horaCita}"
 								             mask="99:99:99"
@@ -476,7 +476,7 @@
 									<p:datePicker locale="#{localeManager.language}"
 									            value="#{atrb.txtValorDate}"
 									            showIcon="true"
-									            pattern="dd/MM/yyyy"
+									            pattern="${msg['es.gossan.core.generic.date.format.short']}"
 									            styleClass="ancho-180"
 									            rendered="#{ atrb.atributo.indTipo eq 4 and managerIncidenciasBean.renderedEditComponents() }"
 									            monthNavigator="true" yearNavigator="true"/>
@@ -598,7 +598,7 @@
 									          width="80">
 										<center>
 											<h:outputText value="#{item.fecFichero}">
-												<f:convertDateTime pattern="dd/MM/yyyy"/>
+												<f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
 											</h:outputText>
 										</center>
 									</p:column>
@@ -766,12 +766,12 @@
 							</p:column>
 							<p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.abonado.articulos.field.fecInst']}">
 								<h:outputText value="#{item.fecInst}">
-									<f:convertDateTime pattern="dd/MM/yyyy"/>
+									<f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
 								</h:outputText>
 							</p:column>
 							<p:column headerText="${msg['es.gossan.gosbilling.sp.incidencias.abonado.articulos.field.fecDest']}">
 								<h:outputText value="#{item.fecDesinst}">
-									<f:convertDateTime pattern="dd/MM/yyyy"/>
+									<f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
 								</h:outputText>
 							</p:column>
 						</p:dataTable>
@@ -811,7 +811,7 @@
 								<a href="#{request.contextPath}/user/incidencias/ma-incidencias.xhtml?id=#{item.incidencia.id}&amp;cod_sec=#{item.codSeq}"
 								   target="_blank">
 									<h:outputText value="#{item.fecIntroduccion}">
-										<f:convertDateTime pattern="dd/MM/yyyy HH:mm"/>
+										<f:convertDateTime pattern="${msg['es.gossan.core.generic.date.time.format.short']}"/>
 									</h:outputText>
 								</a>
 							</p:column>

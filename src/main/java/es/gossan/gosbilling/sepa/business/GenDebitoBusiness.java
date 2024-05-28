@@ -29,6 +29,7 @@ import es.gossan.core.business.exception.BusinessInternalException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.mail.business.IMailBusiness;
 import es.gossan.core.mail.dto.AttachementDTO;
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
@@ -151,7 +152,7 @@ public class GenDebitoBusiness implements Serializable, IGenDebitoBusiness {
 
     // private DecimalFormat formatoCodigoBanco = new DecimalFormat("0000");
     private DecimalFormat formatoCodigoVerificacionIDSEPA = new DecimalFormat("00");
-    private SimpleDateFormat formatoFechaFactura = new SimpleDateFormat(UtilsEnum.instance.DATE_FORMAT);
+    private SimpleDateFormat formatoFechaFactura = new SimpleDateFormat(Constantes.DateFormat.SHORT);
     private Map<String, String> bancos = null;
     private Set<String> noUEAccounts = Collections.emptySet();
     // private String prefijoRemesaSEPA = null;

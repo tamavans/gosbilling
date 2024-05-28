@@ -39,7 +39,7 @@ public class CMAbonadoBean extends BasicBean {
     private AbonadoConsumoMinimoCCDTO vigente;
     private boolean visibleAlta;
     private boolean visibleHistorico;
-    private SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+    private SimpleDateFormat sdf = new SimpleDateFormat(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.CORE_GENERIC_DATE_FORMAT_SHORT));
 
     @Override
     public void init() {

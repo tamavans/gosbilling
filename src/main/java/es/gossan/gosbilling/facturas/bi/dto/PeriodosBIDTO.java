@@ -4,6 +4,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 
 import es.gossan.core.dto.BasicDTO;
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.UtilsEnum;
 
 public class PeriodosBIDTO extends BasicDTO {
@@ -65,7 +66,7 @@ public class PeriodosBIDTO extends BasicDTO {
     @Override
     public String toString() {
         StringBuilder sb = new StringBuilder();
-        SimpleDateFormat sdf = new SimpleDateFormat(UtilsEnum.instance.DATE_FORMAT);
+        SimpleDateFormat sdf = new SimpleDateFormat(Constantes.DateFormat.SHORT);
         if (codCiclo != null)
             sb.append(" C").append(codCiclo).append(" - ");
 

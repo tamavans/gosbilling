@@ -46,7 +46,7 @@
                     </h:panelGroup>
 
                     <h:panelGroup layout="block" rendered="#{ele.mode == 3}">
-                        <p:datePicker locale="#{localeManager.language}" value="#{ele.dvalue}" showIcon="true" pattern="dd/MM/yyyy"
+                        <p:datePicker locale="#{localeManager.language}" value="#{ele.dvalue}" showIcon="true" pattern="${msg['es.gossan.core.generic.date.format.short']}"
                             styleClass="ancho-fecha-100" monthNavigator="true" yearNavigator="true"/>
                     </h:panelGroup>
 

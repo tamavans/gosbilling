@@ -3,9 +3,6 @@ package es.gossan.gosbilling.integracion.masmovil.bean;
 import java.text.SimpleDateFormat;
 import java.util.List;
 
-import jakarta.faces.application.FacesMessage;
-import jakarta.faces.context.FacesContext;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
@@ -15,12 +12,14 @@ import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.jsf.utils.AttributeEnum;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.jsf.utils.StaticRed;
-import es.gossan.core.utils.UtilsEnum;
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.integracion.masmovil.IMasMovilBusiness;
 import es.gossan.services.dto.telefonia.movil.CodDescDTO;
 import es.gossan.services.dto.telefonia.movil.LineaTelefonicaDTO;
 import es.gossan.services.dto.telefonia.movil.mm.MasMovilConstantes;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
 
 public class MasMovilDetallePortabilidadBean extends BasicBean {
 
@@ -54,7 +53,7 @@ public class MasMovilDetallePortabilidadBean extends BasicBean {
                     }
                     if (!StringUtils.isBlank(dto.getFechaVentanaCambio())) {
                         try {
-                            dto.setFechaVentanaCambio(new SimpleDateFormat(UtilsEnum.instance.DATE_FORMAT)
+                            dto.setFechaVentanaCambio(new SimpleDateFormat(Constantes.DateFormat.SHORT)
                                     .format(new SimpleDateFormat(MasMovilConstantes.Formatos.FECHA_PORTABILIDAD).parse(dto.getFechaVentanaCambio())));
                         } catch (Exception ex) {
                             logger.error(ex.getMessage(), ex);

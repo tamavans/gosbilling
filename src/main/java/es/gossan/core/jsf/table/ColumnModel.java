@@ -4,14 +4,14 @@ import java.io.Serializable;
 
 public class ColumnModel implements Serializable {
 
-    /**
-     * serial uid
-     */
     private static final long serialVersionUID = -288095469405942095L;
+
+    public static final String DATA_TYPE_DATE = "date";
 
     private String header;
     private String property;
-    public String width;
+    private String width;
+    private String dataType; // "date", "string", "number", etc.
 
     public ColumnModel() {
 
@@ -25,6 +25,11 @@ public class ColumnModel implements Serializable {
     public ColumnModel(String header, String property, String width) {
         this(header, property);
         this.width = width;
+    }
+
+    public ColumnModel(String header, String property, String width, String dataType) {
+        this(header, property, width);
+        this.setDataType(dataType);
     }
 
     public final String getWidth() {
@@ -49,5 +54,13 @@ public class ColumnModel implements Serializable {
 
     public void setProperty(String property) {
         this.property = property;
+    }
+
+    public String getDataType() {
+        return dataType;
+    }
+
+    public void setDataType(String dataType) {
+        this.dataType = dataType;
     }
 }

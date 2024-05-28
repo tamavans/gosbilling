@@ -19,6 +19,8 @@ public final class FinalKeyPropertiesEnum {
 
     public static final String FALTAN_PERMISOS = "es.gossan.core.generic.messages.faltan.permisos";
 
+    public static final String CORE_GENERIC_DATE_FORMAT_SHORT = "es.gossan.core.generic.date.format.short";
+
     /** EXCEL **/
     public static final String EXCEL_DATOS = "es.gossan.gosbilling.excel.hoja.datos";
     public static final String EXCEL_FILENAME_CLIENTE = "es.gossan.gosbilling.excel.filename.cliente";

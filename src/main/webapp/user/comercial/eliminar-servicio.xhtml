@@ -39,11 +39,11 @@
                         <p:column headerText="${msg['es.gossan.gosbilling.oferta.comercial.wizard.cuota.crear.paso4.buscar.field.vigencia']}"
                             sortBy="#{item.fecDesde}">
                             <h:outputText value="#{item.fecDesde}">
-                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
                             </h:outputText>
                             - 
                             <h:outputText value="#{item.fecHasta}" rendered="#{ not empty item.fecHasta}">
-                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
                             </h:outputText>
                             <h:outputText value="..." rendered="#{empty item.fecHasta}"/>
                         </p:column>

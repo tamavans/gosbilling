@@ -54,7 +54,7 @@
 					            value="#{editarAbonado.dto.fechaOperacion}"
 					            id="dateAbonadoUpdate"
 					            showIcon="true"
-					            pattern="dd/MM/yyyy"
+					            pattern="${msg['es.gossan.core.generic.date.format.short']}"
 					            immediate="true"
 					            monthNavigator="true" yearNavigator="true">
 					</p:datePicker>
@@ -245,12 +245,12 @@
 							            value="#{editarAbonado.dto.fecInstalacion}"
 							            id="dateAbonadoUpdate"
 							            showIcon="true"
-							            pattern="dd/MM/yyyy"
+							            pattern="${msg['es.gossan.core.generic.date.format.short']}"
 							            rendered="#{not (sec:areAnyGranted('ALTA_ABONADO_SIN_INSTALAR,EDITAR_ABONADO_SIN_INSTALAR') or editarAbonado.readOnly or editarAbonado.bloquearFechaInstall or editarAbonado.dto.fecBaja != null) }"
 							            monthNavigator="true" yearNavigator="true"/>
 							<h:outputText value="#{editarAbonado.dto.fecInstalacion}"
 							              rendered="#{sec:areAnyGranted('ALTA_ABONADO_SIN_INSTALAR,EDITAR_ABONADO_SIN_INSTALAR') or editarAbonado.readOnly or editarAbonado.bloquearFechaInstall or editarAbonado.dto.fecBaja != null }">
-								<f:convertDateTime pattern="dd/MM/yyyy"/>
+								<f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
 							</h:outputText>
 							<h:outputText value="${msg['es.gossan.gosbilling.cc.abonado.edit.instal.field.direccion']}"/>
 							<h:panelGroup id="registroDeInstalacion">
@@ -373,13 +373,13 @@
 									<p:column headerText="${msg['es.gossan.gosbilling.cc.abonados.pselserv.sop.fecDesde']}"
 									          style="width: 90px">
 										<h:outputText value="#{item.fecDesde}">
-											<f:convertDateTime pattern="dd/MM/yyyy"/>
+											<f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
 										</h:outputText>
 									</p:column>
 									<p:column headerText="${msg['es.gossan.gosbilling.cc.abonados.pselserv.sop.fecHasta']}"
 									          style="width: 90px">
 										<h:outputText value="#{item.fecHasta}">
-											<f:convertDateTime pattern="dd/MM/yyyy"/>
+											<f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
 										</h:outputText>
 									</p:column>
 									<p:column headerText="${msg['es.gossan.gosbilling.cc.abonados.pselserv.sop.unidades']}"
@@ -473,7 +473,7 @@
 									<p:datePicker locale="#{localeManager.language}"
 									            value="#{editarAbonado.dto.penalizacion.fecDesde}"
 									            showIcon="true"
-									            pattern="dd/MM/yyyy"
+									            pattern="${msg['es.gossan.core.generic.date.format.short']}"
 									            monthNavigator="true" yearNavigator="true"/>
 								</p:panelGrid>
 								<p:panelGrid style="width: 100%;"
@@ -575,12 +575,12 @@
 								<h:outputText value="${msg['es.gossan.gosbilling.abonado.consumo.minimo.campos.vigencia']}: "/>
 								<h:panelGroup layout="block">
 									<h:outputText value="#{editarAbonado.cmAbonadoBean.vigente.fecDesde}">
-										<f:convertDateTime pattern="dd/MM/yyyy"/>
+										<f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
 									</h:outputText>
                                                     - 
                                                     <h:outputText value="#{editarAbonado.cmAbonadoBean.vigente.fecHasta}"
 									              rendered="#{ not empty editarAbonado.cmAbonadoBean.vigente.fecHasta}">
-										<f:convertDateTime pattern="dd/MM/yyyy"/>
+										<f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
 									</h:outputText>
 									<h:outputText value="..."
 									              rendered="#{ empty editarAbonado.cmAbonadoBean.vigente.fecHasta}"/>
@@ -638,13 +638,13 @@
 							<p:column headerText="#{msg['es.gossan.gosbilling.cc.abonados.articulo.field.fecha.instalacion']}"
 							          width="100">
 								<h:outputText value="#{item.fecInst}">
-									<f:convertDateTime pattern="dd/MM/yyyy"/>
+									<f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
 								</h:outputText>
 							</p:column>
 							<p:column headerText="#{msg['es.gossan.gosbilling.cc.abonados.articulo.field.fecha.desinstalacion']}"
 							          width="100">
 								<h:outputText value="#{item.fecDesinst}">
-									<f:convertDateTime pattern="dd/MM/yyyy"/>
+									<f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
 								</h:outputText>
 							</p:column>
 						</p:dataTable>

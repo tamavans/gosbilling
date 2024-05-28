@@ -24,6 +24,7 @@ import es.gossan.core.dto.GosUser;
 import es.gossan.core.jsf.utils.AttributeEnum;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.jsf.utils.StaticRed;
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
@@ -34,7 +35,6 @@ import es.gossan.gosbilling.llamadas.ra.dto.AnomaliaRADTO;
 import es.gossan.gosbilling.llamadas.ra.dto.AvisoDTO;
 import es.gossan.gosbilling.llamadas.ra.dto.LlamadaRADTO;
 import es.gossan.gosbilling.log.cc.business.ILogCCBusiness;
-import es.gossan.gosbilling.param.cc.business.Constantes;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
@@ -203,7 +203,7 @@ public class AvisosTelefoniaBean extends BasicBean {
         param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.RA_CHECK_CORRECTION_DATE);
         if (param != null && !StringUtils.isBlank(param.getValor())) {
             try {
-                Date fechaCorreccion = new SimpleDateFormat(UtilsEnum.instance.DATE_FORMAT).parse(param.getValor());
+                Date fechaCorreccion = new SimpleDateFormat(Constantes.DateFormat.SHORT).parse(param.getValor());
                 GregorianCalendar gc = new GregorianCalendar();
                 gc.set(GregorianCalendar.DAY_OF_MONTH, 1);
 
@@ -326,7 +326,7 @@ public class AvisosTelefoniaBean extends BasicBean {
 
     public void confirmar() {
 
-        SimpleDateFormat sdf = new SimpleDateFormat(UtilsEnum.instance.DATE_FORMAT);
+        SimpleDateFormat sdf = new SimpleDateFormat(Constantes.DateFormat.SHORT);
         GregorianCalendar gc = new GregorianCalendar();
         gc.add(GregorianCalendar.DAY_OF_MONTH, diasMesCurso() + 1);
         if (UtilsEnum.instance.compararFechas(gc.getTime(), fechaCorrecion) >= 0) {

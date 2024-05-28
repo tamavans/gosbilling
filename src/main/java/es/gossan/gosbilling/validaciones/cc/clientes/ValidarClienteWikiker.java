@@ -10,6 +10,7 @@ import org.codehaus.jackson.map.ObjectMapper;
 
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.alarmas.ra.bean.TiposAlarmasEnum;
@@ -19,7 +20,6 @@ import es.gossan.gosbilling.alarmas.ra.process.EnvioAlarmasRADE;
 import es.gossan.gosbilling.clientes.cc.bean.TipoIdentificacionEnum;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteAtributoCCDTO;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
-import es.gossan.gosbilling.param.cc.business.Constantes;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 import es.gossan.gosbilling.validaciones.cc.ValidarEntidades;

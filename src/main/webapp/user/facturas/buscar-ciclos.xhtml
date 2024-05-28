@@ -109,37 +109,37 @@
                                      
                             <p:column headerText="${msg['es.gossan.gosbilling.buscar.ciclos.field.fdesde']}" styleClass="salto-linea">
                                 <h:outputText value="#{item.fecDesde}">
-                                    <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                    <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
                                 </h:outputText>
                             </p:column>
                             <p:column headerText="${msg['es.gossan.gosbilling.buscar.ciclos.field.fhasta']}"  styleClass="salto-linea">
                                 <h:outputText value="#{item.fecHasta}">
-                                    <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                    <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
                                 </h:outputText>
                             </p:column>
                             <p:column headerText="${msg['es.gossan.gosbilling.buscar.ciclos.field.fdesde.fact']}"  styleClass="salto-linea">
                                 <h:outputText value="#{item.fecDesdeFact}">
-                                    <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                    <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
                                 </h:outputText>
                             </p:column>
                             <p:column headerText="${msg['es.gossan.gosbilling.buscar.ciclos.field.fhasta.fact']}"  styleClass="salto-linea">
                                 <h:outputText value="#{item.fecHastaFact}">
-                                    <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                    <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
                                 </h:outputText>
                             </p:column>
                             <p:column headerText="${msg['es.gossan.gosbilling.buscar.ciclos.field.fdesde.movil']}"  styleClass="salto-linea">
                                 <h:outputText value="#{item.fecDesdeMovil}">
-                                    <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                    <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
                                 </h:outputText>
                             </p:column>
                             <p:column headerText="${msg['es.gossan.gosbilling.buscar.ciclos.field.fhasta.movil']}"  styleClass="salto-linea">
                                 <h:outputText value="#{item.fecHastaMovil}">
-                                    <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                    <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
                                 </h:outputText>
                             </p:column>
                             <p:column headerText="${msg['es.gossan.gosbilling.buscar.ciclos.field.fvencimiento']}"  styleClass="salto-linea">
                                 <h:outputText value="#{item.fecVencimiento}">
-                                    <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                    <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
                                 </h:outputText>
                             </p:column>
                             <p:column headerText="${msg['es.gossan.gosbilling.buscar.ciclos.field.facturado']}">

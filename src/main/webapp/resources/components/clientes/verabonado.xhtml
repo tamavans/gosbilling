@@ -130,13 +130,13 @@
 						</p:column>
 						<p:column>
 							<h:outputText value="#{cc.attrs.bean.fecDesde}">
-								<f:convertDateTime pattern="dd/MM/yyyy"/>
+								<f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
 							</h:outputText>
 							<h:outputText value=" - "
 							              rendered="#{not empty cc.attrs.bean.fecHasta}"/>
 							<h:outputText value="#{cc.attrs.bean.fecHasta}"
 							              rendered="#{not empty cc.attrs.bean.fecHasta}">
-								<f:convertDateTime pattern="dd/MM/yyyy"/>
+								<f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
 							</h:outputText>
 						</p:column>
 					</p:row>
@@ -146,7 +146,7 @@
 						</p:column>
 						<p:column>
 							<h:outputText value="#{cc.attrs.bean.fecInstalacion}">
-								<f:convertDateTime pattern="dd/MM/yyyy"/>
+								<f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
 							</h:outputText>
 						</p:column>
 					</p:row>
@@ -212,7 +212,7 @@
 						<p:column>
 							<h:outputText value="#{cc.attrs.bean.fecBaja}"
 							              styleClass="alert-txt">
-								<f:convertDateTime pattern="dd/MM/yyyy"/>
+								<f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
 							</h:outputText>
 							<h:outputText rendered="#{    not empty cc.attrs.bean.abonadoObs
 							                          and not empty cc.attrs.bean.abonadoObs.motivo}"
@@ -236,7 +236,7 @@
 						<p:column colspan="2">
 							<h:outputText value="${msg['es.gossan.gosbilling.abonado.suspensiones.servicios.suspension.afuturo']}"/>
 							<h:outputText value="#{cc.attrs.bean.fechaSuspension}">
-								<f:convertDateTime pattern="dd/MM/yyyy"/>
+								<f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
 							</h:outputText>
 						</p:column>
 					</p:row>

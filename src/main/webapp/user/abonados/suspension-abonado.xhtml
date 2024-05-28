@@ -48,12 +48,12 @@
 					             emptyMessage="#{msg['es.gossan.core.generic.search.sinDatos']}">
 						<p:column headerText="${msg['es.gossan.gosbilling.abonado.suspensiones.field.fecdesde']}">
 							<h:outputText value="#{item.fecDesde}">
-								<f:convertDateTime pattern="dd/MM/yyyy"/>
+								<f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
 							</h:outputText>
 						</p:column>
 						<p:column headerText="${msg['es.gossan.gosbilling.abonado.suspensiones.field.fechasta']}">
 							<h:outputText value="#{item.fecHasta}">
-								<f:convertDateTime pattern="dd/MM/yyyy"/>
+								<f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
 							</h:outputText>
 						</p:column>
 						<p:column headerText="${msg['es.gossan.gosbilling.abonado.suspensiones.field.motivoOper']}">
@@ -145,14 +145,14 @@
 									            value="#{suspensionAbonadoBean.suspension.fecDesde}"
 									            monthNavigator="true" yearNavigator="true"
 									            showIcon="true"
-									            pattern="dd/MM/yyyy"
+									            pattern="${msg['es.gossan.core.generic.date.format.short']}"
 									            styleClass="ancho-fecha-100"/>
 									<h:outputText value="${msg['es.gossan.gosbilling.abonado.suspensiones.field.fechasta']}"/>
 									<p:datePicker locale="#{localeManager.language}"
 									            value="#{suspensionAbonadoBean.suspension.fecHasta}"
 									            monthNavigator="true" yearNavigator="true"
 									            showIcon="true"
-									            pattern="dd/MM/yyyy"
+									            pattern="${msg['es.gossan.core.generic.date.format.short']}"
 									            styleClass="ancho-fecha-100"/>
 									<h:outputText value="${msg['es.gossan.gosbilling.abonado.suspensiones.field.motivoOper']}" />
 									<p:selectOneMenu value="#{suspensionAbonadoBean.suspension.motivoOper.id}"

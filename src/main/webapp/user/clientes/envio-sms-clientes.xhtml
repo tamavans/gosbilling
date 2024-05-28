@@ -90,7 +90,7 @@
     
                                 <p:column headerText="${msg['es.gossan.gosbilling.envio.sms.list.alarmas.fec_intro']}">
                                     <h:outputText value="#{item.fecIntro}">
-                                        <f:convertDateTime pattern="dd/MM/yyyy HH:mm:ss" />
+                                        <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.time.format.short']}" />
                                     </h:outputText>
                                 </p:column>
                                 <p:column headerText="${msg['es.gossan.gosbilling.envio.sms.list.alarmas.destinatarios']}">

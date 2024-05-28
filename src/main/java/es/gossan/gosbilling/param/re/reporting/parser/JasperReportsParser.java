@@ -12,19 +12,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import jakarta.faces.context.FacesContext;
-import jakarta.faces.model.SelectItem;
 import javax.xml.parsers.DocumentBuilderFactory;
-
-import net.sf.jasperreports.engine.JRException;
-import net.sf.jasperreports.engine.JasperCompileManager;
-import net.sf.jasperreports.engine.JasperExportManager;
-import net.sf.jasperreports.engine.JasperFillManager;
-import net.sf.jasperreports.engine.JasperPrint;
-import net.sf.jasperreports.engine.JasperReport;
-import net.sf.jasperreports.engine.export.JRCsvExporter;
-import net.sf.jasperreports.engine.export.JRXlsExporter;
-import net.sf.jasperreports.engine.export.JRXlsExporterParameter;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
@@ -35,16 +23,28 @@ import org.w3c.dom.NodeList;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import es.gossan.core.jsf.converter.DecimalNumberConverter;
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.param.re.reporting.business.ReportingBusiness;
 import es.gossan.gosbilling.param.re.reporting.dto.FieldItemDTO;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.model.SelectItem;
+import net.sf.jasperreports.engine.JRException;
+import net.sf.jasperreports.engine.JasperCompileManager;
+import net.sf.jasperreports.engine.JasperExportManager;
+import net.sf.jasperreports.engine.JasperFillManager;
+import net.sf.jasperreports.engine.JasperPrint;
+import net.sf.jasperreports.engine.JasperReport;
+import net.sf.jasperreports.engine.export.JRCsvExporter;
+import net.sf.jasperreports.engine.export.JRXlsExporter;
+import net.sf.jasperreports.engine.export.JRXlsExporterParameter;
 
 public class JasperReportsParser implements IReportingParser {
 
     private static final Logger logger = Logger.getLogger(JasperReportsParser.class);
     private static final String JASPER_MESSAGE = "es.gosbilling.jasper.";
     private InputStream istream;
-    private SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+    private SimpleDateFormat sdf = new SimpleDateFormat(Constantes.DateFormat.SHORT);
 
     public JasperReportsParser(InputStream is) {
         this.istream = is;
@@ -107,8 +107,8 @@ public class JasperReportsParser implements IReportingParser {
                         for (int index = 0; index < node.getChildNodes().getLength(); index++) {
                             if (node.getChildNodes().item(index).getNodeName() == "defaultValueExpression") {
                                 if (node.getChildNodes().item(index).getChildNodes().item(0) != null) {
-                                    item.setValue(StringUtils.trim(StringUtils.replace(node.getChildNodes().item(index).getChildNodes().item(0)
-                                            .getNodeValue(), "\"", "")));
+                                    item.setValue(StringUtils.trim(
+                                            StringUtils.replace(node.getChildNodes().item(index).getChildNodes().item(0).getNodeValue(), "\"", "")));
                                 }
                             } else if (node.getChildNodes().item(index).getNodeName() == "parameterDescription") {
                                 if (node.getChildNodes().item(index).getChildNodes().item(0) != null) {
@@ -138,9 +138,8 @@ public class JasperReportsParser implements IReportingParser {
                                                     listItemCombo = new ArrayList<SelectItem>();
 
                                                     for (int indexItem = 0; indexItem < parameterDescription.getValueInitial().length; indexItem++) {
-                                                        listItemCombo.add(new SelectItem(
-                                                                parameterDescription.getValueInitial()[indexItem].getValue(), parameterDescription
-                                                                        .getValueInitial()[indexItem].getLabel()));
+                                                        listItemCombo.add(new SelectItem(parameterDescription.getValueInitial()[indexItem].getValue(),
+                                                                parameterDescription.getValueInitial()[indexItem].getLabel()));
                                                     }
 
                                                     item.setList(listItemCombo);
@@ -157,8 +156,8 @@ public class JasperReportsParser implements IReportingParser {
                                         // "parameterDescription". Antes no se diferencia si era "defaultValueExpression" o "parameterDescription" por
                                         // lo que la primera que encontrara se consideraba el value.
                                         if (item.isSubreport()) {
-                                            item.setValue(StringUtils.trim(StringUtils.replace(
-                                                    node.getChildNodes().item(index).getChildNodes().item(0).getNodeValue(), "\"", "")));
+                                            item.setValue(StringUtils.trim(StringUtils
+                                                    .replace(node.getChildNodes().item(index).getChildNodes().item(0).getNodeValue(), "\"", "")));
                                         }
                                     }
                                 }
@@ -177,9 +176,7 @@ public class JasperReportsParser implements IReportingParser {
                             item.setMode(FieldTypeParser.DECIMAL.ordinal());
 
                             if (!StringUtils.isBlank(item.getValue())) {
-                                item.setValue(new DecimalNumberConverter().getAsString(
-                                        FacesContext.getCurrentInstance(),
-                                        null,
+                                item.setValue(new DecimalNumberConverter().getAsString(FacesContext.getCurrentInstance(), null,
                                         new BigDecimal(item.getValue().replace(" ", "").replace("newBigDecimal(", "").replace(")", "")
                                                 .replace("d", "").replace("f", ""))));
                             }
@@ -318,8 +315,7 @@ public class JasperReportsParser implements IReportingParser {
                     } else if (item.getClase() == Boolean.class) {
 
                         if (!StringUtils.isBlank(item.getValue())) {
-                            parametros.put(
-                                    item.getName(),
+                            parametros.put(item.getName(),
                                     "1".equalsIgnoreCase(item.getValue()) || "s".equalsIgnoreCase(item.getValue())
                                             || "si".equalsIgnoreCase(item.getValue()) || "y".equalsIgnoreCase(item.getValue())
                                             || "yes".equalsIgnoreCase(item.getValue()) || "true".equalsIgnoreCase(item.getValue())

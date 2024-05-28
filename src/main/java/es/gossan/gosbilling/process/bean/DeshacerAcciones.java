@@ -15,6 +15,7 @@ import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.jsf.converter.PeriodosConverter;
 import es.gossan.core.jsf.utils.JSFUtils;
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.GosSystemEnum;
 import es.gossan.core.utils.HTTPUtils;
@@ -110,7 +111,7 @@ public class DeshacerAcciones extends BasicBean {
                     comboTitle = UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.PROC_DESHACER_ACCIONES_REMESAS);
                     List<RemesaCODTO> list = remesaCOBusiness.find(new RemesaCODTO().setIndPaContableObject(0));
                     if (list != null && !list.isEmpty()) {
-                        SimpleDateFormat sdf = new SimpleDateFormat(UtilsEnum.instance.DATE_FORMAT);
+                        SimpleDateFormat sdf = new SimpleDateFormat(Constantes.DateFormat.SHORT);
                         for (RemesaCODTO r : list) {
                             datosCombo.add(new SelectItem(r.getId(), String.valueOf(r.getId()) + " - " + sdf.format(r.getFecRemesa())));
                         }

@@ -241,12 +241,12 @@
 								</p:column>  
 								<p:column headerText="Fecha instalación">
 									<h:outputText value="#{item.fecInstalacion}">
-										<f:convertDateTime pattern="dd/MM/yyyy" />
+										<f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}" />
 									</h:outputText>
 								</p:column>   
 								<p:column headerText="Fecha baja">
 									<h:outputText value="#{item.fecBaja}">
-										<f:convertDateTime pattern="dd/MM/yyyy" />
+										<f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}" />
 									</h:outputText>
 								</p:column>
 							</p:dataTable>

@@ -84,7 +84,7 @@
 
                             <p:column headerText="${msg['es.gossan.gosbilling.bi.factura.listado.fecha.emision']}" width="90" style="text-align:center">
                                 <h:outputText value="#{item.fecEmision}">
-                                    <f:convertDateTime pattern="dd/MM/yyyy" />
+                                    <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}" />
                                 </h:outputText>
                             </p:column>
                             

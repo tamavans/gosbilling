@@ -8,15 +8,15 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 
-import jakarta.faces.application.FacesMessage;
-import jakarta.faces.context.FacesContext;
-import jakarta.faces.model.SelectItem;
-
 import org.apache.commons.lang3.StringUtils;
 
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.param.re.reporting.parser.FieldTypeParser;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.model.SelectItem;
 
 public class FieldItemDTO implements Serializable {
 
@@ -56,7 +56,7 @@ public class FieldItemDTO implements Serializable {
 
         if (!StringUtils.isBlank(value)) {
             try {
-                SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+                SimpleDateFormat sdf = new SimpleDateFormat(Constantes.DateFormat.SHORT);
                 return sdf.parse(value);
             } catch (ParseException e) {
                 return null;
@@ -71,7 +71,7 @@ public class FieldItemDTO implements Serializable {
      */
     public void setDvalue(Date dvalue) {
         if (dvalue != null) {
-            SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+            SimpleDateFormat sdf = new SimpleDateFormat(Constantes.DateFormat.SHORT);
             value = sdf.format(dvalue);
         } else {
             value = null;
@@ -80,10 +80,8 @@ public class FieldItemDTO implements Serializable {
 
     public boolean validar() {
         if (required && StringUtils.isBlank(value)) {
-            FacesContext.getCurrentInstance().addMessage(
-                    null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getMessage(
-                            FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, label)));
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
+                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, label)));
             return false;
         }
 
@@ -95,10 +93,8 @@ public class FieldItemDTO implements Serializable {
             try {
                 Long.parseLong(value);
             } catch (Exception ex) {
-                FacesContext.getCurrentInstance().addMessage(
-                        null,
-                        new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getMessage(
-                                FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_NUM_OBLIGATORIO, label)));
+                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_NUM_OBLIGATORIO, label)));
                 return false;
             }
         }
@@ -127,15 +123,11 @@ public class FieldItemDTO implements Serializable {
                 }
             } catch (Exception ex) {
                 if (clase == Integer.class || clase == Long.class) {
-                    FacesContext.getCurrentInstance().addMessage(
-                            null,
-                            new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getMessage(
-                                    FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_NUM_OBLIGATORIO_ENTERO, label)));
+                    FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
+                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_NUM_OBLIGATORIO_ENTERO, label)));
                 } else {
-                    FacesContext.getCurrentInstance().addMessage(
-                            null,
-                            new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getMessage(
-                                    FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_NUM_OBLIGATORIO_DECIMAL, label)));
+                    FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
+                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_NUM_OBLIGATORIO_DECIMAL, label)));
                 }
                 return false;
             }

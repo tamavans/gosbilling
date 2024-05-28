@@ -194,12 +194,12 @@
 							               displayOnly="true"/>
 							<h:outputText value="Fecha de inicio: " />
 							<h:outputText value="#{paramGSCRUDBean.luceneIncidenceIndexAllStatus().startDate}" >
-								<f:convertDateTime pattern="dd/MM/yyyy HH:mm:ss"/>
+								<f:convertDateTime pattern="${msg['es.gossan.core.generic.date.time.format.short']}"/>
 							</h:outputText>
 							<br/>
 							<h:outputText value="Fecha de fin: " />
 							<h:outputText value="#{paramGSCRUDBean.luceneIncidenceIndexAllStatus().endDate}" >
-								<f:convertDateTime pattern="dd/MM/yyyy HH:mm:ss"/>
+								<f:convertDateTime pattern="${msg['es.gossan.core.generic.date.time.format.short']}"/>
 							</h:outputText>
 						</h:panelGroup>
 						<h:panelGroup layout="block"

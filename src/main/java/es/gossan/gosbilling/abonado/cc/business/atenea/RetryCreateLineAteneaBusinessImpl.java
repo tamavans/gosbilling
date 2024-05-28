@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.BusinessInternalException;
 import es.gossan.core.business.exception.RuleException;
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
@@ -31,7 +32,6 @@ import es.gossan.gosbilling.comercial.mk.dto.PaqueteServicioMKDTO;
 import es.gossan.gosbilling.comercial.mk.dto.PaquetesMKDTO;
 import es.gossan.gosbilling.direccion.ge.business.IPaisGEBusiness;
 import es.gossan.gosbilling.direccion.ge.dto.PaisGEDTO;
-import es.gossan.gosbilling.param.cc.business.Constantes;
 import es.gossan.gosbilling.param.cc.dto.AtributosDTO;
 import es.gossan.gosbilling.provision.pr.business.IServiciosAteneaPRBusiness;
 import es.gossan.gosbilling.provision.pr.dto.ServiciosAteneaPRDTO;
@@ -254,7 +254,7 @@ public class RetryCreateLineAteneaBusinessImpl implements RetryCreateLineAteneaB
             String portDate = attributes.get(Constantes.ATRIBUTO_MOVIL_FEC_PORTABILIDAD);
             if (!StringUtils.isBlank(portDate)) {
                 try {
-                    line.getPortability().setChangeWindow(new SimpleDateFormat(UtilsEnum.instance.DATE_FORMAT).parse(portDate));
+                    line.getPortability().setChangeWindow(new SimpleDateFormat(Constantes.DateFormat.SHORT).parse(portDate));
                 } catch (ParseException pe) {
                     throw new RuleException(FinalKeyPropertiesEnum.MESSAGES_ATENEA_VALIDA_BAD_WINDOW_CHANGE, pe);
                 }

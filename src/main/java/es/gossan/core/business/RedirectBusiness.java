@@ -5,7 +5,7 @@ import org.apache.log4j.Logger;
 
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.jsf.utils.StaticRed;
-import es.gossan.gosbilling.param.cc.business.Constantes;
+import es.gossan.core.utils.Constantes;
 import jakarta.faces.application.ResourceHandler;
 import jakarta.servlet.http.HttpServletRequest;
 

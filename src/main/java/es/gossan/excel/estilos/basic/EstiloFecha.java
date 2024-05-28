@@ -3,7 +3,7 @@ package es.gossan.excel.estilos.basic;
 import org.apache.poi.hssf.usermodel.HSSFCell;
 import org.apache.poi.ss.usermodel.CellStyle;
 
-import es.gossan.core.utils.UtilsEnum;
+import es.gossan.core.utils.Constantes;
 import es.gossan.excel.estilos.EstiloCeldaDecorador;
 
 public class EstiloFecha extends EstiloCeldaDecorador {
@@ -18,7 +18,7 @@ public class EstiloFecha extends EstiloCeldaDecorador {
     public HSSFCell aplicarEstilos(HSSFCell celda) {
         celda = this.getComponent().aplicarEstilos(celda);
         CellStyle estilo = celda.getCellStyle();
-        estilo.setDataFormat(celda.getSheet().getWorkbook().createDataFormat().getFormat(UtilsEnum.DATE_FORMAT));
+        estilo.setDataFormat(celda.getSheet().getWorkbook().createDataFormat().getFormat(Constantes.DateFormat.SHORT));
         celda.setCellStyle(estilo);
         return celda;
     }

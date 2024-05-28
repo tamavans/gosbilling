@@ -18,8 +18,8 @@ import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.BusinessInternalException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.mapper.exception.GossanMapperException;
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
-import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoArticuloCCDTO;
 import es.gossan.gosbilling.abonado.cc.mapper.AbonadoArticuloCCMapper;
@@ -742,7 +742,7 @@ public class AbonadoArticuloCCBusiness extends AdapterBasicBusiness<AbonadoArtic
             throw new BusinessException(ClassIdEnum.CLASS_0020, GenericErrorEnum.ERROR_0010, ERROR_TIPO);
 
         IVOrdenesCCDTO orden = new IVOrdenesCCDTO();
-        SimpleDateFormat sdf = new SimpleDateFormat(UtilsEnum.EXTEND_DATE_FORMAT);
+        SimpleDateFormat sdf = new SimpleDateFormat(Constantes.DateFormat.SHORT_PLUS_TIME);
 
         orden.setArticulos(new ArrayList<>());
         orden.setCodOrigen(origen);

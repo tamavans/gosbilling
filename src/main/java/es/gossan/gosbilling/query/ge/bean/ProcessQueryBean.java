@@ -7,11 +7,6 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 
-import jakarta.faces.application.FacesMessage;
-import jakarta.faces.context.FacesContext;
-import jakarta.faces.event.ActionEvent;
-import jakarta.faces.model.SelectItem;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
@@ -22,6 +17,7 @@ import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.jsf.table.ColumnModel;
 import es.gossan.core.jsf.utils.JSFUtils;
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.facturas.bi.business.ICiclosBIBusiness;
@@ -32,6 +28,10 @@ import es.gossan.gosbilling.query.ge.business.IQueryGEBusiness;
 import es.gossan.gosbilling.query.ge.business.IQueryProcessGEBusiness;
 import es.gossan.gosbilling.query.ge.dto.QueryGEDTO;
 import es.gossan.gosbilling.query.ge.dto.QueryInfoDTO;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ActionEvent;
+import jakarta.faces.model.SelectItem;
 
 public class ProcessQueryBean extends BasicBean {
 
@@ -111,7 +111,7 @@ public class ProcessQueryBean extends BasicBean {
 
             if (plist != null && !plist.isEmpty()) {
                 codPeriodo = plist.get(0).getId();
-                SimpleDateFormat sdf = new SimpleDateFormat(UtilsEnum.instance.DATE_FORMAT);
+                SimpleDateFormat sdf = new SimpleDateFormat(Constantes.DateFormat.SHORT);
                 for (PeriodosBIDTO p : plist) {
                     periodos.add(new SelectItem(p.getId(), sdf.format(p.getFecDesde()) + " - " + sdf.format(p.getFecHasta())));
                 }

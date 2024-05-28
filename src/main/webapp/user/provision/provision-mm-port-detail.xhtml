@@ -48,7 +48,7 @@
                            
                            <p:outputLabel value="${msg['es.gossan.provision.mm.portline.fecha']}:" />
                            <h:outputText value="#{masMovilDetallePortabilidadBean.dto.fecIntro}">
-                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                <f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
                            </h:outputText>
                            
                            <p:outputLabel value="${msg['es.gossan.provision.mm.portline.fecha_ventana_cambio']}:"  styleClass="resaltar"  />

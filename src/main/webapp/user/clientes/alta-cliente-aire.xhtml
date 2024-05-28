@@ -30,7 +30,7 @@
                                         
                             <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.telefonia.cliente.fecha.nacimiento']}" styleClass="campo-obligatorio" />
                             <p:datePicker locale="#{localeManager.language}" value="#{altaClienteAire.fecBirthAire}" 
-                                            showIcon="true" pattern="dd/MM/yyyy"  styleClass="ancho-fecha-100" monthNavigator="true" yearNavigator="true"/>
+                                            showIcon="true" pattern="${msg['es.gossan.core.generic.date.format.short']}"  styleClass="ancho-fecha-100" monthNavigator="true" yearNavigator="true"/>
                                             
                             <h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.servicios.telefonia.cliente.fichero']}"  styleClass="campo-obligatorio" />
                             <h:panelGroup id="list">

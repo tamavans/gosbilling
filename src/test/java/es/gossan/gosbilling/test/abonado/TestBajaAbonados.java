@@ -12,6 +12,7 @@ import org.junit.Assert;
 import org.junit.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.gosbilling.abonado.cc.business.IAbonadoServicioCCBusiness;
 import es.gossan.gosbilling.abonado.cc.business.IAbonadosCCBusiness;
@@ -29,7 +30,7 @@ import es.gossan.gosbilling.ge.dto.MotivosOperGEDTO;
 
 public class TestBajaAbonados extends BasicTest {
 
-    private static final String FORMATO_FECHA = "dd/MM/yyyy";
+    private static final String FORMATO_FECHA = Constantes.DateFormat.SHORT;
     private static final String FEC_BAJA = "19/03/2014";
     private static final String COD_PAQUETE = "1";
     private static final String COD_PLANTARIF = "null";

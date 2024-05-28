@@ -6,6 +6,7 @@ import java.util.Arrays;
 import org.apache.commons.lang3.StringUtils;
 
 import es.gossan.core.business.error.BusinessErrorCode;
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
@@ -32,8 +33,8 @@ public class ParserBuscadorIncidencias implements IParser {
     private static final String SEPARADOR = ", ";
     private RequestBuscadorIncidencia request = null;
 
-    private String FORMATO_FECHA_HHMMSS = "dd/MM/yyyy HH:mm:ss";
-    private String FORMATO_FECHA = "dd/MM/yyyy";
+    private String FORMATO_FECHA_HHMMSS = Constantes.DateFormat.SHORT_PLUS_TIME;
+    private String FORMATO_FECHA = Constantes.DateFormat.SHORT;
 
     private static enum CABECERA {
         incidencia, abonado, cliente, nombre, calle, localidad, codigopostal, tipo, descripcion, accion_correctiva, estado, asignado, trabajo, prioridad, feccreacion, usucreacion, fecultima, usuultima, feccita, horacita, duracioncita, inireparacion, finreparacion, transcurrido;

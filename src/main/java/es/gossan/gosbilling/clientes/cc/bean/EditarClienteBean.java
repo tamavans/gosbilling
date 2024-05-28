@@ -20,6 +20,7 @@ import es.gossan.core.jsf.utils.StaticRed;
 import es.gossan.core.jsf.validator.EmailValidator;
 import es.gossan.core.security.db.bean.GossanUserDetailsManager;
 import es.gossan.core.user.bean.DomainDTO;
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.FinalResponseParamEnum;
 import es.gossan.core.utils.GosSystemEnum;
@@ -64,7 +65,6 @@ import es.gossan.gosbilling.facturas.bi.dto.EmpresaBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.NumSerieBIDTO;
 import es.gossan.gosbilling.ge.business.ITipoImpresionGEBusiness;
 import es.gossan.gosbilling.ge.dto.TipoImpresionGEDTO;
-import es.gossan.gosbilling.param.cc.business.Constantes;
 import es.gossan.gosbilling.param.cc.business.IAtributosBusiness;
 import es.gossan.gosbilling.param.cc.business.ICATClienteBusiness;
 import es.gossan.gosbilling.param.cc.business.IGRPImpresionBusiness;
@@ -185,7 +185,7 @@ public class EditarClienteBean extends BasicBean {
         codCuenta = false;
         aviso = null;
 
-        SimpleDateFormat sdfDDMMYYYY = new SimpleDateFormat("dd/MM/yyyy");
+        SimpleDateFormat sdfDDMMYYYY = new SimpleDateFormat(Constantes.DateFormat.SHORT);
 
         try {
 
@@ -1585,7 +1585,7 @@ public class EditarClienteBean extends BasicBean {
      */
     public void asignarAtributos(ActionEvent event) {
         ClienteAtributoCCDTO clienteAtributos = null;
-        SimpleDateFormat sdfDDMMYYYY = new SimpleDateFormat("dd/MM/yyyy");
+        SimpleDateFormat sdfDDMMYYYY = new SimpleDateFormat(Constantes.DateFormat.SHORT);
 
         if (selectedAtrib != null) {
             for (AtributosDTO item : selectedAtrib) {

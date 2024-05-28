@@ -87,13 +87,13 @@
                             
                             <p:column headerText="${msg['es.gossan.gosbilling.buscar.alarmas.tabla.fecha.alarma']}">
                                 <h:outputText value="#{item.fecAviso}" >
-                                	<f:convertDateTime pattern="dd/MM/yyyy" />
+                                	<f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}" />
                         		</h:outputText>
                             </p:column>
                             
                             <p:column headerText="${msg['es.gossan.gosbilling.buscar.alarmas.tabla.fecha.ejecucion']}">
                                 <h:outputText value="#{item.fecEjecucion}" >
-                                	<f:convertDateTime pattern="dd/MM/yyyy hh:mm:ss" />
+                                	<f:convertDateTime pattern="${msg['es.gossan.core.generic.date.time.format.short']}" />
                         		</h:outputText>
                             </p:column>
                         </p:dataTable>

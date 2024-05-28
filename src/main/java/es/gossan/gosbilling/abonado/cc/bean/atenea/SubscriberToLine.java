@@ -7,6 +7,7 @@ import java.util.Map;
 import org.apache.commons.lang3.StringUtils;
 
 import es.gossan.core.business.exception.RuleException;
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
@@ -16,7 +17,6 @@ import es.gossan.gosbilling.abonado.cc.dto.atenea.Line;
 import es.gossan.gosbilling.abonado.cc.dto.atenea.Portability;
 import es.gossan.gosbilling.abonado.cc.dto.atenea.Restrictions;
 import es.gossan.gosbilling.abonado.cc.dto.atenea.Titular;
-import es.gossan.gosbilling.param.cc.business.Constantes;
 import es.gossan.it.atenea.model.line.create.AteneaTimeZone;
 import es.gossan.it.atenea.model.line.create.Language;
 
@@ -52,7 +52,7 @@ public enum SubscriberToLine {
             String portDate = attributes.get(Constantes.ATRIBUTO_MOVIL_FEC_PORTABILIDAD);
             if (!StringUtils.isBlank(portDate)) {
                 try {
-                    line.getPortability().setCahngeTime(new SimpleDateFormat(UtilsEnum.instance.DATE_FORMAT).parse(portDate));
+                    line.getPortability().setCahngeTime(new SimpleDateFormat(Constantes.DateFormat.SHORT).parse(portDate));
                 } catch (ParseException pe) {
                     throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGES_ATENEA_VALIDA_BAD_WINDOW_CHANGE),
                             pe);

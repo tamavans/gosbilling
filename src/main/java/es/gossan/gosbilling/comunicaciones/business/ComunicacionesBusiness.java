@@ -25,6 +25,7 @@ import es.gossan.core.jsf.validator.EmailValidator;
 import es.gossan.core.mail.business.ClienteMailBusiness;
 import es.gossan.core.mail.business.IClienteMailBusiness;
 import es.gossan.core.mail.dto.MailDTO;
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
@@ -45,7 +46,6 @@ import es.gossan.gosbilling.comunicaciones.dto.ComunicacionesDTO;
 import es.gossan.gosbilling.facturas.bi.dto.PeriodosBIDTO;
 import es.gossan.gosbilling.incidencias.sp.business.IIncidenciasPasosSPBusiness;
 import es.gossan.gosbilling.incidencias.sp.dto.IncidenciasPasosSPDTO;
-import es.gossan.gosbilling.param.cc.business.Constantes;
 import es.gossan.gosbilling.param.cc.dto.AtributosDTO;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
@@ -303,7 +303,7 @@ public class ComunicacionesBusiness implements IComunicacionesBusiness {
     }
 
     private String parseoGeneralTxtSMS(String txtSMS) {
-        SimpleDateFormat sdf = new SimpleDateFormat(UtilsEnum.instance.DATE_FORMAT);
+        SimpleDateFormat sdf = new SimpleDateFormat(Constantes.DateFormat.SHORT);
         GregorianCalendar gc = null;
         if (StringUtils.indexOf(txtSMS, "|FECHA|") >= 0) {
             gc = new GregorianCalendar();

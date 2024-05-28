@@ -132,7 +132,7 @@
                         <div class="ui-g-4">
                             <p:datePicker  value="#{cc.attrs.lineController.line.portability.cahngeTime}"  locale="#{localeManager.language}"  
                                 disabled="#{cc.attrs.mode eq 'install'}"
-                                        showIcon="true" pattern="dd/MM/yyyy" styleClass="ancho-fecha-100" monthNavigator="true" yearNavigator="true"/>
+                                        showIcon="true" pattern="${msg['es.gossan.core.generic.date.format.short']}" styleClass="ancho-fecha-100" monthNavigator="true" yearNavigator="true"/>
                         </div>
                         
                         <p:outputLabel value="${msg['es.gossan.gosbilling.cc.abonado.create.mobile.fields.other.titular']}" styleClass="ui-g-2"/>

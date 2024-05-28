@@ -92,7 +92,7 @@
 									            locale="#{localeManager.language}"
 									            value="#{buscarFacturasBean.filtro.fecEmisionDesde}"
 									            showIcon="true"
-									            pattern="dd/MM/yyyy"
+									            pattern="${msg['es.gossan.core.generic.date.format.short']}"
 									            styleClass="ancho-fecha-100"
 									            monthNavigator="true" yearNavigator="true"/>
 									<h:outputText value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.y']}"
@@ -100,7 +100,7 @@
 									<p:datePicker locale="#{localeManager.language}"
 									            value="#{buscarFacturasBean.filtro.fecEmisionHasta}"
 									            showIcon="true"
-									            pattern="dd/MM/yyyy"
+									            pattern="${msg['es.gossan.core.generic.date.format.short']}"
 									            styleClass="ancho-fecha-100"
 									            monthNavigator="true" yearNavigator="true"/>
 								</h:panelGrid>
@@ -113,7 +113,7 @@
 									            locale="#{localeManager.language}"
 									            value="#{buscarFacturasBean.filtro.fecVencimientoDesde}"
 									            showIcon="true"
-									            pattern="dd/MM/yyyy"
+									            pattern="${msg['es.gossan.core.generic.date.format.short']}"
 									            styleClass="ancho-fecha-100"
 									            monthNavigator="true" yearNavigator="true"/>
 									<h:outputText value="${msg['es.gossan.gosbilling.buscar.facturas.filtro.y']}"
@@ -121,7 +121,7 @@
 									<p:datePicker locale="#{localeManager.language}"
 									            value="#{buscarFacturasBean.filtro.fecVencimientoHasta}"
 									            showIcon="true"
-									            pattern="dd/MM/yyyy"
+									            pattern="${msg['es.gossan.core.generic.date.format.short']}"
 									            styleClass="ancho-fecha-100"
 									            monthNavigator="true" yearNavigator="true"/>
 								</h:panelGrid>
@@ -311,7 +311,7 @@
 							      sortBy="#{item.fecEmision}"
 							      filterMatchMode="contains">
 							<h:outputText value="#{item.fecEmision}">
-								<f:convertDateTime pattern="dd/MM/yyyy"/>
+								<f:convertDateTime pattern="${msg['es.gossan.core.generic.date.format.short']}"/>
 							</h:outputText>
 						</p:column>
 						<p:column headerText="${msg['es.gossan.gosbilling.buscar.facturas.list.descargar']}"
