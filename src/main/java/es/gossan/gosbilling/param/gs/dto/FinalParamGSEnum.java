@@ -75,7 +75,12 @@ public enum FinalParamGSEnum {
     CO_DIR_CONTABLE("CO_DIR_CONTABLE"),
 
     /**
-     * Directorio de generacion contable de facturas inmediatas y abonos
+     * <p>
+     * Directorio donde se almacena los pasos contables de las facturas inmediatas, abonos y cíclicas editadas.
+     * </p>
+     * <p>
+     * La existencia del parámetro habilita la funcionalidad.
+     * </p>
      */
     BI_DIR_CONTABLE_ACCOUNTING("BI_DIR_CONTABLE_ACCOUNTING"),
 
