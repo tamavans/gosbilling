@@ -205,6 +205,9 @@ public final class Constantes {
 
         }
 
+        public static final String MYBATIS_SSFACTORY = "sqlSessionFactory";
+        public static final String TRANSACTION = "txm";
+
         public static final String CLIENTE_DAO = "indexClienteCCDAO";
         public static final String CLIENTE_BUSINESS = "clienteCCBusiness";
         public static final String ABONADO_BUSINESS = "abonadosCCBusiness";

@@ -58,12 +58,12 @@
     
     <bean id="zonaImpositivaBIBusiness" class="es.gossan.gosbilling.facturas.bi.business.ZonaImpositivaBIBusiness" 
              scope="prototype" init-method="init">
-            <property name="dao" ref="zonaImpositivaBIDTO" />
+            <property name="dao" ref="zonaImpositivaBIDAO" />
     </bean>
     
     <bean id="zonaImpositivaProvinciaBIBusiness" class="es.gossan.gosbilling.facturas.bi.business.ZonaImpositivaProvinciaBIBusiness" 
              scope="prototype" init-method="init">
-            <property name="dao" ref="zonaImpositivaProvinciaBIDTO" />
+            <property name="dao" ref="zonaImpositivaProvinciaBIDAO" />
     </bean>
     
     <bean id="provinciaGEBusiness" class="es.gossan.gosbilling.direccion.ge.business.ProvinciaGEBusiness" 
@@ -571,7 +571,7 @@
     
     <bean id="servicioMasmovilExternalClientPRBusiness" class="es.gossan.gosbilling.provision.pr.business.ServicioMasmovilExternalClientPRBusiness" 
              scope="prototype" init-method="init">
-             <property name="dao" ref="servicioMasMovilExternalClientPRDAO" />
+             <property name="dao" ref="servicioMasmovilExternalClientPRDAO" />
     </bean>
     
     <bean id="paqueteDominioMKBusiness" class="es.gossan.gosbilling.comercial.mk.business.PaqueteDominioMKBusiness" 
@@ -1088,7 +1088,7 @@
     
     <bean id="cabecerasCajaCOBusiness" class="es.gossan.gosbilling.cajas.co.business.CabecerasCajaCOBusiness" 
              scope="prototype" init-method="init"> 
-        <property name="dao"                     ref="cabecerasCajaCOMapperDAO" />
+        <property name="dao"                     ref="cabecerasCajaCODAO" />
         <property name="arqueosCOBusiness"       ref="arqueosCOBusiness" />
         <property name="cajasUsuariosCOBusiness" ref="cajasUsuariosCOBusiness"/>
     </bean>
@@ -1423,7 +1423,7 @@
     </bean>
     
     <bean id="pTarifDTarifServiciosRABusiness" class="es.gossan.gosbilling.tarificacion.ra.business.PTarifDTarifServiciosRABusiness" scope="prototype" init-method="init"> 
-        <property name="dao" ref="pTarifDTarifServiciosRADTO" />
+        <property name="dao" ref="pTarifDTarifServiciosRADAO" />
     </bean>
     
     <bean class="es.gossan.gosbilling.integracion.telefonia.AireBusiness" id="aireBusiness" scope="prototype" 

@@ -84,6 +84,7 @@ public enum SessionProfileEnum {
     PERFIL_QUINCE(15, "quince");
 
     private boolean active = true;
+    private int id;
 
     private SessionProfileEnum(int cod, String val) {
         // int perfiles = 0;
@@ -97,6 +98,11 @@ public enum SessionProfileEnum {
         //
 
         setActive(!StringUtils.isBlank(GosJDBCEnum.instance.value("spring.jdbc." + val + ".username")));
+        this.id = cod;
+    }
+
+    public int id() {
+        return id;
     }
 
     /**

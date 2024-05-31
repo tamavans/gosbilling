@@ -616,7 +616,7 @@
     
     <bean id="cabecerasCajaCOBusiness" class="es.gossan.gosbilling.cajas.co.business.CabecerasCajaCOBusiness" 
              scope="prototype" init-method="init"> 
-        <property name="dao" ref="cabecerasCajaCOMapperDAO" />
+        <property name="dao" ref="cabecerasCajaCODAO" />
         <property name="arqueosCOBusiness" ref="arqueosCOBusiness" />
     </bean>
     

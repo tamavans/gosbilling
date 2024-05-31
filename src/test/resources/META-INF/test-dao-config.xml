@@ -415,7 +415,7 @@
         <property name="mapperInterface" value="es.gossan.gosbilling.cajas.co.mapper.CajasCOMapper" />
     </bean>
     
-    <bean id="cabecerasCajaCOMapperDAO" parent="baseMapper" >
+    <bean id="cabecerasCajaCODAO" parent="baseMapper" >
         <property name="mapperInterface" value="es.gossan.gosbilling.cajas.co.mapper.CabecerasCajaCOMapper" />
     </bean>
     
