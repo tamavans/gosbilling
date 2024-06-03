@@ -466,6 +466,8 @@ public enum GosPermisosEnum {
     EDITAR_ABONADO_ATENEA("Permite editar un abonado de ATENEA", GosTypesOfPermissionsEnum.ABONADO),
 
     MOSTRAR_VERSIONES("Puede ver el changelog y el aviso de nuevas versiones", GosTypesOfPermissionsEnum.GENERAL),
+    
+    EDITAR_FECHA_CARGO_PAGO_MANUAL("Puede ver el changelog y el aviso de nuevas versiones", GosTypesOfPermissionsEnum.GESTION_COBROS),
 
     ;
 

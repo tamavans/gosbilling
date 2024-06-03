@@ -12,6 +12,7 @@ import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
@@ -1419,6 +1420,10 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
         Date fechaUtil = fecCargo;
         Instant instant = fechaUtil.toInstant();
         LocalDate fechaLocalDate = instant.atZone(ZoneId.systemDefault()).toLocalDate();
+                
+        if (!GosPermisosEnum.tienePermiso(GosPermisosEnum.EDITAR_FECHA_CARGO_PAGO_MANUAL) && !fechaLocalDate.isEqual(LocalDate.now())) {
+            throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.FALTAN_PERMISOS));
+        }
 
         if (fechaLocalDate.isAfter(LocalDate.now())) {
             throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSINESS_COLLECTIONS_FECHA_CARGO));

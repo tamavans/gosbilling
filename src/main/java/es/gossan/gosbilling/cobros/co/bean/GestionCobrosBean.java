@@ -73,6 +73,7 @@ import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 import es.gossan.gosbilling.param.re.reporting.business.IReportingBusiness;
 import es.gossan.gosbilling.param.re.reporting.parser.ReportingException;
+import es.gossan.gosbilling.permisos.GosPermisosEnum;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
 import jakarta.faces.event.ActionEvent;
@@ -232,7 +233,7 @@ public class GestionCobrosBean extends BasicBean {
 
                 ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GC_BLQ_FEC_PAGO_MANUAL);
                 bloqueoFechaPagoManual = (param != null && !StringUtils.isBlank(param.getValor())
-                        && "1".equalsIgnoreCase(StringUtils.trim(param.getValor())));
+                        && "1".equalsIgnoreCase(StringUtils.trim(param.getValor()))) || !GosPermisosEnum.tienePermiso(GosPermisosEnum.EDITAR_FECHA_CARGO_PAGO_MANUAL);
 
                 pagoEImpresion = 0;
                 param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PAGO_MANUAL_E_IMPRESION);
