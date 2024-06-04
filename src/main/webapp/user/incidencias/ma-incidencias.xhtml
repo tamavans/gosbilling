@@ -861,7 +861,7 @@
 							<p:autoUpdate/>
 						</p:messages>
 						<alarma:editar-alarma bean="#{managerIncidenciasBean.editarAlarmaBean}"
-						                      actionListener="#{managerIncidenciasBean.guardarAlarma}"
+						                      actionListener="#{managerIncidenciasBean.guardarAlarma()}"
 						                      action="#{managerIncidenciasBean.redireccionarAlarma}"
 						                      update=":viewAMIncidenciasRaiz:popupIncidencias:messagesAlarma, :viewAMIncidenciasRaiz:popupIncidencias:alarma, :viewAMIncidenciasRaiz:formIncidencia:avisoAlerta"/>
 					</p:dialog>
