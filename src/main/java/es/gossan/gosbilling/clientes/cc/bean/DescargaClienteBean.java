@@ -16,7 +16,7 @@ import org.apache.log4j.Logger;
 import es.gossan.core.bean.BasicBean;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
-import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.GosUserDTO;
 import es.gossan.core.jsf.utils.AttributeEnum;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.utils.Constantes;
@@ -92,7 +92,7 @@ public class DescargaClienteBean extends BasicBean {
                     urlFile += "&" + Constantes.ImpresionContratoParam.ABSEQ + "=" + abSec;
                 }
 
-                GosUser user = JSFUtils.instance.getUser();
+                GosUserDTO user = JSFUtils.instance.getUser();
                 if (!StringUtils.isBlank(user.getPersonalName())) {
                     try {
                         urlFile += "&" + Constantes.ImpresionContratoParam.USER + "="

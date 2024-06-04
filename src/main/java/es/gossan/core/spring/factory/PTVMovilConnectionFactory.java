@@ -7,9 +7,9 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.springframework.web.context.ContextLoader;
 
-import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.GosUserDTO;
 import es.gossan.core.jsf.utils.JSFUtils;
-import es.gossan.core.mapper.SessionProfileEnum;
+import es.gossan.core.mapper.ConnectionProfileEnum;
 import es.gossan.core.utils.Constantes;
 import es.gossan.gosbilling.integration.ptv.movil.connector.PTVMovilConnector;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
@@ -39,7 +39,7 @@ public class PTVMovilConnectionFactory {
         }
     }
 
-    private static final Map<SessionProfileEnum, ResourceCache> cache;
+    private static final Map<ConnectionProfileEnum, ResourceCache> cache;
 
     static {
         cache = new TreeMap<>();
@@ -47,8 +47,8 @@ public class PTVMovilConnectionFactory {
 
     public PTVMovilConnector connection() {
         PTVMovilConnector ptvRestConnector = null;
-        GosUser user = JSFUtils.instance.getUser();
-        ResourceCache resourceCache = cache.get(user.getSessionProfile());
+        GosUserDTO user = JSFUtils.instance.getUser();
+        ResourceCache resourceCache = cache.get(user.getConnectionProfile());
 
         if (resourceCache != null) {
             ptvRestConnector = (PTVMovilConnector) resourceCache.getValue();
@@ -58,7 +58,7 @@ public class PTVMovilConnectionFactory {
             ptvRestConnector = createConnector();
 
             if (ptvRestConnector != null)
-                cache.put(user.getSessionProfile(), new ResourceCache(ptvRestConnector));
+                cache.put(user.getConnectionProfile(), new ResourceCache(ptvRestConnector));
         }
 
         return ptvRestConnector;

@@ -18,7 +18,7 @@ import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
-import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.GosUserDTO;
 import es.gossan.core.dto.StreamDTO;
 import es.gossan.core.jsf.file.GosStreamedContent;
 import es.gossan.core.jsf.utils.JSFUtils;
@@ -476,7 +476,7 @@ public class ReportingBusiness implements IReportingBusiness, Serializable {
     }
 
     void anyadirDominio(ReportingDTO dto) {
-        GosUser gu = JSFUtils.instance.getUser();
+        GosUserDTO gu = JSFUtils.instance.getUser();
         if (gu != null && gu.getDominios() != null && !gu.getDominios().isEmpty()) {
             if (dto.getFieldItem() == null) {
                 dto.setFieldItem(new ArrayList<>());

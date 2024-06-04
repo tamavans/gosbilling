@@ -4,16 +4,16 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.support.ClassPathXmlApplicationContext;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 
-import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.GosUserDTO;
 import es.gossan.core.jsf.utils.JSFUtils;
 
 public class TestFTxManagerBean {
 
     public DataSourceTransactionManager createTXManger() {
-        GosUser gu = JSFUtils.instance.getUser();
+        GosUserDTO gu = JSFUtils.instance.getUser();
         ApplicationContext appcontext = new ClassPathXmlApplicationContext("/META-INF/test-application-config.xml");
         if (gu != null) {
-            switch (gu.getSessionProfile()) {
+            switch (gu.getConnectionProfile()) {
                 case PERFIL_UNO:
                     return (DataSourceTransactionManager) appcontext.getBean("txm01");
                 case PERFIL_DOS:

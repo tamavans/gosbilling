@@ -16,8 +16,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 
-import es.gossan.core.dto.GosUser;
-import es.gossan.core.mapper.SessionProfileEnum;
+import es.gossan.core.dto.GosUserDTO;
+import es.gossan.core.mapper.ConnectionProfileEnum;
 
 @RunWith(SpringJUnit4ClassRunner.class)
 @ContextConfiguration({ "/META-INF/test-application-config.xml" })
@@ -97,7 +97,7 @@ public abstract class BasicTest {
     private void inicializaPermisos() {
         SecurityContextHolder.getContext().setAuthentication(new Authentication() {
 
-            private GosUser guser = GosUser.createFakeFullAuthorities(SessionProfileEnum.DEFAULT);
+            private GosUserDTO guser = GosUserDTO.createFakeFullAuthorities(ConnectionProfileEnum.DEFAULT);
 
             @Override
             public String getName() {

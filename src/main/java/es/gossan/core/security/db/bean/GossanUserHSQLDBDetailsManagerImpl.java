@@ -8,6 +8,7 @@ class GossanUserHSQLDBDetailsManagerImpl extends GossanUserBaseDetailsManagerImp
 
     private static final String DEF_DOMAINS = "INSERT INTO DOMAINS (NAME) VALUES ( ?)";
 
+    @Override
     public void crearDominio(final DomainDTO domain) {
         getJdbcTemplate().update(DEF_DOMAINS, domain.getName());
     }

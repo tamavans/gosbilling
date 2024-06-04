@@ -43,7 +43,7 @@ import es.gossan.core.bean.BasicBean;
 import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
-import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.GosUserDTO;
 import es.gossan.core.jsf.converter.DecimalNumberConverter;
 import es.gossan.core.jsf.utils.AnchorTarget;
 import es.gossan.core.jsf.utils.AttributeEnum;
@@ -52,8 +52,6 @@ import es.gossan.core.jsf.utils.StaticRed;
 import es.gossan.core.jsf.utils.WrapperDTO;
 import es.gossan.core.jsf.validator.EmailValidator;
 import es.gossan.core.utils.Constantes;
-import es.gossan.core.utils.DigestUtilsEnum;
-import es.gossan.core.utils.DigestUtilsEnum.AlgorithmDigest;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.FinalResponseParamEnum;
 import es.gossan.core.utils.GosConnectionException;
@@ -1763,8 +1761,8 @@ public class ServiciosClientesBean extends BasicBean {
                                 item.setTvPlus(u.getPlan().getName());
                                 item.setTvPlusStatus(u.getStatus());
                                 if (u.getPlanExpires() != null) {
-                                    item.setTvPlus(
-                                            item.getTvPlus() + " (" + (new SimpleDateFormat(Constantes.DateFormat.SHORT)).format(u.getPlanExpires()) + ")");
+                                    item.setTvPlus(item.getTvPlus() + " ("
+                                            + (new SimpleDateFormat(Constantes.DateFormat.SHORT)).format(u.getPlanExpires()) + ")");
                                 }
                             } else {
                                 item.setExisteTVPlus(Boolean.FALSE);
@@ -2650,9 +2648,8 @@ public class ServiciosClientesBean extends BasicBean {
      *            Proporciona información relacionada con el evento y el componente asociado.
      */
     public void eliminarAbonado(ActionEvent event) {
-        GosUser gosUser = JSFUtils.instance.getUser();
-        if (!StringUtils.isBlank(passwdConfirmacion) && StringUtils.equals(gosUser.getDigestPasswd(),
-                DigestUtilsEnum.instance.getStringMessageDigest(passwdConfirmacion, AlgorithmDigest.SHA1))) {
+        GosUserDTO gosUser = JSFUtils.instance.getUser();
+        if (!StringUtils.isBlank(passwdConfirmacion) && StringUtils.equals(gosUser.getPassword(), passwdConfirmacion)) {
             try {
 
                 if (mostrarAvisoPenalizacion || !tienePermanencia(new Date())) {
@@ -2707,9 +2704,8 @@ public class ServiciosClientesBean extends BasicBean {
      *            Proporciona información relacionada con el evento y el componente asociado.
      */
     public void eliminarCliente(ActionEvent event) {
-        GosUser gosUser = JSFUtils.instance.getUser();
-        if (!StringUtils.isBlank(passwdConfirmacion) && StringUtils.equals(gosUser.getDigestPasswd(),
-                DigestUtilsEnum.instance.getStringMessageDigest(passwdConfirmacion, AlgorithmDigest.SHA1))) {
+        GosUserDTO gosUser = JSFUtils.instance.getUser();
+        if (!StringUtils.isBlank(passwdConfirmacion) && StringUtils.equals(gosUser.getPassword(), passwdConfirmacion)) {
             try {
                 clienteCCBusiness.delete(clienteDTO);
                 outcome = StaticRed.HOME + StaticRed.JSF_STATIC_REDIRECT;

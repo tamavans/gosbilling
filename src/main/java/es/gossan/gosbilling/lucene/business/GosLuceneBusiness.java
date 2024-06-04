@@ -42,9 +42,9 @@ import org.springframework.web.context.ContextLoader;
 import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
-import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.GosUserDTO;
 import es.gossan.core.jsf.utils.JSFUtils;
-import es.gossan.core.mapper.SessionProfileEnum;
+import es.gossan.core.mapper.ConnectionProfileEnum;
 import es.gossan.core.mapper.exception.GossanMapperException;
 import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
@@ -74,14 +74,14 @@ public class GosLuceneBusiness implements IGosLuceneBusiness, Serializable {
     private static final Logger logger = Logger.getLogger(GosLuceneBusiness.class);
     private static final int MAX_HITS = 200;
 
-    private SessionProfileEnum sessionWorking;
+    private ConnectionProfileEnum sessionWorking;
 
     @Override
     public synchronized void indexar() throws BusinessException {
         List<ClienteCCDTO> clientes = null;
         File directorio = null;
         try {
-            for (SessionProfileEnum item : SessionProfileEnum.values()) {
+            for (ConnectionProfileEnum item : ConnectionProfileEnum.values()) {
                 if (item.isActive()) {
                     clientes = getForIndex((IndexClienteCCMapper) obtenerDAO(Constantes.ContextObjectName.CLIENTE_DAO, item));
                     directorio = new File(
@@ -210,7 +210,7 @@ public class GosLuceneBusiness implements IGosLuceneBusiness, Serializable {
             logger.info("Comienza la indexación del cliente");
             // recupera la dirección del indice e intenta indexar.
             writer = new IndexWriter(FSDirectory.open(Paths.get(GosSystemEnum.instance.value(GosSystemEnum.LUCENE_URL_INDEX)
-                    + System.getProperty("file.separator") + JSFUtils.instance.getUser().getSessionProfile().name())), indexWriterConfig);
+                    + System.getProperty("file.separator") + JSFUtils.instance.getUser().getConnectionProfile().name())), indexWriterConfig);
 
             IndexClienteCCMapper dao = (IndexClienteCCMapper) ContextLoader.getCurrentWebApplicationContext()
                     .getBean(Constantes.ContextObjectName.CLIENTE_DAO);
@@ -266,7 +266,7 @@ public class GosLuceneBusiness implements IGosLuceneBusiness, Serializable {
                 logger.info("Comienza la indexación del cliente");
                 // recupera la dirección del indice e intenta indexar.
                 writer = new IndexWriter(FSDirectory.open(Paths.get(GosSystemEnum.instance.value(GosSystemEnum.LUCENE_URL_INDEX)
-                        + System.getProperty("file.separator") + JSFUtils.instance.getUser().getSessionProfile().name())), indexWriterConfig);
+                        + System.getProperty("file.separator") + JSFUtils.instance.getUser().getConnectionProfile().name())), indexWriterConfig);
 
                 MultiFieldQueryParser queryParser = new MultiFieldQueryParser(new String[] { GosLuCliente.COD_CLIENTE.getValue() },
                         new StandardAnalyzer());
@@ -389,7 +389,7 @@ public class GosLuceneBusiness implements IGosLuceneBusiness, Serializable {
     @Override
     public List<GosLuceneDataDTO> search(GosLuceneQueryDTO queryDTO, String[] fields) throws RuleException, BusinessException {
         Path file = Paths.get(GosSystemEnum.instance.value(GosSystemEnum.LUCENE_URL_INDEX) + System.getProperty("file.separator")
-                + JSFUtils.instance.getUser().getSessionProfile().name());
+                + JSFUtils.instance.getUser().getConnectionProfile().name());
 
         List<GosLuceneDataDTO> resultados = new ArrayList<GosLuceneDataDTO>();
 
@@ -549,18 +549,18 @@ public class GosLuceneBusiness implements IGosLuceneBusiness, Serializable {
         return cliente;
     }
 
-    private Object obtenerDAO(String name, SessionProfileEnum session) {
+    private Object obtenerDAO(String name, ConnectionProfileEnum session) {
         // establecer la session de trabajo.
         falseLogin(session);
         // recuperar el dao
         return ContextLoader.getCurrentWebApplicationContext().getBean(name);
     }
 
-    private void falseLogin(SessionProfileEnum session) {
+    private void falseLogin(ConnectionProfileEnum session) {
         SecurityContextHolder.getContext().setAuthentication(createFakeAutentication(session));
     }
 
-    private Authentication createFakeAutentication(SessionProfileEnum session) {
+    private Authentication createFakeAutentication(ConnectionProfileEnum session) {
         sessionWorking = session;
 
         return new Authentication() {
@@ -570,7 +570,7 @@ public class GosLuceneBusiness implements IGosLuceneBusiness, Serializable {
              */
             private static final long serialVersionUID = -2589278339584450775L;
 
-            private GosUser gosUser = GosUser.createFakeNoAuthorities(sessionWorking);
+            private GosUserDTO gosUser = GosUserDTO.createFakeNoAuthorities(sessionWorking);
 
             @Override
             public String getName() {

@@ -23,7 +23,7 @@ import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.BusinessInternalException;
 import es.gossan.core.business.exception.MailBusinessException;
 import es.gossan.core.business.exception.RuleException;
-import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.GosUserDTO;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.jsf.validator.EmailValidator;
 import es.gossan.core.mail.business.ClienteMailBusiness;
@@ -234,7 +234,7 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
             dto.getIncidencia().setCliente(new ClienteCCDTO());
         }
 
-        GosUser gu = JSFUtils.instance.getUser();
+        GosUserDTO gu = JSFUtils.instance.getUser();
         if (gu.getDominios() != null && !gu.getDominios().isEmpty() && dto.getIncidencia() != null) {
             dto.getIncidencia().getCliente().setListadoDominio(gu.getDominios());
         }

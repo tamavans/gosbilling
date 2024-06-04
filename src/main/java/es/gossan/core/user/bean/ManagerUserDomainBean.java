@@ -13,7 +13,7 @@ import es.gossan.core.bean.BasicBean;
 import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
-import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.GosUserDTO;
 import es.gossan.core.jsf.utils.AttributeEnum;
 import es.gossan.core.jsf.utils.JSFOutCome;
 import es.gossan.core.jsf.utils.JSFUtils;
@@ -39,8 +39,8 @@ public class ManagerUserDomainBean extends BasicBean {
     private Long[] selectedOther;
 
     private static final String GOSSAN_USERNAME = "GOSSAN";
-    GosUser userlogin = null;
-    private GosUser gosUser = null; // Usuario a modificar
+    GosUserDTO userlogin = null;
+    private GosUserDTO gosUser = null; // Usuario a modificar
     private boolean userLoggedIsSystemUser;
     private boolean userLoggedIsGossanUser;
     private boolean canEditUser = true;
@@ -54,7 +54,7 @@ public class ManagerUserDomainBean extends BasicBean {
                 throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "No existe usuario identificado");
             }
 
-            userLoggedIsSystemUser = userlogin.getSystemUser();
+            userLoggedIsSystemUser = userlogin.isSystemUser();
             userLoggedIsGossanUser = StringUtils.equalsIgnoreCase(userlogin.getUsername(), GOSSAN_USERNAME);
 
             list = null;
@@ -77,11 +77,11 @@ public class ManagerUserDomainBean extends BasicBean {
     }
 
     private boolean checkIfUserCanBeEdited() {
-        boolean userEditedIsSystemUser = gosUser.getSystemUser();
+        boolean userEditedIsSystemUser = gosUser.isSystemUser();
         boolean userEditedIsGossanUser = StringUtils.equalsIgnoreCase(gosUser.getUsername(), GOSSAN_USERNAME);
         boolean userEditedIsSameAsSessionUser = StringUtils.equalsIgnoreCase(gosUser.getUsername(), userlogin.getUsername());
-        boolean userEditedProfileIsSameAsSessionUserProfile = StringUtils.equalsIgnoreCase(gosUser.getSessionProfile().name(),
-                userlogin.getSessionProfile().name());
+        boolean userEditedProfileIsSameAsSessionUserProfile = StringUtils.equalsIgnoreCase(gosUser.getConnectionProfile().name(),
+                userlogin.getConnectionProfile().name());
 
         // Solo el usuario gossan puede editar usuarios de otros perfiles
         if (!userLoggedIsGossanUser && !userEditedProfileIsSameAsSessionUserProfile) {
@@ -104,7 +104,7 @@ public class ManagerUserDomainBean extends BasicBean {
 
     private void setUserDomains() {
         map = new HashMap<Long, DomainDTO>();
-        list = dao.dominiosDeUsuario(new GosUser(username, "", AuthorityUtils.NO_AUTHORITIES));
+        list = dao.dominiosDeUsuario(new GosUserDTO(username, "", AuthorityUtils.NO_AUTHORITIES));
         if (list != null && !list.isEmpty()) {
             for (DomainDTO d : list) {
                 map.put(d.getId(), d);
@@ -188,7 +188,7 @@ public class ManagerUserDomainBean extends BasicBean {
                 }
             }
 
-            GosUser user = new GosUser(username, "", AuthorityUtils.NO_AUTHORITIES);
+            GosUserDTO user = new GosUserDTO(username, "", AuthorityUtils.NO_AUTHORITIES);
             // 1 iteramos y borramos los q sobran
             for (DomainDTO d : map.values()) {
                 if (!actual.containsKey(d.getId())) {
@@ -270,7 +270,7 @@ public class ManagerUserDomainBean extends BasicBean {
         return canEditUser;
     }
 
-    public GosUser getGosUser() {
+    public GosUserDTO getGosUser() {
         return gosUser;
     }
 }

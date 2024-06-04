@@ -27,7 +27,7 @@ import es.gossan.core.bean.BasicBean;
 import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
-import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.GosUserDTO;
 import es.gossan.core.jsf.table.ColumnModel;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.user.bean.DomainDTO;
@@ -406,7 +406,7 @@ public class InformesConsultasBean extends BasicBean {
         }
 
         if (anadirDominios) {
-            GosUser gu = JSFUtils.instance.getUser();
+            GosUserDTO gu = JSFUtils.instance.getUser();
             if (gu != null && gu.getDominios() != null && !gu.getDominios().isEmpty()) {
 
                 StringBuilder sbuild = new StringBuilder();

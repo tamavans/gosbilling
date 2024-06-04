@@ -4,6 +4,7 @@ import javax.sql.DataSource;
 
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.mybatis.spring.SqlSessionTemplate;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Scope;
@@ -13,8 +14,7 @@ import org.springframework.web.context.ContextLoader;
 import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.context.annotation.RequestScope;
 
-import es.gossan.core.dto.GosUser;
-import es.gossan.core.jsf.utils.JSFUtils;
+import es.gossan.core.mapper.ConnectionProfileEnum;
 import es.gossan.core.utils.Constantes;
 import es.gossan.gosbilling.abonado.cc.mapper.AbonadoArticuloCCMapper;
 import es.gossan.gosbilling.abonado.cc.mapper.AbonadoAtributoCCMapper;
@@ -218,6 +218,9 @@ import es.gossan.gosbilling.versiones.mapper.VersionesMapper;
 @Configuration
 public class SpringJDBCConfig {
 
+    @Autowired
+    private ContextApp contextApp;
+
     public SpringJDBCConfig() {
         System.out.println("------------------ SpringJDBCConfig ------------------");
         for (int i = 0; i < 3; i++)
@@ -239,75 +242,70 @@ public class SpringJDBCConfig {
     @Bean(name = "txManager")
     @Scope("prototype")
     public DataSourceTransactionManager createTXManger() {
-        GosUser user = JSFUtils.instance.getUser();
+        ConnectionProfileEnum profile = contextApp.getProfile();
+        String beanName = Constantes.ContextObjectName.TRANSACTION;
 
-        if (user == null) {
+        switch (profile) {
+            case DEFAULT:
+                beanName += "def";
+                break;
+            case PERFIL_UNO:
+                beanName += "01";
+                break;
+            case PERFIL_DOS:
+                beanName += "02";
+                break;
+            case PERFIL_TRES:
+                beanName += "03";
+                break;
+            case PERFIL_CUATRO:
+                beanName += "04";
+                break;
+            case PERFIL_CINCO:
+                beanName += "05";
+                break;
+            case PERFIL_SEIS:
+                beanName += "06";
+                break;
+            case PERFIL_SIETE:
+                beanName += "07";
+                break;
+            case PERFIL_OCHO:
+                beanName += "08";
+                break;
+            case PERFIL_NUEVE:
+                beanName += "09";
+                break;
+            case PERFIL_DIEZ:
+                beanName += "10";
+                break;
+            case PERFIL_ONCE:
+                beanName += "11";
+                break;
+            case PERFIL_DOCE:
+                beanName += "12";
+                break;
+            case PERFIL_TRECE:
+                beanName += "13";
+                break;
+            case PERFIL_CATORCE:
+                beanName += "14";
+                break;
+            case PERFIL_QUINCE:
+                beanName += "15";
+                break;
+            default:
+                beanName = null;
+        }
+
+        if (beanName == null) {
             return null;
         } else {
-            String beanName = Constantes.ContextObjectName.TRANSACTION;
-
-            switch (user.getSessionProfile()) {
-                case DEFAULT:
-                    beanName += "def";
-                    break;
-                case PERFIL_UNO:
-                    beanName += "01";
-                    break;
-                case PERFIL_DOS:
-                    beanName += "02";
-                    break;
-                case PERFIL_TRES:
-                    beanName += "03";
-                    break;
-                case PERFIL_CUATRO:
-                    beanName += "04";
-                    break;
-                case PERFIL_CINCO:
-                    beanName += "05";
-                    break;
-                case PERFIL_SEIS:
-                    beanName += "06";
-                    break;
-                case PERFIL_SIETE:
-                    beanName += "07";
-                    break;
-                case PERFIL_OCHO:
-                    beanName += "08";
-                    break;
-                case PERFIL_NUEVE:
-                    beanName += "09";
-                    break;
-                case PERFIL_DIEZ:
-                    beanName += "10";
-                    break;
-                case PERFIL_ONCE:
-                    beanName += "11";
-                    break;
-                case PERFIL_DOCE:
-                    beanName += "12";
-                    break;
-                case PERFIL_TRECE:
-                    beanName += "13";
-                    break;
-                case PERFIL_CATORCE:
-                    beanName += "14";
-                    break;
-                case PERFIL_QUINCE:
-                    beanName += "15";
-                    break;
-                default:
-                    beanName = null;
-            }
-
-            if (beanName == null) {
+            WebApplicationContext webApplicationContext = ContextLoader.getCurrentWebApplicationContext();
+            if (webApplicationContext == null) {
                 return null;
             } else {
-                WebApplicationContext webApplicationContext = ContextLoader.getCurrentWebApplicationContext();
-                if (webApplicationContext == null) {
-                    return null;
-                } else {
-                    return (DataSourceTransactionManager) webApplicationContext.getBean(beanName);
-                }
+                return (DataSourceTransactionManager) webApplicationContext.getBean(beanName);
             }
         }
     }
@@ -328,74 +326,69 @@ public class SpringJDBCConfig {
      * Genera un SqlSessionFactory necesaria por MyBatis para operar con la BD.
      */
     private SqlSessionFactory getSSFactoryByProfile() {
-        GosUser user = JSFUtils.instance.getUser();
+        ConnectionProfileEnum profile = contextApp.getProfile();
+        String beanName = Constantes.ContextObjectName.MYBATIS_SSFACTORY;
 
-        if (user == null) {
+        switch (profile) {
+            case DEFAULT:
+                break;
+            case PERFIL_UNO:
+                beanName += "Uno";
+                break;
+            case PERFIL_DOS:
+                beanName += "Dos";
+                break;
+            case PERFIL_TRES:
+                beanName += "Tres";
+                break;
+            case PERFIL_CUATRO:
+                beanName += "Cuatro";
+                break;
+            case PERFIL_CINCO:
+                beanName += "Cinco";
+                break;
+            case PERFIL_SEIS:
+                beanName += "Seis";
+                break;
+            case PERFIL_SIETE:
+                beanName += "Siete";
+                break;
+            case PERFIL_OCHO:
+                beanName += "Ocho";
+                break;
+            case PERFIL_NUEVE:
+                beanName += "Nueve";
+                break;
+            case PERFIL_DIEZ:
+                beanName += "Diez";
+                break;
+            case PERFIL_ONCE:
+                beanName += "Once";
+                break;
+            case PERFIL_DOCE:
+                beanName += "Doce";
+                break;
+            case PERFIL_TRECE:
+                beanName += "Trece";
+                break;
+            case PERFIL_CATORCE:
+                beanName += "Catorce";
+                break;
+            case PERFIL_QUINCE:
+                beanName += "Quince";
+                break;
+            default:
+                beanName = null;
+        }
+
+        if (beanName == null) {
             return null;
         } else {
-            String beanName = Constantes.ContextObjectName.MYBATIS_SSFACTORY;
-
-            switch (user.getSessionProfile()) {
-                case DEFAULT:
-                    break;
-                case PERFIL_UNO:
-                    beanName += "Uno";
-                    break;
-                case PERFIL_DOS:
-                    beanName += "Dos";
-                    break;
-                case PERFIL_TRES:
-                    beanName += "Tres";
-                    break;
-                case PERFIL_CUATRO:
-                    beanName += "Cuatro";
-                    break;
-                case PERFIL_CINCO:
-                    beanName += "Cinco";
-                    break;
-                case PERFIL_SEIS:
-                    beanName += "Seis";
-                    break;
-                case PERFIL_SIETE:
-                    beanName += "Siete";
-                    break;
-                case PERFIL_OCHO:
-                    beanName += "Ocho";
-                    break;
-                case PERFIL_NUEVE:
-                    beanName += "Nueve";
-                    break;
-                case PERFIL_DIEZ:
-                    beanName += "Diez";
-                    break;
-                case PERFIL_ONCE:
-                    beanName += "Once";
-                    break;
-                case PERFIL_DOCE:
-                    beanName += "Doce";
-                    break;
-                case PERFIL_TRECE:
-                    beanName += "Trece";
-                    break;
-                case PERFIL_CATORCE:
-                    beanName += "Catorce";
-                    break;
-                case PERFIL_QUINCE:
-                    beanName += "Quince";
-                    break;
-                default:
-                    beanName = null;
-            }
-
-            if (beanName == null) {
+            WebApplicationContext webApplicationContext = ContextLoader.getCurrentWebApplicationContext();
+            if (webApplicationContext == null) {
                 return null;
             } else {
-                WebApplicationContext webApplicationContext = ContextLoader.getCurrentWebApplicationContext();
-                if (webApplicationContext == null) {
-                    return null;
-                } else {
-                    return (SqlSessionFactory) webApplicationContext.getBean(beanName);
-                }
+                return (SqlSessionFactory) webApplicationContext.getBean(beanName);
             }
         }
     }

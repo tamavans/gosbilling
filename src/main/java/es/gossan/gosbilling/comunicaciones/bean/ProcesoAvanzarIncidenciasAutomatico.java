@@ -11,8 +11,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.context.ContextLoader;
 
 import es.gossan.core.business.exception.BusinessException;
-import es.gossan.core.dto.GosUser;
-import es.gossan.core.mapper.SessionProfileEnum;
+import es.gossan.core.dto.GosUserDTO;
+import es.gossan.core.mapper.ConnectionProfileEnum;
 import es.gossan.core.utils.Constantes;
 import es.gossan.gosbilling.comunicaciones.business.IComunicacionesBusiness;
 import es.gossan.gosbilling.comunicaciones.dto.ComunicacionesDTO;
@@ -32,7 +32,7 @@ public class ProcesoAvanzarIncidenciasAutomatico implements Serializable {
 
     private static Logger logger = Logger.getLogger(ProcesoAvanzarIncidenciasAutomatico.class);
 
-    private SessionProfileEnum sessionWorking;
+    private ConnectionProfileEnum sessionWorking;
 
     public ProcesoAvanzarIncidenciasAutomatico() {
     }
@@ -41,7 +41,7 @@ public class ProcesoAvanzarIncidenciasAutomatico implements Serializable {
         IComunicacionesBusiness comunicacionesBusiness = null;
         IParamGSBusiness paramGSBusiness = null;
 
-        for (SessionProfileEnum item : SessionProfileEnum.values()) {
+        for (ConnectionProfileEnum item : ConnectionProfileEnum.values()) {
             if (item.isActive()) {
                 comunicacionesBusiness = (IComunicacionesBusiness) obtenerObjeto(item, Constantes.ContextSHDObjectName.SHD_COMUNICACIONES_BUSINESS);
                 paramGSBusiness = (IParamGSBusiness) obtenerObjeto(item, Constantes.ContextSHDObjectName.SHD_GS_PARAM_BUSINESS);
@@ -96,18 +96,18 @@ public class ProcesoAvanzarIncidenciasAutomatico implements Serializable {
         }
     }
 
-    private void falseLogin(SessionProfileEnum session) {
+    private void falseLogin(ConnectionProfileEnum session) {
         SecurityContextHolder.getContext().setAuthentication(createFakeAutentication(session));
     }
 
-    private Object obtenerObjeto(SessionProfileEnum session, String name) {
+    private Object obtenerObjeto(ConnectionProfileEnum session, String name) {
         // establecer la session de trabajo.
         falseLogin(session);
         // recuperar el dao
         return ContextLoader.getCurrentWebApplicationContext().getBean(name);
     }
 
-    private Authentication createFakeAutentication(SessionProfileEnum session) {
+    private Authentication createFakeAutentication(ConnectionProfileEnum session) {
         sessionWorking = session;
 
         return new Authentication() {
@@ -117,7 +117,7 @@ public class ProcesoAvanzarIncidenciasAutomatico implements Serializable {
              */
             private static final long serialVersionUID = -2589278339584450775L;
 
-            private GosUser gosUser = GosUser.createFakeNoAuthorities(sessionWorking);
+            private GosUserDTO gosUser = GosUserDTO.createFakeNoAuthorities(sessionWorking);
 
             @Override
             public String getName() {

@@ -1,22 +1,12 @@
-/**
- * 
- */
 package es.gossan.core.mapper;
 
 import org.apache.commons.lang3.StringUtils;
 
 import es.gossan.core.utils.GosJDBCEnum;
 
-/**
- * @author jmsanchezmartagon
- * 
- */
-public enum SessionProfileEnum {
+public enum ConnectionProfileEnum {
 
     NOT_DEFINED(-1, "SIN CONEXION"),
-    /**
-     * Session Factory por defecto
-     */
     /**
      * Session Factory por defecto
      */
@@ -41,7 +31,6 @@ public enum SessionProfileEnum {
      * Se conecta al esquema 5
      */
     PERFIL_CINCO(5, "cinco"),
-
     /**
      * Se conecta al equema 6
      */
@@ -85,55 +74,41 @@ public enum SessionProfileEnum {
 
     private boolean active = true;
     private int id;
+    private String value;
 
-    private SessionProfileEnum(int cod, String val) {
-        // int perfiles = 0;
-        // try {
-        // perfiles = Integer.parseInt(GosSystemEnum.instance.value(GosSystemEnum.NUM_PERFILES_CONEXION));
-        // } catch (Throwable th) {
-        // perfiles = 0;
-        // }
-        // setActive(perfiles >= cod);
-        //
-        //
-
+    private ConnectionProfileEnum(int cod, String val) {
         setActive(!StringUtils.isBlank(GosJDBCEnum.instance.value("spring.jdbc." + val + ".username")));
         this.id = cod;
+        this.value = val;
+    }
+
+    /**
+     * @param profile
+     *            Nombre del perfil de acceso a bbdd, por ejemplo, DEFAULT, PERFIL_UNO, etc.
+     * @return Devuelve el perfil dado una cadena de texto. Si no encuentra ninguno devuelve el perfil por defecto.
+     */
+    public static final ConnectionProfileEnum inverse(String profile) {
+        for (ConnectionProfileEnum elements : ConnectionProfileEnum.values()) {
+            if (StringUtils.equalsIgnoreCase(profile, elements.name())) {
+                return elements;
+            }
+        }
+        return ConnectionProfileEnum.DEFAULT;
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+
+    private void setActive(boolean active) {
+        this.active = active;
     }
 
     public int id() {
         return id;
     }
 
-    /**
-     * Devuelve el perfil dado una cadena de texto, si no encuentra ninguno devuelve el perfil por defecto.
-     * 
-     * @param profile
-     *            perfil de acceso a bbdd.
-     * @return SessionProfileEnum
-     */
-    public static final SessionProfileEnum inverse(String profile) {
-        for (SessionProfileEnum elements : SessionProfileEnum.values()) {
-            if (StringUtils.equalsIgnoreCase(profile, elements.name())) {
-                return elements;
-            }
-        }
-        return SessionProfileEnum.DEFAULT;
+    public String Value() {
+        return value;
     }
-
-    /**
-     * @return the active
-     */
-    public boolean isActive() {
-        return active;
-    }
-
-    /**
-     * @param active
-     *            the active to set
-     */
-    public void setActive(boolean active) {
-        this.active = active;
-    }
-
 }

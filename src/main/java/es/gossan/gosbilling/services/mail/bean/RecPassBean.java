@@ -13,7 +13,7 @@ import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.mail.business.IClienteMailBusiness;
 import es.gossan.core.mail.dto.AttachementDTO;
 import es.gossan.core.mail.dto.MailDTO;
-import es.gossan.core.mapper.SessionProfileEnum;
+import es.gossan.core.mapper.ConnectionProfileEnum;
 import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsEnum;
@@ -39,7 +39,7 @@ public class RecPassBean extends ExternalContextBean {
 
     @Override
     public void init() {
-        SessionProfileEnum session = null;
+        ConnectionProfileEnum session = null;
         Long codCliente = null;
         response = "[ERROR]";
 
@@ -48,14 +48,14 @@ public class RecPassBean extends ExternalContextBean {
             try {
                 codCliente = Long.parseLong(JSFUtils.instance.getParameter("c"));
                 String perfil = JSFUtils.instance.getParameter("perfil");
-                session = SessionProfileEnum.inverse(StringUtils.trim(perfil));
+                session = ConnectionProfileEnum.inverse(StringUtils.trim(perfil));
             } catch (Exception ex) {
                 codCliente = null;
                 session = null;
             }
 
             if (session != null && codCliente != null) {
-                ClienteCCMapper dao = (ClienteCCMapper) obtenerSpringObject("clienteCCDAO", session != null ? session : SessionProfileEnum.DEFAULT);
+                ClienteCCMapper dao = (ClienteCCMapper) obtenerSpringObject("clienteCCDAO", session != null ? session : ConnectionProfileEnum.DEFAULT);
                 ClienteCCDTO cliente = dao.clienteBasicoPorID(new ClienteCCDTO(codCliente));
                 dao = null;
 

@@ -9,7 +9,7 @@ import es.gossan.core.business.AdapterBasicBusiness;
 import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
-import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.GosUserDTO;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.mapper.exception.GossanMapperException;
 import es.gossan.core.user.bean.DomainDTO;
@@ -64,7 +64,7 @@ public class PaquetesMKBusiness extends AdapterBasicBusiness<PaquetesMKDTO, Paqu
             }
         }
 
-        GosUser user = JSFUtils.instance.getUser();
+        GosUserDTO user = JSFUtils.instance.getUser();
         if (user != null && !user.getDominios().isEmpty()) {
             PaqueteDominioMKDTO paqueteDominioMKDTO;
 
@@ -117,7 +117,7 @@ public class PaquetesMKBusiness extends AdapterBasicBusiness<PaquetesMKDTO, Paqu
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), gosex);
         }
 
-        GosUser user = JSFUtils.instance.getUser();
+        GosUserDTO user = JSFUtils.instance.getUser();
         if (user != null && !user.getDominios().isEmpty()) {
             PaqueteDominioMKDTO paqueteDominioMKDTO;
             Boolean paqueteEnDominio = false;
@@ -168,7 +168,7 @@ public class PaquetesMKBusiness extends AdapterBasicBusiness<PaquetesMKDTO, Paqu
     protected PaquetesMKDTO beforeFind(PaquetesMKDTO dto) throws RuleException, BusinessException {
         super.beforeFind(dto);
 
-        GosUser user = JSFUtils.instance.getUser();
+        GosUserDTO user = JSFUtils.instance.getUser();
         if (user != null && !user.getDominios().isEmpty()) {
             dto.setListadoDominio(user.getDominios());
         }
@@ -180,7 +180,7 @@ public class PaquetesMKBusiness extends AdapterBasicBusiness<PaquetesMKDTO, Paqu
     public List<PaquetesMKDTO> findAll(PaquetesMKDTO dto) throws BusinessException, RuleException {
         PaquetesMKDTO vDto = new PaquetesMKDTO();
 
-        GosUser user = JSFUtils.instance.getUser();
+        GosUserDTO user = JSFUtils.instance.getUser();
         if (user != null && !user.getDominios().isEmpty()) {
             vDto.setListadoDominio(user.getDominios());
         }
@@ -191,7 +191,7 @@ public class PaquetesMKBusiness extends AdapterBasicBusiness<PaquetesMKDTO, Paqu
     protected void beforeFindById(PaquetesMKDTO dto) throws RuleException, BusinessException {
         super.beforeFindById(dto);
 
-        GosUser user = JSFUtils.instance.getUser();
+        GosUserDTO user = JSFUtils.instance.getUser();
         if (user != null && !user.getDominios().isEmpty()) {
             dto.setListadoDominio(user.getDominios());
         }

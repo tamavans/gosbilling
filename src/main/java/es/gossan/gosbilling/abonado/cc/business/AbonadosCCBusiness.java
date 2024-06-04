@@ -28,7 +28,7 @@ import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.BusinessInternalException;
 import es.gossan.core.business.exception.RuleException;
-import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.GosUserDTO;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.mapper.exception.GossanMapperException;
 import es.gossan.core.user.bean.DomainDTO;
@@ -1315,7 +1315,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             dto.setCliente(new ClienteCCDTO());
         }
 
-        GosUser user = JSFUtils.instance.getUser();
+        GosUserDTO user = JSFUtils.instance.getUser();
         if (user.getDominios() != null && !user.getDominios().isEmpty()) {
             dto.getCliente().setListadoDominio(user.getDominios());
         }
@@ -1367,7 +1367,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                     criteria.setCliente(new ClienteCCDTO());
                 }
 
-                GosUser gu = JSFUtils.instance.getUser();
+                GosUserDTO gu = JSFUtils.instance.getUser();
                 if (gu.getDominios() != null) {
                     criteria.getCliente().setListadoDominio(gu.getDominios());
                 }
@@ -2325,7 +2325,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             dto.setCliente(new ClienteCCDTO());
         }
 
-        GosUser user = JSFUtils.instance.getUser();
+        GosUserDTO user = JSFUtils.instance.getUser();
         if (user.getDominios() != null && !user.getDominios().isEmpty()) {
             dto.getCliente().setListadoDominio(user.getDominios());
         }

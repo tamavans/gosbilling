@@ -11,8 +11,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.apache.commons.lang3.StringUtils;
-import org.springframework.dao.DataAccessException;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.jdbc.core.ArgumentPreparedStatementSetter;
 import org.springframework.jdbc.core.PreparedStatementSetter;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.security.core.GrantedAuthority;
@@ -24,15 +24,14 @@ import org.springframework.security.provisioning.JdbcUserDetailsManager;
 import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
-import es.gossan.core.dto.GosUser;
-import es.gossan.core.mapper.SessionProfileEnum;
+import es.gossan.core.dto.GosUserDTO;
+import es.gossan.core.mapper.ConnectionProfileEnum;
 import es.gossan.core.user.bean.DomainDTO;
 import es.gossan.core.user.bean.GroupDTO;
 import es.gossan.core.user.bean.UserNodeData;
 import es.gossan.core.utils.Constantes;
-import es.gossan.core.utils.DigestUtilsEnum;
-import es.gossan.core.utils.DigestUtilsEnum.AlgorithmDigest;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
+import es.gossan.core.utils.UtilsMessagesEnum;
 
 abstract class GossanUserBaseDetailsManagerImpl extends JdbcUserDetailsManager implements GossanUserDetailsManager {
 
@@ -60,9 +59,10 @@ abstract class GossanUserBaseDetailsManagerImpl extends JdbcUserDetailsManager i
     private static final String UPDATE_USERDOMAINS = "UPDATE USERS_DOMAINS SET DF= ? WHERE DOMAIN_ID = ? AND USERNAME = ? ";
     private static final String DELETE_USERDOMAINS = "DELETE FROM USERS_DOMAINS WHERE DOMAIN_ID = ? AND USERNAME = ? ";
     private static final String SELECT_USERDOMAINS = "SELECT DU.DOMAIN_ID,DU.USERNAME,DU.DF, D.NAME FROM USERS_DOMAINS DU INNER JOIN DOMAINS D ON (DU.DOMAIN_ID = D.ID) WHERE DU.USERNAME = ? ";
+    private static final String DELETE_USERDOMAINS_USER = "DELETE FROM USERS_DOMAINS WHERE USERNAME = ? ";
 
-    // Obitene a todos los usuarios activos dels sistema
-    private static final String FIND_ALL_USERNAMES = "SELECT u.USERNAME, u.PERSONALNAME, u.DATASOURCE, u.AUTH_AZURE_ACTIVE_DIRECTORY, u.SYSTEM FROM users u WHERE u.ENABLED = 1";
+    // Obtiene a todos los usuarios activos del sistema
+    private static final String FIND_ALL_ENABLED_USERNAMES = "SELECT u.USERNAME, u.PERSONALNAME, u.DATASOURCE, u.AUTH_AZURE_ACTIVE_DIRECTORY, u.SYSTEM FROM users u WHERE u.ENABLED = 1";
 
     private static final String FIND_GROUPS_WITH_AUTH_SQL = "SELECT grp.ID, grp.GROUP_NAME, auth.AUTHORITY FROM GROUPS grp LEFT JOIN GROUP_AUTHORITIES auth ON (grp.ID = auth.GROUP_ID) ORDER BY grp.GROUP_NAME, auth.AUTHORITY";
     private static final String DEF_DEL_USER_GROUP_MEMBERS = "delete from GROUP_MEMBERS  where USERNAME = ?";
@@ -78,16 +78,16 @@ abstract class GossanUserBaseDetailsManagerImpl extends JdbcUserDetailsManager i
             throw new UsernameNotFoundException(messages.getMessage("JdbcDaoImpl.notFound", new Object[] { username }, "Username {0} not found"));
         }
 
-        GosUser user = (GosUser) users.get(0); // contains no GrantedAuthority[]
+        GosUserDTO gosUser = (GosUserDTO) users.get(0); // contains no GrantedAuthority[]
 
         Set<GrantedAuthority> dbAuthsSet = new HashSet<>();
 
-        dbAuthsSet.addAll(loadUserAuthorities(user.getUsername()));
-        dbAuthsSet.addAll(loadGroupAuthorities(user.getUsername()));
+        dbAuthsSet.addAll(loadUserAuthorities(gosUser.getUsername()));
+        dbAuthsSet.addAll(loadGroupAuthorities(gosUser.getUsername()));
 
         List<GrantedAuthority> dbAuths = new ArrayList<>(dbAuthsSet);
 
-        addCustomAuthorities(user.getUsername(), dbAuths);
+        addCustomAuthorities(gosUser.getUsername(), dbAuths);
 
         if (dbAuths.isEmpty()) {
             logger.debug("User '" + username + "' has no authorities and will be treated as 'not found'");
@@ -96,57 +96,72 @@ abstract class GossanUserBaseDetailsManagerImpl extends JdbcUserDetailsManager i
                     messages.getMessage("JdbcDaoImpl.noAuthority", new Object[] { username }, "User {0} has no GrantedAuthority"));
         }
 
-        String passWord = user.getPassword();
+        String passWord = gosUser.getPassword();
 
         // Si la autenticación es a través de AAD, utilizamos la contraseña fake para evitar el acceso por la autenticación estándar y poder
         // realizar la autenticación desde el AAD
-        if (user.getAuthAzureActiveDirectory()) {
+        if (gosUser.isAuthAzureActiveDirectory()) {
             passWord = Constantes.AzureActiveDirectory.PASS_FAKE;
         }
 
-        GosUser g = new GosUser(user.getUsername(), passWord, user.isEnabled(), user.isAccountNonExpired(), user.isCredentialsNonExpired(),
-                user.isAccountNonLocked(), dbAuths);
+        GosUserDTO g = new GosUserDTO(gosUser.getUsername(), //
+                passWord, //
+                gosUser.isEnabled(), //
+                gosUser.isAccountNonExpired(), //
+                gosUser.isCredentialsNonExpired(), //
+                gosUser.isAccountNonLocked(), //
+                dbAuths, //
+                gosUser.getConnectionProfile(), //
+                gosUser.getPersonalName());
 
-        g.setSessionProfile(user.getSessionProfile());
-        g.setPersonalName(user.getPersonalName());
-        g.setAuthAzureActiveDirectory(user.getAuthAzureActiveDirectory());
-        g.setDigestPasswd(DigestUtilsEnum.instance.getStringMessageDigest(user.getPassword(), AlgorithmDigest.SHA1));
+        g.setAuthAzureActiveDirectory(gosUser.isAuthAzureActiveDirectory());
 
         try {
             g.setDominios(this.dominiosDeUsuario(g));
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
 
-            g = new GosUser(user.getUsername(), user.getPassword(), false, false, false, user.isAccountNonLocked(), AuthorityUtils.NO_AUTHORITIES);
-            g.setSessionProfile(user.getSessionProfile());
-            g.setPersonalName(user.getPersonalName());
+            g = new GosUserDTO(gosUser.getUsername(), //
+                    gosUser.getPassword(), //
+                    false, //
+                    false, //
+                    false, //
+                    gosUser.isAccountNonLocked(), //
+                    AuthorityUtils.NO_AUTHORITIES, gosUser.getConnectionProfile(), //
+                    gosUser.getPersonalName());
         }
+
         return g;
     }
 
     @Override
     protected List<UserDetails> loadUsersByUsername(String username) {
-        return getJdbcTemplate().query(super.getUsersByUsernameQuery(), new String[] { username }, new RowMapper<UserDetails>() {
-            @Override
-            public UserDetails mapRow(ResultSet rs, int rowNum) throws SQLException {
+        return getJdbcTemplate().query(super.getUsersByUsernameQuery(), new ArgumentPreparedStatementSetter(new String[] { username }),
+                new RowMapper<UserDetails>() {
+                    @Override
+                    public UserDetails mapRow(ResultSet rs, int rowNum) throws SQLException {
 
-                GosUser gosUser = new GosUser(rs.getString("USERNAME"), rs.getString("PASSWORD"), rs.getBoolean("ENABLED"), true, true, true,
-                        AuthorityUtils.NO_AUTHORITIES);
+                        GosUserDTO gosUser = new GosUserDTO(rs.getString("USERNAME"), //
+                                rs.getString("PASSWORD"), //
+                                rs.getBoolean("ENABLED"), //
+                                true, //
+                                true, //
+                                true, AuthorityUtils.NO_AUTHORITIES, //
+                                ConnectionProfileEnum.inverse(rs.getString("DATASOURCE")), //
+                                rs.getString("PERSONALNAME"));
 
-                gosUser.setSessionProfile(SessionProfileEnum.inverse(rs.getString("DATASOURCE")));
-                gosUser.setPersonalName(rs.getString("PERSONALNAME"));
-                gosUser.setAuthAzureActiveDirectory(rs.getBoolean("AUTH_AZURE_ACTIVE_DIRECTORY"));
-                gosUser.setSystemUser(rs.getBoolean("SYSTEM"));
+                        gosUser.setAuthAzureActiveDirectory(rs.getBoolean("AUTH_AZURE_ACTIVE_DIRECTORY"));
+                        gosUser.setSystemUser(rs.getBoolean("SYSTEM"));
 
-                return gosUser;
-            }
-        });
+                        return gosUser;
+                    }
+                });
     }
 
     @Override
-    public GosUser findUserByUserName(String username) {
+    public GosUserDTO findUserByUserName(String username) {
         List<UserDetails> users = loadUsersByUsername(username);
-        GosUser user = null;
+        GosUserDTO userWithoutAuthorities = null;
 
         if (users.isEmpty()) {
             logger.debug("Query returned no results for user '" + username + "'");
@@ -154,21 +169,26 @@ abstract class GossanUserBaseDetailsManagerImpl extends JdbcUserDetailsManager i
             throw new UsernameNotFoundException(messages.getMessage("JdbcDaoImpl.notFound", new Object[] { username }, "Username {0} not found"));
         }
 
-        user = (GosUser) users.get(0); // contains no GrantedAuthority[]
+        userWithoutAuthorities = (GosUserDTO) users.get(0); // contains no GrantedAuthority[]
 
         Set<GrantedAuthority> dbAuthsSet = new HashSet<>();
 
-        dbAuthsSet.addAll(loadUserAuthorities(user.getUsername()));
-        dbAuthsSet.addAll(loadGroupAuthorities(user.getUsername()));
+        dbAuthsSet.addAll(loadUserAuthorities(userWithoutAuthorities.getUsername()));
+        dbAuthsSet.addAll(loadGroupAuthorities(userWithoutAuthorities.getUsername()));
         List<GrantedAuthority> dbAuths = new ArrayList<>(dbAuthsSet);
 
-        GosUser gosUser = new GosUser(user.getUsername(), user.getPassword(), user.isEnabled(), user.isAccountNonExpired(),
-                user.isCredentialsNonExpired(), user.isAccountNonLocked(), dbAuths);
+        GosUserDTO gosUser = new GosUserDTO(userWithoutAuthorities.getUsername(), //
+                userWithoutAuthorities.getPassword(), //
+                userWithoutAuthorities.isEnabled(), //
+                userWithoutAuthorities.isAccountNonExpired(), //
+                userWithoutAuthorities.isCredentialsNonExpired(), //
+                userWithoutAuthorities.isAccountNonLocked(), //
+                dbAuths, //
+                userWithoutAuthorities.getConnectionProfile(), //
+                userWithoutAuthorities.getPersonalName());
 
-        gosUser.setSessionProfile(user.getSessionProfile());
-        gosUser.setPersonalName(user.getPersonalName());
-        gosUser.setAuthAzureActiveDirectory(user.getAuthAzureActiveDirectory());
-        gosUser.setSystemUser(user.getSystemUser());
+        gosUser.setAuthAzureActiveDirectory(userWithoutAuthorities.isAuthAzureActiveDirectory());
+        gosUser.setSystemUser(userWithoutAuthorities.isSystemUser());
 
         return gosUser;
     }
@@ -200,7 +220,7 @@ abstract class GossanUserBaseDetailsManagerImpl extends JdbcUserDetailsManager i
         String query = "(" + FIND_FILTER_AUTH_GOSUSER_SQL + where + " ) UNION ( " + FIND_FILTER_GROUP_GOSUSER_SQL + where
                 + " ) ORDER BY USERNAME, GROUP_NAME desc, AUTHORITY";
 
-        return getJdbcTemplate().query(query, params, new RowMapper<UserNodeData>() {
+        return getJdbcTemplate().query(query, new ArgumentPreparedStatementSetter(params), new RowMapper<UserNodeData>() {
             @Override
             public UserNodeData mapRow(ResultSet rs, int rowNum) throws SQLException {
                 return new UserNodeData(StringUtils.upperCase(rs.getString(1)), //
@@ -216,47 +236,54 @@ abstract class GossanUserBaseDetailsManagerImpl extends JdbcUserDetailsManager i
     }
 
     @Override
-    public List<GosUser> findAllUserNames() {
+    public List<GosUserDTO> findAllUserNames() {
 
-        return getJdbcTemplate().query(FIND_ALL_USERNAMES, new Object[] {}, new RowMapper<GosUser>() {
+        return getJdbcTemplate().query(FIND_ALL_ENABLED_USERNAMES, new ArgumentPreparedStatementSetter(new Object[] {}), new RowMapper<GosUserDTO>() {
             @Override
-            public GosUser mapRow(ResultSet rs, int rowNum) throws SQLException {
-                GosUser g = new GosUser(rs.getString(1), "", AuthorityUtils.NO_AUTHORITIES);
-                g.setPersonalName(rs.getString(2));
-                g.setSessionProfile(SessionProfileEnum.inverse(rs.getString(3)));
-                g.setAuthAzureActiveDirectory(rs.getBoolean(4));
-                return g;
-            }
+            public GosUserDTO mapRow(ResultSet rs, int rowNum) throws SQLException {
+                GosUserDTO gosUser = new GosUserDTO(rs.getString(1), //
+                        "", //
+                        true, //
+                        true, //
+                        true, //
+                        true, //
+                        AuthorityUtils.NO_AUTHORITIES, //
+                        ConnectionProfileEnum.inverse(rs.getString(3)), //
+                        rs.getString(2));
 
+                gosUser.setAuthAzureActiveDirectory(rs.getBoolean(4));
+
+                return gosUser;
+            }
         });
     }
 
     @Override
-    public void createUser(final UserDetails user) throws DataAccessException {
-        if (user instanceof GosUser) {
+    public void createUser(final UserDetails user) {
+        if (user instanceof GosUserDTO gosUser) {
             try {
-                validateUser((GosUser) user);
-                getJdbcTemplate().update(DEF_CREATE_GOSUSER_SQL, new PreparedStatementSetter() {
-                    @Override
-                    public void setValues(PreparedStatement ps) throws SQLException {
-                        GosUser gosUser = null;
-                        gosUser = (GosUser) user;
-                        ps.setString(1, StringUtils.upperCase(gosUser.getUsername()));
-                        ps.setString(2, gosUser.getPassword());
-                        ps.setBoolean(3, gosUser.isEnabled());
-                        ps.setString(4, StringUtils.upperCase(gosUser.getSessionProfile().name()));
-                        ps.setString(5, gosUser.getPersonalName());
-                        ps.setBoolean(6, gosUser.getAuthAzureActiveDirectory());
-                        ps.setBoolean(7, gosUser.getSystemUser());
-                    }
-                });
-                insertUserAuthorities(user);
-            } catch (BusinessException e) {
-                throw new DataIntegrityViolationException(BusinessErrorCode.ERROR_INTERNO.getCode(),
-                        new BusinessException(e.getMessage(), e.getCause()));
-            } catch (RuleException e) {
-                throw new DataIntegrityViolationException(BusinessErrorCode.ERROR_INTERNO.getCode(), //
-                        new RuleException(e.getMessage()));
+                validateUser((GosUserDTO) user);
+
+                if (userExists(user.getUsername())) {
+                    throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.CREATE_USER_VAL_USER_EXIST));
+                } else {
+                    getJdbcTemplate().update(DEF_CREATE_GOSUSER_SQL, new PreparedStatementSetter() {
+                        @Override
+                        public void setValues(PreparedStatement ps) throws SQLException {
+                            ps.setString(1, StringUtils.upperCase(gosUser.getUsername()));
+                            ps.setString(2, gosUser.getPassword());
+                            ps.setBoolean(3, gosUser.isEnabled());
+                            ps.setString(4, StringUtils.upperCase(gosUser.getConnectionProfile().name()));
+                            ps.setString(5, gosUser.getPersonalName());
+                            ps.setBoolean(6, gosUser.isAuthAzureActiveDirectory());
+                            ps.setBoolean(7, gosUser.isSystemUser());
+                        }
+                    });
+
+                    insertUserAuthorities(user);
+                }
+            } catch (BusinessException | RuleException e) {
+                throw new DataIntegrityViolationException(e.getMessage(), e);
             }
         } else {
             super.createUser(user);
@@ -270,32 +297,30 @@ abstract class GossanUserBaseDetailsManagerImpl extends JdbcUserDetailsManager i
     }
 
     @Override
-    public void updateExtendsUser(final GosUser user) {
+    public void updateExtendsUser(final GosUserDTO user) {
         try {
             validateUser(user);
+
             getJdbcTemplate().update(UPDATE_EXTENDS_USER_SQL, new PreparedStatementSetter() {
                 @Override
                 public void setValues(PreparedStatement ps) throws SQLException {
                     ps.setString(1, user.getPassword());
                     ps.setBoolean(2, user.isEnabled());
-                    ps.setString(3, StringUtils.upperCase(user.getSessionProfile().name()));
+                    ps.setString(3, StringUtils.upperCase(user.getConnectionProfile().name()));
                     ps.setString(4, user.getPersonalName());
-                    ps.setBoolean(5, user.getAuthAzureActiveDirectory());
-                    ps.setBoolean(6, user.getSystemUser());
+                    ps.setBoolean(5, user.isAuthAzureActiveDirectory());
+                    ps.setBoolean(6, user.isSystemUser());
                     ps.setString(7, user.getUsername());
                 }
             });
-        } catch (BusinessException e) {
-            throw new DataIntegrityViolationException(BusinessErrorCode.ERROR_INTERNO.getCode(), new BusinessException(e.getMessage(), e.getCause()));
-        } catch (RuleException e) {
-            throw new DataIntegrityViolationException(BusinessErrorCode.ERROR_INTERNO.getCode(), //
-                    new RuleException(e.getMessage()));
+        } catch (BusinessException | RuleException e) {
+            throw new DataIntegrityViolationException(e.getMessage(), e);
         }
     }
 
-    private void validateUser(GosUser user) throws RuleException, BusinessException {
+    private void validateUser(GosUserDTO user) throws RuleException, BusinessException {
         if (user == null)
-            throw new BusinessException("El usuario no puede ser nulo", BusinessErrorCode.ERROR_INTERNO.getCode());
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "El usuario no puede ser nulo");
         if (StringUtils.isBlank(user.getUsername()))
             throw new RuleException(FinalKeyPropertiesEnum.CREATE_USER_VAL_NAME);
         if (!user.getUsername().matches("[\\w\\.@-]+"))
@@ -314,13 +339,13 @@ abstract class GossanUserBaseDetailsManagerImpl extends JdbcUserDetailsManager i
             throw new RuleException(FinalKeyPropertiesEnum.CREATE_USER_VAL_PERSONAL_NAME);
         if (user.getPersonalName().length() > 80)
             throw new RuleException(FinalKeyPropertiesEnum.CREATE_USER_VAL_PERSONAL_NAME_LENGTH_MAX);
-        if (user.getSessionProfile() == null)
+        if (user.getConnectionProfile() == null)
             throw new RuleException(FinalKeyPropertiesEnum.CREATE_USER_SESSION_PROFILE);
-        if (user.getSessionProfile().equals(SessionProfileEnum.NOT_DEFINED))
+        if (user.getConnectionProfile().equals(ConnectionProfileEnum.NOT_DEFINED))
             throw new RuleException(FinalKeyPropertiesEnum.CREATE_USER_SESSION_PROFILE_NOT_DEFINED);
     }
 
-    public static boolean checkPasswordWithRegex(String password) {
+    private static boolean checkPasswordWithRegex(String password) {
         String regex = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).{8,}$";
         Pattern pattern = Pattern.compile(regex);
         Matcher matcher = pattern.matcher(password);
@@ -351,7 +376,7 @@ abstract class GossanUserBaseDetailsManagerImpl extends JdbcUserDetailsManager i
     }
 
     @Override
-    public void anadirDominios(final GosUser usuario) {
+    public void anadirDominios(final GosUserDTO usuario) {
         if (usuario != null && usuario.getDominios() != null && !usuario.getDominios().isEmpty()) {
             for (DomainDTO d : usuario.getDominios()) {
                 getJdbcTemplate().update(DEF_USERDOMAINS, d.getId(), usuario.getUsername(), (d.getDf() != null && d.getDf().intValue() == 1) ? 1 : 0);
@@ -360,35 +385,36 @@ abstract class GossanUserBaseDetailsManagerImpl extends JdbcUserDetailsManager i
     }
 
     @Override
-    public void marcarDominioPorDefecto(final DomainDTO d, final GosUser usuario) {
+    public void marcarDominioPorDefecto(final DomainDTO d, final GosUserDTO usuario) {
         getJdbcTemplate().update(UPDATE_USERDOMAINS, (d.getDf() != null && d.getDf().intValue() == 1) ? 1 : 0, d.getId(), usuario.getUsername());
     }
 
     @Override
-    public void eliminarDominoUsuario(final DomainDTO d, final GosUser usuario) {
+    public void eliminarDominoUsuario(final DomainDTO d, final GosUserDTO usuario) {
         getJdbcTemplate().update(DELETE_USERDOMAINS, d.getId(), usuario.getUsername());
     }
 
     @Override
-    public List<DomainDTO> dominiosDeUsuario(GosUser user) {
-        return getJdbcTemplate().query(SELECT_USERDOMAINS, new Object[] { user.getUsername() }, new RowMapper<DomainDTO>() {
-            @Override
-            public DomainDTO mapRow(ResultSet rs, int rowNum) throws SQLException {
-                DomainDTO dto = new DomainDTO();
-                dto.setId(rs.getLong("DOMAIN_ID"));
-                dto.setDf(rs.getInt("DF"));
-                if (rs.wasNull()) {
-                    dto.setDf(null);
-                }
-                dto.setName(rs.getString("NAME"));
-                return dto;
-            }
-        });
+    public List<DomainDTO> dominiosDeUsuario(GosUserDTO user) {
+        return getJdbcTemplate().query(SELECT_USERDOMAINS, new ArgumentPreparedStatementSetter(new Object[] { user.getUsername() }),
+                new RowMapper<DomainDTO>() {
+                    @Override
+                    public DomainDTO mapRow(ResultSet rs, int rowNum) throws SQLException {
+                        DomainDTO dto = new DomainDTO();
+                        dto.setId(rs.getLong("DOMAIN_ID"));
+                        dto.setDf(rs.getInt("DF"));
+                        if (rs.wasNull()) {
+                            dto.setDf(null);
+                        }
+                        dto.setName(rs.getString("NAME"));
+                        return dto;
+                    }
+                });
     }
 
     @Override
     public List<String> findAllAuthorization() {
-        return getJdbcTemplate().query(FIND_ALL_AUTHORITIES, new Object[] {}, new RowMapper<String>() {
+        return getJdbcTemplate().query(FIND_ALL_AUTHORITIES, new ArgumentPreparedStatementSetter(new Object[] {}), new RowMapper<String>() {
             @Override
             public String mapRow(ResultSet rs, int rowNum) throws SQLException {
                 return rs.getString(1);
@@ -413,7 +439,7 @@ abstract class GossanUserBaseDetailsManagerImpl extends JdbcUserDetailsManager i
 
     @Override
     public List<GroupDTO> findAllGroupsWithAuthorization() {
-        return getJdbcTemplate().query(FIND_GROUPS_WITH_AUTH_SQL, new Object[] {}, new RowMapper<GroupDTO>() {
+        return getJdbcTemplate().query(FIND_GROUPS_WITH_AUTH_SQL, new ArgumentPreparedStatementSetter(new Object[] {}), new RowMapper<GroupDTO>() {
             @Override
             public GroupDTO mapRow(ResultSet rs, int rowNum) throws SQLException {
                 return new GroupDTO(rs.getLong(1), StringUtils.upperCase(rs.getString(2)), StringUtils.upperCase(rs.getString(3)));
@@ -425,6 +451,7 @@ abstract class GossanUserBaseDetailsManagerImpl extends JdbcUserDetailsManager i
     public void deleteUser(String username) {
         getJdbcTemplate().update(DEF_DEL_USER_GROUP_MEMBERS, username);
         getJdbcTemplate().update(DEF_DEL_USER_AUTHORITIES, username);
+        getJdbcTemplate().update(DELETE_USERDOMAINS_USER, username);
         super.deleteUser(username);
     }
 }

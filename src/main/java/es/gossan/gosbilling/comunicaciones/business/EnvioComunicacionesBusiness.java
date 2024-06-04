@@ -74,7 +74,7 @@ public class EnvioComunicacionesBusiness implements IEnvioComunicacionesBusiness
 
         applicationMap = FacesContext.getCurrentInstance().getExternalContext().getApplicationMap();
 
-        applicationMapPreKey = EnvioComunicacionesBusiness.class.getName() + "." + JSFUtils.instance.getUser().getSessionProfile() + ".";
+        applicationMapPreKey = EnvioComunicacionesBusiness.class.getName() + "." + JSFUtils.instance.getUser().getConnectionProfile() + ".";
 
         synchronized (EnvioComunicacionesBusiness.class) {
             if (applicationMap.get(applicationMapPreKey + KEY_APPLICATION_SENDING) == null) {

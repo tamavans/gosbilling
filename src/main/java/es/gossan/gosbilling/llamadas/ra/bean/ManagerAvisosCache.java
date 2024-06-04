@@ -3,7 +3,7 @@ package es.gossan.gosbilling.llamadas.ra.bean;
 import java.util.Hashtable;
 import java.util.Map;
 
-import es.gossan.core.mapper.SessionProfileEnum;
+import es.gossan.core.mapper.ConnectionProfileEnum;
 
 public class ManagerAvisosCache {
 
@@ -37,15 +37,15 @@ public class ManagerAvisosCache {
         cache = new Hashtable<String, AvisoCache>();
     }
 
-    private String getKey(SessionProfileEnum profile, TiposAvisos tipo) {
+    private String getKey(ConnectionProfileEnum profile, TiposAvisos tipo) {
         return profile.name() + "#" + tipo.name();
     }
 
-    public void remove(SessionProfileEnum profile, TiposAvisos tipo) {
+    public void remove(ConnectionProfileEnum profile, TiposAvisos tipo) {
         cache.remove(getKey(profile, tipo));
     }
 
-    public String get(SessionProfileEnum profile, TiposAvisos tipo, IAviso computeIfAbsent) {
+    public String get(ConnectionProfileEnum profile, TiposAvisos tipo, IAviso computeIfAbsent) {
         String value = null;
 
         AvisoCache aviso = cache.get(getKey(profile, tipo));

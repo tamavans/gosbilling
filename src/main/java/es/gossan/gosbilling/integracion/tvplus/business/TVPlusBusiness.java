@@ -20,7 +20,7 @@ import org.codehaus.jackson.type.TypeReference;
 import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
-import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.GosUserDTO;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.user.bean.DomainDTO;
 import es.gossan.core.utils.GosConnectionException;
@@ -78,9 +78,9 @@ public class TVPlusBusiness implements ITVPlusBusiness {
 
     private String getToken(boolean forceNew) {
         String token = null;
-        GosUser gsuser = JSFUtils.instance.getUser();
+        GosUserDTO gsuser = JSFUtils.instance.getUser();
         if (gsuser != null) {
-            token = manageToken.get(String.format("%s_%s", tvPlusUsr.name(), gsuser.getSessionProfile().name()));
+            token = manageToken.get(String.format("%s_%s", tvPlusUsr.name(), gsuser.getConnectionProfile().name()));
             if (StringUtils.isBlank(token) || forceNew) {
                 try {
                     ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.TVPLUS_URL);
@@ -114,7 +114,7 @@ public class TVPlusBusiness implements ITVPlusBusiness {
                             LoginTVPlusDTO ldto = omap.readValue(response.getEntity().getContent(), new TypeReference<LoginTVPlusDTO>() {
                             });
                             if (ldto != null && !StringUtils.isBlank(ldto.getToken())) {
-                                manageToken.put(String.format("%s_%s", tvPlusUsr.name(), gsuser.getSessionProfile().name()), ldto.getToken());
+                                manageToken.put(String.format("%s_%s", tvPlusUsr.name(), gsuser.getConnectionProfile().name()), ldto.getToken());
                                 token = ldto.getToken();
                             }
                         }
@@ -165,7 +165,7 @@ public class TVPlusBusiness implements ITVPlusBusiness {
 
     public void addDomainCarrier(UserTVPlusDTO dto) {
         // se añade el dominio del usuario como carrier.
-        GosUser guser = JSFUtils.instance.getUser();
+        GosUserDTO guser = JSFUtils.instance.getUser();
         if (guser != null) {
             List<DomainDTO> li = guser.getDominios();
             if (li != null && !li.isEmpty()) { // nos quedamos con el por defecto, si no tiene con el primero.

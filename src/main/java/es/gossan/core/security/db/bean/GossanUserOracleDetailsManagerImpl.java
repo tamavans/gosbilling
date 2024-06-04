@@ -2,7 +2,7 @@ package es.gossan.core.security.db.bean;
 
 import es.gossan.core.user.bean.DomainDTO;
 
-class GossanUserOracleDetailsManagerImpl extends GossanUserBaseDetailsManagerImpl {
+public class GossanUserOracleDetailsManagerImpl extends GossanUserBaseDetailsManagerImpl {
 
     private static final long serialVersionUID = 7176100789441790306L;
 
@@ -15,6 +15,7 @@ class GossanUserOracleDetailsManagerImpl extends GossanUserBaseDetailsManagerImp
         setInsertGroupSql(INSERT_GROUP_SQL);
     }
 
+    @Override
     public void crearDominio(final DomainDTO domain) {
         getJdbcTemplate().update(DEF_DOMAINS, domain.getName());
     }

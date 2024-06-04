@@ -14,7 +14,7 @@ import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.BusinessInternalException;
 import es.gossan.core.business.exception.RuleException;
-import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.GosUserDTO;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.mapper.exception.GossanMapperException;
 import es.gossan.core.user.bean.DomainDTO;
@@ -40,7 +40,7 @@ public class IntroCarteraCOBusiness extends AdapterBasicBusiness<IntroCarteraCOD
             dto.setCodAbonado(0l);
         }
         if (StringUtils.isBlank(dto.getUsuario())) {
-            GosUser gu = JSFUtils.instance.getUser();
+            GosUserDTO gu = JSFUtils.instance.getUser();
             if (gu != null)
                 dto.setUsuario(gu.getUsername());
             else

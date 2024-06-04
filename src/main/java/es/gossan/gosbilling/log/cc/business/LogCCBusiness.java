@@ -8,7 +8,7 @@ import es.gossan.core.business.AdapterBasicBusiness;
 import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
-import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.GosUserDTO;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
@@ -144,7 +144,7 @@ public class LogCCBusiness extends AdapterBasicBusiness<LogCCDTO, LogCCMapper> i
 
     @Override
     protected void beforeCreate(LogCCDTO dto) throws RuleException, BusinessException {
-        GosUser user = JSFUtils.instance.getUser();
+        GosUserDTO user = JSFUtils.instance.getUser();
         dto.setFecOperacion(new Date());
         if (user != null) {
             dto.setTxtUsuario(user.getUsername());

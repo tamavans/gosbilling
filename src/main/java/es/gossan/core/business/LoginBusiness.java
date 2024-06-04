@@ -15,7 +15,7 @@ import org.springframework.web.context.WebApplicationContext;
 
 import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
-import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.GosUserDTO;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.GosSystemEnum;
@@ -76,13 +76,13 @@ public class LoginBusiness {
 
     private static void loadEnviroment() {
 
-        GosUser gosUser = JSFUtils.instance.getUser();
+        GosUserDTO gosUser = JSFUtils.instance.getUser();
 
         if (gosUser != null) {
 
             JSFUtils.instance.setSessionAttribute(Constantes.SessionAttribute.USER_NAME, gosUser.getPersonalName());
 
-            String logo = GosSystemEnum.instance.value(GosSystemEnum.LOGO_ + gosUser.getSessionProfile().name().toLowerCase());
+            String logo = GosSystemEnum.instance.value(GosSystemEnum.LOGO_ + gosUser.getConnectionProfile().name().toLowerCase());
             if (StringUtils.isBlank(logo)) {
                 logo = GosSystemEnum.instance.value(GosSystemEnum.LOGO_DEFAULT);
             }

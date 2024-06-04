@@ -19,7 +19,7 @@ import es.gossan.core.bean.BasicBean;
 import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
-import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.GosUserDTO;
 import es.gossan.core.jsf.utils.AttributeEnum;
 import es.gossan.core.jsf.utils.JSFOutCome;
 import es.gossan.core.jsf.utils.JSFUtils;
@@ -43,8 +43,8 @@ public class AuthorityUserBean extends BasicBean {
     private TreeNode element;
     private GossanUserDetailsManager gossanUserDetailsManager;
 
-    private GosUser gosUser = null; // Usuario a modificar
-    GosUser userlogin = null;
+    private GosUserDTO gosUser = null; // Usuario a modificar
+    GosUserDTO userlogin = null;
     private List<String> groups; // Listado de grupos disponibles.
     private List<String> authorization; // Listado de autorizaciones
     private List<SelectItem> groupsUser; // Listado de grupos disponibles no asignados al usuario
@@ -67,14 +67,14 @@ public class AuthorityUserBean extends BasicBean {
                 throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "No existe usuario identificado");
             }
 
-            userLoggedIsSystemUser = userlogin.getSystemUser();
+            userLoggedIsSystemUser = userlogin.isSystemUser();
             userLoggedIsGossanUser = StringUtils.equalsIgnoreCase(userlogin.getUsername(), GOSSAN_USERNAME);
 
             String name = JSFUtils.instance.getParameter(AttributeEnum.NAME.name().toLowerCase());
 
             findUserforEdition(name);
 
-            userLoggedIsSystemUser = gosUser.getSystemUser();
+            userLoggedIsSystemUser = gosUser.isSystemUser();
             userLoggedIsGossanUser = StringUtils.equalsIgnoreCase(gosUser.getUsername(), GOSSAN_USERNAME);
         } catch (Exception e) {
             setInitFacesMessageManagerException(e, logger);
@@ -101,11 +101,11 @@ public class AuthorityUserBean extends BasicBean {
     }
 
     private boolean checkIfUserCanBeEdited() {
-        boolean userEditedIsSystemUser = gosUser.getSystemUser();
+        boolean userEditedIsSystemUser = gosUser.isSystemUser();
         boolean userEditedIsGossanUser = StringUtils.equalsIgnoreCase(gosUser.getUsername(), GOSSAN_USERNAME);
         boolean userEditedIsSameAsSessionUser = StringUtils.equalsIgnoreCase(gosUser.getUsername(), userlogin.getUsername());
-        boolean userEditedProfileIsSameAsSessionUserProfile = StringUtils.equalsIgnoreCase(gosUser.getSessionProfile().name(),
-                userlogin.getSessionProfile().name());
+        boolean userEditedProfileIsSameAsSessionUserProfile = StringUtils.equalsIgnoreCase(gosUser.getConnectionProfile().name(),
+                userlogin.getConnectionProfile().name());
 
         // Solo el usuario gossan puede editar usuarios de otros perfiles
         if (!userLoggedIsGossanUser && !userEditedProfileIsSameAsSessionUserProfile) {
@@ -331,7 +331,7 @@ public class AuthorityUserBean extends BasicBean {
         this.gossanUserDetailsManager = gossanUserDetailsManager;
     }
 
-    public GosUser getGosUser() {
+    public GosUserDTO getGosUser() {
         return gosUser;
     }
 

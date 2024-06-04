@@ -14,7 +14,7 @@ import es.gossan.core.business.error.GenericErrorEnum;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.BusinessInternalException;
 import es.gossan.core.business.exception.RuleException;
-import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.GosUserDTO;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.mapper.exception.GossanMapperException;
 import es.gossan.core.utils.Constantes;
@@ -44,7 +44,7 @@ public class ClienteAtributoCCBusiness extends AdapterBasicBusiness<ClienteAtrib
         super.beforeCreate(dto);
         dto.setFecSistema(new Date());
 
-        GosUser user = JSFUtils.instance.getUser();
+        GosUserDTO user = JSFUtils.instance.getUser();
         if (user != null) {
             dto.setUsername(user.getUsername());
         }
@@ -56,7 +56,7 @@ public class ClienteAtributoCCBusiness extends AdapterBasicBusiness<ClienteAtrib
     protected void beforeModify(ClienteAtributoCCDTO dto) throws RuleException, BusinessException {
         super.beforeModify(dto);
         dto.setFecSistema(new Date());
-        GosUser user = JSFUtils.instance.getUser();
+        GosUserDTO user = JSFUtils.instance.getUser();
         if (user != null) {
             dto.setUsername(user.getUsername());
         }

@@ -68,7 +68,7 @@ public class GenRecepcionCSBBusiness implements IGenRecepcionCSBBusiness {
 
         applicationMap = FacesContext.getCurrentInstance().getExternalContext().getApplicationMap();
 
-        applicationMapPreKey = GenRecepcionCSBBusiness.class.getName() + "." + JSFUtils.instance.getUser().getSessionProfile() + ".";
+        applicationMapPreKey = GenRecepcionCSBBusiness.class.getName() + "." + JSFUtils.instance.getUser().getConnectionProfile() + ".";
 
         synchronized (GenRecepcionCSBBusiness.class) {
             if (applicationMap.get(applicationMapPreKey + KEY_APPLICATION_SENDING) == null) {

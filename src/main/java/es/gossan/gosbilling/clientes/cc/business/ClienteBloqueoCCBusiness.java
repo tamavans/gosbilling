@@ -9,7 +9,7 @@ import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.BusinessInternalException;
 import es.gossan.core.business.exception.RuleException;
-import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.GosUserDTO;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
@@ -45,7 +45,7 @@ public class ClienteBloqueoCCBusiness extends AdapterBasicBusiness<ClienteBloque
 
         dto.setFecAlta(new Date());
 
-        GosUser gu = JSFUtils.instance.getUser();
+        GosUserDTO gu = JSFUtils.instance.getUser();
         if (gu != null) {
             dto.setUsuario(gu.getUsername());
         } else {
@@ -92,7 +92,7 @@ public class ClienteBloqueoCCBusiness extends AdapterBasicBusiness<ClienteBloque
 
         dto.setFecAlta(new Date());
 
-        GosUser gu = JSFUtils.instance.getUser();
+        GosUserDTO gu = JSFUtils.instance.getUser();
         if (gu != null) {
             dto.setUsuario(gu.getUsername());
         } else {

@@ -25,7 +25,7 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 
 import es.gossan.core.bean.BasicBean;
-import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.GosUserDTO;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.jsf.utils.StaticRed;
 import es.gossan.core.utils.Constantes;
@@ -867,9 +867,9 @@ public class ProcesosSistemaBean extends BasicBean {
             genDebitoStripeBusiness.setRemesaExpress(Boolean.FALSE);
             genDebitoStripeBusiness.setCorreoNotificacion(generarCSBBean.getCorreoNotificacion());
 
-            GosUser go = JSFUtils.instance.getUser();
+            GosUserDTO go = JSFUtils.instance.getUser();
             if (go != null)
-                genDebitoStripeBusiness.setUsername(go.getSessionProfile().name() + go.getUsername());
+                genDebitoStripeBusiness.setUsername(go.getConnectionProfile().name() + go.getUsername());
 
             new Thread(new Runnable() {
 
@@ -898,9 +898,9 @@ public class ProcesosSistemaBean extends BasicBean {
                 genDebitoBusiness.setRemesaExpress(Boolean.FALSE);
                 genDebitoBusiness.setCorreoNotificacion(generarCSBBean.getCorreoNotificacion());
 
-                GosUser go = JSFUtils.instance.getUser();
+                GosUserDTO go = JSFUtils.instance.getUser();
                 if (go != null)
-                    genDebitoBusiness.setUsername(go.getSessionProfile().name() + go.getUsername());
+                    genDebitoBusiness.setUsername(go.getConnectionProfile().name() + go.getUsername());
 
                 try {
                     genDebitoBusiness.doRemesa();

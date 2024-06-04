@@ -23,7 +23,7 @@ import es.gossan.core.business.error.IClassErrorEnum;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.BusinessInternalException;
 import es.gossan.core.business.exception.RuleException;
-import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.GosUserDTO;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.mapper.exception.GossanMapperException;
 import es.gossan.core.user.bean.DomainDTO;
@@ -193,7 +193,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     @Override
     protected void securityFindId(ClienteCCDTO dto) throws RuleException, BusinessException {
         super.securityFindId(dto);
-        GosUser user = JSFUtils.instance.getUser();
+        GosUserDTO user = JSFUtils.instance.getUser();
         if (user.getDominios() != null && !user.getDominios().isEmpty() && dto != null && !GosPermisosEnum.estaEnElDominio(dto.getDomain())) {
             throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.FALTAN_PERMISOS));
         }
@@ -236,7 +236,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
 
             if (dto.getDomain() != null) {
                 if (!GosPermisosEnum.tienePermiso(GosPermisosEnum.ASIGNAR_DOMINIOS_CLIENTES)) {
-                    GosUser user = JSFUtils.instance.getUser();
+                    GosUserDTO user = JSFUtils.instance.getUser();
                     boolean encontrado = false;
                     for (DomainDTO d : user.getDominios()) {
                         if (d.getId().equals(dto.getDomain())) {
@@ -250,7 +250,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
                     }
                 }
             } else {
-                GosUser user = JSFUtils.instance.getUser();
+                GosUserDTO user = JSFUtils.instance.getUser();
                 if (user.getDominios() != null && !user.getDominios().isEmpty()) {
                     dto.setDomain(user.getDominios().get(0).getId());
                     for (DomainDTO d : user.getDominios()) {
@@ -749,7 +749,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
 
     @Override
     protected ClienteCCDTO beforeFind(ClienteCCDTO dto) throws RuleException, BusinessException {
-        GosUser gu = JSFUtils.instance.getUser();
+        GosUserDTO gu = JSFUtils.instance.getUser();
         if (gu.getDominios() != null) {
             dto.setListadoDominio(gu.getDominios());
         }

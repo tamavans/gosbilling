@@ -22,7 +22,7 @@ import org.springframework.mail.javamail.MimeMessagePreparator;
 import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.MailBusinessException;
-import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.GosUserDTO;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.mail.dto.AttachementDTO;
 import es.gossan.core.utils.Constantes;
@@ -221,7 +221,7 @@ public class MailBusiness implements IMailBusiness, Serializable {
                         Map<String, Object> model = new HashMap<String, Object>();
                         MimeMessageHelper message = new MimeMessageHelper(mimeMessage, "UTF-8");
                         StringBuilder sbuild = new StringBuilder();
-                        GosUser user = JSFUtils.instance.getUser();
+                        GosUserDTO user = JSFUtils.instance.getUser();
 
                         // for (StackTraceElement item : th.getStackTrace()) {
                         // sbuild.append(item.toString()).append(" <br />");
@@ -249,7 +249,7 @@ public class MailBusiness implements IMailBusiness, Serializable {
                             id = user.getUsername() + " - ";
                         }
                         model.put(PERFIL_BBDD, id
-                                + (user != null && user.getSessionProfile() != null ? user.getSessionProfile().name() : " -No hay usuario Logado- "));
+                                + (user != null && user.getConnectionProfile() != null ? user.getConnectionProfile().name() : " -No hay usuario Logado- "));
 
                         String text = VelocityEngineUtils.mergeTemplateIntoString(velocityEngine, TEMPLATE_MAIL_ERROR, "UTF-8", model);
                         message.setText(text, true);

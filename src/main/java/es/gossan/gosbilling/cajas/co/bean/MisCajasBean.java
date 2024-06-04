@@ -12,7 +12,7 @@ import org.primefaces.event.UnselectEvent;
 import es.gossan.core.bean.BasicBean;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
-import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.GosUserDTO;
 import es.gossan.core.jsf.utils.AttributeEnum;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.jsf.utils.StaticRed;
@@ -60,7 +60,7 @@ public class MisCajasBean extends BasicBean {
 
     @Override
     public void init() {
-        GosUser gosUser = JSFUtils.instance.getUser();
+        GosUserDTO gosUser = JSFUtils.instance.getUser();
         CajasCODTO filtro = new CajasCODTO();
         selected = null;
         message = null;

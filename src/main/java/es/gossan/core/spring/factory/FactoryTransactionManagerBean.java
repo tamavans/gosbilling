@@ -3,15 +3,15 @@ package es.gossan.core.spring.factory;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.web.context.ContextLoader;
 
-import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.GosUserDTO;
 import es.gossan.core.jsf.utils.JSFUtils;
 
 public class FactoryTransactionManagerBean {
 
     public DataSourceTransactionManager createTXManger() {
-        GosUser gu = JSFUtils.instance.getUser();
+        GosUserDTO gu = JSFUtils.instance.getUser();
         if (gu != null) {
-            switch (gu.getSessionProfile()) {
+            switch (gu.getConnectionProfile()) {
                 case PERFIL_UNO:
                     return (DataSourceTransactionManager) ContextLoader.getCurrentWebApplicationContext().getBean("txm01");
                 case PERFIL_DOS:

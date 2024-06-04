@@ -11,7 +11,7 @@ import org.mybatis.spring.mapper.MapperFactoryBean;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.web.context.ContextLoader;
 
-import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.GosUserDTO;
 import es.gossan.core.jsf.utils.JSFUtils;
 
 public class TestMpBean<T> extends MapperFactoryBean<T> implements Serializable {
@@ -36,10 +36,10 @@ public class TestMpBean<T> extends MapperFactoryBean<T> implements Serializable 
      */
     public void init() {
 
-        GosUser user = JSFUtils.instance.getUser();
+        GosUserDTO user = JSFUtils.instance.getUser();
 
         if (user != null) {
-            switch (user.getSessionProfile()) {
+            switch (user.getConnectionProfile()) {
                 case PERFIL_UNO:
                     // actualiza la factory
                     super.setSqlSessionTemplate(new SqlSessionTemplate((SqlSessionFactory) ContextLoader.getCurrentWebApplicationContext().getBean(

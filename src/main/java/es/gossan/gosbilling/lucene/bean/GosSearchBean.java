@@ -15,7 +15,7 @@ import org.apache.log4j.Logger;
 import es.gossan.core.bean.BasicBean;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
-import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.GosUserDTO;
 import es.gossan.core.jsf.utils.AttributeEnum;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.jsf.utils.StaticRed;
@@ -85,8 +85,8 @@ public class GosSearchBean extends BasicBean {
             }
 
             list = gosLuceneBusiness.search(filter);
-            GosUser user = JSFUtils.instance.getUser();
-            Map<Long, DomainDTO> dommap = user.getDominiosComoMapa();
+            GosUserDTO user = JSFUtils.instance.getUser();
+            Map<Long, DomainDTO> dommap = user.getDominiosMap();
             if (list != null) {
                 if (list.size() == 1) {
                     ClienteCCDTO cliente = list.get(0).getCliente();

@@ -7,11 +7,6 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 
-import jakarta.faces.application.FacesMessage;
-import jakarta.faces.context.FacesContext;
-import jakarta.faces.event.ActionEvent;
-import jakarta.faces.model.SelectItem;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.primefaces.model.StreamedContent;
@@ -20,18 +15,15 @@ import es.gossan.core.bean.BasicBean;
 import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
-import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.GosUserDTO;
 import es.gossan.core.jsf.utils.AttributeEnum;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.jsf.utils.StaticRed;
 import es.gossan.core.mail.business.ConfigMailDTO;
 import es.gossan.core.mail.business.IConfigMailBusiness;
 import es.gossan.core.utils.Constantes;
-import es.gossan.core.utils.DigestUtilsEnum;
-import es.gossan.core.utils.DigestUtilsEnum.AlgorithmDigest;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.FinalResponseParamEnum;
-import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.core.utils.bean.CallBackAction;
 import es.gossan.gosbilling.clientes.cc.business.IClienteBloqueoCCBusiness;
@@ -67,6 +59,10 @@ import es.gossan.gosbilling.process.bean.ProcesoImpresionFactura;
 import es.gossan.gosbilling.simulacion.facturas.bi.business.IFacturaSimulacionBIBusiness;
 import es.gossan.gosbilling.simulacion.facturas.bi.dto.FacturaSimulacionBIDTO;
 import es.gossan.gosbilling.ssh.business.ISSHBusiness;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ActionEvent;
+import jakarta.faces.model.SelectItem;
 
 public class ViewFacturasClienteBean extends BasicBean {
 
@@ -647,9 +643,8 @@ public class ViewFacturasClienteBean extends BasicBean {
 
     public String modificarEnContabilidad() {
         outcome = null;
-        GosUser gosUser = JSFUtils.instance.getUser();
-        if (!StringUtils.isBlank(passwdConfirmacion) && StringUtils.equals(gosUser.getDigestPasswd(),
-                DigestUtilsEnum.instance.getStringMessageDigest(passwdConfirmacion, AlgorithmDigest.SHA1))) {
+        GosUserDTO gosUser = JSFUtils.instance.getUser();
+        if (!StringUtils.isBlank(passwdConfirmacion) && StringUtils.equals(gosUser.getPassword(), passwdConfirmacion)) {
             modificar(null);
         } else {
             // La contraseña indicada es incorrecta
@@ -842,8 +837,7 @@ public class ViewFacturasClienteBean extends BasicBean {
 
     public void generarFactura(ActionEvent evt) {
         try {
-            if (!StringUtils.isBlank(passwdConfirmacion) && StringUtils.equals(JSFUtils.instance.getUser().getDigestPasswd(),
-                    DigestUtilsEnum.instance.getStringMessageDigest(passwdConfirmacion, AlgorithmDigest.SHA1))) {
+            if (!StringUtils.isBlank(passwdConfirmacion) && StringUtils.equals(JSFUtils.instance.getUser().getPassword(), passwdConfirmacion)) {
                 facturar(false);
             } else {
                 // La contraseña indicada es incorrecta

@@ -27,7 +27,7 @@ import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.dto.BasicDTO;
-import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.GosUserDTO;
 import es.gossan.core.jsf.file.GosStreamedContent;
 import es.gossan.core.jsf.utils.AttributeEnum;
 import es.gossan.core.jsf.utils.JSFUtils;
@@ -159,7 +159,7 @@ public class SearchIncidenciaBean extends BasicBean {
         size = 0;
         try {
 
-            GosUser gu = JSFUtils.instance.getUser();
+            GosUserDTO gu = JSFUtils.instance.getUser();
             if (gu.getDominios() != null && !gu.getDominios().isEmpty()) {
                 for (DomainDTO d : gu.getDominios()) {
                     if (userDomain == null || d.getDf() != null && d.getDf() > 0)

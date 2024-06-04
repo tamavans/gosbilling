@@ -34,7 +34,7 @@ import es.gossan.core.business.exception.BonoSocialException;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.BusinessInternalException;
 import es.gossan.core.business.exception.RuleException;
-import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.GosUserDTO;
 import es.gossan.core.jsf.converter.DecimalNumberConverter;
 import es.gossan.core.jsf.converter.FineDecimalConverter;
 import es.gossan.core.jsf.utils.JSFUtils;
@@ -408,7 +408,7 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
 
         String username = "no_indentificado";
 
-        GosUser gu = JSFUtils.instance.getUser();
+        GosUserDTO gu = JSFUtils.instance.getUser();
 
         if (gu != null) {
             username = gu.getUsername();
@@ -984,7 +984,7 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
             }
         }
 
-        GosUser gu = JSFUtils.instance.getUser();
+        GosUserDTO gu = JSFUtils.instance.getUser();
         if (gu != null) {
             username = gu.getUsername();
         }

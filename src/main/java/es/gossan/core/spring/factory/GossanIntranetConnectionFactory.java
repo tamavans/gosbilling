@@ -7,9 +7,9 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.springframework.web.context.ContextLoader;
 
-import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.GosUserDTO;
 import es.gossan.core.jsf.utils.JSFUtils;
-import es.gossan.core.mapper.SessionProfileEnum;
+import es.gossan.core.mapper.ConnectionProfileEnum;
 import es.gossan.core.utils.Constantes;
 import es.gossan.gosbilling.integration.intranet.connector.GossanIntranetConnector;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
@@ -20,21 +20,21 @@ public class GossanIntranetConnectionFactory {
 
     private static final Logger logger = Logger.getLogger(GossanIntranetConnectionFactory.class);
 
-    private static final Map<SessionProfileEnum, GossanIntranetConnector> cache;
+    private static final Map<ConnectionProfileEnum, GossanIntranetConnector> cache;
 
     static {
-        cache = new TreeMap<SessionProfileEnum, GossanIntranetConnector>();
+        cache = new TreeMap<ConnectionProfileEnum, GossanIntranetConnector>();
     }
 
     public GossanIntranetConnector connection() {
         GossanIntranetConnector conn = null;
-        GosUser user = JSFUtils.instance.getUser();
+        GosUserDTO user = JSFUtils.instance.getUser();
         if (user != null) {
-            conn = cache.get(user.getSessionProfile());
+            conn = cache.get(user.getConnectionProfile());
             if (conn == null) {
                 conn = createConnector();
                 if (conn != null)
-                    cache.put(user.getSessionProfile(), conn);
+                    cache.put(user.getConnectionProfile(), conn);
             }
         }
         return conn;

@@ -11,7 +11,7 @@ import org.apache.log4j.Logger;
 
 import es.gossan.core.bean.BasicBean;
 import es.gossan.core.business.exception.RuleException;
-import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.GosUserDTO;
 import es.gossan.core.jsf.utils.AttributeEnum;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.jsf.utils.StaticRed;
@@ -103,7 +103,7 @@ public class OperacionesCajaBean extends BasicBean {
 
                 bloqueadoPorCaja = cajasCOBusiness.estaBloqueada(caja.getCodCaja());
 
-                GosUser user = JSFUtils.instance.getUser();
+                GosUserDTO user = JSFUtils.instance.getUser();
                 if (user != null && !StringUtils.isBlank(user.getUsername())) {
                     List<CajasUsuariosCODTO> cuList = null;
                     CajasUsuariosCODTO filtro = new CajasUsuariosCODTO();

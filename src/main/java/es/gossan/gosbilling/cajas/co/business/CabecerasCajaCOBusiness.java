@@ -11,7 +11,7 @@ import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.BusinessInternalException;
 import es.gossan.core.business.exception.RuleException;
-import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.GosUserDTO;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsEnum;
@@ -52,7 +52,7 @@ public class CabecerasCajaCOBusiness extends AdapterBasicBusiness<CabecerasCajaC
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
     public void cerrarCaja(CabecerasCajaCODTO dto) throws BusinessException, RuleException {
-        GosUser user = null;
+        GosUserDTO user = null;
 
         if (dto == null || dto.getImpTotal() == null || dto.getImpTotal().doubleValue() < 0) {
             throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSSINESS_CABECERA_CAJA_CO_VALIDA_IMP_TOTAL));
@@ -144,7 +144,7 @@ public class CabecerasCajaCOBusiness extends AdapterBasicBusiness<CabecerasCajaC
     public CabecerasCajaCODTO findCabeceraActiva() throws BusinessException, RuleException {
         CabecerasCajaCODTO cabeceraCaja = null;
 
-        GosUser user = JSFUtils.instance.getUser();
+        GosUserDTO user = JSFUtils.instance.getUser();
         if (user != null) {
             CajasUsuariosCODTO filtro = new CajasUsuariosCODTO();
             filtro.setTxtUsuario(user.getUsername());

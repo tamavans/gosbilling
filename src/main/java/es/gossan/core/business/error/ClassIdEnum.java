@@ -1,5 +1,6 @@
 package es.gossan.core.business.error;
 
+import es.gossan.core.security.db.bean.GossanUserOracleDetailsManagerImpl;
 import es.gossan.gosbilling.abonado.cc.business.AbonadoArticuloCCBusiness;
 import es.gossan.gosbilling.abonado.cc.business.AbonadoAtributoCCBusiness;
 import es.gossan.gosbilling.abonado.cc.business.AbonadosCCBusiness;
@@ -77,7 +78,7 @@ public enum ClassIdEnum {
     /**
      * Class: {@link CollectionCOBusiness}
      */
-    // CLASS_0013("0013", GossanUserDetailsBusiness.class.getName()),
+    CLASS_0013("0013", GossanUserOracleDetailsManagerImpl.class.getName()),
     /**
      * Class: {@link FacturaBIBusiness}
      */

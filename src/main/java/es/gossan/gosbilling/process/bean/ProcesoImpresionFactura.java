@@ -27,7 +27,7 @@ import org.springframework.web.context.ContextLoader;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.MailBusinessException;
 import es.gossan.core.business.exception.RuleException;
-import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.GosUserDTO;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.jsf.validator.EmailValidator;
 import es.gossan.core.mail.business.IEnvioFacturasMailBusiness;
@@ -88,7 +88,7 @@ public class ProcesoImpresionFactura extends Thread {
 
     // fichero de log
     private String fileLog;
-    private GosUser username;
+    private GosUserDTO username;
 
     private final String urlFile;
     private Long delay = null;
@@ -249,14 +249,14 @@ public class ProcesoImpresionFactura extends Thread {
                     fileLog += new SimpleDateFormat("yyyyMMdd_hhmm").format(new Date());
                     username = JSFUtils.instance.getUser();
                     if (username != null) {
-                        fileLog += "_" + username.getSessionProfile().name();
+                        fileLog += "_" + username.getConnectionProfile().name();
                     }
                 } else {
                     fileLog = param.getValor() + "envio_manual";
                     username = JSFUtils.instance.getUser();
                     if (username != null) {
-                        fileLog += "_" + username.getSessionProfile().name();
-                        tokenInfo = " - Usuario: [" + username.getUsername() + "] Esquema: [" + username.getSessionProfile().name() + "] Hora: ["
+                        fileLog += "_" + username.getConnectionProfile().name();
+                        tokenInfo = " - Usuario: [" + username.getUsername() + "] Esquema: [" + username.getConnectionProfile().name() + "] Hora: ["
                                 + new SimpleDateFormat(Constantes.DateFormat.SHORT_PLUS_TIME).format(new Date()) + "]";
                     }
                 }
@@ -284,7 +284,7 @@ public class ProcesoImpresionFactura extends Thread {
                     pw.println(SEPARADOR);
                     pw.println(" ");
                     pw.println("Usuario: " + username.getUsername());
-                    pw.println("Esquema: " + username.getSessionProfile().name());
+                    pw.println("Esquema: " + username.getConnectionProfile().name());
                     pw.println("Hora de Inicio: " + (new SimpleDateFormat(Constantes.DateFormat.SHORT_PLUS_TIME).format(new Date())));
                     pw.println("LT: " + System.currentTimeMillis());
                     pw.println(SEPARADOR);

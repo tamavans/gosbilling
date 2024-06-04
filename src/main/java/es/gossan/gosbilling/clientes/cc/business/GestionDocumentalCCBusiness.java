@@ -15,7 +15,7 @@ import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.BusinessInternalException;
 import es.gossan.core.business.exception.RuleException;
-import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.GosUserDTO;
 import es.gossan.core.dto.StreamDTO;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
@@ -53,8 +53,8 @@ public class GestionDocumentalCCBusiness extends AdapterBasicBusiness<GestionDoc
                 ele = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GDRIVE_KEY_FOLDER);
                 if (ele == null || StringUtils.isBlank(ele.getValor())) {
                     GDGDrive gdTemp = new GDGDrive(pkFile, "");
-                    GosUser gu = JSFUtils.instance.getUser();
-                    String directory = gdTemp.createDirectory(gu.getSessionProfile().name());
+                    GosUserDTO gu = JSFUtils.instance.getUser();
+                    String directory = gdTemp.createDirectory(gu.getConnectionProfile().name());
                     ele = new ParamGSDTO();
                     ele.setKey(FinalParamGSEnum.GDRIVE_KEY_FOLDER.name());
                     ele.setValor(directory);

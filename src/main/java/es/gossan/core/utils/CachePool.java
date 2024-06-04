@@ -5,7 +5,7 @@ import java.util.Hashtable;
 import java.util.Map;
 import java.util.TreeMap;
 
-import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.GosUserDTO;
 import es.gossan.core.jsf.utils.JSFUtils;
 
 public enum CachePool {
@@ -44,8 +44,8 @@ public enum CachePool {
     }
 
     public Object getResource(String resourceName, String key) {
-        GosUser user = JSFUtils.instance.getUser();
-        Map<String, Map<String, ResourceCache>> cache = map.get(user.getSessionProfile().name());
+        GosUserDTO user = JSFUtils.instance.getUser();
+        Map<String, Map<String, ResourceCache>> cache = map.get(user.getConnectionProfile().name());
         if (cache != null) {
             Map<String, ResourceCache> datos = cache.get(resourceName);
             if (datos != null) {
@@ -73,8 +73,8 @@ public enum CachePool {
 
     public void addResource(String resourceName, String key, Object value, long timeAlive, CallbackDead callbackDead) {
         Map<String, ResourceCache> datos = null;
-        GosUser user = JSFUtils.instance.getUser();
-        String profile = user.getSessionProfile().name();
+        GosUserDTO user = JSFUtils.instance.getUser();
+        String profile = user.getConnectionProfile().name();
         Map<String, Map<String, ResourceCache>> cache = map.get(profile);
 
         if (cache != null) {
@@ -93,8 +93,8 @@ public enum CachePool {
     }
 
     public void removeResource(String resourceName) {
-        GosUser user = JSFUtils.instance.getUser();
-        Map<String, Map<String, ResourceCache>> cache = map.get(user.getSessionProfile().name());
+        GosUserDTO user = JSFUtils.instance.getUser();
+        Map<String, Map<String, ResourceCache>> cache = map.get(user.getConnectionProfile().name());
 
         if (cache != null && cache.containsKey(resourceName)) {
             cache.remove(resourceName);

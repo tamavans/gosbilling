@@ -14,11 +14,11 @@ import es.gossan.core.bean.BasicBean;
 import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
-import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.GosUserDTO;
 import es.gossan.core.jsf.utils.AttributeEnum;
 import es.gossan.core.jsf.utils.JSFOutCome;
 import es.gossan.core.jsf.utils.JSFUtils;
-import es.gossan.core.mapper.SessionProfileEnum;
+import es.gossan.core.mapper.ConnectionProfileEnum;
 import es.gossan.core.security.db.bean.GossanUserDetailsManager;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
@@ -50,8 +50,8 @@ public class CUUserBean extends BasicBean {
     private GossanUserDetailsManager gossanUserDetailsManager;
 
     private UserNodeData dto = null;
-    private GosUser gosUser = null; // Usuario a modificar
-    GosUser userlogin = null;
+    private GosUserDTO gosUser = null; // Usuario a modificar
+    GosUserDTO userlogin = null;
     private boolean mode = true; // Indica el modo de la pantalla, si es false estamos en alta en otro caso modificación
     private String passd = "";
 
@@ -80,7 +80,7 @@ public class CUUserBean extends BasicBean {
                 throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "No existe usuario identificado");
             }
 
-            userLoggedIsSystemUser = userlogin.getSystemUser();
+            userLoggedIsSystemUser = userlogin.isSystemUser();
             userLoggedIsGossanUser = StringUtils.equalsIgnoreCase(userlogin.getUsername(), GOSSAN_USERNAME);
 
             String name = JSFUtils.instance.getParameter(AttributeEnum.NAME.name().toLowerCase());
@@ -141,14 +141,14 @@ public class CUUserBean extends BasicBean {
             datasources = new ArrayList<>();
 
             if (StringUtils.equalsIgnoreCase(GOSSAN_USERNAME, userlogin.getUsername())) {
-                for (SessionProfileEnum profile : SessionProfileEnum.values()) {
+                for (ConnectionProfileEnum profile : ConnectionProfileEnum.values()) {
                     if (profile.isActive()) {
                         datasources.add(new SelectItem(profile.name(), profile.name().toLowerCase()));
                     }
                 }
 
             } else {
-                datasources.add(new SelectItem(userlogin.getSessionProfile().name(), userlogin.getSessionProfile().name().toLowerCase()));
+                datasources.add(new SelectItem(userlogin.getConnectionProfile().name(), userlogin.getConnectionProfile().name().toLowerCase()));
             }
         } catch (Exception e) {
             setInitFacesMessageManagerException(e, logger);
@@ -179,11 +179,11 @@ public class CUUserBean extends BasicBean {
     }
 
     private boolean checkIfUserCanBeEdited() {
-        boolean userEditedIsSystemUser = gosUser.getSystemUser();
+        boolean userEditedIsSystemUser = gosUser.isSystemUser();
         boolean userEditedIsGossanUser = StringUtils.equalsIgnoreCase(gosUser.getUsername(), GOSSAN_USERNAME);
         boolean userEditedIsSameAsSessionUser = StringUtils.equalsIgnoreCase(gosUser.getUsername(), userlogin.getUsername());
-        boolean userEditedProfileIsSameAsSessionUserProfile = StringUtils.equalsIgnoreCase(gosUser.getSessionProfile().name(),
-                userlogin.getSessionProfile().name());
+        boolean userEditedProfileIsSameAsSessionUserProfile = StringUtils.equalsIgnoreCase(gosUser.getConnectionProfile().name(),
+                userlogin.getConnectionProfile().name());
 
         // Solo el usuario gossan puede editar usuarios de otros perfiles
         if (!userLoggedIsGossanUser && !userEditedProfileIsSameAsSessionUserProfile) {
@@ -206,12 +206,12 @@ public class CUUserBean extends BasicBean {
 
     private void setUserDataForEdition() throws BusinessException, RuleException {
         dto = new UserNodeData();
-        dto.setAccess(gosUser.getSessionProfile().name());
+        dto.setAccess(gosUser.getConnectionProfile().name());
         dto.setEnable(gosUser.isEnabled());
         dto.setName(gosUser.getUsername());
         dto.setPersonalName(gosUser.getPersonalName());
-        dto.setAuthAzureActiveDirectory(gosUser.getAuthAzureActiveDirectory());
-        dto.setSystemUser(gosUser.getSystemUser());
+        dto.setAuthAzureActiveDirectory(gosUser.isAuthAzureActiveDirectory());
+        dto.setSystemUser(gosUser.isSystemUser());
         passd = gosUser.getPassword();
         mode = true;
 
@@ -244,13 +244,16 @@ public class CUUserBean extends BasicBean {
                     FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                             UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.CREATE_USER_VAL_USER_EXIST)));
                 } else {
-                    GosUser gosUserCreate = new GosUser(dto.getName(), dto.getPasswd(), dto.getEnable(), true, true, true,
-                            AuthorityUtils.NO_AUTHORITIES);
+                    GosUserDTO gosUserCreate = new GosUserDTO(dto.getName(), //
+                            dto.getPasswd(), //
+                            dto.getEnable(), //
+                            true, //
+                            true, //
+                            true, AuthorityUtils.NO_AUTHORITIES, ConnectionProfileEnum.inverse(dto.getAccess()), //
+                            dto.getPersonalName());
 
-                    gosUserCreate.setSessionProfile(SessionProfileEnum.inverse(dto.getAccess()));
-                    gosUserCreate.setPersonalName(dto.getPersonalName());
                     gosUserCreate.setAuthAzureActiveDirectory(dto.getAuthAzureActiveDirectory());
-                    gosUserCreate.setSystemUser(dto.getSystemUser());
+                    gosUserCreate.setSystemUser(dto.isSystemUser());
 
                     gossanUserDetailsManager.createUser(gosUserCreate);
 
@@ -281,12 +284,18 @@ public class CUUserBean extends BasicBean {
                 dto.setRepasswd(passd);
             }
             if (validate()) {
-                GosUser gosUserUpdate = new GosUser(dto.getName(), dto.getPasswd(), dto.getEnable(), true, true, true, gosUser.getAuthorities());
+                GosUserDTO gosUserUpdate = new GosUserDTO(dto.getName(), //
+                        dto.getPasswd(), //
+                        dto.getEnable(), //
+                        true, //
+                        true, //
+                        true, //
+                        gosUser.getAuthorities(), //
+                        ConnectionProfileEnum.inverse(dto.getAccess()), //
+                        dto.getPersonalName());
 
-                gosUserUpdate.setSessionProfile(SessionProfileEnum.inverse(dto.getAccess()));
-                gosUserUpdate.setPersonalName(dto.getPersonalName());
                 gosUserUpdate.setAuthAzureActiveDirectory(dto.getAuthAzureActiveDirectory());
-                gosUserUpdate.setSystemUser(dto.getSystemUser());
+                gosUserUpdate.setSystemUser(dto.isSystemUser());
 
                 gossanUserDetailsManager.updateExtendsUser(gosUserUpdate);
 
@@ -442,7 +451,7 @@ public class CUUserBean extends BasicBean {
         this.gossanUserDetailsManager = gossanUserDetailsManager;
     }
 
-    public GosUser getGosUser() {
+    public GosUserDTO getGosUser() {
         return gosUser;
     }
 

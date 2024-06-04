@@ -21,12 +21,12 @@ import org.springframework.web.context.ContextLoader;
 
 import es.gossan.core.bean.BasicBean;
 import es.gossan.core.business.exception.MailBusinessException;
-import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.GosUserDTO;
 import es.gossan.core.jsf.table.ColumnModel;
 import es.gossan.core.mail.business.IClienteMailBusiness;
 import es.gossan.core.mail.dto.AttachementDTO;
 import es.gossan.core.mail.dto.MailDTO;
-import es.gossan.core.mapper.SessionProfileEnum;
+import es.gossan.core.mapper.ConnectionProfileEnum;
 import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.gosbilling.facturas.bi.business.IPeriodosBIBusiness;
@@ -54,7 +54,7 @@ public class CheckPointBean extends BasicBean {
 
     private static Logger logger = Logger.getLogger(CheckPointBean.class);
 
-    private SessionProfileEnum sessionWorking;
+    private ConnectionProfileEnum sessionWorking;
 
     public CheckPointBean() {
     }
@@ -67,7 +67,7 @@ public class CheckPointBean extends BasicBean {
         StringBuilder sbuild = new StringBuilder();
         List<AttachementDTO> adjuntos = null;
 
-        for (SessionProfileEnum item : SessionProfileEnum.values()) {
+        for (ConnectionProfileEnum item : ConnectionProfileEnum.values()) {
 
             sbuild = new StringBuilder();
             adjuntos = new ArrayList<>();
@@ -90,7 +90,7 @@ public class CheckPointBean extends BasicBean {
 
                 if (!StringUtils.isBlank(checkPointMail)) {
 
-                    if (item.equals(SessionProfileEnum.DEFAULT)) {
+                    if (item.equals(ConnectionProfileEnum.DEFAULT)) {
                         sysbean.lazyLoad();
                         imprimeDisk(sbuild, sysbean.getDiscos(), "Discos");
                         imprimeDisk(sbuild, sysbean.getTablespaces(), "TableSpace");
@@ -242,18 +242,18 @@ public class CheckPointBean extends BasicBean {
         }
     }
 
-    private void falseLogin(SessionProfileEnum session) {
+    private void falseLogin(ConnectionProfileEnum session) {
         SecurityContextHolder.getContext().setAuthentication(createFakeAutentication(session));
     }
 
-    private Object obtenerObjeto(SessionProfileEnum session, String name) {
+    private Object obtenerObjeto(ConnectionProfileEnum session, String name) {
         // establecer la session de trabajo.
         falseLogin(session);
         // recuperar el dao
         return ContextLoader.getCurrentWebApplicationContext().getBean(name);
     }
 
-    private Authentication createFakeAutentication(SessionProfileEnum session) {
+    private Authentication createFakeAutentication(ConnectionProfileEnum session) {
         sessionWorking = session;
 
         return new Authentication() {
@@ -263,7 +263,7 @@ public class CheckPointBean extends BasicBean {
              */
             private static final long serialVersionUID = -2589278339584450775L;
 
-            private GosUser gosUser = GosUser.createFakeFullAuthorities(sessionWorking);
+            private GosUserDTO gosUser = GosUserDTO.createFakeFullAuthorities(sessionWorking);
 
             @Override
             public String getName() {

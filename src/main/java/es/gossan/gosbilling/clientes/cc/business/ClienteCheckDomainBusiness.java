@@ -6,7 +6,7 @@ import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.BusinessInternalException;
 import es.gossan.core.business.exception.RuleException;
-import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.GosUserDTO;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
@@ -29,8 +29,8 @@ public class ClienteCheckDomainBusiness implements IClienteCheckDomainBusiness {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
         }
 
-        GosUser user = JSFUtils.instance.getUser();
-        if (user.getDominiosComoMapa() != null && !user.getDominiosComoMapa().isEmpty()) {
+        GosUserDTO user = JSFUtils.instance.getUser();
+        if (user.getDominiosMap() != null && !user.getDominiosMap().isEmpty()) {
             Long domain = null;
             try {
                 domain = dao.comprobarDominio(dto);
@@ -38,7 +38,7 @@ public class ClienteCheckDomainBusiness implements IClienteCheckDomainBusiness {
                 throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
             }
 
-            if (domain == null || !user.getDominiosComoMapa().containsKey(domain))
+            if (domain == null || !user.getDominiosMap().containsKey(domain))
                 throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.FALTAN_PERMISOS));
         }
     }

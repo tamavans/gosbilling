@@ -20,7 +20,7 @@ import org.apache.log4j.Logger;
 
 import es.gossan.core.bean.BasicBean;
 import es.gossan.core.business.exception.BusinessException;
-import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.GosUserDTO;
 import es.gossan.core.jsf.utils.AttributeEnum;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.jsf.utils.StaticRed;
@@ -101,15 +101,15 @@ public class AvisosTelefoniaBean extends BasicBean {
     public void check() {
         List<AvisoDTO> mensajes = new ArrayList<>();
         try {
-            GosUser user = JSFUtils.instance.getUser();
+            GosUserDTO user = JSFUtils.instance.getUser();
             if (user != null) {
 
                 ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.RA_CHECK_IGNORE_ALL);
                 if (param == null || StringUtils.isBlank(param.getValor())) {
 
-                    if (running.add(user.getSessionProfile().ordinal())) {
+                    if (running.add(user.getConnectionProfile().ordinal())) {
 
-                        String aviso = managerAvisosCache.get(user.getSessionProfile(), TiposAvisos.ANOMALIAS, new IAviso() {
+                        String aviso = managerAvisosCache.get(user.getConnectionProfile(), TiposAvisos.ANOMALIAS, new IAviso() {
                             @Override
                             public String generate() {
                                 try {
@@ -125,7 +125,7 @@ public class AvisosTelefoniaBean extends BasicBean {
                             mensajes.add(new AvisoDTO(aviso, null));
                         }
 
-                        aviso = managerAvisosCache.get(user.getSessionProfile(), TiposAvisos.FALTA_LLAMADAS, new IAviso() {
+                        aviso = managerAvisosCache.get(user.getConnectionProfile(), TiposAvisos.FALTA_LLAMADAS, new IAviso() {
                             @Override
                             public String generate() {
                                 try {
@@ -144,7 +144,7 @@ public class AvisosTelefoniaBean extends BasicBean {
                             mensajes.add(new AvisoDTO(aviso, StaticRed.AVISOS_LLAMADAS + StaticRed.HTTP_STATIC_REDIRECT));
                         }
 
-                        running.remove(user.getSessionProfile().ordinal());
+                        running.remove(user.getConnectionProfile().ordinal());
                     }
                 }
             }
@@ -164,10 +164,10 @@ public class AvisosTelefoniaBean extends BasicBean {
     }
 
     public void clearMessages() {
-        GosUser user = JSFUtils.instance.getUser();
+        GosUserDTO user = JSFUtils.instance.getUser();
         if (user != null) {
-            managerAvisosCache.remove(user.getSessionProfile(), TiposAvisos.ANOMALIAS);
-            managerAvisosCache.remove(user.getSessionProfile(), TiposAvisos.FALTA_LLAMADAS);
+            managerAvisosCache.remove(user.getConnectionProfile(), TiposAvisos.ANOMALIAS);
+            managerAvisosCache.remove(user.getConnectionProfile(), TiposAvisos.FALTA_LLAMADAS);
         }
         JSFUtils.instance.removeSessionAttribute(AttributeEnum.ERROR_MSG.name());
 

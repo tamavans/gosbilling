@@ -7,7 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import es.gossan.core.bean.BasicBean;
-import es.gossan.core.mapper.SessionProfileEnum;
+import es.gossan.core.mapper.ConnectionProfileEnum;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.facturas.bi.bean.ModoFacturaEnum;
@@ -44,7 +44,7 @@ public class CombosBean extends BasicBean {
     public void init() {
         datasources = new ArrayList<SelectItem>();
 
-        for (SessionProfileEnum profile : SessionProfileEnum.values()) {
+        for (ConnectionProfileEnum profile : ConnectionProfileEnum.values()) {
             if (profile.isActive()) {
                 datasources.add(new SelectItem(profile.name(), profile.name().toLowerCase()));
             }

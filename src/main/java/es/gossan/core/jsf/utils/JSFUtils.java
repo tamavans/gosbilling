@@ -9,7 +9,7 @@ import org.primefaces.PrimeFaces;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 
-import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.GosUserDTO;
 import es.gossan.core.user.bean.DomainDTO;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import jakarta.faces.application.FacesMessage;
@@ -190,19 +190,24 @@ public enum JSFUtils {
     }
 
     /**
-     * 
      * @return Devuelve el usuario autenticado. Si no existe devuelve null.
+     * @deprecated Use ContextApp.getUser
      */
-    public GosUser getUser() {
+    @Deprecated(forRemoval = true, since = "04/06/2024")
+    public GosUserDTO getUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication != null && authentication.getPrincipal() instanceof GosUser) {
-            return (GosUser) authentication.getPrincipal();
+        if (authentication != null && authentication.getPrincipal() instanceof GosUserDTO) {
+            return (GosUserDTO) authentication.getPrincipal();
         }
         return null;
     }
 
+    /**
+     * @deprecated Use ContextApp.getDomain
+     */
+    @Deprecated(forRemoval = true, since = "04/06/2024")
     public Optional<DomainDTO> getDomain() {
-        GosUser user = getUser();
+        GosUserDTO user = getUser();
         if (user != null && user.getDominios() != null && !user.getDominios().isEmpty()) {
             DomainDTO domain = null;
             for (DomainDTO item : user.getDominios()) {
@@ -219,7 +224,9 @@ public enum JSFUtils {
      * Devuelve el objeto derivado del proceso de autenticación. Contiene todos los permisos del usuario.
      * 
      * @return objeto perfil de permisos del usuario.
+     * @deprecated Use ContextApp.getUserAuthenticated
      */
+    @Deprecated(forRemoval = true, since = "04/06/2024")
     public Authentication getUserAuthenticated() {
         return SecurityContextHolder.getContext().getAuthentication();
     }

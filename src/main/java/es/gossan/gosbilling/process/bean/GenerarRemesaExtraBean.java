@@ -19,7 +19,7 @@ import es.gossan.core.bean.BasicBean;
 import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
-import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.GosUserDTO;
 import es.gossan.core.jsf.file.GosStreamedContent;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
@@ -317,9 +317,9 @@ public class GenerarRemesaExtraBean extends BasicBean {
         genDebitoStripeBusiness.setIdFormaPago(getFormaPago());
         genDebitoStripeBusiness.setRemesaExpress(Boolean.TRUE);
         genDebitoStripeBusiness.setCorreoNotificacion(getCorreoNotificacion());
-        GosUser go = JSFUtils.instance.getUser();
+        GosUserDTO go = JSFUtils.instance.getUser();
         if (go != null)
-            genDebitoStripeBusiness.setUsername(go.getSessionProfile().name() + go.getUsername());
+            genDebitoStripeBusiness.setUsername(go.getConnectionProfile().name() + go.getUsername());
         try {
             genDebitoStripeBusiness.doRemesa();
         } catch (RuleException re) {

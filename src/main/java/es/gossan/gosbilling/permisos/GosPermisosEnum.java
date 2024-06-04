@@ -4,7 +4,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 
-import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.GosUserDTO;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.user.bean.DomainDTO;
 
@@ -510,7 +510,7 @@ public enum GosPermisosEnum {
 
     public static boolean estaEnElDominio(Long dominio) {
         if (dominio != null) {
-            GosUser user = JSFUtils.instance.getUser();
+            GosUserDTO user = JSFUtils.instance.getUser();
             for (DomainDTO d : user.getDominios()) {
                 if (d.getId().equals(dominio)) {
                     return true;

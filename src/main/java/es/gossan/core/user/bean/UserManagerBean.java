@@ -16,7 +16,7 @@ import es.gossan.core.bean.BasicBean;
 import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
-import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.GosUserDTO;
 import es.gossan.core.jsf.utils.AttributeEnum;
 import es.gossan.core.jsf.utils.JSFOutCome;
 import es.gossan.core.jsf.utils.JSFUtils;
@@ -25,7 +25,6 @@ import es.gossan.core.security.db.bean.GossanUserDetailsManager;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import jakarta.faces.application.ConfigurableNavigationHandler;
-import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
 
 public class UserManagerBean extends BasicBean {
@@ -49,7 +48,7 @@ public class UserManagerBean extends BasicBean {
     private String itemSelect;
 
     private boolean userGossan = false;
-    private GosUser gosuser = null;
+    private GosUserDTO gosuser = null;
 
     @Override
     public void init() {
@@ -68,7 +67,7 @@ public class UserManagerBean extends BasicBean {
             userGossan = StringUtils.equalsIgnoreCase(GOSSAN_USERNAME, gosuser.getUsername());
 
             if (!userGossan) {
-                filter.setAccess(gosuser.getSessionProfile().name());
+                filter.setAccess(gosuser.getConnectionProfile().name());
             }
 
             initTableRoot(root, this.gossanUserDetailsManager.findUser(filter));
@@ -85,7 +84,7 @@ public class UserManagerBean extends BasicBean {
             filter.setEnable(null);
         }
         if (!userGossan) {
-            filter.setAccess(gosuser.getSessionProfile().name());
+            filter.setAccess(gosuser.getConnectionProfile().name());
         }
         initTableRoot(root, this.gossanUserDetailsManager.findUser(filter));
     }
@@ -123,13 +122,15 @@ public class UserManagerBean extends BasicBean {
             WrapperUserNode unode = (WrapperUserNode) element.getData();
             checkIfUserCanBeEdited(unode);
 
-            GosUser gosUserBd = gossanUserDetailsManager.findUserByUserName(unode.getData().getName());
+            GosUserDTO gosUserBd = gossanUserDetailsManager.findUserByUserName(unode.getData().getName());
 
-            GosUser gosUser = new GosUser(gosUserBd.getUsername(), gosUserBd.getPassword(), enadis, gosUserBd.isAccountNonExpired(),
-                    gosUserBd.isCredentialsNonExpired(), gosUserBd.isAccountNonLocked(), gosUserBd.getAuthorities());
-
-            gosUser.setSessionProfile(gosUserBd.getSessionProfile());
-            gosUser.setPersonalName(gosUserBd.getPersonalName());
+            GosUserDTO gosUser = new GosUserDTO(gosUserBd.getUsername(), //
+                    gosUserBd.getPassword(), //
+                    enadis, //
+                    gosUserBd.isAccountNonExpired(), //
+                    gosUserBd.isCredentialsNonExpired(), //
+                    gosUserBd.isAccountNonLocked(), //
+                    gosUserBd.getAuthorities(), gosUserBd.getConnectionProfile(), gosUserBd.getPersonalName());
 
             gossanUserDetailsManager.updateUser(gosUser);
 
@@ -140,7 +141,7 @@ public class UserManagerBean extends BasicBean {
     }
 
     private void checkIfUserCanBeEdited(WrapperUserNode unode) throws RuleException {
-        boolean userEditedIsSystemUser = unode.getData().getSystemUser();
+        boolean userEditedIsSystemUser = unode.getData().isSystemUser();
         boolean userEditedIsSameAsSessionUser = StringUtils.equalsIgnoreCase(unode.getData().getName(), gosuser.getUsername());
         if ((!userGossan && userEditedIsSystemUser) || userEditedIsSameAsSessionUser) {
             throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.UPDATE_USER_PERMISSION_DENIED));
@@ -202,11 +203,11 @@ public class UserManagerBean extends BasicBean {
 
     public String modifyDomains() {
         try {
-        if (element != null) {
-            WrapperUserNode node = (WrapperUserNode) element.getData();
-            if (node != null) {
-                itemSelect = node.getData().getName();
-                if (!StringUtils.isBlank(itemSelect)) {
+            if (element != null) {
+                WrapperUserNode node = (WrapperUserNode) element.getData();
+                if (node != null) {
+                    itemSelect = node.getData().getName();
+                    if (!StringUtils.isBlank(itemSelect)) {
                         return StaticRed.DOMINIOS_USUARIO + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.ELEMENT.name().toLowerCase() + "="
                                 + URLEncoder.encode(itemSelect, "UTF-8");
                     }

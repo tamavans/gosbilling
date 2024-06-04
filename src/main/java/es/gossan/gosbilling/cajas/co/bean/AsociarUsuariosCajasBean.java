@@ -11,7 +11,7 @@ import org.primefaces.model.TreeNode;
 import es.gossan.core.bean.BasicBean;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
-import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.GosUserDTO;
 import es.gossan.core.security.db.bean.GossanUserDetailsManager;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
@@ -65,10 +65,10 @@ public class AsociarUsuariosCajasBean extends BasicBean {
 
             // inicializar usuarios
             usuarios = new ArrayList<SelectItem>();
-            List<GosUser> ulist = null;
+            List<GosUserDTO> ulist = null;
             ulist = this.gossanUserDetailsManager.findAllUserNames();
             if (ulist != null && !ulist.isEmpty()) {
-                for (GosUser item : ulist) {
+                for (GosUserDTO item : ulist) {
                     usuarios.add(new SelectItem(item.getUsername(), item.getUsername()));
                 }
             }

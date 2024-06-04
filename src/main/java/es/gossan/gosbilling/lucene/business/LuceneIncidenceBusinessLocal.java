@@ -105,7 +105,7 @@ public class LuceneIncidenceBusinessLocal implements ILuceneIncidenceBusiness {
 
             applicationMap = FacesContext.getCurrentInstance().getExternalContext().getApplicationMap();
 
-            applicationMapPreKey = LuceneIncidenceBusinessLocal.class.getName() + "." + JSFUtils.instance.getUser().getSessionProfile() + ".";
+            applicationMapPreKey = LuceneIncidenceBusinessLocal.class.getName() + "." + JSFUtils.instance.getUser().getConnectionProfile() + ".";
 
             synchronized (LuceneIncidenceBusinessLocal.class) {
                 if (applicationMap.get(applicationMapPreKey + KEY_APPLICATION_INDEX_ALL_STATUS) == null) {

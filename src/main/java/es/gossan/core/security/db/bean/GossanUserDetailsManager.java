@@ -6,16 +6,16 @@ import java.util.List;
 import org.springframework.security.provisioning.GroupManager;
 import org.springframework.security.provisioning.UserDetailsManager;
 
-import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.GosUserDTO;
 import es.gossan.core.user.bean.DomainDTO;
 import es.gossan.core.user.bean.GroupDTO;
 import es.gossan.core.user.bean.UserNodeData;
 
 public interface GossanUserDetailsManager extends UserDetailsManager, GroupManager, Serializable {
 
-    GosUser findUserByUserName(String username);
+    GosUserDTO findUserByUserName(String username);
 
-    void updateExtendsUser(GosUser user);
+    void updateExtendsUser(GosUserDTO user);
 
     void crearDominio(DomainDTO domain);
 
@@ -25,13 +25,13 @@ public interface GossanUserDetailsManager extends UserDetailsManager, GroupManag
 
     List<DomainDTO> obtenerDominios();
 
-    void anadirDominios(GosUser usuario);
+    void anadirDominios(GosUserDTO usuario);
 
-    void marcarDominioPorDefecto(DomainDTO d, GosUser usuario);
+    void marcarDominioPorDefecto(DomainDTO d, GosUserDTO usuario);
 
-    void eliminarDominoUsuario(DomainDTO d, GosUser usuario);
+    void eliminarDominoUsuario(DomainDTO d, GosUserDTO usuario);
 
-    List<DomainDTO> dominiosDeUsuario(GosUser user);
+    List<DomainDTO> dominiosDeUsuario(GosUserDTO user);
 
     /**
      * Busca a los usuarios que cumplen con las condiciones de filtrado. Si los valores son vacíos devuelven todos los registros.
@@ -49,7 +49,7 @@ public interface GossanUserDetailsManager extends UserDetailsManager, GroupManag
      *            filtra por nombre, activo y punto de acceso.
      * @return listado de usuarios con grupos y autorizaciones.
      */
-    List<GosUser> findAllUserNames();
+    List<GosUserDTO> findAllUserNames();
 
     /**
      * Devuelve el listado de autorizaciones disponibles en bbdd.

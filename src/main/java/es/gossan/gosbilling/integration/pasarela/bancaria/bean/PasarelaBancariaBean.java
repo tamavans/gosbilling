@@ -11,7 +11,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.jsf.utils.JSFUtils;
-import es.gossan.core.mapper.SessionProfileEnum;
+import es.gossan.core.mapper.ConnectionProfileEnum;
 import es.gossan.core.utils.bean.ExternalContextBean;
 import es.gossan.gosbilling.cobros.co.business.ICarteraCOBusiness;
 import es.gossan.gosbilling.cobros.co.business.ICollectionCOBusiness;
@@ -37,7 +37,7 @@ public class PasarelaBancariaBean extends ExternalContextBean {
     }
 
     public void onload(ComponentSystemEvent event) {
-        SessionProfileEnum session = null;
+        ConnectionProfileEnum session = null;
         Long id = null;
 
         String sid = JSFUtils.instance.getParameter("id");
@@ -52,7 +52,7 @@ public class PasarelaBancariaBean extends ExternalContextBean {
                     || StringUtils.endsWithIgnoreCase(java.net.InetAddress.getLocalHost().getHostAddress(), ip));
             if (acceso) {
                 id = Long.parseLong(sid);
-                session = SessionProfileEnum.inverse(StringUtils.trim(perfil));
+                session = ConnectionProfileEnum.inverse(StringUtils.trim(perfil));
 
                 IPayLogCOBusiness payLogCOBusiness = (IPayLogCOBusiness) obtenerSpringObject("payLogCOBusiness", session);
                 Long estadoPago = payLogCOBusiness.estado(new PayLogCODTO(id));

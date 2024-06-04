@@ -14,7 +14,7 @@ import org.codehaus.jackson.type.TypeReference;
 import es.gossan.core.jsf.validator.EmailValidator;
 import es.gossan.core.mail.business.IClienteMailBusiness;
 import es.gossan.core.mail.dto.MailDTO;
-import es.gossan.core.mapper.SessionProfileEnum;
+import es.gossan.core.mapper.ConnectionProfileEnum;
 import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.bean.ExternalContextBean;
@@ -58,7 +58,7 @@ public class EnvioAlarmasRADE extends ExternalContextBean {
     }
 
     public void run() {
-        for (SessionProfileEnum item : SessionProfileEnum.values()) {
+        for (ConnectionProfileEnum item : ConnectionProfileEnum.values()) {
             if (item.isActive()) {
                 try {
                     paramGSBusiness = (IParamGSBusiness) obtenerSpringObject(Constantes.ContextSHDObjectName.SHD_PARAMGS_BUSINESS, item);

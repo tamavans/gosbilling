@@ -6,7 +6,7 @@ import org.apache.log4j.Logger;
 import es.gossan.core.bean.BasicBean;
 import es.gossan.core.business.RedirectBusiness;
 import es.gossan.core.business.exception.MailBusinessException;
-import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.GosUserDTO;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.mail.business.IMailBusiness;
 import es.gossan.core.utils.GosSystemEnum;
@@ -59,7 +59,7 @@ public class ErrorInesperado extends BasicBean {
             }
 
             try {
-                GosUser user = JSFUtils.instance.getUser();
+                GosUserDTO user = JSFUtils.instance.getUser();
                 if (user != null) {
                     logger.error("USUARIO: " + user.getUsername());
                 }

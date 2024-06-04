@@ -8,8 +8,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.context.ContextLoader;
 
 import es.gossan.core.bean.BasicBean;
-import es.gossan.core.dto.GosUser;
-import es.gossan.core.mapper.SessionProfileEnum;
+import es.gossan.core.dto.GosUserDTO;
+import es.gossan.core.mapper.ConnectionProfileEnum;
 import jakarta.faces.context.FacesContext;
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -19,20 +19,20 @@ public abstract class ExternalContextBean extends BasicBean {
      * serial uid
      */
     private static final long serialVersionUID = 7010936068200471447L;
-    private SessionProfileEnum sessionWorking;
+    private ConnectionProfileEnum sessionWorking;
 
-    protected Object obtenerSpringObject(String name, SessionProfileEnum session) {
+    protected Object obtenerSpringObject(String name, ConnectionProfileEnum session) {
         // establecer la session de trabajo.
         falseLogin(session);
         // recuperar el dao
         return ContextLoader.getCurrentWebApplicationContext().getBean(name);
     }
 
-    private void falseLogin(SessionProfileEnum session) {
+    private void falseLogin(ConnectionProfileEnum session) {
         SecurityContextHolder.getContext().setAuthentication(createFakeAutentication(session));
     }
 
-    private Authentication createFakeAutentication(SessionProfileEnum session) {
+    private Authentication createFakeAutentication(ConnectionProfileEnum session) {
         sessionWorking = session;
 
         return new Authentication() {
@@ -42,7 +42,7 @@ public abstract class ExternalContextBean extends BasicBean {
              */
             private static final long serialVersionUID = -2589278339584450775L;
 
-            private GosUser gosUser = GosUser.createFakeNoAuthorities(sessionWorking);
+            private GosUserDTO gosUser = GosUserDTO.createFakeNoAuthorities(sessionWorking);
 
             @Override
             public String getName() {

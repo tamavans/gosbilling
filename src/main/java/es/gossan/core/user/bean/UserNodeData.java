@@ -1,33 +1,20 @@
-/**
- * 
- */
 package es.gossan.core.user.bean;
 
 import java.io.Serializable;
 
 import org.apache.commons.lang3.StringUtils;
 
-/**
- * 
- * Contiene los datos de una fila para el buscador de la tabla de resultados.
- * 
- * @author jmsanchezmartagon
- * 
- */
 public class UserNodeData implements Serializable {
 
-    /**
-     * serial uid.
-     */
     private static final long serialVersionUID = 937747082985848284L;
 
     /**
-     * nombre del usuario.
+     * Nombre del usuario.
      */
     private String name;
 
     /**
-     * nombre del grupo al que pertenece
+     * Nombre del grupo al que pertenece
      */
     private String groupName;
 
@@ -46,29 +33,11 @@ public class UserNodeData implements Serializable {
      * Punto de acceso a la aplicación
      */
     private String access;
-
-    /**
-     * personalName
-     */
     private String personalName;
-
-    /**
-     * passwd
-     */
     private String passwd;
-
-    /**
-     * repasswd
-     */
     private String repasswd;
-
-    /**
-     * oldPasswd
-     */
     private String oldPasswd;
-
     private boolean authAzureActiveDirectory; // Indica si la autenticación del usuario se realiza desde AAD
-
     private boolean systemUser; // Indica si es usuario de sistemas
 
     /**
@@ -78,11 +47,7 @@ public class UserNodeData implements Serializable {
     }
 
     /**
-     * constructor para filtros
-     * 
-     * @param name
-     * @param enable
-     * @param accessPoint
+     * Constructor para filtros
      */
     public UserNodeData(String name, Boolean enable, String accessPoint) {
         this.name = name;
@@ -127,137 +92,74 @@ public class UserNodeData implements Serializable {
         this.systemUser = systemUser;
     }
 
-    /**
-     * @return the perm
-     */
     public String getPerm() {
         return perm;
     }
 
-    /**
-     * @param perm
-     *            the perm to set
-     */
     public void setPerm(String perm) {
         this.perm = perm;
     }
 
-    /**
-     * @return the enable
-     */
     public Boolean getEnable() {
         return enable;
     }
 
-    /**
-     * @param enable
-     *            the enable to set
-     */
     public void setEnable(Boolean enable) {
         this.enable = enable;
     }
 
-    /**
-     * @return the access
-     */
     public String getAccess() {
         return access;
     }
 
-    /**
-     * @param access
-     *            the access to set
-     */
     public void setAccess(String access) {
         this.access = access;
     }
 
-    /**
-     * @return the name
-     */
     public String getName() {
         return name;
     }
 
-    /**
-     * @param name
-     *            the name to set
-     */
     public void setName(String name) {
         this.name = name;
     }
 
-    /**
-     * @return the groupName
-     */
     public String getGroupName() {
         return groupName;
     }
 
-    /**
-     * @param groupName
-     *            the groupName to set
-     */
     public void setGroupName(String groupName) {
         this.groupName = groupName;
     }
 
-    /**
-     * @return the personalName
-     */
     public String getPersonalName() {
         return personalName;
     }
 
-    /**
-     * @param personalName
-     *            the personalName to set
-     */
     public void setPersonalName(String personalName) {
         this.personalName = personalName;
     }
 
-    /**
-     * @return the passwd
-     */
     public String getPasswd() {
         return passwd;
     }
 
-    /**
-     * @param passwd
-     *            the passwd to set
-     */
     public void setPasswd(String passwd) {
         this.passwd = passwd;
     }
 
-    /**
-     * @return the repasswd
-     */
     public String getRepasswd() {
         return repasswd;
     }
 
-    /**
-     * @param repasswd
-     *            the repasswd to set
-     */
     public void setRepasswd(String repasswd) {
         this.repasswd = repasswd;
     }
 
-    /**
-     * @return the oldPasswd
-     */
     public String getOldPasswd() {
         return oldPasswd;
     }
 
-    /**
-     * @param oldPasswd
-     *            the oldPasswd to set
-     */
     public void setOldPasswd(String oldPasswd) {
         this.oldPasswd = oldPasswd;
     }
@@ -303,17 +205,10 @@ public class UserNodeData implements Serializable {
         return hash;
     }
 
-    /**
-     * @return the enteroEnable
-     */
     public Integer getEnteroEnable() {
         return enteroEnable;
     }
 
-    /**
-     * @param enteroEnable
-     *            the enteroEnable to set
-     */
     public void setEnteroEnable(Integer enteroEnable) {
         this.enteroEnable = enteroEnable;
     }
@@ -326,7 +221,7 @@ public class UserNodeData implements Serializable {
         this.authAzureActiveDirectory = authAzureActiveDirectory;
     }
 
-    public boolean getSystemUser() {
+    public boolean isSystemUser() {
         return systemUser;
     }
 

@@ -7,9 +7,9 @@ import java.util.TreeMap;
 import org.apache.log4j.Logger;
 import org.springframework.web.context.ContextLoader;
 
-import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.GosUserDTO;
 import es.gossan.core.jsf.utils.JSFUtils;
-import es.gossan.core.mapper.SessionProfileEnum;
+import es.gossan.core.mapper.ConnectionProfileEnum;
 import es.gossan.core.utils.Constantes;
 import es.gossan.gosbilling.param.gs.business.CacheGSParamService;
 import es.gossan.gosbilling.param.gs.business.CacheGSParamServiceImpl;
@@ -20,7 +20,7 @@ public class CacheGSParamFactory {
 
     private static final Logger logger = Logger.getLogger(CacheGSParamFactory.class);
 
-    private static final Map<SessionProfileEnum, CacheGSParamService> cacheParametersByProfile;
+    private static final Map<ConnectionProfileEnum, CacheGSParamService> cacheParametersByProfile;
 
     static {
         cacheParametersByProfile = new TreeMap<>();
@@ -28,9 +28,9 @@ public class CacheGSParamFactory {
 
     public CacheGSParamService instanceCacheOfSession() {
         CacheGSParamService cache = null;
-        GosUser user = JSFUtils.instance.getUser();
+        GosUserDTO user = JSFUtils.instance.getUser();
         if (user != null) {
-            SessionProfileEnum profile = user.getSessionProfile();
+            ConnectionProfileEnum profile = user.getConnectionProfile();
             cache = cacheParametersByProfile.get(profile);
             if (cache == null) {
                 cache = new CacheGSParamServiceImpl(load());
@@ -55,10 +55,10 @@ public class CacheGSParamFactory {
     }
 
     public void refresh() {
-        GosUser gosUser = JSFUtils.instance.getUser();
+        GosUserDTO gosUser = JSFUtils.instance.getUser();
         if (gosUser != null) {
-            cacheParametersByProfile.remove(gosUser.getSessionProfile());
-            cacheParametersByProfile.put(gosUser.getSessionProfile(), new CacheGSParamServiceImpl(load()));
+            cacheParametersByProfile.remove(gosUser.getConnectionProfile());
+            cacheParametersByProfile.put(gosUser.getConnectionProfile(), new CacheGSParamServiceImpl(load()));
         }
     }
 

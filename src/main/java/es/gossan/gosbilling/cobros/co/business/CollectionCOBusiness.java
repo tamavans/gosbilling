@@ -27,7 +27,7 @@ import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.BusinessInternalException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.dto.ErrorDTO;
-import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.GosUserDTO;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
@@ -868,7 +868,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
         intro.setTxtObservaciones(dto.getTxtObservaciones());
         intro.setNumFacturaAbonada(!StringUtils.isBlank(dto.getNumFact()) ? dto.getNumFact() : "");
 
-        GosUser user = JSFUtils.instance.getUser();
+        GosUserDTO user = JSFUtils.instance.getUser();
         if (user != null) {
             intro.setUsuario(user.getUsername());
         }
@@ -1493,7 +1493,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
 
         intro.setTxtObservaciones(paraImporteAdicional ? dto.getTxtObservacionesImporteAdicional() : dto.getTxtObservaciones());
 
-        GosUser user = JSFUtils.instance.getUser();
+        GosUserDTO user = JSFUtils.instance.getUser();
         if (user != null) {
             intro.setUsuario(user.getUsername());
         }

@@ -199,7 +199,7 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
 
             applicationMap = FacesContext.getCurrentInstance().getExternalContext().getApplicationMap();
 
-            applicationMapPreKey = GenDebitoB2BrouterBusiness.class.getName() + "." + JSFUtils.instance.getUser().getSessionProfile() + ".";
+            applicationMapPreKey = GenDebitoB2BrouterBusiness.class.getName() + "." + JSFUtils.instance.getUser().getConnectionProfile() + ".";
 
             HttpLoggingInterceptor httpLoggingInterceptor = new HttpLoggingInterceptor(new HttpLoggingInterceptor.Logger() {
 

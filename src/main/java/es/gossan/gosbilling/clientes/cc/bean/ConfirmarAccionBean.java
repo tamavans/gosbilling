@@ -24,7 +24,7 @@ import es.gossan.core.bean.BasicBean;
 import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
-import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.GosUserDTO;
 import es.gossan.core.jsf.utils.AttributeEnum;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.jsf.utils.StaticRed;
@@ -340,7 +340,7 @@ public class ConfirmarAccionBean extends BasicBean {
 
         urlFile += "&Cod=" + clienteDTO.getId() + "&Sec=" + clienteDTO.getCodSec();
 
-        GosUser user = JSFUtils.instance.getUser();
+        GosUserDTO user = JSFUtils.instance.getUser();
         if (!StringUtils.isBlank(user.getPersonalName())) {
             try {
                 urlFile += "&user=" + URLEncoder.encode(user.getPersonalName(), "UTF-8");

@@ -7,7 +7,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import es.gossan.core.bean.BasicBean;
-import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.GosUserDTO;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.security.db.bean.GossanUserDetailsManager;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
@@ -40,9 +40,9 @@ public class ProfileUserBean extends BasicBean {
 
     @Override
     public void init() {
-        GosUser gosUser = JSFUtils.instance.getUser();
+        GosUserDTO gosUser = JSFUtils.instance.getUser();
         user = new UserNodeData();
-        user.setAccess(gosUser.getSessionProfile().name());
+        user.setAccess(gosUser.getConnectionProfile().name());
         user.setName(gosUser.getUsername());
         user.setPersonalName(gosUser.getPersonalName());
     }
@@ -75,7 +75,7 @@ public class ProfileUserBean extends BasicBean {
      * Actualiza el usuario
      */
     public void update() {
-        GosUser gosUser = JSFUtils.instance.getUser();
+        GosUserDTO gosUser = JSFUtils.instance.getUser();
 
         this.gossanUserDetailsManager.updatePersonalNameFormUser(gosUser.getUsername(), user.getPersonalName());
         gosUser.setPersonalName(user.getPersonalName());

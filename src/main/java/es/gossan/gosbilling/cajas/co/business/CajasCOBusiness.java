@@ -12,7 +12,7 @@ import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.BusinessInternalException;
 import es.gossan.core.business.exception.RuleException;
-import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.GosUserDTO;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
@@ -45,7 +45,7 @@ public class CajasCOBusiness extends AdapterBasicBusiness<CajasCODTO, CajasCOMap
             throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSSINESS_CAJA_CO_VALIDA_NOMBRE_OBL));
         }
         dto.setFecCreacion(new Date());
-        GosUser user = JSFUtils.instance.getUser();
+        GosUserDTO user = JSFUtils.instance.getUser();
         if (user != null) {
             dto.setTxtUsuarioAlta(user.getUsername());
         } else {
@@ -136,7 +136,7 @@ public class CajasCOBusiness extends AdapterBasicBusiness<CajasCODTO, CajasCOMap
     @Override
     public CajasCODTO cajaActiva() throws BusinessException, RuleException {
         CajasCODTO caja = null;
-        GosUser user = JSFUtils.instance.getUser();
+        GosUserDTO user = JSFUtils.instance.getUser();
         if (user != null) {
             CajasUsuariosCODTO filtro = new CajasUsuariosCODTO();
             filtro.setTxtUsuario(user.getUsername());
@@ -166,7 +166,7 @@ public class CajasCOBusiness extends AdapterBasicBusiness<CajasCODTO, CajasCOMap
     }
 
     private String getKeyCajaBloqueada(Long codCaja) {
-        final String sessionName = JSFUtils.instance.getUser().getSessionProfile().name();
+        final String sessionName = JSFUtils.instance.getUser().getConnectionProfile().name();
         return sessionName.concat(String.valueOf(codCaja));
     }
 

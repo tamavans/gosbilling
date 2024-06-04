@@ -14,7 +14,7 @@ import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.BusinessInternalException;
 import es.gossan.core.business.exception.RuleException;
-import es.gossan.core.dto.GosUser;
+import es.gossan.core.dto.GosUserDTO;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.mapper.exception.GossanMapperException;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
@@ -125,7 +125,7 @@ public class InformesREBusiness extends AdapterBasicBusiness<InformesREDTO, Info
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
         }
         bkInfo.setFechOperacion(new Date());
-        GosUser user = JSFUtils.instance.getUser();
+        GosUserDTO user = JSFUtils.instance.getUser();
         if (user != null && !StringUtils.isBlank(user.getUsername())) {
             bkInfo.setUsername(user.getUsername());
         } else {
