@@ -12,19 +12,19 @@ import es.gossan.core.bean.LocaleManagerBean;
 import es.gossan.core.jsf.utils.AttributeEnum;
 import es.gossan.core.jsf.utils.JSFUtils;
 
-public enum UtilsMessagesEnum {
+public enum UtilsMessagesEnum implements IUtilsMessages {
     instance;
 
     private static final String ERROR = "error_";
     private static final String MSG = "msg_";
-    private final String MESSAGE_FILE = "es.gossan.gosbilling.language.messages";
-    private final String ERROR_FILE = "es.gossan.gosbilling.language.error";
+    private static final String MESSAGE_FILE = "es.gossan.gosbilling.language.messages";
+    private static final String ERROR_FILE = "es.gossan.gosbilling.language.error";
 
     private Map<String, ResourceBundle> cacheRBLocale;
     private String defaultLang;
 
     private UtilsMessagesEnum() {
-        cacheRBLocale = new HashMap<String, ResourceBundle>();
+        cacheRBLocale = new HashMap<>();
         int locale = 0;
         try {
             locale = Integer.parseInt(GosSystemEnum.instance.value(GosSystemEnum.LANGUAGE_DEF));
