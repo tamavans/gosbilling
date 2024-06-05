@@ -669,7 +669,7 @@ public class SpringJDBCConfig {
     }
 
     @Bean(name = "indexClienteCCDAO")
-    @SessionScope
+    @Scope("prototype")
     public IndexClienteCCMapper createIndexClienteCCDAO() {
         return getMapper(IndexClienteCCMapper.class);
     }
@@ -729,7 +729,7 @@ public class SpringJDBCConfig {
     }
 
     @Bean(name = "payLogCODAO")
-    @SessionScope
+    @Scope("prototype")
     public PayLogCOMapper createPayLogCODAO() {
         return getMapper(PayLogCOMapper.class);
     }
