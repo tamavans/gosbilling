@@ -2,6 +2,7 @@ package es.gossan.gosbilling.llamadas.ra.business;
 
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.HashMap;
@@ -14,7 +15,6 @@ import org.apache.hc.core5.http.ClassicHttpResponse;
 import org.apache.hc.core5.http.ContentType;
 import org.apache.hc.core5.http.HttpHeaders;
 import org.apache.hc.core5.http.Method;
-import org.apache.log4j.Logger;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -39,30 +39,12 @@ public class LlamadaRABusiness extends AdapterBasicBusiness<LlamadaRADTO, Llamad
 
     private static final long serialVersionUID = -588322154822311754L;
 
-    private static Logger logger = Logger.getLogger(LlamadaRABusiness.class);
-
     private IParamGSBusiness paramGSBusiness;
     private IPeriodosBIBusiness periodosBIBusiness;
-    private String urlBE;
-    private String usrBE;
-    private String pwdBE;
 
     @Override
     public void init() {
-        try {
-            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.BE_URL);
-            if (param != null && !StringUtils.isBlank(param.getValor())) {
-                urlBE = param.getValor();
-                param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.BE_USR);
-                if (param != null)
-                    usrBE = param.getValor();
-                param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.BE_PWD);
-                if (param != null)
-                    pwdBE = param.getValor();
-            }
-        } catch (Exception ex) {
-            logger.error(ex.getMessage(), ex);
-        }
+        // No hacemos nada
     }
 
     @Override
@@ -96,10 +78,24 @@ public class LlamadaRABusiness extends AdapterBasicBusiness<LlamadaRADTO, Llamad
 
     @Override
     public List<LlamadaRADTO> legacySearch(LlamadaRADTO dto) throws BusinessException {
+        String urlBE = null;
+        String usrBE = null;
+        String pwdBE = null;
+
+        ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.BE_URL);
+        if (param != null && !StringUtils.isBlank(param.getValor())) {
+            urlBE = param.getValor();
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.BE_USR);
+            if (param != null)
+                usrBE = param.getValor();
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.BE_PWD);
+            if (param != null)
+                pwdBE = param.getValor();
+        }
 
         if (dto == null || dto.getCodCliente() == null || dto.getCodPeriodo() == null || StringUtils.isBlank(urlBE) || StringUtils.isBlank(usrBE)
                 || StringUtils.isBlank(pwdBE))
-            return null;
+            return Collections.emptyList();
         try {
             Map<String, String> header = new HashMap<>();
             header.put(HttpHeaders.CONTENT_TYPE, ContentType.APPLICATION_JSON.toString());

@@ -143,11 +143,6 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     private CreateAteneaFactory createAteneaFactory;
     private transient IProvisionStatus provisionStatus;
 
-    // Creo estas variables para saber si en el After Modify tengo que eliminar y/o crear el usuario en la Intranet
-    // Estas variables tomarán valor en Before Modify
-    private String userIntranetOld = null;
-    private String userIntranetNew = null;
-
     @Override
     public void init() {
         // No hacemos nada
@@ -473,6 +468,7 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
             clienteOld = new ClienteCCDTO();
             clienteOld.setId(dto.getId());
             clienteOld = getDao().getById(clienteOld);
+            dto.setUserData(clienteOld);
         } catch (Exception ex) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
@@ -533,19 +529,12 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
         }
 
         // Valido si el usuario web es válido para la intranet
-        if (userIntranetBusiness.isActive() && !StringUtils.equals(clienteOld.getTxtUsuarioWeb(), dto.getTxtUsuarioWeb())) {
+        if (userIntranetBusiness.isActive() //
+                && !StringUtils.equals(clienteOld.getTxtUsuarioWeb(), dto.getTxtUsuarioWeb()) //
+                && StringUtils.isNotBlank(dto.getTxtUsuarioWeb()) //
+                && userIntranetBusiness.find(dto.getTxtUsuarioWeb()) != null) {
 
-            if (StringUtils.isNotBlank(dto.getTxtUsuarioWeb()) && userIntranetBusiness.find(dto.getTxtUsuarioWeb()) != null) {
-                throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSINESS_EDITAR_CLIENTE_USU_WEB_UNICO));
-            }
-
-            if (StringUtils.isNotBlank(clienteOld.getTxtUsuarioWeb())) {
-                this.userIntranetOld = clienteOld.getTxtUsuarioWeb();
-            }
-
-            if (StringUtils.isNotBlank(dto.getTxtUsuarioWeb())) {
-                this.userIntranetNew = dto.getTxtUsuarioWeb();
-            }
+            throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSINESS_EDITAR_CLIENTE_USU_WEB_UNICO));
         }
     }
 
@@ -590,6 +579,8 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     @Override
     protected void afterModify(ClienteCCDTO dto) throws RuleException, BusinessException {
         super.afterModify(dto);
+
+        ClienteCCDTO clienteOld = (ClienteCCDTO) dto.getUserData();
 
         if (dto.getDirecciones() != null && !dto.getDirecciones().isEmpty()) {
             for (DireccionClienteCCDTO item : dto.getDirecciones()) {
@@ -674,15 +665,15 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
 
         // Creo, modifico o elimino el usuario en la intranet, lo hago en este punto para evitar inconsistencia de datos por rollback
         if (userIntranetBusiness.isActive()) {
-            if (StringUtils.isNotBlank(this.userIntranetOld) && StringUtils.isNotBlank(this.userIntranetNew)) {
-                userIntranetBusiness.modidfy(this.userIntranetOld, this.userIntranetNew);
+            if (StringUtils.isNotBlank(clienteOld.getTxtUsuarioWeb()) && StringUtils.isNotBlank(dto.getTxtUsuarioWeb())) {
+                userIntranetBusiness.modidfy(clienteOld.getTxtUsuarioWeb(), dto.getTxtUsuarioWeb());
             } else {
-                if (StringUtils.isNotBlank(this.userIntranetOld)) {
-                    userIntranetBusiness.delete(this.userIntranetOld);
+                if (StringUtils.isNotBlank(clienteOld.getTxtUsuarioWeb())) {
+                    userIntranetBusiness.delete(clienteOld.getTxtUsuarioWeb());
                 }
 
-                if (StringUtils.isNotBlank(this.userIntranetNew)) {
-                    userIntranetBusiness.create(this.userIntranetNew);
+                if (StringUtils.isNotBlank(dto.getTxtUsuarioWeb())) {
+                    userIntranetBusiness.create(dto.getTxtUsuarioWeb());
                 }
             }
         }
