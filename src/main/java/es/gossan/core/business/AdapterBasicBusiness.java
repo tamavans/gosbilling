@@ -55,8 +55,8 @@ public abstract class AdapterBasicBusiness<E extends BasicDTO, DAO extends BaseM
     @Override
     protected void beforeCreate(E dto) throws RuleException, BusinessException {
         if (dto == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "No se informado el dto de entrada - dao: "
-                    + getDao().getClass().getName());
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+                    "No se informado el dto de entrada - dao: " + getDao().getClass().getName());
         }
     }
 
@@ -67,8 +67,8 @@ public abstract class AdapterBasicBusiness<E extends BasicDTO, DAO extends BaseM
     @Override
     protected void beforeDelete(E dto) throws RuleException, BusinessException {
         if (dto == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "No se informado el dto de entrada - dao: "
-                    + getDao().getClass().getName());
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+                    "No se informado el dto de entrada - dao: " + getDao().getClass().getName());
         }
     }
 
@@ -87,8 +87,8 @@ public abstract class AdapterBasicBusiness<E extends BasicDTO, DAO extends BaseM
             if (dto != null && dto.getId() == null) {
                 explain += " # el id del dto es nulo ";
             }
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "No se informado el dto de entrada - dao: "
-                    + getDao().getClass().getName() + "Desc: " + explain);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+                    "No se informado el dto de entrada - dao: " + getDao().getClass().getName() + "Desc: " + explain);
         }
     }
 
@@ -99,8 +99,8 @@ public abstract class AdapterBasicBusiness<E extends BasicDTO, DAO extends BaseM
     @Override
     protected void beforeFindById(E dto) throws RuleException, BusinessException {
         if (dto == null || dto.getId() == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "No se informado el id en la consulta al dao: "
-                    + getDao().getClass().getName());
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+                    "No se informado el id en la consulta al dao: " + getDao().getClass().getName());
         }
     }
 
@@ -122,14 +122,14 @@ public abstract class AdapterBasicBusiness<E extends BasicDTO, DAO extends BaseM
     @Override
     protected E beforeFind(E dto) throws RuleException, BusinessException {
         if (dto == null) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "No se informado el dto de entrada - dao: "
-                    + getDao().getClass().getName());
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
+                    "No se informado el dto de entrada - dao: " + getDao().getClass().getName());
         }
         return dto;
     }
 
     @Override
-    protected void afterFind(List<E> dto) throws RuleException, BusinessException {
+    protected void afterFind(List<E> list, E dto) throws RuleException, BusinessException {
     }
 
 }

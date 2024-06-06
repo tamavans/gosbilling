@@ -61,11 +61,11 @@ public class FacturaConceptoBIBusiness extends AdapterBasicBusiness<FacturaConce
     }
 
     @Override
-    protected void afterFind(List<FacturaConceptoBIDTO> dto) throws RuleException, BusinessException {
-        super.afterFind(dto);
+    protected void afterFind(List<FacturaConceptoBIDTO> list, FacturaConceptoBIDTO dto) throws RuleException, BusinessException {
+        super.afterFind(list, dto);
 
-        if (dto != null && !dto.isEmpty()) {
-            for (FacturaConceptoBIDTO c : dto) {
+        if (list != null && !list.isEmpty()) {
+            for (FacturaConceptoBIDTO c : list) {
                 if (!StringUtils.isEmpty(c.getTxtRelacion2()))
                     c.setTxtRelacion((StringUtils.isBlank(c.getTxtRelacion()) ? "" : c.getTxtRelacion()) + c.getTxtRelacion2());
             }

@@ -937,9 +937,9 @@ public class IncidenciasPasosSPBusiness extends AdapterBasicBusiness<Incidencias
     }
 
     @Override
-    protected void afterFind(List<IncidenciasPasosSPDTO> dto) throws RuleException, BusinessException {
-        super.afterFind(dto);
-        loadExtraData(dto, 0, 101);
+    protected void afterFind(List<IncidenciasPasosSPDTO> list, IncidenciasPasosSPDTO dto) throws RuleException, BusinessException {
+        super.afterFind(list, dto);
+        loadExtraData(list, 0, 101);
     }
 
     /**

@@ -458,20 +458,29 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     }
 
     @Override
-    protected void beforeModify(ClienteCCDTO dto) throws RuleException, BusinessException {
-        super.beforeModify(dto);
+    public ClienteCCDTO modify(ClienteCCDTO cliente) throws BusinessException, RuleException {
+        if (cliente == null)
+            throw new BusinessException(ClassIdEnum.CLASS_0005, GenericErrorEnum.ERROR_0001);
 
-        checkBirthDateIsValid(dto.getFecNacimiento());
+        if (cliente.getId() == null)
+            throw new BusinessException(ClassIdEnum.CLASS_0005, GenericErrorEnum.ERROR_0002, ID);
 
-        ClienteCCDTO clienteOld = null;
+        ClienteCCDTO original;
+
         try {
-            clienteOld = new ClienteCCDTO();
-            clienteOld.setId(dto.getId());
-            clienteOld = getDao().getById(clienteOld);
-            dto.setUserData(clienteOld);
+            original = getDao().getById(new ClienteCCDTO(cliente.getId()));
         } catch (Exception ex) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
+
+        return super.modify(cliente, original);
+    }
+
+    @Override
+    protected void beforeModify(ClienteCCDTO dto, ClienteCCDTO clienteOld) throws RuleException, BusinessException {
+        super.beforeModify(dto, clienteOld);
+
+        checkBirthDateIsValid(dto.getFecNacimiento());
 
         if (clienteOld.getCodPassToken() != null && !clienteOld.getCodPassToken().equals(dto.getCodPassToken())) {
             throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_OUTDATED_RECORD));
@@ -539,27 +548,19 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     }
 
     @Override
-    protected ClienteCCDTO doModify(ClienteCCDTO dto) throws BusinessInternalException {
-        ClienteCCDTO clienteOld = null;
-        try {
-            clienteOld = new ClienteCCDTO();
-            clienteOld.setId(dto.getId());
-            clienteOld = getDao().getById(clienteOld);
-        } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
-        }
+    protected ClienteCCDTO doModify(ClienteCCDTO dto, ClienteCCDTO clienteOriginal) throws BusinessInternalException {
 
         dto.setUpdated(Boolean.FALSE);
 
-        if (clienteOld.getFecBaja() != null) {
-            if (!clienteOld.equals(dto)) {
+        if (!clienteOriginal.equals(dto)) {
+            if (clienteOriginal.getFecBaja() != null) {
                 super.doModify(dto);
                 clientesBIBusiness.modify(toBIDTO(dto));
-            }
-        } else {
-            if (!clienteOld.equals(dto)) {
-                clienteOld.setFecHasta(new Date());
-                super.doModify(clienteOld);
+            } else {
+                clienteOriginal.setFecHasta(new Date());
+                super.doModify(clienteOriginal);
+
+                dto.setFecAlta(clienteOriginal.getFecAlta());
                 dto.setFecDesde(new Date());
                 dto.setFecHasta(null);
                 dto.setCodSec(null);
@@ -569,18 +570,16 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
                 clientesBIBusiness.modify(toBIDTO(dto));
 
                 dto.setUpdated(Boolean.TRUE);
-            } else {
-                clientesBIBusiness.updateDir(toBIDTO(dto));
             }
+        } else {
+            clientesBIBusiness.updateDir(toBIDTO(dto));
         }
         return dto;
     }
 
     @Override
-    protected void afterModify(ClienteCCDTO dto) throws RuleException, BusinessException {
-        super.afterModify(dto);
-
-        ClienteCCDTO clienteOld = (ClienteCCDTO) dto.getUserData();
+    protected void afterModify(ClienteCCDTO dto, ClienteCCDTO clienteOld) throws RuleException, BusinessException {
+        super.afterModify(dto, clienteOld);
 
         if (dto.getDirecciones() != null && !dto.getDirecciones().isEmpty()) {
             for (DireccionClienteCCDTO item : dto.getDirecciones()) {

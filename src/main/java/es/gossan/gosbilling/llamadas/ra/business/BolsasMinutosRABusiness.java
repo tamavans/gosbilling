@@ -32,10 +32,10 @@ public class BolsasMinutosRABusiness extends AdapterBasicBusiness<BolsasMinutosR
     }
 
     @Override
-    protected void afterFind(List<BolsasMinutosRADTO> dto) throws RuleException, BusinessException {
-        super.afterFind(dto);
-        if (dto != null && !dto.isEmpty()) {
-            for (BolsasMinutosRADTO b : dto) {
+    protected void afterFind(List<BolsasMinutosRADTO> list, BolsasMinutosRADTO dto) throws RuleException, BusinessException {
+        super.afterFind(list, dto);
+        if (list != null && !list.isEmpty()) {
+            for (BolsasMinutosRADTO b : list) {
                 b.setIndTipo(b.getNumMinutoslibresInicial() != null && b.getNumMinutoslibresInicial().longValue() > 100000 ? 1 : 0);
                 // condicion compartida en LlamadasAccion - area cliente.
             }

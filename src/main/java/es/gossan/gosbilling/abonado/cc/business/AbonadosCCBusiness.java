@@ -25,6 +25,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import es.gossan.core.business.AdapterBasicBusiness;
 import es.gossan.core.business.error.BusinessErrorCode;
+import es.gossan.core.business.error.ClassIdEnum;
+import es.gossan.core.business.error.GenericErrorEnum;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.BusinessInternalException;
 import es.gossan.core.business.exception.RuleException;
@@ -115,6 +117,8 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
     private static final long serialVersionUID = -376630386427787719L;
     private static final Logger logger = Logger.getLogger(AbonadosCCBusiness.class);
+
+    private static final String ID = "id";
 
     private IDireccionCCBusiness direccionCCBusiness;
     private IAbonadoAtributoCCBusiness abonadoAtributoCCBusiness;
@@ -530,8 +534,9 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         return bi;
     }
 
-    private void beforeModify(AbonadosCCDTO dto, AbonadosCCDTO original) throws RuleException, BusinessException {
-        super.beforeModify(dto);
+    @Override
+    protected void beforeModify(AbonadosCCDTO dto, AbonadosCCDTO original) throws RuleException, BusinessException {
+        super.beforeModify(dto, original);
 
         validar(dto, original);
 
@@ -595,7 +600,8 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         abonadoGolixVoipCCBusiness.abonadosCCBusinessBeforeModify(dto, original);
     }
 
-    private AbonadosCCDTO doModify(AbonadosCCDTO dto, AbonadosCCDTO original) throws BusinessInternalException {
+    @Override
+    protected AbonadosCCDTO doModify(AbonadosCCDTO dto, AbonadosCCDTO original) throws BusinessInternalException {
 
         if (dto.isHistorico() && UtilsEnum.instance.compararFechas(original.getFecDesde(), dto.getFechaOperacion()) > 0) {
             throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSINESS_ABONADO_FEC_DESDE_OPERACION,
@@ -651,8 +657,9 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         return dto;
     }
 
-    private void afterModify(AbonadosCCDTO dto, AbonadosCCDTO original) throws RuleException, BusinessException {
-        super.afterModify(dto);
+    @Override
+    protected void afterModify(AbonadosCCDTO dto, AbonadosCCDTO original) throws RuleException, BusinessException {
+        super.afterModify(dto, original);
 
         // "instalado" indica si se acaba de instalar el abonado, si ya estaba instalado devuelve false
         boolean instalado = instalarYmodificarBIAbonado(dto);
@@ -2537,7 +2544,12 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     @Override
     @Transactional(rollbackFor = BusinessInternalException.class)
     public AbonadosCCDTO modify(AbonadosCCDTO dto) throws BusinessException, RuleException {
-        AbonadosCCDTO modify;
+        if (dto == null)
+            throw new BusinessException(ClassIdEnum.CLASS_0011, GenericErrorEnum.ERROR_0001);
+
+        if (dto.getId() == null)
+            throw new BusinessException(ClassIdEnum.CLASS_0011, GenericErrorEnum.ERROR_0002, ID);
+
         AbonadosCCDTO original;
 
         if (dto.getServicios() == null)
@@ -2550,22 +2562,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
         }
 
-        securityModify(dto);
-        beforeModify(dto, original);
-
-        try {
-            modify = doModify(dto, original);
-        } catch (RuleException | BusinessException e) {
-            throw e;
-        } catch (BusinessInternalException e) {
-            errOracle(e);
-
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, new Exception(UtilsEnum.instance.toStringObject(dto), e));
-        }
-
-        afterModify(dto, original);
-
-        return modify;
+        return super.modify(dto, original);
     }
 
     private boolean hayCambioPaquete(AbonadosCCDTO dto, AbonadosCCDTO original) {
