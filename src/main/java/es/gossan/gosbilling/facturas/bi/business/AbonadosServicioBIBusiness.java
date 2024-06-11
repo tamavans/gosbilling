@@ -5,6 +5,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import es.gossan.core.business.AdapterBasicBusiness;
@@ -25,6 +26,7 @@ import es.gossan.gosbilling.facturas.bi.dto.AbonadosServicioBIDTO;
 import es.gossan.gosbilling.facturas.bi.mapper.AbonadosBIMapper;
 import es.gossan.gosbilling.facturas.bi.mapper.AbonadosServicioBIMapper;
 
+@Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class AbonadosServicioBIBusiness extends AdapterBasicBusiness<AbonadosServicioBIDTO, AbonadosServicioBIMapper>
         implements IAbonadosServicioBIBusiness {
     /**
@@ -166,7 +168,6 @@ public class AbonadosServicioBIBusiness extends AdapterBasicBusiness<AbonadosSer
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public Boolean existeServicioYNoBaja(AbonadosServicioBIDTO dto) throws BusinessException {
         if (dto == null || dto.getCodAbonado() == null || dto.getCodServicio() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(),
@@ -181,7 +182,6 @@ public class AbonadosServicioBIBusiness extends AdapterBasicBusiness<AbonadosSer
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<AbonadosServicioBIDTO> findSinCodSec(AbonadosServicioBIDTO dto) throws BusinessException {
         if (dto == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parámetros");
@@ -200,7 +200,6 @@ public class AbonadosServicioBIBusiness extends AdapterBasicBusiness<AbonadosSer
      * @throws BusinessException
      */
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void rehaiblitarProrrateo(AbonadosServicioBIDTO dto) throws BusinessException {
 
         if (dto == null || dto.getCodAbonado() == null) {
@@ -214,7 +213,6 @@ public class AbonadosServicioBIBusiness extends AdapterBasicBusiness<AbonadosSer
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void altaSuspension(AbonadosServicioBIDTO dto) throws BusinessException {
         if (dto.getCodAbonado() == null || dto.getFecDesde() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
@@ -242,7 +240,6 @@ public class AbonadosServicioBIBusiness extends AdapterBasicBusiness<AbonadosSer
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void modificarSuspension(AbonadosServicioBIDTO dto) throws BusinessException {
         if (dto.getCodAbonado() == null || dto.getCodServicio() == null || dto.getFecDesde() == null || dto.getId() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
@@ -261,7 +258,6 @@ public class AbonadosServicioBIBusiness extends AdapterBasicBusiness<AbonadosSer
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void eliminarSuspension(AbonadosServicioBIDTO dto) throws BusinessException {
         if (dto.getCodAbonado() == null || dto.getCodServicio() == null || dto.getId() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
@@ -274,7 +270,6 @@ public class AbonadosServicioBIBusiness extends AdapterBasicBusiness<AbonadosSer
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void cerrarSuspension(AbonadosServicioBIDTO dto) throws BusinessException {
         if (dto.getCodAbonado() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
@@ -287,7 +282,6 @@ public class AbonadosServicioBIBusiness extends AdapterBasicBusiness<AbonadosSer
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void eliminarPorAbonado(AbonadosServicioBIDTO dto) throws BusinessException {
         if (dto.getCodAbonado() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
@@ -300,7 +294,6 @@ public class AbonadosServicioBIBusiness extends AdapterBasicBusiness<AbonadosSer
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void deleteServiciosNoVinculados(AbonadosServicioBIDTO dto) throws BusinessException {
         if (dto == null || dto.getCodAbonado() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");
@@ -313,7 +306,6 @@ public class AbonadosServicioBIBusiness extends AdapterBasicBusiness<AbonadosSer
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public AbonadosServicioBIDTO findCCMatch(AbonadosServicioBIDTO dto) throws BusinessException {
 
         if (dto == null || dto.getCodAbonado() == null || dto.getCodServicio() == null || dto.getFecDesde() == null)
@@ -329,7 +321,6 @@ public class AbonadosServicioBIBusiness extends AdapterBasicBusiness<AbonadosSer
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void eliminarSuspensionesVigenteYFuturas(AbonadosServicioBIDTO dto) throws BusinessException {
         if (dto == null || dto.getCodAbonado() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), "Faltan parametros");

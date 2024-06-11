@@ -113,6 +113,7 @@ import es.gossan.it.atenea.AteneaDataException;
 import es.gossan.it.atenea.AteneaServiceFactory;
 import es.gossan.it.atenea.service.line.DismissLineService;
 
+@Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.REQUIRED)
 public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, AbonadosCCMapper> implements IAbonadosCCBusiness {
 
     private static final long serialVersionUID = -376630386427787719L;
@@ -1349,7 +1350,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<AbonadosCCDTO> findFineGranular(AbonadosCCDTO criteria, boolean showDescTarif) throws BusinessException, RuleException {
         List<AbonadosCCDTO> list = null;
 
@@ -1391,7 +1391,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<AbonadosCCDTO> threadFindGranular(AbonadosCCDTO criteria) throws BusinessException {
         List<AbonadosCCDTO> list = null;
 
@@ -1417,7 +1416,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public Date obtenerFecDesdeInicial(AbonadosCCDTO dto) throws BusinessException {
         if (dto == null || dto.getId() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetros - fecdesdeinicial");
@@ -1437,7 +1435,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
      * que tengan fhasta superior o igual a la fbaja.
      */
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void bajaAbonado(AbonadosCCDTO abonado) throws BusinessException, RuleException {
 
         validarBajaAbonado(abonado);
@@ -1796,7 +1793,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public Long consultaAbonadoVigenteFecBaja(AbonadosCCDTO dto) throws BusinessException {
 
         if (dto == null || dto.getId() == null || dto.getFecBaja() == null) {
@@ -1814,7 +1810,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public Long obtenerCodSec(AbonadosCCDTO dto) throws BusinessException {
 
         if (dto == null || dto.getId() == null) {
@@ -1829,7 +1824,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<AbonadosCCDTO> obtenerAbonadosCombo(AbonadosCCDTO dto) throws BusinessException {
         if (dto == null || dto.getCliente() == null || dto.getCliente().getId() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetros");
@@ -1843,7 +1837,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void anularBajaAbonado(AbonadosCCDTO dto) throws BusinessException, RuleException {
 
         if (dto == null || dto.getId() == null || dto.getCodSec() == null || dto.getFecBaja() == null || dto.getCliente() == null
@@ -1935,7 +1928,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void rehabilitarAbonado(AbonadosCCDTO dto) throws BusinessException, RuleException {
         // validaciones de entrada
         if (dto == null || dto.getAbonadoObs() == null || dto.getAbonadoObs().getFecOperacion() == null) {
@@ -2091,7 +2083,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public Double costeTotalPaqueteContratado(AbonadosCCDTO dto) throws BusinessException {
 
         CosteTotalPaqueteContratadoConsultaEnum costeTotalPaqueteContratadoConsulta = null;
@@ -2109,7 +2100,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public Double costeTotalPaqueteContratado(AbonadosCCDTO abonado, CosteTotalPaqueteContratadoConsultaEnum costeTotalPaqueteContratadoConsulta)
             throws BusinessException {
         try {
@@ -2194,7 +2184,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public boolean existeTxtTerminal(AbonadosCCDTO dto) throws BusinessException {
         boolean existe;
         if (dto == null || StringUtils.isBlank(dto.getTxtTerminal())) {
@@ -2266,7 +2255,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.SUPPORTS)
     public Long consultaSecEnBIAbonado(AbonadosCCDTO dto) throws BusinessException {
         Long result = null;
         if (dto == null || dto.getId() == null) {
@@ -2283,7 +2271,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class, propagation = Propagation.SUPPORTS)
     public List<AbonadosCCDTO> obtenerAbonadosPlantarifario(AbonadosCCDTO dto) throws BusinessException {
         if (dto != null && dto.getCliente() != null && dto.getCliente().getId() != null) {
             try {
@@ -2296,7 +2283,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<Long> obtenerTodoServiciosOpcionales(AbonadosCCDTO dto) throws BusinessException {
         if (dto == null || dto.getId() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetros");
@@ -2309,7 +2295,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void actualizarAboandoIPTV(AbonadosCCDTO dto) throws BusinessException {
         if (dto == null || dto.getId() == null || dto.getCodSec() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetros");
@@ -2322,7 +2307,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public AbonadosCCDTO getMinimalById(AbonadosCCDTO dto) throws BusinessException {
 
         if (dto == null || dto.getId() == null) {
@@ -2346,7 +2330,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<String> descuentosAbonado(AbonadosCCDTO dto) throws BusinessException {
         List<String> list = null;
         if (!StringUtils.isBlank(dto.getPlanTarifario().getCodPlantarif())) {
@@ -2368,7 +2351,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void desinstalar(AbonadosCCDTO dto) throws BusinessException, RuleException {
         try {
             AbonadosCCDTO original = getDao().getById(new AbonadosCCDTO(dto.getId()));
@@ -2395,7 +2377,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<String> obtenerAbonadosTelefonos(AbonadosCCDTO dto) throws BusinessException {
         try {
             return getDao().obtenerAbonadosTelefonos(dto);
@@ -2405,7 +2386,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public Long obtenerCliente(AbonadosCCDTO dto) throws BusinessException {
         if (dto == null || dto.getId() == null)
             return null;
@@ -2417,7 +2397,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void lockStatus(AbonadosCCDTO dto) throws BusinessException, RuleException {
         if (dto.getId() == null) {
             throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "id"));
@@ -2442,7 +2421,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void unLockStatus(AbonadosCCDTO dto) throws BusinessException, RuleException {
         if (dto.getId() == null) {
             throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "id"));
@@ -2464,7 +2442,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<AbonadoPaqueteRelacionados> abonadosConPaquetesRelacinados(AbonadosCCDTO dto) throws BusinessException, RuleException {
         if (dto.getCliente() == null || dto.getCliente().getId() == null) {
             throw new RuleException("Faltan Datos");
@@ -2477,7 +2454,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public Optional<DomainDTO> obtenerDominio(AbonadosCCDTO dto) throws BusinessException {
         if (dto == null || dto.getId() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetros");
@@ -2496,7 +2472,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public void updateMigraManual(AbonadosCCDTO dto) throws BusinessException {
         if (dto == null || dto.getId() == null) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetros");
@@ -2542,7 +2517,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public AbonadosCCDTO modify(AbonadosCCDTO dto) throws BusinessException, RuleException {
         if (dto == null)
             throw new BusinessException(ClassIdEnum.CLASS_0011, GenericErrorEnum.ERROR_0001);
@@ -2622,7 +2596,6 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     }
 
     @Override
-    @Transactional(rollbackFor = BusinessInternalException.class)
     public List<AbonadosCCDTO> searchByCustomerAndTxtTerminal(AbonadosCCDTO dto) throws BusinessException {
 
         if (dto == null || dto.getCliente() == null || dto.getCliente().getId() == null || StringUtils.isBlank(dto.getTxtTerminal())
