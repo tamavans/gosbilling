@@ -7,10 +7,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import jakarta.faces.application.FacesMessage;
-import jakarta.faces.context.FacesContext;
-import jakarta.faces.model.SelectItem;
-
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
@@ -48,6 +44,9 @@ import es.gossan.gosbilling.direccion.ge.dto.ProvinciaGEDTO;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.model.SelectItem;
 
 /**
  * @author jmsanchezmartagon
@@ -83,7 +82,7 @@ public class ManagerDireccionCCBean extends BasicBean {
 
     private List<LocalidadGEDTO> localidadCache = null;
     private List<SelectItem> listTiposDireccion;
-    private List<String> selectedTiposDir;
+    private List<Long> selectedTiposDir;
     private List<String> listTiposCalle;
     private List<CodigoPostalGEDTO> codigoPostalCache;
 
@@ -158,18 +157,18 @@ public class ManagerDireccionCCBean extends BasicBean {
         listTiposDireccion = UtilsEnum.instance.parser2SelectItem(tipoDireccionCCBusiness.findAll(null),
                 Arrays.asList(TipoDireccionEnum.PROVEEDOR.getValor()), isProveedor());
         if (isProveedor()) {
-            selectedTiposDir = new ArrayList<String>();
+            selectedTiposDir = new ArrayList<>();
             for (SelectItem item : listTiposDireccion) {
                 item.setDisabled(true);
-                selectedTiposDir.add(String.valueOf((Long) item.getValue()));
+                selectedTiposDir.add((Long) item.getValue());
             }
         } else {
-            selectedTiposDir = new ArrayList<String>();
+            selectedTiposDir = new ArrayList<>();
             if (direccion != null && direccion.getTipoDireccion() != null && direccion.getTipoDireccion().getId() != null
                     && direccion.getTipoDireccion().getId().longValue() > 0l) {
                 for (SelectItem item : listTiposDireccion) {
                     if (item.getValue() != null && ((Long) item.getValue()).longValue() == direccion.getTipoDireccion().getId().longValue()) {
-                        selectedTiposDir.add(String.valueOf((Long) item.getValue()));
+                        selectedTiposDir.add((Long) item.getValue());
                     } else {
                         selectedTiposDir.add(null);
                     }
@@ -177,7 +176,7 @@ public class ManagerDireccionCCBean extends BasicBean {
             } else {
                 for (SelectItem item : listTiposDireccion) {
                     if (item.getValue() != null && ((Long) item.getValue()).longValue() == TipoDireccionEnum.FACTURACION.getValor()) {
-                        selectedTiposDir.add(String.valueOf((Long) item.getValue()));
+                        selectedTiposDir.add((Long) item.getValue());
                     } else {
                         selectedTiposDir.add(null);
                     }
@@ -302,7 +301,7 @@ public class ManagerDireccionCCBean extends BasicBean {
         if (!isProveedor()) {
             if (dir.getIdTiposDireccion() != null && !dir.getIdTiposDireccion().isEmpty()) {
                 for (Long item : dir.getIdTiposDireccion())
-                    selectedTiposDir.add(String.valueOf(item));
+                    selectedTiposDir.add(item);
             }
         }
     }
@@ -553,14 +552,12 @@ public class ManagerDireccionCCBean extends BasicBean {
 
     public void guardarDireccion() {
         if (validarDireccion()) {
-            direccion.setIdTiposDireccion(new ArrayList<Long>());
-            Long val = null;
+            direccion.setIdTiposDireccion(new ArrayList<>());
 
-            for (String item : selectedTiposDir) {
+            for (Long item : selectedTiposDir) {
                 if (item != null) {
-                    val = Long.parseLong((String) item);
-                    if (val.longValue() > 0l) {
-                        direccion.getIdTiposDireccion().add(val);
+                    if (item.longValue() > 0l) {
+                        direccion.getIdTiposDireccion().add(item);
                     }
                 }
             }
@@ -700,11 +697,9 @@ public class ManagerDireccionCCBean extends BasicBean {
             boolean selected = false;
             if (selectedTiposDir != null && !selectedTiposDir.isEmpty()) {
                 selected = false;
-                Long val;
-                for (String item : selectedTiposDir) {
+                for (Long item : selectedTiposDir) {
                     if (item != null) {
-                        val = Long.parseLong((String) item);
-                        if (val.longValue() > 0l) {
+                        if (item.longValue() > 0l) {
                             selected = true;
                             break;
                         }
@@ -911,7 +906,7 @@ public class ManagerDireccionCCBean extends BasicBean {
     /**
      * @return the selectedTiposDir
      */
-    public final List<String> getSelectedTiposDir() {
+    public final List<Long> getSelectedTiposDir() {
         return selectedTiposDir;
     }
 
@@ -919,7 +914,7 @@ public class ManagerDireccionCCBean extends BasicBean {
      * @param selectedTiposDir
      *            the selectedTiposDir to set
      */
-    public final void setSelectedTiposDir(List<String> selectedTiposDir) {
+    public final void setSelectedTiposDir(List<Long> selectedTiposDir) {
         this.selectedTiposDir = selectedTiposDir;
     }
 

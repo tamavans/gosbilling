@@ -187,7 +187,7 @@ public class EditarAbonadoBean extends BasicBean {
     private List<AbonadoArticuloCCDTO> articulosAb;
 
     private List<PatDescuLlamMKRADTO> descuentos; // listados de descuentos.
-    private List<String> descuentosSelect; // listado de descuentos seleccionados por el usuario.
+    private List<Long> descuentosSelect; // listado de descuentos seleccionados por el usuario.
 
     // controla si es una operación de alta o edición.
     private boolean alta;
@@ -322,7 +322,7 @@ public class EditarAbonadoBean extends BasicBean {
 
                     if (modoCompatibilidad) {
                         if (dto.getDescuentoTarifario() != null && dto.getDescuentoTarifario().getId() != null) {
-                            descuentosSelect.add(String.valueOf(dto.getDescuentoTarifario().getId()));
+                            descuentosSelect.add(dto.getDescuentoTarifario().getId());
                         }
                     } else {
                         AbonadosCCDTO filtro = new AbonadosCCDTO();
@@ -334,7 +334,7 @@ public class EditarAbonadoBean extends BasicBean {
                         dto.setDescuentosTarif(abonadosDescTarifCCBusiness.find(new AbonadosDescTarifCCDTO(filtro, null)));
                         if (dto.getDescuentosTarif() != null && !dto.getDescuentosTarif().isEmpty()) {
                             for (AbonadosDescTarifCCDTO item : dto.getDescuentosTarif()) {
-                                descuentosSelect.add(String.valueOf(item.getDescuento().getId()));
+                                descuentosSelect.add(item.getDescuento().getId());
                             }
                         }
                     }
@@ -1282,7 +1282,7 @@ public class EditarAbonadoBean extends BasicBean {
 
                         for (PTarifDTarifServiciosRADTO loopPTarifDTarifServiciosRADTO : listPTarifDTarifServiciosRADTO) {
                             if (loopPTarifDTarifServiciosRADTO.getPatronDescuentoMKRADTO() != null) {
-                                descuentosSelect.add(loopPTarifDTarifServiciosRADTO.getPatronDescuentoMKRADTO().getId().toString());
+                                descuentosSelect.add(loopPTarifDTarifServiciosRADTO.getPatronDescuentoMKRADTO().getId());
                             }
                         }
                     }
@@ -1758,11 +1758,11 @@ public class EditarAbonadoBean extends BasicBean {
     private void preparaDescuentosTarifarios() {
         dto.setDescuentosTarif(new ArrayList<>());
         if (this.descuentosSelect != null && !this.descuentosSelect.isEmpty()) {
-            for (String ele : this.descuentosSelect) {
+            for (Long ele : this.descuentosSelect) {
 
                 if (this.descuentos != null && !this.descuentos.isEmpty()) {
                     for (PatDescuLlamMKRADTO item : this.descuentos) {
-                        if (item.getId().equals(Long.parseLong(ele))) {
+                        if (item.getId().equals(ele)) {
                             dto.getDescuentosTarif().add(new AbonadosDescTarifCCDTO(dto, item));
                         }
                     }
@@ -2222,11 +2222,11 @@ public class EditarAbonadoBean extends BasicBean {
         this.descuentos = descuentos;
     }
 
-    public List<String> getDescuentosSelect() {
+    public List<Long> getDescuentosSelect() {
         return descuentosSelect;
     }
 
-    public void setDescuentosSelect(List<String> descuentosSelect) {
+    public void setDescuentosSelect(List<Long> descuentosSelect) {
         this.descuentosSelect = descuentosSelect;
     }
 

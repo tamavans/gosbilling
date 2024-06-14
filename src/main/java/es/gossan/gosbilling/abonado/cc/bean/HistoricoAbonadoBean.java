@@ -70,7 +70,7 @@ public class HistoricoAbonadoBean extends BasicBean {
 
     private List<PatDescuLlamMKRADTO> descuentos; // listados de descuentos.
     private List<SelectItem> facturas;
-    private List<String> descuentosSelect; // listado de descuentos seleccionados por el usuario.
+    private List<Long> descuentosSelect; // listado de descuentos seleccionados por el usuario.
 
     private boolean mostrarDescuento = false;
 
@@ -189,18 +189,18 @@ public class HistoricoAbonadoBean extends BasicBean {
                 // TODO : descuento tarifario aquí
                 descuentos = patDescuLlamMKRABusiness.find(filtro);
 
-                descuentosSelect = new ArrayList<String>();
+                descuentosSelect = new ArrayList<>();
 
                 if (modoCompatible) {
                     if (dto.getDescuentoTarifario() != null && dto.getDescuentoTarifario().getId() > 0)
-                        descuentosSelect.add(String.valueOf(dto.getDescuentoTarifario().getId()));
+                        descuentosSelect.add(dto.getDescuentoTarifario().getId());
                 } else {
                     AbonadosDescTarifCCDTO abdesc = new AbonadosDescTarifCCDTO();
                     abdesc.setAbonado(dto);
                     List<Long> listDesc = abonadosDescTarifCCBusiness.descuentosPorFechas(abdesc);
                     if (listDesc != null && !listDesc.isEmpty()) {
                         for (Long codDesc : listDesc) {
-                            descuentosSelect.add(String.valueOf(codDesc));
+                            descuentosSelect.add(codDesc);
                         }
                     }
                 }
@@ -455,7 +455,7 @@ public class HistoricoAbonadoBean extends BasicBean {
     /**
      * @return the descuentosSelect
      */
-    public List<String> getDescuentosSelect() {
+    public List<Long> getDescuentosSelect() {
         return descuentosSelect;
     }
 
@@ -463,7 +463,7 @@ public class HistoricoAbonadoBean extends BasicBean {
      * @param descuentosSelect
      *            the descuentosSelect to set
      */
-    public void setDescuentosSelect(List<String> descuentosSelect) {
+    public void setDescuentosSelect(List<Long> descuentosSelect) {
         this.descuentosSelect = descuentosSelect;
     }
 
