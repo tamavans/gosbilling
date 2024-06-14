@@ -15,6 +15,7 @@ import org.primefaces.model.file.UploadedFile;
 import es.gossan.core.bean.BasicBean;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
+import es.gossan.core.primefaces.util.GossanUploadedFile;
 import es.gossan.core.utils.CSVLine;
 import es.gossan.gosbilling.almacen.cc.business.IIVCTOCCBusiness;
 import es.gossan.gosbilling.almacen.cc.business.IIVCTOModeloCCBusiness;
@@ -65,7 +66,14 @@ public class ImportarCTOBean extends BasicBean {
     }
 
     public void handleFileUpload(FileUploadEvent event) {
-        importFile = event.getFile();
+        try {
+            if (importFile != null)
+                importFile.delete();
+
+            importFile = new GossanUploadedFile(event.getFile());
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger);
+        }
     }
 
     public void save() {
@@ -108,6 +116,9 @@ public class ImportarCTOBean extends BasicBean {
                     }
                     pos++;
                 }
+
+                importFile.delete();
+                importFile = null;
             } catch (Exception ex) {
                 logger.error(ex.getMessage(), ex);
             } finally {
@@ -290,10 +301,6 @@ public class ImportarCTOBean extends BasicBean {
 
     public UploadedFile getImportFile() {
         return importFile;
-    }
-
-    public void setImportFile(UploadedFile importFile) {
-        this.importFile = importFile;
     }
 
     public StreamedContent getFile() {

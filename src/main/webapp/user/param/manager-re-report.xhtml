@@ -31,7 +31,7 @@
 
                         <h:outputLabel for="reInfoUpload" value="#{msg['es.gossan.gosbilling.re.informes.field.file']}"  styleClass="campo-obligatorio" />
                         <p:fileUpload id="reInfoUpload" 
-			                        	value="#{managerInformeRE.file}" 
+			                        	listener="#{managerInformeRE.handleFileUpload}" 
 			                        	mode="simple"
 			                            label="#{msg['es.gossan.gosbilling.re.informes.field.file']}" 
 			                            rendered="#{managerInformeRE.mode}" 

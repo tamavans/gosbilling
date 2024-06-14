@@ -10,7 +10,14 @@
     <!-- Contenido principal -->
     <ui:define name="centro">
 
-        <p:growl id="growl" showDetail="true" life="20000" showSummary="false" />
+	<f:metadata>
+		<f:viewAction action="#{gestionDocumentalBean.showInitFacesMessages()}"/>
+	</f:metadata>
+
+	<p:growl id="growl"
+			 showDetail="true"
+			 life="20000"
+			 showSummary="false"/>
 
         <f:subview id="viewGestionDocumental" rendered="#{not empty gestionDocumentalBean.cliente}">
             

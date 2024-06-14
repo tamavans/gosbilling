@@ -17,10 +17,6 @@ import java.util.GregorianCalendar;
 import java.util.List;
 import java.util.Map;
 
-import jakarta.faces.application.FacesMessage;
-import jakarta.faces.context.FacesContext;
-import jakarta.faces.model.SelectItem;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.primefaces.event.FileUploadEvent;
@@ -33,6 +29,7 @@ import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.dto.WrapperDTO;
 import es.gossan.core.jsf.utils.JSFUtils;
+import es.gossan.core.primefaces.util.GossanUploadedFile;
 import es.gossan.core.primefaces.util.InputStreamSerializableSupplier;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsEnum;
@@ -48,6 +45,9 @@ import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 import es.gossan.gosbilling.provision.pr.business.ILibro340PRBusiness;
 import es.gossan.gosbilling.provision.pr.dto.Libro340PRDTO;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.model.SelectItem;
 
 /**
  * @deprecated La entrada en vigor del Suministro Inmediato de Información del IVA (SII) ha dejado obsoleto el modelo 340. Esto se debe a que los
@@ -201,7 +201,14 @@ public class Modelo340 extends BasicBean {
     }
 
     public void handleFileUpload(FileUploadEvent event) {
-        importFile = event.getFile();
+        try {
+            if (importFile != null)
+                importFile.delete();
+
+            importFile = new GossanUploadedFile(event.getFile());
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger);
+        }
     }
 
     public void doAction() {
@@ -889,10 +896,6 @@ public class Modelo340 extends BasicBean {
 
     public UploadedFile getImportFile() {
         return importFile;
-    }
-
-    public void setImportFile(UploadedFile importFile) {
-        this.importFile = importFile;
     }
 
     public void setFile(StreamedContent file) {

@@ -4,11 +4,6 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-import jakarta.faces.application.FacesMessage;
-import jakarta.faces.context.FacesContext;
-import jakarta.faces.event.ActionEvent;
-import jakarta.faces.model.SelectItem;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.primefaces.event.FileUploadEvent;
@@ -17,6 +12,7 @@ import org.primefaces.model.file.UploadedFile;
 import es.gossan.core.bean.BasicBean;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
+import es.gossan.core.primefaces.util.GossanUploadedFile;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.cobros.devoluciones.co.business.LecturaDevolucionesFactoryMethodImpl.TipoFicheroDevolucion;
@@ -27,6 +23,10 @@ import es.gossan.gosbilling.process.business.GenRecepcionCSBBusiness;
 import es.gossan.gosbilling.process.business.GetRecepcionCSBLogDTO;
 import es.gossan.gosbilling.process.business.IGenRecepcionCSBBusiness;
 import es.gossan.gosbilling.process.business.ParamsRecepcionCSBDTO;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ActionEvent;
+import jakarta.faces.model.SelectItem;
 
 public class RecepcionCSBBean extends BasicBean {
 
@@ -78,27 +78,41 @@ public class RecepcionCSBBean extends BasicBean {
         }
     }
 
-    public void handleFileUpload(FileUploadEvent e) {
-        UploadedFile file = e.getFile();
-        if (file == null || StringUtils.isBlank(file.getFileName())) {
-            logger.error(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_FILE_VAL));
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
-                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_FILE_VAL)));
-            return;
-        }
-        uploadedFiles.add(file);
-        if (!uploadedFiles.isEmpty()) {
-            enabledSubmit = true;
+    public void handleFileUpload(FileUploadEvent event) {
+        try {
+            UploadedFile file = event.getFile();
+
+            if (file == null || StringUtils.isBlank(file.getFileName())) {
+                logger.error(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_FILE_VAL));
+                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_FILE_VAL)));
+                return;
+            }
+
+            uploadedFiles.add(new GossanUploadedFile(file));
+
+            if (!uploadedFiles.isEmpty()) {
+                enabledSubmit = true;
+            }
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger);
         }
     }
 
-    public void deleteFile(ActionEvent e) {
-        UploadedFile file = (UploadedFile) e.getComponent().getAttributes().get("ele");
-        if (file != null) {
-            uploadedFiles.remove(file);
-        }
-        if (uploadedFiles.isEmpty()) {
-            enabledSubmit = false;
+    public void deleteFile(ActionEvent event) {
+        try {
+            UploadedFile file = (GossanUploadedFile) event.getComponent().getAttributes().get("ele");
+
+            if (file != null) {
+                uploadedFiles.remove(file);
+                file.delete();
+            }
+
+            if (uploadedFiles.isEmpty()) {
+                enabledSubmit = false;
+            }
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger);
         }
     }
 

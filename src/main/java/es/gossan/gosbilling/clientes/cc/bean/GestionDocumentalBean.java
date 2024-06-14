@@ -15,7 +15,7 @@ import org.primefaces.model.StreamedContent;
 import org.primefaces.model.file.UploadedFile;
 
 import es.gossan.core.bean.BasicBean;
-import es.gossan.core.business.exception.MailBusinessException;
+import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.dto.GosUserDTO;
 import es.gossan.core.dto.StreamDTO;
@@ -29,6 +29,7 @@ import es.gossan.core.mail.business.IClienteMailBusiness;
 import es.gossan.core.mail.business.IConfigMailBusiness;
 import es.gossan.core.mail.dto.AttachementDTO;
 import es.gossan.core.mail.dto.MailDTO;
+import es.gossan.core.primefaces.util.GossanUploadedFile;
 import es.gossan.core.primefaces.util.InputStreamSerializableSupplier;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.FinalResponseParamEnum;
@@ -87,9 +88,11 @@ public class GestionDocumentalBean extends BasicBean {
 
     @Override
     public void init() {
-        cliente = processRequest();
-        if (cliente != null && cliente.getId() != null && cliente.getId().longValue() >= 0) {
-            try {
+        try {
+            cliente = processRequest();
+
+            if (cliente != null && cliente.getId() != null && cliente.getId().longValue() >= 0) {
+
                 bloqueado = clienteBloqueoCCBusiness.bloqueado(new ClienteBloqueoCCDTO(cliente.getId())) >= 1;
 
                 // lanza una excepción si el usuario está fuera del dominio
@@ -102,16 +105,9 @@ public class GestionDocumentalBean extends BasicBean {
                 dto = new GestionDocumentalCCDTO();
                 dto.setCodCliente(cliente.getId());
                 comboTipos = gestionDocumentalCCBusiness.obtenerComboTipos(null);
-            } catch (RuleException e) {
-                cliente = null;
-                logger.debug(e.getMessage(), e);
-                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
-            } catch (Exception e) {
-                cliente = null;
-                logger.error(e.getMessage(), e);
-                FacesContext.getCurrentInstance().addMessage(null,
-                        new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
             }
+        } catch (Exception e) {
+            setInitFacesMessageManagerException(e, logger);
         }
     }
 
@@ -125,15 +121,8 @@ public class GestionDocumentalBean extends BasicBean {
             }
             filtro.setCodAbonado(codAbonado);
             list = this.gestionDocumentalCCBusiness.find(filtro);
-        } catch (RuleException e) {
-            cliente = null;
-            logger.debug(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
         } catch (Exception e) {
-            cliente = null;
-            logger.error(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
+            setFacesMessageManagerException(e, logger);
         }
     }
 
@@ -143,8 +132,8 @@ public class GestionDocumentalBean extends BasicBean {
      *            Proporciona información relacionada con el evento y el componente asociado.
      */
     public void anadir(ActionEvent event) {
-        if (file != null) {
-            try {
+        try {
+            if (file != null) {
                 String filename = "";
                 if (file.getFileName().length() > MAX_NOMBRE_FICHERO) {
                     filename = StringUtils.substring(file.getFileName(), file.getFileName().length() - MAX_NOMBRE_FICHERO);
@@ -190,20 +179,12 @@ public class GestionDocumentalBean extends BasicBean {
                 list.add(dto);
                 dto = new GestionDocumentalCCDTO();
                 dto.setCodCliente(cliente.getId());
-                file = null;
-            } catch (RuleException e) {
-                cliente = null;
-                logger.debug(e.getMessage(), e);
-                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
-            } catch (Exception e) {
-                cliente = null;
-                logger.error(e.getMessage(), e);
-                FacesContext.getCurrentInstance().addMessage(null,
-                        new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
+                file.delete();
+            } else {
+                throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GESTION_DOCUMENTAL_VAL_DOCUMENTO));
             }
-        } else {
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
-                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GESTION_DOCUMENTAL_VAL_DOCUMENTO)));
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger);
         }
     }
 
@@ -217,30 +198,35 @@ public class GestionDocumentalBean extends BasicBean {
      *            Proporciona información relacionada con el evento y el componente asociado.
      */
     public void eliminar(ActionEvent event) {
-        if (selected != null) {
-            try {
+        try {
+            if (selected != null) {
                 selected.setIndEstado(EstadosDocumentoEnum.ELIMINADO.getValor());
                 gestionDocumentalCCBusiness.modificarEstado(selected);
                 list.remove(selected);
-            } catch (Exception e) {
-                cliente = null;
-                logger.error(e.getMessage(), e);
-                FacesContext.getCurrentInstance().addMessage(null,
-                        new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
             }
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger);
         }
     }
 
     public void preparaEliminar(ActionEvent event) {
-        selected = (GestionDocumentalCCDTO) event.getComponent().getAttributes().get("ele");
+        try {
+            selected = (GestionDocumentalCCDTO) event.getComponent().getAttributes().get("ele");
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger);
+        }
     }
 
     public void preparEnvioMail(ActionEvent event) {
-        selected = (GestionDocumentalCCDTO) event.getComponent().getAttributes().get("ele");
-        this.envioCorreo = true;
-        correo = cliente.getTxtEmail();
-        asunto = "";
-        body = "";
+        try {
+            selected = (GestionDocumentalCCDTO) event.getComponent().getAttributes().get("ele");
+            this.envioCorreo = true;
+            correo = cliente.getTxtEmail();
+            asunto = "";
+            body = "";
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger);
+        }
     }
 
     /**
@@ -249,26 +235,26 @@ public class GestionDocumentalBean extends BasicBean {
      *            Proporciona información relacionada con el evento y el componente asociado.
      */
     public void enviarDocumento(ActionEvent event) {
-        boolean valido = true;
+        try {
+            boolean valido = true;
 
-        if (StringUtils.isBlank(correo)) {
-            valido = false;
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
-                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.GESTOR_DOCUMENTAL_VALIDAR_CORREO)));
-        }
-        if (StringUtils.isBlank(asunto)) {
-            valido = false;
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
-                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.GESTOR_DOCUMENTAL_VALIDAR_ASUNTO)));
-        }
-        if (StringUtils.isBlank(body)) {
-            valido = false;
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
-                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.GESTOR_DOCUMENTAL_VALIDAR_CUERPO)));
-        }
+            if (StringUtils.isBlank(correo)) {
+                valido = false;
+                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.GESTOR_DOCUMENTAL_VALIDAR_CORREO)));
+            }
+            if (StringUtils.isBlank(asunto)) {
+                valido = false;
+                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.GESTOR_DOCUMENTAL_VALIDAR_ASUNTO)));
+            }
+            if (StringUtils.isBlank(body)) {
+                valido = false;
+                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.GESTOR_DOCUMENTAL_VALIDAR_CUERPO)));
+            }
 
-        if (valido) {
-            try {
+            if (valido) {
                 Map<String, String> param = new HashMap<>();
                 param.put("body", body);
 
@@ -301,49 +287,46 @@ public class GestionDocumentalBean extends BasicBean {
                 adjunto.setName(selected.getName());
                 adjunto.setStream(new ByteArrayInputStream(gestionDocumentalCCBusiness.getFile(selected).getStream()));
                 clienteMailBusiness.sendMail(mdto, param, adjunto);
-                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
-                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.GESTOR_DOCUMENTAL_CORREO_ENVIADO)));
+
+                setFacesMessageInfo(FinalKeyPropertiesEnum.GESTOR_DOCUMENTAL_CORREO_ENVIADO);
+
                 JSFUtils.instance.addResponseParam(FinalResponseParamEnum.SUCCESS, true);
-            } catch (MailBusinessException e) {
-                logger.error(e.getMessage(), e);
-                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
-                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_FAIL_SEND_MAIL)));
-            } catch (Exception e) {
-                logger.error(e.getMessage(), e);
-                FacesContext.getCurrentInstance().addMessage(null,
-                        new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
             }
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger);
         }
     }
 
     public void preparaCambioCliente(ActionEvent event) {
-        selected = (GestionDocumentalCCDTO) event.getComponent().getAttributes().get("ele");
-        if (selected != null) {
-            cambiarAbonadoClienteBean.abrir(cliente, null, new CallBackAction() {
-                @Override
-                public void action() {
-                    GestionDocumentalBean.this.cambiarDocumento();
-                }
-            });
+        try {
+            selected = (GestionDocumentalCCDTO) event.getComponent().getAttributes().get("ele");
+            if (selected != null) {
+                cambiarAbonadoClienteBean.abrir(cliente, null, new CallBackAction() {
+                    @Override
+                    public void action() {
+                        try {
+                            cambiarDocumento();
+                        } catch (Exception e) {
+                            setFacesMessageManagerException(e, logger);
+                        }
+                    }
+                });
+            }
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger);
         }
     }
 
-    private void cambiarDocumento() {
+    private void cambiarDocumento() throws BusinessException {
         if (cambiarAbonadoClienteBean.getSelected() != null && cambiarAbonadoClienteBean.getSelected().getCliente() != null
                 && cambiarAbonadoClienteBean.getSelected().getCliente().getId() != null
                 && !cambiarAbonadoClienteBean.getSelected().getCliente().getId().equals(cliente.getId())) {
-            try {
-                GestionDocumentalCCDTO update = new GestionDocumentalCCDTO();
-                update.setId(selected.getId());
-                update.setCodCliente(cambiarAbonadoClienteBean.getSelected().getCliente().getId());
-                gestionDocumentalCCBusiness.cambioCliente(update);
-                list.remove(selected);
-            } catch (Exception e) {
-                cliente = null;
-                logger.error(e.getMessage(), e);
-                FacesContext.getCurrentInstance().addMessage(null,
-                        new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
-            }
+
+            GestionDocumentalCCDTO update = new GestionDocumentalCCDTO();
+            update.setId(selected.getId());
+            update.setCodCliente(cambiarAbonadoClienteBean.getSelected().getCliente().getId());
+            gestionDocumentalCCBusiness.cambioCliente(update);
+            list.remove(selected);
         }
     }
 
@@ -374,11 +357,25 @@ public class GestionDocumentalBean extends BasicBean {
     }
 
     public String volver() {
-        return StaticRed.SERVICIOS_CLIENTE + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "=" + cliente.getId();
+        try {
+            return StaticRed.SERVICIOS_CLIENTE + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "="
+                    + cliente.getId();
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger);
+
+            return null;
+        }
     }
 
     public void handleFileUpload(FileUploadEvent event) {
-        file = event.getFile();
+        try {
+            if (file != null)
+                file.delete();
+
+            file = new GossanUploadedFile(event.getFile());
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger);
+        }
     }
 
     public void handleDownload(ActionEvent event) {
@@ -387,10 +384,8 @@ public class GestionDocumentalBean extends BasicBean {
 
             fileDownload = DefaultStreamedContent.builder().name(stream.getName()).contentType(stream.getContentType())
                     .stream(new InputStreamSerializableSupplier(stream.getStream())).build();
-        } catch (Exception exception) {
-            logger.error(exception.getMessage(), exception);
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(exception.getMessage())));
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger);
         }
     }
 
@@ -432,10 +427,6 @@ public class GestionDocumentalBean extends BasicBean {
 
     public UploadedFile getFile() {
         return file;
-    }
-
-    public void setFile(UploadedFile file) {
-        this.file = file;
     }
 
     public List<String> getComboTipos() {

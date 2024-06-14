@@ -12,10 +12,6 @@ import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.List;
 
-import jakarta.faces.application.FacesMessage;
-import jakarta.faces.context.FacesContext;
-import jakarta.faces.event.ActionEvent;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.primefaces.event.FileUploadEvent;
@@ -29,6 +25,7 @@ import es.gossan.core.dto.WrapperDTO;
 import es.gossan.core.jsf.file.GosStreamedContent;
 import es.gossan.core.jsf.utils.AttributeEnum;
 import es.gossan.core.jsf.utils.JSFUtils;
+import es.gossan.core.primefaces.util.GossanUploadedFile;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
@@ -41,6 +38,9 @@ import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 import es.gossan.gosbilling.provision.pr.business.ISIILogManualPRBusiness;
 import es.gossan.gosbilling.provision.pr.dto.SIILogManualPRDTO;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ActionEvent;
 
 public class AEATManualSIIBean extends BasicBean {
 
@@ -134,21 +134,27 @@ public class AEATManualSIIBean extends BasicBean {
     }
 
     public void handleFileUpload(FileUploadEvent event) {
-        fileUpload = event.getFile();
+        try {
+            if (fileUpload != null)
+                fileUpload.delete();
+
+            fileUpload = new GossanUploadedFile(event.getFile());
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger);
+        }
     }
 
     public void recibir() {
-        if (fileUpload != null && fileUpload.getSize() > 0) {
-            try {
+        try {
+            if (fileUpload != null && fileUpload.getSize() > 0) {
                 errores = aeatSIIBusiness.procesarRespuestaXMLSii(fileUpload.getFileName(), fileUpload.getContent());
                 logger.info("RECEPCION Finalizada");
+                fileUpload.delete();
                 fileUpload = null;
-                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, "",
-                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_SUCCESS)));
-            } catch (BusinessException e) {
-                logger.error(e.getMessage(), e);
-                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+                setFacesMessageInfo(FinalKeyPropertiesEnum.MESSAGE_GENERIC_SUCCESS);
             }
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger);
         }
     }
 
@@ -301,10 +307,6 @@ public class AEATManualSIIBean extends BasicBean {
 
     public UploadedFile getFileUpload() {
         return fileUpload;
-    }
-
-    public void setFileUpload(UploadedFile fileUpload) {
-        this.fileUpload = fileUpload;
     }
 
     public List<String> getErrores() {

@@ -5,14 +5,10 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
-import jakarta.faces.application.FacesMessage;
-import jakarta.faces.context.FacesContext;
-import jakarta.faces.event.ActionEvent;
-import jakarta.faces.model.SelectItem;
-
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
+import org.primefaces.event.FileUploadEvent;
 import org.primefaces.model.DefaultStreamedContent;
 import org.primefaces.model.StreamedContent;
 import org.primefaces.model.file.UploadedFile;
@@ -23,6 +19,7 @@ import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.jsf.utils.FormReset;
 import es.gossan.core.jsf.utils.JSFUtils;
+import es.gossan.core.primefaces.util.GossanUploadedFile;
 import es.gossan.core.primefaces.util.InputStreamSerializableSupplier;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.FinalResponseParamEnum;
@@ -32,6 +29,10 @@ import es.gossan.gosbilling.param.re.business.IInformesREBusiness;
 import es.gossan.gosbilling.param.re.business.ITipoInformeREBusiness;
 import es.gossan.gosbilling.param.re.dto.InformesREDTO;
 import es.gossan.gosbilling.param.re.dto.TipoInformeREDTO;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ActionEvent;
+import jakarta.faces.model.SelectItem;
 
 public class ManagerInformeREBean extends BasicBean {
 
@@ -113,8 +114,11 @@ public class ManagerInformeREBean extends BasicBean {
                             dto = business.create(dto);
                             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
                                     UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_SUCCESS_CREATE)));
+
                             clean(null);
 
+                            file.delete();
+                            file = null;
                         } else {
                             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                                     UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_FILE_VAL)));
@@ -135,13 +139,8 @@ public class ManagerInformeREBean extends BasicBean {
             }
 
             find();
-        } catch (RuleException e) {
-            log.debug(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
         } catch (Exception e) {
-            log.error(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
+            setFacesMessageManagerException(e, log);
         }
     }
 
@@ -269,12 +268,19 @@ public class ManagerInformeREBean extends BasicBean {
         this.tipoInformeREBusiness = tipoInformeREBusiness;
     }
 
-    public UploadedFile getFile() {
-        return file;
+    public void handleFileUpload(FileUploadEvent event) {
+        try {
+            if (file != null)
+                file.delete();
+
+            file = new GossanUploadedFile(event.getFile());
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, log);
+        }
     }
 
-    public void setFile(UploadedFile file) {
-        this.file = file;
+    public UploadedFile getFile() {
+        return file;
     }
 
     public List<InformesREDTO> getList() {

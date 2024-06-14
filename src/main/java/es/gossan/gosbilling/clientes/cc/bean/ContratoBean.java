@@ -21,6 +21,7 @@ import es.gossan.core.dto.ItemDTO;
 import es.gossan.core.dto.StreamDTO;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.jsf.utils.StaticRed;
+import es.gossan.core.primefaces.util.GossanUploadedFile;
 import es.gossan.core.primefaces.util.InputStreamSerializableSupplier;
 import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
@@ -257,22 +258,29 @@ public class ContratoBean extends BasicBean {
     }
 
     public void handleFileUpload(FileUploadEvent event) {
-        fileUpload = event.getFile();
+        try {
+            if (fileUpload != null)
+                fileUpload.delete();
 
-        if (!almacenarEnGestionDocumental) {
-            enviarPorMailAlCliente = false;
-        }
+            fileUpload = new GossanUploadedFile(event.getFile());
 
-        if (fileUpload.getContentType().equalsIgnoreCase("application/pdf")) {
-            streamContrato = new StreamDTO(fileUpload.getContent(), fileUpload.getContentType(), fileUpload.getFileName());
+            if (!almacenarEnGestionDocumental) {
+                enviarPorMailAlCliente = false;
+            }
 
-            fileDownload = DefaultStreamedContent.builder().name(streamContrato.getName()).contentType(streamContrato.getContentType())
-                    .stream(new InputStreamSerializableSupplier(streamContrato.getStream())).build();
+            if (fileUpload.getContentType().equalsIgnoreCase("application/pdf")) {
+                streamContrato = new StreamDTO(fileUpload.getContent(), fileUpload.getContentType(), fileUpload.getFileName());
 
-            frameSrc = "data:" + fileUpload.getContentType() + ";base64," + Base64.getEncoder().encode(fileUpload.getContent());
-        } else {
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
-                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_FAIL)));
+                fileDownload = DefaultStreamedContent.builder().name(streamContrato.getName()).contentType(streamContrato.getContentType())
+                        .stream(new InputStreamSerializableSupplier(streamContrato.getStream())).build();
+
+                frameSrc = "data:" + fileUpload.getContentType() + ";base64," + Base64.getEncoder().encode(fileUpload.getContent());
+            } else {
+                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_FAIL)));
+            }
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger);
         }
     }
 
@@ -441,10 +449,6 @@ public class ContratoBean extends BasicBean {
 
     public UploadedFile getFileUpload() {
         return fileUpload;
-    }
-
-    public void setFileUpload(UploadedFile fileUpload) {
-        this.fileUpload = fileUpload;
     }
 
     public void setContratoREBusiness(IContratoREBusiness contratoREBusiness) {

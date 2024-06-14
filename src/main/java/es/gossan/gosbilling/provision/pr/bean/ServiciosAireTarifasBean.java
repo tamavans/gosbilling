@@ -7,9 +7,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.MissingResourceException;
 
-import jakarta.faces.application.FacesMessage;
-import jakarta.faces.context.FacesContext;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.primefaces.event.FileUploadEvent;
@@ -18,6 +15,7 @@ import org.primefaces.model.file.UploadedFile;
 import es.gossan.core.bean.BasicBean;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.jsf.utils.StaticRed;
+import es.gossan.core.primefaces.util.GossanUploadedFile;
 import es.gossan.core.utils.CSVLine;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
@@ -25,6 +23,8 @@ import es.gossan.gosbilling.integracion.telefonia.AireUtils;
 import es.gossan.gosbilling.integracion.telefonia.IAireBusiness;
 import es.gossan.services.dto.telefonia.movil.CambioTarifaDTO;
 import es.gossan.services.dto.telefonia.movil.ErrorDTO;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
 
 public class ServiciosAireTarifasBean extends BasicBean {
 
@@ -50,7 +50,14 @@ public class ServiciosAireTarifasBean extends BasicBean {
     }
 
     public void handleFileUpload(FileUploadEvent event) {
-        file = event.getFile();
+        try {
+            if (file != null)
+                file.delete();
+
+            file = new GossanUploadedFile(event.getFile());
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger);
+        }
     }
 
     public List<ErrorDTO> ejecutar() {
@@ -102,6 +109,10 @@ public class ServiciosAireTarifasBean extends BasicBean {
                     logger.error(err.getMessage());
                 }
             }
+
+            file.delete();
+            file = null;
+
             FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
                     UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_SUCCESS)));
 
@@ -137,10 +148,6 @@ public class ServiciosAireTarifasBean extends BasicBean {
 
     public UploadedFile getFile() {
         return file;
-    }
-
-    public void setFile(UploadedFile file) {
-        this.file = file;
     }
 
     public String getOutput() {

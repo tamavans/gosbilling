@@ -1155,7 +1155,7 @@ public class EditarClienteBean extends BasicBean {
                 // se añade por defeccto la dirección de instalación que es obligatoria, sólo para el caso de alta.
                 if (alta && preSelectedTDir == TipoDireccionEnum.FACTURACION.getValor()) {
                     managerDireccionCC.getSelectedTiposDir().remove(2);
-                    managerDireccionCC.getSelectedTiposDir().add(2, String.valueOf(TipoDireccionEnum.INSTALACION.getValor()));
+                    managerDireccionCC.getSelectedTiposDir().add(2, TipoDireccionEnum.INSTALACION.getValor());
                 }
             } else {
                 managerDireccionCC.setVisible(false);

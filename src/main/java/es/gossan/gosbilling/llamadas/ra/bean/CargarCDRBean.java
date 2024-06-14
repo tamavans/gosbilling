@@ -19,9 +19,9 @@ import org.primefaces.model.file.UploadedFile;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 
 import es.gossan.core.bean.BasicBean;
-import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
+import es.gossan.core.primefaces.util.GossanUploadedFile;
 import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
@@ -52,7 +52,7 @@ public class CargarCDRBean extends BasicBean {
     private DataSourceTransactionManager dsManager;
     private IPeriodosBIBusiness periodosBIBusiness;
 
-    private UploadedFile file;
+    private transient UploadedFile file;
     private List<CDRClaseRADTO> tipoFichero;
     private Long tipo;
     private String directorio;
@@ -131,13 +131,21 @@ public class CargarCDRBean extends BasicBean {
     }
 
     public void handleFileUpload(FileUploadEvent event) {
-        file = event.getFile();
+        try {
+            if (file != null)
+                file.delete();
+
+            file = new GossanUploadedFile(event.getFile());
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger);
+        }
     }
 
     public void procesar(ActionEvent evt) {
-        resultado = null;
-        if (file != null && tipo != null && tipoFichero != null) {
-            try {
+        try {
+            resultado = null;
+            if (file != null && tipo != null && tipoFichero != null) {
+
                 Path ficheroDestino = Paths.get(directorio + (new SimpleDateFormat(MASK)).format(new Date()) + file.getFileName());
                 Files.copy(file.getInputStream(), ficheroDestino);
 
@@ -148,6 +156,7 @@ public class CargarCDRBean extends BasicBean {
                         break;
                     }
                 }
+
                 if (dto != null) {
                     Connection conn = null;
                     try {
@@ -160,7 +169,6 @@ public class CargarCDRBean extends BasicBean {
                             ClassLoader cl = URLClassLoader.newInstance(urls, Thread.currentThread().getContextClassLoader());
                             c = cl.loadClass(dto.getClase());
                         }
-                        // Class c = Class.forName(dto.getClase());
 
                         conn = dsManager.getDataSource().getConnection();
                         if (codPeriodo == null) {
@@ -170,29 +178,26 @@ public class CargarCDRBean extends BasicBean {
                                     .invoke(c.newInstance(), conn, ficheroDestino, codPeriodo, borrarDatosPeriodo);
                         }
 
-                        // String mensajes = ((ILoadCDRS) Class.forName(dto.getClase()).newInstance()).loadData(conn, ficheroDestino);
                         FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
                                 UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_SUCCESS)));
                         if (!StringUtils.isBlank(resultado)) {
                             FacesContext.getCurrentInstance().addMessage(null,
                                     new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY, resultado));
                         }
-                    } catch (Exception ex) {
-                        logger.error(ex.getMessage(), ex);
-                        FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR,
-                                UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_INTERNO.getCode()), ex.getMessage()));
+                    } catch (Exception e) {
+                        setFacesMessageManagerException(e, logger);
                     } finally {
                         if (conn != null)
                             conn.close();
                     }
                 }
-            } catch (Exception e) {
-                logger.error(e.getMessage(), e);
-                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR,
-                        UtilsMessagesEnum.instance.getError(BusinessErrorCode.ERROR_INTERNO.getCode()), e.getMessage()));
+
+                file.delete();
+                file = null;
             }
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger);
         }
-        file = null;
     }
 
     public IParamGSBusiness getParamGSBusiness() {
@@ -213,10 +218,6 @@ public class CargarCDRBean extends BasicBean {
 
     public UploadedFile getFile() {
         return file;
-    }
-
-    public void setFile(UploadedFile file) {
-        this.file = file;
     }
 
     public DataSourceTransactionManager getDsManager() {

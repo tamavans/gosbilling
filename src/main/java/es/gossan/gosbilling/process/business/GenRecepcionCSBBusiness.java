@@ -14,8 +14,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 
-import jakarta.faces.context.FacesContext;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.primefaces.model.file.UploadedFile;
@@ -35,6 +33,7 @@ import es.gossan.gosbilling.cobros.co.business.IProcessDevolucionesBancariasBusi
 import es.gossan.gosbilling.cobros.devoluciones.co.dto.DevolucionDTO;
 import es.gossan.gosbilling.facturas.bi.dto.ErroresRecepcionCSBDTO;
 import es.gossan.gosbilling.facturas.bi.dto.GenCSBSEPADTO;
+import jakarta.faces.context.FacesContext;
 
 public class GenRecepcionCSBBusiness implements IGenRecepcionCSBBusiness {
 
@@ -116,6 +115,8 @@ public class GenRecepcionCSBBusiness implements IGenRecepcionCSBBusiness {
                             totalDevoluciones += devoluciones.size();
 
                         mapDevoluciones.put(file.getFileName(), devoluciones);
+
+                        file.delete();
                     }
 
                     for (Entry<String, List<DevolucionDTO>> entry : mapDevoluciones.entrySet()) {
@@ -135,10 +136,8 @@ public class GenRecepcionCSBBusiness implements IGenRecepcionCSBBusiness {
                     if (!StringUtils.isBlank(params.getMailUsuario()))
                         avisarPorMail(params.getMailUsuario());
 
-                } catch (BusinessException be) {
-                    logger.error(be.getMessage(), be);
-                } catch (RuleException re) {
-                    logger.error(re.getMessage(), re);
+                } catch (Exception e) {
+                    logger.error(e.getMessage(), e);
                 } finally {
                     sendingSignal();
                     setStopShipping(false);

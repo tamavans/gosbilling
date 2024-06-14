@@ -4,10 +4,6 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-import jakarta.faces.application.FacesMessage;
-import jakarta.faces.context.FacesContext;
-import jakarta.faces.model.SelectItem;
-
 import org.apache.commons.codec.binary.Base64;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
@@ -22,6 +18,7 @@ import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.jsf.utils.AttributeEnum;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.jsf.utils.StaticRed;
+import es.gossan.core.primefaces.util.GossanUploadedFile;
 import es.gossan.core.primefaces.util.InputStreamSerializableSupplier;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
@@ -33,6 +30,9 @@ import es.gossan.gosbilling.integracion.telefonia.IAireBusiness;
 import es.gossan.services.dto.telefonia.movil.DocumentoTelefoniaDTO;
 import es.gossan.services.dto.telefonia.movil.DocumentoTelefoniaDTO.TIPO_DOCUMENTO;
 import es.gossan.services.dto.telefonia.movil.LineaTelefonicaDTO;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.model.SelectItem;
 
 public class AireGestionDocumentalBean extends BasicBean {
 
@@ -95,13 +95,19 @@ public class AireGestionDocumentalBean extends BasicBean {
     }
 
     public void handleFileUpload(FileUploadEvent event) {
-        ufile = event.getFile();
+        try {
+            if (ufile != null)
+                ufile.delete();
+
+            ufile = new GossanUploadedFile(event.getFile());
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger);
+        }
     }
 
     public void upload() {
-        if (ufile != null) {
-            try {
-
+        try {
+            if (ufile != null) {
                 byte[] byteFile = ufile.getContent();
                 DocumentoTelefoniaDTO doc = new DocumentoTelefoniaDTO();
                 doc.setCodigoSolicitud(linea.getCod());
@@ -128,14 +134,11 @@ public class AireGestionDocumentalBean extends BasicBean {
                 listado = gestionDocumentalCCBusiness
                         .find(new GestionDocumentalCCDTO().setCodClienteObject(cliente.getId()).setTipoObject(TIPO_DOCUMENTO_GESTION_DOC));
 
-            } catch (BusinessException e) {
-                logger.error(e.getMessage(), e);
-                FacesContext.getCurrentInstance().addMessage(null,
-                        new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
-            } catch (RuleException e) {
-                logger.debug(e.getMessage(), e);
-                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+                ufile.delete();
+                ufile = null;
             }
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger);
         }
     }
 
@@ -242,10 +245,6 @@ public class AireGestionDocumentalBean extends BasicBean {
 
     public UploadedFile getUfile() {
         return ufile;
-    }
-
-    public void setUfile(UploadedFile ufile) {
-        this.ufile = ufile;
     }
 
     public StreamedContent getDfile() {
