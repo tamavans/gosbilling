@@ -180,6 +180,7 @@ public class GestionDocumentalBean extends BasicBean {
                 dto = new GestionDocumentalCCDTO();
                 dto.setCodCliente(cliente.getId());
                 file.delete();
+                file = null;
             } else {
                 throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GESTION_DOCUMENTAL_VAL_DOCUMENTO));
             }
