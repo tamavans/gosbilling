@@ -1,6 +1,7 @@
 package es.gossan.core.jsf.converter;
 
 import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 
 import org.apache.commons.lang3.StringUtils;
 
@@ -29,7 +30,7 @@ public class DecimalNumberConverter implements Converter {
                         UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.DECIMAL_CONVERTER_ERROR)));
             }
             try {
-                return new Double(value.replaceAll(",", "."));
+                return Double.parseDouble(value.replace(",", "."));
             } catch (Exception ex) {
                 throw new ConverterException(new FacesMessage(FacesMessage.SEVERITY_ERROR, (label != null ? label : ""),
                         UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.DECIMAL_CONVERTER_ERROR)));
@@ -41,7 +42,10 @@ public class DecimalNumberConverter implements Converter {
 
     @Override
     public final String getAsString(FacesContext context, UIComponent component, Object value) {
-        DecimalFormat df = new DecimalFormat(formato);
+        DecimalFormatSymbols decimalFormatSymbols = DecimalFormatSymbols.getInstance();
+        decimalFormatSymbols.setDecimalSeparator(','); // Garantizamos que el carácter delimitador decimal es la coma, indistintamente de la
+                                                       // configuración del locale de la máquina.
+        DecimalFormat df = new DecimalFormat(formato, decimalFormatSymbols);
         return (value != null) ? df.format(value) : "";
     }
 
