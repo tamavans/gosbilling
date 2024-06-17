@@ -20,7 +20,9 @@ import es.gossan.core.mapper.exception.GossanMapperException;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadoAtributoCCDTO;
+import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
 import es.gossan.gosbilling.abonado.cc.mapper.AbonadoAtributoCCMapper;
+import es.gossan.gosbilling.param.cc.dto.AtributosDTO;
 
 public class AbonadoAtributoCCBusiness extends AdapterBasicBusiness<AbonadoAtributoCCDTO, AbonadoAtributoCCMapper>
         implements IAbonadoAtributoCCBusiness {
@@ -106,8 +108,8 @@ public class AbonadoAtributoCCBusiness extends AdapterBasicBusiness<AbonadoAtrib
         try {
             dtoDb = new AbonadoAtributoCCDTO();
             dtoDb.setId(dto.getId());
-            dtoDb.getAtributo().setId(dto.getAtributo().getId());
-            dtoDb.getAbonado().setId(dto.getAbonado().getId());
+            dtoDb.setAtributo(new AtributosDTO(dto.getAtributo().getId()));
+            dtoDb.setAbonado(new AbonadosCCDTO(dto.getAbonado().getId()));
             dtoDb = getDao().getById(dtoDb);
         } catch (Exception ex) {
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
