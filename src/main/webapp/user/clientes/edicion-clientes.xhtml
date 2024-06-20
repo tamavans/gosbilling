@@ -313,63 +313,51 @@
 					</p:tab>
 					<p:tab id="pdirecciones"
 					       title="${msg['es.gossan.gosbilling.cc.clientes.edit.pestana.direccion']}">
-						<p:panelGrid style="width: 100%;"
-						             id="idListDir">
-							<f:facet name="header">
-								<p:row>
-									<p:column>
-										<h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.direcciones.tipo.direccion']}"/>
-									</p:column>
-									<p:column>
-										<h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.edit.field.direcciones']}"/>
-									</p:column>
-									<p:column rendered="#{ ( ( sec:areAnyGranted('ALTA_CLIENTE') and editarClienteBean.alta ) or sec:areAnyGranted('EDITAR_CLIENTE') ) and (not editarClienteBean.dto.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO'))}">
-										<h:outputText value="${msg['es.gossan.gosbilling.cc.vi.ordenes.command.opciones']}"/>
-									</p:column>
-								</p:row>
-							</f:facet>
-							<c:forEach var="cdir"
-							           items="#{editarClienteBean.dto.direcciones}"
-							           varStatus="status">
-								<p:row rendered="#{not cdir.borrar}">
-									<p:column>
-										<h:outputText value="#{cdir.direccion.tipoDireccion.name}"/>
-									</p:column>
-									<p:column>
-										<pre>
-											<h:outputText value="#{cdir.direccion}"
-											              converter="es.gossan.converter.DireccionCC"/>
-										</pre>
-										<p:outputPanel rendered="#{not empty cdir.direccion.txtCoordenadasX and not empty cdir.direccion.txtCoordenadasX}">
-											<p:link href="https://www.google.es/maps/?q=#{cdir.direccion.txtCoordenadasX},#{cdir.direccion.txtCoordenadasY}"
-											        value="Coord: #{cdir.direccion.txtCoordenadasX},#{cdir.direccion.txtCoordenadasY}"
-											        target="_blank"
-											        rel="noopener noreferrer"/>
-										</p:outputPanel>
-									</p:column>
-									<p:column rendered="#{ ( ( sec:areAnyGranted('ALTA_CLIENTE') and editarClienteBean.alta ) or sec:areAnyGranted('EDITAR_CLIENTE') ) and ( not editarClienteBean.dto.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO'))}">
-										<p:commandButton actionListener="#{editarClienteBean.editarDireccion}"
-										                 icon="ui-icon-pencil"
-										                 title="${msg['es.gossan.gosbilling.manager.command.modify']}"
-										                 update=":growl, :ccdireccion"
-										                 process="@this"
-										                 rendered="#{ ( sec:areAnyGranted('ALTA_CLIENTE') and editarClienteBean.alta ) or sec:areAnyGranted('EDITAR_CLIENTE') }">
-											<f:attribute name="element"
-											             value="#{cdir.direccion}"/>
-										</p:commandButton>
-										<p:commandButton rendered="#{cdir.direccion.tipoDireccion.id != 2 and cdir.direccion.tipoDireccion.id != 4 }"
-										                 actionListener="#{editarClienteBean.eliminarDireccion}"
-										                 icon="ui-icon-trash"
-										                 title="${msg['es.gossan.gosbilling.manager.command.delete']}"
-										                 update=":growl, :formCU:tabCliente:idListDir"
-										                 process="@this">
-											<f:attribute name="element"
-											             value="#{cdir}"/>
-										</p:commandButton>
-									</p:column>
-								</p:row>
-							</c:forEach>
-						</p:panelGrid>
+						<h:panelGroup id="panelPdirecciones">
+							<p:dataTable var="cdir"
+							             value="#{editarClienteBean.dto.direcciones}"
+										 rendered="#{not empty editarClienteBean.dto.direcciones}"
+										 styleClass="table-layout-auto">
+								<p:column headerText="${msg['es.gossan.gosbilling.cc.clientes.edit.field.direcciones.tipo.direccion']}"
+								          rendered="#{not cdir.borrar}">
+									<h:outputText value="#{cdir.direccion.tipoDireccion.name}"/>
+								</p:column>
+								<p:column headerText="${msg['es.gossan.gosbilling.cc.clientes.edit.field.direcciones']}"
+								          rendered="#{not cdir.borrar}">
+									<pre>
+										<h:outputText value="#{cdir.direccion}"
+										              converter="es.gossan.converter.DireccionCC"/>
+									</pre>
+									<p:outputPanel rendered="#{not empty cdir.direccion.txtCoordenadasX and not empty cdir.direccion.txtCoordenadasX}">
+										<p:link href="https://www.google.es/maps/?q=#{cdir.direccion.txtCoordenadasX},#{cdir.direccion.txtCoordenadasY}"
+										        value="Coord: #{cdir.direccion.txtCoordenadasX},#{cdir.direccion.txtCoordenadasY}"
+										        target="_blank"
+										        rel="noopener noreferrer"/>
+									</p:outputPanel>
+								</p:column>
+								<p:column rendered="#{not cdir.borrar}"
+								          style="text-align: center;">
+									<p:commandButton actionListener="#{editarClienteBean.editarDireccion}"
+									                 icon="ui-icon-pencil"
+									                 title="${msg['es.gossan.gosbilling.manager.command.modify']}"
+									                 update=":growl, :ccdireccion"
+									                 process="@this"
+									                 rendered="#{ ( ( sec:areAnyGranted('ALTA_CLIENTE') and editarClienteBean.alta ) or sec:areAnyGranted('EDITAR_CLIENTE') ) and ( not editarClienteBean.dto.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO'))}">
+										<f:attribute name="element"
+										             value="#{cdir.direccion}"/>
+									</p:commandButton>
+									<p:commandButton rendered="#{ ( ( sec:areAnyGranted('ALTA_CLIENTE') and editarClienteBean.alta ) or sec:areAnyGranted('EDITAR_CLIENTE') ) and ( not editarClienteBean.dto.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO')) and cdir.direccion.tipoDireccion.id != 2 and cdir.direccion.tipoDireccion.id != 4 }"
+									                 actionListener="#{editarClienteBean.eliminarDireccion}"
+									                 icon="ui-icon-trash"
+									                 title="${msg['es.gossan.gosbilling.manager.command.delete']}"
+									                 update=":growl, :formCU:tabCliente:panelPdirecciones"
+									                 process="@this">
+										<f:attribute name="element"
+										             value="#{cdir}"/>
+									</p:commandButton>
+								</p:column>
+							</p:dataTable>
+						</h:panelGroup>
 						<p:commandButton value="${msg['es.gossan.gosbilling.manager.command.anadir']}"
 						                 actionListener="#{editarClienteBean.anadirDireccion}"
 						                 icon="ui-icon-plus"
@@ -941,7 +929,7 @@
 			</h:panelGroup>
 			<h:panelGroup id="ccdireccion">
 				<gos:popupdirecciones bean="#{managerDireccionCC}"
-				                      update=":formCU:tabCliente:idListDir"/>
+				                      update=":formCU:tabCliente:panelPdirecciones"/>
 			</h:panelGroup>
 			<h:panelGroup layout="block"
 			              id="blkAvisoDatosExistentes">

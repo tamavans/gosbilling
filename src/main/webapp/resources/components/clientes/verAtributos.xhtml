@@ -26,7 +26,7 @@
 		<composite:implementation>
 			<p:dataTable var="atrb"
 			             value="#{cc.attrs.atributos}"
-			             styleClass="table-hide-header"
+			             styleClass="table-hide-header table-layout-auto"
 			             rendered="#{not empty cc.attrs.atributos}">
 				<p:column>
 					<h:outputText value="#{atrb.atributo.name}"/>
@@ -66,7 +66,7 @@
 					              rendered="#{   not cc.attrs.mostrar
                                               or (not empty atrb.atributo.indLectura and atrb.atributo.indLectura eq 1) }"/>
 				</p:column>
-				<p:column styleClass="ancho-135">
+				<p:column>
 					<p:datePicker locale="#{localeManager.language}"
 					            value="#{atrb.fecValor}"
 					            showIcon="true"
@@ -82,8 +82,7 @@
 						              rendered="#{empty atrb.fecValor}"/>
 					</h:panelGroup>
 				</p:column>
-				<p:column styleClass="ancho-35"
-				          style="text-align: center;">
+				<p:column style="text-align: center;">
 					<p:commandButton process="@this"
 					                 disabled="#{atrb.atributo.historico ne 1}"
 					                 alt="${msg['es.gossan.gosbilling.cc.clientes.edit.field.historico.atributo']}"
@@ -96,8 +95,7 @@
 						             value="#{atrb}"/>
 					</p:commandButton>
 				</p:column>
-				<p:column styleClass="ancho-35"
-				          style="text-align: center;"
+				<p:column style="text-align: center;"
 				          rendered="#{sec:areAnyGranted('ELIMINAR_ATR_CLI_AB')}">
 					<p:commandButton rendered="#{sec:areAnyGranted('ELIMINAR_ATR_CLI_AB')}"
 					                 alt="${msg['es.gossan.core.generic.button.delete']}"

@@ -66,6 +66,15 @@ table.no-border tr {
 	display: none;
 }
 
+.table-layout-auto table {
+    table-layout: auto;
+    width: 100%;
+}
+
+.table-layout-auto th, .table-layout-auto td {
+    white-space: nowrap;
+}
+
 /* ######################## ESPECIFICOS ######################## */
 .mostrar-articulos {
 	margin-top: 15px;
