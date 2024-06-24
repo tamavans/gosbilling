@@ -297,52 +297,59 @@ abstract class GossanUserBaseDetailsManagerImpl extends JdbcUserDetailsManager i
     }
 
     @Override
-    public void updateExtendsUser(final GosUserDTO user) {
-        try {
-            validateUser(user);
+    public void updateExtendsUser(final GosUserDTO user) throws RuleException, BusinessException {
+        validateUser(user);
 
-            getJdbcTemplate().update(UPDATE_EXTENDS_USER_SQL, new PreparedStatementSetter() {
-                @Override
-                public void setValues(PreparedStatement ps) throws SQLException {
-                    ps.setString(1, user.getPassword());
-                    ps.setBoolean(2, user.isEnabled());
-                    ps.setString(3, StringUtils.upperCase(user.getConnectionProfile().name()));
-                    ps.setString(4, user.getPersonalName());
-                    ps.setBoolean(5, user.isAuthAzureActiveDirectory());
-                    ps.setBoolean(6, user.isSystemUser());
-                    ps.setString(7, user.getUsername());
-                }
-            });
-        } catch (BusinessException | RuleException e) {
-            throw new DataIntegrityViolationException(e.getMessage(), e);
-        }
+        getJdbcTemplate().update(UPDATE_EXTENDS_USER_SQL, new PreparedStatementSetter() {
+            @Override
+            public void setValues(PreparedStatement ps) throws SQLException {
+                ps.setString(1, user.getPassword());
+                ps.setBoolean(2, user.isEnabled());
+                ps.setString(3, StringUtils.upperCase(user.getConnectionProfile().name()));
+                ps.setString(4, user.getPersonalName());
+                ps.setBoolean(5, user.isAuthAzureActiveDirectory());
+                ps.setBoolean(6, user.isSystemUser());
+                ps.setString(7, user.getUsername());
+            }
+        });
     }
 
     private void validateUser(GosUserDTO user) throws RuleException, BusinessException {
         if (user == null)
             throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "El usuario no puede ser nulo");
+
         if (StringUtils.isBlank(user.getUsername()))
-            throw new RuleException(FinalKeyPropertiesEnum.CREATE_USER_VAL_NAME);
+            throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.CREATE_USER_VAL_NAME));
+
         if (!user.getUsername().matches("[\\w\\.@-]+"))
-            throw new RuleException(FinalKeyPropertiesEnum.CREATE_USER_VAL_NAME_REGEX);
+            throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.CREATE_USER_VAL_NAME_REGEX));
+
         if (user.getUsername().length() < 4)
-            throw new RuleException(FinalKeyPropertiesEnum.CREATE_USER_VAL_NAME_LENGTH_MIN);
+            throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.CREATE_USER_VAL_NAME_LENGTH_MIN));
+
         if (user.getUsername().length() > 50)
-            throw new RuleException(FinalKeyPropertiesEnum.CREATE_USER_VAL_NAME_LENGTH_MAX);
+            throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.CREATE_USER_VAL_NAME_LENGTH_MAX));
+
         if (StringUtils.isBlank(user.getPassword()))
-            throw new RuleException(FinalKeyPropertiesEnum.CREATE_USER_VAL_PASS);
+            throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.CREATE_USER_VAL_PASS));
+
         if (!checkPasswordWithRegex(user.getPassword()))
-            throw new RuleException(FinalKeyPropertiesEnum.CREATE_USER_VAL_PASS_REGEX);
+            throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.CREATE_USER_VAL_PASS_REGEX));
+
         if (user.getPassword().length() > 50)
-            throw new RuleException(FinalKeyPropertiesEnum.CREATE_USER_VAL_PASS_LENGTH_MAX);
+            throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.CREATE_USER_VAL_PASS_LENGTH_MAX));
+
         if (StringUtils.isBlank(user.getPersonalName()))
-            throw new RuleException(FinalKeyPropertiesEnum.CREATE_USER_VAL_PERSONAL_NAME);
+            throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.CREATE_USER_VAL_PERSONAL_NAME));
+
         if (user.getPersonalName().length() > 80)
-            throw new RuleException(FinalKeyPropertiesEnum.CREATE_USER_VAL_PERSONAL_NAME_LENGTH_MAX);
+            throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.CREATE_USER_VAL_PERSONAL_NAME_LENGTH_MAX));
+
         if (user.getConnectionProfile() == null)
-            throw new RuleException(FinalKeyPropertiesEnum.CREATE_USER_SESSION_PROFILE);
+            throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.CREATE_USER_SESSION_PROFILE));
+
         if (user.getConnectionProfile().equals(ConnectionProfileEnum.NOT_DEFINED))
-            throw new RuleException(FinalKeyPropertiesEnum.CREATE_USER_SESSION_PROFILE_NOT_DEFINED);
+            throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.CREATE_USER_SESSION_PROFILE_NOT_DEFINED));
     }
 
     private static boolean checkPasswordWithRegex(String password) {

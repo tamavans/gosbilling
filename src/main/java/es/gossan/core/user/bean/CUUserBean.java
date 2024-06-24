@@ -271,7 +271,7 @@ public class CUUserBean extends BasicBean {
             }
 
         } catch (Exception e) {
-            setInitFacesMessageManagerException(e, logger);
+            setFacesMessageManagerException(e, logger);
         }
         return outcome;
     }
@@ -309,7 +309,7 @@ public class CUUserBean extends BasicBean {
                 outcome = JSFOutCome.MANAGER.name();
             }
         } catch (Exception e) {
-            setInitFacesMessageManagerException(e, logger);
+            setFacesMessageManagerException(e, logger);
         }
         return outcome;
     }
@@ -388,7 +388,7 @@ public class CUUserBean extends BasicBean {
                         break;
                 }
             } catch (Exception e) {
-                setInitFacesMessageManagerException(e, logger);
+                setFacesMessageManagerException(e, logger);
             }
         }
     }

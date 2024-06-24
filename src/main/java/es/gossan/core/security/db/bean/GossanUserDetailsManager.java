@@ -6,6 +6,8 @@ import java.util.List;
 import org.springframework.security.provisioning.GroupManager;
 import org.springframework.security.provisioning.UserDetailsManager;
 
+import es.gossan.core.business.exception.BusinessException;
+import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.dto.GosUserDTO;
 import es.gossan.core.user.bean.DomainDTO;
 import es.gossan.core.user.bean.GroupDTO;
@@ -15,7 +17,7 @@ public interface GossanUserDetailsManager extends UserDetailsManager, GroupManag
 
     GosUserDTO findUserByUserName(String username);
 
-    void updateExtendsUser(GosUserDTO user);
+    void updateExtendsUser(GosUserDTO user) throws RuleException, BusinessException;
 
     void crearDominio(DomainDTO domain);
 
