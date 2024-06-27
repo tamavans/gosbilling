@@ -7,6 +7,7 @@ import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
@@ -269,7 +270,14 @@ public class CUUserBean extends BasicBean {
                     outcome = JSFOutCome.MANAGER.name();
                 }
             }
-
+        } catch (DataIntegrityViolationException e) {
+            if (e.getCause() instanceof BusinessException be) {
+                setFacesMessageManagerException(be, logger);
+            } else if (e.getCause() instanceof RuleException re) {
+                setFacesMessageManagerException(re, logger);
+            } else {
+                setFacesMessageManagerException(e, logger);
+            }
         } catch (Exception e) {
             setFacesMessageManagerException(e, logger);
         }
@@ -307,6 +315,14 @@ public class CUUserBean extends BasicBean {
                 FacesContext.getCurrentInstance().addMessage("messages", new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY,
                         UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_SUCCESS_UPDATE)));
                 outcome = JSFOutCome.MANAGER.name();
+            }
+        } catch (DataIntegrityViolationException e) {
+            if (e.getCause() instanceof BusinessException be) {
+                setFacesMessageManagerException(be, logger);
+            } else if (e.getCause() instanceof RuleException re) {
+                setFacesMessageManagerException(re, logger);
+            } else {
+                setFacesMessageManagerException(e, logger);
             }
         } catch (Exception e) {
             setFacesMessageManagerException(e, logger);
