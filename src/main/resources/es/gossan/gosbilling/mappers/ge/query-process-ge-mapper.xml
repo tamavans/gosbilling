@@ -13,9 +13,9 @@
     </select>
 
  <!-- Result Maps  -->
-    <resultMap type="QueryGEDTO" id="mapQueryProcess">
-        <id property="id" column="COD_QUERY" />
-        <result property="id"           column="COD_QUERY"              javaType="long"/>
-        <result property="name"         column="TXT_NOMBRE"             javaType="String"/>
+    <resultMap type="QueryProcessGEDTO" id="mapQueryProcess">
+        <id property="id" column="ID" />
+        <result property="id"           column="ID"              javaType="long"/>
+        <result property="name"         column="NAME"             javaType="String"/>
     </resultMap>
 </mapper>

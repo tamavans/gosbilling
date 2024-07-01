@@ -83,7 +83,7 @@ public class ProcessQueryBean extends BasicBean {
                 }
             }
 
-            if (ciclos.size() == 1) {
+            if (!ciclos.isEmpty()) {
                 codCiclo = (Long) ciclos.get(0).getValue();
                 loadPeriodos();
             }
