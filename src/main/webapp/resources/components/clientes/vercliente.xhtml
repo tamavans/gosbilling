@@ -117,7 +117,7 @@
 			                     required="false"
 			                     default=""/>
 			<composite:attribute name="costeTotalPaqueteContratadoConsultaChange"
-			                     method-signature="void action(jakarta.faces.event.AjaxBehaviorEvent)"
+			                     method-signature="void costeTotalPaqueteContratadoConsultaChange()"
 			                     required="false"/>
 			<composite:attribute name="costeTotalPaqueteContratadoConsulta"
 			                     required="false"
@@ -450,7 +450,6 @@
 								<h:outputText value="${msg['es.gossan.gosbilling.cc.clientes.precio.total.cliente']} "/>
 								<p:selectOneButton id="console"
 												  value="#{cc.attrs.costeTotalPaqueteContratadoConsulta}"
-												  rendered="#{not empty cc.attrs.costeTotalPaqueteContratadoConsultaChange}"
 												  style="font-size:80%">
 									<f:selectItem itemLabel="Actual"
 												  itemValue="1"/>

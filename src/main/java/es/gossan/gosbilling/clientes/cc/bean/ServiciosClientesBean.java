@@ -157,7 +157,6 @@ import es.gossan.services.dto.telefonia.movil.LineaTelefonicaDTO;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
 import jakarta.faces.event.ActionEvent;
-import jakarta.faces.event.AjaxBehaviorEvent;
 import jakarta.faces.model.SelectItem;
 
 public class ServiciosClientesBean extends BasicBean {
@@ -4329,12 +4328,7 @@ public class ServiciosClientesBean extends BasicBean {
         }
     }
 
-    /**
-     * @param event
-     *            El evento del sistema que ha ocurrido y que está siendo manejado.<br>
-     *            Proporciona información relacionada con el evento y el componente asociado.
-     */
-    public void costeTotalPaqueteContratadoConsultaChange(AjaxBehaviorEvent event) {
+    public void costeTotalPaqueteContratadoConsultaChange() {
         try {
             costeTotalCliente = 0d;
 
