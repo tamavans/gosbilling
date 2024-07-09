@@ -67,10 +67,17 @@ public class CargosExtrasDevolucionDecorator extends DevolucionAbstractDecorator
 
         if (dto.getCartera() != null && dto.getCartera().getId() != null) {
             PeriodosBIDTO periodo = null;
-            if (recuperarPeridoFactura && dto.getCartera().getFactura() != null && dto.getCartera().getFactura().getId() != null) {
-                FacturaBIDTO f = facturaBIBusiness.findHeader(dto.getCartera().getFactura());
-                if (f != null && f.getCodPeriodo() != null) {
-                    periodo = periodosBIBusiness.findById(new PeriodosBIDTO(f.getCodPeriodo()));
+            long codAbonado = -1;
+
+            if (dto.getCartera().getFactura() != null && dto.getCartera().getFactura().getId() != null) {
+                FacturaBIDTO factura = facturaBIBusiness.findById(dto.getCartera().getFactura());
+
+                if (factura != null) {
+                    if (recuperarPeridoFactura && factura.getCodPeriodo() != null) {
+                        periodo = periodosBIBusiness.findById(new PeriodosBIDTO(factura.getCodPeriodo()));
+                    }
+
+                    codAbonado = findAbonado(factura);
                 }
             }
 
@@ -94,7 +101,7 @@ public class CargosExtrasDevolucionDecorator extends DevolucionAbstractDecorator
             cargos.setPeriodo(periodo);
             cargos.setCodCliente(dto.getCartera().getCodCliente());
             cargos.setNumCargo(1l);
-            cargos.setCodAbonado(-1l);
+            cargos.setCodAbonado(codAbonado);
             cargos.setImpCargo(importe);
             cargos.setIndDebe(1);
             cargos.setCodModulo(1l);
@@ -137,6 +144,32 @@ public class CargosExtrasDevolucionDecorator extends DevolucionAbstractDecorator
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
         }
+    }
+
+    /**
+     * Si la factura tiene asociada una cuenta de facturación, es decir, forma parte de una multifacturación, devuelve el código de abonado de algunos
+     * de los abonados de la factura para asociarle el cargo extra.
+     * 
+     * @param factura
+     * @return Código de abonado al que se le asociará el cargo extra, -1 si no tiene asociada una cuenta de facturación la factura o no se encuentra
+     *         abonados en los conceptos facturados.
+     */
+    private long findAbonado(FacturaBIDTO factura) {
+        long codAbonado = -1;
+
+        /**
+         * Los códigos de facturación asociados a la multifacturación comienzan en el 2.
+         */
+        if (factura.getCodCtaFacturacion() != null && factura.getCodCtaFacturacion() > 1) {
+
+            for (int index = 0; codAbonado == -1 && index < factura.getConceptos().size(); index++) {
+                if (factura.getConceptos().get(index).getCodAbonado() != null && factura.getConceptos().get(index).getCodAbonado() > 0) {
+                    codAbonado = factura.getConceptos().get(index).getCodAbonado();
+                }
+            }
+        }
+
+        return codAbonado;
     }
 
     public void setPeriodosBIBusiness(IPeriodosBIBusiness periodosBIBusiness) {

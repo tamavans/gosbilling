@@ -206,9 +206,11 @@
         c.NUM_UNIDADES,
         c.IND_DEBE,
         c.IND_ORDEN,
+        c.COD_ABONADO,
         f.IND_PACONTABLE,
         f.TXT_OBS_FACTURA,
-        f.COD_NUM_SERIE
+        f.COD_NUM_SERIE,
+        f.COD_CTAFACTURACION
         FROM BI_FACTURA f LEFT JOIN BI_FACTURA_CONCEPTO c ON (f.NUM_FACTINTERNO = c.NUM_FACTINTERNO)
         WHERE f.NUM_FACTINTERNO = #{id}
         ORDER BY c.IND_ORDEN
@@ -232,7 +234,8 @@
         flip.IND_M340,
         flip.IND_FORMAPAGO,
         flip.TXT_OBS_FACTURA,
-        flip.COD_NUM_SERIE
+        flip.COD_NUM_SERIE,
+        flip.COD_CTAFACTURACION
         FROM BI_FACTURA flip
         <where>
             <if test="numFactura != null">
@@ -303,7 +306,8 @@
             f.IND_PACOBROS,
         	f.IND_M340,
             f.IND_PACONTABLE,
-            f.COD_NUM_SERIE
+            f.COD_NUM_SERIE,
+            f.COD_CTAFACTURACION
         FROM BI_FACTURA f
         WHERE
             f.IND_PACOBROS = 0
@@ -342,7 +346,8 @@
         flip.IND_M340,
         flip.IND_PACONTABLE,
         flip.TXT_OBS_FACTURA,
-        flip.COD_NUM_SERIE
+        flip.COD_NUM_SERIE,
+        flip.COD_CTAFACTURACION
         FROM BI_FACTURA flip
         <where>
             <if test="numFactura != null">
@@ -448,7 +453,8 @@
         f.COD_PERIODO,
         f.NUM_FACTREF,
         f.TXT_OBS_FACTURA,
-        f.COD_NUM_SERIE
+        f.COD_NUM_SERIE,
+        f.COD_CTAFACTURACION
         FROM BI_FACTURA f
         WHERE f.NUM_FACTINTERNO = #{id}
     </select>
@@ -484,7 +490,8 @@
         f.ACUM_DESCUENTO ,
         f.IND_PACOBROS,
         f.IND_PACONTABLE,
-        f.COD_NUM_SERIE
+        f.COD_NUM_SERIE,
+        f.COD_CTAFACTURACION
         FROM BI_FACTURA f
         WHERE f.NUM_FACTREF = #{numFactref}
         AND f.TIP_DOCUM = 6
@@ -557,7 +564,8 @@
         f.ACUM_DESCUENTO ,
         f.IND_PACOBROS,
         f.IND_PACONTABLE,
-        f.COD_NUM_SERIE
+        f.COD_NUM_SERIE,
+        f.COD_CTAFACTURACION
         FROM BI_FACTURA f
         WHERE f.NUM_FACTINTERNO = ( select NUM_FACTREF 
                                     from bi_factura 
@@ -875,6 +883,7 @@
         <result column="TXT_PAIS" property="txtPais" javaType="String" />
         <result column="TXT_CALLE" property="txtCalle" javaType="String" />
         <result column="COD_POSTAL" property="codPostal" javaType="String" />
+        <result column="COD_CTAFACTURACION" property="codCtaFacturacion" javaType="Integer" />
 
         <association property="localidad" javaType="LocalidadGEDTO">
             <result column="COD_LOCALIDAD" property="id" javaType="Long" />
@@ -966,6 +975,7 @@
         <result column="TIP_CONCEPTO"       property="tipConcepto"      javaType="Long" />
         <result column="IND_DEBE"           property="indDebe"          javaType="Integer" />
         <result column="IND_ORDEN"          property="indOrden"         javaType="Long" />
+        <result column="COD_ABONADO"        property="codAbonado"       javaType="Long" />
     </resultMap>
     
      

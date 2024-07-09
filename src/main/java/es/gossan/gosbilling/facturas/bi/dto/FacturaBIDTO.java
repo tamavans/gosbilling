@@ -104,6 +104,7 @@ public class FacturaBIDTO extends BasicDTO {
     private Long codClienteFacturaGsParam; // Especial para Avatel para facturar por las cuentas facturas de los cliente
 
     private Integer b2BrouterInvoiceId;
+    private Integer codCtaFacturacion; // Indica el identificador de la factura de cliente para la multifactura.
 
     public FacturaBIDTO() {
     }
@@ -1103,6 +1104,14 @@ public class FacturaBIDTO extends BasicDTO {
 
     public void setB2BrouterInvoiceId(Integer b2BrouterInvoiceId) {
         this.b2BrouterInvoiceId = b2BrouterInvoiceId;
+    }
+
+    public Integer getCodCtaFacturacion() {
+        return codCtaFacturacion;
+    }
+
+    public void setCodCtaFacturacion(Integer codCtaFacturacion) {
+        this.codCtaFacturacion = codCtaFacturacion;
     }
 
 }
