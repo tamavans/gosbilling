@@ -52,6 +52,8 @@ import es.gossan.core.jsf.utils.StaticRed;
 import es.gossan.core.jsf.utils.WrapperDTO;
 import es.gossan.core.jsf.validator.EmailValidator;
 import es.gossan.core.utils.Constantes;
+import es.gossan.core.utils.DigestUtilsEnum;
+import es.gossan.core.utils.DigestUtilsEnum.AlgorithmDigest;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.FinalResponseParamEnum;
 import es.gossan.core.utils.GosConnectionException;
@@ -2648,7 +2650,8 @@ public class ServiciosClientesBean extends BasicBean {
      */
     public void eliminarAbonado(ActionEvent event) {
         GosUserDTO gosUser = JSFUtils.instance.getUser();
-        if (!StringUtils.isBlank(passwdConfirmacion) && StringUtils.equals(gosUser.getPassword(), passwdConfirmacion)) {
+        if (!StringUtils.isBlank(passwdConfirmacion) && StringUtils.equals(gosUser.getDigestPasswd(),
+                DigestUtilsEnum.instance.getStringMessageDigest(passwdConfirmacion, AlgorithmDigest.SHA1))) {
             try {
 
                 if (mostrarAvisoPenalizacion || !tienePermanencia(new Date())) {
@@ -2704,7 +2707,8 @@ public class ServiciosClientesBean extends BasicBean {
      */
     public void eliminarCliente(ActionEvent event) {
         GosUserDTO gosUser = JSFUtils.instance.getUser();
-        if (!StringUtils.isBlank(passwdConfirmacion) && StringUtils.equals(gosUser.getPassword(), passwdConfirmacion)) {
+        if (!StringUtils.isBlank(passwdConfirmacion) && StringUtils.equals(gosUser.getDigestPasswd(),
+                DigestUtilsEnum.instance.getStringMessageDigest(passwdConfirmacion, AlgorithmDigest.SHA1))) {
             try {
                 clienteCCBusiness.delete(clienteDTO);
                 outcome = StaticRed.HOME + StaticRed.JSF_STATIC_REDIRECT;

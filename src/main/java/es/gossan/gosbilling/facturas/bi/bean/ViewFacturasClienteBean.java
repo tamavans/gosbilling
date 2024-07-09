@@ -22,6 +22,8 @@ import es.gossan.core.jsf.utils.StaticRed;
 import es.gossan.core.mail.business.ConfigMailDTO;
 import es.gossan.core.mail.business.IConfigMailBusiness;
 import es.gossan.core.utils.Constantes;
+import es.gossan.core.utils.DigestUtilsEnum;
+import es.gossan.core.utils.DigestUtilsEnum.AlgorithmDigest;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.FinalResponseParamEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
@@ -644,7 +646,8 @@ public class ViewFacturasClienteBean extends BasicBean {
     public String modificarEnContabilidad() {
         outcome = null;
         GosUserDTO gosUser = JSFUtils.instance.getUser();
-        if (!StringUtils.isBlank(passwdConfirmacion) && StringUtils.equals(gosUser.getPassword(), passwdConfirmacion)) {
+        if (!StringUtils.isBlank(passwdConfirmacion) && StringUtils.equals(gosUser.getDigestPasswd(),
+                DigestUtilsEnum.instance.getStringMessageDigest(passwdConfirmacion, AlgorithmDigest.SHA1))) {
             modificar(null);
         } else {
             // La contraseña indicada es incorrecta
@@ -837,7 +840,8 @@ public class ViewFacturasClienteBean extends BasicBean {
 
     public void generarFactura(ActionEvent evt) {
         try {
-            if (!StringUtils.isBlank(passwdConfirmacion) && StringUtils.equals(JSFUtils.instance.getUser().getPassword(), passwdConfirmacion)) {
+            if (!StringUtils.isBlank(passwdConfirmacion) && StringUtils.equals(JSFUtils.instance.getUser().getDigestPasswd(),
+                    DigestUtilsEnum.instance.getStringMessageDigest(passwdConfirmacion, AlgorithmDigest.SHA1))) {
                 facturar(false);
             } else {
                 // La contraseña indicada es incorrecta
