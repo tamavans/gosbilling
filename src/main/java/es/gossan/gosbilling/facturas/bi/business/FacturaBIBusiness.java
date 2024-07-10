@@ -2220,6 +2220,18 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
      * Pasa a cobro todas las facturas de un derminado ciclo.
      */
     private void pasoACobrosCiclo(FacturaBIDTO dto) throws SQLException, GossanMapperException, BusinessException, RuleException {
+        LogCCDTO logcc = new LogCCDTO();
+        logcc.setCodCliente(dto.getCodCliente() != null ? String.valueOf(dto.getCodCliente()) : StringUtils.EMPTY);
+        logcc.setCodAbonado(null);
+        logcc.setTxtOperacion(LogCCBusiness.OPERACION.PASO_COBRO.name());
+        logcc.setClase(FacturaBIBusiness.class);
+        logcc.setDescription("INICIO PASO A COBRO PERIODO [" + dto.getCodPeriodo() + "]");
+        logcc.setTxtDetalle(String.format("#periodo:%s#cliente:%s#codClienteDesde:%s#codClienteHasta:%s", dto.getCodPeriodo(),
+                dto.getCodCliente() != null ? dto.getCodCliente() : StringUtils.EMPTY,
+                dto.getCodClienteDesde() != null ? dto.getCodClienteDesde() : StringUtils.EMPTY,
+                dto.getCodClienteHasta() != null ? dto.getCodClienteHasta() : StringUtils.EMPTY));
+        logCCBusiness.create(logcc);
+
         FacturaBIDTO filter = new FacturaBIDTO();
         filter.setIndPacobros(0);
         filter.setCodPeriodo(dto.getCodPeriodo());
@@ -2233,12 +2245,8 @@ public class FacturaBIBusiness extends AdapterBasicBusiness<FacturaBIDTO, Factur
             }
         }
 
-        LogCCDTO logcc = new LogCCDTO();
-        logcc.setCodCliente(String.valueOf(dto.getCodCliente()));
-        logcc.setCodAbonado(null);
         logcc.setTxtOperacion(LogCCBusiness.OPERACION.PASO_COBRO.name());
-        logcc.setClase(FacturaBIBusiness.class);
-        logcc.setDescription("PASO A COBRO PERIODO [" + dto.getCodPeriodo() + "]");
+        logcc.setDescription("FIN PASO A COBRO PERIODO [" + dto.getCodPeriodo() + "]");
         logCCBusiness.create(logcc);
     }
 
