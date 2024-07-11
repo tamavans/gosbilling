@@ -66,16 +66,6 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
     protected void beforeCreate(AbonadoServicioCCDTO dto) throws RuleException, BusinessException {
         super.beforeCreate(dto);
         dto.setIndProrrateo(1); // Opción por defecto en alta
-        long codSec = 0l;
-
-        try {
-            codSec = getDao().exsteAbonadoServicio(dto);
-            dto.setId(codSec + 1);
-        } catch (SQLException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
-        } catch (GossanMapperException sql) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), sql);
-        }
 
         if (dto.getNumCiclosFact() == null) {
             dto.setNumCiclosFact(1l);
@@ -126,6 +116,13 @@ public class AbonadoServicioCCBusiness extends AdapterBasicBusiness<AbonadoServi
         dto.setFecHasta(getDefaultFecHasta(dto));
 
         validarSolapeDeFechas(dto);
+
+        // Establecemos el id solo cuando hemos finalizado las validaciones
+        try {
+            dto.setId(getDao().exsteAbonadoServicio(dto) + 1);
+        } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
+        }
     }
 
     public Date getDefaultFecHasta(AbonadoServicioCCDTO dto) throws BusinessException {
