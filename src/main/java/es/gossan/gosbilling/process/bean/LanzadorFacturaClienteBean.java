@@ -465,7 +465,7 @@ public class LanzadorFacturaClienteBean extends BasicBean {
                         PeriodosBIDTO pold = obtenerPeriodoAnterior();
                         if (pold != null) {
                             SimpleDateFormat sdf = new SimpleDateFormat(Constantes.DateFormat.SHORT);
-                            periodoAnt = UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CARGOS_EXTRA_CICLOS_PERIODOS,
+                            periodoAnt = UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.ES_GOSSAN_CORE_GENERIC_CICLO_PERIODO,
                                     String.valueOf(pold.getCodCiclo()), sdf.format(pold.getFecDesde()), sdf.format(pold.getFecHasta()));
                             dtoFacturacionAnt.setCodPeriodo(pold.getId());
                             dtoFacturacionAnt.setCodCliente(cliente);
@@ -512,7 +512,7 @@ public class LanzadorFacturaClienteBean extends BasicBean {
                         PeriodosBIDTO pold = obtenerPeriodoAnterior();
                         if (pold != null) {
                             SimpleDateFormat sdf = new SimpleDateFormat(Constantes.DateFormat.SHORT);
-                            periodoAnt = UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CARGOS_EXTRA_CICLOS_PERIODOS,
+                            periodoAnt = UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.ES_GOSSAN_CORE_GENERIC_CICLO_PERIODO,
                                     String.valueOf(pold.getCodCiclo()), sdf.format(pold.getFecDesde()), sdf.format(pold.getFecHasta()));
                             dtoFacturacion.setCodCliente(cliente);
                             dtoFacturacion.setCodClienteDesde(clienteDesde);

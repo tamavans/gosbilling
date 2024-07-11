@@ -112,7 +112,7 @@ public class CargosManagerBean extends BasicBean {
             if (periodos != null && !periodos.isEmpty()) {
                 for (PeriodosBIDTO item : periodos) {
                     comboPeriodos.add(new SelectItem(item.getId(),
-                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CARGOS_EXTRA_CICLOS_PERIODOS,
+                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.ES_GOSSAN_CORE_GENERIC_CICLO_PERIODO,
                                     String.valueOf(item.getCodCiclo()), sdf.format(item.getFecDesde()), sdf.format(item.getFecHasta()))));
                     cachePeriodos.put(item.getId(), item);
                 }

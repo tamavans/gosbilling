@@ -160,7 +160,7 @@ public class ViewFacturasClienteBean extends BasicBean {
                     periodos = new ArrayList<>();
                     for (PeriodosBIDTO p : plist) {
                         periodos.add(new SelectItem(p.getId(),
-                                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CARGOS_EXTRA_CICLOS_PERIODOS,
+                                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.ES_GOSSAN_CORE_GENERIC_CICLO_PERIODO,
                                         String.valueOf(p.getCodCiclo()), sdf.format(p.getFecDesde()), sdf.format(p.getFecHasta()))));
                     }
                 }

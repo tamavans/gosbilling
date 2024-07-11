@@ -186,7 +186,7 @@ public class ReportingBusiness implements IReportingBusiness, Serializable {
                                             for (PeriodosBIDTO item : listPeriodos) {
                                                 periodos.add(new SelectItem(item.getId(),
                                                         UtilsMessagesEnum.instance.getMessage(
-                                                                FinalKeyPropertiesEnum.MESSAGE_CARGOS_EXTRA_CICLOS_PERIODOS,
+                                                                FinalKeyPropertiesEnum.ES_GOSSAN_CORE_GENERIC_CICLO_PERIODO,
                                                                 String.valueOf(item.getCodCiclo()), sdf.format(item.getFecDesde()),
                                                                 sdf.format(item.getFecHasta()))));
                                             }

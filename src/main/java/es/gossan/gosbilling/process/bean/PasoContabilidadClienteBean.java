@@ -79,7 +79,7 @@ public class PasoContabilidadClienteBean extends BasicBean {
                 if (elist != null && !elist.isEmpty()) {
                     for (PeriodosBIDTO item : elist) {
                         periodos.add(new SelectItem(item.getId(),
-                                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CARGOS_EXTRA_CICLOS_PERIODOS,
+                                UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.ES_GOSSAN_CORE_GENERIC_DATE_INTERVAL,
                                         sdf.format(item.getFecDesde()), sdf.format(item.getFecHasta()))));
                     }
                 } else {

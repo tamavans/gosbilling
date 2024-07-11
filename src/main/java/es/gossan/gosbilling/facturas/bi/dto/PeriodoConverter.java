@@ -26,7 +26,7 @@ public class PeriodoConverter implements Converter {
             if (periodos.getCodCiclo() != null && periodos.getFecDesde() != null && periodos.getFecHasta() != null) {
                 SimpleDateFormat sdf = new SimpleDateFormat(
                         UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.CORE_GENERIC_DATE_FORMAT_SHORT));
-                name = UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CARGOS_EXTRA_CICLOS_PERIODOS,
+                name = UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.ES_GOSSAN_CORE_GENERIC_CICLO_PERIODO,
                         String.valueOf(periodos.getCodCiclo()), sdf.format(periodos.getFecDesde()), sdf.format(periodos.getFecHasta()));
             }
         }

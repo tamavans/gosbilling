@@ -641,7 +641,6 @@ public final class FinalKeyPropertiesEnum {
     /**
      * Cargos extras
      */
-    public static final String MESSAGE_CARGOS_EXTRA_CICLOS_PERIODOS = "es.gossan.gosbilling.cargos.extra.field.combo.periodo";
     public static final String MESSAGE_CARGOS_EXTRA_VAL_FECHA = "es.gossan.gosbilling.cargos.extra.validacion.fecha";
     public static final String MESSAGE_CARGOS_EXTRA_VAL_PRECIO = "es.gossan.gosbilling.cargos.extra.validacion.precio";
     public static final String MESSAGE_CARGOS_EXTRA_VAL_UNIDADES = "es.gossan.gosbilling.cargos.extra.validacion.unidades";
@@ -1923,4 +1922,14 @@ public final class FinalKeyPropertiesEnum {
     public static final String BUSINESS_ABONADO_ARTICULO_MESSAGE_REFERENCIA_ASIGNADA_A_OTRO_ABONADO = "es.gossan.gosbilling.cc.abonado.articulo.message.referencia.asignada.a.otro.abonado";
     public static final String BUSINESS_ABONADO_ARTICULO_MESSAGE_REFERENCIA_NO_EXISTE_EN_EL_ALMACEN = "es.gossan.gosbilling.cc.abonado.articulo.message.referencia.no.existe.en.el.almacen";
 
+    public static final String ES_GOSSAN_CORE_GENERIC_CICLO_PERIODO = "es.gossan.core.generic.ciclo.periodo";
+    public static final String ES_GOSSAN_CORE_GENERIC_DATE_INTERVAL = "es.gossan.core.generic.date.interval";
+    public static final String ES_GOSSAN_GOSBILLING_BI_FACTURAS_TIPO_DOCUM = "es.gossan.gosbilling.bi.facturas.tipo.docum_";
+    public static final String ES_GOSSAN_GOSBILLING_DESCUENTOS_TOTALES_CLIENTES_TIPO = "es.gossan.gosbilling.descuentos.totales.clientes.tipo_";
+    public static final String ES_GOSSAN_GOSBILLING_EMPRESAS_FIELD_TIPO_PERSONA = "es.gossan.gosbilling.empresas.field.tipo.persona_";
+    public static final String ES_GOSSAN_GOSBILLING_EMPRESAS_FIELD_TIPO_RESIDENCIA = "es.gossan.gosbilling.empresas.field.tipo.residencia_";
+    public static final String ES_GOSSAN_GOSBILLING_TIPO_CICLO = "es.gossan.gosbilling.tipo.ciclo_";
+    public static final String ES_GOSSAN_GOSBILLING_CC_CLIENTES_COSTE_TOTAL_PAQUETE_CONTRATADO = "es.gossan.gosbilling.cc.clientes.coste.total.paquete.contratado_";
+    public static final String ES_GOSSAN_GOSBILLING_CC_ABONADOS_SERVICIO_TIPO_DESCUENTO = "es.gossan.gosbilling.cc.abonados.servicio.tipo.descuento_";
+    public static final String ES_GOSSAN_GOSBILLING_CTO_LISTADO_PUERTOS_LIST_ESTADO = "es.gossan.gossbilling.cto.listado.puertos.list.estado_";
 }
