@@ -17,7 +17,7 @@ import es.gossan.excel.render.Renderer;
 public class ExcelFacade implements IExcelFacade {
 
     private static final String CONTENT_TYPE = "application/vnd.ms-excel";
-    private static final String EXTENSION = ".xls";
+    private static final String EXTENSION = ".xlsx";
 
     private ParserFactory parserFactory;
     private Renderer renderer;

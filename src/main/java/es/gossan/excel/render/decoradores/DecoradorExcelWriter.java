@@ -7,13 +7,13 @@ import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Map;
 
-import org.apache.poi.hssf.usermodel.HSSFCell;
-import org.apache.poi.hssf.usermodel.HSSFCellStyle;
-import org.apache.poi.hssf.usermodel.HSSFRow;
-import org.apache.poi.hssf.usermodel.HSSFSheet;
-import org.apache.poi.hssf.usermodel.HSSFWorkbook;
-import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.ss.util.CellRangeAddress;
+import org.apache.poi.xssf.usermodel.XSSFCell;
+import org.apache.poi.xssf.usermodel.XSSFCellStyle;
+import org.apache.poi.xssf.usermodel.XSSFRow;
+import org.apache.poi.xssf.usermodel.XSSFSheet;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
 import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
@@ -32,7 +32,6 @@ public abstract class DecoradorExcelWriter implements IExcelWriter {
      * Servicio para obtener los estilos de las celdas.
      */
     private IEstilosFacade estilosFacade;
-
     /**
      * Atributo writer que contiene los decoradores anidados.
      */
@@ -42,26 +41,20 @@ public abstract class DecoradorExcelWriter implements IExcelWriter {
      */
     private HojaExcelDTO hoja;
 
-    private EnumMap<TipoEstilo, HSSFCellStyle> cacheEstilos;
+    private EnumMap<TipoEstilo, XSSFCellStyle> cacheEstilos;
 
-    /**
-     * Método que rellena una excel un objeto LibroExcel.
-     * 
-     * @throws WriterExcelException
-     * @return HSSFWorkbook
-     */
-    public HSSFWorkbook escribeDatos() throws WriterExcelException {
+    public XSSFWorkbook escribeDatos() throws WriterExcelException {
 
         // Cada decorador llamara al método esbribeDatos del decorador o
         // componente que tiene como atributo para anidar la escritura de una
         // hoja a otra.
-        HSSFWorkbook ws = null;
+        XSSFWorkbook ws = null;
         if (this.getWriter() != null) {
             ws = this.getWriter().escribeDatos();
 
             // Nos creamos la hoja que vamos a construir, nueva o a partir de
             // plantilla.
-            HSSFSheet hojaExcel = null;
+            XSSFSheet hojaExcel = null;
             if (this.getHoja() != null) {
                 if (isTemplate()) {
                     hojaExcel = ws.getSheet(this.getHoja().getNombre());
@@ -72,7 +65,7 @@ public abstract class DecoradorExcelWriter implements IExcelWriter {
 
             if (hojaExcel != null) {
                 // Zoom de la hoja al 100%.
-                hojaExcel.setZoom(4, 4);
+                hojaExcel.setZoom(100);
 
                 // Guardamos en una variable el numero de columnas escritas para esta hoja.
                 int numColumnasTotal = 0;
@@ -102,11 +95,7 @@ public abstract class DecoradorExcelWriter implements IExcelWriter {
         return ws;
     }
 
-    /**
-     * @param hojaExcel
-     * @param numColumnasTotal
-     */
-    private void ajustarColumnas(HSSFSheet hojaExcel, int numColumnasTotal) {
+    private void ajustarColumnas(XSSFSheet hojaExcel, int numColumnasTotal) {
         // Ajustamos el ancho de la columna al contenido, a partir del
         // indice de la columna.
         if (hojaExcel != null && hojaExcel.getRow(0) != null) {
@@ -123,22 +112,15 @@ public abstract class DecoradorExcelWriter implements IExcelWriter {
 
     /**
      * Recorre las filas de una excel para generar sus celdas.
-     * 
-     * @param hojaExcel
-     * @param mapaBloqueo
-     * @param fila
-     * @param numTotalColumnas
-     * @return int
-     * @throws WriterExcelException
      */
-    private int construirFilas(HSSFSheet hojaExcel, Map<Integer, Integer> mapaBloqueo, int fila, int numTotalColumnas) throws WriterExcelException {
+    private int construirFilas(XSSFSheet hojaExcel, Map<Integer, Integer> mapaBloqueo, int fila, int numTotalColumnas) throws WriterExcelException {
         FilaExcelDTO filaExcParse = hoja.getFilas().get(fila);
 
         int columna = 0;
         boolean celdaVacia = false;
 
         // Nos creamos una fila en el documento excel.
-        HSSFRow filaExcel = null;
+        XSSFRow filaExcel = null;
         if (hojaExcel.getRow(fila) == null) {
             filaExcel = hojaExcel.createRow(fila);
         } else {
@@ -186,7 +168,7 @@ public abstract class DecoradorExcelWriter implements IExcelWriter {
                             }
 
                             // Creo la celda.
-                            HSSFCell celdaExcel = filaExcel.createCell(columna);
+                            XSSFCell celdaExcel = filaExcel.createCell(columna);
 
                             // Comprueba si tiene formulas y el valor de la celda.
                             if (celda.isFormula() != null && celda.isFormula()) {
@@ -230,13 +212,7 @@ public abstract class DecoradorExcelWriter implements IExcelWriter {
         return numTotalColumnas;
     }
 
-    /**
-     * @param hojaExcel
-     * @param fila
-     * @param celda
-     * @throws WriterExcelException
-     */
-    private int construirCeldaCombinada(HSSFSheet hojaExcel, int fila, CeldaExcelDTO celda, int columna) throws WriterExcelException {
+    private int construirCeldaCombinada(XSSFSheet hojaExcel, int fila, CeldaExcelDTO celda, int columna) throws WriterExcelException {
         // Establecemos el ancho necesario para la columna.
         hojaExcel.autoSizeColumn(columna);
 
@@ -252,13 +228,13 @@ public abstract class DecoradorExcelWriter implements IExcelWriter {
         // estilos.
         for (int filaComb = region.getFirstRow(); filaComb <= region.getLastRow(); filaComb++) {
             for (int columnaComb = region.getFirstColumn(); columnaComb <= region.getLastColumn(); columnaComb++) {
-                HSSFRow rowComb = null;
+                XSSFRow rowComb = null;
                 if (hojaExcel.getRow(filaComb) == null) {
                     rowComb = hojaExcel.createRow(filaComb);
                 } else {
                     rowComb = hojaExcel.getRow(filaComb);
                 }
-                HSSFCell cellBomb = null;
+                XSSFCell cellBomb = null;
                 if (rowComb.getCell(columnaComb) == null) {
                     // Creo la celda.
                     cellBomb = hojaExcel.getRow(filaComb).createCell(columnaComb);
@@ -281,11 +257,8 @@ public abstract class DecoradorExcelWriter implements IExcelWriter {
 
     /**
      * Método que setea el valor de la celda a partir del tipo de valor que le llega del parser.
-     * 
-     * @param celda
-     * @param celdaExcel
      */
-    private void asignarValorCelda(CeldaExcelDTO celda, HSSFCell celdaExcel) {
+    private void asignarValorCelda(CeldaExcelDTO celda, XSSFCell celdaExcel) {
         if (celda.getValor() instanceof String) {
             String valor = (String) celda.getValor();
             // Si el estilo es del tipo cabecera, lo pasamos a mayusculas.
@@ -314,12 +287,8 @@ public abstract class DecoradorExcelWriter implements IExcelWriter {
 
     /**
      * Aplica un estilo a la celda, en funcion del tipo estilo definido en los parsers.
-     * 
-     * @param celda
-     * @param celdaExcel
-     * @throws WriterExcelException
      */
-    private void aplicarEstilosCelda(CeldaExcelDTO celda, HSSFCell celdaExcel, HSSFSheet hojaExcel) throws WriterExcelException {
+    private void aplicarEstilosCelda(CeldaExcelDTO celda, XSSFCell celdaExcel, XSSFSheet hojaExcel) throws WriterExcelException {
         try {
             if (celda.getEstilo() == null) {
                 if (celda.getValor() instanceof String || celda.getValor() instanceof Boolean) {
@@ -327,7 +296,7 @@ public abstract class DecoradorExcelWriter implements IExcelWriter {
 
                 } else if (celda.getValor() instanceof Number) {
                     celda.setEstilo(TipoEstilo.DATOS_NUMERICOS);
-                    celdaExcel.setCellType(Cell.CELL_TYPE_NUMERIC);
+                    celdaExcel.setCellType(CellType.NUMERIC);
                 } else if (celda.getValor() instanceof Date) {
                     celda.setEstilo(TipoEstilo.DATOS_FECHA);
                 }
@@ -335,16 +304,16 @@ public abstract class DecoradorExcelWriter implements IExcelWriter {
 
             switch (celda.getEstilo()) {
                 case DATOS:
-                    celdaExcel.setCellType(Cell.CELL_TYPE_STRING);
+                    celdaExcel.setCellType(CellType.STRING);
                     break;
                 case DATOS_NUMERICOS:
-                    celdaExcel.setCellType(Cell.CELL_TYPE_NUMERIC);
+                    celdaExcel.setCellType(CellType.NUMERIC);
                     if (celda.getValor() instanceof Double || celda.getValor() instanceof Float) {
                         celda.setEstilo(TipoEstilo.DATOS_NUMERICOS_DECIMAL);
                     }
                     break;
                 case DATOS_FECHA:
-                    celdaExcel.setCellType(Cell.CELL_TYPE_STRING);
+                    celdaExcel.setCellType(CellType.STRING);
                     break;
                 default:
                     // No hacemos nada
@@ -363,68 +332,38 @@ public abstract class DecoradorExcelWriter implements IExcelWriter {
         }
     }
 
-    /**
-     * {@inheritDoc}
-     */
     public void establecerHojaTrabajo(HojaExcelDTO hoj) {
         this.setHoja(hoj);
     }
 
-    /**
-     * {@inheritDoc}
-     */
     public boolean isTemplate() {
         return this.getWriter().isTemplate();
     }
 
-    /**
-     * {@inheritDoc}
-     */
     public ByteArrayOutputStream obtenerExcel() throws WriterExcelException {
         return this.getWriter().obtenerExcel();
     }
 
-    /**
-     * @return the writer
-     */
     public IExcelWriter getWriter() {
         return writer;
     }
 
-    /**
-     * @param writer
-     *            the writer to set
-     */
     public void setWriter(IExcelWriter writer) {
         this.writer = writer;
     }
 
-    /**
-     * @return the hoja
-     */
     public HojaExcelDTO getHoja() {
         return hoja;
     }
 
-    /**
-     * @param hoja
-     *            the hoja to set
-     */
     public void setHoja(HojaExcelDTO hoja) {
         this.hoja = hoja;
     }
 
-    /**
-     * @return the estilosFacade
-     */
     public IEstilosFacade getEstilosFacade() {
         return estilosFacade;
     }
 
-    /**
-     * @param estilosFacade
-     *            the estilosFacade to set
-     */
     public void setEstilosFacade(IEstilosFacade estilosFacade) {
         this.estilosFacade = estilosFacade;
     }

@@ -1,6 +1,6 @@
 package es.gossan.excel.estilos;
 
-import org.apache.poi.hssf.usermodel.HSSFCell;
+import org.apache.poi.xssf.usermodel.XSSFCell;
 
 import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.excel.estilos.basic.EstiloAlineacionIzquierda;
@@ -16,18 +16,9 @@ import es.gossan.excel.exception.EstiloException;
 
 public class EstilosFacade implements IEstilosFacade {
 
-    /**
-     * Atributo IEstilo que contiene el estilo anidado.
-     */
     private IEstilo componente;
 
-    /**
-     * Método que aplica estilos a una celda, segun el tipo indicado por un enumerado.
-     * 
-     * @param celda
-     * @throws EstiloException
-     */
-    public void aplicarEstilos(TipoEstilo tipo, HSSFCell celda) throws EstiloException {
+    public void aplicarEstilos(TipoEstilo tipo, XSSFCell celda) throws EstiloException {
         if (tipo != null && celda != null) {
             componente = new EstiloCelda();
 
@@ -75,63 +66,42 @@ public class EstilosFacade implements IEstilosFacade {
 
     }
 
-    /**
-     * Método que anida un componente para aplicar el estilo Imagen.
-     */
     private void anidarEstiloImagen() {
         EstiloCeldaDecorador estiloCeldaImagen = new EstiloImagen();
         estiloCeldaImagen.setComponent(componente);
         componente = estiloCeldaImagen;
     }
 
-    /**
-     * Método que anida un componente para aplicar el estilo Número.
-     */
     private void anidarEstiloNumero() {
         EstiloCeldaDecorador estiloCeldaDecoNum = new EstiloNumerico();
         estiloCeldaDecoNum.setComponent(componente);
         componente = estiloCeldaDecoNum;
     }
 
-    /**
-     * Método que anida un componente para aplicar el estilo Número.
-     */
     private void anidarEstiloNumeroDec() {
         EstiloCeldaDecorador estiloCeldaDecoNum = new EstiloNumericoDecimal();
         estiloCeldaDecoNum.setComponent(componente);
         componente = estiloCeldaDecoNum;
     }
 
-    /**
-     * Método que anida un componente para aplicar el estilo Fecha.
-     */
     private void anidarEstiloFecha() {
         EstiloCeldaDecorador estiloCeldaDecoFecha = new EstiloFecha();
         estiloCeldaDecoFecha.setComponent(componente);
         componente = estiloCeldaDecoFecha;
     }
 
-    /**
-     * Método que anida un componente para aplicar el estilo Dato.
-     */
     private void anidarEstiloDato() {
         EstiloCeldaDecorador estiloCeldaDecorador = new EstiloDato();
         estiloCeldaDecorador.setComponent(componente);
         componente = estiloCeldaDecorador;
     }
 
-    /**
-     * Método que anida un componente para aplicar el estilo Dato.
-     */
     private void anidarEstiloDatoIzq() {
         EstiloCeldaDecorador estiloCeldaDecorador = new EstiloDatoIzq();
         estiloCeldaDecorador.setComponent(componente);
         componente = estiloCeldaDecorador;
     }
 
-    /**
-     * Método que anida un componente para aplicar el estilo Cabecera.
-     */
     private void anidarEstiloCabecera() {
         EstiloCeldaDecorador estiloCeldaDecorador = new EstiloCabecera();
         estiloCeldaDecorador.setComponent(componente);

@@ -650,7 +650,6 @@ public class SearchAbonadoBean extends BasicBean {
                 log.setClase(SearchAbonadoBean.class);
                 logCCBusiness.create(log);
 
-                filterInterno.setLimiteQuery(65000l);
                 elist = abonadosCCBusiness.findFineGranular(filterInterno, true);
 
                 if (elist != null && !elist.isEmpty()) {

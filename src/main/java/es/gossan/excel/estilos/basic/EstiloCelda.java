@@ -1,31 +1,24 @@
 package es.gossan.excel.estilos.basic;
 
-import org.apache.poi.hssf.usermodel.HSSFCell;
-import org.apache.poi.hssf.usermodel.HSSFFont;
-import org.apache.poi.hssf.usermodel.HSSFPalette;
-import org.apache.poi.hssf.util.HSSFColor;
 import org.apache.poi.ss.usermodel.CellStyle;
 import org.apache.poi.ss.usermodel.Font;
 import org.apache.poi.ss.usermodel.HorizontalAlignment;
+import org.apache.poi.ss.usermodel.IndexedColors;
 import org.apache.poi.ss.usermodel.VerticalAlignment;
+import org.apache.poi.xssf.usermodel.XSSFCell;
+import org.apache.poi.xssf.usermodel.XSSFFont;
 
 import es.gossan.excel.estilos.EstilosConstantes;
 import es.gossan.excel.estilos.IEstilo;
 
 public class EstiloCelda implements IEstilo {
 
-    /**
-     * Método que aplica estilos a una celda, segun el tipo indicado por un enumerado.
-     * 
-     * @param celda
-     * @return HSSFCell
-     */
-    public HSSFCell aplicarEstilos(HSSFCell celda) {
+    public XSSFCell aplicarEstilos(XSSFCell celda) {
         CellStyle estilo = celda.getCellStyle();
         estilo.setAlignment(HorizontalAlignment.CENTER);
         estilo.setVerticalAlignment(VerticalAlignment.CENTER);
 
-        HSSFFont fuentePrincipal = buscarFuenteEnWorkBook(celda);
+        XSSFFont fuentePrincipal = buscarFuenteEnWorkBook(celda);
 
         if (fuentePrincipal == null) {
             crearFuenteBase(celda);
@@ -36,33 +29,17 @@ public class EstiloCelda implements IEstilo {
         return celda;
     }
 
-    /**
-     * Busca la fuente dentro del workbook
-     * 
-     * @param celda
-     * @return
-     */
-    public HSSFFont buscarFuenteEnWorkBook(final HSSFCell celda) {
+    private XSSFFont buscarFuenteEnWorkBook(final XSSFCell celda) {
         return celda.getSheet().getWorkbook().findFont(true, EstilosConstantes.COLOR_FUENTE_RGB, EstilosConstantes.TAMANIO_FUENTE_12,
                 EstilosConstantes.TIPO_FUENTE_VERDANA, EstilosConstantes.NON_ITALIC, EstilosConstantes.NON_STRIKEOUT, EstilosConstantes.TYPE_OFFSET_0,
                 EstilosConstantes.NON_UNDERLINE);
     }
 
-    /**
-     * Crea una unica vez, la fuente base.
-     * 
-     * @param celda
-     */
-    public void crearFuenteBase(final HSSFCell celda) {
+    private void crearFuenteBase(final XSSFCell celda) {
         Font fuenteBase = celda.getSheet().getWorkbook().createFont();
         fuenteBase.setFontName(EstilosConstantes.TIPO_FUENTE_VERDANA);
         fuenteBase.setFontHeightInPoints((short) 12);
-
-        HSSFPalette palette = celda.getSheet().getWorkbook().getCustomPalette();
-        // replacing the standard color with freebsd.org red
-        palette.setColorAtIndex(HSSFColor.HSSFColorPredefined.LEMON_CHIFFON.getIndex(), EstilosConstantes.COLOR_FUENTE_COMP_ROJO_RBG,
-                EstilosConstantes.COLOR_FUENTE_COMP_VERDE_RGB, EstilosConstantes.COLOR_FUENTE_COMP_AZUL_RGB);
-        fuenteBase.setColor(HSSFColor.HSSFColorPredefined.LEMON_CHIFFON.getIndex());
+        fuenteBase.setColor(IndexedColors.AUTOMATIC.getIndex());
         celda.getCellStyle().setFont(fuenteBase);
     }
 
