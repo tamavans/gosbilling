@@ -3,7 +3,7 @@ package es.gossan.gosbilling.integracion.tvplus.dto;
 import java.io.Serializable;
 import java.util.List;
 
-import org.codehaus.jackson.annotate.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class LoginTVPlusDTO implements Serializable {
 

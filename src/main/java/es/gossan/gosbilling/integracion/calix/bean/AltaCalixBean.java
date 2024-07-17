@@ -7,8 +7,9 @@ import java.util.Map;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.hc.core5.http.Method;
 import org.apache.log4j.Logger;
-import org.codehaus.jackson.map.ObjectMapper;
-import org.codehaus.jackson.type.TypeReference;
+
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import es.gossan.core.bean.BasicBean;
 import es.gossan.core.business.error.BusinessErrorCode;

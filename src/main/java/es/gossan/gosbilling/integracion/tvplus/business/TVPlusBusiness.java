@@ -12,10 +12,11 @@ import org.apache.hc.core5.http.HttpHeaders;
 import org.apache.hc.core5.http.HttpStatus;
 import org.apache.hc.core5.http.Method;
 import org.apache.log4j.Logger;
-import org.codehaus.jackson.map.DeserializationConfig;
-import org.codehaus.jackson.map.ObjectMapper;
-import org.codehaus.jackson.map.annotate.JsonSerialize.Inclusion;
-import org.codehaus.jackson.type.TypeReference;
+
+import com.fasterxml.jackson.annotation.JsonInclude.Include;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
@@ -110,7 +111,7 @@ public class TVPlusBusiness implements ITVPlusBusiness {
                                 "{ \"username\": \"" + username + "\", \"password\": \"" + passwd + "\"}", ContentType.APPLICATION_JSON);
                         if (response != null && response.getCode() == HttpStatus.SC_OK) {
                             ObjectMapper omap = new ObjectMapper();
-                            omap.configure(DeserializationConfig.Feature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+                            omap.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
                             LoginTVPlusDTO ldto = omap.readValue(response.getEntity().getContent(), new TypeReference<LoginTVPlusDTO>() {
                             });
                             if (ldto != null && !StringUtils.isBlank(ldto.getToken())) {
@@ -132,7 +133,7 @@ public class TVPlusBusiness implements ITVPlusBusiness {
     public UserTVPlusDTO createUser(UserTVPlusDTO dto) throws RuleException, BusinessException {
         try {
             ObjectMapper omap = new ObjectMapper();
-            omap.setSerializationInclusion(Inclusion.NON_NULL);
+            omap.setSerializationInclusion(Include.NON_NULL);
             if (StringUtils.isBlank(dto.getPassword())) {
                 dto.setPassword(null);
             }
@@ -142,7 +143,7 @@ public class TVPlusBusiness implements ITVPlusBusiness {
             ClassicHttpResponse response = doRequest(Method.POST, urlBase + "user/register", omap.writeValueAsString(dto));
             if (response != null) {
                 if (response.getCode() == HttpStatus.SC_OK) {
-                    omap.configure(DeserializationConfig.Feature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+                    omap.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
                     return omap.readValue(response.getEntity().getContent(), new TypeReference<UserTVPlusDTO>() {
                     });
                 } else {
@@ -183,7 +184,7 @@ public class TVPlusBusiness implements ITVPlusBusiness {
     public UserTVPlusReadDTO updateUser(UserTVPlusDTO dto) throws RuleException, BusinessException {
         try {
             ObjectMapper omap = new ObjectMapper();
-            omap.setSerializationInclusion(Inclusion.NON_NULL);
+            omap.setSerializationInclusion(Include.NON_NULL);
             if (StringUtils.isBlank(dto.getPassword())) {
                 dto.setPassword(null);
             }
@@ -193,7 +194,7 @@ public class TVPlusBusiness implements ITVPlusBusiness {
             ClassicHttpResponse response = doRequest(Method.PUT, urlBase + "user/" + dto.getUsername(), omap.writeValueAsString(dto));
             if (response != null) {
                 if (response.getCode() == HttpStatus.SC_OK) {
-                    omap.configure(DeserializationConfig.Feature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+                    omap.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
                     return omap.readValue(response.getEntity().getContent(), new TypeReference<UserTVPlusReadDTO>() {
                     });
                 } else {
@@ -220,7 +221,7 @@ public class TVPlusBusiness implements ITVPlusBusiness {
             ClassicHttpResponse response = doRequest(Method.GET, urlBase + "user/id/" + dto.getId(), "");
             if (response != null) {
                 if (response.getCode() == HttpStatus.SC_OK) {
-                    omap.configure(DeserializationConfig.Feature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+                    omap.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
                     return omap.readValue(response.getEntity().getContent(), new TypeReference<UserTVPlusReadDTO>() {
                     });
                 } else {
@@ -245,7 +246,7 @@ public class TVPlusBusiness implements ITVPlusBusiness {
             ClassicHttpResponse response = doRequest(Method.GET, urlBase + "carrier/plans", "");
             if (response != null) {
                 if (response.getCode() == HttpStatus.SC_OK) {
-                    omap.configure(DeserializationConfig.Feature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+                    omap.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
                     return omap.readValue(response.getEntity().getContent(), new TypeReference<List<PlanTVPlusDTO>>() {
                     });
                 } else {
@@ -267,7 +268,7 @@ public class TVPlusBusiness implements ITVPlusBusiness {
             ClassicHttpResponse response = doRequest(Method.GET, urlBase + "config/param/statusUser", "");
             if (response != null) {
                 if (response.getCode() == HttpStatus.SC_OK) {
-                    omap.configure(DeserializationConfig.Feature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+                    omap.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
                     ParamTVPlusDTO p = omap.readValue(response.getEntity().getContent(), new TypeReference<ParamTVPlusDTO>() {
                     });
                     if (p != null)
@@ -291,7 +292,7 @@ public class TVPlusBusiness implements ITVPlusBusiness {
             ClassicHttpResponse response = doRequest(Method.DELETE, urlBase + "user/delete?username=" + dto.getUsername(), "");
             if (response != null) {
                 if (response.getCode() == HttpStatus.SC_OK) {
-                    omap.configure(DeserializationConfig.Feature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+                    omap.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
                     return omap.readValue(response.getEntity().getContent(), new TypeReference<UserTVPlusReadDTO>() {
                     });
                 } else {

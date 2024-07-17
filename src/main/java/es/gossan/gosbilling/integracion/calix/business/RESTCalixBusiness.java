@@ -5,9 +5,10 @@ import java.util.List;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.hc.core5.http.Method;
 import org.apache.log4j.Logger;
-import org.codehaus.jackson.map.ObjectMapper;
-import org.codehaus.jackson.map.annotate.JsonSerialize.Inclusion;
-import org.codehaus.jackson.type.TypeReference;
+
+import com.fasterxml.jackson.annotation.JsonInclude.Include;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
@@ -48,7 +49,7 @@ public class RESTCalixBusiness implements IRESTCalixBusiness {
         ErrorDTO error = new ErrorDTO();
         error.setError(Boolean.FALSE);
         ObjectMapper mapper = new ObjectMapper();
-        mapper.setSerializationInclusion(Inclusion.NON_NULL);
+        mapper.setSerializationInclusion(Include.NON_NULL);
         try {
             String response = RestUtils.instance.doRequest(Method.POST, HEADER_TOKEN_ID, urlService + "/calix/" + idCalix + "/", apiToken,
                     mapper.writeValueAsString(gdto));
@@ -68,7 +69,7 @@ public class RESTCalixBusiness implements IRESTCalixBusiness {
         ErrorDTO error = new ErrorDTO();
         error.setError(Boolean.FALSE);
         ObjectMapper mapper = new ObjectMapper();
-        mapper.setSerializationInclusion(Inclusion.NON_NULL);
+        mapper.setSerializationInclusion(Include.NON_NULL);
         try {
             String response = RestUtils.instance.doRequest(Method.PUT, HEADER_TOKEN_ID, urlService + "/calix/" + idCalix + "/", apiToken,
                     mapper.writeValueAsString(gdto));
@@ -88,7 +89,7 @@ public class RESTCalixBusiness implements IRESTCalixBusiness {
         ErrorDTO error = new ErrorDTO();
         error.setError(Boolean.FALSE);
         ObjectMapper mapper = new ObjectMapper();
-        mapper.setSerializationInclusion(Inclusion.NON_NULL);
+        mapper.setSerializationInclusion(Include.NON_NULL);
         try {
             String response = RestUtils.instance.doRequest(Method.DELETE, HEADER_TOKEN_ID, urlService + "/calix/" + idCalix + "/" + idONT, apiToken,
                     "");
@@ -109,7 +110,7 @@ public class RESTCalixBusiness implements IRESTCalixBusiness {
         List<GPONONTDTO> result = null;
         try {
             ObjectMapper mapper = new ObjectMapper();
-            mapper.setSerializationInclusion(Inclusion.NON_NULL);
+            mapper.setSerializationInclusion(Include.NON_NULL);
             String response = RestUtils.instance.doRequest(Method.GET, HEADER_TOKEN_ID, urlService + "/calix/" + idCalix + "/ont/cliente/" + cliente,
                     apiToken, null);
 
@@ -135,7 +136,7 @@ public class RESTCalixBusiness implements IRESTCalixBusiness {
         GPONONTDTO gdto = null;
         try {
             ObjectMapper mapper = new ObjectMapper();
-            mapper.setSerializationInclusion(Inclusion.NON_NULL);
+            mapper.setSerializationInclusion(Include.NON_NULL);
             String response = RestUtils.instance.doRequest(Method.GET, HEADER_TOKEN_ID, urlService + "/calix/" + idCalix + "/ont/serial/" + serial,
                     apiToken, null);
 
@@ -154,7 +155,7 @@ public class RESTCalixBusiness implements IRESTCalixBusiness {
         ErrorDTO error = null;
         try {
             ObjectMapper mapper = new ObjectMapper();
-            mapper.setSerializationInclusion(Inclusion.NON_NULL);
+            mapper.setSerializationInclusion(Include.NON_NULL);
             String response = RestUtils.instance.doRequest(Method.PUT, HEADER_TOKEN_ID, urlService + "/calix/reboot/" + serial, apiToken, null);
 
             logger.info(response);
@@ -172,7 +173,7 @@ public class RESTCalixBusiness implements IRESTCalixBusiness {
         ErrorDTO error = null;
         try {
             ObjectMapper mapper = new ObjectMapper();
-            mapper.setSerializationInclusion(Inclusion.NON_NULL);
+            mapper.setSerializationInclusion(Include.NON_NULL);
             String response = RestUtils.instance.doRequest(Method.GET, HEADER_TOKEN_ID, urlService + "/calix/tr069/" + serial, apiToken, null);
 
             logger.info(response);
@@ -190,7 +191,7 @@ public class RESTCalixBusiness implements IRESTCalixBusiness {
     public List<CodDescDTO> recuperarDialPlan(String idCalix) throws BusinessException {
         try {
             ObjectMapper mapper = new ObjectMapper();
-            mapper.setSerializationInclusion(Inclusion.NON_NULL);
+            mapper.setSerializationInclusion(Include.NON_NULL);
             String response = RestUtils.instance.doRequest(Method.GET, HEADER_TOKEN_ID, urlService + "/calix/" + idCalix + "/dialplan", apiToken,
                     null);
 
@@ -210,7 +211,7 @@ public class RESTCalixBusiness implements IRESTCalixBusiness {
     public List<CodDescDTO> recuperarSipProfile(String idCalix) throws BusinessException {
         try {
             ObjectMapper mapper = new ObjectMapper();
-            mapper.setSerializationInclusion(Inclusion.NON_NULL);
+            mapper.setSerializationInclusion(Include.NON_NULL);
             String response = RestUtils.instance.doRequest(Method.GET, HEADER_TOKEN_ID, urlService + "/calix/" + idCalix + "/sipprof", apiToken,
                     null);
 
@@ -230,7 +231,7 @@ public class RESTCalixBusiness implements IRESTCalixBusiness {
     public List<CodDescDTO> recuperarBwProf(String idCalix) throws BusinessException {
         try {
             ObjectMapper mapper = new ObjectMapper();
-            mapper.setSerializationInclusion(Inclusion.NON_NULL);
+            mapper.setSerializationInclusion(Include.NON_NULL);
             String response = RestUtils.instance.doRequest(Method.GET, HEADER_TOKEN_ID, urlService + "/calix/" + idCalix + "/bwprof", apiToken, null);
 
             logger.info(response);
@@ -249,7 +250,7 @@ public class RESTCalixBusiness implements IRESTCalixBusiness {
     public List<CodDescDTO> recuperarOntProf(String idCalix) throws BusinessException {
         try {
             ObjectMapper mapper = new ObjectMapper();
-            mapper.setSerializationInclusion(Inclusion.NON_NULL);
+            mapper.setSerializationInclusion(Include.NON_NULL);
             String response = RestUtils.instance.doRequest(Method.GET, HEADER_TOKEN_ID, urlService + "/calix/" + idCalix + "/ontprof", apiToken,
                     null);
 
@@ -269,7 +270,7 @@ public class RESTCalixBusiness implements IRESTCalixBusiness {
     public List<CodDescDTO> recuperarSvcTagAction(String idCalix) throws BusinessException {
         try {
             ObjectMapper mapper = new ObjectMapper();
-            mapper.setSerializationInclusion(Inclusion.NON_NULL);
+            mapper.setSerializationInclusion(Include.NON_NULL);
             String response = RestUtils.instance.doRequest(Method.GET, HEADER_TOKEN_ID, urlService + "/calix/" + idCalix + "/svctagaction", apiToken,
                     null);
 
@@ -289,7 +290,7 @@ public class RESTCalixBusiness implements IRESTCalixBusiness {
     public List<CodDescDTO> recuperarOntRgMgmtProf(String idCalix) throws BusinessException {
         try {
             ObjectMapper mapper = new ObjectMapper();
-            mapper.setSerializationInclusion(Inclusion.NON_NULL);
+            mapper.setSerializationInclusion(Include.NON_NULL);
             String response = RestUtils.instance.doRequest(Method.GET, HEADER_TOKEN_ID, urlService + "/calix/" + idCalix + "/ontrgmgmtprof", apiToken,
                     null);
 
@@ -309,7 +310,7 @@ public class RESTCalixBusiness implements IRESTCalixBusiness {
     public List<CodDescDTO> recuperarDscpMap(String idCalix) throws BusinessException {
         try {
             ObjectMapper mapper = new ObjectMapper();
-            mapper.setSerializationInclusion(Inclusion.NON_NULL);
+            mapper.setSerializationInclusion(Include.NON_NULL);
             String response = RestUtils.instance.doRequest(Method.GET, HEADER_TOKEN_ID, urlService + "/calix/" + idCalix + "/dscpmap", apiToken,
                     null);
 
@@ -329,7 +330,7 @@ public class RESTCalixBusiness implements IRESTCalixBusiness {
     public List<CodDescDTO> recuperarEthSecProf(String idCalix) throws BusinessException {
         try {
             ObjectMapper mapper = new ObjectMapper();
-            mapper.setSerializationInclusion(Inclusion.NON_NULL);
+            mapper.setSerializationInclusion(Include.NON_NULL);
             String response = RestUtils.instance.doRequest(Method.GET, HEADER_TOKEN_ID, urlService + "/calix/" + idCalix + "/ethsecprof", apiToken,
                     null);
 
@@ -348,7 +349,7 @@ public class RESTCalixBusiness implements IRESTCalixBusiness {
     public List<CodDescDTO> recuperarSipGWProfile(String idCalix) throws BusinessException {
         try {
             ObjectMapper mapper = new ObjectMapper();
-            mapper.setSerializationInclusion(Inclusion.NON_NULL);
+            mapper.setSerializationInclusion(Include.NON_NULL);
             String response = RestUtils.instance.doRequest(Method.GET, HEADER_TOKEN_ID, urlService + "/calix/" + idCalix + "/sipgwprof", apiToken,
                     null);
 
@@ -367,7 +368,7 @@ public class RESTCalixBusiness implements IRESTCalixBusiness {
     public List<CodDescDTO> recuperarMCastProf(String idCalix) throws BusinessException {
         try {
             ObjectMapper mapper = new ObjectMapper();
-            mapper.setSerializationInclusion(Inclusion.NON_NULL);
+            mapper.setSerializationInclusion(Include.NON_NULL);
             String response = RestUtils.instance.doRequest(Method.GET, HEADER_TOKEN_ID, urlService + "/calix/" + idCalix + "/mcastprof", apiToken,
                     null);
 

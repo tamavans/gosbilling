@@ -11,10 +11,11 @@ import org.apache.hc.core5.http.HttpHeaders;
 import org.apache.hc.core5.http.HttpStatus;
 import org.apache.hc.core5.http.Method;
 import org.apache.log4j.Logger;
-import org.codehaus.jackson.map.DeserializationConfig;
-import org.codehaus.jackson.map.ObjectMapper;
-import org.codehaus.jackson.map.annotate.JsonSerialize.Inclusion;
-import org.codehaus.jackson.type.TypeReference;
+
+import com.fasterxml.jackson.annotation.JsonInclude.Include;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
@@ -88,7 +89,7 @@ public class SeafileBusiness implements ISeafileBusiness {
         try {
             response = doRequest(Method.GET, dto.getUrlBase(), dto.getTokenId(), null);
             ObjectMapper mapper = new ObjectMapper();
-            mapper.configure(DeserializationConfig.Feature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+            mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
             list = mapper.readValue(response.getBytes(), new TypeReference<List<SeafileDTO>>() {
             });
         } catch (Exception e) {
@@ -105,7 +106,7 @@ public class SeafileBusiness implements ISeafileBusiness {
             response = doRequest(Method.GET, dto.getUrlBase() + "/" + dto.getDto().getEmail() + "/", dto.getTokenId(), null);
             if (!StringUtils.isBlank(response)) {
                 ObjectMapper mapper = new ObjectMapper();
-                mapper.configure(DeserializationConfig.Feature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+                mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
                 info = mapper.readValue(response.getBytes(), new TypeReference<SeafileDTO>() {
                 });
             } else {
@@ -138,7 +139,7 @@ public class SeafileBusiness implements ISeafileBusiness {
             dto.getDto().setIs_active(Boolean.TRUE);
 
             ObjectMapper mapper = new ObjectMapper();
-            mapper.setSerializationInclusion(Inclusion.NON_NULL);
+            mapper.setSerializationInclusion(Include.NON_NULL);
             response = doRequest(Method.PUT, dto.getUrlBase() + "/" + dto.getDto().getEmail() + "/", dto.getTokenId(),
                     mapper.writeValueAsString(dto.getDto()));
 
@@ -165,7 +166,7 @@ public class SeafileBusiness implements ISeafileBusiness {
         }
         try {
             ObjectMapper mapper = new ObjectMapper();
-            mapper.setSerializationInclusion(Inclusion.NON_NULL);
+            mapper.setSerializationInclusion(Include.NON_NULL);
             SeafileDTO seafile = new SeafileDTO();
 
             if (!StringUtils.isBlank(dto.getDto().getPassword())) {

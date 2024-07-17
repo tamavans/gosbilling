@@ -7,9 +7,10 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.hc.core5.http.ContentType;
 import org.apache.hc.core5.http.Method;
 import org.apache.log4j.Logger;
-import org.codehaus.jackson.map.ObjectMapper;
-import org.codehaus.jackson.map.annotate.JsonSerialize.Inclusion;
-import org.codehaus.jackson.type.TypeReference;
+
+import com.fasterxml.jackson.annotation.JsonInclude.Include;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
@@ -69,7 +70,7 @@ public class AireFijoBusiness implements IAireFijoBusiness {
                 estado = "empty";
             }
             ObjectMapper mapper = new ObjectMapper();
-            mapper.setSerializationInclusion(Inclusion.NON_NULL);
+            mapper.setSerializationInclusion(Include.NON_NULL);
             String response = RestUtils.instance.doRequest(Method.GET, HEADER_TOKEN_ID, urlService + "/telefonia/aire/portabilidad/fijo/" + estado,
                     apiToken, null);
 

@@ -15,8 +15,9 @@ import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.hc.core5.http.Method;
 import org.apache.log4j.Logger;
-import org.codehaus.jackson.map.ObjectMapper;
 import org.primefaces.model.StreamedContent;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import es.gossan.core.bean.BasicBean;
 import es.gossan.core.business.error.BusinessErrorCode;
@@ -233,7 +234,8 @@ public class GestionCobrosBean extends BasicBean {
 
                 ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.GC_BLQ_FEC_PAGO_MANUAL);
                 bloqueoFechaPagoManual = (param != null && !StringUtils.isBlank(param.getValor())
-                        && "1".equalsIgnoreCase(StringUtils.trim(param.getValor()))) || !GosPermisosEnum.tienePermiso(GosPermisosEnum.EDITAR_FECHA_CARGO_PAGO_MANUAL);
+                        && "1".equalsIgnoreCase(StringUtils.trim(param.getValor())))
+                        || !GosPermisosEnum.tienePermiso(GosPermisosEnum.EDITAR_FECHA_CARGO_PAGO_MANUAL);
 
                 pagoEImpresion = 0;
                 param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.PAGO_MANUAL_E_IMPRESION);

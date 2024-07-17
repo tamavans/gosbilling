@@ -17,8 +17,9 @@ import org.apache.hc.core5.http.ClassicHttpResponse;
 import org.apache.hc.core5.http.ContentType;
 import org.apache.hc.core5.http.Method;
 import org.apache.log4j.Logger;
-import org.codehaus.jackson.map.ObjectMapper;
-import org.codehaus.jackson.map.annotate.JsonSerialize.Inclusion;
+
+import com.fasterxml.jackson.annotation.JsonInclude.Include;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import es.gossan.core.bean.BasicBean;
 import es.gossan.core.business.error.BusinessErrorCode;
@@ -300,7 +301,7 @@ public class ConfirmarAccionBean extends BasicBean {
             request.setPk(param.getValor());
             param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.CONFIRMAR_VENTA_URL_LLEIDANET);
             ObjectMapper mapper = new ObjectMapper();
-            mapper.setSerializationInclusion(Inclusion.NON_NULL);
+            mapper.setSerializationInclusion(Include.NON_NULL);
 
             String requestString = mapper.writeValueAsString(request);
             logger.info("CONFIRMAR_VENTA REQUEST: " + requestString);
