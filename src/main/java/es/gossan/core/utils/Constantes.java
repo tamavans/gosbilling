@@ -103,6 +103,8 @@ public final class Constantes {
     public static final long ATRIBUTO_MOVIL_MIGRATED_SERVICES_ID = 9000263l;
     public static final long ATRIBUTO_MOVIL_MIGRATED_FATHER_ID = 9000264l;
 
+    public static final long ATRIBUTO_ABONADO_IUA = 9000269l;
+
     public static final String TIPO_ALTA_MOVIL_LINEA_NUEVA = "NUEVA";
     public static final String TIPO_ALTA_MOVIL_PORTABILIDAD = "PORTABILIDAD";
     public static final String NUMERACION_INICIO_ICCID_AVATEL = "893414";
