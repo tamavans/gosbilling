@@ -81,6 +81,7 @@ import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 import es.gossan.gosbilling.permisos.GosPermisosEnum;
 import es.gossan.gosbilling.provision.pr.bean.IProvisionStatus;
 import es.gossan.gosbilling.provision.pr.bean.ProvisionEnum;
+import es.gossan.gosbilling.system.util.FSync;
 import es.gossan.gosbilling.validaciones.cc.ContextoValidacion;
 import es.gossan.it.atenea.AteneaDataException;
 import es.gossan.it.atenea.AteneaServiceFactory;
@@ -124,6 +125,8 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
     }
 
     private static final String ID = "id";
+
+    private static final FSync<Long, ClienteCCDTO, ClienteCCDTO> modifySync = new FSync<>();
 
     private IDireccionClienteCCBusiness direccionClienteCCBusiness;
     private IClienteAtributoCCBusiness clienteAtributoCCBusiness;
@@ -465,15 +468,17 @@ public class ClienteCCBusiness extends AdapterBasicBusiness<ClienteCCDTO, Client
         if (cliente.getId() == null)
             throw new BusinessException(ClassIdEnum.CLASS_0005, GenericErrorEnum.ERROR_0002, ID);
 
-        ClienteCCDTO original;
+        return modifySync.execute(cliente.getId(), cliente, dto -> {
+            ClienteCCDTO original;
 
-        try {
-            original = getDao().getById(new ClienteCCDTO(cliente.getId()));
-        } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
-        }
+            try {
+                original = getDao().getById(new ClienteCCDTO(cliente.getId()));
+            } catch (Exception ex) {
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
+            }
 
-        return super.modify(cliente, original);
+            return super.modify(cliente, original);
+        });
     }
 
     @Override

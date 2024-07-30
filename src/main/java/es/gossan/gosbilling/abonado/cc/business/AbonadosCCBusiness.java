@@ -107,6 +107,7 @@ import es.gossan.gosbilling.provision.pr.bean.ProvisionEnum;
 import es.gossan.gosbilling.provision.pr.bean.TipoAccionProgramada;
 import es.gossan.gosbilling.provision.pr.business.IAccionesProgramadasPRBusiness;
 import es.gossan.gosbilling.provision.pr.dto.AccionesProgramadasPRDTO;
+import es.gossan.gosbilling.system.util.FSync;
 import es.gossan.gosbilling.tarificacion.ra.dto.PatDescuLlamMKRADTO;
 import es.gossan.gosbilling.validaciones.cc.ContextoValidacion;
 import es.gossan.it.atenea.AteneaDataException;
@@ -118,6 +119,9 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
 
     private static final long serialVersionUID = -376630386427787719L;
     private static final Logger logger = Logger.getLogger(AbonadosCCBusiness.class);
+
+    private static final FSync<String, AbonadosCCDTO, AbonadosCCDTO> createSync = new FSync<>();
+    private static final FSync<Long, AbonadosCCDTO, AbonadosCCDTO> modifySync = new FSync<>();
 
     private static final String ID = "id";
 
@@ -2517,26 +2521,28 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     }
 
     @Override
-    public AbonadosCCDTO modify(AbonadosCCDTO dto) throws BusinessException, RuleException {
-        if (dto == null)
+    public AbonadosCCDTO modify(AbonadosCCDTO abonado) throws BusinessException, RuleException {
+        if (abonado == null)
             throw new BusinessException(ClassIdEnum.CLASS_0011, GenericErrorEnum.ERROR_0001);
 
-        if (dto.getId() == null)
+        if (abonado.getId() == null)
             throw new BusinessException(ClassIdEnum.CLASS_0011, GenericErrorEnum.ERROR_0002, ID);
 
-        AbonadosCCDTO original;
+        return modifySync.execute(abonado.getId(), abonado, dto -> {
+            AbonadosCCDTO original;
 
-        if (dto.getServicios() == null)
-            dto.setServicios(abonadoServicioCCBusiness.find(new AbonadoServicioCCDTO(new AbonadosCCDTO(dto.getId()))));
+            if (dto.getServicios() == null)
+                dto.setServicios(abonadoServicioCCBusiness.find(new AbonadoServicioCCDTO(new AbonadosCCDTO(dto.getId()))));
 
-        try {
-            original = getDao().getById(new AbonadosCCDTO(dto.getId()));
-            original.setServicios(abonadoServicioCCBusiness.find(new AbonadoServicioCCDTO(new AbonadosCCDTO(original.getId()))));
-        } catch (Exception ex) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
-        }
+            try {
+                original = getDao().getById(new AbonadosCCDTO(dto.getId()));
+                original.setServicios(abonadoServicioCCBusiness.find(new AbonadoServicioCCDTO(new AbonadosCCDTO(original.getId()))));
+            } catch (Exception ex) {
+                throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, ex);
+            }
 
-        return super.modify(dto, original);
+            return super.modify(dto, original);
+        });
     }
 
     private boolean hayCambioPaquete(AbonadosCCDTO dto, AbonadosCCDTO original) {
@@ -2593,6 +2599,18 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         Collections.sort(listServicioOriginal);
 
         return !listServiciosActuales.equals(listServicioOriginal);
+    }
+
+    @Override
+    public AbonadosCCDTO create(AbonadosCCDTO abonado) throws BusinessException, RuleException {
+        return createSync.execute(getTxtTerminal(abonado), abonado, super::create);
+    }
+
+    private String getTxtTerminal(AbonadosCCDTO abonado) throws RuleException {
+        if (abonado == null || abonado.getTxtTerminal() == null)
+            throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_VALID_OBLIGATORIO, "txtTerminal"));
+
+        return abonado.getTxtTerminal();
     }
 
     @Override
