@@ -15,6 +15,7 @@ import java.util.List;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
+import es.gossan.core.OperationResult;
 import es.gossan.core.bean.BasicBean;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
@@ -38,6 +39,7 @@ import es.gossan.gosbilling.direccion.cc.dto.DireccionCCDTO;
 import es.gossan.gosbilling.direccion.ge.dto.LocalidadGEDTO;
 import es.gossan.gosbilling.direccion.ge.dto.PaisGEDTO;
 import es.gossan.gosbilling.direccion.ge.dto.ProvinciaGEDTO;
+import es.gossan.gosbilling.facturas.bi.business.FacturaBIBusiness;
 import es.gossan.gosbilling.facturas.bi.business.IClientesBIBusiness;
 import es.gossan.gosbilling.facturas.bi.business.IFacturaBIBusiness;
 import es.gossan.gosbilling.facturas.bi.business.IFacturaConceptoBIBusiness;
@@ -47,7 +49,6 @@ import es.gossan.gosbilling.facturas.bi.dto.ConceptosBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.FacturaBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.FacturaConceptoBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.NumSerieBIDTO;
-import es.gossan.gosbilling.integracion.GosResourcesConn;
 import es.gossan.gosbilling.log.cc.business.LogCCBusiness;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
@@ -81,7 +82,6 @@ public class FacturaInmediata extends BasicBean {
     private IFacturaConceptoBIBusiness facturaConceptoBIBusiness;
     private transient ISSHBusiness sshBusiness;
     private IIVArticulosCCBusiness ivArticulosCCBusiness;
-    private transient GosResourcesConn gosResourcesConn;
     private List<NumSerieBIDTO> series = null;
 
     private BuscarConceptos buscarConceptos;
@@ -568,7 +568,6 @@ public class FacturaInmediata extends BasicBean {
 
     public String enviar() {
         String outcome = null;
-        FacturaBIDTO facturaCreada = new FacturaBIDTO();
 
         try {
             if (validar()) {
@@ -578,9 +577,11 @@ public class FacturaInmediata extends BasicBean {
                     dto.setTxtNumformatopago(StringUtils.replace(StringUtils.replace(this.getDto().getTxtNumformatopago(), "-", ""), " ", ""));
                 }
 
+                OperationResult<FacturaBIDTO> operationResult;
+
                 if (alta) {
                     factura.setModoFactura(modoFactura);
-                    facturaCreada.setId(facturaBIBusiness.crearFactura(dto, factura, conceptos, LogCCBusiness.OPERACION.CREAR_FACTURA));
+                    operationResult = facturaBIBusiness.crearFactura(dto, factura, conceptos, LogCCBusiness.OPERACION.CREAR_FACTURA);
                 } else {
                     if (dto.getNumDiasvenc() == null) {
                         dto.setNumDiasvenc(0l);
@@ -612,22 +613,18 @@ public class FacturaInmediata extends BasicBean {
                     factura.setTxtNumformatopago(dto.getTxtNumformatopago());
                     factura.setConceptos(conceptos);
                     if (factura.getTipDocum() != null && factura.getTipDocum().longValue() != TipoDocumentoEnum.ABONO.getId()) {
-                        facturaBIBusiness.modificarFactura(UtilsEnum.instance.clone(factura));
+                        operationResult = facturaBIBusiness.modificarFactura(UtilsEnum.instance.clone(factura));
                     } else {
-                        facturaBIBusiness.modificarDatosFactura(UtilsEnum.instance.clone(factura));
+                        operationResult = facturaBIBusiness.modificarDatosFactura(UtilsEnum.instance.clone(factura));
                     }
-
-                    facturaCreada.setId(factura.getId());
                 }
 
-                facturaCreada = facturaBIBusiness.findById(facturaCreada);
-
-                if (!pasoAContabilidad(facturaCreada)) {
+                if (operationResult.getIncidents().contains(FacturaBIBusiness.ClassErrorEnum.ERROR_1002)) {
                     messageConfirmDialogAviso = UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GEN_PROC_CONTABLE_ERROR);
                     return null;
                 }
 
-                if (facturaCreada.getTotPagar() < 0) {
+                if (operationResult.getResult().getTotPagar() < 0) {
                     messageConfirmDialogAviso = UtilsMessagesEnum.instance
                             .getMessage(FinalKeyPropertiesEnum.MESSAGE_FACTURA_INMEDIATA_AVISO_FACTURA_NEGATIVA);
                     return null;
@@ -680,27 +677,6 @@ public class FacturaInmediata extends BasicBean {
         }
 
         return outcome;
-    }
-
-    private boolean pasoAContabilidad(FacturaBIDTO factura) {
-        try {
-            if (factura.getTipDocum() == TipoDocumentoEnum.ABONO.getId() || factura.getTipDocum() == TipoDocumentoEnum.INSTANTANEA.getId()
-                    || factura.getTipDocum() == TipoDocumentoEnum.CICLICA.getId()) {
-                ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.BI_DIR_CONTABLE_ACCOUNTING);
-                if (param != null && !StringUtils.isBlank(param.getValor())) {
-                    SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd_HH-mm-ss");
-                    Date date = new Date(System.currentTimeMillis());
-
-                    return gosResourcesConn.pasoAContabilidad(null, null, null, null, null, factura.getNumFactura() + "_" + formatter.format(date),
-                            factura.getId(), true, false);
-                }
-            }
-
-            return true;
-        } catch (Exception e) {
-            logger.error(e.getMessage(), e);
-            return false;
-        }
     }
 
     private Boolean validarImporteNegativo(List<FacturaConceptoBIDTO> conceptos) throws BusinessException {
@@ -995,14 +971,6 @@ public class FacturaInmediata extends BasicBean {
 
     public void setNumSerieBIBusiness(INumSerieBIBusiness numSerieBIBusiness) {
         this.numSerieBIBusiness = numSerieBIBusiness;
-    }
-
-    public GosResourcesConn getGosResourcesConn() {
-        return gosResourcesConn;
-    }
-
-    public void setGosResourcesConn(GosResourcesConn gosResourcesConn) {
-        this.gosResourcesConn = gosResourcesConn;
     }
 
     public List<NumSerieBIDTO> getSeries() {

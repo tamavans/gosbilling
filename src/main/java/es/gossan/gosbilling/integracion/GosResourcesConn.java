@@ -11,7 +11,6 @@ import org.apache.log4j.Logger;
 
 import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
-import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.utils.GosConnectionException;
 import es.gossan.core.utils.GosRuleConnectionException;
 import es.gossan.core.utils.GosSystemEnum;
@@ -47,7 +46,7 @@ public class GosResourcesConn {
     }
 
     public boolean pasoAContabilidad(String mail, Long codCliente, Long codClienteDesde, Long codClienteHasta, Long periodo, String nameFichero,
-            Long numFactInterno, boolean esFacturacion, boolean esSimulacion) throws BusinessException, RuleException {
+            Long numFactInterno, boolean esFacturacion, boolean esSimulacion) throws BusinessException {
         try {
             if (url == null) {
                 logger.error("Falta parametro " + FinalParamGSEnum.SERVICIOS_EXTERNOS.getKey());

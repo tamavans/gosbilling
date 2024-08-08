@@ -714,6 +714,7 @@
         <property name="sshBusiness"                    ref="sshBusiness" />
         <property name="messageMQBusiness"              ref="messageMQBusiness" />
         <property name="bonoSocialBIBusiness"           ref="bonoSocialBIBusiness" />
+        <property name="gosResourcesConn"               ref="gosResourcesConn" />
     </bean>
     
      <bean id="facturaConceptoBIBusiness" class="es.gossan.gosbilling.facturas.bi.business.FacturaConceptoBIBusiness" 

@@ -800,7 +800,7 @@ public class GestionCobrosBean extends BasicBean {
                 concepto.setNumUnidades(1d);
                 concepto.setImpConcepto(dtoCO.getImporteDevolucion());
                 c.add(concepto);
-                Long numf = facturaBIBusiness.crearFactura(bcliente, fd, c, LogCCBusiness.OPERACION.CREAR_FACTURA);
+                Long numf = facturaBIBusiness.crearFactura(bcliente, fd, c, LogCCBusiness.OPERACION.CREAR_FACTURA).getResult().getId();
                 if (numf != null) {
                     fd.setId(numf);
                     fd.setConceptos(c);

@@ -3,6 +3,7 @@ package es.gossan.gosbilling.facturas.bi.business;
 import java.util.Date;
 import java.util.List;
 
+import es.gossan.core.OperationResult;
 import es.gossan.core.business.IBasicBusiness;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
@@ -24,16 +25,12 @@ public interface IFacturaBIBusiness extends IBasicBusiness<FacturaBIDTO, Factura
 
     void actualizarPorDatosActuales(FacturaBIDTO dto) throws BusinessException;
 
-    void modificarFactura(FacturaBIDTO dto) throws BusinessException, RuleException;
+    OperationResult<FacturaBIDTO> modificarFactura(FacturaBIDTO dto) throws BusinessException, RuleException;
 
     /**
-     * modifica los datos de la factura pero no conceptos.
-     * 
-     * @param dto
-     * @throws BusinessException
-     * @throws RuleException
+     * Modifica los datos de la factura pero no conceptos.
      */
-    void modificarDatosFactura(FacturaBIDTO dto) throws BusinessException, RuleException;
+    OperationResult<FacturaBIDTO> modificarDatosFactura(FacturaBIDTO dto) throws BusinessException, RuleException;
 
     Long obtenerTipoDocumento(FacturaBIDTO dto) throws BusinessException;
 
@@ -77,14 +74,13 @@ public interface IFacturaBIBusiness extends IBasicBusiness<FacturaBIDTO, Factura
 
     void arrancarProceso() throws RuleException;
 
-    // recupera el cliente, crear la factura y llama crearFActuras
-    Long crearFactura(ClientesBIDTO cliente, List<FacturaConceptoBIDTO> fconceptos, LogCCBusiness.OPERACION operacion)
+    OperationResult<FacturaBIDTO> crearFactura(ClientesBIDTO cliente, List<FacturaConceptoBIDTO> fconceptos, LogCCBusiness.OPERACION operacion)
             throws BusinessException, RuleException;
 
-    Long crearFactura(ClientesBIDTO dto, FacturaBIDTO factura, List<FacturaConceptoBIDTO> fconceptos, LogCCBusiness.OPERACION operacion)
-            throws BusinessException, RuleException;
+    OperationResult<FacturaBIDTO> crearFactura(ClientesBIDTO dto, FacturaBIDTO factura, List<FacturaConceptoBIDTO> fconceptos,
+            LogCCBusiness.OPERACION operacion) throws BusinessException, RuleException;
 
-    long crearAbono(FacturaBIDTO factura) throws BusinessException, RuleException;
+    OperationResult<FacturaBIDTO> crearAbono(FacturaBIDTO factura) throws BusinessException, RuleException;
 
     void pasoACobrosAbono(FacturaBIDTO dto) throws BusinessException;
 

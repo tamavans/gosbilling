@@ -458,7 +458,6 @@
         <property name="facturaBIBusiness"                         ref="facturaBIBusiness" />
         <property name="paramGSBusiness"                         ref="paramGSBusiness"/>
         <property name="sshBusiness"                             ref="sshBusiness"/>
-      	<property name="gosResourcesConn"                        ref="gosResourcesConn"/>
     </bean>
     
     <bean class="es.gossan.gosbilling.facturas.bi.bean.FacturaInmediata" id="facturaInmediata" init-method="init" scope="view">
@@ -472,7 +471,6 @@
         <property name="sshBusiness"                            ref="sshBusiness"/>
         <property name="ivArticulosCCBusiness"                  ref="ivArticulosCCBusiness"/>
         <property name="numSerieBIBusiness"                     ref="numSerieBIBusiness"/>
-        <property name="gosResourcesConn"                     	ref="gosResourcesConn"/>
     </bean>
     
     <bean class="es.gossan.gosbilling.facturas.bi.bean.BuscarConceptos" id="buscarConceptos" init-method="init" scope="view">

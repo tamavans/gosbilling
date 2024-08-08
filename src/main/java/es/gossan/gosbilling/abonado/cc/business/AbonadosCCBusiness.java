@@ -1761,7 +1761,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
                     c.add(concepto);
                     Long numf = null;
                     try {
-                        numf = facturaBIBusiness.crearFactura(bcliente, factura, c, LogCCBusiness.OPERACION.CREAR_FACTURA);
+                        numf = facturaBIBusiness.crearFactura(bcliente, factura, c, LogCCBusiness.OPERACION.CREAR_FACTURA).getResult().getId();
                     } catch (Exception e) {
                         throw new RuleException(
                                 UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_PENALIZACION_AVISO_BAJA_CANCELADA), e);

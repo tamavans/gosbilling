@@ -11,13 +11,10 @@ import java.util.GregorianCalendar;
 import java.util.Iterator;
 import java.util.List;
 
-import jakarta.faces.application.FacesMessage;
-import jakarta.faces.context.FacesContext;
-import jakarta.faces.event.ActionEvent;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
+import es.gossan.core.OperationResult;
 import es.gossan.core.bean.BasicBean;
 import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.jsf.utils.AttributeEnum;
@@ -34,6 +31,7 @@ import es.gossan.gosbilling.direccion.cc.dto.DireccionCCDTO;
 import es.gossan.gosbilling.direccion.ge.dto.LocalidadGEDTO;
 import es.gossan.gosbilling.direccion.ge.dto.PaisGEDTO;
 import es.gossan.gosbilling.direccion.ge.dto.ProvinciaGEDTO;
+import es.gossan.gosbilling.facturas.bi.business.FacturaBIBusiness;
 import es.gossan.gosbilling.facturas.bi.business.ICatImpositivaBIBusiness;
 import es.gossan.gosbilling.facturas.bi.business.IClientesBIBusiness;
 import es.gossan.gosbilling.facturas.bi.business.IFacturaBIBusiness;
@@ -42,12 +40,12 @@ import es.gossan.gosbilling.facturas.bi.dto.CatImpositivaBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.ClientesBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.FacturaBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.FacturaConceptoBIDTO;
-import es.gossan.gosbilling.integracion.GosResourcesConn;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
 import es.gossan.gosbilling.process.bean.ProcesosSistemaBean;
 import es.gossan.gosbilling.ssh.business.ISSHBusiness;
+import jakarta.faces.event.ActionEvent;
 
 public class FacturaAbonoBean extends BasicBean {
 
@@ -60,7 +58,6 @@ public class FacturaAbonoBean extends BasicBean {
     private IFacturaConceptoBIBusiness facturaConceptoBIBusiness;
     private IClientesBIBusiness clientesBIBusiness;
     private IFacturaBIBusiness facturaBIBusiness;
-    private transient GosResourcesConn gosResourcesConn;
     private transient ISSHBusiness sshBusiness;
 
     private DireccionCCDTO direccion;
@@ -220,9 +217,9 @@ public class FacturaAbonoBean extends BasicBean {
                 }
             }
 
-            FacturaBIDTO abonoCreado = facturaBIBusiness.findById(new FacturaBIDTO(facturaBIBusiness.crearAbono(dtoCopy)));
+            OperationResult<FacturaBIDTO> operationResult = facturaBIBusiness.crearAbono(dtoCopy);
 
-            if (!gosResourcesConn.pasoAContabilidad(abonoCreado)) {
+            if (operationResult.getIncidents().contains(FacturaBIBusiness.ClassErrorEnum.ERROR_1002)) {
                 messageConfirmDialogAviso = UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GEN_PROC_CONTABLE_ERROR);
                 return null;
             }
@@ -358,10 +355,6 @@ public class FacturaAbonoBean extends BasicBean {
 
     public void setSshBusiness(ISSHBusiness sshBusiness) {
         this.sshBusiness = sshBusiness;
-    }
-
-    public void setGosResourcesConn(GosResourcesConn gosResourcesConn) {
-        this.gosResourcesConn = gosResourcesConn;
     }
 
     public boolean isProcesoActivo() {

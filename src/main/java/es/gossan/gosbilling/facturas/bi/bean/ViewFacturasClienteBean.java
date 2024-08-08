@@ -764,7 +764,8 @@ public class ViewFacturasClienteBean extends BasicBean {
                             }
                         }
                     }
-                    Long numf = facturaBIBusiness.crearFactura(bcliente, f, c, LogCCBusiness.OPERACION.CREAR_FACTURA_BASE_PROFORMA);
+                    Long numf = facturaBIBusiness.crearFactura(bcliente, f, c, LogCCBusiness.OPERACION.CREAR_FACTURA_BASE_PROFORMA).getResult()
+                            .getId();
                     if (numf != null) {
                         f = new FacturaBIDTO(selected.getNumFactinterno());
                         f.setTipDocum(TipoDocumentoEnum.PROFORMA.getId());
@@ -773,8 +774,6 @@ public class ViewFacturasClienteBean extends BasicBean {
                         facturaBIBusiness.delete(f);
                         list = viewFacturaBIBusiness.findFacturasByCliente(new ViewFacturaBIDTO().setCodClienteObject(cliente.getId()));
                         selected = null;
-
-                        pasoAContabilidad(facturaBIBusiness.findById(new FacturaBIDTO(numf)));
                     } else {
                         FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
                                 UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_FACTURA_ERROR_PASAR_FI)));
@@ -795,32 +794,6 @@ public class ViewFacturasClienteBean extends BasicBean {
         }
 
         outcome = null;
-    }
-
-    private void pasoAContabilidad(FacturaBIDTO factura) {
-        try {
-            if (factura.getTipDocum() == TipoDocumentoEnum.ABONO.getId() || factura.getTipDocum() == TipoDocumentoEnum.INSTANTANEA.getId()
-                    || factura.getTipDocum() == TipoDocumentoEnum.CICLICA.getId()) {
-                ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.BI_DIR_CONTABLE_ACCOUNTING);
-                if (param != null && !StringUtils.isBlank(param.getValor())) {
-                    FacturaBIDTO facturaCreada = facturaBIBusiness.findById(factura);
-                    if (facturaCreada != null && !StringUtils.isBlank(facturaCreada.getNumFactura())) {
-                        SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd_HH-mm-ss");
-                        Date date = new Date(System.currentTimeMillis());
-
-                        if (!gosResourcesConn.pasoAContabilidad(null, null, null, null, null,
-                                facturaCreada.getNumFactura() + "_" + formatter.format(date), facturaCreada.getId(), true, false)) {
-                            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
-                                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GEN_PROC_CONTABLE_ERROR)));
-                        }
-                    }
-                }
-            }
-        } catch (BusinessException | RuleException e) {
-            logger.error(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
-        }
     }
 
     public void generarFacturaSimulada(ActionEvent evt) {
