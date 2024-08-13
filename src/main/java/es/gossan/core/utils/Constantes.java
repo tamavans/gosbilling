@@ -705,4 +705,13 @@ public final class Constantes {
         public static final String TIME = "HH:mm:ss";
         public static final String SHORT_PLUS_TIME = SHORT + " " + TIME;
     }
+
+    public static class Excel {
+
+        private Excel() {
+
+        }
+
+        public static final Long MAXIMUM_NUMBER_ROWS = 1048576l;
+    }
 }

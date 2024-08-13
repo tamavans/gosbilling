@@ -22,6 +22,7 @@ import es.gossan.core.jsf.table.ColumnModel;
 import es.gossan.core.jsf.utils.AttributeEnum;
 import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.jsf.utils.StaticRed;
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.FinalResponseParamEnum;
 import es.gossan.core.utils.GosSystemEnum;
@@ -578,7 +579,7 @@ public class SearchClienteBean extends BasicBean {
                 log.setClase(SearchClienteBean.class);
                 logCCBusiness.create(log);
 
-                filterInterno.setLimiteResultados(65000l);
+                filterInterno.setLimiteResultados(Constantes.Excel.MAXIMUM_NUMBER_ROWS);
                 elist = clienteCCBusiness.find(filterInterno);
 
                 if (elist != null && !elist.isEmpty()) {
