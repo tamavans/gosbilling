@@ -86,6 +86,10 @@ public class AbonadosSClientesDTO extends AbonadosCCDTO {
     private Cliente golixCliente = null;
 
     private Linea ptvMovilLinea = null;
+    /**
+     * Estilo que se aplicará a la cabecera del abonado.
+     */
+    private String txtStyleClassBaja;
 
     public AbonadosSClientesDTO() {
         envioSMS = false;
@@ -619,5 +623,13 @@ public class AbonadosSClientesDTO extends AbonadosCCDTO {
 
     public void setPtvMovilLinea(Linea ptvMovilLinea) {
         this.ptvMovilLinea = ptvMovilLinea;
+    }
+
+    public String getTxtStyleClassBaja() {
+        return txtStyleClassBaja;
+    }
+
+    public void setTxtStyleClassBaja(String txtStyleClassBaja) {
+        this.txtStyleClassBaja = txtStyleClassBaja;
     }
 }

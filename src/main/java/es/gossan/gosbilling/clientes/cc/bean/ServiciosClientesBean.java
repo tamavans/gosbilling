@@ -747,6 +747,8 @@ public class ServiciosClientesBean extends BasicBean {
         for (AbonadosCCDTO abonadoLoop : listAbonados) {
             AbonadosSClientesDTO abonadosSClientes = AbonadosSClientesDTO.of(abonadoLoop);
 
+            configurarTxtSyleClassBaja(abonadosSClientes);
+
             abonadosSClientes.setEnvioSMS(UtilsEnum.instance.esTelefono(abonadosSClientes.getTxtTerminal()));
             abonadosSClientes.setMenu(crearMenuImpresionAbonado(abonadosSClientes));
             abonadosSClientes.setCliente(clienteDTO);
@@ -2958,6 +2960,8 @@ public class ServiciosClientesBean extends BasicBean {
 
                             updateDismissDateSubscriberView(abonado, fecBaja);
 
+                            configurarTxtSyleClassBaja(abonado);
+
                             FacesContext.getCurrentInstance().addMessage(null,
                                     new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY, UtilsMessagesEnum.instance.getMessage(
                                             FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SERVICE_SUCESS_ABONADO_BAJA, abonado.getTxtTerminal())));
@@ -3309,6 +3313,9 @@ public class ServiciosClientesBean extends BasicBean {
                 abonado.setFecBaja(fecBaja);
                 abonado.setPenalizacion(null);
                 abonado.setCodSec(abonadosCCBusiness.obtenerCodSec(abn));
+
+                configurarTxtSyleClassBaja(abonado);
+
                 FacesContext.getCurrentInstance().addMessage(null,
                         new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY, UtilsMessagesEnum.instance
                                 .getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SERVICE_SUCESS_ABONADO_BAJA, abonado.getTxtTerminal())));
@@ -3455,6 +3462,9 @@ public class ServiciosClientesBean extends BasicBean {
 
                 abonado.setFecBaja(null);
                 abonado.setFecHasta(null);
+
+                configurarTxtSyleClassBaja(abonado);
+
                 FacesContext.getCurrentInstance().addMessage(null,
                         new FacesMessage(FacesMessage.SEVERITY_INFO, StringUtils.EMPTY, UtilsMessagesEnum.instance
                                 .getMessage(FinalKeyPropertiesEnum.MESSAGE_CLIENTE_SERVICE_SUCESS_ABONADO_ANULAR_BAJA, abonado.getTxtTerminal())));
@@ -4357,6 +4367,31 @@ public class ServiciosClientesBean extends BasicBean {
 
         if (costeTotalPaqueteContratadoConsulta == null)
             costeTotalPaqueteContratadoConsulta = CosteTotalPaqueteContratadoConsultaEnum.ACTUAL;
+    }
+
+    /**
+     * Configura la propiedad txtSyleClassBaja del parámetro según proceda.
+     * 
+     * @param abonadosSClientes
+     */
+    private void configurarTxtSyleClassBaja(AbonadosSClientesDTO abonadosSClientes) throws BusinessException {
+        // Establecemos si la cabecera del abonado se debe de mostrar en rojo.
+        if (abonadosSClientes.getFecBaja() != null) {
+            if (paramGSBusiness.obtenerValor(FinalParamGSEnum.SERVICIOS_CLIENTES_CABECERA_ABONADO_ROJO_SOLO_BAJA_EFECTIVA,
+                    String.valueOf(Constantes.Values.INACTIVE)).trim().equals(String.valueOf(Constantes.Values.INACTIVE))) {
+                // Si el abonado tiene fecha de baja establecida, establecemos la cabecera en rojo.
+                abonadosSClientes.setTxtStyleClassBaja("titulo-rojo");
+            } else {
+                // Solo establecemos la cabecera en rojo y la fecha de baja es anterior a la fecha actual.
+                if (abonadosSClientes.getFecBaja().compareTo(new Date()) < 0) {
+                    abonadosSClientes.setTxtStyleClassBaja("titulo-rojo");
+                } else {
+                    abonadosSClientes.setTxtStyleClassBaja(null);
+                }
+            }
+        } else {
+            abonadosSClientes.setTxtStyleClassBaja(null);
+        }
     }
 
     public void setClienteCCBusiness(IClienteCCBusiness clienteCCBusiness) {

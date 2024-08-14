@@ -1532,6 +1532,21 @@ public enum FinalParamGSEnum {
     @Deprecated
     PAGO_MANUAL_NOTIFICAR_PAYMEFY_SERIES_FACTURACION_LISTA_NEGRA("PAGO_MANUAL_NOTIFICAR_PAYMEFY_SERIES_FACTURACION_LISTA_NEGRA"),
 
+    /**
+     * <p>
+     * Establece que solo se mostrará en rojo la cabecera de los abonados con fecha de baja cuando la baja sea efectiva, es decir, la fecha del
+     * sistema sea mayor o igual a la fecha de baja.
+     * </p>
+     * <p>
+     * Los posible valores son:
+     * <ul>
+     * <li>0: La cabecera se muestra en rojo si el abonado tiene fecha de baja.</li>
+     * <li>1: La cabecera se muestra en rojo solo si la baja es efectiva.</li>
+     * </ul>
+     * </p>
+     */
+    SERVICIOS_CLIENTES_CABECERA_ABONADO_ROJO_SOLO_BAJA_EFECTIVA("SERVICIOS_CLIENTES_CABECERA_ABONADO_ROJO_SOLO_BAJA_EFECTIVA"),
+
     ;
 
     private String key;

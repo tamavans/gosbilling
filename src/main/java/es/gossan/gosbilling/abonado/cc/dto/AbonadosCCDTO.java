@@ -760,10 +760,6 @@ public class AbonadosCCDTO extends BasicDTO {
         this.codLocalidad = codLocalidad;
     }
 
-    public String getTxtStyleClassBaja() {
-        return fecBaja != null ? "titulo-rojo" : "";
-    }
-
     public List<AbonadoConsumoMinimoCCDTO> getConsumosMinimos() {
         return consumosMinimos;
     }

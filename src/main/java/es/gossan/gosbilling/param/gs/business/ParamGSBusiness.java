@@ -284,4 +284,42 @@ public class ParamGSBusiness extends AdapterBasicBusiness<ParamGSDTO, ParamGSMap
     public void setCacheGSParamService(CacheGSParamService cacheGSParamService) {
         this.cacheGSParamService = cacheGSParamService;
     }
+
+    @Override
+    public String obtenerValor(final FinalParamGSEnum parametro) throws BusinessException {
+        if (parametro == null) {
+            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT, "No se ha informodo la key del parametro");
+        }
+        return obtenerValor(parametro.name());
+    }
+
+    @Override
+    public String obtenerValor(final String parametro) throws BusinessException {
+        if (StringUtils.isBlank(parametro)) {
+            throw new BusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT, "No se ha informodo la key del parametro");
+        }
+        ParamGSDTO p = obtenerParametro(parametro);
+        return p != null ? p.getValor() : null;
+    }
+
+    @Override
+    public String obtenerValor(final FinalParamGSEnum parametro, String defecto) throws BusinessException {
+        String param = obtenerValor(parametro);
+        if (StringUtils.isBlank(param)) {
+            param = defecto;
+        }
+
+        return param;
+    }
+
+    @Override
+    public String obtenerValor(final String parametro, String defecto) throws BusinessException {
+        String param = obtenerValor(parametro);
+        if (StringUtils.isBlank(param)) {
+            param = defecto;
+        }
+
+        return param;
+    }
+
 }

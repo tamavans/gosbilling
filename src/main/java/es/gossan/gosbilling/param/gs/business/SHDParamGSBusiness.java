@@ -3,6 +3,7 @@ package es.gossan.gosbilling.param.gs.business;
 import java.io.Serializable;
 import java.sql.SQLException;
 
+import org.apache.commons.lang3.NotImplementedException;
 import org.apache.commons.lang3.StringUtils;
 
 import es.gossan.core.business.AdapterBasicBusiness;
@@ -80,14 +81,32 @@ public class SHDParamGSBusiness extends AdapterBasicBusiness<ParamGSDTO, ParamGS
 
     @Override
     public ParamGSDTO obtenerParametro(FinalParamGSEnum parametro, Filters filters) throws BusinessException {
-        // No implementamos el método hasta que sea necesario
-        return null;
+        throw new NotImplementedException("Método obtenerParametro no implementado");
     }
 
     @Override
     public ParamGSDTO obtenerParametro(String parametro, Filters filters) throws BusinessException {
-        // No implementamos el método hasta que sea necesario
-        return null;
+        throw new NotImplementedException("Método obtenerParametro no implementado");
+    }
+
+    @Override
+    public String obtenerValor(FinalParamGSEnum parametro) throws BusinessException {
+        throw new NotImplementedException("Método obtenerParametro no implementado");
+    }
+
+    @Override
+    public String obtenerValor(String parametro) throws BusinessException {
+        throw new NotImplementedException("Método obtenerParametro no implementado");
+    }
+
+    @Override
+    public String obtenerValor(FinalParamGSEnum parametro, String defecto) throws BusinessException {
+        throw new NotImplementedException("Método obtenerParametro no implementado");
+    }
+
+    @Override
+    public String obtenerValor(String parametro, String defecto) throws BusinessException {
+        throw new NotImplementedException("Método obtenerParametro no implementado");
     }
 
 }

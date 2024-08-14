@@ -61,4 +61,12 @@ public interface IParamGSBusiness extends IBasicBusiness<ParamGSDTO, ParamGSMapp
     ParamGSDTO obtenerParametro(FinalParamGSEnum parametro, Filters filters) throws BusinessException;
 
     ParamGSDTO obtenerParametro(String parametro, Filters filters) throws BusinessException;
+
+    String obtenerValor(FinalParamGSEnum parametro) throws BusinessException;
+
+    String obtenerValor(String parametro) throws BusinessException;
+
+    String obtenerValor(FinalParamGSEnum parametro, String defecto) throws BusinessException;
+
+    String obtenerValor(String parametro, String defecto) throws BusinessException;
 }
