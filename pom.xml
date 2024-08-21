@@ -10125,8 +10125,8 @@
                 <jdbc.default.url>jdbc:oracle:thin:@localhost:1521:xe</jdbc.default.url>
                 <jdbc.default.username>BILLING</jdbc.default.username>
                 <jdbc.default.password>BILLING</jdbc.default.password>
-                <!-- <jdbc.uno.username>EMPORIUM</jdbc.uno.username> -->
-                <!-- <jdbc.uno.password>EMPORIUM</jdbc.uno.password> -->
+                <jdbc.uno.username>EMPORIUM</jdbc.uno.username>
+                <jdbc.uno.password>EMPORIUM</jdbc.uno.password>
                 
                 <jdbc.user.db.driverClassName>oracle.jdbc.OracleDriver</jdbc.user.db.driverClassName>
                 <jdbc.user.db.url>jdbc:oracle:thin:@localhost:1521:xe</jdbc.user.db.url>
