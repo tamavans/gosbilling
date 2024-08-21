@@ -10128,6 +10128,11 @@
                 <jdbc.uno.username>EMPORIUM</jdbc.uno.username>
                 <jdbc.uno.password>EMPORIUM</jdbc.uno.password>
 
+                <jdbc.user.db.driverClassName>oracle.jdbc.OracleDriver</jdbc.user.db.driverClassName>
+                <jdbc.user.db.url>jdbc:oracle:thin:@localhost:1521:xe</jdbc.user.db.url>
+                <jdbc.user.db.username>GSUSER</jdbc.user.db.username>
+                <jdbc.user.db.password>GSUSER</jdbc.user.db.password>
+
                 <securityDataSource>
                 <![CDATA[
                     <bean id="securityDataSource"
