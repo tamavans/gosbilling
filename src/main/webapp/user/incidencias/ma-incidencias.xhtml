@@ -172,7 +172,7 @@
 							                 styleClass="width-combo-force"
 							                 widgetVar="comboRazonIncidencia"
 							                 rendered="#{ managerIncidenciasBean.renderedEditComponents() }">
-								<p:ajax update=":viewAMIncidenciasRaiz:formIncidencia:idListAtrib,fResultado,fTrabajo"
+								<p:ajax update=":viewAMIncidenciasRaiz:formIncidencia:panelListAtrib,fResultado,fTrabajo"
 								        listener="#{managerIncidenciasBean.handleValueChangeRazonIncidencia()}"/>
 								<f:selectItems value="#{managerIncidenciasBean.tipos}"
 								               var="item"
@@ -442,9 +442,9 @@
 						</h:panelGrid>
 						<!-- Atributos -->
 						<h:outputText value="${msg['es.gossan.gosbilling.sp.incidencias.field.atributos']}"/>
-						<h:panelGroup layout="block">
+						<h:panelGroup layout="block"
+						              id="panelListAtrib">
 							<p:dataTable styleClass="ancho-100p table-hide-header separartor-bajo-10"
-							             id="idListAtrib"
 							             var="atrb"
 							             value="#{managerIncidenciasBean.dto.atributos}"
 							             rendered="#{not empty managerIncidenciasBean.dto.atributos}">
@@ -907,7 +907,7 @@
 						                 actionListener="#{managerIncidenciasBean.asignarAtributos}"
 						                 icon="ui-icon-plus"
 						                 styleClass="separartor-10"
-						                 update=":viewAMIncidenciasRaiz:formIncidencia:idListAtrib, :viewAMIncidenciasRaiz:popupIncidencias"/>
+						                 update=":viewAMIncidenciasRaiz:formIncidencia:panelListAtrib, :viewAMIncidenciasRaiz:popupIncidencias"/>
 					</p:dialog>
 					<!-- Dialog información del cliente -->
 					<p:dialog id="dialogCliente"
