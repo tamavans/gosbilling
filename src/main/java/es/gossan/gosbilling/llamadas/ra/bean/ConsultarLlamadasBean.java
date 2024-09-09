@@ -226,26 +226,32 @@ public class ConsultarLlamadasBean extends BasicBean {
                         laux.add(item);
 
                         // Adapto la información para que la pantalla pinte los datos correctamente
-                        if (item.getCodOperador() != OPERADOR_ATENEA && item.getTipoLlamada().getId() != TIPO_LLAMADA_DATOS) {
-                            if (item.getTipoLlamada().getId() == TIPO_LLAMADA_SMS) {
-                                if (item.getDurLlamadas2() == null || item.getDurLlamadas2() == 0) {
+                        if (item.getCodOperador() != OPERADOR_ATENEA) {
+                            if (item.getTipoLlamada().getId() != TIPO_LLAMADA_DATOS) {
+                                if (item.getTipoLlamada().getId() == TIPO_LLAMADA_SMS) {
+                                    if (item.getDurLlamadas2() == null || item.getDurLlamadas2() == 0) {
+                                        item.setDurLlamadas2(item.getNumSegundos());
+                                    }
+
+                                    if (item.getDurLlamadas2() == 0) {
+                                        item.setDurLlamadas2(1l);
+                                    }
+                                } else if (item.getNumConexiones() != null && item.getNumConexiones().longValue() > 0) { // Líneas que van sin tasar
+                                    // Datos
+                                    ele = UtilsEnum.instance.clone(item);
+                                    ele.setImpLlamada(0d);
+                                    ele.getTipoLlamada().setId(TIPO_LLAMADA_DATOS);
+                                    laux.add(ele);
+
+                                    // Voz y SMS
+                                    item.setDurLlamadas2(item.getNumSegundos());
+                                } else {
                                     item.setDurLlamadas2(item.getNumSegundos());
                                 }
-
-                                if (item.getDurLlamadas2() == 0) {
-                                    item.setDurLlamadas2(1l);
-                                }
-                            } else if (item.getNumConexiones() != null && item.getNumConexiones().longValue() > 0) { // Líneas que van sin tasar
-                                // Datos
-                                ele = UtilsEnum.instance.clone(item);
-                                ele.setImpLlamada(0d);
-                                ele.getTipoLlamada().setId(TIPO_LLAMADA_DATOS);
-                                laux.add(ele);
-
-                                // Voz y SMS
-                                item.setDurLlamadas2(item.getNumSegundos());
-                            } else {
-                                item.setDurLlamadas2(item.getNumSegundos());
+                            }
+                        } else {
+                            if (item.getTipoLlamada().getId() == TIPO_LLAMADA_DATOS_ROAMING) {
+                                item.getTipoLlamada().setId(TIPO_LLAMADA_DATOS);
                             }
                         }
                     }
