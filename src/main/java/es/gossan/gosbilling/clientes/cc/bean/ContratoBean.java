@@ -274,7 +274,7 @@ public class ContratoBean extends BasicBean {
                 fileDownload = DefaultStreamedContent.builder().name(streamContrato.getName()).contentType(streamContrato.getContentType())
                         .stream(new InputStreamSerializableSupplier(streamContrato.getStream())).build();
 
-                frameSrc = "data:" + fileUpload.getContentType() + ";base64," + Base64.getEncoder().encode(fileUpload.getContent());
+                frameSrc = "data:" + fileUpload.getContentType() + ";base64," + Base64.getEncoder().encodeToString(fileUpload.getContent());
             } else {
                 FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY,
                         UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_FAIL)));
@@ -297,7 +297,7 @@ public class ContratoBean extends BasicBean {
     }
 
     private String streamContratoToDataURLs() {
-        return "data:" + streamContrato.getContentType() + ";base64," + Base64.getEncoder().encode(streamContrato.getStream());
+        return "data:" + streamContrato.getContentType() + ";base64," + Base64.getEncoder().encodeToString(streamContrato.getStream());
     }
 
     public void imprimeContrato() {
