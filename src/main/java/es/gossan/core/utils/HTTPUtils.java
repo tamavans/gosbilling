@@ -18,6 +18,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.hc.client5.http.classic.HttpClient;
 import org.apache.hc.client5.http.classic.methods.HttpDelete;
 import org.apache.hc.client5.http.classic.methods.HttpGet;
+import org.apache.hc.client5.http.classic.methods.HttpPatch;
 import org.apache.hc.client5.http.classic.methods.HttpPost;
 import org.apache.hc.client5.http.classic.methods.HttpPut;
 import org.apache.hc.client5.http.config.ConnectionConfig;
@@ -107,6 +108,15 @@ public enum HTTPUtils {
                     break;
                 case DELETE:
                     httpMethod = new HttpDelete(url);
+                    if (!StringUtils.isBlank(data)) {
+                        if (dataType != null)
+                            httpMethod.setEntity(new StringEntity(data, dataType));
+                        else
+                            httpMethod.setEntity(new StringEntity(data));
+                    }
+                    break;
+                case PATCH:
+                    httpMethod = new HttpPatch(url);
                     if (!StringUtils.isBlank(data)) {
                         if (dataType != null)
                             httpMethod.setEntity(new StringEntity(data, dataType));
