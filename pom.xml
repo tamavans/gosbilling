@@ -142,6 +142,60 @@
         </profile>
 
         <profile>
+            <id>manuel_pruebas</id>
+            <properties>
+                <goss.app.perfiles.conexion.habilitados>1</goss.app.perfiles.conexion.habilitados>
+                
+                <jdbc.default.url>jdbc:oracle:thin:@192.168.1.5:1521:XE</jdbc.default.url>
+                <jdbc.default.username>billing</jdbc.default.username>
+                <jdbc.default.password>BILLING</jdbc.default.password>
+                
+                <jdbc.uno.username>billing</jdbc.uno.username>
+                <jdbc.uno.password>BILLING</jdbc.uno.password>
+                
+                <jdbc.user.db.url>jdbc:oracle:thin:@192.168.1.5:1521:XE</jdbc.user.db.url>
+                <jdbc.user.db.username>GSUSER</jdbc.user.db.username>
+                <jdbc.user.db.password>GSUSER</jdbc.user.db.password>
+                
+                <securityDataSource>
+                   <![CDATA[
+                       <bean id="securityDataSource" parent="baseDS" destroy-method="close">
+                           <property name="maximumPoolSize"><value>3</value></property>
+                           <property name="jdbcUrl" value="${spring.jdbc.user.db.url}" />
+                           <property name="username" value="${spring.jdbc.user.db.username}" />
+                           <property name="password" value="${spring.jdbc.user.db.password}" />
+                      </bean>
+                  ]]>
+                </securityDataSource>
+                
+                <datasource.uno>
+                    <![CDATA[
+                         <bean id="def_dataSourceUno" parent="baseDS" destroy-method="close">
+                            <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
+                            <property name="username" value="${spring.jdbc.uno.username}" />
+                            <property name="password" value="${spring.jdbc.uno.password}" />
+                        </bean>
+                        <bean id="txm01"
+                                class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
+                                lazy-init="false">
+                                <property name="dataSource" ref="def_dataSourceUno" />
+                        </bean>
+                    ]]>
+                </datasource.uno>
+                
+                <sqlSession.uno>
+                    <![CDATA[
+                        <bean id="sqlSessionFactoryUno" class="org.mybatis.spring.SqlSessionFactoryBean">
+                            <property name="dataSource" ref="def_dataSourceUno" />
+                            <property name="mapperLocations" value="classpath:es/gossan/gosbilling/mappers/**/*.xml" />
+                            <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+                        </bean>
+                    ]]>
+                </sqlSession.uno>
+            </properties>
+        </profile>
+
+        <profile>
             <id>miguellocalhost</id>
             <properties>
 
