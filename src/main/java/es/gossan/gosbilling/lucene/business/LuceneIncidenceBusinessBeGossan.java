@@ -30,7 +30,9 @@ public class LuceneIncidenceBusinessBeGossan implements ILuceneIncidenceBusiness
 
     private static final Logger logger = Logger.getLogger(LuceneIncidenceBusinessBeGossan.class);
 
-    private static final int CACHE_MAX_TIME_ALIVE = 10 * 1000; // 10 segundos
+    private static final int CACHE_MAX_TIME_ALIVE_GET_INDEX_ALL_STATUS = 10 * 1000; // 10 segundos
+    private static final int CACHE_MAX_TIME_ALIVE_IS_ACTIVE_SEARCH = 30 * 60 * 1000; // 30 minutos
+    private static final int CACHE_MAX_TIME_ALIVE_IS_ACTIVE_LUCENE = 30 * 60 * 1000; // 30 minutos
     private static final int DELAY_OPERATE_DOCUMENT = 15 * 1000; // 15 segundos
 
     private static final String PROBLEMA_DE_CONEXION_CON_BE_GOSSAN = "Problema de conexión con BeGossan";
@@ -223,7 +225,8 @@ public class LuceneIncidenceBusinessBeGossan implements ILuceneIncidenceBusiness
                 logger.error(e.getMessage(), e);
             }
 
-            CachePool.service.addResource(LuceneIncidenceBusinessBeGossan.class.getName(), "isActiveSearch", isActiveSearch, CACHE_MAX_TIME_ALIVE);
+            CachePool.service.addResource(LuceneIncidenceBusinessBeGossan.class.getName(), "isActiveSearch", isActiveSearch,
+                    CACHE_MAX_TIME_ALIVE_IS_ACTIVE_SEARCH);
         }
 
         return isActiveSearch;
@@ -256,7 +259,7 @@ public class LuceneIncidenceBusinessBeGossan implements ILuceneIncidenceBusiness
             }
 
             CachePool.service.addResource(LuceneIncidenceBusinessBeGossan.class.getName(), "getIndexAllStatus", indexAllStatusDTO,
-                    CACHE_MAX_TIME_ALIVE);
+                    CACHE_MAX_TIME_ALIVE_GET_INDEX_ALL_STATUS);
         }
 
         return indexAllStatusDTO;
@@ -290,7 +293,8 @@ public class LuceneIncidenceBusinessBeGossan implements ILuceneIncidenceBusiness
                 logger.error(e.getMessage(), e);
             }
 
-            CachePool.service.addResource(LuceneIncidenceBusinessBeGossan.class.getName(), "isActiveLucene", isActiveLucene, CACHE_MAX_TIME_ALIVE);
+            CachePool.service.addResource(LuceneIncidenceBusinessBeGossan.class.getName(), "isActiveLucene", isActiveLucene,
+                    CACHE_MAX_TIME_ALIVE_IS_ACTIVE_LUCENE);
         }
 
         return isActiveLucene;
