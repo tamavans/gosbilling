@@ -62,9 +62,6 @@
                 <entry key="OnlyCable">
                     <ref bean="validarAbonadoOnly" />
                 </entry>
-                <entry key="Wikiker">
-                    <ref bean="validarAbonadoWikiker" />
-                </entry>
                 <entry key="Almansa">
                     <ref bean="validarAbonadoAlmansa" />
                 </entry>
@@ -145,10 +142,6 @@
     
     <bean lazy-init="true" id="validarAbonadoOnly" 
                 class="es.gossan.gosbilling.validaciones.cc.abonado.ValidarAbonadoOnly"
-                 scope="prototype" >
-    </bean>
-    <bean lazy-init="true" id="validarAbonadoWikiker" 
-                class="es.gossan.gosbilling.validaciones.cc.abonado.ValidarAbonadoWikiker"
                  scope="prototype" >
     </bean>
     <!-- 
