@@ -10,9 +10,9 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.hc.client5.http.classic.HttpClient;
 import org.apache.hc.client5.http.classic.methods.HttpPost;
 import org.apache.hc.client5.http.entity.UrlEncodedFormEntity;
+import org.apache.hc.client5.http.routing.RoutingSupport;
 import org.apache.hc.core5.http.ClassicHttpResponse;
 import org.apache.hc.core5.http.HttpEntity;
-import org.apache.hc.core5.http.HttpHost;
 import org.apache.hc.core5.http.NameValuePair;
 import org.apache.hc.core5.http.message.BasicNameValuePair;
 import org.apache.log4j.Logger;
@@ -77,7 +77,7 @@ public class AlmansaSMS implements IProveedorSMS {
 
             vHttpPost = new HttpPost(urlEnvio);
             vHttpPost.setEntity(new UrlEncodedFormEntity(vParams, StandardCharsets.UTF_8));
-            vClassicHttpResponse = vHttpClient.executeOpen(HttpHost.create(this.urlEnvio), vHttpPost, null);
+            vClassicHttpResponse = vHttpClient.executeOpen(RoutingSupport.determineHost(vHttpPost), vHttpPost, null);
 
             vHttpEntity = vClassicHttpResponse.getEntity();
 
