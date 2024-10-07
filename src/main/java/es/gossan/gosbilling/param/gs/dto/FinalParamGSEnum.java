@@ -1547,6 +1547,15 @@ public enum FinalParamGSEnum {
      */
     SERVICIOS_CLIENTES_CABECERA_ABONADO_ROJO_SOLO_BAJA_EFECTIVA("SERVICIOS_CLIENTES_CABECERA_ABONADO_ROJO_SOLO_BAJA_EFECTIVA"),
 
+    /**
+     * Parámetro TIPO 2 con TOKEN coma (,)
+     * 
+     * Array de valores de COD_PRODUCTO que indican que TXT_TERMINAL debe autocompletarse si está vacío.
+     * 
+     * Para el caso de OnlyCable, por ejemplo se autocompleta en casos 2 y 3.
+     */
+    TXT_TERMINAL_AUTOCOMPLETABLE_POR_COD_PRODUCTO("TXT_TERMINAL_AUTOCOMPLETABLE_POR_COD_PRODUCTO"),
+
     ;
 
     private String key;

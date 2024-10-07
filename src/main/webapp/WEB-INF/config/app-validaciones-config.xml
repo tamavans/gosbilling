@@ -74,6 +74,18 @@
         </property>
         
     </bean>
+    
+    <bean id="contextoAsignarValores" class="es.gossan.gosbilling.asignar.valores.cc.ContextoAsignarValores"
+            lazy-init="true"  scope="prototype" >
+       
+        <property name="factoriesAbonado">
+            <map>
+                <entry key="OnlyCable">
+                    <ref bean="asignarValoresrAbonadoOnly" />
+                </entry>
+            </map>
+        </property>
+    </bean>
 
     <!-- estrategias cliente -->
     <bean lazy-init="true" id="genericoValidarCliente" 
@@ -139,6 +151,15 @@
     
     
     <!-- estrategias abonados -->
+    
+    <bean lazy-init="true" 
+    	  id="asignarValoresrAbonadoOnly" 
+          class="es.gossan.gosbilling.asignar.valores.cc.abonado.AsignarValoresAbonadoOnly"
+          scope="prototype" >
+          
+          <property name="paramGSBusiness"      ref="paramGSBusiness" />
+          <property name="paquetesMKBusiness"      ref="paquetesMKBusiness" />
+    </bean>
     
     <bean lazy-init="true" id="validarAbonadoOnly" 
                 class="es.gossan.gosbilling.validaciones.cc.abonado.ValidarAbonadoOnly"

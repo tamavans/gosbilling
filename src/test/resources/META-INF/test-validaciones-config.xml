@@ -2,7 +2,19 @@
 <beans xmlns="http://www.springframework.org/schema/beans"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
-
+    
+    <bean id="contextoAsignarValores" class="es.gossan.gosbilling.asignar.valores.cc.ContextoAsignarValores"
+            lazy-init="true">
+        
+        <property name="factoriesAbonado">
+            <map>
+                <entry key="OnlyCable">
+                    <ref bean="asignarValoresrAbonadoOnly" />
+                </entry>
+            </map>
+        </property>
+        
+    </bean>
 
     <bean id="contextoValidacion" class="es.gossan.gosbilling.validaciones.cc.ContextoValidacion"
             lazy-init="true">

@@ -502,7 +502,7 @@ public class AbonadoCrearLineaMovil implements Serializable {
         }
     }
 
-    private boolean validateConfigurationSubscriber(AbonadosCCDTO subscriber) throws BusinessException {
+    private boolean validateConfigurationSubscriber(AbonadosCCDTO subscriber) throws BusinessException, RuleException {
 
         boolean isValid = true;
         FacesContext context = FacesContext.getCurrentInstance();
@@ -518,7 +518,7 @@ public class AbonadoCrearLineaMovil implements Serializable {
         return isValid;
     }
 
-    private boolean isValidSubscriber(AbonadosCCDTO subscriber, FacesContext context) throws BusinessException {
+    private boolean isValidSubscriber(AbonadosCCDTO subscriber, FacesContext context) throws BusinessException, RuleException {
         boolean passValidation = true;
 
         if (StringUtils.isBlank(subscriber.getTxtTerminal())) {

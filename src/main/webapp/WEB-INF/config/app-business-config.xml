@@ -366,6 +366,7 @@
 		<property name="createAteneaFactory"			ref="createAteneaFactory" />
 		<property name="provisionStatus"				ref="provisionStatus" />
 		<property name="abonadoArticuloCCBusiness"		ref="abonadoArticuloCCBusiness" />
+		<property name="contextoAsignarValores"			ref="contextoAsignarValores" />
 	</bean>
 
 	<bean id="cambiarAbonadosCCBusiness"

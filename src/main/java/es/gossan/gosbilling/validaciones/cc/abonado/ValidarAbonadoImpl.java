@@ -8,5 +8,6 @@ public class ValidarAbonadoImpl implements ValidarEntidades<AbonadosCCDTO> {
 
     @Override
     public void validar(AbonadosCCDTO dto) throws RuleException {
+        // No hacemos nada
     }
 }

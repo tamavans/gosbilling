@@ -57,6 +57,7 @@ import es.gossan.gosbilling.alarmas.ra.dto.AlarmasRADTO;
 import es.gossan.gosbilling.almacen.cc.business.IIVCTOAbonadoCCBusiness;
 import es.gossan.gosbilling.almacen.cc.dto.EstadosPuertosCTOEnum;
 import es.gossan.gosbilling.almacen.cc.dto.IVCTOAbonadoCCDTO;
+import es.gossan.gosbilling.asignar.valores.cc.ContextoAsignarValores;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
 import es.gossan.gosbilling.comercial.mk.business.IAgrupacionesMKBusiness;
 import es.gossan.gosbilling.comercial.mk.dto.AgrupacionesMKDTO;
@@ -144,6 +145,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     private IClientesBIBusiness clientesBIBusiness;
     private IFacturaBIBusiness facturaBIBusiness;
     private IAbonadosBIBusiness abonadosBIBusiness;
+    private transient ContextoAsignarValores contextoAsignarValores;
     private transient ContextoValidacion contextoValidacion;
     private transient ContextoAccion contextoAccion;
     private IAbonadoObsCCBusiness abonadoObsCCBusiness;
@@ -261,6 +263,8 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     @Override
     protected void beforeCreate(AbonadosCCDTO dto) throws RuleException, BusinessException {
         super.beforeCreate(dto);
+
+        contextoAsignarValores.obtenerAsignadorValoresAbonado().asignarValores(dto);
 
         validar(dto, null);
 
@@ -542,6 +546,8 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     @Override
     protected void beforeModify(AbonadosCCDTO dto, AbonadosCCDTO original) throws RuleException, BusinessException {
         super.beforeModify(dto, original);
+
+        contextoAsignarValores.obtenerAsignadorValoresAbonado().asignarValores(dto);
 
         validar(dto, original);
 
@@ -2188,10 +2194,10 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
     }
 
     @Override
-    public boolean existeTxtTerminal(AbonadosCCDTO dto) throws BusinessException {
+    public boolean existeTxtTerminal(AbonadosCCDTO dto) throws BusinessException, RuleException {
         boolean existe;
         if (dto == null || StringUtils.isBlank(dto.getTxtTerminal())) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, "Faltan parámetros. TXT Terminal");
+            throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_ABONADO_VALIDAR_TERMINAL));
         }
 
         AbonadosCCDTO filtro = new AbonadosCCDTO(dto.getId());
@@ -2778,4 +2784,7 @@ public class AbonadosCCBusiness extends AdapterBasicBusiness<AbonadosCCDTO, Abon
         this.abonadoArticuloCCBusiness = abonadoArticuloCCBusiness;
     }
 
+    public void setContextoAsignarValores(ContextoAsignarValores contextoAsignarValores) {
+        this.contextoAsignarValores = contextoAsignarValores;
+    }
 }
