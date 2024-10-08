@@ -301,8 +301,12 @@
         <sec:intercept-url pattern="/admin/manager-themes.xhtml"                    access="hasRole('CAMBIAR_TEMA')" />
         <sec:intercept-url pattern="/admin/**"                                      access="isAuthenticated() and hasRole('ACCESO')" />
         
-
-    
+        <sec:intercept-url pattern="/integracion/pasarela-pago.xhtml"
+                           access="permitAll" />
+        
+        <sec:intercept-url pattern="/mail/rec_pass.xhtml"
+                           access="permitAll" />
+        
         <!-- sec:intercept-url pattern="/**" access="denyAll" /-->
     </sec:http>
 
