@@ -3461,6 +3461,29 @@
                 <jdbc.default.username>BILLING</jdbc.default.username>
                 <jdbc.default.password>billing</jdbc.default.password>
 
+                <!-- # indica el numero de perfiles habilitados ademas del por defecto, 
+                    si pone un dos están default, uno y dos -->
+                <goss.app.perfiles.conexion.habilitados>0</goss.app.perfiles.conexion.habilitados>
+
+                <jdbc.user.db.driverClassName>oracle.jdbc.OracleDriver</jdbc.user.db.driverClassName>
+                <jdbc.user.db.url>jdbc:oracle:thin:@localhost:1521:XE</jdbc.user.db.url>
+                <jdbc.user.db.username>GSUSER</jdbc.user.db.username>
+                <jdbc.user.db.password>GSUSER</jdbc.user.db.password>
+
+                <securityDataSource>
+                   <![CDATA[
+                       <bean id="securityDataSource"
+                             class="com.zaxxer.hikari.HikariDataSource" destroy-method="close">
+                           <property name="driverClassName" value="${spring.jdbc.user.db.driverClassName}" />
+                           <property name="maximumPoolSize"><value>2</value></property>
+                           <property name="connectionInitSql" value="alter session set nls_comp=linguistic nls_sort=binary_ai" />
+                           <property name="jdbcUrl" value="${spring.jdbc.user.db.url}" />
+                           <property name="username" value="${spring.jdbc.user.db.username}" />
+                           <property name="password" value="${spring.jdbc.user.db.password}" />
+                      </bean>
+                   ]]>
+                </securityDataSource>
+
 
                 <!-- # indica el numero de perfiles habilitados ademas del por defecto, 
                     si pone un dos están default, uno y dos -->
