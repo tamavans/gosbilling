@@ -655,7 +655,8 @@ public class KrillV2Business implements IKrillBusiness {
         List<CpeProfile> cpeProfilesList = new ArrayList<>();
 
         try {
-            InlineResponse2002 response = ispApi.ispCpeProfilesList(null, null, StringUtils.isBlank(tech) ? null : tech, null, null, null, null);
+            InlineResponse2002 response = ispApi.ispCpeProfilesList(null, null, StringUtils.isBlank(tech) ? null : tech, null, null,
+                    ISP_CPES_LIST_LIMIT, null);
 
             if (response != null && response.getResults() != null) {
                 cpeProfilesList = response.getResults();
