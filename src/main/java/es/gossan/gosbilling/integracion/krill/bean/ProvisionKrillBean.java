@@ -114,9 +114,7 @@ public class ProvisionKrillBean extends BasicBean {
                             if (mapModels.containsKey(item.getCpe().getModelid())) {
                                 item.getCpe().setModel(mapModels.get(item.getCpe().getModelid()).getLabel());
                             }
-                            if (mapProfiles.containsKey(item.getCpe().getProfileid())) {
-                                item.getCpe().setProfile(mapProfiles.get(item.getCpe().getProfileid()).getName());
-                            }
+                            item = updateProfileNameFromCPEProfile(mapProfiles, item);
 
                             item.getCpe().setUpdated(df.format(item.getCpe().getId()));
                             if (item.getPotses() != null && !item.getPotses().isEmpty()) {
@@ -169,6 +167,38 @@ public class ProvisionKrillBean extends BasicBean {
             }
         }
 
+    }
+
+    private KrillCPEDTO updateProfileNameFromCPEProfile(Map<Long, CPEProfileDTO> mapProfiles, KrillCPEDTO item) {
+        String profileStr = item.getCpe().getProfile();
+        if (isValidLong(profileStr)) {
+            Long profileId = Long.parseLong(profileStr);
+            if (mapProfiles.containsKey(profileId)) {
+                item.getCpe().setProfile(mapProfiles.get(profileId).getName());
+                return item;
+            }
+        }
+        return updateProfileNameFromCPEProfileId(mapProfiles, item);
+    }
+
+    private KrillCPEDTO updateProfileNameFromCPEProfileId(Map<Long, CPEProfileDTO> mapProfiles, KrillCPEDTO item) {
+        String profileIdStr = item.getCpe().getProfileid();
+        if (isValidLong(profileIdStr)) {
+            Long profileId = Long.parseLong(profileIdStr);
+            if (mapProfiles.containsKey(profileId)) {
+                item.getCpe().setProfile(mapProfiles.get(profileId).getName());
+            }
+        }
+        return item;
+    }
+
+    private boolean isValidLong(String str) {
+        try {
+            Long.parseLong(str);
+            return true;
+        } catch (NumberFormatException e) {
+            return false;
+        }
     }
 
     public String altaOnt() {
