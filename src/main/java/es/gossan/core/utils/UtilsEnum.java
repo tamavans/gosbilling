@@ -1,8 +1,6 @@
 package es.gossan.core.utils;
 
 import java.io.Serializable;
-import java.io.StringReader;
-import java.io.StringWriter;
 import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
 import java.text.ParseException;
@@ -26,12 +24,12 @@ import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import org.apache.commons.lang3.SerializationUtils;
 import org.apache.commons.lang3.StringUtils;
 
 import es.gossan.core.dto.BasicDTO;
 import es.gossan.gosbilling.tarificacion.ra.dto.PlanTarifRADTO;
 import jakarta.faces.model.SelectItem;
-import jakarta.xml.bind.JAXB;
 
 public enum UtilsEnum {
     instance;
@@ -141,24 +139,13 @@ public enum UtilsEnum {
 
     }
 
-    @SuppressWarnings("unchecked")
-    public <T extends Serializable> T clone(T jaxbObject) {
-        StringWriter xml = new StringWriter();
-        JAXB.marshal(jaxbObject, xml);
-        StringReader reader = new StringReader(xml.toString());
-        return (T) JAXB.unmarshal(reader, jaxbObject.getClass());
-    }
-
-    /*
-     * 
-     * public <T extends Serializable> T clone(T jaxbObject) { T object = null; ByteArrayOutputStream out = new ByteArrayOutputStream();
-     * ObjectOutputStream o; try { o = new ObjectOutputStream(out); o.writeObject(jaxbObject); o.flush(); ByteArrayInputStream in = new
-     * ByteArrayInputStream(out.toByteArray()); ObjectInputStream i = new ObjectInputStream(in); object = (T) i.readObject(); } catch (IOException e)
-     * { // TODO Auto-generated catch block e.printStackTrace(); } catch (ClassNotFoundException e) { // TODO Auto-generated catch block
-     * e.printStackTrace(); }
-     * 
-     * return object; }
+    /**
+     * @deprecated Use {@link SerializationUtils#clone(Serializable)}
      */
+    @Deprecated(forRemoval = true, since = "2024-10-29")
+    public <T extends Serializable> T clone(T obj) {
+        return SerializationUtils.clone(obj);
+    }
 
     public <T extends BasicDTO> Map<Long, T> list2Map(List<T> list) {
         Map<Long, T> mapa = new HashMap<Long, T>();
