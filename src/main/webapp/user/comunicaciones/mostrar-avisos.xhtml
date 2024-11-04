@@ -84,17 +84,10 @@
 							<p:column headerText="${msg['es.gossan.gosbilling.comunicaciones.mostrar.avisos.list.nombre']}"
 							          width="250"
 							          style="text-align:center"
-							          filterBy="#{item.cliente.txtNombre} #{item.cliente.txtApellido} #{item.cliente.txtLastApellido}"
-							          sortBy="#{item.cliente.txtNombre} #{item.cliente.txtApellido} #{item.cliente.txtLastApellido}"
+							          filterBy="#{item.cliente.name}"
+							          sortBy="#{item.cliente.name}"
 							          filterMatchMode="contains">
-								<h:panelGroup layout="block">
-									<h:outputText value="#{item.cliente.txtNombre}"
-									              rendered="#{not empty item.cliente.txtNombre}"/>
-									<h:outputText value="#{item.cliente.txtApellido}"
-									              rendered="#{not empty item.cliente.txtApellido}"/>
-									<h:outputText value="#{item.cliente.txtLastApellido}"
-									              rendered="#{not empty item.cliente.txtLastApellido}"/>
-								</h:panelGroup>
+								<h:outputText value="#{item.cliente.name}"/>
 							</p:column>
 							<p:column headerText="${msg['es.gossan.gosbilling.comunicaciones.mostrar.avisos.list.aviso']}"
 							          filterBy="#{item.txtSubject}"
