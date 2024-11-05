@@ -220,13 +220,16 @@ public class DeshacerAcciones extends BasicBean {
         }
 
         // indicamos la operacion a realizar
-        urlstring += "&" + accion + "=" + valorCombo + "&tEmail=" + email + "&user=" + JSFUtils.instance.getUser().getUsername();
-        if (formaPago != null) {
+        urlstring += "&" + accion + "=" + valorCombo + "&user=" + JSFUtils.instance.getUser().getUsername();
+
+        if (email != null)
+            urlstring += "&tEmail=" + email;
+
+        if (formaPago != null)
             urlstring += "&fpago=" + formaPago;
-        }
-        if (numfactinterno != null) {
+
+        if (numfactinterno != null)
             urlstring += "&nfact=" + numfactinterno;
-        }
 
         try {
             ClassicHttpResponse response = HTTPUtils.client.send(Method.POST, null, urlstring, null, null);
