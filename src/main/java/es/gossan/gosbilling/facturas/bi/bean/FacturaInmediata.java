@@ -12,6 +12,8 @@ import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.List;
 
+import javax.annotation.Nullable;
+
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
@@ -205,6 +207,7 @@ public class FacturaInmediata extends BasicBean {
                     modoFactura = ModoFacturaEnum.INMEDIATA.getValue();
                     factura = new FacturaBIDTO();
                     factura.setFecEmision(new Date());
+                    factura.setNumSerieBIDTO(dto.getNumSerie());
                     conceptos = new ArrayList<>();
 
                     facturaCopia();
@@ -220,7 +223,7 @@ public class FacturaInmediata extends BasicBean {
 
             if (dto != null) {
 
-                cargarSeries();
+                cargarSeries(esUnaModificacion(request) ? factura.getNumSerieBIDTO() : null);
 
                 procesoActivo = sshBusiness.comprobarEstadoProceso();
 
@@ -386,25 +389,36 @@ public class FacturaInmediata extends BasicBean {
         return digest;
     }
 
-    private void cargarSeries() throws BusinessException, RuleException {
+    /**
+     * @param numSerieFacturaModificacion
+     *            Serie de facturación cuando se está modificado la factura. Al establecerse un valor, la serie se mostrará en la lista desplegable
+     *            aunque no esté configurada como visible para las facturas inmediatas.
+     */
+    private void cargarSeries(@Nullable NumSerieBIDTO numSerieFacturaModificacion) throws BusinessException, RuleException {
         series = numSerieBIBusiness.findAll(null);
 
         List<NumSerieBIDTO> nserieVisibles = new ArrayList<>(series.size());
 
         for (NumSerieBIDTO item : series) {
-            boolean esSerieInmediataVisible = item.getIndInmediataVisible() != null && item.getIndInmediataVisible().intValue() == Constantes.ACTIVE;
-
-            // Si tiene al menos una serie inmediata visible se deja de actualizar la variable
-            if (!tieneSerieInmediata && esSerieInmediataVisible) {
-                tieneSerieInmediata = true;
-            }
-
-            // Una serie es visible cuando es inmediata visible definida o es visible sin tener el ind_inmediata_visible definido
-            if (esSerieInmediataVisible || (item.getIndInmediataVisible() == null
-                    && (item.getIndVisible() != null && item.getIndVisible().intValue() == Constantes.ACTIVE))) {
+            if (numSerieFacturaModificacion != null && item.getId().equals(numSerieFacturaModificacion.getId())) {
                 nserieVisibles.add(item);
+            } else {
+                boolean esSerieInmediataVisible = item.getIndInmediataVisible() != null
+                        && item.getIndInmediataVisible().intValue() == Constantes.ACTIVE;
+
+                // Si tiene al menos una serie inmediata visible se deja de actualizar la variable
+                if (!tieneSerieInmediata && esSerieInmediataVisible) {
+                    tieneSerieInmediata = true;
+                }
+
+                // Una serie es visible cuando es inmediata visible definida o es visible sin tener el ind_inmediata_visible definido
+                if (esSerieInmediataVisible || (item.getIndInmediataVisible() == null
+                        && (item.getIndVisible() != null && item.getIndVisible().intValue() == Constantes.ACTIVE))) {
+                    nserieVisibles.add(item);
+                }
             }
         }
+
         series = nserieVisibles;
     }
 
@@ -609,7 +623,8 @@ public class FacturaInmediata extends BasicBean {
                     factura.setTxtLastApellido(StringUtils.trim(dto.getTxtLastApellido()));
                     factura.setTxtIndfiscal(StringUtils.trim(dto.getTxtIndfiscal()));
 
-                    factura.setIndFormapago(dto.getFormapago() != null && dto.getFormapago().getId() != null ? dto.getFormapago().getId() : null);
+                    factura.setIndFormapago(
+                            dto.getFormapago() != null && dto.getFormapago().getId() != null ? dto.getFormapago().getId() : null);
                     factura.setTxtNumformatopago(dto.getTxtNumformatopago());
                     factura.setConceptos(conceptos);
                     if (factura.getTipDocum() != null && factura.getTipDocum().longValue() != TipoDocumentoEnum.ABONO.getId()) {

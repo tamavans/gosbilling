@@ -35,25 +35,26 @@
 							<p:inputText value="#{facturaInmediata.factura.numFactura}"
 							             label="${msg['es.gossan.gosbilling.bi.factura.inmediata.field.finmediata']}"
 							             style="width: 172px"
-							             disabled="#{not sec:areAllGranted('FACTURAI_EDITAR_NUMERO') }"
+							             disabled="#{not facturaInmediata.alta or not sec:areAllGranted('FACTURAI_EDITAR_NUMERO') }"
 							             onkeyup="return event.keyCode != 13"
 							             maxlength="20"/>
 							<h:outputText value=" "
-							              rendered="#{facturaInmediata.alta  and not empty facturaInmediata.series}"/>
+							              rendered="#{not empty facturaInmediata.series}"/>
 							<h:outputText value=" "
-							              rendered="#{facturaInmediata.alta  and not empty facturaInmediata.series}"/>
+							              rendered="#{not empty facturaInmediata.series}"/>
 							<h:outputText value="${msg['es.gossan.gosbilling.bi.factura.inmediata.field.numSeries']}"
 							              styleClass="campo-obligatorio"
-							              rendered="#{facturaInmediata.alta  and not empty facturaInmediata.series}"/>
+							              rendered="#{not empty facturaInmediata.series}"/>
 							<p:selectOneMenu id="numSerieInmediata"
 							                 value="#{facturaInmediata.factura.numSerieBIDTO.id}"
 							                 style="width: 180px"
 							                 label="#{msg['es.gossan.gosbilling.bi.factura.inmediata.field.numSerie']}"
 							                 effect="fade"
 							                 required="false"
-							                 rendered="#{facturaInmediata.alta  and not empty facturaInmediata.series}">
+							                 rendered="#{not empty facturaInmediata.series}"
+							                 disabled="#{not facturaInmediata.alta}" >
 								<f:selectItem itemValue=""
-								              itemLabel="${msg['es.gossan.core.generic.default']}"
+								              itemLabel="${msg['es.gossan.core.generic.select.one']}"
 								              itemDisabled="#{facturaInmediata.tieneSerieInmediata}"/>
 								<f:selectItems value="#{facturaInmediata.series}"
 								               var="item"
@@ -135,7 +136,7 @@
 							             value="#{facturaInmediata.dto.txtIndfiscal}"
 							             maxlength="100"/>
 							<h:outputText value="${msg['es.gossan.gosbilling.bi.factura.inmediata.field.numdiasvenc']}"/>
-							<h:inputText value="#{facturaInmediata.dto.numDiasvenc}"
+							<p:inputText value="#{facturaInmediata.dto.numDiasvenc}"
 							             maxlength="10"/>
 							<h:outputText value="${msg['es.gossan.gosbilling.bi.factura.inmediata.field.direccion']}"/>
 							<h:panelGroup>
