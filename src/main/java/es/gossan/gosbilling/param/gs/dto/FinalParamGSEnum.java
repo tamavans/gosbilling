@@ -250,6 +250,13 @@ public enum FinalParamGSEnum {
     DEVOLUCION_CARGO_EXTRA_DESC_CONCEPTO("DEVOLUCION_CARGO_EXTRA_DESC_CONCEPTO"),
 
     /**
+     * <b>Opcional</b><br>
+     * Si está definido establece que, solo se aplica el cargo extra si el cliente está activo en el momento de crear el cargo extra.<br>
+     * Por defecto se aplica siempre.
+     */
+    DEVOLUCION_CARGO_EXTRA_APLICAR_SI_CLIENTE_ESTA_ACTIVO("DEVOLUCION_CARGO_EXTRA_APLICAR_SI_CLIENTE_ESTA_ACTIVO"),
+
+    /**
      * Importe por devolución de domiciliación a aplicar directamente en la gestión de cobro
      */
     CARGO_DIRECTO_DEVOLUCION("CARGO_DIRECTO_DEVOLUCION"),
