@@ -128,23 +128,6 @@ public enum KrillMapper {
             dto.setOrder(obj.getOrder().longValue());
         }
 
-        // Atributos sin relacion definida: //
-        // (apuntados para consultar dudas antes de la integracion total)
-        // -----------------------------------
-        // dto.setActive(false); //
-        // dto.setContextid(0L); //
-        // dto.setCpeid(0L); //
-        // dto.setCustomerid(0L); //
-        // dto.setEcid(""); //
-        // dto.setPbx(""); //
-        // dto.setPbx_extension(false); //
-        // dto.setPbxid(0L); //
-        // dto.setVoicemail(false); //
-        //
-        // item.getRealm(); //
-        // item.getUsername(); //
-        // item.getVoicemailPassword(); //
-
         return dto;
     }
 
@@ -177,18 +160,6 @@ public enum KrillMapper {
     }
 
     public static CpeWithMetadata dtoToObject(KrillCPEDTO dto) {
-        // Campos por revisar
-        // data.setBridge(dto.getCpe().getBridge());
-        // data.setDisableProvision(dto.getCpe().getDisableProvision());
-        // data.setDisableReconfig(dto.getCpe().getDisableReconfig());
-        // data.setExternalId(dto.getCpe().getExternalId());
-        // data.setLanCidr(dto.getCpe().getLanCidr());
-        // data.setMeVlan(dto.getCpe().getMeVlan());
-        // data.setRemoteId(dto.getCpe().getRemoteId());
-        // data.setVoipProfile(dto.getCpe().getVoipProfile());
-        // data.setWanmac(dto.getCpe().getWanmac());
-        // data.setWifiProfile(dto.getCpe().getWifiProfile());
-
         CpeWithMetadata obj = new CpeWithMetadata();
 
         if (dto == null || dto.getCpe() == null) {
@@ -222,7 +193,7 @@ public enum KrillMapper {
         obj.setWifiPassword(normalize(cpedto.getWifi_password()));
         obj.setWifiSsid(normalize(cpedto.getWifi_ssid()));
 
-        obj.setLineProfile(CpeWithMetadata.LineProfileEnum.fromValue(cpedto.getLine_profile()));
+        obj.setLineProfile(cpedto.getLine_profile());
 
         if (cpedto.getPostalcode() != null) {
             obj.setPostalcode(Integer.parseInt(cpedto.getPostalcode()));
@@ -237,14 +208,12 @@ public enum KrillMapper {
             obj.setCustomer(cpedto.getCustomer().intValue());
         }
 
+        obj.setAddressProfile(cpedto.getAddress_profile());
+
         return obj;
     }
 
     public static Pots dtoToObject(PotsDTO dto) {
-        // Campos por revisar
-        // obj.setLanguage(Pots.LanguageEnum.fromValue(dto.getLanguage()));
-        // obj.setVoicemailPassword(dto.getVoicemailPassword());
-
         Pots obj = new Pots();
 
         if (dto == null) {
@@ -276,12 +245,6 @@ public enum KrillMapper {
     }
 
     public static CPEDTO objectToDto(CpeWithMetadata obj) {
-
-        // Campos pendientes
-        // cpedto.setCustomerid(cpeWithMetadata.getCustomerid());
-        // cpedto.setModelid(cpeWithMetadata.getModelid());
-        // cpedto.setProfileid(cpeWithMetadata.getProfileid());
-
         CPEDTO dto = new CPEDTO();
         DateTimeFormatter formatter = DateTimeFormatter.ISO_DATE;
 
@@ -328,9 +291,9 @@ public enum KrillMapper {
         if (obj.getId() != null) {
             dto.setId(obj.getId().longValue());
         }
-        if (obj.getLineProfile() != null) {
-            dto.setLine_profile(obj.getLineProfile().getValue());
-        }
+
+        dto.setLine_profile(obj.getLineProfile());
+
         if (obj.getPostalcode() != null) {
             dto.setPostalcode(String.valueOf(obj.getPostalcode().intValue()));
         }
@@ -340,6 +303,8 @@ public enum KrillMapper {
         if (obj.getUpdated() != null) {
             dto.setUpdated(obj.getUpdated().format(formatter));
         }
+
+        obj.setAddressProfile(obj.getAddressProfile());
 
         return dto;
     }
