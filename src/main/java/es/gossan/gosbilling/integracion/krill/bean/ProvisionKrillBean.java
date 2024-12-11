@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
@@ -38,6 +39,7 @@ import es.gossan.services.dto.krillws.CPEProfileDTO;
 import es.gossan.services.dto.krillws.ContextDTO;
 import es.gossan.services.dto.krillws.KrillCPEDTO;
 import es.gossan.services.dto.krillws.KrillCustomerDTO;
+import es.gossan.services.dto.krillws.LineaProfileDTO;
 import es.gossan.services.dto.krillws.PBXDTO;
 import es.gossan.services.dto.krillws.PotsDTO;
 
@@ -58,6 +60,8 @@ public class ProvisionKrillBean extends BasicBean {
     private ClienteCCDTO cliente = null;
     private KrillCPEDTO cpe = null;
     private String urlExternalKrill = null;
+    private Map<String, LineaProfileDTO> mapLineaProfile; // Mapa para almacenar las LineaProfile idexadas por el identificador que corresponde a la
+                                                          // propiedad "string".
 
     @Override
     public void init() {
@@ -149,7 +153,10 @@ public class ProvisionKrillBean extends BasicBean {
                         }
                         df = null;
                     }
+
+                    loadMapLineProfile();
                 }
+
             } catch (BusinessException e) {
                 dto = null;
                 logger.error(e.getMessage(), e);
@@ -167,6 +174,21 @@ public class ProvisionKrillBean extends BasicBean {
             }
         }
 
+    }
+
+    /**
+     * Carga en un mapa las LineaProfile indexadas por la propiedad "string" de LineaProfileDTO.
+     */
+    private void loadMapLineProfile() throws BusinessException {
+        mapLineaProfile = new TreeMap<>();
+
+        List<LineaProfileDTO> lineaProfiles = krillBusiness.readLineaProfiles();
+
+        if (lineaProfiles != null && !lineaProfiles.isEmpty()) {
+            for (LineaProfileDTO lineaProfile : lineaProfiles) {
+                mapLineaProfile.put(lineaProfile.getString(), lineaProfile);
+            }
+        }
     }
 
     private KrillCPEDTO updateProfileNameFromCPEProfile(Map<Long, CPEProfileDTO> mapProfiles, KrillCPEDTO item) {
@@ -291,6 +313,13 @@ public class ProvisionKrillBean extends BasicBean {
     public String volver() {
         return StaticRed.SERVICIOS_CLIENTE + StaticRed.JSF_STATIC_REDIRECT + AttributeEnum.COD_CLIENTE.name().toLowerCase() + "="
                 + String.valueOf(cliente.getId());
+    }
+
+    /**
+     * Dado la propiedad "string" de una LineaProfile obtiene el "label" asociado.
+     */
+    public String getLabelLineaProfile(String lineaProfileString) {
+        return mapLineaProfile.get(lineaProfileString).getLabel();
     }
 
     public IClienteCCBusiness getClienteCCBusiness() {

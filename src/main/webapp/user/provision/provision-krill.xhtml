@@ -141,7 +141,7 @@
                                         <h:outputText value="${msg['es.gossan.core.generic.no']}" rendered="#{not item.cpe.access}"/>
                                         
                                         <h:outputText value="${msg['es.gossan.provision.krill.line_profile']}" />
-                                        <h:outputText value="#{item.cpe.line_profile}" />
+                                        <h:outputText value="#{provisionKrill.getLabelLineaProfile(item.cpe.line_profile)}" />
                                         
                                         <h:outputText value="${msg['es.gossan.provision.krill.tv_profile']}" />
                                         <h:outputText value="#{item.cpe.tv_profile}" />
