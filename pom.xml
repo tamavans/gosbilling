@@ -11816,8 +11816,8 @@
             <properties>
                 <jdbc.default.driverClassName>oracle.jdbc.OracleDriver</jdbc.default.driverClassName>
                 <jdbc.default.url>jdbc:oracle:thin:@localhost:1521:GOSSAN</jdbc.default.url>
-                <jdbc.default.username>BILLING</jdbc.default.username>
-                <jdbc.default.password>BILLING</jdbc.default.password>
+                <jdbc.default.username>PINKBEAR</jdbc.default.username>
+                <jdbc.default.password>PINKBEAR</jdbc.default.password>
                 <jdbc.uno.username>DIGAMELON</jdbc.uno.username>
                 <jdbc.uno.password>DIGAMELON</jdbc.uno.password>
                 <jdbc.dos.username>CARABA</jdbc.dos.username>
