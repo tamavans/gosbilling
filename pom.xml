@@ -11822,8 +11822,8 @@
                 <jdbc.uno.password>DIGAMELON</jdbc.uno.password>
                 <jdbc.dos.username>CARABA</jdbc.dos.username>
                 <jdbc.dos.password>CARABA</jdbc.dos.password>
-                <jdbc.dos.username>OVANET</jdbc.dos.username>
-                <jdbc.dos.password>OVANET</jdbc.dos.password>
+                <jdbc.tres.username>OVANET</jdbc.tres.username>
+                <jdbc.tres.password>OVANET</jdbc.tres.password>
 
                 <!-- # indica el numero de perfiles habilitados ademas del por defecto, 
                     si pone un dos están default, uno y dos -->
