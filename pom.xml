@@ -11815,20 +11815,22 @@
             <id>pinkbear</id>
             <properties>
                 <jdbc.default.driverClassName>oracle.jdbc.OracleDriver</jdbc.default.driverClassName>
-                <jdbc.default.url>jdbc:oracle:thin:@localhost:1521:xe</jdbc.default.url>
+                <jdbc.default.url>jdbc:oracle:thin:@localhost:1521:GOSSAN</jdbc.default.url>
                 <jdbc.default.username>BILLING</jdbc.default.username>
                 <jdbc.default.password>BILLING</jdbc.default.password>
-                <jdbc.uno.username>BILLING2</jdbc.uno.username>
-                <jdbc.uno.password>BILLING2</jdbc.uno.password>
+                <jdbc.uno.username>DIGAMELON</jdbc.uno.username>
+                <jdbc.uno.password>DIGAMELON</jdbc.uno.password>
                 <jdbc.dos.username>CARABA</jdbc.dos.username>
                 <jdbc.dos.password>CARABA</jdbc.dos.password>
+                <jdbc.dos.username>OVANET</jdbc.dos.username>
+                <jdbc.dos.password>OVANET</jdbc.dos.password>
 
                 <!-- # indica el numero de perfiles habilitados ademas del por defecto, 
                     si pone un dos están default, uno y dos -->
-                <goss.app.perfiles.conexion.habilitados>2</goss.app.perfiles.conexion.habilitados>
+                <goss.app.perfiles.conexion.habilitados>3</goss.app.perfiles.conexion.habilitados>
 
                 <jdbc.user.db.driverClassName>oracle.jdbc.OracleDriver</jdbc.user.db.driverClassName>
-                <jdbc.user.db.url>jdbc:oracle:thin:@localhost:1521:xe</jdbc.user.db.url>
+                <jdbc.user.db.url>jdbc:oracle:thin:@localhost:1521:GOSSAN</jdbc.user.db.url>
                 <jdbc.user.db.username>GSUSER</jdbc.user.db.username>
                 <jdbc.user.db.password>GSUSER</jdbc.user.db.password>
 
@@ -11885,6 +11887,22 @@
                         </bean>
                     ]]>
                 </datasource.dos>
+
+                <datasource.tres>
+                    <![CDATA[
+                         <bean id="def_dataSourceTres" parent="baseDS" destroy-method="close">
+                            <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
+                            <property name="username" value="${spring.jdbc.tres.username}" />
+                            <property name="password" value="${spring.jdbc.tres.password}" />
+                            <property name="maximumPoolSize"><value>3</value></property>
+                        </bean>
+                        <bean id="txm03"
+                            class="org.springframework.jdbc.datasource.DataSourceTransactionManager"
+                            lazy-init="false">
+                            <property name="dataSource" ref="def_dataSourceTres" />
+                        </bean>
+                    ]]>
+                </datasource.tres>
                 
                 <!-- sesion factories -->
                 <sqlSession.uno>
@@ -11906,7 +11924,17 @@
                         </bean>
                     ]]>
                 </sqlSession.dos>
-                
+
+                <sqlSession.tres>
+                    <![CDATA[
+                        <bean id="sqlSessionFactoryTres" class="org.mybatis.spring.SqlSessionFactoryBean">
+                            <property name="dataSource" ref="def_dataSourceTres" />
+                            <property name="mapperLocations" value="classpath:es/gossan/gosbilling/mappers/**/*.xml" />
+                            <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
+                        </bean>
+                    ]]>
+                </sqlSession.tres>
+
             </properties>
         </profile>
         
