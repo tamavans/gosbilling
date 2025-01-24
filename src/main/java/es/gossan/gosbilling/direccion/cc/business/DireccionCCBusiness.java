@@ -57,7 +57,7 @@ public class DireccionCCBusiness extends AdapterBasicBusiness<DireccionCCDTO, Di
             }
         }
 
-        formatearDir(dto);
+        dto.setTxtFormatoCalle(generaCalle(dto));
     }
 
     @Override
@@ -85,30 +85,37 @@ public class DireccionCCBusiness extends AdapterBasicBusiness<DireccionCCDTO, Di
             }
         }
 
-        formatearDir(dto);
+        dto.setTxtFormatoCalle(generaCalle(dto));
     }
 
     /**
      * @param dto
      */
-    private void formatearDir(DireccionCCDTO dto) {
-        // Dirección: CENCERREROS, 002 2º D
+    public static String generaCalle(DireccionCCDTO dto) {
         String result = "";
-        String auxToken = ""; // prefijo al valor numero, bloque, escalera, planta, puerta.
 
         if (!StringUtils.isBlank(dto.getTxtCalle())) {
-            result += dto.getTxtCalle().trim() + END_TOKEN_CALLE;
+            result += dto.getTxtCalle().trim();
         }
 
-        if (!StringUtils.isBlank(dto.getTxtNumero()) && !StringUtils.equalsIgnoreCase(dto.getTxtNumero(), "0")) {
-            DecimalFormat df = new DecimalFormat("000");
+        String numero = generaNumero(dto);
+
+        return result + (StringUtils.isBlank(numero) ? "" : END_TOKEN_CALLE + numero);
+    }
+
+    public static final String generaNumero(DireccionCCDTO dto) {
+        String result = "";
+        String auxToken = "";
+
+        if (!StringUtils.isBlank(dto.getTxtNumero()) && dto.getTxtNumero().replace("0", "").trim().length() > 0) {
             auxToken = UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_DIRECCION_CC_ABREV_NUM);
 
             if (StringUtils.equalsIgnoreCase(ManagerDireccionCCBean.SNUM, dto.getTxtNumero() != null ? dto.getTxtNumero().trim() : "")) {
-                result += (!StringUtils.isBlank(auxToken) ? " " + auxToken + " " : "") + dto.getTxtNumero();
+                result += (!StringUtils.isBlank(auxToken) ? " " + auxToken + " " : " ") + dto.getTxtNumero();
             } else {
                 try {
-                    result += (!StringUtils.isBlank(auxToken) ? " " + auxToken + " " : " ") + df.format(Integer.parseInt(dto.getTxtNumero().trim()));
+                    result += (!StringUtils.isBlank(auxToken) ? " " + auxToken + " " : " ")
+                            + new DecimalFormat("000").format(Integer.parseInt(dto.getTxtNumero().trim()));
                 } catch (Exception ex) {
                     result += (!StringUtils.isBlank(auxToken) ? " " + auxToken + " " : " ") + dto.getTxtNumero().trim();
                 }
@@ -130,11 +137,8 @@ public class DireccionCCBusiness extends AdapterBasicBusiness<DireccionCCDTO, Di
         }
 
         if (!StringUtils.isBlank(dto.getTxtPlanta()) && !StringUtils.equalsIgnoreCase(dto.getTxtPlanta(), "0")) {
-            result += " " + dto.getTxtPlanta();
-            String plantaToken = UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_DIRECCION_CC_ABREV_PIS);
-            if (!StringUtils.isBlank(plantaToken) && StringUtils.indexOf(dto.getTxtPlanta(), plantaToken) < 0) {
-                result += plantaToken;
-            }
+            auxToken = UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_DIRECCION_CC_ABREV_PIS);
+            result += " " + dto.getTxtPlanta().trim() + (!StringUtils.isBlank(auxToken) ? auxToken : "");
         }
 
         if (!StringUtils.isBlank(dto.getTxtPuerta()) && !StringUtils.equalsIgnoreCase(dto.getTxtPuerta(), "0")) {
@@ -142,12 +146,7 @@ public class DireccionCCBusiness extends AdapterBasicBusiness<DireccionCCDTO, Di
             result += " " + (!StringUtils.isBlank(auxToken) ? auxToken + " " : "") + dto.getTxtPuerta().trim();
         }
 
-        if (!StringUtils.isBlank(result)
-                && StringUtils.equalsIgnoreCase(result.substring(result.length() - END_TOKEN_CALLE.length()), END_TOKEN_CALLE)) {
-            result = result.substring(0, result.length() - END_TOKEN_CALLE.length());
-        }
-
-        dto.setTxtFormatoCalle(result);
+        return result;
     }
 
     @Override
