@@ -21,7 +21,6 @@ import org.apache.hc.client5.http.classic.methods.HttpGet;
 import org.apache.hc.client5.http.classic.methods.HttpPatch;
 import org.apache.hc.client5.http.classic.methods.HttpPost;
 import org.apache.hc.client5.http.classic.methods.HttpPut;
-import org.apache.hc.client5.http.config.ConnectionConfig;
 import org.apache.hc.client5.http.config.RequestConfig;
 import org.apache.hc.client5.http.impl.classic.HttpClients;
 import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManager;
@@ -58,7 +57,7 @@ public enum HTTPUtils {
     /**
      * En milisegundos.
      */
-    private static final int TIMEOUT = 1000 * 60 * 1;
+    private static final int TIMEOUT = 1000 * 60 * 3;
 
     public ClassicHttpResponse send(Method method, Map<String, String> header, String url, String data, ContentType dataType)
             throws GosConnectionException {
@@ -246,15 +245,19 @@ public enum HTTPUtils {
             SSLConnectionSocketFactory sslSocketFactory = new SSLConnectionSocketFactory(sslContext, new NoopHostnameVerifier());
 
             Registry<ConnectionSocketFactory> socketFactoryRegistry = RegistryBuilder.<ConnectionSocketFactory> create()
-                    .register(HTTPS_PROTOCOL, sslSocketFactory).register(HTTP_PROTOCOL, new PlainConnectionSocketFactory()).build();
+                    .register(HTTPS_PROTOCOL, sslSocketFactory) //
+                    .register(HTTP_PROTOCOL, new PlainConnectionSocketFactory()) //
+                    .build();
 
-            PoolingHttpClientConnectionManager connectionManager = new PoolingHttpClientConnectionManager(socketFactoryRegistry);
+            RequestConfig requestConfig = RequestConfig.custom() //
+                    .setResponseTimeout(Timeout.ofMilliseconds(timeout)) //
+                    .setConnectionRequestTimeout(Timeout.ofMilliseconds(timeout)) //
+                    .build();
 
-            connectionManager.setDefaultConnectionConfig(ConnectionConfig.custom().setConnectTimeout(Timeout.ofMilliseconds(timeout)).build());
-
-            RequestConfig requestConfig = RequestConfig.custom().setConnectionRequestTimeout(Timeout.ofMilliseconds(timeout)).build();
-
-            return HttpClients.custom().setConnectionManager(connectionManager).setDefaultRequestConfig(requestConfig).build();
+            return HttpClients.custom() //
+                    .setConnectionManager(new PoolingHttpClientConnectionManager(socketFactoryRegistry)) //
+                    .setDefaultRequestConfig(requestConfig) //
+                    .build();
         } catch (KeyManagementException | NoSuchAlgorithmException | KeyStoreException ex) {
             throw new GosConnectionException(ex.getMessage(), ex);
         }
