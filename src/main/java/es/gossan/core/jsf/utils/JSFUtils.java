@@ -1,10 +1,14 @@
 package es.gossan.core.jsf.utils;
 
+import java.io.UnsupportedEncodingException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.log4j.Logger;
 import org.primefaces.PrimeFaces;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -27,6 +31,8 @@ import jakarta.servlet.http.HttpServletResponse;
  */
 public enum JSFUtils {
     instance;
+
+    private static final Logger logger = Logger.getLogger(JSFUtils.class);
 
     private String contextPATH = "";
 
@@ -157,20 +163,30 @@ public enum JSFUtils {
     }
 
     public String getCookie(String key) {
-        if (StringUtils.isBlank(key)) {
+        try {
+            if (StringUtils.isBlank(key)) {
+                return null;
+            }
+            Map<String, Object> cookieMap = FacesContext.getCurrentInstance().getExternalContext().getRequestCookieMap();
+            Object o = cookieMap.get(URLEncoder.encode(JSFUtils.instance.getUser().getUsername(), StandardCharsets.UTF_8.toString()) + "#" + key);
+            return (o instanceof Cookie) ? ((Cookie) o).getValue() : null;
+        } catch (UnsupportedEncodingException e) {
+            logger.error(e);
             return null;
         }
-        Map<String, Object> cookieMap = FacesContext.getCurrentInstance().getExternalContext().getRequestCookieMap();
-        Object o = cookieMap.get(JSFUtils.instance.getUser().getUsername() + "#" + key);
-        return (o instanceof Cookie) ? ((Cookie) o).getValue() : null;
     }
 
     public void setCookie(String key, String value) {
-        if (!StringUtils.isBlank(key)) {
-            HttpServletResponse response = (HttpServletResponse) FacesContext.getCurrentInstance().getExternalContext().getResponse();
-            Cookie c = new Cookie(JSFUtils.instance.getUser().getUsername() + "#" + key, value);
-            c.setMaxAge(315360000); // algo menos de 10 años
-            response.addCookie(c);
+        try {
+            if (!StringUtils.isBlank(key)) {
+                HttpServletResponse response = (HttpServletResponse) FacesContext.getCurrentInstance().getExternalContext().getResponse();
+                Cookie c = new Cookie(URLEncoder.encode(JSFUtils.instance.getUser().getUsername(), StandardCharsets.UTF_8.toString()) + "#" + key,
+                        value);
+                c.setMaxAge(315360000); // algo menos de 10 años
+                response.addCookie(c);
+            }
+        } catch (UnsupportedEncodingException e) {
+            logger.error(e);
         }
     }
 
