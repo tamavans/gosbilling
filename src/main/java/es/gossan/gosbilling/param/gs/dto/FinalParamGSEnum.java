@@ -1070,9 +1070,18 @@ public enum FinalParamGSEnum {
 
     SII_URL_CERT("SII_URL_CERT"),
 
-    SII_PASS_CERT("SII_PASS_CERT"),
+    // SII_PASS_CERT("SII_PASS_CERT"),
 
     SII_PATH("SII_PATH"),
+
+    /**
+     * End point que se usará para realizar las facturas.
+     * 
+     * Los valores posibles corresponde a los valores del enumerado es.gossan.it.aeat.sii.EndPoint: [PRODUCT, TEST}
+     * 
+     * Valor por defecto PRODUCT
+     */
+    SII_END_POINT("SII_END_POINT"),
 
     M340_PERSONA_CONTACTO("M340_PERSONA_CONTACTO"),
 

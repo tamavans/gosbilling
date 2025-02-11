@@ -17,8 +17,6 @@ import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.List;
 
-import jakarta.xml.bind.JAXB;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.springframework.transaction.annotation.Transactional;
@@ -57,6 +55,7 @@ import es.gossan.it.aeat.sii.v1_1.EstadoRegistroType;
 import es.gossan.it.aeat.sii.v1_1.RespuestaExpedidaType;
 import es.gossan.it.aeat.sii.v1_1.RespuestaLRFEmitidasType;
 import es.gossan.it.aeat.sii.v1_1.SuministroLRFacturasEmitidas;
+import jakarta.xml.bind.JAXB;
 
 public class AEATSIIBusiness implements IAEATSIIBusiness {
 
@@ -75,19 +74,19 @@ public class AEATSIIBusiness implements IAEATSIIBusiness {
 
     private String urlCert = null;
     private String siiPath = null;
+    private EndPoint endPoint = null;
 
     public void init() {
         try {
             ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.SII_URL_CERT);
-            if (param != null && !StringUtils.isBlank(param.getValor())) {
+            if (param != null && !StringUtils.isBlank(param.getValor()))
                 urlCert = StringUtils.trim(param.getValor());
-            }
 
             param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.SII_PATH);
             if (param != null && !StringUtils.isBlank(param.getValor()))
                 siiPath = param.getValor();
-            param = null;
 
+            endPoint = EndPoint.valueOf(paramGSBusiness.obtenerValor(FinalParamGSEnum.SII_END_POINT, EndPoint.PRODUCT.name()));
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);
         }
@@ -123,11 +122,10 @@ public class AEATSIIBusiness implements IAEATSIIBusiness {
     }
 
     public AEATSIIResponse send(SIILogManualPRDTO file, String passwdCert) throws BusinessException, RuleException {
-
-        List<String> facturasEstados = Collections.emptyList();
-        SIILogManualPRDTO fileResponse = null;
         try {
-            AEATService service = new AEATServiceBuilder(Version.V1_1, EndPoint.PRODUCT).certificatePath(urlCert).password(passwdCert).build();
+            SIILogManualPRDTO fileResponse = null;
+
+            AEATService service = new AEATServiceBuilder(Version.V1_1, endPoint).certificatePath(urlCert).password(passwdCert).build();
             EnvelopeSII document = loadSupplyFile(file.getId());
             RespuestaLRFEmitidasType respuesta = service.send(document.getBody().getSuministroLRFacturasEmitidas());
             StringWriter xml = serializeResponseEnvelope(respuesta);
@@ -135,14 +133,14 @@ public class AEATSIIBusiness implements IAEATSIIBusiness {
 
             markAsSended(file);
 
-            facturasEstados = processInvoicesResponse(respuesta);
+            return new AEATSIIResponse(fileResponse, processInvoicesResponse(respuesta));
         } catch (DataException e) {
             throw new RuleException(e.getLocalizedMessage(), e);
         } catch (NotServiceAvailable ns) {
             throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.AEAT_SII_CERT_ERR_MESSAGE));
+        } catch (Exception e) {
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
-
-        return new AEATSIIResponse(fileResponse, facturasEstados);
     }
 
     private StringWriter serializeResponseEnvelope(RespuestaLRFEmitidasType respuesta) {
