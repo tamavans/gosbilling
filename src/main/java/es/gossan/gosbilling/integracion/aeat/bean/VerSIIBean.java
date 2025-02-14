@@ -5,10 +5,6 @@ import java.nio.file.Paths;
 import java.util.Date;
 import java.util.List;
 
-import jakarta.faces.application.FacesMessage;
-import jakarta.faces.context.FacesContext;
-import jakarta.xml.bind.JAXB;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
@@ -27,8 +23,11 @@ import es.gossan.gosbilling.provision.pr.business.ISIILogManualPRBusiness;
 import es.gossan.gosbilling.provision.pr.dto.SIILogManualPRDTO;
 import es.gossan.it.aeat.sii.model.EnvelopeSII;
 import es.gossan.it.aeat.sii.model.EnvelopeSIIResponse;
-import es.gossan.it.aeat.sii.v1_1.RespuestaLRFEmitidasType;
-import es.gossan.it.aeat.sii.v1_1.SuministroLRFacturasEmitidas;
+import es.gossan.it.aeat.sii.respuestasuministro.RespuestaLRFEmitidasType;
+import es.gossan.it.aeat.sii.suministrolr.SuministroLRFacturasEmitidas;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
+import jakarta.xml.bind.JAXB;
 
 public class VerSIIBean extends BasicBean {
 

@@ -1077,7 +1077,7 @@ public enum FinalParamGSEnum {
     /**
      * End point que se usará para realizar las facturas.
      * 
-     * Los valores posibles corresponde a los valores del enumerado es.gossan.it.aeat.sii.EndPoint: [PRODUCT, TEST}
+     * Los valores posibles corresponde a los valores del enumerado es.gossan.it.aeat.sii.AEATServiceBuilder.EndPoint: [PRODUCT, TEST}
      * 
      * Valor por defecto PRODUCT
      */

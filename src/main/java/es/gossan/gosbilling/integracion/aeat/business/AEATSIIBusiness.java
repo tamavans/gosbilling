@@ -44,17 +44,16 @@ import es.gossan.gosbilling.provision.pr.dto.SIILogManualPRDTO;
 import es.gossan.it.aeat.sii.AEATService;
 import es.gossan.it.aeat.sii.AEATServiceBuilder;
 import es.gossan.it.aeat.sii.AEATServiceBuilder.EndPoint;
-import es.gossan.it.aeat.sii.AEATServiceBuilder.Version;
 import es.gossan.it.aeat.sii.DataException;
 import es.gossan.it.aeat.sii.NotServiceAvailable;
 import es.gossan.it.aeat.sii.model.BodySiiResponse;
 import es.gossan.it.aeat.sii.model.EnvelopeSII;
 import es.gossan.it.aeat.sii.model.EnvelopeSIIResponse;
-import es.gossan.it.aeat.sii.v1_1.ClaveTipoComunicacionType;
-import es.gossan.it.aeat.sii.v1_1.EstadoRegistroType;
-import es.gossan.it.aeat.sii.v1_1.RespuestaExpedidaType;
-import es.gossan.it.aeat.sii.v1_1.RespuestaLRFEmitidasType;
-import es.gossan.it.aeat.sii.v1_1.SuministroLRFacturasEmitidas;
+import es.gossan.it.aeat.sii.respuestasuministro.EstadoRegistroType;
+import es.gossan.it.aeat.sii.respuestasuministro.RespuestaExpedidaType;
+import es.gossan.it.aeat.sii.respuestasuministro.RespuestaLRFEmitidasType;
+import es.gossan.it.aeat.sii.suministroinformacion.ClaveTipoComunicacionType;
+import es.gossan.it.aeat.sii.suministrolr.SuministroLRFacturasEmitidas;
 import jakarta.xml.bind.JAXB;
 
 public class AEATSIIBusiness implements IAEATSIIBusiness {
@@ -123,17 +122,14 @@ public class AEATSIIBusiness implements IAEATSIIBusiness {
 
     public AEATSIIResponse send(SIILogManualPRDTO file, String passwdCert) throws BusinessException, RuleException {
         try {
-            SIILogManualPRDTO fileResponse = null;
-
-            AEATService service = new AEATServiceBuilder(Version.V1_1, endPoint).certificatePath(urlCert).password(passwdCert).build();
+            AEATService service = new AEATServiceBuilder(endPoint).certificatePath(urlCert).password(passwdCert).build();
             EnvelopeSII document = loadSupplyFile(file.getId());
             RespuestaLRFEmitidasType respuesta = service.send(document.getBody().getSuministroLRFacturasEmitidas());
             StringWriter xml = serializeResponseEnvelope(respuesta);
-            fileResponse = saveFileLog(file.getId(), null, xml.toString().getBytes());
 
             markAsSended(file);
 
-            return new AEATSIIResponse(fileResponse, processInvoicesResponse(respuesta));
+            return new AEATSIIResponse(saveFileLog(file.getId(), null, xml.toString().getBytes()), processInvoicesResponse(respuesta));
         } catch (DataException e) {
             throw new RuleException(e.getLocalizedMessage(), e);
         } catch (NotServiceAvailable ns) {

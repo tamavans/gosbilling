@@ -23,17 +23,17 @@ import es.gossan.gosbilling.facturas.bi.business.IFacturaConceptoBIBusiness;
 import es.gossan.gosbilling.facturas.bi.dto.EmpresaBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.FacturaBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.FacturaConceptoBIDTO;
-import es.gossan.it.aeat.sii.v1_1.ClaveTipoComunicacionType;
-import es.gossan.it.aeat.sii.v1_1.ClaveTipoFacturaType;
-import es.gossan.it.aeat.sii.v1_1.CountryType2;
-import es.gossan.it.aeat.sii.v1_1.DetalleExentaType;
-import es.gossan.it.aeat.sii.v1_1.DetalleIVAEmitidaType;
-import es.gossan.it.aeat.sii.v1_1.IDFacturaARType;
-import es.gossan.it.aeat.sii.v1_1.LRfacturasEmitidasType;
-import es.gossan.it.aeat.sii.v1_1.ObjectFactory;
-import es.gossan.it.aeat.sii.v1_1.SujetaType;
-import es.gossan.it.aeat.sii.v1_1.SuministroLRFacturasEmitidas;
-import es.gossan.it.aeat.sii.v1_1.TipoOperacionSujetaNoExentaType;
+import es.gossan.it.aeat.sii.suministroinformacion.ClaveTipoComunicacionType;
+import es.gossan.it.aeat.sii.suministroinformacion.ClaveTipoFacturaType;
+import es.gossan.it.aeat.sii.suministroinformacion.CountryType2;
+import es.gossan.it.aeat.sii.suministroinformacion.DetalleExentaType;
+import es.gossan.it.aeat.sii.suministroinformacion.DetalleIVAEmitidaType;
+import es.gossan.it.aeat.sii.suministroinformacion.IDFacturaARType;
+import es.gossan.it.aeat.sii.suministroinformacion.ObjectFactory;
+import es.gossan.it.aeat.sii.suministroinformacion.SujetaType;
+import es.gossan.it.aeat.sii.suministroinformacion.TipoOperacionSujetaNoExentaType;
+import es.gossan.it.aeat.sii.suministrolr.LRfacturasEmitidasType;
+import es.gossan.it.aeat.sii.suministrolr.SuministroLRFacturasEmitidas;
 
 public class AEATGenerarSII implements IAEATGenerarSII {
 
@@ -104,7 +104,7 @@ public class AEATGenerarSII implements IAEATGenerarSII {
 
     private LRfacturasEmitidasType crearFactura(SuministroLRFacturasEmitidas suministro, FacturaBIDTO facturaGossan) throws BusinessException {
 
-        LRfacturasEmitidasType facturaXML = siiObjectFactory.createLRfacturasEmitidasType();
+        LRfacturasEmitidasType facturaXML = new LRfacturasEmitidasType();
 
         // periodo impositivo
         facturaXML.setPeriodoLiquidacion(siiObjectFactory.createRegistroSiiPeriodoLiquidacion());
@@ -155,7 +155,7 @@ public class AEATGenerarSII implements IAEATGenerarSII {
     }
 
     private SuministroLRFacturasEmitidas crearCabecera(ClaveTipoComunicacionType tipoComunicacion, EmpresaBIDTO empresa) {
-        SuministroLRFacturasEmitidas suministro = siiObjectFactory.createSuministroLRFacturasEmitidas();
+        SuministroLRFacturasEmitidas suministro = new SuministroLRFacturasEmitidas();
 
         // cabecera
         suministro.setCabecera(siiObjectFactory.createCabeceraSii());
@@ -268,7 +268,7 @@ public class AEATGenerarSII implements IAEATGenerarSII {
         try {
             return facturaConceptoBIBusiness.find(new FacturaConceptoBIDTO(facturaId));
         } catch (RuleException e) {
-            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), e);
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO, e);
         }
     }
 
