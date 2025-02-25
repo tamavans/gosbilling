@@ -291,6 +291,9 @@
 				<!--
 					SUBMENÚ FORMAS DE PAGO
 				-->
+				<p:menuitem value="${msg['es.gossan.menu.param.facturacion.ctas-pagos-co']}"
+				            action="/user/param/ctas-pagos-co?faces-redirect=true"
+				            rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}"/>
 				<p:submenu label="${msg['es.gossan.menu.param.forma.pago']}"
 				           rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}">
 					<p:menuitem value="${msg['es.gossan.menu.param.forma.pago.buscar']}"
@@ -788,6 +791,9 @@
 					<!--
 						SUBMENÚ FORMAS DE PAGO
 					-->
+					<p:menuitem value="${msg['es.gossan.menu.param.facturacion.ctas-pagos-co']}"
+					            action="/user/param/ctas-pagos-co?faces-redirect=true"
+					            rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}"/>
 					<p:submenu label="${msg['es.gossan.menu.param.forma.pago']}"
 					           rendered="#{sec:areAnyGranted('GESTION_PARAMETROS')}">
 						<p:menuitem value="${msg['es.gossan.menu.param.forma.pago.buscar']}"

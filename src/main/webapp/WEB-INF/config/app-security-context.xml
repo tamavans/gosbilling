@@ -187,6 +187,7 @@
         <sec:intercept-url pattern="/user/param/manager-ge-bancos.xhtml"            access="hasRole('GESTION_PARAMETROS')" />
         <sec:intercept-url pattern="/user/param/manager-product.xhtml"              access="hasRole('GESTION_PARAMETROS')" />
         <sec:intercept-url pattern="/user/param/manager-techno.xhtml"               access="hasRole('GESTION_PARAMETROS')" />
+        <sec:intercept-url pattern="/user/param/ctas-pagos-co.xhtml"                access="hasRole('GESTION_PARAMETROS')" />
         <sec:intercept-url pattern="/user/pda/seguimiento.xhtml"                    access="hasRole('PDA_SEGUIMIENTO')" />
         <sec:intercept-url pattern="/user/param/manager-ge-motivo-operacion.xhtml"  access="hasRole('GESTION_PARAMETROS')" />
        
