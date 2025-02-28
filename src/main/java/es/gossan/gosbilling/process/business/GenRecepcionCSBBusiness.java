@@ -176,6 +176,7 @@ public class GenRecepcionCSBBusiness implements IGenRecepcionCSBBusiness {
             dto.setTipoFichero(params.getTipo());
             dto.setValidarCodigoRemesa(params.getValidarCodigoRemesa());
             dto.setValidarReferenciaSEPA(params.getValidarReferenciaSEPA());
+            dto.setCuentaContable(params.getCuentaContable());
 
             loggerRequestInfo(dto);
 

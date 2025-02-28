@@ -68,7 +68,7 @@ public class LecturaSEPATextoTemplate implements ILecturaDevolucionesTemplate {
                                 StringUtils.substring(concepto, 13, StringUtils.indexOf(concepto, "FECHA")),
                                 // motivo de la devolucion -- 1
                                 StringUtils.trim(StringUtils.substring(linea, 581, 585)),
-                                new ContextoDevolucionDTO(dto.getFileName(), Boolean.FALSE, Boolean.FALSE), fechaDevolucion);
+                                new ContextoDevolucionDTO(dto.getFileName(), Boolean.FALSE, Boolean.FALSE), fechaDevolucion, dto.getCuentaContable());
                         devolucion.setIban(StringUtils.trim(StringUtils.substring(linea, 403, 427)));
                         list.add(devolucion);
                     }

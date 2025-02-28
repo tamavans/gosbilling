@@ -19,22 +19,27 @@ public class DevolucionDTO implements Serializable {
     private Long codRemesa;
     private String mandato;
     private String iban;
+    private Long cuentaContable;
 
     private CarteraCODTO cartera;
 
-    public DevolucionDTO(String nombre, String refInterna, String numFactura, String motivo, ContextoDevolucionDTO contexto, Date fecha) {
+    public DevolucionDTO(String nombre, String refInterna, String numFactura, String motivo, ContextoDevolucionDTO contexto, Date fecha,
+            Long cuentaContable) {
         super();
+
         this.nombre = nombre;
         this.refInterna = refInterna;
         this.numFactura = numFactura;
         this.motivo = motivo;
         this.contexto = contexto;
         this.fecha = fecha;
+        this.cuentaContable = cuentaContable;
+
         cartera = null;
     }
 
     public DevolucionDTO() {
-        this(null, null, null, null, null, null);
+        this(null, null, null, null, null, null, null);
     }
 
     public String getNombre() {
@@ -117,4 +122,11 @@ public class DevolucionDTO implements Serializable {
         this.iban = iban;
     }
 
+    public Long getCuentaContable() {
+        return cuentaContable;
+    }
+
+    public void setCuentaContable(Long cuentaContable) {
+        this.cuentaContable = cuentaContable;
+    }
 }

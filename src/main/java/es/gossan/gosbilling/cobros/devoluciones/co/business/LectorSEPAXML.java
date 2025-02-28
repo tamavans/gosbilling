@@ -39,15 +39,17 @@ class LectorSEPAXML {
     private Boolean validateCodRemesa;
     private Boolean validateRefereciaSEPA;
     private InputStream xmlStream;
+    private Long cuentaContable;
 
     public LectorSEPAXML(String fileName, InputStream xmlStream, List<WrapperDTO<String, String>> tokensNFactura, Date fechaDevolucion,
-            Boolean validateCodRemesa, Boolean validateRefereciaSEPA) {
+            Boolean validateCodRemesa, Boolean validateRefereciaSEPA, Long cuentaContable) {
         this.fileName = fileName;
         this.xmlStream = xmlStream;
         this.tokensNFactura = tokensNFactura;
         this.fechaDevolucion = fechaDevolucion;
         this.validateCodRemesa = validateCodRemesa;
         this.validateRefereciaSEPA = validateRefereciaSEPA;
+        this.cuentaContable = cuentaContable;
     }
 
     public List<DevolucionDTO> leerDevoluciones()
@@ -103,6 +105,7 @@ class LectorSEPAXML {
                 item.setFecha(fechaSEPA);
                 item.setContexto(contexto);
                 item.setCodRemesa(codRemesa);
+                item.setCuentaContable(cuentaContable);
                 devoluciones.add(item);
             }
 
@@ -160,6 +163,7 @@ class LectorSEPAXML {
         private InputStream xmlStream;
         private Boolean validateCodRemesa;
         private Boolean validateRefereciaSEPA;
+        private Long cuentaContable;
 
         public LectorSEPAXMLBuilder() {
         }
@@ -194,8 +198,13 @@ class LectorSEPAXML {
             return this;
         }
 
+        public LectorSEPAXMLBuilder cuentaContable(Long cuentaContable) {
+            this.cuentaContable = cuentaContable;
+            return this;
+        }
+
         public LectorSEPAXML build() {
-            return new LectorSEPAXML(fileName, xmlStream, tokensNFactura, fechaDevolucion, validateCodRemesa, validateRefereciaSEPA);
+            return new LectorSEPAXML(fileName, xmlStream, tokensNFactura, fechaDevolucion, validateCodRemesa, validateRefereciaSEPA, cuentaContable);
         }
 
     }

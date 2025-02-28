@@ -49,7 +49,8 @@ public class CollectionsCODTO extends BasicDTO {
      */
     private Integer realizaPago;
     private Integer codCentroEmisor; // vfnPagos
-    private Long codCtaPago; // vfnPagos - campo opcional que selecciona la cuenta de destino.
+    private Long codCtaPago; // Código de cuenta contable asociado al pago de una deuda.
+    private Long codCtaDesaplicado; // Código de cuenta contable asociado a la devolución de una deuda.
 
     private String txtObservaciones;// vfnPagos
 
@@ -358,6 +359,14 @@ public class CollectionsCODTO extends BasicDTO {
 
     public void setTxtObservacionesImporteAdicional(String txtObservacionesImporteAdicional) {
         this.txtObservacionesImporteAdicional = txtObservacionesImporteAdicional;
+    }
+
+    public Long getCodCtaDesaplicado() {
+        return codCtaDesaplicado;
+    }
+
+    public void setCodCtaDesaplicado(Long codCtaDesaplicado) {
+        this.codCtaDesaplicado = codCtaDesaplicado;
     }
 
 }

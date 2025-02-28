@@ -17,6 +17,7 @@ public class GenCSBSEPADTO implements Serializable {
     private String fileName;
     private Boolean validarCodigoRemesa;
     private Boolean validarReferenciaSEPA;
+    private Long cuentaContable;
 
     public GenCSBSEPADTO() {
     }
@@ -88,6 +89,14 @@ public class GenCSBSEPADTO implements Serializable {
 
     public void setValidarReferenciaSEPA(Boolean validarReferenciaSEPA) {
         this.validarReferenciaSEPA = validarReferenciaSEPA;
+    }
+
+    public Long getCuentaContable() {
+        return cuentaContable;
+    }
+
+    public void setCuentaContable(Long cuentaContable) {
+        this.cuentaContable = cuentaContable;
     }
 
 }

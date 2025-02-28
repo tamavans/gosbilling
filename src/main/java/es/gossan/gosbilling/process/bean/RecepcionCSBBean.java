@@ -8,73 +8,85 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 import org.primefaces.event.FileUploadEvent;
 import org.primefaces.model.file.UploadedFile;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.annotation.Scope;
+import org.springframework.stereotype.Component;
 
 import es.gossan.core.bean.BasicBean;
+import es.gossan.core.business.error.BusinessErrorCode;
 import es.gossan.core.business.exception.BusinessException;
-import es.gossan.core.business.exception.RuleException;
 import es.gossan.core.primefaces.util.GossanUploadedFile;
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
+import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
+import es.gossan.gosbilling.cobros.co.business.ICtasPagosCOBusiness;
 import es.gossan.gosbilling.cobros.devoluciones.co.business.LecturaDevolucionesFactoryMethodImpl.TipoFicheroDevolucion;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
-import es.gossan.gosbilling.process.business.GenRecepcionCSBBusiness;
 import es.gossan.gosbilling.process.business.GetRecepcionCSBLogDTO;
 import es.gossan.gosbilling.process.business.IGenRecepcionCSBBusiness;
 import es.gossan.gosbilling.process.business.ParamsRecepcionCSBDTO;
-import jakarta.faces.application.FacesMessage;
-import jakarta.faces.context.FacesContext;
+import jakarta.annotation.PostConstruct;
 import jakarta.faces.event.ActionEvent;
 import jakarta.faces.model.SelectItem;
 
+@Component
+@Scope("view")
 public class RecepcionCSBBean extends BasicBean {
 
     private static final long serialVersionUID = 6653484679099974913L;
     private static final Logger logger = Logger.getLogger(RecepcionCSBBean.class);
 
-    private IParamGSBusiness paramGSBusiness;
-    private IGenRecepcionCSBBusiness genRecepcionCSBBusiness;
+    private final IParamGSBusiness paramGSBusiness;
+    private final transient IGenRecepcionCSBBusiness genRecepcionCSBBusiness;
+    private final ICtasPagosCOBusiness ctasPagosCOBusiness;
+
+    private ParamsRecepcionCSBDTO paramsRecepcion;
 
     private boolean activeShippingProcess = false;
     private boolean stopShipping;
     private boolean enabledSubmit;
 
+    private List<SelectItem> listCtasPagos;
     private List<SelectItem> tiposFichero = new ArrayList<>();
-    private Integer tipo = TipoFicheroDevolucion.SEPA_XML.ordinal();
-    private Date fecha = new Date();
+    private transient List<UploadedFile> uploadedFiles = new ArrayList<>();
 
-    private Boolean validarCodigoRemesa = Boolean.TRUE;
-    private Boolean validarReferenciaSEPA = Boolean.TRUE;
-    private String mailUsuario;
-    private List<UploadedFile> uploadedFiles = new ArrayList<>();
+    @Autowired
+    public RecepcionCSBBean(//
+            @Qualifier(value = "paramGSBusiness") IParamGSBusiness paramGSBusiness, //
+            IGenRecepcionCSBBusiness genRecepcionCSBBusiness, //
+            ICtasPagosCOBusiness ctasPagosCOBusiness) {
 
-    private String url = "";
+        this.paramGSBusiness = paramGSBusiness;
+        this.genRecepcionCSBBusiness = genRecepcionCSBBusiness;
+        this.ctasPagosCOBusiness = ctasPagosCOBusiness;
+    }
 
+    @PostConstruct
     @Override
     public void init() {
         try {
-            setParamGSBusiness();
+            resetParamsRecepcion();
+
+            ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.LEGACY_SEPA_N19);
+
+            if (param != null && !StringUtils.isBlank(param.getValor())) {
+                tiposFichero.add(new SelectItem(TipoFicheroDevolucion.SEPA_XML.ordinal(),
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CSB_TIPO_FICHERO_SEPA)));
+                tiposFichero.add(new SelectItem(TipoFicheroDevolucion.SEPA_TXT.ordinal(),
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CSB_TIPO_FICHERO_SEPA_TEXTO)));
+                tiposFichero.add(new SelectItem(TipoFicheroDevolucion.N19.ordinal(),
+                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CSB_TIPO_FICHERO_N19)));
+            }
+
             activeShippingProcess = genRecepcionCSBBusiness.isSending() || !genRecepcionCSBBusiness.getListRecepcionCSBLog().isEmpty();
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-        }
-    }
 
-    private void setParamGSBusiness() throws BusinessException {
-        ParamGSDTO param = null;
-        param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.CO_DIR_GETDEBITO);
-        url = param.getValor() + System.getProperty("file.separator");
-
-        param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.LEGACY_SEPA_N19);
-
-        if (param != null && !StringUtils.isBlank(param.getValor())) {
-            tiposFichero.add(new SelectItem(TipoFicheroDevolucion.SEPA_XML.ordinal(),
-                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CSB_TIPO_FICHERO_SEPA)));
-            tiposFichero.add(new SelectItem(TipoFicheroDevolucion.SEPA_TXT.ordinal(),
-                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CSB_TIPO_FICHERO_SEPA_TEXTO)));
-            tiposFichero.add(new SelectItem(TipoFicheroDevolucion.N19.ordinal(),
-                    UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_CSB_TIPO_FICHERO_N19)));
+            listCtasPagos = UtilsEnum.instance.parser2SelectItem(ctasPagosCOBusiness.findAll(null));
+        } catch (Exception e) {
+            setInitFacesMessageManagerException(e, logger);
         }
     }
 
@@ -83,9 +95,7 @@ public class RecepcionCSBBean extends BasicBean {
             UploadedFile file = event.getFile();
 
             if (file == null || StringUtils.isBlank(file.getFileName())) {
-                logger.error(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_FILE_VAL));
-                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
-                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_GENERIC_FILE_VAL)));
+                setFacesMessageInfo(FinalKeyPropertiesEnum.MESSAGE_GENERIC_FILE_VAL);
                 return;
             }
 
@@ -128,63 +138,36 @@ public class RecepcionCSBBean extends BasicBean {
 
     public void send() {
         try {
-            ParamsRecepcionCSBDTO params = new ParamsRecepcionCSBDTO();
-            params.setValidarCodigoRemesa(validarCodigoRemesa);
-            params.setValidarReferenciaSEPA(validarReferenciaSEPA);
-            params.setMailUsuario(mailUsuario);
-            params.setUrl(url);
-            params.setFecha(fecha);
-            params.setTipo(tipo);
-
-            genRecepcionCSBBusiness.send(uploadedFiles, params);
+            genRecepcionCSBBusiness.send(uploadedFiles, paramsRecepcion);
             enabledSubmit = false;
             activeShippingProcess = true;
             stopShipping = false;
             uploadedFiles = new ArrayList<>();
-        } catch (BusinessException e) {
-            logger.error(e.getMessage(), e);
-            FacesContext.getCurrentInstance().addMessage(null,
-                    new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
-        } catch (RuleException e) {
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, e.getMessage()));
+            resetParamsRecepcion();
+        } catch (Exception e) {
+            setFacesMessageManagerException(e, logger);
         }
     }
 
-    public String getMailUsuario() {
-        return mailUsuario;
-    }
+    private void resetParamsRecepcion() throws BusinessException {
+        paramsRecepcion = new ParamsRecepcionCSBDTO();
+        paramsRecepcion.setTipo(TipoFicheroDevolucion.SEPA_XML.ordinal());
+        paramsRecepcion.setFecha(new Date());
+        paramsRecepcion.setValidarReferenciaSEPA(true);
+        paramsRecepcion.setValidarCodigoRemesa(true);
 
-    public void setMailUsuario(String mailUsuario) {
-        this.mailUsuario = mailUsuario;
-    }
+        ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.CO_DIR_GETDEBITO);
+        if (param == null)
+            throw new BusinessException(BusinessErrorCode.ERROR_INTERNO,
+                    String.format(Constantes.BusinessExceptionCause.FALTA_PARAMETRO_X, FinalParamGSEnum.CO_DIR_GETDEBITO.getKey()));
 
-    /**
-     * @return the paramGSBusiness
-     */
-    public IParamGSBusiness getParamGSBusiness() {
-        return paramGSBusiness;
+        paramsRecepcion.setUrl(param.getValor() + System.getProperty("file.separator"));
     }
-
-    /**
-     * @param paramGSBusiness
-     *            the paramGSBusiness to set
-     */
-    public void setParamGSBusiness(IParamGSBusiness paramGSBusiness) {
-        this.paramGSBusiness = paramGSBusiness;
-    }
-
-    /**
-     * @return the files
-     */
 
     public List<UploadedFile> getUploadedFiles() {
         return uploadedFiles;
     }
 
-    /**
-     * @param files
-     *            the file to set
-     */
     public void setUploadedFiles(List<UploadedFile> uploadedFiles) {
         this.uploadedFiles = uploadedFiles;
     }
@@ -197,44 +180,12 @@ public class RecepcionCSBBean extends BasicBean {
         this.enabledSubmit = enabledSubmit;
     }
 
-    public Date getFecha() {
-        return fecha;
-    }
-
-    public void setFecha(Date fecha) {
-        this.fecha = fecha;
-    }
-
     public List<SelectItem> getTiposFichero() {
         return tiposFichero;
     }
 
     public void setTiposFichero(List<SelectItem> tiposFichero) {
         this.tiposFichero = tiposFichero;
-    }
-
-    public Integer getTipo() {
-        return tipo;
-    }
-
-    public void setTipo(Integer tipo) {
-        this.tipo = tipo;
-    }
-
-    public Boolean getValidarCodigoRemesa() {
-        return validarCodigoRemesa;
-    }
-
-    public void setValidarCodigoRemesa(Boolean validarCodigoRemesa) {
-        this.validarCodigoRemesa = validarCodigoRemesa;
-    }
-
-    public Boolean getValidarReferenciaSEPA() {
-        return validarReferenciaSEPA;
-    }
-
-    public void setValidarReferenciaSEPA(Boolean validarReferenciaSEPA) {
-        this.validarReferenciaSEPA = validarReferenciaSEPA;
     }
 
     public boolean isSending() {
@@ -261,7 +212,19 @@ public class RecepcionCSBBean extends BasicBean {
         return stopShipping;
     }
 
-    public void setGenRecepcionCSBBusiness(GenRecepcionCSBBusiness genRecepcionCSBBusiness) {
-        this.genRecepcionCSBBusiness = genRecepcionCSBBusiness;
+    public ParamsRecepcionCSBDTO getParamsRecepcion() {
+        return paramsRecepcion;
+    }
+
+    public void setParamsRecepcion(ParamsRecepcionCSBDTO paramsRecepcion) {
+        this.paramsRecepcion = paramsRecepcion;
+    }
+
+    public List<SelectItem> getListCtasPagos() {
+        return listCtasPagos;
+    }
+
+    public void setListCtasPagos(List<SelectItem> listCtasPagos) {
+        this.listCtasPagos = listCtasPagos;
     }
 }

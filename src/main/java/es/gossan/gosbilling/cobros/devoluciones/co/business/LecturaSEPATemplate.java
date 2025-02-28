@@ -37,7 +37,7 @@ public class LecturaSEPATemplate implements ILecturaDevolucionesTemplate {
 
                     .validateRefereciaSEPA(Boolean.TRUE.equals(dto.getValidarReferenciaSEPA()))
 
-                    .build().leerDevoluciones();
+                    .cuentaContable(dto.getCuentaContable()).build().leerDevoluciones();
 
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);

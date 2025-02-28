@@ -144,6 +144,7 @@ public class Devolucion implements IDevolucionesBancarias {
             collec.setCodIntroCartera(intro.getId());
             collec.setTxtObservaciones(dto.getContexto().getFileName());
             collec.setCheckBloqueaoCliente(false);
+            collec.setCodCtaDesaplicado(dto.getCuentaContable());
 
             long idCartera = collectionCOBusiness.desaplicarPago(collec);
             if (idCartera > 0) {

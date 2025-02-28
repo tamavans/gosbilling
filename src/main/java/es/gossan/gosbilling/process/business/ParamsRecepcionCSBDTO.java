@@ -13,6 +13,7 @@ public class ParamsRecepcionCSBDTO implements Serializable {
     private String url;
     private Date fecha;
     private Integer tipo;
+    private Long cuentaContable;
 
     public Boolean getValidarCodigoRemesa() {
         return validarCodigoRemesa;
@@ -60,6 +61,14 @@ public class ParamsRecepcionCSBDTO implements Serializable {
 
     public void setTipo(Integer tipo) {
         this.tipo = tipo;
+    }
+
+    public Long getCuentaContable() {
+        return cuentaContable;
+    }
+
+    public void setCuentaContable(Long cuentaContable) {
+        this.cuentaContable = cuentaContable;
     }
 
 }

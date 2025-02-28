@@ -42,13 +42,14 @@ public class IntroCarteraCODTO extends BasicDTO {
     private String usuario;
     private Boolean maxFecIntro; // si no es null, el find busca por fec_intro por el max de esa factura.
     private Long codCabeceraCaja;
-    private Long codCtaCaja;
+    private Long codCtaCaja; // En base de datos COD_CTA_PAGO. Código de cuenta contable asociado al pago de una deuda.
     private String numFacturaAbonada;
     private Long codRefCartera;
     private String txtTitular;
     private Long codOrigenIntroSubtipo;
     private String mandato;
     private String txtObsDesaplicado;
+    private Long codCtaDesaplicado; // En base de datos COD_CTACONTABLE. Código de cuenta contable asociado a la devolución de una deuda.
 
     public IntroCarteraCODTO() {
         maxFecIntro = null;
@@ -528,6 +529,14 @@ public class IntroCarteraCODTO extends BasicDTO {
 
     public void setTxtObsDesaplicado(String txtObsDesaplicado) {
         this.txtObsDesaplicado = txtObsDesaplicado;
+    }
+
+    public Long getCodCtaDesaplicado() {
+        return codCtaDesaplicado;
+    }
+
+    public void setCodCtaDesaplicado(Long codCtaDesaplicado) {
+        this.codCtaDesaplicado = codCtaDesaplicado;
     }
 
 }

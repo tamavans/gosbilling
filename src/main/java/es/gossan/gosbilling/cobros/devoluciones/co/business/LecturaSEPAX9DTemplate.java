@@ -61,13 +61,23 @@ public class LecturaSEPAX9DTemplate implements ILecturaDevolucionesTemplate {
                 for (InputStream xmlFile : xmlStreams)
                     devoluciones.addAll(new LectorSEPAXMLBuilder()
 
-                            .fechaDevolucion(dto.getFechaDevolucion()).fileName(dto.getFileName()).xmlStream(xmlFile).tokensNFactura(tokensNFactura)
+                            .fechaDevolucion(dto.getFechaDevolucion())
+
+                            .fileName(dto.getFileName())
+
+                            .xmlStream(xmlFile)
+
+                            .tokensNFactura(tokensNFactura)
 
                             .validateCodRemesa(Boolean.TRUE.equals(dto.getValidarCodigoRemesa()))
 
                             .validateRefereciaSEPA(Boolean.TRUE.equals(dto.getValidarReferenciaSEPA()))
 
-                            .build().leerDevoluciones());
+                            .cuentaContable(dto.getCuentaContable())
+
+                            .build()
+
+                            .leerDevoluciones());
             }
         } catch (Exception ex) {
             logger.error(ex.getMessage(), ex);

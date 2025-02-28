@@ -8,8 +8,11 @@
                 xmlns:sec="http://www.springframework.org/security/tags"
                 xmlns:gos="http://java.sun.com/jsf/composite/components/direcciones"
                 xmlns:goscli="http://java.sun.com/jsf/composite/components/clientes">
-	<ui:define name="centro">
+	<ui:define name="listado">
 		<div class="contenido_principal">
+			<f:metadata>
+				<f:viewAction action="#{recepcionCSBBean.showInitFacesMessages()}"/>
+			</f:metadata>
 			<p:growl id="growl"
 			         showDetail="true"
 			         life="20000"
@@ -30,12 +33,13 @@
 							               value="${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.field.fecha']}:"/>
 							<h:panelGroup layout="block">
 								<p:datePicker id="fecha_dev"
-								            locale="#{localeManager.language}"
-								            value="#{recepcionCSBBean.fecha}"
-								            showIcon="true"
-								            pattern="${msg['es.gossan.core.generic.date.format.short']}"
-								            label="${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.field.fecha.explain']}"
-								            monthNavigator="true" yearNavigator="true"/>
+								              locale="#{localeManager.language}"
+								              value="#{recepcionCSBBean.paramsRecepcion.fecha}"
+								              showIcon="true"
+								              pattern="${msg['es.gossan.core.generic.date.format.short']}"
+								              label="${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.field.fecha.explain']}"
+								              monthNavigator="true"
+								              yearNavigator="true"/>
 								<p:tooltip for="fecha_dev"
 								           value="${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.field.fecha.explain']}"
 								           showEffect="fade"
@@ -48,25 +52,33 @@
 								           style="width: 150px;"/>
 							</h:panelGroup>
 							<p:outputLabel value="${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.field.validar.referencia']}: "/>
-							<p:selectBooleanButton value="#{recepcionCSBBean.validarReferenciaSEPA}"
+							<p:selectBooleanButton value="#{recepcionCSBBean.paramsRecepcion.validarReferenciaSEPA}"
 							                       onLabel="${msg['es.gossan.core.generic.si']}"
 							                       offLabel="${msg['es.gossan.core.generic.no']}"
 							                       style="width:60px"/>
 							<p:outputLabel value="${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.field.validar.codigo']}: "/>
-							<p:selectBooleanButton value="#{recepcionCSBBean.validarCodigoRemesa}"
+							<p:selectBooleanButton value="#{recepcionCSBBean.paramsRecepcion.validarCodigoRemesa}"
 							                       onLabel="${msg['es.gossan.core.generic.si']}"
 							                       offLabel="${msg['es.gossan.core.generic.no']}"
 							                       style="width:60px"/>
 							<h:outputText value="${msg['es.gossan.gosbilling.procesos.sistema.operaciones.cobros.recepcion.csb.tipofichero']}"
 							              rendered="#{not empty recepcionCSBBean.tiposFichero}"
 							              styleClass="resaltar"/>
-							<p:selectOneMenu value="#{recepcionCSBBean.tipo}"
+							<p:selectOneMenu value="#{recepcionCSBBean.paramsRecepcion.tipo}"
 							                 rendered="#{not empty recepcionCSBBean.tiposFichero}">
 								<f:selectItems value="#{recepcionCSBBean.tiposFichero}"/>
 							</p:selectOneMenu>
+							<h:outputLabel value="${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.field.cuentaContable']}"
+							               rendered="#{not empty recepcionCSBBean.listCtasPagos}"/>
+							<p:selectOneMenu value="#{recepcionCSBBean.paramsRecepcion.cuentaContable}"
+							                 rendered="#{not empty recepcionCSBBean.listCtasPagos}">
+								<f:selectItem itemLabel=""
+								              itemValue=""/>
+								<f:selectItems value="#{recepcionCSBBean.listCtasPagos}"/>
+							</p:selectOneMenu>
 							<p:outputLabel value="${msg['es.gossan.core.generic.notificacion.mail']} "/>
 							<p:inputText type="email"
-							             value="#{recepcionCSBBean.mailUsuario}"
+							             value="#{recepcionCSBBean.paramsRecepcion.mailUsuario}"
 							             maxlength="300"/>
 							<p:outputLabel value="${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.subir.fichero']}"
 							               styleClass="resaltar"/>
@@ -106,7 +118,6 @@
 								          style="text-align:center;">
 									<p:commandButton icon="ui-icon-trash"
 									                 actionListener="#{recepcionCSBBean.deleteFile}"
-									                 ajax="true"
 									                 update=":mainForm:recepcionCSB, listDocum"
 									                 process="@this"
 									                 type="submit">
@@ -119,150 +130,143 @@
 						<!-- Botonera envío -->
 						<h:panelGroup id="botoneraEnvio"
 						              layout="block"
-						              style="float: left;"
-						              styleClass="separartor-10 botonera">
-							<p:ajaxStatus id="ajaxStatusPanel">
-								<f:facet name="start">
-									<h:graphicImage value="/img/ajax-loader.gif"/>
-								</f:facet>
-								<f:facet name="complete">
-									<h:outputText value=""/>
-								</f:facet>
-							</p:ajaxStatus>
-							<p:commandButton value="${msg['es.gossan.core.generic.button.send']}"
-							                 action="#{recepcionCSBBean.send}"
-							                 onclick="PF('myPoll').start();"
-							                 update=":mainForm:containerProgress, :mainForm:containerIndidences, :mainForm:recepcionCSB"
-							                 styleClass="separartor-10"
-							                 rendered="#{!recepcionCSBBean.activeShippingProcess}"
-							                 disabled="#{!recepcionCSBBean.enabledSubmit}"/>
+						              styleClass="separartor-10">
+							<h:panelGrid columns="2">
+								<p:commandButton value="${msg['es.gossan.core.generic.button.send']}"
+								                 action="#{recepcionCSBBean.send}"
+								                 onclick="PF('myPoll').start();"
+								                 update=":mainForm:containerProgress, :mainForm:containerIndidences, :mainForm:recepcionCSB"
+								                 rendered="#{!recepcionCSBBean.activeShippingProcess}"
+								                 disabled="#{!recepcionCSBBean.enabledSubmit}"/>
+								<p:ajaxStatus id="ajaxStatusPanel">
+									<f:facet name="start">
+										<h:graphicImage value="/img/ajax-loader.gif"/>
+									</f:facet>
+									<f:facet name="complete">
+										<h:outputText value=""/>
+									</f:facet>
+								</p:ajaxStatus>
+							</h:panelGrid>
 						</h:panelGroup>
 					</h:panelGroup>
 				</h:panelGroup>
 				<!-- Progress -->
 				<h:panelGroup id="containerProgress"
-				              layout="block"
-				              style="clear:both;">
-					<h:panelGroup layout="block"
-					              rendered="#{    recepcionCSBBean.activeShippingProcess
-												  and recepcionCSBBean.sending
-												  and recepcionCSBBean.percentageSent lt 100}">
-						<h2>${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.title.enviando.devoluciones']}</h2>
-					</h:panelGroup>
-					<h:panelGroup layout="block"
-					              rendered="#{    recepcionCSBBean.activeShippingProcess
-												  and (   !recepcionCSBBean.sending
-													   or recepcionCSBBean.percentageSent eq 100)}">
-						<h2>${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.title.proceso.de.envio.finalizado']}</h2>
-					</h:panelGroup>
-					<p:progressBar value="#{recepcionCSBBean.percentageSent}"
-					               labelTemplate="{value}%"
-					               displayOnly="true"
-					               rendered="#{recepcionCSBBean.activeShippingProcess}"/>
-					<!-- Botonera progress -->
-					<h:panelGroup styleClass="separartor-10"
-					              layout="block"
-					              rendered="#{recepcionCSBBean.activeShippingProcess}">
-						<h:panelGrid columns="3">
-							<p:commandButton value="${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.action.detener']}"
-							                 action="#{recepcionCSBBean.stopShipping}"
-							                 icon="ui-icon-stop"
-							                 rendered="#{    recepcionCSBBean.activeShippingProcess
-															 and recepcionCSBBean.sending}"
-							                 disabled="#{recepcionCSBBean.stopShipping}"
-							                 update=":mainForm:containerProgress"/>
-							<p:commandButton value="${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.action.restablecer']}"
-							                 action="#{recepcionCSBBean.restoreShipping}"
-							                 icon="ui-icon-arrowreturnthick-1-w"
-							                 rendered="#{    recepcionCSBBean.activeShippingProcess
-															 and !recepcionCSBBean.sending}"
-							                 update=":mainForm:containerProgress, :mainForm:containerIndidences, :mainForm:recepcionCSB"/>
-							<p:ajaxStatus style="width:16px;height:16px; margin-top: -10px; margin-left: 5px">
-								<f:facet name="start">
-									<h:graphicImage value="/img/ajax-loader.gif"/>
-								</f:facet>
-								<f:facet name="complete">
-									<h:outputText value=""/>
-								</f:facet>
-							</p:ajaxStatus>
-						</h:panelGrid>
+				              layout="block">
+					<h:panelGroup rendered="#{recepcionCSBBean.activeShippingProcess}">
+						<h:panelGroup layout="block"
+						              rendered="#{    recepcionCSBBean.sending
+						                          and recepcionCSBBean.percentageSent lt 100}">
+							<h2>${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.title.enviando.devoluciones']}</h2>
+						</h:panelGroup>
+						<h:panelGroup layout="block"
+						              rendered="#{   !recepcionCSBBean.sending
+						                          or recepcionCSBBean.percentageSent eq 100}">
+							<h2>${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.title.proceso.de.envio.finalizado']}</h2>
+						</h:panelGroup>
+						<p:progressBar value="#{recepcionCSBBean.percentageSent}"
+						               labelTemplate="{value}%"
+						               displayOnly="true"/>
+						<!-- Botonera progress -->
+						<h:panelGroup styleClass="separartor-10"
+						              layout="block">
+							<h:panelGrid columns="3">
+								<p:commandButton value="${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.action.detener']}"
+								                 action="#{recepcionCSBBean.stopShipping}"
+								                 icon="ui-icon-stop"
+								                 rendered="#{recepcionCSBBean.sending}"
+								                 disabled="#{recepcionCSBBean.stopShipping}"
+								                 update=":mainForm:containerProgress"/>
+								<p:commandButton value="${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.action.restablecer']}"
+								                 action="#{recepcionCSBBean.restoreShipping}"
+								                 icon="ui-icon-arrowreturnthick-1-w"
+								                 rendered="#{!recepcionCSBBean.sending}"
+								                 update=":mainForm:containerProgress, :mainForm:containerIndidences, :mainForm:recepcionCSB"/>
+								<p:ajaxStatus>
+									<f:facet name="start">
+										<h:graphicImage value="/img/ajax-loader.gif"/>
+									</f:facet>
+									<f:facet name="complete">
+										<h:outputText value=""/>
+									</f:facet>
+								</p:ajaxStatus>
+							</h:panelGrid>
+						</h:panelGroup>
 					</h:panelGroup>
 				</h:panelGroup>
 				<!-- Incidencias -->
 				<h:panelGroup id="containerIndidences"
-				              layout="block"
-				              style="clear:both;">
-					<h:panelGroup layout="block"
-					              rendered="#{    not empty recepcionCSBBean.listRecepcionCSBLog
-											  and recepcionCSBBean.activeShippingProcess}">
-						<h2>${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.title.incidencias']}</h2>
+				              layout="block">
+					<h:panelGroup rendered="#{recepcionCSBBean.activeShippingProcess}">
+						<h:panelGroup layout="block"
+						              rendered="#{    not empty recepcionCSBBean.listRecepcionCSBLog}">
+							<h2>${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.title.incidencias']}</h2>
+						</h:panelGroup>
+						<h:panelGroup id="botoneraIncidencias"
+						              style="margin-bottom:10px"
+						              layout="block">
+							<h:panelGrid columns="2">
+								<p:commandButton icon="ui-icon-arrowthickstop-1-s"
+								                 id="btnGenExcel"
+								                 value="${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.action.exportar']}"
+								                 ajax="false"
+								                 rendered="#{not empty recepcionCSBBean.listRecepcionCSBLog and sec:areAnyGranted('EXPORTAR_EXCEL')}">
+									<p:dataExporter type="xls"
+									                target="listadoItem"
+									                fileName="incidencias-devoluciones"/>
+								</p:commandButton>
+								<p:ajaxStatus rendered="#{not empty recepcionCSBBean.listRecepcionCSBLog and sec:areAnyGranted('EXPORTAR_EXCEL')}">
+									<f:facet name="start">
+										<h:graphicImage value="/img/ajax-loader.gif"/>
+									</f:facet>
+									<f:facet name="complete">
+										<h:outputText value=""/>
+									</f:facet>
+								</p:ajaxStatus>
+							</h:panelGrid>
+						</h:panelGroup>
+						<p:dataTable id="listadoItem"
+						             value="#{recepcionCSBBean.listRecepcionCSBLog}"
+						             var="item"
+						             rowKey="#{item.id}"
+						             emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"
+						             rendered="#{not empty recepcionCSBBean.listRecepcionCSBLog}"
+						             paginator="true"
+						             rows="20"
+						             paginatorPosition="bottom"
+						             paginatorAlwaysVisible="false"
+						             paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+						             currentPageReportTemplate="{currentPage}/{totalPages}"
+						             rowsPerPageTemplate="10,20,30,40,50">
+							<p:ajax event="filter"
+							        ignoreAutoUpdate="true"/>
+							<!-- Evita que se oculte el growl al aplicar el filtro a la tabla -->
+							<p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.title.fichero']}"
+							          filterBy="#{item.fileName}"
+							          sortBy="#{item.fileName}"
+							          filterMatchMode="contains">
+								<h:outputText value="#{item.fileName}"/>
+							</p:column>
+							<p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.title.cliente']}"
+							          filterBy="#{item.customer}"
+							          sortBy="#{item.customer}"
+							          filterMatchMode="contains">
+								<h:outputText value="#{item.customer}"/>
+							</p:column>
+							<p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.title.codigo']}"
+							          filterBy="#{item.code}"
+							          sortBy="#{item.code}"
+							          filterMatchMode="contains">
+								<h:outputText value="#{item.code}"/>
+							</p:column>
+							<p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.title.detalle']}"
+							          filterBy="#{item.errorDetail}"
+							          sortBy="#{item.errorDetail}"
+							          filterMatchMode="contains">
+								<h:outputText value="#{item.errorDetail}"/>
+							</p:column>
+						</p:dataTable>
 					</h:panelGroup>
-					<h:panelGroup id="botoneraIncidencias"
-								  style="margin-bottom:10px"
-					              layout="block">
-						<h:panelGrid columns="2">
-							<p:commandButton icon="ui-icon-arrowthickstop-1-s"
-											 id="btnGenExcel"
-											 value="${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.action.exportar']}"
-											 ajax="false"
-											 rendered="#{not empty recepcionCSBBean.listRecepcionCSBLog and sec:areAnyGranted('EXPORTAR_EXCEL')}">
-								<p:dataExporter type="xls"
-												target="listadoItem"
-												fileName="incidencias-devoluciones"/>
-							</p:commandButton> 
-							<p:ajaxStatus style="width:16px;height:16px; margin-top: -10px; margin-left: 5px"
-								id="ajaxLoaderIncidencias">
-								<f:facet name="start">
-									<h:graphicImage value="/img/ajax-loader.gif"/>
-								</f:facet>
-								<f:facet name="complete">
-									<h:outputText value=""/>
-								</f:facet>
-							</p:ajaxStatus>
-						</h:panelGrid>
-					</h:panelGroup>
-					<p:dataTable id="listadoItem"
-								 value="#{recepcionCSBBean.listRecepcionCSBLog}"
-					             var="item"
-					             rowKey="#{item.id}"
-					             emptyMessage="#{msg['es.gossan.core.generic.search.noResult']}"
-					             rendered="#{    not empty recepcionCSBBean.listRecepcionCSBLog
-											 and recepcionCSBBean.activeShippingProcess}"
-					             paginator="true"
-					             rows="20"
-					             paginatorPosition="bottom"
-					             paginatorAlwaysVisible="false"
-					             paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
-					             currentPageReportTemplate="{currentPage}/{totalPages}"
-					             rowsPerPageTemplate="10,20,30,40,50">
-						<p:ajax event="filter"
-						        ignoreAutoUpdate="true"/>
-						<!-- Evita que se oculte el growl al aplicar el filtro a la tabla -->
-						<p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.title.fichero']}"
-								  filterBy="#{item.fileName}"
-							      sortBy="#{item.fileName}"
-							      filterMatchMode="contains">
-							<h:outputText value="#{item.fileName}"/>
-						</p:column>
-						<p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.title.cliente']}"
-								  filterBy="#{item.customer}"
-							      sortBy="#{item.customer}"
-							      filterMatchMode="contains">
-							<h:outputText value="#{item.customer}"/>
-						</p:column>
-						<p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.title.codigo']}"		  
-								  filterBy="#{item.code}"
-							      sortBy="#{item.code}"
-							      filterMatchMode="contains">
-							<h:outputText value="#{item.code}"/>
-						</p:column>
-						<p:column headerText="${msg['es.gossan.gosbilling.proc.sistema.recepcion.csb.title.detalle']}"
-								  filterBy="#{item.errorDetail}"
-							      sortBy="#{item.errorDetail}"
-							      filterMatchMode="contains">
-							<h:outputText value="#{item.errorDetail}"/>
-						</p:column>
-					</p:dataTable>
 				</h:panelGroup>
 				<!-- Poll para mostrar el estado del proceso -->
 				<p:poll interval="3"
