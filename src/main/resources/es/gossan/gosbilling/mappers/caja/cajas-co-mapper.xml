@@ -15,7 +15,8 @@
                 TXT_DESCRIPCION,
                 FEC_CREACION,
                 IND_DEFECTO,
-                TXT_USUARIO_ALTA
+                TXT_USUARIO_ALTA,
+                COD_CTACONTABLE
         ) 
         VALUES (
                 #{id},
@@ -23,7 +24,8 @@
                 #{description, javaType=String, jdbcType=VARCHAR},
                 #{fecCreacion},
                 #{indDefecto, javaType=int, jdbcType=NUMERIC},
-                #{txtUsuarioAlta}
+                #{txtUsuarioAlta},
+                #{codCtaContable,	jdbcType=NUMERIC}
         )
     </insert>
     
@@ -32,10 +34,28 @@
         <set>
              TXT_NOMBRE = #{name},
              TXT_DESCRIPCION = #{description, javaType=String,jdbcType=VARCHAR},
-             IND_DEFECTO = #{indDefecto, javaType=int,jdbcType=NUMERIC}
+             IND_DEFECTO = #{indDefecto, javaType=int,jdbcType=NUMERIC},
+             COD_CTACONTABLE	=#{codCtaContable,	jdbcType=NUMERIC}
         </set>
         WHERE COD_CAJA = #{id}
     </update>
+    
+    <select id="getById" parameterType="CajasCODTO" resultMap="cajasCOMapper">
+        SELECT 
+          COD_CAJA,
+          TXT_NOMBRE,
+          TXT_DESCRIPCION,
+          FEC_CREACION,
+          FEC_BAJA,
+          IND_DEFECTO,
+          TXT_USUARIO_ALTA,
+          TXT_USUARIO_BAJA,
+          TXT_USUARIO_MODIF,
+          COD_CTACONTABLE
+        FROM CO_CAJAS 
+        WHERE
+            COD_CAJA = #{id}
+    </select>
     
     <update id="bajaLogica" parameterType="CajasCODTO">
         UPDATE CO_CAJAS
@@ -59,7 +79,8 @@
           IND_DEFECTO,
           TXT_USUARIO_ALTA,
           TXT_USUARIO_BAJA,
-          TXT_USUARIO_MODIF
+          TXT_USUARIO_MODIF,
+          COD_CTACONTABLE
         FROM CO_CAJAS 
         <where>
             <if test="name != null">
@@ -85,6 +106,7 @@
           CA.TXT_USUARIO_ALTA,
           CA.TXT_USUARIO_BAJA,
           CA.TXT_USUARIO_MODIF,
+          CA.COD_CTACONTABLE,
           CU.TXT_USUARIO
         FROM CO_CAJAS CA LEFT JOIN CO_CAJAS_USUARIOS CU ON (CA.COD_CAJA = CU.COD_CAJA)
         ORDER BY CA.IND_DEFECTO, CA.TXT_NOMBRE
@@ -121,6 +143,7 @@
         <result column="TXT_USUARIO_ALTA"       property="txtUsuarioAlta"   javaType="String" />
         <result column="TXT_USUARIO_MODIF"      property="txtUsuarioModif"  javaType="String" />
         <result column="TXT_USUARIO_BAJA"       property="txtUsuarioBaja"   javaType="String" />
+        <result column="COD_CTACONTABLE"        property="codCtaContable" />
     </resultMap>
     
     <resultMap id="cajasUsuarioCOMapper" type="CajasCODTO">
@@ -133,6 +156,7 @@
         <result column="TXT_USUARIO_ALTA"       property="txtUsuarioAlta"   javaType="String" />
         <result column="TXT_USUARIO_MODIF"      property="txtUsuarioModif"  javaType="String" />
         <result column="TXT_USUARIO_BAJA"       property="txtUsuarioBaja"   javaType="String" />
+        <result column="COD_CTACONTABLE"        property="codCtaContable" />
         
         <collection property="cajasUsuarios" ofType="CajasUsuariosCODTO" resultMap="cajasUsuariosMapper">
         </collection>

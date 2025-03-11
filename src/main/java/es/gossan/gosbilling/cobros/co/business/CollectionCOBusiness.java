@@ -164,13 +164,13 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
      * Si la caja ya se cerró el pago hay que mantenerlo, pero si la caja está abierta hay que eliminarlo
      */
     private void desaplicarPagoActualizarCaja(IntroCarteraCODTO intro) throws BusinessException, RuleException {
-        Long codCabeceraCaja = findCabeceraCajaYControlBloqueo();
-        if (intro.getCodCabeceraCaja() != null && codCabeceraCaja != null) {
+        CabecerasCajaCODTO cabeceraCaja = findCabeceraCajaYControlBloqueo();
+        if (intro.getCodCabeceraCaja() != null && cabeceraCaja != null) {
             if (cabecerasCajaCOBusiness.estaCabCajaCerrada(new CabecerasCajaCODTO(intro.getCodCabeceraCaja()))) {
 
                 OperacionesCajaCODTO operacion = new OperacionesCajaCODTO();
                 operacion.setImpOperacion(intro.getImpHaber() != null ? intro.getImpHaber() : intro.getImpDebe());
-                operacion.setCabecera(cabecerasCajaCOBusiness.findById(new CabecerasCajaCODTO(codCabeceraCaja)));
+                operacion.setCabecera(cabecerasCajaCOBusiness.findById(cabeceraCaja));
                 operacion.setConcepto(new ConceptosCajaCODTO(OperacionConceptosCajaEnum.ABONO.getValor()));
                 operacion.setIndOperacion(IndOperacionCajaEnum.SALIDA.getValor());
                 if (!StringUtils.isBlank(intro.getFactura().getNumFactura())) {
@@ -186,6 +186,7 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
                 IntroCarteraCODTO introCarteraUpdate = new IntroCarteraCODTO();
                 introCarteraUpdate.setCodIntroCartera(intro.getCodIntroCartera());
                 introCarteraUpdate.setCodCabeceraCaja(null);
+                introCarteraUpdate.setCodCtaPago(null);
                 introCarteraCOBusiness.actualizarCaja(introCarteraUpdate);
             }
         }
@@ -553,9 +554,15 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
             intro.setTxtTitular(dto.getTitular());
 
             if (intro.getCodOrigenIntroSubtipo().intValue() == CodigoProcesoPagoSubTipoEnum.PAGO_EFECTIVO.getId()) {
-                intro.setCodCabeceraCaja(findCabeceraCajaYControlBloqueo());
+                CabecerasCajaCODTO cabeceraCaja = findCabeceraCajaYControlBloqueo();
+
+                if (cabeceraCaja != null) {
+                    intro.setCodCabeceraCaja(cabeceraCaja.getId());
+                    intro.setCodCtaPago(cajasCOBusiness.findById(cabeceraCaja.getCaja()).getCodCtaContable());
+                }
             } else {
                 intro.setCodCabeceraCaja(null);
+                intro.setCodCtaPago(null);
             }
 
             CarteraCODTO cartera = new CarteraCODTO();
@@ -1504,13 +1511,23 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
             intro.setFecIntro(new Date());
         }
 
+        intro.setCodCtaPago(dto.getCodCtaPago());
+
         if (dto.getCodProceso() != null && dto.getCodProceso().intValue() == CodigoProcesoPagoEnum.PAGO_MANUAL.getId()) {
-            intro.setCodCabeceraCaja(findCabeceraCajaYControlBloqueo());
+            CabecerasCajaCODTO cabeceraCaja = findCabeceraCajaYControlBloqueo();
+
+            if (cabeceraCaja != null) {
+                intro.setCodCabeceraCaja(cabeceraCaja.getId());
+
+                // Si no se ha establecido una cuenta de pago explícitamente, establecemos la cuenta asociada a la caja
+                if (intro.getCodCtaPago() == null) {
+                    intro.setCodCtaPago(cajasCOBusiness.findById(cabeceraCaja.getCaja()).getCodCtaContable());
+                }
+            }
         } else {
             intro.setCodCabeceraCaja(null);
         }
 
-        intro.setCodCtaCaja(dto.getCodCtaPago());
         intro.setTxtNumformatopago(cartera.getTxtNumformatopago());
         intro.setIndFormapago(cartera.getIndFormapago());
         intro.setTxtTitular(cartera.getTxtTitular());
@@ -1554,14 +1571,14 @@ public class CollectionCOBusiness implements ICollectionCOBusiness {
         }
     }
 
-    private Long findCabeceraCajaYControlBloqueo() throws BusinessException, RuleException {
+    private CabecerasCajaCODTO findCabeceraCajaYControlBloqueo() throws BusinessException, RuleException {
         CabecerasCajaCODTO cabeceraCaja = cabecerasCajaCOBusiness.findCabeceraActiva();
 
         if (cabeceraCaja != null) {
             if (cajasCOBusiness.estaBloqueada(cabeceraCaja.getCaja().getId())) {
                 throw new RuleException(UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.BUSINESS_OPERACIONES_CAJA_AVISO_BLOQUEO));
             }
-            return cabeceraCaja.getId();
+            return cabeceraCaja;
         } else {
             return null;
         }

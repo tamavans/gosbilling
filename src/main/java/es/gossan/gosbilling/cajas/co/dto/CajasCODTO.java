@@ -24,6 +24,7 @@ public class CajasCODTO extends BasicDTO {
     private List<CajasUsuariosCODTO> cajasUsuarios;
     private CabecerasCajaCODTO cabecera; // cabecera de trabajo.
     private String txtUsuario; // usuario asociado a una caja
+    private Long codCtaContable;
 
     // private List<CabecerasCajaCODTO> cabeceras;
 
@@ -167,6 +168,14 @@ public class CajasCODTO extends BasicDTO {
      */
     public void setCabecera(CabecerasCajaCODTO cabecera) {
         this.cabecera = cabecera;
+    }
+
+    public Long getCodCtaContable() {
+        return codCtaContable;
+    }
+
+    public void setCodCtaContable(Long codCtaContable) {
+        this.codCtaContable = codCtaContable;
     }
 
 }
