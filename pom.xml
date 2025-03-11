@@ -2404,6 +2404,11 @@
                     si pone un dos están default, uno y dos -->
                 <goss.app.perfiles.conexion.habilitados>0</goss.app.perfiles.conexion.habilitados>
 
+                <jdbc.user.db.driverClassName>oracle.jdbc.OracleDriver</jdbc.user.db.driverClassName>
+                <jdbc.user.db.url>jdbc:oracle:thin:@localhost:1521:xe</jdbc.user.db.url>
+                <jdbc.user.db.username>GSUSER</jdbc.user.db.username>
+                <jdbc.user.db.password>GSUSER</jdbc.user.db.password>
+
                 <!-- ELECTRICA GUIXES -->
                 <goss.app.context.cliente.id>guixes</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
