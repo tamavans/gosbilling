@@ -1145,6 +1145,7 @@
 
                 <!-- Logos -->
                 <goss.app.logo.default>img/clientes/cliente.gif</goss.app.logo.default>
+				
             </properties>
         </profile>
 
