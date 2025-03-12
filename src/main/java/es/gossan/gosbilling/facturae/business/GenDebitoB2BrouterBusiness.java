@@ -2,6 +2,7 @@ package es.gossan.gosbilling.facturae.business;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -40,8 +41,10 @@ import es.gossan.gosbilling.direccion.cc.constantes.TipoDireccionEnum;
 import es.gossan.gosbilling.direccion.cc.dto.DireccionCCDTO;
 import es.gossan.gosbilling.direccion.cc.dto.TipoDireccionCCDTO;
 import es.gossan.gosbilling.facturas.bi.bean.TipoConcepto;
+import es.gossan.gosbilling.facturas.bi.business.IAbonadosServicioBIBusiness;
 import es.gossan.gosbilling.facturas.bi.business.IFacturaBIBusiness;
 import es.gossan.gosbilling.facturas.bi.business.IFacturaConceptoBIBusiness;
+import es.gossan.gosbilling.facturas.bi.dto.AbonadosServicioBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.FacturaBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.FacturaConceptoBIDTO;
 import es.gossan.gosbilling.log.cc.business.ILogCCBusiness;
@@ -97,6 +100,7 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
     private IRemesaCOBusiness remesaCOBusiness;
     private ICollectionCOBusiness collectionCOBusiness;
     private ILogCCBusiness logCCBusiness;
+    private IAbonadosServicioBIBusiness abonadosServicioBIBusiness;
 
     private ClientsApi clientsApi;
     private InvoicesApi invoicesApi;
@@ -623,7 +627,7 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
 
                     InvoiceLineAttributeDTO invoiceLineAttribute = new InvoiceLineAttributeDTO();
 
-                    invoiceLineAttribute.setDescription(facturaConceptoLoop.getDesConcepto());
+                    invoiceLineAttribute.setDescription(formatConceptoPeriodoFacturado(facturaConceptoLoop));
 
                     if (facturaConceptoLoop.getOptTrafico().intValue() == 1) {
                         invoiceLineAttribute.setQuantity(1f);
@@ -647,11 +651,14 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
                         invoiceLineAttribute.getTaxesAttributes().add(taxesAttributes);
                     }
 
+                    // Redondeo a dos decimales
+                    invoiceLineAttribute.setPrice(Math.round(invoiceLineAttribute.getPrice() * 100) / 100f);
+
                     listInvoiceLineAttribute.add(invoiceLineAttribute);
                 } else if (facturaConceptoLoop.getTipConcepto().equals(TipoConcepto.DESCUENTO.getValue())) {
                     InvoiceLineAttributeDTO invoiceLineAttribute = new InvoiceLineAttributeDTO();
 
-                    invoiceLineAttribute.setDescription(facturaConceptoLoop.getDesConcepto());
+                    invoiceLineAttribute.setDescription(formatConceptoPeriodoFacturado(facturaConceptoLoop));
                     invoiceLineAttribute.setQuantity(1f);
 
                     if (facturaConceptoLoop.getIndDebe().intValue() == 0) {
@@ -670,12 +677,87 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
                         invoiceLineAttribute.getTaxesAttributes().add(taxesAttributes);
                     }
 
+                    // Redondeo a dos decimales
+                    invoiceLineAttribute.setPrice(Math.round(invoiceLineAttribute.getPrice() * 100) / 100f);
+
                     listInvoiceLineAttribute.add(invoiceLineAttribute);
                 }
             }
         }
 
         return listInvoiceLineAttribute;
+    }
+
+    private String formatConceptoPeriodoFacturado(FacturaConceptoBIDTO facturaConcepto) throws BusinessException, RuleException {
+
+        if (facturaConcepto.getFecDesde() == null || facturaConcepto.getFecHasta() == null)
+            return facturaConcepto.getDesConcepto();
+
+        SimpleDateFormat sdfddMMyyyy = new SimpleDateFormat("dd/MM/yyyy");
+
+        long numCiclosFacturacion = getNumCiclosFacturacion(facturaConcepto);
+
+        Date fecHasta = calcularFechaFinPeriodo(numCiclosFacturacion, facturaConcepto.getFecDesde(), facturaConcepto.getFecHasta());
+
+        return String.format("%s [%s - %s]", facturaConcepto.getDesConcepto(), sdfddMMyyyy.format(facturaConcepto.getFecDesde()),
+                sdfddMMyyyy.format(fecHasta));
+    }
+
+    private long getNumCiclosFacturacion(FacturaConceptoBIDTO facturaConcepto) throws BusinessException, RuleException {
+
+        if (facturaConcepto.getCodAbonado() == null //
+                || facturaConcepto.getCodAbonado() <= 0 //
+                || facturaConcepto.getCodAbonadoServicio() == null //
+                || facturaConcepto.getCodAbonadoServicio() <= 0 //
+                || facturaConcepto.getCodAbonadoServicioSec() == null //
+                || facturaConcepto.getCodAbonadoServicioSec() <= 0)
+            return 0;
+
+        AbonadosServicioBIDTO abonadosServicioBI = new AbonadosServicioBIDTO();
+
+        abonadosServicioBI.setCodAbonado(facturaConcepto.getCodAbonado());
+        abonadosServicioBI.setCodServicio(facturaConcepto.getCodAbonadoServicio());
+        abonadosServicioBI.setCodSec(facturaConcepto.getCodAbonadoServicioSec());
+
+        abonadosServicioBI = abonadosServicioBIBusiness.findById(abonadosServicioBI);
+
+        if (abonadosServicioBI.getNumContadorOrig() != null)
+            return abonadosServicioBI.getNumContadorOrig();
+        else
+            return 0;
+    }
+
+    private Date calcularFechaFinPeriodo(long numCiclosFacturacion, Date fecDesde, Date fecHasta) {
+        Calendar calendarDesde = Calendar.getInstance();
+        Calendar calendarHasta = Calendar.getInstance();
+
+        calendarDesde.setTime(fecDesde);
+        calendarHasta.setTime(fecHasta);
+
+        if (numCiclosFacturacion > 1) {
+            calendarHasta.add(Calendar.MONTH, (int) numCiclosFacturacion);
+            calendarHasta.add(Calendar.DAY_OF_MONTH, -1);
+
+            return calendarHasta.getTime();
+        } else {
+            /*
+             * Dado que no tenemos garántía que la fecha hasta sea el último día del mes facturado en lugar del primer día del mes siguientes vamos a
+             * quitar un día a la fecha hasta si coincide el día de facturación de la fecha desde y fecha hasta y son meses diferente. Esto no es una
+             * solución definitiva pero si que válida para la mayoría
+             */
+
+            if (calendarDesde.get(Calendar.DAY_OF_MONTH) == calendarHasta.get(Calendar.DAY_OF_MONTH)
+                    && calendarDesde.get(Calendar.MONTH) != calendarHasta.get(Calendar.MONTH)) {
+                Calendar calendar = Calendar.getInstance();
+
+                calendar.setTime(fecHasta);
+                calendar.add(Calendar.DAY_OF_YEAR, -1);
+
+                return calendar.getTime();
+            } else {
+                return fecHasta;
+            }
+        }
     }
 
     public void setClienteCCBusiness(IClienteCCBusiness clienteCCBusiness) {
@@ -721,5 +803,9 @@ public class GenDebitoB2BrouterBusiness implements IGenDebitoBusiness {
 
     public void setLogCCBusiness(ILogCCBusiness logCCBusiness) {
         this.logCCBusiness = logCCBusiness;
+    }
+
+    public void setAbonadosServicioBIBusiness(IAbonadosServicioBIBusiness abonadosServicioBIBusiness) {
+        this.abonadosServicioBIBusiness = abonadosServicioBIBusiness;
     }
 }

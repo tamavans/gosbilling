@@ -212,6 +212,8 @@
             ,DES_CONCEPTO
             ,TXT_RELACION
             ,TXT_RELACION_2
+            ,COD_ABONADOSERVICIO
+            ,COD_ABONADOSERVICIO_SEC
         FROM BI_FACTURA_CONCEPTO 
         <where>
             <if test="factura != null and factura.id != null">
@@ -287,6 +289,8 @@
         <result column="NOM_USUARORA" property="nomUsuarora" javaType="String" />
         <result column="TXT_RELACION" property="txtRelacion" javaType="String" />
         <result column="TXT_RELACION_2" property="txtRelacion2" javaType="String" />
+        <result column="COD_ABONADOSERVICIO" property="codAbonadoServicio" />
+        <result column="COD_ABONADOSERVICIO_SEC" property="codAbonadoServicioSec" />
 
         <association property="factura" javaType="FacturaBIDTO">
             <result column="NUM_FACTINTERNO"  property="id" javaType="Long" />

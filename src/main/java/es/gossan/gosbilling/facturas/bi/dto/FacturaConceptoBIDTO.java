@@ -53,6 +53,8 @@ public class FacturaConceptoBIDTO extends BasicDTO {
     private String txtRelacion;
     private String txtRelacion2;
     private Double abono;
+    private Long codAbonadoServicio;
+    private Long codAbonadoServicioSec;
 
     private List<Long> listConceptos;
 
@@ -693,6 +695,22 @@ public class FacturaConceptoBIDTO extends BasicDTO {
      */
     public final void setTxtRelacion2(String txtRelacion2) {
         this.txtRelacion2 = txtRelacion2;
+    }
+
+    public Long getCodAbonadoServicio() {
+        return codAbonadoServicio;
+    }
+
+    public void setCodAbonadoServicio(Long codAbonadoServicio) {
+        this.codAbonadoServicio = codAbonadoServicio;
+    }
+
+    public Long getCodAbonadoServicioSec() {
+        return codAbonadoServicioSec;
+    }
+
+    public void setCodAbonadoServicioSec(Long codAbonadoServicioSec) {
+        this.codAbonadoServicioSec = codAbonadoServicioSec;
     }
 
 }

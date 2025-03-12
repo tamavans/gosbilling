@@ -1783,6 +1783,7 @@
         <property name="remesaCOBusiness"				ref="remesaCOBusiness" />
         <property name="collectionCOBusiness"			ref="collectionCOBusiness" />
         <property name="logCCBusiness"					ref="logCCBusiness" />
+        <property name="abonadosServicioBIBusiness"		ref="abonadosServicioBIBusiness" />
     </bean>
     
      <bean id="externalFunctionsBusiness" class="es.gossan.gosbilling.integration.external.business.ExternalFunctionsBusiness" scope="prototype" init-method="init"> 
