@@ -2333,8 +2333,8 @@
                 <jdbc.default.url>jdbc:oracle:thin:@localhost:1521:xe</jdbc.default.url>
                 <jdbc.default.username>BILLING</jdbc.default.username>
                 <jdbc.default.password>BILLING</jdbc.default.password>
-                <jdbc.uno.username>BILLING2</jdbc.uno.username>
-                <jdbc.uno.password>BILLING2</jdbc.uno.password>
+                <jdbc.uno.username>FIBERGREEN</jdbc.uno.username>
+                <jdbc.uno.password>FIBERGREEN</jdbc.uno.password>
                 <jdbc.dos.username>HIDALCAM</jdbc.dos.username>
                 <jdbc.dos.password>HIDALCAM</jdbc.dos.password>
 
