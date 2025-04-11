@@ -94,32 +94,30 @@ public class LuceneIncidenceBusinessLocal implements ILuceneIncidenceBusiness {
             }
         }
 
-        if (activeLucene) {
-            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.ACTIVE_LUCENE_SEARCH_INCIDENCE);
-            activeSearch = param != null && !StringUtils.isBlank(param.getValor());
+        param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.ACTIVE_LUCENE_SEARCH_INCIDENCE);
+        activeSearch = param != null && !StringUtils.isBlank(param.getValor());
 
-            /*
-             * Necesitamos almacenar la autentificación para establecerla al contexto de ejecución del hilo para que esté disponible en los business
-             */
-            authentication = SecurityContextHolder.getContext().getAuthentication();
+        /*
+         * Necesitamos almacenar la autentificación para establecerla al contexto de ejecución del hilo para que esté disponible en los business
+         */
+        authentication = SecurityContextHolder.getContext().getAuthentication();
 
-            applicationMap = FacesContext.getCurrentInstance().getExternalContext().getApplicationMap();
+        applicationMap = FacesContext.getCurrentInstance().getExternalContext().getApplicationMap();
 
-            applicationMapPreKey = LuceneIncidenceBusinessLocal.class.getName() + "." + JSFUtils.instance.getUser().getConnectionProfile() + ".";
+        applicationMapPreKey = LuceneIncidenceBusinessLocal.class.getName() + "." + JSFUtils.instance.getUser().getConnectionProfile() + ".";
 
-            synchronized (LuceneIncidenceBusinessLocal.class) {
-                if (applicationMap.get(applicationMapPreKey + KEY_APPLICATION_INDEX_ALL_STATUS) == null) {
-                    applicationMap.put(applicationMapPreKey + KEY_APPLICATION_INDEX_ALL_STATUS, new IndexAllStatusDTO());
-                }
-
-                indexAllStatus = (IndexAllStatusDTO) applicationMap.get(applicationMapPreKey + KEY_APPLICATION_INDEX_ALL_STATUS);
-
-                if (applicationMap.get(applicationMapPreKey + KEY_APPLICATION_EXECUTOR) == null) {
-                    applicationMap.put(applicationMapPreKey + KEY_APPLICATION_EXECUTOR, Executors.newSingleThreadExecutor());
-                }
-
-                executor = (Executor) applicationMap.get(applicationMapPreKey + KEY_APPLICATION_EXECUTOR);
+        synchronized (LuceneIncidenceBusinessLocal.class) {
+            if (applicationMap.get(applicationMapPreKey + KEY_APPLICATION_INDEX_ALL_STATUS) == null) {
+                applicationMap.put(applicationMapPreKey + KEY_APPLICATION_INDEX_ALL_STATUS, new IndexAllStatusDTO());
             }
+
+            indexAllStatus = (IndexAllStatusDTO) applicationMap.get(applicationMapPreKey + KEY_APPLICATION_INDEX_ALL_STATUS);
+
+            if (applicationMap.get(applicationMapPreKey + KEY_APPLICATION_EXECUTOR) == null) {
+                applicationMap.put(applicationMapPreKey + KEY_APPLICATION_EXECUTOR, Executors.newSingleThreadExecutor());
+            }
+
+            executor = (Executor) applicationMap.get(applicationMapPreKey + KEY_APPLICATION_EXECUTOR);
         }
     }
 
