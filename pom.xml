@@ -5443,7 +5443,7 @@
         </profile>
 
         <profile>
-            <id>inciasoluciones</id>
+            <id>iniciasoluciones</id>
             <properties>
                 <jdbc.default.driverClassName>oracle.jdbc.OracleDriver</jdbc.default.driverClassName>
                 <jdbc.default.url>jdbc:oracle:thin:@localhost:1521:xe</jdbc.default.url>
@@ -5473,7 +5473,7 @@
                     si pone un dos están default, uno y dos -->
                 <goss.app.perfiles.conexion.habilitados>0</goss.app.perfiles.conexion.habilitados>
 
-                <goss.app.context.cliente.id>inciasoluciones</goss.app.context.cliente.id>
+                <goss.app.context.cliente.id>iniciasoluciones</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/logo_inicia_soluciones.png</goss.app.context.cliente.img>
 
                 <!--logos -->
