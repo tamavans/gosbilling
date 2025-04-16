@@ -47,6 +47,7 @@ public class ClienteMailBusiness implements IClienteMailBusiness, Serializable {
     public static final String TEMPLATE_MAIL_ERROR_PROCESO_IMPAGADO = "envio_error_proceso_impagado.vm";
     public static final String TEMPLATE_MAIL_GESTOR_DOCUMENTAL = "envio_gestor_documental.vm";
     public static final String TEMPLATE_MAIL_NOTIFICACION_PAGO = "notificacion_pago.vm";
+    public static final String TEMPLATE_MAIL_ENVIO_BUSCADOR = "envio_mail_buscador.vm";
 
     private static final Executor executor = Executors.newSingleThreadExecutor();
     private static boolean SEND_ASYNC = true;

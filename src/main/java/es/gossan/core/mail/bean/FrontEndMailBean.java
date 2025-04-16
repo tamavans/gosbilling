@@ -15,6 +15,7 @@ import org.springframework.mail.javamail.JavaMailSenderImpl;
 import es.gossan.core.bean.BasicBean;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.MailBusinessException;
+import es.gossan.core.mail.business.ClienteMailBusiness;
 import es.gossan.core.mail.business.IClienteMailBusiness;
 import es.gossan.core.mail.business.IEnvioFacturasMailBusiness;
 import es.gossan.core.mail.business.IMailBusiness;
@@ -104,7 +105,7 @@ public class FrontEndMailBean extends BasicBean {
 
     public void lanzarClienteMailBuscador(ActionEvent evt) {
         MailDTO mdto = new MailDTO();
-        mdto.setTemplate(MailBusiness.TEMPLATE_MAIL_ENVIO_BUSCADOR);
+        mdto.setTemplate(ClienteMailBusiness.TEMPLATE_MAIL_ENVIO_BUSCADOR);
         mdto.setSubject("Prueba Envio desde buscador");
         mdto.setMails(Arrays.asList(correoTest));
         Map<String, String> param = new HashMap<String, String>();

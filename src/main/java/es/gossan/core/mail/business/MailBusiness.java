@@ -62,7 +62,6 @@ public class MailBusiness implements IMailBusiness, Serializable {
 
     public static final String TEMPLATE_MAIL_ERROR = "es/gossan/gosbilling/mail/seguimiento_interno.vm";
     public static final String TEMPLATE_PROCESO_FINALIZADO = "es/gossan/gosbilling/mail/notificacion_proceso_finalizado.vm";
-    public static final String TEMPLATE_MAIL_ENVIO_BUSCADOR = "es/gossan/gosbilling/mail/envio_mail_buscador.vm";
     public static final String TEMPLATE_MAIL_ENVIO_BUSCADOR_NOTIFICACION = "es/gossan/gosbilling/mail/envio_mail_buscador_notificacion.vm";
 
     private IParamGSBusiness paramGSBusiness;
@@ -248,8 +247,8 @@ public class MailBusiness implements IMailBusiness, Serializable {
                         if (user != null && user.getUsername() != null) {
                             id = user.getUsername() + " - ";
                         }
-                        model.put(PERFIL_BBDD, id
-                                + (user != null && user.getConnectionProfile() != null ? user.getConnectionProfile().name() : " -No hay usuario Logado- "));
+                        model.put(PERFIL_BBDD, id + (user != null && user.getConnectionProfile() != null ? user.getConnectionProfile().name()
+                                : " -No hay usuario Logado- "));
 
                         String text = VelocityEngineUtils.mergeTemplateIntoString(velocityEngine, TEMPLATE_MAIL_ERROR, "UTF-8", model);
                         message.setText(text, true);

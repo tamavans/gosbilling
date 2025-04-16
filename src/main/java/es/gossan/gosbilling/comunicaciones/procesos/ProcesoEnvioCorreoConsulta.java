@@ -16,6 +16,7 @@ import org.springframework.web.context.ContextLoader;
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.MailBusinessException;
 import es.gossan.core.jsf.validator.EmailValidator;
+import es.gossan.core.mail.business.ClienteMailBusiness;
 import es.gossan.core.mail.business.IClienteMailBusiness;
 import es.gossan.core.mail.business.IMailBusiness;
 import es.gossan.core.mail.business.MailBusiness;
@@ -219,7 +220,7 @@ public class ProcesoEnvioCorreoConsulta extends Thread {
     }
 
     private String findTemplateMailEnvioBuscador() {
-        String template = MailBusiness.TEMPLATE_MAIL_ENVIO_BUSCADOR;
+        String template = ClienteMailBusiness.TEMPLATE_MAIL_ENVIO_BUSCADOR;
         try {
             ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.TEMPLATE_MAIL_ENVIO_BUSCADOR);
             if (param != null && !StringUtils.isBlank(param.getValor())) {
