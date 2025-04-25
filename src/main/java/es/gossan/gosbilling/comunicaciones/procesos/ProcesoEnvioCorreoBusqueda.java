@@ -26,6 +26,7 @@ import es.gossan.core.utils.UtilsEnum;
 import es.gossan.gosbilling.abonado.cc.business.IAbonadosCCBusiness;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
 import es.gossan.gosbilling.clientes.cc.bean.AdjuntoDTO;
+import es.gossan.gosbilling.clientes.cc.bean.FileDTO;
 import es.gossan.gosbilling.clientes.cc.business.IClienteCCBusiness;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
@@ -42,6 +43,7 @@ public class ProcesoEnvioCorreoBusqueda extends Thread {
     private ClienteCCDTO filtroCliente = null;
     private AbonadosCCDTO filtroAbonado = null;
     private List<AdjuntoDTO> adjuntos = null;
+    private FileDTO plantilla = null;
 
     private IParamGSBusiness paramGSBusiness;
     private IMailBusiness mailBusiness;
@@ -51,7 +53,7 @@ public class ProcesoEnvioCorreoBusqueda extends Thread {
     private IConfigMailBusiness configMailBusiness;
 
     public ProcesoEnvioCorreoBusqueda(String asunto, String cuerpo, ClienteCCDTO filtroCliente, AbonadosCCDTO filtroAbonado, String mailNotificacion,
-            String smsNotificacion, List<AdjuntoDTO> adjuntos) {
+            String smsNotificacion, List<AdjuntoDTO> adjuntos, FileDTO plantilla) {
         this.asunto = asunto;
         this.cuerpo = cuerpo;
         this.filtroCliente = filtroCliente;
@@ -59,6 +61,7 @@ public class ProcesoEnvioCorreoBusqueda extends Thread {
         this.mailNotificacion = mailNotificacion;
         this.smsNotificacion = smsNotificacion;
         this.adjuntos = adjuntos;
+        this.plantilla = plantilla;
 
         if (!StringUtils.isBlank(mailNotificacion)) {
             mailBusiness = (IMailBusiness) ContextLoader.getCurrentWebApplicationContext().getBean(Constantes.ContextObjectName.MAIL_BUSINESS);
@@ -163,9 +166,9 @@ public class ProcesoEnvioCorreoBusqueda extends Thread {
                             for (AdjuntoDTO adjunto : adjuntos) {
                                 attachements[i++] = new AttachementDTO(adjunto.getName(), new ByteArrayInputStream(adjunto.getData()));
                             }
-                            clienteMailBusiness.sendMail(mail, paramsMail, attachements);
+                            clienteMailBusiness.sendMail(mail, paramsMail, plantilla, attachements);
                         } else {
-                            clienteMailBusiness.sendMail(mail, paramsMail);
+                            clienteMailBusiness.sendMail(mail, paramsMail, plantilla);
                         }
 
                         sbuild.append(String.valueOf(clienteLoop.getId())).append(", ");
@@ -234,9 +237,9 @@ public class ProcesoEnvioCorreoBusqueda extends Thread {
                             for (AdjuntoDTO adjunto : adjuntos) {
                                 attachements[i++] = new AttachementDTO(adjunto.getName(), new ByteArrayInputStream(adjunto.getData()));
                             }
-                            clienteMailBusiness.sendMail(mail, paramsMail, attachements);
+                            clienteMailBusiness.sendMail(mail, paramsMail, plantilla, attachements);
                         } else {
-                            clienteMailBusiness.sendMail(mail, paramsMail);
+                            clienteMailBusiness.sendMail(mail, paramsMail, plantilla);
                         }
 
                         sbuild.append(String.valueOf(abonadoLoop.getCliente().getId())).append(", ");

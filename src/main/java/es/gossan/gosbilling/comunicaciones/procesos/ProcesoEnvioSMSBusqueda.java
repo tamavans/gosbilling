@@ -231,10 +231,10 @@ public class ProcesoEnvioSMSBusqueda extends Thread {
         if (!StringUtils.isBlank(mailNotificacion)) {
             // notificar la finalización
             Map<String, String> valores = new HashMap<>();
-            valores.put("nombre_proceso", "Envío de Mail desde Buscador");
+            valores.put("nombre_proceso", "Envío de SMS desde Buscador");
             valores.put("detalle_proceso", smsNotificacion + " " + (sbuild.length() > 0 ? sbuild.substring(0, sbuild.length() - 2) : "-"));
             try {
-                mailBusiness.sendMail(MailBusiness.TEMPLATE_PROCESO_FINALIZADO, "Gosbilling Envio Mails", Arrays.asList(mailNotificacion), valores);
+                mailBusiness.sendMail(MailBusiness.TEMPLATE_PROCESO_FINALIZADO, "Gosbilling Envio SMS", Arrays.asList(mailNotificacion), valores);
             } catch (MailBusinessException e) {
                 logger.error(e.getMessage(), e);
             }

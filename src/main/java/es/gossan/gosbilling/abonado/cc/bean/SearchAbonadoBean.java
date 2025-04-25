@@ -15,10 +15,8 @@ import java.util.Map;
 
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.validator.routines.EmailValidator;
 import org.apache.log4j.Logger;
 import org.primefaces.component.datatable.DataTable;
-import org.primefaces.event.FileUploadEvent;
 import org.primefaces.model.StreamedContent;
 
 import es.gossan.core.bean.BasicBean;
@@ -29,7 +27,6 @@ import es.gossan.core.jsf.utils.JSFUtils;
 import es.gossan.core.jsf.utils.StaticRed;
 import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
-import es.gossan.core.utils.FinalResponseParamEnum;
 import es.gossan.core.utils.GosSystemEnum;
 import es.gossan.core.utils.UtilsEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
@@ -46,7 +43,6 @@ import es.gossan.gosbilling.abonado.cc.dto.AbonadoBuscadorCCDTO;
 import es.gossan.gosbilling.abonado.cc.dto.AbonadosCCDTO;
 import es.gossan.gosbilling.almacen.cc.business.IIVArticulosCCBusiness;
 import es.gossan.gosbilling.almacen.cc.dto.IVArticulosCCDTO;
-import es.gossan.gosbilling.clientes.cc.bean.AdjuntoDTO;
 import es.gossan.gosbilling.clientes.cc.bean.CheckBoxPopup;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
 import es.gossan.gosbilling.comercial.mk.business.IAgrupacionesMKBusiness;
@@ -57,8 +53,6 @@ import es.gossan.gosbilling.comercial.mk.business.IServiciosMKBusiness;
 import es.gossan.gosbilling.comercial.mk.dto.AgrupacionesMKDTO;
 import es.gossan.gosbilling.comercial.mk.dto.PaqueteServicioMKDTO;
 import es.gossan.gosbilling.comercial.mk.dto.PaquetesMKDTO;
-import es.gossan.gosbilling.comunicaciones.procesos.ProcesoEnvioCorreoBusqueda;
-import es.gossan.gosbilling.comunicaciones.procesos.ProcesoEnvioSMSBusqueda;
 import es.gossan.gosbilling.direccion.ge.business.ILocalidadGEBusiness;
 import es.gossan.gosbilling.direccion.ge.dto.LocalidadGEDTO;
 import es.gossan.gosbilling.facturas.bi.business.ICiclosBIBusiness;
@@ -149,6 +143,7 @@ public class SearchAbonadoBean extends BasicBean {
     // filtrado
     private AbonadosCCDTO filter;
     private AbonadosCCDTO filterInterno;
+
     // combos
     private List<SelectItem> servicios;
     private List<SelectItem> paquetes;
@@ -172,11 +167,6 @@ public class SearchAbonadoBean extends BasicBean {
     // Localidad seleccionada en el filtro.
     private BasicDTO localidad;
 
-    private String subjectMail;
-    private String bodyMail;
-    private String mailNotificacion;
-    private String mailNotificacionSMS;
-
     private long limiteResultados = MAX_RESULT;
 
     private boolean modoDescTarif = false;
@@ -184,9 +174,6 @@ public class SearchAbonadoBean extends BasicBean {
     private boolean exportarAtributosExcel = false;
 
     private Map<String, PatDescuLlamMKRADTO> cacheDescuentos = null;
-    private String bodySms;
-
-    private transient List<AdjuntoDTO> adjuntos;
 
     private Integer optionPaquetesVisible = 0; // 0 Todos, 1 Visibles, 2 No visibles
     private Integer optionServiciosVisible = 0; // 0 Todos, 1 Visibles, 2 No visibles
@@ -568,18 +555,6 @@ public class SearchAbonadoBean extends BasicBean {
         }
     }
 
-    public void handleFileUpload(FileUploadEvent event) {
-
-        if (event.getFile() != null) {
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage("Succesful", event.getFile().getFileName() + " is uploaded."));
-
-            if (adjuntos == null) {
-                adjuntos = new ArrayList<>();
-            }
-            adjuntos.add(new AdjuntoDTO(event.getFile().getFileName(), event.getFile().getContent()));
-        }
-    }
-
     /**
      * @param event
      *            El evento del sistema que ha ocurrido y que está siendo manejado.<br>
@@ -942,98 +917,6 @@ public class SearchAbonadoBean extends BasicBean {
     }
 
     /**
-     * @param event
-     *            El evento del sistema que ha ocurrido y que está siendo manejado.<br>
-     *            Proporciona información relacionada con el evento y el componente asociado.
-     */
-    public void lanzarEnvioMasivo(ActionEvent event) {
-        boolean ok = true;
-
-        try {
-            if (StringUtils.isBlank(subjectMail)) {
-                ok = false;
-                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
-                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_PROCESO_ENVIO_MAIL_CLIENTE_BUSCADOR_VALIDAR_ASUNTO)));
-            }
-
-            if (StringUtils.isBlank(bodyMail)) {
-                ok = false;
-                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
-                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_PROCESO_ENVIO_MAIL_CLIENTE_BUSCADOR_VALIDAR_MENSAJE)));
-            }
-
-            if (!StringUtils.isBlank(mailNotificacion) && !EmailValidator.getInstance().isValid(StringUtils.trim(mailNotificacion))) {
-                ok = false;
-                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
-                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_PROCESO_ENVIO_MAIL_CLIENTE_BUSCADOR_VALIDAR_NOTIF)));
-            }
-
-            if (ok) {
-
-                LogCCDTO log = new LogCCDTO();
-                log.setCodAbonado(null);
-                log.setCodCliente(null);
-                log.setDescription("Envío correo a través de búsqueda");
-                log.setTxtOperacion(LogCCBusiness.OPERACION.ENVIO_EMAIL.name());
-                log.setClase(SearchAbonadoBean.class);
-                logCCBusiness.create(log);
-
-                ProcesoEnvioCorreoBusqueda proceso = new ProcesoEnvioCorreoBusqueda(subjectMail, bodyMail, null, this.filterInterno, mailNotificacion,
-                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_PROCESO_ENVIO_MAIL_CLIENTE_BUSCADOR_INFO), adjuntos);
-                proceso.start();
-                JSFUtils.instance.addResponseParam(FinalResponseParamEnum.SUCCESS, true);
-
-                mostrarFormulario = false;
-            }
-        } catch (Exception e) {
-            setFacesMessageManagerException(e, logger);
-        }
-    }
-
-    /**
-     * @param event
-     *            El evento del sistema que ha ocurrido y que está siendo manejado.<br>
-     *            Proporciona información relacionada con el evento y el componente asociado.
-     */
-    public void lanzarEnvioMasivoSMS(ActionEvent event) {
-        boolean ok = true;
-
-        try {
-            if (StringUtils.isBlank(bodySms)) {
-                ok = false;
-                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
-                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_PROCESO_ENVIO_MAIL_CLIENTE_BUSCADOR_VALIDAR_MENSAJE)));
-            }
-
-            if (!StringUtils.isBlank(mailNotificacionSMS) && !EmailValidator.getInstance().isValid(StringUtils.trim(mailNotificacionSMS))) {
-                ok = false;
-                FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY,
-                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_PROCESO_ENVIO_MAIL_CLIENTE_BUSCADOR_VALIDAR_NOTIF)));
-            }
-
-            if (ok) {
-
-                LogCCDTO log = new LogCCDTO();
-                log.setCodAbonado(null);
-                log.setCodCliente(null);
-                log.setDescription("Envío SMS a través de búsqueda");
-                log.setTxtOperacion(LogCCBusiness.OPERACION.ENVIO_SMS.name());
-                log.setClase(SearchAbonadoBean.class);
-                logCCBusiness.create(log);
-
-                ProcesoEnvioSMSBusqueda proceso = new ProcesoEnvioSMSBusqueda(bodySms, null, this.filterInterno, mailNotificacionSMS,
-                        UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.MESSAGE_PROCESO_ENVIO_MAIL_CLIENTE_BUSCADOR_INFO));
-                proceso.start();
-                JSFUtils.instance.addResponseParam(FinalResponseParamEnum.SUCCESS, true);
-
-                mostrarFormulario = false;
-            }
-        } catch (Exception e) {
-            setFacesMessageManagerException(e, logger);
-        }
-    }
-
-    /**
      * Verifica si el filtro aplica al valor indicado.<br>
      * Método utilizado en la tabla de resultado.
      * 
@@ -1067,11 +950,7 @@ public class SearchAbonadoBean extends BasicBean {
     }
 
     public void handleMostrarFormulario() {
-        mostrarFormulario = true;
-    }
-
-    public void handleOcultarFormulario() {
-        mostrarFormulario = false;
+        mostrarFormulario = !mostrarFormulario;
     }
 
     public int getFfechas() {
@@ -1283,30 +1162,6 @@ public class SearchAbonadoBean extends BasicBean {
         this.atributos = atributos;
     }
 
-    public String getSubjectMail() {
-        return subjectMail;
-    }
-
-    public void setSubjectMail(String subjectMail) {
-        this.subjectMail = subjectMail;
-    }
-
-    public String getBodyMail() {
-        return bodyMail;
-    }
-
-    public void setBodyMail(String bodyMail) {
-        this.bodyMail = bodyMail;
-    }
-
-    public String getMailNotificacion() {
-        return mailNotificacion;
-    }
-
-    public void setMailNotificacion(String mailNotificacion) {
-        this.mailNotificacion = mailNotificacion;
-    }
-
     public final long getLimiteResultados() {
         return limiteResultados;
     }
@@ -1327,14 +1182,6 @@ public class SearchAbonadoBean extends BasicBean {
         this.abonadoAtributoCCBusiness = abonadoAtributoCCBusiness;
     }
 
-    public String getBodySms() {
-        return bodySms;
-    }
-
-    public void setBodySms(String bodySms) {
-        this.bodySms = bodySms;
-    }
-
     public final List<SelectItem> getGrpImpresionClientes() {
         return grpImpresionClientes;
     }
@@ -1347,14 +1194,6 @@ public class SearchAbonadoBean extends BasicBean {
         this.grpImpresionClientes = grpImpresionClientes;
     }
 
-    public List<AdjuntoDTO> getAdjuntos() {
-        return adjuntos;
-    }
-
-    public void setAdjuntos(List<AdjuntoDTO> adjuntos) {
-        this.adjuntos = adjuntos;
-    }
-
     public void setTecnologiaGEBusiness(ITecnologiaGEBusiness tecnologiaGEBusiness) {
         this.tecnologiaGEBusiness = tecnologiaGEBusiness;
     }
@@ -1365,14 +1204,6 @@ public class SearchAbonadoBean extends BasicBean {
 
     public void setTecnologias(List<SelectItem> tecnologias) {
         this.tecnologias = tecnologias;
-    }
-
-    public String getMailNotificacionSMS() {
-        return mailNotificacionSMS;
-    }
-
-    public void setMailNotificacionSMS(String mailNotificacionSMS) {
-        this.mailNotificacionSMS = mailNotificacionSMS;
     }
 
     public void setLogCCBusiness(ILogCCBusiness logCCBusiness) {
@@ -1429,5 +1260,13 @@ public class SearchAbonadoBean extends BasicBean {
 
     public void setMostrarFormulario(boolean mostrarFormulario) {
         this.mostrarFormulario = mostrarFormulario;
+    }
+
+    public AbonadosCCDTO getFilterInterno() {
+        return filterInterno;
+    }
+
+    public void setFilterInterno(AbonadosCCDTO filterInterno) {
+        this.filterInterno = filterInterno;
     }
 }

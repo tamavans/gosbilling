@@ -1,0 +1,58 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+   "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:ui="http://java.sun.com/jsf/facelets"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:c="http://java.sun.com/jsp/jstl/core"
+      xmlns:composite="http://java.sun.com/jsf/composite">
+	<h:head>
+		<title>Formulario envío de SMS desde buscadores</title>
+	</h:head>
+	<h:body>
+		<composite:interface displayName="Formulario envío de SMS desde buscadores">
+			<composite:attribute name="filtroCliente"
+			                     required="false"/>
+			<composite:attribute name="filtroAbonado"
+			                     required="false"/>
+			<composite:attribute name="growlId"
+			                     required="true"/>
+		</composite:interface>
+		<composite:implementation>
+			<h:form>
+				<h:panelGrid columns="1"
+				             width="100%">
+					<p:inputTextarea value="#{smsBuscadorBean.texto}"
+					                 maxlength="160"
+					                 autoResize="false"
+					                 style="height: 100px;"
+					                 styleClass="input-adjust-table-cell-with"
+					                 placeholder="${msg['es.gossan.gosbilling.proceso.envio.correo.buscador.field.cuerpo']}"/>
+					<p:inputText value="#{smsBuscadorBean.mailNotificacion}"
+					             styleClass="input-adjust-table-cell-with"
+					             placeholder="${msg['es.gossan.gosbilling.proceso.envio.correo.buscador.field.mailNotif']}"/>
+				</h:panelGrid>
+				<h:panelGroup layout="block"
+				              style="width: 100%; height: 20px"
+				              styleClass="botonera">
+					<p:commandButton style="margin-left: 10px;"
+					                 icon="ui-icon-mail-closed"
+					                 value="${msg['es.gossan.core.generic.button.send']}"
+					                 action="#{smsBuscadorBean.actionSend}"
+					                 update="@form,:#{cc.attrs.growlId}">
+						<f:setPropertyActionListener target="#{smsBuscadorBean.filtroCliente}"
+						                             value="#{cc.attrs.filtroCliente}" />
+						<f:setPropertyActionListener target="#{smsBuscadorBean.filtroAbonado}"
+						                             value="#{cc.attrs.filtroAbonado}" />
+					</p:commandButton>
+					<p:commandButton style="margin-left: 10px;"
+					                 icon="ui-icon-cancel"
+					                 value="#{msg['es.gossan.core.generic.search.clean']}"
+					                 action="#{smsBuscadorBean.actionClean}"
+					                 update="@form,:#{cc.attrs.growlId}"/>
+				</h:panelGroup>
+			</h:form>
+		</composite:implementation>
+	</h:body>
+</html>

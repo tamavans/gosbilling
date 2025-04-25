@@ -1,0 +1,111 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+   "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://java.sun.com/jsf/html"
+      xmlns:f="http://java.sun.com/jsf/core"
+      xmlns:ui="http://java.sun.com/jsf/facelets"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:c="http://java.sun.com/jsp/jstl/core"
+      xmlns:composite="http://java.sun.com/jsf/composite">
+	<h:head>
+		<title>Formulario envío de correos desde buscadores</title>
+	</h:head>
+	<h:body>
+		<composite:interface displayName="Formulario envío de correos desde buscadores">
+			<composite:attribute name="filtroCliente"
+			                     required="false"/>
+			<composite:attribute name="filtroAbonado"
+			                     required="false"/>
+			<composite:attribute name="growlId"
+			                     required="true"/>
+		</composite:interface>
+		<composite:implementation>
+			<h:form>
+				<h:panelGrid columns="1"
+				             width="100%">
+					<p:inputText value="#{mailBuscadorBean.asunto}"
+					             maxlength="100"
+					             styleClass="input-adjust-table-cell-with"
+					             placeholder="${msg['es.gossan.gosbilling.proceso.envio.correo.buscador.field.asunto']}"/>
+					<h:outputText value="${msg['es.gossan.gosbilling.proceso.envio.correo.buscador.field.plantilla']} (${msg['es.gossan.core.generic.messages.opcional']})"
+					              styleClass="resaltar"/>
+					<p:fileUpload listener="#{mailBuscadorBean.handlePlantillaUpload}"
+					              mode="advanced"
+					              auto="false"
+					              label="${msg['es.gossan.core.generic.fileup.label']}"
+					              uploadLabel="${msg['es.gossan.core.generic.fileup.upload']}"
+					              cancelLabel="${msg['es.gossan.core.generic.fileup.cancel']}"
+					              sizeLimit="52428800"
+					              accept=".html,.htm"
+					              update="@next,:#{cc.attrs.growlId}"/>
+					<h:panelGroup id="plantilla"
+					              layout="block">
+						<h:panelGroup layout="block"
+						              rendered="#{not empty mailBuscadorBean.plantilla.name}">
+							<h:outputText value="${msg['es.gossan.gosbilling.proceso.envio.correo.buscador.field.plantilla']}:"
+							              styleClass="resaltar"
+							              rendered="#{not empty mailBuscadorBean.plantilla.name}"/>
+							<h:outputText value="#{mailBuscadorBean.plantilla.name}"
+							              style="margin: 5px 5px;"/>
+						</h:panelGroup>
+					</h:panelGroup>
+					<p:textEditor value="#{mailBuscadorBean.cuerpo}"
+					              height="150"
+					              style="width: 100% !important; background: #ffffff"
+					              styleClass="ancho-100p"
+					              placeholder="${msg['es.gossan.gosbilling.proceso.envio.correo.buscador.field.cuerpo']}"
+					              secure="false"/>
+					<h:outputText value="${msg['es.gossan.gosbilling.proceso.envio.correo.buscador.field.adjuntos']}"
+					              styleClass="resaltar"/>
+					<p:fileUpload listener="#{mailBuscadorBean.handleAdjuntoUpload}"
+					              mode="advanced"
+					              auto="false"
+					              label="${msg['es.gossan.core.generic.fileup.label']}"
+					              uploadLabel="${msg['es.gossan.core.generic.fileup.upload']}"
+					              cancelLabel="${msg['es.gossan.core.generic.fileup.cancel']}"
+					              sizeLimit="52428800"
+					              update="@next,:#{cc.attrs.growlId}"/>
+					<h:panelGroup id="adjuntos"
+					              layout="block">
+						<h:outputText value="${msg['es.gossan.gosbilling.proceso.envio.correo.buscador.field.files.adjuntos']}"
+						              styleClass="resaltar"
+						              rendered="#{not empty mailBuscadorBean.adjuntos}"/>
+						<p:dataView var="item"
+						            value="#{mailBuscadorBean.adjuntos}"
+						            styleClass="ui-dataview-header-hide"
+						            rendered="#{not empty mailBuscadorBean.adjuntos}">
+							<p:dataViewListItem>
+								<i class="fa fa-file"
+								   aria-hidden="true"/>
+								<h:outputText value="#{item.name}"
+								              style="margin: 5px 5px;"/>
+							</p:dataViewListItem>
+						</p:dataView>
+					</h:panelGroup>
+					<p:inputText value="#{mailBuscadorBean.mailNotificacion}"
+					             styleClass="input-adjust-table-cell-with"
+					             placeholder="${msg['es.gossan.gosbilling.proceso.envio.correo.buscador.field.mailNotif']}"/>
+				</h:panelGrid>
+				<h:panelGroup layout="block"
+				              style="width: 100%; height: 20px"
+				              styleClass="botonera">
+					<p:commandButton style="margin-left: 10px;"
+					                 icon="ui-icon-mail-closed"
+					                 value="${msg['es.gossan.core.generic.button.send']}"
+					                 action="#{mailBuscadorBean.actionSend}"
+					                 update="@form,:#{cc.attrs.growlId}">
+						<f:setPropertyActionListener target="#{mailBuscadorBean.filtroCliente}"
+						                             value="#{cc.attrs.filtroCliente}" />
+						<f:setPropertyActionListener target="#{mailBuscadorBean.filtroAbonado}"
+						                             value="#{cc.attrs.filtroAbonado}" />
+					</p:commandButton>
+					<p:commandButton style="margin-left: 10px;"
+					                 icon="ui-icon-cancel"
+					                 value="#{msg['es.gossan.core.generic.search.clean']}"
+					                 action="#{mailBuscadorBean.actionClean}"
+					                 update="@form,:#{cc.attrs.growlId}"/>
+				</h:panelGroup>
+			</h:form>
+		</composite:implementation>
+	</h:body>
+</html>

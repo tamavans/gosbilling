@@ -1934,4 +1934,6 @@ public final class FinalKeyPropertiesEnum {
     public static final String ES_GOSSAN_GOSBILLING_CTO_LISTADO_PUERTOS_LIST_ESTADO = "es.gossan.gossbilling.cto.listado.puertos.list.estado_";
     public static final String ES_GOSSAN_GOSBILLING_CO_CTAS_PAGOS_FIELD_ID = "es.gossan.gosbilling.co.ctasPagos.field.id";
     public static final String ES_GOSSAN_GOSBILLING_CO_CTAS_PAGOS_FIELD_NAME = "es.gossan.gosbilling.co.ctasPagos.field.name";
+
+    public static final String ES_GOSSAN_CORE_GENERIC_MESSAGES_ARCHIVO_INVALIDO = "es.gossan.core.generic.messages.archivo.invalido";
 }

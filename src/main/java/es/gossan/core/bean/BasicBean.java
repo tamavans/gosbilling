@@ -105,6 +105,36 @@ public abstract class BasicBean implements Serializable {
     }
 
     /**
+     * @param key
+     *            Será un valor de {@link FinalKeyPropertiesEnum}
+     */
+    public void setFacesMessageWarn(String key) {
+        setFacesMessageWarn(key, null);
+    }
+
+    /**
+     * @param key
+     *            Será un valor de {@link FinalKeyPropertiesEnum}
+     */
+    public void setFacesMessageWarn(String key, String clientId) {
+        FacesContext.getCurrentInstance().addMessage(clientId,
+                new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance.getMessage(key)));
+    }
+
+    /**
+     * @param key
+     *            Será un valor de {@link FinalKeyPropertiesEnum}
+     * @param clientId
+     *            Identificador de cliente que mostrará el mensaje.
+     * @param params
+     *            Parámetros a mostrar en el mensaje.
+     */
+    public void setFacesMessageWarn(String key, String clientId, String... params) {
+        FacesContext.getCurrentInstance().addMessage(clientId,
+                new FacesMessage(FacesMessage.SEVERITY_WARN, StringUtils.EMPTY, UtilsMessagesEnum.instance.getMessage(key, params)));
+    }
+
+    /**
      * Dependiendo del tipo de excepción (Business, Rule u otra) mostrará un mensaje de error, warning o fatal.
      */
     public void setInitFacesMessageManagerException(Throwable th, Logger logger) {

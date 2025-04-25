@@ -1,6 +1,7 @@
 package es.gossan.core.mail.business;
 
 import java.io.Serializable;
+import java.io.StringWriter;
 import java.net.ConnectException;
 import java.util.HashMap;
 import java.util.Map;
@@ -12,6 +13,7 @@ import java.util.concurrent.Executors;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
+import org.apache.velocity.VelocityContext;
 import org.apache.velocity.app.VelocityEngine;
 import org.apache.velocity.spring.VelocityEngineUtils;
 import org.springframework.core.io.ByteArrayResource;
@@ -27,6 +29,7 @@ import es.gossan.core.business.exception.MailBusinessException;
 import es.gossan.core.mail.dto.AttachementDTO;
 import es.gossan.core.mail.dto.MailDTO;
 import es.gossan.core.utils.Constantes;
+import es.gossan.gosbilling.clientes.cc.bean.FileDTO;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
@@ -200,29 +203,35 @@ public class ClienteMailBusiness implements IClienteMailBusiness, Serializable {
                 throw new MailBusinessException(BusinessErrorCode.ERROR_INTERNO.getCode(), ex);
             }
 
-            sendMail(dto, params);
+            sendMail(dto, params, null);
         }
     }
 
     @Override
     public void sendMailAsync(final MailDTO dto, final Map<String, ?> params, final AttachementDTO... attachements) throws MailBusinessException {
-        this.sendMail(dto, params, fromName, from, SEND_ASYNC, attachements);
+        this.sendMail(dto, params, null, fromName, from, SEND_ASYNC, attachements);
     }
 
     @Override
     public void sendMail(final MailDTO dto, final Map<String, ?> params, final AttachementDTO... attachements) throws MailBusinessException {
-        this.sendMail(dto, params, fromName, from, SEND_SYNC, attachements);
+        this.sendMail(dto, params, null, fromName, from, SEND_SYNC, attachements);
+    }
+
+    @Override
+    public void sendMail(final MailDTO dto, final Map<String, ?> params, FileDTO plantillaUsuario, final AttachementDTO... attachements)
+            throws MailBusinessException {
+        this.sendMail(dto, params, plantillaUsuario, fromName, from, SEND_SYNC, attachements);
     }
 
     public void sendMail(final MailDTO dto, final Map<String, ?> params, final String fname, final String frommail,
             final AttachementDTO... attachements) throws MailBusinessException {
-        this.sendMail(dto, params, fname, frommail, SEND_SYNC, attachements);
+        this.sendMail(dto, params, null, fname, frommail, SEND_SYNC, attachements);
     }
 
     // fromName --> fname
     // fromail --> from
-    private void sendMail(final MailDTO dto, final Map<String, ?> params, final String fname, final String frommail, boolean sendInBackground,
-            final AttachementDTO... attachements) throws MailBusinessException {
+    private void sendMail(final MailDTO dto, final Map<String, ?> params, FileDTO plantillaUsuario, final String fname, final String frommail,
+            boolean sendInBackground, final AttachementDTO... attachements) throws MailBusinessException {
         if (dto == null || StringUtils.isEmpty(dto.getTemplate())) {
             throw new MailBusinessException(BusinessErrorCode.ILLEGAL_ARGUMENT.getCode(), "Faltan parámetros");
         }
@@ -285,7 +294,17 @@ public class ClienteMailBusiness implements IClienteMailBusiness, Serializable {
                         }
 
                         // Generar el correo a partir de la plantilla.
-                        String text = VelocityEngineUtils.mergeTemplateIntoString(velocityEngine, dto.getTemplate(), "UTF-8", model);
+                        String text;
+                        if (plantillaUsuario != null && plantillaUsuario.getData() != null && plantillaUsuario.getData().length > 0) {
+                            StringWriter writer = new StringWriter();
+
+                            velocityEngine.evaluate(new VelocityContext(model), writer, plantillaUsuario.getName(), new String(plantillaUsuario.getData()));
+
+                            text = writer.toString();
+                        } else {
+                            text = VelocityEngineUtils.mergeTemplateIntoString(velocityEngine, dto.getTemplate(), "UTF-8", model);
+                        }
+
                         message.setText(text, true);
                     }
                 };
