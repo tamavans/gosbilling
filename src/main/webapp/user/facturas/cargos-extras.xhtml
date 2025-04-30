@@ -90,6 +90,8 @@
 								                 rendered="#{sec:areAnyGranted('GESTIONAR_CARGOS_EXTRA') and (empty item.numFactinterno or item.numFactinterno == 0)
 								                and ( not cargosManagerBean.bloqueado or sec:areAllGranted('EDITAR_EN_BLOQUEO') ) 
 								                }">
+									<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"
+									              itemValue=""/>
 									<f:selectItems value="#{cargosManagerBean.comboPeriodos}"/>
 								</p:selectOneMenu>
 								<h:panelGroup rendered="#{not sec:areAnyGranted('GESTIONAR_CARGOS_EXTRA') 

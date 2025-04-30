@@ -5,7 +5,6 @@ import java.util.Date;
 
 import es.gossan.core.dto.BasicDTO;
 import es.gossan.core.utils.Constantes;
-import es.gossan.core.utils.UtilsEnum;
 
 public class PeriodosBIDTO extends BasicDTO {
 
@@ -46,6 +45,26 @@ public class PeriodosBIDTO extends BasicDTO {
 
     public PeriodosBIDTO(Long codPeriodo) {
         super.setId(codPeriodo);
+    }
+
+    /**
+     * @return Número con el ID invertido (año mes ciclo) para permitir comparar periodos.
+     */
+    public Long getReverseId() {
+        if (getId() == null)
+            return null;
+
+        String strId = getId().toString();
+
+        if (strId.length() < 5) {
+            throw new IllegalArgumentException("ID demasiado corto para ser válido");
+        }
+
+        String anio = strId.substring(strId.length() - 2); // últimos 2 dígitos
+        String mes = strId.substring(strId.length() - 4, strId.length() - 2); // 2 antes de los últimos 2
+        String numero = strId.substring(0, strId.length() - 4); // el resto
+
+        return Long.parseLong(anio + mes + numero);
     }
 
     public PeriodosBIDTO setbFacturadoObject(Boolean bFacturado) {

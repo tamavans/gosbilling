@@ -80,8 +80,6 @@ public class CargosManagerBean extends BasicBean {
     @Override
     public void init() {
         try {
-            SimpleDateFormat sdf = new SimpleDateFormat(Constantes.DateFormat.SHORT);
-            List<PeriodosBIDTO> periodos = null;
             cachePeriodos = new HashMap<>();
 
             processRequest();
@@ -101,22 +99,7 @@ public class CargosManagerBean extends BasicBean {
 
             bloqueado = clienteBloqueoCCBusiness.bloqueado(new ClienteBloqueoCCDTO(cliente.getId())) >= 1;
 
-            PeriodosBIDTO filtroPeriodos = new PeriodosBIDTO();
-            filtroPeriodos.setCodCiclo(cliente.getCiclo().getId());
-            filtroPeriodos.setIndMostrar(1);
-            filtroPeriodos.setFechaLimite(periodosBIBusiness.fechaLimiteMostrarPeriodosCombo());
-            // condición para no incluir los facturados del cliente.
-            filtroPeriodos.setCodClienteFacturado(cliente.getId());
-            comboPeriodos = new ArrayList<>();
-            periodos = periodosBIBusiness.find(filtroPeriodos);
-            if (periodos != null && !periodos.isEmpty()) {
-                for (PeriodosBIDTO item : periodos) {
-                    comboPeriodos.add(new SelectItem(item.getId(),
-                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.ES_GOSSAN_CORE_GENERIC_CICLO_PERIODO,
-                                    String.valueOf(item.getCodCiclo()), sdf.format(item.getFecDesde()), sdf.format(item.getFecHasta()))));
-                    cachePeriodos.put(item.getId(), item);
-                }
-            }
+            loadPeriodos();
 
             loadCargos();
 
@@ -151,6 +134,47 @@ public class CargosManagerBean extends BasicBean {
             logger.error(e.getMessage(), e);
             FacesContext.getCurrentInstance().addMessage(null,
                     new FacesMessage(FacesMessage.SEVERITY_ERROR, StringUtils.EMPTY, UtilsMessagesEnum.instance.getError(e.getMessage())));
+        }
+    }
+
+    /*
+     * Carga los periodos activos que sean próximos para el cliente.
+     */
+    private void loadPeriodos() throws BusinessException, RuleException {
+        comboPeriodos = new ArrayList<>();
+
+        PeriodosBIDTO filtroPeriodos = new PeriodosBIDTO();
+
+        filtroPeriodos.setCodCiclo(cliente.getCiclo().getId());
+        filtroPeriodos.setIndMostrar(1);
+        filtroPeriodos.setFechaLimite(periodosBIBusiness.fechaLimiteMostrarPeriodosCombo());
+
+        List<PeriodosBIDTO> periodosActivos = periodosBIBusiness.find(filtroPeriodos);
+
+        SimpleDateFormat sdf = new SimpleDateFormat(Constantes.DateFormat.SHORT);
+
+        filtroPeriodos = new PeriodosBIDTO();
+        filtroPeriodos.setCodCliente(cliente.getId());
+
+        PeriodosBIDTO siguientePeriodoCliente = periodosBIBusiness.obtenerSiguientePeriodoAFacturarCliente(filtroPeriodos);
+
+        if (siguientePeriodoCliente == null)
+            siguientePeriodoCliente = periodosBIBusiness.obtenerSiguientePeriodoCliente(filtroPeriodos);
+
+        if (periodosActivos != null && !periodosActivos.isEmpty() && siguientePeriodoCliente != null) {
+
+            for (PeriodosBIDTO periodosActivoLoop : periodosActivos) {
+
+                if (periodosActivoLoop.getReverseId() >= siguientePeriodoCliente.getReverseId()) {
+
+                    comboPeriodos.add(new SelectItem(periodosActivoLoop.getId(),
+                            UtilsMessagesEnum.instance.getMessage(FinalKeyPropertiesEnum.ES_GOSSAN_CORE_GENERIC_CICLO_PERIODO,
+                                    String.valueOf(periodosActivoLoop.getCodCiclo()), sdf.format(periodosActivoLoop.getFecDesde()),
+                                    sdf.format(periodosActivoLoop.getFecHasta()))));
+
+                    cachePeriodos.put(periodosActivoLoop.getId(), periodosActivoLoop);
+                }
+            }
         }
     }
 
