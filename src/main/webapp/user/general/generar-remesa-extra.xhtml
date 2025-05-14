@@ -12,12 +12,6 @@
 			         life="20000"
 			         showSummary="false"/>
 			<h1>${msg['es.gossan.gosbilling.proc.sistema.generar.csb.n19.extra.title']}</h1>
-			<p:messages id="messageGenerarCSBExtra"
-			            showDetail="true"
-			            globalOnly="true"
-			            severity="info, warn, error, fatal">
-				<p:autoUpdate />
-			</p:messages>
 			<h:panelGroup layout="block"
 			              id="generarCSBExtraDialog">
 				<h:form id="contenedorRemesaExtra"
@@ -52,6 +46,8 @@
 									               styleClass="campo-obligatorio"/>
 									<p:selectOneMenu id="formaPago"
 									                 value="#{generarRemesaExtraBean.formaPago}">
+										<f:selectItem itemLabel="${msg['es.gossan.core.generic.select.one']}"
+										              itemValue=""/>
 										<f:selectItems value="#{generarRemesaExtraBean.listFormasPago}"/>
 									</p:selectOneMenu>
 									<h:outputLabel for="codSimulacion"
@@ -183,7 +179,7 @@
 						     class="separartor-10 botonera">
 							<p:commandButton actionListener="#{generarRemesaExtraBean.generarRemesaExtra}"
 							                 value="${msg['es.gossan.gosbilling.procesos.sistema.operaciones.cobros.generar.csb']}"
-							                 update=":generarCSBExtraDialog"
+							                 update=":generarCSBExtraDialog,:growl"
 							                 widgetVar="lanzarCSBExtra"
 							                 id="btnRemesarExtra"
 							                 onclick="PF('lanzarCSBExtra').disable()"/>
