@@ -30,7 +30,7 @@
                 <h:form>
                     <h:panelGroup layout="block" style="width: 100%;">
                         <h:panelGroup layout="block" styleClass="botonera">
-                            <p:button href="#{pagoAceptadoRechazado.url}" value="${msg['es.gossan.core.generic.button.continuar']}"/>
+                            <p:button href="#{request.contextPath}#{pagoAceptadoRechazado.url}" value="${msg['es.gossan.core.generic.button.continuar']}"/>
                         </h:panelGroup>
                     </h:panelGroup>
                 </h:form>

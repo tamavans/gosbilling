@@ -30,7 +30,7 @@
                 <h:form>
                     <h:panelGroup layout="block" style="width: 100%;">
                         <h:panelGroup layout="block" styleClass="botonera">
-                            <p:button class="separador-izq-10" href="#{pagoAceptadoRechazado.url}" value="${msg['es.gossan.core.generic.button.continuar']}"/>
+                            <p:button class="separador-izq-10" href="#{request.contextPath}#{pagoAceptadoRechazado.url}" value="${msg['es.gossan.core.generic.button.continuar']}"/>
 							<p:button
 							    class="separador-izq-10"
 								value="${msg['es.gossan.gosbilling.bi.factura.cliente.acciones.mostrar.factura']}"
@@ -41,7 +41,7 @@
 							<p:button
 								value="${msg['es.gossan.gosbilling.bi.factura.imprimir.recibo']}"
 								icon="ui-icon-note"
-								href="#{pagoAceptadoRechazado.urlRecibo}"
+								href="#{request.contextPath}#{pagoAceptadoRechazado.urlRecibo}"
 								target="_blank">
 							</p:button>
                         </h:panelGroup>
