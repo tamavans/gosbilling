@@ -3967,8 +3967,8 @@
             <properties>
                 <jdbc.default.driverClassName>oracle.jdbc.OracleDriver</jdbc.default.driverClassName>
                 <jdbc.default.url>jdbc:oracle:thin:@localhost:1521:xe</jdbc.default.url>
-                <jdbc.default.username>billing</jdbc.default.username>
-                <jdbc.default.password>billing</jdbc.default.password>
+                <jdbc.default.username>BILLING</jdbc.default.username>
+                <jdbc.default.password>BILLING</jdbc.default.password>
 
                 <jdbc.user.db.driverClassName>oracle.jdbc.OracleDriver</jdbc.user.db.driverClassName>
                 <jdbc.user.db.url>jdbc:oracle:thin:@localhost:1521:xe</jdbc.user.db.url>
