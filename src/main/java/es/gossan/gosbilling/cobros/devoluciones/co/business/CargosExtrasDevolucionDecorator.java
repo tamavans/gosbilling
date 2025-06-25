@@ -1,14 +1,18 @@
 package es.gossan.gosbilling.cobros.devoluciones.co.business;
 
 import java.util.Date;
+import java.util.List;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
 
 import es.gossan.core.business.exception.BusinessException;
 import es.gossan.core.business.exception.RuleException;
+import es.gossan.core.utils.Constantes;
 import es.gossan.core.utils.FinalKeyPropertiesEnum;
 import es.gossan.core.utils.UtilsMessagesEnum;
+import es.gossan.gosbilling.clientes.cc.business.IClienteAtributoCCBusiness;
+import es.gossan.gosbilling.clientes.cc.dto.ClienteAtributoCCDTO;
 import es.gossan.gosbilling.clientes.cc.dto.ClienteCCDTO;
 import es.gossan.gosbilling.cobros.devoluciones.co.dto.DevolucionDTO;
 import es.gossan.gosbilling.facturas.bi.business.ICargosBIBusiness;
@@ -18,6 +22,7 @@ import es.gossan.gosbilling.facturas.bi.dto.ConceptosBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.ErroresRecepcionCSBDTO;
 import es.gossan.gosbilling.facturas.bi.dto.FacturaBIDTO;
 import es.gossan.gosbilling.facturas.bi.dto.PeriodosBIDTO;
+import es.gossan.gosbilling.param.cc.dto.AtributosDTO;
 import es.gossan.gosbilling.param.gs.business.IParamGSBusiness.Filters;
 import es.gossan.gosbilling.param.gs.dto.FinalParamGSEnum;
 import es.gossan.gosbilling.param.gs.dto.ParamGSDTO;
@@ -29,11 +34,13 @@ public class CargosExtrasDevolucionDecorator extends DevolucionAbstractDecorator
 
     private IPeriodosBIBusiness periodosBIBusiness;
     private ICargosBIBusiness cargosBIBusiness;
+    private IClienteAtributoCCBusiness clienteAtributoCCBusiness;
+
+    private Filters paramFilters;
 
     private Long codConcepto = null;
     private Double importe = null;
     private boolean recuperarPeridoFactura = false;
-    private String descConcepto = null;
     private boolean aplicarSiClienteEstaActivo = false;
 
     public void init() {
@@ -123,9 +130,10 @@ public class CargosExtrasDevolucionDecorator extends DevolucionAbstractDecorator
         cargos.setNumFactinterno(0l); // Si facturado numero interno de la factura, sino pues un 0
         cargos.setIndFacturable(1);
 
-        if (StringUtils.isNotBlank(descConcepto)) {
+        String descConcepto = getDevolucionCargoExtraDescConcepto(dto.getCartera().getCodCliente());
+
+        if (StringUtils.isNotBlank(descConcepto))
             cargos.setTxtConcepto(StringUtils.replaceOnce(descConcepto, NUM_FACTURA, dto.getCartera().getFactura().getNumFactura()));
-        }
 
         cargosBIBusiness.create(cargos);
 
@@ -135,6 +143,8 @@ public class CargosExtrasDevolucionDecorator extends DevolucionAbstractDecorator
     @Override
     protected void cargarParametros(Filters paramFilters) {
         try {
+            this.paramFilters = paramFilters;
+
             ParamGSDTO param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DEVOLUCION_CARGO_EXTRA_IMPORTE, paramFilters);
             if (param != null && !StringUtils.isBlank(param.getValor())) {
                 importe = Double.parseDouble(StringUtils.replace(param.getValor(), ",", "."));
@@ -147,11 +157,6 @@ public class CargosExtrasDevolucionDecorator extends DevolucionAbstractDecorator
 
             param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DEVOLUCION_CARGO_EXTRA_RECUPERAR_PERIODO_FACTURA, paramFilters);
             recuperarPeridoFactura = param != null && !StringUtils.isBlank(param.getValor());
-
-            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DEVOLUCION_CARGO_EXTRA_DESC_CONCEPTO, paramFilters);
-            if (param != null && !StringUtils.isBlank(param.getValor())) {
-                descConcepto = StringUtils.trim(param.getValor());
-            }
 
             param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DEVOLUCION_CARGO_EXTRA_APLICAR_SI_CLIENTE_ESTA_ACTIVO, paramFilters);
             aplicarSiClienteEstaActivo = param != null && !StringUtils.isBlank(param.getValor());
@@ -186,11 +191,51 @@ public class CargosExtrasDevolucionDecorator extends DevolucionAbstractDecorator
         return codAbonado;
     }
 
+    /**
+     * Obtiene la descripción del concepto para el cargo extra por devolución a partir del idioma del cliente. <br>
+     * <br>
+     * Si el cliente no tiene establecido un idioma devuelve el valor por defecto
+     */
+    private String getDevolucionCargoExtraDescConcepto(Long codCliente) throws BusinessException, RuleException {
+        ParamGSDTO param;
+        String descConcepto = null;
+
+        // Buscamos el idioma del cliente.
+        List<ClienteAtributoCCDTO> listAtributos = clienteAtributoCCBusiness
+                .find(new ClienteAtributoCCDTO(new ClienteCCDTO(codCliente), new AtributosDTO(Constantes.ATRIBUTO_LOCALE_CLIENTE)));
+
+        if (!listAtributos.isEmpty()) {
+            String locale = listAtributos.get(0).getValue();
+
+            // Si el cliente tiene un idioma, buscamos la descripción del concepto para esa idioma.
+            if (StringUtils.isNotBlank(locale)) {
+                param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DEVOLUCION_CARGO_EXTRA_DESC_CONCEPTO.getKey() + "_" + locale, paramFilters);
+
+                if (param != null && !StringUtils.isBlank(param.getValor()))
+                    descConcepto = StringUtils.trim(param.getValor());
+            }
+        }
+
+        // Si llegamos a este punto no tenemos la descripción del concepto obtenemos la descripción genérica.
+        if (StringUtils.isBlank(descConcepto)) {
+            param = paramGSBusiness.obtenerParametro(FinalParamGSEnum.DEVOLUCION_CARGO_EXTRA_DESC_CONCEPTO, paramFilters);
+
+            if (param != null && !StringUtils.isBlank(param.getValor()))
+                descConcepto = StringUtils.trim(param.getValor());
+        }
+
+        return descConcepto;
+    }
+
     public void setPeriodosBIBusiness(IPeriodosBIBusiness periodosBIBusiness) {
         this.periodosBIBusiness = periodosBIBusiness;
     }
 
     public void setCargosBIBusiness(ICargosBIBusiness cargosBIBusiness) {
         this.cargosBIBusiness = cargosBIBusiness;
+    }
+
+    public void setClienteAtributoCCBusiness(IClienteAtributoCCBusiness clienteAtributoCCBusiness) {
+        this.clienteAtributoCCBusiness = clienteAtributoCCBusiness;
     }
 }

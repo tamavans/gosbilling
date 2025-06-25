@@ -1038,6 +1038,7 @@
               
             <property name="periodosBIBusiness" ref="periodosBIBusiness"/>
             <property name="cargosBIBusiness"   ref="cargosBIBusiness"/>
+            <property name="clienteAtributoCCBusiness"   ref="clienteAtributoCCBusiness"/>
         </bean>
         
         <bean id="facturaInmediataDevolucionDecorator"
