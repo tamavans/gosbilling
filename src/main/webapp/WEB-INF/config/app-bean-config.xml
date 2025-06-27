@@ -1623,13 +1623,6 @@
        <property name="paramGSBusiness"               	ref="paramGSBusiness" />
     </bean>
     
-    <bean class="es.gossan.gosbilling.llamadas.ra.bean.CargarCDRBean" id="cargarCDRBean" init-method="init" scope="view">
-       <property name="paramGSBusiness"                 ref="paramGSBusiness"/>
-       <property name="cdrClaseRABusiness"              ref="cdrClaseRABusiness"/>
-       <property name="dsManager"                       ref="txManager"/>
-       <property name="periodosBIBusiness"              ref="periodosBIBusiness"/>
-    </bean>
-    
     <bean class="es.gossan.gosbilling.abonado.cc.bean.ProvisionClienteBean" id="provisionCliente" init-method="init" scope="view">
        <property name="paramGSBusiness"                 ref="paramGSBusiness"/>
        <property name="sistemasProvisionPRBusiness"     ref="sistemasProvisionPRBusiness"/>

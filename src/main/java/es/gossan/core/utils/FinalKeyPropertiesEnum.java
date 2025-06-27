@@ -1936,4 +1936,9 @@ public final class FinalKeyPropertiesEnum {
     public static final String ES_GOSSAN_GOSBILLING_CO_CTAS_PAGOS_FIELD_NAME = "es.gossan.gosbilling.co.ctasPagos.field.name";
 
     public static final String ES_GOSSAN_CORE_GENERIC_MESSAGES_ARCHIVO_INVALIDO = "es.gossan.core.generic.messages.archivo.invalido";
+
+    public static final String ES_GOSSAN_GOSBILLING_CARGA_CDRS_TITLE = "es.gossan.gosbilling.carga.cdrs.title";
+    public static final String ES_GOSSAN_CORE_GENERIC_MESSAGES_FILE = "es.gossan.core.generic.messages.file";
+    public static final String ES_GOSSAN_CORE_GENERIC_MESSAGES_OPERATION_BACKGROUND = "es.gossan.core.generic.messages.operacion.background";
+    public static final String ES_GOSSAN_CORE_GENERIC_MESSAGES_RESULT = "es.gossan.core.generic.messages.result";
 }
