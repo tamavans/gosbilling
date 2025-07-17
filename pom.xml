@@ -3652,7 +3652,7 @@
         </profile>
 
        <profile>
-            <id>padul_prv</id>
+            <id>padul-prv</id>
             <properties>
                 <!-- Acceso a datos -->
                 <jdbc.default.driverClassName>oracle.jdbc.OracleDriver</jdbc.default.driverClassName>
@@ -3677,7 +3677,7 @@
                 <goss.app.perfiles.conexion.habilitados>0</goss.app.perfiles.conexion.habilitados>
 
                 <!-- Cliente -->
-                <goss.app.context.cliente.id>Padul_PRV</goss.app.context.cliente.id>
+                <goss.app.context.cliente.id>Padul-PRV</goss.app.context.cliente.id>
                 <goss.app.context.cliente.img>img/clientes/cliente.gif</goss.app.context.cliente.img>
 
                 <!-- nombre de un campo parametrizado que depende del cliente y del idioma 
