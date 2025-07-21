@@ -971,8 +971,8 @@
                 <jdbc.default.password>BILLING</jdbc.default.password>
                 <jdbc.uno.username>IPCS</jdbc.uno.username>
                 <jdbc.uno.password>IPCS</jdbc.uno.password>
-                <!--<jdbc.dos.username>IPSECURITY</jdbc.dos.username>
-                <jdbc.dos.password>IPSECURITY</jdbc.dos.password>-->
+                <jdbc.dos.username>CABEZO</jdbc.dos.username>
+                <jdbc.dos.password>CABEZO</jdbc.dos.password>
                 
                 <jdbc.user.db.driverClassName>oracle.jdbc.OracleDriver</jdbc.user.db.driverClassName>
                 <jdbc.user.db.url>jdbc:oracle:thin:@localhost:1521:xe</jdbc.user.db.url>
@@ -1021,7 +1021,7 @@
                     ]]>
                 </datasource.uno>
                 
-                <!--<datasource.dos>
+                <datasource.dos>
                     <![CDATA[
                          <bean id="def_dataSourceDos" parent="baseDS" destroy-method="close">
                             <property name="jdbcUrl" value="${spring.jdbc.default.url}" />
@@ -1035,7 +1035,7 @@
                             <property name="dataSource" ref="def_dataSourceDos" />
                         </bean>
                     ]]>
-                </datasource.dos>-->
+                </datasource.dos>
                 
                 <!-- sesion factories -->
                 <sqlSession.uno>
@@ -1048,7 +1048,7 @@
                     ]]>
                 </sqlSession.uno>
                 
-                <!--<sqlSession.dos>
+                <sqlSession.dos>
                     <![CDATA[
                         <bean id="sqlSessionFactoryDos" class="org.mybatis.spring.SqlSessionFactoryBean">
                             <property name="dataSource" ref="def_dataSourceDos" />
@@ -1056,7 +1056,7 @@
                             <property name="configLocation" value="/WEB-INF/config/mybatis-config.xml" />
                         </bean>
                     ]]>
-                </sqlSession.dos> -->
+                </sqlSession.dos>
                 
                 <goss.app.scheduled.tasks>
                             <![CDATA[
@@ -1765,9 +1765,11 @@
                 <jdbc.dos.username>ABARAN</jdbc.dos.username>
                 <jdbc.dos.password>Ab4r4N__1234</jdbc.dos.password>
 
-                <!-- CABEZO -->  
-                <jdbc.tres.username>CABEZO</jdbc.tres.username>
-                <jdbc.tres.password>C4b3Zo__1234</jdbc.tres.password>
+                <!-- CABLEHOGAR -->  
+                <jdbc.tres.username>CABLEHOGAR</jdbc.tres.username>
+                <jdbc.tres.password>Cabl3h0gAR__1234</jdbc.tres.password>
+                <!--<jdbc.tres.username>CABEZO</jdbc.tres.username>-->
+                <!--<jdbc.tres.password>C4b3Zo__1234</jdbc.tres.password>--> 
 
                 <!-- SANGONERA -->
                 <jdbc.cuatro.username>SANGONERA</jdbc.cuatro.username>
@@ -1806,8 +1808,8 @@
                 <jdbc.doce.password>C3H3giN__1234</jdbc.doce.password>
 
                 <!-- CABLEHOGAR -->
-                <jdbc.trece.username>CABLEHOGAR</jdbc.trece.username>
-                <jdbc.trece.password>Cabl3h0gAR__1234</jdbc.trece.password>
+                <!--<jdbc.trece.username>CABLEHOGAR</jdbc.trece.username>-->
+                <!--<jdbc.trece.password>Cabl3h0gAR__1234</jdbc.trece.password>-->
 
                 <!-- TELITEC -->
 <!--                <jdbc.catorce.username>TELITEC</jdbc.catorce.username>-->
@@ -2040,7 +2042,7 @@
                     </bean>
                     ]]>
                 </datasource.doce>
-
+<!--
                 <datasource.trece>
                     <![CDATA[
                     <bean id="def_dataSourceTrece" parent="baseDS" destroy-method="close">
@@ -2055,7 +2057,7 @@
                     </bean>
                     ]]>
                 </datasource.trece>
-<!--
+
                 <datasource.catorce>
                     <![CDATA[
                     <bean id="def_dataSourceCatorce" parent="baseDS" destroy-method="close">
@@ -2207,7 +2209,7 @@
                         </bean>
                     ]]>
                 </sqlSession.doce>
-
+<!--
                 <sqlSession.trece>
                     <![CDATA[
                         <bean id="sqlSessionFactoryTrece" class="org.mybatis.spring.SqlSessionFactoryBean">
@@ -2217,7 +2219,7 @@
                         </bean>
                     ]]>
                 </sqlSession.trece>
-<!--
+
                 <sqlSession.catorce>
                     <![CDATA[
                         <bean id="sqlSessionFactoryCatorce" class="org.mybatis.spring.SqlSessionFactoryBean">
