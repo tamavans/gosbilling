@@ -3794,7 +3794,7 @@
                 -->
                 <goss.app.authentication.aad.active>true</goss.app.authentication.aad.active>
                 <goss.app.authentication.aad.clientId>6a2c56b2-4cba-41fc-a622-8c03f4670b69</goss.app.authentication.aad.clientId>
-                <goss.app.authentication.aad.clienteSecret>3HZ8Q~SIeCB-JSP58EUnknh__Hb6Bl92uw75gcOW</goss.app.authentication.aad.clienteSecret> 
+                <goss.app.authentication.aad.clienteSecret>UWe8Q~Y.eg76K~5LK_YpfEvIn~UZXrH5MfQn3ckB</goss.app.authentication.aad.clienteSecret> 
                 <goss.app.authentication.aad.tenantId>81f874f1-9c91-4258-a004-842cfb2a92b7</goss.app.authentication.aad.tenantId>
             </properties>
         </profile>
