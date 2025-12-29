@@ -3138,6 +3138,8 @@
                 <jdbc.default.password>BILLING</jdbc.default.password>
                 <jdbc.uno.username>AIRFIBER</jdbc.uno.username>
                 <jdbc.uno.password>AIRFIBER</jdbc.uno.password>
+                <jdbc.dos.username>CARTAYA</jdbc.dos.username>
+                <jdbc.dos.password>CARTAYA</jdbc.dos.password>
                 
                 <jdbc.user.db.driverClassName>oracle.jdbc.OracleDriver</jdbc.user.db.driverClassName>
                 <jdbc.user.db.url>jdbc:oracle:thin:@localhost:1521:xe</jdbc.user.db.url>
