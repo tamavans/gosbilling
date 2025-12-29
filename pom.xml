@@ -3162,7 +3162,7 @@
 
                 <!-- # indica el numero de perfiles habilitados ademas del por defecto, 
                     si pone un dos están default, uno y dos -->
-                <goss.app.perfiles.conexion.habilitados>0</goss.app.perfiles.conexion.habilitados>
+                <goss.app.perfiles.conexion.habilitados>2</goss.app.perfiles.conexion.habilitados>
 
                 <!-- Cliente -->
                 <goss.app.context.cliente.id>mairena</goss.app.context.cliente.id>
